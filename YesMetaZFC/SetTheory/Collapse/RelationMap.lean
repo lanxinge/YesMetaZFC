@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Collapse.RelationBounded
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意良基关系的有界塌缩证书
 
@@ -17,19 +18,12 @@ structure Wc_map_d (A R B F : M.Domain) : Prop where
   equation : ∀ a, M.mem a A → ∀ x, M.mem x B → Rd_entry_d a x F →
     ∀ y, M.mem y B → (M.mem y x ↔ ∃ b, M.mem b A ∧ Rd_entry_d b a R ∧ Rd_entry_d b y F)
 
-def wc_map_m {n} (A R B F : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem B (Formula.subset .newest B.weaken))
-    (.conj (fn0_m A B F) (.conj
-      (Formula.forallMem B (Formula.existsMem A.weaken (rd_entry0_m .newest (.bound 1) F.weaken.weaken)))
-      (Formula.forallMem A (Formula.forallMem B.weaken (.imp
-        (rd_entry0_m (.bound 1) .newest F.weaken.weaken)
-        (Formula.forallMem B.weaken.weaken (.iff (.mem .newest (.bound 1))
-          (Formula.existsMem A.weaken.weaken.weaken (.conj
-            (rd_entry0_m .newest (.bound 3) R.weaken.weaken.weaken.weaken)
-            (rd_entry0_m .newest (.bound 1) F.weaken.weaken.weaken.weaken))))))))))
-derive_free_closed wc_map_m
+set_predicate wc_map_native_d / wc_map_m (A R B F) in M satisfies wc_map_native_sat_l :=
+  ⟪(∀ x4 ∈ B, x4 ⊆ B) ∧ fn0_sat_l(A, B, F) ∧ (∀ x5 ∈ B,  ∃ x6 ∈ A, rd_entry0_sat_l(x6, x5, F)) ∧ ∀ x7 ∈ A, 
+    ∀ x8 ∈ B, rd_entry0_sat_l(x7, x8, F) → ∀ x9 ∈ B, x9 ∈ x8 ↔ ∃ x10 ∈ A, rd_entry0_sat_l(x10, x7, R) ∧
+    rd_entry0_sat_l(x10, x9, F)⟫
 
-theorem wc_map_delta_l {n} (A R B F : Term n) : (wc_map_m A R B F).IsDelta0 :=
+theorem wc_map_delta_l {n} (A R B F : Term n) : Formula.IsDelta0 (wc_map_m A R B F) :=
   .conj (.forallMem _ (.atom _ _ _)) (.conj (fn0_delta_l ..) (.conj
     (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.forallMem _
@@ -56,7 +50,7 @@ theorem Wc_map_d.graph_l {A R B F : M.Domain} (h : Wc_map_d A R B F) : Wc_graph_
 
 theorem wc_map_exists_l (hZF : M.Models ZF) {A R : M.Domain} (hw : Wf_rel_d A R) :
     ∃ B F, Wc_map_d A R B F := by
-  obtain ⟨B, F, hf, hg, onto, ht⟩ := wc_collapse_l hZF hw
+  obtain ⟨B, F, hf, hg, onto, ht⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
   exact ⟨B, F, ht, hf, fun x hx => ((onto x).mp hx).imp fun a ha => ⟨(hf.bound_l ha).1, ha⟩,
     fun a _ x _ ha y _ => (hg.2 a x ha).2.2 y⟩
 
@@ -84,7 +78,7 @@ theorem Wc_map_d.iso_l (hZF : M.Models ZF) {A R B F : M.Domain}
     (h : Wc_map_d A R B F) (he : Wc_ext_d A R) : Wc_iso_d A R B F := by
   have hw := h.well_founded_l (ZF.modelsKP hZF)
   have inj a b x (ha : Rd_entry_d a x F) (hb : Rd_entry_d b x F) : a = b :=
-    wc_value_injective_l hZF hw he (h.function.bound_l ha).1 (h.function.bound_l hb).1
+    wc_value_injective_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw he (h.function.bound_l ha).1 (h.function.bound_l hb).1
       ⟨F, h.graph_l, ha⟩ ⟨F, h.graph_l, hb⟩
   exact ⟨h.transitive, h.function, h.onto, fun a _ b _ x _ => inj a b x,
     fun a _ b _ x _ y _ => h.graph_l.member_l h.function inj⟩
@@ -97,7 +91,7 @@ theorem Wc_map_d.unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
     intro x hx
     obtain ⟨a, ha, hax⟩ := h.onto x hx
     obtain ⟨y, hy, hay⟩ := g.function.2.1 a ha
-    exact (wc_value_unique_l hZF hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
+    exact (wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
   exact hZF.1.eq_of_same_members B C (fun x => ⟨sub h g x, sub g h x⟩)
 
 theorem Wc_map_d.graph_unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
@@ -106,7 +100,7 @@ theorem Wc_map_d.graph_unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
   intro a ha
   obtain ⟨x, _, hax⟩ := h.function.2.1 a ha
   obtain ⟨y, _, hay⟩ := g.function.2.1 a ha
-  exact ⟨x, hax, (wc_value_unique_l hZF (h.well_founded_l (ZF.modelsKP hZF))
+  exact ⟨x, hax, (wc_value_unique_l hZF.1 (ZF.separates_l hZF) (h.well_founded_l (ZF.modelsKP hZF))
     ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hay⟩
 
 end YesMetaZFC.SetTheory

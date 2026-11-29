@@ -10,6 +10,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.SetTheory.Card.FiniteImage
 import YesMetaZFC.SetTheory.KP.OrdinalCore
 import YesMetaZFC.Model.SetTheory.Internal.CollectionCode
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原公式在任意编码关系模型中的相对化
 
@@ -40,6 +41,60 @@ def rr_rel_m (𝒞 : OrderedPairConvention) : {n d : Nat} → Formula 1 n → Te
       (rr_rel_m 𝒞 φ X.weaken R.weaken (Fin.cases .newest (fun i => (e i).weaken)))
   | _, _, .forallE φ, X, R, e => Formula.forallMem X
       (rr_rel_m 𝒞 φ X.weaken R.weaken (Fin.cases .newest (fun i => (e i).weaken)))
+
+/-- 原关系图上的限定读法。只限制量词；背景坐标无须是载体的成员。 -/
+def Rr_denote_d (I : 𝒞.Interpretation M) (X R : M.Domain) :
+    {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
+  | _, .falsum, _ => False
+  | _, .truth, _ => True
+  | _, .mem s t, v => M.PairMember I (s.eval ⟨v, fun _ => X⟩) (t.eval ⟨v, fun _ => X⟩) R
+  | _, .atom .extensionalEq _ ts, v => ∀ y, M.mem y X →
+      (M.PairMember I y ((ts 0).eval ⟨v, fun _ => X⟩) R ↔ M.PairMember I y ((ts 1).eval ⟨v, fun _ => X⟩) R)
+  | _, .atom .subset _ ts, v => ∀ y, M.mem y X →
+      M.PairMember I y ((ts 0).eval ⟨v, fun _ => X⟩) R → M.PairMember I y ((ts 1).eval ⟨v, fun _ => X⟩) R
+  | _, .neg φ, v => ¬ Rr_denote_d I X R φ v
+  | _, .conj φ ψ, v => Rr_denote_d I X R φ v ∧ Rr_denote_d I X R ψ v
+  | _, .disj φ ψ, v => Rr_denote_d I X R φ v ∨ Rr_denote_d I X R ψ v
+  | _, .imp φ ψ, v => Rr_denote_d I X R φ v → Rr_denote_d I X R ψ v
+  | _, .iff φ ψ, v => Rr_denote_d I X R φ v ↔ Rr_denote_d I X R ψ v
+  | _, .existsE φ, v => ∃ x, M.mem x X ∧ Rr_denote_d I X R φ (Fin.cases x v)
+  | _, .forallE φ, v => ∀ x, M.mem x X → Rr_denote_d I X R φ (Fin.cases x v)
+
+/-- 封闭的原关系公式按实际关系图读取，不借助相对结构的非空性。 -/
+theorem rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
+    (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M d)
+    (X R : Term d) (e : Fin n → Term d) :
+    Formula.satisfies ρ (rr_rel_m 𝒞 φ.val X R e) ↔
+      Rr_denote_d I (X.eval ρ) (R.eval ρ) φ.val (fun i => (e i).eval ρ) := by
+  obtain ⟨φ, closed⟩ := φ
+  have term {n d} (ρ : Env M d) (X : Term d) (e : Fin n → Term d) (t : Term n)
+      (ht : t.freeSupport = []) : (t.bind e).eval ρ = t.eval ⟨fun i => (e i).eval ρ, fun _ => X.eval ρ⟩ := by
+    cases t with
+    | free _ => simp at ht
+    | bound _ => rfl
+  induction φ generalizing d with
+  | falsum | truth => simp only [rr_rel_m, Rr_denote_d, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  | mem s t => simp only [rr_rel_m, Rr_denote_d, Formula.satisfies_orderedPairMem_iff I,
+      term ρ X e s closed.1, term ρ X e t closed.2]
+  | atom r hr ts =>
+    cases r <;> simp only [rr_rel_m, Rr_denote_d, Formula.satisfies_forallMem_iff,
+      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_iff_iff, Formula.satisfies_imp_iff,
+      Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
+      term ρ X e (ts 0) (closed 0), term ρ X e (ts 1) (closed 1)]
+  | neg φ ih => exact not_congr (ih ρ X R e closed)
+  | conj φ ψ ih jh => exact and_congr (ih ρ X R e closed.1) (jh ρ X R e closed.2)
+  | disj φ ψ ih jh => exact or_congr (ih ρ X R e closed.1) (jh ρ X R e closed.2)
+  | imp φ ψ ih jh => exact imp_congr (ih ρ X R e closed.1) (jh ρ X R e closed.2)
+  | iff φ ψ ih jh => exact iff_congr (ih ρ X R e closed.1) (jh ρ X R e closed.2)
+  | existsE φ ih | forallE φ ih =>
+    let f : Fin (_+1) → Term (d+1) := Fin.cases .newest (fun i => (e i).weaken)
+    have row x : (fun i => (f i).eval (ρ.push x)) = Fin.cases x (fun i => (e i).eval ρ) :=
+      funext (Fin.cases rfl (fun i => by simp only [f, Fin.cases_succ, Definitional.Term.eval_weaken]))
+    have body x := ih (ρ.push x) X.weaken R.weaken f closed
+    simp only [Definitional.Term.eval_weaken, row] at body
+    first
+    | exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun x => and_congr_right fun _ => body x)
+    | exact (Formula.satisfies_forallMem_iff ..).trans (forall_congr' fun x => imp_congr_right fun _ => body x)
 
 @[simp] theorem rr_rel_closed_l (𝒞 : OrderedPairConvention) {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) (X R : Term d) (e : Fin n → Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) :
@@ -264,21 +319,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Rf_ext_d (X R : M.Domain) : Prop := ∀ x, M.mem x X → ∀ y, M.mem y X →
-  (∀ z, M.mem z X → (M.PairMember I z x R ↔ M.PairMember I z y R)) → x = y
+set_predicate Rf_ext_d / rf_ext_m (X R) in M using I :=
+  ⟪∀ x ∈ X, ∀ y ∈ X, (∀ z ∈ X, Formula.satisfies_orderedPairMem_iff(z, x, R) ↔
+    Formula.satisfies_orderedPairMem_iff(z, y, R)) → Formula.satisfies_extensionalEq_iff_eq(x, y)⟫
 
-def rf_ext_m {d} (X R : Term d) : Formula 1 d := Formula.forallMem X
-  (Formula.forallMem X.weaken (.imp (Formula.forallMem X.weaken.weaken
-    (.iff (Formula.orderedPairMem 𝒞 .newest (.bound 2) R.weaken.weaken.weaken)
-      (Formula.orderedPairMem 𝒞 .newest (.bound 1) R.weaken.weaken.weaken)))
-    (Formula.extensionalEq (.bound 1) .newest)))
-derive_free_closed rf_ext_m
-
-theorem rf_ext_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X R : Term d) :
-    Formula.satisfies ρ (rf_ext_m (𝒞 := 𝒞) X R) ↔ Rf_ext_d I (X.eval ρ) (R.eval ρ) := by
-  simp only [rf_ext_m, Rf_ext_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken]; rfl
 
 theorem Rf_ext_d.native_l {X R} (h : Rf_ext_d I X R) (nx : ∃ x, M.mem x X) :
     Extensional (smdl_structure_l I (R := R) nx) :=
@@ -301,37 +345,35 @@ def Rf_fun_d (X R D f : M.Domain) : Prop := ∃ hD : M.mem D X, ∃ hf : M.mem f
     Formula.satisfies (⟨Fin.cases ⟨D, hD⟩ (Fin.cases B (fun _ => ⟨f, hf⟩)), fun _ => ⟨f, hf⟩⟩ :
       Env (smdl_structure_l I (R := R) ⟨D, hD⟩) 3) (fn0_m .newest (.bound 1) (.bound 2))
 
-def rf_val_m {d} (X R p x f : Term d) : Formula 1 d :=
-  .conj (.mem p X) (.conj (.mem x X) (.conj (.mem f X)
-    (rr_rel_m 𝒞 (n := 3) (rd_entry0_m .newest (.bound 1) (.bound 2)) X R (Fin.cases p (Fin.cases x (fun _ => f))))))
+set_predicate Rf_val_formula_d / rf_val_m (X R p x f) in M using I satisfies rf_val_read_l :=
+  ⟪p ∈ X ∧ x ∈ X ∧ f ∈ X ∧
+    rr_rel_anchor_sat_l[⟨rd_entry0_m .newest (.bound 1) (.bound 2), rd_entry0_m_freeClosed _ _ _ rfl rfl rfl⟩]
+      (X, R, rowₛ[p,x,f])⟫
 
-def rf_fun_m {d} (X R D f : Term d) : Formula 1 d :=
-  .conj (.mem D X) (.conj (.mem f X) (Formula.existsMem X
-    (rr_rel_m 𝒞 (n := 3) (fn0_m .newest (.bound 1) (.bound 2)) X.weaken R.weaken
-      (Fin.cases D.weaken (Fin.cases .newest (fun _ => f.weaken))))))
+set_predicate Rf_fun_formula_d / rf_fun_m (X R D f) in M using I satisfies rf_fun_read_l :=
+  ⟪D ∈ X ∧ f ∈ X ∧ (∃ B ∈ X,
+    rr_rel_anchor_sat_l[⟨fn0_m .newest (.bound 1) (.bound 2), fn0_m_freeClosed _ _ _ rfl rfl rfl⟩]
+      (X, R, rowₛ[D,B,f]))⟫
 
 @[simp] theorem rf_val_closed_l {d} (X R p x f : Term d) (hX : X.freeSupport = [])
     (hR : R.freeSupport = []) (hp : p.freeSupport = []) (hx : x.freeSupport = []) (hf : f.freeSupport = []) :
-    (rf_val_m (𝒞 := 𝒞) X R p x f).FreeClosed := by
-  exact ⟨⟨hp, hX⟩, ⟨⟨hx, hX⟩, ⟨⟨hf, hX⟩, rr_rel_closed_l 𝒞 _ (by simp -implicitDefEqProofs)
-    X R _ hX hR (Fin.cases hp (Fin.cases hx (fun _ => hf)))⟩⟩⟩
+    (rf_val_m (𝒞 := 𝒞) X R p x f).FreeClosed :=
+  rf_val_m_freeClosed X R p x f hX hR hp hx hf
 
 @[simp] theorem rf_fun_closed_l {d} (X R D f : Term d) (hX : X.freeSupport = [])
     (hR : R.freeSupport = []) (hD : D.freeSupport = []) (hf : f.freeSupport = []) :
-    (rf_fun_m (𝒞 := 𝒞) X R D f).FreeClosed := by
-  exact ⟨⟨hD, hX⟩, ⟨⟨hf, hX⟩, ⟨⟨rfl, by simpa using hX⟩,
-    rr_rel_closed_l 𝒞 _ (by simp -implicitDefEqProofs) _ _ _ (by simpa using hX) (by simpa using hR)
-      (Fin.cases (by simpa using hD) (Fin.cases rfl (fun _ => by simpa using hf)))⟩⟩⟩
+    (rf_fun_m (𝒞 := 𝒞) X R D f).FreeClosed :=
+  rf_fun_m_freeClosed X R D f hX hR hD hf
 
 theorem rf_val_sat_l {d} (ρ : Env M d) (X R p x f : Term d) :
     Formula.satisfies ρ (rf_val_m (𝒞 := 𝒞) X R p x f) ↔
       Rf_val_d I (X.eval ρ) (R.eval ρ) (p.eval ρ) (x.eval ρ) (f.eval ρ) := by
   have read (hp : M.mem (p.eval ρ) (X.eval ρ)) (hx : M.mem (x.eval ρ) (X.eval ρ))
       (hf : M.mem (f.eval ρ) (X.eval ρ)) := rr_rel_sat_l I (R := R.eval ρ) ⟨f.eval ρ, hf⟩
-    (rd_entry0_m (n := 3) .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
+    (rd_entry0_m (d := 3) .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
     (⟨Fin.cases ⟨p.eval ρ, hp⟩ (Fin.cases ⟨x.eval ρ, hx⟩ (fun _ => ⟨f.eval ρ, hf⟩)), fun _ => ⟨f.eval ρ, hf⟩⟩)
-    ρ X R (Fin.cases p (Fin.cases x (fun _ => f))) rfl rfl
-    (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+    ρ X R (Surface.sp_cons p (Surface.sp_cons x (Surface.sp_cons f (Surface.sp_nil_m d)))) rfl rfl
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
   change (_ ∧ _ ∧ _ ∧ _) ↔ ∃ hp hx hf, _
   exact ⟨fun ⟨hp, hx, hf, h⟩ => ⟨hp, hx, hf, (read hp hx hf).mp h⟩,
     fun ⟨hp, hx, hf, h⟩ => ⟨hp, hx, hf, (read hp hx hf).mpr h⟩⟩
@@ -341,12 +383,13 @@ theorem rf_fun_sat_l {d} (ρ : Env M d) (X R D f : Term d) :
       Rf_fun_d I (X.eval ρ) (R.eval ρ) (D.eval ρ) (f.eval ρ) := by
   have read (hD : M.mem (D.eval ρ) (X.eval ρ)) (hf : M.mem (f.eval ρ) (X.eval ρ))
       (B : M.Domain) (hB : M.mem B (X.eval ρ)) := rr_rel_sat_l I (R := R.eval ρ) ⟨D.eval ρ, hD⟩
-    (fn0_m (n := 3) .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
+    (fn0_m (d := 3) .newest (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs)
     (⟨Fin.cases ⟨D.eval ρ, hD⟩ (Fin.cases ⟨B, hB⟩ (fun _ => ⟨f.eval ρ, hf⟩)), fun _ => ⟨f.eval ρ, hf⟩⟩)
-    (ρ.push B) X.weaken R.weaken (Fin.cases D.weaken (Fin.cases .newest (fun _ => f.weaken)))
+    (ρ.push B) X.weaken R.weaken
+      (Surface.sp_cons D.weaken (Surface.sp_cons .newest (Surface.sp_cons f.weaken (Surface.sp_nil_m (d+1)))))
     (by simp only [Definitional.Term.eval_weaken]) (by simp only [Definitional.Term.eval_weaken])
     (Fin.cases (Definitional.Term.eval_weaken ρ B D)
-      (Fin.cases rfl (fun _ => Definitional.Term.eval_weaken ρ B f)))
+      (Fin.cases rfl (Fin.cases (Definitional.Term.eval_weaken ρ B f) (fun i => Fin.elim0 i))))
   simp only [rf_fun_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_existsMem_iff, Rf_fun_d]
   exact ⟨fun ⟨hD, hf, B, hB, h⟩ => ⟨hD, hf, ⟨B, hB⟩, (read hD hf B hB).mp h⟩,
@@ -600,7 +643,7 @@ def Rr_truth_d {n} (X R : M.Domain) (φ : Formula 1 (n+1)) (v : Fin (n+1) → M.
 def rr_truth_m {d n} (φ : Formula 1 (n+1)) (X R : Term d) (v : Fin (n+1) → Term d) : Formula 1 d :=
   .conj (rr_params_m v X) (rr_rel_m 𝒞 φ X R v)
 
-theorem rr_truth_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
+@[simp] theorem rr_truth_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
     (X R : Term d) (v : Fin (n+1) → Term d) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (rr_truth_m (𝒞 := 𝒞) φ X R v).FreeClosed :=
   ⟨rr_params_closed_l v X hv hX, rr_rel_closed_l 𝒞 φ closed X R v hX hR hv⟩
@@ -671,19 +714,23 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def rr_ord_m {d} (X R a : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := kpair_convention_l) (KP.ord0_m .newest) X R (fun _ : Fin 1 => a)
+variable (J : kpair_convention_l.Interpretation M) in
+set_predicate Rr_ord_formula_d / rr_ord_m (X R a) in M
+    using J, (KP.ord0_m (.newest : Term 1)), (KP.ord0_m_freeClosed (.newest : Term 1) rfl) satisfies rr_ord_read_l :=
+  ⟪rr_truth_sat_l(X, R, rowₛ[a])⟫
 
 @[simp] theorem rr_ord_closed_l {d} (X R a : Term d)
     (hx : X.freeSupport = []) (hr : R.freeSupport = []) (ha : a.freeSupport = []) :
     (rr_ord_m X R a).FreeClosed :=
-  rr_truth_closed_l _ (by simp -implicitDefEqProofs) X R _ hx hr (fun _ => ha)
+  rr_ord_m_freeClosed X R a hx hr ha
 
 theorem rr_ord_sat_l (I : kpair_convention_l.Interpretation M) {d}
     (η : Env M d) (X R a : Term d) :
     Formula.satisfies η (rr_ord_m X R a) ↔
-      Rr_truth_d I (X.eval η) (R.eval η) (KP.ord0_m .newest) (fun _ : Fin 1 => a.eval η) :=
-  rr_truth_sat_l I η _ (by simp -implicitDefEqProofs) X R _
+      Rr_truth_d I (X.eval η) (R.eval η) (KP.ord0_m .newest) (fun _ : Fin 1 => a.eval η) := by
+  have row : Surface.sp_cons (a.eval η) Fin.elim0 = (fun _ : Fin 1 => a.eval η) :=
+    funext (Fin.cases rfl (fun i => Fin.elim0 i))
+  simp only [rr_ord_read_l I, Rr_ord_formula_d, row]
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -819,32 +866,23 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def pc_count_m {d} (Ω X R δ : Term d) : Formula 1 d := set[d] ⟪∃ P B,
-  ⌜fun X R P δ => rr_truth_m (𝒞 := kpair_convention_l)
-    (Formula.isPowerSet (.bound 0) (.bound 1)) X R (Fin.cases P (fun _ : Fin 1 => δ))⌝ₚ
-      (⌜X⌝ₛ,⌜R⌝ₛ,P,⌜δ⌝ₛ) ∧
-  (∀ x, x ∈ B ↔ x ∈ ⌜X⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(x,P,⌜R⌝ₛ)) ∧
-  ⌜Formula.cardinalLessOrEqual kpair_convention_l⌝ₚ(B,⌜Ω⌝ₛ)⟫
+@[simp] private theorem pc_power_closed_l :
+    (Formula.isPowerSet (.bound 0 : Term 2) (.bound 1)).FreeClosed := by
+  simp -implicitDefEqProofs
 
-@[simp] theorem pc_count_closed_l {d} (Ω X R δ : Term d)
-    (hw : Ω.freeSupport = []) (hx : X.freeSupport = []) (hr : R.freeSupport = [])
-    (hd : δ.freeSupport = []) : (pc_count_m Ω X R δ).FreeClosed := by
-  simp -implicitDefEqProofs [pc_count_m,Definitional.Formula.FreeClosed,hw,hx,hr]
-  apply rr_truth_closed_l _ (by simp -implicitDefEqProofs) <;>
-    simp [hx,hr,hd,Fin.forall_fin_succ]
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Pc_count_check_d / pc_count_m (Ω X R δ) in M
+    using I, (Formula.isPowerSet (.bound 0 : Term 2) (.bound 1)), pc_power_closed_l satisfies pc_count_read_l :=
+  ⟪∃ P B, rr_truth_sat_l(X, R, rowₛ[P,δ]) ∧
+    (∀ x, x ∈ B ↔ x ∈ X ∧ rd_entry0_sat_l(x, P, R)) ∧ Formula.satisfies_cardinalLessOrEqual_iff(B, Ω)⟫
 
 theorem pc_count_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (Ω X R δ : Term d) : Formula.satisfies ρ (pc_count_m Ω X R δ) ↔
       Pc_count_d I (Ω.eval ρ) (X.eval ρ) (R.eval ρ) (δ.eval ρ) := by
-  have eval {n} (ρ : Env M n) (A B : Term n) :
-      (fun i : Fin 2 => ((Fin.cases A (fun _ : Fin 1 => B) : Fin 2 → Term n) i).eval ρ) =
-        Fin.cases (A.eval ρ) (fun _ => B.eval ρ) := funext (Fin.cases rfl (fun _ => rfl))
-  simp only [pc_count_m,Pc_count_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rr_truth_sat_l I _ (Formula.isPowerSet (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs),eval,
-    Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l hE,
-    Formula.satisfies_cardinalLessOrEqual_iff I hE,Definitional.Term.eval_weaken]
-  rfl
+  have row (a b : M.Domain) : Surface.sp_cons a (Surface.sp_cons b Fin.elim0) =
+      (Fin.cases a (fun _ => b) : Fin 2 → M.Domain) :=
+    funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+  simp only [pc_count_read_l I hE, Pc_count_check_d, Pc_count_d, row]
 
 end YesMetaZFC.SetTheory.Internal
 

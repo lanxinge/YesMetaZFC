@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.Model.Forcing.Stage.Extension
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Check
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 两个地模型条件序的内部积
 
@@ -90,12 +91,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-def prod_m {n} (Q T P U C R : Term n) : Formula 1 n := set[n] ⟪
-  ⌜(Formula.isCartesianProduct kpair_convention_l)⌝ₚ(⌜C⌝ₛ,⌜Q⌝ₛ,⌜P⌝ₛ) ∧
-  (∀ c d, ⌜entry_m⌝ₚ(c,d,⌜R⌝ₛ) ↔ c ∈ ⌜C⌝ₛ ∧ d ∈ ⌜C⌝ₛ ∧
-    (∃ q p r s, ⌜kpair_m⌝ₚ(c,q,p) ∧ ⌜kpair_m⌝ₚ(d,r,s) ∧
-      ⌜entry_m⌝ₚ(q,r,⌜T⌝ₛ) ∧ ⌜entry_m⌝ₚ(p,s,⌜U⌝ₛ)))⟫
-derive_free_closed prod_m
+set_predicate Prod_formula_d / prod_m (Q T P U C R) in M using I, hZF.1 satisfies prod_formula_l :=
+  ⟪Formula.satisfies_isCartesianProduct_iff(C, Q, P) ∧ (∀ c d, entry_sat_l(c, d, R) ↔ c ∈ C ∧ d ∈ C ∧
+    (∃ q p r s, kpair_sat_l(c, q, p) ∧ kpair_sat_l(d, r, s) ∧ entry_sat_l(q, r, T) ∧ entry_sat_l(p, s, U)))⟫
 
 theorem prod_sat_l {n} (ρ : Env M n) (Q T P U C R : Term n) :
     Formula.satisfies ρ (prod_m Q T P U C R) ↔

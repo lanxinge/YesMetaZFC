@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.FlatPairing.CumulativeSource
 import YesMetaZFC.Model.SetTheory.Internal.LargestSet
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 最大序数对应的前一秩层
 
@@ -11,23 +12,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Sv_max_d (ν : M.Domain) : Prop :=
-  M.IsOrdinal ν ∧ ∀ α, M.IsOrdinal α → M.MemberSubset α ν
+set_predicate Sv_max_d / sv_max_m (ν) in M :=
+  ⟪Formula.satisfies_isOrdinal_iff(ν) ∧ (∀ α, Formula.satisfies_isOrdinal_iff(α) → α ⊆ ν)⟫
 
-def sv_max_m {d} (ν : Term d) : Formula 1 d := .conj (Formula.isOrdinal ν)
-  (.forallE (.imp (Formula.isOrdinal .newest) (Formula.subset .newest ν.weaken)))
-derive_free_closed sv_max_m
 
-theorem sv_max_sat_l {d} (ρ : Env M d) (ν : Term d) :
-    Formula.satisfies ρ (sv_max_m ν) ↔ Sv_max_d (ν.eval ρ) := by
-  simp only [sv_max_m, Sv_max_d, Formula.satisfies_conj_iff, Formula.satisfies_isOrdinal_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-def sv_last_m {d} (X : Term d) : Formula 1 d := .existsE
-  (.conj (sv_max_m .newest) (v_m FlatPairing.convention .newest X.weaken))
-derive_free_closed sv_last_m
+variable (K : FlatPairing.convention.Interpretation M) in
+set_predicate Sv_last_formula_d / sv_last_m (X) in M using K satisfies sv_last_formula_l :=
+  ⟪∃ x, sv_max_sat_l(x) ∧ v_sat_l(x, X)⟫
 
 /-- 任意秩层中一旦存在最大序数，层高就是它的后继；不预设后继形状。 -/
 theorem sv_max_successor_l (hZF : M.Models ZF) {μ Y : M.Domain}

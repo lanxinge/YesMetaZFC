@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.DenseMap
 import YesMetaZFC.Model.Forcing.Boolean.RegularSet
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 稠密映射沿实际集合图回拉正则开集 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -7,19 +8,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Rpull_d (P z F U V : M.Domain) : Prop := ∀ p,
-  M.mem p V ↔ M.mem p P ∧ p ≠ z ∧ ∃ x, Entry_d M p x F ∧ M.mem x U
+set_predicate Rpull_d / rpull_m (P z F U V) in M :=
+  ⟪∀ p, p ∈ V ↔ (p ∈ P ∧ (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) ∧ (∃ x, entry_sat_l(p, x, F) ∧ x ∈ U))⟫
 
-def rpull_m {n} (P z F U V : Term n) : Formula 1 n := set[n] ⟪∀ p,
-  p ∈ ⌜V⌝ₛ ↔ (p ∈ ⌜P⌝ₛ ∧ p ≠ ⌜z⌝ₛ ∧ (∃ x, ⌜entry_m⌝ₚ(p,x,⌜F⌝ₛ) ∧ x ∈ ⌜U⌝ₛ))⟫
-derive_free_closed rpull_m
-
-theorem rpull_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P z F U V : Term n) :
-    Formula.satisfies ρ (rpull_m P z F U V) ↔ Rpull_d (P.eval ρ) (z.eval ρ) (F.eval ρ) (U.eval ρ) (V.eval ρ) := by
-  simp only [rpull_m,Rpull_d,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hE,
-    Formula.satisfies_exists_iff,entry_sat_l M hE,Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZF : M.Models ZF)
 include hZF

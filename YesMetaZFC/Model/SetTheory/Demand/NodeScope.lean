@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.Descriptive.Coding.Prefix
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部有限指定坐标组的完整集合程序
 
@@ -16,9 +17,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private def td_build_m {d} (ω n F m G u : Term d) : Formula 1 d := set[d] ⟪
-  ⌜sfm_m (𝒞 := 𝒞)⌝ₚ(⌜ω⌝ₛ,⌜m⌝ₛ,⌜G⌝ₛ) ∧
-  ⌜Formula.isRestriction 𝒞⌝ₚ(⌜F⌝ₛ,⌜G⌝ₛ,⌜n⌝ₛ) ∧ ⌜n⌝ₛ ⊆ ⌜m⌝ₛ ∧ ⌜u⌝ₛ ∈ ⌜m⌝ₛ⟫
+private set_predicate Td_build_formula_d / td_build_m (ω n F m G u) in M using I satisfies td_build_read_l :=
+  ⟪sfm_sat_l(ω, m, G) ∧ Formula.satisfies_isRestriction_iff(F, G, n) ∧ n ⊆ m ∧ u ∈ m⟫
 
 @[simp] private theorem td_build_closed_l {d} (ω n F m G u : Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hF : F.freeSupport = [])
@@ -33,29 +33,16 @@ private theorem td_build_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n F m
     Formula.satisfies_isRestriction_iff I,Formula.satisfies_subset_iff,Formula.satisfies_mem_iff]
   exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨h.program,h.cut,h.span,h.root⟩⟩
 
-def Td_any_d (ω A b n m G u : M.Domain) : Prop := ∀ X R E f x,
-  M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I b x f →
-    (Ssat_d I X R E G m u f ↔ ∃ i, M.mem i n ∧ M.mem i A ∧ M.PairMember I i x f)
-
-def td_any_m {d} (ω A b n m G u : Term d) : Formula 1 d := set[d] ⟪∀ X R E f x,
-  ⌜Formula.isFunctionSpace 𝒞⌝ₚ(E,⌜ω⌝ₛ,X) → f ∈ E → ⌜Formula.orderedPairMem 𝒞⌝ₚ(⌜b⌝ₛ,x,f) →
-    (⌜ssat_m (𝒞 := 𝒞)⌝ₚ(X,R,E,⌜G⌝ₛ,⌜m⌝ₛ,⌜u⌝ₛ,f) ↔
-      (∃ i ∈ ⌜n⌝ₛ, i ∈ ⌜A⌝ₛ ∧ ⌜Formula.orderedPairMem 𝒞⌝ₚ(i,x,f)))⟫
+set_predicate Td_any_d / td_any_m (ω A b n m G u) in M using I :=
+  ⟪∀ X R E f x, Formula.satisfies_isFunctionSpace_iff(E, ω, X) → f ∈ E →
+    Formula.satisfies_orderedPairMem_iff(b, x, f) → (ssat_sat_l(X, R, E, G, m, u, f) ↔ (∃ i ∈ n, i ∈ A ∧
+    Formula.satisfies_orderedPairMem_iff(i, x, f)))⟫
 
 @[simp] theorem td_any_closed_l {d} (ω A b n m G u : Term d)
     (hw : ω.freeSupport = []) (hA : A.freeSupport = []) (hb : b.freeSupport = [])
     (hn : n.freeSupport = []) (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
     (td_any_m (𝒞 := 𝒞) ω A b n m G u).FreeClosed := by
   simp -implicitDefEqProofs [td_any_m,Formula.isFunctionSpace,Definitional.Formula.FreeClosed,hw,hA,hb,hn,hm,hG,hu]
-
-theorem td_any_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A b n m G u : Term d) :
-    Formula.satisfies ρ (td_any_m (𝒞 := 𝒞) ω A b n m G u) ↔
-      Td_any_d I (ω.eval ρ) (A.eval ρ) (b.eval ρ) (n.eval ρ) (m.eval ρ) (G.eval ρ) (u.eval ρ) := by
-  simp only [td_any_m,Td_any_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_isFunctionSpace_iff I hE,Formula.satisfies_mem_iff,Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_iff_iff,ssat_sat_l I hE,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-    Definitional.Term.eval_weaken]
-  rfl
 
 theorem td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀ : M.Domain}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) (base : Sfm_d I ω n₀ F₀) :
@@ -242,9 +229,12 @@ open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def Td_groups_d (I : kpair_convention_l.Interpretation M) (ω e l r a b : M.Domain) : Prop :=
-  (∀ p, M.mem p a ↔ ∃ i, M.mem i l ∧ i ≠ e ∧ ¬ Gm_even_d I ω i ∧ M.PairMember I i p r) ∧
-  (∀ p, M.mem p b ↔ ∃ i, M.mem i l ∧ i ≠ e ∧ Gm_even_d I ω i ∧ M.PairMember I i p r)
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Td_groups_d / td_groups_m (ω e q r a b) in M using I :=
+  ⟪(∀ p, p ∈ a ↔ ∃ i ∈ q, ¬ (Formula.satisfies_extensionalEq_iff_eq(i, e)) ∧ ¬ gm_even_sat_l(ω, i) ∧
+    Formula.satisfies_orderedPairMem_iff(i, p, r)) ∧ (∀ p, p ∈ b ↔
+    ∃ i ∈ q, ¬ (Formula.satisfies_extensionalEq_iff_eq(i, e)) ∧ gm_even_sat_l(ω, i) ∧
+    Formula.satisfies_orderedPairMem_iff(i, p, r))⟫
 
 theorem Td_groups_d.cover_l {I : kpair_convention_l.Interpretation M} {ω e l r a b : M.Domain}
     (h : Td_groups_d I ω e l r a b) :
@@ -259,12 +249,13 @@ theorem Td_groups_d.cover_l {I : kpair_convention_l.Interpretation M} {ω e l r 
       (fun even => Or.inr ((h.2 p).mpr ⟨i,hi,ne,even,ip⟩))
       (fun odd => Or.inl ((h.1 p).mpr ⟨i,hi,ne,odd,ip⟩))
 
-def Td_node_query_d (I : kpair_convention_l.Interpretation M) (ω e n l U D s k q : M.Domain) : Prop :=
-  M.mem q D ∧ ∀ c X R r δ T S, Smem_d I c X R → M.TransitiveSet X →
-    Tt_realized_d I ω c X R n r δ U D T → Rd_entry_d e S r →
-      (M.mem q T ↔ ∃ a b, M.mem a X ∧ M.mem b X ∧
-        (∀ p, (M.mem p a ∨ M.mem p b) ↔ ∃ i, M.mem i l ∧ i ≠ e ∧ M.PairMember I i p r) ∧
-        Tg_node_d I k S s a b ∧ Td_groups_d I ω e l r a b)
+variable (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP) in
+set_predicate Td_node_query_d / td_node_query0_m (ω e n l U D s k q) bound in M using hKP.1, I, hKP satisfies td_node_query0_formula_l :=
+  ⟪q ∈ D ∧ (∀ c X R r δ T S, smem_sat_l(c, X, R) → Formula.satisfies_isTransitive_iff(X) →
+    tt_realized_sat_l(ω, c, X, R, n, r, δ, U, D, T) → rd_entry0_sat_l(e, S, r) → (q ∈ T ↔ ∃ a b, a ∈ X ∧
+    b ∈ X ∧ (∀ p, (p ∈ a ∨ p ∈ b) ↔ ∃ i ∈ l, ¬ (Formula.satisfies_extensionalEq_iff_eq(i, e)) ∧
+    Formula.satisfies_orderedPairMem_iff(i, p, r)) ∧ tg_node_sat_l(k, S, s, a, b) ∧
+    td_groups_sat_l(ω, e, l, r, a, b)))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -376,37 +367,7 @@ open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def td_groups_m {d} (ω e q r a b : Term d) : Formula 1 d := set[d] ⟪
-  (∀ p, p ∈ ⌜a⌝ₛ ↔ ∃ i ∈ ⌜q⌝ₛ, ¬ (i = ⌜e⌝ₛ) ∧
-    ¬ ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,i) ∧
-      ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,p,⌜r⌝ₛ)) ∧
-  (∀ p, p ∈ ⌜b⌝ₛ ↔ ∃ i ∈ ⌜q⌝ₛ, ¬ (i = ⌜e⌝ₛ) ∧
-    ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,i) ∧
-      ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,p,⌜r⌝ₛ))⟫
 
-derive_free_closed td_groups_m
-
-theorem td_groups_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω e q r a b : Term d) :
-    Formula.satisfies ρ (td_groups_m ω e q r a b) ↔
-      Td_groups_d I (ω.eval ρ) (e.eval ρ) (q.eval ρ) (r.eval ρ) (a.eval ρ) (b.eval ρ) := by
-  simp only [td_groups_m,Td_groups_d,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,
-    Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hE,
-    gm_even_sat_l I hE,Formula.satisfies_orderedPairMem_iff I,Definitional.Term.eval_weaken]
-  rfl
-
-def td_node_query0_m : Formula 1 9 :=
-  let ω := Term.bound 0; let e := Term.bound 1; let n := Term.bound 2
-  let l := Term.bound 3; let U := Term.bound 4; let D := Term.bound 5
-  let s := Term.bound 6; let k := Term.bound 7; let q := Term.bound 8
-  set[9] ⟪⌜q⌝ₛ ∈ ⌜D⌝ₛ ∧
-  (∀ c X R r δ T S, ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c,X,R) → ⌜Formula.isTransitive⌝ₚ(X) →
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ,c,X,R,⌜n⌝ₛ,r,δ,⌜U⌝ₛ,⌜D⌝ₛ,T) → ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ,S,r) →
-    (⌜q⌝ₛ ∈ T ↔ ∃ a b, a ∈ X ∧ b ∈ X ∧
-      (∀ p, (p ∈ a ∨ p ∈ b) ↔ ∃ i ∈ ⌜l⌝ₛ, ¬ (i = ⌜e⌝ₛ) ∧
-        ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,p,r)) ∧
-      ⌜tg_node_m⌝ₚ(⌜k⌝ₛ,S,⌜s⌝ₛ,a,b) ∧ ⌜td_groups_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,⌜l⌝ₛ,r,a,b)))⟫
 theorem td_node_query0_closed_l : td_node_query0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_node_query0_m,Definitional.Formula.FreeClosed]
 
@@ -422,19 +383,12 @@ def td_node_query_m {d} (ω e n l U D s k q : Term d) : Formula 1 d :=
   exact Fin.cases hω (Fin.cases he (Fin.cases hn (Fin.cases hl (Fin.cases hU
     (Fin.cases hD (Fin.cases hs (Fin.cases hk (Fin.cases hq (fun i => Fin.elim0 i)))))))))
 
-/-- 完整语义逐项对应，既不删去分组，也不只检查某一实现。 -/
 theorem td_node_query_sat_l (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
     {d} (ρ : Env M d) (ω e n l U D s k q : Term d) :
     Formula.satisfies ρ (td_node_query_m ω e n l U D s k q) ↔ Td_node_query_d I
       (ω.eval ρ) (e.eval ρ) (n.eval ρ) (l.eval ρ) (U.eval ρ) (D.eval ρ) (s.eval ρ) (k.eval ρ) (q.eval ρ) := by
-  simp only [td_node_query_m,Formula.satisfies_bind,td_node_query0_m,Td_node_query_d,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,Formula.satisfies_disj_iff,
-    Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hKP.1,
-    Formula.satisfies_orderedPairMem_iff I,smem_sat_l I,Formula.satisfies_isTransitive_iff,
-    tt_realized_sat_l I hKP,rd_entry0_sat_l hKP.1,tg_node_sat_l I hKP.1,td_groups_sat_l I hKP.1,
-    Definitional.Term.eval_weaken]
-  rfl
+  rw [td_node_query_m, Formula.satisfies_bind]
+  exact td_node_query0_formula_l I hKP _
 
 end YesMetaZFC.SetTheory.Internal
 

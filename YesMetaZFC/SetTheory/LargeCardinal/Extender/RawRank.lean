@@ -21,9 +21,12 @@ open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Er_component_d (ω κ L Y S F k a c : M.Domain) : Prop := ∃ n D U d t G p C T,
-  M.mem n ω ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧ Rd_entry_d a U F ∧ Rd_entry_d D d k ∧
-    M.IsRestrictionOf I t k D ∧ Rc_family_d I Y S D d t G ∧ Rp_model_d I D Y U S c G p C T
+set_predicate Er_component_d / er_component_m (ω κ L Y S F k a c) in M using I :=
+  ⟪∃ m D U d t G p C T, m ∈ ω ∧ esp_fn(m, L, a) ∧ ep_component_space(κ, m, D) ∧
+    esp_entry(a, U, F) ∧ esp_entry(D, d, k) ∧
+    er_frame_restrict(t, k, D) ∧
+    er_frame_family(Y, S, D, d, t, G) ∧
+    ep_component_model(D, Y, U, S, c, G, p, C, T)⟫
 
 structure Er_system_d (ω κ L Y S F k J O Z A p T V : M.Domain) : Prop
     extends Eg_graph_d ω κ L Y J O Z A p T V where
@@ -31,22 +34,6 @@ structure Er_system_d (ω κ L Y S F k J O Z A p T V : M.Domain) : Prop
   diagram : Di_system_d J O A p T V
   representatives : ∀ u v a b B C, KPair_d M u a B → KPair_d M v b C → Rd_entry_d u v T →
     Ep_lift_d ω κ L Y a b B C
-
-
-def er_component_m {n} (ω κ L Y S F k a c : Term n) : Formula 1 n := set[n] ⟪
-  ∃ m D U d t G p C T, m ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(m, ⌜L⌝ₛ, ⌜a⌝ₛ) ∧ ⌜ep_space_m⌝ₚ(⌜κ⌝ₛ, m, D) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜a⌝ₛ, U, ⌜F⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(D, d, ⌜k⌝ₛ) ∧
-    ⌜Formula.isRestriction kpair_convention_l⌝ₚ(t, ⌜k⌝ₛ, D) ∧
-    ⌜rc_family_m⌝ₚ(⌜Y⌝ₛ, ⌜S⌝ₛ, D, d, t, G) ∧
-    ⌜rp_model_m (𝒞 := kpair_convention_l)⌝ₚ(D, ⌜Y⌝ₛ, U, ⌜S⌝ₛ, ⌜c⌝ₛ, G, p, C, T)⟫
-derive_free_closed er_component_m
-
-theorem er_component_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω κ L Y S F k a c : Term n) :
-    Formula.satisfies ρ (er_component_m ω κ L Y S F k a c) ↔
-      Er_component_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (Y.eval ρ) (S.eval ρ) (F.eval ρ) (k.eval ρ) (a.eval ρ) (c.eval ρ) := by
-  simp only [er_component_m, Er_component_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, ep_space_sat_l hE, rd_entry0_sat_l hE,
-    Formula.satisfies_isRestriction_iff I, rc_family_sat_l I hE, rp_model_sat_l I hE, Definitional.Term.eval_weaken]; rfl
 
 theorem Er_component_d.unique_l (hE : Extensional M) {ω κ L N Y S F k a c d Γ : M.Domain}
     (family : Em_source_d ω κ L N F) (fk : Fn0_d Γ Y k)
@@ -467,19 +454,9 @@ open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-def Er_value_d (κ Γ Y k r u E : M.Domain) : Prop := ∃ a f n D g,
-  KPair_d M u a f ∧ Ep_space_d κ n D ∧ Fn0_d D Γ f ∧ Cp0_d D Γ Y f k g ∧ Ep_repr_d r a g E
-
-def er_value_m {d} (κ Γ Y k r u E : Term d) : Formula 1 d := set[d] ⟪
-  ∃ a f n D g, ⌜kpair0_m⌝ₚ(⌜u⌝ₛ, a, f) ∧ ⌜ep_space_m⌝ₚ(⌜κ⌝ₛ, n, D) ∧
-    ⌜fn0_m⌝ₚ(D, ⌜Γ⌝ₛ, f) ∧ ⌜cp0_m⌝ₚ(D, ⌜Γ⌝ₛ, ⌜Y⌝ₛ, f, ⌜k⌝ₛ, g) ∧ ⌜ep_repr_m⌝ₚ(⌜r⌝ₛ, a, g, ⌜E⌝ₛ)⟫
-derive_free_closed er_value_m
-
-theorem er_value_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ Γ Y k r u E : Term d) :
-    Formula.satisfies ρ (er_value_m κ Γ Y k r u E) ↔
-      Er_value_d (κ.eval ρ) (Γ.eval ρ) (Y.eval ρ) (k.eval ρ) (r.eval ρ) (u.eval ρ) (E.eval ρ) := by
-  simp only [er_value_m, Er_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, ep_space_sat_l hE, fn0_sat_l hE, cp0_sat_l hE, ep_repr_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Er_value_d / er_value_m (κ Γ Y k r u E) in M :=
+  ⟪∃ a f n D g, eb_pair(u, a, f) ∧ ep_component_space(κ, n, D) ∧
+    esp_fn(D, Γ, f) ∧ esp_comp(D, Γ, Y, f, k, g) ∧ Ep_repr_d(r, a, g, E)⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

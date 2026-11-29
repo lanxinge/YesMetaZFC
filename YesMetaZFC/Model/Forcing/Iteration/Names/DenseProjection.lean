@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.FirstPreimage
 import YesMetaZFC.Model.Forcing.Reflection.Transitive
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 稠密集向前段的投影及内部见证
 
@@ -13,51 +14,16 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Prj_wit_d (M : SetTheory.Structure.{u}) (B R D V E r a s : M.Domain) : Prop :=
-  M.mem s D ∧ M.mem s E ∧ Entry_d M s r V ∧
-    ∀ b, M.mem b B → Entry_d M s b V → Entry_d M a b R
+set_predicate Prj_wit_d[M] / prj_wit_m (B R D V E r a s) in M :=
+  ⟪s ∈ D ∧ s ∈ E ∧ entry_sat_l(s, r, V) ∧ (∀ b ∈ B, entry_sat_l(s, b, V) → entry_sat_l(a, b, R))⟫
 
-def prj_wit_m {n} (B R D V E r a s : Term n) : Formula 1 n :=
-  .conj (.mem s D) (.conj (.mem s E) (.conj (entry_m s r V)
-    (Formula.forallMem B (.imp (entry_m s.weaken .newest V.weaken) (entry_m a.weaken .newest R.weaken)))))
-derive_free_closed prj_wit_m
 
-theorem prj_wit_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R D V E r a s : Term n) :
-    Formula.satisfies ρ (prj_wit_m B R D V E r a s) ↔
-      Prj_wit_d M (B.eval ρ) (R.eval ρ) (D.eval ρ) (V.eval ρ) (E.eval ρ) (r.eval ρ) (a.eval ρ) (s.eval ρ) := by
-  simp only [prj_wit_m, Prj_wit_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    entry_sat_l M hE, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Prj_case_d / prj_case_m (B R D V E r a) in M :=
+  ⟪¬ Formula.satisfies_extensionalEq_iff_eq(a, B) ∧
+    (¬ cmp_sat_l(D, V, D, a, r) ∨ ∃ s, prj_wit_sat_l(B, R, D, V, E, r, a, s))⟫
 
-def Prj_set_d (M : SetTheory.Structure.{u}) (B R D V E r Z : M.Domain) : Prop :=
-  M.MemberSubset Z B ∧ ∀ a, M.mem a B →
-    (M.mem a Z ↔ a ≠ B ∧ (¬ Cmp_d M D V D a r ∨ ∃ s, Prj_wit_d M B R D V E r a s))
-
-def prj_case_m {n} (B R D V E r a : Term n) : Formula 1 n :=
-  .conj (.neg (Formula.extensionalEq a B)) (.disj (.neg (cmp_m D V D a r))
-    (.existsE (prj_wit_m B.weaken R.weaken D.weaken V.weaken E.weaken r.weaken a.weaken .newest)))
-derive_free_closed prj_case_m
-
-def prj_set_m {n} (B R D V E r Z : Term n) : Formula 1 n := .conj (Formula.subset Z B)
-  (Formula.forallMem B (.iff (.mem .newest Z.weaken)
-    (prj_case_m B.weaken R.weaken D.weaken V.weaken E.weaken r.weaken .newest)))
-derive_free_closed prj_set_m
-
-theorem prj_case_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R D V E r a : Term n) :
-    Formula.satisfies ρ (prj_case_m B R D V E r a) ↔ a.eval ρ ≠ B.eval ρ ∧
-      (¬ Cmp_d M (D.eval ρ) (V.eval ρ) (D.eval ρ) (a.eval ρ) (r.eval ρ) ∨
-        ∃ s, Prj_wit_d M (B.eval ρ) (R.eval ρ) (D.eval ρ) (V.eval ρ) (E.eval ρ) (r.eval ρ) (a.eval ρ) s) := by
-  simp only [prj_case_m, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_disj_iff, cmp_sat_l M hE,
-    Formula.satisfies_exists_iff, prj_wit_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-
-theorem prj_set_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R D V E r Z : Term n) :
-    Formula.satisfies ρ (prj_set_m B R D V E r Z) ↔
-      Prj_set_d M (B.eval ρ) (R.eval ρ) (D.eval ρ) (V.eval ρ) (E.eval ρ) (r.eval ρ) (Z.eval ρ) := by
-  simp only [prj_set_m, Prj_set_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    prj_case_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+set_predicate Prj_set_d[M] / prj_set_m (B R D V E r Z) in M :=
+  ⟪Z ⊆ B ∧ ∀ a ∈ B, a ∈ Z ↔ Prj_case_d(B, R, D, V, E, r, a)⟫
 
 theorem prj_set_exists_l (hZF : M.Models ZF) (B R D V E r : M.Domain) : ∃ Z, Prj_set_d M B R D V E r Z := by
   let ρ₀ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push D

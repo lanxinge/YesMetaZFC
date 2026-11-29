@@ -561,7 +561,7 @@ theorem tg_control_normal_strategy_l
     let ν : Env N 19 := ⟨fun i =>
       [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,D,σ,H].get i,fun _ => p.ω⟩
     have facts := control
-    simp only [tg_control0_m,Formula.satisfies_conj_iff] at facts
+    simp only [tg_control0_m, tg_control_fields_m,Formula.satisfies_conj_iff] at facts
     have rules : Tg_rules_d native p A F L D :=
       (tg_rules_sat_l native ν (tg_control_params_d Term.bound) (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp facts.2.2.1
     obtain ⟨_,z,numbers⟩ := tg_numbers_mem_l hZF hΩ certificate source trans p.ω rules.omega

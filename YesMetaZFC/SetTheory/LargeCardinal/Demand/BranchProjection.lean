@@ -257,7 +257,7 @@ variable {M : Structure.{u}}
 
 theorem td_round_alphabet_l (ext : Extensional M) (ρ : Env M 62)
     (valid : Formula.satisfies ρ td_round0_m) : Td_alphabet_d (ρ.bound 22) (ρ.bound 47) (ρ.bound 48) := by
-  have seed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp valid).1
+  have seed := ((td_round0_sat_l ρ).mp valid).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,alphabet,_⟩ := seed
   exact (td_alphabet_sat_l ext (ρ.reindex (fun i => ⟨19+i.val,by omega⟩)) (.bound 3) (.bound 28) (.bound 29)).mp alphabet
@@ -501,7 +501,7 @@ theorem Td_run_d.archive_tree_space_l (run : Td_run_d hZF g X K r a f H) (u : Td
   let ρ : Env A 62 := ⟨fun i => ⟨row.v i,saved.round.1 i⟩,fun _ => ⟨row.v 0,saved.round.1 0⟩⟩
   have round : Formula.satisfies ρ td_round0_m :=
     (rr_truth_native_l I saved.model.2.1 td_round0_m td_round0_closed_l ρ.bound).mp saved.round
-  have seed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have seed := ((td_round0_sat_l _).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   obtain ⟨hw,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,tree,_⟩ := seed
   have omega := (Formula.satisfies_isOmega_iff ..).mp hw
@@ -567,7 +567,7 @@ theorem Td_run_d.branch_value_read_l (run : Td_run_d hZF g X K r a f H) (u : Td_
   obtain ⟨w,t,k,ht,pack,hk,hx⟩ := hx
   have eq := (fn0_function_l (ZF.modelsKP hZF) rows.sequence).1.2 i t s ht hs
   subst t
-  have eq := rt_tuple_inj_l pack code
+  have eq : w = row.values_d := rt_tuple_inj_l pack code
   subst w
   have eq := cone.function.2 row.i k j hk leg
   subst k
@@ -711,7 +711,7 @@ theorem Td_run_d.wf_aux_limit_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     obtain ⟨w₀,s,k,js,pack,jk,image⟩ := trace
     obtain ⟨_,_,n,entry',_⟩ := rows.records j s js
     obtain ⟨row,code'⟩ := run.archive_decode_l hZF u entry'
-    have eq := rt_tuple_inj_l pack code'
+    have eq : w₀ = row.values_d := rt_tuple_inj_l pack code'
     subst w₀
     obtain ⟨_,_,_,member',_,_,_⟩ := run.branch_read_l hZF u rows row js code'
     obtain ⟨k',w,leg',iw⟩ := run.archive_images_l hZF u cone.toIt_embedding_d row entry' code' member'
@@ -904,8 +904,8 @@ theorem Td_state_d.archive_real_l {g : Fin 10 → M.Domain} {v : Fin 66 → M.Do
   let ξ : Env N 4 := ⟨fun i => [ρ.bound 4,ρ.bound 2,ρ.bound 20,sn].get i,ρ.free⟩
   obtain ⟨b,succ,events⟩ := (td_play_native_l I state.model.2.1 hN ξ).mp play
   have control := (td_issued_sat_l (kp_pair_l hN) hN.1 ρ).mp issued |>.control
-  simp only [td_control0_m,Formula.satisfies_conj_iff] at control
-  have rules := (td_rules_sat_l native ..).mp control.2.2.1
+  simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
+  have rules := (td_rules_sat_l native _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
   have eq : b = ρ.bound 3 := succ.eq hN.1 rules.two
   have event : Tg_event_d (kp_pair_l hN) (ρ.bound 4) ni (ρ.bound 3) (ρ.bound 20) xi :=
     eq ▸ events ni xi ((rf_val_native_l I state.model.2.1 hN.1 ni xi sn).mp val)
@@ -1024,7 +1024,7 @@ theorem Td_run_d.wf_projection_l (run : Td_run_d hZF g X K r a f H) (u : Td_unio
     obtain ⟨v₁,s,l₁,is,cs,leg₁,image⟩ := trace
     obtain ⟨_,_,m₁,entry₁,_⟩ := rows.records i s is
     obtain ⟨row,code₁⟩ := run.archive_decode_l hZF u entry₁
-    have eq := rt_tuple_inj_l cs code₁
+    have eq : v₁ = row.values_d := rt_tuple_inj_l cs code₁
     subst v₁
     obtain ⟨_,_,_,member₁,_,_,_⟩ := run.branch_read_l hZF u rows row is code₁
     obtain ⟨l₂,w,leg₂,iw⟩ := run.archive_images_l hZF u cone.toIt_embedding_d row entry₁ code₁ member₁

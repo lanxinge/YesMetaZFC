@@ -49,6 +49,21 @@ theorem rw_rel_exists_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ 
   rw [hs p, rw_slice_sat_l hKP.1]
   exact ⟨And.right, fun h => ⟨h.elim (fun x hx => hx.2.elim (fun y hy => (hp p).mpr ⟨x, hx.1, y, hy.1, hy.2.1⟩)), h⟩⟩
 
+/-- 给定分离模式，在一个实际乘积上形成任意闭二元模式的关系图。 -/
+theorem rw_rel_sep_l (K : M.Models KP) (sep : Sep_schema_d M) {n} (φ : BinarySchema n) (ρ : Env M n) (X : M.Domain) :
+    ∃ S, Rw_rel_d (φ.denote ρ) X S := by
+  let ψ : UnarySchema (n+1) := {
+    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+      (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
+        (binary_pred_m φ (fun i => .bound ⟨i.val+4,by omega⟩) (.bound 1) .newest))) }
+  have sat p : ψ.denote (ρ.push X) p ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y X ∧ KPair_d M p x y ∧ φ.denote ρ x y := by
+    simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l K.1,binary_pred_sat_l]
+    rfl
+  obtain ⟨P,prod⟩ := KP.kprod_exists_l K X X
+  obtain ⟨S,read⟩ := sep ψ (ρ.push X) P
+  exact ⟨S,fun p => (read p).trans ((and_congr_right fun _ => sat p).trans
+    ⟨And.right,fun ⟨x,hx,y,hy,tag,xy⟩ => ⟨(prod p).mpr ⟨x,hx,y,hy,tag⟩,x,hx,y,hy,tag,xy⟩⟩)⟩
+
 theorem Rw_rel_d.entry_l (hKP : M.Models KP) {r : M.Domain → M.Domain → Prop} {X S x y : M.Domain} (hs : Rw_rel_d r X S) :
     Rd_entry_d x y S ↔ M.mem x X ∧ M.mem y X ∧ r x y := by
   constructor

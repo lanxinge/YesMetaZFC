@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Countable
 import YesMetaZFC.Model.Forcing.Reflection.Transitive
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # H(χ) 内关系图反向与初等闭包
 
@@ -31,21 +32,9 @@ theorem selem_kpair_coords_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
   obtain ⟨ha, hb⟩ := kpair_injective_l M ((hφ _ _).mp hab') hab
   exact ⟨ha ▸ a'.property, hb ▸ b'.property⟩
 
-def Inv_graph_d (M : SetTheory.Structure.{u}) (D F : M.Domain) : Prop :=
-  (∀ v, M.mem v F → ∃ a b, KPair_d M v a b) ∧ ∀ a b, Entry_d M a b F ↔ Entry_d M b a D
+set_predicate Inv_graph_d[M] / inv_graph_m (D F) in M :=
+  ⟪(∀ v ∈ F, ∃ a b, kpair_sat_l(v, a, b)) ∧ (∀ a b, entry_sat_l(a, b, F) ↔ entry_sat_l(b, a, D))⟫
 
-def inv_graph_m {n} (D F : Term n) : Formula 1 n := .conj (Formula.isRelation kpair_convention_l F)
-  (.forallE (.forallE (.iff (entry_m (.bound 1) .newest F.weaken.weaken)
-    (entry_m .newest (.bound 1) D.weaken.weaken))))
-derive_free_closed inv_graph_m
-
-theorem inv_graph_sat_l (hE : Extensional M) {n} (ρ : Env M n) (D F : Term n) :
-    Formula.satisfies ρ (inv_graph_m D F) ↔ Inv_graph_d M (D.eval ρ) (F.eval ρ) := by
-  simp only [inv_graph_m, Inv_graph_d, Formula.isRelation, Formula.satisfies_conj_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, kpair_convention_l,
-    kpair_sat_l M hE, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, entry_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem smem_inv_graph_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     {c H T} (hM : Smdl_d I c H T)

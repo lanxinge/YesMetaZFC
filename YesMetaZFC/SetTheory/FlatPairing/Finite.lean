@@ -59,8 +59,8 @@ theorem Fs_trace_d.prefix_l (hZF : M.Models ZF) {ω X f g H G n p q : M.Domain} 
         exact I.unique cp (ab.symm ▸ xy.symm ▸ cq)
   exact all n hn p q hp hq
 
-def Fs_code_d (ω X f n p : M.Domain) : Prop :=
-  ∃ H, Fs_trace_d I ω X f H ∧ M.PairMember I n p H
+set_predicate Fs_code_d / fs_code_m (ω X f n p) in M using I :=
+  ⟪∃ H, Fs_trace_d(ω, X, f, H) ∧ Formula.satisfies_orderedPairMem_iff(n, p, H)⟫
 
 /-- 扩大对象域保持同一条编码轨道，编码本身不改变。 -/
 theorem Fs_code_d.mono_l {ω A B f n p : M.Domain} (h : Fs_code_d I ω A f n p)
@@ -68,17 +68,6 @@ theorem Fs_code_d.mono_l {ω A B f n p : M.Domain} (h : Fs_code_d I ω A f n p)
   obtain ⟨H, trace, hp⟩ := h
   exact ⟨H, ⟨⟨trace.1.1, trace.1.2.1, fun i hi =>
     (trace.1.2.2 i hi).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩, trace.2⟩, hp⟩
-
-def fs_code_m {d} (ω X f n p : Term d) : Formula 1 d := .existsE (.conj
-  (fs_trace_m (𝒞 := 𝒞) ω.weaken X.weaken f.weaken .newest)
-  (Formula.orderedPairMem 𝒞 n.weaken p.weaken .newest))
-derive_free_closed fs_code_m
-
-theorem fs_code_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X f n p : Term d) :
-    Formula.satisfies ρ (fs_code_m (𝒞 := 𝒞) ω X f n p) ↔
-      Fs_code_d I (ω.eval ρ) (X.eval ρ) (f.eval ρ) (n.eval ρ) (p.eval ρ) := by
-  simp only [fs_code_m, Fs_code_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fs_trace_sat_l I hE, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
 
 theorem Fs_code_d.prefix_l (hZF : M.Models ZF) {ω X f g n p q : M.Domain} (hω : M.IsOmega ω)
     (hf : M.IsSetFunctionFromTo I f ω X) (hg : M.IsSetFunctionFromTo I g ω X)

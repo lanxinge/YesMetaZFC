@@ -9,45 +9,37 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
 
-def td_enum_m {d} (Ω X R U E : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜Ω⌝ₛ,⌜X⌝ₛ,⌜E⌝ₛ) ∧
-  (∀ n x, ⌜rd_entry0_m⌝ₚ(n,x,⌜E⌝ₛ) → ⌜rd_entry0_m⌝ₚ(x,⌜U⌝ₛ,⌜R⌝ₛ)) ∧
-  (∀ x, x ∈ ⌜X⌝ₛ → ⌜rd_entry0_m⌝ₚ(x,⌜U⌝ₛ,⌜R⌝ₛ) →
-    ∃ n, n ∈ ⌜Ω⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(n,x,⌜E⌝ₛ))⟫
-derive_free_closed td_enum_m
+set_predicate Td_enum_native_d / td_enum_m (Ω X R U E) in M satisfies td_enum_read_l :=
+  ⟪Fn0_d(Ω, X, E) ∧
+    (∀ n x, esp_entry(n, x, E) → esp_entry(x, U, R)) ∧
+    (∀ x, x ∈ X → esp_entry(x, U, R) →
+    ∃ n, n ∈ Ω ∧ esp_entry(n, x, E))⟫
 
 theorem td_enum_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Ω X R U E : Term d) :
     Formula.satisfies ρ (td_enum_m Ω X R U E) ↔
       Td_enum_d (Ω.eval ρ) (X.eval ρ) (R.eval ρ) (U.eval ρ) (E.eval ρ) := by
-  simp only [td_enum_m,Formula.satisfies_conj_iff,fn0_sat_l hE,Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff,rd_entry0_sat_l hE,Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff,Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [td_enum_read_l, Td_enum_native_d]
   exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.function,h.letters,h.onto⟩⟩
 
-def td_depth_m {n} (Ω X R U d F : Term n) : Formula 1 n := set[n] ⟪⌜d⌝ₛ ∈ ⌜Ω⌝ₛ ∧
-  (∃ D, ⌜Formula.isCartesianProduct kpair_convention_l⌝ₚ(D,⌜d⌝ₛ,⌜Ω⌝ₛ) ∧ ⌜fn0_m⌝ₚ(D,⌜X⌝ₛ,⌜F⌝ₛ)) ∧
-  (∀ p x, ⌜rd_entry0_m⌝ₚ(p,x,⌜F⌝ₛ) → ⌜rd_entry0_m⌝ₚ(x,⌜U⌝ₛ,⌜R⌝ₛ))⟫
-derive_free_closed td_depth_m
+set_predicate Td_depth_native_d / td_depth_m (Ω X R U d F) in M using I satisfies td_depth_read_l :=
+  ⟪d ∈ Ω ∧
+    (∃ D, Formula.satisfies_isCartesianProduct_iff(D, d, Ω) ∧ Fn0_d(D, X, F)) ∧
+    (∀ p x, esp_entry(p, x, F) → esp_entry(x, U, R))⟫
 
 theorem td_depth_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω X R U d F : Term n) :
     Formula.satisfies ρ (td_depth_m Ω X R U d F) ↔
       Td_depth_d I (Ω.eval ρ) (X.eval ρ) (R.eval ρ) (U.eval ρ) (d.eval ρ) (F.eval ρ) := by
-  simp only [td_depth_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff,Formula.satisfies_isCartesianProduct_iff I,fn0_sat_l hE,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l hE,Definitional.Term.eval_weaken]
+  rw [td_depth_read_l I hE]
   exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.natural,h.table,h.letters⟩⟩
 
-def td_pick_m {n} (Ω d F z : Term n) : Formula 1 n := set[n] ⟪∀ m i e p,
-  ⌜KP.succ0_m⌝ₚ(⌜d⌝ₛ,m) → i ∈ ⌜Ω⌝ₛ → e ∈ ⌜Ω⌝ₛ →
-    ⌜oc_pair_m (𝒞 := kpair_convention_l)⌝ₚ(i,e,m) → ⌜kpair0_m⌝ₚ(p,i,e) → ⌜rd_entry0_m⌝ₚ(p,⌜z⌝ₛ,⌜F⌝ₛ)⟫
-derive_free_closed td_pick_m
+set_predicate Td_pick_native_d / td_pick_m (Ω d F z) in M using I satisfies td_pick_read_l :=
+  ⟪∀ m i e p,
+    KP.succ0_sat_l(d, m) → i ∈ Ω → e ∈ Ω →
+    scc_ord_pair(i, e, m) → eb_pair(p, i, e) → esp_entry(p, z, F)⟫
 
 theorem td_pick_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω d F z : Term n) :
     Formula.satisfies ρ (td_pick_m Ω d F z) ↔ Td_pick_d I (Ω.eval ρ) (d.eval ρ) (F.eval ρ) (z.eval ρ) := by
-  simp only [td_pick_m,Td_pick_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    KP.succ0_sat_l hE,Formula.satisfies_mem_iff,oc_pair_sat_l I hE,kpair0_sat_l hE,
-    rd_entry0_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
+  exact td_pick_read_l I hE ρ Ω d F z
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -102,82 +94,64 @@ theorem td_code_raw_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : En
   exact iff_of_eq (congrArg (Rr_truth_d I (X.eval ρ) (R.eval ρ) (td_code_m (.bound 0) (.bound 1))) eq)
 
 -- 固定项：Ω,c₀,X₀,Ar,Sr,D₀。
-def td_archive_source_m {d} (g : Fin 6 → Term d) (v : Fin 73 → Term d) : Formula 1 d :=
-  let s := Td_archive_row_d.from_values_d v
-  .conj (smdl_m (𝒞 := kpair_convention_l) s.c s.X s.R)
-    (.conj (smap_m (𝒞 := kpair_convention_l) (g 0) (g 1) s.c (g 2) s.X s.p)
-      (.conj (rr_truth_m (𝒞 := kpair_convention_l) td_round0_m s.X s.R s.v)
-        (set[d] ⟪⌜rr_layer_m⌝ₚ(⌜g 0⌝ₛ,⌜s.X⌝ₛ,⌜s.R⌝ₛ,⌜s.v 19⌝ₛ,⌜s.z⌝ₛ) ∧
-          ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜s.v 0⌝ₛ,⌜s.L⌝ₛ,⌜s.R⌝ₛ) ∧
-          (∀ x, x ∈ ⌜s.X⌝ₛ → ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x,⌜s.U⌝ₛ,⌜s.R⌝ₛ) →
-            ⌜rf_small_m (𝒞 := kpair_convention_l)⌝ₚ(⌜s.X⌝ₛ,⌜s.R⌝ₛ,x)) ∧
-          ⌜tg_raw_cofinal_m⌝ₚ(⌜s.v 19⌝ₛ,⌜s.X⌝ₛ,⌜s.R⌝ₛ,⌜s.L⌝ₛ) ∧
-          ⌜td_depth_m⌝ₚ(⌜g 0⌝ₛ,⌜s.X⌝ₛ,⌜s.R⌝ₛ,⌜s.v 47⌝ₛ,⌜s.depth⌝ₛ,⌜s.ancestors⌝ₛ) ∧
-          ⌜td_enum_m⌝ₚ(⌜g 0⌝ₛ,⌜s.X⌝ₛ,⌜s.R⌝ₛ,⌜s.v 47⌝ₛ,⌜s.enumeration⌝ₛ) ∧
-          ⌜td_pick_m⌝ₚ(⌜g 0⌝ₛ,⌜s.depth⌝ₛ,⌜s.ancestors⌝ₛ,⌜s.v 49⌝ₛ) ∧
-          (∀ a x, a ∈ ⌜g 5⌝ₛ → ⌜rd_entry0_m⌝ₚ(a,x,⌜s.p⌝ₛ) → ⌜rd_entry0_m⌝ₚ(x,⌜s.v 1⌝ₛ,⌜s.R⌝ₛ)) ∧
-          ⌜rd_entry0_m⌝ₚ(⌜g 3⌝ₛ,⌜s.v 50⌝ₛ,⌜s.p⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜g 4⌝ₛ,⌜s.v 22⌝ₛ,⌜s.p⌝ₛ) ∧
-          ⌜pc_count_m⌝ₚ(⌜g 0⌝ₛ,⌜s.X⌝ₛ,⌜s.R⌝ₛ,⌜s.v 21⌝ₛ) ∧
-          ⌜rd_entry0_m⌝ₚ(⌜s.L⌝ₛ,⌜s.v 21⌝ₛ,⌜s.R⌝ₛ) ∧
-          ⌜td_code_raw_m⌝ₚ(⌜s.X⌝ₛ,⌜s.R⌝ₛ,⌜s.v 22⌝ₛ,⌜s.v 21⌝ₛ)⟫)))
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Td_archive_source_native_d / td_archive_source_m (g:6 v:73) in M using I, td_round0_m, td_round0_closed_l satisfies td_archive_source_read_l :=
+  ⟪smdl_sat_l(v[63] , v[64] , v[65]) ∧ smap_sat_l(g[0] , g[1] , v[63] , g[2] , v[64] , v[66]) ∧
+    rr_truth_sat_l(v[64] , v[65] , selectₛ(v, fun (i : Fin 62) => i.castAdd 11)) ∧
+    rr_layer_sat_l(g[0] , v[64] , v[65] , v[19] , v[69]) ∧ esp_pair(v[0] , v[67] , v[65]) ∧
+    (∀ x, x ∈ v[64] → esp_pair(x, v[68] , v[65]) → rf_small_sat_l(v[64] , v[65] , x)) ∧
+    tg_raw_cofinal_sat_l(v[19] , v[64] , v[65] , v[67]) ∧
+    td_depth_sat_l(g[0] , v[64] , v[65] , v[47] , v[70] , v[71]) ∧ td_enum_sat_l(g[0] , v[64] , v[65] , v[47] , v[72]) ∧
+    td_pick_sat_l(g[0] , v[70] , v[71] , v[49]) ∧
+    (∀ a x, a ∈ g[5] → esp_entry(a, x, v[66]) → esp_entry(x, v[1] , v[65])) ∧
+    esp_entry(g[3] , v[50] , v[66]) ∧ esp_entry(g[4] , v[22] , v[66]) ∧ pc_count_sat_l(g[0] , v[64] , v[65] , v[21]) ∧
+    esp_entry(v[67] , v[21] , v[65]) ∧ td_code_raw_sat_l(v[64] , v[65] , v[22] , v[21])⟫
+
+end
 
 @[simp] theorem td_archive_source_closed_l {d} (g : Fin 6 → Term d) (v : Fin 73 → Term d)
     (hg : ∀ i, (g i).freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) :
     (td_archive_source_m g v).FreeClosed := by
-  simp -implicitDefEqProofs [td_archive_source_m,Td_archive_row_d.from_values_d,
-    Definitional.Formula.FreeClosed,hg,hv]
-  exact rr_truth_closed_l td_round0_m td_round0_closed_l _ _ _ (hv 64) (hv 65) (fun i => hv (i.castAdd 11))
+  simp -implicitDefEqProofs [hg, hv]
 
 theorem td_archive_source_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (g : Fin 6 → Term d) (v : Fin 73 → Term d) :
     Formula.satisfies ρ (td_archive_source_m g v) ↔
       Td_archive_source_d I ((g 0).eval ρ) ((g 1).eval ρ) ((g 2).eval ρ) ((g 3).eval ρ)
         ((g 4).eval ρ) ((g 5).eval ρ) (Td_archive_row_d.from_values_d (fun i => (v i).eval ρ)) := by
-  simp only [td_archive_source_m,Td_archive_row_d.from_values_d,Formula.satisfies_conj_iff,
-    smdl_sat_l I,smap_sat_l I hE,rr_truth_sat_l I _ td_round0_m td_round0_closed_l,
-    rr_layer_sat_l I hE,rd_entry0_sat_l hE,Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff,rf_small_sat_l I,tg_raw_cofinal_sat_l I hE,td_depth_sat_l I hE,
-    td_enum_sat_l hE,td_pick_sat_l I hE,pc_count_sat_l I hE,td_code_raw_sat_l I,Definitional.Term.eval_weaken]
+  rw [td_archive_source_read_l I hE]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p⟩ => ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p⟩,
     fun h => ⟨h.model,h.origin,h.round,h.numbers,h.below,h.small,h.cofinal,h.depth,h.enumeration,
       h.chosen,h.root_low,h.letters_root,h.tree_root,h.power_count,h.support_below,h.alphabet_code⟩⟩
 
-def td_archive_view_m {d} (v : Fin 62 → Term d) (g N R c e a z h m : Term d) : Formula 1 d :=
-  set[d] ⟪∃ n k τ w, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜m⌝ₛ,n,⌜z⌝ₛ) ∧
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜v 25⌝ₛ,k,⌜g⌝ₛ) ∧
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜v 0⌝ₛ,τ,⌜g⌝ₛ) ∧
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜v 4⌝ₛ,w,⌜g⌝ₛ) ∧
-    ⌜fun N R c e a n h k τ w => rr_truth_m (𝒞 := kpair_convention_l) td_trace0_m N R
-      (fun i => [c,e,a,n,h,k,τ,w].get i)⌝ₚ(⌜N⌝ₛ,⌜R⌝ₛ,⌜c⌝ₛ,⌜e⌝ₛ,⌜a⌝ₛ,n,⌜h⌝ₛ,k,τ,w) ∧
-    (∃ s, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜v 44⌝ₛ,s,⌜g⌝ₛ) ∧
-      ⌜td_play_at_m⌝ₚ(⌜N⌝ₛ,⌜R⌝ₛ,⌜c⌝ₛ,⌜a⌝ₛ,⌜h⌝ₛ,s))⟫
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+attribute [local simp] td_trace0_closed_l
+
+set_predicate Td_archive_view_native_d / td_archive_view_m (v:62 g N R c e a z h m) in M
+    using I, td_trace0_m, td_trace0_closed_l satisfies td_archive_view_read_l :=
+  ⟪∃ n k τ w, esp_pair(m, n, z) ∧ esp_pair(v[25] , k, g) ∧ esp_pair(v[0] , τ, g) ∧ esp_pair(v[4] , w, g) ∧
+    rr_truth_sat_l(N, R, rowₛ[c,e,a,n,h,k,τ,w]) ∧
+    (∃ s, esp_pair(v[44] , s, g) ∧ td_play_at_sat_l(N, R, c, a, h, s))⟫
+
+end
 
 @[simp] theorem td_archive_view_closed_l {d} (v : Fin 62 → Term d) (g N R c e a z h m : Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hg : g.freeSupport = []) (hN : N.freeSupport = [])
     (hR : R.freeSupport = []) (hc : c.freeSupport = []) (he : e.freeSupport = [])
     (ha : a.freeSupport = []) (hz : z.freeSupport = []) (hh : h.freeSupport = []) (hm : m.freeSupport = []) :
     (td_archive_view_m v g N R c e a z h m).FreeClosed := by
-  simp -implicitDefEqProofs [td_archive_view_m,Definitional.Formula.FreeClosed,hv,hg,hz,hm]
-  constructor
-  · apply rr_truth_closed_l td_trace0_m td_trace0_closed_l <;>
-      simp [hN,hR,hc,he,ha,hh,Fin.forall_fin_succ]
-  · apply td_play_at_closed_l <;> simp -implicitDefEqProofs [hN,hR,hc,ha,hh]
+  simp -implicitDefEqProofs [hv, hg, hN, hR, hc, he, ha, hz, hh, hm]
 
-private theorem td_eval_eight_l {d} (ρ : Env M d) (a b c e f g h k : Term d) :
-    (fun i : Fin 8 => ([a,b,c,e,f,g,h,k].get i : Term d).eval ρ) =
-      (fun i => [a.eval ρ,b.eval ρ,c.eval ρ,e.eval ρ,f.eval ρ,g.eval ρ,h.eval ρ,k.eval ρ].get i) :=
-  funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))
 theorem td_archive_view_sat_l (I : kpair_convention_l.Interpretation M)
     {d} (ρ : Env M d) (v : Fin 62 → Term d) (g N R c e a z h m : Term d) :
     Formula.satisfies ρ (td_archive_view_m v g N R c e a z h m) ↔
       Td_archive_view_d I (fun i => (v i).eval ρ) (g.eval ρ) (N.eval ρ) (R.eval ρ) (c.eval ρ)
         (e.eval ρ) (a.eval ρ) (z.eval ρ) (h.eval ρ) (m.eval ρ) := by
-  simp only [td_archive_view_m,Td_archive_view_d,Td_trace_at_d,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,Formula.satisfies_orderedPairMem_iff I,
-    rr_truth_sat_l I _ td_trace0_m td_trace0_closed_l,td_play_at_sat_l I,
-    td_eval_eight_l,Definitional.Term.eval_weaken]
+  simp only [td_archive_view_read_l I, Td_archive_view_native_d, Td_archive_view_d, Td_trace_at_d]
   apply exists_congr
   intro n
   apply exists_congr
@@ -195,17 +169,7 @@ theorem td_archive_view_sat_l (I : kpair_convention_l.Interpretation M)
   apply and_congr_right
   intro _
   apply and_congr ?_ Iff.rfl
-  apply iff_of_eq
-  congr 1
-  funext i
-  match i with
-  | ⟨0,_⟩ => simp only [List.get_eq_getElem,List.getElem_cons_zero,Definitional.Term.eval_weaken]
-  | ⟨1,_⟩ => simp only [List.get_eq_getElem,List.getElem_cons_zero,List.getElem_cons_succ,Definitional.Term.eval_weaken]
-  | ⟨2,_⟩ => simp only [List.get_eq_getElem,List.getElem_cons_zero,List.getElem_cons_succ,Definitional.Term.eval_weaken]
-  | ⟨3,_⟩ => rfl
-  | ⟨4,_⟩ => simp only [List.get_eq_getElem,List.getElem_cons_zero,List.getElem_cons_succ,Definitional.Term.eval_weaken]
-  | ⟨5,_⟩ => rfl
-  | ⟨6,_⟩ => rfl
-  | ⟨7,_⟩ => rfl
+  apply iff_of_eq; congr 1
+  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))
 
 end YesMetaZFC.SetTheory.LargeCardinal

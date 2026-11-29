@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Natural
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 模型内部的成员归纳
 
@@ -15,28 +16,15 @@ variable (M : Structure.{u})
 def Mem_ind_d : Prop := ∀ {n} (φ : UnarySchema n) (ρ : Env M n),
   (∀ x, (∀ y, M.mem y x → φ.denote ρ y) → φ.denote ρ x) → ∀ x, φ.denote ρ x
 
-private def hull_step_m (C : OrderedPairConvention) {n} (x F v : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest v.weaken) (.disj (Formula.extensionalEq .newest x.weaken)
-    (.existsE (.existsE (.existsE (.conj
-      (Formula.orderedPairMem C (.bound 2) (.bound 1) F.weaken.weaken.weaken.weaken)
-      (.conj (.mem .newest (.bound 1)) (.mem (.bound 3) .newest))))))))
+section
+variable {C : OrderedPairConvention} (I : C.Interpretation M)
 
-derive_free_closed hull_step_m
+private set_predicate Hull_step_d / hull_step_m[C] (x F v) in M using I :=
+  ⟪∀ z, z ∈ v ↔
+    Formula.satisfies_extensionalEq_iff_eq(z, x) ∨ ∃ i t y, Formula.satisfies_orderedPairMem_iff(i, t, F) ∧
+    y ∈ t ∧ z ∈ y⟫
 
-private def Hull_step_d {C : OrderedPairConvention} (I : C.Interpretation M)
-    (x F v : M.Domain) : Prop :=
-  ∀ z, M.mem z v ↔ z = x ∨ ∃ i t y, M.PairMember I i t F ∧ M.mem y t ∧ M.mem z y
-
-private theorem hull_step_sat_l {C : OrderedPairConvention} (I : C.Interpretation M)
-    (hE : Extensional M) {n} (ρ : Env M n) (x F v : Term n) :
-    Formula.satisfies ρ (hull_step_m C x F v) ↔ Hull_step_d M I (x.eval ρ) (F.eval ρ) (v.eval ρ) := by
-  simp only [hull_step_m, Hull_step_d, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_orderedPairMem_iff I,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
-    Term.eval_bound_three_push]
+end
 
 /-- 传递包络由内部递归序列实际构造，允许模型内部有非标准自然数。 -/
 theorem ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}

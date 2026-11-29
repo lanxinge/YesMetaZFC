@@ -8,6 +8,7 @@ import YesMetaZFC.SetTheory.Collapse.RelationSequence
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.EmbeddingCountable
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Source.FinitePartial
+import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
 
 /-! # 迭代树上的实际模型图与嵌入图
 
@@ -19,29 +20,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def It_map_d (G i j f : M.Domain) : Prop := ∃ r, KPair_d M r i j ∧ Rd_entry_d r f G
-def it_map_m {d} (G i j f : Term d) : Formula 1 d := .existsE
-  (.conj (kpair_m .newest i.weaken j.weaken) (rd_entry_m .newest f.weaken G.weaken))
-derive_free_closed it_map_m
+set_predicate It_map_d / it_map_m (G i j f) in M :=
+  ⟪∃ r, jf_pair(r, i, j) ∧ jf_entry(r, f, G)⟫
 
-theorem it_map_sat_l (hE : Extensional M) {d} (ρ : Env M d) (G i j f : Term d) :
-    Formula.satisfies ρ (it_map_m G i j f) ↔ It_map_d (G.eval ρ) (i.eval ρ) (j.eval ρ) (f.eval ρ) := by
-  simp only [it_map_m, It_map_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
-
-def It_comp_d (f g h : M.Domain) : Prop := (∀ p, M.mem p h → ∃ x y, KPair_d M p x y) ∧
-  ∀ x z, Rd_entry_d x z h ↔ ∃ y, Rd_entry_d x y f ∧ Rd_entry_d y z g
-def it_comp_m {d} (f g h : Term d) : Formula 1 d := .conj
-  (Formula.isRelation kpair_convention_l h) (Formula.isComposition kpair_convention_l h g f)
-derive_free_closed it_comp_m
-
-theorem it_comp_sat_l (hE : Extensional M) {d} (ρ : Env M d) (f g h : Term d) :
-    Formula.satisfies ρ (it_comp_m f g h) ↔ It_comp_d (f.eval ρ) (g.eval ρ) (h.eval ρ) := by
-  simp only [it_comp_m, It_comp_d, Formula.isComposition, Formula.satisfies_conj_iff,
-    Formula.isRelation, Formula.orderedPairMem, kpair_convention_l,
-    Formula.satisfies_forallMem_iff, kpair_sat_l M hE, Formula.satisfies_mem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_exists_iff, Rd_entry_d,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate It_comp_d / it_comp_m (f g h) in M :=
+  ⟪(∀ p ∈ h, ∃ x y, jf_pair(p, x, y)) ∧ ∀ x z, jf_entry(x, z, h) ↔
+    ∃ y, jf_entry(x, y, f) ∧ jf_entry(y, z, g)⟫
 
 theorem It_comp_d.unique_l (hE : Extensional M) {f g h k : M.Domain} (hh : It_comp_d f g h) (hk : It_comp_d f g k) : h = k := by
   have sub a b (ha : It_comp_d f g a) (hb : It_comp_d f g b) p (hp : M.mem p a) : M.mem p b := by
@@ -89,6 +73,54 @@ theorem It_diagram_d.map_unique_l (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨s, hs, hsg⟩ := hg
   exact h.map_function.2 r f g hrf ((kpair_unique_l M hZF.1 hs hr) ▸ hsg)
 
+/-- 有完整公式码时，KP 即可构造常值模型列及真实恒等嵌入列。 -/
+theorem it_constant_diagram_kp_l (K : M.Models KP) {ω α T c X R B : M.Domain}
+    (codes : Scode_d (kp_pair_l K) ω B) (order : It_order_d α T)
+    (src : Smdl_d (kp_pair_l K) c X R) : ∃ Q G e, It_diagram_d (kp_pair_l K) ω α T Q G ∧
+    (∀ i b, Rd_entry_d i b Q ↔ M.mem i α ∧ b = c) ∧
+    (∀ i j f, It_map_d G i j f ↔ Rd_entry_d i j T ∧ f = e) ∧
+    ∀ x y, Rd_entry_d x y e ↔ M.mem x X ∧ x = y := by
+  let J := kp_pair_l K
+  obtain ⟨C,hC⟩ := KP.exists_singleton K c
+  obtain ⟨Q,qf,qs⟩ := fn0_constant_l K (A := α) ((hC c).mpr rfl)
+  obtain ⟨e,ef,es⟩ := fn0_identity_l K X
+  have he : Smap_d J ω c c X X e := smap_identity_of_graph_l J K.1 codes (fn0_function_l K ef) es
+  obtain ⟨D,hD⟩ := KP.exists_singleton K e
+  obtain ⟨G,gf,gs⟩ := fn0_constant_l K (A := T) ((hD e).mpr rfl)
+  have hQ := fn0_function_l K qf
+  have hG := fn0_function_l K gf
+  have maps i j f : It_map_d G i j f ↔ Rd_entry_d i j T ∧ f = e := by
+    exact ⟨fun ⟨r,hr,rf⟩ => ⟨⟨r,hr,((gs r f).mp rf).1⟩,((gs r f).mp rf).2⟩,
+      fun ⟨⟨r,hr,rt⟩,eq⟩ => ⟨r,hr,(gs r f).mpr ⟨rt,eq⟩⟩⟩
+  have diag : It_diagram_d J ω α T Q G := by
+    refine ⟨order,hQ.1,hQ.2.1,fun i b hb => ((qs i b).mp hb).2.symm ▸ ⟨X,R,src⟩,hG.1,hG.2.1,?_,?_,?_⟩
+    · intro i j f b Y S d Z V hf hb hd mb md
+      have eb := ((qs i b).mp hb).2
+      have ed := ((qs j d).mp hd).2
+      have ef := ((maps i j f).mp hf).2
+      subst b d f
+      obtain ⟨rfl,rfl⟩ := smdl_unique_l J mb src
+      obtain ⟨rfl,rfl⟩ := smdl_unique_l J md src
+      exact he
+    · intro i f hf x y xy
+      exact ((es x y).mp (((maps i i f).mp hf).2 ▸ xy)).2
+    · intro i j k f g h hf hg hh x y z xy yz
+      have ef := ((maps i j f).mp hf).2
+      have eg := ((maps j k g).mp hg).2
+      have eh := ((maps i k h).mp hh).2
+      subst f g h
+      exact ((es x y).mp xy).2.symm ▸ yz
+  exact ⟨Q,G,e,diag,qs,maps,es⟩
+
+theorem it_constant_diagram_l {ω α T c X R : M.Domain}
+    (hw : M.IsOmega ω) (order : It_order_d α T)
+    (src : Smdl_d I c X R) : ∃ Q G e, It_diagram_d I ω α T Q G ∧
+    (∀ i b, Rd_entry_d i b Q ↔ M.mem i α ∧ b = c) ∧
+    (∀ i j f, It_map_d G i j f ↔ Rd_entry_d i j T ∧ f = e) ∧
+    ∀ x y, Rd_entry_d x y e ↔ M.mem x X ∧ x = y := by
+  obtain ⟨_,codes⟩ := scode_exists_l I hZF hw
+  exact it_constant_diagram_kp_l (ZF.modelsKP hZF) codes order src
+
 theorem it_comp_elementary_l {c d e X Y Z f g : M.Domain}
     (hf : Smap_d I ω c d X Y f) (hg : Smap_d I ω d e Y Z g) :
     ∃ h, Smap_d I ω c e X Z h ∧ It_comp_d f g h := by
@@ -104,61 +136,64 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def it_pred_m {d} (T k j : Term d) : Formula 1 d := set[d] ⟪
-  ⌜k⌝ₛ ∈ ⌜j⌝ₛ ∧ (∀ i, ⌜rd_entry0_m⌝ₚ(i, ⌜j⌝ₛ, ⌜T⌝ₛ) ↔ i = ⌜j⌝ₛ ∨ ⌜rd_entry0_m⌝ₚ(i, ⌜k⌝ₛ, ⌜T⌝ₛ))⟫
-derive_free_closed it_pred_m
+set_predicate It_pred_native_d / it_pred_m (T k j) in M satisfies it_pred_read_l :=
+  ⟪k ∈ j ∧ (∀ i, esp_entry(i, j, T) ↔ esp_eq(i, j) ∨ esp_entry(i, k, T))⟫
+
 theorem it_pred_sat_l (hE : Extensional M) {d} (η : Env M d) (T k j : Term d) :
     Formula.satisfies η (it_pred_m T k j) ↔ It_pred_d (T.eval η) (k.eval η) (j.eval η) := by
-  simp only [it_pred_m, It_pred_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [it_pred_read_l, It_pred_native_d, It_pred_d]
 
-def it_order_m {d} (α T : Term d) : Formula 1 d := set[d] ⟪
-  Ord(⌜α⌝ₛ) ∧ ⌜Formula.isRelation kpair_convention_l⌝ₚ(⌜T⌝ₛ) ∧
-  (∀ i j, ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ) → i ∈ ⌜α⌝ₛ ∧ j ∈ ⌜α⌝ₛ) ∧
-  (∀ i ∈ ⌜α⌝ₛ, ⌜rd_entry0_m⌝ₚ(i, i, ⌜T⌝ₛ)) ∧
-  (∀ i j k, ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, k, ⌜T⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i, k, ⌜T⌝ₛ)) ∧
-  (∀ i j, ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ) → i = j ∨ i ∈ j) ∧
-  (∀ i j k, ⌜rd_entry0_m⌝ₚ(i, k, ⌜T⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, k, ⌜T⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ) ∨ ⌜rd_entry0_m⌝ₚ(j, i, ⌜T⌝ₛ)) ∧
-  (∀ i j, j ∈ ⌜α⌝ₛ → ⌜KP.succ0_m⌝ₚ(j, i) → ∃ k, ⌜it_pred_m⌝ₚ(⌜T⌝ₛ, k, j)) ∧
-  (∀ δ, δ ∈ ⌜α⌝ₛ → ⌜Formula.isLimitOrdinal⌝ₚ(δ) → ∀ i ∈ δ,
-    ∃ j ∈ δ, ⌜rd_entry0_m⌝ₚ(j, δ, ⌜T⌝ₛ) ∧ (i = j ∨ i ∈ j))⟫
-derive_free_closed it_order_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate It_order_native_d / it_order_m (α T) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies it_order_read_l :=
+  ⟪Formula.satisfies_isOrdinal_iff(α) ∧ st_rel(T) ∧
+    (∀ i j, esp_entry(i, j, T) → i ∈ α ∧ j ∈ α) ∧
+    (∀ i ∈ α, esp_entry(i, i, T)) ∧
+    (∀ i j k, esp_entry(i, j, T) → esp_entry(j, k, T) → esp_entry(i, k, T)) ∧
+    (∀ i j, esp_entry(i, j, T) → esp_eq(i, j) ∨ i ∈ j) ∧
+    (∀ i j k, esp_entry(i, k, T) → esp_entry(j, k, T) →
+    esp_entry(i, j, T) ∨ esp_entry(j, i, T)) ∧
+    (∀ i j, j ∈ α → KP.succ0_sat_l(j, i) → ∃ k, it_pred_sat_l(T, k, j)) ∧
+    (∀ δ, δ ∈ α → Formula.satisfies_isLimitOrdinal_iff(δ) → ∀ i ∈ δ,
+    ∃ j ∈ δ, esp_entry(j, δ, T) ∧ (esp_eq(i, j) ∨ i ∈ j))⟫
+
+end
+
 theorem it_order_sat_l (hKP : M.Models KP) {d} (η : Env M d) (α T : Term d) :
     Formula.satisfies η (it_order_m α T) ↔ It_order_d (α.eval η) (T.eval η) := by
-  simp only [it_order_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_isOrdinal_iff, Formula.satisfies_isLimitOrdinal_iff,
-    Formula.satisfies_extensionalEq_iff_eq hKP.1, Formula.satisfies_isRelation_iff (kp_pair_l hKP),
-    rd_entry0_sat_l hKP.1, KP.succ0_sat_l hKP.1, it_pred_sat_l hKP.1, Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [it_order_read_l, It_order_native_d]
   exact ⟨fun ⟨a, b, c, d, e, f, g, h, i⟩ => ⟨a, b, c, d, e, f, g, h, i⟩,
     fun h => ⟨h.ordinal, h.relation, h.bound, h.refl, h.trans, h.forward, h.chain, h.predecessor, h.cofinal⟩⟩
 
-def it_diagram_m {d} (ω α T Q G : Term d) : Formula 1 d := set[d] ⟪
-  ⌜it_order_m⌝ₚ(⌜α⌝ₛ, ⌜T⌝ₛ) ∧ ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜Q⌝ₛ) ∧
-  ⌜Formula.isDomain kpair_convention_l⌝ₚ(⌜α⌝ₛ, ⌜Q⌝ₛ) ∧
-  (∀ i c, ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) → ∃ X R, ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R)) ∧
-  ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜G⌝ₛ) ∧ ⌜Formula.isDomain kpair_convention_l⌝ₚ(⌜T⌝ₛ, ⌜G⌝ₛ) ∧
-  (∀ i j f c X R d Y S, ⌜it_map_m⌝ₚ(⌜G⌝ₛ, i, j, f) → ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, d, ⌜Q⌝ₛ) →
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) → ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(d, Y, S) →
-    ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, c, d, X, Y, f)) ∧
-  (∀ i f, ⌜it_map_m⌝ₚ(⌜G⌝ₛ, i, i, f) → ∀ x y, ⌜rd_entry0_m⌝ₚ(x, y, f) → x = y) ∧
-  (∀ i j k f g h, ⌜it_map_m⌝ₚ(⌜G⌝ₛ, i, j, f) → ⌜it_map_m⌝ₚ(⌜G⌝ₛ, j, k, g) → ⌜it_map_m⌝ₚ(⌜G⌝ₛ, i, k, h) →
-    ∀ x y z, ⌜rd_entry0_m⌝ₚ(x, y, f) → ⌜rd_entry0_m⌝ₚ(y, z, g) → ⌜rd_entry0_m⌝ₚ(x, z, h))⟫
-derive_free_closed it_diagram_m
-theorem it_diagram_sat_l (hZF : M.Models ZF) {d} (η : Env M d) (ω α T Q G : Term d) :
+section
+variable (K : M.Models KP)
+
+set_predicate It_diagram_native_d / it_diagram_m (ω α T Q G) in M using K,K.1,(kp_pair_l K) satisfies it_diagram_read_l :=
+  ⟪it_order_sat_l(α, T) ∧ esp_function(Q) ∧
+    esp_domain(α, Q) ∧
+    (∀ i c, esp_entry(i, c, Q) → ∃ X R, Smdl_d(c, X, R)) ∧
+    esp_function(G) ∧ esp_domain(T, G) ∧
+    (∀ i j f c X R d Y S, It_map_d(G, i, j, f) → esp_entry(i, c, Q) → esp_entry(j, d, Q) →
+    Smdl_d(c, X, R) → Smdl_d(d, Y, S) →
+    smap_sat_l(ω, c, d, X, Y, f)) ∧
+    (∀ i f, It_map_d(G, i, i, f) → ∀ x y, esp_entry(x, y, f) → esp_eq(x, y)) ∧
+    (∀ i j k f g h, It_map_d(G, i, j, f) → It_map_d(G, j, k, g) → It_map_d(G, i, k, h) →
+    ∀ x y z, esp_entry(x, y, f) → esp_entry(y, z, g) → esp_entry(x, z, h))⟫
+
+end
+
+theorem it_diagram_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω α T Q G : Term d) :
     Formula.satisfies η (it_diagram_m ω α T Q G) ↔
-      It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [it_diagram_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_imp_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Formula.satisfies_isFunction_iff I hZF.1, Formula.satisfies_isDomain_iff I,
-    rd_entry0_sat_l hZF.1, it_map_sat_l hZF.1, smdl_sat_l I, smap_sat_l I hZF.1,
-    it_order_sat_l (ZF.modelsKP hZF), Definitional.Term.eval_weaken]
+      It_diagram_d (kp_pair_l K) (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) := by
+  simp (disch := first | assumption | exact K.1) only [it_diagram_read_l, It_diagram_native_d]
   exact ⟨fun ⟨a, b, c, d, e, f, g, h, i⟩ => ⟨a, b, c, d, e, f, g, h, i⟩,
     fun h => ⟨h.order, h.model_function, h.model_domain, h.models, h.map_function, h.map_domain, h.elementary, h.identity, h.comp⟩⟩
+
+theorem it_diagram_sat_l (hZF : M.Models ZF) {d} (η : Env M d) (ω α T Q G : Term d) :
+    Formula.satisfies η (it_diagram_m ω α T Q G) ↔
+      It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) :=
+  it_diagram_kp_sat_l (ZF.modelsKP hZF) η ω α T Q G
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -230,10 +265,12 @@ def Ja_rows_d (ω Q E Y W k P : M.Domain) : Prop := ∀ i p c X R e,
   Rd_entry_d i p P → Rd_entry_d i c Q → KPair_d M c X R → Rd_entry_d i e E →
     Fn0_d k Y p ∧ At_coherent_d k X Y e p ∧ At_elementary_d I ω X R Y W e k p
 
-def Ja_commute_d (G E P : M.Domain) : Prop := ∀ i j p q e f g u v x y a b,
-  Rd_entry_d i p P → Rd_entry_d j q P → Rd_entry_d i e E → Rd_entry_d j f E →
-    It_map_d G i j g → Rd_entry_d u x e → Rd_entry_d v y f → Rd_entry_d x y g →
-      Rd_entry_d u a p → Rd_entry_d v b q → a = b
+set_predicate Ja_commute_d / ja_commute_m (G E P) in M :=
+  ⟪∀ i j p q e f g u v x y a b,
+    esp_entry(i, p, P) → esp_entry(j, q, P) →
+    esp_entry(i, e, E) → esp_entry(j, f, E) → It_map_d(G, i, j, g) →
+    esp_entry(u, x, e) → esp_entry(v, y, f) → esp_entry(x, y, g) →
+    esp_entry(u, a, p) → esp_entry(v, b, q) → esp_eq(a, b)⟫
 
 structure Ja_node_d (ω T Q G E Y W z π k P : M.Domain) : Prop where
   length : M.mem k ω
@@ -244,17 +281,12 @@ structure Ja_node_d (ω T Q G E Y W z π k P : M.Domain) : Prop where
     At_prescribed_d k X Y e π p
   commute : Ja_commute_d G E P
 
-def Ja_extend_d (T s t : M.Domain) : Prop := ∃ k P l Q,
-  KPair_d M s k P ∧ KPair_d M t l Q ∧ M.mem k l ∧ Rd_entry_d k l T ∧
-    ∀ i p q, Rd_entry_d i p P → Rd_entry_d i q Q → M.MemberSubset p q
-
+variable (hKP : M.Models KP) in
 /-- 实际有限序列空间和双边真值证书检验全部内部公式。 -/
-def ja_elementary_m {d} (ω X R Y W e k p : Term d) : Formula 1 d := set[d] ⟪
-  ∃ Q J K, ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜ω⌝ₛ, Q) ∧
-    ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, J) ∧
-    ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜Y⌝ₛ, K) ∧
-    ⌜at_elementary_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, ⌜Y⌝ₛ, ⌜W⌝ₛ, ⌜e⌝ₛ, ⌜k⌝ₛ, ⌜p⌝ₛ, Q, J, K)⟫
-derive_free_closed ja_elementary_m
+set_predicate Ja_elementary_native_d / ja_elementary_m (ω X R Y W e k p) in M
+    using hKP, hKP.1, (kp_pair_l hKP) satisfies ja_elementary_read_l :=
+  ⟪∃ Q J K, Fseq_space_d(ω, ω, Q) ∧ Fseq_space_d(ω, X, J) ∧ Fseq_space_d(ω, Y, K) ∧
+    At_elementary_check_d(ω, X, R, Y, W, e, k, p, Q, J, K)⟫
 
 theorem ja_elementary_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω X R Y W e k p : Term d)
     (hω : M.IsOmega (ω.eval ρ)) (hk : M.mem (k.eval ρ) (ω.eval ρ)) :
@@ -285,12 +317,12 @@ theorem ja_elementary_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω X R Y W e
     obtain ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω (Y.eval ρ)
     exact ⟨Q, J, K, hQ, hJ, hK, (read Q J K hQ hJ hK).mpr h⟩
 
-def ja_rows_m {d} (ω Q E Y W k P : Term d) : Formula 1 d := set[d] ⟪
-  ∀ i p c X R e, ⌜rd_entry0_m⌝ₚ(i, p, ⌜P⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) →
-    ⌜kpair0_m⌝ₚ(c, X, R) → ⌜rd_entry0_m⌝ₚ(i, e, ⌜E⌝ₛ) →
-    ⌜fn0_m⌝ₚ(⌜k⌝ₛ, ⌜Y⌝ₛ, p) ∧ ⌜at_coherent_m⌝ₚ(⌜k⌝ₛ, X, ⌜Y⌝ₛ, e, p) ∧
-      ⌜ja_elementary_m⌝ₚ(⌜ω⌝ₛ, X, R, ⌜Y⌝ₛ, ⌜W⌝ₛ, e, ⌜k⌝ₛ, p)⟫
-derive_free_closed ja_rows_m
+variable (hKP : M.Models KP) in
+set_predicate Ja_rows_native_d / ja_rows_m (ω Q E Y W k P) in M
+    using hKP, hKP.1 satisfies ja_rows_read_l :=
+  ⟪∀ i p c X R e, rd_entry0_sat_l(i, p, P) → rd_entry0_sat_l(i, c, Q) →
+    kpair0_sat_l(c, X, R) → rd_entry0_sat_l(i, e, E) →
+    fn0_sat_l(k, Y, p) ∧ At_coherent_d(k, X, Y, e, p) ∧ Ja_elementary_native_d(ω, X, R, Y, W, e, k, p)⟫
 
 theorem ja_rows_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω Q E Y W k P : Term d)
     (hω : M.IsOmega (ω.eval ρ)) (hk : M.mem (k.eval ρ) (ω.eval ρ)) :
@@ -303,53 +335,34 @@ theorem ja_rows_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω Q E Y W k P : T
   simp only [ja_elementary_sat_l hZF, Definitional.Term.eval_weaken, hω, hk]
   rfl
 
-def ja_commute_m {d} (G E P : Term d) : Formula 1 d := set[d] ⟪
-  ∀ i j p q e f g u v x y a b,
-    ⌜rd_entry0_m⌝ₚ(i, p, ⌜P⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, q, ⌜P⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(i, e, ⌜E⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, f, ⌜E⌝ₛ) → ⌜it_map_m⌝ₚ(⌜G⌝ₛ, i, j, g) →
-    ⌜rd_entry0_m⌝ₚ(u, x, e) → ⌜rd_entry0_m⌝ₚ(v, y, f) → ⌜rd_entry0_m⌝ₚ(x, y, g) →
-    ⌜rd_entry0_m⌝ₚ(u, a, p) → ⌜rd_entry0_m⌝ₚ(v, b, q) → a = b⟫
-derive_free_closed ja_commute_m
+section
+variable (hZF : M.Models ZF)
 
-theorem ja_commute_sat_l (hE : Extensional M) {d} (ρ : Env M d) (G E P : Term d) :
-    Formula.satisfies ρ (ja_commute_m G E P) ↔ Ja_commute_d (G.eval ρ) (E.eval ρ) (P.eval ρ) := by
-  simp only [ja_commute_m, Ja_commute_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hE, it_map_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Ja_node_native_d / ja_node_m (ω T Q G E Y W z π k P) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) satisfies ja_node_read_l :=
+  ⟪k ∈ ω ∧ esp_function(P) ∧
+    (∀ i, (∃ p, esp_entry(i, p, P)) ↔ esp_entry(i, k, T)) ∧
+    Ja_rows_native_d(ω, Q, E, Y, W, k, P) ∧
+    (∀ p c X R e, esp_entry(z, p, P) → esp_entry(z, c, Q) →
+    eb_pair(c, X, R) → esp_entry(z, e, E) →
+    At_prescribed_d(k, X, Y, e, π, p)) ∧ Ja_commute_d(G, E, P)⟫
 
-def ja_node_m {d} (ω T Q G E Y W z π k P : Term d) : Formula 1 d := set[d] ⟪
-  ⌜k⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜P⌝ₛ) ∧
-    (∀ i, (∃ p, ⌜rd_entry0_m⌝ₚ(i, p, ⌜P⌝ₛ)) ↔ ⌜rd_entry0_m⌝ₚ(i, ⌜k⌝ₛ, ⌜T⌝ₛ)) ∧
-    ⌜ja_rows_m⌝ₚ(⌜ω⌝ₛ, ⌜Q⌝ₛ, ⌜E⌝ₛ, ⌜Y⌝ₛ, ⌜W⌝ₛ, ⌜k⌝ₛ, ⌜P⌝ₛ) ∧
-    (∀ p c X R e, ⌜rd_entry0_m⌝ₚ(⌜z⌝ₛ, p, ⌜P⌝ₛ) → ⌜rd_entry0_m⌝ₚ(⌜z⌝ₛ, c, ⌜Q⌝ₛ) →
-      ⌜kpair0_m⌝ₚ(c, X, R) → ⌜rd_entry0_m⌝ₚ(⌜z⌝ₛ, e, ⌜E⌝ₛ) →
-        ⌜at_prescribed_m⌝ₚ(⌜k⌝ₛ, X, ⌜Y⌝ₛ, e, ⌜π⌝ₛ, p)) ∧ ⌜ja_commute_m⌝ₚ(⌜G⌝ₛ, ⌜E⌝ₛ, ⌜P⌝ₛ)⟫
-derive_free_closed ja_node_m
+end
 
 theorem ja_node_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω T Q G E Y W z π k P : Term d)
     (hω : M.IsOmega (ω.eval ρ)) :
     Formula.satisfies ρ (ja_node_m ω T Q G E Y W z π k P) ↔
       Ja_node_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ) (T.eval ρ) (Q.eval ρ) (G.eval ρ) (E.eval ρ) (Y.eval ρ) (W.eval ρ)
         (z.eval ρ) (π.eval ρ) (k.eval ρ) (P.eval ρ) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [ja_node_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_isFunction_iff I hZF.1, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_imp_iff,
-    kpair0_sat_l hZF.1, at_prescribed_sat_l hZF.1, ja_commute_sat_l hZF.1, Definitional.Term.eval_weaken]
-  exact ⟨fun ⟨a, b, c, d, e, f⟩ => ⟨a, b, c, (ja_rows_sat_l hZF _ _ _ _ _ _ _ _ hω a).mp d, e, f⟩,
-    fun h => ⟨h.length, h.function, h.domain,
-      (ja_rows_sat_l hZF _ _ _ _ _ _ _ _ hω h.length).mpr h.rows, h.root, h.commute⟩⟩
+  rw [ja_node_read_l (hZF := hZF)]
+  have rows (hk : M.mem (k.eval ρ) (ω.eval ρ)) :=
+    (ja_rows_read_l (ZF.modelsKP hZF) ρ ω Q E Y W k P).symm.trans
+      (ja_rows_sat_l hZF ρ ω Q E Y W k P hω hk)
+  exact ⟨fun ⟨a, b, c, d, e, f⟩ => ⟨a, b, c, (rows a).mp d, e, f⟩,
+    fun h => ⟨h.length, h.function, h.domain, (rows h.length).mpr h.rows, h.root, h.commute⟩⟩
 
-def ja_extend_m {d} (T s t : Term d) : Formula 1 d := set[d] ⟪
-  ∃ k P l Q, ⌜kpair0_m⌝ₚ(⌜s⌝ₛ, k, P) ∧ ⌜kpair0_m⌝ₚ(⌜t⌝ₛ, l, Q) ∧ k ∈ l ∧
-    ⌜rd_entry0_m⌝ₚ(k, l, ⌜T⌝ₛ) ∧ (∀ i p q, ⌜rd_entry0_m⌝ₚ(i, p, P) → ⌜rd_entry0_m⌝ₚ(i, q, Q) → p ⊆ q)⟫
-derive_free_closed ja_extend_m
-
-theorem ja_extend_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T s t : Term d) :
-    Formula.satisfies ρ (ja_extend_m T s t) ↔ Ja_extend_d (T.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [ja_extend_m, Ja_extend_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, Formula.satisfies_mem_iff, rd_entry0_sat_l hE, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Ja_extend_d / ja_extend_m (T s t) in M :=
+  ⟪∃ k P l Q, eb_pair(s, k, P) ∧ eb_pair(t, l, Q) ∧ k ∈ l ∧
+    esp_entry(k, l, T) ∧ (∀ i p q, esp_entry(i, p, P) → esp_entry(i, q, Q) → p ⊆ q)⟫
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -363,24 +376,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ja_value_d (G E k j i a y : M.Domain) : Prop := ∃ e f x v,
-  Rd_entry_d i e E ∧ It_map_d G i k f ∧ Rd_entry_d a x e ∧ Rd_entry_d x v f ∧ Rd_entry_d v y j
+set_predicate Ja_value_d / ja_value_m (G E k j i a y) in M :=
+  ⟪∃ e f x v, esp_entry(i, e, E) ∧ It_map_d(G, i, k, f) ∧
+    esp_entry(a, x, e) ∧ esp_entry(x, v, f) ∧ esp_entry(v, y, j)⟫
 
-def ja_value_m {d} (G E k j i a y : Term d) : Formula 1 d := set[d] ⟪
-  ∃ e f x v, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, e, ⌜E⌝ₛ) ∧ ⌜it_map_m⌝ₚ(⌜G⌝ₛ, ⌜i⌝ₛ, ⌜k⌝ₛ, f) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜a⌝ₛ, x, e) ∧ ⌜rd_entry0_m⌝ₚ(x, v, f) ∧ ⌜rd_entry0_m⌝ₚ(v, ⌜y⌝ₛ, ⌜j⌝ₛ)⟫
-derive_free_closed ja_value_m
-
-theorem ja_value_sat_l (hE : Extensional M) {d} (ρ : Env M d) (G E k j i a y : Term d) :
-    Formula.satisfies ρ (ja_value_m G E k j i a y) ↔
-      Ja_value_d (G.eval ρ) (E.eval ρ) (k.eval ρ) (j.eval ρ) (i.eval ρ) (a.eval ρ) (y.eval ρ) := by
-  simp only [ja_value_m, Ja_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, it_map_sat_l hE, Definitional.Term.eval_weaken]; rfl
-
-private def ja_lift_m {d} (G E k j Y i p : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜k⌝ₛ, ⌜Y⌝ₛ, ⌜p⌝ₛ) ∧ (∀ a y, ⌜rd_entry0_m⌝ₚ(a, y, ⌜p⌝ₛ) ↔
-    a ∈ ⌜k⌝ₛ ∧ ⌜ja_value_m⌝ₚ(⌜G⌝ₛ, ⌜E⌝ₛ, ⌜k⌝ₛ, ⌜j⌝ₛ, ⌜i⌝ₛ, a, y))⟫
-derive_free_closed ja_lift_m
+private set_predicate Ja_lift_d / ja_lift_m (G E k j Y i p) in M :=
+  ⟪Fn0_d(k,Y,p) ∧ (∀ a y, esp_entry(a,y,p) ↔ a ∈ k ∧ Ja_value_d(G,E,k,j,i,a,y))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -403,9 +404,7 @@ theorem ja_node_of_l {ω α T Q G E Y W z π k c X R d j : M.Domain}
   let ρ : Env M 5 := ⟨Fin.cases k (Fin.cases Y (Fin.cases G (Fin.cases E (fun _ => j)))), fun _ => k⟩
   have sat i p : φ.denote ρ i p ↔ Fn0_d k Y p ∧
       ∀ a y, Rd_entry_d a y p ↔ M.mem a k ∧ Ja_value_d G E k j i a y := by
-    simp only [φ, ja_lift_m, BinarySchema.denote, Formula.satisfies_conj_iff, fn0_sat_l hZF.1,
-      Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1,
-      Formula.satisfies_mem_iff, ja_value_sat_l hZF.1]; rfl
+    exact ja_lift_sat_l hZF.1 ..
   have full i b A V e f (hb : Rd_entry_d i b Q) (ma : Smdl_d I b A V)
       (he : Rd_entry_d i e E) (hf : It_map_d G i k f) :
       ∃ v, Smap_d I ω b d A Y v ∧ It_comp_d f j v ∧ ∀ a y,
@@ -495,10 +494,9 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 def Ja_cell_d (ω T Q G E Y W z π s : M.Domain) : Prop :=
   ∃ k P, KPair_d M s k P ∧ Ja_node_d I ω T Q G E Y W z π k P
 
-def ja_cell_m {d} (ω T Q G E Y W z π s : Term d) : Formula 1 d := set[d] ⟪
-  ∃ k P, ⌜kpair0_m⌝ₚ(⌜s⌝ₛ, k, P) ∧
-    ⌜ja_node_m⌝ₚ(⌜ω⌝ₛ, ⌜T⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ, ⌜E⌝ₛ, ⌜Y⌝ₛ, ⌜W⌝ₛ, ⌜z⌝ₛ, ⌜π⌝ₛ, k, P)⟫
-derive_free_closed ja_cell_m
+variable (hZF : M.Models ZF) in
+set_predicate Ja_cell_native_d / ja_cell_m (ω T Q G E Y W z π s) in M using hZF, hZF.1 satisfies ja_cell_read_l :=
+  ⟪∃ k P, kpair0_sat_l(s, k, P) ∧ Ja_node_native_d(ω, T, Q, G, E, Y, W, z, π, k, P)⟫
 
 theorem ja_cell_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω T Q G E Y W z π s : Term d)
     (hω : M.IsOmega (ω.eval ρ)) :

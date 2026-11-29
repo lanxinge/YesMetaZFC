@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Support
 import YesMetaZFC.SetTheory.Card.CountablePair
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部迭代条件的前缀替换
 
@@ -12,23 +13,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Row_splice_d (α q p r : M.Domain) : Prop :=
-  ∀ v, M.mem v r ↔ M.mem v q ∨ ∃ i s, KPair_d M v i s ∧ M.mem v p ∧ ¬ M.mem i α
+set_predicate Row_splice_d / row_splice_m (α q p r) in M :=
+  ⟪∀ v, v ∈ r ↔ v ∈ q ∨ (∃ i s, kpair_sat_l(v, i, s) ∧ v ∈ p ∧ ¬ i ∈ α)⟫
 
-def row_splice_m {n} (α q p r : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest r.weaken) (.disj (.mem .newest q.weaken)
-    (.existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
-      (.conj (.mem (.bound 2) p.weaken.weaken.weaken) (.neg (.mem (.bound 1) α.weaken.weaken.weaken))))))))
-derive_free_closed row_splice_m
-
-theorem row_splice_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α q p r : Term n) :
-    Formula.satisfies ρ (row_splice_m α q p r) ↔
-      Row_splice_d M (α.eval ρ) (q.eval ρ) (p.eval ρ) (r.eval ρ) := by
-  simp only [row_splice_m, Row_splice_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, kpair_sat_l M hE, Formula.satisfies_neg_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem row_splice_exists_l (hZF : M.Models ZF) (α q p : M.Domain) : ∃ r, Row_splice_d M α q p r := by
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩

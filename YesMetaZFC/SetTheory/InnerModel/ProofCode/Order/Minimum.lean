@@ -62,8 +62,8 @@ theorem po_arg_unique_l (i : Fin 3) {T c x y : M.Domain} (hx : Po_arg_d i T c x)
   exact hx.trans hy.symm
 
 theorem po_node_fields_l {T U c a b d : M.Domain} {k} (ht : M.TransitiveSet T) (hc : M.mem c T)
-    (hn : Pc_node_d U k c a b d) :
-    Pc_node_d T k c a b d ∧ ∀ i : Fin 3, Po_arg_d i T c (Fin.cases a (Fin.cases b (fun _ => d)) i) := by
+    (hn : Pc_node_d k U c a b d) :
+    Pc_node_d k T c a b d ∧ ∀ i : Fin 3, Po_arg_d i T c (Fin.cases a (Fin.cases b (fun _ => d)) i) := by
   obtain ⟨t, _, p, _, hn, ⟨q, hq, hp⟩, he⟩ := hn
   have hb := po_pair_bound_l ht hc he
   have hd := po_pair_bound_l ht hb.2 hp

@@ -51,45 +51,41 @@ theorem Ic_common_d.right_rank_mem_l
   obtain ⟨_, hV, _⟩ := h.right_rank
   exact hV
 
-private def ic_common_graph_m {d} (X R N S L l U V D t : Term d) : Formula 1 d := set[d] ⟪
-  (∀ x, x ∈ ⌜D⌝ₛ ↔ x ∈ ⌜X⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(x, ⌜U⌝ₛ, ⌜R⌝ₛ)) ∧
-  ⌜Formula.isInjectionFromTo kpair_convention_l⌝ₚ(⌜t⌝ₛ, ⌜D⌝ₛ, ⌜N⌝ₛ) ∧
-  (∀ E, ⌜rd_entry0_m⌝ₚ(E, ⌜V⌝ₛ, ⌜S⌝ₛ) ↔ ∃ x ∈ ⌜D⌝ₛ, ⌜rd_entry0_m⌝ₚ(x, E, ⌜t⌝ₛ)) ∧
-  (∀ x E, ⌜rd_entry0_m⌝ₚ(x, E, ⌜t⌝ₛ) → ∀ P,
-    ⌜rd_entry0_m⌝ₚ(P, E, ⌜S⌝ₛ) ↔ ∃ y, ⌜rd_entry0_m⌝ₚ(y, x, ⌜R⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(y, P, ⌜t⌝ₛ)) ∧
-  (∀ a b, a ∈ ⌜X⌝ₛ → b ∈ ⌜X⌝ₛ → ⌜rd_entry0_m⌝ₚ(a, ⌜U⌝ₛ, ⌜R⌝ₛ) →
-    (∀ x ∈ ⌜X⌝ₛ, ⌜rd_entry0_m⌝ₚ(x, b, ⌜R⌝ₛ) → ⌜rd_entry0_m⌝ₚ(x, a, ⌜R⌝ₛ)) →
-      ⌜rd_entry0_m⌝ₚ(b, ⌜U⌝ₛ, ⌜R⌝ₛ)) ∧
-  (∀ a b, a ∈ ⌜N⌝ₛ → b ∈ ⌜N⌝ₛ → ⌜rd_entry0_m⌝ₚ(a, ⌜V⌝ₛ, ⌜S⌝ₛ) →
-    (∀ x ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(x, b, ⌜S⌝ₛ) → ⌜rd_entry0_m⌝ₚ(x, a, ⌜S⌝ₛ)) →
-      ⌜rd_entry0_m⌝ₚ(b, ⌜V⌝ₛ, ⌜S⌝ₛ)) ∧
-  ⌜er_rep_m⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜N⌝ₛ, ⌜S⌝ₛ, ⌜t⌝ₛ, ⌜L⌝ₛ, ⌜l⌝ₛ) ∧
-  ⌜er_exact_m⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜N⌝ₛ, ⌜S⌝ₛ, ⌜L⌝ₛ, ⌜t⌝ₛ)⟫
-derive_free_closed ic_common_graph_m
+section
+variable (hKP : M.Models KP)
 
-def ic_common_m {d} (X R N S L l U V D t : Term d) : Formula 1 d :=
-  .conj (rr_rank_m X R L U) (.conj (rr_rank_m N S l V)
-    (.conj (rr_truth_m (𝒞 := kpair_convention_l) (Formula.isLimitOrdinal .newest) X R (fun _ : Fin 1 => L))
-      (ic_common_graph_m X R N S L l U V D t)))
+private theorem ic_limit_closed_l : (Formula.isLimitOrdinal (.newest : Term 1)).FreeClosed := by
+  simp -implicitDefEqProofs
+attribute [local simp] ic_limit_closed_l
+
+set_predicate Ic_common_native_d / ic_common_m (X R N S L l U V D t) in M
+    using (kp_pair_l hKP), hKP.1, (Formula.isLimitOrdinal (.newest : Term 1)),
+      ic_limit_closed_l
+    satisfies ic_common_read_l :=
+  ⟪rr_rank_sat_l(X, R, L, U) ∧ rr_rank_sat_l(N, S, l, V) ∧
+    rr_truth_sat_l(X, R, constₛ(1, L)) ∧
+    (∀ x, x ∈ D ↔ x ∈ X ∧ esp_entry(x, U, R)) ∧ Formula.satisfies_isInjectionFromTo_iff(t, D, N) ∧
+    (∀ E, esp_entry(E, V, S) ↔ ∃ x ∈ D, esp_entry(x, E, t)) ∧
+    (∀ x E, esp_entry(x, E, t) → ∀ P, esp_entry(P, E, S) ↔ ∃ y, esp_entry(y, x, R) ∧ esp_entry(y, P, t)) ∧
+    (∀ a b, a ∈ X → b ∈ X → esp_entry(a, U, R) →
+      (∀ x ∈ X, esp_entry(x, b, R) → esp_entry(x, a, R)) → esp_entry(b, U, R)) ∧
+    (∀ a b, a ∈ N → b ∈ N → esp_entry(a, V, S) →
+      (∀ x ∈ N, esp_entry(x, b, S) → esp_entry(x, a, S)) → esp_entry(b, V, S)) ∧
+    Er_rep_d(X, R, N, S, t, L, l) ∧ Er_exact_d(X, R, N, S, L, t)⟫
+
+end
 
 @[simp] theorem ic_common_closed_l {d} (X R N S L l U V D t : Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hN : N.freeSupport = []) (hS : S.freeSupport = [])
     (hL : L.freeSupport = []) (hl : l.freeSupport = []) (hU : U.freeSupport = []) (hV : V.freeSupport = [])
     (hD : D.freeSupport = []) (ht : t.freeSupport = []) : (ic_common_m X R N S L l U V D t).FreeClosed := by
-  refine ⟨rr_rank_closed_l X R L U hX hR hL hU, rr_rank_closed_l N S l V hN hS hl hV,
-    rr_truth_closed_l _ (by simp -implicitDefEqProofs) X R _ hX hR (fun _ => hL), ?_⟩
   simp -implicitDefEqProofs [hX, hR, hN, hS, hL, hl, hU, hV, hD, ht]
 
 theorem ic_common_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X R N S L l U V D t : Term d) :
     Formula.satisfies ρ (ic_common_m X R N S L l U V D t) ↔
       Ic_common_d (kp_pair_l hKP) (X.eval ρ) (R.eval ρ) (N.eval ρ) (S.eval ρ) (L.eval ρ) (l.eval ρ)
         (U.eval ρ) (V.eval ρ) (D.eval ρ) (t.eval ρ) := by
-  simp only [ic_common_m, ic_common_graph_m, Formula.satisfies_conj_iff, rr_rank_sat_l (kp_pair_l hKP),
-    rr_truth_sat_l (kp_pair_l hKP) ρ (Formula.isLimitOrdinal (.newest : Term 1)) (by simp -implicitDefEqProofs),
-    Formula.satisfies_forall_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_imp_iff, rd_entry0_sat_l hKP.1, er_rep_sat_l hKP.1, er_exact_sat_l hKP.1,
-    Formula.satisfies_isInjectionFromTo_iff (kp_pair_l hKP) hKP.1, Definitional.Term.eval_weaken]
+  rw [ic_common_read_l hKP]
   exact ⟨fun ⟨a, b, c, d, e, f, g, h, i, j, k⟩ => ⟨a, b, c, d, e, f, g, h, i, j, k⟩,
     fun h => ⟨h.left_rank, h.right_rank, h.limit, h.carrier, h.injection, h.image, h.pred,
       h.left_closed, h.right_closed, h.endpoint, h.exactness⟩⟩
@@ -107,23 +103,24 @@ structure Ic_agree_d (I : kpair_convention_l.Interpretation M)
   right_end : Rd_entry_d l φ σ
   points : ∀ x x' E, Rd_entry_d x x' π → Rd_entry_d x E t → Rd_entry_d E x' σ
 
-def ic_agree_m {d} (X R A π N S B σ L l φ U V D t : Term d) : Formula 1 d := set[d] ⟪
-  ⌜ic_common_m⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜N⌝ₛ, ⌜S⌝ₛ, ⌜L⌝ₛ, ⌜l⌝ₛ, ⌜U⌝ₛ, ⌜V⌝ₛ, ⌜D⌝ₛ, ⌜t⌝ₛ) ∧
-  ⌜Formula.isTransitive⌝ₚ(⌜A⌝ₛ) ∧ ⌜Formula.isTransitive⌝ₚ(⌜B⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜φ⌝ₛ) ∧
-  (∃ W, W ∈ ⌜A⌝ₛ ∧ W ∈ ⌜B⌝ₛ ∧ ⌜pn_rank_m⌝ₚ(⌜A⌝ₛ, ⌜φ⌝ₛ, W) ∧ ⌜pn_rank_m⌝ₚ(⌜B⌝ₛ, ⌜φ⌝ₛ, W) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜U⌝ₛ, W, ⌜π⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜V⌝ₛ, W, ⌜σ⌝ₛ)) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜L⌝ₛ, ⌜φ⌝ₛ, ⌜π⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜l⌝ₛ, ⌜φ⌝ₛ, ⌜σ⌝ₛ) ∧
-  (∀ x x' E, ⌜rd_entry0_m⌝ₚ(x, x', ⌜π⌝ₛ) → ⌜rd_entry0_m⌝ₚ(x, E, ⌜t⌝ₛ) → ⌜rd_entry0_m⌝ₚ(E, x', ⌜σ⌝ₛ))⟫
-derive_free_closed ic_agree_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Ic_agree_native_d / ic_agree_m (X R A π N S B σ L l φ U V D t) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies ic_agree_read_l :=
+  ⟪ic_common_sat_l(X, R, N, S, L, l, U, V, D, t) ∧
+    sb_transitive(A) ∧ sb_transitive(B) ∧ Formula.satisfies_isLimitOrdinal_iff(φ) ∧
+    (∃ W, W ∈ A ∧ W ∈ B ∧ pn_rank_sat_l(A, φ, W) ∧ pn_rank_sat_l(B, φ, W) ∧
+    esp_entry(U, W, π) ∧ esp_entry(V, W, σ)) ∧
+    esp_entry(L, φ, π) ∧ esp_entry(l, φ, σ) ∧
+    (∀ x x' E, esp_entry(x, x', π) → esp_entry(x, E, t) → esp_entry(E, x', σ))⟫
+
+end
 
 theorem ic_agree_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X R A π N S B σ L l φ U V D t : Term d) :
     Formula.satisfies ρ (ic_agree_m X R A π N S B σ L l φ U V D t) ↔
       Ic_agree_d (kp_pair_l hKP) (X.eval ρ) (R.eval ρ) (A.eval ρ) (π.eval ρ) (N.eval ρ) (S.eval ρ)
         (B.eval ρ) (σ.eval ρ) (L.eval ρ) (l.eval ρ) (φ.eval ρ) (U.eval ρ) (V.eval ρ) (D.eval ρ) (t.eval ρ) := by
-  simp only [ic_agree_m, Formula.satisfies_conj_iff, ic_common_sat_l hKP,
-    Formula.satisfies_isTransitive_iff, Formula.satisfies_isLimitOrdinal_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_mem_iff, pn_rank_sat_l hKP, rd_entry0_sat_l hKP.1,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [ic_agree_read_l, Ic_agree_native_d]
   exact ⟨fun ⟨a, b, c, d, e, f, g, h⟩ => ⟨a, b, c, d, e, f, g, h⟩,
     fun h => ⟨h.common, h.left_trans, h.right_trans, h.limit, h.work, h.left_end, h.right_end, h.points⟩⟩
 
@@ -791,26 +788,27 @@ def Ic_past_d (I : kpair_convention_l.Interpretation M) (Q L i j X A π Y B σ :
     (∀ ν, Rd_entry_d i ν L → i = k) ∧ Rd_entry_d i c Q ∧ Rd_entry_d j d Q ∧
     Smdl_d I c X R ∧ Smdl_d I d Y S ∧ Ic_agree_d I X R A π Y S B σ ρ l φ U V D t
 
-def ic_past_m {d} (Q L i j X A π Y B σ : Term d) : Formula 1 d := set[d] ⟪
-  (∃ c, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, c, ⌜Q⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜j⌝ₛ, c, ⌜Q⌝ₛ) ∧
-    ⌜X⌝ₛ = ⌜Y⌝ₛ ∧ ⌜A⌝ₛ = ⌜B⌝ₛ ∧ ⌜π⌝ₛ = ⌜σ⌝ₛ ∧
-    (∀ ρ, ¬ ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, ρ, ⌜L⌝ₛ))) ∨
-  (∃ k ρ l φ U V D t c d R S,
-    (⌜i⌝ₛ = k ∨ ⌜i⌝ₛ ∈ k) ∧ k ∈ ⌜j⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(k, ρ, ⌜L⌝ₛ) ∧
-    (∀ ν, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, ν, ⌜L⌝ₛ) → ⌜i⌝ₛ = k) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, c, ⌜Q⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜j⌝ₛ, d, ⌜Q⌝ₛ) ∧
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(c, ⌜X⌝ₛ, R) ∧ ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(d, ⌜Y⌝ₛ, S) ∧
-    ⌜ic_agree_m⌝ₚ(⌜X⌝ₛ, R, ⌜A⌝ₛ, ⌜π⌝ₛ, ⌜Y⌝ₛ, S, ⌜B⌝ₛ, ⌜σ⌝ₛ, ρ, l, φ, U, V, D, t))⟫
-derive_free_closed ic_past_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Ic_past_native_d / ic_past_m (Q L i j X A π Y B σ) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies ic_past_read_l :=
+  ⟪(∃ c, esp_entry(i, c, Q) ∧ esp_entry(j, c, Q) ∧
+    esp_eq(X, Y) ∧ esp_eq(A, B) ∧ esp_eq(π, σ) ∧
+    (∀ ρ, ¬ esp_entry(i, ρ, L))) ∨
+    (∃ k ρ l φ U V D t c d R S,
+    (esp_eq(i, k) ∨ i ∈ k) ∧ k ∈ j ∧ esp_entry(k, ρ, L) ∧
+    (∀ ν, esp_entry(i, ν, L) → esp_eq(i, k)) ∧
+    esp_entry(i, c, Q) ∧ esp_entry(j, d, Q) ∧
+    Smdl_d(c, X, R) ∧ Smdl_d(d, Y, S) ∧
+    ic_agree_sat_l(X, R, A, π, Y, S, B, σ, ρ, l, φ, U, V, D, t))⟫
+
+end
 
 theorem ic_past_sat_l (hKP : M.Models KP) {d} (η : Env M d) (Q L i j X A π Y B σ : Term d) :
     Formula.satisfies η (ic_past_m Q L i j X A π Y B σ) ↔
       Ic_past_d (kp_pair_l hKP) (Q.eval η) (L.eval η) (i.eval η) (j.eval η) (X.eval η) (A.eval η)
-        (π.eval η) (Y.eval η) (B.eval η) (σ.eval η) := by
-  simp only [ic_past_m, Ic_past_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hKP.1, Formula.satisfies_forall_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_mem_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hKP.1, smdl_sat_l (kp_pair_l hKP), ic_agree_sat_l hKP, Definitional.Term.eval_weaken]; rfl
+        (π.eval η) (Y.eval η) (B.eval η) (σ.eval η) :=
+  ic_past_read_l hKP η Q L i j X A π Y B σ
 
 variable {I : kpair_convention_l.Interpretation M}
 

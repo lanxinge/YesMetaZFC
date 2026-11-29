@@ -17,19 +17,16 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 def Td_pull_d (ω A F π S T : M.Domain) : Prop := ∀ q, M.mem q T ↔ M.mem q F ∧
   ∃ n s t a b, M.mem n ω ∧ Fn0_d n A s ∧ Rd_entry_d s t π ∧ Tg_node_d I n S t a b ∧ Tg_join_d I n s a b q
 
-def td_pull_node_m {d} (ω A π S q : Term d) : Formula 1 d := set[d] ⟪∃ n s t a b,
-  n ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(n,⌜A⌝ₛ,s) ∧ ⌜rd_entry0_m⌝ₚ(s,t,⌜π⌝ₛ) ∧
-    ⌜tg_node_m⌝ₚ(n,⌜S⌝ₛ,t,a,b) ∧ ⌜tg_join_m⌝ₚ(n,s,a,b,⌜q⌝ₛ)⟫
-derive_free_closed td_pull_node_m
+set_predicate Td_pull_node_native_d / td_pull_node_m (ω A π S q) in M using hZF, hZF.1, I satisfies td_pull_node_read_l :=
+  ⟪∃ n s t a b,
+    n ∈ ω ∧ Fn0_d(n, A, s) ∧ sc_entry(s, t, π) ∧
+    Tg_node_d(n, S, t, a, b) ∧ Tg_join_d(n, s, a, b, q)⟫
 
 theorem td_pull_node_sat_l {d} (ρ : Env M d) (ω A π S q : Term d) :
     Formula.satisfies ρ (td_pull_node_m ω A π S q) ↔
       ∃ n s t a b, M.mem n (ω.eval ρ) ∧ Fn0_d n (A.eval ρ) s ∧ Rd_entry_d s t (π.eval ρ) ∧
         Tg_node_d I n (S.eval ρ) t a b ∧ Tg_join_d I n s a b (q.eval ρ) := by
-  simp only [td_pull_node_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,fn0_sat_l hZF.1,rd_entry0_sat_l hZF.1,tg_node_sat_l I hZF.1,tg_join_sat_l I hZF.1,
-    Definitional.Term.eval_weaken]
-  rfl
+  exact td_pull_node_read_l hZF ρ ω A π S q
 
 theorem td_pull_exists_l (ω A F π S : M.Domain) : ∃ T, Td_pull_d hZF ω A F π S T := by
   let ρ : Env M 4 := ⟨fun i => [ω,A,π,S].get i,fun _ => ω⟩
@@ -77,12 +74,17 @@ universe u
 variable {M : Structure.{u}}
 
 -- ω,A,U,V,P,Y,F₀,F₁,F₂,F,π,S,T。
-def td_pull_bound_m {d} (v : Fin 13 → Term d) : Formula 1 d := set[d] ⟪
-  ⌜v 12⌝ₛ ⊆ ⌜v 9⌝ₛ ∧ (∀ q ∈ ⌜v 9⌝ₛ, q ∈ ⌜v 12⌝ₛ ↔
-    (∃ n ∈ ⌜v 0⌝ₛ, ∃ s ∈ ⌜v 6⌝ₛ, ∃ t ∈ ⌜v 6⌝ₛ, ∃ a ∈ ⌜v 7⌝ₛ, ∃ b ∈ ⌜v 8⌝ₛ, ∃ p ∈ ⌜v 11⌝ₛ,
-      ⌜rd_entry0_m⌝ₚ(s,t,⌜v 10⌝ₛ) ∧
-      ⌜tg_join_bound_m⌝ₚ(n,⌜v 1⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 4⌝ₛ,⌜v 5⌝ₛ,t,a,b,p) ∧
-      ⌜tg_join_bound_m⌝ₚ(n,⌜v 1⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 4⌝ₛ,⌜v 5⌝ₛ,s,a,b,q)))⟫
+section
+variable (hZF : M.Models ZF)
+
+set_predicate Td_pull_bound_native_d / td_pull_bound_m (v:13) in M satisfies td_pull_bound_read_l :=
+  ⟪v[12] ⊆ v[9] ∧ (∀ q ∈ v[9], q ∈ v[12] ↔
+    (∃ n ∈ v[0], ∃ s ∈ v[6], ∃ t ∈ v[6], ∃ a ∈ v[7], ∃ b ∈ v[8], ∃ p ∈ v[11],
+    sc_entry(s, t, v[10]) ∧
+    Tg_join_bound_formula_d(n, v[1], v[2], v[3], v[4], v[5], t, a, b, p) ∧
+    Tg_join_bound_formula_d(n, v[1], v[2], v[3], v[4], v[5], s, a, b, q)))⟫
+
+end
 
 @[simp] theorem td_pull_bound_closed_l {d} (v : Fin 13 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (td_pull_bound_m v).FreeClosed := by
@@ -105,16 +107,24 @@ theorem td_pull_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (v : Fin 13 �
     (triple : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) (v 5 |>.eval ρ) (v 1 |>.eval ρ) (v 4 |>.eval ρ)) :
     Formula.satisfies ρ (td_pull_bound_m v) ↔
       Td_pull_d hZF (v 0 |>.eval ρ) (v 1 |>.eval ρ) (v 9 |>.eval ρ) (v 10 |>.eval ρ) (v 11 |>.eval ρ) (v 12 |>.eval ρ) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [td_pull_bound_m,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff,rd_entry0_sat_l hZF.1,
-    tg_join_bound_sat_l hZF,Definitional.Term.eval_weaken,pair,triple]
+  have join_spec (n s a b q : M.Domain) :
+      Tg_join_bound_formula_d n (v 1 |>.eval ρ) (v 2 |>.eval ρ) (v 3 |>.eval ρ)
+        (v 4 |>.eval ρ) (v 5 |>.eval ρ) s a b q ↔
+      Fn0_d n (v 1 |>.eval ρ) s ∧ Fn0_d n (v 2 |>.eval ρ) a ∧ Fn0_d n (v 3 |>.eval ρ) b ∧
+        Tg_join_d (kp_pair_l (ZF.modelsKP hZF)) n s a b q := by
+    let η : Env M 10 := ⟨fun i => [n, v 1 |>.eval ρ, v 2 |>.eval ρ, v 3 |>.eval ρ,
+      v 4 |>.eval ρ, v 5 |>.eval ρ, s, a, b, q].get i, fun _ => q⟩
+    exact (tg_join_bound_formula_l hZF.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3)
+      (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)).symm.trans
+      (tg_join_bound_sat_l hZF η _ _ _ _ _ _ _ _ _ _ pair triple)
+  simp only [td_pull_bound_read_l hZF.1, Td_pull_bound_native_d]
   constructor
   · rintro ⟨sub,read⟩ q
     constructor
     · intro hq
-      obtain ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,⟨ft,fa,fb,join⟩,fs,_,_,joined⟩ := (read q (sub q hq)).mp hq
+      obtain ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩ := (read q (sub q hq)).mp hq
+      obtain ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
+      obtain ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
       exact ⟨sub q hq,n,s,t,a,b,hn,fs,st,
         ⟨⟨(fn0_function_l (ZF.modelsKP hZF) ft).1,(fn0_function_l (ZF.modelsKP hZF) ft).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1,(fn0_function_l (ZF.modelsKP hZF) fa).2.1⟩,
@@ -125,7 +135,8 @@ theorem td_pull_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (v : Fin 13 �
       exact (read q hq).mpr ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fs⟩,
         t,(realSpace t).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) ft⟩,
         a,(leftSpace a).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fa⟩,
-        b,(rightSpace b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fb⟩,p,hp,st,⟨ft,fa,fb,joined⟩,fs,fa,fb,join⟩
+        b,(rightSpace b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fb⟩,p,hp,st,
+        (join_spec n t a b p).mpr ⟨ft,fa,fb,joined⟩, (join_spec n s a b q).mpr ⟨fs,fa,fb,join⟩⟩
   · intro pull
     refine ⟨fun q hq => ((pull q).mp hq).1,?_⟩
     intro q hq
@@ -137,8 +148,11 @@ theorem td_pull_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (v : Fin 13 �
       exact ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fs⟩,
         t,(realSpace t).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) ft⟩,
         a,(leftSpace a).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fa⟩,
-        b,(rightSpace b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fb⟩,p,hp,st,⟨ft,fa,fb,joined⟩,fs,fa,fb,join⟩
-    · rintro ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,⟨ft,fa,fb,join⟩,fs,_,_,joined⟩
+        b,(rightSpace b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fb⟩,p,hp,st,
+        (join_spec n t a b p).mpr ⟨ft,fa,fb,joined⟩, (join_spec n s a b q).mpr ⟨fs,fa,fb,join⟩⟩
+    · rintro ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩
+      obtain ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left
+      obtain ⟨fs,_,_,joined⟩ := (join_spec n s a b q).mp right
       exact (pull q).mpr ⟨hq,n,s,t,a,b,hn,fs,st,
         ⟨⟨(fn0_function_l (ZF.modelsKP hZF) ft).1,(fn0_function_l (ZF.modelsKP hZF) ft).2.1⟩,
         ⟨(fn0_function_l (ZF.modelsKP hZF) fa).1,(fn0_function_l (ZF.modelsKP hZF) fa).2.1⟩,

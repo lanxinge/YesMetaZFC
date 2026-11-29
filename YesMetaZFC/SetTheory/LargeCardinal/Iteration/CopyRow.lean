@@ -368,27 +368,13 @@ section
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Ic_row_d (ω c X A π z Z α : M.Domain) : Prop := ∃ R S V a K K',
-  Smdl_d I c X R ∧ Smem_d I a A S ∧ Smem_d I z Z V ∧
-    Ep_source_d I ω ω K A S ∧ Ic_model_d hZF ω ω K' Z V ∧
-    M.mem A Z ∧ Vr_d Z α A ∧ M.IsLimitOrdinal α ∧ Smap_d I ω c a X A π
-
-def ic_row_m {d} (ω c X A π z Z α : Term d) : Formula 1 d := set[d] ⟪
-  ∃ R S V a K K', ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ, ⌜X⌝ₛ, R) ∧
-    ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(a, ⌜A⌝ₛ, S) ∧
-    ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜z⌝ₛ, ⌜Z⌝ₛ, V) ∧
-    ⌜ep_source_m⌝ₚ(⌜ω⌝ₛ, ⌜ω⌝ₛ, K, ⌜A⌝ₛ, S) ∧ ⌜ic_model_m⌝ₚ(⌜ω⌝ₛ, ⌜ω⌝ₛ, K', ⌜Z⌝ₛ, V) ∧
-    ⌜A⌝ₛ ∈ ⌜Z⌝ₛ ∧ ⌜pn_rank_m⌝ₚ(⌜Z⌝ₛ, ⌜α⌝ₛ, ⌜A⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜α⌝ₛ) ∧
-    ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜c⌝ₛ, a, ⌜X⌝ₛ, ⌜A⌝ₛ, ⌜π⌝ₛ)⟫
-derive_free_closed ic_row_m
-
-theorem ic_row_sat_l {d} (η : Env M d) (ω c X A π z Z α : Term d) :
-    Formula.satisfies η (ic_row_m ω c X A π z Z α) ↔
-      Ic_row_d hZF (ω.eval η) (c.eval η) (X.eval η) (A.eval η) (π.eval η) (z.eval η) (Z.eval η) (α.eval η) := by
-  simp only [ic_row_m, Ic_row_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_isLimitOrdinal_iff, smdl_sat_l I, smem_sat_l I,
-    ep_source_sat_l (ZF.modelsKP hZF), ic_model_sat_l hZF, pn_rank_sat_l (ZF.modelsKP hZF), smap_sat_l I hZF.1,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Ic_row_d / ic_row_m (ω c X A π z Z α) in M using hZF, hZF.1, (ZF.modelsKP hZF), I :=
+  ⟪∃ R S V a K K', Smdl_d(c, X, R) ∧
+    Smem_d(a, A, S) ∧
+    Smem_d(z, Z, V) ∧
+    ep_source_sat_l(ω, ω, K, A, S) ∧ ic_model_sat_l(ω, ω, K', Z, V) ∧
+    A ∈ Z ∧ pn_rank_sat_l(Z, α, A) ∧ Formula.satisfies_isLimitOrdinal_iff(α) ∧
+    smap_sat_l(ω, c, a, X, A, π)⟫
 
 /-- 同一复制行自动给出原关系源和全部内部数字坐标。 -/
 theorem Ic_row_d.source_l {ω c X A π z Z α : M.Domain} (row : Ic_row_d hZF ω c X A π z Z α) :

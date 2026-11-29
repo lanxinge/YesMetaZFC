@@ -350,17 +350,17 @@ variable {M : Structure.{u}} {N : Structure.{v}} (j : M.Domain → N.Domain) (in
   (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
 include inj full
 
-theorem image_qs_check_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool} {X Q T σ ω a b τ p : M.Domain} :
-    Qs_check_d φ sign X Q T σ ω a b τ p ↔ Qs_check_d φ sign (j X) (j Q) (j T) (j σ) (j ω) (j a) (j b) (j τ) (j p) := by
+theorem image_qs_check_l {φ : Formula 1 4} (hc : φ.FreeClosed) {X Q T σ ω a b τ p : M.Domain} :
+    Qs_check_d φ X Q T σ ω a b τ p ↔ Qs_check_d φ (j X) (j Q) (j T) (j σ) (j ω) (j a) (j b) (j τ) (j p) := by
   let ρ : Env M 9 := ⟨fun i => [X,Q,T,σ,ω,a,b,τ,p].get i,fun _ => X⟩
-  let ψ : Formula 1 9 := qs_check_m φ sign (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
+  let ψ : Formula 1 9 := qs_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
   have tr : Formula.satisfies ρ ψ ↔ Formula.satisfies (image_env_l j ρ) ψ := delta0_image_l j inj full (qs_check_delta_l ..) ρ
-  exact tr.trans (qs_check_sat_l hc sign (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8))
+  exact tr.trans (qs_check_sat_l hc (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8))
 
-theorem image_qs_at_l (hM : M.Models KP) (hN : Extensional N) {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
+theorem image_qs_at_l (hM : M.Models KP) (hN : Extensional N) {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {X Q T σ ω a n e f v w : M.Domain} :
-    Qs_at_d φ sign X Q T σ ω a n e f v w ↔
-      Qs_at_d φ sign (j X) (j Q) (j T) (j σ) (j ω) (j a) (j n) (j e) (j f) (j v) (j w) := by
+    Qs_at_d φ X Q T σ ω a n e f v w ↔
+      Qs_at_d φ (j X) (j Q) (j T) (j σ) (j ω) (j a) (j n) (j e) (j f) (j v) (j w) := by
   have edge := image_entry_iff_l j inj full (KP.exists_pair hM) hN
   have member {a b : M.Domain} : N.mem (j a) (j b) ↔ M.mem a b := image_member_l j inj full
   have value {F i : M.Domain} {y : N.Domain} (iy : Rd_entry_d (j i) y (j F)) : ∃ z, Rd_entry_d i z F ∧ j z = y := by
@@ -403,12 +403,12 @@ local notation "I" => kp_pair_l (ZF.modelsKP hM)
 local notation "J" => kp_pair_l (ZF.modelsKP hN)
 include hM hN inj full
 
-theorem image_qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
+theorem image_qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S σ a₀ S' : M.Domain}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     {base : Nr_tree_d hM ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S}
-    (tree : Qs_tree_d hM φ sign base σ a₀ S') :
-    Qs_tree_d hN φ sign (image_nr_tree_l hM hN j inj full hw hw' base) (j σ) (j a₀) (j S') := by
+    (tree : Qs_tree_d hM φ base σ a₀ S') :
+    Qs_tree_d hN φ (image_nr_tree_l hM hN j inj full hw hw' base) (j σ) (j a₀) (j S') := by
   refine ⟨image_tree_l j inj full tree.tree,fun q => ?_⟩
   constructor
   · intro hq

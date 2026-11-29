@@ -11,19 +11,9 @@ open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}}
 
-def Ag_drel_d (Γ q p d : M.Domain) : Prop :=
-  ∃ z, KPair_d M z p d ∧ Entry_d M q z Γ
-
-def ag_drel_m {n} (Γ q p d : Term n) : Formula 1 n := set[n] ⟪∃ z,
-  ⌜kpair_m⌝ₚ(z,⌜p⌝ₛ,⌜d⌝ₛ) ∧ ⌜entry_m⌝ₚ(⌜q⌝ₛ,z,⌜Γ⌝ₛ)⟫
-derive_free_closed ag_drel_m
-
-theorem ag_drel_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Γ q p d : Term n) :
-    Formula.satisfies ρ (ag_drel_m Γ q p d) ↔
-      Ag_drel_d (Γ.eval ρ) (q.eval ρ) (p.eval ρ) (d.eval ρ) := by
-  simp only [ag_drel_m,Ag_drel_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    kpair_sat_l M hE,entry_sat_l M hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ag_drel_d / ag_drel_m (Γ q p d) in M :=
+  ⟪∃ z,
+    er_pair(z, p, d) ∧ entry_sat_l(q, z, Γ)⟫
 
 theorem ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
     ∃ Γ, ∀ q p d, Ag_drel_d Γ q p d ↔
@@ -70,18 +60,9 @@ theorem ag_drel_image_l (hM : M.Models KP) {N : Structure.{v}} (hN : Extensional
   exact ⟨a,ap,(entry q a Γ).mpr (eq ▸ qz)⟩
 
 /-- 对实际小泛型集合中的全部条件，统一读取旧真值表。 -/
-def Ag_safe_d (H Γ d p : M.Domain) : Prop := ∀ q, M.mem q H → Ag_drel_d Γ q p d
-
-def ag_safe_m {n} (H Γ d p : Term n) : Formula 1 n := set[n] ⟪∀ q ∈ ⌜H⌝ₛ,
-  ⌜ag_drel_m⌝ₚ(⌜Γ⌝ₛ,q,⌜p⌝ₛ,⌜d⌝ₛ)⟫
-derive_free_closed ag_safe_m
-
-theorem ag_safe_sat_l (hE : Extensional M) {n} (ρ : Env M n) (H Γ d p : Term n) :
-    Formula.satisfies ρ (ag_safe_m H Γ d p) ↔
-      Ag_safe_d (H.eval ρ) (Γ.eval ρ) (d.eval ρ) (p.eval ρ) := by
-  simp only [ag_safe_m,Ag_safe_d,Formula.satisfies_forallMem_iff,ag_drel_sat_l hE,
-    Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ag_safe_d / ag_safe_m (H Γ d p) in M :=
+  ⟪∀ q ∈ H,
+    Ag_drel_d(Γ, q, p, d)⟫
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -101,21 +82,17 @@ structure Ag_guard_d (b τ g U H Γ a v : M.Domain) : Prop where
     j ≠ b → Entry_d M p r U
   dense : ∀ i d l p, Entry_d M i d a → Entry_d M l p v → M.SuccessorOf l i → Ag_safe_d H Γ d p
 
-def ag_guard_m {n} (b τ g U H Γ a v : Term n) : Formula 1 n := set[n] ⟪
-  (∀ i p, ⌜entry_m⌝ₚ(i,p,⌜v⌝ₛ) → (i = ⌜b⌝ₛ → p = ⌜τ⌝ₛ) ∧ (i ≠ ⌜b⌝ₛ → p ∈ ⌜g⌝ₛ)) ∧
-  (∀ i j p r, ⌜entry_m⌝ₚ(i,p,⌜v⌝ₛ) → ⌜entry_m⌝ₚ(j,r,⌜v⌝ₛ) →
-    ⌜Formula.isSuccessor⌝ₚ(i,j) → j ≠ ⌜b⌝ₛ → ⌜entry_m⌝ₚ(p,r,⌜U⌝ₛ)) ∧
-  (∀ i d l p, ⌜entry_m⌝ₚ(i,d,⌜a⌝ₛ) → ⌜entry_m⌝ₚ(l,p,⌜v⌝ₛ) →
-    ⌜Formula.isSuccessor⌝ₚ(l,i) → ⌜ag_safe_m⌝ₚ(⌜H⌝ₛ,⌜Γ⌝ₛ,d,p))⟫
-derive_free_closed ag_guard_m
+set_predicate Ag_guard_native_d / ag_guard_m (b τ g U H Γ a v) in M satisfies ag_guard_read_l :=
+  ⟪(∀ i p, entry_sat_l(i, p, v) → (esp_eq(i, b) → esp_eq(p, τ)) ∧ (¬ esp_eq(i, b) → p ∈ g)) ∧
+    (∀ i j p r, entry_sat_l(i, p, v) → entry_sat_l(j, r, v) →
+    ee_test_succ(i, j) → ¬ esp_eq(j, b) → entry_sat_l(p, r, U)) ∧
+    (∀ i d l p, entry_sat_l(i, d, a) → entry_sat_l(l, p, v) →
+    ee_test_succ(l, i) → Ag_safe_d(H, Γ, d, p))⟫
 
 theorem ag_guard_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b τ g U H Γ a v : Term n) :
     Formula.satisfies ρ (ag_guard_m b τ g U H Γ a v) ↔
       Ag_guard_d (b.eval ρ) (τ.eval ρ) (g.eval ρ) (U.eval ρ) (H.eval ρ) (Γ.eval ρ) (a.eval ρ) (v.eval ρ) := by
-  simp only [ag_guard_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    entry_sat_l M hE,Formula.satisfies_extensionalEq_iff_eq hE,Formula.extensionalNe,
-    Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,Formula.satisfies_isSuccessor_iff,
-    ag_safe_sat_l hE,Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [ag_guard_read_l, Ag_guard_native_d]
   exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.names,h.decreasing,h.dense⟩⟩
 
 theorem Ag_guard_d.restrict_l {b τ g U H Γ a v a' v' : M.Domain}

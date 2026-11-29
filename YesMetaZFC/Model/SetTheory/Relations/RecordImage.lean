@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原关系模型中的完整记录与元组
 
@@ -20,18 +21,17 @@ abbrev Rf_tuple_d {n} (X R : M.Domain) (v : Fin (n+1) → M.Domain) (r : M.Domai
 def rf_record_m {d n} (φ : Formula 1 (n+1)) (X R C r : Term d) : Formula 1 d :=
   rr_truth_m (𝒞 := 𝒞) (rt_record_in0_m φ) X R (Fin.cases C (fun _ => r))
 
-def rf_tuple_m {d n} (X R : Term d) (v : Fin (n+1) → Term d) (r : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := 𝒞) (rt_tuple_m (fun i : Fin (n+1) => .bound i.succ) .newest) X R (Fin.cases r v)
+variable {n : Nat} in
+set_predicate existing Rf_tuple_d / rf_tuple_m (X R v:(n+1) r) in M using I, n,
+    (rt_tuple_m (fun i : Fin (n+1) => .bound i.succ) (.newest : Term (n+2))),
+    (show (rt_tuple_m (fun i : Fin (n+1) => .bound i.succ) (.newest : Term (n+2))).FreeClosed from
+      rt_tuple_closed_l _ _ (fun _ => rfl) rfl) :=
+  ⟪rr_truth_sat_l(X, R, consₛ(r, v))⟫
 
 @[simp] theorem rf_record_closed_l {d n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
     (X R C r : Term d) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hC : C.freeSupport = []) (hr : r.freeSupport = []) : (rf_record_m (𝒞 := 𝒞) φ X R C r).FreeClosed :=
   rr_truth_closed_l _ (rt_record_in0_closed_l φ closed) X R _ hX hR (Fin.cases hC (fun _ => hr))
-
-@[simp] theorem rf_tuple_closed_l {d n} (X R : Term d) (v : Fin (n+1) → Term d) (r : Term d)
-    (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
-    (hr : r.freeSupport = []) : (rf_tuple_m (𝒞 := 𝒞) X R v r).FreeClosed :=
-  rr_truth_closed_l _ (rt_tuple_closed_l _ _ (fun _ => rfl) rfl) X R _ hX hR (Fin.cases hr hv)
 
 theorem rf_record_sat_l {d n} (ρ : Env M d) (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) (X R C r : Term d) :
     Formula.satisfies ρ (rf_record_m (𝒞 := 𝒞) φ X R C r) ↔
@@ -39,14 +39,6 @@ theorem rf_record_sat_l {d n} (ρ : Env M d) (φ : Formula 1 (n+1)) (closed : φ
   rw [rf_record_m, rr_truth_sat_l I ρ _ (rt_record_in0_closed_l φ closed)]
   have eq : (fun i : Fin 2 => ((Fin.cases C (fun _ => r) : Fin 2 → Term d) i).eval ρ) =
       Fin.cases (C.eval ρ) (fun _ => r.eval ρ) := funext (Fin.cases rfl (fun _ => rfl))
-  rw [eq]
-
-theorem rf_tuple_sat_l {d n} (ρ : Env M d) (X R : Term d) (v : Fin (n+1) → Term d) (r : Term d) :
-    Formula.satisfies ρ (rf_tuple_m (𝒞 := 𝒞) X R v r) ↔
-      Rf_tuple_d I (X.eval ρ) (R.eval ρ) (fun i => (v i).eval ρ) (r.eval ρ) := by
-  rw [rf_tuple_m, rr_truth_sat_l I ρ _ (rt_tuple_closed_l _ _ (fun _ => rfl) rfl)]
-  have eq : (fun i : Fin (n+2) => ((Fin.cases r v : Fin (n+2) → Term d) i).eval ρ) =
-      Fin.cases (r.eval ρ) (fun i => (v i).eval ρ) := funext (Fin.cases rfl (fun _ => rfl))
   rw [eq]
 
 end YesMetaZFC.SetTheory.Internal
@@ -63,22 +55,20 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 abbrev Rf_pair_d (X R u a b : M.Domain) : Prop :=
   Rr_truth_d I (n := 2) X R (kpair0_m .newest (.bound 1) (.bound 2)) (Fin.cases u (Fin.cases a (fun _ => b)))
 
-def rf_pair_m {d} (X R u a b : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := 𝒞) (n := 2) (kpair0_m .newest (.bound 1) (.bound 2)) X R (Fin.cases u (Fin.cases a (fun _ => b)))
-
-@[simp] theorem rf_pair_closed_l {d} (X R u a b : Term d) (hX : X.freeSupport = [])
-    (hR : R.freeSupport = []) (hu : u.freeSupport = []) (ha : a.freeSupport = []) (hb : b.freeSupport = []) :
-    (rf_pair_m (𝒞 := 𝒞) X R u a b).FreeClosed :=
-  rr_truth_closed_l _ (by simp -implicitDefEqProofs) X R _ hX hR (Fin.cases hu (Fin.cases ha (fun _ => hb)))
+set_predicate Rf_pair_check_d / rf_pair_m (X R u a b) in M using I, (2 : Nat),
+    (kpair0_m (.newest : Term 3) (.bound 1) (.bound 2)),
+    (show (kpair0_m (.newest : Term 3) (.bound 1) (.bound 2)).FreeClosed from by simp -implicitDefEqProofs)
+    satisfies rf_pair_read_l :=
+  ⟪rr_truth_sat_l(X, R, rowₛ[u,a,b])⟫
 
 theorem rf_pair_sat_l {d} (ρ : Env M d) (X R u a b : Term d) :
     Formula.satisfies ρ (rf_pair_m (𝒞 := 𝒞) X R u a b) ↔
       Rf_pair_d I (X.eval ρ) (R.eval ρ) (u.eval ρ) (a.eval ρ) (b.eval ρ) := by
-  rw [rf_pair_m, rr_truth_sat_l I ρ _ (by simp -implicitDefEqProofs)]
-  have eq : (fun i : Fin 3 => ((Fin.cases u (Fin.cases a (fun _ => b)) : Fin 3 → Term d) i).eval ρ) =
-      Fin.cases (u.eval ρ) (Fin.cases (a.eval ρ) (fun _ => b.eval ρ)) :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
-  rw [eq]
+  simp only [rf_pair_read_l I, Rf_pair_check_d, Rf_pair_d]
+  have e : Surface.sp_cons (u.eval ρ) (Surface.sp_cons (a.eval ρ) (Surface.sp_cons (b.eval ρ) Fin.elim0)) =
+      (Fin.cases (u.eval ρ) (Fin.cases (a.eval ρ) (fun _ => b.eval ρ)) : Fin 3 → M.Domain) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  rw [e]
 
 theorem Rf_pair_d.bounds_l {X R u a b} (h : Rf_pair_d I X R u a b) :
     M.mem u X ∧ M.mem a X ∧ M.mem b X :=
@@ -112,7 +102,7 @@ theorem rf_record_native_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
   have read := rr_truth_native_l I nx (rt_record_in0_m φ) (rt_record_in0_closed_l φ closed)
     (Fin.cases C (fun _ => r))
   rw [eq] at read
-  exact read
+  exact read.trans (rt_record_in0_sat_l φ _)
 
 theorem rf_tuple_native_l (ext : Extensional N) {n} (v : Fin (n+1) → (N).Domain) (r : (N).Domain) :
     Rf_tuple_d I X R (fun i => (v i).val) r.val ↔ Rt_tuple_d v r := by

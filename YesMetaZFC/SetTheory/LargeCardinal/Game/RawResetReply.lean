@@ -109,7 +109,7 @@ theorem Tg_image_at_d.raw_reset_reply_l
   have height := (tg_round_control_l hN rankC limitC fs nc ρ round).2.isLimitOrdinal
   have eκ : (ρ.bound 21).val = (ι.bound 24).val := Subtype.ext (request 14)
   have ew : (ρ.bound 16).val.val = w := (request 0).trans hw
-  have body := ((Formula.satisfies_conj_iff ..).mp round).2
+  have body := ((tg_round0_sat_l ρ).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at body
   have language := body.2.2.2.2.2.2.1
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
@@ -209,7 +209,7 @@ theorem Tg_image_at_d.raw_reset_reply_l
     ((graph (ρ.bound 21).val.val bκ).mp hbκ).2.symm.trans (congrArg Subtype.val eκ)
   have eqκ := embed.1.1.1.2 (ι.bound 24).val.val κ' (ε.bound 3).val (eqb ▸ hκ') (linked 3)
   have cap x (hx : Rd_entry_d x l R₂) : Rd_entry_d x (ε.bound 3).val R₂ := eqκ ▸ boundκ x hx
-  have seedFacts := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have seedFacts := ((tg_round0_sat_l ρ).mp round).1
   simp only [tg_seed0_m,tg_seed_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at seedFacts
   have heω : Nn.mem (ρ.bound 17).val ⟨w,context.omega_mem⟩ :=
     Eq.mp (congrArg (fun x : Nn.Domain => Nn.mem (ρ.bound 17).val x)

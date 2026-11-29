@@ -30,12 +30,12 @@ theorem Sh_tree_d.elementary_l {ω c X R u C L T E K Q D J Y d h F A f : M.Domai
     (tree : Sh_tree_d hZF ω c X R u C L T E K Q D J Y d h F A) (hw : M.IsOmega ω)
     (ff : M.IsSetFunctionFromTo I f ω Y) (branch : Branch_d F A f) :
     ∃ N c' R' e, Ssub_d I c c' X R N R' ∧ Selem_d I ω c c' ∧ M.CardinalLessOrEqual I N ω ∧
-      Fn0_d ω N e ∧ M.IsRangeOf I N e ∧ Fseq_recode_d I d f e := by
+      Fn0_d ω N e ∧ M.IsRangeOf I N e ∧ Fseq_recode_d I d f e ∧ Fc_closed_d I ω T K N := by
   obtain ⟨e,_,N,fe,_,de,_,range,sub,count,closed⟩ := cl_tree_closed_l hZF hw tree.positions tree.tasks
     (fn0_of_function_l (ZF.modelsKP hZF) tree.index.1) tree.skolem.graph.1 tree.left tree.right tree.sequences tree.nodes ff branch
   obtain ⟨c',R',model,elem⟩ := selem_of_skolem_l I hZF hw tree.model tree.skolem.codes sub
     (tree.skolem.point_mem_l I hZF hw tree.model closed) (tree.skolem.closed_l I sub closed)
-  exact ⟨N,c',R',e,model,elem,count,fe.retarget_l (fun i x ix => (range x).mpr ⟨i,ix⟩),range,de⟩
+  exact ⟨N,c',R',e,model,elem,count,fe.retarget_l (fun i x ix => (range x).mpr ⟨i,ix⟩),range,de,closed⟩
 
 theorem Sh_tree_d.of_closed_l {ω c X R u C L T E K Q D J Y d h F A N e : M.Domain}
     (tree : Sh_tree_d hZF ω c X R u C L T E K Q D J Y d h F A) (hw : M.IsOmega ω)
@@ -46,6 +46,21 @@ theorem Sh_tree_d.of_closed_l {ω c X R u C L T E K Q D J Y d h F A N e : M.Doma
     tree.skolem.domain tree.skolem.graph sub closed fe onto
   obtain ⟨f,ff,de,hv⟩ := cl_pair_word_l hZF tree.letters tree.left tree.right tree.coordinates (fe.mono_target_l sub) fv
   exact ⟨f,ff,cl_tree_branch_l hZF tree.left tree.right tree.sequences tree.nodes ff de hv run,de⟩
+
+/-- 用已选定的司寇伦图构造树，分支对同一张图闭合。 -/
+theorem Ssk_d.tree_l {ω c X R u C L T E K : M.Domain} (hw : M.IsOmega ω)
+    (model : Smdl_d I c X R) (K₀ : Ssk_d I ω c X u C L T E K) :
+    ∃ Q D J Y d h F A, Sh_tree_d hZF ω c X R u C L T E K Q D J Y d h F A := by
+  obtain ⟨id,identity⟩ := ZF.exists_identityBijection hZF I ω
+  have countT := ZF.countable_product_l I hZF hw (scode_countable_l I hZF hw K₀.codes) ⟨id,identity.1⟩ K₀.labels
+  obtain ⟨Q,positions,countQ⟩ := ZF.fseq_countable_space_l I hZF hw (X := ω) ⟨id,identity.1⟩
+  obtain ⟨D,tasks⟩ := ZF.exists_cartesianProduct hZF I T Q
+  obtain ⟨J,index⟩ := ZF.countable_product_l I hZF hw countT countQ tasks
+  obtain ⟨Y,letters⟩ := ZF.exists_cartesianProduct hZF I X ω
+  obtain ⟨d,h,left,right,coordinates⟩ := cl_pair_maps_l hZF letters
+  obtain ⟨F,sequences⟩ := ZF.fseq_space_exists_l I hZF hw Y
+  obtain ⟨A,tree,nodes⟩ := cl_tree_exists_l hZF left right sequences (T := T) (J := J) (K := K)
+  exact ⟨Q,D,J,Y,d,h,F,A,model,K₀,positions,tasks,index,letters,left,right,coordinates,sequences,tree,nodes⟩
 
 omit hZF in
 /-- 由真实可数种子构造整套树数据及包含种子的实际枝，不预交闭包或初等性。 -/
@@ -63,16 +78,7 @@ theorem sh_tree_exists_l (hZFC : M.Models ZFC) {ω c X R B : M.Domain} (hw : M.I
   obtain ⟨id,identity⟩ := ZF.exists_identityBijection hZF I₀ ω
   obtain ⟨u,C,L,T,E,K,N,skolem,hull,countN,point,_⟩ := ssk_hull_bound_l I₀ hZFC hw
     ⟨ZF.omega_cardinal_l I₀ hZF hw,id,identity.1⟩ model sub count
-  have countT := ZF.countable_product_l I₀ hZF hw (scode_countable_l I₀ hZF hw skolem.codes) ⟨id,identity.1⟩ skolem.labels
-  obtain ⟨Q,positions,countQ⟩ := ZF.fseq_countable_space_l I₀ hZF hw (X := ω) ⟨id,identity.1⟩
-  obtain ⟨D,tasks⟩ := ZF.exists_cartesianProduct hZF I₀ T Q
-  obtain ⟨J,index⟩ := ZF.countable_product_l I₀ hZF hw countT countQ tasks
-  obtain ⟨Y,letters⟩ := ZF.exists_cartesianProduct hZF I₀ X ω
-  obtain ⟨d,h,left,right,coordinates⟩ := cl_pair_maps_l hZF letters
-  obtain ⟨F,sequences⟩ := ZF.fseq_space_exists_l I₀ hZF hw Y
-  obtain ⟨A,tree,nodes⟩ := cl_tree_exists_l hZF left right sequences (T := T) (J := J) (K := K)
-  have data : Sh_tree_d hZF ω c X R u C L T E K Q D J Y d h F A :=
-    ⟨model,skolem,positions,tasks,index,letters,left,right,coordinates,sequences,tree,nodes⟩
+  obtain ⟨Q,D,J,Y,d,h,F,A,data⟩ := skolem.tree_l hZF hw model
   obtain ⟨ι,inj⟩ := countN
   obtain ⟨e,fe,retract⟩ := ZF.injection_retract_l I₀ hZF inj (fun _ h => h) point
   have onto : M.IsSetSurjectiveOnto I₀ e ω N := fun x hx => by

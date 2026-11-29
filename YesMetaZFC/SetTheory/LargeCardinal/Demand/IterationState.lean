@@ -110,8 +110,8 @@ theorem Td_game_d.raw_start_l
   -- 零轮的增长规则强制原字母表已经落在本次 Vκ 内。
   have state := (td_issued_sat_l K native.1 ι).mp issued
   have aux := state.auxiliary
-  simp only [td_issued_aux0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    fseq_end_sat_l K native.1,td_aux_sat_l native] at aux
+  simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    fseq_end_sat_l K native.1,td_aux_fields_sat_l native] at aux
   obtain ⟨h,_,aux⟩ := aux
   change Td_aux_d native (tg_control_params_d (fun i => ι.bound (i.castAdd 28)))
     (ι.bound 19) h (ι.bound 21) at aux
@@ -187,23 +187,36 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u v
 variable {M : Structure.{u}}
 
-def td_static0_m : Formula 1 19 := .conj
-  (td_reset_control_m (tg_control_params_d Term.bound))
-  (.conj (td_tree_m (.bound 0) (.bound 6) (.bound 7))
-    (.conj (td_separated_m (.bound 7)) (.existsE (td_letter_m false (.bound 8) .newest))))
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-theorem td_static0_closed_l : td_static0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_static0_m,Definitional.Formula.FreeClosed,tg_control_params_d]
-  exact td_reset_control_closed_l _ ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+private theorem td_static_reset_closed_l :
+    (td_reset_control_m (tg_control_params_d (Term.bound : Fin 19 → Term 19))).FreeClosed :=
+  td_reset_control_closed_l _ ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
+
+attribute [local simp] td_static_reset_closed_l
+
+set_predicate Td_static_fields_d / td_static_fields_m (p:19) in M using I :=
+  ⟪Formula.satisfies_bind_closed_l[⟨td_reset_control_m (tg_control_params_d (Term.bound : Fin 19 → Term 19)),
+      td_static_reset_closed_l⟩] (p[0] ,p) ∧
+    td_tree_sat_l(p[0] ,p[6] ,p[7]) ∧ Td_separated_d(p[7]) ∧ (∃ z, td_letter_sat_l[false] (p[7] ,z))⟫
+
+end
+
+def td_static0_m : Formula 1 19 := td_static_fields_m Term.bound
+
+theorem td_static0_closed_l : td_static0_m.FreeClosed :=
+  td_static_fields_m_freeClosed _ (fun _ => rfl)
 
 theorem td_static0_sat_l (hKP : M.Models KP) (ρ : Env M 19) :
     Formula.satisfies ρ td_static0_m ↔
       Formula.satisfies ρ (td_reset_control_m (tg_control_params_d Term.bound)) ∧
       Td_tree_d (kp_pair_l hKP) (ρ.bound 0) (ρ.bound 6) (ρ.bound 7) ∧
       Td_separated_d (ρ.bound 7) ∧ ∃ z, Td_letter_d false (ρ.bound 7) z := by
-  simp only [td_static0_m,Formula.satisfies_conj_iff,td_tree_sat_l (kp_pair_l hKP) hKP.1,
-    td_separated_sat_l hKP.1,Formula.satisfies_exists_iff,td_letter_sat_l hKP.1]
-  rfl
+  rw [td_static0_m, td_static_fields_sat_l (kp_pair_l hKP) hKP.1]
+  unfold Td_static_fields_d
+  exact and_congr (Formula.closed_env_l _ (td_reset_control_closed_l _
+    ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩) rfl) Iff.rfl
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -258,14 +271,19 @@ def Td_parent_d (J : kpair_convention_l.Interpretation M) (Ω : M.Domain)
         Td_aux_growth_d J row.X row.R j old.v row.v)
 
 -- ω、原轮号、实数字母域、原策略、回答后历史、实数后历史、新历史、新请求、落子、输入像、旧历史像。
-def td_digit0_m : Formula 1 11 := let v : Fin 11 → Term 11 := Term.bound
-  set[11] ⟪⌜v 8⌝ₛ ∈ ⌜v 2⌝ₛ ∧
-    (⌜gm_even_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 0⌝ₛ,⌜v 1⌝ₛ) → ⌜v 8⌝ₛ = ⌜v 9⌝ₛ) ∧
-    (¬ ⌜gm_even_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 0⌝ₛ,⌜v 1⌝ₛ) → ⌜rd_entry0_m⌝ₚ(⌜v 4⌝ₛ,⌜v 8⌝ₛ,⌜v 3⌝ₛ)) ∧
-    ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 0⌝ₛ,⌜v 5⌝ₛ,⌜v 4⌝ₛ,⌜v 8⌝ₛ) ∧
-    ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 0⌝ₛ,⌜v 6⌝ₛ,⌜v 5⌝ₛ,⌜v 7⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜v 5⌝ₛ,⌜v 7⌝ₛ,⌜v 3⌝ₛ) ∧
-    (∃ b, ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 0⌝ₛ,⌜v 4⌝ₛ,⌜v 10⌝ₛ,b))⟫
+section
+variable (hKP : M.Models KP)
+
+set_predicate Td_digit0_native_d / td_digit0_m (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10) bound in M using hKP, hKP.1, (kp_pair_l hKP) satisfies td_digit0_read_l :=
+  ⟪a8 ∈ a2 ∧
+    (Gm_even_d(a0, a1) → esp_eq(a8, a9)) ∧
+    (¬ Gm_even_d(a0, a1) → rd_entry0_sat_l(a4, a8, a3)) ∧
+    fseq_end_sat_l(a0, a5, a4, a8) ∧
+    fseq_end_sat_l(a0, a6, a5, a7) ∧
+    rd_entry0_sat_l(a5, a7, a3) ∧
+    (∃ b, fseq_end_sat_l(a0, a4, a10, b))⟫
+
+end
 
 theorem td_digit0_closed_l : td_digit0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_digit0_m,Definitional.Formula.FreeClosed]
@@ -279,15 +297,12 @@ theorem td_digit0_sat_l (hKP : M.Models KP) (ρ : Env M 11) :
       Fseq_end_d (kp_pair_l hKP) (ρ.bound 0) (ρ.bound 6) (ρ.bound 5) (ρ.bound 7) ∧
       Rd_entry_d (ρ.bound 5) (ρ.bound 7) (ρ.bound 3) ∧
       ∃ b, Fseq_end_d (kp_pair_l hKP) (ρ.bound 0) (ρ.bound 4) (ρ.bound 10) b := by
-  simp only [td_digit0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_imp_iff,Formula.satisfies_neg_iff,gm_even_sat_l (kp_pair_l hKP) hKP.1,
-    Formula.satisfies_extensionalEq_iff_eq hKP.1,rd_entry0_sat_l hKP.1,Formula.satisfies_exists_iff,
-    fseq_end_sat_l (kp_pair_l hKP) hKP.1,Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [td_digit0_read_l, Td_digit0_native_d]
   rfl
 
 /-- 两条实际原边、原策略的实数步、精确追加行及奇父深度一起保存。 -/
 def td_digit_values_d {α : Type u} (u b : Fin 47 → α) (h t y z : α) : Fin 11 → α :=
-  fun i => [u 0,u 19,u 6,u 17,h,t,b 20,b 21,y,z,u 20].get i
+  Fin.cases (u 0) (Fin.cases (u 19) (Fin.cases (u 6) (Fin.cases (u 17) (Fin.cases (h) (Fin.cases (t) (Fin.cases (b 20) (Fin.cases (b 21) (Fin.cases (y) (Fin.cases (z) (Fin.cases (u 20) (Fin.elim0)))))))))))
 
 theorem td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b : Fin 47 → α) (h t y z : α) :
     (fun i => f (td_digit_values_d u b h t y z i)) =

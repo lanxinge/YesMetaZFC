@@ -30,17 +30,13 @@ structure Td_frame_d (v : Fin 15 → M.Domain) : Prop where
   pull : Td_pull_d hZF (v 0) (v 1) (v 9) (v 10) (v 11) (v 12)
   fill : Tr_first_d hZF (v 9) (v 13) (v 12) (v 14)
 
-def td_frame_m {d} (v : Fin 15 → Term d) : Formula 1 d :=
-  .conj (Formula.isOmega (v 0)) (.conj (Formula.isCartesianProduct kpair_convention_l (v 4) (v 2) (v 3))
-  (.conj (Formula.isCartesianProduct kpair_convention_l (v 5) (v 1) (v 4))
-  (.conj (fseq_space_m (𝒞 := kpair_convention_l) (v 0) (v 1) (v 6))
-  (.conj (fseq_space_m (𝒞 := kpair_convention_l) (v 0) (v 2) (v 7))
-  (.conj (fseq_space_m (𝒞 := kpair_convention_l) (v 0) (v 3) (v 8))
-  (.conj (fseq_space_m (𝒞 := kpair_convention_l) (v 0) (v 5) (v 9))
-  (.conj (tree_m (v 9) (v 11)) (.conj (tree_m (v 9) (v 12))
-  (.conj (td_alphabet_m (v 11) (v 2) (v 3)) (.conj (td_alphabet_m (v 14) (v 2) (v 3))
-  (.conj (td_pull_bound_m (fun i => v (i.castAdd 2)))
-    (tr_first_bound_m (v 0) (v 5) (v 9) (v 13) (v 12) (v 14)))))))))))))
+set_predicate Td_frame_native_d / td_frame_m (v:15) in M using I, hZF, hZF.1 satisfies td_frame_read_l :=
+  ⟪esp_omega(v[0]) ∧ Formula.satisfies_isCartesianProduct_iff(v[4] , v[2] , v[3]) ∧
+    Formula.satisfies_isCartesianProduct_iff(v[5] , v[1] , v[4]) ∧ fseq_space_sat_l(v[0] , v[1] , v[6]) ∧
+    fseq_space_sat_l(v[0] , v[2] , v[7]) ∧ fseq_space_sat_l(v[0] , v[3] , v[8]) ∧
+    fseq_space_sat_l(v[0] , v[5] , v[9]) ∧ Tree_d(v[9] , v[11]) ∧ Tree_d(v[9] , v[12]) ∧
+    Td_alphabet_d(v[11] , v[2] , v[3]) ∧ Td_alphabet_d(v[14] , v[2] , v[3]) ∧ Td_pull_bound_native_d(selectₛ(v, fun i : Fin 13 => i.castAdd 2)) ∧
+    Tr_first_bounds_d(v[0] , v[5] , v[9] , v[13] , v[12] , v[14])⟫
 
 @[simp] theorem td_frame_closed_l {d} (v : Fin 15 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (td_frame_m v).FreeClosed := by
@@ -48,8 +44,8 @@ def td_frame_m {d} (v : Fin 15 → Term d) : Formula 1 d :=
 
 theorem td_frame_sat_l {d} (ρ : Env M d) (v : Fin 15 → Term d) :
     Formula.satisfies ρ (td_frame_m v) ↔ Td_frame_d hZF (fun i => (v i).eval ρ) := by
-  simp only [td_frame_m,Formula.satisfies_conj_iff,Formula.satisfies_isCartesianProduct_iff I,
-    Formula.satisfies_isOmega_iff,fseq_space_sat_l I hZF.1,tree_sat_l,td_alphabet_sat_l hZF.1]
+  simp only [td_frame_m, Formula.satisfies_conj_iff, Formula.satisfies_isCartesianProduct_iff I,
+    Formula.satisfies_isOmega_iff, fseq_space_sat_l I hZF.1, tree_sat_l, td_alphabet_sat_l hZF.1]
   constructor
   · rintro ⟨hw,pair,triple,inputs,left,right,space,source,inverse,alphabet,filled,pull,fill⟩
     exact ⟨hw,pair,triple,inputs,left,right,space,source,inverse,alphabet,filled,

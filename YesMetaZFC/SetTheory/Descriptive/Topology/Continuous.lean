@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.Trace
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际连续函数图及逆像
 
@@ -9,42 +10,15 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Cov_d (f s t : M.Domain) : Prop := ∀ x y, M.PairMember I x y f → M.MemberSubset t x → M.MemberSubset s y
-def cov_m {d} (f s t : Term d) : Formula 1 d := .forallE (.forallE
-  (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest f.weaken.weaken)
-    (.imp (Formula.subset t.weaken.weaken (.bound 1)) (Formula.subset s.weaken.weaken .newest))))
-derive_free_closed cov_m
-theorem cov_sat_l {d} (ρ : Env M d) (f s t : Term d) :
-    Formula.satisfies ρ (cov_m (𝒞 := 𝒞) f s t) ↔ Cov_d I (f.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [cov_m, Cov_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Cov_d / cov_m (f s t) in M using I :=
+  ⟪∀ x y, Formula.satisfies_orderedPairMem_iff(x, y, f) → t ⊆ x → s ⊆ y⟫
 
-def Cont_d (A B f : M.Domain) : Prop := M.IsSetFunctionFromTo I f B B ∧ ∀ x y s,
-  M.PairMember I x y f → M.mem s A → M.MemberSubset s y →
-    ∃ t, M.mem t A ∧ M.MemberSubset t x ∧ Cov_d I f s t
-def cont_m {d} (A B f : Term d) : Formula 1 d := .conj (Formula.isFunctionFromTo 𝒞 f B B)
-  (.forallE (.forallE (.forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) f.weaken.weaken.weaken)
-    (.imp (.mem .newest A.weaken.weaken.weaken) (.imp (Formula.subset .newest (.bound 1))
-      (Formula.existsMem A.weaken.weaken.weaken (.conj (Formula.subset .newest (.bound 3))
-        (cov_m (𝒞 := 𝒞) f.weaken.weaken.weaken.weaken (.bound 1) .newest)))))))))
-derive_free_closed cont_m
-theorem cont_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A B f : Term d) :
-    Formula.satisfies ρ (cont_m (𝒞 := 𝒞) A B f) ↔ Cont_d I (A.eval ρ) (B.eval ρ) (f.eval ρ) := by
-  simp only [cont_m, Cont_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Formula.satisfies_subset_iff, Formula.satisfies_existsMem_iff,
-    cov_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Cont_d / cont_m (A B f) in M using I :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(f, B, B) ∧ (∀ x y s, Formula.satisfies_orderedPairMem_iff(x, y,
+    f) → s ∈ A → s ⊆ y → (∃ t ∈ A, t ⊆ x ∧ Cov_d(f, s, t)))⟫
 
-def Ip_d (B f K L : M.Domain) : Prop := ∀ x, M.mem x L ↔ M.mem x B ∧ ∃ y, M.PairMember I x y f ∧ M.mem y K
-def ip_m {d} (B f K L : Term d) : Formula 1 d := .forallE (.iff (.mem .newest L.weaken)
-  (.conj (.mem .newest B.weaken) (.existsE (.conj
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest f.weaken.weaken) (.mem .newest K.weaken.weaken)))))
-derive_free_closed ip_m
-theorem ip_sat_l {d} (ρ : Env M d) (B f K L : Term d) :
-    Formula.satisfies ρ (ip_m (𝒞 := 𝒞) B f K L) ↔ Ip_d I (B.eval ρ) (f.eval ρ) (K.eval ρ) (L.eval ρ) := by
-  simp only [ip_m, Ip_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Ip_d / ip_m (B f K L) in M using I :=
+  ⟪∀ x, x ∈ L ↔ x ∈ B ∧ (∃ y, Formula.satisfies_orderedPairMem_iff(x, y, f) ∧ y ∈ K)⟫
 
 theorem ip_exists_l (hZF : M.Models ZF) (B f K : M.Domain) : ∃ L, Ip_d I B f K L := by
   let ρ : Env M 2 := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push K

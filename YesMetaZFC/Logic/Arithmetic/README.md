@@ -1,50 +1,52 @@
-# 算术理论
+# 算术理论子库（$\mathrm{Q}$、$\mathrm{PA}$ 与二阶算术 $\mathrm{Z}_2$）
 
-本目录提供独立 Q/PA 及双排序 Z₂ 的最小语言、公理模式和对象推导。
-`import YesMetaZFC.Logic.Arithmetic` 导入数码计算、PA 归纳、Z₂ 完整理解及其导出的全公式归纳。
-模型性、任意模型中的可定义归纳及标准模型一致性从 `YesMetaZFC.Model.Arithmetic` 单独导入。
-只需要 PA 时可导入 `YesMetaZFC.Logic.Arithmetic.PA.Induction`，不引入 Z₂。
-一般加法规律由 `PA.Addition` 提供；乘法零律、单位律、后继律、交换律、双侧分配律与结合律由 `PA.Multiplication` 提供。
-这些接口保留任意 PA 扩张、自由参数、局部假设与输入项，不仅适用于外部数码。
-任意 PA 模型中的对应结果见 `YesMetaZFC.Model.Arithmetic.PA.Operations`，只消费推导可靠性。
-`PA.Cancellation` 提供加法消去和零和定理；`PA.Order`、`PA.StrictOrder` 提供
-可定义序的自反、传递、反对称、后继保持及严格序不可自返性的对象推导。
-`Model.Arithmetic.PA.LinearOrder` 与 `Model.Arithmetic.PA.Minimum` 另证明任意 PA 模型中的全序性和
-带任意参数的可定义最小元：归纳使用实际公式，不假定内部数域外部良基。
-对象推导从 `Model.Arithmetic.PA.Provability` 按需导入：全序性、带余除法和最小化
-由所有 PA 模型上的已证结论经上游一阶完备性得到，结论是原 `Derives`。
-`Model.Arithmetic.Z2.Minimum` 将最小化推广到任意混合数／集参数公式，并提供非空内部数集的最小元。
-PA 与 Z₂ 共用最小化推理，但分别构造所需的实际公式归纳实例，不对任意宿主谓词假设归纳。
-`Model.Arithmetic.Z2.Provability` 提供混合参数最小化的对象推导。
-两个可选完备性桥实际构造符号编码和公平调度，不要求调用者补交证书，且不进入基础入口。
-共享的 `Minimum.candidate_m` 及模型语义允许任意签名、排序和参数，未预设关系为序。
-`Division.graph_m` 是原算术语言中的商余关系；`Model.Arithmetic.PA.Division` 对非零内部除数
-证明商余数存在且唯一，并证明规范商余关系排除零除数。`Division.domain_m` 是存在商余数的公式；
-对象存在性接口仍显式保留除数非零条件。没有调用宿主自然数除法。
-`Pairing.graph_m` 固定平方分层配对；正向总性／函数性在任意理论中可证。
-`Model.Arithmetic.PA.PairingBounds` 与 `PA.Unpairing` 证明任意 PA 模型全数域上的
-双射及左右投影图，不假定外部有限性。可选的 `PA.PairingProvability` 提供满射性、
-单射性、左右投影总性与函数性的对象推导；可经既有 PA→Z₂ 翻译直接使用。
-`FiniteRange` 的通用模板保留输入、输出和原参数。`Model.Arithmetic.PA.bound_m` 与
-`Z2.bound_m` 分别对算术／混合公式证明内部有限函数的统一值域界，只要求所需截段上
-存在唯一输出。两个可选 `Provability.bound_m` 提供任意长度项处的相应对象推导。
-`Divisibility` 提供整除和共同倍数模板；`Model.Arithmetic.PA.Divisibility` 以实际公式归纳
-证明任意内部截段的正共同倍数存在，并可超过任意内部下界。
-`PA.Provability.common_multiple_m` 提供相应对象推导。
-`Beta` 固定模数 `succ ((succ i)*c)`；`Model.Arithmetic.PA.Beta` 证明读取总性、唯一性和界，
-包括 `c=0` 时的模 1 情形。可选 `PA.BetaProvability` 提供总性和唯一性的对象推导。
-这些读取结论不等于任意内部有限函数已经可编码；后者仍需特殊模数族的拼接证明。
+本目录（`YesMetaZFC/Logic/Arithmetic/`）与配套的模型语义目录（`YesMetaZFC/Model/Arithmetic/`）共同构成独立的算术理论与元数学子库，提供 Robinson 算术 $\mathrm{Q}$、一阶 Peano 算术 $\mathrm{PA}$ 以及双排序二阶算术 $\mathrm{Z}_2$ 的语法签名、公理系统、形式推导、内部有限序列编码（Gödel $\beta$-函数）以及原始递归程序的可证总性与表示定理。
 
-Z₂ 的数目公理与 Q 共用 `Robinson` 模板，理解允许任意数／集合量词和有限混合参数。
-全公式归纳是理解与集合归纳的对象推论，不是另加的公理。
-PA→Z₂ 的项、公式、代入、推导翻译已由 `PA.Interpretation` 提供；
-`Model.Arithmetic.Z2.Reduct` 给出任意 Z₂ 模型的 PA 数域约化。Stage 1、2 的核心合同已核验。
-翻译只证明正向解释，不宣称 Z₂ 对 PA 保守。
-Z₂ 使用多排序一阶呈现，标准全数集模型的存在不等于 Full 二阶逻辑的完备性。
+- **完整接口索引与来源说明**：见 [markdown/ARITHMETIC_STATUS.md](../../../markdown/ARITHMETIC_STATUS.md)
+- **功能边界与扩展路线**：见 [markdown/ARITHMETIC_PLAN.md](../../../markdown/ARITHMETIC_PLAN.md)
 
-实施顺序：PA 核心 → Z₂ 理解与归纳及 PA 翻译 → 内部算术／编码 → 原始递归表示。
-签名、公理、对象推导放本目录；标准模型与任意模型的语义对应放 `YesMetaZFC/Model/Arithmetic/`。
-使用现有 Lake 库，不另建嵌套工程，不导入 BMS 或 Mathlib。
+---
 
-接口、来源和本批验证见[实作说明](../../../markdown/ARITHMETIC_STATUS.md)，后续见[实施计划](../../../markdown/ARITHMETIC_PLAN.md)。
-命名与 agent 协作遵循[上游规范](../../../markdown/AGENTS.md)和[命名规则](../../../markdown/ProofNaming.md)。
+## 1. 导入入口与职责分层
+
+算术子库将**句法推导（`Logic`）**、**模型语义（`Model`）**与**基于完备性桥的对象可证性导出（`Provability`）**严格分层，按需导入：
+
+| 导入入口 | 包含的核心内容 |
+| --- | --- |
+| `import YesMetaZFC.Logic.Arithmetic` | 算术最小签名（$0, S, +, \times$）、数码计算、$\mathrm{Q}$ 公理、$\mathrm{PA}$ 归纳模式、$\mathrm{Z}_2$ 理解模式与全公式归纳，以及 $\mathrm{PA} \to \mathrm{Z}_2$ 语法/推导翻译与原始递归图公式编译 |
+| `import YesMetaZFC.Logic.Arithmetic.PA.Induction` | 仅导入一阶 $\mathrm{PA}$ 的语法、公理与基本算术推导（不引入双排序 $\mathrm{Z}_2$） |
+| `import YesMetaZFC.Model.Arithmetic` | 任意 $\mathrm{Q}/\mathrm{PA}/\mathrm{Z}_2$ 模型语义、标准模型与元层一致性、模型内部线性序/最小元/带余除法/平方分层配对/$\beta$-序列编码，以及原始递归程序在任意 $\mathrm{PA}$ 模型中的总性与数码表示 |
+| `import YesMetaZFC.Model.Arithmetic.PA.Provability`（等可选模块） | 通过对全部一阶模型上已证的语义结论应用一阶完备性，导出全序性、带余除法、最小化、配对双射、$\beta$-函数读取与原始递归程序总性的**一阶 `Derives` 句法可证性** |
+
+---
+
+## 2. 模块架构与核心能力
+
+### 2.1 一阶算术 $\mathrm{Q}$ 与 $\mathrm{PA}$ 的基本运算推导
+- **标准数码与 $\mathrm{Q}$ 公理**（`Logic.Arithmetic.Q`）：提供 7 条 Robinson 算术公理以及外部自然数数码在任意 $\mathrm{Q}$ 扩张理论中的加法、乘法与不等式形式推导。
+- **$\mathrm{PA}$ 算术代数与序**（`PA.Induction`、`PA.Addition`、`PA.Multiplication`、`PA.Cancellation`、`PA.Order`、`PA.StrictOrder`）：
+  - 在一阶推导核 `Derives` 中直接证明加法的交换律与结合律、乘法的零律/单位律/后继律/交换律/双侧分配律/结合律、加法消去律，以及可定义序关系的自反、传递、反对称、后继保序与严格序反自反性。
+  - 所有推导定理均支持任意 $\mathrm{PA}$ 扩张理论、任意自由参数、局部上下文假设与任意算术项（不局限于外部标准数码）。
+  - 任意 $\mathrm{PA}$ 模型中的对应代数性质位于 `Model.Arithmetic.PA.Operations`（直接由推导可靠性导出）。
+
+### 2.2 双排序二阶算术 $\mathrm{Z}_2$ 与 $\mathrm{PA} \to \mathrm{Z}_2$ 翻译
+- **$\mathrm{Z}_2$ 公理系统**（`Logic.Arithmetic.Z2`）：采用“自然数 + 集合”双排序一阶逻辑呈现，数域公理与 $\mathrm{Q}$ 共用 `Robinson` 模板，包含集合外延性、集合归纳公理以及允许任意数/集量词和有限混合参数的**完整二阶理解模式（Comprehension Schema）**，并由此在对象理论内部导出全公式数学归纳法。
+- **正向翻译与模型约化**（`PA.Interpretation` / `PA.Translation`、`Model.Arithmetic.Z2.Reduct`）：
+  - 将 $\mathrm{PA}$ 的全部项、公式、变量代入与形式推导正向翻译至 $\mathrm{Z}_2$；
+  - 任意 $\mathrm{Z}_2$ 模型的数域部分可直接约化为 $\mathrm{PA}$ 模型（`reduct_models_m`）。
+  - *边界说明*：$\mathrm{Z}_2$ 采用多排序一阶语义（Henkin 语义），模型的集合域不默认等同于宿主外部全幂集；$\mathrm{PA} \to \mathrm{Z}_2$ 翻译仅断言正向可解释性，不宣称 $\mathrm{Z}_2$ 对 $\mathrm{PA}$ 保守。
+
+### 2.3 模型内部算术、平方分层配对与 Gödel $\beta$-序列编码
+在任意（含非标准）$\mathrm{PA}$ 或 $\mathrm{Z}_2$ 模型内部，仅对**实际由算术/混合公式定义的性质**应用内部归纳：
+1. **线性序与可定义最小元**（`PA.LinearOrder`、`PA.Minimum`、`Z2.Minimum`）：证明模型全数域上的线性全序性，以及任意由算术公式（或带数/集混合参数的 $\mathrm{Z}_2$ 公式）定义的非空数类必有最小元。
+2. **内部带余除法与整除**（`PA.Division`、`PA.Divisibility`）：对任意非零内部除数 $d$，证明商 $q$ 与余数 $r$（满足 $q \cdot d + r = n \land r < d$）的存在唯一性；对任意内部有限截段证明存在超过指定下界的正公共倍数（无需在宿主层构造阶乘函数）。
+3. **平方分层配对（Square-Shell Pairing）**（`Pairing`、`PA.PairingBounds`、`PA.Unpairing`）：
+   - 采用多项式配对公式：$m < n$ 时为 $n^2 + m$，否则为 $m^2 + m + n$。
+   - 证明该配对在任意 $\mathrm{PA}$ 模型的全数域上构成双射，并给出左右投影的关系图与存在唯一性。
+4. **统一值域界与 Gödel $\beta$-函数**（`FiniteRange`、`PA.Beta`、`Z2.Beta`）：
+   - 对在内部截段 $i < N$ 上具有唯一输出的可定义关系证明统一值域上界（`bound_m`）；
+   - 固定模数 $\operatorname{succ}((\operatorname{succ} i) \cdot c)$（兼容 $c = 0$ 时的模 $1$ 退化情形），证明 $\beta$-读取的总性、唯一性以及任意内部有限长度可定义序列的编码与延长定理（`sequence_m`、`extend_m`）。
+
+### 2.4 原始递归程序表示与可证总性
+- 在 `Logic.Arithmetic.PrimitiveRecursive` 中定义由**零、后继、左/右投影、配对、复合、原始递归**七种构造子生成的原始递归程序 `code_m`，并将其编译为 $\mathrm{PA}$ 语言中的关系图公式 `graph_m`。
+- 在 `Model.Arithmetic.PrimitiveRecursive` 中通过 $\beta$-编码的内部有限计算历史（`PA.History`）证明：**每个给定的原始递归程序在任意 $\mathrm{PA}$ 模型中对所有内部输入都有唯一内部输出**（`exists_unique_m`），在标准数码输入上精确输出对应结果数码（`numeral_iff_m`），并在 `Provability` 中导出 $\mathrm{PA}$ 对每个给定程序总性与函数性的一阶形式推导（在 $\mathrm{Z}_2$ 中进一步构造出属于模型集域的全函数集合图）。

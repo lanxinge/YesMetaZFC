@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Card.CountableUnion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部可数多值闭包
 
@@ -14,33 +15,18 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 def Cc_closed_d (F N : M.Domain) : Prop :=
   ∀ x Y, M.mem x N → M.PairMember I x Y F → M.MemberSubset Y N
 
-def cc_closed_m (𝒞 : OrderedPairConvention) {n} (F N : Term n) : Formula 1 n :=
-  Formula.forallMem N (.forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest F.weaken.weaken)
-    (Formula.subset .newest N.weaken.weaken)))
-derive_free_closed cc_closed_m
+set_predicate cc_closed_native_d / cc_closed_m[𝒞] (F N) in M using I satisfies cc_closed_native_sat_l :=
+  ⟪∀ x2 ∈ N,  ∀ x3, Formula.satisfies_orderedPairMem_iff(x2, x3, F) → x3 ⊆ N⟫
 
 theorem cc_closed_sat_l {n} (ρ : Env M n) (F N : Term n) :
     Formula.satisfies ρ (cc_closed_m 𝒞 F N) ↔ Cc_closed_d I (F.eval ρ) (N.eval ρ) := by
   simp only [cc_closed_m, Cc_closed_d, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_one_push]
+    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact ⟨fun h x Y hx => h x hx Y, fun h x hx Y => h x Y hx⟩
 
-def Cc_step_d (F A C : M.Domain) : Prop :=
-  ∀ y, M.mem y C ↔ M.mem y A ∨ ∃ x Y, M.mem x A ∧ M.PairMember I x Y F ∧ M.mem y Y
-
-def cc_step_m (𝒞 : OrderedPairConvention) {n} (F A C : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest C.weaken) (.disj (.mem .newest A.weaken)
-    (.existsE (.existsE (.conj (.mem (.bound 1) A.weaken.weaken.weaken)
-      (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest F.weaken.weaken.weaken) (.mem (.bound 2) .newest)))))))
-derive_free_closed cc_step_m
-
-theorem cc_step_sat_l {n} (ρ : Env M n) (F A C : Term n) :
-    Formula.satisfies ρ (cc_step_m 𝒞 F A C) ↔ Cc_step_d I (F.eval ρ) (A.eval ρ) (C.eval ρ) := by
-  simp only [cc_step_m, Cc_step_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_disj_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Cc_step_d / cc_step_m[𝒞] (F A C) in M using I :=
+  ⟪∀ y, y ∈ C ↔ y ∈ A ∨ ∃ x Y, x ∈ A ∧ Formula.satisfies_orderedPairMem_iff(x, Y, F) ∧ y ∈ Y⟫
 
 namespace ZFC
 variable (hZFC : M.Models ZFC) {ω X P F} (hω : M.IsOmega ω)

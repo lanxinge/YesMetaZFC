@@ -253,24 +253,21 @@ def Er_eval_d (ω L N T z Γ Y k r u E : M.Domain) : Prop := ∃ α a f d D F g,
   (∀ s v, M.mem s N → M.mem v N → (Rd_entry_d s v F ↔ Rf_val_d I N T s v f)) ∧
   Cp0_d D Γ Y F k g ∧ Ep_repr_d r α g E
 
-def er_eval_m {n} (ω L N T z Γ Y k r u E : Term n) : Formula 1 n := set[n] ⟪∃ α a f d D F g,
-  ⌜rr_finite_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜z⌝ₛ, α, a) ∧
-  ⌜rf_pair_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, ⌜u⌝ₛ, a, f) ∧
-  ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, d, f) ∧
-  (∀ s, s ∈ D ↔ s ∈ ⌜N⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(s, d, ⌜T⌝ₛ)) ∧ ⌜fn0_m⌝ₚ(D, ⌜Γ⌝ₛ, F) ∧
-  (∀ s ∈ ⌜N⌝ₛ, ∀ v ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(s, v, F) ↔
-    ⌜rf_val_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, s, v, f)) ∧
-  ⌜cp0_m⌝ₚ(D, ⌜Γ⌝ₛ, ⌜Y⌝ₛ, F, ⌜k⌝ₛ, g) ∧ ⌜ep_repr_m⌝ₚ(⌜r⌝ₛ, α, g, ⌜E⌝ₛ)⟫
-derive_free_closed er_eval_m
+set_predicate Er_eval_native_d / er_eval_m (ω L N T z Γ Y k r u E) in M using I satisfies er_eval_read_l :=
+  ⟪∃ α a f d D F g,
+    Rr_finite_d(ω, L, N, T, z, α, a) ∧
+    rf_pair_sat_l(N, T, u, a, f) ∧
+    spw_fun(N, T, d, f) ∧
+    (∀ s, s ∈ D ↔ s ∈ N ∧ esp_entry(s, d, T)) ∧ Fn0_d(D, Γ, F) ∧
+    (∀ s ∈ N, ∀ v ∈ N, esp_entry(s, v, F) ↔
+    er_frame_rf_val(N, T, s, v, f)) ∧
+    Cp0_d(D, Γ, Y, F, k, g) ∧ Ep_repr_d(r, α, g, E)⟫
 
 theorem er_eval_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ω L N T z Γ Y k r u E : Term n) :
     Formula.satisfies ρ (er_eval_m ω L N T z Γ Y k r u E) ↔
       Er_eval_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (z.eval ρ) (Γ.eval ρ)
         (Y.eval ρ) (k.eval ρ) (r.eval ρ) (u.eval ρ) (E.eval ρ) := by
-  simp only [er_eval_m, Er_eval_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rr_finite_sat_l I ext, rf_pair_sat_l I, rf_fun_sat_l I, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l ext, fn0_sat_l ext,
-    Formula.satisfies_forallMem_iff, rf_val_sat_l I, cp0_sat_l ext, ep_repr_sat_l ext, Definitional.Term.eval_weaken]
+  rw [er_eval_read_l I ext]
   exact ⟨fun ⟨α, a, f, d, D, F, g, ha, pair, fn, dc, fF, graph, comp, value⟩ =>
     ⟨α, a, f, d, D, F, g, ha, pair, fn, dc, fF, (fun s v hs hv => graph s hs v hv), comp, value⟩,
     fun ⟨α, a, f, d, D, F, g, ha, pair, fn, dc, fF, graph, comp, value⟩ =>

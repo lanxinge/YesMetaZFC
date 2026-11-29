@@ -547,7 +547,7 @@ theorem Tg_saved_d.prepare_l
       wg Ln (ρ.bound 15).val (θ.bound 1).val
       (nx.omega_l I (ZF.modelsKP hZF) tree.omega hx.1) regularL hωL oldBelow (points 1)
   have facts := seedν
-  simp only [tc_seed0_m, Formula.satisfies_conj_iff] at facts
+  simp only [tc_seed0_m] at facts
   obtain ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
   have limitν := (rt_limit_l (current.finite_l mn.2.1 hn.1).transitive nd
     (ZF.modelsKP hn) (ν.bound 8)).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp limitν)

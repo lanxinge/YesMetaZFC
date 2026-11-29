@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.Model.Forcing.Collapse.KripkeGeneric
 import YesMetaZFC.Model.Forcing.Collapse.ProductReflection
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 条件坐标的满射坍缩证书
 
@@ -28,23 +29,21 @@ structure Csurj_d (B R z i X Y : M.Domain) : Prop where
   output : ∀ y, M.mem y Y → ∀ p, M.mem p B → p ≠ z →
     ∃ q, Below_d M B R z q p ∧ ∃ s x, Entry_d M i s q ∧ Entry_d M x y s
 
-def csurj_m {n} (B R z i X Y : Term n) : Formula 1 n := set[n] ⟪
-  (∀ p ∈ ⌜B⌝ₛ, ⌜Formula.isFunction kpair_convention_l⌝ₚ(p)) ∧
-  (∀ p ∈ ⌜B⌝ₛ, ∃ s, ⌜entry_m⌝ₚ(⌜i⌝ₛ,s,p)) ∧
-  (∀ p ∈ ⌜B⌝ₛ, ∀ s, ⌜entry_m⌝ₚ(⌜i⌝ₛ,s,p) → ⌜pfn_m kpair_convention_l⌝ₚ(⌜X⌝ₛ,⌜Y⌝ₛ,s)) ∧
-  (∀ p q, ⌜entry_m⌝ₚ(p,q,⌜R⌝ₛ) → ∀ s t, ⌜entry_m⌝ₚ(⌜i⌝ₛ,s,p) → ⌜entry_m⌝ₚ(⌜i⌝ₛ,t,q) → t ⊆ s) ∧
-  (∀ x ∈ ⌜X⌝ₛ, ∀ p ∈ ⌜B⌝ₛ, p ≠ ⌜z⌝ₛ →
-    ∃ q, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,p) ∧ (∃ s y, ⌜entry_m⌝ₚ(⌜i⌝ₛ,s,q) ∧ ⌜entry_m⌝ₚ(x,y,s))) ∧
-  (∀ y ∈ ⌜Y⌝ₛ, ∀ p ∈ ⌜B⌝ₛ, p ≠ ⌜z⌝ₛ →
-    ∃ q, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,p) ∧ (∃ s x, ⌜entry_m⌝ₚ(⌜i⌝ₛ,s,q) ∧ ⌜entry_m⌝ₚ(x,y,s)))⟫
-derive_free_closed csurj_m
+set_predicate Csurj_formula_d / csurj_m (B R z i X Y) in M using I, hZF.1 satisfies csurj_formula_l :=
+  ⟪(∀ p ∈ B, Formula.satisfies_isFunction_iff(p)) ∧ (∀ p ∈ B, ∃ s, entry_sat_l(i, s, p)) ∧
+    (∀ p ∈ B, ∀ s, entry_sat_l(i, s, p) → pfn_sat_l(X, Y, s)) ∧ (∀ p q, entry_sat_l(p, q, R) →
+    ∀ s t, entry_sat_l(i, s, p) → entry_sat_l(i, t, q) → t ⊆ s) ∧
+    (∀ x ∈ X, ∀ p ∈ B, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) → ∃ q, below_sat_l(B, R, z, q, p) ∧
+    (∃ s y, entry_sat_l(i, s, q) ∧ entry_sat_l(x, y, s))) ∧
+    (∀ y ∈ Y, ∀ p ∈ B, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) → ∃ q, below_sat_l(B, R, z, q, p) ∧
+    (∃ s x, entry_sat_l(i, s, q) ∧ entry_sat_l(x, y, s)))⟫
 
 theorem csurj_sat_l {n} (ρ : Env M n) (B R z i X Y : Term n) :
     Formula.satisfies ρ (csurj_m B R z i X Y) ↔
       Csurj_d hZF (B.eval ρ) (R.eval ρ) (z.eval ρ) (i.eval ρ) (X.eval ρ) (Y.eval ρ) := by
   simp only [csurj_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
     Formula.satisfies_isFunction_iff I hZF.1,pfn_sat_l I hZF.1,Formula.satisfies_imp_iff,
-    entry_sat_l M hZF.1,Formula.satisfies_subset_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
+    entry_sat_l M hZF.1,Formula.satisfies_subset_iff,Formula.satisfies_neg_iff,
     Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_exists_iff,below_sat_l M hZF.1,
     Definitional.Term.eval_weaken]
   exact ⟨fun ⟨a,b,c,d,e,f⟩ => ⟨a,b,c,d,e,f⟩,

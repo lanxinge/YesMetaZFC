@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.Links
 import YesMetaZFC.Model.Forcing.Collapse.ProductFilterExtension
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.ReturnOrder
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 吸收后继延长每个原已接受条件
 
@@ -213,19 +214,9 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ab_gen_d (F q : M.Domain) : Prop := ∃ i r H σ p, Rd_entry_d i r F ∧
-  Rt_coord_d (11 : Fin 26) r H ∧ Rt_coord_d (3 : Fin 26) r σ ∧ M.mem p H ∧ Rd_entry_d p q σ
-
-def ab_gen_m {n} (F q : Term n) : Formula 1 n := set[n] ⟪∃ i r H σ p,
-  ⌜rd_entry0_m⌝ₚ(i,r,⌜F⌝ₛ) ∧ ⌜(rt_coord_m (11 : Fin 26))⌝ₚ(r,H) ∧
-  ⌜(rt_coord_m (3 : Fin 26))⌝ₚ(r,σ) ∧ p ∈ H ∧ ⌜rd_entry0_m⌝ₚ(p,⌜q⌝ₛ,σ)⟫
-derive_free_closed ab_gen_m
-
-theorem ab_gen_sat_l (hE : Extensional M) {n} (ρ : Env M n) (F q : Term n) :
-    Formula.satisfies ρ (ab_gen_m F q) ↔ Ab_gen_d (F.eval ρ) (q.eval ρ) := by
-  simp only [ab_gen_m,Ab_gen_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE,rt_coord_sat_l hE,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ab_gen_d / ab_gen_m (F q) in M :=
+  ⟪∃ i r H σ p, rd_entry0_sat_l(i, r, F) ∧ rt_coord_sat_l[(25 : Nat), (11 : Fin 26)] (r, H) ∧
+    rt_coord_sat_l[(25 : Nat), (3 : Fin 26)] (r, σ) ∧ p ∈ H ∧ rd_entry0_sat_l(p, q, σ)⟫
 
 structure Ab_filter_d (F C U H : M.Domain) : Prop where
   members : ∀ q, M.mem q H ↔ M.mem q C ∧ ∃ p, Ab_gen_d F p ∧ Rd_entry_d p q U

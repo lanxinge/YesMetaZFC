@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Card.Cofinality.OmegaAddition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 序数的有限后继尾段
 
@@ -10,22 +11,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Ot_tail_d (ω n ν : M.Domain) : Prop := M.mem n ω ∧ ∃ α, M.IsOrdinal α ∧
-  ((∀ x, ¬ M.mem x α) ∨ M.IsLimitOrdinal α) ∧ M.IsOrdinalAddition I ν α n
-
-def ot_tail_m {d} (ω n ν : Term d) : Formula 1 d := .conj (.mem n ω) (.existsE (.conj
-  (Formula.isOrdinal .newest) (.conj
-    (.disj (.forallE (.neg (.mem .newest (.bound 1)))) (Formula.isLimitOrdinal .newest))
-    (Formula.isOrdinalAddition 𝒞 ν.weaken .newest n.weaken))))
-derive_free_closed ot_tail_m
-
-theorem ot_tail_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n ν : Term d) :
-    Formula.satisfies ρ (ot_tail_m (𝒞 := 𝒞) ω n ν) ↔ Ot_tail_d I (ω.eval ρ) (n.eval ρ) (ν.eval ρ) := by
-  simp only [ot_tail_m, Ot_tail_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_isOrdinal_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_neg_iff, Formula.satisfies_isLimitOrdinal_iff,
-    Formula.satisfies_isOrdinalAddition_iff I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ot_tail_d / ot_tail_m (ω n ν) in M using I :=
+  ⟪n ∈ ω ∧ ∃ α, Formula.satisfies_isOrdinal_iff(α) ∧
+    ((∀ x, ¬ x ∈ α) ∨ Formula.satisfies_isLimitOrdinal_iff(α)) ∧
+    Formula.satisfies_isOrdinalAddition_iff(ν, α, n)⟫
 
 theorem ZF.ot_tail_exists_l (hZF : M.Models ZF) {ω ν : M.Domain} (hω : M.IsOmega ω) (hν : M.IsOrdinal ν) :
     ∃ n, Ot_tail_d I ω n ν := by

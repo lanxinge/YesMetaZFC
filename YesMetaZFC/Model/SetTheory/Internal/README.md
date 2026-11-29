@@ -1,63 +1,61 @@
-# Internal
+# 模型内部的集合结构、公式程序与满足关系（`Model/SetTheory/Internal`）
 
-本目录按依赖次序组织相关定义、构造与证明。公开声明保留原命名空间，调用时直接导入下列模块。
+[返回模型论总览](../../README.md) · [返回内模型总览](../../../SetTheory/InnerModel/README.md)
 
-## 支撑层导航
+本目录（总入口 `YesMetaZFC.Model.SetTheory.Internal`）在任意满足 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 的集合论模型内部，形式化**内部模型论（Internal Model Theory）**的核心设施：包括集合结构码 $(X, R)$、模型内部有限指令公式码（允许非标准程序长度）、递归真值表与满足关系、宿主对象语言公式的自动编译、内部 Tarski–Vaught 判据，以及具备全内部代码分离/收集/统一化的可数（或 $\kappa$-小）传递初等壳。
 
-| 目录 | 职责 |
+这些设施是内模型（$\mathrm{OD}/\mathrm{HOD}$ 定义与 $\Sigma_1$ 凝聚）、Proper 力迫（$N[G] \prec H(\chi)[G]$ 提升）与大基数（内部超幂 Łoś 定理与迭代树复制）的共同基石。
+
+---
+
+## 1. 关联支撑子目录导航
+
+| 同级子目录 | 核心职责 |
 | --- | --- |
-| [Source](../Source/README.md) | 模型内部程序、对象与解释 |
-| [Relations](../Relations/README.md) | 原关系函数、共同层与秩 |
-| [Embedding](../Embedding/README.md) | 实际嵌入图、初等性与读取 |
-| [Reflection](../Reflection/README.md) | 有限反射、传递坍塌及 ZFC 证书 |
-| [ReducedPower](../ReducedPower/README.md) | 代表码、商成员、Łoś 和复制 |
-| [DirectedSystem](../DirectedSystem/README.md) | 有向系统、因子和直接极限 |
-| [Types](../Types/README.md) | 内部类型、查询、实现与排列 |
-| [Game](../Game/README.md)、[Demand](../Demand/README.md) | 博弈状态及深度调度的对象编码 |
-| [Images](../Images/README.md)、[Truth](../Truth/README.md) | 成员满映射、策略图像与集合真值 |
+| [Source](../Source/README.md) | 传递源模型内部的基本运算、全内部分离、有界函数编码与小关系坍缩呈现 |
+| [Relations](../Relations/README.md) | 编码关系模型中的函数复合、相对秩层历史、共同低层切片与内部可测超滤 |
+| [Embedding](../Embedding/README.md) | 模型内部结构码之间的初等嵌入图 `Smap_d`、复合律、带谓词初等性及初等尝试树 |
+| [Reflection](../Reflection/README.md) | 极限秩层中的满足关系与绝对性、内部 Skolem 闭包、唯一值弱 Skolem 图与内部 ZFC 模型证书 |
+| [ReducedPower](../ReducedPower/README.md) | 内部函数代表族、滤子/超滤商结构码、全内部公式码的 Łoś 定理与跨模型超幂复制 |
+| [DirectedSystem](../DirectedSystem/README.md) | 模型内部有限/可数定向初等系统、直接极限构造及 $\mathrm{ZF}+\mathrm{DC}$ 下的极限良基性 |
+| [Types](../Types/README.md) | 典范序数/自然数公式编码、平坦真值表、较低秩层完整类型读取与前驱类型算子 |
+| [EM](../EM/README.md) | Ehrenfeucht–Mostowski 项模型、弱 Skolem 取值商、测度不可分辨集与蓝图（blueprint）比较 |
+| [Game](../Game/README.md)、[Demand](../Demand/README.md)、[Images](../Images/README.md)、[Truth](../Truth/README.md) | 大基数 $L(\mathbb{R}) \models \mathrm{AD}$ 主线所用的辅助博弈状态编码、奇祖先深度调度与策略实数图像传输 |
 
-## 基本内部接口
+---
 
-| 模块 | 数学内容 |
+## 2. 本目录模块分组索引
+
+### 2.1 内部公式指令码、递归真值表与宿主 AST 编译（仅需 $\mathrm{ZF}$）
+
+| 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [BinaryDecode](BinaryDecode.lean) | 弱传递见证中的二值解码 |
-| [ClosureLetters](ClosureLetters.lean) | 带见证位置表的有限闭包尝试；从真实可数闭集构造全部任务的见证位置表；闭包尝试的实际有限序列树；枚举值与见证位置的实际配对字母 |
-| [Collapse](Collapse.lean) | Mostowski 图的完整内部初等性 |
-| [CollapseCountable](CollapseCountable.lean) | 可数初等图的塌缩像保持原定义域 |
-| [CollectionCode](CollectionCode.lean) | 全内部公式的收集实例代码 |
-| [Countable](Countable.lean) | 全部内部公式码的规范可数性见证 |
-| [Extensionality](Extensionality.lean) | 内部等号与外延性的保持 |
-| [FiniteRecordRelative](FiniteRecordRelative.lean) | 固定元数记录的原一阶公式；固定坐标块的量词；固定元数记录列的实际坐标函数；同一记录的坐标回读与唯一性 |
-| [FiniteSetCode](FiniteSetCode.lean) | 中间坐标的实际集合公式 |
-| [FiniteSource](FiniteSource.lean) | 内部公式程序的可组合构造；原 AST 编译的参数与量词语义；原 Project 公式的内部编译；原变量中一个内部有限区间的成员枚举 |
-| [FiniteSpaceBounded](FiniteSpaceBounded.lean) | 已有完整有限列空间的有界识别 |
-| [FiniteTailSource](FiniteTailSource.lean) | 极限秩层中原序数加法的绝对性；极限秩层中的有限尾长绝对性 |
-| [FormulaRelation](FormulaRelation.lean) | 原公式定义的实际二元关系 |
-| [FunctionCode](FunctionCode.lean) | 传递集合上的有界公式程序；源内部函数域及其公式代码 |
-| [Hereditary](Hereditary.lean) | 内部隶属结构的解码与外延性；集合隶属结构中的统一司寇伦见证公式；完整内部初等结构的 Σ₁ 子结构实例；内部可数初等 H(χ) 子模型的原公式 |
-| [Isomorphism](Isomorphism.lean) | 内部同构保持全部公式码的真值 |
-| [LargestSet](LargestSet.lean) | 最大集合的实际内部指令；最大集合指令的完整语义 |
-| [LowerSatisfaction](LowerSatisfaction.lean) | 对幂集的原公式相对化；任意较低秩层的原满足公式 |
-| [MembershipSlice](MembershipSlice.lean) | 给定隶属模型切片的逐项解码 |
-| [NaturalBasis](NaturalBasis.lean) | 特殊实数在传递成员结构中的实际解释 |
-| [OrdinalFoldSource](OrdinalFoldSource.lean) | 典范序数对次序在传递子源中的解释；典范序数配对在极限秩层中的绝对性；序数折叠的读取与递归步在极限秩层中绝对；内部有限序列编码在极限秩层中的绝对性 |
-| [Quotient](Quotient.lean) | 内部语法标签的有限序数码；地模型内的集合结构编码；集合关系的规范商及下降映射 |
-| [RealTrace](RealTrace.lean) | 传递隶属模型的包含映射覆盖全部成员；测试壳的实际背景实数集 |
-| [Registration](Registration.lean) | 条件与固定参数列的同枚举登记 |
-| [RegularRankImage](RegularRankImage.lean) | 正则秩图的完整初等像 |
-| [RelativizationCorrect](RelativizationCorrect.lean) | 全部内部程序的限制翻译；限制编译的实际语法构造；完整内部程序的统一限制编译；纯语法限制证书的完整正确性 |
-| [SeparationHull](SeparationHull.lean) | 任意内部公式的分离实例代码；完整初等嵌入回拉内部公式的实际分离集；可数传递模型中的全内部代码分离 |
-| [SeparationTransport](SeparationTransport.lean) | 初等映射精确搬运全内部公式的分离集 |
-| [SmallHull](SmallHull.lean) | κ 小种子的实际 Σ₁ 隶属子结构 |
-| [SmallSkolemSyntax](SmallSkolemSyntax.lean) | 内部公式的两个实参；不同变量域上的同一内部公式；完整初等嵌入作用于有限赋值；有限求值证书的有界语法 |
-| [Support](Support.lean) | 每个内部有限程序都有内部有限坐标界；内部有限支撑上的真值一致性 |
-| [SyntaxSource](SyntaxSource.lean) | 原有 Kuratowski 程序在传递子源中的语法绝对性 |
-| [TarskiVaught](TarskiVaught.lean) | 从有限参数司寇伦闭性到完整内部见证闭性；内部 Tarski–Vaught 定理 |
-| [TarskiVaughtSyntax](TarskiVaughtSyntax.lean) | 完整内部赋值上的 Tarski–Vaught 条件 |
-| [Theory](Theory.lean) | 集合编码赋值及单变量更新；模型内部的有限公式指令码；内部满足关系的递归原公式；内部真值递归的存在、唯一性与原公式 |
-| [TruthImage](TruthImage.lean) | 成员满嵌入不增加内部有限程序；成员满嵌入保持全部内部有限赋值的真值；完整赋值的有限支撑回拉与实参真值运输 |
-| [TupleCode](TupleCode.lean) | 内部程序更换有序对编码；更换程序编码保持全部内部公式的真值；原程序到平坦程序的转换证书在极限秩层中绝对；内部变量列的递归打包规格 |
-| [Uniformization](Uniformization.lean) | 全内部公式的统一函数图代码；正则遗传小结构中的内部收集及其回拉；源模型中的实际统一见证函数 |
-| [UniformizationHull](UniformizationHull.lean) | 可数传递壳的全内部码分离、收集与统一化 |
-| [UniformizationSource](UniformizationSource.lean) | 源中有界关系的实际分离；原有界关系在源模型内的统一化 |
-| [UniversalClosure](UniversalClosure.lean) | 全称闭包的内部赋值规格；非标准内部程序的全称闭包及理论的正向保持 |
+| [Theory.lean](Theory.lean) | 集合编码的赋值空间 $E = X^\omega$ 与单变量更新；由四类指令（二元关系、等号、或非 NOR、存在量词）组成的内部有限公式程序码；沿内部序数递归构造真值表的存在唯一性（`seval_exists_l`、`seval_unique_l`）与完整内部满足关系 `smdl_satisfaction_l`。 |
+| [Countable.lean](Countable.lean) | `scode_numbering_l` 与 `scode_countable_l`：全体合法内部公式码集合到模型内部自然数 $\omega$ 的规范单射编号。 |
+| [Support.lean](Support.lean) | `sbound_exists_l` 与 `ssat_agree_l`：证明每个内部有限公式程序引用的变量编号均有内部自然数上界（有限支撑），且两个赋值在支撑界内一致即保持真值。 |
+| [FiniteSource.lean](FiniteSource.lean) | **`source_compile_l`** 与 **`source_satisfaction_l`**：将宿主对象语言（Project AST）中带任意有限参数的公式自动编译为模型内部的公式程序码，并证明内部满足关系与原公式相对化真值完全等价。 |
+| [UniversalClosure.lean](UniversalClosure.lean) | 非标准内部公式程序的全称量词闭包、内部编码理论的模型性 `Smodels_d` 及其沿初等嵌入的正向保持。 |
+| [TupleCode.lean](TupleCode.lean) & [SyntaxSource.lean](SyntaxSource.lean) | 内部公式程序在不同有序对编码（如 Kuratowski 对与平坦配对）之间的转换、真值保持，以及在传递子源和极限秩层中的语法绝对性。 |
+| [OrdinalFoldSource.lean](OrdinalFoldSource.lean) & [FiniteTailSource.lean](FiniteTailSource.lean) | 典范序数配对、内部序数加法、有限尾长与序数折叠编码在传递子源及极限秩层 $V_\lambda$ 中的绝对性。 |
+| [LowerSatisfaction.lean](LowerSatisfaction.lean) & [LargestSet.lean](LargestSet.lean) | 在较高层中读取较低秩层或幂集结构的内部满足关系，以及识别“结构中存在最大集合（如 $V_{\nu+1}$ 中的 $V_\nu$）”的内部指令及其语义。 |
+| [FiniteRecordRelative.lean](FiniteRecordRelative.lean)、[FiniteSetCode.lean](FiniteSetCode.lean)、[FiniteSpaceBounded.lean](FiniteSpaceBounded.lean)、[FormulaRelation.lean](FormulaRelation.lean)、[FunctionCode.lean](FunctionCode.lean) | 固定元数记录与坐标块量词、有限序列空间的有界识别，以及传递集合上有界函数/关系的内部程序编码。 |
+
+### 2.2 内部同构、Mostowski 坍塌与内部 Tarski–Vaught 初等性
+
+| 模块 | 核心数学内容与接口 |
+| --- | --- |
+| [Extensionality.lean](Extensionality.lean) & [Quotient.lean](Quotient.lean) | 内部集合结构码的外延性保持、语法标签的有限序数码及集合等价关系的规范商结构。 |
+| [Isomorphism.lean](Isomorphism.lean) | `smap_of_iso_l`：在 $\mathrm{ZF}$ 中通过内部强归纳证明，集合结构码之间的内部同构保持**全体内部公式码**（含非标准长度公式码）的真值。 |
+| [Collapse.lean](Collapse.lean) & [CollapseCountable.lean](CollapseCountable.lean) | `mc_smaps_l`：将外延良基子结构的 Mostowski 传递坍塌接入内部同构接口，自动生成坍塌正逆映射的完整内部初等证书，并保持可数初等图的定义域。 |
+| [TarskiVaught.lean](TarskiVaught.lean) & [TarskiVaughtSyntax.lean](TarskiVaughtSyntax.lean) | **`selem_iff_tv_l`**：在 $\mathrm{ZF}$ 中结合有限支撑性质（`Support.lean`），证明子结构码 $d$ 对大结构码 $c$ 满足全内部初等性 `Selem_d ω c d`（量化全部内部公式码与完整赋值 $X^\omega$）当且仅当满足有限参数下的内部 Tarski–Vaught 见证封闭条件。 |
+| [SmallSkolemSyntax.lean](SmallSkolemSyntax.lean) & [TruthImage.lean](TruthImage.lean) | 初等嵌入在有限参数赋值与完整赋值之间的转换，以及隶属满单射嵌入对内部有限程序与有限赋值真值的保持。 |
+
+### 2.3 可数 / $\kappa$-小传递初等壳与全内部代码分离、收集、统一化
+
+| 模块 | 核心数学内容与接口 |
+| --- | --- |
+| [Hereditary.lean](Hereditary.lean) & [SmallHull.lean](SmallHull.lean) | 内部隶属结构的统一 Skolem 见证公式、全内部初等子模型向 $\Sigma_1$ 初等子结构（`S1_sub_d`）的对接（`s1_hull_l`，供 Jensen $\Sigma_1$ 凝聚直接调用），以及可数初等 $H(\chi)$ 子模型的一阶公式刻画。 |
+| [SeparationHull.lean](SeparationHull.lean) & [SeparationTransport.lean](SeparationTransport.lean) | **`v_separation_hull_l`**：编译任意内部公式的分离实例代码，证明初等嵌入可回拉分离集；在 $\mathrm{ZFC}$ 下证明极限 $V_\alpha$ 层的可数传递初等壳满足**全体内部公式码的分离模式**。 |
+| [CollectionCode.lean](CollectionCode.lean)、[Uniformization.lean](Uniformization.lean)、[UniformizationSource.lean](UniformizationSource.lean) | 编译全体内部公式的收集实例与统一化（Uniformization）函数图代码，在正则遗传小结构 $H(\chi)$ 中构造统一见证函数并沿初等嵌入回拉。 |
+| [UniformizationHull.lean](UniformizationHull.lean) | **`h_uniform_hull_l`**：在 $\mathrm{ZFC}$ 中从任意可数种子自动选取正则 $H(\chi)$ 并构造可数传递初等壳，使所得可数传递模型**同时具备全体内部公式码的分离、收集与统一化能力**（直接供大基数源内部超幂的 Łoś 定理使用）。 |
+| [ClosureLetters.lean](ClosureLetters.lean)、[BinaryDecode.lean](BinaryDecode.lean)、[MembershipSlice.lean](MembershipSlice.lean)、[NaturalBasis.lean](NaturalBasis.lean)、[RealTrace.lean](RealTrace.lean)、[Registration.lean](Registration.lean)、[RegularRankImage.lean](RegularRankImage.lean) | 服务于迭代树复制与实数吸收的有限闭包尝试树、见证位置配对字母、正则秩初等像及测试壳背景实数迹识别。 |

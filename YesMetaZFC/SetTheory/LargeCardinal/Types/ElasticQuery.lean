@@ -96,12 +96,11 @@ def Eb_stretch_d (ω κ L K X B F t D v : M.Domain) : Prop :=
     Eb_collapse_d ω κ L K X B F A Q Y e ∧ Eb_const_d X B A e t y ∧
       ∀ p, M.mem p v ↔ M.mem p D ∧ M.mem p y
 
-def et_stretch0_m {d} (ω κ L K X B F H t D v : Term d) : Formula 1 d := set[d] ⟪
-  ∃ A ∈ ⌜X⌝ₛ, ∃ Q ∈ ⌜X⌝ₛ, ∃ Y ∈ ⌜X⌝ₛ, ∃ e ∈ ⌜X⌝ₛ, ∃ y ∈ ⌜X⌝ₛ,
-    ⌜eb_collapse_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜K⌝ₛ, ⌜X⌝ₛ, ⌜B⌝ₛ, ⌜F⌝ₛ, A, Q, Y, e, ⌜H⌝ₛ) ∧
-    ⌜eb_const_m⌝ₚ(⌜X⌝ₛ, ⌜B⌝ₛ, A, e, ⌜t⌝ₛ, y) ∧
-    ⌜v⌝ₛ ⊆ ⌜D⌝ₛ ∧ (∀ p ∈ ⌜D⌝ₛ, p ∈ ⌜v⌝ₛ ↔ p ∈ y)⟫
-derive_free_closed et_stretch0_m
+variable (hKP : M.Models KP) in
+set_predicate Et_stretch0_fields_d / et_stretch0_m (ω κ L K X B F H t D v) in M using hKP, hKP.1 satisfies et_stretch0_fields_read_l :=
+  ⟪∃ A ∈ X, ∃ Q ∈ X, ∃ Y ∈ X, ∃ e ∈ X, ∃ y ∈ X,
+    Eb_collapse_fields_d(ω,κ,L,K,X,B,F,A,Q,Y,e,H) ∧ Eb_const_d(X,B,A,e,t,y) ∧
+    v ⊆ D ∧ (∀ p ∈ D, p ∈ v ↔ p ∈ y)⟫
 
 theorem et_stretch0_delta_l {d} (ω κ L K X B F H t D v : Term d) :
     (et_stretch0_m ω κ L K X B F H t D v).IsDelta0 :=
@@ -189,12 +188,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def et_stretch_m {d} (ω κ L X F t D v : Term d) : Formula 1 d := set[d] ⟪
-  ∃ K ∈ ⌜X⌝ₛ, ∃ H ∈ ⌜X⌝ₛ, ∃ B ∈ ⌜X⌝ₛ,
-    ⌜fs_space0_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, ⌜κ⌝ₛ, K) ∧ ⌜fs_space0_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, ⌜L⌝ₛ, H) ∧
-    ⌜Formula.isTransitive⌝ₚ(B) ∧ ⌜t⌝ₛ ∈ B ∧
-    ⌜et_stretch0_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, K, ⌜X⌝ₛ, B, ⌜F⌝ₛ, H, ⌜t⌝ₛ, ⌜D⌝ₛ, ⌜v⌝ₛ)⟫
-derive_free_closed et_stretch_m
+variable (hKP : M.Models KP) in
+set_predicate Et_stretch_fields_d / et_stretch_m (ω κ L X F t D v) in M using hKP, hKP.1 satisfies et_stretch_fields_read_l :=
+  ⟪∃ K ∈ X, ∃ H ∈ X, ∃ B ∈ X,
+    Fs_space0_formula_d(ω,X,κ,K) ∧ Fs_space0_formula_d(ω,X,L,H) ∧
+    Formula.satisfies_isTransitive_iff(B) ∧ t ∈ B ∧ Et_stretch0_fields_d(ω,κ,L,K,X,B,F,H,t,D,v)⟫
 
 theorem et_stretch_delta_l {d} (ω κ L X F t D v : Term d) : (et_stretch_m ω κ L X F t D v).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (fs_space0_delta_l ..) (.conj (fs_space0_delta_l ..)
@@ -319,9 +317,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def et_quality_m {d} (ω κ L X F t D v : Term d) : Formula 1 d :=
-  .conj (ex_quality_m ω κ L X F) (et_stretch_m ω κ L X F t D v)
-derive_free_closed et_quality_m
+variable (hKP : M.Models KP) in
+set_predicate Et_quality_fields_d / et_quality_m (ω κ L X F t D v) in M using hKP, hKP.1 satisfies et_quality_fields_read_l :=
+  ⟪Ex_quality_fields_d(ω,κ,L,X,F) ∧ Et_stretch_fields_d(ω,κ,L,X,F,t,D,v)⟫
 
 theorem et_quality_delta_l {d} (ω κ L X F t D v : Term d) : (et_quality_m ω κ L X F t D v).IsDelta0 :=
   .conj (ex_quality_delta_l ..) (et_stretch_delta_l ..)
@@ -398,18 +396,21 @@ def Ee_step_d (hZF : M.Models ZF) (ω κ δ n s c X R t τ : M.Domain) : Prop :=
     It_local_d I ω X R κ L F ∧ Sc_inaccessible_d ω X L ∧ Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F ∧
     Et_stretch_d hZF ω κ L F X R t D v
 
+section
+variable (J₀ : FlatPairing.convention.Interpretation M) (hKP₀ : M.Models KP)
+
+set_predicate Ee_step_schema_d / ee_step_schema_m (τ t X h n δ κ ω) bound in M using J₀, hKP₀, hKP₀.1 :=
+  ⟪∃ L ∈ δ, ∃ F ∈ X, ∃ B ∈ X, ∃ U ∈ X, ∃ D ∈ X, ∃ v ∈ X,
+    κ ∈ L ∧ τ ∈ L ∧ v_sat_l(τ,B) ∧ tt_constants0_sat_l(τ,B,U) ∧
+    Tt_pool0_fields_d(ω,X,n,U,D) ∧
+    pred_anchor_l[tf_kappa_s] (consₛ(h,consₛ(n,consₛ(δ,consₛ(τ,constₛ(1,ω))))),v,ω) ∧
+    Et_quality_fields_d(ω,κ,L,X,F,t,D,v)⟫
+
+end
+
 def ee_step_s : UnarySchema 7 where
-  body := set[8] ⟪∃ L ∈ ⌜(.bound 5 : Term 8)⌝ₛ, ∃ F ∈ ⌜(.bound 2 : Term 8)⌝ₛ,
-    ∃ B ∈ ⌜(.bound 2 : Term 8)⌝ₛ, ∃ U ∈ ⌜(.bound 2 : Term 8)⌝ₛ,
-    ∃ D ∈ ⌜(.bound 2 : Term 8)⌝ₛ, ∃ v ∈ ⌜(.bound 2 : Term 8)⌝ₛ,
-      ⌜(.bound 6 : Term 8)⌝ₛ ∈ L ∧ ⌜(.newest : Term 8)⌝ₛ ∈ L ∧
-      ⌜v_m FlatPairing.convention⌝ₚ(⌜(.newest : Term 8)⌝ₛ, B) ∧
-      ⌜tt_constants0_m⌝ₚ(⌜(.newest : Term 8)⌝ₛ, B, U) ∧
-      ⌜tt_pool0_m⌝ₚ(⌜(.bound 7 : Term 8)⌝ₛ, ⌜(.bound 2 : Term 8)⌝ₛ, ⌜(.bound 4 : Term 8)⌝ₛ, U, D) ∧
-      ⌜tf_kappa_m⌝ₚ(⌜(.bound 7 : Term 8)⌝ₛ, ⌜(.newest : Term 8)⌝ₛ, ⌜(.bound 5 : Term 8)⌝ₛ,
-        ⌜(.bound 4 : Term 8)⌝ₛ, ⌜(.bound 3 : Term 8)⌝ₛ, v) ∧
-      ⌜et_quality_m⌝ₚ(⌜(.bound 7 : Term 8)⌝ₛ, ⌜(.bound 6 : Term 8)⌝ₛ, L, ⌜(.bound 2 : Term 8)⌝ₛ,
-        F, ⌜(.bound 1 : Term 8)⌝ₛ, D, v)⟫
+  body := ee_step_schema_m
+  freeClosed := ee_step_schema_m_freeClosed
 
 def ee_step_m {d} (ω κ δ n h X t τ : Term d) : Formula 1 d :=
   pred_m ee_step_s (Fin.cases t (Fin.cases X (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω))))))) τ
@@ -470,7 +471,7 @@ private theorem ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀ U�
       (.bound 4) (.bound 7) (.bound 1) .newest source hZ hδ hk hn hB₀ constants₀ pool₀ sub
   dsimp only [η, ρ] at const pools types quality
   dsimp only [UnarySchema.denote]
-  simp only [ee_step_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+  simp only [ee_step_s, ee_step_schema_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     v_sat_l J (rt_model_ext_l hZF.1 trans _)]
   constructor
   · rintro ⟨L, hl, F, _, B, _, U, hu, D, _, v, _, hk, ht, hb, hc, hp, hv, he⟩
@@ -535,12 +536,16 @@ def Ee_realized_d (hZF : M.Models ZF) (ω κ δ n s c X R : M.Domain) : Prop :=
   ∃ B U D t, V_d I κ B ∧ (∀ x, M.mem x U ↔ M.mem x B ∨ x = κ) ∧
     Tt_pool_d I ω n U D ∧ Tt_truth_d I ω c n s δ D t ∧ ∀ τ, M.mem τ δ → Ee_step_d hZF ω κ δ n s c X R t τ
 
+variable (J₀ : FlatPairing.convention.Interpretation M) in
+set_predicate Ee_realized_schema_d / ee_realized_schema_m (h n δ κ ω) bound in M using J₀ :=
+  ⟪∃ Z, v_sat_l(δ,Z) ∧ (∃ t ∈ Z,
+    pred_anchor_l[tf_kappa_s] (consₛ(h,consₛ(n,consₛ(δ,consₛ(κ,constₛ(1,ω))))),t,ω) ∧
+    (∀ τ ∈ δ, pred_anchor_l[ee_step_s] (
+      consₛ(t,consₛ(Z,consₛ(h,consₛ(n,consₛ(δ,consₛ(κ,constₛ(1,ω))))))),τ,ω)))⟫
+
 def ee_realized_s : UnarySchema 4 where
-  body := set[5] ⟪∃ Z, ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 2 : Term 5)⌝ₛ, Z) ∧
-    (∃ t ∈ Z, ⌜tf_kappa_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ,
-      ⌜(.bound 2 : Term 5)⌝ₛ, ⌜(.bound 1 : Term 5)⌝ₛ, ⌜(.newest : Term 5)⌝ₛ, t) ∧
-      (∀ τ ∈ ⌜(.bound 2 : Term 5)⌝ₛ, ⌜ee_step_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ,
-        ⌜(.bound 2 : Term 5)⌝ₛ, ⌜(.bound 1 : Term 5)⌝ₛ, ⌜(.newest : Term 5)⌝ₛ, Z, t, τ)))⟫
+  body := ee_realized_schema_m
+  freeClosed := ee_realized_schema_m_freeClosed
 
 def ee_realized_m {d} (ω κ δ n h : Term d) : Formula 1 d :=
   pred_m ee_realized_s (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω)))) h
@@ -590,7 +595,7 @@ private theorem ee_realized_values_l (κ δ n h : (N₀).Domain) {K X R c S s : 
       fun h τ ht => (read τ ht).mpr (eq.symm ▸ h τ.val ht)⟩
   dsimp only [ρ] at types all
   dsimp only [UnarySchema.denote]
-  simp only [ee_realized_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [ee_realized_s, ee_realized_schema_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     v_sat_l J (rt_model_ext_l hZF.1 trans _), Formula.satisfies_existsMem_iff]
   constructor
   · rintro ⟨Z, hz, t, _, truth, steps⟩

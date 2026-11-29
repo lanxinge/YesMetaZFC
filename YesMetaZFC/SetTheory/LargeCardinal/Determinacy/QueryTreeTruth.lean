@@ -8,7 +8,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.ShiftedProjection
 返回原秩层的实际原像，随后原 8.5 上传正负断言，不增加见证正确性假设。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
+open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -28,15 +28,15 @@ theorem qs_tree_truth_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (tree : Qs_tree_d hZF φ sign link.tree σ.val a₀.val Aq)
+    (tree : Qs_tree_d hZF (dq_signed_m φ sign) link.tree σ.val a₀.val Aq)
     (params : Jt_params_d ω.val X P.val V.val C)
     (AC : ∃ i, Rd_entry_d i A₀.val C) (σC : ∃ i, Rd_entry_d i σ.val C) (aC : ∃ i, Rd_entry_d i a₀.val C)
     (projected : Tp_projection_d I ω.val ω.val Yn Fn Aq x) :
     Relative.Lq_signed_d hZF φ sign ω.val a₀.val x := by
   obtain ⟨q',fq',branch',projection⟩ := projected
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
-  obtain ⟨x',h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols,_,_,_,collapse,constants,
-      hwB,σ',a',τ',b',p',imageσ,imagea,hb,hp,force,named⟩ := tree.sound_l hZF hc source trans ω P V σ a₀ hw certificate
+  obtain ⟨x',h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols,_,_,_,_,_,collapse,constants,
+      hwB,σ',a',τ',b',p',imageσ,imagea,hb,hp,force,named⟩ := tree.sound_l hZF (dq_signed_closed_l hc sign) source trans ω P V σ a₀ hw certificate
         (product.order_l native) sh gn joint link params σC aC fq' branch'
   obtain ⟨i,iA⟩ := AC
   obtain ⟨A',imageA,_⟩ := constants i A₀.val iA

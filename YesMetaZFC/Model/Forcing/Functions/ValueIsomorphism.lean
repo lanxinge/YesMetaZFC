@@ -5,6 +5,7 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
 import YesMetaZFC.Model.Forcing.Names.CheckPools
 import YesMetaZFC.Model.Forcing.Embedding.Rank
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际函数名称的原公式证书
 
@@ -16,7 +17,10 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def fn_body_m : Formula 1 3 := Formula.isFunctionFromTo kpair_convention_l .newest (.bound 1) (.bound 2)
+variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M) in
+set_predicate Fn_body_formula_d / fn_body_m (x0 x1 x2) bound in M using I satisfies fn_body_formula_l :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(x0, x1, x2)⟫
+
 @[simp] theorem fn_body_closed_l : fn_body_m.FreeClosed := by
   unfold fn_body_m
   exact Formula.isFunctionFromTo_freeClosed _ _ _ _ rfl rfl rfl
@@ -36,21 +40,22 @@ theorem fn_env_names_l {M : SetTheory.Structure.{u}} {B t w f : M.Domain}
 def Fn_name_d (M : SetTheory.Structure.{u}) (B R z b t w f : M.Domain) : Prop :=
   Name_d M B t ∧ Name_d M B w ∧ Name_d M B f ∧ Forces_d M B R z fn_body_m (fn_env_l t w f) b
 
-def fn_name_m {n} (B R z b t w f : Term n) : Formula 1 n :=
-  .conj (name_m B t) (.conj (name_m B w) (.conj (name_m B f)
-    (force_at_m fn_body_m (Fin.cases f (Fin.cases t (fun _ => w))) B R z b)))
+variable (M : SetTheory.Structure.{u}) in
+set_predicate Fn_name_check_d / fn_name_m (B R z b t w f) in M
+    using fn_body_m, fn_body_closed_l satisfies fn_name_read_l :=
+  ⟪name_sat_l(B, t) ∧ name_sat_l(B, w) ∧ name_sat_l(B, f) ∧
+    force_at_anchor_sat_l(rowₛ[f,t,w], B, R, z, b, w)⟫
+
 @[simp] theorem fn_name_closed_l {n} (B R z b t w f : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hb : b.freeSupport = []) (ht : t.freeSupport = []) (hw : w.freeSupport = []) (hf : f.freeSupport = []) :
-    (fn_name_m B R z b t w f).FreeClosed := by
-  simp only [fn_name_m, Definitional.Formula.FreeClosed]
-  exact ⟨name_m_freeClosed _ _ hB ht, name_m_freeClosed _ _ hB hw, name_m_freeClosed _ _ hB hf,
-    force_at_closed_l _ _ _ _ _ _ fn_body_closed_l (Fin.cases hf (Fin.cases ht (fun _ => hw))) hB hR hz hb⟩
+    (fn_name_m B R z b t w f).FreeClosed :=
+  fn_name_m_freeClosed B R z b t w f hB hR hz hb ht hw hf
 
 theorem fn_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n) (B R z b t w f : Term n) :
     Formula.satisfies ρ (fn_name_m B R z b t w f) ↔
       Fn_name_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (t.eval ρ) (w.eval ρ) (f.eval ρ) := by
-  simp only [fn_name_m, Fn_name_d, Formula.satisfies_conj_iff, name_sat_l M hE, force_at_sat_l]
+  simp only [fn_name_read_l M hE, Fn_name_check_d, Fn_name_d]
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply and_congr_right; intro _
@@ -85,7 +90,10 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def inj_body_m : Formula 1 3 := Formula.isInjectionFromTo kpair_convention_l .newest (.bound 1) (.bound 2)
+variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M) in
+set_predicate Inj_body_formula_d / inj_body_m (x0 x1 x2) bound in M using I satisfies inj_body_formula_l :=
+  ⟪Formula.satisfies_isInjectionFromTo_iff(x0, x1, x2)⟫
+
 @[simp] theorem inj_body_closed_l : inj_body_m.FreeClosed := by
   unfold inj_body_m
   exact Formula.isInjectionFromTo_freeClosed _ _ _ _ rfl rfl rfl
@@ -98,21 +106,22 @@ theorem inj_name_function_l {M : SetTheory.Structure.{u}} {B R z b t w f}
     (h : Inj_name_d M B R z b t w f) : Fn_name_d M B R z b t w f :=
   ⟨h.1, h.2.1, h.2.2.1, ((forces_conj_l _ _ _ _).mp h.2.2.2).1⟩
 
-def inj_name_m {n} (B R z b t w f : Term n) : Formula 1 n :=
-  .conj (name_m B t) (.conj (name_m B w) (.conj (name_m B f)
-    (force_at_m inj_body_m (Fin.cases f (Fin.cases t (fun _ => w))) B R z b)))
+variable (M : SetTheory.Structure.{u}) in
+set_predicate Inj_name_check_d / inj_name_m (B R z b t w f) in M
+    using inj_body_m, inj_body_closed_l satisfies inj_name_read_l :=
+  ⟪name_sat_l(B, t) ∧ name_sat_l(B, w) ∧ name_sat_l(B, f) ∧
+    force_at_anchor_sat_l(rowₛ[f,t,w], B, R, z, b, w)⟫
+
 @[simp] theorem inj_name_closed_l {n} (B R z b t w f : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hb : b.freeSupport = []) (ht : t.freeSupport = []) (hw : w.freeSupport = []) (hf : f.freeSupport = []) :
-    (inj_name_m B R z b t w f).FreeClosed := by
-  simp only [inj_name_m, Definitional.Formula.FreeClosed]
-  exact ⟨name_m_freeClosed _ _ hB ht, name_m_freeClosed _ _ hB hw, name_m_freeClosed _ _ hB hf,
-    force_at_closed_l _ _ _ _ _ _ inj_body_closed_l (Fin.cases hf (Fin.cases ht (fun _ => hw))) hB hR hz hb⟩
+    (inj_name_m B R z b t w f).FreeClosed :=
+  inj_name_m_freeClosed B R z b t w f hB hR hz hb ht hw hf
 
 theorem inj_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n) (B R z b t w f : Term n) :
     Formula.satisfies ρ (inj_name_m B R z b t w f) ↔
       Inj_name_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (t.eval ρ) (w.eval ρ) (f.eval ρ) := by
-  simp only [inj_name_m, Inj_name_d, Formula.satisfies_conj_iff, name_sat_l M hE, force_at_sat_l]
+  simp only [inj_name_read_l M hE, Inj_name_check_d, Inj_name_d]
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply and_congr_right; intro _
@@ -160,7 +169,7 @@ theorem force_entry_l (hE : Extensional M) {n} (ρ : Env M n) (p : M.Domain) (s 
   have h : rel_at_m s t F = entry_m s t F := by
     change (entry_m (.bound 1) .newest (.bound 2) : Formula 1 3).bind
       (Fin.cases t (Fin.cases s (fun _ => F))) = entry_m s t F
-    simp [entry_m, Formula.orderedPairMem, kpair_convention_l, kpair_m, Formula.isSingleton,
+    simp [entry_m, kpair_m, Formula.isSingleton,
       Formula.isUnorderedPair, Formula.extensionalEq, Definitional.Formula.bind,
       Definitional.Term.bind, Definitional.Term.liftSubstitution, Definitional.Term.newest,
       Definitional.Term.weaken, Definitional.Term.rename, Definitional.TermVector.bind,
@@ -168,19 +177,9 @@ theorem force_entry_l (hE : Extensional M) {n} (ρ : Env M n) (p : M.Domain) (s 
   rw [← h]
   exact force_rel_at_l M hE ρ p s t F
 
-def Nvalue_d (M : SetTheory.Structure.{u}) (B R z b f p s i : M.Domain) : Prop :=
-  ∃ c, Check_d M b i c ∧ Rel_force_d M B R z f p s c
+set_predicate Nvalue_d[M] / nvalue_m (B R z b f p s i) in M :=
+  ⟪∃ c, check_sat_l(b, i, c) ∧ rel_force_sat_l(B, R, z, f, p, s, c)⟫
 
-def nvalue_m {n} (B R z b f p s i : Term n) : Formula 1 n :=
-  .existsE (.conj (check_m b.weaken i.weaken .newest)
-    (rel_force_m B.weaken R.weaken z.weaken f.weaken p.weaken s.weaken .newest))
-derive_free_closed nvalue_m
-
-theorem nvalue_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b f p s i : Term n) :
-    Formula.satisfies ρ (nvalue_m B R z b f p s i) ↔ Nvalue_d M (B.eval ρ) (R.eval ρ)
-      (z.eval ρ) (b.eval ρ) (f.eval ρ) (p.eval ρ) (s.eval ρ) (i.eval ρ) := by
-  simp only [nvalue_m, Nvalue_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    check_sat_l M hE, rel_force_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
@@ -304,20 +303,9 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u v
 variable {N : Structure.{u}} {M : Structure.{v}}
 
-def Nentry_d (B R z b τ a c p : N.Domain) : Prop := ∃ s t,
-  Check_d N b a s ∧ Check_d N b c t ∧ Rel_force_d N B R z τ p s t
+set_predicate Nentry_d / nentry_m (B R z b τ a c p) in N :=
+  ⟪∃ s t, check_sat_l(b, a, s) ∧ check_sat_l(b, c, t) ∧ rel_force_sat_l(B, R, z, τ, p, s, t)⟫
 
-def nentry_m {d} (B R z b τ a c p : Term d) : Formula 1 d := set[d] ⟪∃ s t,
-  ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜a⌝ₛ,s) ∧ ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜c⌝ₛ,t) ∧
-    ⌜rel_force_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜τ⌝ₛ,⌜p⌝ₛ,s,t)⟫
-derive_free_closed nentry_m
-
-theorem nentry_sat_l (hE : Extensional N) {d} (ρ : Env N d) (B R z b τ a c p : Term d) :
-    Formula.satisfies ρ (nentry_m B R z b τ a c p) ↔
-      Nentry_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (a.eval ρ) (c.eval ρ) (p.eval ρ) := by
-  simp only [nentry_m,Nentry_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    check_sat_l N hE,rel_force_sat_l N hE,Definitional.Term.eval_weaken]
-  rfl
 
 def Fn_code_d (k : N.Domain → M.Domain) (B R z D A : N.Domain) (G : N.Domain → Prop) (x : M.Domain) : Prop :=
   ∃ b p t w τ, G b ∧ G p ∧ Check_d N b D t ∧ Check_d N b A w ∧ Fn_name_d N B R z p t w τ ∧
@@ -478,29 +466,18 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def rn_data_m {n} (B R b ω D t W r : Term n) : Formula 1 n := set[n] ⟪
-  ⌜Formula.isCartesianProduct kpair_convention_l⌝ₚ(⌜D⌝ₛ,⌜ω⌝ₛ,⌜ω⌝ₛ) ∧
-  ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜ω⌝ₛ,⌜t⌝ₛ) ∧ ⌜ck_pool_m⌝ₚ(⌜B⌝ₛ,⌜b⌝ₛ,⌜D⌝ₛ,⌜W⌝ₛ) ∧
-  ⌜name_m⌝ₚ(⌜B⌝ₛ,⌜r⌝ₛ) ∧ (∀ s p, ⌜entry_m⌝ₚ(s,p,⌜r⌝ₛ) ↔ s ∈ ⌜W⌝ₛ ∧ p ∈ ⌜B⌝ₛ ∧
-    ⌜fn_name_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜B⌝ₛ,p,⌜t⌝ₛ,⌜t⌝ₛ,s))⟫
-derive_free_closed rn_data_m
-
-def rn_m {n} (B R b ω r : Term n) : Formula 1 n := set[n] ⟪∃ D t W,
-  ⌜rn_data_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜b⌝ₛ,⌜ω⌝ₛ,D,t,W,⌜r⌝ₛ)⟫
-derive_free_closed rn_m
+set_predicate Rn_data_check_d / rn_data_m (B R b ω D t W r) in M using I satisfies rn_data_read_l :=
+  ⟪Formula.satisfies_isCartesianProduct_iff(D, ω, ω) ∧ check_sat_l(b, ω, t) ∧ ck_pool_sat_l(B, b, D, W) ∧
+    name_sat_l(B, r) ∧ ∀ s p, entry_sat_l(s, p, r) ↔ s ∈ W ∧ p ∈ B ∧ fn_name_sat_l(B, R, B, p, t, t, s)⟫
 
 theorem rn_data_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R b ω D t W r : Term n) :
     Formula.satisfies ρ (rn_data_m B R b ω D t W r) ↔
-      Rn_data_d I (B.eval ρ) (R.eval ρ) (b.eval ρ) (ω.eval ρ) (D.eval ρ) (t.eval ρ) (W.eval ρ) (r.eval ρ) := by
-  simp only [rn_data_m,Formula.satisfies_conj_iff,Formula.satisfies_isCartesianProduct_iff I,
-    check_sat_l M hE,ck_pool_sat_l hE,name_sat_l M hE,Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff,entry_sat_l M hE,Formula.satisfies_mem_iff,fn_name_sat_l hE,Definitional.Term.eval_weaken]
-  exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.product,h.check,h.pool,h.name,h.entries⟩⟩
+      Rn_data_d I (B.eval ρ) (R.eval ρ) (b.eval ρ) (ω.eval ρ) (D.eval ρ) (t.eval ρ) (W.eval ρ) (r.eval ρ) :=
+  (rn_data_read_l I hE ρ B R b ω D t W r).trans
+    ⟨fun ⟨a, b, c, d, e⟩ => ⟨a, b, c, d, e⟩, fun h => ⟨h.product, h.check, h.pool, h.name, h.entries⟩⟩
 
-theorem rn_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R b ω r : Term n) :
-    Formula.satisfies ρ (rn_m B R b ω r) ↔ Rn_d I (B.eval ρ) (R.eval ρ) (b.eval ρ) (ω.eval ρ) (r.eval ρ) := by
-  simp only [rn_m,Rn_d,Formula.satisfies_exists_iff,rn_data_sat_l I hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate existing Rn_d / rn_m (B R b ω r) in M using I :=
+  ⟪∃ D t W, rn_data_sat_l(B, R, b, ω, D, t, W, r)⟫
 
 theorem Rn_d.unique_l (hZF : M.Models ZF) {B R b ω r s : M.Domain}
     (h : Rn_d I B R b ω r) (k : Rn_d I B R b ω s) : r = s := by

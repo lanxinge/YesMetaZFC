@@ -8,7 +8,7 @@ universe u
 variable {M : Structure.{u}}
 
 theorem ps_shape_bound_l {T c : M.Domain} (ht : M.TransitiveSet T) (hc : M.mem c T) (hv : Ps_valid_d c) :
-    (∃ a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨ ∃ k a b d, Pc_node_d T k c a b d := by
+    (∃ a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨ ∃ k a b d, Pc_node_d k T c a b d := by
   rcases ps_valid_unfold_l hv with ⟨U, a, ⟨e, _, he, hp⟩, ha⟩ | ⟨U, k, a, b, d, hn, _⟩
   · exact Or.inl ⟨a, ⟨e, (po_pair_bound_l ht hc hp).1, he, hp⟩, ha⟩
   · exact Or.inr ⟨k, a, b, d, (po_node_fields_l ht hc hn).1⟩
@@ -16,7 +16,7 @@ theorem ps_shape_bound_l {T c : M.Domain} (ht : M.TransitiveSet T) (hc : M.mem c
 theorem po_top_min_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ c, M.mem c X → Ps_valid_d c) (hn : ∃ c, M.mem c X) :
     ∃ T U, M.TransitiveSet T ∧ M.MemberSubset X T ∧ M.MemberSubset U X ∧ (∃ c, M.mem c U) ∧
       ((∀ c, M.mem c U → ∃ a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
-        ∃ k, ∀ c, M.mem c U → ∃ a b d, Pc_node_d T k c a b d) ∧
+        ∃ k, ∀ c, M.mem c U → ∃ a b d, Pc_node_d k T c a b d) ∧
       ∀ c, M.mem c U → ∀ d, M.mem d X → M.mem d U ∨ Po_lt_d c d := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain ⟨T, ht, hXT⟩ := KPi.transitive_cover_l hM X

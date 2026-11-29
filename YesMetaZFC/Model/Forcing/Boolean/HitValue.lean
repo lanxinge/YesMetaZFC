@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.RegularSet
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 名字命中旧集合的正则开真值
 
@@ -11,7 +12,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def hit_body_m : Formula 1 2 := .existsE (.conj (.mem .newest (.bound 2)) (.mem .newest (.bound 1)))
+set_predicate Hit_body_formula_d / hit_body_m (x0 x1) bound in M satisfies hit_body_formula_l :=
+  ⟪∃ x, x ∈ x1 ∧ x ∈ x0⟫
+
 theorem hit_body_closed_l : hit_body_m.FreeClosed := by
   simp only [hit_body_m,Definitional.Formula.FreeClosed]
   exact ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩⟩
@@ -28,37 +31,24 @@ def hit_force_m {n} (B R z p a τ : Term n) : Formula 1 n :=
 def Hit_d (B R z b τ U p : M.Domain) : Prop := ∃ a, Check_d M b U a ∧
   Forces_d M B R z hit_body_m ⟨Fin.cases τ (fun _ => a),fun _ => τ⟩ p
 
-def hit_m {n} (B R z b τ U p : Term n) : Formula 1 n := set[n] ⟪
-  ∃ a, ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜U⌝ₛ,a) ∧ ⌜hit_force_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜p⌝ₛ,a,⌜τ⌝ₛ)⟫
-derive_free_closed hit_m
+theorem hit_force_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p a τ : Term n) :
+    Formula.satisfies ρ (hit_force_m B R z p a τ) ↔
+      Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) hit_body_m
+        ⟨Fin.cases (τ.eval ρ) (fun _ => a.eval ρ), fun _ => τ.eval ρ⟩ (p.eval ρ) :=
+  (force_at_sat_l hit_body_m ρ _ B R z p).trans
+    (forces_env_l hE hit_body_m hit_body_closed_l _ _ (Fin.cases rfl (fun _ => rfl)) _)
 
-theorem hit_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b τ U p : Term n) :
-    Formula.satisfies ρ (hit_m B R z b τ U p) ↔
-      Hit_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (U.eval ρ) (p.eval ρ) := by
-  simp only [hit_m,Hit_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    check_sat_l M hE,hit_force_m,force_at_sat_l,Definitional.Term.eval_weaken]
-  refine exists_congr fun a => and_congr_right fun _ => ?_
-  exact forces_env_l hE hit_body_m hit_body_closed_l _ _ (Fin.cases
-    (by simp only [Fin.cases_zero,Definitional.Term.eval_weaken]) (fun _ => rfl)) _
+set_predicate existing Hit_d / hit_m (B R z b τ U p) in M :=
+  ⟪∃ a, check_sat_l(b, U, a) ∧ hit_force_sat_l(B, R, z, p, a, τ)⟫
 
-def Bv_hit_d (B R z b τ U V : M.Domain) : Prop :=
-  ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧ Hit_d B R z b τ U p
+variable (hZF : M.Models ZF) in
+set_predicate Bv_hit_d / bv_hit_m (B R z b τ U V) in M using hZF.1 :=
+  ⟪∀ p, p ∈ V ↔ (p ∈ B ∧ (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) ∧ hit_sat_l(B, R, z, b, τ, U, p))⟫
 
-def bv_hit_m {n} (B R z b τ U V : Term n) : Formula 1 n := set[n] ⟪
-  ∀ p, p ∈ ⌜V⌝ₛ ↔ (p ∈ ⌜B⌝ₛ ∧ p ≠ ⌜z⌝ₛ ∧ ⌜hit_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜b⌝ₛ,⌜τ⌝ₛ,⌜U⌝ₛ,p))⟫
-derive_free_closed bv_hit_m
 
 variable (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 include hZF
-
-theorem bv_hit_sat_l {n} (ρ : Env M n) (B R z b τ U V : Term n) :
-    Formula.satisfies ρ (bv_hit_m B R z b τ U V) ↔
-      Bv_hit_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (U.eval ρ) (V.eval ρ) := by
-  simp only [bv_hit_m,Bv_hit_d,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,hit_sat_l hZF.1,Definitional.Term.eval_weaken]
-  rfl
 
 theorem bv_hit_exists_l (B R z b τ U : M.Domain) : ∃ V, Bv_hit_d B R z b τ U V := by
   let ρ : Env M 6 := ⟨fun i => [B,R,z,b,τ,U].get i,fun _ => B⟩

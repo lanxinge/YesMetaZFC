@@ -20,7 +20,7 @@ theorem rel_separation_bound_l (hZF : M.Models ZF) {n} (φ : BinarySchema (n + 1
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let χ : BinarySchema n := ⟨(UnarySchema.relationMember kpair_convention_l φ).body,
     (UnarySchema.relationMember kpair_convention_l φ).freeClosed⟩
-  obtain ⟨X, hX⟩ := triple_carrier_l M hZF B S
+  obtain ⟨X, hX⟩ := triple_carrier_l M (ZF.modelsKP hZF) B S
   obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l χ) ρ X
   have hc p a : χ.denote ρ p a ↔ ∃ s t, KPair_d M a s t ∧ φ.denote (ρ.push p) s t :=
     Formula.satisfies_relationMember_iff I φ (ρ.push p) a

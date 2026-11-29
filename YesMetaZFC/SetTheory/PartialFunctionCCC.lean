@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.PartialFunction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意坐标集上有限部分函数的可数链条件
 
@@ -15,25 +16,22 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 def Fn_antichain_d (A : M.Domain) : Prop :=
   ∀ p q, M.mem p A → M.mem q A → Agree_d I p q → p = q
 
-def fn_antichain_m (𝒞 : OrderedPairConvention) {n} (A : Term n) : Formula 1 n :=
-  Formula.forallMem A (Formula.forallMem A.weaken
-    (.imp (agree_m 𝒞 (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest)))
-derive_free_closed fn_antichain_m
+set_predicate fn_antichain_native_d / fn_antichain_m[𝒞] (A) in M using I satisfies fn_antichain_native_sat_l :=
+  ⟪∀ x1 ∈ A,  ∀ x2 ∈ A, Agree_d(x1, x2) → Formula.satisfies_extensionalEq_iff_eq(x1, x2)⟫
 
 def Fn_bounded_d (X Y n A : M.Domain) : Prop :=
   (∀ p, M.mem p A → Pfn_d I X Y p ∧ M.CardinalLessOrEqual I p n) ∧ Fn_antichain_d I A
-
-def fn_bounded_m (𝒞 : OrderedPairConvention) {n} (X Y k A : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem A (.conj (pfn_m 𝒞 X.weaken Y.weaken .newest)
-    (Formula.cardinalLessOrEqual 𝒞 .newest k.weaken))) (fn_antichain_m 𝒞 A)
-derive_free_closed fn_bounded_m
 
 theorem fn_antichain_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A : Term n) :
     Formula.satisfies ρ (fn_antichain_m 𝒞 A) ↔ Fn_antichain_d I (A.eval ρ) := by
   simp only [fn_antichain_m, Fn_antichain_d, Formula.satisfies_forallMem_iff,
     Formula.satisfies_imp_iff, agree_sat_l I hE, Formula.satisfies_extensionalEq_iff_eq hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_one_push]
+    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact ⟨fun h p q hp hq => h p hp q hq, fun h p hp q hq => h p q hp hq⟩
+
+set_predicate fn_bounded_native_d / fn_bounded_m[𝒞] (X Y k A) in M using I satisfies fn_bounded_native_sat_l :=
+  ⟪(∀ x4 ∈ A, Pfn_d(X, Y, x4) ∧ Formula.satisfies_cardinalLessOrEqual_iff(x4, k)) ∧
+    fn_antichain_sat_l(A)⟫
 
 theorem fn_bounded_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X Y k A : Term n) :
     Formula.satisfies ρ (fn_bounded_m 𝒞 X Y k A) ↔ Fn_bounded_d I (X.eval ρ) (Y.eval ρ) (k.eval ρ) (A.eval ρ) := by

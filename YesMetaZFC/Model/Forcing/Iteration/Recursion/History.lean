@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.SystemSyntax
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 递归历史的两个实际坐标序列
 
@@ -11,38 +12,14 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_part_d (k : Bool) (S F : M.Domain) : Prop :=
-  (∀ v, M.mem v F → ∃ i x, KPair_d M v i x) ∧
-  ∀ i x, Entry_d M i x F ↔ ∃ c a b, Entry_d M i c S ∧ KPair_d M c a b ∧ x = if k then b else a
+variable (hE : Extensional M) (k : Bool) in
+set_predicate Row_part_d / row_part_m (S F) in M using k, hE :=
+  ⟪(∀ v ∈ F, ∃ i x, kpair_sat_l(v, i, x)) ∧ (∀ i x, entry_sat_l(i, x, F) ↔ (∃ c a b, entry_sat_l(i, c, S) ∧
+    kpair_sat_l(c, a, b) ∧ Formula.satisfies_extensionalEq_iff_eq(x, (if k then b else a))))⟫
 
-def row_part_m (k : Bool) {n} (S F : Term n) : Formula 1 n :=
-  .conj (Formula.isRelation kpair_convention_l F) (.forallE (.forallE
-    (.iff (entry_m (.bound 1) .newest F.weaken.weaken)
-      (.existsE (.existsE (.existsE (.conj (entry_m (.bound 4) (.bound 2) S.weaken.weaken.weaken.weaken.weaken)
-        (.conj (kpair_m (.bound 2) (.bound 1) .newest)
-          (Formula.extensionalEq (.bound 3) (if k then .newest else .bound 1))))))))))
-@[simp] theorem row_part_closed_l (k : Bool) {n} (S F : Term n)
-    (hS : S.freeSupport = []) (hF : F.freeSupport = []) : (row_part_m k S F).FreeClosed := by
-  cases k <;> simp [row_part_m, Definitional.Formula.FreeClosed, hF]
-  all_goals exact ⟨entry_m_freeClosed _ _ _ rfl rfl (by simpa using hF),
-    entry_m_freeClosed _ _ _ rfl rfl (by simpa using hS), kpair_m_freeClosed _ _ _ rfl rfl rfl⟩
+set_predicate Row_history_d / row_history_m (S F H) in M :=
+  ⟪row_part_sat_l[false] (S, F) ∧ row_part_sat_l[true] (S, H)⟫
 
-theorem row_part_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n) (S F : Term n) :
-    Formula.satisfies ρ (row_part_m k S F) ↔ Row_part_d k (S.eval ρ) (F.eval ρ) := by
-  cases k <;> simp only [row_part_m, Row_part_d, Formula.isRelation, kpair_convention_l,
-    Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_exists_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    entry_sat_l M hE, kpair_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest,
-    Bool.false_eq_true, ↓reduceIte, Term.eval_bound_zero_push, Term.eval_bound_one_push] <;> rfl
-
-def Row_history_d (S F H : M.Domain) : Prop := Row_part_d false S F ∧ Row_part_d true S H
-
-def row_history_m {n} (S F H : Term n) : Formula 1 n := .conj (row_part_m false S F) (row_part_m true S H)
-derive_free_closed row_history_m
-
-theorem row_history_sat_l (hE : Extensional M) {n} (ρ : Env M n) (S F H : Term n) :
-    Formula.satisfies ρ (row_history_m S F H) ↔ Row_history_d (S.eval ρ) (F.eval ρ) (H.eval ρ) := by
-  simp only [row_history_m, Row_history_d, Formula.satisfies_conj_iff, row_part_sat_l hE]
 
 theorem row_part_unique_l (hE : Extensional M) {k} {S F F' : M.Domain} (h : Row_part_d k S F) (h' : Row_part_d k S F') : F = F' :=
   entry_ext_l M hE h.1 h'.1 (fun i x => (h.2 i x).trans (h'.2 i x).symm)

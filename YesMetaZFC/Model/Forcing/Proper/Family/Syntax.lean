@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Family.Basic
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全阶段 H(χ) 提升的内部力迫证书
 
@@ -35,38 +36,12 @@ theorem hsub_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} 
   (force_at_sat_l _ _ _ _ _ _ _).trans (forces_env_l hE _ hsub_body_closed_l _ _
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) _)
 
-def Hlift_d (M : SetTheory.Structure.{u}) (ω δ F G b χ X N w v : M.Domain) : Prop :=
-  Check_d M b ω w ∧ Check_d M b χ v ∧
-  ∀ i B R q ν μ, M.mem i δ → M.mem i N → Entry_d M i B F → Entry_d M i R G →
-    Cond_order_d M B R B → M.mem b B → Mstr_d M B R B N q → Entry_d M q b R →
-    Ng_name_d M B X ν → Ng_name_d M B N μ →
-      Forces_d M B R B hsub_body_m (hsub_env_l w v ν μ) q
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Hlift_d[M] / hlift_m (ω δ F G b χ X N w v) in M :=
+  ⟪check_sat_l(b, ω, w) ∧ check_sat_l(b, χ, v) ∧ (∀ i B R q ν μ, i ∈ δ → i ∈ N → entry_sat_l(i, B, F) →
+    entry_sat_l(i, R, G) → cond_order_sat_l(B, R, B) → b ∈ B → mstr_sat_l(B, R, B, N, q) →
+    entry_sat_l(q, b, R) → ng_name_sat_l(B, X, ν) → ng_name_sat_l(B, N, μ) →
+    hsub_force_sat_l(B, R, q, w, v, ν, μ))⟫
 
-def hlift_m {n} (ω δ F G b χ X N w v : Term n) : Formula 1 n :=
-  .conj (check_m b ω w) (.conj (check_m b χ v)
-    (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE
-      (.imp (.mem (.bound 5) δ.weaken.weaken.weaken.weaken.weaken.weaken)
-      (.imp (.mem (.bound 5) N.weaken.weaken.weaken.weaken.weaken.weaken)
-      (.imp (entry_m (.bound 5) (.bound 4) F.weaken.weaken.weaken.weaken.weaken.weaken)
-      (.imp (entry_m (.bound 5) (.bound 3) G.weaken.weaken.weaken.weaken.weaken.weaken)
-      (.imp (cond_order_m (.bound 4) (.bound 3) (.bound 4))
-      (.imp (.mem b.weaken.weaken.weaken.weaken.weaken.weaken (.bound 4))
-      (.imp (mstr_m (.bound 4) (.bound 3) (.bound 4) N.weaken.weaken.weaken.weaken.weaken.weaken (.bound 2))
-      (.imp (entry_m (.bound 2) b.weaken.weaken.weaken.weaken.weaken.weaken (.bound 3))
-      (.imp (ng_name_m (.bound 4) X.weaken.weaken.weaken.weaken.weaken.weaken (.bound 1))
-      (.imp (ng_name_m (.bound 4) N.weaken.weaken.weaken.weaken.weaken.weaken .newest)
-        (hsub_force_m (.bound 4) (.bound 3) (.bound 2) w.weaken.weaken.weaken.weaken.weaken.weaken
-          v.weaken.weaken.weaken.weaken.weaken.weaken (.bound 1) .newest))))))))))))))))))
-derive_free_closed hlift_m
-
-theorem hlift_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
-    (ω δ F G b χ X N w v : Term n) : Formula.satisfies ρ (hlift_m ω δ F G b χ X N w v) ↔
-      Hlift_d M (ω.eval ρ) (δ.eval ρ) (F.eval ρ) (G.eval ρ) (b.eval ρ) (χ.eval ρ)
-        (X.eval ρ) (N.eval ρ) (w.eval ρ) (v.eval ρ) := by
-  simp only [hlift_m, Hlift_d, Formula.satisfies_conj_iff, check_sat_l M hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    entry_sat_l M hE, cond_order_sat_l hE, mstr_sat_l M hE, ng_name_sat_l M hE,
-    hsub_force_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 end YesMetaZFC.Model.Forcing.Internal

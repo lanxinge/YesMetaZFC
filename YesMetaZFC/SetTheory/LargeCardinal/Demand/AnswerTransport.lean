@@ -81,8 +81,8 @@ theorem td_issued_reply_row_l (ι : Env M 47) (issued : Formula.satisfies ι td_
         (ι.bound 27) (ι.bound 28) (ι.bound 29) pp pb ph := by
   have state := (td_issued_sat_l I hZF.1 ι).mp issued
   have control := state.control
-  simp only [td_control0_m,Formula.satisfies_conj_iff] at control
-  have rules := (td_rules_sat_l hZF ..).mp control.2.2.1
+  simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
+  have rules := (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
   have emptyω := num_mem_l hZF.1 rules.omega (show Num_d 0 (ι.bound 1) from rules.empty)
   have request : Tg_query_request_d hZF (ι.bound 0) τ (ι.bound 23) (ι.bound 1) (ι.bound 6) :=
     ⟨limit,state.payload.2.1,B,V,rank,constants,
@@ -128,16 +128,15 @@ theorem td_issued_answer_l (ι : Env M 47) (issued : Formula.satisfies ι td_iss
   let σ : Fin 7 → M.Domain := Fin.cases (ι.bound 39) (Fin.cases (ι.bound 40)
     (Fin.cases (ι.bound 41) (Fin.cases (ι.bound 42) (Fin.cases (ι.bound 43)
       (Fin.cases (ι.bound 44) (fun _ => ι.bound 45))))))
-  have slot : (Fin.cases (η.bound 16) (Fin.cases (η.bound 17) (Fin.cases (η.bound 18)
-      (Fin.cases (η.bound 19) (Fin.cases (η.bound 20) (Fin.cases (η.bound 21) (fun _ => η.bound 22))))))) = σ := by
+  have slot : (fun i : Fin 7 => η.bound (Fin.natAdd 16 i)) = σ := by
     funext i
     exact Fin.cases (links 10).symm (Fin.cases (links 11).symm (Fin.cases (links 12).symm
       (Fin.cases (links 13).symm (Fin.cases (links 14).symm
         (Fin.cases (links 15).symm (Fin.cases (links 16).symm (fun j => Fin.elim0 j))))))) i
   have data := reply
-  simp only [td_reply0_m,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
+  simp only [td_reply0_m,td_reply0_fields_m,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
     Formula.satisfies_exists_iff,td_dcp_sat_l I hZF.1,ts_subtype_sat_l hKP,
-    Formula.satisfies_mem_iff,Definitional.Term.eval_weaken,tt_eval_cases_l] at data
+    Formula.satisfies_mem_iff,Definitional.Term.eval_weaken] at data
   have aligned : Td_reply_d I (ι.bound 0) (ι.bound 27) (ι.bound 28) (ι.bound 29) (ι.bound 24)
       (η.bound 5) (ι.bound 31) (ι.bound 32) (η.bound 8) (ι.bound 25) (η.bound 10)
       (ι.bound 37) (ι.bound 38) (η.bound 13) (η.bound 14) (η.bound 15) σ := by
@@ -243,10 +242,10 @@ theorem td_reply_members_l
       (show ψ.bound 2 = ρ.bound 20 from same 2) ▸ (show ψ.bound 3 = ρ.bound 25 from same 3) ▸
       (show ψ.bound 4 = ρ.bound 27 from same 4) ▸ (show ψ.bound 5 = ρ.bound 28 from same 5) ▸
       (show ψ.bound 6 = ρ.bound 9 from same 6) ▸ pulled
-  have seed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have seed := ((td_round0_sat_l ρ).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   have hw : Xn.IsOmega (ρ.bound 19) := (Formula.satisfies_isOmega_iff ..).mp seed.1
-  have data := ((Formula.satisfies_conj_iff ..).mp round).2
+  have data := ((td_round0_sat_l ρ).mp round).2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at data
   obtain ⟨_,_,_,_,_,_,language,real,_,_,_,_,letters,request,_⟩ := data
   have real := (tt_realized_sat_l (kp_pair_l hX) hX ..).mp real
@@ -261,7 +260,7 @@ theorem td_reply_members_l
   have compared := (Formula.satisfies_forallClosure_iff ρ.free _).mp
     (td_reply_compare_true_l zx ρ.free) ρ.bound
   have compared := (Formula.satisfies_imp_iff ..).mp compared round
-  simp only [td_reply_compare0_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+  simp only [td_reply_compare0_m,td_reply_compare0_fields_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     td_pending_query_sat_l (kp_pair_l hX) hX,tg_bound_query_sat_l (kp_pair_l hX) hX,
     tg_height_query_sat_l (kp_pair_l hX) hX,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
     Definitional.Term.eval_weaken] at compared
@@ -368,9 +367,9 @@ theorem Ic_common_d.demand_answer_l
   have hτl := KP.v_ordinal_height_l hY rankV lim.1 hτV
   have hτκ : Yn.mem (η.bound 5) (ι.bound 24) := (links 4).symm ▸ cap (η.bound 5).val hτl
   have control := state.control
-  simp only [td_control0_m,Formula.satisfies_conj_iff] at control
+  simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
   have geometry := control.2.2.2.2.2.2.2.2.2
-  simp only [td_geometry_m,Formula.satisfies_conj_iff] at geometry
+  simp only [td_geometry_fields_m,Formula.satisfies_conj_iff] at geometry
   have woodin := (woodin_sat_l (kp_pair_l hY) nativeY.1 ..).mp geometry.1
   obtain ⟨_,_,_,_,regular,_⟩ := woodin
   have hτδ := regular.isLimitOrdinal.1.transitive (ι.bound 24) state.payload.2.2.1 _ hτκ

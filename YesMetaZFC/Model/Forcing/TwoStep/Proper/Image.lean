@@ -54,7 +54,7 @@ theorem two_step_image_dense_set_l (O : Cond_order_d M B R z) (hZF : M.Models ZF
     have hyy := (rel_force_truth_l O hZF hU hs hs hT).mp
       ⟨p, hp, ((two_step_le_l h hx hx hxp hxp).mp (L.refl x hx)).2⟩
     obtain ⟨v, hv, hvy, hvY⟩ := two_step_image_dense_l O hZF hU h L hA hT hY hx hxp hp hs
-      (fun r hr => hD.2 r hr.1 hr.2.1) y hy hyy
+      (fun r hr => hD.2 r hr.1 hr.2.1) y ⟨hy, hyy⟩
     exact ⟨v, ⟨hv, ne hv, hvy⟩, hvY⟩
 
 variable (hZFC : M.Models ZFC)

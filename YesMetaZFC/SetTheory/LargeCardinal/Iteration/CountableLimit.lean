@@ -31,7 +31,7 @@ theorem It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
 theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
     (hω : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
     (inside : M.MemberSubset B α) (countB : M.CardinalLessOrEqual I B ω)
-    (count : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
+    (count : ∀ i c X R, M.mem i B → Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) : M.CardinalLessOrEqual I N ω := by
   let φ : BinarySchema 1 := { body := set[3] ⟪∃ f x,
     ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 3)⌝ₛ, f, ⌜(Term.bound 2 : Term 3)⌝ₛ) ∧
@@ -53,7 +53,7 @@ theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
       obtain ⟨f', x, hf', hxy⟩ := (sat i y).mp ((spec y).mp hy).2
       have hxy := cone.function.2 i f' f hf' hf ▸ hxy
       exact ⟨x, ff.input_mem_of_pairMember hxy, hxy⟩)
-    obtain ⟨k, hk⟩ := count i c X R hc mx.1
+    obtain ⟨k, hk⟩ := count i c X R hi hc mx.1
     exact ZF.exists_compositionInjection hZF I hg hk
   · intro y hy
     obtain ⟨i, f, x, hf, hxy⟩ := cone.cover y hy
@@ -66,7 +66,7 @@ theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
 theorem It_cone_d.countable_member_l {ω α T Q G B d N W P U : M.Domain}
     (hω : M.IsOmega ω) (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
     (inside : M.MemberSubset B α) (countB : M.CardinalLessOrEqual I B ω)
-    (count : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
+    (count : ∀ i c X R, M.mem i B → Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) (transitive : M.TransitiveSet N)
     (hU : M.mem U N) : M.CardinalLessOrEqual I U ω := by
   obtain ⟨g, hg⟩ := cone.countable_l hZFC hω diagram inside countB count
@@ -110,6 +110,7 @@ theorem it_countable_limit_l {ω α T Q G B z c₀ d Y W P : M.Domain}
   obtain ⟨L, A, p, H, R, r, c, N, V, P', σ, s, limit, mn, cone, ready, hs, ps, law, ls, wfN⟩ :=
     it_embedding_limit_l hZF hω diagram branch hz hc source my maps
   exact ⟨L, A, p, H, R, r, c, N, V, P', σ, s, limit, mn, cone, ready,
-    cone.countable_l hZFC hω diagram branch.subset countB count, hs, ps, law, ls, wfN⟩
+    cone.countable_l hZFC hω diagram branch.subset countB (fun i c X R _ => count i c X R),
+    hs, ps, law, ls, wfN⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

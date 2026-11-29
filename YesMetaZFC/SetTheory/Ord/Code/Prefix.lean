@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Code.Fold
 import YesMetaZFC.SetTheory.Ord.Code.Natural
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部有限前缀的恢复与自然数编码界
 
@@ -11,20 +12,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Oc_prefix_d (n F : M.Domain) : Prop := M.IsSetFunction I F ∧
-  ∀ i, M.mem i n → ∃ a, M.IsOrdinal a ∧ M.PairMember I i a F
-
-def oc_prefix_m {d} (n F : Term d) : Formula 1 d := .conj (Formula.isFunction 𝒞 F)
-  (Formula.forallMem n (.existsE (.conj (Formula.isOrdinal .newest)
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest F.weaken.weaken))))
-derive_free_closed oc_prefix_m
-
-theorem oc_prefix_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n F : Term d) :
-    Formula.satisfies ρ (oc_prefix_m (𝒞 := 𝒞) n F) ↔ Oc_prefix_d I (n.eval ρ) (F.eval ρ) := by
-  simp only [oc_prefix_m, Oc_prefix_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_isOrdinal_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Oc_prefix_d / oc_prefix_m (n F) in M using I :=
+  ⟪Formula.satisfies_isFunction_iff(F) ∧ ∀ i ∈ n,  ∃ a, Formula.satisfies_isOrdinal_iff(a) ∧
+    Formula.satisfies_orderedPairMem_iff(i, a, F)⟫
 
 theorem Oc_prefix_d.mono_l {n s F} (h : Oc_prefix_d I s F) (hn : M.MemberSubset n s) : Oc_prefix_d I n F :=
   ⟨h.1, fun i hi => h.2 i (hn i hi)⟩

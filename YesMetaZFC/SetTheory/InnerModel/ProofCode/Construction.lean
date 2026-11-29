@@ -72,7 +72,7 @@ theorem pc_leaf_exists_l (hM : M.Models KPi) {a x : M.Domain} (ha : M.IsOrdinal 
 
 theorem pc_apply_exists_l (hM : M.Models KPi) (k : Rd_sym) {a b d u v w x : M.Domain}
     (ha : Pc_eval_d a u) (hb : Pc_eval_d b v) (hd : Pc_eval_d d w) (hx : Rd_fun_d k u v w x) :
-    ∃ c T, Pc_node_d T k c a b d ∧ Pc_eval_d c x := by
+    ∃ c T, Pc_node_d k T c a b d ∧ Pc_eval_d c x := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain ⟨i, A, F, hF, ha⟩ := ha
   obtain ⟨j, B, G, hG, hb⟩ := hb
@@ -123,7 +123,7 @@ theorem pc_leaf_value_l (hM : M.Models KPi) {T c a x : M.Domain} (hc : Pc_leaf_d
   obtain ⟨d, _, hd, hx⟩ := pc_leaf_exists_l hM ha hx
   exact pc_leaf_unique_l (KPi.models_iff_l.mp hM).1.1 hd hc ▸ hx
 
-theorem pc_node_value_l (hM : M.Models KPi) {T k c a b d u v w x} (hc : Pc_node_d (M := M) T k c a b d)
+theorem pc_node_value_l (hM : M.Models KPi) {T k c a b d u v w x} (hc : Pc_node_d (M := M) k T c a b d)
     (ha : Pc_eval_d a u) (hb : Pc_eval_d b v) (hd : Pc_eval_d d w) (hx : Rd_fun_d k u v w x) : Pc_eval_d c x := by
   obtain ⟨e, _, he, hx⟩ := pc_apply_exists_l hM k ha hb hd hx
   exact pc_node_unique_l (KPi.models_iff_l.mp hM).1.1 he hc ▸ hx

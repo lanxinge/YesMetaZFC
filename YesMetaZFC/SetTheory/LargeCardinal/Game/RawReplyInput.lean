@@ -133,7 +133,7 @@ theorem Tg_raw_reply_transport_d.input_l
     ((common.image _).mpr ⟨_,common.injection.1.input_mem_of_pairMember iQ,iQ⟩)
   have sourceRank := (rr_rank_native_l I my.2.1 hY ⟨ηy,cy.height⟩ ⟨D,cy.member⟩).mp
     ((rr_rank_truth_l I).mpr cy.rank)
-  have body := ((Formula.satisfies_conj_iff ..).mp round).2
+  have body := ((tg_round0_sat_l ρ).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff] at body
   let fields : Fin 11 → Term 54 := fun i => [.bound 16,.bound 17,.bound 23,.bound 24,.bound 15,
     .bound 14,.bound 13,.bound 12,.bound 2,.bound 1,.bound 0].get i

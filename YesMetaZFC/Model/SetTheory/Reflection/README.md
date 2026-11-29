@@ -1,18 +1,19 @@
-# 反射、坍塌与模型证书
+# 内部反射、Skolem 壳与模型证书（`Model/SetTheory/Reflection`）
 
-本目录按依赖次序组织相关定义、构造与证明。公开声明保留原命名空间，调用时直接导入下列模块。
+[返回模型论总览](../../README.md) · [返回内部模型总览](../Internal/README.md)
 
-| 模块 | 数学内容 |
+本目录在集合论模型内部形式化累积秩层 $V_\alpha$ 的满足关系、内部 Skolem 函数与初等闭包、无选择的唯一值弱 Skolem 图（`WeakSkolem`）以及模型内部的完整 ZFC 理论证书。
+
+---
+
+## 模块职责与阅读顺序
+
+| 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [RankAbsolute](RankAbsolute.lean) | 实际极限秩模型中的累积层绝对性 |
-| [RankLargest](RankLargest.lean) | 最大序数对应的前一秩层 |
-| [RankSatisfaction](RankSatisfaction.lean) | Vν 的满足关系在 V(ν+1) 中的单一公式 |
-| [RankSkolem](RankSkolem.lean) | 实际内部司寇伦函数与最小闭包；极限秩初段中的实际小 Skolem 壳 |
-| [ReflectedRankReals](ReflectedRankReals.lean) | 反坍塌两侧的真实有限求值表；反射壳固定全部内部有限程序；反坍塌在内部集合结构上的完整初等限制；原返回秩层包含测试壳的全部实数集 |
-| [ReflectedSeed](ReflectedSeed.lean) | 有限反射下固定可数传递种子的测试壳；反射壳包含全部背景内部有限函数；反射壳中的可数模型与原函数图；弱测试壳回拉同一完整局面编号 |
-| [RelativeCountable](RelativeCountable.lean) | 相对秩层中的源内编号与可数图 |
-| [SkolemImage](SkolemImage.lean) | 原司寇伦选择图在成员满扩张中保持 |
-| [SkolemSyntax](SkolemSyntax.lean) | 内部司寇伦选择的实际公式 |
-| [SkolemWitnessTree](SkolemWitnessTree.lean) | 实际司寇伦见证树及其可数初等分支 |
-| [TransitiveSequence](TransitiveSequence.lean) | 传递源的原始序数、自然数与函数解释；传递源中的基数和共尾序列；任意传递集合中的原函数公式；共尾公式在传递集合中的精确读取 |
-| [ZfcTransfer](ZfcTransfer.lean) | 背景内部的完整 ZFC 模型证书；完整内部 ZFC 证书向成员满外层的保持；内部 ZFC 证书的原语言解码；不可达秩段上的实际内部 ZFC 证书 |
+| [RankAbsolute.lean](RankAbsolute.lean) & [RankLargest.lean](RankLargest.lean) | 极限秩层 $V_\lambda$ 中累积层递归的绝对性，以及在后继秩层 $V_{\nu+1}$ 中通过最大序数 $\nu$ 唯一识别前一秩层 $V_\nu$。 |
+| [RankSatisfaction.lean](RankSatisfaction.lean) | **`ft_rank_satisfaction_l`**：在 $\mathrm{ZF}$ 中利用平坦配对真值表，用后继秩层 $V_{\nu+1}$ 中的**单一一阶公式**精确表达前一秩层 $V_\nu$ 上全体内部有限公式的满足关系（无需假设 $V_{\nu+1} \models \mathrm{ZF}$）。 |
+| [SkolemSyntax.lean](SkolemSyntax.lean)、[RankSkolem.lean](RankSkolem.lean)、[SkolemImage.lean](SkolemImage.lean)、[SkolemWitnessTree.lean](SkolemWitnessTree.lean) | **`ssk_hull_l`**：在 $\mathrm{ZFC}$ 中构造模型内部的 Skolem 选择函数图及任意可数（或 $\kappa$-小）种子的最小闭包，证明其在隶属满扩张中的保持性，并构造 Skolem 见证树及其可数初等分支。 |
+| [WeakSkolem.lean](WeakSkolem.lean) & [WeakSkolemTransport.lean](WeakSkolemTransport.lean) | **无选择的弱 Skolem 图**：在纯 $\mathrm{ZF}$ 中规定“存在唯一见证时取该唯一值，否则取默认基点常元”，构造确定性的弱 Skolem 求值图（供 [EM 项模型](../EM/README.md) 调用），并证明其沿一般内部初等映射保持不变。 |
+| [ReflectedSeed.lean](ReflectedSeed.lean) & [ReflectedRankReals.lean](ReflectedRankReals.lean) | 在有限公式反射下固定可数传递种子的测试壳构造；证明反射壳包含全部背景内部有限函数、反坍塌在内部集合结构上保持完整初等性，且返回秩层包含测试壳的全部实数。 |
+| [RelativeCountable.lean](RelativeCountable.lean) & [TransitiveSequence.lean](TransitiveSequence.lean) | 相对秩层与任意传递源模型中的序数、自然数、函数、基数、共尾序列及源内可数编号的精确读取。 |
+| [ZfcTransfer.lean](ZfcTransfer.lean) | 模型内部编码的完整 ZFC 模型满足性证书、不可达秩段 $V_\kappa$ 上的内部 ZFC 证书实例，以及该证书向隶属满外层模型的传输与宿主语言解码。 |

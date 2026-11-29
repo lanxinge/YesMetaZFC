@@ -75,10 +75,10 @@ theorem rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
   obtain ⟨α, _, hxα⟩ := hF.2.2 x hx
   exact ⟨α, (hA α).mpr ⟨x, hxα⟩, hxα⟩
 
-/-- 小于基数 κ 的传递集合位于 Vκ；内部满射的像界不使用选择公理。 -/
-theorem rk_transitive_bound_l (hZF : M.Models ZF) {T κ μ V}
+/-- 小于基数 κ 的传递集合本身属于 Vκ。其序数秩像给出整个集合的共同层界。 -/
+theorem rk_transitive_mem_l (hZF : M.Models ZF) {T κ μ V}
     (hT : M.TransitiveSet T) (hκ : M.IsCardinal I κ) (hμ : M.mem μ κ)
-    (ht : M.CardinalLessOrEqual I T μ) (hV : V_d I κ V) : M.MemberSubset T V := by
+    (ht : M.CardinalLessOrEqual I T μ) (hV : V_d I κ V) : M.mem T V := by
   obtain ⟨α, F, hα, hF, hs, hf⟩ := rk_image_l I hZF hT
   obtain ⟨G, hG⟩ := ordinal_image_bound_l I hZF (hκ.1.mem hμ) ht hF hs
   have not_le (hκα : M.MemberSubset κ α) : False := by
@@ -92,8 +92,16 @@ theorem rk_transitive_bound_l (hZF : M.Models ZF) {T κ μ V}
     · exact (not_le (fun x hx => (he x).mpr hx)).elim
     · exact hακ
     · exact (not_le (hα.transitive.memberSubset hκα)).elim
+  obtain ⟨U,hU⟩ := v_exists_l I hZF hα
+  refine (v_unfold_l I hZF hV T).mpr ⟨α,U,hακ,hU,?_⟩
   intro x hx
   obtain ⟨β, hβα, hxβ⟩ := hF.2.2 x hx
-  exact (rk_mem_l I hZF ((hf x β).mp hxβ).2 hV).mpr (hκ.1.transitive α hακ β hβα)
+  exact (rk_mem_l I hZF ((hf x β).mp hxβ).2 hU).mpr hβα
+
+/-- 传递集合的全部成员亦落在同一秩层。 -/
+theorem rk_transitive_bound_l (hZF : M.Models ZF) {T κ μ V}
+    (hT : M.TransitiveSet T) (hκ : M.IsCardinal I κ) (hμ : M.mem μ κ)
+    (ht : M.CardinalLessOrEqual I T μ) (hV : V_d I κ V) : M.MemberSubset T V :=
+  v_transitive_l I hV T (rk_transitive_mem_l I hZF hT hκ hμ ht hV)
 
 end YesMetaZFC.SetTheory.ZF

@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Types.MoveQuote
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.SetTheory.FlatPairing.RankObjects
 import YesMetaZFC.Model.SetTheory.Types.LowerSource
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原类型元组的有限排列
 
@@ -17,10 +18,9 @@ def Tp_perm_d (K : FlatPairing.convention.Interpretation M) (m A π g h : M.Doma
   ∀ i, M.mem i m → ∀ x, M.mem x A →
     (M.PairMember K i x h ↔ ∃ j, M.mem j m ∧ Rd_entry_d i j π ∧ M.PairMember K j x g)
 
-def tp_perm0_m {d} (ω m A π g h : Term d) : Formula 1 d := set[d] ⟪∀ i ∈ ⌜m⌝ₛ, ∀ x ∈ ⌜A⌝ₛ,
-  ⌜fp_entry0_m⌝ₚ(⌜ω⌝ₛ, i, x, ⌜h⌝ₛ) ↔
-    (∃ j ∈ ⌜m⌝ₛ, ⌜rd_entry0_m⌝ₚ(i, j, ⌜π⌝ₛ) ∧ ⌜fp_entry0_m⌝ₚ(⌜ω⌝ₛ, j, x, ⌜g⌝ₛ))⟫
-derive_free_closed tp_perm0_m
+set_predicate Tp_perm0_formula_d / tp_perm0_m (ω m A π g h) in M satisfies tp_perm0_formula_l :=
+  ⟪∀ i ∈ m, ∀ x ∈ A, fp_entry0_read_l(ω, i, x, h) ↔ (∃ j ∈ m, rd_entry0_sat_l(i, j, π) ∧
+    fp_entry0_read_l(ω, j, x, g))⟫
 
 theorem tp_perm0_delta_l {d} (ω m A π g h : Term d) : (tp_perm0_m ω m A π g h).IsDelta0 :=
   .forallMem _ (.forallMem _ (.iff (fp_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (fp_entry0_delta_l ..)))))
@@ -96,9 +96,8 @@ def Ts_below_d (hZF : M.Models ZF) (ω δ m U D w n p η : M.Domain) : Prop :=
     M.IsSetFunctionFromTo K h m A ∧ Sx_graph_d Q K s h ∧ Fs_code_d K ω A g n p ∧
     M.IsSetBijectionFromTo Q π m m ∧ Tp_perm_d K m A π g h
 
-def ts_guard_m {d} (ω κ τ m : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isLimitOrdinal⌝ₚ(⌜κ⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜τ⌝ₛ) ∧ ⌜τ⌝ₛ ∈ ⌜κ⌝ₛ ∧ ⌜m⌝ₛ ∈ ⌜ω⌝ₛ⟫
-derive_free_closed ts_guard_m
+set_predicate Ts_guard_formula_d / ts_guard_m (ω κ τ m) in M :=
+  ⟪Formula.satisfies_isLimitOrdinal_iff(κ) ∧ Formula.satisfies_isLimitOrdinal_iff(τ) ∧ τ ∈ κ ∧ m ∈ ω⟫
 
 theorem ts_guard_source_l {Y : M.Domain} (ht : M.TransitiveSet Y) (ny : Nonempty {x // M.mem x Y})
     (hKP : M.Models KP) {d} (ρ : Env (rt_model_l Y ny) d) (ω κ τ m : Term d) :

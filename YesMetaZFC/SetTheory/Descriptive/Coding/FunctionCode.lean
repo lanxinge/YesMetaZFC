@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.Theory
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 可数值图的实数编码
 
@@ -10,14 +11,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Nv_d (E w a v : M.Domain) : Prop := ∃ i, M.PairMember I a i E ∧ M.PairMember I i v w
-def nv_m {d} (E w a v : Term d) : Formula 1 d := .existsE (.conj
-  (Formula.orderedPairMem 𝒞 a.weaken .newest E.weaken) (Formula.orderedPairMem 𝒞 .newest v.weaken w.weaken))
-derive_free_closed nv_m
-theorem nv_sat_l {d} (ρ : Env M d) (E w a v : Term d) :
-    Formula.satisfies ρ (nv_m (𝒞 := 𝒞) E w a v) ↔ Nv_d I (E.eval ρ) (w.eval ρ) (a.eval ρ) (v.eval ρ) := by
-  simp only [nv_m, Nv_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Nv_d / nv_m (E w a v) in M using I :=
+  ⟪∃ i, Formula.satisfies_orderedPairMem_iff(a, i, E) ∧ Formula.satisfies_orderedPairMem_iff(i, v, w)⟫
 
 theorem nv_unique_l {ω T E w a v u} (he : M.IsSetFunctionFromTo I E T ω) (hw : M.IsSetFunction I w)
     (h : Nv_d I E w a v) (k : Nv_d I E w a u) : v = u := by

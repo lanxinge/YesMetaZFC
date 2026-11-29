@@ -36,10 +36,10 @@ theorem tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : Env M
     (pw : π.bound 0 = ρ.bound 16) (pn : π.bound 1 = ρ.bound 24)
     (below : M.mem (χ.bound 3) (ρ.bound 15)) :
     ∃ v, Formula.satisfies (tg_restart_env_d ρ χ ε π v) tg_seed0_m := by
-  obtain ⟨seed, round⟩ := (Formula.satisfies_conj_iff ..).mp old
+  obtain ⟨seed, round⟩ := (tg_round0_sat_l _).mp old
   let ρs := Env.reindex ρ (fun i : Fin 38 =>
     i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  have seed : Formula.satisfies ρs tg_seed0_m := (Formula.satisfies_rename ..).mp seed
+  have seed : Formula.satisfies ρs tg_seed0_m := seed
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at seed
   obtain ⟨omega, empty, heω, woodin, low, root, _, _, succ, _, _, _, _, _, _, _, _, _, _, _, _, _, bound, _⟩ := seed
   -- δ 的序数性只从旧低层界读取；κ<κ' <δ 给出新候选的正确范围。
@@ -49,7 +49,7 @@ theorem tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : Env M
   have ord : M.IsOrdinal (ρ.bound 18) := bounded.1.mem bounded.2.1
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at round
   have hκδ := ord.transitive (ρ.bound 15) round.2.2.1 (χ.bound 3) below
-  obtain ⟨language, elastic⟩ := (Formula.satisfies_conj_iff ..).mp candidate
+  obtain ⟨language, elastic⟩ := (tg_candidate_parts_l χ).mp candidate
   simp only [tg_elastic_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at elastic
   obtain ⟨v, drop, elastic⟩ := elastic
   let ξ := tg_restart_env_d ρ χ ε π v
@@ -103,7 +103,7 @@ theorem tg_restart_l (ρ : Env M 54) (χ : Env M 12) (ε : Env M 29) (π : Env M
       (Fin.cases rfl (Fin.cases (same 6) (Fin.cases (same 5) (Fin.cases rfl
         (Fin.cases (same 9) (fun j => Fin.elim0 j)))))))))) i
   · have lang : Formula.satisfies (Env.reindex χ (fun i : Fin 10 => i.succ.succ)) ee_language0_m :=
-      (Formula.satisfies_rename ..).mp language
+      language
     apply (Formula.satisfies_bind ξ
       (fun i : Fin 10 => [Term.bound 0, Term.bound 5, Term.bound 7, Term.bound 14, Term.bound 15,
         Term.bound 16, Term.bound 27, Term.bound 28, Term.bound 29, Term.bound 30].get i) ee_language0_m).mpr

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
 import YesMetaZFC.Model.Forcing.Extension.Choice
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意名称偏序的二步迭代
 
@@ -32,31 +33,22 @@ def Preord_d (M : SetTheory.Structure.{u}) (A T : M.Domain) : Prop :=
   (∀ s, M.mem s A → Entry_d M s s T) ∧
   ∀ s t v, M.mem s A → M.mem t A → M.mem v A → Entry_d M s t T → Entry_d M t v T → Entry_d M s v T
 
-def preord_m {n} (A T : Term n) : Formula 1 n :=
-  .conj (.forallE (.imp (.mem .newest A.weaken) (rel_at_m .newest .newest T.weaken)))
-    (.forallE (.forallE (.forallE (.imp
-      (.conj (.mem (.bound 2) A.weaken.weaken.weaken)
-        (.conj (.mem (.bound 1) A.weaken.weaken.weaken)
-          (.conj (.mem .newest A.weaken.weaken.weaken)
-            (.conj (rel_at_m (.bound 2) (.bound 1) T.weaken.weaken.weaken)
-              (rel_at_m (.bound 1) .newest T.weaken.weaken.weaken)))))
-      (rel_at_m (.bound 2) .newest T.weaken.weaken.weaken)))))
-derive_free_closed preord_m
+variable (M : SetTheory.Structure.{u}) in
+set_predicate Preord_check_d / preord_m (A T) in M satisfies preord_read_l :=
+  ⟪(∀ s, s ∈ A → rel_at_sat_l(s, s, T)) ∧ (∀ s t v, s ∈ A ∧ t ∈ A ∧ v ∈ A ∧ rel_at_sat_l(s, t, T) ∧
+    rel_at_sat_l(t, v, T) → rel_at_sat_l(s, v, T))⟫
+
 
 theorem preord_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
     (ρ : Env M n) (A T : Term n) :
     Formula.satisfies ρ (preord_m A T) ↔ Preord_d M (A.eval ρ) (T.eval ρ) := by
-  simp only [preord_m, Preord_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rel_at_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  simp (disch := assumption) only [preord_read_l (M := M), Preord_check_d, Preord_d]
   exact and_congr Iff.rfl (forall_congr' fun s => forall_congr' fun t => forall_congr' fun v =>
     ⟨fun h hs ht hv hst htv => h ⟨hs, ht, hv, hst, htv⟩, fun h ⟨hs, ht, hv, hst, htv⟩ => h hs ht hv hst htv⟩)
 
-def cond_order_m {n} (B R z : Term n) : Formula 1 n :=
-  .conj (preord_m B R) (.forallE (.imp
-    (.conj (.mem .newest B.weaken) (entry_m .newest z.weaken R.weaken))
-    (Formula.extensionalEq .newest z.weaken)))
-derive_free_closed cond_order_m
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Cond_order_formula_d / cond_order_m (B R z) in M satisfies cond_order_formula_l :=
+  ⟪preord_sat_l(B, R) ∧ (∀ x, x ∈ B ∧ entry_sat_l(x, z, R) → Formula.satisfies_extensionalEq_iff_eq(x, z))⟫
 
 theorem cond_order_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
     (ρ : Env M n) (B R z : Term n) :
@@ -99,21 +91,17 @@ def ord_env_l (A T : M.Domain) : Env M 2 := (⟨fun _ => T, fun _ => T⟩ : Env 
 
 def Rel_force_d (B R z T p s t : M.Domain) : Prop := Forces_d M B R z entry_body_m (rel_env_l M T s t) p
 
-def rel_force_m {n} (B R z T p s t : Term n) : Formula 1 n :=
-  force_at_m entry_body_m (Fin.cases t (Fin.cases s (fun _ => T))) B R z p
-@[simp] theorem rel_force_closed_l {n} (B R z T p s t : Term n)
-    (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (hT : T.freeSupport = []) (hp : p.freeSupport = []) (hs : s.freeSupport = []) (ht : t.freeSupport = []) :
-    (rel_force_m B R z T p s t).FreeClosed :=
-  force_at_closed_l _ _ _ _ _ _ rel_closed_l (Fin.cases ht (Fin.cases hs (fun _ => hT))) hB hR hz hp
+attribute [local simp] rel_closed_l in
+set_predicate Rel_force_check_d / rel_force_m (B R z T p s t) in M
+    using (3 : Nat), entry_body_m, rel_closed_l satisfies rel_force_read_l :=
+  ⟪force_at_anchor_sat_l(rowₛ[t,s,T], B, R, z, p, T)⟫
 
 theorem rel_force_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z T p s t : Term n) :
     Formula.satisfies ρ (rel_force_m B R z T p s t) ↔
       Rel_force_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (T.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  rw [rel_force_m, force_at_sat_l]
-  -- 正文自由闭合，故默认自由赋值不影响关系真值。
+  simp only [rel_force_read_l M hE, Rel_force_check_d, Rel_force_d]
   apply forces_env_l hE entry_body_m rel_closed_l
-  exact Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
+  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
 
 theorem force_rel_at_l (hE : Extensional M) {B R z} {n} (ρ : Env M n) (p : M.Domain) (s t T : Term n) :
     Forces_d M B R z (rel_at_m s t T) ρ p ↔ Rel_force_d M B R z (T.eval ρ) p (s.eval ρ) (t.eval ρ) := by

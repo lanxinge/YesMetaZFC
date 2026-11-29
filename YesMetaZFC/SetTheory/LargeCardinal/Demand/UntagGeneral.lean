@@ -178,7 +178,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Td_fixed_gp_d.untag_l {Ω c X R z f : M.Domain} (hΩ : M.IsOmega Ω)
+theorem Td_fixed_gp_d.untag_l {Ω c X R z f C : M.Domain} {μ : Td_mark_context_m M} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω A S U V e o T U' V' : (smdl_structure_l I (R := R) source.1.2.1).Domain}
@@ -186,12 +186,12 @@ theorem Td_fixed_gp_d.untag_l {Ω c X R z f : M.Domain} (hΩ : M.IsOmega Ω)
     (frame : Td_retag_d native ω A S U V e o T U' V')
     (alphabet : Td_alphabet_d S U V) (tagged : Td_alphabet_d T U' V')
     (empty : ∀ x, ¬ M.mem x z) (ff : Fn0_d Ω A.val f)
-    (good : Td_fixed_gp_d hZF Ω z c X A.val T.val f) : Td_fixed_gp_d hZF Ω z c X A.val S.val f := by
+    (good : Td_fixed_gp_d hZF Ω z c X A.val T.val f C μ) : Td_fixed_gp_d hZF Ω z c X A.val S.val f C μ := by
   let v : Fin 10 → (smdl_structure_l I (R := R) source.1.2.1).Domain :=
     fun i => [ω,A,S,U,V,e,o,T,U',V'].get i
   have frame : Td_retag_d native (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8) (v 9) := frame
-  obtain ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,branches⟩ := good
-  refine ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,?_⟩
+  obtain ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,hist,branches⟩ := good
+  refine ⟨ρ,γ,rank,lower,ordinal,B,Q,G,E,tree,owned,copy,bound,hist,?_⟩
   intro b wf
   obtain ⟨d,N,W,P,j,S',Y,F,U₀,V₀,target,nt,cone,leg,image,space,closed,letters,projection,_,fixedA,pointA,low⟩ := branches b wf
   have map := cone.elementary z j c X R leg (tree.root z empty) source.1

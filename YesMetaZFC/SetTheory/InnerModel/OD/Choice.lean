@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Minimum
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # OD 参数下的唯一可定义闭性与规范选择集
 
@@ -34,21 +35,9 @@ theorem od_unique_parameter_l (hZF : M.Models ZF) {A x : M.Domain} (hA : Od_d A)
   have eq := od_eval_unique_l I hZF ha hq; subst a
   exact (hx y).mp hy
 
-def Od_choices_d (I : kpair_convention_l.Interpretation M) (A C : M.Domain) : Prop :=
-  ∀ x, M.mem x C ↔ ∃ a, M.mem a A ∧ Od_pick_d I a x
-
-def od_choices_m {d} (A C : Term d) : Formula 1 d := .forallE
-  (.iff (.mem .newest C.weaken) (Formula.existsMem A.weaken
-    (od_pick_m (𝒞 := kpair_convention_l) .newest (.bound 1))))
-derive_free_closed od_choices_m
-
-theorem od_choices_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (A C : Term d) :
-    Formula.satisfies ρ (od_choices_m A C) ↔ Od_choices_d I (A.eval ρ) (C.eval ρ) := by
-  simp only [od_choices_m, Od_choices_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, od_pick_sat_l I hE,
-    Definitional.Term.eval_weaken]
-  rfl
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Od_choices_d / od_choices_m (A C) in M using I :=
+  ⟪∀ x, x ∈ C ↔ (∃ a ∈ A, od_pick_sat_l(a, x))⟫
 
 theorem od_choices_exists_l (hZF : M.Models ZF) (I : kpair_convention_l.Interpretation M)
     {A : M.Domain} (hA : Od_d A) : ∃ C, Od_d C ∧ Od_choices_d I A C := by

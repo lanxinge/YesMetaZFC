@@ -117,19 +117,11 @@ theorem Tg_run_choice_d.valid_l {ω c o C γ Z A S r X D K a f H : M.Domain}
       exact ms.eq hZF.1 succ ▸ ⟨next,name⟩
   exact fun n u hu => all n (run.1.bound_l hu).1 u hu
 
-def Tg_response_d (ω A X K r a s y : M.Domain) : Prop := ∃ n H u p t m q,
-  M.IsDomainOf I n s ∧ Gi_d hZF true ω X K r a s H ∧ Rd_entry_d n u H ∧
-    (I).Codes p u a ∧ Rd_entry_d p t K ∧ M.SuccessorOf m n ∧ Tg_run_real_d I A m t q ∧ Rd_entry_d n y q
-def tg_response_m {d} (ω A X K r a s y : Term d) : Formula 1 d := set[d] ⟪∃ n H u p t m q,
-  ⌜Formula.isDomain kpair_convention_l⌝ₚ(n,⌜s⌝ₛ) ∧ ⌜gi_m true⌝ₚ(⌜ω⌝ₛ,⌜X⌝ₛ,⌜K⌝ₛ,⌜r⌝ₛ,⌜a⌝ₛ,⌜s⌝ₛ,H) ∧
-  ⌜rd_entry0_m⌝ₚ(n,u,H) ∧ ⌜kpair_m⌝ₚ(p,u,⌜a⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(p,t,⌜K⌝ₛ) ∧
-  ⌜KP.succ0_m⌝ₚ(m,n) ∧ ⌜tg_run_real_m⌝ₚ(⌜A⌝ₛ,m,t,q) ∧ ⌜rd_entry0_m⌝ₚ(n,⌜y⌝ₛ,q)⟫
-derive_free_closed tg_response_m
-theorem tg_response_sat_l {d} (ρ : Env M d) (ω A X K r a s y : Term d) : Formula.satisfies ρ (tg_response_m ω A X K r a s y) ↔
-    Tg_response_d hZF (ω.eval ρ) (A.eval ρ) (X.eval ρ) (K.eval ρ) (r.eval ρ) (a.eval ρ) (s.eval ρ) (y.eval ρ) := by
-  simp only [tg_response_m,Tg_response_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_isDomain_iff I,gi_sat_l hZF true,rd_entry0_sat_l hZF.1,kpair_sat_l M hZF.1,KP.succ0_sat_l hZF.1,
-    tg_run_real_sat_l I hZF.1,Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_response_d / tg_response_m (ω A X K r a s y) in M using I, hZF, hZF.1 :=
+  ⟪∃ n H u p t m q,
+    esp_domain(n, s) ∧ gi_sat_l[true] (ω, X, K, r, a, s, H) ∧
+    esp_entry(n, u, H) ∧ er_pair(p, u, a) ∧ esp_entry(p, t, K) ∧
+    KP.succ0_sat_l(m, n) ∧ tg_run_real_sat_l(A, m, t, q) ∧ esp_entry(n, y, q)⟫
 
 theorem Tg_run_choice_d.response_l {ω c o C γ Z A S r X D K a s n : M.Domain}
     (h : Tg_run_choice_d hZF ω c o C γ Z A S r X D K) (hw : M.IsOmega ω) (ho : ∀ z, ¬ M.mem z o)

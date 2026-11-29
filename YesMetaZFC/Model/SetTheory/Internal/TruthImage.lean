@@ -36,14 +36,42 @@ theorem image_sfm_node_l (hM : M.Models KP) (hN : N.Models KP) (ω r c : M.Domai
   exact or_congr (op 0 ω ω) (or_congr (op 1 ω ω) (or_congr (op 2 r r) (op 3 ω r)))
 
 omit inj full in
-private theorem si_sfm_function_l {M : Structure.{u}} (hZF : M.Models ZF) {ω n F P Q : M.Domain}
-    (hw : M.IsOmega ω) (h : Sfm_d (kp_pair_l (ZF.modelsKP hZF)) ω n F)
-    (product : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) P ω ω)
-    (letters : M.IsCartesianProduct (kp_pair_l (ZF.modelsKP hZF)) Q ω P) :
-    M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) F n Q := by
+theorem sfm_letter_function_l {M : Structure.{u}} (K : M.Models KP) {ω n F P Q : M.Domain}
+    (hw : M.IsOmega ω) (h : Sfm_d (kp_pair_l K) ω n F)
+    (product : M.IsCartesianProduct (kp_pair_l K) P ω ω)
+    (letters : M.IsCartesianProduct (kp_pair_l K) Q ω P) :
+    M.IsSetFunctionFromTo (kp_pair_l K) F n Q := by
   refine ⟨h.2.1.2.1,h.2.1.2.2,fun i hi => ?_⟩
   obtain ⟨c,ic⟩ := (h.2.1.2.2 i).mp hi
-  exact ⟨c,sfm_node_mem_l _ hZF hw product letters (hw.transitive (ZF.modelsKP hZF) n h.1 i hi) (h.2.2 i c ic),ic⟩
+  exact ⟨c,sfm_node_kp_l _ K hw product letters (hw.transitive K n h.1 i hi) (h.2.2 i c ic),ic⟩
+
+theorem image_sfm_kp_l (K : M.Models KP) (L : N.Models KP) {ω n F : M.Domain}
+    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) :
+    Sfm_d (kp_pair_l K) ω n F ↔ Sfm_d (kp_pair_l L) (e ω) (e n) (e F) := by
+  obtain ⟨P,product⟩ := KP.kprod_exists_l K ω ω
+  obtain ⟨Q,letters⟩ := KP.kprod_exists_l K ω P
+  have product' := image_product_l (hEM := K.1) (hPM := KP.exists_pair K) (hEN := L.1) (hPN := KP.exists_pair L) e inj full product
+  have letters' := image_product_l (hEM := K.1) (hPM := KP.exists_pair K) (hEN := L.1) (hPN := KP.exists_pair L) e inj full letters
+  have entry := image_entry_iff_l e inj full (KP.exists_pair K) L.1
+  constructor
+  · intro h
+    have fn := sfm_letter_function_l K hw h product letters
+    have fn' := image_function_l (hEN := L.1) (hPN := KP.exists_pair L) e inj full fn
+    have hn := (image_member_l e inj full).mpr h.1
+    refine ⟨hn,⟨hw'.members_areOrdinals L (e n) hn,fn'.1,fn'.2.1⟩,?_⟩
+    intro i c ic
+    obtain ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full fn.1.1 i c).mp ic
+    exact (image_sfm_node_l e inj full K L ω a b).mp (h.2.2 a b ab)
+  · intro h
+    have fn' := sfm_letter_function_l L hw' h product' letters'
+    let ρ : Env M 3 := ⟨fun k => [n,Q,F].get k,fun _ => F⟩
+    have fn0 : Fn0_d n Q F := (fn0_sat_l K.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
+      ((delta0_image_l e inj full (fn0_delta_l ..) ρ).mpr
+        ((fn0_sat_l L.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr (fn0_of_function_l L fn')))
+    have fn := fn0_function_l K fn0
+    have hn := (image_member_l e inj full).mp h.1
+    exact ⟨hn,⟨hw.members_areOrdinals K n hn,fn.1,fn.2.1⟩,fun i c ic =>
+      (image_sfm_node_l e inj full K L ω i c).mpr (h.2.2 (e i) (e c) ((entry i c F).mp ic))⟩
 
 variable (hM : M.Models ZF) (hN : N.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hM)
@@ -51,31 +79,8 @@ local notation "J" => kp_pair_l (ZF.modelsKP hN)
 include hM hN
 
 theorem image_sfm_l {ω n F : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) :
-    Sfm_d I ω n F ↔ Sfm_d J (e ω) (e n) (e F) := by
-  obtain ⟨P,product⟩ := ZF.exists_cartesianProduct hM I ω ω
-  obtain ⟨Q,letters⟩ := ZF.exists_cartesianProduct hM I ω P
-  have product' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full product
-  have letters' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full letters
-  have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
-  constructor
-  · intro h
-    have fn := si_sfm_function_l hM hw h product letters
-    have fn' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fn
-    have hn := (image_member_l e inj full).mpr h.1
-    refine ⟨hn,⟨hw'.members_areOrdinals (ZF.modelsKP hN) (e n) hn,fn'.1,fn'.2.1⟩,?_⟩
-    intro i c ic
-    obtain ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full fn.1.1 i c).mp ic
-    exact (image_sfm_node_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) ω a b).mp (h.2.2 a b ab)
-  · intro h
-    have fn' := si_sfm_function_l hN hw' h product' letters'
-    let ρ : Env M 3 := ⟨fun k => [n,Q,F].get k,fun _ => F⟩
-    have fn0 : Fn0_d n Q F := (fn0_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e inj full (fn0_delta_l ..) ρ).mpr
-        ((fn0_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr (fn0_of_function_l (ZF.modelsKP hN) fn')))
-    have fn := fn0_function_l (ZF.modelsKP hM) fn0
-    have hn := (image_member_l e inj full).mp h.1
-    exact ⟨hn,⟨hw.members_areOrdinals (ZF.modelsKP hM) n hn,fn.1,fn.2.1⟩,fun i c ic =>
-      (image_sfm_node_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) ω i c).mpr (h.2.2 (e i) (e c) ((entry i c F).mp ic))⟩
+    Sfm_d I ω n F ↔ Sfm_d J (e ω) (e n) (e F) :=
+  image_sfm_kp_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) hw hw'
 
 /-- 任意目标内部有限程序连同其精确长度回拉，未假定目标程序预先来自源。 -/
 theorem image_sfm_pull_l {ω : M.Domain} {n F : N.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
@@ -85,7 +90,7 @@ theorem image_sfm_pull_l {ω : M.Domain} {n F : N.Domain} (hw : M.IsOmega ω) (h
   have product' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full product
   have letters' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full letters
   obtain ⟨m,G,_,_,mn,gF⟩ := image_finite_function_pull_l hM hN e inj full hw hw' h.1
-    (si_sfm_function_l hN hw' h product' letters')
+    (sfm_letter_function_l (ZF.modelsKP hN) hw' h product' letters')
   exact ⟨m,G,(image_sfm_l e inj full hM hN hw hw').mpr (mn.symm ▸ gF.symm ▸ h),mn,gF⟩
 
 theorem image_scode_l {ω C : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (h : Scode_d I ω C) :

@@ -8,6 +8,7 @@ import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.SetTheory.HereditarySequences
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原关系中的指定有限序列空间
 
@@ -19,11 +20,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def sc_fseq0_m {d} (w A K : Term d) : Formula 1 d :=
-  .forallE (.iff (.mem .newest K.weaken)
-    (Formula.existsMem w.weaken (fn0_m .newest A.weaken.weaken (.bound 1))))
-
-derive_free_closed sc_fseq0_m
+set_predicate Sc_fseq0_formula_d / sc_fseq0_m (w A K) in M satisfies sc_fseq0_formula_l :=
+  ⟪∀ x, x ∈ K ↔ (∃ y ∈ w, fn0_sat_l(y, A, x))⟫
 
 def Sc_fseq_d (w A K X R : M.Domain) : Prop :=
   Rr_truth_d I (n := 2) X R (sc_fseq0_m (.bound 2) (.bound 1) .newest)
@@ -92,25 +90,20 @@ theorem sc_fseq_mem_l (hKP : M.Models KP) {ω c A K X R : M.Domain}
     exact (h f.val).trans ⟨fun ⟨n, hn, fn⟩ => ⟨⟨n, trans ω hw n hn⟩, hn, fn0_of_function_l hKP fn⟩,
       fun ⟨n, hn, fn⟩ => ⟨n.val, hn, fn0_function_l hKP fn⟩⟩
 
-def sc_fseq_m {d} (w A K X R : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := 𝒞) (n := 2) (sc_fseq0_m (.bound 2) (.bound 1) .newest) X R
-    (Fin.cases K (Fin.cases A (fun _ => w)))
-
-@[simp] theorem sc_fseq_closed_l {d} (w A K X R : Term d)
-    (hw : w.freeSupport = []) (ha : A.freeSupport = []) (hk : K.freeSupport = [])
-    (hx : X.freeSupport = []) (hr : R.freeSupport = []) : (sc_fseq_m (𝒞 := 𝒞) w A K X R).FreeClosed :=
-  rr_truth_closed_l _ (by simp -implicitDefEqProofs) X R _ hx hr (Fin.cases hk (Fin.cases ha (fun _ => hw)))
+set_predicate Sc_fseq_check_d / sc_fseq_m (w A K X R) in M using I, (2 : Nat),
+    (sc_fseq0_m (.bound 2 : Term 3) (.bound 1) .newest),
+    (show (sc_fseq0_m (.bound 2 : Term 3) (.bound 1) .newest).FreeClosed from by simp -implicitDefEqProofs)
+    satisfies sc_fseq_read_l :=
+  ⟪rr_truth_sat_l(X, R, rowₛ[K,A,w])⟫
 
 theorem sc_fseq_sat_l {d} (ρ : Env M d) (w A K X R : Term d) :
     Formula.satisfies ρ (sc_fseq_m (𝒞 := 𝒞) w A K X R) ↔
       Sc_fseq_d I (w.eval ρ) (A.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) := by
-  let v : Fin 3 → Term d := Fin.cases K (Fin.cases A (fun _ => w))
-  have values : (fun i => (v i).eval ρ) = Fin.cases (K.eval ρ) (Fin.cases (A.eval ρ) (fun _ => w.eval ρ)) :=
-    funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
-  have read := rr_truth_sat_l I ρ (sc_fseq0_m (d := 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) X R v
-  rw [values] at read
-  exact read
+  simp only [sc_fseq_read_l I, Sc_fseq_check_d, Sc_fseq_d]
+  have e : Surface.sp_cons (K.eval ρ) (Surface.sp_cons (A.eval ρ) (Surface.sp_cons (w.eval ρ) Fin.elim0)) =
+      (Fin.cases (K.eval ρ) (Fin.cases (A.eval ρ) (fun _ => w.eval ρ)) : Fin 3 → M.Domain) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  rw [e]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -211,22 +204,16 @@ variable {M : Structure.{u}}
     (Formula.isFunctionSpace kpair_convention_l E ω X).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isFunctionSpace, Definitional.Formula.FreeClosed, he, hw, hx]
 
-def sc_uniform0_m {d} (Ω X R A : Term d) : Formula 1 d := set[d] ⟪
-  ∀ E F n r i j f,
-    ⌜Formula.isFunctionSpace kpair_convention_l⌝ₚ(E, ⌜Ω⌝ₛ, ⌜X⌝ₛ) →
-    ⌜sfm_m (𝒞 := kpair_convention_l)⌝ₚ(⌜Ω⌝ₛ, n, F) →
-    r ∈ n → i ∈ ⌜Ω⌝ₛ → j ∈ ⌜Ω⌝ₛ → i ≠ j → f ∈ E →
-    (∀ x ∈ ⌜X⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, ⌜A⌝ₛ, ⌜R⌝ₛ) →
-      ∃ y ∈ ⌜X⌝ₛ, ⌜sbin_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, E, F, n, r, i, j, f, x, y)) →
-    ∃ B, ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜A⌝ₛ, B) ∧
-      (∀ x y, ⌜rf_val_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, x, y, B) →
-        ⌜sbin_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, E, F, n, r, i, j, f, x, y))⟫
-derive_free_closed sc_uniform0_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Sc_uniform0_formula_d / sc_uniform0_m (Ω X R A) in M using I satisfies sc_uniform0_formula_l :=
+  ⟪∀ E F n r i j f, Formula.satisfies_isFunctionSpace_iff(E, Ω, X) → sfm_sat_l(Ω, n, F) → r ∈ n → i ∈ Ω →
+    j ∈ Ω → i ≠ j → f ∈ E → (∀ x ∈ X, Formula.satisfies_orderedPairMem_iff(x, A, R) →
+    ∃ y ∈ X, sbin_sat_l(X, R, E, F, n, r, i, j, f, x, y)) → ∃ B, rf_fun_sat_l(X, R, A, B) ∧
+    (∀ x y, rf_val_sat_l(X, R, x, y, B) → sbin_sat_l(X, R, E, F, n, r, i, j, f, x, y))⟫
 
-def sc_collection0_m {d} (Ω X R : Term d) : Formula 1 d := set[d] ⟪
-  ∀ A ∈ ⌜X⌝ₛ, ⌜rf_small_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, A) →
-    ⌜sc_uniform0_m⌝ₚ(⌜Ω⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, A)⟫
-derive_free_closed sc_collection0_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Sc_collection0_formula_d / sc_collection0_m (Ω X R) in M using I satisfies sc_collection0_formula_l :=
+  ⟪∀ A ∈ X, rf_small_sat_l(X, R, A) → sc_uniform0_formula_l(Ω, X, R, A)⟫
 
 /-- 同一原关系的全部小定义域与全部内部程序均由历史公式精确保存。 -/
 theorem sc_collection0_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
@@ -234,7 +221,7 @@ theorem sc_collection0_sat_l (I : kpair_convention_l.Interpretation M) (hE : Ext
     Formula.satisfies ρ (sc_collection0_m Ω X R) ↔ Sc_collection_d I (Ω.eval ρ) (X.eval ρ) (R.eval ρ) := by
   simp only [sc_collection0_m, sc_uniform0_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_isFunctionSpace_iff I hE,
-    sfm_sat_l I hE, Formula.satisfies_mem_iff, Formula.extensionalNe,
+    sfm_sat_l I hE, Formula.satisfies_mem_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
     Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff I, sbin_sat_l I hE, rf_small_sat_l I,
@@ -270,11 +257,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def sc_seq_index_m {n} (ω A K : Term n) : Formula 1 n := .forallE (.forallE
-  (.imp (Formula.subset ω.weaken.weaken (.bound 1))
-    (.imp (sc_index_m (.bound 1) A.weaken.weaken .newest)
-      (.existsE (sc_index_m (.bound 2) K.weaken.weaken.weaken .newest)))))
-derive_free_closed sc_seq_index_m
+variable (hKP : M.Models KP) in
+set_predicate Sc_seq_index_formula_d / sc_seq_index_m (ω A K) in M using hKP satisfies sc_seq_index_formula_l :=
+  ⟪∀ x y, ω ⊆ x → sc_index_sat_l(x, A, y) → (∃ z, sc_index_sat_l(x, K, z))⟫
 
 theorem sc_seq_index_sat_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.TransitiveSet Z)
     (hz : Nonempty {x // M.mem x Z}) {n} (ρ : Env (rt_model_l Z hz) n) (ω A K : Term n) :
@@ -293,10 +278,10 @@ theorem sc_seq_index_sat_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.Transitive
   exact ⟨fun h μ e hμ he hw hi => (h ⟨μ, hμ⟩ ⟨e, he⟩ hw hi).elim fun f hf => ⟨f.val, f.property, hf⟩,
     fun h μ e hw hi => (h μ.val e.val μ.property e.property hw hi).elim fun f hf => ⟨⟨f, hf.1⟩, hf.2⟩⟩
 
+variable (hKP : M.Models KP) in
 /-- 所有字母表的内部有限列空间及其统一编号。 -/
-def sc_seq0_m : Formula 1 1 := .forallE (.existsE (.conj
-  (sc_fseq0_m (.bound 2) (.bound 1) .newest)
-  (sc_seq_index_m (.bound 2) (.bound 1) .newest)))
+set_predicate Sc_seq0_formula_d / sc_seq0_m (x0) bound in M using hKP satisfies sc_seq0_formula_l :=
+  ⟪∀ x, ∃ y, sc_fseq0_formula_l(x0, x, y) ∧ sc_seq_index_formula_l(x0, x, y)⟫
 
 theorem sc_seq0_closed_l : sc_seq0_m.FreeClosed := by
   simp -implicitDefEqProofs [sc_seq0_m, sc_fseq0_m, Definitional.Formula.FreeClosed]
@@ -329,7 +314,7 @@ theorem sc_sequences_mem_l (I : kpair_convention_l.Interpretation M) (hKP : M.Mo
       Formula.satisfies (⟨fun _ => ⟨ω, hωZ⟩, fun _ => ⟨ω, hωZ⟩⟩ : Env (rt_model_l Z hz) 1) sc_seq0_m ↔
         ∀ A, M.mem A Z → ∃ K, M.mem K Z ∧ (∀ f, M.mem f Z →
           (M.mem f K ↔ ∃ n, M.mem n ω ∧ Fn0_d n A f)) ∧ (∀ μ e, M.mem μ Z → M.mem e Z → M.MemberSubset ω μ → Sc_index_d μ A e → ∃ f, M.mem f Z ∧ Sc_index_d μ K f) := by
-    have fn (ρ : Env (rt_model_l Z hz) 5) : Formula.satisfies ρ (fn0_m .newest ((.bound 1 : Term 3).weaken.weaken) (.bound 1)) ↔
+    have fn (ρ : Env (rt_model_l Z hz) 5) : Formula.satisfies ρ (fn0_m .newest (Term.newest : Term 2).weaken.weaken.weaken (Term.newest : Term 4).weaken) ↔
         Fn0_d (ρ.bound 0).val (ρ.bound 3).val (ρ.bound 1).val :=
       (rt_model_delta_l hZ hz (fn0_delta_l ..) ρ).trans (fn0_sat_l hKP.1 ..)
     simp only [sc_seq0_m, sc_fseq0_m, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff, Formula.satisfies_iff_iff,
@@ -510,9 +495,9 @@ theorem sc_relative_sat_l {C : M.Domain} (trans : M.TransitiveSet C)
     | rw [lr_rel_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, hT]
       exact ⟨fun h x => (next x).mp (h x.val x.property), fun h x hx => (next ⟨x, hx⟩).mpr (h ⟨x, hx⟩)⟩
 
-def sc_small0_m {d} (X A : Term d) : Formula 1 d := set[d] ⟪
-  ∃ μ ∈ ⌜X⌝ₛ, ∃ f ∈ ⌜X⌝ₛ, ⌜sc_index_m⌝ₚ(μ, ⌜A⌝ₛ, f)⟫
-derive_free_closed sc_small0_m
+variable (hKP : M.Models KP) in
+set_predicate Sc_small0_formula_d / sc_small0_m (X A) in M using hKP satisfies sc_small0_formula_l :=
+  ⟪∃ μ ∈ X, ∃ f ∈ X, sc_index_sat_l(μ, A, f)⟫
 
 theorem sc_small0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X A : Term d) :
     Formula.satisfies ρ (sc_small0_m X A) ↔ Sc_small_d (X.eval ρ) (A.eval ρ) := by
@@ -521,38 +506,29 @@ theorem sc_small0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X A : Term d) :
   exact ⟨fun ⟨μ, hμ, f, hf, idx⟩ => ⟨μ, f, hμ, hf, idx⟩,
     fun ⟨μ, f, hμ, hf, idx⟩ => ⟨μ, hμ, f, hf, idx⟩⟩
 
-def sc_separation_m {d} (ω X R : Term d) : Formula 1 d := set[d] ⟪
-  ∀ E F n r i f D,
-    ⌜Formula.isFunctionSpace kpair_convention_l⌝ₚ(E, ⌜ω⌝ₛ, ⌜X⌝ₛ) →
-    ⌜sfm_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, n, F) →
-    r ∈ n → i ∈ ⌜ω⌝ₛ → f ∈ E → D ∈ ⌜X⌝ₛ → ∃ A ∈ ⌜X⌝ₛ,
-      ∀ x ∈ ⌜X⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x,A,⌜R⌝ₛ) ↔
-        ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x,D,⌜R⌝ₛ) ∧ (∃ g,
-        ⌜senv_update_m (𝒞 := kpair_convention_l)⌝ₚ(f, i, x, g) ∧
-        ⌜ssat_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, E, F, n, r, g))⟫
-derive_free_closed sc_separation_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Sc_separation_d / sc_separation_m (ω X R) in M using I :=
+  ⟪∀ E F n r i f D, Formula.satisfies_isFunctionSpace_iff(E, ω, X) → sfm_sat_l(ω, n, F) → r ∈ n → i ∈ ω →
+    f ∈ E → D ∈ X → ∃ A ∈ X, ∀ x ∈ X, Formula.satisfies_orderedPairMem_iff(x, A, R) ↔
+    Formula.satisfies_orderedPairMem_iff(x, D, R) ∧ (∃ g, senv_update_sat_l(f, i, x, g) ∧
+    ssat_sat_l(X, R, E, F, n, r, g))⟫
 
-theorem sc_separation_sat_l (hE : Extensional M) (I : kpair_convention_l.Interpretation M)
-    {d} (ρ : Env M d) (ω X R : Term d) : Formula.satisfies ρ (sc_separation_m ω X R) ↔
-      ∀ E F n r i f D, M.IsFunctionSpace I E (ω.eval ρ) (X.eval ρ) → Sfm_d I (ω.eval ρ) n F →
-        M.mem r n → M.mem i (ω.eval ρ) → M.mem f E → M.mem D (X.eval ρ) →
-          ∃ A, M.mem A (X.eval ρ) ∧ Sr_sep_d I (X.eval ρ) (R.eval ρ) E F n r i f D A := by
-  simp only [sc_separation_m, Sr_sep_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_iff_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isFunctionSpace_iff I hE,
-    sfm_sat_l I hE, senv_update_sat_l I hE, ssat_sat_l I hE, Definitional.Term.eval_weaken]; rfl
 
-def sc_sequences0_m {d} (w X R : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := kpair_convention_l) sc_seq0_m X R (fun _ : Fin 1 => w)
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Sc_sequences0_formula_d / sc_sequences0_m (w X R) in M using I, sc_seq0_m, sc_seq0_closed_l
+    satisfies sc_sequences0_read_l :=
+  ⟪rr_truth_sat_l(X, R, rowₛ[w])⟫
 
 @[simp] theorem sc_sequences0_closed_l {d} (w X R : Term d)
     (hw : w.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (sc_sequences0_m w X R).FreeClosed :=
-  rr_truth_closed_l sc_seq0_m sc_seq0_closed_l X R (fun _ : Fin 1 => w) hX hR (fun _ => hw)
+  sc_sequences0_m_freeClosed w X R hw hX hR
 
 theorem sc_sequences0_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d) (w X R : Term d) :
-    Formula.satisfies ρ (sc_sequences0_m w X R) ↔ Sc_sequences_d I (w.eval ρ) (X.eval ρ) (R.eval ρ) :=
-  rr_truth_sat_l I ρ sc_seq0_m sc_seq0_closed_l X R (fun _ : Fin 1 => w)
+    Formula.satisfies ρ (sc_sequences0_m w X R) ↔ Sc_sequences_d I (w.eval ρ) (X.eval ρ) (R.eval ρ) := by
+  rw [sc_sequences0_read_l I]
+  have row : Surface.sp_cons (w.eval ρ) Fin.elim0 = (fun _ : Fin 1 => w.eval ρ) :=
+    funext (Fin.cases rfl (fun i => Fin.elim0 i))
+  simp only [Sc_sequences0_formula_d, Sc_sequences_d, row]
 
 end YesMetaZFC.SetTheory.Internal

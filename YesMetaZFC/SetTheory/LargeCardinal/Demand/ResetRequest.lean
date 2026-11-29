@@ -31,19 +31,19 @@ theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issu
         ρ.bound 48 = U₂ ∧ ρ.bound 49 = z := by
   have state := (td_issued_sat_l I hZF.1 ι).mp issued
   have aux := state.auxiliary
-  simp only [td_issued_aux0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    fseq_end_sat_l I hZF.1,td_aux_sat_l hZF] at aux
+  simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    fseq_end_sat_l I hZF.1,td_aux_fields_sat_l hZF] at aux
   obtain ⟨h,_,aux⟩ := aux
-  simp only [td_reset_control_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff,td_aux_sat_l hZF,td_move_sat_l hZF.1,
+  simp only [td_reset_control_m, td_reset_control_fields_m, Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    Formula.satisfies_exists_iff,td_aux_fields_sat_l hZF,td_move_sat_l hZF.1,
     td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,Formula.satisfies_mem_iff,
-    td_separated_sat_l hZF.1,Tg_params_d.map_l,Definitional.Term.eval_weaken] at control
+    td_separated_sat_l hZF.1,Definitional.Term.eval_weaken] at control
   have move₀ : Td_move_d (ι.bound 21) (ι.bound 22) (ι.bound 1) (ι.bound 24) (ι.bound 25) :=
     reset ▸ (show Td_move_d (ι.bound 21) (ι.bound 22) (ι.bound 23) (ι.bound 24) (ι.bound 25)
       from state.payload.1)
   have result := control (ι.bound 19) h (ι.bound 21) U₁ U₂ z χ aux
     ⟨ι.bound 22,ι.bound 24,ι.bound 25,move₀⟩ tree alphabet chosen hχ separated
-  simp only [td_reset_result_m,Formula.satisfies_bind] at result
+  simp only [Formula.satisfies_bind] at result
   let η : Env M 13 := ⟨fun i => [ι.bound 0,ι.bound 1,ι.bound 5,ι.bound 7,ι.bound 8,
     ι.bound 9,ι.bound 10,ι.bound 21,ι.bound 6,U₁,U₂,z,χ].get i,ι.free⟩
   have fixed : Formula.satisfies η td_reset_result0_m := by
@@ -64,7 +64,7 @@ theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issu
     simp only [Fin.addCases_left]
   simp only [Formula.satisfies_conj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
     Formula.satisfies_exists_iff,td_move_sat_l hZF.1,tg_ee_data_sat_l hZF.1,
-    tg_program_data_sat_l hZF.1,tt_eval_cases_l,Definitional.Term.eval_weaken] at body
+    tg_program_data_sat_l hZF.1,Definitional.Term.eval_weaken] at body
   obtain ⟨hw,he,hδ,hS,hν,_,_,hc,_,_,_,hU₁,hU₂,hz₀,hA,⟨ℓ,move⟩,ee,program⟩ := body
   obtain ⟨_,ek,eκ,eu⟩ := move.unique_l state.payload.1
   have facts := seed
@@ -83,7 +83,7 @@ theorem td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_issu
   have eq : ξ.bound 8 = ι.bound 27 := (ed ▸ sq).eq hZF.1 arity.2.1
   have en : ξ.bound 9 = ι.bound 28 := (eq ▸ sn).eq hZF.1 arity.2.2.1
   have data := state.control
-  simp only [td_control0_m,Formula.satisfies_conj_iff] at data
+  simp only [td_control0_m, td_control_fields_m,Formula.satisfies_conj_iff] at data
   have tables := data.1
   simp only [td_tables_m,Formula.satisfies_conj_iff] at tables
   have ef := (Formula.satisfies_isFunction_iff I hZF.1 ..).mp tables.2.2.2.1

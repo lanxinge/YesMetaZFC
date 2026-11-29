@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.RelationNormalize
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationRestriction
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationTrace
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原关系后继的实际常值初等图
 
@@ -14,21 +15,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Rf_const_d (Y S d x f : M.Domain) : Prop := Rf_fun_d I Y S d f ∧
-  ∀ v, M.mem v Y → Rd_entry_d v d S → Rf_val_d I Y S v x f
+set_predicate Rf_const_d / rf_const_m (Y S d x f) in M using hZF.1, I :=
+  ⟪rf_fun_sat_l(Y, S, d, f) ∧ (∀ v ∈ Y, rd_entry0_sat_l(v, d, S) → rf_val_sat_l(Y, S, v, x, f))⟫
 
-def rf_const_m {n} (Y S d x f : Term n) : Formula 1 n :=
-  .conj (rf_fun_m (𝒞 := kpair_convention_l) Y S d f) (Formula.forallMem Y
-    (.imp (rd_entry0_m .newest d.weaken S.weaken)
-      (rf_val_m (𝒞 := kpair_convention_l) Y.weaken S.weaken .newest x.weaken f.weaken)))
-derive_free_closed rf_const_m
-
-theorem rf_const_sat_l {n} (ρ : Env M n) (Y S d x f : Term n) :
-    Formula.satisfies ρ (rf_const_m Y S d x f) ↔
-      Rf_const_d hZF (Y.eval ρ) (S.eval ρ) (d.eval ρ) (x.eval ρ) (f.eval ρ) := by
-  simp only [rf_const_m, Rf_const_d, Formula.satisfies_conj_iff, rf_fun_sat_l I,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hZF.1,
-    rf_val_sat_l I, Definitional.Term.eval_weaken]; rfl
 
 theorem rc_code_constants_l {ω c Y S d E : M.Domain} (context : Pe_context_d I ω c Y S d E) :
     ∃ K, M.IsSetFunctionFromTo I K Y Y ∧

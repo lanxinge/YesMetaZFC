@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.FunctionConstruction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 可定义纤维的集合函数
 
@@ -11,17 +12,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def fiber_m {n m} (φ : BinarySchema n) (e : Definitional.TermVector n m) (X i D : Term m) : Formula 1 m :=
-  .forallE (.iff (.mem .newest D.weaken) (.conj (.mem .newest X.weaken)
-    (Formula.related φ e.weaken i.weaken .newest)))
-derive_free_closed fiber_m
-
-theorem fiber_sat_l {n m} (φ : BinarySchema n) (e : Definitional.TermVector n m) (ρ : Env M m) (X i D : Term m) :
-    Formula.satisfies ρ (fiber_m φ e X i D) ↔
-      ∀ x, M.mem x (D.eval ρ) ↔ M.mem x (X.eval ρ) ∧ φ.denote (e.evalEnv ρ) (i.eval ρ) x := by
-  simp only [fiber_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_related_iff,
-    Definitional.TermVector.evalEnv_weaken, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+variable {n : Nat} (φ : BinarySchema n) in
+set_predicate Fiber_d / fiber_m[φ] (e:env[n] X i D) in M using φ :=
+  ⟪∀ x, x ∈ D ↔ x ∈ X ∧ Formula.satisfies_related_iff(e, i, x)⟫
 
 namespace ZF
 
@@ -35,7 +28,7 @@ theorem fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
     body := fiber_m φ (Definitional.TermVector.boundParameters n 3) (.bound 2) (.bound 1) .newest }
   have hψ i D : ψ.denote (ρ.push X) i D ↔
       ∀ x, M.mem x D ↔ M.mem x X ∧ φ.denote ρ i x := by
-    simp only [BinarySchema.denote, ψ, fiber_sat_l, Definitional.TermVector.evalEnv_boundParameters_three]
+    simp only [BinarySchema.denote, ψ, fiber_sat_l, Fiber_d, Definitional.TermVector.evalEnv_boundParameters_three]
     rfl
   obtain ⟨P, hP⟩ := exists_powerSet hZF X
   obtain ⟨f, hf, he⟩ := exists_setFunctionFromTo_of_denote hZF I ψ (ρ.push X)

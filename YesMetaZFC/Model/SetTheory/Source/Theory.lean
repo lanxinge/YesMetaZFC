@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.Model.SetTheory.Internal.UniversalClosure
 import YesMetaZFC.Model.SetTheory.Internal.Uniformization
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 源内基本运算与有界关系选择
 
@@ -26,26 +27,21 @@ structure Sc_algebra_d (X : M.Domain) : Prop where
       ∃ f, M.mem f X ∧ Fn0_d A B f ∧ M.MemberSubset f R
   fibers : ∀ R B, M.mem R X → M.mem B X → ∃ T, M.mem T X ∧ Rd_fun_d .fibers R B R T
 
-def sc_total0_m {n} (A B R : Term n) : Formula 1 n :=
-  Formula.forallMem A (Formula.existsMem B.weaken (rd_entry0_m (.bound 1) .newest R.weaken.weaken))
-derive_free_closed sc_total0_m
+set_predicate Sc_total0_d / sc_total0_m (A B R) in M :=
+  ⟪∀ a ∈ A, ∃ b ∈ B, rd_entry0_sat_l(a, b, R)⟫
+
 
 theorem sc_total0_delta_l {n} (A B R : Term n) : (sc_total0_m A B R).IsDelta0 :=
   .forallMem _ (.existsMem _ (rd_entry0_delta_l ..))
 
-theorem sc_total0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A B R : Term n) :
-    Formula.satisfies ρ (sc_total0_m A B R) ↔
-      ∀ a, M.mem a (A.eval ρ) → ∃ b, M.mem b (B.eval ρ) ∧ Rd_entry_d a b (R.eval ρ) := by
-  simp only [sc_total0_m, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
-
-def sc_algebra_m : Formula 1 0 :=
-  let base := .conj (.forallE (.forallE (.existsE (pair0_m .newest (.bound 2) (.bound 1)))))
-    (.conj (.forallE (.existsE (rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest)))
-      (.conj (.forallE (.forallE (.existsE (rd_graph_m .prod (.bound 2) (.bound 1) (.bound 2) .newest))))
-        (.forallE (.forallE (.forallE (.imp (sc_total0_m (.bound 2) (.bound 1) .newest)
-          (.existsE (.conj (fn0_m (.bound 3) (.bound 2) .newest) (Formula.subset .newest (.bound 1))))))))))
-  .conj base (.forallE (.forallE (.existsE (rd_graph_m .fibers (.bound 2) (.bound 1) (.bound 2) .newest))))
+variable (hKP : M.Models KP) in
+set_predicate Sc_algebra_formula_d / sc_algebra_m () bound in M
+    using hKP, hKP.1 satisfies sc_algebra_formula_l :=
+  ⟪((∀ a b, ∃ p, pair0_sat_l(p, a, b)) ∧
+    (∀ a, ∃ b, rd_graph_sat_l[.union] (a, a, a, b)) ∧
+    (∀ a b, ∃ p, rd_graph_sat_l[.prod] (a, b, a, p)) ∧
+    (∀ a b s, sc_total0_sat_l(a, b, s) → ∃ f, fn0_sat_l(a, b, f) ∧ f ⊆ s)) ∧
+    ∀ a b, ∃ p, rd_graph_sat_l[.fibers] (a, b, a, p)⟫
 
 theorem sc_algebra_closed_l : sc_algebra_m.FreeClosed := by
   simp -implicitDefEqProofs [sc_algebra_m, Definitional.Formula.FreeClosed]
@@ -66,31 +62,35 @@ theorem sc_algebra_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSe
     (hx : Nonempty {a // M.mem a X}) (ρ : Env (rt_model_l X hx) 0) :
     Formula.satisfies ρ sc_algebra_m ↔ Sc_algebra_d X := by
   have pair (η : Env (rt_model_l X hx) 3) :
-      Formula.satisfies η (pair0_m .newest (.bound 2) (.bound 1)) ↔
+      Formula.satisfies η (pair0_m .newest (Term.newest : Term 1).weaken.weaken (Term.newest : Term 2).weaken) ↔
         Pair_d M (η.bound 0).val (η.bound 2).val (η.bound 1).val :=
     (rt_model_delta_l hX hx (pair0_delta_l ..) η).trans (pair0_sat_l hKP.1 ..)
   have un (η : Env (rt_model_l X hx) 2) :
-      Formula.satisfies η (rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest) ↔
+      Formula.satisfies η (rd_graph_m .union (Term.newest : Term 1).weaken (Term.newest : Term 1).weaken
+        (Term.newest : Term 1).weaken .newest) ↔
         M.IsUnionOf (η.bound 0).val (η.bound 1).val :=
     (rt_model_delta_l hX hx (rd_graph_delta_l ..) η).trans (rd_graph_sat_l hKP ..)
   have prod (η : Env (rt_model_l X hx) 3) :
-      Formula.satisfies η (rd_graph_m .prod (.bound 2) (.bound 1) (.bound 2) .newest) ↔
+      Formula.satisfies η (rd_graph_m .prod (Term.newest : Term 1).weaken.weaken (Term.newest : Term 2).weaken
+        (Term.newest : Term 1).weaken.weaken .newest) ↔
         ∀ t, M.mem t (η.bound 0).val ↔ ∃ x, M.mem x (η.bound 2).val ∧
           ∃ y, M.mem y (η.bound 1).val ∧ KPair_d M t x y := by
     apply ((rt_model_delta_l hX hx (rd_graph_delta_l ..) η).trans (rd_graph_sat_l hKP ..)).trans
     exact forall_congr' fun t => iff_congr Iff.rfl ⟨fun ⟨x, y, hx, hy, h⟩ => ⟨x, hx, y, hy, h⟩,
       fun ⟨x, hx, y, hy, h⟩ => ⟨x, y, hx, hy, h⟩⟩
   have total (η : Env (rt_model_l X hx) 3) :
-      Formula.satisfies η (sc_total0_m (.bound 2) (.bound 1) .newest) ↔
+      Formula.satisfies η (sc_total0_m (Term.newest : Term 1).weaken.weaken (Term.newest : Term 2).weaken .newest) ↔
         ∀ a, M.mem a (η.bound 2).val → ∃ b, M.mem b (η.bound 1).val ∧ Rd_entry_d a b (η.bound 0).val :=
     (rt_model_delta_l hX hx (sc_total0_delta_l ..) η).trans (sc_total0_sat_l hKP.1 ..)
   have graph (η : Env (rt_model_l X hx) 4) :
-      Formula.satisfies η (.conj (fn0_m (.bound 3) (.bound 2) .newest) (Formula.subset .newest (.bound 1))) ↔
+      Formula.satisfies η (.conj (fn0_m (Term.newest : Term 1).weaken.weaken.weaken
+        (Term.newest : Term 2).weaken.weaken .newest) (Formula.subset .newest (Term.newest : Term 3).weaken)) ↔
         Fn0_d (η.bound 3).val (η.bound 2).val (η.bound 0).val ∧ M.MemberSubset (η.bound 0).val (η.bound 1).val := by
     exact (rt_model_delta_l hX hx (.conj (fn0_delta_l ..) (.atom ..)) η).trans
       ((Formula.satisfies_conj_iff ..).trans (and_congr (fn0_sat_l hKP.1 ..) (Formula.satisfies_subset_iff ..)))
   have fibers (η : Env (rt_model_l X hx) 3) :
-      Formula.satisfies η (rd_graph_m .fibers (.bound 2) (.bound 1) (.bound 2) .newest) ↔
+      Formula.satisfies η (rd_graph_m .fibers (Term.newest : Term 1).weaken.weaken (Term.newest : Term 2).weaken
+        (Term.newest : Term 1).weaken.weaken .newest) ↔
         Rd_fun_d .fibers (η.bound 2).val (η.bound 1).val (η.bound 2).val (η.bound 0).val :=
     (rt_model_delta_l hX hx (rd_graph_delta_l ..) η).trans (rd_graph_sat_l hKP ..)
   simp only [sc_algebra_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff,

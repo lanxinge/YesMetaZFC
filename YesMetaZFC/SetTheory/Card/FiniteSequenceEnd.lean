@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部有限列的末项编码
 
@@ -14,14 +15,10 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 def Fseq_end_d (ω F f p : M.Domain) : Prop := ∃ n m,
   M.IsFiniteSequenceLastDecomposition I ω F n m f p
 
-def fseq_end_m {d} (ω F f p : Term d) : Formula 1 d :=
-  .existsE (.existsE (.conj (.mem (.bound 1) ω.weaken.weaken) (.conj
-    (Formula.isSequenceOfLength 𝒞 F.weaken.weaken (.bound 1)) (.conj
-    (.mem .newest ω.weaken.weaken) (.conj (Formula.isSuccessor (.bound 1) .newest) (.conj
-    (Formula.isSequenceOfLength 𝒞 f.weaken.weaken .newest) (.conj
-    (Formula.isRestriction 𝒞 f.weaken.weaken F.weaken.weaken .newest)
-    (Formula.orderedPairMem 𝒞 .newest p.weaken.weaken F.weaken.weaken))))))))
-derive_free_closed fseq_end_m
+set_predicate fseq_end_native_d / fseq_end_m (ω F f p) in M using I satisfies fseq_end_native_sat_l :=
+  ⟪∃ x4 x5, x4 ∈ ω ∧ Formula.satisfies_isSequenceOfLength_iff(F, x4) ∧ x5 ∈ ω ∧
+    Formula.satisfies_isSuccessor_iff(x4, x5) ∧ Formula.satisfies_isSequenceOfLength_iff(f, x5) ∧
+    Formula.satisfies_isRestriction_iff(f, F, x5) ∧ Formula.satisfies_orderedPairMem_iff(x5, p, F)⟫
 
 theorem fseq_end_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω F f p : Term d) :
     Formula.satisfies ρ (fseq_end_m (𝒞 := 𝒞) ω F f p) ↔

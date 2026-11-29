@@ -12,21 +12,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def It_lower_d (γ X R κ : M.Domain) : Prop := ∃ b z,
-  Rr_layer_d I γ X R b z ∧ ∀ x, M.PairMember I x b R → M.PairMember I x κ R
-
-def it_lower_m {d} (γ X R κ : Term d) : Formula 1 d := set[d] ⟪∃ b z,
-  ⌜rr_layer_m⌝ₚ(⌜γ⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, b, z) ∧
-  (∀ x, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, b, ⌜R⌝ₛ) →
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, ⌜κ⌝ₛ, ⌜R⌝ₛ))⟫
-derive_free_closed it_lower_m
-
-theorem it_lower_sat_l (hE : Extensional M) {d} (ρ : Env M d) (γ X R κ : Term d) :
-    Formula.satisfies ρ (it_lower_m γ X R κ) ↔
-      It_lower_d I (γ.eval ρ) (X.eval ρ) (R.eval ρ) (κ.eval ρ) := by
-  simp only [it_lower_m, It_lower_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rr_layer_sat_l I hE, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate It_lower_d / it_lower_m (γ X R κ) in M using I :=
+  ⟪∃ b z,
+    sc_layer(γ, X, R, b, z) ∧
+    (∀ x, esp_pair(x, b, R) →
+    esp_pair(x, κ, R))⟫
 
 /-- 真实隶属表示中的下界给出同一个原关系证书；只用该表示已有的传递性。 -/
 theorem It_lower_d.mem_l (hZF : M.Models ZF) {γ c X R κ : M.Domain}
@@ -37,23 +27,10 @@ theorem It_lower_d.mem_l (hZF : M.Models ZF) {γ c X R κ : M.Domain}
   exact ⟨γ, z, layer, fun x hx => (model.2 x κ).mpr
     ⟨((model.2 x γ).mp hx).1, hκ, lower x ((model.2 x γ).mp hx).2.2⟩⟩
 
-def It_critical_bound_d (γ Q E : M.Domain) : Prop := ∀ i p κ L F,
-  Rd_entry_d i p E → It_payload_d p κ L F →
-    ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R ∧ It_lower_d I γ X R κ
-
-def it_critical_bound_m {d} (γ Q E : Term d) : Formula 1 d := set[d] ⟪
-  ∀ i p κ L F, ⌜rd_entry0_m⌝ₚ(i, p, ⌜E⌝ₛ) → ⌜it_payload_m⌝ₚ(p, κ, L, F) →
-    ∃ c X R, ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) ∧
-      ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) ∧ ⌜it_lower_m⌝ₚ(⌜γ⌝ₛ, X, R, κ)⟫
-derive_free_closed it_critical_bound_m
-
-theorem it_critical_bound_sat_l (hE : Extensional M) {d} (ρ : Env M d) (γ Q E : Term d) :
-    Formula.satisfies ρ (it_critical_bound_m γ Q E) ↔
-      It_critical_bound_d I (γ.eval ρ) (Q.eval ρ) (E.eval ρ) := by
-  simp only [it_critical_bound_m, It_critical_bound_d, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, rd_entry0_sat_l hE, it_payload_sat_l hE,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, smdl_sat_l I,
-    it_lower_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate It_critical_bound_d / it_critical_bound_m (γ Q E) in M using I :=
+  ⟪∀ i p κ L F, esp_entry(i, p, E) → It_payload_d(p, κ, L, F) →
+    ∃ c X R, esp_entry(i, c, Q) ∧
+    Smdl_d(c, X, R) ∧ it_lower_sat_l(γ, X, R, κ)⟫
 
 theorem It_critical_bound_d.empty_l {γ Q E : M.Domain} (empty : ∀ x, ¬ M.mem x E) :
     It_critical_bound_d I γ Q E := fun _ _ _ _ _ ⟨p, _, hp⟩ => (empty p hp).elim

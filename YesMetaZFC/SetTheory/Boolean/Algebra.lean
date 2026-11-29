@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Boolean.Completion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部布尔代数及切割的有限运算
 
@@ -11,9 +12,14 @@ open Definitional.Project FilterZF
 universe u
 variable {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention}
 
-def Meet_d (𝕀 : 𝒞.Interpretation ℳ) (B R a b c : ℳ.Domain) : Prop :=
-  ℳ.mem c B ∧ ∀ d, ℳ.mem d B →
-    (ℳ.PairMember 𝕀 d c R ↔ ℳ.PairMember 𝕀 d a R ∧ ℳ.PairMember 𝕀 d b R)
+section
+variable (𝕀 : 𝒞.Interpretation ℳ)
+
+set_predicate Meet_d / meet_m[𝒞] (B R a b c) in ℳ using 𝕀 satisfies meet_sat_d :=
+  ⟪c ∈ B ∧ ∀ d, d ∈ B → (Formula.satisfies_orderedPairMem_iff(d, c, R) ↔
+    Formula.satisfies_orderedPairMem_iff(d, a, R) ∧ Formula.satisfies_orderedPairMem_iff(d, b, R))⟫
+
+end
 
 def Imp_d (𝕀 : 𝒞.Interpretation ℳ) (B R a b c : ℳ.Domain) : Prop :=
   ℳ.mem c B ∧ ∀ d, ℳ.mem d B →
@@ -39,22 +45,6 @@ theorem meet_comm_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b c : ℳ.Domain}
 theorem meet_self_d (𝕀 : 𝒞.Interpretation ℳ) {B R a : ℳ.Domain}
     (h : ℳ.mem a B) : Meet_d 𝕀 B R a a a :=
   ⟨h, fun _ _ => ⟨fun k => ⟨k, k⟩, fun k => k.1⟩⟩
-
-def meet_m (𝒞 : OrderedPairConvention) {n : Nat} (B R a b c : Term n) : Formula 1 n :=
-  .conj (.mem c B) (.forallE (.imp (.mem .newest B.weaken)
-    (.iff (Formula.orderedPairMem 𝒞 .newest c.weaken R.weaken)
-      (.conj (Formula.orderedPairMem 𝒞 .newest a.weaken R.weaken)
-        (Formula.orderedPairMem 𝒞 .newest b.weaken R.weaken)))))
-
-derive_free_closed meet_m
-
-theorem meet_sat_d (𝕀 : 𝒞.Interpretation ℳ) {n : Nat} (e : Env ℳ n)
-    (B R a b c : Term n) : Formula.satisfies e (meet_m 𝒞 B R a b c) ↔
-      Meet_d 𝕀 (B.eval e) (R.eval e) (a.eval e) (b.eval e) (c.eval e) := by
-  simp only [meet_m, Meet_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_orderedPairMem_iff 𝕀, Definitional.Term.eval_newest,
-    Definitional.Term.eval_weaken]
 
 def ImpCut_d (𝕀 : 𝒞.Interpretation ℳ) (B R I J a : ℳ.Domain) : Prop :=
   ∀ b, ℳ.mem b I → ∀ c, Meet_d 𝕀 B R a b c → ℳ.mem c J

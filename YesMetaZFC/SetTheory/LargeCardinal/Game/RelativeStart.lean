@@ -132,9 +132,9 @@ theorem Tg_context_d.iteration_start_l
   have fs := context.finite_l model.2.1 hN.1
   let J := rt_pair_l fs.transitive nc hN.1 fs.pair
   have rules := ((tg_issued_sat_l J (rt_model_ext_l hN.1 fs.transitive nc) ι).mp issued).control
-  simp only [tg_control0_m,Formula.satisfies_conj_iff] at rules
+  simp only [tg_control0_m, tg_control_fields_m,Formula.satisfies_conj_iff] at rules
   have rules := rules.2.2.1
-  simp only [tg_rules_m,Formula.satisfies_conj_iff,Formula.satisfies_isEmpty_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have he (x : N.Domain) (hx : N.mem x e) : False :=
     rules.2.1 ⟨x,fs.transitive _ (ι.bound 1).property x hx⟩ hx
   have hω := numbers.omega_l I (ZF.modelsKP hZF) tree.omega hN.1
@@ -249,7 +249,8 @@ theorem Tg_game_d.zero_relative_l {p : Tg_params_d (N).Domain} {c R : M.Domain}
     (ρ := ((⟨Fin.elim0, fun _ => p.ω⟩ : Env N 0).push r)) (η := ξ) rfl).mp valid
   have reflection : Lr_reflect_d φ C := reflect ⟨1, φ, hc⟩ (List.mem_cons_self ..)
   have reflected := (reflection ξ (Fin.cases hr (fun i => Fin.elim0 i))).mp truth
-  have record : Rt_record_in_d tg_control0_m C r := by
+  have record : Formula.satisfies (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env N 2)
+      (rt_record_in0_m tg_control0_m) := by
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨hr, ?_⟩
     exact (Formula.closed_env_l _ (lr_rel_closed_l φ hc .newest (fun i => .bound i.succ)
@@ -260,8 +261,7 @@ theorem Tg_game_d.zero_relative_l {p : Tg_params_d (N).Domain} {c R : M.Domain}
   let θ : Env N 2 := ⟨Fin.cases C (fun _ => r), fun _ => C⟩
   have moved := (rt_model_delta_l hX nx (rt_record_in0_delta_l tg_control0_m) θ).mp record
   have record : Rt_record_in_d (M := M) tg_control0_m C.val r.val := by
-    change Formula.satisfies (⟨Fin.cases C.val (fun _ => r.val), fun _ => C.val⟩ : Env M 2)
-      (rt_record_in0_m tg_control0_m)
+    apply (rt_record_in0_sat_l tg_control0_m (⟨Fin.cases C.val (fun _ => r.val), fun _ => C.val⟩ : Env M 2)).mp
     exact (Formula.closed_env_l (rt_record_in0_m tg_control0_m) (rt_record_in0_closed_l _ tg_control0_closed_l)
       (ρ := @image_env_l N M Subtype.val 2 θ)
       (η := (⟨Fin.cases C.val (fun _ => r.val), fun _ => C.val⟩ : Env M 2))

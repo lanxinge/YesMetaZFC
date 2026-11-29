@@ -13,6 +13,7 @@ import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.Forcing.Ground.RealValue
 import YesMetaZFC.Model.Forcing.Ground.BackgroundExtension
 import YesMetaZFC.Model.Forcing.Ground.RealGround
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全乘积及稠密任务沿实际初等嵌入运输
 
@@ -23,17 +24,14 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u v
 
-def fp_product_m {d} (ω A P R : Term d) : Formula 1 d := set[d] ⟪
-  (∀ p, p ∈ ⌜P⌝ₛ ↔ ∃ n ∈ ⌜ω⌝ₛ, ⌜fp_at_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,n,p)) ∧
-    (∀ p q, ⌜entry_m⌝ₚ(p,q,⌜R⌝ₛ) ↔ p ∈ ⌜P⌝ₛ ∧ q ∈ ⌜P⌝ₛ ∧
-      ⌜fp_le_m (𝒞 := kpair_convention_l)⌝ₚ(p,q))⟫
-derive_free_closed fp_product_m
+variable {M : SetTheory.Structure.{u}} (hM : M.Models ZF) in
+set_predicate Fp_product_formula_d / fp_product_m (ω A P R) in M using (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))), hM, hM.1 satisfies fp_product_formula_l :=
+  ⟪(∀ p, p ∈ P ↔ ∃ n ∈ ω, fp_at_sat_l(ω, A, n, p)) ∧ (∀ p q, entry_sat_l(p, q, R) ↔ p ∈ P ∧ q ∈ P ∧
+    fp_le_sat_l(p, q))⟫
 
-def fp_prefix_m {d} (ω A n C S : Term d) : Formula 1 d := set[d] ⟪
-  (∀ p, p ∈ ⌜C⌝ₛ ↔ ⌜fp_at_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜n⌝ₛ,p)) ∧
-    (∀ p q, ⌜entry_m⌝ₚ(p,q,⌜S⌝ₛ) ↔ p ∈ ⌜C⌝ₛ ∧ q ∈ ⌜C⌝ₛ ∧
-      ⌜fp_le_m (𝒞 := kpair_convention_l)⌝ₚ(p,q))⟫
-derive_free_closed fp_prefix_m
+variable {M : SetTheory.Structure.{u}} (hM : M.Models ZF) in
+set_predicate Fp_prefix_formula_d / fp_prefix_m (ω A n C S) in M using (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))), hM, hM.1 satisfies fp_prefix_formula_l :=
+  ⟪(∀ p, p ∈ C ↔ fp_at_sat_l(ω, A, n, p)) ∧ (∀ p q, entry_sat_l(p, q, S) ↔ p ∈ C ∧ q ∈ C ∧ fp_le_sat_l(p, q))⟫
 
 theorem fp_prefix_sat_l {M : Structure.{u}} (hM : M.Models ZF) {d} (ρ : Env M d) (ω A n C S : Term d) :
     Formula.satisfies ρ (fp_prefix_m ω A n C S) ↔
@@ -141,10 +139,9 @@ theorem Fp_stage_d.unique_l {ω A n C S b D T d : M.Domain}
     ((k.stage.conditions d).mp k.member).function ((h.stage.order b d).mp (k.top b h.member)).2.2
     ((h.stage.order d b).mp (h.top d k.member)).2.2⟩
 
-def fp_stage_m {d} (ω A n C S b : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fp_prefix_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜n⌝ₛ,⌜C⌝ₛ,⌜S⌝ₛ) ∧ ⌜Formula.isRelation kpair_convention_l⌝ₚ(⌜S⌝ₛ) ∧
-  ⌜b⌝ₛ ∈ ⌜C⌝ₛ ∧ (∀ p ∈ ⌜C⌝ₛ, ⌜entry_m⌝ₚ(p,⌜b⌝ₛ,⌜S⌝ₛ))⟫
-derive_free_closed fp_stage_m
+set_predicate Fp_stage_formula_d / fp_stage_m (ω A n C S b) in M using hZF, I, hZF.1 satisfies fp_stage_formula_l :=
+  ⟪fp_prefix_sat_l(ω, A, n, C, S) ∧ Formula.satisfies_isRelation_iff(S) ∧ b ∈ C ∧
+    (∀ p ∈ C, entry_sat_l(p, b, S))⟫
 
 theorem fp_stage_sat_l {d} (ρ : Env M d) (ω A n C S b : Term d) :
     Formula.satisfies ρ (fp_stage_m ω A n C S b) ↔
@@ -260,17 +257,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-def Rp_part_d (ω A n r : M.Domain) : Prop := ∃ C S b, Fp_stage_d hZF ω A n C S b ∧ Rn_d I C S b ω r
+set_predicate Rp_part_d / rp_part_m (ω A n r) in M using hZF, I, hZF.1 :=
+  ⟪∃ C S b, fp_stage_sat_l(ω, A, n, C, S, b) ∧ rn_sat_l(C, S, b, ω, r)⟫
 
-def rp_part_m {d} (ω A n r : Term d) : Formula 1 d := set[d] ⟪∃ C S b,
-  ⌜fp_stage_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜n⌝ₛ,C,S,b) ∧ ⌜rn_m⌝ₚ(C,S,b,⌜ω⌝ₛ,⌜r⌝ₛ)⟫
-derive_free_closed rp_part_m
-
-theorem rp_part_sat_l {d} (ρ : Env M d) (ω A n r : Term d) :
-    Formula.satisfies ρ (rp_part_m ω A n r) ↔ Rp_part_d hZF (ω.eval ρ) (A.eval ρ) (n.eval ρ) (r.eval ρ) := by
-  simp only [rp_part_m,Rp_part_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    fp_stage_sat_l hZF,rn_sat_l I hZF.1,Definitional.Term.eval_weaken]
-  rfl
 
 theorem Rp_part_d.unique_l {ω A n r s : M.Domain} (h : Rp_part_d hZF ω A n r) (k : Rp_part_d hZF ω A n s) : r = s := by
   obtain ⟨C,S,b,stage,name⟩ := h
@@ -283,10 +272,8 @@ structure Rp_name_d (ω A P r : M.Domain) : Prop where
   name : Name_d M P r
   members : ∀ v, M.mem v r ↔ ∃ n s, M.mem n ω ∧ Rp_part_d hZF ω A n s ∧ M.mem v s
 
-def rp_name_m {d} (ω A P r : Term d) : Formula 1 d := set[d] ⟪
-  ⌜name_m⌝ₚ(⌜P⌝ₛ,⌜r⌝ₛ) ∧ (∀ v, v ∈ ⌜r⌝ₛ ↔ ∃ n s,
-    n ∈ ⌜ω⌝ₛ ∧ ⌜rp_part_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,n,s) ∧ v ∈ s)⟫
-derive_free_closed rp_name_m
+set_predicate Rp_name_formula_d / rp_name_m (ω A P r) in M using hZF, hZF.1 satisfies rp_name_formula_l :=
+  ⟪name_sat_l(P, r) ∧ (∀ v, v ∈ r ↔ ∃ n s, n ∈ ω ∧ rp_part_sat_l(ω, A, n, s) ∧ v ∈ s)⟫
 
 theorem rp_name_sat_l {d} (ρ : Env M d) (ω A P r : Term d) :
     Formula.satisfies ρ (rp_name_m ω A P r) ↔
@@ -856,8 +843,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
-  (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R) (trans : M.TransitiveSet X)
-  (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1).Models ZF)
+  (source : Smem_d (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) c X R) (trans : M.TransitiveSet X)
+  (native : (smdl_structure_l (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) (R := R) source.1.2.1).Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hM)
 local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 
@@ -920,8 +907,9 @@ theorem rp_background_l {ω A P T U : (N).Domain} {H : M.Domain}
     have commute : e ∘ k = j := funext fun a => (baseE a (k a) (base a)).unique_l O native g (ground a)
     have eq : e z = y := qval_unique_l (keep z τ value) target
     have moved := read.image_l (KP.exists_pair (ZF.modelsKP (preserves_zf_l (stage.stage.order_l native) native small))) hE.1 e ei ef
-    rw [commute,eq] at moved
-    exact ⟨x,⟨fx,n,C,S,ω,K,hn,stage.stage,projection,code⟩,moved⟩
+    have maps := congrArg (fun f => Fn_read_d (Subtype.val : (N).Domain → M.Domain) f (e z) x) commute
+    have values := congrArg (fun w => Fn_read_d (Subtype.val : (N).Domain → M.Domain) j w x) eq
+    exact ⟨x,⟨fx,n,C,S,ω,K,hn,stage.stage,projection,code⟩, (maps.trans values).mp moved⟩
   -- 反向保留背景证书中的原名字；顺序规范化不更换滤子或函数图。
   have backward (x : M.Domain) (real : Rp_bg_d hM source native ω A T H x) :
       ∃ y, Rp_value_d native ω A P T G y ∧ Fn_read_d Subtype.val j y x := by
@@ -934,8 +922,8 @@ theorem rp_background_l {ω A P T U : (N).Domain} {H : M.Domain}
       (stage.order_l native) small fx
     have commute : e ∘ k = j := funext fun a => (baseE a (k a) (base a)).unique_l O native g (ground a)
     have moved := read.image_l (KP.exists_pair (ZF.modelsKP (preserves_zf_l (stage.order_l native) native small))) hE.1 e ei ef
-    rw [commute] at moved
-    exact ⟨e y,stage.real_value_l native hw hn fa product g k base value (keep y τ value) fn,moved⟩
+    have maps := congrArg (fun f => Fn_read_d (Subtype.val : (N).Domain → M.Domain) f (e y) x) commute
+    exact ⟨e y,stage.real_value_l native hw hn fa product g k base value (keep y τ value) fn,maps.mp moved⟩
   refine ⟨j,ground,?_,?_⟩
   · intro y real
     obtain ⟨x,fx,read⟩ := forward y real
@@ -960,8 +948,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal SetTheory.Descriptive
 universe u
 variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
-  (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R) (trans : M.TransitiveSet X)
-  (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1).Models ZF)
+  (source : Smem_d (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) c X R) (trans : M.TransitiveSet X)
+  (native : (smdl_structure_l (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) (R := R) source.1.2.1).Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hM)
 local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 
@@ -1011,8 +999,8 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
-  (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R) (trans : M.TransitiveSet X)
-  (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1).Models ZF)
+  (source : Smem_d (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) c X R) (trans : M.TransitiveSet X)
+  (native : (smdl_structure_l (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) (R := R) source.1.2.1).Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hM)
 local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 include trans

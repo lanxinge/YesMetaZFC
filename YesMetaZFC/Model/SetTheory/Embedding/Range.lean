@@ -4,33 +4,58 @@ import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
 
 /-! # 实际内部初等映射的复合
 
-复合图由替代构造，中间赋值由图复合构造；两次读取同一个内部公式码。
+复合图与中间赋值都由实际函数图构造，两次读取同一个内部公式码。
 -/
 namespace YesMetaZFC.SetTheory.Internal
-open Definitional.Project
+open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem smap_comp_l (hZF : M.Models ZF) {ω c d e X Y Z j k : M.Domain}
-    (h : Smap_d I ω c d X Y j) (g : Smap_d I ω d e Y Z k) : ∃ l, Smap_d I ω c e X Z l ∧
-      ∀ x z, M.PairMember I x z l ↔ M.mem x X ∧ ∃ y, M.PairMember I x y j ∧ M.PairMember I y z k := by
-  obtain ⟨l, hl, spec⟩ := ZF.exists_compositionFunction hZF I h.1.1 g.1.1
+private theorem smap_comp_of_graph_l {ω c d e X Y Z j k l : M.Domain}
+    (h : Smap_d I ω c d X Y j) (g : Smap_d I ω d e Y Z k) (hl : M.IsSetFunctionFromTo I l X Z)
+    (spec : ∀ x z, M.PairMember I x z l ↔ ∃ y, M.PairMember I x y j ∧ M.PairMember I y z k)
+    (lift : ∀ f, M.IsSetFunctionFromTo I f ω X →
+      ∃ v, M.IsSetFunctionFromTo I v ω Y ∧ Smap_assign_d I ω j f v) : Smap_d I ω c e X Z l := by
   have inj x y z (hx : M.PairMember I x z l) (hy : M.PairMember I y z l) : x = y := by
-    obtain ⟨_, a, hxa, haz⟩ := (spec x z).mp hx
-    obtain ⟨_, b, hyb, hbz⟩ := (spec y z).mp hy
+    obtain ⟨a, hxa, haz⟩ := (spec x z).mp hx
+    obtain ⟨b, hyb, hbz⟩ := (spec y z).mp hy
     have eq := g.1.2 a b z haz hbz
     exact h.1.2 x y b (eq ▸ hxa) hyb
   obtain ⟨C, hC, read⟩ := h.2
   obtain ⟨D, hD, next⟩ := g.2
-  refine ⟨l, ⟨⟨hl, inj⟩, C, hC, fun a f u ha hf hu hfu => ?_⟩, spec⟩
-  obtain ⟨v, hv, assign⟩ := smap_assign_exists_l I hZF h.1.1 hf
+  refine ⟨⟨hl, inj⟩, C, hC, fun a f u ha hf hu hfu => ?_⟩
+  obtain ⟨v, hv, assign⟩ := lift f hf
   have compose : Smap_assign_d I ω k v u := by
     intro i hi y z hiy hyz
     obtain ⟨x, hx, hix⟩ := hf.2.2 i hi
     obtain ⟨y', _, hxy⟩ := h.1.1.2.2 x hx
     have eq := hv.1.2 i y' y (assign i hi x y' hix hxy) hiy
-    exact hfu i hi x z hix ((spec x z).mpr ⟨hx, y, eq ▸ hxy, hyz⟩)
+    exact hfu i hi x z hix ((spec x z).mpr ⟨y, eq ▸ hxy, hyz⟩)
   exact (read a f v ha hf hv assign).trans (next a v u ((hD a).mpr ((hC a).mp ha)) hv hu compose)
+
+theorem smap_comp_l (hZF : M.Models ZF) {ω c d e X Y Z j k : M.Domain}
+    (h : Smap_d I ω c d X Y j) (g : Smap_d I ω d e Y Z k) : ∃ l, Smap_d I ω c e X Z l ∧
+      ∀ x z, M.PairMember I x z l ↔ M.mem x X ∧ ∃ y, M.PairMember I x y j ∧ M.PairMember I y z k := by
+  obtain ⟨l,hl,spec⟩ := ZF.exists_compositionFunction hZF I h.1.1 g.1.1
+  refine ⟨l,smap_comp_of_graph_l I h g hl (fun x z => (spec x z).trans ⟨And.right,?_⟩)
+    (fun _ hf => smap_assign_exists_l I hZF h.1.1 hf),spec⟩
+  rintro ⟨y,xy,yz⟩
+  exact ⟨h.1.1.input_mem_of_pairMember xy,y,xy,yz⟩
+
+/-- KP 的函数复合也给出完整初等复合。中间赋值是原赋值和第一根箭头的实际复合。 -/
+theorem smap_comp_kp_l (K : M.Models KP) {ω c d e X Y Z j k : M.Domain}
+    (h : Smap_d (kp_pair_l K) ω c d X Y j) (g : Smap_d (kp_pair_l K) ω d e Y Z k) :
+    ∃ l, Smap_d (kp_pair_l K) ω c e X Z l ∧
+      ∀ x z, Rd_entry_d x z l ↔ ∃ y, Rd_entry_d x y j ∧ Rd_entry_d y z k := by
+  have hj := fn0_of_function_l K h.1.1
+  have hk := fn0_of_function_l K g.1.1
+  obtain ⟨l,hl⟩ := cp0_exists_l K hj hk
+  have spec := fun x z => hl.entry_l (x := x) (z := z) hj hk
+  refine ⟨l,smap_comp_of_graph_l (kp_pair_l K) h g (fn0_function_l K hl.1) spec ?_,spec⟩
+  intro f hf
+  have ff := fn0_of_function_l K hf
+  obtain ⟨v,hv⟩ := cp0_exists_l K ff hj
+  exact ⟨v,fn0_function_l K hv.1,fun i _ x y ix xy => (hv.entry_l ff hj).mpr ⟨x,ix,xy⟩⟩
 
 /-- 交换三角形中，两个到共同目标的初等图决定中间函数的完整初等性。 -/
 theorem smap_factor_l (hZF : M.Models ZF) {ω c d e X Y Z f g j : M.Domain}

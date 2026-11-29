@@ -32,61 +32,60 @@ universe u
 variable {M : Structure.{u}}
 
 -- ω,e,j,k,h,m,l,n,U,D,s,qn,qm,r,δ,S,α,a,b,pending,z,U₁,U₂,B,ν,u。
-def td_recover_seed0_m : Formula 1 26 :=
-  let v : Fin 26 → Term 26 := Term.bound
-  set[26] ⟪⌜Formula.isEmpty⌝ₚ(⌜v 1⌝ₛ) ∧
-    ⌜Formula.isSuccessor⌝ₚ(⌜v 3⌝ₛ,⌜v 2⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜v 5⌝ₛ,⌜v 4⌝ₛ) ∧
-    ⌜Formula.isSuccessor⌝ₚ(⌜v 7⌝ₛ,⌜v 6⌝ₛ) ∧ ⌜v 5⌝ₛ ⊆ ⌜v 7⌝ₛ ∧
-    ⌜td_node_query_m⌝ₚ(⌜v 0⌝ₛ,⌜v 1⌝ₛ,⌜v 7⌝ₛ,⌜v 6⌝ₛ,⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 10⌝ₛ,⌜v 3⌝ₛ,⌜v 11⌝ₛ) ∧
-    ⌜tg_max_query_m⌝ₚ(⌜v 0⌝ₛ,⌜v 6⌝ₛ,⌜v 7⌝ₛ,⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 12⌝ₛ) ∧
-    ⌜(v_m kpair_convention_l)⌝ₚ(⌜v 16⌝ₛ,⌜v 23⌝ₛ) ∧ ⌜v 15⌝ₛ ∈ ⌜v 23⌝ₛ ∧ ⌜v 1⌝ₛ ∈ ⌜v 15⌝ₛ ∧
-    ⌜tg_graph_m⌝ₚ(⌜v 5⌝ₛ,⌜v 13⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜v 1⌝ₛ,⌜v 15⌝ₛ,⌜v 13⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜v 4⌝ₛ,⌜v 16⌝ₛ,⌜v 13⌝ₛ) ∧
-    ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(⌜v 17⌝ₛ,⌜v 2⌝ₛ,⌜v 21⌝ₛ) ∧
-    ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(⌜v 18⌝ₛ,⌜v 2⌝ₛ,⌜v 22⌝ₛ) ∧
-    ⌜td_alphabet_m⌝ₚ(⌜v 15⌝ₛ,⌜v 21⌝ₛ,⌜v 22⌝ₛ) ∧
-    (∀ x, x ∈ ⌜v 21⌝ₛ → ¬ x ∈ ⌜v 22⌝ₛ) ∧ ⌜v 20⌝ₛ ∈ ⌜v 21⌝ₛ ∧
-    ⌜kpair0_m⌝ₚ(⌜v 19⌝ₛ,⌜v 2⌝ₛ,⌜v 20⌝ₛ) ∧
-    (∀ p, (p ∈ ⌜v 17⌝ₛ ∨ p ∈ ⌜v 18⌝ₛ ∨ p = ⌜v 19⌝ₛ) ↔
-      ∃ i, i ∈ ⌜v 4⌝ₛ ∧ ¬ (i = ⌜v 1⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(i,p,⌜v 13⌝ₛ)) ∧
-    ⌜v 11⌝ₛ ∈ ⌜v 25⌝ₛ ∧ ⌜v 12⌝ₛ ∈ ⌜v 25⌝ₛ ∧
-    ⌜ts_at_m⌝ₚ(⌜v 0⌝ₛ,⌜v 14⌝ₛ,⌜v 5⌝ₛ,⌜v 13⌝ₛ,⌜v 7⌝ₛ,⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 25⌝ₛ,⌜v 24⌝ₛ)⟫
+section
+variable (h₀ : M.Models ZF)
+local notation "I₀" => kp_pair_l (ZF.modelsKP h₀)
 
-def td_recovered_m {d}
-    (ω e j k m l n U D s r δ S α a b z U₁ U₂ ν u A c H r' a' b' z' π : Term d) : Formula 1 d := set[d] ⟪
-  ⌜(v_m kpair_convention_l)⌝ₚ(⌜ν⌝ₛ,⌜A⌝ₛ) ∧
-  ⌜(smem_m (𝒞 := kpair_convention_l))⌝ₚ(⌜c⌝ₛ,⌜A⌝ₛ,⌜H⌝ₛ) ∧
-  ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ,⌜c⌝ₛ,⌜A⌝ₛ,⌜H⌝ₛ,⌜n⌝ₛ,⌜r'⌝ₛ,⌜δ⌝ₛ,⌜U⌝ₛ,⌜D⌝ₛ,⌜u⌝ₛ) ∧
-  ⌜(Formula.isBijectionFromTo kpair_convention_l)⌝ₚ(⌜π⌝ₛ,⌜n⌝ₛ,⌜n⌝ₛ) ∧
-  (∀ i v x, ⌜rd_entry0_m⌝ₚ(v,i,⌜π⌝ₛ) → i ∈ ⌜m⌝ₛ →
-    (⌜rd_entry0_m⌝ₚ(i,x,⌜r⌝ₛ) ↔ ⌜rd_entry0_m⌝ₚ(v,x,⌜r'⌝ₛ))) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜ν⌝ₛ,⌜α⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ,⌜S⌝ₛ,⌜r'⌝ₛ) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜l⌝ₛ,⌜α⌝ₛ,⌜r'⌝ₛ) ∧
-  (∀ p, (p ∈ ⌜a'⌝ₛ ∨ p ∈ ⌜b'⌝ₛ) ↔ ∃ i, i ∈ ⌜l⌝ₛ ∧ ¬ (i = ⌜e⌝ₛ) ∧
-    ⌜(Formula.orderedPairMem kpair_convention_l)⌝ₚ(i,p,⌜r'⌝ₛ)) ∧
-  ⌜tg_node_m⌝ₚ(⌜k⌝ₛ,⌜S⌝ₛ,⌜s⌝ₛ,⌜a'⌝ₛ,⌜b'⌝ₛ) ∧
-  ⌜td_groups_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,⌜l⌝ₛ,⌜r'⌝ₛ,⌜a'⌝ₛ,⌜b'⌝ₛ) ∧
-  ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(⌜a'⌝ₛ,⌜k⌝ₛ,⌜U₁⌝ₛ) ∧
-  ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(⌜b'⌝ₛ,⌜k⌝ₛ,⌜U₂⌝ₛ) ∧
-  ⌜a⌝ₛ ⊆ ⌜a'⌝ₛ ∧ ⌜b⌝ₛ ⊆ ⌜b'⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(⌜j⌝ₛ,⌜z⌝ₛ,⌜a'⌝ₛ) ∧
-  (∀ p, p ∈ ⌜a'⌝ₛ ↔ p ∈ ⌜a⌝ₛ ∨ ⌜kpair0_m⌝ₚ(p,⌜j⌝ₛ,⌜z⌝ₛ)) ∧
-  ⌜z'⌝ₛ ∈ ⌜U₂⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(⌜j⌝ₛ,⌜z'⌝ₛ,⌜b'⌝ₛ) ∧
-  (∀ p, p ∈ ⌜b'⌝ₛ ↔ p ∈ ⌜b⌝ₛ ∨ ⌜kpair0_m⌝ₚ(p,⌜j⌝ₛ,⌜z'⌝ₛ))⟫
-derive_free_closed td_recovered_m
+set_predicate Td_recover_seed0_fields_d / td_recover_seed0_fields_m (v:26) in M using h₀, h₀.1, (ZF.modelsKP h₀), I₀ :=
+  ⟪Formula.satisfies_isEmpty_iff(v[1]) ∧ Formula.satisfies_isSuccessor_iff(v[3] ,v[2]) ∧
+    Formula.satisfies_isSuccessor_iff(v[5] ,v[4]) ∧ Formula.satisfies_isSuccessor_iff(v[7] ,v[6]) ∧ v[5] ⊆ v[7] ∧
+    td_node_query_sat_l(v[0] ,v[1] ,v[7] ,v[6] ,v[8] ,v[9] ,v[10] ,v[3] ,v[11]) ∧
+    tg_max_query_sat_l(v[0] ,v[6] ,v[7] ,v[8] ,v[9] ,v[12]) ∧ v_sat_l(v[16] ,v[23]) ∧
+    v[15] ∈ v[23] ∧ v[1] ∈ v[15] ∧ tg_graph_sat_l(v[5] ,v[13]) ∧
+    esp_entry(v[1] ,v[15] ,v[13]) ∧ esp_entry(v[4] ,v[16] ,v[13]) ∧
+    Formula.satisfies_isFunctionFromTo_iff(v[17] ,v[2] ,v[21]) ∧ Formula.satisfies_isFunctionFromTo_iff(v[18] ,v[2] ,v[22]) ∧
+    Td_alphabet_d(v[15] ,v[21] ,v[22]) ∧ (∀ x, x ∈ v[21] → ¬ x ∈ v[22]) ∧
+    v[20] ∈ v[21] ∧ kpair0_sat_l(v[19] ,v[2] ,v[20]) ∧
+    (∀ p, (p ∈ v[17] ∨ p ∈ v[18] ∨ esp_eq(p,v[19])) ↔ ∃ i, i ∈ v[4] ∧ ¬ esp_eq(i,v[1]) ∧ esp_entry(i,p,v[13])) ∧
+    v[11] ∈ v[25] ∧ v[12] ∈ v[25] ∧ ts_at_sat_l(v[0] ,v[14] ,v[5] ,v[13] ,v[7] ,v[8] ,v[9] ,v[25] ,v[24])⟫
+
+end
+
+def td_recover_seed0_m : Formula 1 26 := td_recover_seed0_fields_m Term.bound
+
+variable (hKP : M.Models KP) in
+set_predicate Td_recovered_d / td_recovered_m (ω e j k m l n U D s r δ S α a b z U₁ U₂ ν u A c H r' a' b' z' π)
+    in M using hKP, hKP.1, (kp_pair_l hKP) :=
+  ⟪v_sat_l(ν,A) ∧ Smem_d(c,A,H) ∧ tt_realized_sat_l(ω,c,A,H,n,r',δ,U,D,u) ∧
+    Formula.satisfies_isBijectionFromTo_iff(π,n,n) ∧
+    (∀ i v x, esp_entry(v,i,π) → i ∈ m → (esp_entry(i,x,r) ↔ esp_entry(v,x,r'))) ∧
+    Formula.satisfies_isSuccessor_iff(ν,α) ∧ esp_entry(e,S,r') ∧ esp_entry(l,α,r') ∧
+    (∀ p, (p ∈ a' ∨ p ∈ b') ↔ ∃ i, i ∈ l ∧ ¬ esp_eq(i,e) ∧ esp_pair(i,p,r')) ∧
+    Tg_node_d(k,S,s,a',b') ∧ Td_groups_d(ω,e,l,r',a',b') ∧
+    Formula.satisfies_isFunctionFromTo_iff(a',k,U₁) ∧ Formula.satisfies_isFunctionFromTo_iff(b',k,U₂) ∧
+    a ⊆ a' ∧ b ⊆ b' ∧ esp_entry(j,z,a') ∧
+    (∀ p, p ∈ a' ↔ p ∈ a ∨ kpair0_sat_l(p,j,z)) ∧
+    z' ∈ U₂ ∧ esp_entry(j,z',b') ∧ (∀ p, p ∈ b' ↔ p ∈ b ∨ kpair0_sat_l(p,j,z'))⟫
 
 -- 八个实际见证依次为 A,c,H,r′,a′,b′,z′,π；原二十六项不变。
-def td_recover_result0_m : Formula 1 26 :=
-  let v : Fin 26 → Term 26 := Term.bound
-  set[26] ⟪∃ A c H r' a' b' z' π,
-    ⌜td_recovered_m⌝ₚ(⌜v 0⌝ₛ,⌜v 1⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 5⌝ₛ,⌜v 6⌝ₛ,⌜v 7⌝ₛ,
-      ⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 10⌝ₛ,⌜v 13⌝ₛ,⌜v 14⌝ₛ,⌜v 15⌝ₛ,⌜v 16⌝ₛ,
-      ⌜v 17⌝ₛ,⌜v 18⌝ₛ,⌜v 20⌝ₛ,⌜v 21⌝ₛ,⌜v 22⌝ₛ,⌜v 24⌝ₛ,⌜v 25⌝ₛ,A,c,H,r',a',b',z',π)⟫
+section
+variable (h₀ : M.Models KP)
+local notation "I₀" => kp_pair_l h₀
 
-theorem td_recover_seed0_closed_l : td_recover_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_recover_seed0_m,Definitional.Formula.FreeClosed]
+set_predicate Td_recover_result0_fields_d / td_recover_result0_fields_m (v:26) in M using h₀, h₀.1, I₀ :=
+  ⟪∃ A c H r' a' b' z' π,
+    Td_recovered_d(v[0] ,v[1] ,v[2] ,v[3] ,v[5] ,v[6] ,v[7] ,v[8] ,v[9] ,v[10] ,v[13] ,v[14] ,v[15] ,v[16] ,
+      v[17] ,v[18] ,v[20] ,v[21] ,v[22] ,v[24] ,v[25] ,A,c,H,r',a',b',z',π)⟫
 
-theorem td_recover_result0_closed_l : td_recover_result0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_recover_result0_m,Definitional.Formula.FreeClosed]
+end
+
+def td_recover_result0_m : Formula 1 26 := td_recover_result0_fields_m Term.bound
+
+theorem td_recover_seed0_closed_l : td_recover_seed0_m.FreeClosed :=
+  td_recover_seed0_fields_m_freeClosed _ (fun _ => rfl)
+
+theorem td_recover_result0_closed_l : td_recover_result0_m.FreeClosed :=
+  td_recover_result0_fields_m_freeClosed _ (fun _ => rfl)
 
 def td_recover_m : Formula 1 0 := Formula.forallClosure 26 (.imp td_recover_seed0_m td_recover_result0_m)
 
@@ -99,7 +98,7 @@ theorem td_recover_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (Formula.satisfies_forallClosure_iff ε _).mpr
   intro v
-  simp only [td_recover_seed0_m,td_recover_result0_m,td_recovered_m,Formula.satisfies_imp_iff,
+  simp only [td_recover_seed0_m, td_recover_seed0_fields_m,td_recover_result0_m, td_recover_result0_fields_m,td_recovered_m,Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff,Formula.satisfies_isEmpty_iff,Formula.satisfies_isSuccessor_iff,
     Formula.satisfies_subset_iff,td_node_query_sat_l I (ZF.modelsKP hZF),
     tg_max_query_sat_l I (ZF.modelsKP hZF),v_sat_l I hZF.1,Formula.satisfies_mem_iff,
@@ -127,20 +126,24 @@ universe u
 variable {M : Structure.{u}}
 
 -- ω,κ,τ,i,m,l,n,U,D,V,P,W,a,b,δ,w,u,v,g,h。
-def td_rigid_seed0_m : Formula 1 20 :=
-  let p : Fin 20 → Term 20 := Term.bound
-  set[20] ⟪⌜Formula.isOmega⌝ₚ(⌜p 0⌝ₛ) ∧ ⌜p 3⌝ₛ ∈ ⌜p 4⌝ₛ ∧
-    ⌜Formula.isSuccessor⌝ₚ(⌜p 6⌝ₛ,⌜p 5⌝ₛ) ∧
-    ⌜ee_domain_pack_m⌝ₚ(⌜p 0⌝ₛ,⌜p 2⌝ₛ,⌜p 5⌝ₛ,⌜p 9⌝ₛ,⌜p 8⌝ₛ,⌜p 18⌝ₛ,⌜p 19⌝ₛ) ∧
-    ⌜tg_height_query_m⌝ₚ(⌜p 0⌝ₛ,⌜p 3⌝ₛ,⌜p 4⌝ₛ,⌜p 7⌝ₛ,⌜p 10⌝ₛ,⌜p 12⌝ₛ) ∧
-    ⌜tg_max_query_m⌝ₚ(⌜p 0⌝ₛ,⌜p 5⌝ₛ,⌜p 6⌝ₛ,⌜p 9⌝ₛ,⌜p 11⌝ₛ,⌜p 13⌝ₛ) ∧
-    ⌜p 12⌝ₛ ∈ ⌜p 15⌝ₛ ∧ ⌜td_dcp_m⌝ₚ(⌜p 5⌝ₛ,⌜p 6⌝ₛ,⌜p 8⌝ₛ,⌜p 16⌝ₛ,⌜p 17⌝ₛ) ∧
-    ⌜p 18⌝ₛ ∈ ⌜p 17⌝ₛ ∧ ⌜p 19⌝ₛ ∈ ⌜p 17⌝ₛ ∧
-    ⌜tx_exceeds_m⌝ₚ(⌜p 0⌝ₛ,⌜p 14⌝ₛ,⌜p 1⌝ₛ,⌜p 4⌝ₛ,⌜p 7⌝ₛ,⌜p 10⌝ₛ,⌜p 15⌝ₛ,
-      ⌜p 2⌝ₛ,⌜p 6⌝ₛ,⌜p 9⌝ₛ,⌜p 11⌝ₛ,⌜p 16⌝ₛ)⟫
+section
+variable (h₀ : M.Models ZF)
+local notation "I₀" => kp_pair_l (ZF.modelsKP h₀)
 
-theorem td_rigid_seed0_closed_l : td_rigid_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_rigid_seed0_m,Definitional.Formula.FreeClosed]
+set_predicate Td_rigid_seed0_fields_d / td_rigid_seed0_fields_m (v:20) in M using h₀, h₀.1, (ZF.modelsKP h₀), I₀ :=
+  ⟪Formula.satisfies_isOmega_iff(v[0]) ∧ v[3] ∈ v[4] ∧
+    Formula.satisfies_isSuccessor_iff(v[6] ,v[5]) ∧ ee_domain_pack_sat_l(v[0] ,v[2] ,v[5] ,v[9] ,v[8] ,v[18] ,v[19]) ∧
+    tg_height_query_sat_l(v[0] ,v[3] ,v[4] ,v[7] ,v[10] ,v[12]) ∧
+    tg_max_query_sat_l(v[0] ,v[5] ,v[6] ,v[9] ,v[11] ,v[13]) ∧ v[12] ∈ v[15] ∧
+    Td_dcp_d(v[5] ,v[6] ,v[8] ,v[16] ,v[17]) ∧ v[18] ∈ v[17] ∧ v[19] ∈ v[17] ∧
+    tx_exceeds_sat_l(v[0] ,v[14] ,v[1] ,v[4] ,v[7] ,v[10] ,v[15] ,v[2] ,v[6] ,v[9] ,v[11] ,v[16])⟫
+
+end
+
+def td_rigid_seed0_m : Formula 1 20 := td_rigid_seed0_fields_m Term.bound
+
+theorem td_rigid_seed0_closed_l : td_rigid_seed0_m.FreeClosed :=
+  td_rigid_seed0_fields_m_freeClosed _ (fun _ => rfl)
 
 def td_rigid_m : Formula 1 0 := Formula.forallClosure 20
   (.imp td_rigid_seed0_m (.mem (.bound 13) (.bound 16)))
@@ -154,7 +157,7 @@ theorem td_rigid_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (Formula.satisfies_forallClosure_iff ε _).mpr
   intro p
-  simp only [td_rigid_seed0_m,Formula.satisfies_imp_iff,Formula.satisfies_conj_iff,
+  simp only [td_rigid_seed0_m, td_rigid_seed0_fields_m,Formula.satisfies_imp_iff,Formula.satisfies_conj_iff,
     Formula.satisfies_isOmega_iff,Formula.satisfies_mem_iff,Formula.satisfies_isSuccessor_iff,
     ee_domain_pack_sat_l hZF,tg_height_query_sat_l I (ZF.modelsKP hZF),
     tg_max_query_sat_l I (ZF.modelsKP hZF),td_dcp_sat_l I hZF.1,
@@ -438,15 +441,17 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def td_image_m {d} (ω κ δ q n m U E u τ D w b z pp pb ph : Term d) (σ : Fin 7 → Term d) : Formula 1 d := set[d] ⟪
-  ∃ X K R L F c d Y T j κ' U' E' u',
-    ⌜ti_image_m⌝ₚ(⌜ω⌝ₛ,⌜κ⌝ₛ,⌜δ⌝ₛ,⌜τ⌝ₛ,⌜U⌝ₛ,⌜E⌝ₛ,⌜u⌝ₛ,X,K,R,L,F,c,d,Y,T,j,κ',U',E',u') ∧
-    (∃ W, ⌜v_sigma_m⌝ₚ(L,W) ∧ ⌜D⌝ₛ ∈ W) ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ,⌜q⌝ₛ,U',E') ∧
-    ⌜fun ω q n m κ τ U E D u w b z pp pb ph s₀ s₁ s₂ s₃ s₄ s₅ s₆ =>
-      td_reply_m ω q n m κ τ U E D u w b z pp pb ph
-        (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-      (⌜ω⌝ₛ,⌜q⌝ₛ,⌜n⌝ₛ,⌜m⌝ₛ,κ',⌜τ⌝ₛ,U',E',⌜D⌝ₛ,u',⌜w⌝ₛ,⌜b⌝ₛ,⌜z⌝ₛ,⌜pp⌝ₛ,⌜pb⌝ₛ,⌜ph⌝ₛ,
-        ⌜σ 0⌝ₛ,⌜σ 1⌝ₛ,⌜σ 2⌝ₛ,⌜σ 3⌝ₛ,⌜σ 4⌝ₛ,⌜σ 5⌝ₛ,⌜σ 6⌝ₛ)⟫
+section
+variable (hKP : M.Models KP)
+
+set_predicate Td_image_native_d / td_image_m (ω κ δ q n m U E u τ D w b z pp pb ph σ:7) in M
+    using hKP, hKP.1, (kp_pair_l hKP) satisfies td_image_read_l :=
+  ⟪∃ X K R L F c d Y T j κ' U' E' u',
+    ti_image_sat_l(ω,κ,δ,τ,U,E,u,X,K,R,L,F,c,d,Y,T,j,κ',U',E',u') ∧
+    (∃ W, v_sigma_sat_l(L,W) ∧ D ∈ W) ∧ tt_pool_sat_l(ω,q,U',E') ∧
+    td_reply_sat_l(ω,q,n,m,κ',τ,U',E',D,u',w,b,z,pp,pb,ph,σ)⟫
+
+end
 
 @[simp] theorem td_image_closed_l {d} (ω κ δ q n m U E u τ D w b z pp pb ph : Term d) (σ : Fin 7 → Term d)
     (hω : ω.freeSupport = []) (hκ : κ.freeSupport = []) (hδ : δ.freeSupport = [])
@@ -457,7 +462,7 @@ def td_image_m {d} (ω κ δ q n m U E u τ D w b z pp pb ph : Term d) (σ : Fin
     (hB : pb.freeSupport = []) (hH : ph.freeSupport = []) (hσ : ∀ i, (σ i).freeSupport = []) :
     (td_image_m ω κ δ q n m U E u τ D w b z pp pb ph σ).FreeClosed := by
   simp -implicitDefEqProofs [td_image_m,Definitional.Formula.FreeClosed,hω,hκ,hδ,hq,hn,hm,hU,hE,hu,
-    hτ,hD,hw,hb,hz,hp,hB,hH,hσ,Fin.forall_fin_succ]
+    hτ,hD,hw,hb,hz,hp,hB,hH,hσ]
 
 variable (hKP : M.Models KP)
 local notation "I" => kp_pair_l hKP
@@ -486,16 +491,7 @@ theorem td_image_sat_l {d} (ρ : Env M d) (ω κ δ q n m U E u τ D w b z pp pb
       Rd_entry_d (E.eval ρ) E' j ∧ Rd_entry_d (u.eval ρ) u' j ∧ Tt_pool_d I (ω.eval ρ) (q.eval ρ) U' E' ∧
       Td_reply_d I (ω.eval ρ) (q.eval ρ) (n.eval ρ) (m.eval ρ) κ' (τ.eval ρ) U' E' (D.eval ρ) u'
         (w.eval ρ) (b.eval ρ) (z.eval ρ) (pp.eval ρ) (pb.eval ρ) (ph.eval ρ) (fun i => (σ i).eval ρ) := by
-  have eta (f : Fin 7 → M.Domain) :
-      Fin.cases (f 0) (Fin.cases (f 1) (Fin.cases (f 2) (Fin.cases (f 3)
-        (Fin.cases (f 4) (Fin.cases (f 5) (fun _ => f 6)))))) = f := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  simp only [td_image_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    ti_image_sat_l hKP,v_sigma_sat_l hKP,Formula.satisfies_mem_iff,tt_pool_sat_l I hKP,
-    td_reply_sat_l hKP,Definitional.Term.eval_weaken,Definitional.Term.eval_newest,
-    tt_eval_cases_l,eta (fun i => (σ i).eval ρ)]
+  rw [td_image_read_l hKP]
   constructor
   · rintro ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',core,queryRank,pool,reply⟩
     obtain ⟨rank,source,hL,hk,ht,loc,card,strong,mx,my,ultra,critical,bound,limit,hU,hE,hu⟩ := core
@@ -523,70 +519,77 @@ variable {M : Structure.{u}}
 
 -- 0–31：ω,e,δ,S,ν,κ,k,d,q,n,α,A,c,R,r,B,U,E,P,u,v,b₀,a₀,z₀,χ,s,a,b,U₁,U₂,z,A₀。
 -- 32–35 是原弹性四查询，36–42 是同一 subtype 程序的七个槽。
-def td_seed_m {d} (p : Fin 43 → Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOmega⌝ₚ(⌜p 0⌝ₛ) ∧ ⌜Formula.isEmpty⌝ₚ(⌜p 1⌝ₛ) ∧
-  ⌜woodin_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p 2⌝ₛ) ∧
-  ⌜tg_low_m⌝ₚ(⌜p 0⌝ₛ,⌜p 1⌝ₛ,⌜p 2⌝ₛ,⌜p 3⌝ₛ,⌜p 4⌝ₛ) ∧ ⌜p 5⌝ₛ ∈ ⌜p 2⌝ₛ ∧
-  ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(⌜p 7⌝ₛ,⌜p 6⌝ₛ,⌜p 6⌝ₛ) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜p 8⌝ₛ,⌜p 7⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜p 9⌝ₛ,⌜p 8⌝ₛ) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜p 10⌝ₛ,⌜p 4⌝ₛ) ∧ ⌜v_m kpair_convention_l⌝ₚ(⌜p 10⌝ₛ,⌜p 11⌝ₛ) ∧
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p 12⌝ₛ,⌜p 11⌝ₛ,⌜p 13⌝ₛ) ∧
-  ⌜tt_realized_m⌝ₚ(⌜p 0⌝ₛ,⌜p 12⌝ₛ,⌜p 11⌝ₛ,⌜p 13⌝ₛ,⌜p 9⌝ₛ,⌜p 14⌝ₛ,⌜p 2⌝ₛ,⌜p 16⌝ₛ,⌜p 18⌝ₛ,⌜p 19⌝ₛ) ∧
-  ⌜ee_language_m⌝ₚ(⌜p 0⌝ₛ,⌜p 5⌝ₛ,⌜p 8⌝ₛ,⌜p 15⌝ₛ,⌜p 16⌝ₛ,⌜p 17⌝ₛ,⌜p 32⌝ₛ,⌜p 33⌝ₛ,⌜p 34⌝ₛ,⌜p 35⌝ₛ) ∧
-  ⌜td_dcp_m⌝ₚ(⌜p 8⌝ₛ,⌜p 9⌝ₛ,⌜p 17⌝ₛ,⌜p 19⌝ₛ,⌜p 20⌝ₛ) ∧
-  ⌜ee_elastic_m⌝ₚ(⌜p 32⌝ₛ,⌜p 33⌝ₛ,⌜p 34⌝ₛ,⌜p 35⌝ₛ,⌜p 20⌝ₛ) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜p 1⌝ₛ,⌜p 3⌝ₛ,⌜p 14⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜p 8⌝ₛ,⌜p 4⌝ₛ,⌜p 14⌝ₛ) ∧
-  ⌜td_groups_m⌝ₚ(⌜p 0⌝ₛ,⌜p 1⌝ₛ,⌜p 8⌝ₛ,⌜p 14⌝ₛ,⌜p 26⌝ₛ,⌜p 27⌝ₛ) ∧
-  ⌜tg_node_m⌝ₚ(⌜p 6⌝ₛ,⌜p 3⌝ₛ,⌜p 25⌝ₛ,⌜p 26⌝ₛ,⌜p 27⌝ₛ) ∧
-  ⌜td_tree_m⌝ₚ(⌜p 0⌝ₛ,⌜p 31⌝ₛ,⌜p 3⌝ₛ) ∧ ⌜p 31⌝ₛ ∈ ⌜p 16⌝ₛ ∧
-  ⌜td_alphabet_m⌝ₚ(⌜p 3⌝ₛ,⌜p 28⌝ₛ,⌜p 29⌝ₛ) ∧ ⌜p 30⌝ₛ ∈ ⌜p 28⌝ₛ ∧
-  ⌜fun ω q b a z s₀ s₁ s₂ s₃ s₄ s₅ s₆ => ts_program_m ω q b a z
-    (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-    (⌜p 0⌝ₛ,⌜p 8⌝ₛ,⌜p 21⌝ₛ,⌜p 22⌝ₛ,⌜p 23⌝ₛ,⌜p 36⌝ₛ,⌜p 37⌝ₛ,⌜p 38⌝ₛ,⌜p 39⌝ₛ,⌜p 40⌝ₛ,⌜p 41⌝ₛ,⌜p 42⌝ₛ) ∧
-  ⌜p 24⌝ₛ ∈ ⌜p 2⌝ₛ ∧ ⌜td_separated_m⌝ₚ(⌜p 3⌝ₛ)⟫
+section
+variable (hZFC : M.Models ZFC)
+local notation "hZF" => ZFC.models_zf_l hZFC
+local notation "hKP" => ZF.modelsKP hZF
+local notation "I" => kp_pair_l hKP
+
+set_predicate Td_seed_native_d / td_seed_m (p:43) in M using hZFC, hZF, hKP, hZF.1, I :=
+  ⟪Formula.satisfies_isOmega_iff(p[0]) ∧ Formula.satisfies_isEmpty_iff(p[1]) ∧
+    woodin_sat_l(p[2]) ∧ tg_low_sat_l(p[0] ,p[1] ,p[2] ,p[3] ,p[4]) ∧ p[5] ∈ p[2] ∧
+    Formula.satisfies_isOrdinalAddition_iff(p[7] ,p[6] ,p[6]) ∧
+    Formula.satisfies_isSuccessor_iff(p[8] ,p[7]) ∧ Formula.satisfies_isSuccessor_iff(p[9] ,p[8]) ∧
+    Formula.satisfies_isSuccessor_iff(p[10] ,p[4]) ∧ v_sat_l(p[10] ,p[11]) ∧
+    Smem_d(p[12] ,p[11] ,p[13]) ∧
+    tt_realized_sat_l(p[0] ,p[12] ,p[11] ,p[13] ,p[9] ,p[14] ,p[2] ,p[16] ,p[18] ,p[19]) ∧
+    ee_language_sat_l(p[0] ,p[5] ,p[8] ,p[15] ,p[16] ,p[17] ,p[32] ,p[33] ,p[34] ,p[35]) ∧
+    Td_dcp_d(p[8] ,p[9] ,p[17] ,p[19] ,p[20]) ∧ ee_elastic_sat_l(p[32] ,p[33] ,p[34] ,p[35] ,p[20]) ∧
+    esp_entry(p[1] ,p[3] ,p[14]) ∧ esp_entry(p[8] ,p[4] ,p[14]) ∧
+    Td_groups_d(p[0] ,p[1] ,p[8] ,p[14] ,p[26] ,p[27]) ∧ Tg_node_d(p[6] ,p[3] ,p[25] ,p[26] ,p[27]) ∧
+    td_tree_sat_l(p[0] ,p[31] ,p[3]) ∧ p[31] ∈ p[16] ∧ Td_alphabet_d(p[3] ,p[28] ,p[29]) ∧ p[30] ∈ p[28] ∧
+    ts_program_sat_l(p[0] ,p[8] ,p[21] ,p[22] ,p[23] ,selectₛ(p, Fin.natAdd 36)) ∧ p[24] ∈ p[2] ∧ Td_separated_d(p[3])⟫
 
 -- 新坐标依次为 τ,C,V,D,w,η,Z,c′,H,m,r′,pending、四弹性查询、pp,pb,ph。
-def td_round_m {d} (p : Fin 43 → Term d) (v : Fin 19 → Term d) : Formula 1 d := set[d] ⟪
-  ⌜p 24⌝ₛ ∈ ⌜v 0⌝ₛ ∧ ⌜p 5⌝ₛ ∈ ⌜v 0⌝ₛ ∧ ⌜v 0⌝ₛ ∈ ⌜p 2⌝ₛ ∧
-  (∃ ξ ζ, ⌜Formula.isSuccessor⌝ₚ(ξ,⌜p 4⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(ζ,ξ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜v 5⌝ₛ,ζ)) ∧
-  ⌜v_sigma_m⌝ₚ(⌜v 5⌝ₛ,⌜v 6⌝ₛ) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 7⌝ₛ,⌜v 6⌝ₛ,⌜v 8⌝ₛ) ∧
-  ⌜ee_language_m⌝ₚ(⌜p 0⌝ₛ,⌜v 0⌝ₛ,⌜v 9⌝ₛ,⌜v 1⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 12⌝ₛ,⌜v 13⌝ₛ,⌜v 14⌝ₛ,⌜v 15⌝ₛ) ∧
-  ⌜tt_realized_m⌝ₚ(⌜p 0⌝ₛ,⌜v 7⌝ₛ,⌜v 6⌝ₛ,⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 10⌝ₛ,⌜p 2⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 4⌝ₛ) ∧
-  ⌜ee_elastic_m⌝ₚ(⌜v 12⌝ₛ,⌜v 13⌝ₛ,⌜v 14⌝ₛ,⌜v 15⌝ₛ,⌜v 4⌝ₛ) ∧
-  ⌜kpair0_m⌝ₚ(⌜v 11⌝ₛ,⌜p 6⌝ₛ,⌜p 30⌝ₛ) ∧
-  ⌜td_record_m⌝ₚ(⌜p 0⌝ₛ,⌜p 1⌝ₛ,⌜p 6⌝ₛ,⌜v 6⌝ₛ,⌜p 3⌝ₛ,⌜p 26⌝ₛ,⌜p 27⌝ₛ,⌜v 11⌝ₛ,⌜p 4⌝ₛ,
-    ⌜p 7⌝ₛ,⌜p 8⌝ₛ,⌜p 9⌝ₛ,⌜v 9⌝ₛ,⌜v 10⌝ₛ) ∧
-  (∀ i ∈ ⌜p 8⌝ₛ, ∀ x, ⌜rd_entry0_m⌝ₚ(i,x,⌜v 10⌝ₛ) ↔ ⌜rd_entry0_m⌝ₚ(i,x,⌜p 14⌝ₛ)) ∧
-  ⌜p 31⌝ₛ ∈ ⌜v 2⌝ₛ ∧ ⌜tg_query_request_m⌝ₚ(⌜p 0⌝ₛ,⌜v 0⌝ₛ,⌜p 6⌝ₛ,⌜p 1⌝ₛ,⌜p 31⌝ₛ) ∧
-  ⌜td_pending_query_m⌝ₚ(⌜p 0⌝ₛ,⌜p 31⌝ₛ,⌜p 1⌝ₛ,⌜v 9⌝ₛ,⌜p 8⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜p 6⌝ₛ,⌜v 16⌝ₛ) ∧
-  ⌜tg_bound_query_m⌝ₚ(⌜p 0⌝ₛ,⌜p 1⌝ₛ,⌜p 9⌝ₛ,⌜v 9⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 17⌝ₛ) ∧
-  ⌜tg_height_query_m⌝ₚ(⌜p 0⌝ₛ,⌜p 9⌝ₛ,⌜v 9⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 18⌝ₛ) ∧
-  ⌜v 16⌝ₛ ∈ ⌜v 4⌝ₛ ∧ ⌜v 17⌝ₛ ∈ ⌜v 4⌝ₛ ∧ ⌜v 18⌝ₛ ∈ ⌜v 4⌝ₛ ∧
-  ⌜p 21⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 23⌝ₛ ∈ ⌜p 0⌝ₛ ∧
-  ⌜p 36⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 37⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 38⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 39⌝ₛ ∈ ⌜p 0⌝ₛ ∧
-  ⌜p 40⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 41⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 42⌝ₛ ∈ ⌜p 0⌝ₛ ∧
-  ⌜fun ω κ δ q n m U E u τ D w b z pp pb ph s₀ s₁ s₂ s₃ s₄ s₅ s₆ =>
-    td_image_m ω κ δ q n m U E u τ D w b z pp pb ph
-      (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-    (⌜p 0⌝ₛ,⌜p 5⌝ₛ,⌜p 2⌝ₛ,⌜p 8⌝ₛ,⌜p 9⌝ₛ,⌜v 9⌝ₛ,⌜p 16⌝ₛ,⌜p 17⌝ₛ,⌜p 19⌝ₛ,
-      ⌜v 0⌝ₛ,⌜v 3⌝ₛ,⌜v 4⌝ₛ,⌜p 21⌝ₛ,⌜p 23⌝ₛ,⌜v 16⌝ₛ,⌜v 17⌝ₛ,⌜v 18⌝ₛ,
-      ⌜p 36⌝ₛ,⌜p 37⌝ₛ,⌜p 38⌝ₛ,⌜p 39⌝ₛ,⌜p 40⌝ₛ,⌜p 41⌝ₛ,⌜p 42⌝ₛ)⟫
+set_predicate Td_round_native_d / td_round_m (p:43 v:19) in M using hZFC, hZF, hKP, hZF.1, I :=
+  ⟪p[24] ∈ v[0] ∧ p[5] ∈ v[0] ∧ v[0] ∈ p[2] ∧
+    (∃ ξ ζ, Formula.satisfies_isSuccessor_iff(ξ,p[4]) ∧ Formula.satisfies_isSuccessor_iff(ζ,ξ) ∧
+      Formula.satisfies_isSuccessor_iff(v[5] ,ζ)) ∧
+    v_sigma_sat_l(v[5] ,v[6]) ∧ Smem_d(v[7] ,v[6] ,v[8]) ∧
+    ee_language_sat_l(p[0] ,v[0] ,v[9] ,v[1] ,v[2] ,v[3] ,v[12] ,v[13] ,v[14] ,v[15]) ∧
+    tt_realized_sat_l(p[0] ,v[7] ,v[6] ,v[8] ,v[9] ,v[10] ,p[2] ,v[2] ,v[3] ,v[4]) ∧
+    ee_elastic_sat_l(v[12] ,v[13] ,v[14] ,v[15] ,v[4]) ∧ kpair0_sat_l(v[11] ,p[6] ,p[30]) ∧
+    td_record_sat_l(p[0] ,p[1] ,p[6] ,v[6] ,p[3] ,p[26] ,p[27] ,v[11] ,p[4] ,p[7] ,p[8] ,p[9] ,v[9] ,v[10]) ∧
+    (∀ i ∈ p[8] , ∀ x, esp_entry(i,x,v[10]) ↔ esp_entry(i,x,p[14])) ∧
+    p[31] ∈ v[2] ∧ tg_query_request_sat_l(p[0] ,v[0] ,p[6] ,p[1] ,p[31]) ∧
+    td_pending_query_sat_l(p[0] ,p[31] ,p[1] ,v[9] ,p[8] ,v[2] ,v[3] ,p[6] ,v[16]) ∧
+    tg_bound_query_sat_l(p[0] ,p[1] ,p[9] ,v[9] ,v[2] ,v[3] ,v[17]) ∧
+    tg_height_query_sat_l(p[0] ,p[9] ,v[9] ,v[2] ,v[3] ,v[18]) ∧
+    v[16] ∈ v[4] ∧ v[17] ∈ v[4] ∧ v[18] ∈ v[4] ∧ p[21] ∈ p[0] ∧ p[23] ∈ p[0] ∧
+    p[36] ∈ p[0] ∧ p[37] ∈ p[0] ∧ p[38] ∈ p[0] ∧ p[39] ∈ p[0] ∧
+    p[40] ∈ p[0] ∧ p[41] ∈ p[0] ∧ p[42] ∈ p[0] ∧
+    td_image_sat_l(p[0] ,p[5] ,p[2] ,p[8] ,p[9] ,v[9] ,p[16] ,p[17] ,p[19] ,v[0] ,v[3] ,v[4] ,
+      p[21] ,p[23] ,v[16] ,v[17] ,v[18] ,selectₛ(p, Fin.natAdd 36))⟫
+
+end
 
 def td_seed0_m : Formula 1 43 := td_seed_m Term.bound
 def td_witness0_m : Formula 1 62 := td_round_m
   (fun i => .bound ⟨19+i.val,by omega⟩) (fun i => .bound ⟨i.val,by omega⟩)
 def td_successor0_m : Formula 1 43 := rt_exists_m 19 td_witness0_m
-def td_round0_m : Formula 1 62 := .conj
-  (td_seed0_m.rename (fun i => ⟨19+i.val,by omega⟩)) td_witness0_m
-
 theorem td_seed0_closed_l : td_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_seed0_m,td_seed_m,Definitional.Formula.FreeClosed,Fin.forall_fin_succ]
+  simp -implicitDefEqProofs [td_seed0_m,td_seed_m,Definitional.Formula.FreeClosed]
 theorem td_witness0_closed_l : td_witness0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_witness0_m,td_round_m,Definitional.Formula.FreeClosed,Fin.forall_fin_succ]
+  simp -implicitDefEqProofs [td_witness0_m,td_round_m,Definitional.Formula.FreeClosed]
 theorem td_successor0_closed_l : td_successor0_m.FreeClosed :=
   (rt_exists_closed_l (d := 43) (n := 19) td_witness0_m).mpr td_witness0_closed_l
-theorem td_round0_closed_l : td_round0_m.FreeClosed :=
-  ⟨(Definitional.Formula.freeClosed_rename _ _).mpr td_seed0_closed_l,td_witness0_closed_l⟩
+attribute [local simp] td_seed0_closed_l td_witness0_closed_l
+
+set_predicate Td_round_record_fields_d / td_round_record_fields_m (v:62) in M
+    using td_seed0_closed_l, td_witness0_closed_l :=
+  ⟪Formula.satisfies_bind_closed_l[⟨td_seed0_m,td_seed0_closed_l⟩] (v[19] ,selectₛ(v, Fin.natAdd 19)) ∧
+    Formula.satisfies_bind_closed_l[⟨td_witness0_m,td_witness0_closed_l⟩] (v[19] ,v)⟫
+
+def td_round0_m : Formula 1 62 := td_round_record_fields_m Term.bound
+
+/-- 十九个新见证保留整行，原输入沿已有坐标读取。 -/
+theorem td_round0_sat_l {M : Structure} (ρ : Env M 62) :
+    Formula.satisfies ρ td_round0_m ↔
+      Formula.satisfies (ρ.reindex (Fin.natAdd 19)) td_seed0_m ∧ Formula.satisfies ρ td_witness0_m :=
+  and_congr (Formula.satisfies_bind ..) (Formula.satisfies_bind ..)
+
+@[simp] theorem td_round0_closed_l : td_round0_m.FreeClosed :=
+  td_round_record_fields_m_freeClosed _ (fun _ => rfl)
 
 def td_renewal_m : Formula 1 0 := Formula.forallClosure 43 (.imp td_seed0_m td_successor0_m)
 theorem td_renewal_closed_l : td_renewal_m.FreeClosed :=
@@ -617,8 +620,7 @@ theorem td_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     Formula.satisfies_isOrdinalAddition_iff I hZF.1,Formula.satisfies_isSuccessor_iff,
     v_sat_l I hZF.1,smem_sat_l I,tt_realized_sat_l I (ZF.modelsKP hZF),ee_language_sat_l hZFC,
     td_dcp_sat_l I hZF.1,ee_elastic_sat_l,rd_entry0_sat_l hZF.1,td_groups_sat_l I hZF.1,
-    tg_node_sat_l I hZF.1,td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,ts_program_sat_l hZF,
-    tt_eval_cases_l] at seed
+    tg_node_sat_l I hZF.1,td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,ts_program_sat_l hZF] at seed
   obtain ⟨hw,empty,hd,low,hκδ,add,sq,sn,height,rank,model,type,language,drop,elastic,root,last,
     groups,node,tree,hA,alphabet,chosen,prog,hχ,_⟩ := seed
   obtain ⟨τ,C,V,D,w,η,Z,c',H,m,r',pending,queries,pp,pb,ph,X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',
@@ -646,11 +648,16 @@ theorem td_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,rd_entry0_sat_l hZF.1,
     tg_query_request_sat_l hZF,td_pending_query_sat_l I (ZF.modelsKP hZF),tg_bound_query_sat_l I (ZF.modelsKP hZF),
     tg_height_query_sat_l I (ZF.modelsKP hZF),td_image_sat_l (ZF.modelsKP hZF),
-    Definitional.Term.eval_weaken,tt_eval_cases_l]
-  exact ⟨hχτ,hκτ,hτδ,level,hZ,lower,target,full,el,cp,record,(fun i hi x => kept i x hi),hAV,request,pq,bq,hq,
+    Definitional.Term.eval_weaken]
+  refine ⟨hχτ,hκτ,hτδ,level,hZ,lower,target,full,el,cp,record,(fun i hi x => kept i x hi),hAV,request,pq,bq,hq,
     hp,hb,hh,prog.length,prog.natural,slots 0,slots 1,slots 2,slots 3,slots 4,slots 5,slots 6,
     X,K,T,L,F,c₀,d₁,Y,T',j,κ',U',E',u',hX,source,hLδ,hκL,hτL,⟨W,rankW,hDW⟩,
-    loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,reply⟩
+    loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,?_⟩
+  refine Eq.mp ?_ reply
+  congr 1
+  funext i
+  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+    (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -664,17 +671,23 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def td_reply_compare0_m : Formula 1 62 :=
-  let p : Fin 43 → Term 62 := fun i => .bound ⟨19+i.val,by omega⟩
-  let v : Fin 19 → Term 62 := fun i => .bound ⟨i.val,by omega⟩
-  set[62] ⟪∀ pp pb ph,
-    ⌜td_pending_query_m⌝ₚ(⌜p 0⌝ₛ,⌜p 31⌝ₛ,⌜p 1⌝ₛ,⌜v 9⌝ₛ,⌜p 8⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜p 6⌝ₛ,pp) →
-    ⌜tg_bound_query_m⌝ₚ(⌜p 0⌝ₛ,⌜p 1⌝ₛ,⌜p 9⌝ₛ,⌜v 9⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,pb) →
-    ⌜tg_height_query_m⌝ₚ(⌜p 0⌝ₛ,⌜p 9⌝ₛ,⌜v 9⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,ph) →
-    pp ∈ ⌜v 4⌝ₛ ∧ pb ∈ ⌜v 4⌝ₛ ∧ ph ∈ ⌜v 4⌝ₛ⟫
+section
+variable (h₀ : M.Models KP)
+local notation "I₀" => kp_pair_l h₀
 
-theorem td_reply_compare0_closed_l : td_reply_compare0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_reply_compare0_m,Definitional.Formula.FreeClosed]
+set_predicate Td_reply_compare0_fields_d / td_reply_compare0_fields_m (v:62) in M using h₀, h₀.1, I₀ :=
+  ⟪∀ pp pb ph,
+    td_pending_query_sat_l(v[19] ,v[50] ,v[20] ,v[9] ,v[27] ,v[2] ,v[3] ,v[25] ,pp) →
+    tg_bound_query_sat_l(v[19] ,v[20] ,v[28] ,v[9] ,v[2] ,v[3] ,pb) →
+    tg_height_query_sat_l(v[19] ,v[28] ,v[9] ,v[2] ,v[3] ,ph) →
+    pp ∈ v[4] ∧ pb ∈ v[4] ∧ ph ∈ v[4]⟫
+
+end
+
+def td_reply_compare0_m : Formula 1 62 := td_reply_compare0_fields_m Term.bound
+
+theorem td_reply_compare0_closed_l : td_reply_compare0_m.FreeClosed :=
+  td_reply_compare0_fields_m_freeClosed _ (fun _ => rfl)
 
 def td_reply_compare_m : Formula 1 0 := Formula.forallClosure 62 (.imp td_round0_m td_reply_compare0_m)
 theorem td_reply_compare_closed_l : td_reply_compare_m.FreeClosed :=
@@ -687,13 +700,13 @@ theorem td_reply_compare_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain
   intro p
   apply (Formula.satisfies_imp_iff ..).mpr
   intro round
-  have data := (Formula.satisfies_conj_iff ..).mp round |>.2
+  have data := (td_round0_sat_l _).mp round |>.2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
     v_sigma_sat_l (ZF.modelsKP hZF),smem_sat_l I,tt_realized_sat_l I (ZF.modelsKP hZF),
     td_record_sat_l I hZF.1,tg_query_request_sat_l hZF,td_pending_query_sat_l I (ZF.modelsKP hZF),
     tg_bound_query_sat_l I (ZF.modelsKP hZF),tg_height_query_sat_l I (ZF.modelsKP hZF)] at data
   obtain ⟨_,_,_,_,rank,model,_,real,_,_,record,_,_,_,pq₀,bq₀,hq₀,hp,hb,hh,_⟩ := data
-  simp only [td_reply_compare0_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+  simp only [td_reply_compare0_m, td_reply_compare0_fields_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,td_pending_query_sat_l I (ZF.modelsKP hZF),
     tg_bound_query_sat_l I (ZF.modelsKP hZF),tg_height_query_sat_l I (ZF.modelsKP hZF),
     Definitional.Term.eval_weaken]
@@ -717,27 +730,36 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def td_kernel_m : Formula 1 0 := .conj td_renewal_m
-  (.conj tc_transfer_m (.conj ee_rebuild_m (.conj tc_realize_m
-    (.conj td_rigid_m (.conj td_recover_m (.conj td_reply_compare_m eo_kernel_m))))))
+attribute [local simp] td_renewal_closed_l tc_transfer_closed_l ee_rebuild_closed_l tc_realize_closed_l
+  td_rigid_closed_l td_recover_closed_l td_reply_compare_closed_l eo_kernel_closed_l
 
-theorem td_kernel_closed_l : td_kernel_m.FreeClosed :=
-  ⟨td_renewal_closed_l,tc_transfer_closed_l,ee_rebuild_closed_l,tc_realize_closed_l,
-    td_rigid_closed_l,td_recover_closed_l,td_reply_compare_closed_l,eo_kernel_closed_l⟩
+set_predicate Td_kernel_native_d / td_kernel_m () bound in M :=
+  ⟪Formula.satisfies_sentence_l[⟨td_renewal_m,td_renewal_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨tc_transfer_m,tc_transfer_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨ee_rebuild_m,ee_rebuild_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨tc_realize_m,tc_realize_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨td_rigid_m,td_rigid_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨td_recover_m,td_recover_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨td_reply_compare_m,td_reply_compare_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨eo_kernel_m,eo_kernel_closed_l⟩] ()⟫
+
+theorem td_kernel_closed_l : td_kernel_m.FreeClosed := td_kernel_m_freeClosed
 
 def Td_kernel_d (N : Structure.{u}) : Prop := ∀ ρ : Env N 0, Formula.satisfies ρ td_kernel_m
 
 theorem td_kernel_true_l (hZFC : M.Models ZFC) (z : M.Domain) :
     Formula.satisfies (⟨Fin.elim0,fun _ => z⟩ : Env M 0) td_kernel_m := by
-  simp only [td_kernel_m,Formula.satisfies_conj_iff]
+  simp only [td_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename]
   exact ⟨td_renewal_true_l hZFC (fun _ => z),tc_transfer_true_l hZFC (fun _ => z),
     ee_rebuild_true_l hZFC (fun _ => z),tc_realize_true_l (ZFC.models_zf_l hZFC) (fun _ => z),
     td_rigid_true_l (ZFC.models_zf_l hZFC) (fun _ => z),td_recover_true_l (ZFC.models_zf_l hZFC) (fun _ => z),
     td_reply_compare_true_l (ZFC.models_zf_l hZFC) (fun _ => z),eo_kernel_true_l hZFC (fun _ => z)⟩
 
-def td_context_m : Formula 1 1 := lr_rel_m td_kernel_m .newest (fun i => .bound i.succ)
-theorem td_context_closed_l : td_context_m.FreeClosed :=
-  lr_rel_closed_l _ td_kernel_closed_l _ _ rfl (fun i => Fin.elim0 i)
+set_predicate Td_context_check_d / td_context_m (v:assign[1]) bound in M using td_kernel_closed_l :=
+  ⟪lr_rel_anchor_sat_l[⟨td_kernel_m,td_kernel_closed_l⟩] (v[0] ,selectₛ(v, fun i : Fin 0 => i.succ))⟫
+
+theorem td_context_closed_l : td_context_m.FreeClosed := td_context_m_freeClosed
+
 theorem td_context_delta_l : td_context_m.IsDelta0 := lr_rel_delta_l ..
 
 structure Td_context_d (I : kpair_convention_l.Interpretation M) (ω X R η C : M.Domain) : Prop where
@@ -847,15 +869,15 @@ theorem Td_kernel_d.renew_l (kernel : Td_kernel_d M) (ρ : Env M 43)
     (seed : Formula.satisfies ρ td_seed0_m) :
     ∃ η : Env M 62, (∀ i : Fin 43, η.bound ⟨19+i.val,by omega⟩ = ρ.bound i) ∧
       Formula.satisfies η td_round0_m := by
-  have valid := (Formula.satisfies_conj_iff ..).mp (kernel ⟨Fin.elim0,ρ.free⟩) |>.1
+  let ε : Env M 0 := ⟨Fin.elim0, ρ.free⟩
+  have valid := ((td_kernel_sat_l ε).mp (kernel ε)).1 ε
   have result := (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp td_seed0_m td_successor0_m)).mp valid ρ.bound) seed
   obtain ⟨v,truth⟩ := (rt_exists_sat_l (n := 19) ρ td_witness0_m).mp result
   let η := rt_push_d ρ 19 v
   refine ⟨η,rt_push_old_l ρ v,?_⟩
-  apply (Formula.satisfies_conj_iff ..).mpr
+  apply (td_round0_sat_l η).mpr
   refine ⟨?_,truth⟩
-  apply (Formula.satisfies_rename ..).mpr
   exact (Formula.closed_env_l td_seed0_m td_seed0_closed_l
     (ρ := ρ) (η := η.reindex (fun i => ⟨19+i.val,by omega⟩))
     (funext fun i => (rt_push_old_l ρ v i).symm)).mp seed
@@ -891,8 +913,7 @@ theorem td_round_native_l (hKP : M.Models KP) (ρ : Env M 62) (valid : Formula.s
         (ρ.bound 0) (ρ.bound 3) (ρ.bound 4) (ρ.bound 40) (ρ.bound 42)
         (ρ.bound 16) (ρ.bound 17) (ρ.bound 18) (fun i => ρ.bound ⟨55+i.val,by omega⟩)
         L W X K R F c d Y T j κ' U' E' u' := by
-  obtain ⟨seed,answer⟩ := (Formula.satisfies_conj_iff ..).mp valid
-  have seed := (Formula.satisfies_rename ..).mp seed
+  obtain ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   have omega := (Formula.satisfies_isOmega_iff ..).mp seed.1
   have woodin := (woodin_sat_l (kp_pair_l hKP) hKP.1 ..).mp seed.2.2.1
@@ -903,14 +924,12 @@ theorem td_round_native_l (hKP : M.Models KP) (ρ : Env M 62) (valid : Formula.s
   have limit := (Formula.satisfies_isLimitOrdinal_iff ..).mp language.2.1
   obtain ⟨X,K,R,L,F,c,d,Y,T,j,κ',U',E',u',rank,source,hL,hκ,hτ,⟨W,rankW,hDW⟩,rest⟩ :=
     (td_image_sat_l hKP ..).mp image
-  have slots : (fun i : Fin 7 => Fin.cases (ρ.bound 55) (Fin.cases (ρ.bound 56)
-      (Fin.cases (ρ.bound 57) (Fin.cases (ρ.bound 58) (Fin.cases (ρ.bound 59)
-        (Fin.cases (ρ.bound 60) (fun _ => ρ.bound 61)))))) i) =
+  have slots : (fun i : Fin 7 => ρ.bound ⟨19 + (Fin.natAdd 36 i).val, by omega⟩) =
       (fun i => ρ.bound ⟨55+i.val,by omega⟩) := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  simp only [tt_eval_cases_l,Term.eval_bound] at rest
+  simp only [Term.eval_bound] at rest
   refine ⟨omega,regular.isLimitOrdinal,limit,growth,above,L,W,X,K,R,F,c,d,Y,T,j,κ',U',E',u',
     rank,source,hL,hκ,hτ,rankW,hDW,?_⟩
   rw [← slots]
@@ -925,8 +944,7 @@ theorem td_round_native_scope_l (hZF : M.Models ZF) {α B : M.Domain}
       M.mem (ρ.bound 40) (ρ.bound 19) ∧ M.mem (ρ.bound 42) (ρ.bound 19) ∧
       ∀ i : Fin 7, M.mem (ρ.bound ⟨55+i.val,by omega⟩) (ρ.bound 19) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨seed,answer⟩ := (Formula.satisfies_conj_iff ..).mp valid
-  have seed := (Formula.satisfies_rename ..).mp seed
+  obtain ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   obtain ⟨hw,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
   have omega := (Formula.satisfies_isOmega_iff ..).mp hw
@@ -974,8 +992,7 @@ theorem td_round_members_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
       M.mem (ρ.bound 27).val ω ∧ M.mem (ρ.bound 28).val ω ∧ M.mem (ρ.bound 9).val ω ∧
       M.mem (ρ.bound 40).val ω ∧ M.mem (ρ.bound 42).val ω ∧
       ∀ i : Fin 7, M.mem (ρ.bound ⟨55+i.val,by omega⟩).val ω := by
-  obtain ⟨seed,answer⟩ := (Formula.satisfies_conj_iff ..).mp valid
-  have seed := (Formula.satisfies_rename ..).mp seed
+  obtain ⟨seed,answer⟩ := (td_round0_sat_l _).mp valid
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   obtain ⟨_,_,_,_,_,_,_,successor,_,_,_,realized,language,_⟩ := seed
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,

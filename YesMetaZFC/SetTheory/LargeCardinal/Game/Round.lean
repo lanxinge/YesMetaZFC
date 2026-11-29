@@ -54,13 +54,6 @@ theorem tg_image_read_l {ω μ K Z R η C : M.Domain}
   have fullW := Vr_d.of_rank_l owner.transitive context.member (context.rank_l (ZF.modelsKP hZF) owner.transitive owner.code) W.property rankW
   have reply := tg_reply_source_l (ZF.modelsKP hZF) fs.transitive nc fs.pair _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ reply
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest, hw] at reply
-  have eta (f : Fin 7 → Term (k + 14)) :
-      (Fin.cases (f 0) (Fin.cases (f 1) (Fin.cases (f 2) (Fin.cases (f 3)
-        (Fin.cases (f 4) (Fin.cases (f 5) (fun _ => f 6))))))) = f := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  simp only [eta (fun i => a (σ i)), a, Definitional.Term.eval_weaken] at reply
   exact ⟨X.val, K₀, R₀.val, L.val, F.val, c.val, d.val, Y.val, T.val, j.val, κ'.val, U'.val, D'.val, u'.val,
     hXZ, full, source, hLδ, hκL, hτL, ⟨W.val, hWZ, W.property, fullW, hQW⟩,
     loc, card, strong, mx, my, actual, crit, bound, limit, hU, hD, hu, reply⟩
@@ -169,10 +162,10 @@ theorem Tg_context_d.round_regular_l {μ K R : M.Domain}
   have fs := (context.read_l hZF owner.source).1
   let J := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
-  obtain ⟨seed, _⟩ := (Formula.satisfies_conj_iff ..).mp valid
+  obtain ⟨seed, _⟩ := (tg_round0_sat_l _).mp valid
   let ρs := Env.reindex ρ (fun i : Fin 38 =>
     i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  have seed : Formula.satisfies ρs tg_seed0_m := (Formula.satisfies_rename ..).mp seed
+  have seed : Formula.satisfies ρs tg_seed0_m := seed
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   obtain ⟨omega, _, _, woodin, _, _, _, _, _, _, _, _, _, language, _⟩ := seed
   -- 武丁公式的 ω 与当前记录的 ω 由最小归纳集唯一性识别。
@@ -208,10 +201,10 @@ theorem Tg_context_d.round_members_l {μ K R L W : M.Domain}
     (hw : p 16 = ω) (valid : Formula.satisfies ρ tg_round0_m) :
     M.mem (p 31) W ∧ M.mem (p 32) W ∧ M.mem (p 34) W := by
   have fs := (context.read_l hZF owner).1
-  have seed := (Formula.satisfies_conj_iff ..).mp valid |>.1
+  have seed := (tg_round0_sat_l _).mp valid |>.1
   let ρs := Env.reindex ρ (fun i : Fin 38 =>
     i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  have seed : Formula.satisfies ρs tg_seed0_m := (Formula.satisfies_rename ..).mp seed
+  have seed : Formula.satisfies ρs tg_seed0_m := seed
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, real, language, _⟩ := seed
   let a : Fin 10 → Term 38 := fun i => [.bound 0, .bound 5, .bound 7, .bound 14, .bound 15,
@@ -261,7 +254,7 @@ theorem Tg_context_d.round_scope_l {μ K R : M.Domain}
       M.mem L (p 18) ∧ M.mem (p 21) W := by
   have fs := (context.read_l hZF owner.source).1
   obtain ⟨hδ, regδ, _⟩ := context.round_regular_l hZF nc ρ owner hw valid
-  have data := (Formula.satisfies_conj_iff ..).mp valid |>.2
+  have data := (tg_round0_sat_l _).mp valid |>.2
   -- 同一回答的原支撑 L 位于 δ 以下，故其 V_L 同时属于反射层和完整模型。
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
@@ -302,7 +295,7 @@ theorem tg_successor_read_l (ρ : Env M 38) (seed : Formula.satisfies ρ tg_seed
   simp only [tg_successor0_m, tg_successor_m, Formula.satisfies_exists_iff] at valid
   obtain ⟨τ, C, V, Q, w, η, Z, a, H, f₀, f₁, f₂, f₃, q₀, q₁, q₂, valid⟩ := valid
   let v : Fin 16 → M.Domain := fun i => [q₂, q₁, q₀, f₃, f₂, f₁, f₀, H, a, Z, η, w, Q, V, C, τ].get i
-  exact ⟨v, (Formula.satisfies_conj_iff ..).mpr ⟨(Formula.satisfies_rename ..).mpr seed, valid⟩⟩
+  exact ⟨v, (tg_round0_sat_l _).mpr ⟨seed, valid⟩⟩
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -348,7 +341,7 @@ theorem Tg_context_d.round_l {c₀ α ξ T J G E H k c d R Y S μ K μ' K' ζ V 
   have hκY := source.source.transitive V hV' (p 21) hκV
   obtain ⟨K'', priorReady⟩ := source.rebase_l hZF hκY (source.source.omega.subset_limitOrdinal (ZF.modelsKP hZF) hκ)
     (sc_ordinal_small_l hZF source.source.omega source.source.transitive my source.source.theory hκY hκ.1)
-  have data := ((Formula.satisfies_conj_iff ..).mp valid).2
+  have data := ((tg_round0_sat_l _).mp valid).2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at data
   obtain ⟨hχτ, _, hτδ, _, _, _, _, _, _, _, _, _, _, hb, hz, hs₀, hs₁, hs₂, hs₃, hs₄, hs₅, hs₆, image⟩ := data
   let s : Fin 7 → Term 54 := Fin.cases (.bound 47) (Fin.cases (.bound 48) (Fin.cases (.bound 49)

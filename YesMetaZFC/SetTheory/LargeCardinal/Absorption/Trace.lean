@@ -21,44 +21,21 @@ open Definitional.Project Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ag_hit_d (T h n q : M.Domain) : Prop :=
-  ∀ i D, M.SuccessorOf n i → Entry_d M i D h →
-    M.mem q D ∧ ∀ k a x p, M.SuccessorOf i k → Entry_d M k a h → KPair_d M a x p → Entry_d M q p T
+set_predicate Ag_hit_d / ag_hit_m (T h n q) in M :=
+  ⟪∀ i D, Formula.satisfies_isSuccessor_iff(n, i) → entry_sat_l(i, D, h) →
+    q ∈ D ∧ (∀ k a x p, Formula.satisfies_isSuccessor_iff(i, k) →
+    entry_sat_l(k, a, h) → kpair_sat_l(a, x, p) → entry_sat_l(q, p, T))⟫
 
-def ag_hit_m {d} (T h n q : Term d) : Formula 1 d := set[d] ⟪
-  ∀ i D, ⌜Formula.isSuccessor⌝ₚ(⌜n⌝ₛ,i) → ⌜entry_m⌝ₚ(i,D,⌜h⌝ₛ) →
-    ⌜q⌝ₛ ∈ D ∧ (∀ k a x p, ⌜Formula.isSuccessor⌝ₚ(i,k) →
-      ⌜entry_m⌝ₚ(k,a,⌜h⌝ₛ) → ⌜kpair_m⌝ₚ(a,x,p) → ⌜entry_m⌝ₚ(⌜q⌝ₛ,p,⌜T⌝ₛ))⟫
-derive_free_closed ag_hit_m
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-theorem ag_hit_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T h n q : Term d) :
-    Formula.satisfies ρ (ag_hit_m T h n q) ↔ Ag_hit_d (T.eval ρ) (h.eval ρ) (n.eval ρ) (q.eval ρ) := by
-  simp only [ag_hit_m,Ag_hit_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_isSuccessor_iff,entry_sat_l M hE,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,kpair_sat_l M hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ag_pos_d / ag_pos_m (ω X Q T D h) in M using I :=
+  ⟪∀ n a, entry_sat_l(n, a, h) →
+    ((Gm_even_d(ω, n) →
+    ∃ x q, x ∈ X ∧ q ∈ Q ∧ kpair_sat_l(a, x, q) ∧ Ag_hit_d(T, h, n, q)) ∧
+    (¬ Gm_even_d(ω, n) → a ∈ D))⟫
 
-def Ag_pos_d (I : kpair_convention_l.Interpretation M) (ω X Q T D h : M.Domain) : Prop :=
-  ∀ n a, Entry_d M n a h →
-    (Gm_even_d I ω n → ∃ x q, M.mem x X ∧ M.mem q Q ∧ KPair_d M a x q ∧ Ag_hit_d T h n q) ∧
-    (¬ Gm_even_d I ω n → M.mem a D)
-
-def ag_pos_m {d} (ω X Q T D h : Term d) : Formula 1 d := set[d] ⟪
-  ∀ n a, ⌜entry_m⌝ₚ(n,a,⌜h⌝ₛ) →
-    ((⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,n) →
-      ∃ x q, x ∈ ⌜X⌝ₛ ∧ q ∈ ⌜Q⌝ₛ ∧ ⌜kpair_m⌝ₚ(a,x,q) ∧ ⌜ag_hit_m⌝ₚ(⌜T⌝ₛ,⌜h⌝ₛ,n,q)) ∧
-     (¬ ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,n) → a ∈ ⌜D⌝ₛ))⟫
-derive_free_closed ag_pos_m
-
-theorem ag_pos_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω X Q T D h : Term d) :
-    Formula.satisfies ρ (ag_pos_m ω X Q T D h) ↔
-      Ag_pos_d I (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) (D.eval ρ) (h.eval ρ) := by
-  simp only [ag_pos_m,Ag_pos_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    entry_sat_l M hE,Formula.satisfies_conj_iff,gm_even_sat_l I hE,Formula.satisfies_exists_iff,
-    Formula.satisfies_mem_iff,kpair_sat_l M hE,ag_hit_sat_l hE,Formula.satisfies_neg_iff,
-    Definitional.Term.eval_weaken]
-  rfl
+end
 
 /-- 所有约束只读取已经出现的坐标，故对任意子图保持。 -/
 theorem Ag_pos_d.restrict_l {I : kpair_convention_l.Interpretation M} {ω X Q T D h s : M.Domain}

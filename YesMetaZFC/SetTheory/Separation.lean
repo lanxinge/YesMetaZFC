@@ -37,6 +37,20 @@ theorem separation_sat_iff_d {ℳ : Structure.{u}}
     rw [Definitional.Project.Formula.satisfies_rename]
     simpa only [Env.reindex_push_unaryUnderTwo] using! hSubset value
 end Axioms.Schema
+
+/-- 任意原公式在已有集合上的分离模式。 -/
+def Sep_schema_d (ℳ : Structure.{u}) : Prop :=
+  ∀ {n} (φ : Definitional.Project.UnarySchema n) (ρ : Env ℳ n) (A : ℳ.Domain),
+    ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ Definitional.Project.Formula.satisfies (ρ.push x) φ.body
+
+/-- 仅有界原公式的分离模式，可以在尚未验证完整 KP 的结构中使用。 -/
+def Sep0_schema_d (ℳ : Structure.{u}) : Prop :=
+  ∀ {n} (φ : Definitional.Project.Delta0UnarySchema n) (ρ : Env ℳ n) (A : ℳ.Domain),
+    ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ Definitional.Project.Formula.satisfies (ρ.push x) φ.body
+
+theorem Sep_schema_d.bounded_l {ℳ : Structure.{u}} (h : Sep_schema_d ℳ) : Sep0_schema_d ℳ :=
+  fun φ => h φ.toUnarySchema
+
 namespace ZF
 /-- ZF 分离任意公式模式在给定参数环境下定义的子类。 -/
 theorem separation_exists_d {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -53,6 +67,9 @@ theorem separation_exists_d {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF
     simpa only using hAll env.bound
   exact (Axioms.Schema.separation_sat_iff_d env schema).mp
       hCore source
+
+theorem separates_l {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) : Sep_schema_d ℳ :=
+  separation_exists_d hZF
 end ZF
 namespace KP
 /-- KP 分离带 `Δ₀` 证据的公式模式。 -/

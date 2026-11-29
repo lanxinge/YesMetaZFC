@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.OD.RelativeClosure
 import YesMetaZFC.SetTheory.InnerModel.HOD.Definition
 import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.SetTheory.KP.Ordinal
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # HOD[A] 与 HOD(A) 的实际传递类
 
@@ -18,17 +19,15 @@ def Ha_d (k : Bool) (A x : M.Domain) : Prop :=
 abbrev Hb_d (A x : M.Domain) := Ha_d false A x
 abbrev Hp_d (A x : M.Domain) := Ha_d true A x
 
-def ha_m {d} (k : Bool) (A x : Term d) : Formula 1 d := .existsE
-  (.conj (Formula.isTransitive .newest) (.conj (.mem x.weaken .newest)
-    (Formula.forallMem .newest (oa_m k A.weaken.weaken .newest))))
+variable (hE : Extensional M) (k : Bool) in
+set_predicate existing Ha_d / ha_m (A x) in M using hE satisfies ha_read_l :=
+  ⟪∃ T, Formula.satisfies_isTransitive_iff(T) ∧ x ∈ T ∧ (∀ y ∈ T, Oa_d[k] (A, y))⟫
 @[simp] theorem ha_closed_l {d} (k : Bool) (A x : Term d) (hA : A.freeSupport = []) (hx : x.freeSupport = []) :
     (ha_m k A x).FreeClosed := by simp -implicitDefEqProofs [ha_m, Definitional.Formula.FreeClosed, hA, hx]
 
 theorem ha_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k : Bool) (A x : Term d) :
-    Formula.satisfies ρ (ha_m k A x) ↔ Ha_d k (A.eval ρ) (x.eval ρ) := by
-  simp only [ha_m, Ha_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isTransitive_iff, Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff,
-    oa_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+    Formula.satisfies ρ (ha_m k A x) ↔ Ha_d k (A.eval ρ) (x.eval ρ) :=
+  ha_read_l hE k ρ A x
 
 theorem ha_oa_l {k A x} (h : Ha_d (M := M) k A x) : Oa_d k A x := h.elim fun _ h => h.2.2 x h.2.1
 theorem ha_trans_l {k A x y} (h : Ha_d (M := M) k A x) (hy : M.mem y x) : Ha_d k A y := by

@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Images.BinaryImage
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
 import YesMetaZFC.SetTheory.Ord.Code.Sequence
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范序数配对沿成员满嵌入保持
 
@@ -40,11 +41,11 @@ variable {M : Structure.{u}} {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Mode
 local notation "I" => kp_pair_l (ZF.modelsKP hM)
 local notation "J" => kp_pair_l (ZF.modelsKP hN)
 
-private def oc_read0_m : Formula 1 5 := Formula.existsMem (.bound 0)
-  (.conj (KP.succ0_m (.bound 1) .newest)
-    (.conj (rd_entry0_m .newest (.bound 4) (.bound 3))
-      (.conj (rd_entry0_m .newest (.bound 5) (.bound 2))
-        (.conj (KP.ord0_m (.bound 4)) (KP.ord0_m (.bound 5))))))
+variable (hKP : M.Models KP) in
+private set_predicate Oc_read0_formula_d / oc_read0_m (n F H b a) bound in M
+    using hKP, hKP.1 satisfies oc_read0_read_l :=
+  ⟪∃ i ∈ n, KP.succ0_sat_l(n, i) ∧ rd_entry0_sat_l(i, b, H) ∧ rd_entry0_sat_l(i, a, F) ∧
+    KP.ord0_sat_l(b) ∧ KP.ord0_sat_l(a)⟫
 
 private theorem oc_read0_sat_l {L : Structure} (hL : L.Models KP) {n F H b a : L.Domain}
     (seq : L.IsSequenceOfLength (kp_pair_l hL) H n) :

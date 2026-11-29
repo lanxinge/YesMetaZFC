@@ -10,6 +10,7 @@ import YesMetaZFC.Model.Forcing.Order.QueryAttempt
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.Forcing.Order.NameContext
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 联合枝的共享枚举与全部登记读取
 
@@ -357,9 +358,10 @@ theorem jt_model_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg 
       Jt_cols_d hZF a b c' d' l r q t z s p v w ∧ Fseq_recode_d I ds s e ∧ Fseq_recode_d I dg p e ∧
       Fseq_recode_d I hg p g ∧ Fseq_recode_d I lg g f ∧
       (∀ p, M.mem p H ↔ M.mem p P.val ∧ ∃ i t, Entry_d M i t f ∧ Entry_d M t p V.val) ∧
-      (∀ i p, Entry_d M i p f → M.mem p H) ∧ ∀ i x, Entry_d M i x C → M.mem x N := by
+      (∀ i p, Entry_d M i p f → M.mem p H) ∧ (∀ i x, Entry_d M i x C → M.mem x N) ∧
+      Fc_closed_d I ω T K N := by
   obtain ⟨t,z,s,p,v,w,e,g,f,cols,fs,fp,_,fq',fv,fw,bs,bp,se,pe,pg,gf,registered,constants⟩ := joint.decode_l hZF hw fq branch
-  obtain ⟨N,cN,RN,e₀,model,elem,count,fe,range,se₀⟩ := sh.elementary_l hZF hw fs bs
+  obtain ⟨N,cN,RN,e₀,model,elem,count,fe,range,se₀,closed⟩ := sh.elementary_l hZF hw fs bs
   have eq := se₀.unique_l I hZF.1 se
   subst e₀
   obtain ⟨e₀,g₀,f₀,u₀,_,_,fu,pe₀,pg₀,gf₀,_,run⟩ := gn.run_l hZF hw fp bp
@@ -377,7 +379,7 @@ theorem jt_model_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg 
   have onto : M.IsSetSurjectiveOnto I e ω N := fun x hx => ((range x).mp hx).imp fun i ix => ⟨(fe.bound_l ix).1,ix⟩
   obtain ⟨H,hull,members,accepted⟩ := gr_model_l hZF hw source trans native model elem P V O
     (fc.bound_l iP).2 (fc.bound_l jV).2 fe onto fq' fn fu run
-  exact ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,hull,count,fe,range,fn,cols,se,pe,pg,gf,members,accepted,fun i x ix => (fc.bound_l ix).2⟩
+  exact ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,hull,count,fe,range,fn,cols,se,pe,pg,gf,members,accepted,fun i x ix => (fc.bound_l ix).2,closed⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -468,20 +470,9 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-def Nr_hit_d (X Q T b τ x f i k : M.Domain) : Prop := ∃ y p,
-  Rd_entry_d i y x ∧ Rd_entry_d k p f ∧ Nr_edge_d X Q T b τ i y p
+set_predicate Nr_hit_d / nr_hit_m (X Q T b τ x f i k) in M :=
+  ⟪∃ y p, rd_entry0_sat_l(i, y, x) ∧ rd_entry0_sat_l(k, p, f) ∧ nr_edge_sat_l(X, Q, T, b, τ, i, y, p)⟫
 
-def nr_hit_m {n} (X Q T b τ x f i k : Term n) : Formula 1 n := set[n] ⟪∃ y p,
-  ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ,y,⌜x⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜k⌝ₛ,p,⌜f⌝ₛ) ∧
-    ⌜nr_edge_m⌝ₚ(⌜X⌝ₛ,⌜Q⌝ₛ,⌜T⌝ₛ,⌜b⌝ₛ,⌜τ⌝ₛ,⌜i⌝ₛ,y,p)⟫
-derive_free_closed nr_hit_m
-
-theorem nr_hit_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X Q T b τ x f i k : Term n) :
-    Formula.satisfies ρ (nr_hit_m X Q T b τ x f i k) ↔
-      Nr_hit_d (X.eval ρ) (Q.eval ρ) (T.eval ρ) (b.eval ρ) (τ.eval ρ) (x.eval ρ) (f.eval ρ) (i.eval ρ) (k.eval ρ) := by
-  simp only [nr_hit_m,Nr_hit_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE,nr_edge_sat_l,Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -690,7 +681,7 @@ theorem jt_collapse_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg 
       Gh_collapse_d hZF ω c X N cN P.val V.val H B π j cB RB P' V' G ∧
       (∀ i x, Entry_d M i x f → ∃ y, Rd_entry_d x y π ∧ M.mem y G) ∧
       ∀ i x, Entry_d M i x C → ∃ y, Rd_entry_d x y π ∧ Rd_entry_d y x j := by
-  obtain ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,hull,count,_,_,ff,cols,se,pe,pg,gf,_,accepted,constants⟩ :=
+  obtain ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,hull,count,_,_,ff,cols,se,pe,pg,gf,_,accepted,constants,_⟩ :=
     jt_model_l hZF hw source trans (ZFC.models_zf_l (certificate.native_l I hZF hw)) P V O sh gn joint params fq branch
   obtain ⟨B,π,j,cB,RB,P',V',G,collapse⟩ := hull.collapse_l hZF hw source trans certificate count
   refine ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,B,π,j,cB,RB,P',V',G,hull,cols,se,pe,pg,gf,collapse,?_,?_⟩

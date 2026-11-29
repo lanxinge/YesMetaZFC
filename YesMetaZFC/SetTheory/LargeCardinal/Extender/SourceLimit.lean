@@ -18,31 +18,15 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Eb_witness_d (ω κ L B J K V R F G u v c E : M.Domain) : Prop :=
-  ∃ a, M.mem a J ∧ ∃ f, M.mem f G ∧ ∃ b, M.mem b J ∧ ∃ g, M.mem g G ∧
-    KPair_d M u a f ∧ KPair_d M v b g ∧ ∃ U, M.mem U V ∧ Rd_entry_d c U F ∧
-      M.mem E U ∧ Eb_constraint_d ω κ L B K R a f b g c E
-
-def eb_witness_m {d} (ω κ L B J K V R F G u v c E : Term d) : Formula 1 d :=
-  let w (x : Term d) := x.weaken.weaken.weaken.weaken
-  Formula.existsMem J (Formula.existsMem G.weaken (Formula.existsMem J.weaken.weaken (Formula.existsMem G.weaken.weaken.weaken
-    (.conj (kpair0_m (w u) (.bound 3) (.bound 2)) (.conj (kpair0_m (w v) (.bound 1) .newest)
-      (Formula.existsMem (w V) (.conj (rd_entry0_m (w c).weaken .newest (w F).weaken)
-        (.conj (.mem (w E).weaken .newest) (eb_constraint_m (w ω).weaken (w κ).weaken (w L).weaken (w B).weaken
-          (w K).weaken (w R).weaken (.bound 4) (.bound 3) (.bound 2) (.bound 1) (w c).weaken (w E).weaken)))))))))
-derive_free_closed eb_witness_m
+set_predicate Eb_witness_d / eb_witness_m (ω κ L B J K V R F G u v c E) in M :=
+  ⟪∃ a ∈ J, ∃ f ∈ G, ∃ b ∈ J, ∃ g ∈ G,
+    eb_pair(u, a, f) ∧ eb_pair(v, b, g) ∧ ∃ U ∈ V,
+      esp_entry(c, U, F) ∧ E ∈ U ∧ Eb_constraint_d(ω, κ, L, B, K, R, a, f, b, g, c, E)⟫
 
 theorem eb_witness_delta_l {d} (ω κ L B J K V R F G u v c E : Term d) :
-    (eb_witness_m ω κ L B J K V R F G u v c E).IsDelta0 :=
+    Formula.IsDelta0 (eb_witness_m ω κ L B J K V R F G u v c E) :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..)
     (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (.mem ..) (eb_constraint_delta_l ..)))))))))
-
-theorem eb_witness_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L B J K V R F G u v c E : Term d) :
-    Formula.satisfies ρ (eb_witness_m ω κ L B J K V R F G u v c E) ↔
-      Eb_witness_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (B.eval ρ) (J.eval ρ) (K.eval ρ) (V.eval ρ)
-        (R.eval ρ) (F.eval ρ) (G.eval ρ) (u.eval ρ) (v.eval ρ) (c.eval ρ) (E.eval ρ) := by
-  simp only [eb_witness_m, Eb_witness_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, rd_entry0_sat_l hE, Formula.satisfies_mem_iff, eb_constraint_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -146,20 +130,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Eb_eval_d (ω κ L e h u x : M.Domain) : Prop :=
-  ∃ a f r, KPair_d M u a f ∧ Ec_eval_d ω κ L e h a r ∧ Rd_entry_d r x f
-
-def eb_eval_m {d} (ω κ L e h u x : Term d) : Formula 1 d :=
-  let w (t : Term d) := t.weaken.weaken.weaken
-  .existsE (.existsE (.existsE (.conj (kpair0_m (w u) (.bound 2) (.bound 1))
-    (.conj (ec_eval_m (w ω) (w κ) (w L) (w e) (w h) (.bound 2) .newest) (rd_entry0_m .newest (w x) (.bound 1))))))
-derive_free_closed eb_eval_m
-
-theorem eb_eval_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L e h u x : Term d) :
-    Formula.satisfies ρ (eb_eval_m ω κ L e h u x) ↔
-      Eb_eval_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (e.eval ρ) (h.eval ρ) (u.eval ρ) (x.eval ρ) := by
-  simp only [eb_eval_m, Eb_eval_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, ec_eval_sat_l hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Eb_eval_d / eb_eval_m (ω κ L e h u x) in M :=
+  ⟪∃ a f E, eb_pair(u, a, f) ∧ Ec_eval_d(ω, κ, L, e, h, a, E) ∧ esp_entry(E, x, f)⟫
 
 theorem Eb_witness_d.realize_l (hKP : M.Models KP) {ω κ L B J K V R F G u v c E e h s : M.Domain}
     (witness : Eb_witness_d ω κ L B J K V R F G u v c E)

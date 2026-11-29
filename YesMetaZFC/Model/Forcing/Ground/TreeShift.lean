@@ -21,14 +21,15 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
-variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
+section Weak
+variable (kpM : M.Models KP) (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
-local notation "I" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.modelsKP hM))
+local notation "I" => kpair_interpretation_l M (And.left kpM) (KP.exists_pair kpM)
 local notation "J" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.modelsKP hN))
 include hi he
 
 /-- 地有限列空间的规范像就是目标的全部有限列空间；不假设内部自然数标准。 -/
-theorem image_fseq_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
+theorem image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     (hS : Fseq_space_d I ω X S) : Fseq_space_d J (e ω) (e X) (e S) := by
   let ρ : Env N 2 := (⟨fun _ => e S, fun _ => e S⟩ : Env N 1).push (e X)
   let φ : UnarySchema 2 := { body := .forallE (.imp
@@ -68,8 +69,8 @@ theorem image_fseq_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
       obtain ⟨x, hx, rfl⟩ := (he X y).mp hy
       obtain ⟨b, hb, hbω⟩ := hω.1.2 a haω
       obtain ⟨t, ht, hts⟩ := Structure.IsSequenceOfLength.exists_append (value := x)
-        (ZF.modelsKP hM) I ⟨(hω.isOrdinal (ZF.modelsKP hM)).mem haω, hsk.1, hsk.2.1⟩
-        ((hω.isOrdinal (ZF.modelsKP hM)).mem hbω) hb
+        kpM I ⟨(hω.isOrdinal kpM).mem haω, hsk.1, hsk.2.1⟩
+        ((hω.isOrdinal kpM).mem hbω) hb
       have htX : M.IsSetFunctionFromTo I t b X := by
         refine ⟨ht.2.1, ht.2.2, fun i hi => ?_⟩
         obtain ⟨v, hv⟩ := (ht.2.2 i).mp hi
@@ -106,6 +107,24 @@ theorem image_fseq_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     exact ⟨e n, (image_member_l e hi he).mpr hn, image_function_l e hi he hs⟩
   · rintro ⟨n, hn, hf⟩
     exact lift n hn f hf
+
+end Weak
+
+open SetTheory.InnerModel
+
+theorem image_fseq_l (hM : M.Models ZF) (hN : N.Models ZF) {ω X S : M.Domain}
+    (e : M.Domain → N.Domain) (hi : Function.Injective e)
+    (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
+    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+    (hs : Fseq_space_d (kp_pair_l (ZF.modelsKP hM)) ω X S) :
+    Fseq_space_d (kp_pair_l (ZF.modelsKP hN)) (e ω) (e X) (e S) :=
+  image_fseq_kp_l (ZF.modelsKP hM) hN e hi he hw hw' hs
+
+variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
+  (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
+local notation "I" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.modelsKP hM))
+local notation "J" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.modelsKP hN))
+include hi he
 
 /-- 任意内部有限地字母列连同精确长度一并拉回。 -/
 theorem image_finite_function_pull_l {ω A : M.Domain} {n f : N.Domain}
@@ -175,52 +194,55 @@ theorem image_sfm_node_l {ω r c} : Sfm_node_d J (e ω) (e r) (e c) ↔ Sfm_node
 
 end Codes
 
-variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
+section WeakImage
+variable (kpM : M.Models KP) (hN : N.Models ZF) (e : M.Domain → N.Domain)
   (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
-local notation "I" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.modelsKP hM))
+local notation "I" => kpair_interpretation_l M (And.left kpM) (KP.exists_pair kpM)
 local notation "J" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.modelsKP hN))
 include hi he
 
-theorem image_sfm_l {ω n F X} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
+private theorem image_sfm_kp_l {ω n F X} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     (hn : M.mem n ω) (hF : M.IsSetFunctionFromTo I F n X) :
     Sfm_d J (e ω) (e n) (e F) ↔ Sfm_d I ω n F := by
   have hFn := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hF
   have hn' := (image_member_l e hi he).mpr hn
   constructor
   · intro h
-    refine ⟨hn, ⟨(hω.isOrdinal (ZF.modelsKP hM)).mem hn, hF.1, hF.2.1⟩, fun r c hc => ?_⟩
-    exact (image_sfm_node_l (ZF.modelsKP hM) (ZF.modelsKP hN) e hi he).mp
+    refine ⟨hn, ⟨(hω.isOrdinal kpM).mem hn, hF.1, hF.2.1⟩, fun r c hc => ?_⟩
+    exact (image_sfm_node_l kpM (ZF.modelsKP hN) e hi he).mp
       (h.2.2 (e r) (e c) ((image_entries_l e he hF.1.1 (e r) (e c)).mpr ⟨r, c, hc, rfl, rfl⟩))
   · intro h
     refine ⟨hn', ⟨(hw.isOrdinal (ZF.modelsKP hN)).mem hn', hFn.1, hFn.2.1⟩, fun r c hc => ?_⟩
     obtain ⟨i, a, hia, rfl, rfl⟩ := (image_entries_l e he hF.1.1 r c).mp hc
-    exact (image_sfm_node_l (ZF.modelsKP hM) (ZF.modelsKP hN) e hi he).mpr (h.2.2 i a hia)
+    exact (image_sfm_node_l kpM (ZF.modelsKP hN) e hi he).mpr (h.2.2 i a hia)
 
 /-- 包含非标准程序的内部公式码全集在成员满嵌入下精确保持。 -/
-theorem image_scode_l {ω C} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
+theorem image_scode_kp_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {ω C} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     (hC : Scode_d I ω C) : Scode_d J (e ω) (e C) := by
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hM I ω ω
-  obtain ⟨Q, hQ⟩ := ZF.exists_cartesianProduct hM I ω P
-  have hP' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hP
-  have hQ' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hQ
-  obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l I hM hω Q
-  have hS' := image_fseq_l hM hN e hi he hω hw hS
+  obtain ⟨P, hP⟩ := KP.kprod_exists_l kpM ω ω
+  obtain ⟨Q, hQ⟩ := KP.kprod_exists_l kpM ω P
+  have hP' := image_product_l (hEM := kpM.1) (hPM := KP.exists_pair kpM)
+    (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hP
+  have hQ' := image_product_l (hEM := kpM.1) (hPM := KP.exists_pair kpM)
+    (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hQ
+  obtain ⟨S, hS⟩ := KP.fseq_space_exists_l kpM power hω Q
+  have hS' := image_fseq_kp_l kpM hN e hi he hω hw hS
   have graph {n F} (hF : Sfm_d I ω n F) : M.IsSetFunctionFromTo I F n Q := by
     refine ⟨hF.2.1.2.1, hF.2.1.2.2, fun i hi => ?_⟩
     obtain ⟨c, hic⟩ := (hF.2.1.2.2 i).mp hi
-    exact ⟨c, sfm_node_mem_l I hM hω hP hQ (hω.transitive (ZF.modelsKP hM) n hF.1 i hi) (hF.2.2 i c hic), hic⟩
+    exact ⟨c, sfm_node_kp_l I kpM hω hP hQ (hω.transitive kpM n hF.1 i hi) (hF.2.2 i c hic), hic⟩
   intro a
   constructor
   · intro ha
     obtain ⟨b, hb, rfl⟩ := (he C a).mp ha
     obtain ⟨n, F, k, ha, hF, hk⟩ := (hC b).mp hb
     exact ⟨e n, e F, e k, image_kpair_l e he ha,
-      (image_sfm_l hM hN e hi he hω hw hF.1 (graph hF)).mpr hF, (image_member_l e hi he).mpr hk⟩
+      (image_sfm_kp_l kpM hN e hi he hω hw hF.1 (graph hF)).mpr hF, (image_member_l e hi he).mpr hk⟩
   · rintro ⟨n, F, k, ha, hF, hk⟩
     have hFn : N.IsSetFunctionFromTo J F n (e Q) := by
       refine ⟨hF.2.1.2.1, hF.2.1.2.2, fun i hi => ?_⟩
       obtain ⟨c, hic⟩ := (hF.2.1.2.2 i).mp hi
-      exact ⟨c, sfm_node_mem_l J hN hw hP' hQ' (hw.transitive (ZF.modelsKP hN) n hF.1 i hi) (hF.2.2 i c hic), hic⟩
+      exact ⟨c, sfm_node_kp_l J (ZF.modelsKP hN) hw hP' hQ' (hw.transitive (ZF.modelsKP hN) n hF.1 i hi) (hF.2.2 i c hic), hic⟩
     obtain ⟨G, hGS, rfl⟩ := (he S F).mp ((hS' F).mpr ⟨n, hF.1, hFn⟩)
     obtain ⟨m, hm, hG⟩ := (hS G).mp hGS
     have hG' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hG
@@ -230,7 +252,24 @@ theorem image_scode_l {ω C} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     obtain ⟨b, hb⟩ := (I).total G j
     have hba := kpair_unique_l N hN.1 (image_kpair_l e he hb) ha
     exact (he C a).mpr ⟨b, (hC b).mpr ⟨m, G, j, hb,
-      (image_sfm_l hM hN e hi he hω hw hm hG).mp hF, hj⟩, hba⟩
+      (image_sfm_kp_l kpM hN e hi he hω hw hm hG).mp hF, hj⟩, hba⟩
+
+end WeakImage
+
+variable (hM : M.Models ZF) (hN : N.Models ZF) (e : M.Domain → N.Domain)
+  (hi : Function.Injective e) (he : ∀ a y, N.mem y (e a) ↔ ∃ c, M.mem c a ∧ e c = y)
+local notation "I" => kpair_interpretation_l M (And.left hM) (KP.exists_pair (ZF.modelsKP hM))
+local notation "J" => kpair_interpretation_l N (And.left hN) (KP.exists_pair (ZF.modelsKP hN))
+include hi he
+
+theorem image_sfm_l {ω n F X} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
+    (hn : M.mem n ω) (hF : M.IsSetFunctionFromTo I F n X) :
+    Sfm_d J (e ω) (e n) (e F) ↔ Sfm_d I ω n F :=
+  image_sfm_kp_l (ZF.modelsKP hM) hN e hi he hω hw hn hF
+
+theorem image_scode_l {ω C} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
+    (hC : Scode_d I ω C) : Scode_d J (e ω) (e C) :=
+  image_scode_kp_l (ZF.modelsKP hM) hN e hi he (ZF.exists_powerSet hM) hω hw hC
 
 end YesMetaZFC.Model.Forcing.Internal
 

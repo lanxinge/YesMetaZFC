@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.Notation.Predicate
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Syntax
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 
@@ -12,10 +13,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-private def nmap_unique_m {n} (K x : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp (.conj (nmap_m K.weaken.weaken x.weaken.weaken (.bound 1))
-    (nmap_m K.weaken.weaken x.weaken.weaken .newest)) (Formula.extensionalEq (.bound 1) .newest)))
-derive_free_closed nmap_unique_m
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+private set_predicate nmap_unique_native_d / nmap_unique_m (K x) in M satisfies nmap_unique_shape_l :=
+  ⟪∀ y z', (Nmap_d(K, x, y) ∧ Nmap_d(K, x, z')) → Formula.satisfies_extensionalEq_iff_eq(y, z')⟫
+
+end
 
 theorem nmap_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (K x : M.Domain) :
     ∀ s t, Nmap_d M K x s → Nmap_d M K x t → s = t := by

@@ -25,17 +25,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Pn_cell_d (r a X P π ι : M.Domain) : Prop := ∃ q, Rd_triple_d r X P q ∧ Rd_triple_d q a π ι
-
-def pn_cell_m {d} (r a X P π ι : Term d) : Formula 1 d := set[d] ⟪
-  ∃ q, ⌜rd_triple0_m⌝ₚ(⌜r⌝ₛ, ⌜X⌝ₛ, ⌜P⌝ₛ, q) ∧ ⌜rd_triple0_m⌝ₚ(q, ⌜a⌝ₛ, ⌜π⌝ₛ, ⌜ι⌝ₛ)⟫
-derive_free_closed pn_cell_m
-
-theorem pn_cell_sat_l (hE : Extensional M) {d} (ρ : Env M d) (r a X P π ι : Term d) :
-    Formula.satisfies ρ (pn_cell_m r a X P π ι) ↔
-      Pn_cell_d (r.eval ρ) (a.eval ρ) (X.eval ρ) (P.eval ρ) (π.eval ρ) (ι.eval ρ) := by
-  simp only [pn_cell_m, Pn_cell_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_triple0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Pn_cell_d / pn_cell_m (r a X P π ι) in M :=
+  ⟪∃ q, sb_triple(r, X, P, q) ∧ sb_triple(q, a, π, ι)⟫
 
 theorem Pn_cell_d.unique_l {r a X P π ι b Y N σ η : M.Domain}
     (h : Pn_cell_d r a X P π ι) (g : Pn_cell_d r b Y N σ η) : a = b ∧ X = Y ∧ P = N ∧ π = σ ∧ ι = η := by
@@ -58,31 +49,20 @@ theorem Pn_row_d.cell_l {ω a X P π ι C : M.Domain} (h : Pn_row_d hZF ω a X P
   obtain ⟨r, hr, triple'⟩ := algebra.kpair_l (ct P hP X hX) hv
   exact ⟨r, hr, q, ⟨v, pair', triple'⟩, t, pair, triple⟩
 
+section
+variable (hKP : M.Models KP)
+
 /-- 严格秩段下降史保存实际隶属秩段；一般原关系复制史另由 Ic_past_d 表达。 -/
-def Pn_past_d (L i j X P π Y N σ : M.Domain) : Prop :=
-  ((X = Y ∧ P = N ∧ π = σ ∧ ∀ ρ, ¬ Rd_entry_d i ρ L) ∨
-    ∃ k ρ φ, (i = k ∨ M.mem i k) ∧ M.mem k j ∧ Rd_entry_d k ρ L ∧
-      (∀ ν, Rd_entry_d i ν L → i = k) ∧ Pn_agree_d X P π Y N σ ρ φ ∧ Es_strength_d X ρ Y) ∧
-    (P = N ∨ M.mem N P) ∧ ((∃ ρ, Rd_entry_d i ρ L) → M.mem N P)
+set_predicate Pn_past_d / pn_past_m (L i j X P π Y N σ) in M using hKP, hKP.1 :=
+  ⟪((esp_eq(X, Y) ∧ esp_eq(P, N) ∧ esp_eq(π, σ) ∧
+    (∀ ρ, ¬ esp_entry(i, ρ, L))) ∨
+    (∃ k ρ φ, (esp_eq(i, k) ∨ i ∈ k) ∧ k ∈ j ∧ esp_entry(k, ρ, L) ∧
+    (∀ ν, esp_entry(i, ν, L) → esp_eq(i, k)) ∧
+    pn_agree_sat_l(X, P, π, Y, N, σ, ρ, φ) ∧
+    Es_strength_d(X, ρ, Y))) ∧
+    (esp_eq(P, N) ∨ N ∈ P) ∧ ((∃ ρ, esp_entry(i, ρ, L)) → N ∈ P)⟫
 
-def pn_past_m {d} (L i j X P π Y N σ : Term d) : Formula 1 d := set[d] ⟪
-  ((⌜X⌝ₛ = ⌜Y⌝ₛ ∧ ⌜P⌝ₛ = ⌜N⌝ₛ ∧ ⌜π⌝ₛ = ⌜σ⌝ₛ ∧
-      (∀ ρ, ¬ ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, ρ, ⌜L⌝ₛ))) ∨
-    (∃ k ρ φ, (⌜i⌝ₛ = k ∨ ⌜i⌝ₛ ∈ k) ∧ k ∈ ⌜j⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(k, ρ, ⌜L⌝ₛ) ∧
-      (∀ ν, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, ν, ⌜L⌝ₛ) → ⌜i⌝ₛ = k) ∧
-      ⌜pn_agree_m⌝ₚ(⌜X⌝ₛ, ⌜P⌝ₛ, ⌜π⌝ₛ, ⌜Y⌝ₛ, ⌜N⌝ₛ, ⌜σ⌝ₛ, ρ, φ) ∧
-      ⌜es_strength0_m⌝ₚ(⌜X⌝ₛ, ρ, ⌜Y⌝ₛ))) ∧
-  (⌜P⌝ₛ = ⌜N⌝ₛ ∨ ⌜N⌝ₛ ∈ ⌜P⌝ₛ) ∧ ((∃ ρ, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, ρ, ⌜L⌝ₛ)) → ⌜N⌝ₛ ∈ ⌜P⌝ₛ)⟫
-derive_free_closed pn_past_m
-
-theorem pn_past_sat_l (hKP : M.Models KP) {d} (η : Env M d) (L i j X P π Y N σ : Term d) :
-    Formula.satisfies η (pn_past_m L i j X P π Y N σ) ↔
-      Pn_past_d (L.eval η) (i.eval η) (j.eval η) (X.eval η) (P.eval η)
-        (π.eval η) (Y.eval η) (N.eval η) (σ.eval η) := by
-  simp only [pn_past_m, Pn_past_d, Formula.satisfies_conj_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hKP.1, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_neg_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hKP.1, pn_agree_sat_l hKP, es_strength0_sat_l, Definitional.Term.eval_weaken]; rfl
+end
 
 theorem Pn_past_d.prior_l {L i j X P π Y N σ : M.Domain} (h : Pn_past_d L i j X P π Y N σ) :
     (X = Y ∧ P = N ∧ π = σ) ∨ ∃ ρ φ, Pn_agree_d X P π Y N σ ρ φ ∧ Es_strength_d X ρ Y := by
@@ -97,21 +77,18 @@ structure Pn_history_d (ω Q L C n H : M.Domain) : Prop where
   past : ∀ i j r s a X P π ι b Y N σ η, Rd_entry_d i r H → Rd_entry_d j s H → M.mem i j →
     Pn_cell_d r a X P π ι → Pn_cell_d s b Y N σ η → Pn_past_d L i j X P π Y N σ
 
-def pn_history_m {d} (ω Q L C n H : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜n⌝ₛ, ⌜C⌝ₛ, ⌜H⌝ₛ) ∧
-  (∀ i r, ⌜rd_entry0_m⌝ₚ(i, r, ⌜H⌝ₛ) → ∃ a X P π ι,
-    ⌜pn_cell_m⌝ₚ(r, a, X, P, π, ι) ∧ ⌜rd_entry0_m⌝ₚ(i, a, ⌜Q⌝ₛ) ∧ ⌜pn_row_m⌝ₚ(⌜ω⌝ₛ, a, X, P, π, ι)) ∧
-  (∀ i j r s a X P π ι b Y N σ η,
-    ⌜rd_entry0_m⌝ₚ(i, r, ⌜H⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, s, ⌜H⌝ₛ) → i ∈ j →
-    ⌜pn_cell_m⌝ₚ(r, a, X, P, π, ι) → ⌜pn_cell_m⌝ₚ(s, b, Y, N, σ, η) →
-      ⌜pn_past_m⌝ₚ(⌜L⌝ₛ, i, j, X, P, π, Y, N, σ))⟫
-derive_free_closed pn_history_m
+set_predicate Pn_history_native_d / pn_history_m (ω Q L C n H) in M using hZF, hZF.1, (ZF.modelsKP hZF) satisfies pn_history_read_l :=
+  ⟪Fn0_d(n, C, H) ∧
+    (∀ i r, esp_entry(i, r, H) → ∃ a X P π ι,
+    Pn_cell_d(r, a, X, P, π, ι) ∧ esp_entry(i, a, Q) ∧ Pn_row_d(ω, a, X, P, π, ι)) ∧
+    (∀ i j r s a X P π ι b Y N σ η,
+    esp_entry(i, r, H) → esp_entry(j, s, H) → i ∈ j →
+    Pn_cell_d(r, a, X, P, π, ι) → Pn_cell_d(s, b, Y, N, σ, η) →
+    Pn_past_d(L, i, j, X, P, π, Y, N, σ))⟫
 
 theorem pn_history_sat_l {d} (ρ : Env M d) (ω Q L C n H : Term d) : Formula.satisfies ρ (pn_history_m ω Q L C n H) ↔
     Pn_history_d hZF (ω.eval ρ) (Q.eval ρ) (L.eval ρ) (C.eval ρ) (n.eval ρ) (H.eval ρ) := by
-  simp only [pn_history_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1,
-    pn_cell_sat_l hZF.1, pn_row_sat_l hZF, pn_past_sat_l (ZF.modelsKP hZF), Definitional.Term.eval_weaken]
+  rw [pn_history_read_l hZF]
   exact ⟨fun ⟨f, r, p⟩ => ⟨f, r, p⟩, fun h => ⟨h.function, h.rows, h.past⟩⟩
 
 theorem pn_history_start_l {ω Q L C z o a X P π ι r : M.Domain}
@@ -648,17 +625,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def It_hold_d (Q A i r : M.Domain) : Prop := ∃ c α β,
-  Rd_entry_d i c Q ∧ Rd_entry_d r c Q ∧ Rd_entry_d i α A ∧ Rd_entry_d r β A ∧ (α = β ∨ M.mem α β)
-private def it_hold_m {d} (Q A i r : Term d) : Formula 1 d := set[d] ⟪∃ c α β,
-  ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, c, ⌜Q⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜r⌝ₛ, c, ⌜Q⌝ₛ) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, α, ⌜A⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜r⌝ₛ, β, ⌜A⌝ₛ) ∧ (α = β ∨ α ∈ β)⟫
-derive_free_closed it_hold_m
-private theorem it_hold_sat_l (hE : Extensional M) {d} (η : Env M d) (Q A i r : Term d) :
-    Formula.satisfies η (it_hold_m Q A i r) ↔ It_hold_d (Q.eval η) (A.eval η) (i.eval η) (r.eval η) := by
-  simp only [it_hold_m, It_hold_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_mem_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+private set_predicate It_hold_d / it_hold_m (Q A i r) in M :=
+  ⟪∃ c α β,
+    esp_entry(i, c, Q) ∧ esp_entry(r, c, Q) ∧
+    esp_entry(i, α, A) ∧ esp_entry(r, β, A) ∧ (esp_eq(α, β) ∨ α ∈ β)⟫
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -826,30 +796,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-private def Pn_state_d (ω D L C s : M.Domain) : Prop := ∃ n H m,
-  KPair_d M s n H ∧ M.mem n ω ∧ M.SuccessorOf m n ∧ Pn_history_d hZF ω D L C m H
+private set_predicate Pn_state_d / pn_state_m (ω D L C s) in M using hZF, hZF.1 :=
+  ⟪∃ n H m, jf_pair(s, n, H) ∧ n ∈ ω ∧ KP.succ0_sat_l(m, n) ∧ pn_history_sat_l(ω, D, L, C, m, H)⟫
 
-private def pn_state_m {d} (ω D L C s : Term d) : Formula 1 d := set[d] ⟪
-  ∃ n H m, ⌜kpair_m⌝ₚ(⌜s⌝ₛ, n, H) ∧ n ∈ ⌜ω⌝ₛ ∧ ⌜KP.succ0_m⌝ₚ(m, n) ∧ ⌜pn_history_m⌝ₚ(⌜ω⌝ₛ, ⌜D⌝ₛ, ⌜L⌝ₛ, ⌜C⌝ₛ, m, H)⟫
-derive_free_closed pn_state_m
-
-private theorem pn_state_sat_l {d} (η : Env M d) (ω D L C s : Term d) :
-    Formula.satisfies η (pn_state_m ω D L C s) ↔ Pn_state_d hZF (ω.eval η) (D.eval η) (L.eval η) (C.eval η) (s.eval η) := by
-  simp only [pn_state_m, Pn_state_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hZF.1, Formula.satisfies_mem_iff, KP.succ0_sat_l hZF.1, pn_history_sat_l hZF,
-    Definitional.Term.eval_weaken]; rfl
-
-private def Pn_last_d (s P : M.Domain) : Prop := ∃ n H r a X π ι,
-  KPair_d M s n H ∧ Rd_entry_d n r H ∧ Pn_cell_d r a X P π ι
-
-private def pn_last_m {d} (s P : Term d) : Formula 1 d := set[d] ⟪
-  ∃ n H r a X π ι, ⌜kpair_m⌝ₚ(⌜s⌝ₛ, n, H) ∧ ⌜rd_entry0_m⌝ₚ(n, r, H) ∧ ⌜pn_cell_m⌝ₚ(r, a, X, ⌜P⌝ₛ, π, ι)⟫
-derive_free_closed pn_last_m
-
-private theorem pn_last_sat_l (hE : Extensional M) {d} (η : Env M d) (s P : Term d) :
-    Formula.satisfies η (pn_last_m s P) ↔ Pn_last_d (s.eval η) (P.eval η) := by
-  simp only [pn_last_m, Pn_last_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, rd_entry0_sat_l hE, pn_cell_sat_l hE, Definitional.Term.eval_weaken]; rfl
+private set_predicate Pn_last_d / pn_last_m (s P) in M :=
+  ⟪∃ n H r a X π ι, jf_pair(s, n, H) ∧ esp_entry(n, r, H) ∧ Pn_cell_d(r, a, X, P, π, ι)⟫
 
 variable (hZFC : M.Models ZFC)
 

@@ -1,160 +1,92 @@
-# 真类 Woodin 与 L(ℝ) 的决定性
+# 真类 Woodin 基数与 $L(\mathbb{R})$ 的决定性（数学路线说明）
 
-## 定理与语义
+本文档说明主定理 `wd_lr_ad_l` 的精确数学陈述、证明各阶段的接口衔接以及关键技术不变量。模块目录导航见 [YesMetaZFC/SetTheory/LargeCardinal/README.md](../YesMetaZFC/SetTheory/LargeCardinal/README.md)。
 
-对任意结构 M，已证明
+---
+
+## 1. 定理陈述与语义约定
+
+对任意一阶隶属结构 $\mathcal{M}$，已形式化证明：
 
 \[
-M\models\mathrm{ZFC},\qquad
-\forall\alpha\in\operatorname{Ord}^{M}\ \exists\delta>\alpha\;M\models\text{“δ 是 Woodin”}
-\quad\Longrightarrow\quad M\models\mathrm{AD}^{L(\mathbb R)}.
+\mathcal{M} \models \mathrm{ZFC},\qquad
+\forall \alpha \in \operatorname{Ord}^{\mathcal{M}}\ \exists \delta > \alpha\;\mathcal{M} \models \text{“}\delta\text{ 是 Woodin 基数”}
+\quad\Longrightarrow\quad \mathcal{M} \models \mathrm{AD}^{L(\mathbb{R})}.
 \]
 
-正式入口为 [终点](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) 的 `wd_lr_ad_l`。输入为 `M.Models ZFC` 和 `Wd_proper_d`，
-输出为 `M.SatisfiesSentence Axioms.lr_ad`。[L(ℝ) 的 AD 语义](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffQuerySound.lean) 的 `lr_ad_axiom_sat_l`
-把该句子识别为规范 `lr_model_l` 满足 `Axioms.ad_axiom`。
+- **代码入口**：[Determinacy/LReal.lean](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) 中的 `wd_lr_ad_l`。
+  - 输入假设：`M.Models ZFC` 与 `Wd_proper_d`（Woodin 基数在 $\mathcal{M}$ 的序数中无界）；
+  - 输出结论：`M.SatisfiesSentence Axioms.lr_ad`。
+  - 语义对应：[PayoffQuerySound.lean](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffQuerySound.lean) 中的 `lr_ad_axiom_sat_l` 将该一阶句子与相对 Jensen 内模型 `lr_model_l` 满足决定性公理 `Axioms.ad_axiom` 等价连接。
+- **内部对象解释**：
+  - **实数**是模型内部的集合函数 $\omega \to \omega$，**策略**是模型内部全体有限局面上的 $\omega$-值函数。
+  - **决定性公理（AD）**量化 $L(\mathbb{R})$ 内部的所有收益集 $A \subseteq \omega^\omega$，断言必有一方存在获胜策略。
+  - **规范内模型 $L(\mathbb{R})$** 以传递闭包 $\mathrm{TC}(\{\mathbb{R}\})$ 为起层按相对 Jensen $J$-层级构造；`lr_model_zf_l` 仅需背景满足 $\mathrm{ZF}$ 即保证 $L(\mathbb{R}) \models \mathrm{ZF}$ 且包含背景模型的全部序数与实数。模型内部的 $\omega$ 不假定在外部标准。
+- **Woodin 基数定义**：采用 $V_\delta$ 中的 $A$-strong 刻画（参考 [Welch，Definition 4.5 & Theorem 4.6](https://people.maths.bris.ac.uk/~mapdw/Birkbeck-NDJFL.pdf#page=15)）：$\delta$ 是强不可达基数，且对任意 $A \subseteq V_\delta$，存在 $\kappa < \delta$，使得对任意 $\nu < \delta$，都在 $V_\delta$ 内存在临界点为 $\kappa$、满足 $j(\kappa) > \nu$、目标包含 $V_\nu$ 且将谓词 $A \cap V_\kappa$ 保持至 $A \cap V_\nu$ 的带谓词初等嵌入。定义与对象公式对应见 [WoodinInitial.lean](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean)。
 
-实数是模型内部的 ω→ω 集合函数，策略是全部内部有限局面上的 ω 值函数。
-AD 量化 L(ℝ) 自己的全部收益集、策略与对局。相对 Jensen 构造以 TC({ℝ}) 为种子；
-`lr_model_zf_l` 只需背景 ZF，并保留全部原实数。内部 ω 不要求在外部标准。
+---
 
-Woodin 使用 Vδ 中的 A-strong 刻画：δ 不可达；对每个 A⊆Vδ，存在固定 κ<δ，
-对每个 ν<δ 有带谓词初等嵌入，临界点 κ，j(κ)>ν，目标包含 Vν，且两谓词在 Vν 一致。
-定义及原公式对应见 [Woodin 与初始源](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean)；所用数学刻画见
-[Welch，定义 4.5 与定理 4.6](https://people.maths.bris.ac.uk/~mapdw/Birkbeck-NDJFL.pdf#page=15)。
+## 2. 证明主线与核心接口
 
-## 证明的组织
+整个证明以反证法组织：假设 $L(\mathbb{R})$ 中存在非决定的博弈收益集，提取最小反例后，在可数传递初等源上通过迭代树吸收实数并提升高度，最终将派生模型中的获胜策略传回原模型导出矛盾。
 
-大基数源码分为 Cardinals、Extender、Iteration、Types、Game、Demand、Absorption、Determinacy。
-数学声明仍在原命名空间；模型语义和解释构造位于 `Model/SetTheory`，力迫位于 `Model/Forcing`。
-各目录 README 列出合并后的模块及其数学内容，完整导航见[大基数目录](../YesMetaZFC/SetTheory/LargeCardinal/README.md)。
-
-| 环节 | 可调用入口 | 产出的数学对象 |
+| 证明阶段 | 核心可调用入口 | 产出的数学对象与性质 |
 | --- | --- | --- |
-| 原反例 | [原反例](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffQuerySound.lean)：`lr_counterexample_data_l` | 固定二值实数参数、序数码、收益及 Δ₀ 非决定性证书 |
-| 初始可数源 | [Woodin 与初始源](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean)：`wd_initial_l` | 含 Woodin 列及备用 Woodin 的可数传递源、实际返回图和泛型 |
-| 吸收 | [反例吸收](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/CounterLimit.lean)：`wd_counterexample_run_l`、`Ab_counter_run_d.limit_l` | 同一测试壳、完整运行、交换返回方块与精确实数迹 |
-| 高度与收益 | [高度](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/CounterHeight.lean)：`wd_counterexample_height_l`；[收益](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/CounterPayoff.lean)：`wd_counterexample_payoff_l` | 超过测试壳的高度、同一实数族和同一收益的实际原像 |
-| 固定参数决定性 | [双树与派生决定性](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean)：`qs_derived_det_l` | 任意序数码呈示的该参数收益具有内部获胜策略 |
-| 规范策略运输 | [规范策略运输](../YesMetaZFC/Model/SetTheory/Images/GameCanonicalImage.lean)：`det_canonical_image_l` | 目标实数族上的有界获胜断言 |
-| 最终反证 | [终点](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)：`wd_lr_ad_l` | 排除原非决定性证书 |
+| **1. 提取原反例** | [PayoffQuerySound.lean](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffQuerySound.lean)：`lr_counterexample_data_l` | 固定二值实数参数 $a$、序数定义码、非决定收益集及其 $\Delta_0$ 非决定性证书 |
+| **2. 初始可数传递源** | [WoodinInitial.lean](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean)：`wd_initial_l` | 包含实数参数 $a$、$\omega$ 个 Woodin 基数列及一个上方备用 Woodin 基数的可数传递源 $N_0$、返回初等嵌入及初始坍缩泛型 |
+| **3. 实数与稠密任务吸收** | [CounterLimit.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/CounterLimit.lean)：`wd_counterexample_run_l`、`Ab_counter_run_d.limit_l` | 包含 $N_0$ 与反例资料的测试壳 $P$、完整迭代吸收运行、与返回嵌入组成的交换方块，以及精确相等的派生实数迹 $\mathbb{R}^*[H] = \mathbb{R} \cap P$ |
+| **4. 高度提升与收益识别** | [CounterHeight.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/CounterHeight.lean)：`wd_counterexample_height_l`；[CounterPayoff.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/CounterPayoff.lean)：`wd_counterexample_payoff_l` | 利用备用 Woodin 吸收良序码使新源序数高度超过测试壳 $P$ 的高度 $\beta$，保持同一派生实数族 $\mathbb{R}^*$，并在较低 Jensen 层中找回原反例收益的精确原像 |
+| **5. 固定参数双树决定性** | [TwinTreeOutward.lean](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/TwinTreeOutward.lean)：`qs_derived_det_l` | 证明在固定实数参数下，由任意序数码呈示的派生收益集在派生模型中必有内部获胜策略 |
+| **6. 规范策略实数下传** | [GameCanonicalImage.lean](../YesMetaZFC/Model/SetTheory/Images/GameCanonicalImage.lean)：`det_canonical_image_l` | 将获胜策略编码为实数（落在 $\mathbb{R} \cap P$ 中），并将有界获胜断言沿初等嵌入下传回原模型 |
+| **7. 最终反证终点** | [Determinacy/LReal.lean](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)：`wd_lr_ad_l` | 下传的获胜策略直接反驳第 1 步的非决定性证书，从而证明 $L(\mathbb{R}) \models \mathrm{AD}$ |
 
-## 扩展器、复制与类型博弈
+---
 
-扩展器层使用实际内部函数码、有限支撑及原关系超幂。Łoś 定理比较模型自己的
-完整内部满足关系；代表归一化、分量间交换、直接极限和传递坍塌均产生实际集合图。
-所属模型与施加父模型分别保留自己的秩层、幂集和函数码，不能混用两侧的闭包。
+## 3. 关键模块的数学设计
 
-迭代层保存模型、树序、嵌入、操作、支撑和复制历史。后继构造实际产生两次施加，
-极限通过相容图取并。[nice 树返回](../YesMetaZFC/SetTheory/LargeCardinal/Iteration/NiceReturn.lean) 从完整 nice 复制历史和移位下降秩得到返回分支；
-它保留原树与指定返回嵌入，供后续吸收继续使用。
+### 3.1 短扩展器、两步复制与 nice 树返回
+- **内部有限支撑超幂**：`Extender` 层使用模型内部编码的函数族、有限支撑测度与关系商构造超幂。内部 Łoś 定理直接在模型自身的完整公式满足关系上证明；代表归一化、分量投影交换律、直接极限与传递坍缩均构造为模型内部的集合关系图。所属模型（owner model）与施加父模型（host model）各自维护独立的秩层、相对幂集与函数码。
+- **跨模型复制与 nice $\omega$-树返回**：`Iteration` 层同时记录各节点模型、树序、分支嵌入、扩展器操作与跨模型复制历史。后继步产生完整的两步复制方块，极限步对相容图取并。[NiceReturn.lean](../YesMetaZFC/SetTheory/LargeCardinal/Iteration/NiceReturn.lean) 利用联合尝试树与移位高度沿树边的严格下降性质（结合基础公理反证），证明可数 nice $\omega$-树必有共尾良基枝以及返回原秩层 $V_\theta$ 的初等因子嵌入，并保持根嵌入复合式。
 
-[一步伸展](../YesMetaZFC/SetTheory/LargeCardinal/Types/OneStep.lean) 的一步伸展保留原 subtype/exceeds 中允许的有限排列及同一扩展器。
-辅助闭博弈的规则检查实际查询表；自然数输入、低层图和保存档案沿原关系图运输。
-从辅助博弈策略取得原博弈策略时，必须证明每条服从对局的有限前缀恰好等于运行保存的前缀。
-指定良基枝上的三张图相容取并后，第一张图恢复原对局，另两张图给出树分支见证。
-坐标角色与排列的数学边界单列于[类型博弈](TYPE_GAME.md)。
+### 3.2 弹性类型与三阶段辅助闭博弈
+- **弹性类型一步伸展**：[OneStep.lean](../YesMetaZFC/SetTheory/LargeCardinal/Types/OneStep.lean) 在后继秩层 $V_{\nu+1}$ 内用单一公式表达 $V_\nu$ 的满足关系与前驱类型算子，证明弹性类型（elastic types）在不可达最大强度扩展器下的一步伸展性质（Neeman 3.22–3.23），并完整保留子类型（subtype）与超过关系（exceeds）中允许的有限坐标排列。
+- **辅助闭博弈（Type Game）**：在开局前固定重置高度、查询代码表与七条合法性规则；任意首次违规者判负，无限合法对局由玩家 I 获胜（因此对玩家 I 为闭博弈）。由 $\mathrm{ZFC}$ 下的 Gale–Stewart 定理得到获胜策略后，通过前缀因果性将服从辅助策略的对局投影回原博弈并恢复分支见证。关于坐标角色恢复与排列规则的详细技术处理见 [TYPE_GAME.md](TYPE_GAME.md)。
 
-## demanding 调度与实数吸收
+### 3.3 Demanding 调度与实数吸收
+- **奇祖先深度调度**：奇枝上的吸收任务按奇祖先节点的深度进行对角调度。设某奇节点的奇深度为 $d+1$，令 $(i, e) = \operatorname{unpair}(d)$（满足 $i \le d$），则从深度为 $i$ 的奇祖先枚举中取出第 $e$ 个任务对象，并沿分支嵌入搬运至当前节点处理。由于每条非偶数共尾枝在每个深度恰经过一个奇节点，深度为 $\langle i, e \rangle + 1$ 的节点必定服务深度 $i$ 处的第 $e$ 号任务，无需假设分支命中特定的全局轮号。
+- **可数枚举与收缩拉回**：待吸收对象的可数枚举来自源模型内部的单射 $U_1 \hookrightarrow \mathcal{P}(\delta)$ 与有界函数码计数（覆盖新生成模型的全部相关字母）。通过收缩映射将树拉回并补全首层最小辅助域，使 demanding 分支输出直接对齐坍缩泛型与指定实数名称的求值。`ag_absorb_l` 接收可数源、Woodin 基数与秩层返回嵌入，输出带真实返回枝的吸收步。
 
-奇枝任务按奇祖先深度调度。若某奇节点的深度为 d+1，令 (i,e)=unpair(d)，
-从深度 i 的祖先枚举读取第 e 个对象，再沿实际边送到当前节点。
-配对代码满足 i≤d，因此被读取的祖先严格早于当前节点。
-
-每条非偶数共尾枝在每个深度恰经过一个奇节点。给定深度 i 的对象及其枚举编号 e，
-深度 ⟨i,e⟩+1 的节点必服务该任务。覆盖由奇父链和深度后继方程推出，
-不向调用者要求每条枝命中特定的全局轮号。
-
-枚举的可数性来自源内部的实际单射 U₁↪𝒫(δ) 与幂集成员载体计数。
-有限支撑超幂通过有界函数码保持该计数；它包含新模型的全部相关字母，
-不仅包含旧模型的像。稠密集族和规范名字族分别构造所需的内部编码。
-本接口保留最小第一辅助域非空的前提；不据此宣称任意外部可数辅助域的原版 7.8 已实现。
-
-收缩映射在原域上为恒等，树沿收缩映射拉回，首层补全保持最小辅助域。
-这一组合把 demanding 的分支输出接到实际坍缩泛型及指定实数名字值。
-`ag_absorb_l` 消费可数源、Woodin 和给定秩层返回图，产生同一次运行的真实返回枝。
-
-## 派生实数与无新实数
-
-固定内部 Woodin 列的有限支撑坍缩乘积 Q 及泛型 H，令
+### 3.4 对称坍缩实数 $\mathbb{R}^*$ 与“无新实数”定理
+固定模型内部 $\omega$ 个 Woodin 基数列的有限支撑坍缩乘积 $\mathbb{Q}$ 及其泛型滤子 $H$，定义对称派生实数集：
 
 \[
-\mathbb R^*[H]=\bigcup_{n<\omega}\mathbb R^{N[H\restriction n]}.
+\mathbb{R}^*[H] = \bigcup_{n < \omega} \mathbb{R}^{N[H \restriction n]}.
 \]
 
-规范名字、前缀泛型及名字解释都属于同一个乘积。尾部自同构固定前缀参数，
-给出有限实数参数断言的稳定性，并用于逐数字恢复定义所得实数。
-相对 Jensen 层中的对象由实数基集、一个内部有限参数列和地序数码定义；
-有限列有实际共同前缀，齐性遂把实数恢复到该前缀扩张。
+- 在 [Model/Forcing/Collapse](../YesMetaZFC/Model/Forcing/Collapse/README.md) 中，利用有限支撑乘积的**尾部自同构齐性**（固定有限前缀参数），证明带有限实数参数的断言可稳定下传至对应的前缀力迫扩张。
+- 由于相对 Jensen 层 $L(\mathbb{R}^*)$ 中的每个对象均由 $\mathbb{R}^*$、一条内部有限实数参数序列（必落在某个共同有限前缀扩张 $N[H \restriction n]$ 中）以及地模型序数码唯一定义，尾部齐性保证了 **$L(\mathbb{R}^*[H])$ 中不会产生任何落在 $\mathbb{R}^*[H]$ 之外的新实数**——即派生模型 $L(\mathbb{R}^*[H])$ 内部的完整 Baire 空间恰好就是 $\mathbb{R}^*[H]$。
 
-因此派生 L(ℝ*) 的完整 Baire 空间恰为 ℝ*。这一步是实际无新实数定理，
-不能用“把 ℝ* 叫作实数基集”的约定代替。规范参数表示、最小坏收益和后续策略编码
-都消费这份完整空间识别。实现集中于[坍缩层](../YesMetaZFC/Model/Forcing/Collapse/README.md)。
+### 3.5 带返回嵌入的吸收列与 $\Sigma_1(\mathbb{R})$ 单向正确性
+1. 固定原反例的实数参数 $a$，先取包含 $a$、Woodin 基数列及备用 Woodin 基数的可数秩层初等子模型 $N_0$，再取包含反例定义资料、$N_0$、返回嵌入及计数见证的测试壳 $P$（反坍塌逐点固定自然数与 $a$）。
+2. 吸收列在每步状态中同步维护当前模型、坍缩乘积、已固定的有限前缀泛型、待吸收实数与稠密任务、返回因子嵌入及复制历史。在公平调度下，测试壳 $P$ 中的每个实数均被吸收为某个前缀名称的求值，同时前缀名称的回读又落入 $P$ 中，从而得到精确集合相等：
+   \[
+   \mathbb{R}^*[H] = \mathbb{R} \cap P.
+   \]
+3. 同一构造给出 $\Sigma_1(\mathbb{R})$ 单向正确性引理 `ab_lemma85_l`（[QueryHull.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/QueryHull.lean)）：在派生模型中成立的带有限实数参数的 $\Sigma_1$ 存在见证，可通过共同的较低 Jensen 层提升回背景模型的真实 $L(\mathbb{R})$ 中。
 
-## 带返回图的吸收列
+### 3.6 最小坏收益、双树决定性与高度提升反证
+- **双树决定性排除最小坏收益**：在固定实数参数 $a$ 下，若存在序数码定义了非决定收益，可取最小坏序数码（由“无新序数”与尾部齐性知该最小码属于地模型且由顶条件迫使）。构造正、负两棵查询树，其分支在坍缩扩张中分别生成见证实数属于或不属于该最小坏收益的可数源与泛型。由 $\Sigma_1(\mathbb{R})$ 单向正确性知两棵树的投影在真实 $L(\mathbb{R})$ 中互斥，且在坍缩扩张中覆盖全部实数；应用双树决定性定理即得地面获胜策略，导出固定参数收益的决定性（`qs_derived_det_l`）。
+- **备用 Woodin 高度提升**：取测试壳 $P$ 的可数序数高度 $\beta$ 并将其编码为良序实数。在备用 Woodin 基数以下选取覆盖原坍缩乘积 $\mathbb{Q}$ 与规范名称的共同低秩界，再运行一次吸收将该良序实数码吸收进新源。由序型回收知 $\beta$ 属于提升后的高源，而低秩固定性保证了原乘积泛型 $H$ 与派生实数集 $\mathbb{R}^*[H] = \mathbb{R} \cap P$ 完全不变。
+- **最终反证**：由于原反例的 Jensen 层号与序数参数属于 $P$（从而小于 $\beta$），它们在高度提升后的派生模型中具有精确原像；由相对 Jensen 层级的递归唯一性，派生模型中对应层分离出的收益集在背景坍塌下恰好就是原反例收益集。根据固定参数决定性，派生模型中存在获胜策略；通过全体有限局面的规范自然数编码将该策略编码为一个实数 $\sigma \in \mathbb{R}^*[H] = \mathbb{R} \cap P$，再将 $\Delta_0$ 获胜条件沿初等嵌入传回原模型，即得到原模型 $L(\mathbb{R})$ 中该反例博弈的获胜策略，完成反证。
 
-先固定原反例的实数参数 a，取含 a、Woodin 列及备用 Woodin 的可数秩层 hull N₀。
-再取包含原反例定义资料、N₀、返回图及计数见证的测试 hull P。反坍塌逐点固定自然数及 a。
-测试壳只承担有限反射和已构造闭包，不被额外赋予 ZF。
+---
 
-同一状态记录当前模型、乘积、有限前缀泛型、待处理实数和稠密任务、返回因子及历史。
-保存前缀在后续步骤中不变；公平调度使每个测试实数被吸收，每个目标稠密集被命中。
-极限返回图由实际相容图得到，并与零轮嵌入组成交换方块。
+## 4. 前提边界与使用方式
 
-正向包含来自每个实数任务的实际名字值；反向包含来自前缀名字的回读。
-两者给出字面相等 ℝ*[H]=ℝ∩P。弱测试壳的实数迹在此始终与背景全部实数区分。
-同一构造还提供 Σ₁(ℝ) 单向正确性 `ab_lemma85_l`，见 [吸收正确性](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/QueryHull.lean)：
-有限实数参数及存在见证经共同 Jensen 层送入真实背景 L(ℝ)。
-
-## 最小坏收益与双树
-
-固定 a 及收益呈示公式。若某序数码给出不决定收益，内部最小化取得最小坏码。
-无新序数把该码回收到地模型；尾部齐性把最小性统一到顶条件。
-正负查询共用同一最小性和参数，只改变查询实数属于收益的符号。
-
-查询树的任意分支实际构造可数源和泛型，单向正确性把其见证送到真实 L(ℝ)。
-最小坏收益的唯一性排除正负投影的交集。统一小坍缩证明两树覆盖扩张中的全部实数；
-双树定理给出地面赢家及反方反例树的序数秩。
-把同一投影识别为最小坏收益，就与其非决定性矛盾。
-
-固定参数决定性沿实际返回初等图使用此结论：十二项乘积、名字、参数及力迫资料整体运输，
-仅在真实返回秩层调用顶条件矛盾。可数出发模型自身不必拥有背景不可数基数。
-较小 Woodin 的界约束的是第一坐标的真实返回像。
-
-## 高度提升与最终反证
-
-由 P 的实际计数构造其可数序数高度 β，并将 β 编码为实数。
-在备用 Woodin 以下先选共同低秩界，覆盖原乘积及规范名字；再吸收这个良序代码。
-序型回收给出 β 属于新源，同时低秩固定性保持旧 H 泛型和原 ℝ*。
-
-原反例的 Jensen 层号及序数参数属于 P，故低于 β；它们在高源中有实际原像。
-名字扩张的背景坍塌识别同一实数基集及传递种子，相对 Jensen 递归唯一性识别同一较低层。
-在派生模型中分离得到的收益，其背景像于是精确等于原反例收益。
-
-固定参数决定性给出实际获胜策略。全部有限局面的规范自然数单射把策略编码为一个实数，
-该实数仍属于 ℝ∩P。完整有限局面空间、编号和自然数上的奇偶判断被逐项对齐，
-Δ₀ 获胜条件沿成员满嵌入运输，直接反驳原 `¬Gs_det_d`。
-
-## 前提边界
-
-- 当前终点使用 ZFC＋真类 Woodin；没有宣称降低到 Neeman 原文的全部前提范围。
-- [Neeman 定理 8.24](https://www.math.ucla.edu/~ineeman/detLR.pdf/#page=78)
-  的“ω 个 Woodin＋上方可测”版本仍需测度尾部及其实际复制返回构造。
-- 当前终点先固定参数再选 hull，不要求先证明任意新参数的完整派生模型 AD。
-- Vδ 中的 Woodin 定义已给出公式语义对应；与所有其他大基数刻画的形式化等价另行处理。
-- 本文的数学路线采用 Neeman 预印本及项目审阅稿的改进。角色坐标的讨论属于仓库论证，
-  不标作作者正式勘误。
-
-## 使用
+- **大基数前提**：当前定理 `wd_lr_ad_l` 使用 **$\mathrm{ZFC}$ + 真类个 Woodin 基数**。[Neeman 定理 8.24](https://www.math.ucla.edu/~ineeman/detLR.pdf/#page=78) 中“$\omega$ 个 Woodin 基数 + 上方一个可测基数”的较弱前提版本，仍需补充测度尾部的复制返回构造，尚未包含在当前实现中。
+- **参数固定顺序**：证明采用“先固定反例实数参数 $a$、再选取测试壳并证得该参数下的派生决定性”的直接路线，无需先对所有新生成的参数一次性建立完整派生模型的所有 $\mathrm{AD}$ 实例。
 
 ```lean
 import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.LReal
--- YesMetaZFC.SetTheory.LargeCardinal.wd_lr_ad_l
+-- 核心定理：YesMetaZFC.SetTheory.LargeCardinal.wd_lr_ad_l
 ```
-
-```text
-lake build YesMetaZFC.SetTheory.LargeCardinal.Determinacy.LReal
-```
-
-公共汇总入口仍为 `YesMetaZFC.SetTheory.LargeCardinal`。模块路径与声明命名空间分开维护；
-调用者直接使用新模块路径及原定理名。

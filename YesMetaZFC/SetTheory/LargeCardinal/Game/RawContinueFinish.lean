@@ -197,7 +197,7 @@ theorem Tg_raw_reply_transport_d.continue_finish_l
   let base := Definitional.Env.substitute queryEnv fields
   have baseTruth : Formula.satisfies base tg_reply_base0_m :=
     (Formula.satisfies_bind queryEnv fields tg_reply_base0_m).mp
-      ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp queryRow).1).2
+      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queryRow).1).2
   have facts := language
   simp only [tg_reply_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at facts
   let wz : Zn.Domain := ⟨w₂,current.omega_mem⟩

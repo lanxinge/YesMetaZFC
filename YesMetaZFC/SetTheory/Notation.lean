@@ -1,10 +1,12 @@
 import YesMetaZFC.Logic.Notation.Relation
 import YesMetaZFC.SetTheory.Language
-import YesMetaZFC.SetTheory.Notation.Surface
+import YesMetaZFC.SetTheory.Notation.Predicate
 /-!
 # 纯集合论记号入口
 对象公式使用 `set[depth] ⟪...⟫` 或 `set! ⟪...⟫`。类表达式使用
 `class[depth] ⟪x | ...⟫` 或 `class! ⟪x | ...⟫`。
+`set_predicate P_d / p_m (x y) in M := ⟪∀ z ∈ x, z ∈ y⟫` 从同一正文生成模型谓词、
+对象公式、满足性定理和自由闭合性定理。已有谓词可用 `set_predicate_rule` 登记其满足性定理。
 类运算记号放在 `SetTheoryClass` scope 中，避免污染 Lean 自带的集合与类型记号。
 典型写法：
 ```lean

@@ -292,9 +292,9 @@ theorem Td_archive_d.demand_first_l
   have small : Rr_small_d I A RA U := saved.small
   have below : Rd_entry_d (old.bound 0).val L₀ RA := saved.below
   have control := (td_issued_sat_l (kp_pair_l hN) hN.1 ι).mp issued |>.control
-  simp only [td_control0_m,Formula.satisfies_conj_iff] at control
+  simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
   have geometry := control.2.2.2.2.2.2.2.2.2
-  simp only [td_geometry_m,Formula.satisfies_conj_iff] at geometry
+  simp only [td_geometry_fields_m,Formula.satisfies_conj_iff] at geometry
   have woodin := (woodin_sat_l (kp_pair_l hN) native.1 ..).mp geometry.1
   obtain ⟨_,_,_,_,regular,_⟩ := woodin
   have ordχ := regular.isLimitOrdinal.1.mem hχ
@@ -340,11 +340,17 @@ theorem Td_archive_d.demand_first_l
   have historyBound (x) (hx : Rd_entry_d x l R) : Rd_entry_d x (ρ.bound 28).val R :=
     (congrArg Subtype.val boundEq).symm ▸ historyBound x hx
   have actual := seed
-  simp only [tc_seed0_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
+  simp only [tc_seed0_m,tc_seed_fields_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
     ts_program_sat_l native,ee_language_sat_l ground,Formula.satisfies_isLimitOrdinal_iff,
     Formula.satisfies_mem_iff,v_sigma_sat_l hN,tt_constants0_sat_l native.1,
-    ee_elastic_sat_l,tx_exceeds_sat_l native,tt_eval_cases_l] at actual
+    ee_elastic_sat_l,tx_exceeds_sat_l native] at actual
   obtain ⟨omega,program,language,limit,hτδ,rank,constants,elastic,exceeds,hχ⟩ := actual
+  have program : Ts_program_d native (ρ.bound 0) (ρ.bound 3) (ρ.bound 14) σ (ρ.bound 15) (ρ.bound 16) := by
+    refine Eq.mp ?_ program
+    congr 1
+    funext i
+    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+      (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
   have one := ee_one_step_l ground omega program language limit hτδ rank constants elastic exceeds
   have previous := exceeds
   obtain ⟨_,_,η,Z,c₁,R₁,r,hZ,model,type,_,_,_,_,witness⟩ := previous
@@ -620,7 +626,7 @@ theorem Td_archive_d.demand_first_l
     ft pred ac bc (Fin.cases (iq 1).2 (Fin.cases (iq 2).2
       (Fin.cases izz (Fin.cases ipmP (fun i => Fin.elim0 i))))) maxCode
   have maxP := ((td_max_program_sat_l (kp_pair_l hP) nativeP.1 bm).mp maxImage).query_l nativeP
-    (iw ▸ omegaP) poolDc (((typeP.truth qmP).mp hmP).1) maxColumn
+    (Eq.mp (congrArg Pn.IsOmega iw) omegaP) poolDc (((typeP.truth qmP).mp hmP).1) maxColumn
   -- 两个后继关系使用对象模型自己的计数；旧节点编号由父边常值方块识别。
   have issuedData := (td_issued_sat_l (kp_pair_l hN) hN.1 ι).mp issued
   have hkω : Nn.mem (ι.bound 23) (ρ.bound 0) := (newCoords 0).symm ▸ issuedData.payload.2.1
@@ -648,11 +654,11 @@ theorem Td_archive_d.demand_first_l
   simp only [φ,Formula.satisfies_conj_iff,KP.succ0_sat_l hP.1] at steps
   have el : θ.bound 2 = ζ.bound 9 :=
     (Subtype.ext (ft.1.1.2 _ _ _ ((congrArg Subtype.val arityEq).symm ▸ (iq 2).2) (points 1))).trans (coupled 1)
-  have rules := (td_rules_sat_l native ..).mp control.2.2.1
+  have rules := (td_rules_sat_l native _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
   have emptyP (x : Pn.Domain) (hx : Pn.mem x (θ.bound 1)) : False := by
     obtain ⟨a,ha,_⟩ := (pred _ _ (iq 1).2 x.val).mp hx
     exact rules.empty ⟨a,(mn.2.2.2 _ _ ha).1⟩ ha
-  have oldSeed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp transferred).1
+  have oldSeed := ((td_round0_sat_l ζ).mp transferred).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at oldSeed
   have emptyOld := (Formula.satisfies_isEmpty_iff ..).mp oldSeed.2.1
   have ee : θ.bound 1 = ζ.bound 20 := nativeP.1.eq_of_same_members _ _
@@ -780,7 +786,7 @@ theorem Td_archive_d.demand_first_l
   obtain ⟨hwP,heP,woodinP,lowP,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,treeP,_,alphabetP,chosenP,_,_,sepP⟩ := inherited
   have ordinalData := woodinP
   obtain ⟨_,_,_,_,regP,_⟩ := ordinalData
-  have targetRound := (Formula.satisfies_conj_iff ..).mp transferred |>.2
+  have targetRound := (td_round0_sat_l ζ).mp transferred |>.2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at targetRound
   have ebκ : bκ = (old.bound 0).val := fv.1.1.2 _ _ _ iκv (back 2)
   have ecap : κcap = (ζ.bound 0).val := embed.1.1.1.2 _ _ _ (ebκ ▸ iκj) (images 0).2
@@ -828,18 +834,16 @@ theorem Td_archive_d.demand_first_l
       td_dcp_sat_l (kp_pair_l hP) nativeP.1,ee_elastic_sat_l,rd_entry0_sat_l nativeP.1,
       td_groups_sat_l (kp_pair_l hP) nativeP.1,tg_node_sat_l (kp_pair_l hP) nativeP.1,
       td_tree_sat_l (kp_pair_l hP) nativeP.1,td_alphabet_sat_l nativeP.1,ts_program_sat_l nativeP,
-      td_separated_sat_l nativeP.1,tt_eval_cases_l]
+      td_separated_sat_l nativeP.1]
     refine ⟨hwP,heP,woodinP,lowP,κδ,arityP.1,arityP.2.1,arityP.2.2.1,
       height₁,rank₁,model₁,real₁,languageP,dropP,elasticP,root₁,
       lastP,groupsP,node₁,treeP,
       (constantsVc _).mpr (Or.inl (baseP ▸ lettersCurrent)),alphabetP,chosenLetter,?_,χδ,sepP⟩
-    have eq : (Fin.cases (η.bound 10) (Fin.cases (η.bound 11) (Fin.cases (η.bound 12)
-        (Fin.cases (η.bound 13) (Fin.cases (η.bound 14) (Fin.cases (η.bound 15) (fun _ => η.bound 16))))))) =
-        (fun i : Fin 7 => [η.bound 10,η.bound 11,η.bound 12,η.bound 13,η.bound 14,η.bound 15,η.bound 16].get i) := by
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-    exact eq.symm ▸ progSeed
+    refine Eq.mp ?_ progSeed
+    congr 1
+    funext i
+    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+      (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
   obtain ⟨resumed,resumedSame,resumedRound⟩ :=
     td_seed_native_l ((certificate root).native_l I hZF hΩ) ξ seedP
   have lowerP x (hx : Rd_entry_d x γP S) : Rd_entry_d x (ξ.bound 5).val S := by

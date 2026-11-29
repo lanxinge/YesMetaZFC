@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Construction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 独立于求值的内部码合法性
 
@@ -11,28 +12,21 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Ps_read_d (F h c : M.Domain) : Prop := ∃ n, M.mem n h ∧ Rd_entry_d n c F
-def ps_read_m {n} (F h c : Term n) : Formula 1 n := Formula.existsMem h (rd_entry0_m .newest c.weaken F.weaken)
-derive_free_closed ps_read_m
+set_predicate Ps_read_d / ps_read_m (F h c) in M :=
+  ⟪∃ n ∈ h, rd_entry0_sat_l(n, c, F)⟫
+
 theorem ps_read_delta_l {n} (F h c : Term n) : (ps_read_m F h c).IsDelta0 := .existsMem _ (rd_entry0_delta_l ..)
-theorem ps_read_sat_l (hE : Extensional M) {n} (ρ : Env M n) (F h c : Term n) :
-    Formula.satisfies ρ (ps_read_m F h c) ↔ Ps_read_d (F.eval ρ) (h.eval ρ) (c.eval ρ) := by
-  simp only [ps_read_m, Ps_read_d, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 def Ps_step_d (T F h c : M.Domain) : Prop :=
   (∃ a, M.mem a T ∧ Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
     ∃ k a, M.mem a T ∧ ∃ b, M.mem b T ∧ ∃ d, M.mem d T ∧
-      Pc_node_d T k c a b d ∧ Ps_read_d F h a ∧ Ps_read_d F h b ∧ Ps_read_d F h d
+      Pc_node_d k T c a b d ∧ Ps_read_d F h a ∧ Ps_read_d F h b ∧ Ps_read_d F h d
 
-def ps_step_m {n} (T F h c : Term n) : Formula 1 n :=
-  .disj (Formula.existsMem T (.conj (pc_leaf_m T.weaken c.weaken .newest) (KP.ord0_m .newest)))
-    (rd_any_m rd_menu_l (fun k => Formula.existsMem T (Formula.existsMem T.weaken (Formula.existsMem T.weaken.weaken
-      (.conj (pc_node_m T.weaken.weaken.weaken k c.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
-        (.conj (ps_read_m F.weaken.weaken.weaken h.weaken.weaken.weaken (.bound 2))
-          (.conj (ps_read_m F.weaken.weaken.weaken h.weaken.weaken.weaken (.bound 1))
-            (ps_read_m F.weaken.weaken.weaken h.weaken.weaken.weaken .newest))))))))
-derive_free_closed ps_step_m
+variable (hKP : M.Models KP) in
+set_predicate Ps_step_menu_d / ps_step_m (T F h c) in M using hKP, hKP.1 satisfies ps_step_read_l :=
+  ⟪(∃ a ∈ T, pc_leaf_sat_l(T, c, a) ∧ KP.ord0_sat_l(a)) ∨
+    (⋁ˡ k ∈ rd_menu_l, ∃ a ∈ T, ∃ b ∈ T, ∃ d ∈ T, pc_node_sat_l[k] (T, c, a, b, d) ∧
+      Ps_read_d(F, h, a) ∧ Ps_read_d(F, h, b) ∧ Ps_read_d(F, h, d))⟫
 
 theorem ps_step_delta_l {n} (T F h c : Term n) : (ps_step_m T F h c).IsDelta0 :=
   .disj (.existsMem _ (.conj (pc_leaf_delta_l ..) (KP.ord0_delta_l _)))
@@ -41,9 +35,7 @@ theorem ps_step_delta_l {n} (T F h c : Term n) : (ps_step_m T F h c).IsDelta0 :=
 
 theorem ps_step_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (T F h c : Term n) :
     Formula.satisfies ρ (ps_step_m T F h c) ↔ Ps_step_d (T.eval ρ) (F.eval ρ) (h.eval ρ) (c.eval ρ) := by
-  simp only [ps_step_m, Ps_step_d, Formula.satisfies_disj_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_conj_iff, pc_leaf_sat_l hKP.1, KP.ord0_sat_l hKP, rd_any_sat_l,
-    pc_node_sat_l hKP.1, ps_read_sat_l hKP.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [ps_step_read_l hKP, Ps_step_menu_d, Ps_step_d]
   exact or_congr Iff.rfl ⟨fun ⟨k, _, h⟩ => ⟨k, h⟩, fun ⟨k, h⟩ => ⟨k, rd_menu_mem_l k, h⟩⟩
 
 structure Ps_cert_d (F T : M.Domain) : Prop where
@@ -52,12 +44,9 @@ structure Ps_cert_d (F T : M.Domain) : Prop where
   row : ∀ r, M.mem r F → ∃ h, M.mem h T ∧ ∃ c, M.mem c T ∧
     KPair_d M r h c ∧ KP.N0_d h ∧ Ps_step_d T F h c
 
-def ps_cert_m {n} (F T : Term n) : Formula 1 n :=
-  .conj (Formula.isTransitive T) (.conj (.mem F T) (Formula.forallMem F
-    (Formula.existsMem T.weaken (Formula.existsMem T.weaken.weaken
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.conj (KP.n0_m (.bound 1))
-        (ps_step_m T.weaken.weaken.weaken F.weaken.weaken.weaken (.bound 1) .newest)))))))
-derive_free_closed ps_cert_m
+set_predicate Ps_cert_fields_d / ps_cert_m (F T) in M satisfies ps_cert_read_l :=
+  ⟪Formula.satisfies_isTransitive_iff(T) ∧ F ∈ T ∧ (∀ p ∈ F,
+    ∃ h ∈ T, ∃ c ∈ T, kpair0_sat_l(p, h, c) ∧ KP.n0_sat_l(h) ∧ ps_step_sat_l(T, F, h, c))⟫
 
 theorem ps_cert_delta_l {n} (F T : Term n) : (ps_cert_m F T).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem _ _) (.forallMem _ (.existsMem _ (.existsMem _
@@ -93,8 +82,8 @@ theorem ps_rank_sat_l (hKP : M.Models KP) (ρ : Env M 0) (h c : M.Domain) :
   change (∃ T F, M.mem F T ∧ Ps_cert_d F T ∧ Rd_entry_d h c F) ↔ _
   exact ⟨fun ⟨T, F, _, hf, hc⟩ => ⟨T, F, hf, hc⟩, fun ⟨T, F, hf, hc⟩ => ⟨T, F, hf.graph, hf, hc⟩⟩
 
-def ps_rank_m {n} (h c : Term n) : Formula 1 n := binary_pred_m ps_rank_s.schema Fin.elim0 h c
-derive_free_closed ps_rank_m
+set_predicate Ps_rank_syntax_d / ps_rank_m (h c) in M satisfies ps_rank_anchor_read_l :=
+  ⟪binary_pred_anchor_l[ps_rank_s.schema] (rowₛ[], h, c, h)⟫
 theorem ps_rank_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (h c : Term n) :
     Formula.satisfies ρ (ps_rank_m h c) ↔ Ps_rank_d (h.eval ρ) (c.eval ρ) := by
   rw [ps_rank_m, binary_pred_sat_l, ps_rank_sat_l hKP]

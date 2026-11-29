@@ -192,7 +192,7 @@ theorem tg_control_zero_l
   let ν : Env N 19 := ⟨fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,D,σ,H].get i,fun _ => p.ω⟩
   have facts := control
-  simp only [tg_control0_m,Formula.satisfies_conj_iff] at facts
+  simp only [tg_control0_m, tg_control_fields_m,Formula.satisfies_conj_iff] at facts
   have rules : Tg_rules_d hN p A F L D :=
     (tg_rules_sat_l hN ν (tg_control_params_d Term.bound) (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp facts.2.2.1
   obtain ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hN) ν.bound
@@ -207,6 +207,7 @@ theorem tg_control_zero_l
   have reflection : Lr_reflect_d φ C := reflect ⟨1,φ,hc⟩ (List.mem_cons_self ..)
   have reflected := (reflection ξ (Fin.cases hr (fun i => Fin.elim0 i))).mp valid
   have record : Rt_record_in_d tg_control0_m C r := by
+    apply (rt_record_in0_sat_l tg_control0_m (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env _ 2)).mp
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨hr,?_⟩
     exact (Formula.closed_env_l _ (lr_rel_closed_l φ hc .newest (fun i => .bound i.succ)
@@ -406,7 +407,7 @@ theorem tg_control_raw_start_l
   let ν : Env N 19 := ⟨fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,D,σ,H].get i,fun _ => p.ω⟩
   have facts := control
-  simp only [tg_control0_m,Formula.satisfies_conj_iff] at facts
+  simp only [tg_control0_m, tg_control_fields_m,Formula.satisfies_conj_iff] at facts
   have rules : Tg_rules_d (ZFC.models_zf_l ground) p A F L D :=
     (tg_rules_sat_l (ZFC.models_zf_l ground) ν (tg_control_params_d Term.bound)
       (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp facts.2.2.1
@@ -556,7 +557,6 @@ theorem tg_control_iteration_start_l
   exact ⟨η,C,r,u,o,m,T,Q,J,q,A₀,F₀,J₀,D₀,t₀,k₀,f,Dₛ,hH,header,reset,empty,cut,state,
     finite,space,domain,bij,codes,letters,restriction,s,tuple,code⟩
 
-
 theorem Tg_game_d.raw_iteration_start_l
     {Ω c X R z : M.Domain} (hΩ : M.IsOmega Ω) (certificate : Zc_model_d I Ω c X R)
     {p : Tg_params_d (smdl_structure_l I (R := R) certificate.model.2.1).Domain}
@@ -691,23 +691,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_raw_iteration_response_d (ω X K r a s y : M.Domain) : Prop := ∃ n H u p t q,
-  M.IsDomainOf I n s ∧ Gi_d hZF true ω X K r a s H ∧ Rd_entry_d n u H ∧
-    (I).Codes p u a ∧ Rd_entry_d p t K ∧ Rt_coord_d (19 : Fin 66) t q ∧ Rd_entry_d n y q
-
-def tg_raw_iteration_response_m {d} (ω X K r a s y : Term d) : Formula 1 d := set[d] ⟪∃ n H u p t q,
-  ⌜Formula.isDomain kpair_convention_l⌝ₚ(n,⌜s⌝ₛ) ∧
-  ⌜(gi_m true)⌝ₚ(⌜ω⌝ₛ,⌜X⌝ₛ,⌜K⌝ₛ,⌜r⌝ₛ,⌜a⌝ₛ,⌜s⌝ₛ,H) ∧
-  ⌜rd_entry0_m⌝ₚ(n,u,H) ∧ ⌜kpair_m⌝ₚ(p,u,⌜a⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(p,t,⌜K⌝ₛ) ∧
-  ⌜(rt_coord_m (19 : Fin 66))⌝ₚ(t,q) ∧ ⌜rd_entry0_m⌝ₚ(n,⌜y⌝ₛ,q)⟫
-derive_free_closed tg_raw_iteration_response_m
-
-theorem tg_raw_iteration_response_sat_l {d} (ρ : Env M d) (ω X K r a s y : Term d) :
-    Formula.satisfies ρ (tg_raw_iteration_response_m ω X K r a s y) ↔
-      Tg_raw_iteration_response_d hZF (ω.eval ρ) (X.eval ρ) (K.eval ρ) (r.eval ρ) (a.eval ρ) (s.eval ρ) (y.eval ρ) := by
-  simp only [tg_raw_iteration_response_m,Tg_raw_iteration_response_d,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,Formula.satisfies_isDomain_iff I,gi_sat_l hZF true,
-    rd_entry0_sat_l hZF.1,kpair_sat_l M hZF.1,rt_coord_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_raw_iteration_response_d / tg_raw_iteration_response_m (ω X K r a s y) in M using I, hZF, hZF.1, (ZF.modelsKP hZF) :=
+  ⟪∃ n H u p t q,
+    esp_domain(n, s) ∧
+    Gi_d[true] (ω, X, K, r, a, s, H) ∧
+    esp_entry(n, u, H) ∧ KPair_d(p, u, a) ∧ esp_entry(p, t, K) ∧
+    rt_coord_sat_l[(65 : Nat), (19 : Fin 66)] (t, q) ∧ esp_entry(n, y, q)⟫
 
 theorem Tg_raw_iteration_choice_d.response_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K a s n : M.Domain}
     (h : Tg_raw_iteration_choice_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K)

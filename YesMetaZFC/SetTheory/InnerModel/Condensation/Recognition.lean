@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.InternalState
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 从有序微层重新识别原 J 层
 
@@ -11,14 +12,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Jc_level_d (C : M.Domain) : Prop := ∃ a, J_d a C
-def jc_level_m {n} (C : Term n) : Formula 1 n :=
-  .existsE (.conj (KP.ord0_m .newest) (jh_value_m .newest C.weaken))
-derive_free_closed jc_level_m
-theorem jc_level_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (C : Term n) :
-    Formula.satisfies ρ (jc_level_m C) ↔ Jc_level_d (C.eval ρ) := by
-  simp only [jc_level_m, Jc_level_d, J_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    KP.ord0_sat_l hKP, jh_value_sat_l, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+variable (hKP : M.Models KP) in
+set_predicate Jc_level_d / jc_level_m (C) in M using hKP :=
+  ⟪∃ a, KP.ord0_sat_l(a) ∧ jh_value_sat_l(a, C)⟫
 
 theorem jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
     (h : Js_rep_d C) : Jc_level_d C := by

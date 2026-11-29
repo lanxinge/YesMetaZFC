@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Equations
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 合法构造码上的严格线序
 
@@ -10,16 +11,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def ps_valid_m {n} (c : Term n) : Formula 1 n := .existsE (ps_rank_m .newest c.weaken)
-derive_free_closed ps_valid_m
-theorem ps_valid_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (c : Term n) :
-    Formula.satisfies ρ (ps_valid_m c) ↔ Ps_valid_d (c.eval ρ) := by
-  simp only [ps_valid_m, Formula.satisfies_exists_iff, ps_rank_formula_l hKP,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken, Ps_valid_d]
+variable (hKP : M.Models KP) in
+set_predicate existing Ps_valid_d / ps_valid_m (c) in M using hKP :=
+  ⟪∃ h, ps_rank_formula_l(h, c)⟫
 
 theorem ps_rank_unfold_l {n c : M.Domain} (hc : Ps_rank_d n c) :
     (∃ T a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
-      ∃ T k a b d, Pc_node_d T k c a b d ∧
+      ∃ T k a b d, Pc_node_d k T c a b d ∧
         (∃ m, M.mem m n ∧ Ps_rank_d m a) ∧ (∃ m, M.mem m n ∧ Ps_rank_d m b) ∧
           (∃ m, M.mem m n ∧ Ps_rank_d m d) := by
   obtain ⟨T, F, hf, hc⟩ := hc
@@ -31,7 +29,7 @@ theorem ps_rank_unfold_l {n c : M.Domain} (hc : Ps_rank_d n c) :
 
 theorem ps_valid_unfold_l {c : M.Domain} (hc : Ps_valid_d c) :
     (∃ T a, Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
-      ∃ T k a b d, Pc_node_d T k c a b d ∧ Ps_valid_d a ∧ Ps_valid_d b ∧ Ps_valid_d d := by
+      ∃ T k a b d, Pc_node_d k T c a b d ∧ Ps_valid_d a ∧ Ps_valid_d b ∧ Ps_valid_d d := by
   obtain ⟨n, hn⟩ := hc
   rcases ps_rank_unfold_l hn with h | ⟨T, k, a, b, d, h, ha, hb, hd⟩
   · exact Or.inl h

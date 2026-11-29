@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.Trace
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 沿内部 ω 的射影求值
 
@@ -17,24 +18,17 @@ structure Pseq_d (ω B J C H : M.Domain) : Prop where
   zero : ∀ z, (∀ x, ¬ M.mem x z) → M.PairMember I z C H
   step : ∀ n m D E, M.SuccessorOf m n → M.PairMember I n D H → M.PairMember I m E H → Pstep_d I B J D E
 
-def pseq_m {d} (ω B J C H : Term d) : Formula 1 d := .conj (Formula.isFunction 𝒞 H)
-  (.conj (Formula.isDomain 𝒞 ω H) (.conj
-    (.forallE (.forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest H.weaken.weaken)
-      (Formula.subset .newest B.weaken.weaken)))) (.conj
-    (.forallE (.imp (Formula.isEmpty .newest) (Formula.orderedPairMem 𝒞 .newest C.weaken H.weaken)))
-    (.forallE (.forallE (.forallE (.forallE (.imp (Formula.isSuccessor (.bound 2) (.bound 3))
-      (.imp (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) H.weaken.weaken.weaken.weaken)
-        (.imp (Formula.orderedPairMem 𝒞 (.bound 2) .newest H.weaken.weaken.weaken.weaken)
-          (pstep_m (𝒞 := 𝒞) B.weaken.weaken.weaken.weaken J.weaken.weaken.weaken.weaken (.bound 1) .newest)))))))))))
-derive_free_closed pseq_m
+set_predicate Pseq_rules_d / pseq_m (ω B J C H) in M using I satisfies pseq_read_l :=
+  ⟪Formula.satisfies_isFunction_iff(H) ∧ Formula.satisfies_isDomain_iff(ω, H) ∧
+    (∀ n D, Formula.satisfies_orderedPairMem_iff(n, D, H) → D ⊆ B) ∧
+    (∀ z, Formula.satisfies_isEmpty_iff(z) → Formula.satisfies_orderedPairMem_iff(z, C, H)) ∧
+    (∀ n m D E, Formula.satisfies_isSuccessor_iff(m, n) → Formula.satisfies_orderedPairMem_iff(n, D, H) →
+      Formula.satisfies_orderedPairMem_iff(m, E, H) → pstep_sat_l(B, J, D, E))⟫
+
 theorem pseq_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω B J C H : Term d) :
     Formula.satisfies ρ (pseq_m (𝒞 := 𝒞) ω B J C H) ↔
       Pseq_d I (ω.eval ρ) (B.eval ρ) (J.eval ρ) (C.eval ρ) (H.eval ρ) := by
-  simp only [pseq_m, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_isDomain_iff I, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff, Formula.satisfies_isEmpty_iff,
-    Formula.satisfies_isSuccessor_iff, pstep_sat_l I, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_zero_push]
+  rw [pseq_read_l I hE, Pseq_rules_d]
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
     fun h => ⟨h.fn, h.dom, h.bound, h.zero, h.step⟩⟩
 
@@ -73,17 +67,8 @@ theorem pseq_agree_l (hZF : M.Models ZF) {ω B J C H G} (hω : M.IsOmega ω)
     obtain ⟨L, hL⟩ := (hG.dom n).mp hn
     exact pstep_unique_l I hZF.1 (hH.step n m K D hmn hK hD) (ih K L hK hL ▸ hG.step n m L E hmn hL hE)
 
-def Pval_d (ω B J n C D : M.Domain) : Prop := ∃ H, Pseq_d I ω B J C H ∧ M.PairMember I n D H
-def pval_m {d} (ω B J n C D : Term d) : Formula 1 d := .existsE (.conj
-  (pseq_m (𝒞 := 𝒞) ω.weaken B.weaken J.weaken C.weaken .newest)
-  (Formula.orderedPairMem 𝒞 n.weaken D.weaken .newest))
-derive_free_closed pval_m
-
-theorem pval_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω B J n C D : Term d) :
-    Formula.satisfies ρ (pval_m (𝒞 := 𝒞) ω B J n C D) ↔
-      Pval_d I (ω.eval ρ) (B.eval ρ) (J.eval ρ) (n.eval ρ) (C.eval ρ) (D.eval ρ) := by
-  simp only [pval_m, Pval_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    pseq_sat_l I hE, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Pval_d / pval_m (ω B J n C D) in M using I :=
+  ⟪∃ H, pseq_sat_l(ω, B, J, C, H) ∧ Formula.satisfies_orderedPairMem_iff(n, D, H)⟫
 
 theorem pval_exists_unique_l (hZF : M.Models ZF) {ω B J n C} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hC : M.MemberSubset C B) :

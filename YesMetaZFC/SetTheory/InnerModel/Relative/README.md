@@ -1,35 +1,24 @@
-# 相对 Jensen 构造、L(ℝ) 与收益呈示
+# 相对 Jensen 构造、规范内模型 $L(\mathbb{R})$ 与博弈收益集呈示
 
-以传递集合 S 为起层的相对 Jensen 递归给出 `Ja_d`，并类为 `La_d S`。
-在 ZF 背景中，规范 ω→ω 实数集合 B 及 S=TC({B}) 唯一确定 `lr_model_l`。
-`lr_model_zf_l` 证明该模型满足 ZF；`lr_real_l` 保留背景的每个内部实数。
-本层不使用大基数假设。
+[返回内模型总览](../README.md)
 
-## 模块
+本目录在 $\mathrm{KPi}$ 与 $\mathrm{ZF}$ 背景下形式化以任意传递集合 $S$ 为起层的相对 Jensen 层级 $J_\alpha(S)$ 及其并类 $L(S) = \bigcup_{\alpha \in \mathrm{Ord}} J_\alpha(S)$。特别地，在任意 $\mathrm{ZF}$ 模型中取内部 Baire 空间（全体集合函数 $\omega \to \omega$）$B = \mathbb{R}^{\mathcal{M}}$ 及传递闭包种子 $S = \mathrm{TC}(\{B\})$，即唯一确定规范内模型 **`lr_model_l`（$L(\mathbb{R})$）**。
 
-| 模块 | 数学内容 |
+- **`lr_model_zf_l`**：仅需背景满足 $\mathrm{ZF}$（无需选择公理或大基数假设），证明 $L(\mathbb{R})$ 满足完整的 $\mathrm{ZF}$ 公理与公理模式，且保留背景模型的全部序数与全部实数（`lr_real_l`）。
+- **与 $L(\mathbb{R}) \models \mathrm{AD}$ 的衔接**：本目录建立“$L(\mathbb{R})$ 满足决定性公理 $\mathrm{AD}$”的一阶句子 `Axioms.lr_ad` 与内模型语义的等价对应，并提供用单一公式、二值实数参数与序数定义码呈示 $L(\mathbb{R})$ 中全体博弈收益集的规范接口，供大基数层的 [`wd_lr_ad_l`](../../LargeCardinal/Determinacy/LReal.lean) 调用（详见 [LR_AD.md](../../../../markdown/LR_AD.md)）。
+
+---
+
+## 模块职责与阅读顺序
+
+| 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [Hierarchy](Hierarchy.lean) | 以传递集合为基的 Jensen 递归；相对 Jensen 层的存在、唯一性与层级方程 |
-| [PayoffImage](PayoffImage.lean) | 同一较低 Jensen 层上的收益运输 |
-| [PayoffLayer](PayoffLayer.lean) | 任意相对收益的共同 Jensen 层 |
-| [PayoffModelMinimum](PayoffModelMinimum.lean) | 派生 Jensen 模型的实际有限参数表示；内部有限实数列合并为一个二值实数参数；一个固定公式呈示 L(ℝ) 的全部收益集；固定公式及实数参数的实际收益代码 |
-| [PayoffQuerySound](PayoffQuerySound.lean) | L(ℝ) 中 AD 的原句子与实际模型语义；完整旧收益表的有界核验；最小坏收益的合并有界检查；最小坏收益的完整博弈见证 |
-| [TruthImage](TruthImage.lean) | 函数实数族的传递种子沿成员满嵌入保持；原派生模型断言向弱目标的公式运输 |
-| [TruthSyntax](TruthSyntax.lean) | 相对 J 并类、统一层界与有界分离；相对 J 并类的实际结构与基础封闭性；原公式在相对 J 并类中的统一相对化；相对 J 层上的有限公式反射 |
-
-## 决定性与呈示
-
-`Axioms.lr_ad` 是原一阶句子；`lr_ad_axiom_sat_l` 将它与规范 L(ℝ) 的内部 AD 对应。
-原 AD 使用完整 Baire 空间、全部有限局面和内部策略，收益遍历模型内的全部实数子集。
-
-`Jp_d` 用固定公式、实数参数、序数代码和实际 Jensen 层呈示收益。
-参数表示覆盖 L(ℝ) 的全部收益；代码的唯一性用于最小坏收益及正负查询的一致性。
-有界证书先在 L(ℝ) 内构造，再由传递包含送到背景；模型之间的收益运输保留同一代码和层。
-
-`lr_counterexample_data_l` 从原句子的否定实际构造反例资料。
-策略通过规范局面编号编码为实数，有界决定性与原 `Det_d` 等价。
-弱测试壳只反射这些实际有界资料，不能把其内部实数迹直接认作背景全部实数。
-
-大基数终点已由 [wd_lr_ad_l](../../LargeCardinal/Determinacy/LReal.lean) 完成，
-前提为 ZFC＋真类 Woodin。该蕴涵位于大基数层，本层的定义和模型构造不依赖它。
-完整证明路线和较弱前提版本的边界见 [L(ℝ) 的 AD](../../../../markdown/LR_AD.md)。
+| [Hierarchy.lean](Hierarchy.lean) | 以传递集 $S$ 为零层 $J_0(S) = S$、后继层 $J_{\alpha+1}(S) = \operatorname{rud}(J_\alpha(S) \cup \{J_\alpha(S)\})$、极限层取并的相对 Jensen 层级 `Ja_d S α Y`；在 $\mathrm{KPi}$ 下证明存在唯一性、三条层级方程与累积传递性。 |
+| [TruthSyntax.lean](TruthSyntax.lean) | 定义相对并类 `La_d S`、统一层界与有界 $\Delta_0$ 分离；在 $\mathrm{ZF}$ 下结合有限公式 Lévy 反射证明相对并类满足完整 $\mathrm{ZF}$（`la_model_zf_l`），并实例化到 $S = \mathrm{TC}(\{\mathbb{R}\})$ 得到 **`lr_model_l`** 与 **`lr_model_zf_l`**。 |
+| [TransitiveRecognition.lean](TransitiveRecognition.lean) | 相对 Jensen 层级在传递坍塌与包含相同实数基集的模型之间的绝对识别引理（若两个模型拥有相同的传递种子 $S$，则它们在共同序数高度上计算出字面相同的相对 Jensen 层 $J_\alpha(S)$）。 |
+| [OrdinalSupport.lean](OrdinalSupport.lean) | 相对 Jensen 层中对象由基底传递集 $S$ 的有限参数序列与序数参数生成的支撑刻画。 |
+| [TruthImage.lean](TruthImage.lean) | 实数集 $\mathbb{R}$ 及其传递闭包种子 $\mathrm{TC}(\{\mathbb{R}\})$ 沿隶属满单射嵌入的保持性质，以及派生相对 Jensen 模型中的有界断言向目标模型的传输。 |
+| [PayoffLayer.lean](PayoffLayer.lean) | 相对内模型 $L(\mathbb{R})$ 中任意博弈收益集 $A \subseteq \omega^\omega$ 所在较低相对 Jensen 层的提取与有界化。 |
+| [PayoffImage.lean](PayoffImage.lean) | 当两个模型共享同一较低相对 Jensen 层 $J_\alpha(\mathrm{TC}(\{\mathbb{R}^*\}))$ 时，定义在该层上的博弈收益集在两模型间的精确恒等搬运。 |
+| [PayoffModelMinimum.lean](PayoffModelMinimum.lean) | **收益集的单参数规范呈示 `Jp_d`**：将 $L(\mathbb{R})$ 中对象的内部有限实数参数序列合并编码为单个二值实数参数 $a \in 2^\omega$，结合固定解码公式与单个序数代码呈示 $L(\mathbb{R})$ 中的任意博弈收益集，支持对“非决定收益”取**唯一最小坏序数码**。 |
+| [PayoffQuerySound.lean](PayoffQuerySound.lean) | **`lr_ad_axiom_sat_l`**（一阶句子 `Axioms.lr_ad` 与内模型 `lr_model_l` 满足 $\mathrm{AD}$ 的等价性）；**`lr_counterexample_data_l`**（从 $\neg\mathrm{AD}^{L(\mathbb{R})}$ 提取固定二值实数参数、序数码、反例收益集及 $\Delta_0$ 非决定性证书）；以及有界决定性与完整博弈策略见证的往返验证。 |

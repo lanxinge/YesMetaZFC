@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.Trace
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部解析码
 
@@ -10,17 +11,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Aden_d (ω A B J c K : M.Domain) : Prop := ∃ R, Bden_d I ω A A B c R ∧ Pr_d I B J R K
-def aden_m {d} (ω A B J c K : Term d) : Formula 1 d := .existsE (.conj
-  (bden_m (𝒞 := 𝒞) ω.weaken A.weaken A.weaken B.weaken c.weaken .newest)
-  (pr_m (𝒞 := 𝒞) B.weaken J.weaken .newest K.weaken))
-derive_free_closed aden_m
-
-theorem aden_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A B J c K : Term d) :
-    Formula.satisfies ρ (aden_m (𝒞 := 𝒞) ω A B J c K) ↔
-      Aden_d I (ω.eval ρ) (A.eval ρ) (B.eval ρ) (J.eval ρ) (c.eval ρ) (K.eval ρ) := by
-  simp only [aden_m, Aden_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    bden_sat_l I hE, pr_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Aden_d / aden_m (ω A B J c K) in M using I :=
+  ⟪∃ R, bden_sat_l(ω, A, A, B, c, R) ∧ pr_sat_l(B, J, R, K)⟫
 
 theorem aden_mem_l {ω A B J c K} (h : Aden_d I ω A B J c K) (x : M.Domain) :
     M.mem x K ↔ M.mem x B ∧ ∃ y z,
@@ -36,33 +28,16 @@ theorem aden_exists_unique_l (hZF : M.Models ZF) (ω A B J c : M.Domain) :
   obtain ⟨K, hK⟩ := pr_exists_l I hZF B J R
   exact ⟨K, ⟨R, hR, hK⟩, fun L ⟨Q, hQ, hL⟩ => pr_unique_l I hZF.1 (hu Q hQ ▸ hL) hK⟩
 
-def An_d (ω A B J K : M.Domain) : Prop := ∃ c, Bcode_d I ω A A c ∧ Aden_d I ω A B J c K
-def an_m {d} (ω A B J K : Term d) : Formula 1 d := .existsE (.conj
-  (bcode_m (𝒞 := 𝒞) ω.weaken A.weaken A.weaken .newest)
-  (aden_m (𝒞 := 𝒞) ω.weaken A.weaken B.weaken J.weaken .newest K.weaken))
-derive_free_closed an_m
-
-theorem an_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A B J K : Term d) :
-    Formula.satisfies ρ (an_m (𝒞 := 𝒞) ω A B J K) ↔
-      An_d I (ω.eval ρ) (A.eval ρ) (B.eval ρ) (J.eval ρ) (K.eval ρ) := by
-  simp only [an_m, An_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    bcode_sat_l I hE, aden_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate An_d / an_m (ω A B J K) in M using I :=
+  ⟪∃ c, bcode_sat_l(ω, A, A, c) ∧ Aden_d(ω, A, B, J, c, K)⟫
 
 theorem an_proj_l {ω A B J K : M.Domain} : An_d I ω A B J K ↔
     ∃ R, Borel_d I ω A A B R ∧ Pr_d I B J R K :=
   ⟨fun ⟨c, hc, R, hR, hK⟩ => ⟨R, ⟨c, hc, hR⟩, hK⟩,
     fun ⟨R, ⟨c, hc, hR⟩, hK⟩ => ⟨c, hc, R, hR, hK⟩⟩
 
-def Coan_d (ω A B J K : M.Domain) : Prop := ∃ L, An_d I ω A B J L ∧ Cm_d B L K
-def coan_m {d} (ω A B J K : Term d) : Formula 1 d := .existsE (.conj
-  (an_m (𝒞 := 𝒞) ω.weaken A.weaken B.weaken J.weaken .newest) (cm_m B.weaken .newest K.weaken))
-derive_free_closed coan_m
-
-theorem coan_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A B J K : Term d) :
-    Formula.satisfies ρ (coan_m (𝒞 := 𝒞) ω A B J K) ↔
-      Coan_d I (ω.eval ρ) (A.eval ρ) (B.eval ρ) (J.eval ρ) (K.eval ρ) := by
-  simp only [coan_m, Coan_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    an_sat_l I hE, cm_sat_l, Definitional.Term.eval_weaken]; rfl
+set_predicate Coan_d / coan_m (ω A B J K) in M using I :=
+  ⟪∃ L, An_d(ω, A, B, J, L) ∧ cm_sat_l(B, L, K)⟫
 
 /-- 可数并直接合并 Borel 关系码，再交换指标与实数见证的存在量词。 -/
 theorem an_union_l (hZF : M.Models ZF) {ω A B J H} (hω : M.IsOmega ω)

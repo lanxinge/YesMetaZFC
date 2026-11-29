@@ -12,7 +12,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem rel_chain_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
+theorem rel_chain_of_l (ext : Extensional M) (sep : Sep_schema_d M) {n} (φ : BinarySchema n) (ρ : Env M n)
     {ω P Q} (hω : M.IsOmega ω) (hQ : M.IsSetFunctionFromTo I Q ω P)
     (ht : ∀ x y z, M.mem x P → M.mem y P → M.mem z P →
       φ.denote ρ x y → φ.denote ρ y z → φ.denote ρ x z)
@@ -33,7 +33,7 @@ theorem rel_chain_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
       M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y := by
     apply hω.induction (fun j => ∀ i x y,
       M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y)
-    · obtain ⟨C, hC⟩ := separation_exists_d hZF ψ (ρ.push Q) ω
+    · obtain ⟨C, hC⟩ := sep ψ (ρ.push Q) ω
       exact ⟨C, fun j => (hC j).trans (and_congr_right fun _ => hψ j)⟩
     · exact fun e he i _ _ hi _ _ => (he i hi).elim
     · intro k hk ih j hj i x y hij hx hy
@@ -41,10 +41,18 @@ theorem rel_chain_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
       rcases (hj i).mp hij with hik | hik
       · exact ht x z y (hQ.output_mem_of_pairMember hx) hzP (hQ.output_mem_of_pairMember hy)
           (ih i x z hik hx hz) (hs k j z y hj hz hy)
-      · have he := hZF.1.eq_of_same_members i k hik
+      · have he := ext.eq_of_same_members i k hik
         subst i
         have he := hQ.1.2 k x z hx hz
         exact he.symm ▸ hs k j z y hj hz hy
   exact fun i j x y hij hx hy => all j (hQ.input_mem_of_pairMember hy) i x y hij hx hy
+
+theorem rel_chain_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
+    {ω P Q} (hω : M.IsOmega ω) (hQ : M.IsSetFunctionFromTo I Q ω P)
+    (ht : ∀ x y z, M.mem x P → M.mem y P → M.mem z P →
+      φ.denote ρ x y → φ.denote ρ y z → φ.denote ρ x z)
+    (hs : ∀ i j x y, M.SuccessorOf j i → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y) :
+    ∀ i j x y, M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y :=
+  rel_chain_of_l I hZF.1 (ZF.separates_l hZF) φ ρ hω hQ ht hs
 
 end YesMetaZFC.SetTheory.ZF

@@ -157,22 +157,13 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
-private def wi_pick {A : Type u} (Q G P : A) : Fin 3 → A := Fin.cases Q (Fin.cases G (fun _ => P))
-private def Wi_union_d (k : Fin 3) (H x : M.Domain) : Prop := ∃ i s T Q G P,
-  Rd_entry_d i s H ∧ Rd_quad_d s T Q G P ∧ M.mem x (wi_pick Q G P k)
-private def wi_union_m (k : Fin 3) {d} (H x : Term d) : Formula 1 d := set[d] ⟪
-  ∃ i s T Q G P, ⌜rd_entry0_m⌝ₚ(i, s, ⌜H⌝ₛ) ∧ ⌜rd_quad_m⌝ₚ(s, T, Q, G, P) ∧
-    ⌜(fun Q G P x => (Definitional.Formula.mem x (wi_pick Q G P k) : Formula 1 _))⌝ₚ(Q, G, P, ⌜x⌝ₛ)⟫
-@[simp] private theorem wi_union_closed_l (k : Fin 3) {d} (H x : Term d)
-    (hH : H.freeSupport = []) (hx : x.freeSupport = []) : (wi_union_m k H x).FreeClosed := by
-  refine Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)) k <;>
-    simp -implicitDefEqProofs [wi_union_m, wi_pick, Definitional.Formula.FreeClosed, hH, hx] <;> rfl
-private theorem wi_union_sat_l (hE : Extensional M) (k : Fin 3) {d} (η : Env M d) (H x : Term d) :
-    Formula.satisfies η (wi_union_m k H x) ↔ Wi_union_d k (H.eval η) (x.eval η) := by
-  refine Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)) k <;>
-    simp only [wi_union_m, Wi_union_d, wi_pick, Fin.cases_zero, Fin.cases_succ,
-      Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      rd_entry0_sat_l hE, rd_quad_sat_l hE, Definitional.Term.eval_weaken] <;> rfl
+private def wi_pick {A : Type u} (Q G P : A) (k : Fin 3) : A :=
+  if k == 0 then Q else if k == 1 then G else P
+
+variable (hE : Extensional M) (k : Fin 3) in
+private set_predicate Wi_union_d / wi_union_m (H x) in M using hE :=
+  ⟪∃ i s T Q G P, Rd_entry_d(i, s, H) ∧ Rd_quad_d(s, T, Q, G, P) ∧
+    x ∈ (if (k == 0) then Q else (if (k == 1) then G else P))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

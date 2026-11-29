@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Names.Realization
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范名称的内部递归图
 
@@ -15,72 +16,27 @@ def Check_step_d (b F x t : M.Domain) : Prop :=
   (∀ y, M.mem y x → ∃ s, Entry_d M y s F) ∧
   ∀ p, M.mem p t ↔ ∃ y s, M.mem y x ∧ Entry_d M y s F ∧ KPair_d M p s b
 
-def Check_graph_d (b F : M.Domain) : Prop :=
-  (∀ p, M.mem p F → ∃ x t, KPair_d M p x t) ∧
-  ∀ x t, Entry_d M x t F → Check_step_d M b F x t
+set_predicate existing Entry_d / entry_m (x t F) in M :=
+  ⟪∃ p, kpair_sat_l(p, x, t) ∧ p ∈ F⟫
 
-def Check_d (b x t : M.Domain) : Prop :=
-  ∃ F, Check_graph_d M b F ∧ Entry_d M x t F
-
-def entry_m {n} (x t F : Term n) : Formula 1 n :=
-  Formula.orderedPairMem kpair_convention_l x t F
-
-derive_free_closed entry_m
-
-def check_step_m {n} (b F x t : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem x (.existsE (entry_m (.bound 1) .newest F.weaken.weaken)))
-    (.forallE (.iff (.mem .newest t.weaken)
-      (Formula.existsMem x.weaken (.existsE (.conj
-        (entry_m (.bound 1) .newest F.weaken.weaken.weaken)
-        (kpair_m (.bound 2) .newest b.weaken.weaken.weaken))))))
-
-derive_free_closed check_step_m
-
-def check_graph_m {n} (b F : Term n) : Formula 1 n :=
-  .conj (Formula.isRelation kpair_convention_l F)
-    (.forallE (.forallE (.imp (entry_m (.bound 1) .newest F.weaken.weaken)
-      (check_step_m b.weaken.weaken F.weaken.weaken (.bound 1) .newest))))
-
-derive_free_closed check_graph_m
-
-def check_m {n} (b x t : Term n) : Formula 1 n :=
-  .existsE (.conj (check_graph_m b.weaken .newest) (entry_m x.weaken t.weaken .newest))
-
-derive_free_closed check_m
-
-theorem entry_sat_l (hE : Extensional M) {n} (ρ : Env M n) (x t F : Term n) :
-    Formula.satisfies ρ (entry_m x t F) ↔ Entry_d M (x.eval ρ) (t.eval ρ) (F.eval ρ) := by
-  simp only [entry_m, Formula.orderedPairMem, kpair_convention_l, Entry_d,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    kpair_sat_l M hE, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+set_predicate Check_step_check_d / check_step_m (b F x t) in M satisfies check_step_read_l :=
+  ⟪(∀ y ∈ x, ∃ s, entry_sat_l(y, s, F)) ∧
+    ∀ p, p ∈ t ↔ ∃ y ∈ x, ∃ s, entry_sat_l(y, s, F) ∧ kpair_sat_l(p, s, b)⟫
 
 theorem check_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b F x t : Term n) :
     Formula.satisfies ρ (check_step_m b F x t) ↔
       Check_step_d M (b.eval ρ) (F.eval ρ) (x.eval ρ) (t.eval ρ) := by
-  simp only [check_step_m, Check_step_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_exists_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, entry_sat_l M hE, kpair_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push]
+  rw [check_step_read_l M hE]
   exact and_congr_right fun _ => forall_congr' fun p => iff_congr Iff.rfl
     ⟨fun ⟨y, hy, s, hs, hp⟩ => ⟨y, s, hy, hs, hp⟩,
       fun ⟨y, s, hy, hs, hp⟩ => ⟨y, hy, s, hs, hp⟩⟩
 
-theorem check_graph_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b F : Term n) :
-    Formula.satisfies ρ (check_graph_m b F) ↔ Check_graph_d M (b.eval ρ) (F.eval ρ) := by
-  simp only [check_graph_m, Check_graph_d, Formula.isRelation, kpair_convention_l,
-    Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_exists_iff, Formula.satisfies_imp_iff,
-    entry_sat_l M hE, check_step_sat_l M hE, kpair_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push]
+set_predicate Check_graph_d / check_graph_m (b F) in M :=
+  ⟪(∀ p ∈ F, ∃ x t, kpair_sat_l(p, x, t)) ∧
+    ∀ x t, entry_sat_l(x, t, F) → check_step_sat_l(b, F, x, t)⟫
 
-theorem check_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b x t : Term n) :
-    Formula.satisfies ρ (check_m b x t) ↔ Check_d M (b.eval ρ) (x.eval ρ) (t.eval ρ) := by
-  simp only [check_m, Check_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    check_graph_sat_l M hE, entry_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+set_predicate Check_d / check_m (b x t) in M :=
+  ⟪∃ F, Check_graph_d(b, F) ∧ entry_sat_l(x, t, F)⟫
 
 /-- 不先假定递归值唯一，就已能取得子对象的递归图证书。 -/
 theorem check_child_l {b x t} (h : Check_d M b x t) {y} (hy : M.mem y x) :

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.NameHomData
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 名字诱导图的有限参数反射公式 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -8,28 +9,22 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-def nh_m {n} (B R z b p Q T w 𝒟 τ K S e C L V d F : Term n) : Formula 1 n := set[n] ⟪
-  ⌜cond_order_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ) ∧ ⌜cond_order_m⌝ₚ(⌜Q⌝ₛ,⌜T⌝ₛ,⌜w⌝ₛ) ∧
-  ⌜b⌝ₛ ∈ ⌜B⌝ₛ ∧ ⌜p⌝ₛ ∈ ⌜B⌝ₛ ∧ ⌜p⌝ₛ ≠ ⌜z⌝ₛ ∧ ⌜entry_m⌝ₚ(⌜p⌝ₛ,⌜b⌝ₛ,⌜R⌝ₛ) ∧
-  ⌜Formula.isPowerSet⌝ₚ(⌜𝒟⌝ₛ,⌜Q⌝ₛ) ∧ ⌜gn_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜b⌝ₛ,⌜Q⌝ₛ,⌜T⌝ₛ,⌜w⌝ₛ,⌜𝒟⌝ₛ,⌜τ⌝ₛ,⌜p⌝ₛ) ∧
-  (∀ U, U ∈ ⌜K⌝ₛ ↔ ⌜ropen_m⌝ₚ(⌜Q⌝ₛ,⌜T⌝ₛ,⌜w⌝ₛ,U)) ∧ (∀ q, ¬ q ∈ ⌜e⌝ₛ) ∧
-  (∀ U, ∀ W, ⌜entry_m⌝ₚ(U,W,⌜S⌝ₛ) ↔ (U ∈ ⌜K⌝ₛ ∧ W ∈ ⌜K⌝ₛ ∧ U ⊆ W)) ∧
-  ⌜(BooleanZF.cba_m kpair_convention_l)⌝ₚ(⌜K⌝ₛ,⌜S⌝ₛ,⌜e⌝ₛ) ∧
-  ⌜ropen_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜C⌝ₛ) ∧ ⌜p⌝ₛ ∈ ⌜C⌝ₛ ∧
-  (∀ U, ⌜ropen_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,U) → ⌜p⌝ₛ ∈ U → ⌜C⌝ₛ ⊆ U) ∧
-  (∀ X, X ∈ ⌜L⌝ₛ ↔ (⌜ropen_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,X) ∧ X ⊆ ⌜C⌝ₛ)) ∧ (∀ q, ¬ q ∈ ⌜d⌝ₛ) ∧
-  (∀ X ∈ ⌜L⌝ₛ, ∀ Y ∈ ⌜L⌝ₛ, ⌜entry_m⌝ₚ(X,Y,⌜V⌝ₛ) ↔ X ⊆ Y) ∧
-  ⌜(BooleanZF.cba_m kpair_convention_l)⌝ₚ(⌜L⌝ₛ,⌜V⌝ₛ,⌜d⌝ₛ) ∧
-  ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(⌜F⌝ₛ,⌜K⌝ₛ,⌜L⌝ₛ) ∧
-  (∀ U, ∀ X, ⌜entry_m⌝ₚ(U,X,⌜F⌝ₛ) → ∃ W,
-    ⌜bv_hit_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜b⌝ₛ,⌜τ⌝ₛ,U,W) ∧ (∀ q, q ∈ X ↔ (q ∈ W ∧ q ∈ ⌜C⌝ₛ)))⟫
-derive_free_closed nh_m
+set_predicate Nh_formula_d / nh_m (B R z b p Q T w 𝒟 τ K S e C L V d F) in M using I, hZF, hZF.1 satisfies nh_formula_l :=
+  ⟪cond_order_sat_l(B, R, z) ∧ cond_order_sat_l(Q, T, w) ∧ b ∈ B ∧ p ∈ B ∧
+    (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) ∧ entry_sat_l(p, b, R) ∧
+    Formula.satisfies_isPowerSet_iff(𝒟, Q) ∧ gn_sat_l(B, R, z, b, Q, T, w, 𝒟, τ, p) ∧ (∀ U, U ∈ K ↔
+    ropen_sat_l(Q, T, w, U)) ∧ (∀ q, ¬ q ∈ e) ∧ (∀ U, ∀ W, entry_sat_l(U, W, S) ↔ (U ∈ K ∧ W ∈ K ∧ U ⊆ W)) ∧
+    BooleanZF.cba_sat_l(K, S, e) ∧ ropen_sat_l(B, R, z, C) ∧ p ∈ C ∧ (∀ U, ropen_sat_l(B, R, z, U) → p ∈ U →
+    C ⊆ U) ∧ (∀ X, X ∈ L ↔ (ropen_sat_l(B, R, z, X) ∧ X ⊆ C)) ∧ (∀ q, ¬ q ∈ d) ∧
+    (∀ X ∈ L, ∀ Y ∈ L, entry_sat_l(X, Y, V) ↔ X ⊆ Y) ∧ BooleanZF.cba_sat_l(L, V, d) ∧
+    Formula.satisfies_isFunctionFromTo_iff(F, K, L) ∧ (∀ U, ∀ X, entry_sat_l(U, X, F) →
+    ∃ W, bv_hit_sat_l(B, R, z, b, τ, U, W) ∧ (∀ q, q ∈ X ↔ (q ∈ W ∧ q ∈ C)))⟫
 
 theorem nh_sat_l {n} (ρ : Env M n) (B R z b p Q T w 𝒟 τ K S e C L V d F : Term n) :
     Formula.satisfies ρ (nh_m B R z b p Q T w 𝒟 τ K S e C L V d F) ↔
       Nh_d hZF (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (p.eval ρ) (Q.eval ρ) (T.eval ρ) (w.eval ρ)
         (𝒟.eval ρ) (τ.eval ρ) (K.eval ρ) (S.eval ρ) (e.eval ρ) (C.eval ρ) (L.eval ρ) (V.eval ρ) (d.eval ρ) (F.eval ρ) := by
-  simp only [nh_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.extensionalNe,
+  simp only [nh_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,cond_order_sat_l hZF.1,
     Formula.satisfies_isPowerSet_iff,gn_sat_l hZF.1,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
     Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,Formula.satisfies_exists_iff,

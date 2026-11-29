@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.LevyReflection.Relativization
 import YesMetaZFC.Model.SetTheory.Source.Basic
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意集合载体上的原公式相对化
 
@@ -28,6 +29,60 @@ def sr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) →
   | _, _, .iff φ ψ, X, e => .iff (sr_rel_m φ X e) (sr_rel_m ψ X e)
   | _, _, .existsE φ, X, e => Formula.existsMem X (sr_rel_m φ X.weaken (Fin.cases .newest (fun i => (e i).weaken)))
   | _, _, .forallE φ, X, e => Formula.forallMem X (sr_rel_m φ X.weaken (Fin.cases .newest (fun i => (e i).weaken)))
+
+/-- 背景成员关系上的限定读法。量词及定义原子的见证限于载体，行坐标无须属于载体。 -/
+def Sr_denote_d (X : M.Domain) :
+    {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
+  | _, .falsum, _ => False
+  | _, .truth, _ => True
+  | _, .mem s t, v => M.mem (s.eval ⟨v, fun _ => X⟩) (t.eval ⟨v, fun _ => X⟩)
+  | _, .atom .extensionalEq _ ts, v => ∀ y, M.mem y X →
+      (M.mem y ((ts 0).eval ⟨v, fun _ => X⟩) ↔ M.mem y ((ts 1).eval ⟨v, fun _ => X⟩))
+  | _, .atom .subset _ ts, v => ∀ y, M.mem y X →
+      M.mem y ((ts 0).eval ⟨v, fun _ => X⟩) → M.mem y ((ts 1).eval ⟨v, fun _ => X⟩)
+  | _, .neg φ, v => ¬ Sr_denote_d X φ v
+  | _, .conj φ ψ, v => Sr_denote_d X φ v ∧ Sr_denote_d X ψ v
+  | _, .disj φ ψ, v => Sr_denote_d X φ v ∨ Sr_denote_d X ψ v
+  | _, .imp φ ψ, v => Sr_denote_d X φ v → Sr_denote_d X ψ v
+  | _, .iff φ ψ, v => Sr_denote_d X φ v ↔ Sr_denote_d X ψ v
+  | _, .existsE φ, v => ∃ x, M.mem x X ∧ Sr_denote_d X φ (Fin.cases x v)
+  | _, .forallE φ, v => ∀ x, M.mem x X → Sr_denote_d X φ (Fin.cases x v)
+
+/-- 封闭的相对化公式无需选取载体内的默认赋值。 -/
+theorem sr_rel_anchor_sat_l {n d}
+    (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M d)
+    (X : Term d) (e : Fin n → Term d) :
+    Formula.satisfies ρ (sr_rel_m φ.val X e) ↔
+      Sr_denote_d (X.eval ρ) φ.val (fun i => (e i).eval ρ) := by
+  obtain ⟨φ, closed⟩ := φ
+  have term {n d} (ρ : Env M d) (X : Term d) (e : Fin n → Term d) (t : Term n)
+      (ht : t.freeSupport = []) : (t.bind e).eval ρ = t.eval ⟨fun i => (e i).eval ρ, fun _ => X.eval ρ⟩ := by
+    cases t with
+    | free _ => simp at ht
+    | bound _ => rfl
+  induction φ generalizing d with
+  | falsum | truth => simp only [sr_rel_m, Sr_denote_d, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  | mem s t => simp only [sr_rel_m, Sr_denote_d, Formula.satisfies_mem_iff,
+      term ρ X e s closed.1, term ρ X e t closed.2]
+  | atom r hr ts =>
+    cases r <;> simp only [sr_rel_m, Sr_denote_d, Formula.satisfies_forallMem_iff,
+      Formula.satisfies_mem_iff, Formula.satisfies_iff_iff, Formula.satisfies_imp_iff,
+      Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
+      term ρ X e (ts 0) (closed 0), term ρ X e (ts 1) (closed 1)]
+  | neg φ ih => exact not_congr (ih ρ X e closed)
+  | conj φ ψ ih jh => exact and_congr (ih ρ X e closed.1) (jh ρ X e closed.2)
+  | disj φ ψ ih jh => exact or_congr (ih ρ X e closed.1) (jh ρ X e closed.2)
+  | imp φ ψ ih jh => exact imp_congr (ih ρ X e closed.1) (jh ρ X e closed.2)
+  | iff φ ψ ih jh => exact iff_congr (ih ρ X e closed.1) (jh ρ X e closed.2)
+  | existsE φ ih | forallE φ ih =>
+    let f : Fin (_+1) → Term (d+1) := Fin.cases .newest (fun i => (e i).weaken)
+    have row x : (fun i => (f i).eval (ρ.push x)) = Fin.cases x (fun i => (e i).eval ρ) :=
+      funext (Fin.cases rfl (fun i => by simp only [f, Fin.cases_succ, Definitional.Term.eval_weaken]))
+    have body x := ih (ρ.push x) X.weaken f closed
+    simp only [Definitional.Term.eval_weaken, row] at body
+    first
+    | exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun x => and_congr_right fun _ => body x)
+    | exact (Formula.satisfies_forallMem_iff ..).trans (forall_congr' fun x => imp_congr_right fun _ => body x)
 
 @[simp] theorem sr_rel_closed_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) (X : Term d) (e : Fin n → Term d)
     (hX : X.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) : (sr_rel_m φ X e).FreeClosed := by
@@ -94,14 +149,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def sc_inaccessible_raw_m {d} (ω X κ : Term d) : Formula 1 d := .conj (.mem ω X) (.conj (.mem κ X)
-  (sr_rel_m (sc_inaccessible_m (.bound 1 : Term 2) .newest) X (Fin.cases κ (fun _ => ω))))
+set_predicate Sc_inaccessible_raw_formula_d / sc_inaccessible_raw_m (ω X κ) in M satisfies sc_inaccessible_raw_read_l :=
+  ⟪ω ∈ X ∧ κ ∈ X ∧ sr_rel_anchor_sat_l[
+    ⟨sc_inaccessible_m (.bound 1 : Term 2) .newest, sc_inaccessible_m_freeClosed _ _ rfl rfl⟩] (X, rowₛ[κ,ω])⟫
 
 @[simp] theorem sc_inaccessible_raw_closed_l {d} (ω X κ : Term d)
     (hw : ω.freeSupport = []) (hX : X.freeSupport = []) (hk : κ.freeSupport = []) :
-    (sc_inaccessible_raw_m ω X κ).FreeClosed := by
-  exact ⟨⟨hw, hX⟩, ⟨⟨hk, hX⟩, sr_rel_closed_l _ (sc_inaccessible_m_freeClosed _ _ rfl rfl)
-    X _ hX (Fin.cases hk (fun _ => hw))⟩⟩
+    (sc_inaccessible_raw_m ω X κ).FreeClosed :=
+  sc_inaccessible_raw_m_freeClosed ω X κ hw hX hk
 
 theorem sc_inaccessible_raw_sat_l {d} (ρ : Env M d) (ω X κ : Term d) :
     Formula.satisfies ρ (sc_inaccessible_raw_m ω X κ) ↔
@@ -111,7 +166,8 @@ theorem sc_inaccessible_raw_sat_l {d} (ρ : Env M d) (ω X κ : Term d) :
     sr_rel_sat_l ⟨⟨ω.eval ρ, hw⟩⟩ (sc_inaccessible_m (.bound 1 : Term 2) .newest)
       (sc_inaccessible_m_freeClosed _ _ rfl rfl)
       ⟨Fin.cases ⟨κ.eval ρ, hk⟩ (fun _ => ⟨ω.eval ρ, hw⟩), fun _ => ⟨ω.eval ρ, hw⟩⟩
-      ρ X (Fin.cases κ (fun _ => ω)) rfl (Fin.cases rfl (fun _ => rfl))
+      ρ X (Surface.sp_cons κ (Surface.sp_cons ω (Surface.sp_nil_m d))) rfl
+      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
   exact ⟨fun ⟨hw, hk, h⟩ => ⟨hw, hk, (read hw hk).mp h⟩,
     fun ⟨hw, hk, h⟩ => ⟨hw, hk, (read hw hk).mpr h⟩⟩
 

@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.Notation.Predicate
 import YesMetaZFC.Model.Forcing.Proper.Master.Syntax
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 
@@ -25,9 +26,15 @@ def mstr_lower_s : UnarySchema 4 := {
     exact (Definitional.Formula.freeClosed_bind_iff_of_closed _
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) _).mpr mstr_body_closed_l }
 
-def mstr_lower_exists_m : Formula 1 4 := .existsE (.conj (.mem .newest (.bound 4)) mstr_lower_s.body)
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+set_predicate mstr_lower_exists_native_d / mstr_lower_exists_m (q N R B) bound in M satisfies mstr_lower_exists_shape_l :=
+  ⟪∃ p ∈ B, pred_anchor_l[mstr_lower_s] (rowₛ[q, N, R, B], p, p)⟫
+
+end
 @[simp] theorem mstr_lower_exists_closed_l : mstr_lower_exists_m.FreeClosed := by
-  simp only [mstr_lower_exists_m, Definitional.Formula.FreeClosed]
+  simp only [mstr_lower_exists_m]
   exact ⟨⟨rfl, rfl⟩, mstr_lower_s.freeClosed⟩
 
 theorem mstr_lower_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) (ρ : Env M 5) :

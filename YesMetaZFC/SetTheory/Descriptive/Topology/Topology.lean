@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Coding.Prefix
 import YesMetaZFC.SetTheory.Card.OrdinalImage
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部柱集及其基性质
 
@@ -12,19 +13,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Cyl_d (B s U : M.Domain) : Prop := ∀ f, M.mem f U ↔ M.mem f B ∧ M.MemberSubset s f
-
-def cyl_m {d} (B s U : Term d) : Formula 1 d := .forallE
-  (.iff (.mem .newest U.weaken) (.conj (.mem .newest B.weaken) (Formula.subset s.weaken .newest)))
-derive_free_closed cyl_m
-
-
-theorem cyl_sat_l {d} (ρ : Env M d) (B s U : Term d) :
-    Formula.satisfies ρ (cyl_m B s U) ↔ Cyl_d (M := M) (B.eval ρ) (s.eval ρ) (U.eval ρ) := by
-  simp only [cyl_m, Cyl_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Cyl_d / cyl_m (B s U) in M :=
+  ⟪∀ f, f ∈ U ↔ f ∈ B ∧ s ⊆ f⟫
 
 theorem cyl_exists_l (hKP : M.Models KP) (B s : M.Domain) : ∃ U, Cyl_d B s U := by
   let φ : Delta0UnarySchema 1 := { body := Formula.subset (.bound 1) .newest, delta0 := .atom _ _ _ }
@@ -139,22 +129,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Open_d (S B U : M.Domain) : Prop := M.MemberSubset U B ∧ ∀ f, M.mem f U →
-  ∃ s, M.mem s S ∧ M.MemberSubset s f ∧ ∀ g, M.mem g B → M.MemberSubset s g → M.mem g U
-
-def open_m {d} (S B U : Term d) : Formula 1 d := .conj (Formula.subset U B)
-  (Formula.forallMem U (Formula.existsMem S.weaken (.conj (Formula.subset .newest (.bound 1))
-    (Formula.forallMem B.weaken.weaken (.imp (Formula.subset (.bound 1) .newest)
-      (.mem .newest U.weaken.weaken.weaken))))))
-derive_free_closed open_m
-
-
-theorem open_sat_l {d} (ρ : Env M d) (S B U : Term d) :
-    Formula.satisfies ρ (open_m S B U) ↔ Open_d (M := M) (S.eval ρ) (B.eval ρ) (U.eval ρ) := by
-  simp only [open_m, Open_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+set_predicate Open_d / open_m (S B U) in M :=
+  ⟪U ⊆ B ∧ (∀ f ∈ U, ∃ s ∈ S, s ⊆ f ∧ (∀ g ∈ B, s ⊆ g → g ∈ U))⟫
 
 /-- 给定内部开集族的通常拓扑公理。 -/
 def Top_d (B τ : M.Domain) : Prop :=
@@ -164,28 +140,18 @@ def Top_d (B τ : M.Domain) : Prop :=
     (∀ x, M.mem x W ↔ M.mem x U ∧ M.mem x V) ∧ M.mem W τ) ∧
   ∀ A, M.MemberSubset A τ → ∃ U, M.IsUnionOf U A ∧ M.mem U τ
 
-def top_m {d} (B τ : Term d) : Formula 1 d := .conj
-  (Formula.forallMem τ (Formula.subset .newest B.weaken)) (.conj (.mem B τ) (.conj
-    (.existsE (.conj (Formula.isEmpty .newest) (.mem .newest τ.weaken))) (.conj
-      (Formula.forallMem τ (Formula.forallMem τ.weaken (.existsE (.conj
-        (.forallE (.iff (.mem .newest (.bound 1))
-          (.conj (.mem .newest (.bound 3)) (.mem .newest (.bound 2)))))
-        (.mem .newest τ.weaken.weaken.weaken)))))
-      (.forallE (.imp (Formula.subset .newest τ.weaken) (.existsE
-        (.conj (Formula.isUnion .newest (.bound 1)) (.mem .newest τ.weaken.weaken))))))))
+set_predicate Top_basis_d / top_m (B τ) in M satisfies top_read_l :=
+  ⟪(∀ U ∈ τ, U ⊆ B) ∧ B ∈ τ ∧ (∃ e, Formula.satisfies_isEmpty_iff(e) ∧ e ∈ τ) ∧
+    (∀ U ∈ τ, ∀ V ∈ τ, ∃ W, (∀ x, x ∈ W ↔ x ∈ U ∧ x ∈ V) ∧ W ∈ τ) ∧
+    (∀ A, A ⊆ τ → ∃ U, Formula.satisfies_isUnion_iff(U, A) ∧ U ∈ τ)⟫
 
 @[simp] theorem top_closed_l {d} (B τ : Term d) (hB : B.freeSupport = []) (hτ : τ.freeSupport = []) :
     (top_m B τ).FreeClosed := by
   simp -implicitDefEqProofs [top_m, Definitional.Formula.FreeClosed, hB, hτ]
 
-
 theorem top_sat_l {d} (ρ : Env M d) (B τ : Term d) :
     Formula.satisfies ρ (top_m B τ) ↔ Top_d (M := M) (B.eval ρ) (τ.eval ρ) := by
-  simp only [top_m, Top_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_isEmpty_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_isUnion_iff,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+  rw [top_read_l, Top_basis_d, Top_d]
   constructor
   · rintro ⟨h, hB, he, hi, hu⟩
     exact ⟨h, hB, he, fun U V hU hV => hi U hU V hV, hu⟩

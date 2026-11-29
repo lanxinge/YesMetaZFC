@@ -12,19 +12,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def It_next_d (α k G e t i j f : M.Domain) : Prop := It_map_d G i j f ∨
-  j = α ∧ ((i = α ∧ f = e) ∨ ∃ g, It_map_d G i k g ∧ It_comp_d g t f)
-def it_next_m {d} (α k G e t i j f : Term d) : Formula 1 d := .disj (it_map_m G i j f)
-  (.conj (Formula.extensionalEq j α) (.disj (.conj (Formula.extensionalEq i α) (Formula.extensionalEq f e))
-    (.existsE (.conj (it_map_m G.weaken i.weaken k.weaken .newest) (it_comp_m .newest t.weaken f.weaken)))))
-derive_free_closed it_next_m
+section
+variable (hKP : M.Models KP)
 
-theorem it_next_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (α k G e t i j f : Term d) :
-    Formula.satisfies ρ (it_next_m α k G e t i j f) ↔
-      It_next_d (α.eval ρ) (k.eval ρ) (G.eval ρ) (e.eval ρ) (t.eval ρ) (i.eval ρ) (j.eval ρ) (f.eval ρ) := by
-  simp only [it_next_m, It_next_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hKP.1, Formula.satisfies_exists_iff,
-    it_map_sat_l hKP.1, it_comp_sat_l hKP.1, Definitional.Term.eval_weaken]; rfl
+set_predicate It_next_d / it_next_m (α k G e t i j f) in M using hKP, hKP.1 :=
+  ⟪It_map_d(G, i, j, f) ∨ esp_eq(j, α) ∧ (esp_eq(i, α) ∧ esp_eq(f, e) ∨ ∃ g, It_map_d(G, i, k, g) ∧
+    it_comp_sat_l(g, t, f))⟫
+
+end
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

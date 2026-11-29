@@ -15,10 +15,17 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tg_prefix_d (k A X R C c b h z p f : M.Domain) : Prop :=
-  Fn0_d k A f ∧ ∃ s, Tg_play_d I X R C c b h s ∧
-    ∀ i x, M.mem i k → M.mem x A →
-      (Rd_entry_d i x f ↔ ∃ n y, M.PairMember I i n z ∧ M.PairMember I x y p ∧ Rf_val_d I X R n y s)
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Tg_prefix_d / tg_prefix_m (k A X R C c b h z p f) in M using I :=
+  ⟪Fn0_d(k, A, f) ∧ (∃ s, tg_play_sat_l(X, R, C, c, b, h, s) ∧
+    (∀ i x, i ∈ k → x ∈ A → (esp_entry(i, x, f) ↔ (∃ n y,
+    esp_pair(i, n, z) ∧
+    esp_pair(x, y, p) ∧
+    er_frame_rf_val(X, R, n, y, s)))))⟫
+
+end
 
 variable (hZF : M.Models ZF)
 local notation "K" => kp_pair_l (ZF.modelsKP hZF)
@@ -114,25 +121,6 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
-
-def tg_prefix_m {d} (k A X R C c b h z p f : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜k⌝ₛ,⌜A⌝ₛ,⌜f⌝ₛ) ∧ (∃ s, ⌜tg_play_m⌝ₚ(⌜X⌝ₛ,⌜R⌝ₛ,⌜C⌝ₛ,⌜c⌝ₛ,⌜b⌝ₛ,⌜h⌝ₛ,s) ∧
-  (∀ i x, i ∈ ⌜k⌝ₛ → x ∈ ⌜A⌝ₛ → (⌜rd_entry0_m⌝ₚ(i,x,⌜f⌝ₛ) ↔ (∃ n y,
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,n,⌜z⌝ₛ) ∧
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x,y,⌜p⌝ₛ) ∧
-    ⌜rf_val_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ,⌜R⌝ₛ,n,y,s)))))⟫
-derive_free_closed tg_prefix_m
-
-theorem tg_prefix_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (k A X R C c b h z p f : Term d) :
-    Formula.satisfies ρ (tg_prefix_m k A X R C c b h z p f) ↔
-      Tg_prefix_d I (k.eval ρ) (A.eval ρ) (X.eval ρ) (R.eval ρ) (C.eval ρ) (c.eval ρ)
-        (b.eval ρ) (h.eval ρ) (z.eval ρ) (p.eval ρ) (f.eval ρ) := by
-  simp only [tg_prefix_m,Tg_prefix_d,Formula.satisfies_conj_iff,fn0_sat_l hE,
-    Formula.satisfies_exists_iff,tg_play_sat_l I,Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,Formula.satisfies_iff_iff,
-    rd_entry0_sat_l hE,Formula.satisfies_orderedPairMem_iff I,rf_val_sat_l I,
-    Definitional.Term.eval_weaken]; rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

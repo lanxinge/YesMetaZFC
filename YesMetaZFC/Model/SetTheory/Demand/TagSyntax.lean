@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Demand.Untag
 import YesMetaZFC.Model.SetTheory.Demand.Reply
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 标签解码框架的完整一阶规格
 
@@ -12,20 +13,14 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def td_retag_m {d} (ω A S U V e o T U' V' : Term d) : Formula 1 d := set[d] ⟪
-  ∃ P Y F P' Y' F' f,
-    ⌜(Formula.isCartesianProduct kpair_convention_l)⌝ₚ(P,⌜U⌝ₛ,⌜V⌝ₛ) ∧
-    ⌜(Formula.isCartesianProduct kpair_convention_l)⌝ₚ(Y,⌜A⌝ₛ,P) ∧
-    ⌜(Formula.isCartesianProduct kpair_convention_l)⌝ₚ(P',⌜U'⌝ₛ,⌜V'⌝ₛ) ∧
-    ⌜(Formula.isCartesianProduct kpair_convention_l)⌝ₚ(Y',⌜A⌝ₛ,P') ∧
-    ⌜(fseq_space_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,Y,F) ∧
-    ⌜(fseq_space_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,Y',F') ∧
-    ⌜tree_m⌝ₚ(F,⌜S⌝ₛ) ∧ ⌜(Formula.isBijectionFromTo kpair_convention_l)⌝ₚ(f,Y',Y) ∧
-    (∀ x y, ⌜rd_entry0_m⌝ₚ(x,y,f) ↔ x ∈ Y' ∧ ⌜td_tag_m⌝ₚ(⌜e⌝ₛ,⌜o⌝ₛ,x,y)) ∧
-    ⌜(tr_pull_m (𝒞 := kpair_convention_l))⌝ₚ(f,F',⌜S⌝ₛ,⌜T⌝ₛ) ∧
-    (∀ z, z ∈ ⌜U'⌝ₛ ↔ ∃ a, a ∈ ⌜U⌝ₛ ∧ ⌜kpair0_m⌝ₚ(z,⌜e⌝ₛ,a)) ∧
-    (∀ z, z ∈ ⌜V'⌝ₛ ↔ ∃ b, b ∈ ⌜V⌝ₛ ∧ ⌜kpair0_m⌝ₚ(z,⌜o⌝ₛ,b))⟫
-derive_free_closed td_retag_m
+set_predicate Td_retag_formula_d / td_retag_m (ω A S U V e o T U' V') in M using I, hZF.1 satisfies td_retag_formula_l :=
+  ⟪∃ P Y F P' Y' F' f, Formula.satisfies_isCartesianProduct_iff(P, U, V) ∧
+    Formula.satisfies_isCartesianProduct_iff(Y, A, P) ∧
+    Formula.satisfies_isCartesianProduct_iff(P', U', V') ∧
+    Formula.satisfies_isCartesianProduct_iff(Y', A, P') ∧ fseq_space_sat_l(ω, Y, F) ∧
+    fseq_space_sat_l(ω, Y', F') ∧ tree_sat_l(F, S) ∧ Formula.satisfies_isBijectionFromTo_iff(f, Y', Y) ∧
+    (∀ x y, rd_entry0_sat_l(x, y, f) ↔ x ∈ Y' ∧ td_tag_sat_l(e, o, x, y)) ∧ tr_pull_sat_l(f, F', S, T) ∧
+    (∀ z, z ∈ U' ↔ ∃ a, a ∈ U ∧ kpair0_sat_l(z, e, a)) ∧ (∀ z, z ∈ V' ↔ ∃ b, b ∈ V ∧ kpair0_sat_l(z, o, b))⟫
 
 theorem td_retag_sat_l {d} (ρ : Env M d) (ω A S U V e o T U' V' : Term d) :
     Formula.satisfies ρ (td_retag_m ω A S U V e o T U' V') ↔

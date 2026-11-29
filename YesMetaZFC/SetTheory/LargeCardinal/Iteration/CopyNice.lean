@@ -75,30 +75,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ic_move_d (H E i q : M.Domain) : Prop := ∃ X A π z Z α p κ ρ F κ' ρ' F',
-  Ic_at_d H i X A π z Z α ∧ Rd_entry_d i p E ∧ It_payload_d p κ ρ F ∧
-    Rd_entry_d κ κ' π ∧ Rd_entry_d ρ ρ' π ∧ Rd_entry_d F F' π ∧ It_payload_d q κ' ρ' F'
-def ic_move_m {d} (H E i q : Term d) : Formula 1 d := set[d] ⟪
-  ∃ X A π z Z α p κ ρ F κ' ρ' F', ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, ⌜i⌝ₛ, X, A, π, z, Z, α) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, p, ⌜E⌝ₛ) ∧ ⌜it_payload_m⌝ₚ(p, κ, ρ, F) ∧
-    ⌜rd_entry0_m⌝ₚ(κ, κ', π) ∧ ⌜rd_entry0_m⌝ₚ(ρ, ρ', π) ∧ ⌜rd_entry0_m⌝ₚ(F, F', π) ∧ ⌜it_payload_m⌝ₚ(⌜q⌝ₛ, κ', ρ', F')⟫
-derive_free_closed ic_move_m
-theorem ic_move_sat_l (hE : Extensional M) {d} (η : Env M d) (H E i q : Term d) :
-    Formula.satisfies η (ic_move_m H E i q) ↔ Ic_move_d (H.eval η) (E.eval η) (i.eval η) (q.eval η) := by
-  simp only [ic_move_m, Ic_move_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    ic_at_sat_l hE, rd_entry0_sat_l hE, it_payload_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ic_move_d / ic_move_m (H E i q) in M :=
+  ⟪∃ X A π z Z α p κ ρ F κ' ρ' F', Ic_at_d(H, i, X, A, π, z, Z, α) ∧
+    esp_entry(i, p, E) ∧ It_payload_d(p, κ, ρ, F) ∧
+    esp_entry(κ, κ', π) ∧ esp_entry(ρ, ρ', π) ∧ esp_entry(F, F', π) ∧ It_payload_d(q, κ', ρ', F')⟫
 
 /-- 空码按原值保留，非空码才沿所属行的真实嵌入搬运。 -/
-def Ic_operation_d (H E i q : M.Domain) : Prop :=
-  (Rd_entry_d i q E ∧ ∀ x, ¬ M.mem x q) ∨ Ic_move_d H E i q
-def ic_operation_m {d} (H E i q : Term d) : Formula 1 d := set[d] ⟪
-  (⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, ⌜q⌝ₛ, ⌜E⌝ₛ) ∧ (∀ x, ¬ x ∈ ⌜q⌝ₛ)) ∨ ⌜ic_move_m⌝ₚ(⌜H⌝ₛ, ⌜E⌝ₛ, ⌜i⌝ₛ, ⌜q⌝ₛ)⟫
-derive_free_closed ic_operation_m
-theorem ic_operation_sat_l (hE : Extensional M) {d} (η : Env M d) (H E i q : Term d) :
-    Formula.satisfies η (ic_operation_m H E i q) ↔ Ic_operation_d (H.eval η) (E.eval η) (i.eval η) (q.eval η) := by
-  simp only [ic_operation_m, Ic_operation_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-    rd_entry0_sat_l hE, ic_move_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ic_operation_d / ic_operation_m (H E i q) in M :=
+  ⟪(esp_entry(i, q, E) ∧ (∀ x, ¬ x ∈ q)) ∨ Ic_move_d(H, E, i, q)⟫
 
 theorem Ic_operation_d.active_l {H E i q κ ρ F : M.Domain}
     (h : Ic_operation_d H E i q) (pay : It_payload_d q κ ρ F) : Ic_move_d H E i q := by

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Functions.Surjection
 import YesMetaZFC.Model.Forcing.Functions.Generic
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # “旧集合被迫可数”的通常存在式入口
 
@@ -70,20 +71,17 @@ structure Psurj_d (B R z X Y : M.Domain) : Prop where
   input : ∀ x, M.mem x X → ∀ p, M.mem p B → p ≠ z → ∃ q, Below_d M B R z q p ∧ ∃ y, Entry_d M x y q
   output : ∀ y, M.mem y Y → ∀ p, M.mem p B → p ≠ z → ∃ q, Below_d M B R z q p ∧ ∃ x, Entry_d M x y q
 
-def psurj_m {n} (B R z X Y : Term n) : Formula 1 n := set[n] ⟪
-  (∀ p ∈ ⌜B⌝ₛ, ⌜(pfn_m kpair_convention_l)⌝ₚ(⌜X⌝ₛ,⌜Y⌝ₛ,p)) ∧
-  (∀ p, ∀ q, ⌜entry_m⌝ₚ(p,q,⌜R⌝ₛ) → q ⊆ p) ∧
-  (∀ x ∈ ⌜X⌝ₛ, ∀ p ∈ ⌜B⌝ₛ, p ≠ ⌜z⌝ₛ →
-    ∃ q, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,p) ∧ (∃ y, ⌜entry_m⌝ₚ(x,y,q))) ∧
-  (∀ y ∈ ⌜Y⌝ₛ, ∀ p ∈ ⌜B⌝ₛ, p ≠ ⌜z⌝ₛ →
-    ∃ q, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,p) ∧ (∃ x, ⌜entry_m⌝ₚ(x,y,q)))⟫
-derive_free_closed psurj_m
+set_predicate Psurj_formula_d / psurj_m (B R z X Y) in M using I, hZF.1 satisfies psurj_formula_l :=
+  ⟪(∀ p ∈ B, pfn_sat_l(X, Y, p)) ∧ (∀ p, ∀ q, entry_sat_l(p, q, R) → q ⊆ p) ∧
+    (∀ x ∈ X, ∀ p ∈ B, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) → ∃ q, below_sat_l(B, R, z, q, p) ∧
+    (∃ y, entry_sat_l(x, y, q))) ∧ (∀ y ∈ Y, ∀ p ∈ B, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) →
+    ∃ q, below_sat_l(B, R, z, q, p) ∧ (∃ x, entry_sat_l(x, y, q)))⟫
 
 theorem psurj_sat_l {n} (ρ : Env M n) (B R z X Y : Term n) :
     Formula.satisfies ρ (psurj_m B R z X Y) ↔ Psurj_d hZF (B.eval ρ) (R.eval ρ) (z.eval ρ) (X.eval ρ) (Y.eval ρ) := by
   simp only [psurj_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
     pfn_sat_l I hZF.1,Formula.satisfies_imp_iff,entry_sat_l M hZF.1,Formula.satisfies_subset_iff,
-    Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
+    Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
     Formula.satisfies_exists_iff,below_sat_l M hZF.1,Definitional.Term.eval_weaken]
   exact ⟨fun h => ⟨h.1,h.2.1,h.2.2.1,h.2.2.2⟩,fun h => ⟨h.function,h.order,h.input,h.output⟩⟩
 

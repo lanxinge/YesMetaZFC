@@ -75,26 +75,16 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Eb_const_d (X B A e x y : M.Domain) : Prop := ∃ u, M.mem u A ∧
-  ∃ a, M.mem a X ∧ ∃ f, M.mem f X ∧ ∃ D, M.mem D X ∧
-    KPair_d M u a f ∧ Fn0_d D B f ∧ Rs_const_d D x f ∧ Rd_entry_d u y e
+set_predicate_rule eb_const_constant := rs_const_sat_l
 
-def eb_const_m {d} (X B A e x y : Term d) : Formula 1 d := set[d] ⟪
-  ∃ u ∈ ⌜A⌝ₛ, ∃ a ∈ ⌜X⌝ₛ, ∃ f ∈ ⌜X⌝ₛ, ∃ D ∈ ⌜X⌝ₛ,
-    ⌜kpair0_m⌝ₚ(u, a, f) ∧ ⌜fn0_m⌝ₚ(D, ⌜B⌝ₛ, f) ∧
-    ⌜rs_const_m⌝ₚ(D, ⌜x⌝ₛ, f) ∧ ⌜rd_entry0_m⌝ₚ(u, ⌜y⌝ₛ, ⌜e⌝ₛ)⟫
-derive_free_closed eb_const_m
+set_predicate Eb_const_d / eb_const_m (X B A e x y) in M :=
+  ⟪∃ u ∈ A, ∃ a ∈ X, ∃ f ∈ X, ∃ D ∈ X,
+    eb_pair(u, a, f) ∧ esp_fn(D, B, f) ∧
+    eb_const_constant(D, x, f) ∧ esp_entry(u, y, e)⟫
 
-theorem eb_const_delta_l {d} (X B A e x y : Term d) : (eb_const_m X B A e x y).IsDelta0 :=
+theorem eb_const_delta_l {d} (X B A e x y : Term d) : Formula.IsDelta0 (eb_const_m X B A e x y) :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
     (.conj (fn0_delta_l ..) (.conj (.forallMem _ (rd_entry0_delta_l ..)) (rd_entry0_delta_l ..)))))))
-
-theorem eb_const_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X B A e x y : Term d) :
-    Formula.satisfies ρ (eb_const_m X B A e x y) ↔
-      Eb_const_d (X.eval ρ) (B.eval ρ) (A.eval ρ) (e.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  simp only [eb_const_m, Eb_const_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, fn0_sat_l hE, rs_const_sat_l hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -292,15 +282,19 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def eb_pool_m {d} (ω κ L X B J K P G A : Term d) : Formula 1 d := set[d] ⟪
-  ⌜J⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜P⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜G⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜A⌝ₛ ∈ ⌜X⌝ₛ ∧
-  ⌜FilterZF.source_m⌝ₚ(⌜X⌝ₛ, ⌜K⌝ₛ, ⌜P⌝ₛ) ∧ ⌜G⌝ₛ ⊆ ⌜X⌝ₛ ∧
-  (∀ f ∈ ⌜X⌝ₛ, f ∈ ⌜G⌝ₛ ↔ ∀ p ∈ f, ∃ s ∈ ⌜K⌝ₛ, ∃ x ∈ ⌜B⌝ₛ, ⌜kpair0_m⌝ₚ(p, s, x)) ∧
-  (∀ u ∈ ⌜A⌝ₛ, ⌜eb_node_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜K⌝ₛ, ⌜B⌝ₛ, ⌜J⌝ₛ, ⌜G⌝ₛ, ⌜P⌝ₛ, u)) ∧
-  (∀ a ∈ ⌜J⌝ₛ, ∀ f ∈ ⌜G⌝ₛ, ∀ n ∈ ⌜ω⌝ₛ, ∀ D ∈ ⌜P⌝ₛ,
-    ⌜fn0_m⌝ₚ(n, ⌜L⌝ₛ, a) ∧ ⌜eb_space_m⌝ₚ(⌜κ⌝ₛ, ⌜K⌝ₛ, n, D) ∧ ⌜fn0_m⌝ₚ(D, ⌜B⌝ₛ, f) →
-      ∃ u ∈ ⌜A⌝ₛ, ⌜kpair0_m⌝ₚ(u, a, f))⟫
-derive_free_closed eb_pool_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Eb_pool_native_d / eb_pool_m (ω κ L X B J K P G A) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies eb_pool_read_l :=
+  ⟪J ∈ X ∧ P ∈ X ∧ G ∈ X ∧ A ∈ X ∧
+    FilterZF.source_sat_l(X, K, P) ∧ G ⊆ X ∧
+    (∀ f ∈ X, f ∈ G ↔ ∀ p ∈ f, ∃ s ∈ K, ∃ x ∈ B, eb_pair(p, s, x)) ∧
+    (∀ u ∈ A, Eb_node_d(ω, κ, L, K, B, J, G, P, u)) ∧
+    (∀ a ∈ J, ∀ f ∈ G, ∀ n ∈ ω, ∀ D ∈ P,
+    Fn0_d(n, L, a) ∧ Eb_space_d(κ, K, n, D) ∧ Fn0_d(D, B, f) →
+    ∃ u ∈ A, eb_pair(u, a, f))⟫
+
+end
 
 theorem eb_pool_delta_l {d} (ω κ L X B J K P G A : Term d) : (eb_pool_m ω κ L X B J K P G A).IsDelta0 := by
   unfold eb_pool_m
@@ -314,10 +308,7 @@ theorem eb_pool_delta_l {d} (ω κ L X B J K P G A : Term d) : (eb_pool_m ω κ 
 theorem eb_pool_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X B J K P G A : Term d) :
     Formula.satisfies ρ (eb_pool_m ω κ L X B J K P G A) ↔
       Eb_pool_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (B.eval ρ) (J.eval ρ) (K.eval ρ) (P.eval ρ) (G.eval ρ) (A.eval ρ) := by
-  simp only [eb_pool_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, FilterZF.source_sat_l,
-    Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff, kpair0_sat_l hKP.1,
-    eb_node_sat_l hKP.1, fn0_sat_l hKP.1, eb_space_sat_l hKP.1, Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [eb_pool_read_l, Eb_pool_native_d]
   constructor
   · rintro ⟨hj, hp, hg, ha, subsets, sub, graphs, nodes, total⟩
     refine ⟨hj, hp, hg, ha, subsets, fun f => ⟨fun hf => ⟨sub f hf, (graphs f (sub f hf)).mp hf⟩,
@@ -332,9 +323,8 @@ theorem eb_pool_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X B J K P 
     obtain ⟨u, pair⟩ := (kp_pair_l hKP).total a f
     exact ⟨u, (h.nodes u).mpr ⟨a, ha, f, hf, pair, n, hn, D, hd, spec⟩, pair⟩
 
-def ep_indices0_m {d} (ω L H J : Term d) : Formula 1 d := .conj (Formula.subset J H)
-  (Formula.forallMem H (.iff (.mem .newest J.weaken) (ei_m ω.weaken L.weaken .newest)))
-derive_free_closed ep_indices0_m
+set_predicate Ep_indices_bounds_d / ep_indices0_m (ω L H J) in M satisfies ep_indices0_read_l :=
+  ⟪J ⊆ H ∧ (∀ a ∈ H, a ∈ J ↔ ei_sat_l(ω, L, a))⟫
 
 theorem ep_indices0_delta_l {d} (ω L H J : Term d) : (ep_indices0_m ω L H J).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (ei_delta_l ..)))
@@ -345,24 +335,25 @@ theorem ep_indices0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω L H J : Ter
   have mem a (h : Ei_d (ω.eval ρ) (L.eval ρ) a) : M.mem a (H.eval ρ) := by
     obtain ⟨n, hn, fn, _⟩ := h
     exact (seq a).mpr ⟨n, hn, fn0_function_l hKP fn⟩
-  simp only [ep_indices0_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    ei_sat_l hKP.1, Definitional.Term.eval_weaken]
+  rw [ep_indices0_read_l hKP.1, Ep_indices_bounds_d]
   exact ⟨fun ⟨sub, h⟩ a => ⟨fun ha => (h a (sub a ha)).mp ha, fun ha => (h a (mem a ha)).mpr ha⟩,
     fun h => ⟨fun a ha => mem a ((h a).mp ha), fun a _ => h a⟩⟩
 
-def eb_collapse_m {d} (ω κ L K X B F A Q Y e H : Term d) : Formula 1 d := set[d] ⟪
-  ∃ J ∈ ⌜X⌝ₛ, ∃ P ∈ ⌜X⌝ₛ, ∃ G ∈ ⌜X⌝ₛ, ∃ U ∈ ⌜X⌝ₛ, ∃ R ∈ ⌜X⌝ₛ,
-    ⌜eb_pool_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜B⌝ₛ, J, ⌜K⌝ₛ, P, G, ⌜A⌝ₛ) ∧
-    ⌜ep_indices0_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜H⌝ₛ, J) ∧ ⌜Q⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜e⌝ₛ ∈ ⌜X⌝ₛ ∧
-    ⌜rd_graph_m .range⌝ₚ(⌜F⌝ₛ, ⌜F⌝ₛ, ⌜F⌝ₛ, U) ∧ ⌜rd_graph_m .mem⌝ₚ(⌜B⌝ₛ, ⌜B⌝ₛ, ⌜B⌝ₛ, R) ∧
-    (∀ p ∈ ⌜Q⌝ₛ, ∃ u ∈ ⌜A⌝ₛ, ∃ v ∈ ⌜A⌝ₛ, ⌜kpair0_m⌝ₚ(p, u, v)) ∧
-    (∀ u ∈ ⌜A⌝ₛ, ∀ v ∈ ⌜A⌝ₛ, ⌜rd_entry0_m⌝ₚ(u, v, ⌜Q⌝ₛ) ↔
-      ⌜eb_link_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜B⌝ₛ, J, ⌜K⌝ₛ, U, R, ⌜F⌝ₛ, G, u, v)) ∧
-    ⌜wc_map_m⌝ₚ(⌜A⌝ₛ, ⌜Q⌝ₛ, ⌜Y⌝ₛ, ⌜e⌝ₛ) ∧
-    (∀ u ∈ ⌜A⌝ₛ, ∀ v ∈ ⌜A⌝ₛ, ∀ x ∈ ⌜Y⌝ₛ, ∀ y ∈ ⌜Y⌝ₛ,
-      ⌜rd_entry0_m⌝ₚ(u, x, ⌜e⌝ₛ) → ⌜rd_entry0_m⌝ₚ(v, y, ⌜e⌝ₛ) → (⌜rd_entry0_m⌝ₚ(u, v, ⌜Q⌝ₛ) ↔ x ∈ y))⟫
-derive_free_closed eb_collapse_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Eb_collapse_fields_d / eb_collapse_m (ω κ L K X B F A Q Y e H) in M
+    using hKP, hKP.1 satisfies eb_collapse_read_l :=
+  ⟪∃ J ∈ X, ∃ P ∈ X, ∃ G ∈ X, ∃ U ∈ X, ∃ R ∈ X,
+    eb_pool_sat_l(ω, κ, L, X, B, J, K, P, G, A) ∧ Ep_indices_bounds_d(ω, L, H, J) ∧ Q ∈ X ∧ e ∈ X ∧
+    rd_graph_sat_l[Rd_sym.range] (F, F, F, U) ∧ rd_graph_sat_l[Rd_sym.mem] (B, B, B, R) ∧
+    (∀ p ∈ Q, ∃ u ∈ A, ∃ v ∈ A, kpair0_sat_l(p, u, v)) ∧
+    (∀ u ∈ A, ∀ v ∈ A, rd_entry0_sat_l(u, v, Q) ↔ Eb_link_d(ω, κ, L, B, J, K, U, R, F, G, u, v)) ∧
+    wc_map_sat_l(A, Q, Y, e) ∧
+    (∀ u ∈ A, ∀ v ∈ A, ∀ x ∈ Y, ∀ y ∈ Y,
+      rd_entry0_sat_l(u, x, e) → rd_entry0_sat_l(v, y, e) → (rd_entry0_sat_l(u, v, Q) ↔ x ∈ y))⟫
+
+end
 
 theorem eb_collapse_delta_l {d} (ω κ L K X B F A Q Y e H : Term d) :
     (eb_collapse_m ω κ L K X B F A Q Y e H).IsDelta0 := by
@@ -380,21 +371,13 @@ theorem eb_collapse_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L K X B 
     Formula.satisfies ρ (eb_collapse_m ω κ L K X B F A Q Y e H) ↔
       Eb_collapse_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (K.eval ρ) (X.eval ρ) (B.eval ρ) (F.eval ρ)
         (A.eval ρ) (Q.eval ρ) (Y.eval ρ) (e.eval ρ) := by
-  have indices (J P G U R : M.Domain) :
-      Formula.satisfies (((((ρ.push J).push P).push G).push U).push R)
-        (ep_indices0_m ω.weaken.weaken.weaken.weaken.weaken L.weaken.weaken.weaken.weaken.weaken
-          H.weaken.weaken.weaken.weaken.weaken Term.newest.weaken.weaken.weaken.weaken) ↔
-        ∀ a, M.mem a J ↔ Ei_d (ω.eval ρ) (L.eval ρ) a := by
+  have indices (J : M.Domain) : Ep_indices_bounds_d (ω.eval ρ) (L.eval ρ) (H.eval ρ) J ↔
+      ∀ a, M.mem a J ↔ Ei_d (ω.eval ρ) (L.eval ρ) a := by
     simpa only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
-      (ep_indices0_sat_l hKP (((((ρ.push J).push P).push G).push U).push R)
-        ω.weaken.weaken.weaken.weaken.weaken L.weaken.weaken.weaken.weaken.weaken
-        H.weaken.weaken.weaken.weaken.weaken Term.newest.weaken.weaken.weaken.weaken
-        (by simpa only [Definitional.Term.eval_weaken] using seq))
-  simp only [eb_collapse_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    eb_pool_sat_l hKP, indices, Formula.satisfies_mem_iff,
-    rd_graph_sat_l hKP, Formula.satisfies_forallMem_iff, kpair0_sat_l hKP.1,
-    Formula.satisfies_iff_iff, rd_entry0_sat_l hKP.1, eb_link_sat_l hKP.1, wc_map_sat_l hKP.1,
-    Formula.satisfies_imp_iff, Definitional.Term.eval_weaken]
+      (ep_indices0_read_l hKP.1 (ρ.push J) ω.weaken L.weaken H.weaken .newest).symm.trans
+        (ep_indices0_sat_l hKP (ρ.push J) ω.weaken L.weaken H.weaken .newest
+          (by simpa only [Definitional.Term.eval_weaken] using seq))
+  simp only [eb_collapse_read_l hKP, Eb_collapse_fields_d, indices]
   constructor
   · rintro ⟨J, _, P, _, G, _, U, hU, R, hR, pool, indices, hQ, he, range, rel, shape, edges, wc, member⟩
     refine ⟨J, P, G, U, R, pool, indices, hU, hR, hQ, he, range, rel, shape, ?_, wc, ?_⟩

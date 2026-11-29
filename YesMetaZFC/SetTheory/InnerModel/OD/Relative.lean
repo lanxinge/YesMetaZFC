@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Parameters
 import YesMetaZFC.SetTheory.Card.FiniteSequenceJoin
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # OD[A] 与 OD(A) 的统一内部参数域
 
@@ -12,16 +13,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Oa_seq_d (A s : M.Domain) : Prop := ∃ ω n, M.IsOmega ω ∧ M.mem n ω ∧ Fn0_d n A s
-def oa_seq_m {d} (A s : Term d) : Formula 1 d := .existsE (.existsE
-  (.conj (Formula.isOmega (.bound 1)) (.conj (.mem .newest (.bound 1)) (fn0_m .newest A.weaken.weaken s.weaken.weaken))))
-derive_free_closed oa_seq_m
-
-theorem oa_seq_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A s : Term d) :
-    Formula.satisfies ρ (oa_seq_m A s) ↔ Oa_seq_d (A.eval ρ) (s.eval ρ) := by
-  simp only [oa_seq_m, Oa_seq_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOmega_iff, Formula.satisfies_mem_iff, fn0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Oa_seq_d / oa_seq_m (A s) in M :=
+  ⟪∃ ω n, Formula.satisfies_isOmega_iff(ω) ∧ n ∈ ω ∧ fn0_sat_l(n, A, s)⟫
 
 theorem oa_seq_decode_l (hZF : M.Models ZF) {ω A s} (hω : M.IsOmega ω) : Oa_seq_d A s ↔
     ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) s n A := by
@@ -30,30 +23,20 @@ theorem oa_seq_decode_l (hZF : M.Models ZF) {ω A s} (hω : M.IsOmega ω) : Oa_s
     exact ⟨n, hv.2 ω hω.1 n hn, fn0_function_l (ZF.modelsKP hZF) hf⟩
   · exact fun ⟨n, hn, hf⟩ => ⟨ω, n, hω, hn, fn0_of_function_l (ZF.modelsKP hZF) hf⟩
 
-def Oa_param_d (k : Bool) (A p : M.Domain) : Prop :=
-  if k then ∃ s, Oa_seq_d A s ∧ KPair_d M p A s else p = A
-def oa_param_m {d} (k : Bool) (A p : Term d) : Formula 1 d :=
-  if k then .existsE (.conj (oa_seq_m A.weaken .newest) (kpair_m p.weaken A.weaken .newest))
-  else Formula.extensionalEq p A
+variable (hE : Extensional M) (k : Bool) in
+set_predicate Oa_param_d / oa_param_m (A p) in M using hE :=
+  ⟪if k then (∃ s, Oa_seq_d(A, s) ∧ kpair_sat_l(p, A, s))
+    else Formula.satisfies_extensionalEq_iff_eq(p, A)⟫
+
 @[simp] theorem oa_param_closed_l {d} (k : Bool) (A p : Term d) (hA : A.freeSupport = []) (hp : p.freeSupport = []) :
     (oa_param_m k A p).FreeClosed := by cases k <;> simp -implicitDefEqProofs [oa_param_m, Definitional.Formula.FreeClosed, hA, hp]
 
-theorem oa_param_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k : Bool) (A p : Term d) :
-    Formula.satisfies ρ (oa_param_m k A p) ↔ Oa_param_d k (A.eval ρ) (p.eval ρ) := by
-  cases k <;> simp only [oa_param_m, Oa_param_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, oa_seq_sat_l hE, kpair_sat_l M hE,
-    Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+variable (hE : Extensional M) (k : Bool) in
+set_predicate Oa_d / oa_m (A x) in M using hE :=
+  ⟪∃ p, Oa_param_d[k] (A, p) ∧ ob_sat_l(p, x)⟫
 
-def Oa_d (k : Bool) (A x : M.Domain) : Prop := ∃ p, Oa_param_d k A p ∧ Ob_d p x
-def oa_m {d} (k : Bool) (A x : Term d) : Formula 1 d := .existsE
-  (.conj (oa_param_m k A.weaken .newest) (ob_m .newest x.weaken))
 @[simp] theorem oa_closed_l {d} (k : Bool) (A x : Term d) (hA : A.freeSupport = []) (hx : x.freeSupport = []) :
     (oa_m k A x).FreeClosed := by simp -implicitDefEqProofs [oa_m, Definitional.Formula.FreeClosed, hA, hx]
-
-theorem oa_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k : Bool) (A x : Term d) :
-    Formula.satisfies ρ (oa_m k A x) ↔ Oa_d k (A.eval ρ) (x.eval ρ) := by
-  simp only [oa_m, Oa_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    oa_param_sat_l hE, ob_sat_l, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 theorem oa_bracket_l {A x : M.Domain} : Oa_d false A x ↔ Ob_d A x :=
   ⟨fun ⟨p, hp, h⟩ => (show p = A from hp) ▸ h, fun h => ⟨A, rfl, h⟩⟩

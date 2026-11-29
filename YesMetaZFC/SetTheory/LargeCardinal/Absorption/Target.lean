@@ -20,12 +20,17 @@ namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 
-def ab_native_m : Formula 1 7 := .conj (Formula.isOmega (.bound 0))
-  (.conj (wd_sequence_m (.bound 0) (.bound 1))
-    (.conj (fp_product_m (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-      (fp_prefix_m (.bound 0) (.bound 1) (.bound 4) (.bound 5) (.bound 6))))
-@[simp] theorem ab_native_closed_l : ab_native_m.FreeClosed := by
-  simp -implicitDefEqProofs [ab_native_m,Definitional.Formula.FreeClosed]
+section
+variable {M : Structure.{u}} (hZF : M.Models ZF)
+
+set_predicate Ab_native_d / ab_native_m (ω A P U n C T) bound in M
+    using hZF, hZF.1, (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪Formula.satisfies_isOmega_iff(ω) ∧ wd_sequence_sat_l(ω, A) ∧
+    fp_product_sat_l(ω, A, P, U) ∧ fp_prefix_sat_l(ω, A, n, C, T)⟫
+
+end
+
+@[simp] theorem ab_native_closed_l : ab_native_m.FreeClosed := ab_native_m_freeClosed
 
 def ab_kernel0_m : Formula 1 8 := lr_rel_m ab_native_m (.bound 0) (fun i => .bound i.succ)
 @[simp] theorem ab_kernel0_closed_l : ab_kernel0_m.FreeClosed :=
@@ -33,28 +38,17 @@ def ab_kernel0_m : Formula 1 8 := lr_rel_m ab_native_m (.bound 0) (fun i => .bou
 
 theorem ab_kernel0_delta_l : ab_kernel0_m.IsDelta0 := lr_rel_delta_l ab_native_m (.bound 0) (fun i => .bound i.succ)
 
-def Ab_kernel_d {M : Structure.{u}} (X ω A P U n C T : M.Domain) : Prop :=
-  Formula.satisfies (⟨fun i => [X,ω,A,P,U,n,C,T].get i,fun _ => X⟩ : Env M 8) ab_kernel0_m
+variable {M : Structure.{u}} in
+set_predicate Ab_kernel_d / ab_kernel_m (X ω A P U n C T) in M :=
+  ⟪lr_rel_anchor_sat_l[⟨ab_native_m,
+    ab_native_closed_l⟩] (X, rowₛ[ω, A, P, U, n, C, T])⟫
 
-def ab_kernel_m {d} (X ω A P U n C T : Term d) : Formula 1 d :=
-  ab_kernel0_m.bind (Fin.cases X (Fin.cases ω (Fin.cases A (Fin.cases P
-    (Fin.cases U (Fin.cases n (Fin.cases C (fun _ => T))))))))
 @[simp] theorem ab_kernel_closed_l {d} (X ω A P U n C T : Term d)
     (hX : X.freeSupport = []) (hω : ω.freeSupport = []) (hA : A.freeSupport = []) (hP : P.freeSupport = [])
     (hU : U.freeSupport = []) (hn : n.freeSupport = []) (hC : C.freeSupport = []) (hT : T.freeSupport = []) :
     (ab_kernel_m X ω A P U n C T).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _
-    (Fin.cases hX (Fin.cases hω (Fin.cases hA (Fin.cases hP
-      (Fin.cases hU (Fin.cases hn (Fin.cases hC (fun _ => hT)))))))) _).mpr ab_kernel0_closed_l
+  ab_kernel_m_freeClosed X ω A P U n C T hX hω hA hP hU hn hC hT
 
-theorem ab_kernel_sat_l {M : Structure.{u}} {d} (ρ : Env M d) (X ω A P U n C T : Term d) :
-    Formula.satisfies ρ (ab_kernel_m X ω A P U n C T) ↔
-      Ab_kernel_d (X.eval ρ) (ω.eval ρ) (A.eval ρ) (P.eval ρ) (U.eval ρ) (n.eval ρ) (C.eval ρ) (T.eval ρ) := by
-  rw [ab_kernel_m,Formula.satisfies_bind]
-  apply Formula.closed_env_l _ ab_kernel0_closed_l
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) i
 
 theorem ab_kernel_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -71,10 +65,12 @@ theorem ab_kernel_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretat
     (.bound 0) (fun i => .bound i.succ) rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
-  apply read.trans
-  simp only [ab_native_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
-    wd_sequence_sat_l (kp_pair_l (ZF.modelsKP native)) native.1,fp_product_sat_l native,fp_prefix_sat_l native]
-  rfl
+  have slots : (fun k : Fin 7 => (Term.bound k.succ : Term 8).eval η) =
+      Surface.sp_cons ω.val (Surface.sp_cons A.val (Surface.sp_cons P.val (Surface.sp_cons U.val (Surface.sp_cons n.val (Surface.sp_cons C.val (Surface.sp_cons T.val (Fin.elim0))))))) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))))
+  have bounded := lr_rel_anchor_sat_l ⟨ab_native_m, ab_native_closed_l⟩ η (.bound 0) (fun k => .bound k.succ)
+  rw [slots] at bounded
+  exact bounded.symm.trans (read.trans (ab_native_sat_l native ρ))
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
@@ -96,18 +92,18 @@ structure Ab_frame_d (ω cY Y : M.Domain) (v : Fin 14 → M.Domain) : Prop where
   real : Fn0_d ω ω (v 13)
   name : Fn_bg_d (v 1) (v 8) (v 9) (v 8) ω (v 12) (v 11) (v 13)
 
-def ab_frame_m {d} (ω cY Y : Term d) (v : Fin 14 → Term d) : Formula 1 d := set[d] ⟪
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 0⌝ₛ,⌜v 1⌝ₛ,⌜v 2⌝ₛ) ∧
-  ⌜zc_model_m⌝ₚ(⌜ω⌝ₛ,⌜v 0⌝ₛ,⌜v 1⌝ₛ,⌜v 2⌝ₛ) ∧
-  ⌜Formula.isTransitive⌝ₚ(⌜v 1⌝ₛ) ∧ ⌜Formula.cardinalLessOrEqual kpair_convention_l⌝ₚ(⌜v 1⌝ₛ,⌜ω⌝ₛ) ∧
-  ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜v 0⌝ₛ,⌜cY⌝ₛ,⌜v 1⌝ₛ,⌜Y⌝ₛ,⌜v 3⌝ₛ) ∧
-  (⌜ω⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜v 4⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜v 5⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜v 6⌝ₛ ∈ ⌜v 1⌝ₛ ∧
-    ⌜v 7⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜v 8⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜v 9⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜v 12⌝ₛ ∈ ⌜v 1⌝ₛ) ∧
-  ⌜v 7⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜ab_kernel_m⌝ₚ(⌜v 1⌝ₛ,⌜ω⌝ₛ,⌜v 4⌝ₛ,⌜v 5⌝ₛ,⌜v 6⌝ₛ,⌜v 7⌝ₛ,⌜v 8⌝ₛ,⌜v 9⌝ₛ) ∧
-  ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜v 10⌝ₛ) ∧ ⌜Formula.isDomain kpair_convention_l⌝ₚ(⌜v 7⌝ₛ,⌜v 10⌝ₛ) ∧
-  (∀ q, q ∈ ⌜v 11⌝ₛ ↔ q ∈ ⌜v 8⌝ₛ ∧ ⌜fp_ready_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 7⌝ₛ,⌜v 10⌝ₛ,q)) ∧
-  ⌜gset_m⌝ₚ(⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 8⌝ₛ,⌜v 1⌝ₛ,⌜v 11⌝ₛ) ∧ ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜ω⌝ₛ,⌜v 13⌝ₛ) ∧
-  ⌜fn_bg_m⌝ₚ(⌜v 1⌝ₛ,⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 8⌝ₛ,⌜ω⌝ₛ,⌜v 12⌝ₛ,⌜v 11⌝ₛ,⌜v 13⌝ₛ)⟫
+set_predicate Ab_frame_native_d / ab_frame_m (ω cY Y v:14) in M using I satisfies ab_frame_read_l :=
+  ⟪Smem_d(v[0], v[1], v[2]) ∧
+    zc_model_sat_l(ω, v[0], v[1], v[2]) ∧
+    Formula.satisfies_isTransitive_iff(v[1]) ∧ shd_le(v[1], ω) ∧
+    smap_sat_l(ω, v[0], cY, v[1], Y, v[3]) ∧
+    (ω ∈ v[1] ∧ v[4] ∈ v[1] ∧ v[5] ∈ v[1] ∧ v[6] ∈ v[1] ∧
+    v[7] ∈ v[1] ∧ v[8] ∈ v[1] ∧ v[9] ∈ v[1] ∧ v[12] ∈ v[1]) ∧
+    v[7] ∈ ω ∧ ab_kernel_sat_l(v[1], ω, v[4], v[5], v[6], v[7], v[8], v[9]) ∧
+    Formula.satisfies_isFunction_iff(v[10]) ∧ st_domain(v[7], v[10]) ∧
+    (∀ q, q ∈ v[11] ↔ q ∈ v[8] ∧ fp_ready_sat_l(v[7], v[10], q)) ∧
+    gset_sat_l(v[8], v[9], v[8], v[1], v[11]) ∧ Fn0_d(ω, ω, v[13]) ∧
+    fn_bg_sat_l(v[1], v[8], v[9], v[8], ω, v[12], v[11], v[13])⟫
 
 @[simp] theorem ab_frame_closed_l {d} (ω cY Y : Term d) (v : Fin 14 → Term d)
     (hω : ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = [])
@@ -117,11 +113,7 @@ def ab_frame_m {d} (ω cY Y : Term d) (v : Fin 14 → Term d) : Formula 1 d := s
 theorem ab_frame_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω cY Y : Term d) (v : Fin 14 → Term d) :
     Formula.satisfies ρ (ab_frame_m ω cY Y v) ↔
       Ab_frame_d I (ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (fun i => (v i).eval ρ) := by
-  simp only [ab_frame_m,Formula.satisfies_conj_iff,smem_sat_l I,zc_model_sat_l I hE,
-    Formula.satisfies_isTransitive_iff,Formula.satisfies_cardinalLessOrEqual_iff I hE,smap_sat_l I hE,
-    Formula.satisfies_mem_iff,ab_kernel_sat_l,Formula.satisfies_isFunction_iff I hE,Formula.satisfies_isDomain_iff I,
-    Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,fp_ready_sat_l I,gset_sat_l hE,fn0_sat_l hE,fn_bg_sat_l,
-    Definitional.Term.eval_weaken]
+  rw [ab_frame_read_l I hE]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n⟩ => ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n⟩,
     fun h => ⟨h.model,h.theory,h.transitive,h.count,h.returns,h.inside,h.index,h.kernel,h.function,h.domain,
       h.accepted,h.generic,h.real,h.name⟩⟩
@@ -143,25 +135,16 @@ def ab_block0_m : Formula 1 5 := lr_rel_m
 @[simp] theorem ab_block0_closed_l : ab_block0_m.FreeClosed :=
   lr_rel_closed_l _ (by simp -implicitDefEqProofs) _ _ rfl (fun _ => rfl)
 
-def Ab_block_d {M : Structure.{u}} (X ω A m d : M.Domain) : Prop :=
-  Formula.satisfies (⟨fun i => [X,ω,A,m,d].get i,fun _ => X⟩ : Env M 5) ab_block0_m
+variable {M : Structure.{u}} in
+set_predicate Ab_block_d / ab_block_m (X ω A m d) in M :=
+  ⟪lr_rel_anchor_sat_l[⟨(fp_at_m (𝒞 := kpair_convention_l) (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)),
+    by simp -implicitDefEqProofs⟩] (X, rowₛ[ω, A, m, d])⟫
 
-def ab_block_m {k} (X ω A m d : Term k) : Formula 1 k :=
-  ab_block0_m.bind (Fin.cases X (Fin.cases ω (Fin.cases A (Fin.cases m (fun _ => d)))))
 @[simp] theorem ab_block_closed_l {k} (X ω A m d : Term k)
     (hX : X.freeSupport = []) (hω : ω.freeSupport = []) (hA : A.freeSupport = [])
     (hm : m.freeSupport = []) (hd : d.freeSupport = []) : (ab_block_m X ω A m d).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _
-    (Fin.cases hX (Fin.cases hω (Fin.cases hA (Fin.cases hm (fun _ => hd))))) _).mpr ab_block0_closed_l
+  ab_block_m_freeClosed X ω A m d hX hω hA hm hd
 
-theorem ab_block_sat_l {M : Structure.{u}} {k} (ρ : Env M k) (X ω A m d : Term k) :
-    Formula.satisfies ρ (ab_block_m X ω A m d) ↔
-      Ab_block_d (X.eval ρ) (ω.eval ρ) (A.eval ρ) (m.eval ρ) (d.eval ρ) := by
-  rw [ab_block_m,Formula.satisfies_bind]
-  apply Formula.closed_env_l _ ab_block0_closed_l
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (fun i => Fin.elim0 i))))) i
 
 theorem ab_block_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
     {c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -175,7 +158,12 @@ theorem ab_block_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretati
   have read := lr_rel_decode_l I source.1 source.2 trans φ (by simp -implicitDefEqProofs [φ]) ρ η
     (.bound 0) (fun i => .bound i.succ) rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
-  exact read.trans (fp_at_sat_l (kp_pair_l native) native.1 ρ ..)
+  have slots : (fun k : Fin 4 => (Term.bound k.succ : Term 5).eval η) =
+      Surface.sp_cons ω.val (Surface.sp_cons A.val (Surface.sp_cons m.val (Surface.sp_cons d.val (Fin.elim0)))) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+  have bounded := lr_rel_anchor_sat_l ⟨φ, by simp -implicitDefEqProofs [φ]⟩ η (.bound 0) (fun k => .bound k.succ)
+  rw [slots] at bounded
+  exact bounded.symm.trans (read.trans (fp_at_sat_l (kp_pair_l native) native.1 ρ ..))
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
@@ -189,11 +177,11 @@ structure Ab_task_d (ω : M.Domain) (v : Fin 14 → M.Domain) (D m d : M.Domain)
   block : Ab_block_d (v 1) ω (v 4) m d
   ready : Fp_ready_d I (v 7) (v 10) d
 
-def ab_task_m {k} (ω : Term k) (v : Fin 14 → Term k) (D m d : Term k) : Formula 1 k := set[k] ⟪
-  ⌜D⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜d⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜m⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜v 7⌝ₛ ⊆ ⌜m⌝ₛ ∧
-  ⌜dense_set_m⌝ₚ(⌜v 5⌝ₛ,⌜v 6⌝ₛ,⌜v 5⌝ₛ,⌜D⌝ₛ) ∧ ⌜d⌝ₛ ∈ ⌜D⌝ₛ ∧
-  ⌜ab_block_m⌝ₚ(⌜v 1⌝ₛ,⌜ω⌝ₛ,⌜v 4⌝ₛ,⌜m⌝ₛ,⌜d⌝ₛ) ∧
-  ⌜fp_ready_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 7⌝ₛ,⌜v 10⌝ₛ,⌜d⌝ₛ)⟫
+set_predicate Ab_task_native_d / ab_task_m (ω v:14 D m d) in M using I satisfies ab_task_read_l :=
+  ⟪D ∈ v[1] ∧ d ∈ v[1] ∧ m ∈ ω ∧ v[7] ⊆ m ∧
+    Dense_set_d(v[5], v[6], v[5], D) ∧ d ∈ D ∧
+    ab_block_sat_l(v[1], ω, v[4], m, d) ∧
+    fp_ready_sat_l(v[7], v[10], d)⟫
 
 @[simp] theorem ab_task_closed_l {k} (ω : Term k) (v : Fin 14 → Term k) (D m d : Term k)
     (hω : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
@@ -205,8 +193,7 @@ theorem ab_task_sat_l (hE : Extensional M) {k} (ρ : Env M k)
     (ω : Term k) (v : Fin 14 → Term k) (D m d : Term k) :
     Formula.satisfies ρ (ab_task_m ω v D m d) ↔
       Ab_task_d I (ω.eval ρ) (fun i => (v i).eval ρ) (D.eval ρ) (m.eval ρ) (d.eval ρ) := by
-  simp only [ab_task_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff,dense_set_sat_l M hE,ab_block_sat_l,fp_ready_sat_l I]
+  rw [ab_task_read_l I hE]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h⟩ => ⟨a,b,c,d,e,f,g,h⟩,
     fun h => ⟨h.dense_inside,h.condition_inside,h.finite,h.remaining,h.dense,h.hit,h.block,h.ready⟩⟩
 

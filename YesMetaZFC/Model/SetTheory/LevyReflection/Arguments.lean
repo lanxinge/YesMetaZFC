@@ -42,4 +42,14 @@ theorem lr_rel_arguments_l {n d k} (φ : Formula 1 n) (closed : φ.FreeClosed)
     | simp only [lr_rel_m,Formula.satisfies_forallMem_iff,sameX]
       exact forall_congr' (fun x => imp_congr_right (fun _ => body x))
 
+/-- 自由闭合时，整条参数行可以在任意集合上读取，坐标无需属于该集合。 -/
+theorem lr_rel_anchor_sat_l {n d} (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M d)
+    (X : Term d) (e : Fin n → Term d) :
+    Formula.satisfies ρ (lr_rel_m φ.val X e) ↔
+      Lr_env_d (X.eval ρ) (fun _ => X.eval ρ) φ.val (fun i => (e i).eval ρ) := by
+  let η : Env M (n+1) := ⟨Fin.cases (X.eval ρ) (fun i => (e i).eval ρ), fun _ => X.eval ρ⟩
+  let v : Fin n → Term (n+1) := fun i => .bound i.succ
+  exact (lr_rel_arguments_l φ.val φ.property ρ η X .newest e v rfl (fun i => rfl)).trans
+    (lr_rel_open_sat_l φ.val η v .newest)
+
 end YesMetaZFC.SetTheory

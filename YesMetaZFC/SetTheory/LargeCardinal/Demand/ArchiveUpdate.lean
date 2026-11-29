@@ -23,29 +23,20 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_trace_d (I : kpair_convention_l.Interpretation M) (c e a n h k τ w : M.Domain) : Prop :=
-  ∃ v ℓ κ u b, Tg_event_d I c n e h v ∧ Td_move_d v ℓ k κ u ∧
-    Tg_event_d I c n a h b ∧ KPair_d M b τ w
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-def td_trace_m {d} (c e a n h k τ w : Term d) : Formula 1 d := set[d] ⟪
-  ∃ v ℓ κ u b, ⌜tg_event_m⌝ₚ(⌜c⌝ₛ,⌜n⌝ₛ,⌜e⌝ₛ,⌜h⌝ₛ,v) ∧
-    ⌜td_move_m⌝ₚ(v,ℓ,⌜k⌝ₛ,κ,u) ∧ ⌜tg_event_m⌝ₚ(⌜c⌝ₛ,⌜n⌝ₛ,⌜a⌝ₛ,⌜h⌝ₛ,b) ∧
-    ⌜kpair0_m⌝ₚ(b,⌜τ⌝ₛ,⌜w⌝ₛ)⟫
-derive_free_closed td_trace_m
+set_predicate Td_trace_d / td_trace_m (c e a n h k τ w) in M using I :=
+  ⟪∃ v ℓ κ u b, Tg_event_d(c, n, e, h, v) ∧
+    td_move_sat_l(v, ℓ, k, κ, u) ∧ Tg_event_d(c, n, a, h, b) ∧
+    eb_pair(b, τ, w)⟫
+
+end
 
 def td_trace0_m : Formula 1 8 :=
   td_trace_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
 theorem td_trace0_closed_l : td_trace0_m.FreeClosed := by simp -implicitDefEqProofs [td_trace0_m]
-
-theorem td_trace_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (c e a n h k τ w : Term d) :
-    Formula.satisfies ρ (td_trace_m c e a n h k τ w) ↔
-      Td_trace_d I (c.eval ρ) (e.eval ρ) (a.eval ρ) (n.eval ρ) (h.eval ρ)
-        (k.eval ρ) (τ.eval ρ) (w.eval ρ) := by
-  simp only [td_trace_m,Td_trace_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    tg_event_sat_l I hE,td_move_sat_l hE,kpair0_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
 
 theorem Td_trace_d.mono_l (I : kpair_convention_l.Interpretation M) {c e a n h h' k τ w : M.Domain}
     (trace : Td_trace_d I c e a n h k τ w) (sub : M.MemberSubset h h') :
@@ -161,13 +152,12 @@ theorem td_subset_enum_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
   td_power_enum_l hZF nx (ZF.modelsKP native) U P z carrier count
     (ZF.exists_inclusionInjection native (kp_pair_l (ZF.modelsKP native)) sub) chosen
 
+variable (hKP : M.Models KP) in
 /-- 只记录同一树的最小第一字母域可编码于 δ 的幂集，便于沿原边整体运输。 -/
-def td_code_m {d} (S δ : Term d) : Formula 1 d :=
-  .existsE (.existsE (.existsE
-    (.conj (td_alphabet_m S.weaken.weaken.weaken (.bound 2) (.bound 1))
-      (.conj (Formula.isPowerSet .newest δ.weaken.weaken.weaken)
-        (Formula.cardinalLessOrEqual kpair_convention_l (.bound 2) .newest)))))
-derive_free_closed td_code_m
+set_predicate Td_code_fields_d / td_code_m (S δ) in M using hKP.1, (kp_pair_l hKP)
+    satisfies td_code_fields_sat_l :=
+  ⟪∃ U V P, Td_alphabet_d(S,U,V) ∧ Formula.satisfies_isPowerSet_iff(P,δ) ∧
+    Formula.satisfies_cardinalLessOrEqual_iff(U,P)⟫
 
 theorem td_code_sat_l {N : Structure.{u}} (hN : N.Models KP) {d} (ρ : Env N d) (S δ : Term d) :
     Formula.satisfies ρ (td_code_m S δ) ↔

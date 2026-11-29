@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Operator
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Jensen 有序微层级的内部构造
 
@@ -12,17 +13,13 @@ universe u
 variable {M : Structure.{u}}
 
 def js_env_l (a : M.Domain) : Env M 0 := ⟨Fin.elim0, fun _ => a⟩
-def Js_state_d (a p : M.Domain) : Prop := (rc_value_s rw_op_s).schema.denote (js_env_l a) a p
+set_predicate Js_state_d / js_state_m (a p) in M :=
+  ⟪binary_pred_anchor_l[(rc_value_s rw_op_s).schema] (rowₛ[], a, p, a)⟫
+
 theorem js_state_env_l (ρ : Env M 0) (a p : M.Domain) :
     (rc_value_s rw_op_s).schema.denote ρ a p ↔ Js_state_d a p :=
   Formula.closed_env_l _ (rc_value_s rw_op_s).schema.freeClosed
     (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
-def js_state_m {n} (a p : Term n) : Formula 1 n := binary_pred_m (rc_value_s rw_op_s).schema Fin.elim0 a p
-derive_free_closed js_state_m
-theorem js_state_sat_l {n} (ρ : Env M n) (a p : Term n) :
-    Formula.satisfies ρ (js_state_m a p) ↔ Js_state_d (a.eval ρ) (p.eval ρ) := by
-  rw [js_state_m, binary_pred_sat_l, js_state_env_l]
-
 theorem js_state_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ p, Js_state_d a p := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain ⟨p, hp⟩ := rc_value_exists_l hM rw_op_s (js_env_l a) (rw_op_total_l hKP _) (rw_op_unique_l hKP _) a

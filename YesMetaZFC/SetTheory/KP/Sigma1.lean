@@ -53,6 +53,15 @@ theorem S1_binary.matrix_sat_l {n d} (φ : S1_binary n) (η : Env M d) (e : Fin 
     exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
   rw [he]
 
+/-- 闭合矩阵只依赖代入的有限行；用项的值指定自由赋值。 -/
+theorem S1_binary.matrix_anchor_l {n d} (φ : S1_binary n) (ρ : Env M d) (e : Fin n → Term d)
+    (a b W o : Term d) :
+    Formula.satisfies ρ (φ.matrix_m e a b W) ↔ Formula.satisfies
+      (((((⟨fun i => (e i).eval ρ, fun _ => o.eval ρ⟩ : Env M n).push (a.eval ρ)).push (b.eval ρ)).push (W.eval ρ)))
+      φ.matrix.body :=
+  (φ.matrix_sat_l ρ e a b W).trans (Formula.closed_env_l _ φ.matrix.freeClosed rfl)
+
+
 /-- 每条 Δ₀ 关系都有实际 Σ₁ 表示；见证槽仅作存在量化。 -/
 def S1_binary.of_delta0 {n} (φ : Delta0BinarySchema n) : S1_binary n where
   matrix := {

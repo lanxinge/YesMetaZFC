@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.InitialSigma1
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 逐层 Jensen 序的全局序律与 Δ₁ 判定
 
@@ -11,8 +12,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def js_less_m {n} (x y : Term n) : Formula 1 n := binary_pred_m js_less_s.schema Fin.elim0 x y
-derive_free_closed js_less_m
+set_predicate Js_less_syntax_d / js_less_m (x y) in M satisfies js_less_anchor_read_l :=
+  ⟪binary_pred_anchor_l[js_less_s.schema] (rowₛ[], x, y, x)⟫
 theorem js_less_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (x y : Term n) :
     Formula.satisfies ρ (js_less_m x y) ↔ Js_lt_d (x.eval ρ) (y.eval ρ) := by
   rw [js_less_m, binary_pred_sat_l, js_less_sat_l hKP]

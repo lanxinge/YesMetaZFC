@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.SetTheory.LevyReflection.Arguments
 import YesMetaZFC.Model.SetTheory.Types.FlatTypePredecessor
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Internal.TupleCode
@@ -12,19 +13,16 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tf_type_local_m {d} (Y ω δ n h D t : Term d) : Formula 1 d :=
-  .conj (Formula.subset t D)
-    (lr_rel_m (tf_type_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 6)) Y
-      (Fin.cases t (Fin.cases D (Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => ω)))))))
+set_predicate Tf_type_local_formula_d / tf_type_local_m (Y ω δ n h D t) in M :=
+  ⟪t ⊆ D ∧ lr_rel_anchor_sat_l[⟨tf_type_m (.bound 5) (.bound 4) (.bound 3) (.bound 2)
+    (.bound 1) (.newest : Term 6), tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩]
+    (Y, rowₛ[t,D,h,n,δ,ω])⟫
 
 @[simp] theorem tf_type_local_closed_l {d} (Y ω δ n h D t : Term d)
     (hY : Y.freeSupport = []) (hω : ω.freeSupport = []) (hδ : δ.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) (hD : D.freeSupport = []) (ht : t.freeSupport = []) :
-    (tf_type_local_m Y ω δ n h D t).FreeClosed := by
-  simp only [tf_type_local_m, Definitional.Formula.FreeClosed]
-  exact ⟨by simp -implicitDefEqProofs [Formula.subset, Definitional.Formula.FreeClosed, ht, hD],
-    lr_rel_closed_l _ (tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl) Y _ hY
-    (Fin.cases ht (Fin.cases hD (Fin.cases hh (Fin.cases hn (Fin.cases hδ (fun _ => hω))))))⟩
+    (tf_type_local_m Y ω δ n h D t).FreeClosed :=
+  tf_type_local_m_freeClosed _ _ _ _ _ _ _ hY hω hδ hn hh hD ht
 
 variable (hZF : M.Models ZF)
 local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
@@ -64,15 +62,17 @@ theorem tf_type_rank_l {d} (ρ : Env M d) (Y ω δ n h D t : Term d) {ν μ X Z 
   let f : N.Domain := ⟨h.eval ρ, hH⟩
   let B : N.Domain := ⟨D.eval ρ, hDY⟩
   let φ := tf_type_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 6)
+  let e : Fin 6 → Term d := Surface.sp_cons t (Surface.sp_cons D (Surface.sp_cons h
+    (Surface.sp_cons n (Surface.sp_cons δ (Surface.sp_cons ω (Surface.sp_nil_m d))))))
   -- 外层子集条件为任意候选自动提供所属秩；源内矩阵再核验全部查询。
   have read (sub : M.MemberSubset (t.eval ρ) (D.eval ρ)) :
-      Formula.satisfies ρ (lr_rel_m φ Y (Fin.cases t (Fin.cases D (Fin.cases h (Fin.cases n
-        (Fin.cases δ (fun _ => ω))))))) ↔ Tt_truth_d Q (ω.eval ρ) c (n.eval ρ) s (δ.eval ρ) (D.eval ρ) (t.eval ρ) := by
+      Formula.satisfies ρ (lr_rel_m φ Y e) ↔ Tt_truth_d Q (ω.eval ρ) c (n.eval ρ) s (δ.eval ρ) (D.eval ρ) (t.eval ρ) := by
     let u : N.Domain := ⟨t.eval ρ, trans Z hZY (t.eval ρ) (v_subset_mem_l Q hZ hDZ sub)⟩
     let η : Env N 6 := ⟨Fin.cases u (Fin.cases B (Fin.cases f (Fin.cases k (Fin.cases a (fun _ => w))))), fun _ => f⟩
     exact (sc_relative_sat_l trans nz φ (tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
-      η ρ Y (Fin.cases t (Fin.cases D (Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => ω)))))) rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))))).trans
+      η ρ Y e rfl
+      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+        (Fin.cases rfl (fun i => i.elim0)))))))).trans
         (tf_type_source_l hZF hω hV hW hs hw η (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest rfl
           hZ hδ hωδ hm hn tuple point constants pool hDZ agree)
   simp only [tf_type_local_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff]

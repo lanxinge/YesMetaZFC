@@ -35,6 +35,7 @@ theorem Td_game_d.control_context_l
   have reflected := (reflect ⟨1,φ,hc⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r) (Fin.cases hr (fun i => Fin.elim0 i))).mp valid
   have record : Rt_record_in_d td_control0_m C r := by
+    apply (rt_record_in0_sat_l td_control0_m (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env M 2)).mp
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨hr,?_⟩
     exact (Formula.closed_env_l _ (lr_rel_closed_l φ hc .newest (fun i => .bound i.succ)
@@ -60,13 +61,16 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
+variable (hZF : M.Models ZF) in
+set_predicate Td_issued_control_fields_d / td_issued_control_fields_m (p:12 ) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪Td_reset_control_fields_d(p) ∧ Td_issue_control_fields_d(p)⟫
+
 def td_issued_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
-  .conj (td_reset_control_m p) (td_issue_control_m p)
+  td_issued_control_fields_m p.values_l
 
 @[simp] theorem td_issued_control_closed_l {d} (p : Tg_params_d (Term d))
     (hp : p.closed_l) : (td_issued_control_m p).FreeClosed := by
-  simp only [td_issued_control_m,Definitional.Formula.FreeClosed]
-  exact ⟨td_reset_control_closed_l p hp,td_issue_control_closed_l p hp⟩
+  exact td_issued_control_fields_m_freeClosed _ (p.values_closed_l hp)
 
 theorem Td_setup_d.issued_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d)
     (p : Tg_params_d (Term d)) {X : M.Domain}
@@ -74,7 +78,7 @@ theorem Td_setup_d.issued_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d)
     (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
       (p.δ.eval ρ)) :
     Formula.satisfies ρ (td_issued_control_m p) := by
-  simp only [td_issued_control_m,Formula.satisfies_conj_iff]
+  simp only [td_issued_control_m, td_issued_control_fields_m,Formula.satisfies_conj_iff]
   exact ⟨td_reset_control_l hZFC ρ p setup woodin,setup.issue_control_l hZFC⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -97,11 +101,15 @@ theorem td_issued_control0_closed_l : td_issued_control0_m.FreeClosed := by
   simp only [Tg_params_d.closed_l]
   exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
-def td_control_plus_m : Formula 1 19 :=
-  .conj td_control0_m td_issued_control0_m
+variable (hZFC : M.Models ZFC) in
+set_predicate Td_control_plus_fields_d / td_control_plus_fields_m (v:19) in M
+    using hZFC, (ZFC.models_zf_l hZFC) :=
+  ⟪Td_control_fields_d(v) ∧ Td_issued_control_fields_d(selectₛ(v, fun (i : Fin 12) => i.castAdd 7))⟫
 
-theorem td_control_plus_closed_l : td_control_plus_m.FreeClosed := by
-  exact ⟨td_control0_closed_l,td_issued_control0_closed_l⟩
+def td_control_plus_m : Formula 1 19 := td_control_plus_fields_m Term.bound
+
+theorem td_control_plus_closed_l : td_control_plus_m.FreeClosed :=
+  td_control_plus_fields_m_freeClosed _ (fun _ => rfl)
 
 theorem Td_game_d.issued_control_l
     (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain}
@@ -183,6 +191,7 @@ theorem Td_game_d.control_plus_context_l
     ((⟨Fin.elim0,fun _ => p.ω⟩ : Env M 0).push r)
     (Fin.cases hA (fun i => Fin.elim0 i))).mp record_valid
   have record : Rt_record_in_d td_control_plus_m C r := by
+    apply (rt_record_in0_sat_l td_control_plus_m (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env M 2)).mp
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨hA,?_⟩
     exact (Formula.closed_env_l _ (lr_rel_closed_l recordφ recordφ_closed .newest

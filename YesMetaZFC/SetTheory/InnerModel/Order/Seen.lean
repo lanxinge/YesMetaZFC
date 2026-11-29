@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.HistorySuccessor
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 在较早微层内能看到的真实递归证书
 
@@ -11,8 +12,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def js_wit_m {n} (a p T : Term n) : Formula 1 n := (rc_value_s rw_op_s).matrix_m Fin.elim0 a p T
-derive_free_closed js_wit_m
+set_predicate Js_wit_syntax_d / js_wit_m (a p T) in M satisfies js_wit_anchor_read_l :=
+  ⟪S1_binary.matrix_anchor_l[(rc_value_s rw_op_s)] (rowₛ[], a, p, T, a)⟫
 theorem js_wit_delta_l {n} (a p T : Term n) : (js_wit_m a p T).IsDelta0 := (rc_value_s rw_op_s).matrix.delta0.bind_l _
 theorem js_wit_sat_l (ρ : Env M 0) {n} (η : Env M n) (a p T : Term n) :
     Formula.satisfies η (js_wit_m a p T) ↔ Formula.satisfies
@@ -23,15 +24,20 @@ theorem js_wit_sat_l (ρ : Env M 0) {n} (η : Env M n) (a p T : Term n) :
 
 def Js_seen_d (ρ : Env M 0) (B a p : M.Domain) : Prop := M.IsOrdinal a ∧ M.mem a B ∧ M.mem p B ∧
   ∃ T, M.mem T B ∧ Formula.satisfies (((ρ.push a).push p).push T) (rc_value_s rw_op_s).matrix.body
-def js_seen_m {n} (B a p : Term n) : Formula 1 n := .conj (KP.ord0_m a)
-  (.conj (.mem a B) (.conj (.mem p B) (Formula.existsMem B (js_wit_m a.weaken p.weaken .newest))))
-derive_free_closed js_seen_m
+theorem js_wit_meaning_l (ρ : Env M 0) (a p T : M.Domain) :
+    Js_wit_syntax_d a p T ↔ Formula.satisfies (((ρ.push a).push p).push T) (rc_value_s rw_op_s).matrix.body :=
+  Formula.closed_env_l _ (rc_value_s rw_op_s).matrix.freeClosed
+    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+
+set_predicate Js_seen_fields_d / js_seen_m (B a p) in M satisfies js_seen_read_l :=
+  ⟪KP.ord0_sat_l(a) ∧ a ∈ B ∧ p ∈ B ∧ (∃ T ∈ B, Js_wit_syntax_d(a, p, T))⟫
+
 theorem js_seen_delta_l {n} (B a p : Term n) : (js_seen_m B a p).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (.mem _ _) (.conj (.mem _ _) (.existsMem _ (js_wit_delta_l ..))))
 theorem js_seen_sat_l (hKP : M.Models KP) (ρ : Env M 0) {n} (η : Env M n) (B a p : Term n) :
     Formula.satisfies η (js_seen_m B a p) ↔ Js_seen_d ρ (B.eval η) (a.eval η) (p.eval η) := by
-  simp only [js_seen_m, Js_seen_d, Formula.satisfies_conj_iff, KP.ord0_sat_l hKP, Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff, js_wit_sat_l ρ, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [js_seen_read_l hKP, Js_seen_fields_d, Js_seen_d]
+  simp only [js_wit_meaning_l ρ]
 
 theorem Js_seen_d.state_l {ρ : Env M 0} {B a p : M.Domain} (h : Js_seen_d ρ B a p) : Js_state_d a p :=
   (js_state_env_l ρ a p).mp ((S1_binary.sat_l _ ρ a p).mpr (h.2.2.2.imp fun _ h => h.2))

@@ -32,9 +32,8 @@ theorem td_reply_source_l {d} (ρ : Env N d)
       (fun i => (σ i).eval ρ |>.val) := by
   let ε := Definitional.Env.substitute ρ (fun i => [ω,q,n,m,κ,τ,U,E,Dw,u,w,b,z,pp,pb,ph,
     σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i)
-  let s : Fin 7 → Term 23 := Fin.cases (.bound 16) (Fin.cases (.bound 17) (Fin.cases (.bound 18)
-    (Fin.cases (.bound 19) (Fin.cases (.bound 20) (Fin.cases (.bound 21) (fun _ => .bound 22))))))
-  simp only [td_reply_m,Formula.satisfies_bind,td_reply0_m,Formula.satisfies_conj_iff,
+  let s (i : Fin 7) : Term 23 := .bound (Fin.natAdd 16 i)
+  simp only [td_reply_m,Formula.satisfies_bind,td_reply0_m,td_reply0_fields_m,Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_subset_iff,
     Formula.satisfies_mem_iff,Definitional.Term.eval_weaken] at valid
   obtain ⟨sub,v,drop,code,pending,bound,height⟩ := valid
@@ -130,8 +129,7 @@ theorem td_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.Tr
   let N := rt_model_l X nx
   let ε := Definitional.Env.substitute ρ (fun i => [o,q,n,m,κ,τ,U,E,Dw,u,w,b,z,pp,pb,ph,
     σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i)
-  let s : Fin 7 → Term 23 := Fin.cases (.bound 16) (Fin.cases (.bound 17) (Fin.cases (.bound 18)
-    (Fin.cases (.bound 19) (Fin.cases (.bound 20) (Fin.cases (.bound 21) (fun _ => .bound 22))))))
+  let s (i : Fin 7) : Term 23 := .bound (Fin.natAdd 16 i)
   obtain ⟨subset,v,drop,subtype,pending,bound,height⟩ := valid
   obtain ⟨v',hv,project⟩ := td_project_source_exists_l hX hZF hω model theory
     (q.eval ρ).property (n.eval ρ).property (E.eval ρ).property (u.eval ρ).property
@@ -143,7 +141,7 @@ theorem td_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.Tr
     apply (rt_model_delta_l hX nx (.atom ..) ε).mpr
     apply (Formula.satisfies_subset_iff ..).mpr
     exact subset
-  simp only [td_reply_m,Formula.satisfies_bind,td_reply0_m,Formula.satisfies_conj_iff,
+  simp only [td_reply_m,Formula.satisfies_bind,td_reply0_m,td_reply0_fields_m,Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
   refine ⟨sub,v₀,?_,?_,pending,bound,height⟩
   · apply (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hX nx

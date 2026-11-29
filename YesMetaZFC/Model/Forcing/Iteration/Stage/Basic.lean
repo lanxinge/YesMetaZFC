@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Stage.Next
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Projection
 import YesMetaZFC.Model.Forcing.TwoStep.Embedding
 import YesMetaZFC.Model.Forcing.Stage.Composition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 具有共同顶条件的内部坐标阶段
 
@@ -19,11 +20,9 @@ structure Row_stage_d (M : SetTheory.Structure.{u}) (α B R e : M.Domain) : Prop
   top : ∀ p, M.mem p B → Entry_d M p e R
   rows : ∀ p, M.mem p B → Row_d M α p
 
-def row_stage_m {n} (α B R e : Term n) : Formula 1 n :=
-  .conj (cond_order_m B R B) (.conj (.mem e B)
-    (.conj (.forallE (.imp (.mem .newest B.weaken) (entry_m .newest e.weaken R.weaken)))
-      (.forallE (.imp (.mem .newest B.weaken) (row_m α.weaken .newest)))))
-derive_free_closed row_stage_m
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Row_stage_formula_d / row_stage_m (α B R e) in M satisfies row_stage_formula_l :=
+  ⟪cond_order_sat_l(B, R, B) ∧ e ∈ B ∧ (∀ x, x ∈ B → entry_sat_l(x, e, R)) ∧ (∀ x, x ∈ B → row_sat_l(α, x))⟫
 
 theorem row_stage_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (α B R e : Term n) : Formula.satisfies ρ (row_stage_m α B R e) ↔

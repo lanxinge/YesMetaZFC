@@ -1,4 +1,4 @@
-import YesMetaZFC.Model.Forcing.Check.Syntax
+import YesMetaZFC.Model.Forcing.Check.BoundedOperations
 import YesMetaZFC.Model.Forcing.Names.Realization
 import YesMetaZFC.SetTheory.MembershipInduction
 import YesMetaZFC.Model.Forcing.Ground.Graph
@@ -7,6 +7,7 @@ import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.SetTheory.Card.InfiniteBound
 import YesMetaZFC.SetTheory.Card.PowerBound
 import YesMetaZFC.SetTheory.Card.OrdinalImage
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范名称递归的存在性与唯一性
 
@@ -19,24 +20,14 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-/-- 只保留递归实际消费的集合操作；原 ZF 和小图模型的实例在后续模块构造。 -/
-structure Check_ops_d : Prop where
-  pair : ∀ a b, ∃ p, Pair_d M p a b
-  union : ∀ F, ∃ S, M.IsUnionOf S F
-  collect : ∀ b x, (∀ y, M.mem y x → ∃ F, Check_graph_d M b F ∧ ∃ t, Entry_d M y t F) →
-    ∃ C, (∀ F, M.mem F C → Check_graph_d M b F) ∧
-      ∀ y, M.mem y x → ∃ F t, M.mem F C ∧ Entry_d M y t F
-  image : ∀ b F x, (∀ y, M.mem y x → ∃ s, Entry_d M y s F) →
-    (∀ y, M.mem y x → ∀ s t, Entry_d M y s F → Entry_d M y t F → s = t) →
-    ∃ t, ∀ p, M.mem p t ↔ ∃ y s, M.mem y x ∧ Entry_d M y s F ∧ KPair_d M p s b
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
 
-private def ck_unique_m {n} (b x : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp
-    (.conj (check_m b.weaken.weaken x.weaken.weaken (.bound 1))
-      (check_m b.weaken.weaken x.weaken.weaken .newest))
-    (Formula.extensionalEq (.bound 1) .newest)))
+private set_predicate ck_unique_native_d / ck_unique_m (b x) in M satisfies ck_unique_shape_l :=
+  ⟪∀ y z, (check_sat_l(b, x, y) ∧ check_sat_l(b, x, z)) → Formula.satisfies_extensionalEq_iff_eq(y, z)⟫
 
-derive_free_closed ck_unique_m
+end
+
 
 /-- 唯一性只使用实际公式的成员归纳与外延性。 -/
 theorem check_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (b x : M.Domain) :
@@ -194,13 +185,14 @@ theorem check_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
     obtain ⟨p, hp⟩ := (kpair_interpretation_l M hE hP).total s c
     exact ⟨p, hp, (check_mem_l M hE hI h p).mpr ⟨y, s, hy, hs, hp⟩⟩
 
-private def injective_m {n} (b x : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp
-    (.conj (check_m b.weaken.weaken x.weaken.weaken .newest)
-      (check_m b.weaken.weaken (.bound 1) .newest))
-    (Formula.extensionalEq x.weaken.weaken (.bound 1))))
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
 
-derive_free_closed injective_m
+private set_predicate injective_native_d / injective_m (b x) in M satisfies injective_shape_l :=
+  ⟪∀ y z, (check_sat_l(b, x, z) ∧ check_sat_l(b, y, z)) → Formula.satisfies_extensionalEq_iff_eq(x, y)⟫
+
+end
+
 
 /-- 规范名称忠实区分地模型对象；仍只消费内部公式归纳。 -/
 theorem check_injective_l (hE : Extensional M) (hI : Mem_ind_d M)
@@ -293,93 +285,25 @@ theorem check_val_exists_l (hE : Extensional M) (hI : Mem_ind_d M)
 
 end YesMetaZFC.Model.Forcing.Internal
 
-/-! ## 从原 ZF 公理取得规范名称递归
-
-收集、分离及替换均使用下面写出的实际 Project 公式。调用端只传原 ZF 模型，
-不必额外提供递归存在性、闭包或函数性证书。
--/
-
+/-! ## 从原模式取得规范名称递归 -/
 namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u v
 variable (M : SetTheory.Structure.{u})
 
-private def cover_m {n} (b x F : Term n) : Formula 1 n :=
-  .conj (check_graph_m b F) (.existsE (entry_m x.weaken .newest F.weaken))
-
-derive_free_closed cover_m
-
-private def weight_m {n} (b F y p : Term n) : Formula 1 n :=
-  .existsE (.conj (entry_m y.weaken .newest F.weaken) (kpair_m p.weaken .newest b.weaken))
-
-derive_free_closed weight_m
-
-private theorem cover_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b x F : Term n) :
-    Formula.satisfies ρ (cover_m b x F) ↔
-      Check_graph_d M (b.eval ρ) (F.eval ρ) ∧ ∃ t, Entry_d M (x.eval ρ) t (F.eval ρ) := by
-  simp only [cover_m, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    check_graph_sat_l M hE, entry_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-
-private theorem weight_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b F y p : Term n) :
-    Formula.satisfies ρ (weight_m b F y p) ↔
-      ∃ s, Entry_d M (y.eval ρ) s (F.eval ρ) ∧ KPair_d M (p.eval ρ) s (b.eval ρ) := by
-  simp only [weight_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    entry_sat_l M hE, kpair_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-
-/-- 原 ZF 的具体模式实例实现全部递归操作。 -/
-theorem check_ops_l (hZF : M.Models ZF) : Check_ops_d M where
-  pair := KP.exists_pair (ZF.modelsKP hZF)
-  union := KP.exists_union (ZF.modelsKP hZF)
-  collect b x h := by
-    let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-    let φ : BinarySchema 1 := { body := cover_m (.bound 2) (.bound 1) (.bound 0) }
-    have hφ y F : φ.denote ρ y F ↔ Check_graph_d M b F ∧ ∃ t, Entry_d M y t F :=
-      cover_sat_l M hZF.1 ((ρ.push y).push F) (.bound 2) (.bound 1) (.bound 0)
-    obtain ⟨T, hT⟩ := ZF.collection_exists_d hZF φ ρ x (fun y hy => by
-      obtain ⟨F, hF⟩ := h y hy
-      exact ⟨F, (hφ y F).mpr hF⟩)
-    let ψ : UnarySchema 1 := { body := check_graph_m (.bound 1) (.bound 0) }
-    obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF ψ ρ T
-    have hc F : M.mem F C ↔ M.mem F T ∧ Check_graph_d M b F :=
-      (hC F).trans (and_congr_right fun _ => check_graph_sat_l M hZF.1 (ρ.push F) (.bound 1) (.bound 0))
-    refine ⟨C, fun F hF => ((hc F).mp hF).2, ?_⟩
-    intro y hy
-    obtain ⟨F, hF, hf⟩ := hT y hy
-    obtain ⟨hf, t, ht⟩ := (hφ y F).mp hf
-    exact ⟨F, t, (hc F).mpr ⟨hF, hf⟩, ht⟩
-  image b F x h hu := by
-    let ρ : Env M 2 := (⟨fun _ => b, fun _ => b⟩ : Env M 1).push F
-    let φ : BinarySchema 2 := { body := weight_m (.bound 3) (.bound 2) (.bound 1) (.bound 0) }
-    have hφ y p : φ.denote ρ y p ↔ ∃ s, Entry_d M y s F ∧ KPair_d M p s b :=
-      weight_sat_l M hZF.1 ((ρ.push y).push p) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-    obtain ⟨t, ht⟩ := ZF.exists_functionalImageOn hZF φ ρ x (fun y hy => by
-      obtain ⟨s, hs⟩ := h y hy
-      obtain ⟨p, hp⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total s b
-      exact ⟨p, (hφ y p).mpr ⟨s, hs, hp⟩⟩) (by
-        intro y hy p q hp hq
-        obtain ⟨s, hs, hp⟩ := (hφ y p).mp hp
-        obtain ⟨t, ht, hq⟩ := (hφ y q).mp hq
-        exact kpair_unique_l M hZF.1 ((hu y hy s t hs ht) ▸ hp) hq)
-    refine ⟨t, fun p => (ht p).trans ?_⟩
-    constructor
-    · rintro ⟨y, hy, hp⟩
-      obtain ⟨s, hs, hp⟩ := (hφ y p).mp hp
-      exact ⟨y, s, hy, hs, hp⟩
-    · rintro ⟨y, s, hy, hs, hp⟩
-      exact ⟨y, hy, (hφ y p).mpr ⟨s, hs, hp⟩⟩
+theorem check_ops_l (hZF : M.Models ZF) : Check_ops_d M :=
+  ck_ops_weak_l (ZF.modelsKP hZF) (ZF.separates_l hZF)
 
 /-- 有序对右坐标在二重并集中，以实际值域公式分离即可。 -/
-theorem check_range_l (hZF : M.Models ZF) (F : M.Domain) :
+theorem check_range_sep_l (kp : M.Models KP) (sep : Sep_schema_d M) (F : M.Domain) :
     ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F := by
-  obtain ⟨A, hA⟩ := KP.exists_union (ZF.modelsKP hZF) F
-  obtain ⟨D, hD⟩ := KP.exists_union (ZF.modelsKP hZF) A
+  obtain ⟨A, hA⟩ := KP.exists_union kp F
+  obtain ⟨D, hD⟩ := KP.exists_union kp A
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : UnarySchema 1 := { body := .existsE (entry_m .newest (.bound 1) (.bound 2)) }
-  obtain ⟨S, hS⟩ := ZF.separation_exists_d hZF φ ρ D
+  obtain ⟨S, hS⟩ := sep φ ρ D
   have hφ t : φ.denote ρ t ↔ ∃ x, Entry_d M x t F := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, entry_sat_l M hZF.1,
+    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, entry_sat_l M kp.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_zero_push]
     rfl
@@ -391,15 +315,31 @@ theorem check_range_l (hZF : M.Models ZF) (F : M.Domain) :
     exact ⟨(hD t).mpr ⟨v, (hA v).mpr ⟨p, hpf, hv⟩, htv⟩,
       (hφ t).mpr ⟨x, p, hp, hpf⟩⟩
 
+theorem check_range_l (hZF : M.Models ZF) (F : M.Domain) :
+    ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F :=
+  check_range_sep_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) F
+
 theorem check_ind_l (hZF : M.Models ZF) : Mem_ind_d M :=
   ZF.mem_ind_l M hZF (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)))
 
-/-- 一次调用取得规范名称、内部名称证书及唯一性；无需选择一个全局名称函数。 -/
-theorem zf_check_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (x : M.Domain) :
+/-- 一次调用取得实际规范名称、闭支撑和唯一性。 -/
+theorem check_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) (ind : Mem_ind_d M)
+    {B b : M.Domain} (hb : M.mem b B) (x : M.Domain) :
     ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∀ s, Check_d M b x s → s = t := by
-  obtain ⟨t, ht⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) b x
-  exact ⟨t, ht, check_name_l M (check_range_l M hZF) hb ht,
-    fun s hs => check_unique_l M hZF.1 (check_ind_l M hZF) b x s t hs ht⟩
+  obtain ⟨t, ht⟩ := check_exists_l M kp.1 ind (ck_ops_weak_l kp sep) b x
+  exact ⟨t, ht, check_name_l M (check_range_sep_l M kp sep) hb ht,
+    fun s hs => check_unique_l M kp.1 ind b x s t hs ht⟩
+
+theorem check_ground_val_l (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _root_.WellFounded M.mem)
+    {B b a s : M.Domain} {U : M.Domain → Prop} (hb : M.mem b B) (gb : U b) (h : Check_d M b a s) :
+    Val_d M B U s (ground_map_l M wf a) := by
+  have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
+  exact check_val_exists_l M kp.1 ind (KP.exists_pair kp) (check_range_sep_l M kp sep) wf (ground_setlike_l M)
+    hb h (ground_map_rep_l M wf a) U gb
+
+theorem zf_check_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (x : M.Domain) :
+    ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∀ s, Check_d M b x s → s = t :=
+  check_weak_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) (check_ind_l M hZF) hb x
 
 /-- 同时构造地模型对象的实际小图解释和内部规范名称，并核验求值还原。 -/
 theorem zf_check_val_l (hZF : M.Models ZF) (hM : _root_.WellFounded M.mem)

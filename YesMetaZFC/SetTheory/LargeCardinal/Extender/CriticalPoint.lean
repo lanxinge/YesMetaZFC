@@ -13,23 +13,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-/-- 临界点计算只需源内主测度的正向条款。 -/
-def Ep_positive_d (ω κ X F : M.Domain) : Prop := ∀ n a U D B,
-  M.mem n ω → Fn0_d n κ a → Ep_space_d κ n D → Rd_entry_d a U F →
-    M.mem B X → M.MemberSubset B D → M.mem a B → M.mem B U
-
-def ep_positive_m {d} (ω κ X F : Term d) : Formula 1 d := set[d] ⟪
-  ∀ n a U D B, n ∈ ⌜ω⌝ₛ → ⌜fn0_m⌝ₚ(n, ⌜κ⌝ₛ, a) → ⌜ep_space_m⌝ₚ(⌜κ⌝ₛ, n, D) →
-    ⌜rd_entry0_m⌝ₚ(a, U, ⌜F⌝ₛ) → B ∈ ⌜X⌝ₛ → B ⊆ D → a ∈ B → B ∈ U⟫
-derive_free_closed ep_positive_m
-
-theorem ep_positive_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ X F : Term d) :
-    Formula.satisfies ρ (ep_positive_m ω κ X F) ↔
-      Ep_positive_d (ω.eval ρ) (κ.eval ρ) (X.eval ρ) (F.eval ρ) := by
-  simp only [ep_positive_m, Ep_positive_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, ep_space_sat_l hE, rd_entry0_sat_l hE,
-    Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
-  rfl
+/- 临界点计算只需源内主测度的正向条款。 -/
+set_predicate Ep_positive_d / ep_positive_m (ω κ X F) in M :=
+  ⟪∀ n a U D B, n ∈ ω → esp_fn(n, κ, a) → ep_component_space(κ, n, D) →
+    esp_entry(a, U, F) → B ∈ X → B ⊆ D → a ∈ B → B ∈ U⟫
 
 theorem It_local_d.principal_l {ω κ K X R L F n a U B : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (loc : It_local_d I ω X R κ L F)

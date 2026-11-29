@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Model.Witness
 import YesMetaZFC.Model.Forcing.Iteration.Stage.System
 import YesMetaZFC.SetTheory.CollectionChoice
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 整个迭代共用的 proper 辅助图
 
@@ -13,40 +14,22 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_pr_pick_d (F G b α x : M.Domain) : Prop := ∃ β B R D V y,
-  M.SuccessorOf β α ∧ Entry_d M α B F ∧ Entry_d M α R G ∧ Entry_d M β D F ∧ Entry_d M β V G ∧
-    KPair_d M x β y ∧ Row_pr_aux_d α B R b D V y
+set_predicate Row_pr_pick_d / row_pr_pick_m (F G b α x) in M :=
+  ⟪∃ β B R D V y, Formula.satisfies_isSuccessor_iff(β, α) ∧ entry_sat_l(α, B, F) ∧ entry_sat_l(α, R, G) ∧
+    entry_sat_l(β, D, F) ∧ entry_sat_l(β, V, G) ∧ kpair_sat_l(x, β, y) ∧
+    row_pr_aux_sat_l(α, B, R, b, D, V, y)⟫
 
-def row_pr_pick_m {n} (F G b α x : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (Formula.isSuccessor (.bound 5) α.weaken.weaken.weaken.weaken.weaken.weaken)
-      (.conj (entry_m α.weaken.weaken.weaken.weaken.weaken.weaken (.bound 4) F.weaken.weaken.weaken.weaken.weaken.weaken)
-        (.conj (entry_m α.weaken.weaken.weaken.weaken.weaken.weaken (.bound 3) G.weaken.weaken.weaken.weaken.weaken.weaken)
-          (.conj (entry_m (.bound 5) (.bound 2) F.weaken.weaken.weaken.weaken.weaken.weaken)
-            (.conj (entry_m (.bound 5) (.bound 1) G.weaken.weaken.weaken.weaken.weaken.weaken)
-              (.conj (kpair_m x.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5) .newest)
-                (row_pr_aux_m α.weaken.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3)
-                  b.weaken.weaken.weaken.weaken.weaken.weaken (.bound 2) (.bound 1) .newest))))))))))))
-derive_free_closed row_pr_pick_m
-
-theorem row_pr_pick_sat_l (hE : Extensional M) {n} (ρ : Env M n) (F G b α x : Term n) :
-    Formula.satisfies ρ (row_pr_pick_m F G b α x) ↔ Row_pr_pick_d (F.eval ρ) (G.eval ρ) (b.eval ρ) (α.eval ρ) (x.eval ρ) := by
-  simp only [row_pr_pick_m, Row_pr_pick_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isSuccessor_iff, entry_sat_l M hE, kpair_sat_l M hE, row_pr_aux_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 structure Row_pr_family_d (I : kpair_convention_l.Interpretation M) (δ F G b U : M.Domain) : Prop where
   function : M.IsSetFunction I U
   domain : ∀ α, (∃ x, Entry_d M α x U) ↔ ∃ β, M.mem β δ ∧ M.SuccessorOf β α
   picks : ∀ α x, Entry_d M α x U → Row_pr_pick_d F G b α x
 
-def row_pr_family_m {n} (δ F G b U : Term n) : Formula 1 n :=
-  .conj (Formula.isFunction kpair_convention_l U)
-    (.conj (.forallE (.iff (.existsE (entry_m (.bound 1) .newest U.weaken.weaken))
-      (.existsE (.conj (.mem .newest δ.weaken.weaken) (Formula.isSuccessor .newest (.bound 1))))))
-      (.forallE (.forallE (.imp (entry_m (.bound 1) .newest U.weaken.weaken)
-        (row_pr_pick_m F.weaken.weaken G.weaken.weaken b.weaken.weaken (.bound 1) .newest)))))
-derive_free_closed row_pr_family_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_pr_family_formula_d / row_pr_family_m (δ F G b U) in M using I satisfies row_pr_family_formula_l :=
+  ⟪Formula.satisfies_isFunction_iff(U) ∧ (∀ x, (∃ y, entry_sat_l(x, y, U)) ↔ (∃ y, y ∈ δ ∧
+    Formula.satisfies_isSuccessor_iff(y, x))) ∧ (∀ x y, entry_sat_l(x, y, U) →
+    row_pr_pick_sat_l(F, G, b, x, y))⟫
 
 theorem row_pr_family_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (ρ : Env M n) (δ F G b U : Term n) : Formula.satisfies ρ (row_pr_family_m δ F G b U) ↔

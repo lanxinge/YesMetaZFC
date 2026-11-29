@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.Notation.Predicate
 import YesMetaZFC.Model.Forcing.TwoStep.Flatten.Syntax
 
 /-! # 三层条目递归的唯一性及部分图装配
@@ -11,12 +12,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-private def flat_unique_m {n} (B R z C x : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp
-    (.conj (flat_m B.weaken.weaken R.weaken.weaken z.weaken.weaken C.weaken.weaken x.weaken.weaken (.bound 1))
-      (flat_m B.weaken.weaken R.weaken.weaken z.weaken.weaken C.weaken.weaken x.weaken.weaken .newest))
-    (Formula.extensionalEq (.bound 1) .newest)))
-derive_free_closed flat_unique_m
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+private set_predicate flat_unique_native_d / flat_unique_m (B R z C x) in M satisfies flat_unique_shape_l :=
+  ⟪∀ y z', (Flat_d(B, R, z, C, x, y) ∧ Flat_d(B, R, z, C, x, z')) → Formula.satisfies_extensionalEq_iff_eq(y, z')⟫
+
+end
 
 theorem flat_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B R z C x : M.Domain) :
     ∀ s t, Flat_d M B R z C x s → Flat_d M B R z C x t → s = t := by

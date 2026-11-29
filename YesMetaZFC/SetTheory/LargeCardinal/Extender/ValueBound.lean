@@ -53,9 +53,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ep_subspace_m {d} (m μ A : Term d) : Formula 1 d :=
-  Formula.forallMem A (fn0_m m.weaken μ.weaken .newest)
-derive_free_closed ep_subspace_m
+set_predicate Ep_subspace_native_d / ep_subspace_m (m μ A) in M satisfies ep_subspace_read_l :=
+  ⟪∀ t ∈ A, Fn0_d(m, μ, t)⟫
 
 theorem ep_subspace_delta_l {d} (m μ A : Term d) : (ep_subspace_m m μ A).IsDelta0 :=
   .forallMem _ (fn0_delta_l ..)
@@ -63,7 +62,7 @@ theorem ep_subspace_delta_l {d} (m μ A : Term d) : (ep_subspace_m m μ A).IsDel
 theorem ep_subspace_sat_l (hE : Extensional M) {d} (ρ : Env M d) (m μ A : Term d) :
     Formula.satisfies ρ (ep_subspace_m m μ A) ↔
       ∀ t, M.mem t (A.eval ρ) → Fn0_d (m.eval ρ) (μ.eval ρ) t := by
-  simp only [ep_subspace_m, Formula.satisfies_forallMem_iff, fn0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ep_subspace_read_l, Ep_subspace_native_d]
 
 theorem ep_value_bound_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n m D E a f u μ B : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (family : Em_source_d ω κ L X F)

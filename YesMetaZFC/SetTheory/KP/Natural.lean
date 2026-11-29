@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.KP.Transitive
 import YesMetaZFC.SetTheory.Ord.Natural
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # KPi 中的内部自然数
 
@@ -14,12 +15,10 @@ variable {M : Structure.{u}}
 
 namespace KP
 
-def succ0_m {n} (s x : Term n) : Formula 1 n :=
-  .conj (.mem x s) (.conj (Formula.subset x s)
-    (Formula.forallMem s (.disj (.mem .newest x.weaken) (Formula.extensionalEq .newest x.weaken))))
-derive_free_closed succ0_m
+set_predicate succ0_native_d / succ0_m (s x) in M satisfies succ0_native_sat_l :=
+  ⟪x ∈ s ∧ x ⊆ s ∧ ∀ x2 ∈ s, x2 ∈ x ∨ Formula.satisfies_extensionalEq_iff_eq(x2, x)⟫
 
-theorem succ0_delta_l {n} (s x : Term n) : (succ0_m s x).IsDelta0 :=
+theorem succ0_delta_l {n} (s x : Term n) : Formula.IsDelta0 (succ0_m s x) :=
   .conj (.mem _ _) (.conj (.atom _ _ _) (.forallMem _ (.disj (.mem _ _) (.atom _ _ _))))
 
 theorem succ0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (s x : Term n) :
@@ -35,38 +34,19 @@ theorem succ0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (s x : Term n) :
     exact ⟨h.predecessor_mem, fun a ha => (h a).mpr (Or.inl ha),
       fun a ha => ((h a).mp ha).imp_right (hE.eq_of_same_members _ _)⟩
 
-def N0_base_d (x : M.Domain) : Prop :=
-  (∀ a, ¬ M.mem a x) ∨ ∃ y, M.mem y x ∧ M.SuccessorOf x y
+set_predicate N0_base_d / n0_base_m (x) in M :=
+  ⟪(∀ a ∈ x, ⊥) ∨ ∃ y ∈ x, succ0_sat_l(x, y)⟫
 
-def n0_base_m {n} (x : Term n) : Formula 1 n :=
-  .disj (Formula.forallMem x .falsum) (Formula.existsMem x (succ0_m x.weaken .newest))
-derive_free_closed n0_base_m
-
-theorem n0_base_delta_l {n} (x : Term n) : (n0_base_m x).IsDelta0 :=
+theorem n0_base_delta_l {n} (x : Term n) : Formula.IsDelta0 (n0_base_m x) :=
   .disj (.forallMem _ .falsum) (.existsMem _ (succ0_delta_l ..))
 
-theorem n0_base_sat_l (hE : Extensional M) {n} (ρ : Env M n) (x : Term n) :
-    Formula.satisfies ρ (n0_base_m x) ↔ N0_base_d (x.eval ρ) := by
-  simp only [n0_base_m, N0_base_d, Formula.satisfies_disj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_falsum_iff, Formula.satisfies_existsMem_iff, succ0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate N0_d / n0_m (x) in M :=
+  ⟪Formula.satisfies_isTransitive_iff(x) ∧ N0_base_d(x) ∧ ∀ a ∈ x, Formula.satisfies_isTransitive_iff(a) ∧
+    N0_base_d(a)⟫
 
-def N0_d (x : M.Domain) : Prop := M.TransitiveSet x ∧ N0_base_d x ∧
-  ∀ a, M.mem a x → M.TransitiveSet a ∧ N0_base_d a
-
-def n0_m {n} (x : Term n) : Formula 1 n :=
-  .conj (Formula.isTransitive x) (.conj (n0_base_m x)
-    (Formula.forallMem x (.conj (Formula.isTransitive .newest) (n0_base_m .newest))))
-derive_free_closed n0_m
-
-theorem n0_delta_l {n} (x : Term n) : (n0_m x).IsDelta0 :=
+theorem n0_delta_l {n} (x : Term n) : Formula.IsDelta0 (n0_m x) :=
   .conj (Formula.isTransitive_delta0 _) (.conj (n0_base_delta_l _)
     (.forallMem _ (.conj (Formula.isTransitive_delta0 _) (n0_base_delta_l _))))
-
-theorem n0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (x : Term n) :
-    Formula.satisfies ρ (n0_m x) ↔ N0_d (x.eval ρ) := by
-  simp only [n0_m, N0_d, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
-    n0_base_sat_l hE, Formula.satisfies_forallMem_iff, Definitional.Term.eval_newest]
 
 theorem N0_d.mem_l {x y : M.Domain} (h : N0_d x) (hy : M.mem y x) : N0_d y :=
   ⟨(h.2.2 y hy).1, (h.2.2 y hy).2, fun a ha => h.2.2 a (h.1 y hy a ha)⟩

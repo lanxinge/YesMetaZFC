@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.Basic
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Names
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 添加量名称参数化的坐标后继实例
 
@@ -12,24 +13,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
+variable (I : kpair_convention_l.Interpretation M) in
 /-- 添加量名称确定整个 Cohen 后继，规范名称和偏序集合均由实际构造式给出。 -/
-def Row_cohen_d (I : kpair_convention_l.Interpretation M) (α B R e κ D V : M.Domain) : Prop :=
-  ∃ A T t, Cohen_names_d I B R B κ A T t ∧ Row_next_d M α B R e A T t D V
+set_predicate Row_cohen_d / row_cohen_m (α B R e κ D V) in M using I :=
+  ⟪∃ A T t, cohen_names_sat_l(B, R, B, κ, A, T, t) ∧ row_next_sat_l(α, B, R, e, A, T, t, D, V)⟫
 
-def row_cohen_m {n} (α B R e κ D V : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.conj
-    (cohen_names_m B.weaken.weaken.weaken R.weaken.weaken.weaken B.weaken.weaken.weaken
-      κ.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
-    (row_next_m α.weaken.weaken.weaken B.weaken.weaken.weaken R.weaken.weaken.weaken e.weaken.weaken.weaken
-      (.bound 2) (.bound 1) .newest D.weaken.weaken.weaken V.weaken.weaken.weaken))))
-derive_free_closed row_cohen_m
-
-theorem row_cohen_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (α B R e κ D V : Term n) : Formula.satisfies ρ (row_cohen_m α B R e κ D V) ↔
-      Row_cohen_d I (α.eval ρ) (B.eval ρ) (R.eval ρ) (e.eval ρ) (κ.eval ρ) (D.eval ρ) (V.eval ρ) := by
-  simp only [row_cohen_m, Row_cohen_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    cohen_names_sat_l I hE, row_next_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 /-- 唯一性同时消去名称见证差异与具体二步条件表示差异。 -/
 theorem row_cohen_unique_l (hZF : M.Models ZF) {α B R e κ D V D' V'}

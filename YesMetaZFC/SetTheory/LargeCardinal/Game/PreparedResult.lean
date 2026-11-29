@@ -387,7 +387,7 @@ theorem Tg_context_d.raw_continue_l {ω c₁ N S₀ : M.Domain}
   have rankC : V_d J η C := (rr_rank_native_l I nx hN η C).mp ((rr_rank_truth_l I).mpr context.rank)
   obtain ⟨arity, sourceU, sourceD, sourceType, program, A₀, scopeA, names₀⟩ :=
     tc_seed_scope_l (ZFC.models_zf_l ground) nw rankC fs nc ρ hw rankB ha hκ seed
-  simp only [tc_result0_m, Formula.satisfies_conj_iff] at valid
+  simp only [tc_result0_m] at valid
   obtain ⟨chosen, finite, currentPool⟩ := valid
   have full := tc_image_absolute_l ground nw rankC fs nc ρ
     (.bound 0) _ (.bound 2) _ _ _ _ _ _ _ _ _ _ _ hw regular chosen
@@ -435,7 +435,7 @@ theorem Tg_context_d.raw_continue_l {ω c₁ N S₀ : M.Domain}
     ρ.reindex (fun i => [0,3,14,16,21,22,23,24,25,26,27].get i)
   have compiled : Formula.satisfies π ts_numeric0_m := by
     have facts := seed
-    simp only [tc_seed0_m, Formula.satisfies_conj_iff] at facts
+    simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at facts
     have original := facts.2.1
     simp only [ts_numeric0_m, Formula.satisfies_exists_iff]
     refine ⟨ρ.bound 15, ?_⟩

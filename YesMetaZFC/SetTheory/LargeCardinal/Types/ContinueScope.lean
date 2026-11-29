@@ -24,7 +24,7 @@ theorem tc_seed_scope_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
       (∀ j : Fin 9, M.mem (ρ.bound ([14,16,21,22,23,24,25,26,27].get j)).val ω) ∧
       ∃ A, M.mem A B ∧ Tn_names_d (ρ.bound 3).val (ρ.bound 5).val A := by
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
-  simp only [tc_seed0_m, Formula.satisfies_conj_iff] at seed
+  simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at seed
   obtain ⟨_, program, language, _, _, _, _, _, exceeds, _⟩ := seed
   simp only [ts_program_m, Formula.satisfies_bind, ts_program0_m, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at program
@@ -81,7 +81,7 @@ theorem tc_current_scope_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
     (seed : Formula.satisfies ρ tc_seed0_m) :
     M.mem (ρ.bound 9).val ω ∧ M.mem (ρ.bound 11).val B ∧
       M.mem (ρ.bound 12).val B ∧ M.mem (ρ.bound 13).val B := by
-  simp only [tc_seed0_m, Formula.satisfies_conj_iff] at seed
+  simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at seed
   obtain ⟨_, _, _, hτ, _, base, constants, _, exceeds, _⟩ := seed
   have hτ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 8)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp hτ)

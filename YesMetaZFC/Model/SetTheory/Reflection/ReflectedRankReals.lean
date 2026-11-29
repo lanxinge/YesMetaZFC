@@ -36,15 +36,10 @@ theorem fv_eval_rank_l {ω α V b A R E n L F : M.Domain}
       cd Y (fn.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
   exact ⟨C,H,hc,hh,fv_eval_of_l hZF hw program space eval (fn0_of_function_l (ZF.modelsKP hZF) fn)⟩
 
-omit hZF in
-def fv_pack_m {d} (b A R E n L F q : Term d) : Formula 1 d :=
-  Formula.existsMem q (Formula.existsMem .newest (Formula.existsMem q.weaken.weaken
-    (Formula.existsMem .newest (.conj
-      (kpair0_m q.weaken.weaken.weaken.weaken (.bound 2) .newest)
-      (fv_eval_m b.weaken.weaken.weaken.weaken A.weaken.weaken.weaken.weaken
-        R.weaken.weaken.weaken.weaken E.weaken.weaken.weaken.weaken n.weaken.weaken.weaken.weaken
-        L.weaken.weaken.weaken.weaken F.weaken.weaken.weaken.weaken (.bound 2) .newest)))))
-derive_free_closed fv_pack_m
+variable (hKP : M.Models KP) in
+set_predicate Fv_pack_formula_d / fv_pack_m (b A R E n L F q) in M using hKP, hKP.1 satisfies fv_pack_read_l :=
+  ⟪∃ x ∈ q, ∃ C ∈ x, ∃ y ∈ q, ∃ H ∈ y, kpair0_sat_l(q, C, H) ∧
+    fv_eval_sat_l(b, A, R, E, n, L, F, C, H)⟫
 
 omit hZF in
 theorem fv_pack_delta_l {d} (b A R E n L F q : Term d) : (fv_pack_m b A R E n L F q).IsDelta0 :=

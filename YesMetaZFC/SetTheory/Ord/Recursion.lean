@@ -637,6 +637,17 @@ theorem satisfies_isRecursionValue_iff
     satisfies_isRecursiveSequence_iff 𝕀 hExt,
     satisfies_related_iff, Definitional.Term.eval_newest,
     Definitional.Term.eval_weaken, TermVector.evalEnv_weaken]
+/-- 参数行决定递归算子时，直接以该算子读取递归值。 -/
+theorem satisfies_recursion_read_l {M : Structure.{u}} {𝒞 : OrderedPairConvention}
+    (I : 𝒞.Interpretation M) (hE : Extensional M) {k d} (op : BinarySchema k)
+    (P : (Fin k → M.Domain) → M.Domain → M.Domain → Prop)
+    (read : ∀ η : Env M k, op.denote η = P η.bound) (ρ : Env M d) (e : Fin k → Term d) (a x : Term d) :
+    satisfies ρ (isRecursionValue 𝒞 op (TermVector.ofFn e) a x) ↔
+      M.IsRecursionValue I (P (fun i => (e i).eval ρ)) (a.eval ρ) (x.eval ρ) := by
+  have h : ((TermVector.ofFn e).evalEnv ρ).bound = fun i => (e i).eval ρ :=
+    funext fun i => congrArg (Definitional.Term.eval ρ) (TermVector.get_ofFn e i)
+  rw [satisfies_isRecursionValue_iff I hE, read, h]
+
 /-- 固定目标集值递归序列存在性模式的纸面语义。 -/
 theorem satisfies_recursiveSequenceInExistence_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Finite
 import YesMetaZFC.SetTheory.Card.CountableUnion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部有限部分函数
 
@@ -12,47 +13,15 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Pfn_d (X Y p : M.Domain) : Prop := M.IsSetFunction I p ∧
-  ∀ x y, M.PairMember I x y p → M.mem x X ∧ M.mem y Y
+set_predicate Pfn_d / pfn_m[𝒞] (X Y p) in M using I :=
+  ⟪Formula.satisfies_isFunction_iff(p) ∧ ∀ x y, Formula.satisfies_orderedPairMem_iff(x, y, p) → x ∈ X ∧ y ∈ Y⟫
 
-def Fn_d (ω X Y p : M.Domain) : Prop := Pfn_d I X Y p ∧ Finite_d I ω p
+set_predicate Fn_d / fn_m[𝒞] (ω X Y p) in M using I :=
+  ⟪Pfn_d(X, Y, p) ∧ Finite_d(ω, p)⟫
 
-def Agree_d (p q : M.Domain) : Prop :=
-  ∀ x y z, M.PairMember I x y p → M.PairMember I x z q → y = z
-
-def pfn_m (𝒞 : OrderedPairConvention) {n} (X Y p : Term n) : Formula 1 n :=
-  .conj (Formula.isFunction 𝒞 p) (.forallE (.forallE
-    (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest p.weaken.weaken)
-      (.conj (.mem (.bound 1) X.weaken.weaken) (.mem .newest Y.weaken.weaken)))))
-derive_free_closed pfn_m
-
-def fn_m (𝒞 : OrderedPairConvention) {n} (ω X Y p : Term n) : Formula 1 n :=
-  .conj (pfn_m 𝒞 X Y p) (finite_m 𝒞 ω p)
-derive_free_closed fn_m
-
-def agree_m (𝒞 : OrderedPairConvention) {n} (p q : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) p.weaken.weaken.weaken)
-    (.imp (Formula.orderedPairMem 𝒞 (.bound 2) .newest q.weaken.weaken.weaken)
-      (Formula.extensionalEq (.bound 1) .newest)))))
-derive_free_closed agree_m
-
-theorem pfn_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X Y p : Term n) :
-    Formula.satisfies ρ (pfn_m 𝒞 X Y p) ↔ Pfn_d I (X.eval ρ) (Y.eval ρ) (p.eval ρ) := by
-  simp only [pfn_m, Pfn_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest,
-    Term.eval_bound_one_push, Term.eval_bound_zero_push]
-
-theorem fn_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω X Y p : Term n) :
-    Formula.satisfies ρ (fn_m 𝒞 ω X Y p) ↔ Fn_d I (ω.eval ρ) (X.eval ρ) (Y.eval ρ) (p.eval ρ) := by
-  simp only [fn_m, Fn_d, Formula.satisfies_conj_iff, pfn_sat_l I hE, finite_sat_l I hE]
-
-theorem agree_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p q : Term n) :
-    Formula.satisfies ρ (agree_m 𝒞 p q) ↔ Agree_d I (p.eval ρ) (q.eval ρ) := by
-  simp only [agree_m, Agree_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest,
-    Term.eval_bound_two_push, Term.eval_bound_one_push, Term.eval_bound_zero_push]
+set_predicate Agree_d / agree_m[𝒞] (p q) in M using I :=
+  ⟪∀ x y z, Formula.satisfies_orderedPairMem_iff(x, y, p) → Formula.satisfies_orderedPairMem_iff(x, z, q) →
+    Formula.satisfies_extensionalEq_iff_eq(y, z)⟫
 
 theorem pfn_subset_l {X Y p q} (hp : Pfn_d I X Y p) (hq : M.MemberSubset q p) : Pfn_d I X Y q := by
   have he {x y} (h : M.PairMember I x y q) : M.PairMember I x y p := h.elim fun a ha => ⟨a, ha.1, hq a ha.2⟩

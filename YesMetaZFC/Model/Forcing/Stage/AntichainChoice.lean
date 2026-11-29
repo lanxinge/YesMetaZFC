@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Stage.Embedding
 import YesMetaZFC.Model.Forcing.CCC.Syntax
 import YesMetaZFC.SetTheory.Choice
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 模型内部的极大反链选择
 
@@ -12,41 +13,16 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Ac_pick_d (B R z E F a : M.Domain) : Prop :=
-  ∃ i, (∀ j, M.mem j i ↔ ∃ q, Entry_d M j q F) ∧
-    Entry_d M i a E ∧ M.mem a B ∧ a ≠ z ∧
-      ∀ j q, Entry_d M j q F → q ≠ z → ¬ Cmp_d M B R z a q
+set_predicate Ac_pick_d / ac_pick_m (B R z E F a) in M :=
+  ⟪∃ i, (∀ j, j ∈ i ↔ (∃ q, entry_sat_l(j, q, F))) ∧ entry_sat_l(i, a, E) ∧ a ∈ B ∧
+    (¬ Formula.satisfies_extensionalEq_iff_eq(a, z)) ∧ (∀ j, ∀ q, entry_sat_l(j, q, F) →
+    (¬ Formula.satisfies_extensionalEq_iff_eq(q, z)) → ¬ cmp_sat_l(B, R, z, a, q))⟫
 
-def ac_pick_m {n} (B R z E F a : Term n) : Formula 1 n := set[n] ⟪
-  ∃ i, (∀ j, j ∈ i ↔ (∃ q, ⌜entry_m⌝ₚ(j,q,⌜F⌝ₛ))) ∧
-    ⌜entry_m⌝ₚ(i,⌜a⌝ₛ,⌜E⌝ₛ) ∧ ⌜a⌝ₛ ∈ ⌜B⌝ₛ ∧ ⌜a⌝ₛ ≠ ⌜z⌝ₛ ∧
-    (∀ j, ∀ q, ⌜entry_m⌝ₚ(j,q,⌜F⌝ₛ) → q ≠ ⌜z⌝ₛ → ¬ ⌜cmp_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜a⌝ₛ,q))⟫
-derive_free_closed ac_pick_m
 
-theorem ac_pick_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z E F a : Term n) :
-    Formula.satisfies ρ (ac_pick_m B R z E F a) ↔
-      Ac_pick_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (E.eval ρ) (F.eval ρ) (a.eval ρ) := by
-  simp only [ac_pick_m,Ac_pick_d,Formula.satisfies_exists_iff,Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hE,
-    Formula.satisfies_imp_iff,entry_sat_l M hE,cmp_sat_l M hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ac_step_d / ac_step_m (B R z E F a) in M :=
+  ⟪ac_pick_sat_l(B, R, z, E, F, a) ∨ ((¬ (∃ q, ac_pick_sat_l(B, R, z, E, F, q))) ∧
+    Formula.satisfies_extensionalEq_iff_eq(a, z))⟫
 
-def Ac_step_d (B R z E F a : M.Domain) : Prop := Ac_pick_d B R z E F a ∨
-  (¬ ∃ q, Ac_pick_d B R z E F q) ∧ a = z
-
-def ac_step_m {n} (B R z E F a : Term n) : Formula 1 n := set[n] ⟪
-  ⌜ac_pick_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜E⌝ₛ,⌜F⌝ₛ,⌜a⌝ₛ) ∨
-  ((¬ (∃ q, ⌜ac_pick_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜E⌝ₛ,⌜F⌝ₛ,q))) ∧ ⌜a⌝ₛ = ⌜z⌝ₛ)⟫
-derive_free_closed ac_step_m
-
-theorem ac_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z E F a : Term n) :
-    Formula.satisfies ρ (ac_step_m B R z E F a) ↔
-      Ac_step_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (E.eval ρ) (F.eval ρ) (a.eval ρ) := by
-  simp only [ac_step_m,Ac_step_d,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,Formula.satisfies_extensionalEq_iff_eq hE,
-    ac_pick_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))

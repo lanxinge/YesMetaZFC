@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.Notation.Predicate
 import YesMetaZFC.Model.Forcing.TwoStep.Names.Syntax
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 
@@ -12,10 +13,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-private def curry_unique_m {n} (B C x : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp (.conj (curry_m B.weaken.weaken C.weaken.weaken x.weaken.weaken (.bound 1))
-    (curry_m B.weaken.weaken C.weaken.weaken x.weaken.weaken .newest)) (Formula.extensionalEq (.bound 1) .newest)))
-derive_free_closed curry_unique_m
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+private set_predicate curry_unique_native_d / curry_unique_m (B C x) in M satisfies curry_unique_shape_l :=
+  ⟪∀ y z', (Curry_d(B, C, x, y) ∧ Curry_d(B, C, x, z')) → Formula.satisfies_extensionalEq_iff_eq(y, z')⟫
+
+end
 
 theorem curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Domain) :
     ∀ s t, Curry_d M B C x s → Curry_d M B C x t → s = t := by

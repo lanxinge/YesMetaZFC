@@ -36,9 +36,8 @@ theorem Td_setup_d.reset_round_l
     (rt_exists_sat_l (n := 19) ρ td_witness0_m).mp result
   let η := rt_push_d ρ 19 witness
   refine ⟨η,?_,?_,?_⟩
-  · apply (Formula.satisfies_conj_iff ..).mpr
+  · apply (td_round0_sat_l η).mpr
     refine ⟨?_,witness_truth⟩
-    apply (Formula.satisfies_rename ..).mpr
     exact (Formula.closed_env_l td_seed0_m td_seed0_closed_l
       (ρ := ρ) (η := η.reindex (fun i => Fin.natAdd 19 i))
       (funext fun i => (rt_push_old_l ρ witness i).symm)).mp seed_truth

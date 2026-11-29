@@ -7,6 +7,7 @@ import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.Model.SetTheory.Images.NaturalBasisImage
 import YesMetaZFC.Model.SetTheory.Images.BinaryImage
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # L(ℝ) 中 AD 的原句子与实际模型语义
 
@@ -116,16 +117,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Jp_table_d (φ : Formula 1 4) (B a c P F t X K H W : M.Domain) : Prop := Fn0_d c P F ∧
-  ∀ d, M.mem d c → ∀ p, M.mem p X → ∀ γ, M.mem γ t → ∀ q, M.mem q t →
-    ∀ Y, M.mem Y W → ∀ A, M.mem A P → KPair_d M p γ q → Rd_entry_d p d K →
-      Rd_entry_d γ Y H → Rd_entry_d d A F → M.mem B Y → M.mem a Y → M.mem q Y → Jp_value_d φ B a q Y A
-
-def jp_table_m {d} (φ : Formula 1 4) (B a c P F t X K H W : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜c⌝ₛ,⌜P⌝ₛ,⌜F⌝ₛ) ∧
-  (∀ n ∈ ⌜c⌝ₛ, ∀ p ∈ ⌜X⌝ₛ, ∀ γ ∈ ⌜t⌝ₛ, ∀ q ∈ ⌜t⌝ₛ, ∀ Y ∈ ⌜W⌝ₛ, ∀ A ∈ ⌜P⌝ₛ,
-    ⌜kpair0_m⌝ₚ(p,γ,q) → ⌜rd_entry0_m⌝ₚ(p,n,⌜K⌝ₛ) → ⌜rd_entry0_m⌝ₚ(γ,Y,⌜H⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(n,A,⌜F⌝ₛ) → ⌜B⌝ₛ ∈ Y → ⌜a⌝ₛ ∈ Y → q ∈ Y → ⌜(jp_value_m φ)⌝ₚ(⌜B⌝ₛ,⌜a⌝ₛ,q,Y,A))⟫
+variable (hE : Extensional M) (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate Jp_table_d / jp_table_m (B a c P F t X K H W) in M using hE, φ, hc :=
+  ⟪Fn0_d(c, P, F) ∧ (∀ n ∈ c, ∀ p ∈ X, ∀ γ ∈ t, ∀ q ∈ t, ∀ Y ∈ W, ∀ A ∈ P,
+    kpair0_sat_l(p, γ, q) → rd_entry0_sat_l(p, n, K) → rd_entry0_sat_l(γ, Y, H) → rd_entry0_sat_l(n, A, F) →
+    B ∈ Y → a ∈ Y → q ∈ Y → Jp_value_d(B, a, q, Y, A))⟫
 
 @[simp] theorem jp_table_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (B a c P F t X K H W : Term d)
     (hb : B.freeSupport = []) (ha : a.freeSupport = []) (hc' : c.freeSupport = [])
@@ -140,14 +136,6 @@ theorem jp_table_delta_l {d} (φ : Formula 1 4) (B a c P F t X K H W : Term d) :
     (.forallMem _ (.forallMem _ (.forallMem _ ?_))))))
   exact .imp (kpair0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..)
     (.imp (rd_entry0_delta_l ..) (.imp (.mem _ _) (.imp (.mem _ _) (.imp (.mem _ _) (jp_value_delta_l ..)))))))
-
-theorem jp_table_sat_l (hE : Extensional M) {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M d)
-    (B a c P F t X K H W : Term d) : Formula.satisfies ρ (jp_table_m φ B a c P F t X K H W) ↔
-      Jp_table_d φ (B.eval ρ) (a.eval ρ) (c.eval ρ) (P.eval ρ) (F.eval ρ) (t.eval ρ)
-        (X.eval ρ) (K.eval ρ) (H.eval ρ) (W.eval ρ) := by
-  simp only [jp_table_m,Jp_table_d,Formula.satisfies_conj_iff,fn0_sat_l hE,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff,kpair0_sat_l hE,rd_entry0_sat_l hE,Formula.satisfies_mem_iff,
-    jp_value_sat_l φ hc,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 theorem Jp_table_d.cover_l {φ : Formula 1 4} {S B a c P F t X η K D H W : M.Domain}
     (square : Oc_square_d t X η K) (cert : Rc_cert_d ja_op_s (ja_env_l S) D H W)
@@ -191,58 +179,40 @@ namespace YesMetaZFC.SetTheory.InnerModel.Relative
 open Definitional.Project Descriptive
 universe u
 variable {M : Structure.{u}}
-def Jp_games_d (ω B T E V c P F A : M.Domain) : Prop := Fn0_d c P F ∧
-  ¬ Gs_det_d ω B T E V A ∧ ∀ d, M.mem d c → ∀ D, M.mem D P →
-    Rd_entry_d d D F → Gs_det_d ω B T E V D
-
-def jp_games_m {d} (ω B T E V c P F A : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜c⌝ₛ,⌜P⌝ₛ,⌜F⌝ₛ) ∧ ¬ ⌜gs_det_m⌝ₚ(⌜ω⌝ₛ,⌜B⌝ₛ,⌜T⌝ₛ,⌜E⌝ₛ,⌜V⌝ₛ,⌜A⌝ₛ) ∧
-  (∀ n ∈ ⌜c⌝ₛ, ∀ D ∈ ⌜P⌝ₛ, ⌜rd_entry0_m⌝ₚ(n,D,⌜F⌝ₛ) →
-    ⌜gs_det_m⌝ₚ(⌜ω⌝ₛ,⌜B⌝ₛ,⌜T⌝ₛ,⌜E⌝ₛ,⌜V⌝ₛ,D))⟫
-derive_free_closed jp_games_m
+set_predicate Jp_games_d / jp_games_m (ω B T E V c P F A) in M :=
+  ⟪Fn0_d(c, P, F) ∧ ¬ gs_det_sat_l(ω, B, T, E, V, A) ∧ (∀ n ∈ c, ∀ D ∈ P, rd_entry0_sat_l(n, D, F) →
+    gs_det_sat_l(ω, B, T, E, V, D))⟫
 
 theorem jp_games_delta_l {d} (ω B T E V c P F A : Term d) : (jp_games_m ω B T E V c P F A).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (.neg (gs_det_delta_l ..))
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (gs_det_delta_l ..)))))
 
-theorem jp_games_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω B T E V c P F A : Term d) :
-    Formula.satisfies ρ (jp_games_m ω B T E V c P F A) ↔
-      Jp_games_d (ω.eval ρ) (B.eval ρ) (T.eval ρ) (E.eval ρ) (V.eval ρ)
-        (c.eval ρ) (P.eval ρ) (F.eval ρ) (A.eval ρ) := by
-  simp only [jp_games_m,Jp_games_d,Formula.satisfies_conj_iff,fn0_sat_l hE,Formula.satisfies_neg_iff,
-    gs_det_sat_l hE,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
-
-def Jp_check_d (φ : Formula 1 4) (ω S B T a c A E V P F t X η K D H W : M.Domain) : Prop :=
-  Oc_square_d t X η K ∧ Rc_cert_d ja_op_s (ja_env_l S) D H W ∧ M.mem t D ∧ M.mem c η ∧
-    Jp_local_d φ B a c A t X K H W ∧ Jp_table_d φ B a c P F t X K H W ∧ Jp_games_d ω B T E V c P F A
-
+variable (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
 /-- 槽位依次为 ω、种子、实数族、局面、实数参数、代码、收益、
 局面编号、偶数集合、表值域、收益图、方块边长、方块、序型、代码图、递归域、层图、递归界。 -/
+set_predicate Jp_check_d / jp_check_m (ω S B T a c A E V P F t X η K D H W) in M using hKP, hKP.1, φ, hc :=
+  ⟪oc_square_sat_l(t, X, η, K) ∧ ja_cert_sat_l(S, D, H, W) ∧ t ∈ D ∧ c ∈ η ∧
+    Jp_local_d(B, a, c, A, t, X, K, H, W) ∧ Jp_table_d(B, a, c, P, F, t, X, K, H, W) ∧
+    Jp_games_d(ω, B, T, E, V, c, P, F, A)⟫
+
 def jp_check0_m (φ : Formula 1 4) : Formula 1 18 :=
-  .conj (oc_square_m (.bound 11) (.bound 12) (.bound 13) (.bound 14))
-    (.conj (ja_cert_m (.bound 1) (.bound 15) (.bound 16) (.bound 17))
-      (.conj (.mem (.bound 11) (.bound 15)) (.conj (.mem (.bound 5) (.bound 13))
-        (.conj (jp_local_m φ (.bound 2) (.bound 4) (.bound 5) (.bound 6) (.bound 11) (.bound 12) (.bound 14) (.bound 16) (.bound 17))
-          (.conj (jp_table_m φ (.bound 2) (.bound 4) (.bound 5) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 14) (.bound 16) (.bound 17))
-            (jp_games_m (.bound 0) (.bound 2) (.bound 3) (.bound 7) (.bound 8) (.bound 5) (.bound 9) (.bound 10) (.bound 6)))))))
+  jp_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
+    (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
+
+theorem jp_check0_sat_l (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M 18) :
+    Formula.satisfies ρ (jp_check0_m φ) ↔
+      Jp_check_d φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8)
+        (ρ.bound 9) (ρ.bound 10) (ρ.bound 11) (ρ.bound 12) (ρ.bound 13) (ρ.bound 14) (ρ.bound 15) (ρ.bound 16) (ρ.bound 17) :=
+  jp_check_sat_l hKP φ hc ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
+    (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
 
 theorem jp_check0_closed_l (φ : Formula 1 4) (hc : φ.FreeClosed) : (jp_check0_m φ).FreeClosed := by
-  simp -implicitDefEqProofs [jp_check0_m,Definitional.Formula.FreeClosed,hc]
+  simp -implicitDefEqProofs [jp_check0_m,hc]
 
 theorem jp_check0_delta_l (φ : Formula 1 4) : (jp_check0_m φ).IsDelta0 :=
   .conj (oc_square_delta_l ..) (.conj (ja_cert_delta_l ..) (.conj (.mem _ _) (.conj (.mem _ _)
     (.conj (jp_local_delta_l ..) (.conj (jp_table_delta_l ..) (jp_games_delta_l ..))))))
 
-theorem jp_check0_sat_l (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M 18) :
-    Formula.satisfies ρ (jp_check0_m φ) ↔ Jp_check_d φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3)
-      (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8) (ρ.bound 9) (ρ.bound 10)
-      (ρ.bound 11) (ρ.bound 12) (ρ.bound 13) (ρ.bound 14) (ρ.bound 15) (ρ.bound 16) (ρ.bound 17) := by
-  simp only [jp_check0_m,Jp_check_d,Formula.satisfies_conj_iff,oc_square_sat_l hKP,ja_cert_sat_l hKP.1,
-    Formula.satisfies_mem_iff,jp_local_sat_l hKP.1 φ hc,jp_table_sat_l hKP.1 φ hc,jp_games_sat_l hKP.1]
-  rfl
-
-/-- 从同一个最小坏收益实际构造代码方块、完整旧表与博弈矩阵。 -/
 theorem Jp_min_d.check_l (hZF : M.Models ZF) {φ : Formula 1 4} (hcφ : φ.FreeClosed)
     {ω S B T a c A : M.Domain}
     (space : Baire_d (kp_pair_l (ZF.modelsKP hZF)) ω B)
@@ -555,13 +525,14 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 def Jp_sign_d (p : Bool) (r A : M.Domain) : Prop := if p then M.mem r A else ¬ M.mem r A
 
+variable (p : Bool) in
 /-- 前两槽是解码点及其二值码，余下二十四槽保持原见证顺序。 -/
-def jp_point_m (p : Bool) : Formula 1 26 :=
-  .conj (bc_graph_m (.bound 8) (.bound 2) (.bound 4) (.bound 1) (.bound 0))
-    (if p then .mem (.bound 0) (.bound 14) else .neg (.mem (.bound 0) (.bound 14)))
+set_predicate Jp_point_fields_d / jp_point_m
+    (r code v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 A v15 v16 v17 v18 v19 v20 v21 v22 v23 v24 v25)
+    bound in M satisfies jp_point_read_l :=
+  ⟪Bc_graph_d(v8, v2, v4, code, r) ∧ (if p then r ∈ A else r ∉ A)⟫
 
-theorem jp_point_closed_l (p : Bool) : (jp_point_m p).FreeClosed := by
-  cases p <;> simp -implicitDefEqProofs [jp_point_m,Definitional.Formula.FreeClosed]
+theorem jp_point_closed_l (p : Bool) : (jp_point_m p).FreeClosed := jp_point_m_freeClosed p
 
 theorem jp_point_delta_l (p : Bool) : (jp_point_m p).IsDelta0 := by
   cases p
@@ -571,10 +542,8 @@ theorem jp_point_delta_l (p : Bool) : (jp_point_m p).IsDelta0 := by
 theorem jp_point_sat_l (hE : Extensional M) (p : Bool) (ρ : Env M 26) :
     Formula.satisfies ρ (jp_point_m p) ↔
       Bc_graph_d (ρ.bound 8) (ρ.bound 2) (ρ.bound 4) (ρ.bound 1) (ρ.bound 0) ∧
-        Jp_sign_d p (ρ.bound 0) (ρ.bound 14) := by
-  cases p <;> simp only [jp_point_m,Jp_sign_d,Bool.false_eq_true,↓reduceIte,
-    Formula.satisfies_conj_iff,bc_graph_sat_l hE,Formula.satisfies_neg_iff,
-    Formula.satisfies_mem_iff] <;> rfl
+        Jp_sign_d p (ρ.bound 0) (ρ.bound 14) :=
+  jp_point_read_l p hE ρ
 
 def jp_signed_witness_m (φ : Formula 1 4) (p : Bool) : Formula 1 26 :=
   .conj ((jp_witness_m φ).rename (fun i => i.succ.succ)) (jp_point_m p)
@@ -774,22 +743,21 @@ structure Jp_counter_d (φ : Formula 1 4) (v : Fin 18 → M.Domain) : Prop where
   check : Jp_check_d φ (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8)
     (v 9) (v 10) (v 11) (v 12) (v 13) (v 14) (v 15) (v 16) (v 17)
 
-def jp_counter_m (φ : Formula 1 4) : Formula 1 18 :=
-  .conj (bc_binary_m (.bound 0) (.bound 4))
-    (.conj (rf_seed0_m (.bound 0) (.bound 2) (.bound 1))
-      (.conj (gs_base_m (.bound 0) (.bound 2) (.bound 3) (.bound 7) (.bound 8)) (jp_check0_m φ)))
+variable (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate Jp_counter_fields_d / jp_counter_m (ω S B T a c A E V P F t X η K D H W)
+    bound in M using hKP, hKP.1, φ, hc satisfies jp_counter_read_l :=
+  ⟪bc_binary_sat_l(ω, a) ∧ rf_seed0_sat_l(ω, B, S) ∧ Gs_base_d(ω, B, T, E, V) ∧
+    Jp_check_d(ω, S, B, T, a, c, A, E, V, P, F, t, X, η, K, D, H, W)⟫
 
 theorem jp_counter_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (jp_counter_m φ).FreeClosed :=
-  ⟨by simp -implicitDefEqProofs,by simp -implicitDefEqProofs,
-    by simp -implicitDefEqProofs,jp_check0_closed_l φ hc⟩
+  jp_counter_m_freeClosed φ hc
 
 theorem jp_counter_delta_l (φ : Formula 1 4) : (jp_counter_m φ).IsDelta0 :=
   .conj (bc_binary_delta_l ..) (.conj (rf_seed0_delta_l ..) (.conj (gs_base_delta_l ..) (jp_check0_delta_l φ)))
 
 theorem jp_counter_sat_l (hKP : M.Models KP) {φ : Formula 1 4} (hc : φ.FreeClosed) (ρ : Env M 18) :
     Formula.satisfies ρ (jp_counter_m φ) ↔ Jp_counter_d φ ρ.bound := by
-  simp only [jp_counter_m,Formula.satisfies_conj_iff,bc_binary_sat_l hKP.1,rf_seed0_sat_l hKP.1,
-    gs_base_sat_l hKP.1,jp_check0_sat_l hKP φ hc]
+  rw [jp_counter_read_l hKP φ hc, Jp_counter_fields_d]
   exact ⟨fun h => ⟨h.1,h.2.1,h.2.2.1,h.2.2.2⟩,fun h => ⟨h.binary,h.seed,h.base,h.check⟩⟩
 
 /-- 原反例的证书先在真实 L(ℝ) 内构造，再沿传递包含搬到背景。 -/
@@ -836,23 +804,20 @@ def Dq_signed_d (φ : Formula 1 4) (p : Bool) (B ω a x : M.Domain) : Prop := �
   Mc_nat_d ω z c s ∧ Bc_binary_d ω a ∧ Bc_binary_d ω b ∧ Bc_read_d I ω b x ∧
     Dr_truth_d B (jp_signed_m φ p) (fun i => [c,s,a,b].get i)
 
-def dq_signed_m (φ : Formula 1 4) (p : Bool) : Formula 1 4 := .existsE (.existsE (.existsE (.existsE
-  (.conj (mc_nat_m (.bound 5) (.bound 3) (.bound 2) (.bound 1))
-    (.conj (bc_binary_m (.bound 5) (.bound 6)) (.conj (bc_binary_m (.bound 5) (.bound 0))
-      (.conj (bc_read_m (.bound 5) (.bound 0) (.bound 7))
-        (dr_m (jp_signed_m φ p) (.bound 4) (fun i => [.bound 2,.bound 1,.bound 6,.bound 0].get i)))))))))
+attribute [local simp] jp_signed_closed_l in
+variable (hKP : M.Models KP) (φ : Formula 1 4) (p : Bool) (hc : φ.FreeClosed) in
+set_predicate Dq_signed_fields_d / dq_signed_m (B ω a x) bound in M
+    using I, hKP, hKP.1, (jp_signed_closed_l hc p) satisfies dq_signed_read_l :=
+  ⟪∃ z c s b, mc_nat_sat_l(ω, z, c, s) ∧ bc_binary_sat_l(ω, a) ∧ bc_binary_sat_l(ω, b) ∧
+    bc_read_sat_l(ω, b, x) ∧
+    dr_sat_l(B, rowₛ[c,s,a,b])⟫
 
 theorem dq_signed_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) (p : Bool) : (dq_signed_m φ p).FreeClosed := by
-  simp only [dq_signed_m,Definitional.Formula.FreeClosed]
-  refine ⟨by simp -implicitDefEqProofs,by simp -implicitDefEqProofs,by simp -implicitDefEqProofs,
-    by simp -implicitDefEqProofs,dr_closed_l _ (jp_signed_closed_l hc p) _ _ rfl ?_⟩
-  simp only [Fin.forall_fin_succ]
-  exact ⟨rfl,rfl,rfl,rfl,fun i => Fin.elim0 i⟩
+  exact dq_signed_m_freeClosed φ p hc
 
 theorem dq_signed_sat_l (hKP : M.Models KP) {φ : Formula 1 4} (hc : φ.FreeClosed) (p : Bool) (ρ : Env M 4) :
     Formula.satisfies ρ (dq_signed_m φ p) ↔ Dq_signed_d I φ p (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) := by
-  simp only [dq_signed_m,Dq_signed_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    mc_nat_sat_l hKP.1,bc_binary_sat_l hKP.1,bc_read_sat_l I hKP.1,dr_sat_l hKP _ (jp_signed_closed_l hc p)]
+  rw [dq_signed_read_l I hKP φ p hc, Dq_signed_fields_d, Dq_signed_d]
   apply exists_congr; intro z
   apply exists_congr; intro c
   apply exists_congr; intro s

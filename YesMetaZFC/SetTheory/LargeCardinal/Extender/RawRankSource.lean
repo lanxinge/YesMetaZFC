@@ -36,19 +36,24 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ex_strength_m {d} (ω κ L X F : Term d) : Formula 1 d := set[d] ⟪
-  ⌜L⌝ₛ ∈ ⌜X⌝ₛ ∧ (∃ K ∈ ⌜X⌝ₛ, ∃ H ∈ ⌜X⌝ₛ,
-    ⌜fs_space0_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, ⌜κ⌝ₛ, K) ∧ ⌜fs_space0_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, ⌜L⌝ₛ, H) ∧
-    ⌜ex_strength0_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ, K, H))⟫
-derive_free_closed ex_strength_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Ex_strength_fields_d / ex_strength_m (ω κ L X F) in M using hKP satisfies ex_strength_read_l :=
+  ⟪L ∈ X ∧ (∃ K ∈ X, ∃ H ∈ X,
+    (K ⊆ X ∧ (∀ f ∈ X, f ∈ K ↔ ∃ n ∈ ω, Fn0_d(n, κ, f))) ∧
+    (H ⊆ X ∧ (∀ f ∈ X, f ∈ H ↔ ∃ n ∈ ω, Fn0_d(n, L, f))) ∧
+    Ex_strength0_fields_d(ω, κ, L, X, F, K, H))⟫
+
+end
 
 theorem ex_strength_delta_l {d} (ω κ L X F : Term d) : (ex_strength_m ω κ L X F).IsDelta0 :=
   .conj (.mem ..) (.existsMem _ (.existsMem _ (.conj (fs_space0_delta_l ..)
     (.conj (fs_space0_delta_l ..) (ex_strength0_delta_l ..)))))
 
-def ex_quality_m {d} (ω κ L X F : Term d) : Formula 1 d :=
-  .conj (ex_local_m ω κ L X F) (.conj (ex_inaccessible_m ω X L) (ex_strength_m ω κ L X F))
-derive_free_closed ex_quality_m
+variable (hKP : M.Models KP) in
+set_predicate Ex_quality_fields_d / ex_quality_m (ω κ L X F) in M using hKP satisfies ex_quality_read_l :=
+  ⟪Ex_local_fields_d(ω,κ,L,X,F) ∧ Ex_inaccessible_fields_d(ω,X,L) ∧ Ex_strength_fields_d(ω,κ,L,X,F)⟫
 
 theorem ex_quality_delta_l {d} (ω κ L X F : Term d) : (ex_quality_m ω κ L X F).IsDelta0 :=
   .conj (ex_local_delta_l ..) (.conj (ex_inaccessible_delta_l ..) (ex_strength_delta_l ..))
@@ -60,40 +65,47 @@ theorem ex_strength_sat_l {d K₀ R} (ρ : Env M d) (ω κ L X F : Term d)
     (source : Ep_source_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) K₀ (X.eval ρ) R) :
     Formula.satisfies ρ (ex_strength_m ω κ L X F) ↔
       Ex_strength_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) := by
-  let w (a : Term d) := a.weaken.weaken
-  have sk K H : Formula.satisfies ((ρ.push K).push H)
-      (fs_space0_m (w ω) (w X) (w κ) Term.newest.weaken) ↔ K = K₀ := by
-    simpa only [w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
-      fs_space0_iff_l hKP (K₀ := K₀) ((ρ.push K).push H) (w ω) (w X) (w κ) Term.newest.weaken
-        (by simpa only [w, Definitional.Term.eval_weaken] using (source.finite_l hKP))
-        (by simpa only [w, Definitional.Term.eval_weaken, Structure.MemberSubset] using source.transitive K₀ source.finite.mem_l)
-  have sl K H H₀ (seq : Fseq_space_d I (ω.eval ρ) (L.eval ρ) H₀) (hH : M.mem H₀ (X.eval ρ)) :
-      Formula.satisfies ((ρ.push K).push H) (fs_space0_m (w ω) (w X) (w L) .newest) ↔ H = H₀ := by
-    simpa only [w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
-      fs_space0_iff_l hKP (K₀ := H₀) ((ρ.push K).push H) (w ω) (w X) (w L) .newest
-        (by simpa only [w, Definitional.Term.eval_weaken] using seq)
-        (by simpa only [w, Definitional.Term.eval_weaken, Structure.MemberSubset] using source.transitive H₀ hH)
+  have identify {A J J₀ : M.Domain} (seq : Fseq_space_d I (ω.eval ρ) A J₀)
+      (own : M.mem J₀ (X.eval ρ)) :
+      (M.MemberSubset J (X.eval ρ) ∧ (∀ f, M.mem f (X.eval ρ) →
+        (M.mem f J ↔ ∃ n, M.mem n (ω.eval ρ) ∧ Fn0_d n A f))) ↔ J = J₀ := by
+    have read f : M.mem f J₀ ↔ ∃ n, M.mem n (ω.eval ρ) ∧ Fn0_d n A f :=
+      (seq f).trans (exists_congr fun n => and_congr_right fun _ =>
+        ⟨fn0_of_function_l hKP, fn0_function_l hKP⟩)
+    have sub := source.transitive J₀ own
+    constructor
+    · rintro ⟨bound, all⟩
+      exact hKP.1.eq_of_same_members _ _ fun f =>
+        ⟨fun hf => (read f).mpr ((all f (bound f hf)).mp hf),
+          fun hf => (all f (sub f hf)).mpr ((read f).mp hf)⟩
+    · intro eq
+      subst J
+      exact ⟨sub, fun f _ => read f⟩
   have core H (seq : Fseq_space_d I (ω.eval ρ) (L.eval ρ) H) :
-      Formula.satisfies ((ρ.push K₀).push H) (ex_strength0_m (w ω) (w κ) (w L) (w X) (w F) Term.newest.weaken .newest) ↔
+      Ex_strength0_fields_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) K₀ H ↔
       Ex_strength_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) := by
-    simpa only [w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
-      ex_strength0_sat_l hKP ((ρ.push K₀).push H) (w ω) (w κ) (w L) (w X) (w F) Term.newest.weaken .newest
-        (by simpa only [w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using (source.finite_l hKP))
-        (by simpa only [w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using seq)
-  dsimp only [w] at sk sl core
-  simp only [ex_strength_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff, sk, Definitional.Term.eval_weaken]
+    let w (a : Term d) := a.weaken.weaken
+    let η := (ρ.push K₀).push H
+    simpa only [w, η, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
+      (ex_strength0_read_l hKP η (w ω) (w κ) (w L) (w X) (w F) Term.newest.weaken .newest).symm.trans
+        (ex_strength0_sat_l hKP η (w ω) (w κ) (w L) (w X) (w F) Term.newest.weaken .newest
+          (by simpa only [w, η, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using source.finite_l hKP)
+          (by simpa only [w, η, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using seq))
+  rw [ex_strength_read_l (hKP := hKP)] <;> try exact hKP.1
+  unfold Ex_strength_fields_d
   constructor
-  · rintro ⟨hL, K, _, H, _, eqK, space, matrix⟩
+  · rintro ⟨hL, K, _, H, _, boundK, space, matrix⟩
+    have eqK : K = K₀ := (identify (source.finite_l hKP) source.finite.mem_l).mp boundK
     subst K
     obtain ⟨H₀, hH₀, seq⟩ := (source.sequences_l hKP).1 (L.eval ρ) hL
-    have eqH := (sl K₀ H H₀ seq hH₀).mp space
+    have eqH := (identify seq hH₀).mp space
     subst H
     exact (core H₀ seq).mp matrix
   · intro strength
     have hL := strength.2.2.1
     obtain ⟨H, hH, seq⟩ := (source.sequences_l hKP).1 (L.eval ρ) hL
-    exact ⟨hL, K₀, source.finite.mem_l, H, hH, rfl, (sl K₀ H H seq hH).mpr rfl, (core H seq).mpr strength⟩
+    exact ⟨hL, K₀, source.finite.mem_l, H, hH, (identify (source.finite_l hKP) source.finite.mem_l).mpr rfl,
+      (identify seq hH).mpr rfl, (core H seq).mpr strength⟩
 
 theorem ex_quality_sat_l {d K R} (ρ : Env M d) (ω κ L X F : Term d)
     (source : Ep_source_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) K (X.eval ρ) R) :
@@ -271,73 +283,81 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def eo_level_m {d} (X L W : Term d) : Formula 1 d := set[d] ⟪
-  ⌜W⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜pn_rank_m⌝ₚ(⌜X⌝ₛ, ⌜L⌝ₛ, ⌜W⌝ₛ) ∧
-    (∃ T ∈ ⌜X⌝ₛ, ∃ f ∈ ⌜X⌝ₛ, ⌜wc_iso_m⌝ₚ(⌜L⌝ₛ, T, ⌜W⌝ₛ, f))⟫
-derive_free_closed eo_level_m
+section
+variable (hKP : M.Models KP)
+
+private set_predicate Eo_level_native_d / eo_level_m (X L W) in M using hKP, hKP.1 satisfies eo_level_read_l :=
+  ⟪W ∈ X ∧ pn_rank_sat_l(X, L, W) ∧
+    (∃ T ∈ X, ∃ f ∈ X, wc_iso_sat_l(L, T, W, f))⟫
+
+end
 
 private theorem eo_level_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X L W : Term d) :
     Formula.satisfies ρ (eo_level_m X L W) ↔ Er_level_d (X.eval ρ) (L.eval ρ) (W.eval ρ) := by
-  simp only [eo_level_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    pn_rank_sat_l hKP, Formula.satisfies_existsMem_iff, wc_iso_sat_l hKP.1, Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [eo_level_read_l, Eo_level_native_d]
   exact ⟨fun ⟨m, r, T, hT, f, hf, i⟩ => ⟨m, r, T, f, hT, hf, i⟩,
     fun ⟨m, r, T, f, hT, hf, i⟩ => ⟨m, r, T, hT, f, hf, i⟩⟩
 
-private def eo_sizes_m {d} (Y L : Term d) : Formula 1 d := set[d] ⟪
-  (∃ W ∈ ⌜Y⌝ₛ, ∃ f ∈ ⌜Y⌝ₛ, ⌜pn_rank_m⌝ₚ(⌜Y⌝ₛ, ⌜L⌝ₛ, W) ∧
-    ⌜Formula.isBijectionFromTo kpair_convention_l⌝ₚ(f, ⌜L⌝ₛ, W)) ∧
-  (∀ α ∈ ⌜L⌝ₛ, ∃ W ∈ ⌜Y⌝ₛ, ∃ μ ∈ ⌜L⌝ₛ, ∃ f ∈ ⌜Y⌝ₛ,
-    ⌜pn_rank_m⌝ₚ(⌜Y⌝ₛ, α, W) ∧ ⌜Formula.isBijectionFromTo kpair_convention_l⌝ₚ(f, μ, W))⟫
-derive_free_closed eo_sizes_m
+section
+variable (hKP : M.Models KP)
+
+private set_predicate Eo_sizes_native_d / eo_sizes_m (Y L) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies eo_sizes_read_l :=
+  ⟪(∃ W ∈ Y, ∃ f ∈ Y, pn_rank_sat_l(Y, L, W) ∧
+    Formula.satisfies_isBijectionFromTo_iff(f, L, W)) ∧
+    (∀ α ∈ L, ∃ W ∈ Y, ∃ μ ∈ L, ∃ f ∈ Y,
+    pn_rank_sat_l(Y, α, W) ∧ Formula.satisfies_isBijectionFromTo_iff(f, μ, W))⟫
+
+end
 
 private theorem eo_sizes_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (Y L : Term d) :
     Formula.satisfies ρ (eo_sizes_m Y L) ↔ Sc_rank_size_d (kp_pair_l hKP) (Y.eval ρ) (L.eval ρ) := by
-  simp only [eo_sizes_m, Formula.satisfies_conj_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_forallMem_iff, pn_rank_sat_l hKP,
-    Formula.satisfies_isBijectionFromTo_iff (kp_pair_l hKP) hKP.1, Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [eo_sizes_read_l, Eo_sizes_native_d]
   exact ⟨fun ⟨⟨W, hW, f, hf, r, b⟩, l⟩ => ⟨⟨W, f, hW, r, hf, b⟩,
     fun α hα => (l α hα).elim fun W ⟨hW, μ, hμ, f, hf, r, b⟩ => ⟨W, μ, f, hW, r, hμ, hf, b⟩⟩,
     fun ⟨⟨W, f, hW, r, hf, b⟩, l⟩ => ⟨⟨W, hW, f, hf, r, b⟩,
       fun α hα => (l α hα).elim fun W ⟨μ, f, hW, r, hμ, hf, b⟩ => ⟨W, hW, μ, hμ, f, hf, r, b⟩⟩⟩
 
-def eo_image_m {d} (ω κ L X F j B W A e : Term d) : Formula 1 d := set[d] ⟪
-  ⌜B⌝ₛ ∈ ⌜W⌝ₛ ∧
-  (∀ x y, x ∈ ⌜B⌝ₛ → (⌜eb_const_m⌝ₚ(⌜X⌝ₛ, ⌜B⌝ₛ, ⌜A⌝ₛ, ⌜e⌝ₛ, x, y) ↔ ⌜rd_entry0_m⌝ₚ(x, y, ⌜j⌝ₛ))) ∧
-  (⌜rd_entry0_m⌝ₚ(⌜ω⌝ₛ, ⌜ω⌝ₛ, ⌜j⌝ₛ) ∧ (∀ n ∈ ⌜ω⌝ₛ, ⌜rd_entry0_m⌝ₚ(n, n, ⌜j⌝ₛ))) ∧
-  (∃ P, ⌜v_sigma_m⌝ₚ(⌜κ⌝ₛ, P) ∧ P ∈ ⌜B⌝ₛ ∧
-    (⌜ec_source_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ) → ⌜ea_atoms_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜F⌝ₛ) →
-      ⌜en_source_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ) → ⌜ep_positive_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ) →
-      ∀ x ∈ P, ⌜rd_entry0_m⌝ₚ(x, x, ⌜j⌝ₛ))) ∧
-  (⌜ec_source_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ) → ⌜ea_atoms_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜F⌝ₛ) →
-    ⌜en_source_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ) →
-    ∀ u a f, u ∈ ⌜A⌝ₛ → ⌜kpair0_m⌝ₚ(u, a, f) → (∀ s x, ⌜rd_entry0_m⌝ₚ(s, x, f) → s = x) →
-      ⌜rd_entry0_m⌝ₚ(u, a, ⌜e⌝ₛ))⟫
-derive_free_closed eo_image_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Eo_image_native_d / eo_image_m (ω κ L X F j B W A e) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies eo_image_read_l :=
+  ⟪B ∈ W ∧
+    (∀ x y, x ∈ B → (Eb_const_d(X, B, A, e, x, y) ↔ esp_entry(x, y, j))) ∧
+    (esp_entry(ω, ω, j) ∧ (∀ n ∈ ω, esp_entry(n, n, j))) ∧
+    (∃ P, v_sigma_sat_l(κ, P) ∧ P ∈ B ∧
+    (Ec_source_d(ω, κ, L, X, F) → ea_atoms_sat_l(ω, κ, L, F) →
+    En_source_d(ω, κ, L, X, F) → Ep_positive_d(ω, κ, X, F) →
+    ∀ x ∈ P, esp_entry(x, x, j))) ∧
+    (Ec_source_d(ω, κ, L, X, F) → ea_atoms_sat_l(ω, κ, L, F) →
+    En_source_d(ω, κ, L, X, F) →
+    ∀ u a f, u ∈ A → eb_pair(u, a, f) → (∀ s x, esp_entry(s, x, f) → esp_eq(s, x)) →
+    esp_entry(u, a, e))⟫
+
+end
 
 theorem eo_image_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X F j B W A e : Term d) :
     Formula.satisfies ρ (eo_image_m ω κ L X F j B W A e) ↔
       Eo_image_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ)
         (j.eval ρ) (B.eval ρ) (W.eval ρ) (A.eval ρ) (e.eval ρ) := by
-  simp only [eo_image_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
-    eb_const_sat_l hKP.1, rd_entry0_sat_l hKP.1, Formula.satisfies_exists_iff, v_sigma_sat_l hKP,
-    ec_source_sat_l (kp_pair_l hKP) hKP.1, ea_atoms_sat_l hKP.1, en_source_sat_l hKP.1,
-    ep_positive_sat_l hKP.1, Formula.satisfies_forallMem_iff, kpair0_sat_l hKP.1,
-    Formula.satisfies_extensionalEq_iff_eq hKP.1, Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [eo_image_read_l, Eo_image_native_d]
   exact ⟨fun ⟨m, c, n, f, v⟩ => ⟨m, c, n, f, v⟩,
     fun h => ⟨h.member, h.constants, h.numbers, h.fixed, h.coordinates⟩⟩
 
-private def eo_owned_m {d} (ω κ K L X F j N B H W Y A Q e : Term d) : Formula 1 d := set[d] ⟪
-  ⌜v_sigma_m⌝ₚ(⌜L⌝ₛ, ⌜W⌝ₛ) ∧ ⌜eo_level_m⌝ₚ(⌜X⌝ₛ, ⌜L⌝ₛ, ⌜W⌝ₛ) ∧
-  ⌜W⌝ₛ ∈ ⌜N⌝ₛ ∧ ⌜pn_rank_m⌝ₚ(⌜N⌝ₛ, ⌜L⌝ₛ, ⌜W⌝ₛ) ∧
-  ⌜eb_collapse_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜K⌝ₛ, ⌜X⌝ₛ, ⌜B⌝ₛ, ⌜F⌝ₛ, ⌜A⌝ₛ, ⌜Q⌝ₛ, ⌜Y⌝ₛ, ⌜e⌝ₛ, ⌜H⌝ₛ) ∧
-  ⌜Y⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜L⌝ₛ ∈ ⌜Y⌝ₛ ∧ ⌜W⌝ₛ ∈ ⌜Y⌝ₛ ∧ ⌜pn_rank_m⌝ₚ(⌜Y⌝ₛ, ⌜L⌝ₛ, ⌜W⌝ₛ) ∧
-  ⌜eo_sizes_m⌝ₚ(⌜Y⌝ₛ, ⌜L⌝ₛ) ∧ ⌜sc_small0_m⌝ₚ(⌜Y⌝ₛ, ⌜W⌝ₛ) ∧
-  ⌜eo_image_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ, ⌜j⌝ₛ, ⌜B⌝ₛ, ⌜W⌝ₛ, ⌜A⌝ₛ, ⌜e⌝ₛ) ∧
-  ⌜es_strength0_m⌝ₚ(⌜X⌝ₛ, ⌜L⌝ₛ, ⌜Y⌝ₛ) ∧
-  ⌜sc_bound_m⌝ₚ(⌜W⌝ₛ) ∧
-  (∃ c R, ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, ⌜W⌝ₛ, R) ∧ ⌜zc_model_m⌝ₚ(⌜ω⌝ₛ, c, ⌜W⌝ₛ, R))⟫
-derive_free_closed eo_owned_m
+section
+variable (hKP : M.Models KP)
+
+private set_predicate Eo_owned_native_d / eo_owned_m (ω κ K L X F j N B H W Y A Q e) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies eo_owned_read_l :=
+  ⟪v_sigma_sat_l(L, W) ∧ eo_level_sat_l(X, L, W) ∧
+    W ∈ N ∧ pn_rank_sat_l(N, L, W) ∧
+    Eb_collapse_fields_d(ω, κ, L, K, X, B, F, A, Q, Y, e, H) ∧
+    Y ∈ X ∧ L ∈ Y ∧ W ∈ Y ∧ pn_rank_sat_l(Y, L, W) ∧
+    eo_sizes_sat_l(Y, L) ∧ sc_small0_sat_l(Y, W) ∧
+    eo_image_sat_l(ω, κ, L, X, F, j, B, W, A, e) ∧
+    Es_strength_d(X, L, Y) ∧
+    sc_bound_sat_l(W) ∧
+    (∃ c R, Smem_d(c, W, R) ∧ zc_model_sat_l(ω, c, W, R))⟫
+
+end
 
 private theorem eo_owned_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
     (ω κ K L X F j N B H W Y A Q e : Term d)
@@ -362,31 +382,41 @@ private theorem eo_owned_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 -- ω,κ,K,L,X,R,F,δ,c,d,N,S,j,θ,α,B；量词覆盖结构中的全部新参数。
-def eo_seed0_m : Formula 1 16 :=
-  let p : Fin 16 → Term 16 := Term.bound
-  set[16] ⟪⌜ep_source_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 2⌝ₛ, ⌜p 4⌝ₛ, ⌜p 5⌝ₛ) ∧
-    ⌜v_sigma_m⌝ₚ(⌜p 7⌝ₛ, ⌜p 4⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜p 7⌝ₛ) ∧
-    ⌜em_source_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 3⌝ₛ, ⌜p 4⌝ₛ, ⌜p 6⌝ₛ) ∧ ⌜Formula.isOrdinal⌝ₚ(⌜p 1⌝ₛ) ∧
-    ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p 8⌝ₛ, ⌜p 4⌝ₛ, ⌜p 5⌝ₛ) ∧
-    ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p 9⌝ₛ, ⌜p 10⌝ₛ, ⌜p 11⌝ₛ) ∧
-    ⌜ex_inaccessible_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 4⌝ₛ, ⌜p 3⌝ₛ) ∧
-    ⌜ex_strength_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 3⌝ₛ, ⌜p 4⌝ₛ, ⌜p 6⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜p 1⌝ₛ, ⌜p 13⌝ₛ, ⌜p 12⌝ₛ) ∧ ⌜p 3⌝ₛ ⊆ ⌜p 13⌝ₛ ∧
-    ⌜p 14⌝ₛ ∈ ⌜p 3⌝ₛ ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜p 14⌝ₛ) ∧
-    ⌜v_sigma_m⌝ₚ(⌜p 14⌝ₛ, ⌜p 15⌝ₛ) ∧ ⌜p 1⌝ₛ ∈ ⌜p 15⌝ₛ ∧
-    ⌜it_ultra_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 3⌝ₛ, ⌜p 6⌝ₛ, ⌜p 8⌝ₛ, ⌜p 9⌝ₛ, ⌜p 12⌝ₛ)⟫
+section
+variable (h₀ : M.Models KP)
+local notation "I₀" => kp_pair_l h₀
 
-def eo_result0_m : Formula 1 16 :=
-  let p : Fin 16 → Term 16 := Term.bound
-  set[16] ⟪∃ H, ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p 0⌝ₛ, ⌜p 3⌝ₛ, H) ∧
-    (∃ W Y A Q e, ⌜eo_owned_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 2⌝ₛ, ⌜p 3⌝ₛ, ⌜p 4⌝ₛ, ⌜p 6⌝ₛ,
-      ⌜p 12⌝ₛ, ⌜p 10⌝ₛ, ⌜p 15⌝ₛ, H, W, Y, A, Q, e))⟫
+set_predicate Eo_seed0_fields_d / eo_seed0_fields_m (v:16) in M using h₀, h₀.1, I₀ :=
+  ⟪ep_source_sat_l(v[0] ,v[1] ,v[2] ,v[4] ,v[5]) ∧
+    v_sigma_sat_l(v[7] ,v[4]) ∧ Formula.satisfies_isLimitOrdinal_iff(v[7]) ∧
+    em_source_sat_l(v[0] ,v[1] ,v[3] ,v[4] ,v[6]) ∧ Formula.satisfies_isOrdinal_iff(v[1]) ∧
+    Smem_d(v[8] ,v[4] ,v[5]) ∧ Smem_d(v[9] ,v[10] ,v[11]) ∧
+    Ex_inaccessible_fields_d(v[0] ,v[4] ,v[3]) ∧ Ex_strength_fields_d(v[0] ,v[1] ,v[3] ,v[4] ,v[6]) ∧
+    esp_entry(v[1] ,v[13] ,v[12]) ∧ v[3] ⊆ v[13] ∧
+    v[14] ∈ v[3] ∧ Formula.satisfies_isLimitOrdinal_iff(v[14]) ∧
+    v_sigma_sat_l(v[14] ,v[15]) ∧ v[1] ∈ v[15] ∧ it_ultra_sat_l(v[0] ,v[1] ,v[3] ,v[6] ,v[8] ,v[9] ,v[12])⟫
 
-theorem eo_seed0_closed_l : eo_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [eo_seed0_m, Definitional.Formula.FreeClosed]
+end
 
-theorem eo_result0_closed_l : eo_result0_m.FreeClosed := by
-  simp -implicitDefEqProofs [eo_result0_m, Definitional.Formula.FreeClosed]
+def eo_seed0_m : Formula 1 16 := eo_seed0_fields_m Term.bound
+
+section
+variable (h₀ : M.Models KP)
+local notation "I₀" => kp_pair_l h₀
+
+set_predicate Eo_result0_fields_d / eo_result0_fields_m (v:16) in M using h₀, h₀.1, I₀ :=
+  ⟪∃ H, Fseq_space_d(v[0] ,v[3] ,H) ∧
+    (∃ W Y A Q e, Eo_owned_native_d(v[0] ,v[1] ,v[2] ,v[3] ,v[4] ,v[6] ,v[12] ,v[10] ,v[15] ,H,W,Y,A,Q,e))⟫
+
+end
+
+def eo_result0_m : Formula 1 16 := eo_result0_fields_m Term.bound
+
+theorem eo_seed0_closed_l : eo_seed0_m.FreeClosed :=
+  eo_seed0_fields_m_freeClosed _ (fun _ => rfl)
+
+theorem eo_result0_closed_l : eo_result0_m.FreeClosed :=
+  eo_result0_fields_m_freeClosed _ (fun _ => rfl)
 
 def eo_kernel_m : Formula 1 0 := Formula.forallClosure 16 (.imp eo_seed0_m eo_result0_m)
 
@@ -404,7 +434,7 @@ private theorem eo_result_sat_l (hKP : M.Models KP) (ρ : Env M 16) :
       Eo_image_d (kp_pair_l hKP) (ρ.bound 0) (ρ.bound 1) (ρ.bound 3) (ρ.bound 4) (ρ.bound 6) (ρ.bound 12) (ρ.bound 15) W A e ∧
       Es_strength_d (ρ.bound 4) (ρ.bound 3) Y ∧ Sc_bound_d W ∧
       ∃ c R, Smem_d (kp_pair_l hKP) c W R ∧ Zc_model_d (kp_pair_l hKP) (ρ.bound 0) c W R := by
-  simp only [eo_result0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [eo_result0_m, eo_result0_fields_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     fseq_space_sat_l (kp_pair_l hKP) hKP.1, Definitional.Term.eval_weaken]
   apply exists_congr
   intro H
@@ -422,7 +452,7 @@ theorem eo_kernel_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
   intro p
   rw [Formula.satisfies_imp_iff]
   intro seed
-  simp only [eo_seed0_m, Formula.satisfies_conj_iff, ep_source_sat_l (ZF.modelsKP hZF),
+  simp only [eo_seed0_m, eo_seed0_fields_m, Formula.satisfies_conj_iff, ep_source_sat_l (ZF.modelsKP hZF),
     v_sigma_sat_l (ZF.modelsKP hZF), Formula.satisfies_isLimitOrdinal_iff, em_source_sat_l hZF.1, Formula.satisfies_isOrdinal_iff,
     smem_sat_l I, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff,
     Formula.satisfies_mem_iff, it_ultra_sat_l I hZF.1] at seed
@@ -459,7 +489,7 @@ theorem eo_owned_l (hKP : M.Models KP)
   let p : Fin 16 → M.Domain := fun i => [ω,κ,K,L,X,R,F,δ,c,d,N,S,j,θ,α,B].get i
   let ρ : Env M 16 := ⟨p, fun _ => ω⟩
   have seed : Formula.satisfies ρ eo_seed0_m := by
-    simp only [eo_seed0_m, Formula.satisfies_conj_iff, ep_source_sat_l hKP,
+    simp only [eo_seed0_m, eo_seed0_fields_m, Formula.satisfies_conj_iff, ep_source_sat_l hKP,
       v_sigma_sat_l hKP, Formula.satisfies_isLimitOrdinal_iff, em_source_sat_l hKP.1, Formula.satisfies_isOrdinal_iff,
       smem_sat_l (kp_pair_l hKP), rd_entry0_sat_l hKP.1, Formula.satisfies_subset_iff,
       Formula.satisfies_mem_iff, it_ultra_sat_l (kp_pair_l hKP) hKP.1]

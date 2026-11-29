@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Iteration
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 模型内部的最小 rudimentary 闭包 -/
 
@@ -10,11 +11,12 @@ variable {M : Structure.{u}}
 def Rd_closed_d (D : M.Domain) : Prop := ∀ k a b c, M.mem a D → M.mem b D → M.mem c D →
   ∀ t, Rd_fun_d k a b c t → M.mem t D
 
-def rd_closed_m {n} (C : Term n) : Formula 1 n := rd_step_m C C
-derive_free_closed rd_closed_m
+set_predicate Rd_closed_step_d / rd_closed_m (C) in M satisfies rd_closed_read_l :=
+  ⟪rd_step_sat_l(C, C)⟫
+
 theorem rd_closed_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (C : Term n) :
     Formula.satisfies ρ (rd_closed_m C) ↔ Rd_closed_d (C.eval ρ) := by
-  rw [rd_closed_m, rd_step_sat_l hKP]
+  rw [rd_closed_read_l hKP, Rd_closed_step_d]
   exact ⟨fun h k a b c ha hb hc t ht => (h t).mpr (Or.inr ⟨k, a, b, c, ha, hb, hc, ht⟩),
     fun h t => ⟨Or.inl, fun ht => ht.elim id (fun ⟨k, a, b, c, ha, hb, hc, ht⟩ => h k a b c ha hb hc t ht)⟩⟩
 
@@ -61,11 +63,8 @@ theorem rd_iter_transitive_l (hM : M.Models KPi) {U a Y : M.Domain}
 
 def Omega0_d (ω : M.Domain) : Prop := M.IsInductive ω ∧ ∀ a, M.mem a ω → KP.N0_d a
 
-def omega0_m {n} (ω : Term n) : Formula 1 n :=
-  .conj (Formula.existsMem ω (Formula.forallMem .newest .falsum))
-    (.conj (Formula.forallMem ω (Formula.existsMem ω.weaken (KP.succ0_m .newest (.bound 1))))
-      (Formula.forallMem ω (KP.n0_m .newest)))
-derive_free_closed omega0_m
+set_predicate Omega0_fields_d / omega0_m (ω) in M satisfies omega0_read_l :=
+  ⟪(∃ e ∈ ω, ∀ x ∈ e, ⊥) ∧ (∀ x ∈ ω, ∃ y ∈ ω, KP.succ0_sat_l(y, x)) ∧ (∀ x ∈ ω, KP.n0_sat_l(x))⟫
 
 theorem omega0_delta_l {n} (ω : Term n) : (omega0_m ω).IsDelta0 :=
   .conj (.existsMem _ (.forallMem _ .falsum))

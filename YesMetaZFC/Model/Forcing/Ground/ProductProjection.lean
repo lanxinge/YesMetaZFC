@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 以原载体为稠密参数域的背景泛型公式
 
@@ -133,9 +134,8 @@ structure Df_family_d (X P T E : M.Domain) : Prop where
   inside : M.mem E X
   members : ∀ D, M.mem D E ↔ M.mem D X ∧ Dense_set_d M P T P D
 
-def df_family_m {n} (X P T E : Term n) : Formula 1 n := set[n] ⟪
-  ⌜E⌝ₛ ∈ ⌜X⌝ₛ ∧ (∀ D, D ∈ ⌜E⌝ₛ ↔ D ∈ ⌜X⌝ₛ ∧ ⌜dense_set_m⌝ₚ(⌜P⌝ₛ,⌜T⌝ₛ,⌜P⌝ₛ,D))⟫
-derive_free_closed df_family_m
+set_predicate Df_family_formula_d / df_family_m (X P T E) in M satisfies df_family_formula_l :=
+  ⟪E ∈ X ∧ (∀ D, D ∈ E ↔ D ∈ X ∧ dense_set_sat_l(P, T, P, D))⟫
 
 theorem df_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X P T E : Term n) :
     Formula.satisfies ρ (df_family_m X P T E) ↔ Df_family_d (X.eval ρ) (P.eval ρ) (T.eval ρ) (E.eval ρ) := by
@@ -257,11 +257,9 @@ def Fp_filter_project_d (C T H K : M.Domain) : Prop := ∀ q, M.mem q K ↔
   M.mem q C ∧ ∃ p, M.mem p H ∧ Entry_d M p q T
 
 /-- 投影由条件域内的有界分离确定；此矩阵可直接沿反坍塌反射。 -/
-def fp_filter_project_m {n} (C T H K : Term n) : Formula 1 n :=
-  .conj (Formula.subset K C) (Formula.forallMem C
-    (.iff (.mem .newest K.weaken) (Formula.existsMem H.weaken
-      (rd_entry0_m .newest (.bound 1) T.weaken.weaken))))
-derive_free_closed fp_filter_project_m
+set_predicate Fp_filter_project_check_d / fp_filter_project_m (C T H K) in M satisfies fp_filter_project_read_l :=
+  ⟪K ⊆ C ∧ (∀ q ∈ C, q ∈ K ↔ (∃ p ∈ H, rd_entry0_sat_l(p, q, T)))⟫
+
 
 theorem fp_filter_project_delta_l {n} (C T H K : Term n) : (fp_filter_project_m C T H K).IsDelta0 :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (.existsMem _ (rd_entry0_delta_l ..))))
@@ -269,9 +267,7 @@ theorem fp_filter_project_delta_l {n} (C T H K : Term n) : (fp_filter_project_m 
 theorem fp_filter_project_sat_l (hE : Extensional M) {n} (ρ : Env M n) (C T H K : Term n) :
     Formula.satisfies ρ (fp_filter_project_m C T H K) ↔
       Fp_filter_project_d (C.eval ρ) (T.eval ρ) (H.eval ρ) (K.eval ρ) := by
-  simp only [fp_filter_project_m,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff,rd_entry0_sat_l hE,Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [fp_filter_project_read_l (M := M), Fp_filter_project_check_d]
   constructor
   · rintro ⟨sub,rule⟩ q
     exact ⟨fun hq => ⟨sub q hq,(rule q (sub q hq)).mp hq⟩,

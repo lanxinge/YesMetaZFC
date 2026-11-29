@@ -2,180 +2,153 @@
 
 [中文](README.md) | [English](README.en.md)
 
-**Toward a general-purpose platform for set theory research in Lean 4.**
+**A general-purpose formalization platform for set theory and metamathematics in Lean 4.**
 
-YesMetaZFC develops formalized first-order logic, set theory, and metamathematics.
-Its long-term goal is a shared foundation for set theory research: reusable object-language
-syntax, formal derivations, model semantics, and proof automation on which further results
-and constructions can build. The project uses the Lean / Std libraries supplied with its
-toolchain and declares no external Lake package dependencies.
+YesMetaZFC develops formalized first-order logic, axiomatic set theory, and metamathematics in Lean 4. It provides reusable infrastructure across **object-language syntax, formal proof systems, model-theoretic semantics, and proof automation**, relying solely on the `Lean` and `Std` libraries bundled with the toolchain (with zero external Lake dependencies).
 
-## Current results
+> **General semantic convention**: Unless stated otherwise, model-theoretic theorems in this repository hold for **arbitrary** first-order membership structures satisfying the relevant axioms—models are not assumed to be externally well-founded in Lean's metatheory, nor is their internal $\omega$ assumed to be externally standard. Notions such as ordinals, finiteness, countability, well-orders, and power sets are interpreted internally within the model.
 
-The project includes concrete metamathematical results for ZFC in the pure membership
-language, with equality and logical symbols. ZFC is represented by `PureModel.theory`,
-and provability uses the project's ordinary `Derives` relation.
+---
 
-| Result | Source entry point | Assumptions and scope |
+## Highlights & Current Results
+
+For a complete index of formalized theorems, entry points, and exact hypotheses, see [TROPHIES.md](markdown/TROPHIES.md).
+
+### 1. Metamathematics and Consistency of ZFC
+
+The following results are formalized for ZFC in the **pure membership language** (containing only $\in$, $=$, and first-order logical symbols), represented by `PureModel.theory` with provability given by the standard Hilbert derivation kernel `Derives`:
+
+| Result | Source Entry Point | Assumptions and Scope |
 | --- | --- | --- |
-| Native small-graph model and consistency | [SmallGraph/ZFC](YesMetaZFC/Model/SmallGraph/ZFC.lean): `sg_models_zfc`, `zfc_consistent` | Constructs a model of the original ZFC axioms from well-founded pointed graphs modulo bisimulation and proves consistency in Lean's metatheory, without a model-existence or consistency assumption. |
-| Standard Boolean-valued ZFC model | [Boolean/ZFC](YesMetaZFC/Model/Boolean/ZFC.lean): `bv_models_zfc`, `zfc_consistent` | Constructs the full universe of small graph names for every complete Boolean algebra, verifies the original axioms and all finite-parameter schemas, and instantiates Boolean soundness to prove consistency. The construction currently uses metatheoretic choice. |
-| Rosser independence | [PureRosserComplete](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureRosserComplete.lean): `PureRosser.independent` | Assuming ZFC is consistent, a specific pure sentence and its negation are both unprovable. |
-| Derivability conditions D1–D3 | [PureProvability](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureProvability.lean): `necessitation_m`, `distribution_m`, `introspection_m` | For arbitrary pure sentences; no consistency or standard-model assumption. |
-| Löb's theorem | [PureLoeb](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureLoeb.lean): `PureProvability.loeb_axiom_m`, `loeb_m` | Includes the internal formula and the rule, using an established fixed-point construction. |
-| Gödel's second incompleteness theorem | [PureSecondIncompleteness](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureSecondIncompleteness.lean): `PureProvability.second_incompleteness_m` | Assuming ZFC is consistent, it cannot prove the consistency sentence associated with the represented provability predicate. |
-| Fixed points with finite parameters | [PureFixedPoint](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureFixedPoint.lean): `fixed_point_m` | Uses the complete AST code of the resulting pure formula itself. |
-| Tarski undefinability | [PureTarski](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarski.lean): `undefinable_syntax_m`, `undefinable_parameters_m` | The syntactic version assumes consistency. The semantic version covers every ZFC model and finite parameter assignment, for all pure open formulas in the same parameter context. |
+| **Native small-graph model and ZFC consistency** | [SmallGraph/ZFC](YesMetaZFC/Model/SmallGraph/ZFC.lean): `sg_models_zfc`, `zfc_consistent` | Explicitly constructs a model of all ZFC axioms and schemas from well-founded pointed small graphs modulo bisimulation, proving the consistency of `PureModel.theory` in Lean's metatheory without assuming model existence or consistency. |
+| **Boolean-valued ZFC models** | [Boolean/ZFC](YesMetaZFC/Model/Boolean/ZFC.lean): `bv_models_zfc`, `zfc_consistent` | Constructs the universe of small graph names over any complete Boolean algebra, verifies all ZFC axioms and finite-parameter schemas, and derives ZFC consistency via Boolean soundness. |
+| **Rosser's incompleteness theorem** | [PureRosserComplete](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureRosserComplete.lean): `PureRosser.independent` | Assuming ZFC is consistent, constructs an explicit pure sentence $R$ such that neither $R$ nor $\neg R$ is provable in ZFC. |
+| **Hilbert–Bernays–Löb derivability conditions D1–D3** | [PureProvability](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureProvability.lean): `necessitation_m`, `distribution_m`, `introspection_m` | Proved for arbitrary pure sentences without consistency or standard-model assumptions. |
+| **Löb's theorem** | [PureLoeb](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureLoeb.lean): `PureProvability.loeb_axiom_m`, `loeb_m` | Formalizes both the internal Löb axiom $\mathrm{ZFC} \vdash \Box(\Box\varphi \to \varphi) \to \Box\varphi$ and the metatheoretic Löb inference rule via explicit diagonalization. |
+| **Gödel's second incompleteness theorem** | [PureSecondIncompleteness](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureSecondIncompleteness.lean): `PureProvability.second_incompleteness_m` | Assuming ZFC is consistent, it cannot prove the consistency sentence $\mathrm{Con}_{\mathrm{ZFC}}$ associated with its represented provability predicate. |
+| **Diagonal lemma (fixed points with parameters)** | [PureFixedPoint](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureFixedPoint.lean): `fixed_point_m` | Supports arbitrary finite free parameters, using the complete AST code of the resulting pure formula itself. |
+| **Tarski's undefinability of truth** | [PureTarski](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarski.lean): `undefinable_syntax_m`, `undefinable_parameters_m` | The syntactic version assumes ZFC consistency. The semantic version covers every ZFC model and finite parameter assignment, ruling out any truth predicate valid for all pure open formulas in the same parameter context. |
 
-The provability predicate retains the source quotation and proof checker through the
-pure-language translation. The fixed-point and Tarski results also provide a separate
-encoding of the final pure formulas themselves. Precise statements and encoding conventions
-are recorded in [TROPHIES.md](markdown/TROPHIES.md) and [NAT_DECODING.md](markdown/NAT_DECODING.md).
+---
 
-## Inner models and admissible recursion
+### 2. Forcing, Independence of CH, and Iterated Forcing
 
-The [inner-model guide](YesMetaZFC/SetTheory/InnerModel/README.md) records the current
-interfaces, exact hypotheses, and remaining work.
+See the [Forcing Guide](YesMetaZFC/Model/Forcing/README.md), [Module Index & Reading Order](YesMetaZFC/Model/Forcing/INDEX.md), and [Iterated Forcing Reference](YesMetaZFC/Model/Forcing/ITERATION.md) for details.
 
-| Area | Implemented result |
+- **Internal names and generic extensions**: Over any ground model of $\mathrm{ZF}$ / $\mathrm{ZFC}$ (including externally ill-founded models), the library defines internal names and conditioned bisimulation, constructs the generic quotient model in the same type universe, and proves the full first-order forcing truth theorem (`forcing_truth_l`) together with the preservation of all $\mathrm{ZF}$ and $\mathrm{ZFC}$ axioms and schemas (`preserves_zf_l`, `preserves_zfc_l`).
+- **Independence of the Continuum Hypothesis (CH)**:
+  - **Models of $\mathrm{ZFC} + \neg\mathrm{CH}$**: Parameterized Cohen forcing $\mathrm{Add}(\omega, \kappa)$ adds an internally injective family of $\kappa$ new reals while preserving all ground-model infinite cardinals via the countable chain condition (CCC). Instantiating $\kappa = \omega_2$ yields models of $\mathrm{ZFC} + \neg\mathrm{CH}$ (`not_ch_extension_l`, `not_ch_model_l`).
+  - **Models of $\mathrm{ZFC} + \mathrm{CH}$**: Countably closed collapse forcing via countable partial functions collapses the continuum to $\omega_1$ without adding new reals, yielding models of $\mathrm{ZFC} + \mathrm{CH}$ (`ch_extension_l`, `ch_model_l`).
+  - **Unprovability in the derivation kernel**: Combining a countable elementary submodel of the small-graph ZFC model with both generic extensions proves unconditionally in the first-order `Derives` kernel that **neither $\mathrm{CH}$ nor $\neg\mathrm{CH}$ is provable from ZFC** ([Forcing/CHIndependence](YesMetaZFC/Model/Forcing/Applications/Continuum/Independence.lean): `ch_independent_l`, `ch_consistency_l`).
+- **Two-step and transfinite iterated forcing**:
+  - Formalizes two-step generic factorization, name translation, double valuation, and the flattening isomorphism between single two-step extensions and iterated extensions (`two_step_iso_l`).
+  - Constructs **finite-support** and **countable-support** iterated forcing systems of arbitrary internal ordinal length by transfinite recursion in $\mathrm{ZF}$ (`row_iteration_l`).
+  - **Preservation theorems**: Proves preservation of CCC under finite-support iterations (`row_iteration_ccc_exists_l`); establishes full internal elementary lifts $N[G] \prec H(\chi)[G]$, two-step master condition decomposition, and limit master-prefix fusion to prove **preservation of properness** (`row_iteration_proper_l`) and **countable closure** (`row_iteration_closed_l`) under countable-support iterations, automatically yielding preservation of $\omega_1$, countability reflection, countable covering of ground sets, and $\omega$-cofinality.
+
+---
+
+### 3. Inner Models, Admissible Recursion, and HOD
+
+See the [Inner Model Guide](YesMetaZFC/SetTheory/InnerModel/README.md) for exact interfaces and remaining tasks.
+
+| Area | Implemented Results |
 | --- | --- |
-| Jensen J and L | Rudimentary closure and the J hierarchy in KPi; the resulting L model satisfies ZFC + GCH over any ZF background. |
-| Set computation and local order | A C-style set DSL, Δ₀ decisions, and Σ₁ witness verification; Δ₁ definitions correspond to total J-search programs over KPi + V=L. The Jensen order has one local Σ₁ definition in every nonempty J level, with its full initial segments in that level. |
-| OD and HOD | Internal canonical codes, Σ₂ membership definitions, and least representatives. Over ZF, HOD[A] is a ZFC model and HOD(A) is a ZF model. |
-| Weakly homogeneous forcing | For an OD presentation, HOD of the extension is contained in the image of ground-model HOD. The fixed-parameter version and a Cohen instance are implemented. |
+| **Jensen's $J$ hierarchy and $L$** | Constructs rudimentary closure, the $J_\alpha$ hierarchy, and the constructible universe $L \models \mathrm{KP} + V=L$ over $\mathrm{KPi}$ ($\mathrm{KP}$ + full formula membership induction); proves $L \models \mathrm{ZFC} + \mathrm{GCH}$ over any $\mathrm{ZF}$ background (`l_model_gch_l`). |
+| **Uniform local $\Sigma_1$ well-order & condensation** | Defines a single parameter-free $\Sigma_1$ / $\Delta_1$ formula that well-orders every nonempty $J_\alpha$ level as an initial segment of the global Jensen order without assuming level admissibility (`jh_order_model_l`); proves $\Sigma_1$ condensation onto unique $J_\beta$ levels with cardinality bounds (`jc_bounded_condensation_l`). |
+| **Set computation and C-style DSL** | Provides the `setfn!` macro for writing set programs, two-way compilation between $\Delta_0$ decisions / $\Sigma_1$ verifiers and rudimentary programs, and equivalence between $\Delta_1$ definability and total $J$-search programs over $\mathrm{KPi} + V=L$ (`cd_equiv_l`). |
+| **Relative constructibility and $L(\mathbb{R})$** | Constructs the relative Jensen hierarchy starting from $\mathrm{TC}(\{\mathbb{R}\})$ over $\mathrm{ZF}$, proving that the canonical inner model $L(\mathbb{R})$ satisfies full $\mathrm{ZF}$ and contains all ordinals and reals (`lr_model_zf_l`). |
+| **$\mathrm{OD}$, $\mathrm{HOD}$, and parameterized variants** | Formalizes internal $V_\alpha$ satisfaction, canonical ordinal coding, $\Sigma_2$ membership definitions, and the global $\mathrm{OD}$ well-order in $\mathrm{ZF}$; proves $\mathrm{HOD}[A] \models \mathrm{ZFC}$ (with $A$ as a fixed set parameter) and $\mathrm{HOD}(A) \models \mathrm{ZF}$ (allowing internally finite sequences from $A$). |
+| **Weakly homogeneous forcing and $\mathrm{HOD}$** | Proves over $\mathrm{ZF}$ that for any weakly homogeneous forcing presentation in $\mathrm{OD}$ (or $\mathrm{OD}[A]$), the $\mathrm{HOD}$ of the generic extension is contained in the embedded ground-model $\mathrm{HOD}$ ($\mathrm{HOD}^{M[G]} \subseteq e[\mathrm{HOD}^M]$, `whom_hod_comparison_l`), with a concrete instantiation for Cohen forcing. |
 
-These constructions allow externally ill-founded models and nonstandard internal ω.
-KPi is the repository's KP augmented with full formula membership induction; it is not
-silently identified with KP. Square brackets allow the whole set A as a fixed parameter;
-round brackets additionally allow internally finite sequences from A. Relativized L[A]
-and stronger complexity results for OD code and order graphs remain to be formalized.
+---
 
-## Descriptive set theory foundations
+### 4. Large Cardinals and Determinacy in $L(\mathbb{R})$
 
-[Descriptive](YesMetaZFC/SetTheory/Descriptive.lean) constructs Baire and Cantor spaces
-and their internal topologies in arbitrary ZF models. It includes nonstandard finite
-prefixes, infinite extensions, actual countable clopen bases, Hausdorff separation,
-and the absence of isolated points. Cantor is a closed nowhere dense subspace of Baire,
-with a bijection to the internal power set of ω. A prefix ultrametric with canonical
-rational codes is constructed, and both spaces are internally complete. Cantor is
-compact; an explicit Baire open cover has no internal finite subcover. Internal prefix
-trees and their bodies are implemented: bodies are closed, and every closed set has a
-unique canonical prefix tree representation, using only KP. In internal Baire space this
-canonical tree has no dead ends. [Borel codes](YesMetaZFC/SetTheory/Descriptive/Borel/Universe.lean)
-are internally well-founded labelled prefix trees with unique evaluations and denotations.
-Basic cylinders, complements, internal countable unions, open sets, and closed tree bodies
-have actual codes. Grafting has a unique output and an object formula; codes also restrict
-to internal subspaces. The constructions use at most ZF, with no additional choice axiom;
-countable union takes an internal family of codes. The [analytic layer](YesMetaZFC/SetTheory/Descriptive/Topology/Analytic.lean)
-uses internal Baire projections of Borel relations, with unique denotations, coded countable
-unions, countable intersections of coanalytic complements, and closed tree projections.
-Closed-set and closed-tree projection normal forms are proved by closed evaluation
-certificates and witness pairing. The direct criterion quantifies over an internal real
-and all internal prefix lengths, and also has a relative subspace version.
-The [projective layer](YesMetaZFC/SetTheory/Descriptive/Topology/Projective.lean) constructs Σ¹ₙ, Π¹ₙ,
-and Δ¹ₙ along the model's own ω, including nonstandard levels. Base and first-level identities,
-successor projection equations, complement duality, monotonicity, and Δ¹₁ = Borel are proved.
-Individual projective codes and the entire hierarchy have unique internal interpretations;
-Cantor pointclasses are obtained by subspace traces. Code operations now include complements,
-alternating quantifiers, merging adjacent quantifiers of the same polarity, raising levels,
-continuous preimages, and binary unions/intersections in ZF. Coded countable unions/intersections
-preserve each Σ, Π, and Δ level under countable choice for internal reals; the finer interface
-only needs choice on the given index set. Standard numeral levels agree with finite alternating
-real quantifiers over Borel matrices, with subspace-relative interfaces.
-Borel separation for disjoint analytic sets, Suslin's theorem, universal sets, and strictness
-of the positive internal projective levels are implemented over ZF. [Borel ranks](YesMetaZFC/SetTheory/Descriptive/Topology/BorelRank.lean)
-distinguish code-tree rank from the standard rank of a coded set; complementation preserves
-the latter, and restriction to an internal subspace does not increase it.
-The [perfect-set theorem](YesMetaZFC/SetTheory/Descriptive/Topology/Analytic.lean) covers internal analytic
-and coded Borel sets in ZF, without countable choice or regularity of ω₁. These results allow
-nonstandard internal ω and externally ill-founded models. Uncoded set-based Borel classes
-are not identified with the coded classes in ZF. Uniformization and determinacy remain
-unimplemented.
+Main entry point: [`wd_lr_ad_l`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)
 
-## Explore the infrastructure
+> **Theorem**: Every model of $\mathrm{ZFC}$ with an internal proper class of Woodin cardinals satisfies the Axiom of Determinacy ($\mathrm{AD}$) in its canonical inner model $L(\mathbb{R})$.
 
-The independent arithmetic library provides Q, PA, and Z₂ axiom schemas and derivations,
-internal finite coding, and representation and provable totality for each externally given
-primitive-recursive program. Import `YesMetaZFC.Logic.Arithmetic` or
-`YesMetaZFC.Model.Arithmetic`; see the [arithmetic interfaces and scope](markdown/ARITHMETIC_STATUS.md).
-Model pairing and projections use relations: classical proofs in `Prop` are allowed,
-but choice is not used to construct model data in `Type`.
+The proof follows Neeman's iteration-tree and auxiliary-game architecture, with all objects (extenders, ultrapowers, iteration trees, formula codes, games, and strategies) constructed internally within the background model:
+1. **Extenders and internal ultrapowers**: Derives unboundedly many measurable cardinals below a Woodin cardinal, finite-support short extender systems, internal Łoś's theorem, and well-foundedness of direct limits under $\mathrm{ZF} + \mathrm{DC}$.
+2. **Iteration trees and copying return**: Formalizes cross-model two-step copying, full $P_n$ predecessor histories, the elementary return theorem for countable nice $\omega$-trees back to the original rank level (Neeman Theorem 2.3), and $\omega_1$-weak iterability (Corollary 2.4).
+3. **Elastic types, auxiliary closed games, and twin-tree determinacy**: Codes $V_\nu$ satisfaction inside $V_{\nu+1}$, proves one-step stretching for elastic types (Neeman 3.22–3.23), constructs the three-stage auxiliary closed game, and applies Gale–Stewart closed determinacy to obtain twin-tree determinacy and winning strategy ranks over $\mathrm{Col}(\omega, \delta)$.
+4. **Real absorption and height-lifting contradiction**: Absorbs reals and dense tasks along iteration branches, uses a spare Woodin cardinal to absorb well-order codes and lift realization height, and transports the least bad payoff together with the canonical strategy real down to a common lower Jensen level to reach a contradiction.
 
-Repository guides other than README files are collected in [markdown/](markdown).
+See the [Large Cardinal Module Guide](YesMetaZFC/SetTheory/LargeCardinal/README.md) and the [Proof Outline (LR_AD.md)](markdown/LR_AD.md).
 
-The existing development connects typed syntax and substitution, formal proof systems,
-set-theoretic definitions, model interpretations, internal proof coding, and automation.
-These interfaces support the current results and the broader research-platform goal.
+---
 
-| Interest | Start here |
+### 5. Descriptive Set Theory and Arithmetic
+
+#### Descriptive Set Theory ([YesMetaZFC/SetTheory/Descriptive.lean](YesMetaZFC/SetTheory/Descriptive.lean))
+Except for closed-game determinacy (which uses $\mathrm{ZFC}$), the descriptive set theory library is developed internally within arbitrary models of **pure $\mathrm{ZF}$** (without assuming $\mathrm{AC}_\omega$ or the regularity of $\omega_1$):
+- **Baire and Cantor spaces**: Internal topologies on $\omega^\omega$ and $2^\omega$, countable clopen bases, prefix ultrametrics, internal completeness, Hausdorff separation, absence of isolated points, compactness of Cantor space, and equivalence between closed sets and bodies of canonical pruned prefix trees (requiring only $\mathrm{KP}$).
+- **Borel codes and Borel rank** ([Borel/Universe](YesMetaZFC/SetTheory/Descriptive/Borel/Universe.lean), [Topology/BorelRank](YesMetaZFC/SetTheory/Descriptive/Topology/BorelRank.lean)): Internally well-founded labelled prefix trees with unique evaluation, basic cylinders, complements, coded countable unions, and subspace restrictions; distinguishes code-tree rank from the canonical countable Borel rank of a coded set.
+- **Analytic sets ($\Sigma^1_1$), Suslin's theorem, and the Perfect Set Theorem** ([Topology/Analytic](YesMetaZFC/SetTheory/Descriptive/Topology/Analytic.lean)): Baire projections of Borel relations, closed-set and closed-tree projection normal forms, Borel separation for disjoint analytic sets, **Suslin's theorem** ($\Delta^1_1 = \mathrm{Borel}$, including relative analytic subspaces), and the **Perfect Set Theorem** in $\mathrm{ZF}$ (every internal analytic or coded Borel set is either internally countable or contains a nonempty closed set without isolated points).
+- **Projective hierarchy ($\Sigma^1_n, \Pi^1_n, \Delta^1_n$)** ([Topology/Projective](YesMetaZFC/SetTheory/Descriptive/Topology/Projective.lean)): Constructed along the model's own $\omega$ (including nonstandard levels), with code operations for complements, quantifier merging, level raising, continuous preimages, universal sets, and diagonal proofs of strict hierarchy growth in $\mathrm{ZF}$.
+- **Infinite games** ([Game/ClosedDeterminacy](YesMetaZFC/SetTheory/Descriptive/Game/ClosedDeterminacy.lean)): Gale–Stewart determinacy for closed games over arbitrary set alphabets in $\mathrm{ZFC}$.
+
+#### Arithmetic Library & Lightweight Tactics
+- **Arithmetic sublibrary**: Axiom schemas, derivations, internal finite sequence coding, and representation / provable totality of primitive-recursive programs for Robinson arithmetic $\mathrm{Q}$, Peano arithmetic $\mathrm{PA}$, and second-order arithmetic $\mathrm{Z}_2$. Entry points: `YesMetaZFC.Logic.Arithmetic` and `YesMetaZFC.Model.Arithmetic`; see [ARITHMETIC_STATUS.md](markdown/ARITHMETIC_STATUS.md).
+- **Lightweight derivation tactics**: Entry point `YesMetaZFC.Tactic`, providing propositional Hilbert derivation (`derive_prop`), free-variable closure checking, theory inclusion, and finite axiom-basis assembly (the standalone proof-search engine was split into a separate archive; see [PROVER_SPLIT.md](markdown/PROVER_SPLIT.md)).
+
+---
+
+## Documentation & Architecture Guide
+
+In addition to module-level `README.md` files, architecture and engineering guides are maintained in [`markdown/`](markdown/):
+
+| Topic / Task | Start Here |
 | --- | --- |
-| Mathematical results and exact hypotheses | [TROPHIES.md](markdown/TROPHIES.md) |
-| J/L, OD/HOD, set computation, and forcing comparison | [Inner-model progress and interfaces](YesMetaZFC/SetTheory/InnerModel/README.md) |
-| Reusable proof interfaces and lightweight derivation tactics | [ENGINEERING.md](markdown/ENGINEERING.md) |
-| Natural-number proof certificates, quotation, and complete AST coding | [NAT_DECODING.md](markdown/NAT_DECODING.md) |
-| Definitions, internal recursion, and staged extensions | [ELIMINATION.md](markdown/ELIMINATION.md) |
-| Object-theory assumptions, model correspondence, and build scope | [UNIFIED_VERIFICATION.md](markdown/UNIFIED_VERIFICATION.md) |
-| Source recovery and toolchain setup | [RESTORE.md](markdown/RESTORE.md) |
-| Development conventions | [AGENTS.md](markdown/AGENTS.md), [ProofNaming.md](markdown/ProofNaming.md) |
+| Complete table of formalized theorems, entry points, and exact hypotheses | [TROPHIES.md](markdown/TROPHIES.md) |
+| General model theory, small-graph & Boolean-valued models, internal satisfaction | [YesMetaZFC/Model/README.md](YesMetaZFC/Model/README.md) |
+| Forcing, CH independence, proper forcing, and transfinite support iterations | [Forcing/README.md](YesMetaZFC/Model/Forcing/README.md) · [INDEX.md](YesMetaZFC/Model/Forcing/INDEX.md) · [ITERATION.md](YesMetaZFC/Model/Forcing/ITERATION.md) |
+| Jensen's $J/L$, set computation DSL, $\mathrm{OD}/\mathrm{HOD}$, and forcing comparisons | [InnerModel/README.md](YesMetaZFC/SetTheory/InnerModel/README.md) |
+| Woodin cardinals, iteration trees, auxiliary games, and $L(\mathbb{R}) \models \mathrm{AD}$ | [LargeCardinal/README.md](YesMetaZFC/SetTheory/LargeCardinal/README.md) · [LR_AD.md](markdown/LR_AD.md) |
+| Natural-number proof certificates, AST self-quotation, and proof checkers | [NAT_DECODING.md](markdown/NAT_DECODING.md) |
+| Definitional elimination, internal recursion, staged extensions, and axiom audit | [ELIMINATION.md](markdown/ELIMINATION.md) · [UNIFIED_VERIFICATION.md](markdown/UNIFIED_VERIFICATION.md) |
+| Reusable proof interfaces, performance diagnostics, and coding conventions | [ENGINEERING.md](markdown/ENGINEERING.md) · [AGENTS.md](markdown/AGENTS.md) · [ProofNaming.md](markdown/ProofNaming.md) |
 
-The detailed guides are currently mainly in Chinese; the source links above identify
-the relevant declarations directly. The platform remains under active development.
+*(Note: Most in-depth technical guides in `markdown/` are currently written in Chinese, with direct links to the corresponding Lean declarations.)*
 
-## Build
+---
 
-The pinned toolchain is **Lean 4.33.1**; see [lean-toolchain](lean-toolchain).
-With Git and Lean's toolchain manager installed:
+## Build & Prebuilt Caches
+
+The project is pinned to **Lean 4.33.1** (see [lean-toolchain](lean-toolchain)).
+
+### 1. Download Prebuilt Caches (Recommended)
+
+CI builds and publishes per-commit caches for Linux (x86-64 / ARM64), Windows (x86-64), and macOS (Intel / Apple Silicon). With the Lean toolchain and Python 3.11+ installed, run from the repository root:
 
 ```bash
-git clone https://github.com/lanxinge/YesMetaZFC.git
-cd YesMetaZFC
+# Fetch olean caches for interactive editing and proof development
+python scripts/lean_cache.py get
+
+# Include native object files and static/shared libraries:
+python scripts/lean_cache.py get --kind full
+```
+
+See [CACHE.md](markdown/CACHE.md) for platform details and offline restoration, and [RESTORE.md](markdown/RESTORE.md) for environment setup.
+
+### 2. Local Build & Full-Source Verification
+
+```bash
+# Build default targets (warnings are treated as errors)
 lake --wfail build
-```
 
-For the full source check, including independent modules outside the default import graph,
-use Python 3.11 or later:
-
-```bash
+# Check all independent modules across the repository (requires Python 3.11+)
 python scripts/lean_cache.py build
+# Or via the shell wrapper:
+bash scripts/check-all.sh
 ```
 
-Warnings cause these builds to fail. Mathematical assumptions and verification scope
-are documented in [UNIFIED_VERIFICATION.md](markdown/UNIFIED_VERIFICATION.md).
+To also compile and verify native targets and libraries, append `--native` (`python scripts/lean_cache.py build --native` or `bash scripts/check-all.sh --native`).
 
-## Prebuilt caches
+---
 
-After installing the toolchain, run `python scripts/lean_cache.py get` from a checkout of
-the desired commit. Use `python scripts/lean_cache.py get --kind full` to include native
-object files and static and shared libraries.
+## Get Involved & License
 
-CI builds separate Linux x86-64/ARM64, Windows x86-64, and macOS Intel/Apple Silicon caches.
-Successful main-branch builds publish a complete set in a release named `cache-<commit>`.
-The downloader checks the source fingerprint, exact Lean version, platform, and SHA-256,
-then verifies that all corresponding targets are ready without rebuilding.
-Python 3.11+ is required; no third-party Python packages are needed.
-See [CACHE.md](markdown/CACHE.md) for supported environments and offline restoration.
+Contributions—such as English documentation, focused entry-point guides, reusable model and coding interfaces, and improvements to proof automation or checking performance—are welcome via [GitHub Issues](https://github.com/lanxinge/YesMetaZFC/issues).
 
-## Get involved
-
-Contributions can help make the existing infrastructure easier to use for further research:
-English documentation, focused entry-point guides, reusable model and coding interfaces,
-and improvements to proof automation and checking performance.
-
-For a concrete question or proposed contribution, identify the relevant declaration or
-module in a [GitHub issue](https://github.com/lanxinge/YesMetaZFC/issues).
-
-## License
-
-Original project code and accompanying documentation are licensed under the
-[Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution.
-Separately identified third-party material retains its original license.
-
-Lightweight derivation tactics are available through `YesMetaZFC.Tactic`. The general proof-search engine has been archived outside this project; see the [split record](markdown/PROVER_SPLIT.md) for the source archive and module migration.
-
-## Determinacy in L(ℝ)
-
-[`wd_lr_ad_l`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) proves that
-every model of ZFC with a proper class of Woodin cardinals satisfies AD in its canonical L(ℝ).
-See the [module guide](YesMetaZFC/SetTheory/LargeCardinal/README.md) and
-[proof outline](markdown/LR_AD.md). The weaker hypothesis of ω Woodin cardinals with
-a measurable above them remains a separate unfinished extension.
+Original project code and accompanying documentation are licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for attribution. Separately identified third-party material retains its original license.

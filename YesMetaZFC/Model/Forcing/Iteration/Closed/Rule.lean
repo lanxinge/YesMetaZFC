@@ -35,7 +35,8 @@ theorem row_iteration_cl_next_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω
   obtain ⟨F', G', hF, hG, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
   have hα := hi.1.conditions.1.mem hβ.predecessor_mem
   rcases ha with ⟨hSucc, ha⟩ | hl
-  · obtain ⟨α', B', R', hβ', hB', hR', A, T, t, w, hNext, hT, hw, hc⟩ :=
+  · rw [row_rule_env_cons_l ρ β F' G' b] at ha
+    obtain ⟨α', B', R', hβ', hB', hR', A, T, t, w, hNext, hT, hw, hc⟩ :=
       hCl β F' G' b D V hi.1 hSucc ha
     have he := Structure.SuccessorOf.predecessor_eq hZFC.1 hα hβ hβ'
     subst α'

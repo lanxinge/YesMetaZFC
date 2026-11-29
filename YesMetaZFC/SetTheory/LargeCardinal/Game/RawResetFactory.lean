@@ -128,7 +128,7 @@ theorem Tg_raw_request_d.reset_factory_l
       (fun _ : Fin 1 => L)).mp saved.limit)
   have above : Rd_entry_d χ L.val R := limitL.1.transitive (ι.bound 24).val (eχ ▸ high)
     ⟨χ,request.ordinal.1 0⟩ below
-  have body := ((Formula.satisfies_conj_iff ..).mp round).2
+  have body := ((tg_round0_sat_l ρ).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at body
   have growth : Nn.mem (ι.bound 24).val (ρ.bound 15).val := eχ ▸ body.1
   have language := body.2.2.2.2.2.2.1

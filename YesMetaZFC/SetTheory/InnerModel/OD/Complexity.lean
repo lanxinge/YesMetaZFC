@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Definition
 import YesMetaZFC.SetTheory.CumulativeCertificate
 import YesMetaZFC.Model.SetTheory.LevyReflection.Bounded
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # OD 的实际 Σ₂ 证书
 
@@ -13,25 +14,14 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-def Od_rank_d (X q x : M.Domain) : Prop := M.IsOrdinal q ∧ M.mem q X ∧ M.mem x X ∧
-  ∀ y, M.mem y X → (Lr_truth_d (od_eval_s kpair_convention_l) X q y ↔ y = x)
-
-def od_rank_m {d} (X q x : Term d) : Formula 1 d :=
-  .conj (KP.ord0_m q) (.conj (.mem q X) (.conj (.mem x X) (Formula.forallMem X
-    (.iff (lr_truth_m (od_eval_s kpair_convention_l) X.weaken q.weaken .newest)
-      (Formula.extensionalEq .newest x.weaken)))))
-derive_free_closed od_rank_m
+variable (hKP : M.Models KP) in
+set_predicate Od_rank_d / od_rank_m (X q x) in M using hKP, hKP.1 :=
+  ⟪KP.ord0_sat_l(q) ∧ q ∈ X ∧ x ∈ X ∧ (∀ y ∈ X,
+    lr_truth_sat_l[(od_eval_s kpair_convention_l)] (X, q, y) ↔ Formula.satisfies_extensionalEq_iff_eq(y, x))⟫
 
 theorem od_rank_delta_l {d} (X q x : Term d) : (od_rank_m X q x).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (.mem _ _) (.conj (.mem _ _)
     (.forallMem _ (.iff (lr_truth_delta_l ..) (.atom _ _ _)))))
-
-theorem od_rank_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X q x : Term d) :
-    Formula.satisfies ρ (od_rank_m X q x) ↔ Od_rank_d (X.eval ρ) (q.eval ρ) (x.eval ρ) := by
-  simp only [od_rank_m, Od_rank_d, Formula.satisfies_conj_iff, KP.ord0_sat_l hKP,
-    Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
-    lr_truth_sat_l, Formula.satisfies_extensionalEq_iff_eq hKP.1, Definitional.Term.eval_weaken]
-  rfl
 
 theorem od_rank_sound_l (hZF : M.Models ZF) {a X q x : M.Domain}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) a X) (h : Od_rank_d X q x) : Od_d x := by
@@ -65,11 +55,9 @@ theorem od_rank_complete_l (hZF : M.Models ZF) {x : M.Domain} (h : Od_d x) :
     ((od_eval_sat_l I hZF.1 _ _ _).trans
       ⟨fun hy => od_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩)
 
-def od_sigma_m {d} (x : Term d) : Formula 1 d :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.forallE
-    (.conj (vc_matrix_m (.bound 5) (.bound 3) (.bound 2) (.bound 1) .newest)
-      (od_rank_m (.bound 3) (.bound 4) x.weaken.weaken.weaken.weaken.weaken.weaken)))))))
-derive_free_closed od_sigma_m
+variable (hKP : M.Models KP) in
+set_predicate Od_sigma_fields_d / od_sigma_m (x) in M using hKP, hKP.1 satisfies od_sigma_read_l :=
+  ⟪∃ a q X B F, ∀ t, vc_matrix_sat_l(a, X, B, F, t) ∧ Od_rank_d(X, q, x)⟫
 
 theorem od_sigma_complexity_l {d} (x : Term d) : (od_sigma_m x).IsSigma2 :=
   .existsE (.existsE (.existsE (.existsE (.existsE (.lift (.forallE (.lift

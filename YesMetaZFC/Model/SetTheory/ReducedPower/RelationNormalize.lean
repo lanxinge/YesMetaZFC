@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.Filter.Source
 import YesMetaZFC.Model.SetTheory.Relations.FunctionCapture
 import YesMetaZFC.Model.SetTheory.Source.Theory
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 源内部代表赋值上的 Łoś 原公式
 
@@ -18,38 +19,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Pe_holds_d (b D X R E F n r U a : M.Domain) : Prop := ∃ A, M.mem A U ∧
-  ∀ p, M.mem p A → Pe_sat_d I b D X R E F n r a p
+set_predicate Pe_holds_d / pe_holds_m (b D X R E F n r U a) in M using I :=
+  ⟪∃ A ∈ U, ∀ p ∈ A, pe_sat_sat_l(b, D, X, R, E, F, n, r, a, p)⟫
 
-def pe_holds_m {d} (b D X R E F n r U a : Term d) : Formula 1 d := Formula.existsMem U
-  (Formula.forallMem .newest (pe_sat_m (𝒞 := 𝒞) b.weaken.weaken D.weaken.weaken X.weaken.weaken
-    R.weaken.weaken E.weaken.weaken F.weaken.weaken n.weaken.weaken r.weaken.weaken a.weaken.weaken .newest))
-derive_free_closed pe_holds_m
 
-theorem pe_holds_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b D X R E F n r U a : Term d) :
-    Formula.satisfies ρ (pe_holds_m (𝒞 := 𝒞) b D X R E F n r U a) ↔
-      Pe_holds_d I (b.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ)
-        (F.eval ρ) (n.eval ρ) (r.eval ρ) (U.eval ρ) (a.eval ρ) := by
-  simp only [pe_holds_m, Pe_holds_d, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
-    pe_sat_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Rs_eval_d / rs_eval_m (b D X R p a e) in M using I :=
+  ⟪∀ i ∈ b, ∃ g B, Formula.satisfies_orderedPairMem_iff(i, g, a) ∧ rf_fun_sat_l(X, R, D, g) ∧
+    Formula.satisfies_orderedPairMem_iff(g, B, p) ∧ Formula.satisfies_orderedPairMem_iff(i, B, e)⟫
 
-def Rs_eval_d (b D X R p a e : M.Domain) : Prop := ∀ i, M.mem i b → ∃ g B,
-  M.PairMember I i g a ∧ Rf_fun_d I X R D g ∧ M.PairMember I g B p ∧ M.PairMember I i B e
-
-def rs_eval_m {d} (b D X R p a e : Term d) : Formula 1 d := Formula.forallMem b (.existsE (.existsE
-  (.conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) a.weaken.weaken.weaken)
-    (.conj (rf_fun_m (𝒞 := 𝒞) X.weaken.weaken.weaken R.weaken.weaken.weaken D.weaken.weaken.weaken (.bound 1))
-      (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest p.weaken.weaken.weaken)
-        (Formula.orderedPairMem 𝒞 (.bound 2) .newest e.weaken.weaken.weaken))))))
-derive_free_closed rs_eval_m
-
-theorem rs_eval_sat_l {d} (ρ : Env M d) (b D X R p a e : Term d) :
-    Formula.satisfies ρ (rs_eval_m (𝒞 := 𝒞) b D X R p a e) ↔
-      Rs_eval_d I (b.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (p.eval ρ) (a.eval ρ) (e.eval ρ) := by
-  simp only [rs_eval_m, Rs_eval_d, Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I, rf_fun_sat_l I, Definitional.Term.eval_weaken]
-  rfl
 
 theorem Rs_eval_d.repr_l {b D X R p a e} (h : Rs_eval_d I b D X R p a e)
     (ha : M.IsSetFunction I a) : Pe_repr_d I b D X R a := by
@@ -70,21 +47,16 @@ def Rs_los_d (b D X R E F n U p C T K r : M.Domain) : Prop := ∀ a e,
   M.mem a E → M.mem e K → Rs_eval_d I b D X R p a e →
     (Pe_holds_d I b D X R E F n r U a ↔ Ssat_d I C T K F n r e)
 
-def rs_los_m {d} (b D X R E F n U p C T K r : Term d) : Formula 1 d :=
-  Formula.forallMem E (Formula.forallMem K.weaken
-    (.imp (rs_eval_m (𝒞 := 𝒞) b.weaken.weaken D.weaken.weaken X.weaken.weaken R.weaken.weaken p.weaken.weaken (.bound 1) .newest)
-      (.iff (pe_holds_m (𝒞 := 𝒞) b.weaken.weaken D.weaken.weaken X.weaken.weaken R.weaken.weaken
-        E.weaken.weaken F.weaken.weaken n.weaken.weaken r.weaken.weaken U.weaken.weaken (.bound 1))
-        (ssat_m (𝒞 := 𝒞) C.weaken.weaken T.weaken.weaken K.weaken.weaken F.weaken.weaken
-          n.weaken.weaken r.weaken.weaken .newest))))
-derive_free_closed rs_los_m
+set_predicate Rs_los_check_d / rs_los_m (b D X R E F n U p C T K r) in M using I satisfies rs_los_read_l :=
+  ⟪∀ a ∈ E, ∀ e ∈ K, rs_eval_sat_l(b, D, X, R, p, a, e) → (pe_holds_sat_l(b, D, X, R, E, F, n, r, U, a) ↔
+    ssat_sat_l(C, T, K, F, n, r, e))⟫
+
 
 theorem rs_los_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b D X R E F n U p C T K r : Term d) :
     Formula.satisfies ρ (rs_los_m (𝒞 := 𝒞) b D X R E F n U p C T K r) ↔
       Rs_los_d I (b.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ) (F.eval ρ)
         (n.eval ρ) (U.eval ρ) (p.eval ρ) (C.eval ρ) (T.eval ρ) (K.eval ρ) (r.eval ρ) := by
-  simp only [rs_los_m, Rs_los_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    rs_eval_sat_l I, Formula.satisfies_iff_iff, pe_holds_sat_l I hE, ssat_sat_l I hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [rs_los_read_l (M := M) (I := I), Rs_los_check_d, Rs_los_d]
   exact ⟨fun h a e ha he => h a ha e he, fun h a ha e he => h a e ha he⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -174,20 +146,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Rc_graph_d (X R t f g : M.Domain) : Prop := ∀ s x y, Rd_entry_d s x t →
-  (Rd_entry_d s y g ↔ Rf_val_d I X R x y f)
+set_predicate Rc_graph_d / rc_graph_m (X R t f g) in M using I :=
+  ⟪∀ s x y, rd_entry0_sat_l(s, x, t) → (rd_entry0_sat_l(s, y, g) ↔ rf_val_sat_l(X, R, x, y, f))⟫
 
-def rc_graph_m {d} (X R t f g : Term d) : Formula 1 d := .forallE (.forallE (.forallE
-  (.imp (rd_entry0_m (.bound 2) (.bound 1) t.weaken.weaken.weaken)
-    (.iff (rd_entry0_m (.bound 2) .newest g.weaken.weaken.weaken)
-      (rf_val_m (𝒞 := 𝒞) X.weaken.weaken.weaken R.weaken.weaken.weaken (.bound 1) .newest f.weaken.weaken.weaken)))))
-derive_free_closed rc_graph_m
-
-theorem rc_graph_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X R t f g : Term d) :
-    Formula.satisfies ρ (rc_graph_m (𝒞 := 𝒞) X R t f g) ↔
-      Rc_graph_d I (X.eval ρ) (R.eval ρ) (t.eval ρ) (f.eval ρ) (g.eval ρ) := by
-  simp only [rc_graph_m, Rc_graph_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_iff_iff, rd_entry0_sat_l hE, rf_val_sat_l I, Definitional.Term.eval_weaken]; rfl
 
 theorem rc_graph_native_l {X R D t g} (nx : ∃ x, M.mem x X)
     (en : Extensional (smdl_structure_l I (R := R) nx))
@@ -202,24 +163,11 @@ theorem rc_graph_native_l {X R D t g} (nx : ∃ x, M.mem x X)
         (rf_val_native_l I nx en ⟨x, (ft.bound_l hsx).2⟩ ⟨y, hy⟩ f).symm
     · exact iff_of_false (fun h => hy (fg.bound_l h).2) (fun h => hy (h.bounds_l I).2.1)
 
-def Rc_eval_d (b d X R t p a e : M.Domain) : Prop := ∀ i, M.mem i b → ∃ f g B,
-  M.PairMember I i f a ∧ Rf_fun_d I X R d f ∧ Rc_graph_d I X R t f g ∧
-    M.PairMember I g B p ∧ M.PairMember I i B e
+set_predicate Rc_eval_d / rc_eval_m (b d X R t p a e) in M using I :=
+  ⟪∀ i ∈ b, ∃ f g B, Formula.satisfies_orderedPairMem_iff(i, f, a) ∧ rf_fun_sat_l(X, R, d, f) ∧
+    rc_graph_sat_l(X, R, t, f, g) ∧ Formula.satisfies_orderedPairMem_iff(g, B, p) ∧
+    Formula.satisfies_orderedPairMem_iff(i, B, e)⟫
 
-def rc_eval_m {k} (b d X R t p a e : Term k) : Formula 1 k := Formula.forallMem b
-  (.existsE (.existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 2) a.weaken.weaken.weaken.weaken)
-    (.conj (rf_fun_m (𝒞 := 𝒞) X.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken d.weaken.weaken.weaken.weaken (.bound 2))
-      (.conj (rc_graph_m (𝒞 := 𝒞) X.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken t.weaken.weaken.weaken.weaken (.bound 2) (.bound 1))
-        (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest p.weaken.weaken.weaken.weaken)
-          (Formula.orderedPairMem 𝒞 (.bound 3) .newest e.weaken.weaken.weaken.weaken))))))))
-derive_free_closed rc_eval_m
-
-theorem rc_eval_sat_l (hE : Extensional M) {k} (ρ : Env M k) (b d X R t p a e : Term k) :
-    Formula.satisfies ρ (rc_eval_m (𝒞 := 𝒞) b d X R t p a e) ↔
-      Rc_eval_d I (b.eval ρ) (d.eval ρ) (X.eval ρ) (R.eval ρ) (t.eval ρ) (p.eval ρ) (a.eval ρ) (e.eval ρ) := by
-  simp only [rc_eval_m, Rc_eval_d, Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I, rf_fun_sat_l I, rc_graph_sat_l I hE,
-    Definitional.Term.eval_weaken]; rfl
 
 theorem Rc_eval_d.repr_l {b d X R t p a e} (h : Rc_eval_d I b d X R t p a e)
     (ha : M.IsSetFunction I a) : Pe_repr_d I b d X R a := by
@@ -239,19 +187,15 @@ theorem Rc_eval_d.update_l {b d X R t p a e i f g B a' e'} (h : Rc_eval_d I b d 
 def Rc_holds_d (b d X R E F n r t U a : M.Domain) : Prop := ∃ A, M.mem A U ∧
   ∀ s x, M.mem s A → Rd_entry_d s x t → Pe_sat_d I b d X R E F n r a x
 
-def rc_holds_m {k} (b d X R E F n r t U a : Term k) : Formula 1 k := Formula.existsMem U
-  (Formula.forallMem .newest (.forallE (.imp (rd_entry0_m (.bound 1) .newest t.weaken.weaken.weaken)
-    (pe_sat_m (𝒞 := 𝒞) b.weaken.weaken.weaken d.weaken.weaken.weaken X.weaken.weaken.weaken R.weaken.weaken.weaken
-      E.weaken.weaken.weaken F.weaken.weaken.weaken n.weaken.weaken.weaken r.weaken.weaken.weaken a.weaken.weaken.weaken .newest))))
-derive_free_closed rc_holds_m
+set_predicate Rc_holds_check_d / rc_holds_m (b d X R E F n r t U a) in M using I satisfies rc_holds_read_l :=
+  ⟪∃ A ∈ U, ∀ s ∈ A, ∀ x, rd_entry0_sat_l(s, x, t) → pe_sat_sat_l(b, d, X, R, E, F, n, r, a, x)⟫
+
 
 theorem rc_holds_sat_l (hE : Extensional M) {k} (ρ : Env M k) (b d X R E F n r t U a : Term k) :
     Formula.satisfies ρ (rc_holds_m (𝒞 := 𝒞) b d X R E F n r t U a) ↔
       Rc_holds_d I (b.eval ρ) (d.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ) (F.eval ρ)
         (n.eval ρ) (r.eval ρ) (t.eval ρ) (U.eval ρ) (a.eval ρ) := by
-  simp only [rc_holds_m, Rc_holds_d, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hE, pe_sat_sat_l I hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [rc_holds_read_l (M := M) (I := I), Rc_holds_check_d, Rc_holds_d]
   exact exists_congr fun A => and_congr_right fun _ =>
     ⟨fun h s x hs => h s hs x, fun h s hs x => h s x hs⟩
 
@@ -259,21 +203,16 @@ def Rc_los_d (b d X R E F n t U p C T K r : M.Domain) : Prop := ∀ a e,
   M.mem a E → M.mem e K → Rc_eval_d I b d X R t p a e →
     (Rc_holds_d I b d X R E F n r t U a ↔ Ssat_d I C T K F n r e)
 
-def rc_los_m {k} (b d X R E F n t U p C T K r : Term k) : Formula 1 k :=
-  Formula.forallMem E (Formula.forallMem K.weaken
-    (.imp (rc_eval_m (𝒞 := 𝒞) b.weaken.weaken d.weaken.weaken X.weaken.weaken R.weaken.weaken t.weaken.weaken p.weaken.weaken (.bound 1) .newest)
-      (.iff (rc_holds_m (𝒞 := 𝒞) b.weaken.weaken d.weaken.weaken X.weaken.weaken R.weaken.weaken
-        E.weaken.weaken F.weaken.weaken n.weaken.weaken r.weaken.weaken t.weaken.weaken U.weaken.weaken (.bound 1))
-        (ssat_m (𝒞 := 𝒞) C.weaken.weaken T.weaken.weaken K.weaken.weaken F.weaken.weaken
-          n.weaken.weaken r.weaken.weaken .newest))))
-derive_free_closed rc_los_m
+set_predicate Rc_los_check_d / rc_los_m (b d X R E F n t U p C T K r) in M using I satisfies rc_los_read_l :=
+  ⟪∀ a ∈ E, ∀ e ∈ K, rc_eval_sat_l(b, d, X, R, t, p, a, e) → (rc_holds_sat_l(b, d, X, R, E, F, n, r, t, U, a) ↔
+    ssat_sat_l(C, T, K, F, n, r, e))⟫
+
 
 theorem rc_los_sat_l (hE : Extensional M) {k} (ρ : Env M k) (b d X R E F n t U p C T K r : Term k) :
     Formula.satisfies ρ (rc_los_m (𝒞 := 𝒞) b d X R E F n t U p C T K r) ↔
       Rc_los_d I (b.eval ρ) (d.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ) (F.eval ρ)
         (n.eval ρ) (t.eval ρ) (U.eval ρ) (p.eval ρ) (C.eval ρ) (T.eval ρ) (K.eval ρ) (r.eval ρ) := by
-  simp only [rc_los_m, Rc_los_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    rc_eval_sat_l I hE, Formula.satisfies_iff_iff, rc_holds_sat_l I hE, ssat_sat_l I hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [rc_los_read_l (M := M) (I := I), Rc_los_check_d, Rc_los_d]
   exact ⟨fun h a e ha he => h a ha e he, fun h a ha e he => h a e ha he⟩
 
 theorem rc_holds_member_l {b d X R E F n r t U a D P A}
@@ -664,16 +603,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Rs_const_d (D x f : M.Domain) : Prop := ∀ v, M.mem v D → Rd_entry_d v x f
+set_predicate Rs_const_d / rs_const_m (D x f) in M :=
+  ⟪∀ v ∈ D, rd_entry0_sat_l(v, x, f)⟫
 
-def rs_const_m {d} (D x f : Term d) : Formula 1 d :=
-  Formula.forallMem D (rd_entry0_m .newest x.weaken f.weaken)
-derive_free_closed rs_const_m
-
-theorem rs_const_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D x f : Term d) :
-    Formula.satisfies ρ (rs_const_m D x f) ↔ Rs_const_d (D.eval ρ) (x.eval ρ) (f.eval ρ) := by
-  simp only [rs_const_m, Rs_const_d, Formula.satisfies_forallMem_iff, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem rs_const_unique_l (hE : Extensional M) {D X Y x f g : M.Domain}
     (hf : Fn0_d D X f) (hg : Fn0_d D Y g) (h : Rs_const_d D x f) (k : Rs_const_d D x g) : f = g :=

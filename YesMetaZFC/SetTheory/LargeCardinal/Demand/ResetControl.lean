@@ -86,10 +86,15 @@ theorem Td_setup_d.reset_input_l {p : Tg_params_d M.Domain} {X n h a ℓ κ u U�
       v_sat_l I hZF.1,smem_sat_l I,tt_realized_sat_l I (ZF.modelsKP hZF),ee_language_sat_l hZFC,
       td_dcp_sat_l I hZF.1,ee_elastic_sat_l,rd_entry0_sat_l hZF.1,td_groups_sat_l I hZF.1,
       tg_node_sat_l I hZF.1,td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,ts_program_sat_l hZF,
-      td_separated_sat_l hZF.1,tt_eval_cases_l]
-    exact ⟨setup.omega,setup.empty,woodin,setup.low,hκ,zero.1,setup.one,setup.two,height,
+      td_separated_sat_l hZF.1]
+    refine ⟨setup.omega,setup.empty,woodin,setup.low,hκ,zero.1,setup.one,setup.two,height,
       rank,model,type,language,drop,elastic,first,last,groups,node,tree,letters,alphabet,chosen,
-      slots.symm ▸ prog,hχ,separated⟩
+      ?_,hχ,separated⟩
+    refine Eq.mp ?_ prog
+    congr 1
+    funext i
+    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+      (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
   refine ⟨v',valid,?_,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,data,ee,slots.symm ▸ pdata⟩
   intro i
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i
@@ -107,24 +112,23 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def td_reset_body0_m : Formula 1 56 := .conj
-  (td_seed0_m.rename (fun i => ⟨i.val,by omega⟩))
-  (let v : Fin 56 → Term 56 := Term.bound
-   set[56] ⟪⌜v 0⌝ₛ = ⌜v 43⌝ₛ ∧ ⌜v 1⌝ₛ = ⌜v 44⌝ₛ ∧ ⌜v 2⌝ₛ = ⌜v 45⌝ₛ ∧
-    ⌜v 3⌝ₛ = ⌜v 46⌝ₛ ∧ ⌜v 4⌝ₛ = ⌜v 47⌝ₛ ∧ ⌜v 6⌝ₛ = ⌜v 44⌝ₛ ∧ ⌜v 7⌝ₛ = ⌜v 44⌝ₛ ∧
-    ⌜v 24⌝ₛ = ⌜v 55⌝ₛ ∧ ⌜v 25⌝ₛ = ⌜v 44⌝ₛ ∧ ⌜v 26⌝ₛ = ⌜v 44⌝ₛ ∧ ⌜v 27⌝ₛ = ⌜v 44⌝ₛ ∧
-    ⌜v 28⌝ₛ = ⌜v 52⌝ₛ ∧ ⌜v 29⌝ₛ = ⌜v 53⌝ₛ ∧ ⌜v 30⌝ₛ = ⌜v 54⌝ₛ ∧ ⌜v 31⌝ₛ = ⌜v 51⌝ₛ ∧
-    (∃ ℓ, ⌜td_move_m⌝ₚ(⌜v 50⌝ₛ,ℓ,⌜v 6⌝ₛ,⌜v 5⌝ₛ,⌜v 19⌝ₛ)) ∧
-    ⌜tg_ee_data_m⌝ₚ(⌜v 48⌝ₛ,⌜v 5⌝ₛ,⌜v 8⌝ₛ,⌜v 15⌝ₛ,⌜v 16⌝ₛ,⌜v 17⌝ₛ,
-      ⌜v 32⌝ₛ,⌜v 33⌝ₛ,⌜v 34⌝ₛ,⌜v 35⌝ₛ) ∧
-    ⌜fun P q b z s₀ s₁ s₂ s₃ s₄ s₅ s₆ => tg_program_data_m P q b z
-      (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-      (⌜v 49⌝ₛ,⌜v 8⌝ₛ,⌜v 21⌝ₛ,⌜v 23⌝ₛ,⌜v 36⌝ₛ,⌜v 37⌝ₛ,⌜v 38⌝ₛ,⌜v 39⌝ₛ,
-        ⌜v 40⌝ₛ,⌜v 41⌝ₛ,⌜v 42⌝ₛ)⟫)
+attribute [local simp] td_seed0_closed_l
 
-theorem td_reset_body0_closed_l : td_reset_body0_m.FreeClosed := by
-  refine ⟨(Definitional.Formula.freeClosed_rename _ _).mpr td_seed0_closed_l,?_⟩
-  simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Fin.forall_fin_succ]
+set_predicate Td_reset_body_d / td_reset_body_m (v:56) in M using td_seed0_closed_l :=
+  ⟪Formula.satisfies_bind_closed_l[⟨td_seed0_m,td_seed0_closed_l⟩] (v[0] ,selectₛ(v, fun (i : Fin 43) => i.castAdd 13)) ∧
+    esp_eq(v[0] ,v[43]) ∧ esp_eq(v[1] ,v[44]) ∧ esp_eq(v[2] ,v[45]) ∧
+    esp_eq(v[3] ,v[46]) ∧ esp_eq(v[4] ,v[47]) ∧ esp_eq(v[6] ,v[44]) ∧ esp_eq(v[7] ,v[44]) ∧
+    esp_eq(v[24] ,v[55]) ∧ esp_eq(v[25] ,v[44]) ∧ esp_eq(v[26] ,v[44]) ∧ esp_eq(v[27] ,v[44]) ∧
+    esp_eq(v[28] ,v[52]) ∧ esp_eq(v[29] ,v[53]) ∧ esp_eq(v[30] ,v[54]) ∧ esp_eq(v[31] ,v[51]) ∧
+    (∃ ℓ, td_move_sat_l(v[50] ,ℓ,v[6] ,v[5] ,v[19])) ∧
+    tg_ee_data_sat_l(v[48] ,v[5] ,v[8] ,v[15] ,v[16] ,v[17] ,v[32] ,v[33] ,v[34] ,v[35]) ∧
+    tg_program_data_sat_l(v[49] ,v[8] ,v[21] ,v[23] ,
+      consₛ(v[36] ,consₛ(v[37] ,consₛ(v[38] ,consₛ(v[39] ,consₛ(v[40] ,consₛ(v[41] ,constₛ(1,v[42]))))))))⟫
+
+def td_reset_body0_m : Formula 1 56 := td_reset_body_m Term.bound
+
+theorem td_reset_body0_closed_l : td_reset_body0_m.FreeClosed :=
+  td_reset_body_m_freeClosed _ (fun _ => rfl)
 
 def td_reset_result0_m : Formula 1 13 := rb_exists_m (n := 43) td_reset_body0_m
 
@@ -159,7 +163,7 @@ theorem Td_setup_d.reset_result_l (hZFC : M.Models ZFC)
     setup.reset_input_l hZFC woodin aux data tree alphabet chosen hχ separated
   apply (rb_exists_sat_l (n := 43) ρ td_reset_body0_m).mpr
   refine ⟨v,(Formula.satisfies_conj_iff ..).mpr ⟨?_,?_⟩⟩
-  · apply (Formula.satisfies_rename ..).mpr
+  · apply (Formula.satisfies_bind ..).mpr
     exact (Formula.closed_env_l td_seed0_m td_seed0_closed_l
       (ρ := ⟨fun i => Fin.addCases v ρ.bound (i.castAdd 13),ρ.free⟩)
       (η := ⟨v,fun _ => p.ω⟩) (by
@@ -168,25 +172,26 @@ theorem Td_setup_d.reset_result_l (hZFC : M.Models ZFC)
         simp only [Fin.addCases_left])).mpr seed
   · simp only [Formula.satisfies_conj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff,td_move_sat_l hZF.1,tg_ee_data_sat_l hZF.1,
-      tg_program_data_sat_l hZF.1,tt_eval_cases_l,Definitional.Term.eval_weaken]
+      tg_program_data_sat_l hZF.1,Definitional.Term.eval_weaken]
     exact ⟨eq 0,eq 1,eq 2,eq 3,eq 4,hk,hd,hχ,hs,ha,hb,hU,hV,hz,hA,⟨ℓ,move⟩,ee,program⟩
 
+attribute [local simp] td_reset_result0_closed_l
+
+variable (hZF : M.Models ZF) in
+set_predicate Td_reset_control_fields_d / td_reset_control_fields_m (p:12 ) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)), td_reset_result0_closed_l :=
+  ⟪∀ n h a U₁ U₂ z χ, td_aux_fields_sat_l(p,n,h,a) →
+    (∃ ℓ κ u, td_move_sat_l(a,ℓ,p[1] ,κ,u)) →
+    td_tree_sat_l(p[0] ,p[6] ,p[7]) → Td_alphabet_d(p[7] ,U₁,U₂) →
+    z ∈ U₁ → χ ∈ p[5] → Td_separated_d(p[7]) →
+    Formula.satisfies_bind_closed_l[⟨td_reset_result0_m,td_reset_result0_closed_l⟩] (p[0] ,
+      rowₛ[p[0] ,p[1] ,p[5] ,p[7] ,p[8] ,p[9] ,p[10] ,a,p[6] ,U₁,U₂,z,χ])⟫
+
 def td_reset_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 d :=
-  let q := p.map_l (fun t => t.weaken.weaken.weaken.weaken.weaken.weaken.weaken)
-  set[d] ⟪∀ n h a U₁ U₂ z χ, ⌜fun n h a => td_aux_m q n h a⌝ₚ(n,h,a) →
-    (∃ ℓ κ u, ⌜td_move_m⌝ₚ(a,ℓ,⌜p.e⌝ₛ,κ,u)) →
-    ⌜td_tree_m⌝ₚ(⌜p.ω⌝ₛ,⌜p.A⌝ₛ,⌜p.S⌝ₛ) → ⌜td_alphabet_m⌝ₚ(⌜p.S⌝ₛ,U₁,U₂) →
-    z ∈ U₁ → χ ∈ ⌜p.δ⌝ₛ → ⌜td_separated_m⌝ₚ(⌜p.S⌝ₛ) →
-    ⌜td_reset_result_m⌝ₚ(⌜p.ω⌝ₛ,⌜p.e⌝ₛ,⌜p.δ⌝ₛ,⌜p.S⌝ₛ,⌜p.ν⌝ₛ,⌜p.E⌝ₛ,⌜p.P⌝ₛ,
-      a,⌜p.A⌝ₛ,U₁,U₂,z,χ)⟫
+  td_reset_control_fields_m p.values_l
 
 theorem td_reset_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
     (td_reset_control_m p).FreeClosed := by
-  have hp' : (p.map_l (fun t => t.weaken.weaken.weaken.weaken.weaken.weaken.weaken)).closed_l := by
-    simpa only [Tg_params_d.closed_l,Tg_params_d.map_l,Definitional.Term.freeSupport_weaken] using hp
-  rcases hp with ⟨hw,he,_,_,_,hd,hA,hS,hn,hE,hP,_⟩
-  simp -implicitDefEqProofs [td_reset_control_m,Definitional.Formula.FreeClosed,hw,he,hd,hA,hS,hn,hE,hP]
-  exact td_aux_closed_l _ _ _ _ hp' rfl rfl rfl
+  exact td_reset_control_fields_m_freeClosed _ (p.values_closed_l hp)
 
 theorem td_reset_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) {X : M.Domain}
     (setup : Td_setup_d hZFC (p.map_l (fun t => t.eval ρ)) X)
@@ -194,11 +199,11 @@ theorem td_reset_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (p : Tg_para
     Formula.satisfies ρ (td_reset_control_m p) := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [td_reset_control_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff,td_aux_sat_l hZF,td_move_sat_l hZF.1,td_tree_sat_l I hZF.1,
+  simp only [td_reset_control_m, td_reset_control_fields_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    Formula.satisfies_exists_iff,td_aux_fields_sat_l hZF,td_move_sat_l hZF.1,td_tree_sat_l I hZF.1,
     td_alphabet_sat_l hZF.1,Formula.satisfies_mem_iff,td_separated_sat_l hZF.1,
-    td_reset_result_m,Formula.satisfies_bind,
-    Tg_params_d.map_l,Definitional.Term.eval_weaken]
+    Formula.satisfies_bind,
+    Definitional.Term.eval_weaken]
   intro n h a U₁ U₂ z χ aux reset tree alphabet chosen hχ separated
   obtain ⟨ℓ,κ,u,data⟩ := reset
   have result := setup.reset_result_l hZFC woodin aux data tree alphabet chosen hχ separated

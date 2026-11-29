@@ -10,27 +10,20 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_even_d {n} (a : Fin (n+1)) (f T x : M.Domain) : Prop := ∃ v : Fin (n+1) → M.Domain,
-  ∃ i s, Rd_entry_d i s f ∧ Rt_tuple_d v s ∧ Rd_entry_d x (v a) T
+section
+variable {n : Nat} (a : Fin (n+1))
 
-def tg_even0_m {n} (a : Fin (n+1)) : Formula 1 3 :=
-  let v : Fin (n+1) → Term ((n+1)+3) := fun i => .bound (i.castAdd 3)
-  let p : Fin 3 → Term ((n+1)+3) := fun i => .bound (Fin.natAdd (n+1) i)
-  rb_exists_m (n := n+1) (.existsE (.existsE
-    (.conj (rd_entry0_m (.bound 1) .newest (p 0).weaken.weaken)
-      (.conj (rt_tuple_m (fun i => (v i).weaken.weaken) .newest)
-        (rd_entry0_m (p 2).weaken.weaken (v a).weaken.weaken (p 1).weaken.weaken)))))
+set_predicate Tg_even_d / tg_even0_m[a] (f T x) bound in M satisfies tg_even0_read_l :=
+  ⟪∃ v : n.succ, ∃ i s, esp_entry(i, s, f) ∧ rt_tuple_sat_l(v, s) ∧ esp_entry(x, v[a] , T)⟫
+
+end
 
 theorem tg_even0_closed_l {n} (a : Fin (n+1)) : (tg_even0_m a).FreeClosed := by
-  simp -implicitDefEqProofs [tg_even0_m,Definitional.Formula.FreeClosed]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) rfl
+  simp -implicitDefEqProofs []
 
 theorem tg_even0_sat_l (hE : Extensional M) {n} (a : Fin (n+1)) (η : Env M 3) :
-    Formula.satisfies η (tg_even0_m a) ↔ Tg_even_d a (η.bound 0) (η.bound 1) (η.bound 2) := by
-  simp only [tg_even0_m,Tg_even_d,rb_exists_sat_l,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,rd_entry0_sat_l hE,rt_tuple_sat_l hE,Definitional.Term.eval_weaken,
-    Term.eval_bound,Fin.addCases_left,Fin.addCases_right]
-  rfl
+    Formula.satisfies η (tg_even0_m a) ↔ Tg_even_d a (η.bound 0) (η.bound 1) (η.bound 2) :=
+  tg_even0_read_l a hE η
 
 theorem It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
     {ω c D f : M.Domain} {U : Fin 6 → M.Domain} (h : It_frames_d hZF idx ω c D f)

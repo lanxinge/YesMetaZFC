@@ -23,7 +23,7 @@ def encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecode
     | .modus_ponens premise implication => (2, [encode codec premise, encode codec implication])
     | .forall_generalization premise => (3, [encode codec premise])
     | .free_strengthening premise => (4, [encode codec premise])
-    | @ProofCertificate.free_substitution _ _ source _ subst _ premise =>
+    | @ProofCertificate.free_substitution _ _ _ source _ subst _ premise =>
       (5, [source.length,
         listValue ((SyntaxEncode.argumentsList (SyntaxEncode.substitutionArguments source subst)).map treeValue),
         encode codec premise])

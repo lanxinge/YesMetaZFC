@@ -28,15 +28,14 @@ theorem tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
       ∀ w : Fin 16 → M.Domain, Tg_request_d Eq ρ.bound (tg_round_env_d ε w).bound := by
   have state := (tg_issued_sat_l I hE ρ).mp valid
   have original := state.auxiliary
-  simp only [tg_issued_aux0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    tg_aux_m, Formula.satisfies_bind] at original
+  simp only [tg_issued_aux0_m, tg_issued_aux_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    tg_aux_fields_m, Formula.satisfies_bind] at original
   obtain ⟨h, _, aux⟩ := original
   have control := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have reset := control.2.2.2.2.1
-  simp only [tg_reset_control_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, tg_aux_data_sat_l hE, tg_aux_m, Formula.satisfies_bind,
-    tg_reset_result_m] at reset
+  simp only [tg_reset_control_fields_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    Formula.satisfies_exists_iff, tg_aux_data_sat_l hE, tg_aux_fields_m, Formula.satisfies_bind] at reset
   have move : Tg_aux_data_d (ρ.bound 21) (ρ.bound 22) (ρ.bound 1) (ρ.bound 24) (ρ.bound 25) := empty ▸ state.move
   have prepared := reset (ρ.bound 19) h (ρ.bound 21) (by
     apply (Formula.closed_env_l tg_aux0_m tg_aux0_closed_l (ρ := _) (η := _) ?_).mp aux
@@ -59,7 +58,7 @@ theorem tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
       (funext (rt_push_new_l χ v))).mp ((Formula.satisfies_rename ..).mp seed)
   simp only [Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hE,
     Formula.satisfies_exists_iff, tg_aux_data_sat_l hE, tg_ee_data_sat_l hE, tg_program_data_sat_l hE,
-    tt_eval_cases_l, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken] at links
+    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken] at links
   obtain ⟨hw, he, hd, hS, hν, hk, hb, hs, ht, hg, ⟨ℓ, move⟩, elastic, program, letters⟩ := links
   have he : v 1 = ρ.bound 1 := he
   have hk : v 6 = ρ.bound 1 := hk

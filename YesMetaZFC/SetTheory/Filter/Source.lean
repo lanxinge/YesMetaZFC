@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Filter.Relative
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Hull
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际源集合拥有的子集与函数
 
@@ -14,11 +15,10 @@ variable {M : Structure.{u}}
 
 def Source_d (X D B : M.Domain) : Prop := ∀ A, M.mem A B ↔ M.mem A X ∧ M.MemberSubset A D
 
-def source_m {n} (X D B : Term n) : Formula 1 n := .conj (Formula.subset B X)
-  (Formula.forallMem X (.iff (.mem .newest B.weaken) (Formula.subset .newest D.weaken)))
-derive_free_closed source_m
+set_predicate source_native_d / source_m (X D B) in M satisfies source_native_sat_l :=
+  ⟪B ⊆ X ∧ ∀ x3 ∈ X, x3 ∈ B ↔ x3 ⊆ D⟫
 
-theorem source_delta_l {n} (X D B : Term n) : (source_m X D B).IsDelta0 :=
+theorem source_delta_l {n} (X D B : Term n) : Formula.IsDelta0 (source_m X D B) :=
   .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (.atom ..)))
 
 theorem source_sat_l {n} (ρ : Env M n) (X D B : Term n) : Formula.satisfies ρ (source_m X D B) ↔

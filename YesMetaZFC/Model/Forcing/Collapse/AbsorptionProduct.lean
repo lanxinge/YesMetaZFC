@@ -234,7 +234,7 @@ theorem Nh_d.fseq_quotient_l {B R b p Q T w 𝒟 τ K S e C L V d F ω κ : M.Do
     refl := fun q hq => h.big.refl q (h.cone.1 q hq).1
     trans := fun q r s hq hr hs => h.big.trans q r s (h.cone.1 q hq).1 (h.cone.1 r hr).1 (h.cone.1 s hs).1
     zero := fun q hq => h.big.zero q (h.cone.1 q hq).1 }
-  obtain ⟨Bq,Sq,Φ,k,OB,fn⟩ := quotient_basis_l hZF hE j ji full OC basis D
+  obtain ⟨Bq,Sq,Φ,k,OB,fn⟩ := quotient_basis_l hZF hE j ji full ⟨OC.refl,OC.trans⟩ basis D
   have old X (hX : E.mem X D) : ∃ Y, M.mem Y L ∧ j Y = X := by
     obtain ⟨Y,hY,_,eq,_⟩ := (quotient X).mp hX
     exact ⟨Y,hY,eq⟩
@@ -257,7 +257,7 @@ end YesMetaZFC.Model.Forcing.Internal
 
 /-! ## 小有限序列泛型的坍缩吸收同构
 
-同一个原名字读出 H；小条件域的实际大小界保持 j(κ) 为不可数基数。
+同一个原名字读出 H；任意小条件域的实际大小界保持 j(κ) 为不可数基数。
 对已经构造的小商应用 Kripke 稠密图，在原商泛型接受的正锥下回拉，
 得到 M[H] 上的 Col(ω,j(κ)) 泛型及原大扩张与其扩张的地模型参数保持同构。
 -/
@@ -273,7 +273,7 @@ theorem Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α κ :
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (hα : M.mem α κ)
     (space : Fseq_space_d I ω κ B)
     (order : ∀ q r, Entry_d M q r R ↔ M.mem q B ∧ M.mem r B ∧ M.MemberSubset r q)
-    (smallSpace : Fseq_space_d I ω α Q)
+    (smallSize : M.CardinalLessOrEqual I Q α)
     {G : M.Domain → Prop} (generic : Generic_d M B R B G) (hp : G p) :
     ∃ H : M.Domain → Prop, ∃ small : Generic_d M Q T w H,
       (∀ q, H q ↔ ∃ a, Check_d M b q a ∧ ∃ r, G r ∧ Mem_force_d M B R B r a τ) ∧
@@ -284,7 +284,6 @@ theorem Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α κ :
         (∀ a y, E.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y) ∧
         (∀ a t, Check_d M c a t → Qval_d M Q T w H t (j a)) ∧
         E.IsOmega (j ω) ∧ E.IsUncountableCardinal J (j ω) (j κ) ∧
-        ∃ ν, M.mem ν κ ∧ M.IsInfiniteCardinal I ω ν ∧ M.CardinalLessOrEqual I Q ν ∧
         ∃ P U : E.Domain, ∃ G' : E.Domain → Prop,
           Fseq_space_d J (j ω) (j κ) P ∧
           (∀ s t, Entry_d E s t U ↔ E.mem s P ∧ E.mem t P ∧ E.MemberSubset t s) ∧
@@ -310,7 +309,10 @@ theorem Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α κ :
   have hE : E.Models ZFC := preserves_zfc_l h.small hZFC small
   let hEZF := ZFC.models_zf_l hE
   -- 保持结论使用商分解返回的同一个 j 及其检查名字对应。
-  obtain ⟨ν,hν,hνInf,bound,uncountable⟩ := fseq_uncountable_l hZFC h.small hω hκ hα smallSpace small hc j inj full checks
+  have uncountable : E.IsUncountableCardinal
+      (kpair_interpretation_l E hEZF.1 (KP.exists_pair (ZF.modelsKP hEZF))) (j ω) (j κ) :=
+    ⟨small_cardinal_l h.small hZFC small hω hκ.2 hα smallSize hc j inj full checks hκ.1,
+      (image_member_l j inj full).mpr hκ.2⟩
   obtain ⟨a,ha⟩ := gP.inhabited
   have pos := gP.proper a ha
   -- 坍缩名字、正锥、κ 叉稠密树均由已有构造实际取得。
@@ -326,7 +328,7 @@ theorem Nh_d.fseq_absorption_l {B R b p Q T w 𝒟 τ K S e C L V d F ω α κ :
   let G' := Pull_generic_d E Δ (Pull_generic_d E Φ (Qgeneric_d j (fun X => M.mem X L ∧ ∃ q, G q ∧ M.mem q X)))
   have comparison := (localMap.dense_ground_l hEZF OF OP map.functional gP ha dense).comp_l j
   have absorption := iso.trans_l comparison.symm_l
-  exact ⟨H,small,original,c,hc,j,inj,full,checks,omega,uncountable,ν,hν,hνInf,bound,
+  exact ⟨H,small,original,c,hc,j,inj,full,checks,omega,uncountable,
     F₀,S₀,G',sequences,sequenceOrder,OF,collapseGeneric,absorption,
     absorption.realize_l hEZF OF collapseGeneric (extension_ext_l h.big hZF generic)⟩
 
@@ -344,12 +346,12 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
 local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 
-theorem fseq_absorption_value_l {B R Q T w ω α κ b : M.Domain}
+theorem small_absorption_value_l {B R Q T w ω α κ b : M.Domain}
     (O : Cond_order_d M B R B) (L : Cond_order_d M Q T w)
     (hω : M.IsOmega ω) (hκ : M.IsUncountableCardinal I ω κ) (hα : M.mem α κ)
     (space : Fseq_space_d I ω κ B)
     (order : ∀ q r, Entry_d M q r R ↔ M.mem q B ∧ M.mem r B ∧ M.MemberSubset r q)
-    (smallSpace : Fseq_space_d I ω α Q) {G : M.Domain → Prop}
+    (smallSize : M.CardinalLessOrEqual I Q α) {G : M.Domain → Prop}
     (generic : Generic_d M B R B G) (hb : G b)
     (k : M.Domain → (extension_l M hZF B R B G).Domain) (ki : Function.Injective k)
     (full : ∀ a y, (extension_l M hZF B R B G).mem y (k a) ↔ ∃ x, M.mem x a ∧ k x = y)
@@ -381,8 +383,8 @@ theorem fseq_absorption_value_l {B R Q T w ω α κ b : M.Domain}
   obtain ⟨τ,_,value⟩ := value_name_l Y
   obtain ⟨p,𝒟,K,S,e,C,A,V,d,F,hp,data,_⟩ :=
     gn_value_complete_l hZF O L generic hb value k ki full checks small bound
-  obtain ⟨H,hH,read,c,hc,j,ji,jfull,jcheck,omega,card,ν,_,_,_,P,U,G',fs,ord,OP,gP,_,realize⟩ :=
-    data.fseq_absorption_l hZFC hω hκ hα space order smallSpace generic hp
+  obtain ⟨H,hH,read,c,hc,j,ji,jfull,jcheck,omega,card,P,U,G',fs,ord,OP,gP,_,realize⟩ :=
+    data.fseq_absorption_l hZFC hω hκ hα space order smallSize generic hp
   have same : H = fun q => (extension_l M hZF B R B G).mem (k q) Y := by
     funext q
     apply propext
@@ -446,9 +448,11 @@ theorem fseq_product_absorption_l {Q T P U C R b₀ b ω α κ : M.Domain}
               ∃ q p, KPair_d M v q p ∧ N.mem (k q) H ∧ N.mem (k p) g) ∧
             Miso_over_d (extension_l M hZF C R C (Prod_generic_d hZF C j G')) N
               (Gval_d M C R C (Prod_generic_d hZF C j G')) (fun x y => k x = y) := by
+  obtain ⟨ν,hν,inf,aν,_⟩ := ZF.common_cardinal_l I hZF hκ.1.1 hκ.2 hα hα
+  have smallSize := ZF.fseq_bound_l I hZF hw inf aν smallSpace
   obtain ⟨c,hc,j,ji,jfull,jchecks,omega,_,P',J,G',fs,ord,OJ,generic',i,ii,ifull,fixed,
       𝒟,_,g,filter,_,f,mem,fi,onto,ground,_⟩ :=
-    fseq_absorption_value_l hZFC L O hw hκ hα space order smallSpace generic hb k ki full checks H small bound
+    small_absorption_value_l hZFC L O hw hκ hν space order smallSize generic hb k ki full checks H small bound
   let N := extension_l M hZF P U P G
   let H₀ := fun q => N.mem (k q) H
   let E := extension_l M hZF Q T Q H₀
@@ -490,3 +494,4 @@ theorem fseq_product_absorption_l {Q T P U C R b₀ b ω α κ : M.Domain}
       and_congr_right fun _ => and_congr_right fun _ => (acceptedBig p).symm
 
 end YesMetaZFC.Model.Forcing.Internal
+

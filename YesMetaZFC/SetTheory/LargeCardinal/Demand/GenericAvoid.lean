@@ -28,27 +28,12 @@ universe u v
 variable {M : Structure.{u}} (hM : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hM)
 
-def Td_tracked_d (ω H K enum R Vc Rc α : M.Domain) : Prop := ∃ n h i v k a b q d t,
-  M.mem n ω ∧ Rd_entry_d n h H ∧ Rd_entry_d h i K ∧ Rd_entry_d i v enum ∧
-  Rd_quad_d q v k a b ∧ Rd_entry_d q α R ∧ M.IsOrdinalAddition I d k k ∧
-  Fn0_d d Vc t ∧ M.mem t Rc ∧ Dg_weave_d I ω t a b
-
-def td_tracked_m {l} (ω H K enum R Vc Rc α : Term l) : Formula 1 l := set[l] ⟪
-  ∃ n h i v k a b q d t,
-    n ∈ ⌜ω⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(n,h,⌜H⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(h,i,⌜K⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(i,v,⌜enum⌝ₛ) ∧ ⌜rd_quad_m⌝ₚ(q,v,k,a,b) ∧ ⌜rd_entry0_m⌝ₚ(q,⌜α⌝ₛ,⌜R⌝ₛ) ∧
-    ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(d,k,k) ∧ ⌜fn0_m⌝ₚ(d,⌜Vc⌝ₛ,t) ∧
-    t ∈ ⌜Rc⌝ₛ ∧ ⌜dg_weave_m⌝ₚ(⌜ω⌝ₛ,t,a,b)⟫
-derive_free_closed td_tracked_m
-
-theorem td_tracked_sat_l {l} (ρ : Env M l) (ω H K enum R Vc Rc α : Term l) :
-    Formula.satisfies ρ (td_tracked_m ω H K enum R Vc Rc α) ↔ Td_tracked_d hM
-      (ω.eval ρ) (H.eval ρ) (K.eval ρ) (enum.eval ρ) (R.eval ρ) (Vc.eval ρ) (Rc.eval ρ) (α.eval ρ) := by
-  simp only [td_tracked_m,Td_tracked_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,rd_entry0_sat_l hM.1,rd_quad_sat_l hM.1,
-    Formula.satisfies_isOrdinalAddition_iff I hM.1,fn0_sat_l hM.1,dg_weave_sat_l I hM.1,
-    Definitional.Term.eval_weaken]
-  rfl
+set_predicate Td_tracked_d / td_tracked_m (ω H K enum R Vc Rc α) in M using I :=
+  ⟪∃ n h i v k a b q d t,
+    n ∈ ω ∧ esp_entry(n, h, H) ∧ esp_entry(h, i, K) ∧
+    esp_entry(i, v, enum) ∧ Rd_quad_d(q, v, k, a, b) ∧ esp_entry(q, α, R) ∧
+    Formula.satisfies_isOrdinalAddition_iff(d, k, k) ∧ Fn0_d(d, Vc, t) ∧
+    t ∈ Rc ∧ dg_weave_sat_l(ω, t, a, b)⟫
 
 section Ground
 variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain)
@@ -103,7 +88,7 @@ theorem td_tracked_min_l {ω H K enum R Vc Rc α : M.Domain} (hα : M.IsOrdinal 
       ∀ γ, M.mem γ β → ¬ Td_tracked_d hM ω H K enum R Vc Rc γ := by
   let ρ : Env M 7 := ⟨fun i => [ω,H,K,enum,R,Vc,Rc].get i,fun _ => ω⟩
   let φ : UnarySchema 7 := { body := td_tracked_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
-  have sat β : φ.denote ρ β ↔ Td_tracked_d hM ω H K enum R Vc Rc β := td_tracked_sat_l hM ..
+  have sat β : φ.denote ρ β ↔ Td_tracked_d hM ω H K enum R Vc Rc β := td_tracked_sat_l hM hM.1 ..
   obtain ⟨β,hβ,state,least⟩ := ZF.ordinal_min_l hM φ ρ hα ((sat α).mpr initial)
   exact ⟨β,hβ,(sat β).mp state,fun γ hγ h => least γ hγ ((sat γ).mpr h)⟩
 
@@ -335,9 +320,9 @@ theorem td_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain)
     body := td_dense_hit_m a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
       (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
     freeClosed := by
-      simp -implicitDefEqProofs [td_dense_hit_m,Definitional.Formula.FreeClosed,a]
-      apply td_generic_target_closed_l <;>
-        simp -implicitDefEqProofs [Tg_params_d.closed_l,Tg_params_d.map_l] }
+      apply td_dense_hit_fields_m_freeClosed
+      · exact a.values_closed_l (by simp [a, Tg_params_d.closed_l])
+      all_goals rfl }
   refine ⟨22,φ,ρ,fun q => ?_⟩
   exact td_dense_hit_sat_l hZF (ρ.push q) a (.bound 13) (.bound 14) (.bound 15) (.bound 16)
     (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
@@ -972,7 +957,7 @@ theorem Td_setup_d.capture_threshold_l {p : Tg_params_d M.Domain}
   have real₀ := (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hM) fs) (fn0_function_l (ZF.modelsKP hM) digits.1).1).mpr
     ((image_subset_iff_l e hi he).mp sz)
   obtain ⟨d₀, hd₀, fq⟩ := (histories.1 q).mp hq
-  have caught := target.capture_l hM hN e hi he setup.omega hw histories (fn0_of_function_l (ZF.modelsKP hM) fq) hd₀ ia hiω before
+  have caught := Td_generic_target_d.capture_l hM hN e hi he (p := p) target setup.omega hw histories (fn0_of_function_l (ZF.modelsKP hM) fq) hd₀ ia hiω before
     fn.1 kept scan cross gv vi data (setup.limit.1.mem hκ₀) sj ev hn₀ hz₀ fh div digits real₀ ln (keep event₀) (keep event₁)
   have eq := hi (fn.1.2 j (e a₂) (e a₁) ga (caught.1.symm ▸ kept i a₁ ia)); subst a₂
   exact ⟨n₀, h, a₁, j, κ, C, u, hn₀, ln, nh, ki, ga, target, caught.2.2⟩

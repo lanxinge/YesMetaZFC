@@ -1,6 +1,10 @@
 import YesMetaZFC.Model.Forcing.CCC.Bounds
 import YesMetaZFC.SetTheory.Card.SmallBound
 import YesMetaZFC.SetTheory.Card.Properties.Basic
+import YesMetaZFC.Model.Forcing.Ground.Regularity
+import YesMetaZFC.Model.Forcing.Ground.SmallPower
+import YesMetaZFC.SetTheory.Card.BoundedComparison
+import YesMetaZFC.SetTheory.Card.InfiniteBound
 
 /-! # 小力迫保持较大的基数与正则性
 
@@ -52,15 +56,12 @@ theorem small_cardinal_l (hκ : M.IsCardinal I κ) : (E).IsCardinal J (e κ) := 
     (ZF.exists_inclusionInjection hZF I (hκ.1.transitive.memberSubset hνκ))
     (ZF.exists_compositionInjection hZF I hG hK))
 
-/-- 大于条件集大小的不可数正则基数，在任意泛型中仍正则。 -/
-theorem small_regular_l (hκ : M.IsRegularCardinal I κ) : (E).IsRegularCardinal J (e κ) := by
+/-- 共尾度严格大于条件域的大小界时，小力迫保持原共尾度，包括奇异高度。 -/
+theorem small_cofinality_l {θ : M.Domain} (hκ : M.IsCofinality I κ θ) : (E).IsCofinality J (e κ) (e θ) := by
   have hE := preserves_zf_l O hZF hU
   have hk := small_cardinal_l O hZFC hU hω hωκ hμκ hB hb e hi he hv hκ.isCardinal
-  have hw : (E).IsOmega (e ω) := image_omega_l (hEN := hE.1) e hi he hZF
-    (internal_foundation_l O hZF hU) hω (fun T => KP.difference_exists_d (ZF.modelsKP hE) T (e ω))
-  have hlim := ZF.infiniteCardinal_isLimitOrdinal hE J hw (ZF.omega_cardinal_l J hE hw)
-    ⟨hk, ZF.exists_inclusionInjection hE J (hk.1.transitive.memberSubset ((image_member_l e hi he).mpr hωκ))⟩
-  refine ⟨hk, hlim.hasCofinalOrdinalSequence_self hE J, fun δ ⟨F, hF⟩ => ?_⟩
+  obtain ⟨f,cf⟩ := hκ.hasCofinalSequence
+  refine ⟨hk, ⟨e f,image_cofinal_sequence_l hZF hE e hi he cf⟩, fun δ ⟨F, hF⟩ => ?_⟩
   rcases Structure.IsOrdinal.trichotomy hE.1 hk.1 hF.isIncreasing.1.1.1
       (KP.difference_exists_d (ZF.modelsKP hE)) (KP.intersection_exists_d (ZF.modelsKP hE) (e κ) δ) with hEq | hkδ | hδk
   · exact Or.inl (hE.1.eq_of_same_members _ _ hEq)
@@ -78,19 +79,50 @@ theorem small_regular_l (hκ : M.IsRegularCardinal I κ) : (E).IsRegularCardinal
       · obtain ⟨i, hi⟩ := (hT x).mp hx
         exact ⟨i, hf.1.input_mem_of_pairMember hi, hi⟩
     obtain ⟨G, hG⟩ := ZF.exists_inverseBijection hE J hfT
-    obtain ⟨Y, hYκ, hY, hTY⟩ := ccc_set_cover_l O hZFC hU (size_chain_bound_l hZF hB) hb hμν hαν hW e hi he hv
-      (show (E).MemberSubset T (e κ) from fun x hx => (hT x).mp hx |>.elim fun i hi => hf.1.output_mem_of_pairMember hi) ⟨G, hG.1⟩
+    obtain ⟨Y, hYθ, hY, hTY⟩ := ccc_set_cover_l O hZFC hU (size_chain_bound_l hZF hB) hb hμν hαν hW e hi he hv
+      (show (E).MemberSubset T (e θ) from fun x hx => (hT x).mp hx |>.elim fun i hi => hf.1.output_mem_of_pairMember hi) ⟨G, hG.1⟩
     obtain ⟨L, hL⟩ := hY
     obtain ⟨K, hK⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
       ⟨hν.1, Structure.Equinumerous.refl hZF I ν⟩ hW
       (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hν)
-    obtain ⟨γ, hγκ, hYγ⟩ := (ZF.small_subset_bounded_l I hZF hκ hYκ hνκ
+    obtain ⟨γ, hγθ, hYγ⟩ := (ZF.small_subset_bounded_l I hZF hκ hYθ hνκ
       (ZF.exists_compositionInjection hZF I hL hK)).exists_bound
-    obtain ⟨β, hβ, hγβ⟩ := (hUnion (e γ)).mp ((image_member_l e hi he).mpr hγκ)
+    obtain ⟨β, hβ, hγβ⟩ := (hUnion (e γ)).mp ((image_member_l e hi he).mpr hγθ)
     obtain ⟨a, ha, rfl⟩ := (he Y β).mp (hTY β hβ)
     have hγa := (image_member_l e hi he).mp hγβ
     rcases hYγ a ha with heq | haγ
     · exact KP.mem_irrefl_d (ZF.modelsKP hZF) γ (heq ▸ hγa)
-    · exact KP.mem_irrefl_d (ZF.modelsKP hZF) γ ((hκ.isCardinal.1.mem hγκ).transitive a haγ γ hγa)
+    · exact KP.mem_irrefl_d (ZF.modelsKP hZF) γ ((cf.isLimitOrdinal.1.mem hγθ).transitive a haγ γ hγa)
+
+/-- 大于条件集大小的不可数正则基数，在任意泛型中仍正则。 -/
+theorem small_regular_l (hκ : M.IsRegularCardinal I κ) : (E).IsRegularCardinal J (e κ) :=
+  small_cofinality_l O hZFC hU hω hωκ hμκ hB hb e hi he hv hκ
+
+/-- 小力迫保持较高的强极限基数。每个旧序数的新幂集由一个旧积的幂集界定。 -/
+theorem small_strong_limit_l (hκ : M.IsStrongLimitCardinal I κ) : (E).IsStrongLimitCardinal J (e κ) := by
+  let ZE := preserves_zf_l O hZF hU
+  have card := small_cardinal_l O hZFC hU hω hωκ hμκ hB hb e hi he hv hκ.1
+  refine ⟨card,fun a ak P pow => ?_⟩
+  obtain ⟨α,ακ,rfl⟩ := (he κ a).mp ak
+  obtain ⟨ν,νκ,inf,μν,αν⟩ := ZF.common_cardinal_l I hZF hκ.1.1 hωκ hμκ ακ
+  obtain ⟨f,ff⟩ := hB
+  obtain ⟨g,gg⟩ := μν
+  obtain ⟨D,d⟩ := ZF.exists_cartesianProduct hZF I α B
+  obtain ⟨Q,hQ⟩ := ZF.exists_powerSet hZF D
+  obtain ⟨T,hT⟩ := ZF.exists_powerSet hZF ν
+  obtain ⟨F,hF⟩ := ZF.infinite_product_l I hZF hω inf αν (ZF.exists_compositionInjection hZF I ff gg) d
+  obtain ⟨F',hF'⟩ := ZF.power_injection_l I hZF hQ hT hF
+  obtain ⟨σ,σκ,qσ,hqσ⟩ := ZF.ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 ν νκ T hT)
+  obtain ⟨P',pow',j,hj⟩ := sm_power_bound_l hZFC O hU hb (e := e) hi he hv d hQ
+  have eq : P' = P := ZE.1.eq_of_same_members _ _ (fun x => (pow' x).trans (pow x).symm)
+  subst P'
+  obtain ⟨m,hm⟩ := ZF.exists_compositionInjection hZF I hF' hqσ
+  have inj := ZF.exists_compositionInjection ZE J hj (image_injection_l e hi he hm)
+  have lt : (E).mem (e σ) (e κ) := (image_member_l e hi he).mpr σκ
+  obtain ⟨l,hl⟩ := inj
+  obtain ⟨r,hr⟩ := ZF.exists_inclusionInjection ZE J (card.1.transitive (e σ) lt)
+  refine ⟨ZF.exists_compositionInjection ZE J hl hr,fun eq => ?_⟩
+  obtain ⟨s,hs⟩ := eq.symm ZE J
+  exact ZF.cardinal_not_le_member_l J ZE card lt (ZF.exists_compositionInjection ZE J hs.1 hl)
 
 end YesMetaZFC.Model.Forcing.Internal

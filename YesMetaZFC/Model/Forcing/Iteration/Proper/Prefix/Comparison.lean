@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.ProjectionName
 import YesMetaZFC.Model.Forcing.Iteration.Names.QuotientOrder
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 变动主前缀对旧商名称的逐阶段比较
 
@@ -12,31 +13,12 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_cut_lower_d (I : kpair_convention_l.Interpretation M) (α B R b D N τ p β V q : M.Domain) : Prop :=
-  ∀ r a v c, Row_dec_d I α B R b D N τ c r a v → Below_d M B R B c p →
-    ∀ w t, Row_splice_d M α c q w → M.IsRestrictionOf I t r β → Entry_d M w t V
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_cut_lower_d / row_cut_lower_m (α B R b D N τ p β V q) in M using I :=
+  ⟪∀ r a v c, row_dec_sat_l(α, B, R, b, D, N, τ, c, r, a, v) → below_sat_l(B, R, B, c, p) →
+    (∀ w t, row_splice_sat_l(α, c, q, w) → Formula.satisfies_isRestriction_iff(t, r, β) →
+    entry_sat_l(w, t, V))⟫
 
-def row_cut_lower_m {n} (α B R b D N τ p β V q : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.forallE
-    (.imp (row_dec_m α.weaken.weaken.weaken.weaken B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-      b.weaken.weaken.weaken.weaken D.weaken.weaken.weaken.weaken N.weaken.weaken.weaken.weaken
-      τ.weaken.weaken.weaken.weaken .newest (.bound 3) (.bound 2) (.bound 1))
-      (.imp (below_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken B.weaken.weaken.weaken.weaken
-        .newest p.weaken.weaken.weaken.weaken)
-        (.forallE (.forallE (.imp (row_splice_m α.weaken.weaken.weaken.weaken.weaken.weaken
-          (.bound 2) q.weaken.weaken.weaken.weaken.weaken.weaken (.bound 1))
-          (.imp (Formula.isRestriction kpair_convention_l .newest (.bound 5) β.weaken.weaken.weaken.weaken.weaken.weaken)
-            (entry_m (.bound 1) .newest V.weaken.weaken.weaken.weaken.weaken.weaken))))))))))
-derive_free_closed row_cut_lower_m
-
-theorem row_cut_lower_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (α B R b D N τ p β V q : Term n) : Formula.satisfies ρ (row_cut_lower_m α B R b D N τ p β V q) ↔
-      Row_cut_lower_d I (α.eval ρ) (B.eval ρ) (R.eval ρ) (b.eval ρ) (D.eval ρ) (N.eval ρ)
-        (τ.eval ρ) (p.eval ρ) (β.eval ρ) (V.eval ρ) (q.eval ρ) := by
-  simp only [row_cut_lower_m, Row_cut_lower_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    row_dec_sat_l I hE, below_sat_l M hE, row_splice_sat_l M hE, Formula.satisfies_isRestriction_iff I,
-    entry_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 /-- 原主前缀本身给出比较的起点；不需要主性或集合论公理。 -/
 theorem row_cut_base_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {α B R b D N τ p}

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Basic
 import YesMetaZFC.SetTheory.FunctionConstruction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 可良序定义域的函数像基数界
 
@@ -12,18 +13,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Ord_image_d (G F x n : M.Domain) : Prop := ∃ a, M.PairMember I a n G ∧ M.PairMember I a x F
-
-def ord_image_m {d} (G F x n : Term d) : Formula 1 d :=
-  .existsE (.conj (Formula.orderedPairMem 𝒞 .newest n.weaken G.weaken)
-    (Formula.orderedPairMem 𝒞 .newest x.weaken F.weaken))
-derive_free_closed ord_image_m
-
-theorem ord_image_sat_l {d} (ρ : Env M d) (G F x n : Term d) :
-    Formula.satisfies ρ (ord_image_m (𝒞 := 𝒞) G F x n) ↔
-      Ord_image_d I (G.eval ρ) (F.eval ρ) (x.eval ρ) (n.eval ρ) := by
-  simp only [ord_image_m, Ord_image_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate Ord_image_d / ord_image_m (G F x n) in M using I :=
+  ⟪∃ a, Formula.satisfies_orderedPairMem_iff(a, n, G) ∧ Formula.satisfies_orderedPairMem_iff(a, x, F)⟫
 
 /-- 定义域可单射到序数 κ 时，任意满射的目标也可单射到 κ；不要求目标非空。 -/
 theorem ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdinal κ)

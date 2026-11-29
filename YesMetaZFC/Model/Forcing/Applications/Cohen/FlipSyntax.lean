@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Presentation
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 指定坐标集上的 Cohen 位翻转
 
@@ -11,59 +12,19 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Cflip_val_d (S o l a b c : M.Domain) : Prop :=
-  (M.mem a S ∧ ((b = o ∧ c = l) ∨ (b = l ∧ c = o))) ∨ (¬ M.mem a S ∧ c = b)
+set_predicate Cflip_val_d / cflip_val_m (S o l a b c) in M :=
+  ⟪a ∈ S ∧ (Formula.satisfies_extensionalEq_iff_eq(b, o) ∧ Formula.satisfies_extensionalEq_iff_eq(c, l) ∨
+    Formula.satisfies_extensionalEq_iff_eq(b, l) ∧ Formula.satisfies_extensionalEq_iff_eq(c, o)) ∨ ¬ a ∈ S ∧
+    Formula.satisfies_extensionalEq_iff_eq(c, b)⟫
 
-def cflip_val_m {n} (S o l a b c : Term n) : Formula 1 n :=
-  .disj (.conj (.mem a S) (.disj
-    (.conj (Formula.extensionalEq b o) (Formula.extensionalEq c l))
-    (.conj (Formula.extensionalEq b l) (Formula.extensionalEq c o))))
-    (.conj (.neg (.mem a S)) (Formula.extensionalEq c b))
-derive_free_closed cflip_val_m
 
-def Cflip_pair_d (S o l v w : M.Domain) : Prop := ∃ a b c,
-  KPair_d M v a b ∧ KPair_d M w a c ∧ Cflip_val_d S o l a b c
+set_predicate Cflip_pair_d / cflip_pair_m (S o l v w) in M :=
+  ⟪∃ a, ∃ b, ∃ c, kpair_sat_l(v, a, b) ∧ kpair_sat_l(w, a, c) ∧ cflip_val_sat_l(S, o, l, a, b, c)⟫
 
-def cflip_pair_m {n} (S o l v w : Term n) : Formula 1 n :=
-  .existsE <| .existsE <| .existsE <|
-    .conj (kpair_m v.weaken.weaken.weaken (.bound 2) (.bound 1)) <|
-    .conj (kpair_m w.weaken.weaken.weaken (.bound 2) .newest)
-      (cflip_val_m S.weaken.weaken.weaken o.weaken.weaken.weaken l.weaken.weaken.weaken
-        (.bound 2) (.bound 1) .newest)
-derive_free_closed cflip_pair_m
 
-def Cflip_d (S o l p q : M.Domain) : Prop :=
-  (∀ v, M.mem v q → ∃ a b, KPair_d M v a b) ∧
-  ∀ v, M.mem v q ↔ ∃ w, M.mem w p ∧ Cflip_pair_d S o l w v
+set_predicate Cflip_d / cflip_m (S o l p q) in M :=
+  ⟪(∀ v ∈ q, ∃ a b, kpair_sat_l(v, a, b)) ∧ (∀ v, v ∈ q ↔ (∃ w, w ∈ p ∧ cflip_pair_sat_l(S, o, l, w, v)))⟫
 
-def cflip_m {n} (S o l p q : Term n) : Formula 1 n :=
-  .conj (Formula.isRelation kpair_convention_l q)
-    (.forallE (.iff (.mem .newest q.weaken) (.existsE
-      (.conj (.mem .newest p.weaken.weaken)
-        (cflip_pair_m S.weaken.weaken o.weaken.weaken l.weaken.weaken .newest (.bound 1))))))
-derive_free_closed cflip_m
-
-theorem cflip_val_sat_l (hE : Extensional M) {n} (ρ : Env M n) (S o l a b c : Term n) :
-    Formula.satisfies ρ (cflip_val_m S o l a b c) ↔
-      Cflip_val_d (S.eval ρ) (o.eval ρ) (l.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) := by
-  simp only [cflip_val_m, Cflip_val_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE]
-
-theorem cflip_pair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (S o l v w : Term n) :
-    Formula.satisfies ρ (cflip_pair_m S o l v w) ↔
-      Cflip_pair_d (S.eval ρ) (o.eval ρ) (l.eval ρ) (v.eval ρ) (w.eval ρ) := by
-  simp only [cflip_pair_m, Cflip_pair_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, cflip_val_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-theorem cflip_sat_l (hE : Extensional M) {n} (ρ : Env M n) (S o l p q : Term n) :
-    Formula.satisfies ρ (cflip_m S o l p q) ↔
-      Cflip_d (S.eval ρ) (o.eval ρ) (l.eval ρ) (p.eval ρ) (q.eval ρ) := by
-  simp only [cflip_m, Cflip_d, Formula.isRelation, kpair_convention_l,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    kpair_sat_l M hE, cflip_pair_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 variable {S o l a b c d v w t p q : M.Domain}
 

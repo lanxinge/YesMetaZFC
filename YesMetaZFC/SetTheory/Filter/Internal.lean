@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.SetConstruction
 import YesMetaZFC.SetTheory.Separation
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # ZF 模型内部的集合滤子
 
@@ -16,51 +17,18 @@ variable {ℳ : Structure.{u}}
 def Subset_d (A B : ℳ.Domain) : Prop := ∀ x, ℳ.mem x A → ℳ.mem x B
 
 /-- 有限交封闭采用共同细化表述；在 ZF 中等价于通常的交集封闭。 -/
-def IsFilter_d (A F : ℳ.Domain) : Prop :=
-  (∀ s, ℳ.mem s F → Subset_d (ℳ := ℳ) s A) ∧ ℳ.mem A F ∧
-  (∀ s t, ℳ.mem s F → Subset_d (ℳ := ℳ) s t → Subset_d (ℳ := ℳ) t A → ℳ.mem t F) ∧
-  ∀ s t, ℳ.mem s F → ℳ.mem t F →
-    ∃ r, ℳ.mem r F ∧ Subset_d (ℳ := ℳ) r s ∧ Subset_d (ℳ := ℳ) r t
+set_predicate IsFilter_d / filter_m (A F) in ℳ satisfies filter_sat_d :=
+  ⟪(∀ s ∈ F, s ⊆ A) ∧ A ∈ F ∧
+    (∀ s t, s ∈ F → s ⊆ t → t ⊆ A → t ∈ F) ∧
+    (∀ s t, s ∈ F → t ∈ F → ∃ r ∈ F, r ⊆ s ∧ r ⊆ t)⟫
 
-def Proper_d (F : ℳ.Domain) : Prop := ∀ s, ℳ.mem s F → ∃ x, ℳ.mem x s
+set_predicate Proper_d / proper_m (F) in ℳ satisfies proper_sat_d :=
+  ⟪∀ s, s ∈ F → ∃ x, x ∈ s⟫
 
 def Maximal_d (A F : ℳ.Domain) : Prop :=
   IsFilter_d (ℳ := ℳ) A F ∧ Proper_d (ℳ := ℳ) F ∧
   ∀ G, IsFilter_d (ℳ := ℳ) A G → Proper_d (ℳ := ℳ) G →
     Subset_d (ℳ := ℳ) F G → Subset_d (ℳ := ℳ) G F
-
-def filter_m {n : Nat} (A F : Term n) : Formula 1 n :=
-  .conj (.forallE (.imp (.mem .newest F.weaken) (Formula.subset .newest A.weaken))) <|
-  .conj (.mem A F) <|
-  .conj (.forallE (.forallE (.imp (.mem (.bound 1) F.weaken.weaken)
-    (.imp (Formula.subset (.bound 1) .newest)
-      (.imp (Formula.subset .newest A.weaken.weaken) (.mem .newest F.weaken.weaken)))))) <|
-  .forallE (.forallE (.imp (.mem (.bound 1) F.weaken.weaken)
-    (.imp (.mem .newest F.weaken.weaken)
-      (.existsE (.conj (.mem .newest F.weaken.weaken.weaken)
-        (.conj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1))))))))
-
-derive_free_closed filter_m
-
-def proper_m {n : Nat} (F : Term n) : Formula 1 n :=
-  .forallE (.imp (.mem .newest F.weaken) (.existsE (.mem .newest (.bound 1))))
-
-derive_free_closed proper_m
-
-theorem filter_sat_d {n : Nat} (e : Env ℳ n) (A F : Term n) :
-    Formula.satisfies e (filter_m A F) ↔ IsFilter_d (A.eval e) (F.eval e) := by
-  simp only [filter_m, IsFilter_d, Subset_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_exists_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_subset_iff,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_zero_push]
-
-theorem proper_sat_d {n : Nat} (e : Env ℳ n) (F : Term n) :
-    Formula.satisfies e (proper_m F) ↔ Proper_d (F.eval e) := by
-  simp only [proper_m, Proper_d, Formula.satisfies_forall_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_one_push, Term.eval_bound_zero_push]
 
 def principal_m : UnarySchema 1 where
   body := Formula.subset (.bound 1) (.bound 0)

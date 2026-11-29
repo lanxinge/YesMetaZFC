@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Code.Pair
 import YesMetaZFC.SetTheory.KP.Kuratowski
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范序数方块及其比较的有界检查
 
@@ -11,23 +12,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Oc_grid_d (t X : M.Domain) : Prop :=
-  (∀ p, M.mem p X → ∃ a, M.mem a t ∧ ∃ b, M.mem b t ∧ KPair_d M p a b) ∧
-    ∀ a, M.mem a t → ∀ b, M.mem b t → ∃ p, M.mem p X ∧ KPair_d M p a b
+set_predicate Oc_grid_d / oc_grid_m (t X) in M :=
+  ⟪(∀ p ∈ X, ∃ a ∈ t, ∃ b ∈ t, kpair0_sat_l(p, a, b)) ∧
+    (∀ a ∈ t, ∀ b ∈ t, ∃ p ∈ X, kpair0_sat_l(p, a, b))⟫
 
-def oc_grid_m {d} (t X : Term d) : Formula 1 d := set[d] ⟪
-  (∀ p ∈ ⌜X⌝ₛ, ∃ a ∈ ⌜t⌝ₛ, ∃ b ∈ ⌜t⌝ₛ, ⌜kpair0_m⌝ₚ(p,a,b)) ∧
-    (∀ a ∈ ⌜t⌝ₛ, ∀ b ∈ ⌜t⌝ₛ, ∃ p ∈ ⌜X⌝ₛ, ⌜kpair0_m⌝ₚ(p,a,b))⟫
-derive_free_closed oc_grid_m
-
-theorem oc_grid_delta_l {d} (t X : Term d) : (oc_grid_m t X).IsDelta0 :=
+theorem oc_grid_delta_l {d} (t X : Term d) : Formula.IsDelta0 (oc_grid_m t X) :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     (.forallMem _ (.forallMem _ (.existsMem _ (kpair0_delta_l ..))))
-
-theorem oc_grid_sat_l (hE : Extensional M) {d} (ρ : Env M d) (t X : Term d) :
-    Formula.satisfies ρ (oc_grid_m t X) ↔ Oc_grid_d (t.eval ρ) (X.eval ρ) := by
-  simp only [oc_grid_m,Oc_grid_d,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff,kpair0_sat_l hE,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 theorem oc_grid_read_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {t X : M.Domain} :
     Oc_grid_d t X ↔ M.IsCartesianProduct (kpair_interpretation_l M hE hP) X t t := by
@@ -41,32 +32,18 @@ theorem oc_grid_read_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b
     obtain ⟨p,pair⟩ := (kpair_interpretation_l M hE hP).total a b
     exact ⟨p,(h p).mpr ⟨a,ha,b,hb,pair⟩,pair⟩
 
-def Oc_less_d (t p q : M.Domain) : Prop :=
-  ∃ a, M.mem a t ∧ ∃ b, M.mem b t ∧ ∃ c, M.mem c t ∧ ∃ d, M.mem d t ∧
-    ∃ m, M.mem m t ∧ ∃ n, M.mem n t ∧ KPair_d M p a b ∧ KPair_d M q c d ∧
-      M.IsOrdinalMaximum a b m ∧ M.IsOrdinalMaximum c d n ∧
-      (M.mem m n ∨ m = n ∧ (M.mem a c ∨ a = c ∧ M.mem b d))
+set_predicate Oc_less_d / oc_less_m (t p q) in M :=
+  ⟪∃ a ∈ t, ∃ b ∈ t, ∃ c ∈ t, ∃ d ∈ t, ∃ m ∈ t, ∃ n ∈ t,
+    kpair0_sat_l(p, a, b) ∧ kpair0_sat_l(q, c, d) ∧
+    Formula.satisfies_isOrdinalMaximum_iff(a, b, m) ∧ Formula.satisfies_isOrdinalMaximum_iff(c, d, n) ∧
+    (m ∈ n ∨ Formula.satisfies_extensionalEq_iff_eq(m, n) ∧ (a ∈ c ∨ Formula.satisfies_extensionalEq_iff_eq(a, c) ∧ b ∈ d))⟫
 
-def oc_less_m {d} (t p q : Term d) : Formula 1 d := set[d] ⟪
-  ∃ a ∈ ⌜t⌝ₛ, ∃ b ∈ ⌜t⌝ₛ, ∃ c ∈ ⌜t⌝ₛ, ∃ d ∈ ⌜t⌝ₛ, ∃ m ∈ ⌜t⌝ₛ, ∃ n ∈ ⌜t⌝ₛ,
-    ⌜kpair0_m⌝ₚ(⌜p⌝ₛ,a,b) ∧ ⌜kpair0_m⌝ₚ(⌜q⌝ₛ,c,d) ∧
-    ⌜Formula.isOrdinalMaximum⌝ₚ(a,b,m) ∧ ⌜Formula.isOrdinalMaximum⌝ₚ(c,d,n) ∧
-    (m ∈ n ∨ m = n ∧ (a ∈ c ∨ a = c ∧ b ∈ d))⟫
-derive_free_closed oc_less_m
-
-theorem oc_less_delta_l {d} (t p q : Term d) : (oc_less_m t p q).IsDelta0 := by
+theorem oc_less_delta_l {d} (t p q : Term d) : Formula.IsDelta0 (oc_less_m t p q) := by
   have max {n} (a b m : Term n) : (Formula.isOrdinalMaximum a b m).IsDelta0 :=
     .disj (.conj (.atom _ _ _) (.disj (.atom _ _ _) (.mem _ _))) (.conj (.atom _ _ _) (.mem _ _))
   exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (.conj (max ..) (.conj (max ..)
       (.disj (.mem _ _) (.conj (.atom _ _ _) (.disj (.mem _ _) (.conj (.atom _ _ _) (.mem _ _))))))))))))))
-
-theorem oc_less_sat_l (hE : Extensional M) {d} (ρ : Env M d) (t p q : Term d) :
-    Formula.satisfies ρ (oc_less_m t p q) ↔ Oc_less_d (t.eval ρ) (p.eval ρ) (q.eval ρ) := by
-  simp only [oc_less_m,Oc_less_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-    kpair0_sat_l hE,Formula.satisfies_isOrdinalMaximum_iff hE,Formula.satisfies_disj_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_extensionalEq_iff_eq hE,
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 theorem oc_less_read_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {t X p q : M.Domain}
     (grid : Oc_grid_d t X) (hp : M.mem p X) (hq : M.mem q X) :

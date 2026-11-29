@@ -11,15 +11,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_move_d (v ℓ k κ u : M.Domain) : Prop := Rd_quad_d v ℓ k κ u
-
-def td_move_m {d} (v ℓ k κ u : Term d) : Formula 1 d := rd_quad_m v ℓ k κ u
-derive_free_closed td_move_m
-
-theorem td_move_sat_l (hE : Extensional M) {d} (ρ : Env M d) (v ℓ k κ u : Term d) :
-    Formula.satisfies ρ (td_move_m v ℓ k κ u) ↔
-      Td_move_d (v.eval ρ) (ℓ.eval ρ) (k.eval ρ) (κ.eval ρ) (u.eval ρ) :=
-  rd_quad_sat_l hE ρ v ℓ k κ u
+set_predicate Td_move_d / td_move_m (v ℓ k κ u) in M :=
+  ⟪Rd_quad_d(v, ℓ, k, κ, u)⟫
 
 theorem td_move_exists_l (hKP : M.Models KP) (ℓ k κ u : M.Domain) :
     ∃ v, Td_move_d v ℓ k κ u := rd_quad_exists_l hKP ℓ k κ u
@@ -28,22 +21,16 @@ theorem Td_move_d.unique_l {v ℓ k κ u ℓ' k' κ' u' : M.Domain}
     (h : Td_move_d v ℓ k κ u) (g : Td_move_d v ℓ' k' κ' u') :
     ℓ = ℓ' ∧ k = k' ∧ κ = κ' ∧ u = u' := Rd_quad_d.unique_l h g
 
+section
+variable (I : kpair_convention_l.Interpretation M)
+
 /-- d 是两图标签数，q 加上树坐标，n 再加高度，m 是回答增加 pending 后的元数。 -/
-def Td_arity_d (I : kpair_convention_l.Interpretation M) (k d q n m : M.Domain) : Prop :=
-  M.IsOrdinalAddition I d k k ∧ M.SuccessorOf q d ∧ M.SuccessorOf n q ∧ M.SuccessorOf m n
+set_predicate Td_arity_d / td_arity_m (k v q n m) in M using I :=
+  ⟪Formula.satisfies_isOrdinalAddition_iff(v, k, k) ∧
+    ee_test_succ(q, v) ∧ ee_test_succ(n, q) ∧
+    ee_test_succ(m, n)⟫
 
-def td_arity_m {d} (k v q n m : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(⌜v⌝ₛ,⌜k⌝ₛ,⌜k⌝ₛ) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜q⌝ₛ,⌜v⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜n⌝ₛ,⌜q⌝ₛ) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜m⌝ₛ,⌜n⌝ₛ)⟫
-derive_free_closed td_arity_m
-
-theorem td_arity_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (k v q n m : Term d) :
-    Formula.satisfies ρ (td_arity_m k v q n m) ↔
-      Td_arity_d I (k.eval ρ) (v.eval ρ) (q.eval ρ) (n.eval ρ) (m.eval ρ) := by
-  simp only [td_arity_m,Td_arity_d,Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalAddition_iff I hE,Formula.satisfies_isSuccessor_iff]
+end
 
 /-- 每个内部有限 k 都实际产生全套有限元数。 -/
 theorem td_arity_exists_l (hZF : M.Models ZF) {ω k : M.Domain}

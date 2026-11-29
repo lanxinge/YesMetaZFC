@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Demand.MapIteration
 import YesMetaZFC.SetTheory.Descriptive.Normal.Closed
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 将连续映射提升到量词之下：f×id -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -7,31 +8,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Lv_d (B J f p q : M.Domain) : Prop := ∃ x y z,
-  M.mem x B ∧ M.mem y B ∧ M.PairMember I x z f ∧ Rp_d I J x y p ∧ Rp_d I J z y q
-def lv_m {d} (B J f p q : Term d) : Formula 1 d := .existsE (.existsE (.existsE (.conj
-  (.mem (.bound 2) B.weaken.weaken.weaken) (.conj (.mem (.bound 1) B.weaken.weaken.weaken) (.conj
-  (Formula.orderedPairMem 𝒞 (.bound 2) .newest f.weaken.weaken.weaken) (.conj
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken.weaken (.bound 2) (.bound 1) p.weaken.weaken.weaken)
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken.weaken .newest (.bound 1) q.weaken.weaken.weaken)))))))
-derive_free_closed lv_m
-theorem lv_sat_l {d} (ρ : Env M d) (B J f p q : Term d) :
-    Formula.satisfies ρ (lv_m (𝒞 := 𝒞) B J f p q) ↔
-      Lv_d I (B.eval ρ) (J.eval ρ) (f.eval ρ) (p.eval ρ) (q.eval ρ) := by
-  simp only [lv_m, Lv_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, rp_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Lv_d / lv_m (B J f p q) in M using I :=
+  ⟪∃ x y z, x ∈ B ∧ y ∈ B ∧ Formula.satisfies_orderedPairMem_iff(x, z, f) ∧ Rp_d(J, x, y, p) ∧ Rp_d(J, z,
+    y, q)⟫
 
-def Lift_d (B J f g : M.Domain) : Prop := M.IsSetFunctionFromTo I g B B ∧
-  ∀ p q, M.PairMember I p q g ↔ Lv_d I B J f p q
-def lift_m {d} (B J f g : Term d) : Formula 1 d := .conj (Formula.isFunctionFromTo 𝒞 g B B)
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest g.weaken.weaken)
-    (lv_m (𝒞 := 𝒞) B.weaken.weaken J.weaken.weaken f.weaken.weaken (.bound 1) .newest))))
-derive_free_closed lift_m
-theorem lift_sat_l (hE : Extensional M) {d} (ρ : Env M d) (B J f g : Term d) :
-    Formula.satisfies ρ (lift_m (𝒞 := 𝒞) B J f g) ↔ Lift_d I (B.eval ρ) (J.eval ρ) (f.eval ρ) (g.eval ρ) := by
-  simp only [lift_m, Lift_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    lv_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Lift_d / lift_m (B J f g) in M using I :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(g, B, B) ∧ (∀ p q, Formula.satisfies_orderedPairMem_iff(p, q, g)
+    ↔ Lv_d(B, J, f, p, q))⟫
 
 theorem lift_unique_l (hE : Extensional M) {B J f g h} (hg : Lift_d I B J f g) (hh : Lift_d I B J f h) : g = h :=
   hg.1.1.1.eq_of_pairMember_iff hE hh.1.1.1 (fun p q => (hg.2 p q).trans (hh.2 p q).symm)

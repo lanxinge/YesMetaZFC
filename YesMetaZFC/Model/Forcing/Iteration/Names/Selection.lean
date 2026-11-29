@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.Quotient
 import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 随前缀泛型变化的后继坐标
 
@@ -12,32 +13,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_pick_d (α B R b t D N τ s p : M.Domain) : Prop :=
-  ∃ r a v, M.mem r D ∧ M.mem r N ∧ M.mem a B ∧ Row_append_d M α t a s r ∧
-    Check_d M b r v ∧ Below_d M B R B p a ∧ Eq_force_d M B R B p τ v
+set_predicate Row_pick_d / row_pick_m (α B R b t D N τ s p) in M :=
+  ⟪∃ r a v, r ∈ D ∧ r ∈ N ∧ a ∈ B ∧ row_append_sat_l(α, t, a, s, r) ∧ check_sat_l(b, r, v) ∧
+    below_sat_l(B, R, B, p, a) ∧ eq_force_sat_l(B, R, B, p, τ, v)⟫
 
-def row_pick_m {n} (α B R b t D N τ s p : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE
-    (.conj (.mem (.bound 2) D.weaken.weaken.weaken)
-      (.conj (.mem (.bound 2) N.weaken.weaken.weaken)
-        (.conj (.mem (.bound 1) B.weaken.weaken.weaken)
-          (.conj (row_append_m α.weaken.weaken.weaken t.weaken.weaken.weaken
-            (.bound 1) s.weaken.weaken.weaken (.bound 2))
-            (.conj (check_m b.weaken.weaken.weaken (.bound 2) .newest)
-              (.conj (below_m B.weaken.weaken.weaken R.weaken.weaken.weaken B.weaken.weaken.weaken
-                p.weaken.weaken.weaken (.bound 1))
-                (eq_force_m B.weaken.weaken.weaken R.weaken.weaken.weaken B.weaken.weaken.weaken
-                  p.weaken.weaken.weaken τ.weaken.weaken.weaken .newest)))))))))
-derive_free_closed row_pick_m
-
-theorem row_pick_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α B R b t D N τ s p : Term n) :
-    Formula.satisfies ρ (row_pick_m α B R b t D N τ s p) ↔
-      Row_pick_d (M := M) (α.eval ρ) (B.eval ρ) (R.eval ρ) (b.eval ρ) (t.eval ρ)
-        (D.eval ρ) (N.eval ρ) (τ.eval ρ) (s.eval ρ) (p.eval ρ) := by
-  simp only [row_pick_m, Row_pick_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, row_append_sat_l M hE, check_sat_l M hE,
-    below_sat_l M hE, eq_force_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 /-- 商成员力迫直接给出稠密的旧条件决定分支。 -/
 theorem row_pick_dense_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p}

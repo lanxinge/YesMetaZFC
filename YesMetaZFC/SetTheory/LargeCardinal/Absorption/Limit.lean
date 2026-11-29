@@ -30,7 +30,7 @@ theorem ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
       M.SuccessorOf (v 7) i ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω.val (v 7) (v 22) (v 23) (v 24) cY.val Y.val S.val (v 25) := by
     obtain ⟨r,ir,v,tuple,quad⟩ := (graph i s).mp hs
     obtain ⟨w,tuple',_,_,stage⟩ := run.columns_l hZF.1 model trans ir
-    have eq := rt_tuple_inj_l tuple' tuple
+    have eq : w = v := rt_tuple_inj_l tuple' tuple
     exact ⟨r,v,ir,tuple,quad,eq ▸ stage,run.histories i r v ir tuple⟩
   have trace {i r : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (tuple : Rt_tuple_d v r) :
       Wi_at_d H i (v 22) (v 23) (v 24) (v 25) := by

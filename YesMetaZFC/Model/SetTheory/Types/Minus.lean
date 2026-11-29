@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Internal.RelativizationCorrect
 import YesMetaZFC.Model.SetTheory.Internal.LargestSet
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 类型向前一秩层限制的纯语法代码
 
@@ -13,23 +14,19 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sr_minus_d (ω F n r G m u : M.Domain) : Prop := ∃ b T v w t,
-  M.mem b ω ∧ Sbound_d I F b ∧ Sr_state_d I ω b F n m G T ∧ M.PairMember I r v T ∧
-    Sr_top_code_d I b G w ∧ Sr_and_d I G t w v ∧ Sr_at_d I 3 G u b t
+set_predicate_rule stm_bound := sbound_sat_l
+set_predicate_rule stm_state := sr_state_sat_l
+set_predicate_rule stm_entry := Formula.satisfies_orderedPairMem_iff
+set_predicate_rule stm_top := sr_top_code_sat_l
+set_predicate_rule stm_and := sr_and_sat_l
+set_predicate_rule stm_at := sr_at_sat_l
+set_predicate_rule stm_num := sc_num_sat_l
+set_predicate_rule stm_formula := sformula_sat_l
+set_predicate_rule stm_code := OrderedPairConvention.Interpretation.satisfies_code_iff
 
-def sr_minus_m {d} (ω F n r G m u : Term d) : Formula 1 d := set[d] ⟪∃ b T v w t,
-  b ∈ ⌜ω⌝ₛ ∧ ⌜sbound_m (𝒞 := 𝒞)⌝ₚ(⌜F⌝ₛ, b) ∧
-  ⌜sr_state_m (𝒞 := 𝒞)⌝ₚ(⌜ω⌝ₛ, b, ⌜F⌝ₛ, ⌜n⌝ₛ, ⌜m⌝ₛ, ⌜G⌝ₛ, T) ∧
-  ⌜Formula.orderedPairMem 𝒞⌝ₚ(⌜r⌝ₛ, v, T) ∧ ⌜sr_top_code_m (𝒞 := 𝒞)⌝ₚ(b, ⌜G⌝ₛ, w) ∧
-  ⌜sr_and_m (𝒞 := 𝒞)⌝ₚ(⌜G⌝ₛ, t, w, v) ∧ ⌜sr_at_m (𝒞 := 𝒞) 3⌝ₚ(⌜G⌝ₛ, ⌜u⌝ₛ, b, t)⟫
-derive_free_closed sr_minus_m
-
-theorem sr_minus_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω F n r G m u : Term d) :
-    Formula.satisfies ρ (sr_minus_m (𝒞 := 𝒞) ω F n r G m u) ↔
-      Sr_minus_d I (ω.eval ρ) (F.eval ρ) (n.eval ρ) (r.eval ρ) (G.eval ρ) (m.eval ρ) (u.eval ρ) := by
-  simp only [sr_minus_m, Sr_minus_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, sbound_sat_l I, sr_state_sat_l I hE, Formula.satisfies_orderedPairMem_iff I,
-    sr_top_code_sat_l I, sr_and_sat_l I, sr_at_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Sr_minus_d / sr_minus_m (ω F n r G m u) in M using I :=
+  ⟪∃ b T v w t, b ∈ ω ∧ stm_bound(F, b) ∧ stm_state(ω, b, F, n, m, G, T) ∧
+    stm_entry(r, v, T) ∧ stm_top(b, G, w) ∧ stm_and(G, t, w, v) ∧ stm_at[3] (G, u, b, t)⟫
 
 theorem sr_minus_build_l (hZF : M.Models ZF) {ω F n r : M.Domain} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) : ∃ m G u, Sr_minus_d I ω F n r G m u := by
@@ -122,53 +119,20 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tm_code_d (ω z z' : M.Domain) : Prop := ∃ a a' n F r m G u,
-  Sc_num_d I ω a z ∧ Sc_num_d I ω a' z' ∧
-    Sformula_d I ω a n F r ∧ Sformula_d I ω a' m G u ∧ Sr_minus_d I ω F n r G m u
-
-def tm_code_m {d} (ω z z' : Term d) : Formula 1 d := set[d] ⟪∃ a a' n F r m G u,
-  ⌜sc_num_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, a, ⌜z⌝ₛ) ∧
-  ⌜sc_num_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, a', ⌜z'⌝ₛ) ∧
-  ⌜sformula_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, a, n, F, r) ∧
-  ⌜sformula_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, a', m, G, u) ∧
-  ⌜sr_minus_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, F, n, r, G, m, u)⟫
-derive_free_closed tm_code_m
-
-theorem tm_code_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω z z' : Term d) :
-    Formula.satisfies ρ (tm_code_m ω z z') ↔ Tm_code_d I (ω.eval ρ) (z.eval ρ) (z'.eval ρ) := by
-  simp only [tm_code_m, Tm_code_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    sc_num_sat_l I hE, sformula_sat_l I hE, sr_minus_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Tm_code_d / tm_code_m (ω z z') in M using I :=
+  ⟪∃ a a' n F r m G u, stm_num(ω, a, z) ∧ stm_num(ω, a', z') ∧
+    stm_formula(ω, a, n, F, r) ∧ stm_formula(ω, a', m, G, u) ∧ Sr_minus_d(ω, F, n, r, G, m, u)⟫
 
 theorem Tm_code_d.natural_l (hZF : M.Models ZF) {ω z w : M.Domain} (hω : M.IsOmega ω)
     (h : Tm_code_d I ω z w) : M.mem z ω ∧ M.mem w ω := by
   obtain ⟨_, _, _, _, _, _, _, _, hz, hw, _⟩ := h
   exact ⟨sc_num_natural_l I hZF hω hz, sc_num_natural_l I hZF hω hw⟩
 
-def Tm_query_d (ω p q : M.Domain) : Prop := ∃ z e z', I.Codes p z e ∧ I.Codes q z' e ∧ Tm_code_d I ω z z'
+set_predicate Tm_query_d / tm_query_m (ω p q) in M using I :=
+  ⟪∃ z e z', stm_code(p, z, e) ∧ stm_code(q, z', e) ∧ Tm_code_d(ω, z, z')⟫
 
-def tm_query_m {d} (ω p q : Term d) : Formula 1 d := set[d] ⟪∃ z e z',
-  ⌜kpair_convention_l.code⌝ₚ(⌜p⌝ₛ, z, e) ∧ ⌜kpair_convention_l.code⌝ₚ(⌜q⌝ₛ, z', e) ∧
-    ⌜tm_code_m⌝ₚ(⌜ω⌝ₛ, z, z')⟫
-derive_free_closed tm_query_m
-
-theorem tm_query_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω p q : Term d) :
-    Formula.satisfies ρ (tm_query_m ω p q) ↔ Tm_query_d I (ω.eval ρ) (p.eval ρ) (q.eval ρ) := by
-  simp only [tm_query_m, Tm_query_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, tm_code_sat_l I hE, Definitional.Term.eval_weaken]; rfl
-
-def Tm_minus_d (ω D t u : M.Domain) : Prop :=
-  ∀ p, M.mem p u ↔ M.mem p D ∧ ∃ q, Tm_query_d I ω p q ∧ M.mem q t
-
-def tm_minus_m {d} (ω D t u : Term d) : Formula 1 d := set[d] ⟪∀ p,
-  p ∈ ⌜u⌝ₛ ↔ p ∈ ⌜D⌝ₛ ∧ (∃ q, ⌜tm_query_m⌝ₚ(⌜ω⌝ₛ, p, q) ∧ q ∈ ⌜t⌝ₛ)⟫
-derive_free_closed tm_minus_m
-
-theorem tm_minus_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D t u : Term d) :
-    Formula.satisfies ρ (tm_minus_m ω D t u) ↔
-      Tm_minus_d I (ω.eval ρ) (D.eval ρ) (t.eval ρ) (u.eval ρ) := by
-  simp only [tm_minus_m, Tm_minus_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    tm_query_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Tm_minus_d / tm_minus_m (ω D t u) in M using I :=
+  ⟪∀ p, p ∈ u ↔ p ∈ D ∧ ∃ q, Tm_query_d(ω, p, q) ∧ q ∈ t⟫
 
 theorem tm_minus_exists_l (hZF : M.Models ZF) (ω D t : M.Domain) : ∃ u, Tm_minus_d I ω D t u := by
   let φ : UnarySchema 2 := { body := .existsE (.conj
@@ -198,10 +162,9 @@ variable {M : Structure.{u}}
 def Tt_slots_d (ω D : M.Domain) : Prop := ∀ p z e w,
   M.mem p D → M.mem z ω → M.mem w ω → KPair_d M p z e → ∃ q, M.mem q D ∧ KPair_d M q w e
 
-def tt_slots_m {d} (ω D : Term d) : Formula 1 d := set[d] ⟪
-  ∀ p ∈ ⌜D⌝ₛ, ∀ z ∈ ⌜ω⌝ₛ, ∀ a ∈ p, ∀ e ∈ a, ∀ w ∈ ⌜ω⌝ₛ,
-    ⌜kpair0_m⌝ₚ(p, z, e) → (∃ q ∈ ⌜D⌝ₛ, ⌜kpair0_m⌝ₚ(q, w, e))⟫
-derive_free_closed tt_slots_m
+set_predicate Tt_slots_check_d / tt_slots_m (ω D) in M satisfies tt_slots_read_l :=
+  ⟪∀ p ∈ D, ∀ z ∈ ω, ∀ a ∈ p, ∀ e ∈ a, ∀ w ∈ ω, kpair0_sat_l(p, z, e) → (∃ q ∈ D, kpair0_sat_l(q, w, e))⟫
+
 
 theorem tt_slots_delta_l {d} (ω D : Term d) : (tt_slots_m ω D).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
@@ -209,8 +172,7 @@ theorem tt_slots_delta_l {d} (ω D : Term d) : (tt_slots_m ω D).IsDelta0 :=
 
 theorem tt_slots_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D : Term d) :
     Formula.satisfies ρ (tt_slots_m ω D) ↔ Tt_slots_d (ω.eval ρ) (D.eval ρ) := by
-  simp only [tt_slots_m, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_imp_iff, kpair0_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [tt_slots_read_l (M := M), Tt_slots_check_d]
   constructor
   · intro h p z e w hp hz hw code
     obtain ⟨a, ha, he⟩ := (kpair_union_l M code e).mpr (Or.inr rfl)

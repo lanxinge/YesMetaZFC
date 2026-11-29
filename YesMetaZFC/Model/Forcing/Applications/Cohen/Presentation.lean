@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.CCC.Basic
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 参数化 Cohen 偏序的原公式规格
 
@@ -11,66 +12,16 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def fn_order_m {n} (ω X Y Q D : Term n) : Formula 1 n :=
-  .conj (.forallE (.iff (.mem .newest Q.weaken)
-    (fn_m kpair_convention_l ω.weaken X.weaken Y.weaken .newest)))
-    (.conj (Formula.isRelation kpair_convention_l D) (.forallE (.forallE (.iff (entry_m (.bound 1) .newest D.weaken.weaken)
-      (.conj (.mem (.bound 1) Q.weaken.weaken)
-        (.conj (.mem .newest Q.weaken.weaken) (Formula.subset .newest (.bound 1))))))))
-derive_free_closed fn_order_m
-
-def Cohen_spec_d {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
-    (κ Q D : M.Domain) : Prop :=
-  ∃ ω o l Y X, M.IsOmega ω ∧ (∀ x, ¬ M.mem x o) ∧ M.SuccessorOf l o ∧ Pair_d M Y o l ∧
-    M.IsCartesianProduct I X κ ω ∧ (∀ p, M.mem p Q ↔ Fn_d I ω X Y p) ∧
-    (∀ v, M.mem v D → ∃ p q, KPair_d M v p q) ∧
-    ∀ p q, Entry_d M p q D ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p
-
-def cohen_m {n} (κ Q D : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (Formula.isOmega (.bound 4))
-      (.conj (Formula.isEmpty (.bound 3))
-        (.conj (Formula.isSuccessor (.bound 2) (.bound 3))
-          (.conj (Formula.isUnorderedPair (.bound 1) (.bound 3) (.bound 2))
-            (.conj (Formula.isCartesianProduct kpair_convention_l .newest
-              κ.weaken.weaken.weaken.weaken.weaken (.bound 4))
-              (fn_order_m (.bound 4) .newest (.bound 1)
-                Q.weaken.weaken.weaken.weaken.weaken D.weaken.weaken.weaken.weaken.weaken))))))))))
-derive_free_closed cohen_m
-
 variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-theorem fn_order_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω X Y Q D : Term n) :
-    Formula.satisfies ρ (fn_order_m ω X Y Q D) ↔
-      (∀ p, M.mem p (Q.eval ρ) ↔ Fn_d I (ω.eval ρ) (X.eval ρ) (Y.eval ρ) p) ∧
-      (∀ v, M.mem v (D.eval ρ) → ∃ p q, KPair_d M v p q) ∧
-      ∀ p q, Entry_d M p q (D.eval ρ) ↔
-        M.mem p (Q.eval ρ) ∧ M.mem q (Q.eval ρ) ∧ M.MemberSubset q p := by
-  have graph {k} (η : Env M k) (D : Term k) :
-      Formula.satisfies η (Formula.isRelation kpair_convention_l D) ↔
-        ∀ v, M.mem v (D.eval η) → ∃ p q, KPair_d M v p q := by
-    simp only [Formula.isRelation, kpair_convention_l, Formula.satisfies_forallMem_iff,
-      Formula.satisfies_exists_iff, kpair_sat_l M hE]
-    rfl
-  simp only [fn_order_m, graph, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, fn_sat_l I hE,
-    entry_sat_l M hE, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest]
-  rfl
+set_predicate Fn_order_formula_d / fn_order_m (ω X Y Q D) in M using I :=
+  ⟪(∀ p, p ∈ Q ↔ fn_sat_l(ω, X, Y, p)) ∧ (∀ v ∈ D, ∃ p q, kpair_sat_l(v, p, q)) ∧
+    (∀ p q, entry_sat_l(p, q, D) ↔ p ∈ Q ∧ q ∈ Q ∧ q ⊆ p)⟫
 
-theorem cohen_sat_l (hE : Extensional M) {n} (ρ : Env M n) (κ Q D : Term n) :
-    Formula.satisfies ρ (cohen_m κ Q D) ↔ Cohen_spec_d I (κ.eval ρ) (Q.eval ρ) (D.eval ρ) := by
-  have pair {k} (η : Env M k) (Y o l : Term k) :
-      Formula.satisfies η (Formula.isUnorderedPair Y o l) ↔ Pair_d M (Y.eval η) (o.eval η) (l.eval η) := by
-    simp only [Formula.isUnorderedPair, Pair_d, Formula.satisfies_forall_iff,
-      Formula.satisfies_iff_iff, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_newest,
-      Definitional.Term.eval_weaken]
-  simp only [cohen_m, Cohen_spec_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOmega_iff, Formula.satisfies_isEmpty_iff, Formula.satisfies_isSuccessor_iff,
-    pair, Formula.satisfies_isCartesianProduct_iff I, fn_order_sat_l I hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+set_predicate Cohen_spec_d / cohen_m (κ Q D) in M using I :=
+  ⟪∃ ω o l Y X, Formula.satisfies_isOmega_iff(ω) ∧ Formula.satisfies_isEmpty_iff(o) ∧
+    Formula.satisfies_isSuccessor_iff(l, o) ∧ pair_sat_l(Y, o, l) ∧
+    Formula.satisfies_isCartesianProduct_iff(X, κ, ω) ∧ Fn_order_formula_d(ω, X, Y, Q, D)⟫
 
 /-- 原 ZF 已足以构造全部 Cohen 条件与序关系，选择公理仅用于其 CCC 结论。 -/
 theorem cohen_spec_exists_l (hZF : M.Models ZF) (κ : M.Domain) :

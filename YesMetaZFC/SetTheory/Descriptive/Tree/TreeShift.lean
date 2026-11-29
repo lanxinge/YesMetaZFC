@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Coding.SequenceCons
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 无约束首项的树
 
@@ -10,18 +11,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Tr_shift_d (z F T S : M.Domain) : Prop := ∀ t, M.mem t S ↔ M.mem t F ∧
-  (t = z ∨ ∃ a s, M.mem s T ∧ Cons_d I z a s t)
-
-def tr_shift_m {d} (z F T S : Term d) : Formula 1 d := set[d] ⟪∀ t,
-  t ∈ ⌜S⌝ₛ ↔ t ∈ ⌜F⌝ₛ ∧ (t = ⌜z⌝ₛ ∨ (∃ a s, s ∈ ⌜T⌝ₛ ∧ ⌜cons_m (𝒞 := 𝒞)⌝ₚ(⌜z⌝ₛ,a,s,t)))⟫
-derive_free_closed tr_shift_m
-
-theorem tr_shift_sat_l (hE : Extensional M) {d} (ρ : Env M d) (z F T S : Term d) :
-    Formula.satisfies ρ (tr_shift_m (𝒞 := 𝒞) z F T S) ↔ Tr_shift_d I (z.eval ρ) (F.eval ρ) (T.eval ρ) (S.eval ρ) := by
-  simp only [tr_shift_m, Tr_shift_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_exists_iff, cons_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Tr_shift_d / tr_shift_m (z F T S) in M using I :=
+  ⟪∀ t, t ∈ S ↔ t ∈ F ∧ (Formula.satisfies_extensionalEq_iff_eq(t, z) ∨ (∃ a s, s ∈ T ∧ cons_sat_l(z, a, s,
+    t)))⟫
 
 theorem tr_shift_exists_l (hZF : M.Models ZF) (z F T : M.Domain) : ∃ S, Tr_shift_d I z F T S := by
   let ρ : Env M 2 := ⟨fun i => [z, T].get i, fun _ => z⟩

@@ -73,7 +73,7 @@ theorem Td_archive_d.answer_l
     td_issued_answer_history_l native ι issued b answer
   have kept := old.mono_l I mn hN t.property
     (fun x hx hxH => endt.subset_l J (⟨x,hx⟩ : Nn.Domain) hxH)
-  have seed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have seed := ((td_round0_sat_l ρ).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,alphabet,letter,_⟩ := seed
   have letter : Rd_entry_d (ρ.bound 49).val (ρ.bound 47).val RA :=
@@ -191,8 +191,8 @@ theorem Td_archive_d.select_l
   have hN := ZF.modelsKP native
   have data := (td_issued_sat_l (kp_pair_l hN) hN.1 ι).mp issued
   have auxiliary := data.auxiliary
-  simp only [td_issued_aux0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    fseq_end_sat_l (kp_pair_l hN) hN.1,td_aux_sat_l native] at auxiliary
+  simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    fseq_end_sat_l (kp_pair_l hN) hN.1,td_aux_fields_sat_l native] at auxiliary
   obtain ⟨h,_,aux⟩ := auxiliary
   obtain ⟨ℓ,k,κ,u,d,q,n',m',x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
     move,_,_,_,_,_,_,_,_,_,_,_,_,fork⟩ := aux

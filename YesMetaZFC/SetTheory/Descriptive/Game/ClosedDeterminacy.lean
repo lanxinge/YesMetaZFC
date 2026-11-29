@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
 import YesMetaZFC.SetTheory.Ord.Recursion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 首次违规者输的闭收益集合
 
@@ -14,32 +15,18 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Cg_first_d (ω A S L i p : M.Domain) : Prop :=
-  ∃ j, M.mem j ω ∧ Fn0_d j A p ∧ M.SuccessorOf j i ∧ ¬ M.mem p L ∧
-    ∀ q, M.mem q S → M.MemberSubset q p → ¬ M.MemberSubset p q → M.mem q L
+set_predicate Cg_first_d / cg_first_m (ω A S L i p) in M :=
+  ⟪∃ j ∈ ω, Fn0_d(j, A, p) ∧ Formula.satisfies_isSuccessor_iff(j, i) ∧ ¬ (p ∈ L) ∧ (∀ q ∈ S, q ⊆ p → ¬ (p ⊆
+    q) → q ∈ L)⟫
 
-def cg_first_m {d} (ω A S L i p : Term d) : Formula 1 d := set[d] ⟪∃ j ∈ ⌜ω⌝ₛ,
-  ⌜fn0_m⌝ₚ(j, ⌜A⌝ₛ, ⌜p⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(j, ⌜i⌝ₛ) ∧ ¬ (⌜p⌝ₛ ∈ ⌜L⌝ₛ) ∧
-  (∀ q ∈ ⌜S⌝ₛ, q ⊆ ⌜p⌝ₛ → ¬ (⌜p⌝ₛ ⊆ q) → q ∈ ⌜L⌝ₛ)⟫
-derive_free_closed cg_first_m
+set_predicate Cg_bad_d / cg_bad_m (ω A F L J D) in M :=
+  ⟪∀ p, p ∈ D ↔ p ∈ F ∧ (∃ i ∈ J, Cg_first_d(ω, A, F, L, i, p))⟫
 
-theorem cg_first_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A S L i p : Term d) :
-    Formula.satisfies ρ (cg_first_m ω A S L i p) ↔ Cg_first_d
-      (ω.eval ρ) (A.eval ρ) (S.eval ρ) (L.eval ρ) (i.eval ρ) (p.eval ρ) := by
-  simp only [cg_first_m, Cg_first_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    fn0_sat_l hE, Formula.satisfies_isSuccessor_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Cg_safe_d / cg_safe_m (F D T) in M :=
+  ⟪∀ p, p ∈ T ↔ p ∈ F ∧ (∀ q ∈ D, ¬ (q ⊆ p))⟫
 
-def Cg_bad_d (ω A S L J D : M.Domain) : Prop :=
-  ∀ p, M.mem p D ↔ M.mem p S ∧ ∃ i, M.mem i J ∧ Cg_first_d ω A S L i p
-
-def Cg_safe_d (S D T : M.Domain) : Prop :=
-  ∀ p, M.mem p T ↔ M.mem p S ∧ ∀ q, M.mem q D → ¬ M.MemberSubset q p
-
-def Cg_payoff_d (ω A S L J B W : M.Domain) : Prop :=
-  ∃ D T, Cg_bad_d ω A S L J D ∧ Cg_safe_d S D T ∧ Body_d S B T W
-
+set_predicate Cg_payoff_d / cg_payoff_m (ω A F L J B W) in M :=
+  ⟪∃ D T, Cg_bad_d(ω, A, F, L, J, D) ∧ Cg_safe_d(F, D, T) ∧ Body_d(F, B, T, W)⟫
 /-- 收益集和其开补集都由对象模型的分离构造，参数不含外部历史列表。 -/
 theorem cg_payoff_l (hZF : M.Models ZF) (ω A S L J B : M.Domain) :
     ∃ W O, Cg_payoff_d ω A S L J B W ∧
@@ -155,41 +142,6 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def cg_bad_m {d} (ω A F L J D : Term d) : Formula 1 d := set[d] ⟪∀ p,
-  p ∈ ⌜D⌝ₛ ↔ p ∈ ⌜F⌝ₛ ∧ (∃ i ∈ ⌜J⌝ₛ, ⌜cg_first_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜F⌝ₛ,⌜L⌝ₛ,i,p))⟫
-derive_free_closed cg_bad_m
-
-theorem cg_bad_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A F L J D : Term d) :
-    Formula.satisfies ρ (cg_bad_m ω A F L J D) ↔
-      Cg_bad_d (ω.eval ρ) (A.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ) (D.eval ρ) := by
-  simp only [cg_bad_m,Cg_bad_d,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
-    cg_first_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
-
-def cg_safe_m {d} (F D T : Term d) : Formula 1 d := set[d] ⟪∀ p,
-  p ∈ ⌜T⌝ₛ ↔ p ∈ ⌜F⌝ₛ ∧ (∀ q ∈ ⌜D⌝ₛ, ¬ (q ⊆ p))⟫
-derive_free_closed cg_safe_m
-
-theorem cg_safe_sat_l {d} (ρ : Env M d) (F D T : Term d) :
-    Formula.satisfies ρ (cg_safe_m F D T) ↔ Cg_safe_d (M := M) (F.eval ρ) (D.eval ρ) (T.eval ρ) := by
-  simp only [cg_safe_m,Cg_safe_d,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_neg_iff,Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
-  rfl
-
-def cg_payoff_m {d} (ω A F L J B W : Term d) : Formula 1 d := set[d] ⟪∃ D T,
-  ⌜cg_bad_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜F⌝ₛ,⌜L⌝ₛ,⌜J⌝ₛ,D) ∧
-    ⌜cg_safe_m⌝ₚ(⌜F⌝ₛ,D,T) ∧ ⌜body_m⌝ₚ(⌜F⌝ₛ,⌜B⌝ₛ,T,⌜W⌝ₛ)⟫
-derive_free_closed cg_payoff_m
-
-theorem cg_payoff_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A F L J B W : Term d) :
-    Formula.satisfies ρ (cg_payoff_m ω A F L J B W) ↔
-      Cg_payoff_d (ω.eval ρ) (A.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ) (B.eval ρ) (W.eval ρ) := by
-  simp only [cg_payoff_m,Cg_payoff_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    cg_bad_sat_l hE,cg_safe_sat_l,body_sat_l,Definitional.Term.eval_weaken]
-  rfl
-
 end YesMetaZFC.SetTheory.Descriptive
 
 /-! ## 全部有限轮均合法的内部历史树
@@ -202,19 +154,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Cg_legal_d (F L G : M.Domain) : Prop := ∀ h,
-  M.mem h G ↔ M.mem h F ∧ ∀ q, M.mem q F → M.MemberSubset q h → M.mem q L
-
-def cg_legal_m {d} (F L G : Term d) : Formula 1 d := set[d] ⟪∀ h,
-  h ∈ ⌜G⌝ₛ ↔ h ∈ ⌜F⌝ₛ ∧ (∀ q ∈ ⌜F⌝ₛ, q ⊆ h → q ∈ ⌜L⌝ₛ)⟫
-derive_free_closed cg_legal_m
-
-theorem cg_legal_sat_l {d} (ρ : Env M d) (F L G : Term d) :
-    Formula.satisfies ρ (cg_legal_m F L G) ↔ Cg_legal_d (M := M) (F.eval ρ) (L.eval ρ) (G.eval ρ) := by
-  simp only [cg_legal_m, Cg_legal_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Cg_legal_d / cg_legal_m (F L G) in M :=
+  ⟪∀ h, h ∈ G ↔ h ∈ F ∧ (∀ q ∈ F, q ⊆ h → q ∈ L)⟫
 
 theorem cg_legal_l (hKP : M.Models KP) (F L : M.Domain) : ∃ G, Cg_legal_d (M := M) F L G ∧ Tree_d F G := by
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push L
@@ -251,30 +192,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Cg_admit_d (ω L h a : M.Domain) : Prop := ∃ t, M.mem t L ∧ Fseq_end_d I ω t h a
-def cg_admit_m {d} (ω L h a : Term d) : Formula 1 d := set[d] ⟪∃ t ∈ ⌜L⌝ₛ,
-  ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, t, ⌜h⌝ₛ, ⌜a⌝ₛ)⟫
-derive_free_closed cg_admit_m
+set_predicate Cg_admit_d / cg_admit_m (ω L h a) in M using hZF, I, hZF.1 :=
+  ⟪∃ t ∈ L, fseq_end_sat_l(ω, t, h, a)⟫
 
-theorem cg_admit_sat_l {d} (ρ : Env M d) (ω L h a : Term d) :
-    Formula.satisfies ρ (cg_admit_m ω L h a) ↔ Cg_admit_d hZF (ω.eval ρ) (L.eval ρ) (h.eval ρ) (a.eval ρ) := by
-  simp only [cg_admit_m, Cg_admit_d, Formula.satisfies_existsMem_iff, fseq_end_sat_l I hZF.1,
-    Definitional.Term.eval_weaken]; rfl
-
-def Cg_scan_d (ω L g h i : M.Domain) : Prop := M.mem i ω ∧
-  (∃ a, Rd_entry_d i a g ∧ Cg_admit_d hZF ω L h a) ∧
-  ∀ j a, M.mem j i → Rd_entry_d j a g → ¬ Cg_admit_d hZF ω L h a
-
-def cg_scan_m {d} (ω L g h i : Term d) : Formula 1 d := set[d] ⟪⌜i⌝ₛ ∈ ⌜ω⌝ₛ ∧
-  (∃ a, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, a, ⌜g⌝ₛ) ∧ ⌜cg_admit_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜h⌝ₛ, a)) ∧
-  (∀ j a, j ∈ ⌜i⌝ₛ → ⌜rd_entry0_m⌝ₚ(j, a, ⌜g⌝ₛ) → ¬ ⌜cg_admit_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜h⌝ₛ, a))⟫
-derive_free_closed cg_scan_m
-
-theorem cg_scan_sat_l {d} (ρ : Env M d) (ω L g h i : Term d) :
-    Formula.satisfies ρ (cg_scan_m ω L g h i) ↔ Cg_scan_d hZF (ω.eval ρ) (L.eval ρ) (g.eval ρ) (h.eval ρ) (i.eval ρ) := by
-  simp only [cg_scan_m, Cg_scan_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1, cg_admit_sat_l hZF,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Cg_scan_d / cg_scan_m (ω L g h i) in M using hZF, hZF.1 :=
+  ⟪i ∈ ω ∧ (∃ a, rd_entry0_sat_l(i, a, g) ∧ Cg_admit_d(ω, L, h, a)) ∧ (∀ j a, j ∈ i → rd_entry0_sat_l(j, a,
+    g) → ¬ Cg_admit_d(ω, L, h, a))⟫
 
 theorem Cg_scan_d.le_l {ω L g h i j a : M.Domain} (hw : M.IsOmega ω) (scan : Cg_scan_d hZF ω L g h i)
     (hj : M.mem j ω) (ja : Rd_entry_d j a g) (legal : Cg_admit_d hZF ω L h a) : M.mem i j ∨ i = j := by
@@ -358,10 +281,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def ds_end_bound_m {d} (ω X t h a : Term d) : Formula 1 d := set[d] ⟪∃ n ∈ ⌜ω⌝ₛ, ∃ m ∈ ⌜ω⌝ₛ,
-  ⌜fn0_m⌝ₚ(n, ⌜X⌝ₛ, ⌜h⌝ₛ) ∧ ⌜fn0_m⌝ₚ(m, ⌜X⌝ₛ, ⌜t⌝ₛ) ∧ ⌜KP.succ0_m⌝ₚ(m, n) ∧
-  ⌜h⌝ₛ ⊆ ⌜t⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(n, ⌜a⌝ₛ, ⌜t⌝ₛ)⟫
-derive_free_closed ds_end_bound_m
+set_predicate Ds_end_bounds_d / ds_end_bound_m (ω X t h a) in M satisfies ds_end_bound_read_l :=
+  ⟪∃ n ∈ ω, ∃ m ∈ ω, Fn0_d(n, X, h) ∧ Fn0_d(m, X, t) ∧ KP.succ0_sat_l(m, n) ∧
+    h ⊆ t ∧ rd_entry0_sat_l(n, a, t)⟫
 
 theorem ds_end_bound_delta_l {d} (ω X t h a : Term d) : (ds_end_bound_m ω X t h a).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..)
@@ -371,8 +293,7 @@ theorem ds_end_bound_sat_l {d} (ρ : Env M d) (ω X t h a : Term d)
     (hw : M.IsOmega (ω.eval ρ)) {F : M.Domain} (space : Fseq_space_d I (ω.eval ρ) (X.eval ρ) F)
     (ht : M.mem (t.eval ρ) F) (hh : M.mem (h.eval ρ) F) :
     Formula.satisfies ρ (ds_end_bound_m ω X t h a) ↔ Fseq_end_d I (ω.eval ρ) (t.eval ρ) (h.eval ρ) (a.eval ρ) := by
-  simp only [ds_end_bound_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    fn0_sat_l hZF.1, KP.succ0_sat_l hZF.1, Formula.satisfies_subset_iff, rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]
+  rw [ds_end_bound_read_l hZF.1, Ds_end_bounds_d]
   constructor
   · rintro ⟨n, hn, m, hm, fh, ft, succ, sub, last⟩
     have fh := fn0_function_l (ZF.modelsKP hZF) fh
@@ -388,9 +309,8 @@ theorem ds_end_bound_sat_l {d} (ρ : Env M d) (ω X t h a : Term d)
     exact ⟨n, hj, m, hk, fn0_of_function_l (ZF.modelsKP hZF) fh, fn0_of_function_l (ZF.modelsKP hZF) ft,
       decomp.length_successor, Fseq_end_d.subset_l I ⟨m, n, decomp⟩, decomp.last_value⟩
 
-def cg_admit_bound_m {d} (ω X L h a : Term d) : Formula 1 d :=
-  .existsMem L (ds_end_bound_m ω.weaken X.weaken .newest h.weaken a.weaken)
-derive_free_closed cg_admit_bound_m
+set_predicate Cg_admit_bounds_d / cg_admit_bound_m (ω X L h a) in M satisfies cg_admit_bound_read_l :=
+  ⟪∃ t ∈ L, Ds_end_bounds_d(ω, X, t, h, a)⟫
 
 theorem cg_admit_bound_delta_l {d} (ω X L h a : Term d) : (cg_admit_bound_m ω X L h a).IsDelta0 :=
   .existsMem _ (ds_end_bound_delta_l ..)
@@ -399,13 +319,14 @@ theorem cg_admit_bound_sat_l {d} (ρ : Env M d) (ω X L h a : Term d)
     (hw : M.IsOmega (ω.eval ρ)) {F : M.Domain} (space : Fseq_space_d I (ω.eval ρ) (X.eval ρ) F)
     (legal : M.MemberSubset (L.eval ρ) F) (hh : M.mem (h.eval ρ) F) :
     Formula.satisfies ρ (cg_admit_bound_m ω X L h a) ↔ Cg_admit_d hZF (ω.eval ρ) (L.eval ρ) (h.eval ρ) (a.eval ρ) := by
-  simp only [cg_admit_bound_m, Formula.satisfies_existsMem_iff, Cg_admit_d]
+  rw [cg_admit_bound_read_l hZF.1, Cg_admit_bounds_d, Cg_admit_d]
   refine exists_congr fun t => and_congr_right fun ht => ?_
-  simpa only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
-    ds_end_bound_sat_l hZF (ρ.push t) ω.weaken X.weaken .newest h.weaken a.weaken
+  have sat := (ds_end_bound_read_l hZF.1 (ρ.push t) ω.weaken X.weaken .newest h.weaken a.weaken).symm.trans
+    (ds_end_bound_sat_l hZF (ρ.push t) ω.weaken X.weaken .newest h.weaken a.weaken
       (by simpa only [Definitional.Term.eval_weaken] using hw)
       (by simpa only [Definitional.Term.eval_weaken] using space) (legal t ht)
-      (by simpa only [Definitional.Term.eval_weaken] using hh)
+      (by simpa only [Definitional.Term.eval_weaken] using hh))
+  simpa only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using sat
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -419,48 +340,26 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Cg_follows_d (p : Bool) (ω J σ f : M.Domain) : Prop :=
-  ∀ i, M.mem i ω → (if p then M.mem i J else ¬ M.mem i J) →
-    ∀ h, M.IsRestrictionOf I h f i → ∀ v, Rd_entry_d i v f → Rd_entry_d h v σ
+variable (hE : Extensional M) (p : Bool) in
+set_predicate Cg_follows_d / cg_follows_m (ω J σ f) in M using I, hE :=
+  ⟪∀ i ∈ ω, (if p then i ∈ J else i ∉ J) →
+    (∀ h, Formula.satisfies_isRestriction_iff(h, f, i) →
+      (∀ v, rd_entry0_sat_l(i, v, f) → rd_entry0_sat_l(h, v, σ)))⟫
 
-def Cg_win_d (p : Bool) (ω X F J B W σ : M.Domain) : Prop := Fn0_d F X σ ∧
-  ∀ f, M.mem f B → Cg_follows_d I p ω J σ f → if p then M.mem f W else ¬ M.mem f W
-
-def cg_follows_m (p : Bool) {d} (ω J σ f : Term d) : Formula 1 d :=
-  Formula.forallMem ω (.imp (if p then .mem .newest J.weaken else .neg (.mem .newest J.weaken))
-    (.forallE (.imp (Formula.isRestriction kpair_convention_l .newest f.weaken.weaken (.bound 1))
-      (.forallE (.imp (rd_entry0_m (.bound 2) .newest f.weaken.weaken.weaken)
-        (rd_entry0_m (.bound 1) .newest σ.weaken.weaken.weaken))))))
+variable (hE : Extensional M) (p : Bool) in
+set_predicate Cg_win_d / cg_win_m (ω X F J B W σ) in M using I, hE :=
+  ⟪Fn0_d(F, X, σ) ∧ (∀ f ∈ B, Cg_follows_d[p] (ω, J, σ, f) → (if p then f ∈ W else f ∉ W))⟫
 
 @[simp] theorem cg_follows_closed_l (p : Bool) {d} (ω J σ f : Term d)
     (hw : ω.freeSupport = []) (hj : J.freeSupport = []) (hs : σ.freeSupport = []) (hf : f.freeSupport = []) :
     (cg_follows_m p ω J σ f).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [cg_follows_m, Definitional.Formula.FreeClosed, hw, hj, hs, hf]
 
-theorem cg_follows_sat_l (hE : Extensional M) (p : Bool) {d} (ρ : Env M d) (ω J σ f : Term d) :
-    Formula.satisfies ρ (cg_follows_m p ω J σ f) ↔ Cg_follows_d I p (ω.eval ρ) (J.eval ρ) (σ.eval ρ) (f.eval ρ) := by
-  cases p <;> simp only [cg_follows_m, Cg_follows_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_forall_iff, Formula.satisfies_isRestriction_iff I,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] <;> rfl
-
-def cg_win_m (p : Bool) {d} (ω X F J B W σ : Term d) : Formula 1 d :=
-  .conj (fn0_m F X σ) (Formula.forallMem B (.imp
-    (cg_follows_m p ω.weaken J.weaken σ.weaken .newest)
-    (if p then .mem .newest W.weaken else .neg (.mem .newest W.weaken))))
-
 @[simp] theorem cg_win_closed_l (p : Bool) {d} (ω X F J B W σ : Term d)
     (hw : ω.freeSupport = []) (hx : X.freeSupport = []) (hf : F.freeSupport = []) (hj : J.freeSupport = [])
     (hb : B.freeSupport = []) (ha : W.freeSupport = []) (hs : σ.freeSupport = []) :
     (cg_win_m p ω X F J B W σ).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [cg_win_m, Definitional.Formula.FreeClosed, hw, hx, hf, hj, hb, ha, hs]
-
-theorem cg_win_sat_l (hE : Extensional M) (p : Bool) {d} (ρ : Env M d) (ω X F J B W σ : Term d) :
-    Formula.satisfies ρ (cg_win_m p ω X F J B W σ) ↔ Cg_win_d I p
-      (ω.eval ρ) (X.eval ρ) (F.eval ρ) (J.eval ρ) (B.eval ρ) (W.eval ρ) (σ.eval ρ) := by
-  cases p <;> simp only [cg_win_m, Cg_win_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_conj_iff, fn0_sat_l hE, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    cg_follows_sat_l I hE, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Definitional.Term.eval_weaken] <;> rfl
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -474,17 +373,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Cg_tail_follows_d (p : Bool) (ω J s σ f : M.Domain) : Prop :=
-  ∀ i, M.mem i ω → (if p then M.mem i J else ¬ M.mem i J) →
-    ∀ h, M.IsRestrictionOf I h f i → M.MemberSubset s h →
-      ∀ v, Rd_entry_d i v f → Rd_entry_d h v σ
-
-def cg_tail_follows_m (p : Bool) {d} (ω J s σ f : Term d) : Formula 1 d :=
-  Formula.forallMem ω (.imp (if p then .mem .newest J.weaken else .neg (.mem .newest J.weaken))
-    (.forallE (.imp (Formula.isRestriction kpair_convention_l .newest f.weaken.weaken (.bound 1))
-      (.imp (Formula.subset s.weaken.weaken .newest) (.forallE (.imp
-        (rd_entry0_m (.bound 2) .newest f.weaken.weaken.weaken)
-        (rd_entry0_m (.bound 1) .newest σ.weaken.weaken.weaken)))))))
+variable (hE : Extensional M) (p : Bool) in
+set_predicate Cg_tail_follows_d / cg_tail_follows_m (ω J s σ f) in M using I, hE :=
+  ⟪∀ i ∈ ω, (if p then i ∈ J else i ∉ J) →
+    (∀ h, Formula.satisfies_isRestriction_iff(h, f, i) → s ⊆ h →
+      (∀ v, rd_entry0_sat_l(i, v, f) → rd_entry0_sat_l(h, v, σ)))⟫
 
 @[simp] theorem cg_tail_follows_closed_l (p : Bool) {d} (ω J s σ f : Term d)
     (hw : ω.freeSupport = []) (hj : J.freeSupport = []) (hs : s.freeSupport = [])
@@ -492,37 +385,16 @@ def cg_tail_follows_m (p : Bool) {d} (ω J s σ f : Term d) : Formula 1 d :=
     (cg_tail_follows_m p ω J s σ f).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [cg_tail_follows_m, Definitional.Formula.FreeClosed, hw, hj, hs, hσ, hf]
 
-theorem cg_tail_follows_sat_l (hE : Extensional M) (p : Bool) {d} (ρ : Env M d) (ω J s σ f : Term d) :
-    Formula.satisfies ρ (cg_tail_follows_m p ω J s σ f) ↔ Cg_tail_follows_d I p
-      (ω.eval ρ) (J.eval ρ) (s.eval ρ) (σ.eval ρ) (f.eval ρ) := by
-  cases p <;> simp only [cg_tail_follows_m, Cg_tail_follows_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_forall_iff, Formula.satisfies_isRestriction_iff I,
-    Formula.satisfies_subset_iff, rd_entry0_sat_l hE, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest] <;> rfl
-
-def Cg_tail_win_d (p : Bool) (ω X F J B W s σ : M.Domain) : Prop := Fn0_d F X σ ∧
-  ∀ f, M.mem f B → M.MemberSubset s f → Cg_tail_follows_d I p ω J s σ f →
-    if p then M.mem f W else ¬ M.mem f W
-
-def cg_tail_win_m (p : Bool) {d} (ω X F J B W s σ : Term d) : Formula 1 d :=
-  .conj (fn0_m F X σ) (Formula.forallMem B (.imp (Formula.subset s.weaken .newest) (.imp
-    (cg_tail_follows_m p ω.weaken J.weaken s.weaken σ.weaken .newest)
-    (if p then .mem .newest W.weaken else .neg (.mem .newest W.weaken)))))
+variable (hE : Extensional M) (p : Bool) in
+set_predicate Cg_tail_win_d / cg_tail_win_m (ω X F J B W s σ) in M using I, hE :=
+  ⟪Fn0_d(F, X, σ) ∧
+    (∀ f ∈ B, s ⊆ f → Cg_tail_follows_d[p] (ω, J, s, σ, f) → (if p then f ∈ W else f ∉ W))⟫
 
 @[simp] theorem cg_tail_win_closed_l (p : Bool) {d} (ω X F J B W s σ : Term d)
     (hw : ω.freeSupport = []) (hx : X.freeSupport = []) (hf : F.freeSupport = []) (hj : J.freeSupport = [])
     (hb : B.freeSupport = []) (ha : W.freeSupport = []) (hs : s.freeSupport = []) (hσ : σ.freeSupport = []) :
     (cg_tail_win_m p ω X F J B W s σ).FreeClosed := by
   cases p <;> simp -implicitDefEqProofs [cg_tail_win_m, Definitional.Formula.FreeClosed, hw, hx, hf, hj, hb, ha, hs, hσ]
-
-theorem cg_tail_win_sat_l (hE : Extensional M) (p : Bool) {d} (ρ : Env M d) (ω X F J B W s σ : Term d) :
-    Formula.satisfies ρ (cg_tail_win_m p ω X F J B W s σ) ↔ Cg_tail_win_d I p
-      (ω.eval ρ) (X.eval ρ) (F.eval ρ) (J.eval ρ) (B.eval ρ) (W.eval ρ) (s.eval ρ) (σ.eval ρ) := by
-  cases p <;> simp only [cg_tail_win_m, Cg_tail_win_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_conj_iff, fn0_sat_l hE, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, cg_tail_follows_sat_l I hE, Formula.satisfies_mem_iff,
-    Formula.satisfies_neg_iff, Definitional.Term.eval_weaken] <;> rfl
 
 theorem Cg_tail_win_d.root_l {p ω X F J B W e σ}
     (win : Cg_tail_win_d I p ω X F J B W e σ) (he : ∀ x, ¬ M.mem x e) : Cg_win_d I p ω X F J B W σ :=
@@ -756,23 +628,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Cg_splice_d (n a K h v : M.Domain) : Prop :=
-  ((¬ ∃ x, Rd_entry_d n x h) ∧ v = a) ∨
-    ∃ x σ, Rd_entry_d n x h ∧ Rd_entry_d x σ K ∧ Rd_entry_d h v σ
-
-def cg_splice_m {d} (n a K h v : Term d) : Formula 1 d := set[d] ⟪
-  (¬ (∃ x, ⌜rd_entry0_m⌝ₚ(⌜n⌝ₛ, x, ⌜h⌝ₛ)) ∧ ⌜v⌝ₛ = ⌜a⌝ₛ) ∨
-  (∃ x, ∃ σ, ⌜rd_entry0_m⌝ₚ(⌜n⌝ₛ, x, ⌜h⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(x, σ, ⌜K⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜h⌝ₛ, ⌜v⌝ₛ, σ))⟫
-derive_free_closed cg_splice_m
-
-theorem cg_splice_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n a K h v : Term d) :
-    Formula.satisfies ρ (cg_splice_m n a K h v) ↔
-      Cg_splice_d (n.eval ρ) (a.eval ρ) (K.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simp only [cg_splice_m, Cg_splice_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_exists_iff, rd_entry0_sat_l hE,
-    Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Cg_splice_d / cg_splice_m (n a K h v) in M :=
+  ⟪(¬ (∃ x, rd_entry0_sat_l(n, x, h)) ∧ Formula.satisfies_extensionalEq_iff_eq(v, a)) ∨ (∃ x, ∃ σ,
+    rd_entry0_sat_l(n, x, h) ∧ rd_entry0_sat_l(x, σ, K) ∧ rd_entry0_sat_l(h, v, σ))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -944,22 +802,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Cg_avoid_d (ω X J Q s x : M.Domain) : Prop := ∀ n, Fn0_d n X s →
-  M.mem n J → ¬ M.mem s Q → ∀ t, Fseq_end_d I ω t s x → ¬ M.mem t Q
-
-def cg_avoid_m {d} (ω X J Q s x : Term d) : Formula 1 d := .forallE (.imp
-  (fn0_m .newest X.weaken s.weaken) (.imp (.mem .newest J.weaken) (.imp (.neg (.mem s.weaken Q.weaken))
-    (.forallE (.imp (fseq_end_m (𝒞 := kpair_convention_l) ω.weaken.weaken .newest s.weaken.weaken x.weaken.weaken)
-      (.neg (.mem .newest Q.weaken.weaken)))))))
-derive_free_closed cg_avoid_m
-
-theorem cg_avoid_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X J Q s x : Term d) :
-    Formula.satisfies ρ (cg_avoid_m ω X J Q s x) ↔
-      Cg_avoid_d I (ω.eval ρ) (X.eval ρ) (J.eval ρ) (Q.eval ρ) (s.eval ρ) (x.eval ρ) := by
-  simp only [cg_avoid_m, Cg_avoid_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    fn0_sat_l hE, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
-    fseq_end_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Cg_avoid_d / cg_avoid_m (ω X J Q s x) in M using I :=
+  ⟪∀ n, Fn0_d(n, X, s) → n ∈ J → s ∉ Q → (∀ t, fseq_end_sat_l(ω, t, s, x) → t ∉ Q)⟫
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -1066,19 +910,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Cg_det_d (ω X F J B W : M.Domain) : Prop :=
-  (∃ σ, Cg_win_d I true ω X F J B W σ) ∨ ∃ τ, Cg_win_d I false ω X F J B W τ
-
-def cg_det_m {d} (ω X F J B W : Term d) : Formula 1 d := .disj
-  (.existsE (cg_win_m true ω.weaken X.weaken F.weaken J.weaken B.weaken W.weaken .newest))
-  (.existsE (cg_win_m false ω.weaken X.weaken F.weaken J.weaken B.weaken W.weaken .newest))
-derive_free_closed cg_det_m
-
-theorem cg_det_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X F J B W : Term d) :
-    Formula.satisfies ρ (cg_det_m ω X F J B W) ↔ Cg_det_d I
-      (ω.eval ρ) (X.eval ρ) (F.eval ρ) (J.eval ρ) (B.eval ρ) (W.eval ρ) := by
-  simp only [cg_det_m, Cg_det_d, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
-    cg_win_sat_l I hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate Cg_det_d / cg_det_m (ω X F J B W) in M using I :=
+  ⟪(∃ σ, cg_win_sat_l[true] (ω, X, F, J, B, W, σ)) ∨ (∃ τ, cg_win_sat_l[false] (ω, X, F, J, B, W, τ))⟫
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC

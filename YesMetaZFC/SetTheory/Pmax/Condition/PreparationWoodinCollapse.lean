@@ -1,0 +1,150 @@
+import YesMetaZFC.SetTheory.Pmax.Condition.PreparationWoodinForce
+import YesMetaZFC.SetTheory.HereditaryClosure
+
+/-! # Woodin 像偏序与地面实际 Lévy 坍缩一致 -/
+namespace YesMetaZFC.SetTheory.Pmax
+open Definitional.Project InnerModel Internal Prep LargeCardinal Model.Forcing.Internal
+universe u
+variable {M : Structure.{u}} (Z : M.Models ZF)
+local notation "K" => ZF.modelsKP Z
+local notation "I" => kp_pair_l K
+
+/-- 传递模型只需回收可数子集及其编号图，便与背景计算同一个坍缩。 -/
+private theorem co_rt_lcoll_l {X : M.Domain} (tr : M.TransitiveSet X)
+    (nx : Nonempty {a // M.mem a X}) (ZX : (rt_model_l X nx).Models ZF)
+    {w k a B R : (rt_model_l X nx).Domain}
+    (small : ∀ p, M.MemberSubset p X → M.CardinalLessOrEqual I p w.val →
+      M.mem p X ∧ ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo I f p w.val) :
+    Lcoll_on_d (kp_pair_l (ZF.modelsKP ZX)) w k a B R ↔ Lcoll_on_d I w.val k.val a.val B.val R.val := by
+  let N := rt_model_l X nx
+  let J := kp_pair_l (ZF.modelsKP ZX)
+  have full (x : N.Domain) (y : M.Domain) : M.mem y x.val ↔ ∃ z : N.Domain, N.mem z x ∧ z.val = y :=
+    ⟨fun h => ⟨⟨y,tr _ x.property y h⟩,h,rfl⟩,fun ⟨_,h,e⟩ => e ▸ h⟩
+  have pair x y (xX : M.mem x X) (yX : M.mem y X) :
+      ∃ p, M.mem p X ∧ Pair_d M p x y := by
+    obtain ⟨p,hp⟩ := KP.exists_pair (ZF.modelsKP ZX) ⟨x,xX⟩ ⟨y,yX⟩
+    exact ⟨p.val,p.property,image_pair_l (M := N) (N := M) Subtype.val full hp⟩
+  have kp (p x y : N.Domain) : KPair_d N p x y ↔ KPair_d M p.val x.val y.val :=
+    rt_kpair_l Z.1 (KP.exists_pair K) tr nx pair p x y
+  have pairMem {x y : M.Domain} (xX : M.mem x X) (yX : M.mem y X) {p : M.Domain}
+      (h : KPair_d M p x y) : M.mem p X := by
+    obtain ⟨q,hq⟩ := J.total ⟨x,xX⟩ ⟨y,yX⟩
+    exact (kpair_unique_l M Z.1 ((kp q _ _).mp hq) h) ▸ q.property
+  have entry := rt_entry_l tr nx Z.1
+  have cond (p : N.Domain) : Lcoll_on_cond_d J w k a p ↔ Lcoll_on_cond_d I w.val k.val a.val p.val := by
+    refine and_congr (rt_function_l tr nx Z.1 (KP.exists_pair K) pair p) (and_congr ?_ ?_)
+    · constructor
+      · intro h u y uy
+        obtain ⟨uX,yX⟩ := rd_entry_transitive_l tr p.property uy
+        obtain ⟨ξ,γ,c,hξ,hγ,hy⟩ := h ⟨u,uX⟩ ⟨y,yX⟩ ((entry _ _ p).mpr uy)
+        exact ⟨ξ.val,γ.val,(kp _ _ _).mp c,hξ,hγ,hy⟩
+      · intro h u y uy
+        obtain ⟨ξ,γ,c,hξ,hγ,hy⟩ := h u.val y.val ((entry u y p).mp uy)
+        let ξ' : N.Domain := ⟨ξ,tr _ a.property ξ hξ⟩
+        let γ' : N.Domain := ⟨γ,tr _ k.property γ hγ⟩
+        exact ⟨ξ',γ',(kp u ξ' γ').mpr c,hξ,hγ,hy⟩
+    · constructor
+      · rintro ⟨f,inj⟩
+        exact ⟨f.val,(rt_injection_l tr nx Z.1 (KP.exists_pair K) pair f p w).mp inj⟩
+      · intro h
+        obtain ⟨_,f,fX,inj⟩ := small p.val (tr _ p.property) h
+        exact ⟨⟨f,fX⟩,(rt_injection_l tr nx Z.1 (KP.exists_pair K) pair ⟨f,fX⟩ p w).mpr inj⟩
+  have condMem {p} (hp : Lcoll_on_cond_d I w.val k.val a.val p) : M.mem p X := by
+    apply (small p ?_ hp.2.2).1
+    intro z hz
+    obtain ⟨u,y,code⟩ := hp.1.1 z hz
+    obtain ⟨ξ,γ,coords,hξ,hγ,hy⟩ := hp.2.1 u y ⟨z,code,hz⟩
+    have ξX := tr _ a.property ξ hξ
+    exact pairMem (pairMem ξX (tr _ k.property γ hγ) coords) (tr _ ξX y hy) code
+  have sub (p q : N.Domain) : N.MemberSubset q p ↔ M.MemberSubset q.val p.val :=
+    ⟨fun h x hx => h ⟨x,tr _ q.property x hx⟩ hx,fun h x hx => h x.val hx⟩
+  constructor
+  · intro h
+    refine ⟨fun p => ⟨fun hp => ?_,fun hp => ?_⟩,fun z hz => ?_,fun p q => ⟨fun e => ?_,fun e => ?_⟩⟩
+    · let p' : N.Domain := ⟨p,tr _ B.property p hp⟩
+      exact (cond p').mp ((h.1 p').mp hp)
+    · let p' : N.Domain := ⟨p,condMem hp⟩
+      exact (h.1 p').mpr ((cond p').mpr hp)
+    · obtain ⟨p,q,hpq⟩ := h.2.1 ⟨z,tr _ R.property z hz⟩ hz
+      exact ⟨p.val,q.val,(kp _ _ _).mp hpq⟩
+    · obtain ⟨pX,qX⟩ := rd_entry_transitive_l tr R.property e
+      let p' : N.Domain := ⟨p,pX⟩
+      let q' : N.Domain := ⟨q,qX⟩
+      obtain ⟨hp,hq,hsub⟩ := (h.2.2 p' q').mp ((entry p' q' R).mpr e)
+      exact ⟨hp,hq,(sub p' q').mp hsub⟩
+    · obtain ⟨hp,hq,hsub⟩ := e
+      let p' : N.Domain := ⟨p,tr _ B.property p hp⟩
+      let q' : N.Domain := ⟨q,tr _ B.property q hq⟩
+      exact (entry p' q' R).mp ((h.2.2 p' q').mpr ⟨hp,hq,(sub p' q').mpr hsub⟩)
+  · intro h
+    refine ⟨fun p => (h.1 p.val).trans (cond p).symm,fun z hz => ?_,fun p q => ?_⟩
+    · obtain ⟨p,q,hpq⟩ := h.2.1 z.val hz
+      obtain ⟨pX,qX⟩ := hpq.mem_l M tr z.property
+      exact ⟨⟨p,pX⟩,⟨q,qX⟩,(kp z _ _).mpr hpq⟩
+    · exact (entry p q R).trans ((h.2.2 p.val q.val).trans
+        (and_congr_right fun _ => and_congr_right fun _ => (sub p q).symm))
+
+/-- 同一强目标中的坍缩与背景的实际坍缩逐条件、逐加强关系相等。
+    源端凭不可达秩界回收编号图，目标端凭同一强超幂的可数闭性回收。 -/
+theorem co_woodin_lcoll_image_l {ω κ δ η L X T A V N S F i δ' B R : M.Domain}
+    (CM : M.Models ZFC) (hw : M.IsOmega ω) (wκ : M.mem ω κ) (κδ : M.mem κ δ)
+    (δη : M.mem δ η) (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) η)
+    (lim : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) η)
+    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) η X)
+    (strong : Wd_closed_strength_d (ZFC.models_zf_l CM) ω δ L X T A V N S F i δ')
+    (col : Lcoll_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω κ δ B R)
+    (ny : Nonempty {a // M.mem a N}) {C Q : (rt_model_l N ny).Domain}
+    (eC : Rd_entry_d B C.val i) (eQ : Rd_entry_d R Q.val i) :
+    Lcoll_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) ω κ δ' C.val Q.val ∧
+    ∃ ZN : (rt_model_l N ny).Models ZF,
+      ∃ w k a : (rt_model_l N ny).Domain, w.val = ω ∧ k.val = κ ∧ a.val = δ' ∧
+        Lcoll_d (kp_pair_l (ZF.modelsKP ZN)) w k a C Q := by
+  let hZ := ZFC.models_zf_l CM
+  let hK := ZF.modelsKP hZ
+  let J := kp_pair_l hK
+  obtain ⟨_,_,src,dst,map,zx,zn⟩ := strong.models
+  have tr := v_transitive_l J rank
+  have wδ := strong.critical.ordinal.transitive κ κδ ω wκ
+  have ew := strong.critical.fixed ω wδ
+  have ek := strong.critical.fixed κ κδ
+  have wη := reg.isCardinal.1.transitive δ δη ω wδ
+  let nx : Nonempty {x // M.mem x X} := ⟨⟨B,map.1.1.input_mem_of_pairMember eC⟩⟩
+  let D := rt_model_l X nx
+  let E := rt_model_l N ny
+  let ZX := ZFC.models_zf_l (zx.membership_l J hZ hw src nx)
+  let ZN := ZFC.models_zf_l (zn.membership_l J hZ hw dst ny)
+  let w₀ : D.Domain := ⟨ω,map.1.1.input_mem_of_pairMember ew⟩
+  let k₀ : D.Domain := ⟨κ,map.1.1.input_mem_of_pairMember ek⟩
+  let a₀ : D.Domain := ⟨δ,strong.critical.source⟩
+  let B₀ : D.Domain := ⟨B,map.1.1.input_mem_of_pairMember eC⟩
+  let R₀ : D.Domain := ⟨R,map.1.1.input_mem_of_pairMember eQ⟩
+  let w : E.Domain := ⟨ω,map.1.1.output_mem_of_pairMember ew⟩
+  let k : E.Domain := ⟨κ,map.1.1.output_mem_of_pairMember ek⟩
+  let a : E.Domain := ⟨δ',map.1.1.output_mem_of_pairMember strong.critical.image⟩
+  have hX := ZFC.inaccessible_hereditary_l J CM hw wη reg lim rank
+  have small : ∀ (p : M.Domain), M.MemberSubset p X → M.CardinalLessOrEqual J p ω →
+      M.mem p X ∧ ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo J f p ω := by
+    intro p px size
+    have pX := ZFC.h_small_closed_l J CM hw reg wη hX px wη size
+    obtain ⟨f,inj⟩ := size
+    obtain ⟨Y,yX,py,wy⟩ := v_joint_bound_l J rank pX w₀.property
+    refine ⟨pX,f,v_relation_mem_l J rank reg.isLimitOrdinal yX (fun z hz => ?_),inj⟩
+    obtain ⟨x,y,h⟩ := inj.1.1.1 z hz
+    have edge : M.PairMember J x y f := ⟨z,h,hz⟩
+    exact ⟨x,py x (inj.1.input_mem_of_pairMember edge),y,wy y (inj.1.output_mem_of_pairMember edge),h⟩
+  have source : Lcoll_d (kp_pair_l (ZF.modelsKP ZX)) w₀ k₀ a₀ B₀ R₀ :=
+    (co_rt_lcoll_l hZ tr nx ZX (w := w₀) (k := k₀) (a := a₀) (B := B₀) (R := R₀) small).mpr col
+  let ρ : Env D 5 := ⟨Fin.cases w₀ (Fin.cases k₀ (Fin.cases a₀ (Fin.cases B₀ (fun _ => R₀)))),fun _ => w₀⟩
+  let σ : Env E 5 := ⟨Fin.cases w (Fin.cases k (Fin.cases a (Fin.cases C (fun _ => Q)))),fun _ => w⟩
+  let φ : Formula 1 5 := lcoll_on_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  have sat : Formula.satisfies ρ φ := (lcoll_on_sat_l ZX.1 _ ρ
+    (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr source
+  have target : Lcoll_d (kp_pair_l (ZF.modelsKP ZN)) w k a C Q :=
+    (lcoll_on_sat_l ZN.1 _ σ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
+      ((spred_source_l J hZ hw strong.embedding nx ny φ (lcoll_on_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
+        ρ σ (Fin.cases ew (Fin.cases ek (Fin.cases strong.critical.image (Fin.cases eC (fun _ => eQ)))))).mp sat)
+  have same := (co_rt_lcoll_l hZ strong.transitive ny ZN (w := w) (k := k) (a := a) (B := C) (R := Q)
+    (fun p sub size => strong.countable_l hw sub size)).mp target
+  exact ⟨same,ZN,w,k,a,rfl,rfl,rfl,target⟩
+
+end YesMetaZFC.SetTheory.Pmax

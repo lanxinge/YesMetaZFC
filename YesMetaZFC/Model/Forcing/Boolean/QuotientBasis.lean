@@ -26,7 +26,7 @@ theorem Qb_d.old_l {j : M.Domain → N.Domain} (inj : Function.Injective j) {C R
 theorem quotient_basis_l (hM : M.Models ZF) (hN : N.Models ZF)
     (j : M.Domain → N.Domain) (inj : Function.Injective j)
     (full : ∀ a y, N.mem y (j a) ↔ ∃ x, M.mem x a ∧ j x = y)
-    {C R z L Γ : M.Domain} (O : Cond_order_d M C R z)
+    {C R L Γ : M.Domain} (O : Preord_d M C R)
     (fn : M.IsSetFunctionFromTo (kpair_interpretation_l M hM.1 (KP.exists_pair (ZF.modelsKP hM))) Γ C L) (D : N.Domain) :
     ∃ B S F, Qb_d j C R Γ D B S F ∧ Cond_order_d N B S B ∧
       N.IsSetFunctionFromTo (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))) F B D := by
@@ -53,12 +53,12 @@ theorem quotient_basis_l (hM : M.Models ZF) (hN : N.Models ZF)
     constructor
     · intro x hx
       obtain ⟨p,hp,rfl,_⟩ := (carrier x).mp hx
-      exact (entry p p R).mp (O.refl p hp)
+      exact (entry p p R).mp (O.1 p hp)
     · intro x y z hx hy hz xy yz
       obtain ⟨p,hp,rfl,_⟩ := (carrier x).mp hx
       obtain ⟨q,hq,rfl,_⟩ := (carrier y).mp hy
       obtain ⟨r,hr,rfl,_⟩ := (carrier z).mp hz
-      exact (entry p r R).mp (O.trans p q r hp hq hr ((entry p q R).mpr xy) ((entry q r R).mpr yz))
+      exact (entry p r R).mp (O.2 p q r hp hq hr ((entry p q R).mpr xy) ((entry q r R).mpr yz))
   obtain ⟨S,order,OS,_,_⟩ := preord_order_l hN preord
   obtain ⟨F,cut⟩ := ZF.exists_restriction hN I (j Γ) B
   have restricted := cut.isSetFunctionFromTo imageFn (fun x hx => ((read x).mp hx).1)

@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.SetTheory.LevyReflection.Arguments
 import YesMetaZFC.Model.SetTheory.Types.CanonicalSource
 import YesMetaZFC.Model.SetTheory.Reflection.RankSkolem
 import YesMetaZFC.Model.SetTheory.Source.ClosureSyntax
@@ -7,6 +8,7 @@ import YesMetaZFC.Model.SetTheory.Types.CanonicalSatisfaction
 import YesMetaZFC.Model.SetTheory.Types.MoveQuote
 import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 在实际极限秩层内运行原规范解码器
 
@@ -18,16 +20,16 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def sc_num_local_m {d} (Z ω a z : Term d) : Formula 1 d := .conj (.mem a Z) (.conj (.mem z Z)
-  (lr_rel_m (sc_num_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) (.newest : Term 3)) Z
-    (Fin.cases z (Fin.cases a (fun _ => ω)))))
+set_predicate Sc_num_local_formula_d / sc_num_local_m (Z ω a z) in M
+    satisfies sc_num_local_read_l :=
+  ⟪a ∈ Z ∧ z ∈ Z ∧ lr_rel_anchor_sat_l[
+    ⟨sc_num_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) (.newest : Term 3),
+      sc_num_m_freeClosed _ _ _ rfl rfl rfl⟩] (Z, rowₛ[z,a,ω])⟫
 
 @[simp] theorem sc_num_local_closed_l {d} (Z ω a z : Term d)
     (hZ : Z.freeSupport = []) (hω : ω.freeSupport = []) (ha : a.freeSupport = []) (hz : z.freeSupport = []) :
-    (sc_num_local_m Z ω a z).FreeClosed := by
-  simp only [sc_num_local_m, Definitional.Formula.FreeClosed]
-  exact ⟨⟨ha, hZ⟩, ⟨⟨hz, hZ⟩, lr_rel_closed_l _ (sc_num_m_freeClosed _ _ _ rfl rfl rfl) Z _ hZ
-    (Fin.cases hz (Fin.cases ha (fun _ => hω)))⟩⟩
+    (sc_num_local_m Z ω a z).FreeClosed :=
+  sc_num_local_m_freeClosed Z ω a z hZ hω ha hz
 
 theorem sc_num_local_delta_l {d} (Z ω a z : Term d) : (sc_num_local_m Z ω a z).IsDelta0 :=
   .conj (.mem _ _) (.conj (.mem _ _) (lr_rel_delta_l ..))
@@ -45,14 +47,15 @@ theorem sc_num_local_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (Z ω a z : Te
   let J := rt_pair_l trans nz hZF.1 (sc_v_pair_l (ZF.modelsKP hZF) hδ hV)
   let φ := sc_num_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) (.newest : Term 3)
   have read (ha : M.mem (a.eval ρ) (Z.eval ρ)) (hz : M.mem (z.eval ρ) (Z.eval ρ)) :
-      Formula.satisfies ρ (lr_rel_m φ Z (Fin.cases z (Fin.cases a (fun _ => ω)))) ↔
+      Formula.satisfies ρ (lr_rel_m φ Z
+        (Surface.sp_cons z (Surface.sp_cons a (Surface.sp_cons ω (Surface.sp_nil_m d))))) ↔
         Sc_num_d I (ω.eval ρ) (a.eval ρ) (z.eval ρ) := by
     let w : N.Domain := ⟨ω.eval ρ, hωZ⟩
     let b : N.Domain := ⟨a.eval ρ, ha⟩
     let v : N.Domain := ⟨z.eval ρ, hz⟩
     let η : Env N 3 := ⟨Fin.cases v (Fin.cases b (fun _ => w)), fun _ => w⟩
     exact (sc_relative_sat_l trans nz φ (sc_num_m_freeClosed _ _ _ rfl rfl rfl)
-      η ρ Z _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans
+      η ρ Z _ rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).trans
         ((sc_num_sat_l J (rt_model_ext_l hZF.1 trans nz) η (.bound 2) (.bound 1) .newest).trans
           (rt_sc_num_l hZF hδ hV nz w b v hω))
   simp only [sc_num_local_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
@@ -79,33 +82,23 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Sc_flat_d (I : kpair_convention_l.Interpretation M) (K : FlatPairing.convention.Interpretation M)
-    (ω z G n r : M.Domain) : Prop := ∃ a F,
-  Sc_num_d I ω a z ∧ Sformula_d I ω a n F r ∧ Sx_program_d I K F G
+variable (I : kpair_convention_l.Interpretation M) (K : FlatPairing.convention.Interpretation M) in
+set_predicate Sc_flat_d / sc_flat_m (ω z G n r) in M :=
+  ⟪∃ a F, sc_num_sat_l[kpair_convention_l, I] (ω, a, z) ∧
+    sformula_sat_l[kpair_convention_l, I] (ω, a, n, F, r) ∧
+    sx_program_sat_l[kpair_convention_l, FlatPairing.convention, I, K] (F, G)⟫
 
-def sc_flat_m {d} (ω z G n r : Term d) : Formula 1 d := set[d] ⟪∃ a F,
-  ⌜sc_num_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, a, ⌜z⌝ₛ) ∧
-  ⌜sformula_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, a, ⌜n⌝ₛ, F, ⌜r⌝ₛ) ∧
-  ⌜sx_program_m (𝒞 := kpair_convention_l) (𝒟 := FlatPairing.convention)⌝ₚ(F, ⌜G⌝ₛ)⟫
-derive_free_closed sc_flat_m
-
-theorem sc_flat_sat_l (I : kpair_convention_l.Interpretation M) (K : FlatPairing.convention.Interpretation M)
-    (hE : Extensional M) {d} (ρ : Env M d) (ω z G n r : Term d) :
-    Formula.satisfies ρ (sc_flat_m ω z G n r) ↔
-      Sc_flat_d I K (ω.eval ρ) (z.eval ρ) (G.eval ρ) (n.eval ρ) (r.eval ρ) := by
-  simp only [sc_flat_m, Sc_flat_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    sc_num_sat_l I hE, sformula_sat_l I hE, sx_program_sat_l I K hE, Definitional.Term.eval_weaken]; rfl
-
-def sc_flat_local_m {d} (Z ω z G n r : Term d) : Formula 1 d :=
-  lr_rel_m (sc_flat_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)) Z
-    (Fin.cases r (Fin.cases n (Fin.cases G (Fin.cases z (fun _ => ω)))))
+set_predicate Sc_flat_local_formula_d / sc_flat_local_m (Z ω z G n r) in M
+    satisfies sc_flat_local_read_l :=
+  ⟪lr_rel_anchor_sat_l[
+    ⟨sc_flat_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5),
+      sc_flat_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩] (Z, rowₛ[r,n,G,z,ω])⟫
 
 @[simp] theorem sc_flat_local_closed_l {d} (Z ω z G n r : Term d)
     (hZ : Z.freeSupport = []) (hω : ω.freeSupport = []) (hz : z.freeSupport = [])
     (hG : G.freeSupport = []) (hn : n.freeSupport = []) (hr : r.freeSupport = []) :
     (sc_flat_local_m Z ω z G n r).FreeClosed :=
-  lr_rel_closed_l _ (sc_flat_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl) Z _ hZ
-    (Fin.cases hr (Fin.cases hn (Fin.cases hG (Fin.cases hz (fun _ => hω)))))
+  sc_flat_local_m_freeClosed Z ω z G n r hZ hω hz hG hn hr
 
 theorem sc_flat_local_delta_l {d} (Z ω z G n r : Term d) : (sc_flat_local_m Z ω z G n r).IsDelta0 :=
   lr_rel_delta_l ..
@@ -147,7 +140,10 @@ theorem sc_flat_local_sat_l {d} (ρ : Env M d) (U w z G n r : Term d)
     (Fin.cases ⟨G.eval ρ, hG⟩ (Fin.cases ⟨z.eval ρ, hz⟩ (fun _ => ⟨ω, hωZ⟩)))), fun _ => ⟨ω, hωZ⟩⟩
   let φ := sc_flat_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)
   exact (sc_relative_sat_l T nz φ (sc_flat_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
-    η ρ U _ hU (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))))).trans
+    η ρ U (Surface.sp_cons r (Surface.sp_cons n (Surface.sp_cons G
+      (Surface.sp_cons z (Surface.sp_cons w (Surface.sp_nil_m d)))))) hU
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+      (Fin.cases hw (fun i => Fin.elim0 i))))))).trans
     ((sc_flat_sat_l J L (rt_model_ext_l hZF.1 T nz) η (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).trans
       (rt_sc_flat_l hZF hω hδ hV hωZ ..))
 
@@ -255,21 +251,12 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Tf_dom_d (ω Z b e : M.Domain) : Prop := ∀ i, M.mem i ω →
-  (M.mem i b ↔ ∃ a, M.mem a Z ∧ Rd_entry_d i a e)
+set_predicate Tf_dom_d / tf_dom0_m (ω Z b e) in M :=
+  ⟪∀ i ∈ ω, i ∈ b ↔ (∃ a ∈ Z, rd_entry0_sat_l(i, a, e))⟫
 
-def tf_dom0_m {d} (ω Z b e : Term d) : Formula 1 d := set[d] ⟪∀ i ∈ ⌜ω⌝ₛ,
-  i ∈ ⌜b⌝ₛ ↔ (∃ a ∈ ⌜Z⌝ₛ, ⌜rd_entry0_m⌝ₚ(i, a, ⌜e⌝ₛ))⟫
-derive_free_closed tf_dom0_m
 
 theorem tf_dom0_delta_l {d} (ω Z b e : Term d) : (tf_dom0_m ω Z b e).IsDelta0 :=
   .forallMem _ (.iff (.mem _ _) (.existsMem _ (rd_entry0_delta_l ..)))
-
-theorem tf_dom0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω Z b e : Term d) :
-    Formula.satisfies ρ (tf_dom0_m ω Z b e) ↔ Tf_dom_d (ω.eval ρ) (Z.eval ρ) (b.eval ρ) (e.eval ρ) := by
-  simp only [tf_dom0_m, Tf_dom_d, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 theorem tf_dom_unique_l (hE : Extensional M) {ω Z b k e : M.Domain}
     (hω : M.TransitiveSet ω) (hZ : M.TransitiveSet Z) (he : M.mem e Z) (hb : M.mem b ω) (hk : M.mem k ω)
@@ -431,6 +418,17 @@ def tf_prev_m {d} (ω δ n h p : Term d) : Formula 1 d :=
     (hh : h.freeSupport = []) (hp : p.freeSupport = []) : (tf_prev_m ω δ n h p).FreeClosed :=
   pred_m_freeClosed tf_prev_s _ _ (Fin.cases hh (Fin.cases hn (Fin.cases hδ (fun _ => hω)))) hp
 
+theorem tf_prev_read_l {d} (ρ : Env M d) (ω δ n h p : Term d) :
+    Formula.satisfies ρ (tf_prev_m ω δ n h p) ↔
+      tf_prev_s.denote
+        ⟨Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ) (fun _ => ω.eval ρ))),
+          fun _ => ω.eval ρ⟩ (p.eval ρ) := by
+  refine (pred_anchor_l tf_prev_s ρ _ p ω).trans ?_
+  have row : (fun i : Fin 4 => (Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => ω))) i : Term d).eval ρ) =
+      Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ) (fun _ => ω.eval ρ))) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))
+  rw [row]
+
 variable (hZF : M.Models ZF) {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω)
   (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) ν X) (hW : V_d (kp_pair_l (ZF.modelsKP hZF)) μ Y)
   (hs : M.SuccessorOf μ ν) (hωY : M.mem ω Y)
@@ -498,9 +496,8 @@ theorem tf_prev_source_l {d} (ρ : Env N d) (w δ n h p : Term d) (hw : w.eval �
       (tf_prev_values_l hZF hω hV hW hs hωY (n.eval ρ) (h.eval ρ) (δ.eval ρ) (p.eval ρ)
         hZ hδ hωδ hm hn tuple point constants pool hp hpZ agree))
 
-def tf_type_m {d} (ω δ n h D t : Term d) : Formula 1 d := set[d] ⟪
-  ⌜t⌝ₛ ⊆ ⌜D⌝ₛ ∧ (∀ p ∈ ⌜D⌝ₛ, p ∈ ⌜t⌝ₛ ↔ ⌜tf_prev_m⌝ₚ(⌜ω⌝ₛ, ⌜δ⌝ₛ, ⌜n⌝ₛ, ⌜h⌝ₛ, p))⟫
-derive_free_closed tf_type_m
+set_predicate Tf_type_formula_d / tf_type_m (ω δ n h D t) in M :=
+  ⟪t ⊆ D ∧ (∀ p ∈ D, p ∈ t ↔ tf_prev_read_l(ω, δ, n, h, p))⟫
 
 include hω hV hW hs in
 theorem tf_type_source_l {d} (ρ : Env N d) (w δ n h D t : Term d) (hw : w.eval ρ = ⟨ω, hωY⟩)

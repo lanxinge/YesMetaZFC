@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Hereditary.Atomic
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Countable
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 初等模型内的原子成员判定集
 
@@ -13,27 +14,11 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def At_dec_d (M : SetTheory.Structure.{u}) (B R z s t D : M.Domain) : Prop :=
-  M.MemberSubset D B ∧ ∀ p, M.mem p B → (M.mem p D ↔ p ≠ z ∧
-    (Wit_d M false B R z p s t ∨ Neg_d M B R z (fun q => Wit_d M false B R z q s t) p))
+set_predicate At_dec_d[M] / at_dec_m (B R z s t D) in M :=
+  ⟪D ⊆ B ∧ (∀ p ∈ B, p ∈ D ↔ ¬ Formula.satisfies_extensionalEq_iff_eq(p, z) ∧
+    (wit_sat_l[false] (B, R, z, p, s, t) ∨ (∀ x, below_sat_l(B, R, z, x, p) →
+    ¬ wit_sat_l[false] (B, R, z, x, s, t))))⟫
 
-def at_dec_m {n} (B R z s t D : Term n) : Formula 1 n :=
-  .conj (Formula.subset D B) (Formula.forallMem B (.iff (.mem .newest D.weaken)
-    (.conj (.neg (Formula.extensionalEq .newest z.weaken))
-      (.disj (wit_m false B.weaken R.weaken z.weaken .newest s.weaken t.weaken)
-        (.forallE (.imp (below_m B.weaken.weaken R.weaken.weaken z.weaken.weaken .newest (.bound 1))
-          (.neg (wit_m false B.weaken.weaken R.weaken.weaken z.weaken.weaken .newest s.weaken.weaken t.weaken.weaken))))))))
-derive_free_closed at_dec_m
-
-theorem at_dec_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z s t D : Term n) :
-    Formula.satisfies ρ (at_dec_m B R z s t D) ↔
-      At_dec_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (s.eval ρ) (t.eval ρ) (D.eval ρ) := by
-  simp only [at_dec_m, At_dec_d, Neg_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_disj_iff,
-    wit_sat_l M hE, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, below_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem at_dec_exists_l (hZF : M.Models ZF) (B R z s t : M.Domain) : ∃ D, At_dec_d M B R z s t D := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
@@ -78,7 +63,7 @@ include hω hχ hωχ hH hT
 theorem smem_at_dec_l (B R z s t D : (L).Domain) (hs : Name_d M B.val s.val) (ht : Name_d M B.val t.val) :
     At_dec_d L B R z s t D ↔ At_dec_d M B.val R.val z.val s.val t.val D.val := by
   have hw p : Wit_d L false B R z p s t ↔ Wit_d M false B.val R.val z.val p.val s.val t.val :=
-    smem_wit_l hZFC hω hχ hωχ hH hM hT B R z p s t hs ht
+    smem_wit_l hZFC hω hχ.isLimitOrdinal hωχ hH hM hT B R z p s t hs ht
   have hn p : Neg_d L B R z (fun q => Wit_d L false B R z q s t) p ↔
       Neg_d M B.val R.val z.val (fun q => Wit_d M false B.val R.val z.val q s.val t.val) p.val := by
     constructor

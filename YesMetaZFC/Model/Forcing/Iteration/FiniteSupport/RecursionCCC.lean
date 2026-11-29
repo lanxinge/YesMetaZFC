@@ -34,7 +34,8 @@ theorem row_iteration_ccc_l (hZFC : M.Models ZFC) {n} {φ : BinarySchema (n+4)} 
   obtain ⟨A, C, hA, hH, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
   have hα := hi.1.conditions.1.mem hβ.predecessor_mem
   rcases ha with ⟨hs, ha⟩ | hl
-  · obtain ⟨α', B, R, hβ', hB, hR, hn⟩ := hC β A C e D V hi.1 hs ha
+  · rw [row_rule_env_cons_l ρ β A C e] at ha
+    obtain ⟨α', B, R, hβ', hB, hR, hn⟩ := hC β A C e D V hi.1 hs ha
     have he := Structure.SuccessorOf.predecessor_eq hZF.1 hα hβ hβ'
     subst α'
     exact ⟨B, R, ((hA.2 α B).mp hB).2, ((hH.2 α R).mp hR).2, hn⟩

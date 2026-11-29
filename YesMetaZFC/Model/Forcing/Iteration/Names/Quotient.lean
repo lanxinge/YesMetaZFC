@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.Basic
 import YesMetaZFC.Model.Forcing.Functions.Generic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意阶段在指定前缀泛型下的旧条件名称
 
@@ -12,27 +13,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_quot_d (I : kpair_convention_l.Interpretation M) (α B b D N K : M.Domain) : Prop := Name_d M B K ∧
-  ∀ v a, Entry_d M v a K ↔ M.mem a B ∧
-    ∃ r, M.mem r D ∧ M.mem r N ∧ M.IsRestrictionOf I a r α ∧ Check_d M b r v
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_quot_d / row_quot_m (α B b D N K) in M using I :=
+  ⟪name_sat_l(B, K) ∧ (∀ v a, entry_sat_l(v, a, K) ↔ a ∈ B ∧ (∃ r, r ∈ D ∧ r ∈ N ∧
+    Formula.satisfies_isRestriction_iff(a, r, α) ∧ check_sat_l(b, r, v)))⟫
 
-def row_quot_m {n} (α B b D N K : Term n) : Formula 1 n :=
-  .conj (name_m B K) (.forallE (.forallE (.iff (entry_m (.bound 1) .newest K.weaken.weaken)
-    (.conj (.mem .newest B.weaken.weaken) (.existsE
-      (.conj (.mem .newest D.weaken.weaken.weaken)
-        (.conj (.mem .newest N.weaken.weaken.weaken)
-          (.conj (Formula.isRestriction kpair_convention_l (.bound 1) .newest α.weaken.weaken.weaken)
-            (check_m b.weaken.weaken.weaken .newest (.bound 2))))))))))
-derive_free_closed row_quot_m
-
-theorem row_quot_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (α B b D N K : Term n) : Formula.satisfies ρ (row_quot_m α B b D N K) ↔
-      Row_quot_d I (α.eval ρ) (B.eval ρ) (b.eval ρ) (D.eval ρ) (N.eval ρ) (K.eval ρ) := by
-  simp only [row_quot_m, Row_quot_d, Formula.satisfies_conj_iff, name_sat_l M hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, entry_sat_l M hE,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_isRestriction_iff I,
-    check_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 /-- 商条件名称由旧条件和前缀唯一确定，不需要选择名称或商代表。 -/
 theorem row_quot_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (α D N : M.Domain) :
@@ -62,22 +47,11 @@ theorem row_quot_unique_l (hE : Extensional M) {I : kpair_convention_l.Interpret
     exact fun x hx => (hW v hv x hx).elim fun a h => h.elim fun b h => ⟨a, b, h.1⟩
   exact entry_ext_l M hE (rel hK.1) (rel hL.1) (fun v a => (hK.2 v a).trans (hL.2 v a).symm)
 
-def Row_dec_d (I : kpair_convention_l.Interpretation M) (α B R b D N τ c r a v : M.Domain) : Prop :=
-  M.mem r D ∧ M.mem r N ∧ M.mem a B ∧ M.IsRestrictionOf I a r α ∧
-    Check_d M b r v ∧ Below_d M B R B c a ∧ Eq_force_d M B R B c τ v
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_dec_d / row_dec_m (α B R b D N τ c r a v) in M using I :=
+  ⟪r ∈ D ∧ r ∈ N ∧ a ∈ B ∧ Formula.satisfies_isRestriction_iff(a, r, α) ∧ check_sat_l(b, r, v) ∧
+    below_sat_l(B, R, B, c, a) ∧ eq_force_sat_l(B, R, B, c, τ, v)⟫
 
-def row_dec_m {n} (α B R b D N τ c r a v : Term n) : Formula 1 n :=
-  .conj (.mem r D) (.conj (.mem r N) (.conj (.mem a B)
-    (.conj (Formula.isRestriction kpair_convention_l a r α) (.conj (check_m b r v)
-      (.conj (below_m B R B c a) (eq_force_m B R B c τ v))))))
-derive_free_closed row_dec_m
-
-theorem row_dec_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (α B R b D N τ c r a v : Term n) : Formula.satisfies ρ (row_dec_m α B R b D N τ c r a v) ↔
-      Row_dec_d I (α.eval ρ) (B.eval ρ) (R.eval ρ) (b.eval ρ) (D.eval ρ) (N.eval ρ)
-        (τ.eval ρ) (c.eval ρ) (r.eval ρ) (a.eval ρ) (v.eval ρ) := by
-  simp only [row_dec_m, Row_dec_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_isRestriction_iff I, check_sat_l M hE, below_sat_l M hE, eq_force_sat_l M hE]
 
 /-- 任意阶段的商成员力迫直接给出稠密的旧条件决定分支。 -/
 theorem row_quot_decide_l {I : kpair_convention_l.Interpretation M} {α B R b D N K τ p}

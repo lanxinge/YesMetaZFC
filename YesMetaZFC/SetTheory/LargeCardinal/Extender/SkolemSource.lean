@@ -369,9 +369,9 @@ theorem Ep_source_d.sequences_sat_l {ω κ K Z W : M.Domain} (source : Ep_source
     (hw : (w.eval ρ).val = ω) :
     Formula.satisfies ρ (sh_sequences_m w A J) ↔ Fseq_space_d I ω (A.eval ρ).val (J.eval ρ).val := by
   have fn (η : Env (rt_model_l Z hz) (d+2)) :
-      Formula.satisfies η (fn0_m .newest A.weaken.weaken (.bound 1)) ↔
+      Formula.satisfies η (fn0_m .newest A.weaken.weaken (.newest : Term (d+1)).weaken) ↔
         Fn0_d (η.bound 0).val (A.weaken.weaken.eval η).val (η.bound 1).val := by
-    have tr := (rt_model_delta_l source.transitive hz (fn0_delta_l .newest A.weaken.weaken (.bound 1)) η).trans (fn0_sat_l hZF.1 ..)
+    have tr := (rt_model_delta_l source.transitive hz (fn0_delta_l .newest A.weaken.weaken (.newest : Term (d+1)).weaken) η).trans (fn0_sat_l hZF.1 ..)
     cases A <;> exact tr
   simp only [sh_sequences_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, fn, Definitional.Term.eval_weaken]

@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Proper.Generic.Witness
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 泛型见证池的实际反射公式
 
@@ -10,25 +11,20 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def ng_decide_m {d} (B R z A D : Term d) : Formula 1 d :=
-  .forallE (.iff (.mem .newest D.weaken) (.conj (.mem .newest B.weaken)
-    (.conj (.neg (Formula.extensionalEq .newest z.weaken)) (.disj
-      (.existsE (entry_m .newest (.bound 1) A.weaken.weaken))
-      (.forallE (.imp (below_m B.weaken.weaken R.weaken.weaken z.weaken.weaken .newest (.bound 1))
-        (.neg (.existsE (entry_m .newest (.bound 1) A.weaken.weaken.weaken)))))))))
-derive_free_closed ng_decide_m
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Ng_decide_formula_d / ng_decide_m (B R z A D) in M satisfies ng_decide_formula_l :=
+  ⟪∀ x, x ∈ D ↔ x ∈ B ∧ ¬ x = z ∧ ((∃ y, entry_sat_l(y, x, A)) ∨ (∀ y, below_sat_l(B, R, z, y, x) →
+    ¬ (∃ u, entry_sat_l(u, y, A))))⟫
 
-def ng_witness_m {n d} (φ : UnarySchema n) (e : Fin n → Term d) (B R z A D : Term d) : Formula 1 d :=
-  .conj (name_m B A) (.conj
-    (.forallE (.forallE (.imp (entry_m (.bound 1) .newest A.weaken.weaken)
-      (force_at_m φ.body (Fin.cases (.bound 1) (fun i => (e i).weaken.weaken))
-        B.weaken.weaken R.weaken.weaken z.weaken.weaken .newest))))
-    (.conj (.forallE (.forallE (.imp (.mem (.bound 1) B.weaken.weaken)
-      (.imp (name_m B.weaken.weaken .newest)
-        (.imp (force_at_m φ.body (Fin.cases .newest (fun i => (e i).weaken.weaken))
-          B.weaken.weaken R.weaken.weaken z.weaken.weaken (.bound 1))
-          (.existsE (entry_m .newest (.bound 2) A.weaken.weaken.weaken)))))))
-      (ng_decide_m B R z A D)))
+section
+variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : UnarySchema n)
+
+set_predicate ng_witness_native_d / ng_witness_m (e:assign[n] B R z A D) in M satisfies ng_witness_shape_l :=
+  ⟪name_sat_l(B, A) ∧ (∀ x p, entry_sat_l(x, p, A) → force_at_sat_l[φ.body] (consₛ(x, e), B, R, z, p)) ∧
+    (∀ p x, p ∈ B → name_sat_l(B, x) → force_at_sat_l[φ.body] (consₛ(x, e), B, R, z, p) → ∃ u, entry_sat_l(u, p, A)) ∧
+    Ng_decide_formula_d(B, R, z, A, D)⟫
+
+end
 
 @[simp] theorem ng_witness_closed_l {n d} (φ : UnarySchema n) (e : Fin n → Term d) (B R z A D : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
@@ -48,7 +44,7 @@ theorem ng_witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d
     Formula.satisfies_imp_iff, Formula.satisfies_iff_iff, Formula.satisfies_disj_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_extensionalEq_iff_eq hE, name_sat_l M hE, entry_sat_l M hE,
-    below_sat_l M hE, force_at_sat_l, args_cons_l, Definitional.Term.eval_weaken]
+    below_sat_l M hE, force_at_sat_l, Surface.sp_cons, args_cons_l, Definitional.Term.eval_weaken]
   change (_ ∧ _ ∧ _ ∧ _) ↔ _
   exact ⟨fun h => ⟨h.1, h.2.1, fun p hp s hs hf => h.2.2.1 p s hp hs hf, h.2.2.2⟩,
     fun h => ⟨h.name, h.sound, fun p s hp => h.cover p hp s, h.decide⟩⟩

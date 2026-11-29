@@ -13,11 +13,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def it_strength_m {d} (ω κ L X F : Term d) : Formula 1 d := set[d] ⟪∃ K H,
-  ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, K) ∧
-  ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, H) ∧
-  ⌜ex_strength0_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ, K, H)⟫
-derive_free_closed it_strength_m
+set_predicate It_strength_native_d / it_strength_m (ω κ L X F) in M using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies it_strength_fields_read_l :=
+  ⟪∃ K H, Fseq_space_d(ω,κ,K) ∧ Fseq_space_d(ω,L,H) ∧ Ex_strength0_fields_d(ω,κ,L,X,F,K,H)⟫
 
 theorem it_strength_sat_l {d} (η : Env M d) (ω κ L X F : Term d) (hω : M.IsOmega (ω.eval η)) :
     Formula.satisfies η (it_strength_m ω κ L X F) ↔
@@ -75,15 +72,15 @@ private theorem it_inaccessible_sat_l (J : kpair_convention_l.Interpretation M) 
       (funext (Fin.cases (Subtype.ext rfl) (fun _ => Subtype.ext rfl)))).mp
         ((smem_formula_l J model nx φ η).mp valid)
 
-def it_pnice_m {d} (ω c α T Q G E L : Term d) : Formula 1 d := set[d] ⟪
-  ⌜it_tree_m⌝ₚ(⌜ω⌝ₛ, ⌜c⌝ₛ, ⌜α⌝ₛ, ⌜T⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ, ⌜E⌝ₛ) ∧
-  ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜L⌝ₛ) ∧
-  (∀ i ρ, ⌜rd_entry0_m⌝ₚ(i, ρ, ⌜L⌝ₛ) ↔ ∃ p κ F, ⌜rd_entry0_m⌝ₚ(i, p, ⌜E⌝ₛ) ∧ ⌜it_payload_m⌝ₚ(p, κ, ρ, F)) ∧
-  (∀ i p κ ρ F, ⌜rd_entry0_m⌝ₚ(i, p, ⌜E⌝ₛ) → ⌜it_payload_m⌝ₚ(p, κ, ρ, F) →
-    ∃ a X R, ⌜rd_entry0_m⌝ₚ(i, a, ⌜Q⌝ₛ) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(a, X, R) ∧
-      ⌜Formula.isTransitive⌝ₚ(X) ∧ ⌜it_strength_m⌝ₚ(⌜ω⌝ₛ, κ, ρ, X, F) ∧ ⌜it_inaccessible_m⌝ₚ(⌜ω⌝ₛ, X, R, ρ)) ∧
-  (∀ i j ρ φ, ⌜rd_entry0_m⌝ₚ(i, ρ, ⌜L⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, φ, ⌜L⌝ₛ) → i ∈ j → ρ ∈ φ)⟫
-derive_free_closed it_pnice_m
+set_predicate It_pnice_native_d / it_pnice_m (ω c α T Q G E L) in M using I, hZF, hZF.1, (sc_inaccessible_m (.bound 1) (.newest : Term 2)),
+    (sc_inaccessible_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl) satisfies it_pnice_read_l :=
+  ⟪it_tree_sat_l(ω, c, α, T, Q, G, E) ∧
+    esp_function(L) ∧
+    (∀ i ρ, esp_entry(i, ρ, L) ↔ ∃ p κ F, esp_entry(i, p, E) ∧ It_payload_d(p, κ, ρ, F)) ∧
+    (∀ i p κ ρ F, esp_entry(i, p, E) → It_payload_d(p, κ, ρ, F) →
+    ∃ a X R, esp_entry(i, a, Q) ∧ Smem_d(a, X, R) ∧
+    sb_transitive(X) ∧ It_strength_native_d(ω, κ, ρ, X, F) ∧ rr_truth_sat_l(X, R, consₛ(ρ, constₛ(1, ω)))) ∧
+    (∀ i j ρ φ, esp_entry(i, ρ, L) → esp_entry(j, φ, L) → i ∈ j → ρ ∈ φ)⟫
 
 theorem it_pnice_sat_l {d} (η : Env M d) (ω c α T Q G E L : Term d) :
     Formula.satisfies η (it_pnice_m ω c α T Q G E L) ↔
@@ -128,12 +125,10 @@ def Ic_quality_d (ω κ L F u U : M.Domain) : Prop := ∃ R,
   M.IsOmega ω ∧ M.TransitiveSet U ∧ Smem_d I u U R ∧ It_local_d I ω U R κ L F ∧
     Ex_strength_d I ω κ L U F ∧ Sc_inaccessible_d ω U L
 
-def ic_quality_m {d} (ω κ L F u U : Term d) : Formula 1 d := set[d] ⟪∃ R,
-  ⌜Formula.isOmega⌝ₚ(⌜ω⌝ₛ) ∧ ⌜Formula.isTransitive⌝ₚ(⌜U⌝ₛ) ∧
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜u⌝ₛ, ⌜U⌝ₛ, R) ∧
-  ⌜it_local_m⌝ₚ(⌜ω⌝ₛ, ⌜U⌝ₛ, R, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜F⌝ₛ) ∧
-  ⌜it_strength_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜U⌝ₛ, ⌜F⌝ₛ) ∧ ⌜ex_inaccessible_m⌝ₚ(⌜ω⌝ₛ, ⌜U⌝ₛ, ⌜L⌝ₛ)⟫
-derive_free_closed ic_quality_m
+set_predicate Ic_quality_fields_d / ic_quality_m (ω κ L F u U) in M
+    using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies ic_quality_fields_read_l :=
+  ⟪∃ R, Formula.satisfies_isOmega_iff(ω) ∧ Formula.satisfies_isTransitive_iff(U) ∧ Smem_d(u,U,R) ∧
+    it_local_sat_l(ω,U,R,κ,L,F) ∧ It_strength_native_d(ω,κ,L,U,F) ∧ Ex_inaccessible_fields_d(ω,U,L)⟫
 
 theorem ic_quality_sat_l {d} (η : Env M d) (ω κ L F u U : Term d) :
     Formula.satisfies η (ic_quality_m ω κ L F u U) ↔

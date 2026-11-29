@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Coordinates
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.Ord.OrderType
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意模型内集合良序的三元字典序
 
@@ -37,7 +38,8 @@ theorem rw_lex_sat_l (hE : Extensional M) (ρ : Env M 2) (p q : M.Domain) :
   simp only [BinarySchema.denote, rw_lex_s, Rw_lex_d, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, rd_triple0_sat_l hE,
     Formula.satisfies_extensionalEq_iff_eq hE, rd_entry0_sat_l hE]; rfl
-def rw_lex_m {n} (U R p q : Term n) : Formula 1 n := binary_pred_m rw_lex_s.toBinarySchema (Fin.cases U (fun _ => R)) p q
+set_predicate Rw_lex_syntax_d / rw_lex_m (U R p q) in M satisfies rw_lex_anchor_read_l :=
+  ⟪binary_pred_anchor_l[rw_lex_s.toBinarySchema] (consₛ(U,constₛ(1,R)), p, q, U)⟫
 @[simp] theorem rw_lex_closed_l {n} (U R p q : Term n)
     (hu : U.freeSupport = []) (hr : R.freeSupport = []) (hp : p.freeSupport = []) (hq : q.freeSupport = []) :
     (rw_lex_m U R p q).FreeClosed := binary_pred_closed_l _ _ _ _ (Fin.cases hu (fun _ => hr)) hp hq

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecursion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部有限参数列的拼接与投影
 
@@ -10,24 +11,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Fs_tail_d (n m F g : M.Domain) : Prop := M.IsSetRelation I g ∧ ∀ j x,
-  M.PairMember I j x g ↔ M.mem j m ∧ ∃ i, M.IsOrdinalAddition I i n j ∧ M.PairMember I i x F
-
-def fs_tail_m {d} (n m F g : Term d) : Formula 1 d := .conj (Formula.isRelation 𝒞 g)
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest g.weaken.weaken)
-    (.conj (.mem (.bound 1) m.weaken.weaken) (.existsE (.conj
-      (Formula.isOrdinalAddition 𝒞 .newest n.weaken.weaken.weaken (.bound 2))
-      (Formula.orderedPairMem 𝒞 .newest (.bound 1) F.weaken.weaken.weaken)))))))
-derive_free_closed fs_tail_m
-
-theorem fs_tail_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n m F g : Term d) :
-    Formula.satisfies ρ (fs_tail_m (𝒞 := 𝒞) n m F g) ↔
-      Fs_tail_d I (n.eval ρ) (m.eval ρ) (F.eval ρ) (g.eval ρ) := by
-  simp only [fs_tail_m, Fs_tail_d, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_isOrdinalAddition_iff I hE,
-    Definitional.Term.eval_weaken]
-  rfl
+set_predicate Fs_tail_d / fs_tail_m (n m F g) in M using I :=
+  ⟪Formula.satisfies_isRelation_iff(g) ∧ ∀ j x, Formula.satisfies_orderedPairMem_iff(j, x, g) ↔ j ∈ m ∧
+    ∃ i, Formula.satisfies_isOrdinalAddition_iff(i, n, j) ∧ Formula.satisfies_orderedPairMem_iff(i, x, F)⟫
 
 theorem fs_tail_unique_l (hE : Extensional M) {n m F g h} (hg : Fs_tail_d I n m F g)
     (hh : Fs_tail_d I n m F h) : g = h :=

@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Relations.Constant
 import YesMetaZFC.Model.SetTheory.Source.ClosureSyntax
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 代表函数的逐点赋值
 
@@ -14,23 +15,19 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Pe_assign_d (b D X R a f p : M.Domain) : Prop := ∀ i, M.mem i b → ∃ g x,
-  M.PairMember I i g a ∧ Rf_fun_d I X R D g ∧ Rf_val_d I X R p x g ∧ M.PairMember I i x f
+set_predicate_rule spw_entry := Formula.satisfies_orderedPairMem_iff
+set_predicate_rule spw_fun := rf_fun_sat_l
+set_predicate_rule spw_value := rf_val_sat_l
+set_predicate_rule spw_sat := ssat_sat_l
+set_predicate_rule spw_ext := rf_ext_sat_l
+set_predicate_rule spw_mdl := smdl_sat_l
+set_predicate_rule spw_space := Formula.satisfies_isFunctionSpace_iff
+set_predicate_rule spw_fm := sfm_sat_l
+set_predicate_rule spw_fn := Formula.satisfies_isFunctionFromTo_iff
 
-def pe_assign_m {d} (b D X R a f p : Term d) : Formula 1 d := Formula.forallMem b (.existsE (.existsE
-  (.conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) a.weaken.weaken.weaken)
-    (.conj (rf_fun_m (𝒞 := 𝒞) X.weaken.weaken.weaken R.weaken.weaken.weaken D.weaken.weaken.weaken (.bound 1))
-      (.conj (rf_val_m (𝒞 := 𝒞) X.weaken.weaken.weaken R.weaken.weaken.weaken p.weaken.weaken.weaken .newest (.bound 1))
-        (Formula.orderedPairMem 𝒞 (.bound 2) .newest f.weaken.weaken.weaken))))))
-derive_free_closed pe_assign_m
-
-theorem pe_assign_sat_l {d} (ρ : Env M d) (b D X R a f p : Term d) :
-    Formula.satisfies ρ (pe_assign_m (𝒞 := 𝒞) b D X R a f p) ↔
-      Pe_assign_d I (b.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (a.eval ρ) (f.eval ρ) (p.eval ρ) := by
-  simp only [pe_assign_m, Pe_assign_d, Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I, rf_fun_sat_l I,
-    rf_val_sat_l I, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Pe_assign_d / pe_assign_m (b D X R a f p) in M using I :=
+  ⟪∀ i ∈ b, ∃ g x, spw_entry(i, g, a) ∧ spw_fun(X, R, D, g) ∧
+    spw_value(X, R, p, x, g) ∧ spw_entry(i, x, f)⟫
 
 theorem Pe_assign_d.update_l {b D X R a f p i g x a' f'} (h : Pe_assign_d I b D X R a f p)
     (hg : Rf_fun_d I X R D g) (hx : Rf_val_d I X R p x g)
@@ -50,45 +47,29 @@ theorem Pe_assign_d.congr_left_l {b D X R a a' f p} (h : Pe_assign_d I b D X R a
 def Pe_repr_d (b D X R a : M.Domain) : Prop := ∀ i g,
   M.mem i b → M.PairMember I i g a → Rf_fun_d I X R D g
 
-def pe_repr_m {d} (b D X R a : Term d) : Formula 1 d := Formula.forallMem b (.forallE
-  (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest a.weaken.weaken)
-    (rf_fun_m (𝒞 := 𝒞) X.weaken.weaken R.weaken.weaken D.weaken.weaken .newest)))
-derive_free_closed pe_repr_m
+set_predicate Pe_repr_check_d / pe_repr_m (b D X R a) in M using I satisfies pe_repr_read_l :=
+  ⟪∀ i ∈ b, ∀ g, Formula.satisfies_orderedPairMem_iff(i, g, a) → rf_fun_sat_l(X, R, D, g)⟫
+
 
 theorem pe_repr_sat_l {d} (ρ : Env M d) (b D X R a : Term d) :
     Formula.satisfies ρ (pe_repr_m (𝒞 := 𝒞) b D X R a) ↔ Pe_repr_d I (b.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (a.eval ρ) := by
-  simp only [pe_repr_m, Pe_repr_d, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I, rf_fun_sat_l I, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [pe_repr_read_l (M := M) (I := I), Pe_repr_check_d, Pe_repr_d]
   exact ⟨fun h i g hi => h i hi g, fun h i hi g => h i g hi⟩
 
-def Pe_sat_d (b D X R E F n r a p : M.Domain) : Prop := ∃ f,
-  M.mem f E ∧ Pe_assign_d I b D X R a f p ∧ Ssat_d I X R E F n r f
+set_predicate Pe_sat_d / pe_sat_m (b D X R E F n r a p) in M using I :=
+  ⟪∃ f ∈ E, Pe_assign_d(b, D, X, R, a, f, p) ∧ spw_sat(X, R, E, F, n, r, f)⟫
 
-def pe_sat_m {d} (b D X R E F n r a p : Term d) : Formula 1 d := Formula.existsMem E
-  (.conj (pe_assign_m (𝒞 := 𝒞) b.weaken D.weaken X.weaken R.weaken a.weaken .newest p.weaken)
-    (ssat_m (𝒞 := 𝒞) X.weaken R.weaken E.weaken F.weaken n.weaken r.weaken .newest))
-derive_free_closed pe_sat_m
-
-theorem pe_sat_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b D X R E F n r a p : Term d) :
-    Formula.satisfies ρ (pe_sat_m (𝒞 := 𝒞) b D X R E F n r a p) ↔
-      Pe_sat_d I (b.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ) (F.eval ρ)
-        (n.eval ρ) (r.eval ρ) (a.eval ρ) (p.eval ρ) := by
-  simp only [pe_sat_m, Pe_sat_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    pe_assign_sat_l I, ssat_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
-
+variable (e : Bool) in
 /-- 原子翻译用图中有序对的成员作有界见证，不量化整个源载体。 -/
-def pe_atom_m {d} (e : Bool) (p F G : Term d) : Formula 1 d :=
-  Formula.existsMem F (Formula.existsMem .newest (Formula.existsMem .newest
-    (.conj (rd_entry0_m p.weaken.weaken.weaken .newest F.weaken.weaken.weaken)
-      (Formula.existsMem G.weaken.weaken.weaken (Formula.existsMem .newest (Formula.existsMem .newest
-        (.conj (rd_entry0_m p.weaken.weaken.weaken.weaken.weaken.weaken .newest G.weaken.weaken.weaken.weaken.weaken.weaken)
-          (if e then Formula.extensionalEq (.bound 3) .newest else .mem (.bound 3) .newest))))))))
+set_predicate Pe_atom_formula_d / pe_atom_m (p F G) in M satisfies pe_atom_read_l :=
+  ⟪∃ a ∈ F, ∃ b ∈ a, ∃ x ∈ b, rd_entry0_sat_l(p, x, F) ∧
+    (∃ c ∈ G, ∃ d ∈ c, ∃ y ∈ d, rd_entry0_sat_l(p, y, G) ∧
+      (if e then Formula.satisfies_extensionalEq_iff_eq(x, y) else x ∈ y))⟫
 
 @[simp] theorem pe_atom_closed_l {d} (e : Bool) (p F G : Term d)
     (hp : p.freeSupport = []) (hF : F.freeSupport = []) (hG : G.freeSupport = []) :
-    (pe_atom_m e p F G).FreeClosed := by
-  cases e <;> simp -implicitDefEqProofs [pe_atom_m, Definitional.Formula.FreeClosed, hp, hF, hG]
+    (pe_atom_m e p F G).FreeClosed :=
+  pe_atom_m_freeClosed e p F G hp hF hG
 
 theorem pe_atom_sat_l (hE : Extensional M) {d} (ρ : Env M d) (e : Bool) (p F G : Term d) :
     Formula.satisfies ρ (pe_atom_m e p F G) ↔ ∃ x y,
@@ -331,34 +312,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Pe_context_d (ω c X R D E : M.Domain) : Prop := Rf_ext_d I X R ∧ Smdl_d I c X R ∧
-  M.IsFunctionSpace I E ω X ∧ M.mem D X ∧
-  ∀ x, M.mem x X → ∃ f, Rf_fun_d I X R D f ∧
-    ∀ v, M.mem v X → M.PairMember I v D R → Rf_val_d I X R v x f
-
-def pe_context_m {d} (ω c X R D E : Term d) : Formula 1 d :=
-  .conj (rf_ext_m (𝒞 := 𝒞) X R) (.conj (smdl_m (𝒞 := 𝒞) c X R)
-    (.conj (Formula.isFunctionSpace 𝒞 E ω X) (.conj (.mem D X)
-      (Formula.forallMem X (.existsE (.conj
-        (rf_fun_m (𝒞 := 𝒞) X.weaken.weaken R.weaken.weaken D.weaken.weaken .newest)
-        (Formula.forallMem X.weaken.weaken (.imp
-          (Formula.orderedPairMem 𝒞 .newest D.weaken.weaken.weaken R.weaken.weaken.weaken)
-          (rf_val_m (𝒞 := 𝒞) X.weaken.weaken.weaken R.weaken.weaken.weaken .newest (.bound 2) (.bound 1))))))))))
-
-@[simp] theorem pe_context_closed_l {d} (ω c X R D E : Term d)
-    (hω : ω.freeSupport = []) (hc : c.freeSupport = []) (hX : X.freeSupport = [])
-    (hR : R.freeSupport = []) (hD : D.freeSupport = []) (hE : E.freeSupport = []) :
-    (pe_context_m (𝒞 := 𝒞) ω c X R D E).FreeClosed := by
-  simp -implicitDefEqProofs [pe_context_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed,
-    hω, hc, hX, hR, hD, hE]
-
-theorem pe_context_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X R D E : Term d) :
-    Formula.satisfies ρ (pe_context_m (𝒞 := 𝒞) ω c X R D E) ↔
-      Pe_context_d I (ω.eval ρ) (c.eval ρ) (X.eval ρ) (R.eval ρ) (D.eval ρ) (E.eval ρ) := by
-  simp only [pe_context_m, Pe_context_d, Formula.satisfies_conj_iff, rf_ext_sat_l I hE,
-    smdl_sat_l I, Formula.satisfies_isFunctionSpace_iff I hE, Formula.satisfies_mem_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, rf_fun_sat_l I, Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I,
-    rf_val_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Pe_context_d / pe_context_m (ω c X R D E) in M using I :=
+  ⟪spw_ext(X, R) ∧ spw_mdl(c, X, R) ∧ spw_space(E, ω, X) ∧ D ∈ X ∧
+    ∀ x ∈ X, ∃ f, spw_fun(X, R, D, f) ∧ ∀ v ∈ X, spw_entry(v, D, R) → spw_value(X, R, v, x, f)⟫
 
 /-- 配对和乘积在当前原结构中直接构造常值图。 -/
 theorem sc_pe_context_l {ω c Y S D E : M.Domain} (model : Smdl_d I c Y S)
@@ -388,50 +344,25 @@ def Pe_row_d (b t D X R E F n m G r u : M.Domain) : Prop := ∀ p a f,
   M.PairMember I p D R → M.mem a E → M.mem f E → M.PairMember I b D a → M.PairMember I t p a →
     Pe_assign_d I b D X R a f p → (Ssat_d I X R E F n r f ↔ Ssat_d I X R E G m u a)
 
-def pe_row_m {d} (b t D X R E F n m G r u : Term d) : Formula 1 d := .forallE
-  (.imp (Formula.orderedPairMem 𝒞 .newest D.weaken R.weaken) (Formula.forallMem E.weaken (Formula.forallMem E.weaken.weaken
-    (.imp (Formula.orderedPairMem 𝒞 b.weaken.weaken.weaken D.weaken.weaken.weaken (.bound 1))
-      (.imp (Formula.orderedPairMem 𝒞 t.weaken.weaken.weaken (.bound 2) (.bound 1))
-        (.imp (pe_assign_m (𝒞 := 𝒞) b.weaken.weaken.weaken D.weaken.weaken.weaken X.weaken.weaken.weaken R.weaken.weaken.weaken
-          (.bound 1) .newest (.bound 2))
-          (.iff (ssat_m (𝒞 := 𝒞) X.weaken.weaken.weaken R.weaken.weaken.weaken E.weaken.weaken.weaken
-            F.weaken.weaken.weaken n.weaken.weaken.weaken r.weaken.weaken.weaken .newest)
-            (ssat_m (𝒞 := 𝒞) X.weaken.weaken.weaken R.weaken.weaken.weaken E.weaken.weaken.weaken
-              G.weaken.weaken.weaken m.weaken.weaken.weaken u.weaken.weaken.weaken (.bound 1)))))))))
-derive_free_closed pe_row_m
+set_predicate Pe_row_check_d / pe_row_m (b t D X R E F n m G r u) in M using I satisfies pe_row_read_l :=
+  ⟪∀ p, Formula.satisfies_orderedPairMem_iff(p, D, R) →
+    (∀ a ∈ E, ∀ f ∈ E, Formula.satisfies_orderedPairMem_iff(b, D, a) →
+    Formula.satisfies_orderedPairMem_iff(t, p, a) → pe_assign_sat_l(b, D, X, R, a, f, p) →
+    (ssat_sat_l(X, R, E, F, n, r, f) ↔ ssat_sat_l(X, R, E, G, m, u, a)))⟫
+
 
 theorem pe_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b t D X R E F n m G r u : Term d) :
     Formula.satisfies ρ (pe_row_m (𝒞 := 𝒞) b t D X R E F n m G r u) ↔
       Pe_row_d I (b.eval ρ) (t.eval ρ) (D.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ)
         (F.eval ρ) (n.eval ρ) (m.eval ρ) (G.eval ρ) (r.eval ρ) (u.eval ρ) := by
-  simp only [pe_row_m, Pe_row_d, Formula.satisfies_forall_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_orderedPairMem_iff I, pe_assign_sat_l I, Formula.satisfies_iff_iff,
-    ssat_sat_l I hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [pe_row_read_l (M := M) (I := I), Pe_row_check_d, Pe_row_d]
   exact ⟨fun h p a f hp ha hf => h p hp a ha f hf, fun h p hp a ha f hf => h p a f hp ha hf⟩
 
-def Pe_state_d (ω b t F n k m G T : M.Domain) : Prop := Sfm_d I ω m G ∧
-  M.IsSetFunctionFromTo I T k m ∧ ∀ c X R D E, Pe_context_d I ω c X R D E →
-    ∀ r u, M.PairMember I r u T → Pe_row_d I b t D X R E F n m G r u
+set_predicate_rule spw_row := pe_row_sat_l
 
-def pe_state_m {d} (ω b t F n k m G T : Term d) : Formula 1 d :=
-  let w (x : Term d) := x.weaken.weaken.weaken.weaken.weaken
-  .conj (sfm_m (𝒞 := 𝒞) ω m G) (.conj (Formula.isFunctionFromTo 𝒞 T k m)
-    (.forallE (.forallE (.forallE (.forallE (.forallE (.imp
-      (pe_context_m (𝒞 := 𝒞) (w ω) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-      (.forallE (.forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (w T).weaken.weaken)
-        (pe_row_m (𝒞 := 𝒞) (w b).weaken.weaken (w t).weaken.weaken (.bound 3) (.bound 5) (.bound 4)
-          (.bound 2) (w F).weaken.weaken (w n).weaken.weaken (w m).weaken.weaken (w G).weaken.weaken
-          (.bound 1) .newest)))))))))))
-derive_free_closed pe_state_m
-
-theorem pe_state_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω b t F n k m G T : Term d) :
-    Formula.satisfies ρ (pe_state_m (𝒞 := 𝒞) ω b t F n k m G T) ↔
-      Pe_state_d I (ω.eval ρ) (b.eval ρ) (t.eval ρ) (F.eval ρ) (n.eval ρ)
-        (k.eval ρ) (m.eval ρ) (G.eval ρ) (T.eval ρ) := by
-  simp only [pe_state_m, Pe_state_d, Formula.satisfies_conj_iff, sfm_sat_l I hE,
-    Formula.satisfies_isFunctionFromTo_iff I hE, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I, pe_context_sat_l I hE,
-    pe_row_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Pe_state_d / pe_state_m (ω b t F n k m G T) in M using I :=
+  ⟪spw_fm(ω, m, G) ∧ spw_fn(T, k, m) ∧ ∀ c X R D E,
+    Pe_context_d(ω, c, X, R, D, E) → ∀ r u, spw_entry(r, u, T) → spw_row(b, t, D, X, R, E, F, n, m, G, r, u)⟫
 
 theorem Pe_row_d.extend_l (hZF : M.Models ZF) {ω b t D X R E F n m G r u v J z}
     (h : Pe_row_d I b t D X R E F n m G r u) (hG : Sfm_d I ω m G)

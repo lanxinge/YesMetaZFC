@@ -16,6 +16,7 @@ import YesMetaZFC.Model.Forcing.Closed.ProperName
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Model.Rule
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Induction
 import YesMetaZFC.Model.Forcing.Iteration.Closed.Extension
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 地模型内部的可数部分函数塌缩
 
@@ -29,23 +30,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Coll_d (ω X Y p : M.Domain) : Prop := M.IsSetFunction I p ∧
-  (∀ x y, M.PairMember I x y p → M.mem x X ∧ M.mem y Y) ∧ M.CardinalLessOrEqual I p ω
+set_predicate Coll_d / coll_m[𝒞] (ω X Y p) in M using I :=
+  ⟪Formula.satisfies_isFunction_iff(p) ∧ (∀ x y, Formula.satisfies_orderedPairMem_iff(x, y, p) → x ∈ X ∧
+    y ∈ Y) ∧ Formula.satisfies_cardinalLessOrEqual_iff(p, ω)⟫
 
-def coll_m (𝒞 : OrderedPairConvention) {n} (ω X Y p : Term n) : Formula 1 n :=
-  .conj (Formula.isFunction 𝒞 p) (.conj (.forallE (.forallE
-    (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest p.weaken.weaken)
-      (.conj (.mem (.bound 1) X.weaken.weaken) (.mem .newest Y.weaken.weaken)))))
-    (Formula.cardinalLessOrEqual 𝒞 p ω))
-derive_free_closed coll_m
-
-theorem coll_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω X Y p : Term n) :
-    Formula.satisfies ρ (coll_m 𝒞 ω X Y p) ↔ Coll_d I (ω.eval ρ) (X.eval ρ) (Y.eval ρ) (p.eval ρ) := by
-  simp only [coll_m, Coll_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Formula.satisfies_cardinalLessOrEqual_iff I hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_one_push,
-    Term.eval_bound_zero_push]
 
 theorem coll_set_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Coll_d I ω X Y p := by
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I X Y
@@ -196,28 +184,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Coll_spec_d (I : kpair_convention_l.Interpretation M) (ω X Y Q T : M.Domain) : Prop :=
-  (∀ p, M.mem p Q ↔ Coll_d I ω X Y p) ∧ (∀ v, M.mem v T → ∃ p q, KPair_d M v p q) ∧
-    ∀ p q, Entry_d M p q T ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset q p
-
-def coll_spec_m {n} (ω X Y Q T : Term n) : Formula 1 n :=
-  .conj (.forallE (.iff (.mem .newest Q.weaken)
-    (coll_m kpair_convention_l ω.weaken X.weaken Y.weaken .newest)))
-    (.conj (Formula.isRelation kpair_convention_l T) (.forallE (.forallE
-      (.iff (entry_m (.bound 1) .newest T.weaken.weaken)
-        (.conj (.mem (.bound 1) Q.weaken.weaken)
-          (.conj (.mem .newest Q.weaken.weaken) (Formula.subset .newest (.bound 1))))))))
-derive_free_closed coll_spec_m
-
-theorem coll_spec_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (ω X Y Q T : Term n) : Formula.satisfies ρ (coll_spec_m ω X Y Q T) ↔
-      Coll_spec_d I (ω.eval ρ) (X.eval ρ) (Y.eval ρ) (Q.eval ρ) (T.eval ρ) := by
-  simp only [coll_spec_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, coll_sat_l I hE]
-  simp only [Coll_spec_d, Formula.satisfies_mem_iff, Formula.isRelation,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, kpair_sat_l M hE,
-    kpair_convention_l, entry_sat_l M hE, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
-  rfl
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Coll_spec_d / coll_spec_m (ω X Y Q T) in M using I :=
+  ⟪(∀ p, p ∈ Q ↔ coll_sat_l(ω, X, Y, p)) ∧ (∀ t ∈ T, ∃ p q, kpair_sat_l(t, p, q)) ∧
+    (∀ p q, entry_sat_l(p, q, T) ↔ p ∈ Q ∧ q ∈ Q ∧ q ⊆ p)⟫
 
 theorem coll_spec_exists_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ Q T,
     Coll_spec_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω X Y Q T := by
@@ -276,27 +246,27 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-def coll_closed_body_m : Formula 1 3 :=
-  .imp (Formula.isOmega (.bound 2)) (closed_m (.bound 1) .newest (.bound 1) (.bound 2))
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Coll_closed_body_formula_d / coll_closed_body_m (x0 x1 x2) bound in M using I satisfies coll_closed_body_formula_l :=
+  ⟪Formula.satisfies_isOmega_iff(x2) → closed_sat_l(x1, x0, x1, x2)⟫
 
-def coll_names_body_m : Formula 1 6 :=
-  .conj (coll_spec_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) (.bound 2))
-    (.conj ((preord_m .newest (.bound 1) : Formula 1 2).bind (Fin.cases (.bound 1) (fun _ => .bound 2)))
-      (.conj ((top_m (.bound 1) (.bound 2) .newest : Formula 1 3).bind (fun i => .bound i.castSucc.castSucc.castSucc))
-        (coll_closed_body_m.bind (Fin.cases (.bound 2) (Fin.cases (.bound 1) (fun _ => .bound 5))))))
+section
+variable {M : YesMetaZFC.SetTheory.Structure} (I : kpair_convention_l.Interpretation M)
+
+set_predicate coll_names_body_native_d / coll_names_body_m (t Q T S e κ) bound in M using I satisfies coll_names_body_shape_l :=
+  ⟪coll_spec_sat_l(κ, e, S, Q, T) ∧
+    Formula.satisfies_bind_closed_l[⟨(preord_m .newest (.bound 1) : Formula 1 2), preord_m_freeClosed _ _ rfl rfl⟩] (t, consₛ(Q, constₛ(1, T))) ∧
+    Formula.satisfies_bind_closed_l[⟨(top_m (.bound 1) (.bound 2) .newest : Formula 1 3), top_m_freeClosed _ _ _ rfl rfl rfl⟩] (t, rowₛ[t, Q, T]) ∧
+    Formula.satisfies_bind_closed_l[⟨coll_closed_body_m, coll_closed_body_m_freeClosed⟩] (t, consₛ(T, consₛ(Q, constₛ(1, κ))))⟫
+
+end
 
 @[simp] theorem coll_closed_body_closed_l : coll_closed_body_m.FreeClosed := by
   simp -implicitDefEqProofs [coll_closed_body_m, Definitional.Formula.FreeClosed]
 
-@[simp] theorem coll_names_body_closed_l : coll_names_body_m.FreeClosed := by
-  simp only [coll_names_body_m, Definitional.Formula.FreeClosed]
-  refine ⟨coll_spec_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl, ?_, ?_, ?_⟩
-  · exact (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (fun _ => rfl)) _).mpr
-      (preord_m_freeClosed _ _ rfl rfl)
-  · exact (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun _ => rfl) _).mpr
-      (top_m_freeClosed _ _ _ rfl rfl rfl)
-  · exact (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) _).mpr
-      coll_closed_body_closed_l
+@[simp] theorem coll_names_body_closed_l : coll_names_body_m.FreeClosed :=
+  coll_names_body_m_freeClosed
+
 
 def coll_names_env_l (w X Y A T t : M.Domain) : Env M 6 :=
   (((((⟨fun _ => w, fun _ => w⟩ : Env M 1).push X).push Y).push T).push A).push t
@@ -475,31 +445,29 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def coll_names_m {n} (B R z w X Y A T t : Term n) : Formula 1 n :=
-  .conj (.conj (name_m B A) (.conj (name_m B T) (name_m B t)))
-    (.conj (.conj (norm_name_m B R z A A) (.conj (norm_name_m B R z T T) (norm_name_m B R z t t)))
-      (force_all_m coll_names_body_m (Fin.cases t (Fin.cases A (Fin.cases T (Fin.cases Y (Fin.cases X (fun _ => w)))))) B R z))
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Coll_names_check_d / coll_names_m (B R z w X Y A T t) in M using I satisfies coll_names_read_l :=
+  ⟪(name_sat_l(B, A) ∧ name_sat_l(B, T) ∧ name_sat_l(B, t)) ∧ (norm_name_sat_l(B, R, z, A, A) ∧
+    norm_name_sat_l(B, R, z, T, T) ∧ norm_name_sat_l(B, R, z, t, t)) ∧
+    force_all_anchor_sat_l[⟨coll_names_body_m, coll_names_body_closed_l⟩] (rowₛ[t,A,T,Y,X,w], B, R, z)⟫
 
 @[simp] theorem coll_names_closed_l {n} (B R z w X Y A T t : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hw : w.freeSupport = [])
     (hX : X.freeSupport = []) (hY : Y.freeSupport = []) (hA : A.freeSupport = []) (hT : T.freeSupport = []) (ht : t.freeSupport = []) :
-    (coll_names_m B R z w X Y A T t).FreeClosed := by
-  simp only [coll_names_m, Definitional.Formula.FreeClosed]
-  exact ⟨⟨name_m_freeClosed _ _ hB hA, name_m_freeClosed _ _ hB hT, name_m_freeClosed _ _ hB ht⟩,
-    ⟨norm_name_closed_l _ _ _ _ _ hB hR hz hA hA, norm_name_closed_l _ _ _ _ _ hB hR hz hT hT,
-      norm_name_closed_l _ _ _ _ _ hB hR hz ht ht⟩,
-    force_all_closed_l _ _ _ _ _ coll_names_body_closed_l
-      (Fin.cases ht (Fin.cases hA (Fin.cases hT (Fin.cases hY (Fin.cases hX (fun _ => hw)))))) hB hR hz⟩
+    (coll_names_m B R z w X Y A T t).FreeClosed :=
+  coll_names_m_freeClosed B R z w X Y A T t hB hR hz hw hX hY hA hT ht
 
 theorem coll_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (ρ : Env M n) (B R z w X Y A T t : Term n) : Formula.satisfies ρ (coll_names_m B R z w X Y A T t) ↔
       Coll_names_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) (w.eval ρ) (X.eval ρ) (Y.eval ρ) (A.eval ρ) (T.eval ρ) (t.eval ρ) := by
-  simp only [coll_names_m, Formula.satisfies_conj_iff, name_sat_l M hE, norm_name_sat_l M I hE, force_all_sat_l hE]
-  let e : Fin 6 → Term n := Fin.cases t (Fin.cases A (Fin.cases T (Fin.cases Y (Fin.cases X (fun _ => w)))))
+  simp only [coll_names_read_l I hE, Coll_names_check_d]
+  let e := Surface.sp_cons (t.eval ρ) (Surface.sp_cons (A.eval ρ) (Surface.sp_cons (T.eval ρ)
+    (Surface.sp_cons (Y.eval ρ) (Surface.sp_cons (X.eval ρ) (Surface.sp_cons (w.eval ρ) Fin.elim0)))))
   have he p := forces_env_l (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) hE coll_names_body_m coll_names_body_closed_l
-    (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M 6)
+    (⟨e, fun _ => B.eval ρ⟩ : Env M 6)
     (coll_names_env_l (w.eval ρ) (X.eval ρ) (Y.eval ρ) (A.eval ρ) (T.eval ρ) (t.eval ρ))
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))) p
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+      (Fin.cases rfl (fun i => Fin.elim0 i))))))) p
   simp only [e] at he
   simp only [he]
   exact ⟨fun h => ⟨h.1, fun s hs => hs.elim (fun e => e.symm ▸ h.2.1.1)
@@ -656,46 +624,17 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_coll_d (I : kpair_convention_l.Interpretation M) (ω X Y α B R b D V : M.Domain) : Prop :=
-  ∃ w x y A T t, Check_d M b ω w ∧ Check_d M b X x ∧ Check_d M b Y y ∧
-    Coll_names_d I B R B w x y A T t ∧ Row_next_d M α B R b A T t D V
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_coll_d / row_coll_m (ω X Y α B R b D V) in M using I :=
+  ⟪∃ w x y A T t, check_sat_l(b, ω, w) ∧ check_sat_l(b, X, x) ∧ check_sat_l(b, Y, y) ∧
+    coll_names_sat_l(B, R, B, w, x, y, A, T, t) ∧ row_next_sat_l(α, B, R, b, A, T, t, D, V)⟫
 
-def row_coll_m {n} (ω X Y α B R b D V : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (check_m b.weaken.weaken.weaken.weaken.weaken.weaken ω.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5))
-      (.conj (check_m b.weaken.weaken.weaken.weaken.weaken.weaken X.weaken.weaken.weaken.weaken.weaken.weaken (.bound 4))
-        (.conj (check_m b.weaken.weaken.weaken.weaken.weaken.weaken Y.weaken.weaken.weaken.weaken.weaken.weaken (.bound 3))
-          (.conj (coll_names_m B.weaken.weaken.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken.weaken.weaken
-            B.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-            (row_next_m α.weaken.weaken.weaken.weaken.weaken.weaken B.weaken.weaken.weaken.weaken.weaken.weaken
-              R.weaken.weaken.weaken.weaken.weaken.weaken b.weaken.weaken.weaken.weaken.weaken.weaken
-              (.bound 2) (.bound 1) .newest D.weaken.weaken.weaken.weaken.weaken.weaken V.weaken.weaken.weaken.weaken.weaken.weaken))))))))))
-derive_free_closed row_coll_m
 
-theorem row_coll_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (ω X Y α B R b D V : Term n) : Formula.satisfies ρ (row_coll_m ω X Y α B R b D V) ↔
-      Row_coll_d I (ω.eval ρ) (X.eval ρ) (Y.eval ρ) (α.eval ρ) (B.eval ρ) (R.eval ρ) (b.eval ρ) (D.eval ρ) (V.eval ρ) := by
-  simp only [row_coll_m, Row_coll_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    check_sat_l M hE, coll_names_sat_l I hE, row_next_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Coll_rule_d / coll_rule_m (ω X Y δ F G b D V) in M using I :=
+  ⟪∃ α B R, Formula.satisfies_isSuccessor_iff(δ, α) ∧ entry_sat_l(α, B, F) ∧ entry_sat_l(α, R, G) ∧
+    row_coll_sat_l(ω, X, Y, α, B, R, b, D, V)⟫
 
-def Coll_rule_d (I : kpair_convention_l.Interpretation M) (ω X Y δ F G b D V : M.Domain) : Prop :=
-  ∃ α B R, M.SuccessorOf δ α ∧ Entry_d M α B F ∧ Entry_d M α R G ∧ Row_coll_d I ω X Y α B R b D V
-
-def coll_rule_m {n} (ω X Y δ F G b D V : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.conj (Formula.isSuccessor δ.weaken.weaken.weaken (.bound 2))
-    (.conj (entry_m (.bound 2) (.bound 1) F.weaken.weaken.weaken)
-      (.conj (entry_m (.bound 2) .newest G.weaken.weaken.weaken)
-        (row_coll_m ω.weaken.weaken.weaken X.weaken.weaken.weaken Y.weaken.weaken.weaken
-          (.bound 2) (.bound 1) .newest b.weaken.weaken.weaken D.weaken.weaken.weaken V.weaken.weaken.weaken))))))
-derive_free_closed coll_rule_m
-
-theorem coll_rule_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (ω X Y δ F G b D V : Term n) : Formula.satisfies ρ (coll_rule_m ω X Y δ F G b D V) ↔
-      Coll_rule_d I (ω.eval ρ) (X.eval ρ) (Y.eval ρ) (δ.eval ρ) (F.eval ρ) (G.eval ρ) (b.eval ρ) (D.eval ρ) (V.eval ρ) := by
-  simp only [coll_rule_m, Coll_rule_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isSuccessor_iff, entry_sat_l M hE, row_coll_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 def coll_rule_s : BinarySchema 7 := {
   body := coll_rule_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }

@@ -29,27 +29,11 @@ def Td_pick_d (I : kpair_convention_l.Interpretation M) (Ω d F z : M.Domain) : 
     Oc_pair_d I i e n → KPair_d M p i e → Rd_entry_d p z F
 
 /-- 新表的每项只来自旧表或父节点本身的枚举行，并使用同一实际原边。 -/
-def Td_depth_next_d (Ω d F E j p y : M.Domain) : Prop :=
-  ∃ i e x, KPair_d M p i e ∧ M.mem e Ω ∧
-    ((M.mem i d ∧ Rd_entry_d p x F) ∨ (i = d ∧ Rd_entry_d e x E)) ∧ Rd_entry_d x y j
-
-def td_depth_next_m {n} (Ω d F E j p y : Term n) : Formula 1 n := set[n] ⟪
-  ∃ i e x, ⌜kpair0_m⌝ₚ(⌜p⌝ₛ,i,e) ∧ e ∈ ⌜Ω⌝ₛ ∧
-    ((i ∈ ⌜d⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(⌜p⌝ₛ,x,⌜F⌝ₛ)) ∨
-      (i = ⌜d⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(e,x,⌜E⌝ₛ))) ∧
-    ⌜rd_entry0_m⌝ₚ(x,⌜y⌝ₛ,⌜j⌝ₛ)⟫
-derive_free_closed td_depth_next_m
-
-theorem td_depth_next_sat_l (hE : Extensional M) {n} (ρ : Env M n)
-    (Ω d F E j p y : Term n) :
-    Formula.satisfies ρ (td_depth_next_m Ω d F E j p y) ↔
-      Td_depth_next_d (Ω.eval ρ) (d.eval ρ) (F.eval ρ) (E.eval ρ) (j.eval ρ)
-        (p.eval ρ) (y.eval ρ) := by
-  simp only [td_depth_next_m,Td_depth_next_d,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE,kpair0_sat_l hE,rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken]
-  rfl
+set_predicate Td_depth_next_d / td_depth_next_m (Ω d F E j p y) in M :=
+  ⟪∃ i e x, eb_pair(p, i, e) ∧ e ∈ Ω ∧
+    ((i ∈ d ∧ esp_entry(p, x, F)) ∨
+    (esp_eq(i, d) ∧ esp_entry(e, x, E))) ∧
+    esp_entry(x, y, j)⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

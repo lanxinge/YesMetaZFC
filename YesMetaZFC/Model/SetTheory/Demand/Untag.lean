@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.TaggedUnionConstruction
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecode
 import YesMetaZFC.SetTheory.Card.FiniteSequenceEnd
 import YesMetaZFC.SetTheory.Descriptive.Tree.HistoryTree
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 辅助字母及有限图的实际标签编码
 
@@ -14,21 +15,10 @@ open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def Td_tag_d (e o x y : M.Domain) : Prop :=
-  ∃ r a b t c d u, KPair_d M x r t ∧ KPair_d M t c d ∧
-    KPair_d M c e a ∧ KPair_d M d o b ∧ KPair_d M y r u ∧ KPair_d M u a b
+set_predicate Td_tag_d / td_tag_m (e o x y) in M :=
+  ⟪∃ r a b t c d u, kpair0_sat_l(x, r, t) ∧ kpair0_sat_l(t, c, d) ∧ kpair0_sat_l(c, e, a) ∧
+    kpair0_sat_l(d, o, b) ∧ kpair0_sat_l(y, r, u) ∧ kpair0_sat_l(u, a, b)⟫
 
-def td_tag_m {d} (e o x y : Term d) : Formula 1 d := set[d] ⟪
-  ∃ r a b t c d u, ⌜kpair0_m⌝ₚ(⌜x⌝ₛ,r,t) ∧ ⌜kpair0_m⌝ₚ(t,c,d) ∧
-    ⌜kpair0_m⌝ₚ(c,⌜e⌝ₛ,a) ∧ ⌜kpair0_m⌝ₚ(d,⌜o⌝ₛ,b) ∧
-    ⌜kpair0_m⌝ₚ(⌜y⌝ₛ,r,u) ∧ ⌜kpair0_m⌝ₚ(u,a,b)⟫
-derive_free_closed td_tag_m
-
-theorem td_tag_sat_l (hE : Extensional M) {d} (ρ : Env M d) (e o x y : Term d) :
-    Formula.satisfies ρ (td_tag_m e o x y) ↔ Td_tag_d (e.eval ρ) (o.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  simp only [td_tag_m,Td_tag_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    kpair0_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
 
 theorem td_tag_unique_l (hE : Extensional M) {e o x y x' y' : M.Domain}
     (ha : Td_tag_d e o x y) (hb : Td_tag_d e o x' y') : (x = x' ↔ y = y') := by
@@ -61,22 +51,10 @@ theorem td_tag_unique_l (hE : Extensional M) {e o x y x' y' : M.Domain}
     exact kpair_unique_l M hE xt xt'
 
 
-def Tag_graph_d (e a c : M.Domain) : Prop :=
-  (∀ p, M.mem p c → ∃ i z, KPair_d M p i z) ∧
-    ∀ i z, Rd_entry_d i z c ↔ ∃ x, Rd_entry_d i x a ∧ KPair_d M z e x
+set_predicate Tag_graph_d / tag_graph_m (e a c) in M :=
+  ⟪(∀ p ∈ c, ∃ i z, kpair0_sat_l(p, i, z)) ∧ (∀ i z, rd_entry0_sat_l(i, z, c) ↔ ∃ x, rd_entry0_sat_l(i, x, a) ∧
+    kpair0_sat_l(z, e, x))⟫
 
-def tag_graph_m {d} (e a c : Term d) : Formula 1 d := set[d] ⟪
-  (∀ p ∈ ⌜c⌝ₛ, ∃ i z, ⌜kpair0_m⌝ₚ(p,i,z)) ∧
-    (∀ i z, ⌜rd_entry0_m⌝ₚ(i,z,⌜c⌝ₛ) ↔ ∃ x, ⌜rd_entry0_m⌝ₚ(i,x,⌜a⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(z,⌜e⌝ₛ,x))⟫
-derive_free_closed tag_graph_m
-
-theorem tag_graph_sat_l (hE : Extensional M)
-    {d} (ρ : Env M d) (e a c : Term d) : Formula.satisfies ρ (tag_graph_m e a c) ↔
-      Tag_graph_d (e.eval ρ) (a.eval ρ) (c.eval ρ) := by
-  simp only [tag_graph_m,Tag_graph_d,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_iff_iff,Formula.satisfies_exists_iff,rd_entry0_sat_l hE,kpair0_sat_l hE,
-    Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

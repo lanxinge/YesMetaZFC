@@ -20,19 +20,14 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
     (Formula.isOrdinalDivision 𝒞 i c n r).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isOrdinalDivision, Definitional.Formula.FreeClosed, hi, hc, hn, hr]
 
-def Tg_event_d (J : kpair_convention_l.Interpretation M) (c n r h v : M.Domain) : Prop :=
-  ∃ i, M.IsOrdinalDivision J i c n r ∧ Rd_entry_d i v h
-def tg_event_m {d} (c n r h v : Term d) : Formula 1 d := set[d] ⟪∃ i,
-  ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(i, ⌜c⌝ₛ, ⌜n⌝ₛ, ⌜r⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(i, ⌜v⌝ₛ, ⌜h⌝ₛ)⟫
-derive_free_closed tg_event_m
+section
+variable (J : kpair_convention_l.Interpretation M)
 
-theorem tg_event_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (c n r h v : Term d) :
-    Formula.satisfies ρ (tg_event_m c n r h v) ↔
-      Tg_event_d J (c.eval ρ) (n.eval ρ) (r.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simp only [tg_event_m, Tg_event_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalDivision_iff J hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Tg_event_d / tg_event_m (c n r h v) in M using J :=
+  ⟪∃ i,
+    Formula.satisfies_isOrdinalDivision_iff(i, c, n, r) ∧ ssk_entry(i, v, h)⟫
+
+end
 
 theorem tg_index_unique_l {c n r i j : M.Domain} (hc : M.IsOrdinal c)
     (hi : M.IsOrdinalDivision I i c n r) (hj : M.IsOrdinalDivision I j c n r) : i = j := by
@@ -44,20 +39,18 @@ theorem tg_index_unique_l {c n r i j : M.Domain} (hc : M.IsOrdinal c)
   obtain ⟨s, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I p (hc.mem hr)
   exact (unique i ai).trans (unique j aj).symm
 
+variable (J : kpair_convention_l.Interpretation M) (hE : Extensional M) in
 /-- 原时钟的单值性一并反射，供只具有有限读出闭性的后继层使用。 -/
-def tg_index_m {d} (c : Term d) : Formula 1 d := set[d] ⟪∀ n r i j,
-  ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(i, ⌜c⌝ₛ, n, r) →
-  ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(j, ⌜c⌝ₛ, n, r) → i = j⟫
-derive_free_closed tg_index_m
+set_predicate Tg_index_native_d / tg_index_m (c) in M using J, hE satisfies tg_index_read_l :=
+  ⟪∀ n r i j,
+    Formula.satisfies_isOrdinalDivision_iff(i, c, n, r) →
+    Formula.satisfies_isOrdinalDivision_iff(j, c, n, r) → std_eq(i, j)⟫
 
 theorem tg_index_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (c : Term d) : Formula.satisfies ρ (tg_index_m c) ↔
       ∀ n r i j, M.IsOrdinalDivision J i (c.eval ρ) n r →
         M.IsOrdinalDivision J j (c.eval ρ) n r → i = j := by
-  simp only [tg_index_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isOrdinalDivision_iff J hE, Formula.satisfies_extensionalEq_iff_eq hE,
-    Definitional.Term.eval_weaken]
-  rfl
+  exact tg_index_read_l J hE ρ c
 
 /-- 追加任意一种走法都保留此前事件，包含非标准内部轮号。 -/
 theorem Tg_event_d.end_l {J : kpair_convention_l.Interpretation M} {ω c n r h t v a : M.Domain}
@@ -137,19 +130,9 @@ theorem tg_clock_l {ω e a b c i : M.Domain} (hω : M.IsOmega ω) (he : ∀ x, �
     · exact Or.inr (Or.inl (hZF.1.eq_of_same_members r a hr))
   · exact Or.inr (Or.inr (hZF.1.eq_of_same_members r b hr))
 
-def Tg_digits_d (c r n A h x : M.Domain) : Prop := Fn0_d n A x ∧ ∀ i v, M.mem i n →
-  (Rd_entry_d i v x ↔ Tg_event_d I c i r h v)
-def tg_digits_m {d} (c r n A h x : Term d) : Formula 1 d := set[d] ⟪⌜fn0_m⌝ₚ(⌜n⌝ₛ, ⌜A⌝ₛ, ⌜x⌝ₛ) ∧
-  (∀ i v, i ∈ ⌜n⌝ₛ → (⌜rd_entry0_m⌝ₚ(i, v, ⌜x⌝ₛ) ↔ ⌜tg_event_m⌝ₚ(⌜c⌝ₛ, i, ⌜r⌝ₛ, ⌜h⌝ₛ, v)))⟫
-derive_free_closed tg_digits_m
-
-theorem tg_digits_sat_l {d} (ρ : Env M d) (c r n A h x : Term d) :
-    Formula.satisfies ρ (tg_digits_m c r n A h x) ↔
-      Tg_digits_d hZF (c.eval ρ) (r.eval ρ) (n.eval ρ) (A.eval ρ) (h.eval ρ) (x.eval ρ) := by
-  simp only [tg_digits_m, Tg_digits_d, Formula.satisfies_conj_iff, fn0_sat_l hZF.1,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1, tg_event_sat_l I hZF.1, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Tg_digits_d / tg_digits_m (c r n A h x) in M using hZF, hZF.1, I :=
+  ⟪Fn0_d(n, A, x) ∧
+    (∀ i v, i ∈ n → (ssk_entry(i, v, x) ↔ Tg_event_d(c, i, r, h, v)))⟫
 
 theorem tg_digits_exists_l {c r n A h : M.Domain} (hc : M.IsOrdinal c) (fn : M.IsSetFunction I h)
     (values : ∀ i, M.mem i n → ∃ v, M.mem v A ∧ Tg_event_d I c i r h v) :

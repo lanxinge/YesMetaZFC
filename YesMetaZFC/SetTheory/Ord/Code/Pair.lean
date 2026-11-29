@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Code.Transport
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 不依赖方块界的规范序数配对
 
@@ -14,31 +15,23 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 def Oc_at_d (a p c : M.Domain) : Prop := M.IsOrdinal a ∧ ∃ X R,
   M.IsCanonicalOrdinalPairOrder I R X a ∧ M.mem p X ∧ M.IsWellOrderCollapseValue I R X p c
 
-def Oc_pair_d (a b c : M.Domain) : Prop := ∃ t p, I.Codes p a b ∧ Oc_at_d I t p c
-
-def oc_order_m {n} (a X R : Term n) : Formula 1 n :=
-  .conj (Formula.isCartesianProduct 𝒞 X a a) (.conj (Formula.isRelation 𝒞 R)
-    (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest R.weaken.weaken)
-      (.conj (.mem (.bound 1) X.weaken.weaken) (.conj (.mem .newest X.weaken.weaken)
-        (binary_pred_m (BinarySchema.canonicalOrdinalPairLess 𝒞) Fin.elim0 (.bound 1) .newest)))))))
-derive_free_closed oc_order_m
+set_predicate Oc_order_fields_d / oc_order_m (a X R) in M using I satisfies oc_order_read_l :=
+  ⟪Formula.satisfies_isCartesianProduct_iff(X,a,a) ∧ Formula.satisfies_isRelation_iff(R) ∧
+    (∀ p q, Formula.satisfies_orderedPairMem_iff(p,q,R) ↔
+      p ∈ X ∧ q ∈ X ∧
+      binary_pred_anchor_l[(BinarySchema.canonicalOrdinalPairLess 𝒞)](constₛ(0,p),p,q,p))⟫
 
 theorem oc_order_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a X R : Term n) :
     Formula.satisfies ρ (oc_order_m (𝒞 := 𝒞) a X R) ↔
       M.IsCanonicalOrdinalPairOrder I (R.eval ρ) (X.eval ρ) (a.eval ρ) := by
-  simp only [oc_order_m, Formula.satisfies_conj_iff, Formula.satisfies_isCartesianProduct_iff I,
-    Formula.satisfies_isRelation_iff I, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff, binary_pred_sat_l,
-    Formula.denote_canonicalOrdinalPairLess_iff I hE, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push]
+  rw [oc_order_read_l I]
+  simp only [Oc_order_fields_d, Formula.denote_canonicalOrdinalPairLess_iff I hE]
   exact ⟨fun h => ⟨h.1, ⟨h.2.1, fun p q hp => ⟨((h.2.2 p q).mp hp).1, ((h.2.2 p q).mp hp).2.1⟩⟩, h.2.2⟩,
     fun h => ⟨h.1, h.2.1.1, h.2.2⟩⟩
 
-def oc_at_m {n} (a p c : Term n) : Formula 1 n := .conj (Formula.isOrdinal a)
-  (.existsE (.existsE (.conj (oc_order_m (𝒞 := 𝒞) a.weaken.weaken (.bound 1) .newest)
-    (.conj (.mem p.weaken.weaken (.bound 1))
-      (Formula.isWellOrderCollapseValue 𝒞 .newest (.bound 1) p.weaken.weaken c.weaken.weaken)))))
-derive_free_closed oc_at_m
+set_predicate oc_at_native_d / oc_at_m (a p c) in M using I satisfies oc_at_native_sat_l :=
+  ⟪Formula.satisfies_isOrdinal_iff(a) ∧ ∃ X R, oc_order_sat_l(a, X, R) ∧ p ∈ X ∧
+    Formula.satisfies_isWellOrderCollapseValue_iff(R, X, p, c)⟫
 
 theorem oc_at_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a p c : Term n) :
     Formula.satisfies ρ (oc_at_m (𝒞 := 𝒞) a p c) ↔ Oc_at_d I (a.eval ρ) (p.eval ρ) (c.eval ρ) := by
@@ -47,16 +40,8 @@ theorem oc_at_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a p c : Term n) :
     Formula.satisfies_isWellOrderCollapseValue_iff I hE, Definitional.Term.eval_weaken]
   rfl
 
-def oc_pair_m {n} (a b c : Term n) : Formula 1 n := .existsE (.existsE
-  (.conj (𝒞.code .newest a.weaken.weaken b.weaken.weaken)
-    (oc_at_m (𝒞 := 𝒞) (.bound 1) .newest c.weaken.weaken)))
-derive_free_closed oc_pair_m
-
-theorem oc_pair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a b c : Term n) :
-    Formula.satisfies ρ (oc_pair_m (𝒞 := 𝒞) a b c) ↔ Oc_pair_d I (a.eval ρ) (b.eval ρ) (c.eval ρ) := by
-  simp only [oc_pair_m, Oc_pair_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, oc_at_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Oc_pair_d / oc_pair_m (a b c) in M using I :=
+  ⟪∃ t p, OrderedPairConvention.Interpretation.satisfies_code_iff(p, a, b) ∧ oc_at_sat_l(t, p, c)⟫
 
 theorem oc_bound_l (hZF : M.Models ZF) {a b : M.Domain} (ha : M.IsOrdinal a) (hb : M.IsOrdinal b) :
     ∃ t, M.IsOrdinal t ∧ M.mem a t ∧ M.mem b t := by

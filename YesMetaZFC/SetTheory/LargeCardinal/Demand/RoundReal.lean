@@ -15,7 +15,7 @@ theorem td_round_real_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formula.sat
     M.IsOmega (ρ.bound 19) ∧ (∀ x, ¬ M.mem x (ρ.bound 20)) ∧
       M.mem (ρ.bound 25) (ρ.bound 19) ∧ Fn0_d (ρ.bound 25) (ρ.bound 50) (ρ.bound 44) := by
   let I := kp_pair_l hKP
-  have seed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have seed := ((td_round0_sat_l ρ).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   obtain ⟨hw,empty,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,node,tree,_⟩ := seed
   have hw := (Formula.satisfies_isOmega_iff ..).mp hw
@@ -61,7 +61,7 @@ theorem td_round_real_empty_l (hKP : M.Models KP) (ρ : Env M 62) (round : Formu
 theorem td_round_omega_low_l (hZF : M.Models ZF) (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m) :
     M.mem (ρ.bound 19) (ρ.bound 1) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  have seed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have seed := ((td_round0_sat_l ρ).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   have language := seed.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
@@ -70,7 +70,7 @@ theorem td_round_omega_low_l (hZF : M.Models ZF) (ρ : Env M 62) (round : Formul
   have omega : M.mem (ρ.bound 19) (ρ.bound 35) := (Formula.satisfies_mem_iff ..).mp domain.1
   have rank := (v_sigma_sat_l (ZF.modelsKP hZF) ..).mp language.2.2.1
   have constants := (tt_constants0_sat_l hZF.1 ..).mp language.2.2.2.1
-  have witness := ((Formula.satisfies_conj_iff ..).mp round).2
+  have witness := ((td_round0_sat_l ρ).mp round).2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at witness
   have growth : M.mem (ρ.bound 24) (ρ.bound 0) := (Formula.satisfies_mem_iff ..).mp witness.2.1
   have language' := witness.2.2.2.2.2.2.1

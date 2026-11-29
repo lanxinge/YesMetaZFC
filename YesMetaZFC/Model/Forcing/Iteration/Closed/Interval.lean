@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Closed.Successor
 import YesMetaZFC.Model.Forcing.Iteration.Names.ProjectionName
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 保留指定前缀的可数闭区间
 
@@ -12,65 +13,22 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_chain_lower_d (I : kpair_convention_l.Interpretation M) (α R f p : M.Domain) : Prop :=
-  ∀ i r a, Entry_d M i r f → M.IsRestrictionOf I a r α → Entry_d M p a R
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_chain_lower_d / row_chain_lower_m (α R f p) in M using I :=
+  ⟪∀ i r a, entry_sat_l(i, r, f) → Formula.satisfies_isRestriction_iff(a, r, α) → entry_sat_l(p, a, R)⟫
 
-def row_chain_lower_m {n} (α R f p : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.imp (entry_m (.bound 2) (.bound 1) f.weaken.weaken.weaken)
-    (.imp (Formula.isRestriction kpair_convention_l .newest (.bound 1) α.weaken.weaken.weaken)
-      (entry_m p.weaken.weaken.weaken .newest R.weaken.weaken.weaken)))))
-derive_free_closed row_chain_lower_m
 
-theorem row_chain_lower_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (α R f p : Term n) : Formula.satisfies ρ (row_chain_lower_m α R f p) ↔
-      Row_chain_lower_d I (α.eval ρ) (R.eval ρ) (f.eval ρ) (p.eval ρ) := by
-  simp only [row_chain_lower_m, Row_chain_lower_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    entry_sat_l M hE, Formula.satisfies_isRestriction_iff I, Definitional.Term.eval_weaken]
-  rfl
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_cl_d / row_cl_m (ω α B R D V) in M using I :=
+  ⟪∀ f p, chain_sat_l(D, V, D, ω, f) → p ∈ B → row_chain_lower_sat_l(α, R, f, p) → (∃ q, q ∈ D ∧
+    Formula.satisfies_isRestriction_iff(p, q, α) ∧ (∀ i r, entry_sat_l(i, r, f) → entry_sat_l(q, r, V)))⟫
 
-def Row_cl_d (I : kpair_convention_l.Interpretation M) (ω α B R D V : M.Domain) : Prop :=
-  ∀ f p, Chain_d I D V D ω f → M.mem p B → Row_chain_lower_d I α R f p →
-    ∃ q, M.mem q D ∧ M.IsRestrictionOf I p q α ∧ ∀ i r, Entry_d M i r f → Entry_d M q r V
 
-def row_cl_m {n} (ω α B R D V : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp (chain_m D.weaken.weaken V.weaken.weaken D.weaken.weaken ω.weaken.weaken (.bound 1))
-    (.imp (.mem .newest B.weaken.weaken)
-      (.imp (row_chain_lower_m α.weaken.weaken R.weaken.weaken (.bound 1) .newest)
-        (.existsE (.conj (.mem .newest D.weaken.weaken.weaken)
-          (.conj (Formula.isRestriction kpair_convention_l (.bound 1) .newest α.weaken.weaken.weaken)
-            (.forallE (.forallE (.imp (entry_m (.bound 1) .newest (.bound 4))
-              (entry_m (.bound 2) .newest V.weaken.weaken.weaken.weaken.weaken)))))))))))
-derive_free_closed row_cl_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_cl_stage_d / row_cl_stage_m (ω F G β) in M using I :=
+  ⟪∀ α B R D V, α ⊆ β → entry_sat_l(α, B, F) → entry_sat_l(α, R, G) → entry_sat_l(β, D, F) →
+    entry_sat_l(β, V, G) → row_cl_sat_l(ω, α, B, R, D, V)⟫
 
-theorem row_cl_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (ω α B R D V : Term n) : Formula.satisfies ρ (row_cl_m ω α B R D V) ↔
-      Row_cl_d I (ω.eval ρ) (α.eval ρ) (B.eval ρ) (R.eval ρ) (D.eval ρ) (V.eval ρ) := by
-  simp only [row_cl_m, Row_cl_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    chain_sat_l I hE, Formula.satisfies_mem_iff, row_chain_lower_sat_l I hE,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_isRestriction_iff I,
-    entry_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
-
-def Row_cl_stage_d (I : kpair_convention_l.Interpretation M) (ω F G β : M.Domain) : Prop :=
-  ∀ α B R D V, M.MemberSubset α β → Entry_d M α B F → Entry_d M α R G →
-    Entry_d M β D F → Entry_d M β V G → Row_cl_d I ω α B R D V
-
-def row_cl_stage_m {n} (ω F G β : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.forallE (.forallE
-    (.imp (Formula.subset (.bound 4) β.weaken.weaken.weaken.weaken.weaken)
-      (.imp (entry_m (.bound 4) (.bound 3) F.weaken.weaken.weaken.weaken.weaken)
-        (.imp (entry_m (.bound 4) (.bound 2) G.weaken.weaken.weaken.weaken.weaken)
-          (.imp (entry_m β.weaken.weaken.weaken.weaken.weaken (.bound 1) F.weaken.weaken.weaken.weaken.weaken)
-            (.imp (entry_m β.weaken.weaken.weaken.weaken.weaken .newest G.weaken.weaken.weaken.weaken.weaken)
-              (row_cl_m ω.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))))))))
-derive_free_closed row_cl_stage_m
-
-theorem row_cl_stage_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (ω F G β : Term n) : Formula.satisfies ρ (row_cl_stage_m ω F G β) ↔
-      Row_cl_stage_d I (ω.eval ρ) (F.eval ρ) (G.eval ρ) (β.eval ρ) := by
-  simp only [row_cl_stage_m, Row_cl_stage_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, entry_sat_l M hE, row_cl_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))

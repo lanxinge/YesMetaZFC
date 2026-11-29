@@ -306,21 +306,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Rr_finite_d (ω L X R k g f : M.Domain) : Prop := ∃ n m,
-  M.mem n ω ∧ Fn0_d n L g ∧ Rd_entry_d n m k ∧ Rf_fun_d I X R m f ∧ Rc_graph_d I X R k f g
+set_predicate Rr_finite_d / rr_finite_m (ω L X R k g f) in M using I :=
+  ⟪∃ n m, n ∈ ω ∧ fn0_sat_l(n, L, g) ∧ rd_entry0_sat_l(n, m, k) ∧ rf_fun_sat_l(X, R, m, f) ∧
+    rc_graph_sat_l(X, R, k, f, g)⟫
 
-def rr_finite_m {d} (ω L X R k g f : Term d) : Formula 1 d := set[d] ⟪
-  ∃ n m, n ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(n, ⌜L⌝ₛ, ⌜g⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(n, m, ⌜k⌝ₛ) ∧
-    ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, m, ⌜f⌝ₛ) ∧
-    ⌜rc_graph_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜k⌝ₛ, ⌜f⌝ₛ, ⌜g⌝ₛ)⟫
-derive_free_closed rr_finite_m
-
-theorem rr_finite_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω L X R k g f : Term d) :
-    Formula.satisfies ρ (rr_finite_m ω L X R k g f) ↔
-      Rr_finite_d I (ω.eval ρ) (L.eval ρ) (X.eval ρ) (R.eval ρ) (k.eval ρ) (g.eval ρ) (f.eval ρ) := by
-  simp only [rr_finite_m, Rr_finite_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, rd_entry0_sat_l hE, rf_fun_sat_l I, rc_graph_sat_l I hE,
-    Definitional.Term.eval_weaken]; rfl
 
 variable (hZF : M.Models ZF)
 local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)

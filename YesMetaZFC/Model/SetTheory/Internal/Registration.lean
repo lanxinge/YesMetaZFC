@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Embedding.AttemptRelative
 import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 条件与固定参数列的同枚举登记
 
@@ -13,18 +14,9 @@ variable {M : Structure.{u}}
 
 def Rg_d (e f v : M.Domain) : Prop := ∀ i k x, Rd_entry_d i k v → Rd_entry_d i x f → Rd_entry_d k x e
 
-def Rg_at_d (n e f v : M.Domain) : Prop := ∀ i k x, M.mem i n → M.mem k n →
-  Rd_entry_d i k v → Rd_entry_d i x f → Rd_entry_d k x e
+set_predicate Rg_at_d / rg_at_m (n e f v) in M :=
+  ⟪∀ i k x, i ∈ n → k ∈ n → rd_entry0_sat_l(i, k, v) → rd_entry0_sat_l(i, x, f) → rd_entry0_sat_l(k, x, e)⟫
 
-def rg_at_m {a} (n e f v : Term a) : Formula 1 a := set[a] ⟪∀ i k x,
-  i ∈ ⌜n⌝ₛ → k ∈ ⌜n⌝ₛ → ⌜rd_entry0_m⌝ₚ(i,k,⌜v⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i,x,⌜f⌝ₛ) → ⌜rd_entry0_m⌝ₚ(k,x,⌜e⌝ₛ)⟫
-derive_free_closed rg_at_m
-
-theorem rg_at_sat_l (hE : Extensional M) {a} (ρ : Env M a) (n e f v : Term a) :
-    Formula.satisfies ρ (rg_at_m n e f v) ↔ Rg_at_d (n.eval ρ) (e.eval ρ) (f.eval ρ) (v.eval ρ) := by
-  simp only [rg_at_m,Rg_at_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff,rd_entry0_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
 
 theorem Rg_at_d.prefix_l {X n m e f v e' f' v' : M.Domain} (h : Rg_at_d m e f v)
     (fe : Fn0_d m X e) (fn : Fn0_d n X e')

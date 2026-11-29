@@ -311,9 +311,9 @@ theorem Er_rank_cut_at_d.copy_history_l
   have state := (tg_issued_sat_l (rt_pair_l fs.transitive nc ground.1 fs.pair)
     (rt_model_ext_l ground.1 fs.transitive nc) ι).mp issued
   have control := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have rules := control.2.2.1
-  simp only [tg_rules_m, Formula.satisfies_conj_iff, Formula.satisfies_isEmpty_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have he : ∀ x : N₀.Domain, ¬ N₀.mem x (ι.bound 1).val := fun x hx =>
     rules.2.1 ⟨x, fs.transitive _ (ι.bound 1).property x hx⟩ hx
   have eqe : ι.bound 1 = ε₀.bound 1 := Subtype.ext (ground.1.eq_of_same_members _ _
@@ -424,7 +424,7 @@ theorem Er_rank_cut_at_d.copy_history_l
         Eq.mp (congrArg (fun a => N₀.mem (ψ.bound i).val a) (congrArg Subtype.val (same 6))) h, queryImages i⟩
     exact ⟨carry 4 queryScope.1, carry 5 queryScope.2.1, carry 6 queryScope.2.2⟩
   have candidateDomain := ((Formula.satisfies_conj_iff ..).mp truth).1
-  simp only [Formula.satisfies_rename, ee_language0_m, ee_domain_pack_m,
+  simp only [ee_language0_m, ee_domain_pack_m,
     Formula.satisfies_bind, ee_domain_pack0_m, Formula.satisfies_conj_iff] at candidateDomain
   have hwU : P₀.mem ⟨w₁, record₁.context.omega_mem⟩ (ε.bound 6).val :=
     Eq.mp (congrArg (fun a => P₀.mem a (ε.bound 6).val) (show (ε.bound 2).val = ⟨w₁, record₁.context.omega_mem⟩ from Subtype.ext ew))
@@ -435,8 +435,8 @@ theorem Er_rank_cut_at_d.copy_history_l
     obtain ⟨y, hy, iy⟩ := (common.pred _ _ (queryImages 1) x.val).mp hx
     let yn : N₀.Domain := ⟨y, ((common.carrier y).mp (common.injection.1.input_mem_of_pairMember iy)).1⟩
     exact he yn (Eq.mp (congrArg (fun a => N₀.mem yn a) (congrArg Subtype.val (queryCoords 1))) hy)
-  have oldSeed := ((Formula.satisfies_conj_iff ..).mp oldRound).1
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff] at oldSeed
+  have oldSeed := ((tg_round0_sat_l ρₛ).mp oldRound).1
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at oldSeed
   have emptyOld : ∀ x : P₀.Domain, ¬ P₀.mem x (ρₛ.bound 17).val := fun x hx =>
     (Formula.satisfies_isEmpty_iff ..).mp oldSeed.2.1
       ⟨x, fs'.transitive _ (ρₛ.bound 17).property x hx⟩ hx
@@ -541,7 +541,7 @@ theorem Er_rank_cut_at_d.copy_history_l
   -- 原 γ₀ 下界随临界点像传入目标，再用真实超过关系提升到新临界点。
   have source_lower : It_lower_d I γ₀ N Rₕ ξ.val := ⟨aγ, sγ, baseHeight, baseLower⟩
   have facts := seed
-  simp only [tc_seed0_m, Formula.satisfies_conj_iff] at facts
+  simp only [tc_seed0_m] at facts
   obtain ⟨_, _, _, _, _, _, _, _, exceeds, _⟩ := facts
   have hξτ : N₀.mem ξ (ρ.bound 8).val :=
     Eq.mp (congrArg (fun x => N₀.mem x (ρ.bound 8).val) seed_height)
@@ -790,7 +790,7 @@ theorem Er_rank_cut_at_d.copy_history_l
   have eqw₃ : η₃.bound 0 = (⟨w₃, context₃.omega_mem⟩ : P₀₃.Domain) :=
     (equal₃ 0).symm.trans (Subtype.ext eqω₃)
   -- 回答高度的完整极限性沿原共同图传输，供目标表的合法键构造使用。
-  have language₂ := ((Formula.satisfies_conj_iff ..).mp round₂).2
+  have language₂ := ((tg_round0_sat_l _).mp round₂).2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at language₂
   have aboveτ₂ : P₀.mem (ρ₂.bound 39).val (ρ₂.bound 15).val :=
     (Formula.satisfies_mem_iff ..).mp language₂.1
@@ -902,7 +902,7 @@ theorem Er_rank_cut_at_d.copy_history_l
   let baseEnv₃ := Definitional.Env.substitute queriesEnv₃ baseFields
   have baseTruth₃ : Formula.satisfies baseEnv₃ tg_reply_base0_m :=
     (Formula.satisfies_bind queriesEnv₃ baseFields tg_reply_base0_m).mp
-      ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp queries₃).1).2
+      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries₃).1).2
   have langFacts₃ := language₃
   simp only [tg_reply_language0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at langFacts₃
   have insideg₃ x (hx : P₀₃.mem x ⟨w₃,context₃.omega_mem⟩) :=
@@ -913,7 +913,7 @@ theorem Er_rank_cut_at_d.copy_history_l
       (Fin.cases (insideg₃ _ ((eqw₃ ▸ realω₃).transitive targetKP₃ _ finiteN₃ _ langFacts₃.2.1))
         (Fin.cases (insideg₃ _ ((eqw₃ ▸ realω₃).transitive targetKP₃ _ finiteN₃ _ langFacts₃.2.2.1))
           (Fin.cases (insideg₃ _ finiteN₃) (fun i => Fin.elim0 i))))
-  have seedFacts₂ := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round₂).1
+  have seedFacts₂ := ((tg_round0_sat_l _).mp round₂).1
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at seedFacts₂
   have he₂ : P₀.mem (ρ₂.bound 17).val ⟨w₁,record₁.context.omega_mem⟩ := oldω ▸ seedFacts₂.2.2.1
   have scalar (x : P₀.Domain) a b (hx : P₀.mem x ⟨w₁,record₁.context.omega_mem⟩)

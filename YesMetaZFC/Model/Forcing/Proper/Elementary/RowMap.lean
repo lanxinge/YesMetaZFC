@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Absoluteness
 import YesMetaZFC.Model.Forcing.Iteration.Names.Representation
 import YesMetaZFC.Model.Forcing.Proper.Master.Map
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 同一个内部 N 中的坐标重编码图
 
@@ -17,21 +18,16 @@ def Row_map_d (M : SetTheory.Structure.{u}) (α t C D F : M.Domain) : Prop :=
   (∀ v, M.mem v F → ∃ c q, M.mem c C ∧ M.mem q D ∧ KPair_d M v c q) ∧
   ∀ c q, M.mem c C → M.mem q D → (Entry_d M c q F ↔ Row_code_d M α t c q)
 
-def row_map_m {n} (α t C D F : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem F (.existsE (.existsE
-    (.conj (.mem (.bound 1) C.weaken.weaken.weaken) (.conj (.mem .newest D.weaken.weaken.weaken)
-      (kpair_m (.bound 2) (.bound 1) .newest))))))
-    (Formula.forallMem C (Formula.forallMem D.weaken
-      (.iff (entry_m (.bound 1) .newest F.weaken.weaken)
-        (row_code_m α.weaken.weaken t.weaken.weaken (.bound 1) .newest))))
-derive_free_closed row_map_m
+variable (M : SetTheory.Structure.{u}) in
+set_predicate Row_map_check_d / row_map_m (α t C D F) in M satisfies row_map_read_l :=
+  ⟪(∀ v ∈ F, ∃ c q, c ∈ C ∧ q ∈ D ∧ kpair_sat_l(v, c, q)) ∧ (∀ c ∈ C, ∀ q ∈ D, entry_sat_l(c, q, F) ↔
+    row_code_sat_l(α, t, c, q))⟫
+
 
 theorem row_map_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α t C D F : Term n) :
     Formula.satisfies ρ (row_map_m α t C D F) ↔
       Row_map_d M (α.eval ρ) (t.eval ρ) (C.eval ρ) (D.eval ρ) (F.eval ρ) := by
-  simp only [row_map_m, Row_map_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_mem_iff, kpair_sat_l M hE, Formula.satisfies_iff_iff,
-    entry_sat_l M hE, row_code_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [row_map_read_l (M := M), Row_map_check_d, Row_map_d]
   exact ⟨fun h => ⟨h.1, fun c q hc hq => h.2 c hc q hq⟩, fun h => ⟨h.1, fun c hc q hq => h.2 c q hc hq⟩⟩
 
 theorem Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) (c q) :

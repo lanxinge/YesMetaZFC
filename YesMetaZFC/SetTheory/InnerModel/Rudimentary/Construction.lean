@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Syntax
 import YesMetaZFC.SetTheory.KP.Kuratowski
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 在 KP 中实际构造 rudimentary 运算
 
@@ -12,33 +13,27 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def join0_m {n} (H U V : Term n) : Formula 1 n :=
-  .conj (Formula.subset U H) (.conj (Formula.subset V H)
-    (Formula.forallMem H (.disj (.mem .newest U.weaken) (.mem .newest V.weaken))))
-derive_free_closed join0_m
+set_predicate Rd_union_bounds_d / join0_m (H U V) in M satisfies join0_read_l :=
+  ⟪U ⊆ H ∧ V ⊆ H ∧ (∀ x ∈ H, x ∈ U ∨ x ∈ V)⟫
 
 theorem join0_delta_l {n} (H U V : Term n) : (join0_m H U V).IsDelta0 :=
   .conj (.atom _ _ _) (.conj (.atom _ _ _) (.forallMem _ (.disj (.mem _ _) (.mem _ _))))
 
 theorem join0_sat_l {n} (ρ : Env M n) (H U V : Term n) :
     Formula.satisfies ρ (join0_m H U V) ↔ M.IsUnionOfTwo (H.eval ρ) (U.eval ρ) (V.eval ρ) := by
-  simp only [join0_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [join0_read_l, Rd_union_bounds_d]
   exact ⟨fun ⟨hu, hv, h⟩ t => ⟨h t, fun ht => ht.elim (hu t) (hv t)⟩,
     fun h => ⟨fun t ht => (h t).mpr (Or.inl ht), fun t ht => (h t).mpr (Or.inr ht), fun t => (h t).mp⟩⟩
 
-def rd_entry0_m {n} (x y R : Term n) : Formula 1 n :=
-  Formula.existsMem R (kpair0_m .newest x.weaken y.weaken)
-derive_free_closed rd_entry0_m
+set_predicate Rd_entry_bounded_d / rd_entry0_m (x y R) in M satisfies rd_entry0_read_l :=
+  ⟪∃ p ∈ R, kpair0_sat_l(p, x, y)⟫
 
 theorem rd_entry0_delta_l {n} (x y R : Term n) : (rd_entry0_m x y R).IsDelta0 :=
   .existsMem _ (kpair0_delta_l ..)
 
 theorem rd_entry0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (x y R : Term n) :
     Formula.satisfies ρ (rd_entry0_m x y R) ↔ Rd_entry_d (x.eval ρ) (y.eval ρ) (R.eval ρ) := by
-  simp only [rd_entry0_m, Rd_entry_d, Formula.satisfies_existsMem_iff, kpair0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [rd_entry0_read_l hE, Rd_entry_bounded_d, Rd_entry_d]
   exact exists_congr fun _ => and_comm
 
 theorem rd_entry_bound_l {R S T x y : M.Domain} (hS : M.IsUnionOf S R) (hT : M.IsUnionOf T S)
@@ -57,18 +52,15 @@ theorem rd_entry_transitive_l {T F a b : M.Domain} (hT : M.TransitiveSet T) (hF 
     exact hT s (hT p (hT F hF p hpf) s hs) z hz
   exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
 
-def rd_triple0_m {n} (p x y z : Term n) : Formula 1 n :=
-  Formula.existsMem p (Formula.existsMem .newest
-    (.conj (kpair0_m .newest y.weaken.weaken z.weaken.weaken) (kpair0_m p.weaken.weaken x.weaken.weaken .newest)))
-derive_free_closed rd_triple0_m
+set_predicate Rd_triple_bounded_d / rd_triple0_m (p x y z) in M satisfies rd_triple0_read_l :=
+  ⟪∃ s ∈ p, ∃ q ∈ s, kpair0_sat_l(q, y, z) ∧ kpair0_sat_l(p, x, q)⟫
 
 theorem rd_triple0_delta_l {n} (p x y z : Term n) : (rd_triple0_m p x y z).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kpair0_delta_l ..)))
 
 theorem rd_triple0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y z : Term n) :
     Formula.satisfies ρ (rd_triple0_m p x y z) ↔ Rd_triple_d (p.eval ρ) (x.eval ρ) (y.eval ρ) (z.eval ρ) := by
-  simp only [rd_triple0_m, Rd_triple_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [rd_triple0_read_l hE, Rd_triple_bounded_d, Rd_triple_d]
   constructor
   · rintro ⟨s, _, q, _, hq, hp⟩; exact ⟨q, hq, hp⟩
   · rintro ⟨q, hq, hp⟩
@@ -76,11 +68,9 @@ theorem rd_triple0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y z : Term
     exact ⟨s, hs, q, hqs, hq, hp⟩
 
 /-- 纤维图的反向包含只量化关系码内的实际坐标。 -/
-def rd_fiber0_m {n} (R y D : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem D (rd_entry0_m .newest y.weaken R.weaken))
-    (Formula.forallMem R (Formula.forallMem .newest (Formula.forallMem .newest
-      (.imp (kpair0_m (.bound 2) .newest y.weaken.weaken.weaken) (.mem .newest D.weaken.weaken.weaken)))))
-derive_free_closed rd_fiber0_m
+set_predicate Rd_fiber_bounded_d / rd_fiber0_m (R y D) in M satisfies rd_fiber0_read_l :=
+  ⟪(∀ x ∈ D, rd_entry0_sat_l(x, y, R)) ∧
+    (∀ p ∈ R, ∀ s ∈ p, ∀ x ∈ s, kpair0_sat_l(p, x, y) → x ∈ D)⟫
 
 theorem rd_fiber0_delta_l {n} (R y D : Term n) : (rd_fiber0_m R y D).IsDelta0 :=
   .conj (.forallMem _ (rd_entry0_delta_l ..))
@@ -88,9 +78,7 @@ theorem rd_fiber0_delta_l {n} (R y D : Term n) : (rd_fiber0_m R y D).IsDelta0 :=
 
 theorem rd_fiber0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (R y D : Term n) :
     Formula.satisfies ρ (rd_fiber0_m R y D) ↔ Rd_fiber_d (R.eval ρ) (y.eval ρ) (D.eval ρ) := by
-  simp only [rd_fiber0_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hE, kpair0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [rd_fiber0_read_l hE, Rd_fiber_bounded_d]
   constructor
   · rintro ⟨h, g⟩ x
     refine ⟨h x, fun ⟨p, hp, hpR⟩ => ?_⟩

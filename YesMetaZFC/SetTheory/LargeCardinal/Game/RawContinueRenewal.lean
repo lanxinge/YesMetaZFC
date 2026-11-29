@@ -213,14 +213,14 @@ theorem Ic_common_d.continue_renewal_l
   have eqm : ζ.bound 3 = ε.bound 1 := Subtype.ext (Subtype.ext
     (common.injection.1.1.2 _ _ _
       (congrArg (fun x => x.val.val) (queryCoords 3) ▸ queryImages 3) (images 1)))
-  have candidateDomain := ((Formula.satisfies_conj_iff ..).mp truth).1
-  simp only [Formula.satisfies_rename,ee_language0_m,ee_domain_pack_m,
+  have candidateDomain := ((tg_candidate_parts_l ε).mp truth).1
+  simp only [ee_language0_m,ee_domain_pack_m,
     Formula.satisfies_bind,ee_domain_pack0_m,Formula.satisfies_conj_iff] at candidateDomain
   have hwU : Pn.mem ⟨w',target.omega_mem⟩ (ε.bound 6).val :=
     Eq.mp (congrArg (fun a => Pn.mem a (ε.bound 6).val)
       (show (ε.bound 2).val = ⟨w',target.omega_mem⟩ from Subtype.ext ew)) candidateDomain.1.1
-  have oldSeed := ((Formula.satisfies_conj_iff ..).mp oldRound).1
-  simp only [tg_seed0_m,Formula.satisfies_rename,tg_seed_m,Formula.satisfies_conj_iff] at oldSeed
+  have oldSeed := ((tg_round0_sat_l ρₛ).mp oldRound).1
+  simp only [tg_seed0_m,tg_seed_m,Formula.satisfies_conj_iff] at oldSeed
   have emptyOld : ∀ x : Pn.Domain, ¬ Pn.mem x (ρₛ.bound 17).val := fun x hx =>
     (Formula.satisfies_isEmpty_iff ..).mp oldSeed.2.1 ⟨x,fs'.transitive _ (ρₛ.bound 17).property x hx⟩ hx
   have eqe : (ζ.bound 1).val = (ρₛ.bound 17).val := native.1.eq_of_same_members _ _
@@ -317,7 +317,7 @@ theorem Ic_common_d.continue_renewal_l
     ((rr_truth_native_l I mp.2.1 (Formula.isLimitOrdinal .newest)
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ηn)).mp target.limit)
   have height := (tg_round_control_l native rankC limitC fs' nd ρ₂ round₂).2.isLimitOrdinal
-  have language := ((Formula.satisfies_conj_iff ..).mp round₂).2
+  have language := ((tg_round0_sat_l ρ₂).mp round₂).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff] at language
   have higher : Pn.mem (ρ₂.bound 39).val (ρ₂.bound 15).val := language.1
   have language := language.2.2.2.2.2.2.1

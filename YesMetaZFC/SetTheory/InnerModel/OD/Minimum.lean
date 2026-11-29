@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Definition
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # OD 对象的唯一最小序数代表与规范选择
 
@@ -11,17 +12,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Od_min_d (q x : M.Domain) : Prop := Od_eval_d I q x ∧ ∀ r, M.mem r q → ¬ Od_eval_d I r x
-
-def od_min_m {d} (q x : Term d) : Formula 1 d := .conj (od_eval_m (𝒞 := 𝒞) q x)
-  (Formula.forallMem q (.neg (od_eval_m (𝒞 := 𝒞) .newest x.weaken)))
-derive_free_closed od_min_m
-
-theorem od_min_sat_l (hE : Extensional M) {d} (ρ : Env M d) (q x : Term d) :
-    Formula.satisfies ρ (od_min_m (𝒞 := 𝒞) q x) ↔ Od_min_d I (q.eval ρ) (x.eval ρ) := by
-  simp only [od_min_m, Od_min_d, Formula.satisfies_conj_iff, od_eval_sat_l I hE,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Od_min_d / od_min_m (q x) in M using I :=
+  ⟪Od_eval_d(q, x) ∧ (∀ r ∈ q, ¬ Od_eval_d(r, x))⟫
 
 theorem od_min_exists_l (hZF : M.Models ZF) {x : M.Domain} (hx : Od_d x) : ∃ q, Od_min_d I q x := by
   obtain ⟨a, ha⟩ := (od_code_range_l I hZF).mp hx
@@ -42,20 +34,8 @@ theorem od_min_unique_l (hZF : M.Models ZF) {q r x}
 theorem od_min_injective_l (hZF : M.Models ZF) {q x y}
     (h : Od_min_d I q x) (g : Od_min_d I q y) : x = y := od_eval_unique_l I hZF h.1 g.1
 
-def Od_pick_d (A x : M.Domain) : Prop := M.mem x A ∧ ∃ q, Od_eval_d I q x ∧
-  ∀ r, M.mem r q → ∀ y, M.mem y A → ¬ Od_eval_d I r y
-
-def od_pick_m {d} (A x : Term d) : Formula 1 d := .conj (.mem x A) (.existsE
-  (.conj (od_eval_m (𝒞 := 𝒞) .newest x.weaken) (Formula.forallMem .newest
-    (Formula.forallMem A.weaken.weaken (.neg (od_eval_m (𝒞 := 𝒞) (.bound 1) .newest))))))
-derive_free_closed od_pick_m
-
-theorem od_pick_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A x : Term d) :
-    Formula.satisfies ρ (od_pick_m (𝒞 := 𝒞) A x) ↔ Od_pick_d I (A.eval ρ) (x.eval ρ) := by
-  simp only [od_pick_m, Od_pick_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, od_eval_sat_l I hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Od_pick_d / od_pick_m (A x) in M using I :=
+  ⟪x ∈ A ∧ (∃ q, Od_eval_d(q, x) ∧ (∀ r ∈ q, ∀ y ∈ A, ¬ Od_eval_d(r, y)))⟫
 
 /-- 一个集合只要含有 OD 元素，就有规范选择值。 -/
 theorem od_pick_exists_l (hZF : M.Models ZF) {A : M.Domain} (hn : ∃ x, M.mem x A ∧ Od_d x) :

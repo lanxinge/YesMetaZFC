@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Sigma1Substructure
 import YesMetaZFC.Model.SetTheory.Embedding.ElementarySyntax
 import YesMetaZFC.SetTheory.Hereditary
 import YesMetaZFC.SetTheory.Card.Properties.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部隶属结构的解码与外延性
 
@@ -47,20 +48,18 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Smem_d (c X R : M.Domain) : Prop := Smdl_d I c X R ∧
-  ∀ x y, M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y
+set_predicate_rule shd_mdl := smdl_sat_l
+set_predicate_rule shd_entry := Formula.satisfies_orderedPairMem_iff
+set_predicate_rule shd_wit := ssk_wit_sat_l
+set_predicate_rule shd_omega := Formula.satisfies_isOmega_iff
+set_predicate_rule shd_regular := Formula.satisfies_isRegularCardinal_iff
+set_predicate_rule shd_set := h_sat_l
+set_predicate_rule shd_le := Formula.satisfies_cardinalLessOrEqual_iff
+set_predicate_rule shd_sub := ssub_sat_l
+set_predicate_rule shd_elem := selem_sat_l
 
-def smem_m {n} (c X R : Term n) : Formula 1 n := .conj (smdl_m (𝒞 := 𝒞) c X R)
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest R.weaken.weaken)
-    (.conj (.mem (.bound 1) X.weaken.weaken) (.conj (.mem .newest X.weaken.weaken) (.mem (.bound 1) .newest))))))
-derive_free_closed smem_m
-
-theorem smem_sat_l {n} (ρ : Env M n) (c X R : Term n) :
-    Formula.satisfies ρ (smem_m (𝒞 := 𝒞) c X R) ↔ Smem_d I (c.eval ρ) (X.eval ρ) (R.eval ρ) := by
-  simp only [smem_m, Smem_d, Formula.satisfies_conj_iff, smdl_sat_l I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Smem_d / smem_m (c X R) in M using I :=
+  ⟪shd_mdl(c, X, R) ∧ ∀ x y, shd_entry(x, y, R) ↔ x ∈ X ∧ y ∈ X ∧ x ∈ y⟫
 
 theorem smem_unique_l (hE : Extensional M) {c X R d S} (h : Smem_d I c X R) (k : Smem_d I d X S) :
     c = d ∧ R = S := by
@@ -68,22 +67,8 @@ theorem smem_unique_l (hE : Extensional M) {c X R d S} (h : Smem_d I c X R) (k :
   subst S
   exact ⟨I.unique h.1.1 k.1.1, rfl⟩
 
-def Ssk_mem_d (ω X u a i s x : M.Domain) : Prop := ∃ c R,
-  Smem_d I c X R ∧ M.mem x X ∧ Ssk_wit_d I ω c X u a i s x
-
-def ssk_mem_m {d} (ω X u a i s x : Term d) : Formula 1 d :=
-  .existsE (.existsE (.conj (smem_m (𝒞 := 𝒞) (.bound 1) X.weaken.weaken .newest)
-    (.conj (.mem x.weaken.weaken X.weaken.weaken)
-      (ssk_wit_m (𝒞 := 𝒞) ω.weaken.weaken (.bound 1) X.weaken.weaken u.weaken.weaken
-        a.weaken.weaken i.weaken.weaken s.weaken.weaken x.weaken.weaken))))
-derive_free_closed ssk_mem_m
-
-theorem ssk_mem_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X u a i s x : Term d) :
-    Formula.satisfies ρ (ssk_mem_m (𝒞 := 𝒞) ω X u a i s x) ↔
-      Ssk_mem_d I (ω.eval ρ) (X.eval ρ) (u.eval ρ) (a.eval ρ) (i.eval ρ) (s.eval ρ) (x.eval ρ) := by
-  simp only [ssk_mem_m, Ssk_mem_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    smem_sat_l I, Formula.satisfies_mem_iff, ssk_wit_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ssk_mem_d / ssk_mem_m (ω X u a i s x) in M using I :=
+  ⟪∃ c R, Smem_d(c, X, R) ∧ x ∈ X ∧ shd_wit(ω, c, X, u, a, i, s, x)⟫
 
 theorem ssk_mem_decode_l (hE : Extensional M) {ω X u a i s x c R} (h : Smem_d I c X R) :
     Ssk_mem_d I ω X u a i s x ↔ M.mem x X ∧ Ssk_wit_d I ω c X u a i s x := by
@@ -162,26 +147,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Hsub_d (ω χ X N : M.Domain) : Prop := M.IsOmega ω ∧ M.IsRegularCardinal I χ ∧ M.mem ω χ ∧
-  H_d I χ X ∧ M.CardinalLessOrEqual I N ω ∧
-    ∃ c R d S, Smem_d I c X R ∧ Ssub_d I c d X R N S ∧ Selem_d I ω c d
-
-def hsub_m {n} (ω χ X N : Term n) : Formula 1 n :=
-  .conj (Formula.isOmega ω) (.conj (Formula.isRegularCardinal 𝒞 χ) (.conj (.mem ω χ)
-    (.conj (h_m (𝒞 := 𝒞) χ X) (.conj (Formula.cardinalLessOrEqual 𝒞 N ω)
-      (.existsE (.existsE (.existsE (.existsE
-        (.conj (smem_m (𝒞 := 𝒞) (.bound 3) X.weaken.weaken.weaken.weaken (.bound 2))
-        (.conj (ssub_m (𝒞 := 𝒞) (.bound 3) (.bound 1) X.weaken.weaken.weaken.weaken (.bound 2)
-          N.weaken.weaken.weaken.weaken .newest)
-          (selem_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken (.bound 3) (.bound 1))))))))))))
-derive_free_closed hsub_m
-
-theorem hsub_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω χ X N : Term n) :
-    Formula.satisfies ρ (hsub_m (𝒞 := 𝒞) ω χ X N) ↔ Hsub_d I (ω.eval ρ) (χ.eval ρ) (X.eval ρ) (N.eval ρ) := by
-  simp only [hsub_m, Hsub_d, Formula.satisfies_conj_iff, Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isRegularCardinal_iff I hE, Formula.satisfies_mem_iff, h_sat_l I hE,
-    Formula.satisfies_cardinalLessOrEqual_iff I hE, Formula.satisfies_exists_iff,
-    smem_sat_l I, ssub_sat_l I, selem_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Hsub_d / hsub_m (ω χ X N) in M using I :=
+  ⟪shd_omega(ω) ∧ shd_regular(χ) ∧ ω ∈ χ ∧ shd_set(χ, X) ∧ shd_le(N, ω) ∧
+    ∃ c R d S, Smem_d(c, X, R) ∧ shd_sub(c, d, X, R, N, S) ∧ shd_elem(ω, c, d)⟫
 
 end YesMetaZFC.SetTheory.Internal

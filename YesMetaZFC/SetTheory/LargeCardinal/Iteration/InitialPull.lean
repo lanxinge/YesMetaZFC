@@ -14,33 +14,37 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def pn_rank_m {d} (X α V : Term d) : Formula 1 d := set[d] ⟪
-  ∃ B ∈ ⌜X⌝ₛ, ∃ F ∈ ⌜X⌝ₛ, ∀ t ∈ ⌜X⌝ₛ, ⌜vc_matrix_m⌝ₚ(⌜α⌝ₛ, ⌜V⌝ₛ, B, F, t)⟫
-derive_free_closed pn_rank_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Pn_rank_native_d / pn_rank_m (X α V) in M using hKP satisfies pn_rank_read_l :=
+  ⟪∃ B ∈ X,  ∃ F ∈ X,  ∀ t ∈ X, vc_matrix_sat_l(α, V, B, F, t)⟫
+
+end
 
 theorem pn_rank_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (X α V : Term d) :
     Formula.satisfies ρ (pn_rank_m X α V) ↔ Vr_d (X.eval ρ) (α.eval ρ) (V.eval ρ) := by
-  simp only [pn_rank_m, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
-    vc_matrix_sat_l hKP, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [pn_rank_read_l, Pn_rank_native_d]
   exact ⟨fun ⟨B, hB, F, hF, h⟩ => ⟨B, F, hB, hF, h⟩,
     fun ⟨B, F, hB, hF, h⟩ => ⟨B, hB, F, hF, h⟩⟩
 
-def pn_agree_m {d} (X Y π N Z σ ρ φ : Term d) : Formula 1 d := set[d] ⟪
-  Trans(⌜X⌝ₛ) ∧ Trans(⌜Y⌝ₛ) ∧ Trans(⌜N⌝ₛ) ∧ Trans(⌜Z⌝ₛ) ∧
-  ⌜Formula.isLimitOrdinal⌝ₚ(⌜ρ⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜φ⌝ₛ) ∧
-  (∃ W ∈ ⌜X⌝ₛ, W ∈ ⌜N⌝ₛ ∧ ⌜pn_rank_m⌝ₚ(⌜X⌝ₛ, ⌜ρ⌝ₛ, W) ∧ ⌜pn_rank_m⌝ₚ(⌜N⌝ₛ, ⌜ρ⌝ₛ, W) ∧
-    (∀ x ∈ W, ∀ y, ⌜rd_entry0_m⌝ₚ(x, y, ⌜π⌝ₛ) ↔ ⌜rd_entry0_m⌝ₚ(x, y, ⌜σ⌝ₛ))) ∧
-  (∃ V ∈ ⌜Y⌝ₛ, V ∈ ⌜Z⌝ₛ ∧ ⌜pn_rank_m⌝ₚ(⌜Y⌝ₛ, ⌜φ⌝ₛ, V) ∧ ⌜pn_rank_m⌝ₚ(⌜Z⌝ₛ, ⌜φ⌝ₛ, V)) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜ρ⌝ₛ, ⌜φ⌝ₛ, ⌜π⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜ρ⌝ₛ, ⌜φ⌝ₛ, ⌜σ⌝ₛ)⟫
-derive_free_closed pn_agree_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Pn_agree_native_d / pn_agree_m (X Y π N Z σ ρ φ) in M using hKP, hKP.1 satisfies pn_agree_read_l :=
+  ⟪Formula.satisfies_isTransitive_iff(X) ∧ Formula.satisfies_isTransitive_iff(Y) ∧ Formula.satisfies_isTransitive_iff(N) ∧ Formula.satisfies_isTransitive_iff(Z) ∧
+    Formula.satisfies_isLimitOrdinal_iff(ρ) ∧ Formula.satisfies_isLimitOrdinal_iff(φ) ∧
+    (∃ W ∈ X, W ∈ N ∧ pn_rank_sat_l(X, ρ, W) ∧ pn_rank_sat_l(N, ρ, W) ∧
+    (∀ x ∈ W, ∀ y, esp_entry(x, y, π) ↔ esp_entry(x, y, σ))) ∧
+    (∃ V ∈ Y, V ∈ Z ∧ pn_rank_sat_l(Y, φ, V) ∧ pn_rank_sat_l(Z, φ, V)) ∧
+    esp_entry(ρ, φ, π) ∧ esp_entry(ρ, φ, σ)⟫
+
+end
 
 theorem pn_agree_sat_l (hKP : M.Models KP) {d} (η : Env M d) (X Y π N Z σ ρ φ : Term d) :
     Formula.satisfies η (pn_agree_m X Y π N Z σ ρ φ) ↔
       Pn_agree_d (X.eval η) (Y.eval η) (π.eval η) (N.eval η) (Z.eval η) (σ.eval η) (ρ.eval η) (φ.eval η) := by
-  simp only [pn_agree_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
-    Formula.satisfies_isLimitOrdinal_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    rd_entry0_sat_l hKP.1, pn_rank_sat_l hKP, Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [pn_agree_read_l, Pn_agree_native_d]
   constructor
   · rintro ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', p⟩, q, r, s⟩
     exact ⟨a, b, c, d, l, m, ⟨W, wx, wn, w, w', fun x y hx => p x hx y⟩, q, r, s⟩
@@ -49,22 +53,11 @@ theorem pn_agree_sat_l (hKP : M.Models KP) {d} (η : Env M d) (X Y π N Z σ ρ 
     exact ⟨h.source_left, h.target_left, h.source_right, h.target_right, h.source_limit, h.target_limit,
       ⟨W, wx, wn, w, w', fun x hx y => p x y hx⟩, h.target_rank, h.left_end, h.right_end⟩
 
-def Pn_row_d (ω a X P π ι : M.Domain) : Prop := M.TransitiveSet X ∧ ∃ R S c μ K,
-  Smem_d I a X R ∧ Smem_d I c P S ∧ Pn_model_d hZF ω μ K P S ∧ M.mem π P ∧ M.mem ι P ∧
-    Smap_d I ω a c X P π ∧ M.IsSetInjectionFromTo I ι π ω
-
-def pn_row_m {d} (ω a X P π ι : Term d) : Formula 1 d := set[d] ⟪
-  Trans(⌜X⌝ₛ) ∧ (∃ R S c μ K, ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜a⌝ₛ, ⌜X⌝ₛ, R) ∧
-    ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, ⌜P⌝ₛ, S) ∧ ⌜pn_model_m⌝ₚ(⌜ω⌝ₛ, μ, K, ⌜P⌝ₛ, S) ∧
-    ⌜π⌝ₛ ∈ ⌜P⌝ₛ ∧ ⌜ι⌝ₛ ∈ ⌜P⌝ₛ ∧ ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, c, ⌜X⌝ₛ, ⌜P⌝ₛ, ⌜π⌝ₛ) ∧
-    ⌜Formula.isInjectionFromTo kpair_convention_l⌝ₚ(⌜ι⌝ₛ, ⌜π⌝ₛ, ⌜ω⌝ₛ))⟫
-derive_free_closed pn_row_m
-
-theorem pn_row_sat_l {d} (ρ : Env M d) (ω a X P π ι : Term d) : Formula.satisfies ρ (pn_row_m ω a X P π ι) ↔
-    Pn_row_d hZF (ω.eval ρ) (a.eval ρ) (X.eval ρ) (P.eval ρ) (π.eval ρ) (ι.eval ρ) := by
-  simp only [pn_row_m, Pn_row_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isTransitive_iff, smem_sat_l I, pn_model_sat_l hZF, Formula.satisfies_mem_iff, smap_sat_l I hZF.1,
-    Formula.satisfies_isInjectionFromTo_iff I hZF.1, Definitional.Term.eval_weaken]; rfl
+set_predicate Pn_row_d / pn_row_m (ω a X P π ι) in M using I, hZF, hZF.1 :=
+  ⟪Formula.satisfies_isTransitive_iff(X) ∧ (∃ R S c μ K, Smem_d(a, X, R) ∧
+    Smem_d(c, P, S) ∧ pn_model_sat_l(ω, μ, K, P, S) ∧
+    π ∈ P ∧ ι ∈ P ∧ smap_sat_l(ω, a, c, X, P, π) ∧
+    Formula.satisfies_isInjectionFromTo_iff(ι, π, ω))⟫
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

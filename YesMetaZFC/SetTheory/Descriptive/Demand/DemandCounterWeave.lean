@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.SetTheory.Descriptive.Game.FirstViolationMonotone
 import YesMetaZFC.Model.SetTheory.Game.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 固定原对局的补树博弈规则
 
@@ -16,70 +17,22 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Dg_weave_d (ω h a b : M.Domain) : Prop :=
-  (∀ i, M.mem i ω → ∀ x, M.PairMember I i x a ↔
-    ∃ j, M.IsOrdinalAddition I j i i ∧ M.PairMember I j x h) ∧
-  (∀ i, M.mem i ω → ∀ x, M.PairMember I i x b ↔
-    ∃ j l, M.IsOrdinalAddition I j i i ∧ M.SuccessorOf l j ∧ M.PairMember I l x h)
+set_predicate Dg_weave_d / dg_weave_m (ω h a b) in M using I :=
+  ⟪(∀ i ∈ ω, ∀ x, Formula.satisfies_orderedPairMem_iff(i, x, a) ↔ ∃ j,
+    Formula.satisfies_isOrdinalAddition_iff(j, i, i) ∧ Formula.satisfies_orderedPairMem_iff(j, x, h)) ∧ (∀
+    i ∈ ω, ∀ x, Formula.satisfies_orderedPairMem_iff(i, x, b) ↔ ∃ j l,
+    Formula.satisfies_isOrdinalAddition_iff(j, i, i) ∧ Formula.satisfies_isSuccessor_iff(l, j) ∧
+    Formula.satisfies_orderedPairMem_iff(l, x, h))⟫
 
-def dg_weave_m {d} (ω h a b : Term d) : Formula 1 d := set[d] ⟪
-  (∀ i ∈ ⌜ω⌝ₛ, ∀ x, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,x,⌜a⌝ₛ) ↔
-    ∃ j, ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(j,i,i) ∧
-      ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(j,x,⌜h⌝ₛ)) ∧
-  (∀ i ∈ ⌜ω⌝ₛ, ∀ x, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,x,⌜b⌝ₛ) ↔
-    ∃ j l, ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(j,i,i) ∧
-      ⌜Formula.isSuccessor⌝ₚ(l,j) ∧ ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(l,x,⌜h⌝ₛ))⟫
-derive_free_closed dg_weave_m
+set_predicate Dg_round_d / dg_round_m (ω U₁ U₂ x S n h) in M using I :=
+  ⟪∃ k s a b, k ∈ ω ∧ Formula.satisfies_isOrdinalAddition_iff(n, k, k) ∧ Fn0_d(k, U₁, a) ∧ Fn0_d(k, U₂, b)
+    ∧ Formula.satisfies_isRestriction_iff(s, x, k) ∧ tg_node_sat_l(k, S, s, a, b) ∧ Dg_weave_d(ω, h, a, b)⟫
 
-theorem dg_weave_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω h a b : Term d) :
-    Formula.satisfies ρ (dg_weave_m ω h a b) ↔ Dg_weave_d I (ω.eval ρ) (h.eval ρ) (a.eval ρ) (b.eval ρ) := by
-  simp only [dg_weave_m,Dg_weave_d,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_exists_iff,
-    Formula.satisfies_orderedPairMem_iff I,Formula.satisfies_isOrdinalAddition_iff I hE,
-    Formula.satisfies_isSuccessor_iff,Definitional.Term.eval_weaken]
-  rfl
-
-def Dg_round_d (ω U₁ U₂ x S n h : M.Domain) : Prop := ∃ k s a b,
-  M.mem k ω ∧ M.IsOrdinalAddition I n k k ∧ Fn0_d k U₁ a ∧ Fn0_d k U₂ b ∧
-    M.IsRestrictionOf I s x k ∧ Tg_node_d I k S s a b ∧ Dg_weave_d I ω h a b
-
-def dg_round_m {d} (ω U₁ U₂ x S n h : Term d) : Formula 1 d := set[d] ⟪∃ k s a b,
-  k ∈ ⌜ω⌝ₛ ∧ ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(⌜n⌝ₛ,k,k) ∧
-    ⌜fn0_m⌝ₚ(k,⌜U₁⌝ₛ,a) ∧ ⌜fn0_m⌝ₚ(k,⌜U₂⌝ₛ,b) ∧
-    ⌜Formula.isRestriction kpair_convention_l⌝ₚ(s,⌜x⌝ₛ,k) ∧
-    ⌜tg_node_m⌝ₚ(k,⌜S⌝ₛ,s,a,b) ∧ ⌜dg_weave_m⌝ₚ(⌜ω⌝ₛ,⌜h⌝ₛ,a,b)⟫
-derive_free_closed dg_round_m
-
-theorem dg_round_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω U₁ U₂ x S n h : Term d) :
-    Formula.satisfies ρ (dg_round_m ω U₁ U₂ x S n h) ↔
-      Dg_round_d I (ω.eval ρ) (U₁.eval ρ) (U₂.eval ρ) (x.eval ρ) (S.eval ρ) (n.eval ρ) (h.eval ρ) := by
-  simp only [dg_round_m,Dg_round_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_isOrdinalAddition_iff I hE,fn0_sat_l hE,
-    Formula.satisfies_isRestriction_iff I,tg_node_sat_l I hE,dg_weave_sat_l I hE,Definitional.Term.eval_weaken]
-  rfl
-
-def Dg_check_d (ω V U₁ U₂ x S h : M.Domain) : Prop := ∃ n,
-  M.mem n ω ∧ Fn0_d n V h ∧ ((∀ y, ¬ M.mem y n) ∨ ∃ m z,
-    M.SuccessorOf n m ∧ M.PairMember I m z h ∧
-      ((Gm_even_d I ω m ∧ M.mem z U₁) ∨
-        (¬ Gm_even_d I ω m ∧ M.mem z U₂ ∧ Dg_round_d I ω U₁ U₂ x S n h)))
-
-def dg_check_m {d} (ω V U₁ U₂ x S h : Term d) : Formula 1 d := set[d] ⟪∃ n ∈ ⌜ω⌝ₛ,
-  ⌜fn0_m⌝ₚ(n,⌜V⌝ₛ,⌜h⌝ₛ) ∧ (⌜Formula.isEmpty⌝ₚ(n) ∨ (∃ m z,
-    ⌜Formula.isSuccessor⌝ₚ(n,m) ∧ ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(m,z,⌜h⌝ₛ) ∧
-      ((⌜gm_even_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,m) ∧ z ∈ ⌜U₁⌝ₛ) ∨
-        (¬ ⌜gm_even_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,m) ∧ z ∈ ⌜U₂⌝ₛ ∧
-          ⌜dg_round_m⌝ₚ(⌜ω⌝ₛ,⌜U₁⌝ₛ,⌜U₂⌝ₛ,⌜x⌝ₛ,⌜S⌝ₛ,n,⌜h⌝ₛ)))))⟫
-derive_free_closed dg_check_m
-
-theorem dg_check_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω V U₁ U₂ x S h : Term d) :
-    Formula.satisfies ρ (dg_check_m ω V U₁ U₂ x S h) ↔
-      Dg_check_d I (ω.eval ρ) (V.eval ρ) (U₁.eval ρ) (U₂.eval ρ) (x.eval ρ) (S.eval ρ) (h.eval ρ) := by
-  simp only [dg_check_m,Dg_check_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-    fn0_sat_l hE,Formula.satisfies_disj_iff,Formula.satisfies_isEmpty_iff,Formula.satisfies_exists_iff,
-    Formula.satisfies_isSuccessor_iff,Formula.satisfies_orderedPairMem_iff I,gm_even_sat_l I hE,
-    Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,dg_round_sat_l I hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Dg_check_d / dg_check_m (ω V U₁ U₂ x S h) in M using I :=
+  ⟪∃ n ∈ ω, Fn0_d(n, V, h) ∧ (Formula.satisfies_isEmpty_iff(n) ∨ (∃ m z,
+    Formula.satisfies_isSuccessor_iff(n, m) ∧ Formula.satisfies_orderedPairMem_iff(m, z, h) ∧
+    ((gm_even_sat_l(ω, m) ∧ z ∈ U₁) ∨ (¬ gm_even_sat_l(ω, m) ∧ z ∈ U₂ ∧ Dg_round_d(ω, U₁, U₂, x, S, n,
+    h)))))⟫
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -174,44 +127,24 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
     (Formula.isFunctionSpace kpair_convention_l B ω V).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isFunctionSpace,Definitional.Formula.FreeClosed,hB,hw,hV]
 
-def dg_counter_m {d} (ω U₁ U₂ x S V F L G J B W O : Term d) : Formula 1 d := set[d] ⟪
-  (∀ z, z ∈ ⌜V⌝ₛ ↔ z ∈ ⌜U₁⌝ₛ ∨ z ∈ ⌜U₂⌝ₛ) ∧
-  ⌜(fseq_space_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,⌜V⌝ₛ,⌜F⌝ₛ) ∧
-  (∀ h, h ∈ ⌜L⌝ₛ ↔ h ∈ ⌜F⌝ₛ ∧ ⌜dg_check_m⌝ₚ(⌜ω⌝ₛ,⌜V⌝ₛ,⌜U₁⌝ₛ,⌜U₂⌝ₛ,⌜x⌝ₛ,⌜S⌝ₛ,h)) ∧
-  ⌜cg_legal_m⌝ₚ(⌜F⌝ₛ,⌜L⌝ₛ,⌜G⌝ₛ) ∧
-  (∀ n, n ∈ ⌜J⌝ₛ ↔ n ∈ ⌜ω⌝ₛ ∧ ¬ ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,n)) ∧
-  ⌜(Formula.isFunctionSpace kpair_convention_l)⌝ₚ(⌜B⌝ₛ,⌜ω⌝ₛ,⌜V⌝ₛ) ∧
-  ⌜cg_payoff_m⌝ₚ(⌜ω⌝ₛ,⌜V⌝ₛ,⌜F⌝ₛ,⌜L⌝ₛ,⌜J⌝ₛ,⌜B⌝ₛ,⌜W⌝ₛ) ∧
-  (∀ f, f ∈ ⌜O⌝ₛ ↔ f ∈ ⌜B⌝ₛ ∧ ¬ f ∈ ⌜W⌝ₛ) ∧ ⌜open_m⌝ₚ(⌜F⌝ₛ,⌜B⌝ₛ,⌜O⌝ₛ)⟫
-derive_free_closed dg_counter_m
+set_predicate Dg_counter_rules_d / dg_counter_m (ω U₁ U₂ x S V F L G J B W O) in M using hZF, I, hZF.1 satisfies dg_counter_read_l :=
+  ⟪(∀ z, z ∈ V ↔ z ∈ U₁ ∨ z ∈ U₂) ∧ fseq_space_sat_l(ω, V, F) ∧
+    (∀ h, h ∈ L ↔ h ∈ F ∧ Dg_check_d(ω, V, U₁, U₂, x, S, h)) ∧ Cg_legal_d(F, L, G) ∧
+    (∀ n, n ∈ J ↔ n ∈ ω ∧ ¬ Gm_even_d(ω, n)) ∧ Formula.satisfies_isFunctionSpace_iff(B, ω, V) ∧
+    Cg_payoff_d(ω, V, F, L, J, B, W) ∧ (∀ f, f ∈ O ↔ f ∈ B ∧ f ∉ W) ∧ Open_d(F, B, O)⟫
 
 theorem dg_counter_sat_l {d} (ρ : Env M d) (ω U₁ U₂ x S V F L G J B W O : Term d) :
     Formula.satisfies ρ (dg_counter_m ω U₁ U₂ x S V F L G J B W O) ↔
       Dg_counter_d hZF (ω.eval ρ) (U₁.eval ρ) (U₂.eval ρ) (x.eval ρ) (S.eval ρ)
         (V.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (B.eval ρ) (W.eval ρ) (O.eval ρ) := by
-  simp only [dg_counter_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_disj_iff,
-    fseq_space_sat_l I hZF.1,dg_check_sat_l I hZF.1,cg_legal_sat_l,Formula.satisfies_neg_iff,
-    gm_even_sat_l I hZF.1,Formula.satisfies_isFunctionSpace_iff I hZF.1,
-    cg_payoff_sat_l hZF.1,open_sat_l,Definitional.Term.eval_weaken]
+  rw [dg_counter_read_l hZF, Dg_counter_rules_d]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h,i⟩ => ⟨a,b,c,d,e,f,g,h,i⟩,
     fun h => ⟨h.alphabet,h.space,h.checks,h.legal,h.turns,h.runs,h.payoff,h.complement,h.opened⟩⟩
 
 /-- 论文的 a(¬S) 成员谓词：原补树游戏中 I 获胜。 -/
-def Dg_first_win_d (ω U₁ U₂ S x : M.Domain) : Prop := ∃ V F L G J B W O τ,
-  Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W O ∧ Cg_win_d I false ω V F J B W τ
-
-def dg_first_win_m {d} (ω U₁ U₂ S x : Term d) : Formula 1 d := set[d] ⟪∃ V F L G J B W O τ,
-  ⌜dg_counter_m⌝ₚ(⌜ω⌝ₛ,⌜U₁⌝ₛ,⌜U₂⌝ₛ,⌜x⌝ₛ,⌜S⌝ₛ,V,F,L,G,J,B,W,O) ∧
-    ⌜(cg_win_m false)⌝ₚ(⌜ω⌝ₛ,V,F,J,B,W,τ)⟫
-derive_free_closed dg_first_win_m
-
-theorem dg_first_win_sat_l {d} (ρ : Env M d) (ω U₁ U₂ S x : Term d) :
-    Formula.satisfies ρ (dg_first_win_m ω U₁ U₂ S x) ↔
-      Dg_first_win_d hZF (ω.eval ρ) (U₁.eval ρ) (U₂.eval ρ) (S.eval ρ) (x.eval ρ) := by
-  simp only [dg_first_win_m,Dg_first_win_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    dg_counter_sat_l hZF,cg_win_sat_l I hZF.1,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Dg_first_win_d / dg_first_win_m (ω U₁ U₂ S x) in M using hZF, I, hZF.1 :=
+  ⟪∃ V F L G J B W O τ, dg_counter_sat_l(ω, U₁, U₂, x, S, V, F, L, G, J, B, W, O) ∧ cg_win_sat_l[false] (ω,
+    V, F, J, B, W, τ)⟫
 
 /-- 实际分离先手获胜参数集合；输入范围是给定模型自己的对局空间。 -/
 theorem dg_first_win_set_l (ω U₁ U₂ S B : M.Domain) :

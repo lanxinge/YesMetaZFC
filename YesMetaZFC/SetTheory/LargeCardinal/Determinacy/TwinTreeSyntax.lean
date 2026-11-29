@@ -4,7 +4,9 @@ import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.Model.Forcing.Collapse.ProductRankAbsorption
 import YesMetaZFC.Model.Forcing.Collapse.ProductQueryTop
 import YesMetaZFC.Model.Forcing.Order.QueryContext
+import YesMetaZFC.Model.Forcing.Order.SubsetSyntax
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 同一坍缩扩张中的双树二择一
 
@@ -16,21 +18,16 @@ open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_cover_d (I : kpair_convention_l.Interpretation M) (ω A Y F T Z G S : M.Domain) : Prop :=
-  ∀ x, M.IsSetFunctionFromTo I x ω A → Tp_projection_d I ω A Y F T x ∨ Tp_projection_d I ω A Z G S x
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-def td_cover_m {d} (ω A Y F T Z G S : Term d) : Formula 1 d := set[d] ⟪∀ x,
-  ⌜Formula.isFunctionFromTo kpair_convention_l⌝ₚ(x,⌜ω⌝ₛ,⌜A⌝ₛ) →
-  ⌜tp_projection_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜Y⌝ₛ,⌜F⌝ₛ,⌜T⌝ₛ,x) ∨
-  ⌜tp_projection_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜Z⌝ₛ,⌜G⌝ₛ,⌜S⌝ₛ,x)⟫
-derive_free_closed td_cover_m
+set_predicate Td_cover_d / td_cover_m (ω A Y F T Z G S) in M using I :=
+  ⟪∀ x,
+    spw_fn(x, ω, A) →
+    tp_projection_sat_l(ω, A, Y, F, T, x) ∨
+    tp_projection_sat_l(ω, A, Z, G, S, x)⟫
 
-theorem td_cover_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {d}
-    (ρ : Env M d) (ω A Y F T Z G S : Term d) : Formula.satisfies ρ (td_cover_m ω A Y F T Z G S) ↔
-    Td_cover_d I (ω.eval ρ) (A.eval ρ) (Y.eval ρ) (F.eval ρ) (T.eval ρ) (Z.eval ρ) (G.eval ρ) (S.eval ρ) := by
-  simp only [td_cover_m, Td_cover_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isFunctionFromTo_iff I hE, Formula.satisfies_disj_iff,
-    tp_projection_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+end
 
 section Battle
 variable (hZF : M.Models ZF)
@@ -134,8 +131,8 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (pos : Qs_tree_d hZF φ true link.tree σ.val a₀.val positive)
-    (neg : Qs_tree_d hZF φ false link.tree σ.val a₀.val negative)
+    (pos : Qs_tree_d hZF (dq_signed_m φ true) link.tree σ.val a₀.val positive)
+    (neg : Qs_tree_d hZF (dq_signed_m φ false) link.tree σ.val a₀.val negative)
     (params : Jt_params_d ω.val X P.val V.val C)
     {α Q U : M.Domain} (collapse : Fseq_space_d I ω.val α Q) (bound : M.MemberSubset α κ.val)
     (O : Cond_order_d M Q U Q)
@@ -193,10 +190,10 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
     have moved := fn0_of_function_l (ZF.modelsKP hB) (image_function_l ι ii ifull fx)
     simpa only [commute] using moved
   -- 原树的像中实际构枝，然后以小扩张自己的截面秩排除新增旧实数投影。
-  have reflect (sign : Bool) (Aq : M.Domain) (tree : Qs_tree_d hZF φ sign link.tree σ.val a₀.val Aq)
-      (p : (N).Domain) (hp : G p.val) (force : Qs_force_d φ sign P V σ ω a₀ τ o p) :
+  have reflect (sign : Bool) (Aq : M.Domain) (tree : Qs_tree_d hZF (dq_signed_m φ sign) link.tree σ.val a₀.val Aq)
+      (p : (N).Domain) (hp : G p.val) (force : Qs_force_d (dq_signed_m φ sign) P V σ ω a₀ τ o p) :
       Tp_projection_d (kp_pair_l (ZF.modelsKP hC)) (k ω.val) (k ω.val) (k Yn) (k Fn) (k Aq) x := by
-    obtain ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC hc source trans ω P V σ a₀ p o τ hw certificate
+    obtain ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (dq_signed_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
       (product.order_l native) g j ji jf ground sh gn joint link params hp go target named name.name force
     have project : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (j ω.val) (j ω.val) (j Yn) (j Fn) (j Aq) (ι x) :=
       ⟨z,fn0_function_l (ZF.modelsKP hB) fz,branch,fn0_function_l (ZF.modelsKP hB) target,projection⟩
@@ -220,31 +217,19 @@ open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def tp_win_m (b positive : Bool) {d} (ω A Y F T : Term d) : Formula 1 d :=
-  let payoff {d} (ω A Y F T x : Term d) :=
-    if positive then tp_projection_m ω A Y F T x else .neg (tp_projection_m ω A Y F T x)
-  set[d] ⟪∃ H J B W σ,
-    ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,H) ∧
-    ⌜Formula.isFunctionSpace kpair_convention_l⌝ₚ(B,⌜ω⌝ₛ,⌜A⌝ₛ) ∧
-    (∀ n, n ∈ J ↔ n ∈ ⌜ω⌝ₛ ∧ ⌜gm_even_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,n)) ∧
-    (∀ x, x ∈ W ↔ x ∈ B ∧ ⌜payoff⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜Y⌝ₛ,⌜F⌝ₛ,⌜T⌝ₛ,x)) ∧
-    ⌜cg_win_m b⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,H,J,B,W,σ)⟫
+variable (hZF : M.Models ZF) (b positive : Bool) in
+set_predicate existing Tp_win_d / tp_win_m (ω A Y F T) in M
+    using hZF, (kp_pair_l (ZF.modelsKP hZF)), hZF.1 :=
+  ⟪∃ H J B W σ, fseq_space_sat_l(ω, A, H) ∧ Formula.satisfies_isFunctionSpace_iff(B, ω, A) ∧
+    (∀ n, n ∈ J ↔ n ∈ ω ∧ gm_even_sat_l(ω, n)) ∧
+    (∀ x, x ∈ W ↔ x ∈ B ∧
+      (if positive then tp_projection_sat_l(ω, A, Y, F, T, x) else ¬ tp_projection_sat_l(ω, A, Y, F, T, x))) ∧
+    cg_win_sat_l[b] (ω, A, H, J, B, W, σ)⟫
 
 @[simp] theorem tp_win_closed_l (b positive : Bool) {d} (ω A Y F T : Term d)
     (hw : ω.freeSupport = []) (ha : A.freeSupport = []) (hy : Y.freeSupport = [])
     (hf : F.freeSupport = []) (ht : T.freeSupport = []) : (tp_win_m b positive ω A Y F T).FreeClosed := by
   cases positive <;> simp -implicitDefEqProofs [tp_win_m, Definitional.Formula.FreeClosed, hw, ha, hy, hf, ht]
-
-theorem tp_win_sat_l (hZF : M.Models ZF) (b positive : Bool) {d} (ρ : Env M d) (ω A Y F T : Term d) :
-    Formula.satisfies ρ (tp_win_m b positive ω A Y F T) ↔
-    Tp_win_d hZF b positive (ω.eval ρ) (A.eval ρ) (Y.eval ρ) (F.eval ρ) (T.eval ρ) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  cases positive <;> simp only [tp_win_m, Tp_win_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, fseq_space_sat_l I hZF.1,
-    Formula.satisfies_isFunctionSpace_iff I hZF.1, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, gm_even_sat_l I hZF.1,
-    tp_projection_sat_l I hZF.1, Formula.satisfies_neg_iff, cg_win_sat_l I hZF.1,
-    Definitional.Term.eval_weaken] <;> rfl
 
 def td_cover0_m : Formula 1 8 :=
   td_cover_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
@@ -252,11 +237,10 @@ def td_cover0_m : Formula 1 8 :=
 theorem td_cover0_closed_l : td_cover0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_cover0_m]
 
-def td_checks_m {d} (p : Term d) (a t : Fin 8 → Term d) : Formula 1 d :=
-  .conj (check_m p (a 0) (t 0)) (.conj (check_m p (a 1) (t 1))
-  (.conj (check_m p (a 2) (t 2)) (.conj (check_m p (a 3) (t 3))
-  (.conj (check_m p (a 4) (t 4)) (.conj (check_m p (a 5) (t 5))
-  (.conj (check_m p (a 6) (t 6)) (check_m p (a 7) (t 7))))))))
+set_predicate Td_checks_native_d / td_checks_m (p a:8 t:8) in M satisfies td_checks_read_l :=
+  ⟪check_sat_l(p, a[0] , t[0]) ∧ check_sat_l(p, a[1] , t[1]) ∧ check_sat_l(p, a[2] , t[2]) ∧
+    check_sat_l(p, a[3] , t[3]) ∧ check_sat_l(p, a[4] , t[4]) ∧ check_sat_l(p, a[5] , t[5]) ∧
+    check_sat_l(p, a[6] , t[6]) ∧ check_sat_l(p, a[7] , t[7])⟫
 
 @[simp] theorem td_checks_closed_l {d} (p : Term d) (a t : Fin 8 → Term d)
     (hp : p.freeSupport = []) (ha : ∀ i, (a i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) :
@@ -265,46 +249,36 @@ def td_checks_m {d} (p : Term d) (a t : Fin 8 → Term d) : Formula 1 d :=
 
 theorem td_checks_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Term d) (a t : Fin 8 → Term d) :
     Formula.satisfies ρ (td_checks_m p a t) ↔ ∀ i, Check_d M (p.eval ρ) ((a i).eval ρ) ((t i).eval ρ) := by
-  simp only [td_checks_m, Formula.satisfies_conj_iff, check_sat_l M hE]
+  simp (disch := assumption) only [td_checks_read_l, Td_checks_native_d]
   exact ⟨fun ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ => Fin.cases h0 (Fin.cases h1 (Fin.cases h2
     (Fin.cases h3 (Fin.cases h4 (Fin.cases h5 (Fin.cases h6 (fun i => by
       have eq : i = 0 := Fin.ext (by omega); exact eq ▸ h7))))))),
     fun h => ⟨h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7⟩⟩
-
-def td_order_m {d} (C Q : Term d) : Formula 1 d := set[d] ⟪∀ p q,
-  ⌜entry_m⌝ₚ(p,q,⌜Q⌝ₛ) ↔ p ∈ ⌜C⌝ₛ ∧ q ∈ ⌜C⌝ₛ ∧ q ⊆ p⟫
-derive_free_closed td_order_m
-
-theorem td_order_sat_l (hE : Extensional M) {d} (ρ : Env M d) (C Q : Term d) :
-    Formula.satisfies ρ (td_order_m C Q) ↔
-    ∀ p q, Entry_d M p q (Q.eval ρ) ↔ M.mem p (C.eval ρ) ∧ M.mem q (C.eval ρ) ∧ M.MemberSubset q p := by
-  simp only [td_order_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_conj_iff, entry_sat_l M hE, Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
 
 def td_parameters_m : Fin 8 → Term 24 := fun i =>
   [(.bound 0 : Term 24), .bound 2, .bound 6, .bound 7, .bound 8, .bound 10, .bound 11, .bound 12].get i
 
 def td_names_m : Fin 8 → Term 24 := fun i => .bound ⟨i.val + 16, by omega⟩
 
-def td_input_m : Formula 1 24 :=
-  let ω := Term.bound 0; let δ := Term.bound 1; let A := Term.bound 2; let X := Term.bound 3
-  let a := Term.bound 4; let Γ := Term.bound 5; let Y := Term.bound 6; let F := Term.bound 7
-  let T := Term.bound 8; let Λ := Term.bound 9; let Z := Term.bound 10; let G := Term.bound 11
-  let S := Term.bound 12; let C := Term.bound 13; let Q := Term.bound 14; let p := Term.bound 15
-  .conj (set[24] ⟪⌜Formula.isOmega⌝ₚ(⌜ω⌝ₛ) ∧ ⌜woodin_m (𝒞 := kpair_convention_l)⌝ₚ(⌜δ⌝ₛ) ∧
-    ⌜v_m kpair_convention_l⌝ₚ(⌜δ⌝ₛ,⌜X⌝ₛ) ∧ ⌜A⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜a⌝ₛ ∈ ⌜A⌝ₛ ∧
-    ⌜Formula.isCartesianProduct kpair_convention_l⌝ₚ(⌜Y⌝ₛ,⌜A⌝ₛ,⌜Γ⌝ₛ) ∧
-    ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜Y⌝ₛ,⌜F⌝ₛ) ∧ ⌜tree_m⌝ₚ(⌜F⌝ₛ,⌜T⌝ₛ) ∧
-    ⌜Formula.isCartesianProduct kpair_convention_l⌝ₚ(⌜Z⌝ₛ,⌜A⌝ₛ,⌜Λ⌝ₛ) ∧
-    ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜Z⌝ₛ,⌜G⌝ₛ) ∧ ⌜tree_m⌝ₚ(⌜G⌝ₛ,⌜S⌝ₛ) ∧
-    ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜δ⌝ₛ,⌜C⌝ₛ) ∧ ⌜td_order_m⌝ₚ(⌜C⌝ₛ,⌜Q⌝ₛ)⟫)
-    (.conj (td_checks_m p td_parameters_m td_names_m) (force_at_m td_cover0_m td_names_m C Q C p))
+section
+variable (hZF : M.Models ZF)
 
-theorem td_input_closed_l : td_input_m.FreeClosed := by
-  have hp : ∀ i, (td_parameters_m i).freeSupport = [] := by simp [td_parameters_m, Fin.forall_fin_succ]
-  have hn : ∀ i, (td_names_m i).freeSupport = [] := fun _ => rfl
-  simp -implicitDefEqProofs [td_input_m, Definitional.Formula.FreeClosed, hp, hn, td_cover0_closed_l]
+attribute [local simp] td_cover0_closed_l
+
+set_predicate Td_input_native_d / td_input_m (v:assign[24]) bound in M
+    using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) satisfies td_input_read_l :=
+  ⟪(esp_omega(v[0]) ∧ woodin_sat_l(v[1]) ∧ er_rank(v[1] ,v[3]) ∧ v[2] ∈ v[3] ∧ v[4] ∈ v[2] ∧
+    Formula.satisfies_isCartesianProduct_iff(v[6] ,v[2] ,v[5]) ∧ Fseq_space_d(v[0] ,v[6] ,v[7]) ∧ Tree_d(v[7] ,v[8]) ∧
+    Formula.satisfies_isCartesianProduct_iff(v[10] ,v[2] ,v[9]) ∧ Fseq_space_d(v[0] ,v[10] ,v[11]) ∧ Tree_d(v[11] ,v[12]) ∧
+    Fseq_space_d(v[0] ,v[1] ,v[13]) ∧ co_subset_sat_l(v[13] ,v[14])) ∧
+    td_checks_sat_l(v[15] ,selectₛ(v, fun i : Fin 8 => ([0,2,6,7,8,10,11,12] : List (Fin 24)).get i),
+      selectₛ(v, fun i : Fin 8 => (⟨i.val + 16, by omega⟩ : Fin 24))) ∧
+    force_at_sat_l[td_cover0_m] (selectₛ(v, fun i : Fin 8 => (⟨i.val + 16, by omega⟩ : Fin 24)),
+      v[13] ,v[14] ,v[13] ,v[15])⟫
+
+end
+
+theorem td_input_closed_l : td_input_m.FreeClosed := td_input_m_freeClosed
 
 def Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
   let I := kp_pair_l (ZF.modelsKP hZF); let a := ρ.bound
@@ -318,16 +292,23 @@ def Td_input_d (hZF : M.Models ZF) (ρ : Env M 24) : Prop :=
 
 theorem td_input_sat_l (hZF : M.Models ZF) (ρ : Env M 24) :
     Formula.satisfies ρ td_input_m ↔ Td_input_d hZF ρ := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [td_input_m, Td_input_d, Formula.satisfies_conj_iff, Formula.satisfies_isOmega_iff,
-    woodin_sat_l I hZF.1, v_sat_l I hZF.1, Formula.satisfies_mem_iff,
-    Formula.satisfies_isCartesianProduct_iff I, fseq_space_sat_l I hZF.1, tree_sat_l,
-    td_order_sat_l hZF.1, td_checks_sat_l hZF.1, force_at_sat_l]; rfl
+  rw [td_input_read_l hZF]
+  unfold Td_input_native_d Td_input_d
+  refine and_congr Iff.rfl (and_congr ?_ ?_)
+  · apply forall_congr'
+    intro i
+    exact Fin.cases Iff.rfl (Fin.cases Iff.rfl (Fin.cases Iff.rfl (Fin.cases Iff.rfl
+      (Fin.cases Iff.rfl (Fin.cases Iff.rfl (Fin.cases Iff.rfl (Fin.cases Iff.rfl (fun j => j.elim0)))))))) i
+  · rfl
 
-def td_output_m : Formula 1 24 := .conj
-  (td_cover_m (.bound 0) (.bound 2) (.bound 6) (.bound 7) (.bound 8) (.bound 10) (.bound 11) (.bound 12))
-  (.disj (tp_win_m true true (.bound 0) (.bound 2) (.bound 6) (.bound 7) (.bound 8))
-    (tp_win_m false false (.bound 0) (.bound 2) (.bound 10) (.bound 11) (.bound 12)))
+section
+variable (hZF : M.Models ZF)
+
+set_predicate Td_output_native_d / td_output_m (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23) bound in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) satisfies td_output_read_l :=
+  ⟪Td_cover_d(a0, a2, a6, a7, a8, a10, a11, a12) ∧
+    (tp_win_sat_l[true, true] (a0, a2, a6, a7, a8) ∨ tp_win_sat_l[false, false] (a0, a2, a10, a11, a12))⟫
+
+end
 
 theorem td_output_closed_l : td_output_m.FreeClosed := by
   simp -implicitDefEqProofs [td_output_m, Definitional.Formula.FreeClosed]
@@ -338,7 +319,7 @@ theorem td_output_sat_l (hZF : M.Models ZF) (ρ : Env M 24) :
       (ρ.bound 8) (ρ.bound 10) (ρ.bound 11) (ρ.bound 12) ∧
     (Tp_win_d hZF true true (ρ.bound 0) (ρ.bound 2) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8) ∨
       Tp_win_d hZF false false (ρ.bound 0) (ρ.bound 2) (ρ.bound 10) (ρ.bound 11) (ρ.bound 12)) := by
-  simp only [td_output_m, Formula.satisfies_conj_iff, Formula.satisfies_disj_iff,
-    td_cover_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1, tp_win_sat_l hZF]; rfl
+  simp (disch := first | assumption | exact hZF.1) only [td_output_read_l, Td_output_native_d]
+  rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -113,7 +113,8 @@ include O hU
 theorem support_values_l {b S} (hb : M.mem b B) (hS : Supp_d M B S)
     (e : M.Domain → (E).Domain)
     (hv : ∀ x t, Check_d M b x t → Qval_d M B R z U t (e x)) :
-    ∃ V : (E).Domain, ∀ x y, Entry_d E x y V ↔
+    ∃ V : (E).Domain, (∀ p, p ∈ V → ∃ x y, KPair_d E p x y) ∧
+      ∀ x y, Entry_d E x y V ↔
       ∃ s, M.mem s S ∧ e s = x ∧ Qval_d M B R z U s y := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => S⟩
   let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
@@ -128,8 +129,8 @@ theorem support_values_l {b S} (hb : M.mem b B) (hS : Supp_d M B S)
     obtain ⟨hs, rfl⟩ := (he s v).mp hsv
     exact ⟨S, hs, hS⟩)
   obtain ⟨V, hV⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
-  have h := (nseq_value_l O hZF hU hb ht hV e hv).2
-  refine ⟨V, fun x y => (h x y).trans ?_⟩
+  obtain ⟨pairs,h⟩ := nseq_value_l O hZF hU hb ht hV e hv
+  refine ⟨V, pairs, fun x y => (h x y).trans ?_⟩
   constructor
   · rintro ⟨s, v, hsv, hsx, hvy⟩
     obtain ⟨hs, rfl⟩ := (he s v).mp hsv
@@ -177,7 +178,7 @@ theorem ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t x)
     image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hβ
   obtain ⟨S, htS, hS⟩ := qval_name_l ht
   obtain ⟨A, F, hF, hf⟩ := name_rank_graph_l hZF S
-  obtain ⟨V, hV⟩ := support_values_l hZF O hU hb hS e hv
+  obtain ⟨V, _, hV⟩ := support_values_l hZF O hU hb hS e hv
   let ρ : Env E 3 := ((⟨fun _ => e S, fun _ => V⟩ : Env E 1).push (e F)).push V
   let φ : UnarySchema 3 := {
     body := .imp (.mem .newest (.bound 3)) (.forallE (.forallE
@@ -232,6 +233,25 @@ theorem no_new_ordinals_l {x : (E).Domain} (hx : (E).IsOrdinal x) :
   · obtain ⟨α, hα, hαx⟩ := (he β x).mp hh
     exact ⟨α, hβ.ordinal.mem hα, hαx⟩
 
+/-- 扩张的每条成员边严格降低集合秩，而该秩有旧序数原像。 -/
+theorem extension_wellFounded_l (wf : WellFounded M.mem) : WellFounded (E).mem := by
+  let ZE := preserves_zf_l O hZF hU
+  let J := kpair_interpretation_l (E) ZE.1 (KP.exists_pair (ZF.modelsKP ZE))
+  have old {x : (E).Domain} (hx : (E).IsOrdinal x) :=
+    no_new_ordinals_l O hZF hU hb e hv he hi hx
+  have accessible (a : M.Domain) : ∀ x, Rk_d J x (e a) → Acc (E).mem x := by
+    induction a using wf.induction with
+    | h a ih =>
+      intro x rx
+      refine .intro x fun y yx => ?_
+      obtain ⟨ν,rν⟩ := ZF.rk_exists_l J ZE y
+      obtain ⟨c,_,rfl⟩ := old rν.ordinal
+      exact ih c ((image_member_l e hi he).mp (ZF.rk_member_l J ZE rν rx yx)) y rν
+  refine ⟨fun x => ?_⟩
+  obtain ⟨ν,rν⟩ := ZF.rk_exists_l J ZE x
+  obtain ⟨a,_,rfl⟩ := old rν.ordinal
+  exact accessible a x rν
+
 omit hb e hv he hi in
 /-- 一次取得实际地嵌入及全部序数的覆盖性。 -/
 theorem check_map_ordinals_l {b} (hb : U b) : ∃ e : M.Domain → (E).Domain,
@@ -244,3 +264,4 @@ theorem check_map_ordinals_l {b} (hb : U b) : ∃ e : M.Domain → (E).Domain,
   exact image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hU) hα
 
 end YesMetaZFC.Model.Forcing.Internal
+

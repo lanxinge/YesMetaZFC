@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Graph
 import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实现元组的完整内部类型
 
@@ -19,31 +20,16 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tt_query_d (ω c n s δ p : M.Domain) : Prop := ∃ z b e r f,
-  I.Codes p z e ∧ M.mem z ω ∧ M.mem b ω ∧ M.IsDomainOf I b e ∧
-    Tn_assign_d n s δ e r ∧ Senv_fill_d I ω δ b r f ∧ Sc_sat_d I ω c z f
+set_predicate_rule stt_code := OrderedPairConvention.Interpretation.satisfies_code_iff
+set_predicate_rule stt_dom := Formula.satisfies_isDomain_iff
+set_predicate_rule stt_assign := tn_assign_sat_l
+set_predicate_rule stt_fill := senv_fill_sat_l
+set_predicate_rule stt_sat := sc_sat_formula_l
 
-def tt_query_m {d} (ω c n s δ p : Term d) : Formula 1 d :=
-  .existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (kpair_convention_l.code p.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 2))
-      (.conj (.mem (.bound 4) ω.weaken.weaken.weaken.weaken.weaken)
-        (.conj (.mem (.bound 3) ω.weaken.weaken.weaken.weaken.weaken)
-          (.conj (Formula.isDomain kpair_convention_l (.bound 3) (.bound 2))
-            (.conj (tn_assign_m n.weaken.weaken.weaken.weaken.weaken s.weaken.weaken.weaken.weaken.weaken
-              δ.weaken.weaken.weaken.weaken.weaken (.bound 2) (.bound 1))
-              (.conj (senv_fill_m (𝒞 := kpair_convention_l) ω.weaken.weaken.weaken.weaken.weaken
-                δ.weaken.weaken.weaken.weaken.weaken (.bound 3) (.bound 1) .newest)
-                (sc_sat_m (𝒞 := kpair_convention_l) ω.weaken.weaken.weaken.weaken.weaken
-                  c.weaken.weaken.weaken.weaken.weaken (.bound 4) .newest)))))))))))
-derive_free_closed tt_query_m
-
-theorem tt_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω c n s δ p : Term d) :
-    Formula.satisfies ρ (tt_query_m ω c n s δ p) ↔
-      Tt_query_d I (ω.eval ρ) (c.eval ρ) (n.eval ρ) (s.eval ρ) (δ.eval ρ) (p.eval ρ) := by
-  simp only [tt_query_m, Tt_query_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, Formula.satisfies_mem_iff, Formula.satisfies_isDomain_iff I,
-    tn_assign_sat_l hKP, senv_fill_sat_l I hKP.1, sc_sat_formula_l I hKP.1, Definitional.Term.eval_weaken]
-  rfl
+variable (hKP : M.Models KP) in
+set_predicate Tt_query_d / tt_query_m (ω c n s δ p) in M using I, hKP, hKP.1 :=
+  ⟪∃ z b e r f, stt_code(p, z, e) ∧ z ∈ ω ∧ b ∈ ω ∧ stt_dom(b, e) ∧
+    stt_assign(n, s, δ, e, r) ∧ stt_fill(ω, δ, b, r, f) ∧ stt_sat(ω, c, z, f)⟫
 
 /-- 码、名字列和实际赋值固定后，查询精确等价于原完整满足关系。 -/
 theorem tt_query_decode_l (hKP : M.Models KP) {ω c n s δ p z b e r f : M.Domain}
@@ -87,8 +73,9 @@ theorem Tt_pool_d.mono_l {ω n U V D E : M.Domain} (hD : Tt_pool_d I ω n U D)
   exact (prod' p).mpr ⟨z, hz, e, (seq' e).mpr ⟨b, hb, fn.1, fn.2.1,
     fun i hi => (fn.2.2 i hi).imp fun x hx => ⟨sub x hx.1, hx.2⟩⟩, code⟩
 
-def Tt_truth_d (ω c n s δ D t : M.Domain) : Prop :=
-  ∀ p, M.mem p t ↔ M.mem p D ∧ Tt_query_d I ω c n s δ p
+variable (hKP : M.Models KP) in
+set_predicate Tt_truth_d / tt_truth_m (ω c n s δ D t) in M using I, hKP :=
+  ⟪∀ p, p ∈ t ↔ p ∈ D ∧ Tt_query_d(ω, c, n, s, δ, p)⟫
 
 /-- 完整类型由实际集合结构中的有限元组实现，常量域亦包含在该结构中。 -/
 structure Tt_realized_d (ω c Z R n s δ U D t : M.Domain) : Prop where
@@ -213,16 +200,12 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Td_name_d (n m a b : M.Domain) : Prop := (a = n ∧ b = m) ∨ (a ≠ n ∧ b = a)
+set_predicate_rule std_eq := Formula.satisfies_extensionalEq_iff_eq
+set_predicate_rule std_rel := Formula.satisfies_isRelation_iff
+set_predicate_rule std_entry := Formula.satisfies_orderedPairMem_iff
 
-def td_name_m {d} (n m a b : Term d) : Formula 1 d := set[d] ⟪
-  (⌜a⌝ₛ = ⌜n⌝ₛ ∧ ⌜b⌝ₛ = ⌜m⌝ₛ) ∨ (¬ (⌜a⌝ₛ = ⌜n⌝ₛ) ∧ ⌜b⌝ₛ = ⌜a⌝ₛ)⟫
-derive_free_closed td_name_m
-
-theorem td_name_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n m a b : Term d) :
-    Formula.satisfies ρ (td_name_m n m a b) ↔ Td_name_d (n.eval ρ) (m.eval ρ) (a.eval ρ) (b.eval ρ) := by
-  simp only [td_name_m, Td_name_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE]
+set_predicate Td_name_d / td_name_m (n m a b) in M :=
+  ⟪(std_eq(a, n) ∧ std_eq(b, m)) ∨ (¬ std_eq(a, n) ∧ std_eq(b, a))⟫
 
 theorem td_name_exists_l (n m a : M.Domain) : ∃ b, Td_name_d n m a b := by
   by_cases h : a = n
@@ -244,21 +227,9 @@ theorem Td_name_d.name_l {n m U a b : M.Domain} (h : Td_name_d n m a b)
 
 variable (I : kpair_convention_l.Interpretation M)
 
-def Td_column_d (n m E F : M.Domain) : Prop := M.IsSetRelation I F ∧ ∀ i b,
-  M.PairMember I i b F ↔ ∃ a, M.PairMember I i a E ∧ Td_name_d n m a b
-
-def td_column_m {d} (n m E F : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isRelation kpair_convention_l⌝ₚ(⌜F⌝ₛ) ∧ (∀ i b,
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i, b, ⌜F⌝ₛ) ↔
-      (∃ a, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i, a, ⌜E⌝ₛ) ∧ ⌜td_name_m⌝ₚ(⌜n⌝ₛ, ⌜m⌝ₛ, a, b)))⟫
-derive_free_closed td_column_m
-
-theorem td_column_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n m E F : Term d) :
-    Formula.satisfies ρ (td_column_m n m E F) ↔ Td_column_d I (n.eval ρ) (m.eval ρ) (E.eval ρ) (F.eval ρ) := by
-  simp only [td_column_m, Td_column_d, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_orderedPairMem_iff I, td_name_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Td_column_d / td_column_m (n m E F) in M using I :=
+  ⟪std_rel(F) ∧ ∀ i b, std_entry(i, b, F) ↔
+    ∃ a, std_entry(i, a, E) ∧ Td_name_d(n, m, a, b)⟫
 
 theorem Td_column_d.unique_l (hE : Extensional M) {n m E F G : M.Domain}
     (h : Td_column_d I n m E F) (k : Td_column_d I n m E G) : F = G :=
@@ -460,10 +431,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tn_names0_m {d} (n U N : Term d) : Formula 1 d := set[d] ⟪
-  (∀ a ∈ ⌜N⌝ₛ, ⌜tn_name_m⌝ₚ(⌜n⌝ₛ, ⌜U⌝ₛ, a)) ∧ ⌜n⌝ₛ ⊆ ⌜N⌝ₛ ∧ ⌜n⌝ₛ ∈ ⌜N⌝ₛ ∧
-  (∀ x ∈ ⌜U⌝ₛ, ∃ a ∈ ⌜N⌝ₛ, ⌜kpair0_m⌝ₚ(a, x, x))⟫
-derive_free_closed tn_names0_m
+variable (hKP : M.Models KP) in
+set_predicate Tn_names0_formula_d / tn_names0_m (n U N) in M using hKP, hKP.1 satisfies tn_names0_formula_l :=
+  ⟪(∀ a ∈ N, tn_name_sat_l(n, U, a)) ∧ n ⊆ N ∧ n ∈ N ∧ (∀ x ∈ U, ∃ a ∈ N, kpair0_sat_l(a, x, x))⟫
 
 theorem tn_names0_delta_l {d} (n U N : Term d) : (tn_names0_m n U N).IsDelta0 :=
   .conj (.forallMem _ (tn_name_delta_l ..)) (.conj (.atom ..)
@@ -488,10 +458,10 @@ theorem tn_names0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (n U N : Term d) 
     obtain ⟨a, pair⟩ := (kp_pair_l hKP).total x x
     exact ⟨a, (names a).mpr (Or.inr (Or.inr ⟨x, hx, pair⟩)), pair⟩
 
-def tt_pool0_m {d} (ω X n U D : Term d) : Formula 1 d := set[d] ⟪∃ N ∈ ⌜X⌝ₛ, ∃ E ∈ ⌜X⌝ₛ,
-  ⌜tn_names0_m⌝ₚ(⌜n⌝ₛ, ⌜U⌝ₛ, N) ∧ ⌜fs_space0_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, N, E) ∧
-  ⌜rd_graph_m .prod⌝ₚ(⌜ω⌝ₛ, E, ⌜ω⌝ₛ, ⌜D⌝ₛ)⟫
-derive_free_closed tt_pool0_m
+variable (hKP : M.Models KP) in
+set_predicate Tt_pool0_fields_d / tt_pool0_m (ω X n U D) in M using hKP, hKP.1 :=
+  ⟪∃ N ∈ X, ∃ E ∈ X, tn_names0_sat_l(n, U, N) ∧ fs_space0_formula_l(ω, X, N, E) ∧
+    rd_graph_sat_l[.prod] (ω, E, ω, D)⟫
 
 theorem tt_pool0_delta_l {d} (ω X n U D : Term d) : (tt_pool0_m ω X n U D).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (tn_names0_delta_l ..) (.conj (fs_space0_delta_l ..) (rd_graph_delta_l ..))))
@@ -542,9 +512,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tt_constants0_m {d} (κ B U : Term d) : Formula 1 d := set[d] ⟪
-  ⌜B⌝ₛ ⊆ ⌜U⌝ₛ ∧ ⌜κ⌝ₛ ∈ ⌜U⌝ₛ ∧ (∀ x ∈ ⌜U⌝ₛ, x ∈ ⌜B⌝ₛ ∨ x = ⌜κ⌝ₛ)⟫
-derive_free_closed tt_constants0_m
+set_predicate Tt_constants0_formula_d / tt_constants0_m (κ B U) in M satisfies tt_constants0_formula_l :=
+  ⟪B ⊆ U ∧ κ ∈ U ∧ (∀ x ∈ U, x ∈ B ∨ Formula.satisfies_extensionalEq_iff_eq(x, κ))⟫
 
 theorem tt_constants0_delta_l {d} (κ B U : Term d) : (tt_constants0_m κ B U).IsDelta0 :=
   .conj (.atom ..) (.conj (.mem ..) (.forallMem _ (.disj (.mem ..) (.atom ..))))
@@ -703,35 +672,16 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def tt_pool_m {d} (ω n U D : Term d) : Formula 1 d := set[d] ⟪∃ N E,
-  ⌜tn_names0_m⌝ₚ(⌜n⌝ₛ, ⌜U⌝ₛ, N) ∧ ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, N, E) ∧
-    ⌜Formula.isCartesianProduct kpair_convention_l⌝ₚ(⌜D⌝ₛ, ⌜ω⌝ₛ, E)⟫
-derive_free_closed tt_pool_m
+variable (hKP : M.Models KP) in
+set_predicate existing Tt_pool_d / tt_pool_m (ω n U D) in M using I, hKP.1, hKP :=
+  ⟪∃ N E, tn_names0_sat_l(n, U, N) ∧ fseq_space_sat_l(ω, N, E) ∧
+    Formula.satisfies_isCartesianProduct_iff(D, ω, E)⟫
 
-theorem tt_pool_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω n U D : Term d) :
-    Formula.satisfies ρ (tt_pool_m ω n U D) ↔ Tt_pool_d I (ω.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) := by
-  simp only [tt_pool_m, Tt_pool_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    tn_names0_sat_l hKP, fseq_space_sat_l I hKP.1, Formula.satisfies_isCartesianProduct_iff I,
-    Definitional.Term.eval_weaken]
-  rfl
 
-def tt_truth_m {d} (ω c n s δ D t : Term d) : Formula 1 d := set[d] ⟪∀ p,
-  p ∈ ⌜t⌝ₛ ↔ p ∈ ⌜D⌝ₛ ∧ ⌜tt_query_m⌝ₚ(⌜ω⌝ₛ, ⌜c⌝ₛ, ⌜n⌝ₛ, ⌜s⌝ₛ, ⌜δ⌝ₛ, p)⟫
-derive_free_closed tt_truth_m
-
-theorem tt_truth_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω c n s δ D t : Term d) :
-    Formula.satisfies ρ (tt_truth_m ω c n s δ D t) ↔
-      Tt_truth_d I (ω.eval ρ) (c.eval ρ) (n.eval ρ) (s.eval ρ) (δ.eval ρ) (D.eval ρ) (t.eval ρ) := by
-  simp only [tt_truth_m, Tt_truth_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, tt_query_sat_l I hKP, Definitional.Term.eval_weaken]
-  rfl
-
-def tt_realized0_m : Formula 1 10 :=
-  let p : Fin 10 → Term 10 := Term.bound
-  set[10] ⟪⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p 1⌝ₛ, ⌜p 2⌝ₛ, ⌜p 3⌝ₛ) ∧ ⌜p 4⌝ₛ ∈ ⌜p 0⌝ₛ ∧
-    ⌜fn0_m⌝ₚ(⌜p 4⌝ₛ, ⌜p 2⌝ₛ, ⌜p 5⌝ₛ) ∧ ⌜p 6⌝ₛ ∈ ⌜p 2⌝ₛ ∧ ⌜p 7⌝ₛ ⊆ ⌜p 2⌝ₛ ∧
-    ⌜tt_pool_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 4⌝ₛ, ⌜p 7⌝ₛ, ⌜p 8⌝ₛ) ∧
-    ⌜tt_truth_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 4⌝ₛ, ⌜p 5⌝ₛ, ⌜p 6⌝ₛ, ⌜p 8⌝ₛ, ⌜p 9⌝ₛ)⟫
+variable (hKP : M.Models KP) in
+set_predicate Tt_realized0_formula_d / tt_realized0_m (x0 x1 x2 x3 x4 x5 x6 x7 x8 x9) bound in M using I, hKP, hKP.1 satisfies tt_realized0_formula_l :=
+  ⟪smdl_sat_l(x1, x2, x3) ∧ x4 ∈ x0 ∧ fn0_sat_l(x4, x2, x5) ∧ x6 ∈ x2 ∧ x7 ⊆ x2 ∧
+    tt_pool_sat_l(x0, x4, x7, x8) ∧ tt_truth_sat_l(x0, x1, x4, x5, x6, x8, x9)⟫
 
 theorem tt_realized0_closed_l : tt_realized0_m.FreeClosed := by
   simp -implicitDefEqProofs [tt_realized0_m, Definitional.Formula.FreeClosed]

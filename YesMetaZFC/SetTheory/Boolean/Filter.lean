@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Boolean.Algebra
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 集合编码布尔代数中的滤子与理想
 
@@ -11,79 +12,32 @@ open Definitional.Project FilterZF
 universe u
 variable {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention}
 
-def Join_d (𝕀 : 𝒞.Interpretation ℳ) (B R a b c : ℳ.Domain) : Prop :=
-  ℳ.mem c B ∧ ∀ d, ℳ.mem d B →
-    (ℳ.PairMember 𝕀 c d R ↔ ℳ.PairMember 𝕀 a d R ∧ ℳ.PairMember 𝕀 b d R)
+section
+variable (𝕀 : 𝒞.Interpretation ℳ)
 
-def Filter_d (𝕀 : 𝒞.Interpretation ℳ) (B R t F : ℳ.Domain) : Prop :=
-  Subset_d (ℳ := ℳ) F B ∧ ℳ.mem t F ∧
-  (∀ a b, ℳ.mem a F → ℳ.mem b B → ℳ.PairMember 𝕀 a b R → ℳ.mem b F) ∧
-  ∀ a b c, ℳ.mem a F → ℳ.mem b F → Meet_d 𝕀 B R a b c → ℳ.mem c F
+set_predicate Join_d / join_m[𝒞] (B R a b c) in ℳ using 𝕀 satisfies join_sat_d :=
+  ⟪c ∈ B ∧ ∀ d, d ∈ B → (Formula.satisfies_orderedPairMem_iff(c, d, R) ↔
+    Formula.satisfies_orderedPairMem_iff(a, d, R) ∧ Formula.satisfies_orderedPairMem_iff(b, d, R))⟫
 
-def Ideal_d (𝕀 : 𝒞.Interpretation ℳ) (B R z I : ℳ.Domain) : Prop :=
-  Subset_d (ℳ := ℳ) I B ∧ ℳ.mem z I ∧
-  (∀ a b, ℳ.mem a I → ℳ.mem b B → ℳ.PairMember 𝕀 b a R → ℳ.mem b I) ∧
-  ∀ a b c, ℳ.mem a I → ℳ.mem b I → Join_d 𝕀 B R a b c → ℳ.mem c I
+end
 
-def join_m (𝒞 : OrderedPairConvention) {n : Nat} (B R a b c : Term n) : Formula 1 n :=
-  .conj (.mem c B) (.forallE (.imp (.mem .newest B.weaken)
-    (.iff (Formula.orderedPairMem 𝒞 c.weaken .newest R.weaken)
-      (.conj (Formula.orderedPairMem 𝒞 a.weaken .newest R.weaken)
-        (Formula.orderedPairMem 𝒞 b.weaken .newest R.weaken)))))
+section
+variable (𝕀 : 𝒞.Interpretation ℳ)
 
-derive_free_closed join_m
+set_predicate Filter_d / filter_m[𝒞] (B R t F) in ℳ using 𝕀 satisfies filter_sat_d :=
+  ⟪F ⊆ B ∧ t ∈ F ∧ (∀ a b, a ∈ F → b ∈ B → Formula.satisfies_orderedPairMem_iff(a, b, R) → b ∈ F) ∧
+    ∀ a' b' c, a' ∈ F → b' ∈ F → Meet_d(B, R, a', b', c) → c ∈ F⟫
 
-theorem join_sat_d (𝕀 : 𝒞.Interpretation ℳ) {n : Nat} (e : Env ℳ n)
-    (B R a b c : Term n) : Formula.satisfies e (join_m 𝒞 B R a b c) ↔
-      Join_d 𝕀 (B.eval e) (R.eval e) (a.eval e) (b.eval e) (c.eval e) := by
-  simp only [join_m, Join_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_orderedPairMem_iff 𝕀, Definitional.Term.eval_newest,
-    Definitional.Term.eval_weaken]
+end
 
-def filter_m (𝒞 : OrderedPairConvention) {n : Nat} (B R t F : Term n) : Formula 1 n :=
-  .conj (Formula.subset F B) (.conj (.mem t F) (.conj
-    (.forallE (.forallE (.imp (.mem (.bound 1) F.weaken.weaken)
-      (.imp (.mem .newest B.weaken.weaken)
-        (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest R.weaken.weaken)
-          (.mem .newest F.weaken.weaken))))))
-    (.forallE (.forallE (.forallE (.imp (.mem (.bound 2) F.weaken.weaken.weaken)
-      (.imp (.mem (.bound 1) F.weaken.weaken.weaken)
-        (.imp (meet_m 𝒞 B.weaken.weaken.weaken R.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
-          (.mem .newest F.weaken.weaken.weaken)))))))))
+section
+variable (𝕀 : 𝒞.Interpretation ℳ)
 
-derive_free_closed filter_m
+set_predicate Ideal_d / ideal_m[𝒞] (B R z I) in ℳ using 𝕀 satisfies ideal_sat_d :=
+  ⟪I ⊆ B ∧ z ∈ I ∧ (∀ a b, a ∈ I → b ∈ B → Formula.satisfies_orderedPairMem_iff(b, a, R) → b ∈ I) ∧
+    ∀ a' b' c, a' ∈ I → b' ∈ I → Join_d(B, R, a', b', c) → c ∈ I⟫
 
-def ideal_m (𝒞 : OrderedPairConvention) {n : Nat} (B R z I : Term n) : Formula 1 n :=
-  .conj (Formula.subset I B) (.conj (.mem z I) (.conj
-    (.forallE (.forallE (.imp (.mem (.bound 1) I.weaken.weaken)
-      (.imp (.mem .newest B.weaken.weaken)
-        (.imp (Formula.orderedPairMem 𝒞 .newest (.bound 1) R.weaken.weaken)
-          (.mem .newest I.weaken.weaken))))))
-    (.forallE (.forallE (.forallE (.imp (.mem (.bound 2) I.weaken.weaken.weaken)
-      (.imp (.mem (.bound 1) I.weaken.weaken.weaken)
-        (.imp (join_m 𝒞 B.weaken.weaken.weaken R.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
-          (.mem .newest I.weaken.weaken.weaken)))))))))
-
-derive_free_closed ideal_m
-
-theorem filter_sat_d (𝕀 : 𝒞.Interpretation ℳ) {n : Nat} (e : Env ℳ n)
-    (B R t F : Term n) : Formula.satisfies e (filter_m 𝒞 B R t F) ↔
-      Filter_d 𝕀 (B.eval e) (R.eval e) (t.eval e) (F.eval e) := by
-  simp only [filter_m, Filter_d, Subset_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_orderedPairMem_iff 𝕀, meet_sat_d 𝕀,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_zero_push]
-
-theorem ideal_sat_d (𝕀 : 𝒞.Interpretation ℳ) {n : Nat} (e : Env ℳ n)
-    (B R z I : Term n) : Formula.satisfies e (ideal_m 𝒞 B R z I) ↔
-      Ideal_d 𝕀 (B.eval e) (R.eval e) (z.eval e) (I.eval e) := by
-  simp only [ideal_m, Ideal_d, Subset_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_orderedPairMem_iff 𝕀, join_sat_d 𝕀,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_zero_push]
+end
 
 def generated_filter_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
   body := .forallE (.imp (.conj (filter_m 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 0))

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.RelationExistence
 import YesMetaZFC.SetTheory.RankImage
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部良基关系的序数秩
 
@@ -33,29 +34,15 @@ theorem rk_sup_l (hZF : M.Models ZF) {x α} (h : Rk_d I x α) (β : M.Domain) :
     · exact ZF.rk_member_l I hZF hg h hy
     · exact (h.ordinal I).transitive γ (ZF.rk_member_l I hZF hg h hy) β hb
 
-def Wr_d (X R F : M.Domain) : Prop := M.IsSetFunction I F ∧ M.IsDomainOf I X F ∧
-  ∀ a α, M.PairMember I a α F → M.IsOrdinal α ∧ ∀ β, M.mem β α ↔
-    ∃ b γ, M.mem b X ∧ Rd_entry_d b a R ∧ M.PairMember I b γ F ∧ (β = γ ∨ M.mem β γ)
-def wr_m {d} (X R F : Term d) : Formula 1 d := .conj (Formula.isFunction 𝒞 F) (.conj
-  (Formula.isDomain 𝒞 X F) (.forallE (.forallE (.imp
-  (Formula.orderedPairMem 𝒞 (.bound 1) .newest F.weaken.weaken) (.conj (Formula.isOrdinal .newest)
-  (.forallE (.iff (.mem .newest (.bound 1)) (.existsE (.existsE (.conj
-  (.mem (.bound 1) X.weaken.weaken.weaken.weaken.weaken) (.conj
-  (rd_entry_m (.bound 1) (.bound 4) R.weaken.weaken.weaken.weaken.weaken) (.conj
-  (Formula.orderedPairMem 𝒞 (.bound 1) .newest F.weaken.weaken.weaken.weaken.weaken)
-  (.disj (Formula.extensionalEq (.bound 2) .newest) (.mem (.bound 2) .newest))))))))))))))
-derive_free_closed wr_m
-theorem wr_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X R F : Term d) :
-    Formula.satisfies ρ (wr_m (𝒞 := 𝒞) X R F) ↔ Wr_d I (X.eval ρ) (R.eval ρ) (F.eval ρ) := by
-  simp only [wr_m, Wr_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_isDomain_iff I, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isOrdinal_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, rd_entry_sat_l hE,
-    Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Wr_d / wr_m (X R F) in M using I :=
+  ⟪Formula.satisfies_isFunction_iff(F) ∧ Formula.satisfies_isDomain_iff(X, F) ∧
+    ∀ a α, Formula.satisfies_orderedPairMem_iff(a, α, F) → Formula.satisfies_isOrdinal_iff(α) ∧ ∀ β, β ∈ α ↔
+    ∃ b γ, b ∈ X ∧ rd_entry_sat_l(b, a, R) ∧ Formula.satisfies_orderedPairMem_iff(b, γ, F) ∧
+    (Formula.satisfies_extensionalEq_iff_eq(β, γ) ∨ β ∈ γ)⟫
 
 theorem wr_exists_l (hZF : M.Models ZF) {X R} (hw : Wf_rel_d X R) :
     ∃ α F, M.IsOrdinal α ∧ M.IsSetFunctionFromTo I F X α ∧ M.IsSetSurjectiveOnto I F X α ∧ Wr_d I X R F := by
-  obtain ⟨T, G, hg, step, range, trans⟩ := wc_collapse_l hZF hw
+  obtain ⟨T, G, hg, step, range, trans⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
   obtain ⟨α, H, ha, hh, onto, eh⟩ := ZF.rk_image_l I hZF trans
   let ρ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
   let φ : BinarySchema 1 := { body := rd_entry_m (.bound 1) .newest (.bound 2) }

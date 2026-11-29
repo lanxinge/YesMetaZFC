@@ -17,17 +17,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ja_seen_d (T g i : M.Domain) : Prop := ∃ n s k P,
-  Rd_entry_d n s g ∧ KPair_d M s k P ∧ Rd_entry_d i k T
-
-def ja_seen_m {d} (T g i : Term d) : Formula 1 d := set[d] ⟪
-  ∃ n s k P, ⌜rd_entry0_m⌝ₚ(n, s, ⌜g⌝ₛ) ∧ ⌜kpair_m⌝ₚ(s, k, P) ∧ ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, k, ⌜T⌝ₛ)⟫
-derive_free_closed ja_seen_m
-
-theorem ja_seen_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T g i : Term d) :
-    Formula.satisfies ρ (ja_seen_m T g i) ↔ Ja_seen_d (T.eval ρ) (g.eval ρ) (i.eval ρ) := by
-  simp only [ja_seen_m, Ja_seen_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, kpair_sat_l M hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ja_seen_d / ja_seen_m (T g i) in M :=
+  ⟪∃ n s k P, esp_entry(n, s, g) ∧ jf_pair(s, k, P) ∧ esp_entry(i, k, T)⟫
 
 structure Ja_path_d (ω T g B : M.Domain) : Prop where
   branch : It_branch_d ω T B
@@ -142,32 +133,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ja_observe_d (g i a y : M.Domain) : Prop := ∃ n s k P p,
-  Rd_entry_d n s g ∧ KPair_d M s k P ∧ Rd_entry_d i p P ∧ Rd_entry_d a y p
+set_predicate Ja_observe_d / ja_observe_m (g i a y) in M :=
+  ⟪∃ n s k P p, esp_entry(n, s, g) ∧ jf_pair(s, k, P) ∧
+    esp_entry(i, p, P) ∧ esp_entry(a, y, p)⟫
 
-def ja_observe_m {d} (g i a y : Term d) : Formula 1 d := set[d] ⟪
-  ∃ n s k P p, ⌜rd_entry0_m⌝ₚ(n, s, ⌜g⌝ₛ) ∧ ⌜kpair_m⌝ₚ(s, k, P) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, p, P) ∧ ⌜rd_entry0_m⌝ₚ(⌜a⌝ₛ, ⌜y⌝ₛ, p)⟫
-derive_free_closed ja_observe_m
-
-theorem ja_observe_sat_l (hE : Extensional M) {d} (ρ : Env M d) (g i a y : Term d) :
-    Formula.satisfies ρ (ja_observe_m g i a y) ↔ Ja_observe_d (g.eval ρ) (i.eval ρ) (a.eval ρ) (y.eval ρ) := by
-  simp only [ja_observe_m, Ja_observe_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, kpair_sat_l M hE, Definitional.Term.eval_weaken]; rfl
-
-def Ja_leg_d (E g i f : M.Domain) : Prop := (∀ p, M.mem p f → ∃ x y, KPair_d M p x y) ∧
-  ∀ x y, Rd_entry_d x y f ↔ ∃ e n, Rd_entry_d i e E ∧ Rd_entry_d n x e ∧ Ja_observe_d g i n y
-
-def ja_leg_m {d} (E g i f : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isRelation kpair_convention_l⌝ₚ(⌜f⌝ₛ) ∧ (∀ x y, ⌜rd_entry0_m⌝ₚ(x, y, ⌜f⌝ₛ) ↔
-    ∃ e n, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, e, ⌜E⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(n, x, e) ∧ ⌜ja_observe_m⌝ₚ(⌜g⌝ₛ, ⌜i⌝ₛ, n, y))⟫
-derive_free_closed ja_leg_m
-
-theorem ja_leg_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (E g i f : Term d) :
-    Formula.satisfies ρ (ja_leg_m E g i f) ↔ Ja_leg_d (E.eval ρ) (g.eval ρ) (i.eval ρ) (f.eval ρ) := by
-  simp only [ja_leg_m, Ja_leg_d, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff (kp_pair_l hKP),
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_exists_iff,
-    rd_entry0_sat_l hKP.1, ja_observe_sat_l hKP.1, Definitional.Term.eval_weaken]; rfl
+set_predicate Ja_leg_d / ja_leg_m (E g i f) in M :=
+  ⟪(∀ p ∈ f, ∃ x y, kpair_sat_l(p, x, y)) ∧
+    (∀ x y, rd_entry_sat_l(x, y, f) ↔ ∃ e n, rd_entry_sat_l(i, e, E) ∧
+      rd_entry_sat_l(n, x, e) ∧ Ja_observe_d(g, i, n, y))⟫
 
 theorem Ja_leg_d.unique_l (hKP : M.Models KP) {E g i f j : M.Domain}
     (hf : Ja_leg_d E g i f) (hj : Ja_leg_d E g i j) : f = j := by
@@ -308,7 +281,7 @@ theorem ja_decode_l {ω T Q G E Y W z π A R g B d : M.Domain}
     ∃ P, It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d Y W P ∧ ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ Ja_leg_d E g i f := by
   let φ : BinarySchema 2 := { body := ja_leg_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => g), fun _ => g⟩
-  have sat i f : φ.denote ρ i f ↔ Ja_leg_d E g i f := ja_leg_sat_l (ZF.modelsKP hZF) ..
+  have sat i f : φ.denote ρ i f ↔ Ja_leg_d E g i f := ja_leg_sat_l hZF.1 ..
   have total i (hi : M.mem i B) : ∃ f, φ.denote ρ i f := by
     obtain ⟨c, X, V, hc, mx⟩ := h.model_l hZF (path.branch.subset i hi)
     obtain ⟨e, he⟩ := (en.domain i).mp (path.branch.subset i hi)

@@ -288,19 +288,15 @@ structure Fs_read_d (ω V : M.Domain) : Prop where
   spaces : ∀ A n, M.mem A V → M.mem n ω → ∃ D, M.mem D V ∧ Ep_space_d A n D
 
 /-- 有限读写闭包的原全称公式；所有有限函数均在当前结构中量化。 -/
-def fs_read_m {d} (ω V : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isTransitive⌝ₚ(⌜V⌝ₛ) ∧ ⌜ω⌝ₛ ∈ ⌜V⌝ₛ ∧
-  (∀ a ∈ ⌜V⌝ₛ, ∀ b ∈ ⌜V⌝ₛ, ∃ p ∈ ⌜V⌝ₛ, ⌜pair0_m⌝ₚ(p, a, b)) ∧
-  (∀ n ∈ ⌜ω⌝ₛ, ∀ A f, A ⊆ ⌜V⌝ₛ → ⌜fn0_m⌝ₚ(n, A, f) → f ∈ ⌜V⌝ₛ) ∧
-  (∀ A ∈ ⌜V⌝ₛ, ∀ n ∈ ⌜ω⌝ₛ, ∃ D ∈ ⌜V⌝ₛ, ∀ f, f ∈ D ↔ ⌜fn0_m⌝ₚ(n, A, f))⟫
-derive_free_closed fs_read_m
+set_predicate Fs_read_native_d / fs_read_m (ω V) in M satisfies fs_read_read_l :=
+  ⟪sb_transitive(V) ∧ ω ∈ V ∧
+    (∀ a ∈ V, ∀ b ∈ V, ∃ p ∈ V, pair0_sat_l(p, a, b)) ∧
+    (∀ n ∈ ω, ∀ A f, A ⊆ V → Fn0_d(n, A, f) → f ∈ V) ∧
+    (∀ A ∈ V, ∀ n ∈ ω, ∃ D ∈ V, ∀ f, f ∈ D ↔ Fn0_d(n, A, f))⟫
 
 theorem fs_read_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω V : Term d) :
     Formula.satisfies ρ (fs_read_m ω V) ↔ Fs_read_d (ω.eval ρ) (V.eval ρ) := by
-  simp only [fs_read_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_iff_iff, pair0_sat_l hE, fn0_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [fs_read_read_l, Fs_read_native_d]
   exact ⟨fun ⟨t, w, p, f, s⟩ => ⟨t, w, (fun a b ha hb => p a ha b hb),
       (fun n A g hn => f n hn A g), (fun A n hA hn => s A hA n hn)⟩,
     fun h => ⟨h.transitive, h.omega_mem, (fun a ha b hb => h.pair a b ha hb),
@@ -379,12 +375,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def fs_read0_m {d} (ω : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOmega⌝ₚ(⌜ω⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜ω⌝ₛ) ∧
-  (∀ a b, ∃ p, ⌜pair0_m⌝ₚ(p, a, b)) ∧
-  (∀ a, ∃ p, ⌜Formula.isUnion⌝ₚ(p, a)) ∧
-  (∀ A, ∀ n ∈ ⌜ω⌝ₛ, ∃ D, ∀ f, f ∈ D ↔ ⌜fn0_m⌝ₚ(n, A, f))⟫
-derive_free_closed fs_read0_m
+set_predicate Fs_read0_native_d / fs_read0_m (ω) in M satisfies fs_read0_read_l :=
+  ⟪esp_omega(ω) ∧ Formula.satisfies_isLimitOrdinal_iff(ω) ∧
+    (∀ a b, ∃ p, pair0_sat_l(p, a, b)) ∧
+    (∀ a, ∃ p, Formula.satisfies_isUnion_iff(p, a)) ∧
+    (∀ A, ∀ n ∈ ω, ∃ D, ∀ f, f ∈ D ↔ Fn0_d(n, A, f))⟫
 
 theorem fs_read0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω : Term d) :
     Formula.satisfies ρ (fs_read0_m ω) ↔
@@ -392,11 +387,7 @@ theorem fs_read0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω : Term d) :
       (∀ a b, ∃ p, Pair_d M p a b) ∧
       (∀ a, ∃ p, M.IsUnionOf p a) ∧
       ∀ A n, M.mem n (ω.eval ρ) → ∃ D, Ep_space_d A n D := by
-  simp only [fs_read0_m, Formula.satisfies_conj_iff, Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isLimitOrdinal_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_forallMem_iff, pair0_sat_l hE,
-    Formula.satisfies_isUnion_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    fn0_sat_l hE, Definitional.Term.eval_weaken, Ep_space_d]; rfl
+  simp (disch := assumption) only [fs_read0_read_l, Fs_read0_native_d, Ep_space_d]
 
 /-- 两个有限闭包方向都涉及全部背景内部自然数，而非外部逐个标准长度。 -/
 theorem fs_read0_relative_l (hKP : M.Models KP) {Ω Γ : M.Domain} (hΩ : M.IsOmega Ω) (trans : M.TransitiveSet Γ)
@@ -648,7 +639,7 @@ theorem sc_sequences_models_l (hZF : M.Models ZF) {w : M.Domain} (hw : M.IsOmega
 theorem sc_collapse_models_l (hZF : M.Models ZF) (ρ : Env M 0) : Formula.satisfies ρ sc_collapse_m := by
   simp only [sc_collapse_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_exists_iff, wf_rel_sat_l hZF.1, wc_ext_sat_l hZF.1, wc_iso_sat_l hZF.1]
-  exact fun _ _ _ wf ext => wc_iso_exists_l hZF wf ext
+  exact fun _ _ _ wf ext => wc_iso_exists_l (ZF.modelsKP hZF) (ZF.separates_l hZF) wf ext
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -806,31 +797,14 @@ universe u
 variable {M : Structure.{u}}
 variable (I : kpair_convention_l.Interpretation M)
 
-def Er_measure_d (ω κ L N T F k a U : M.Domain) : Prop :=
-  ∃ n m b u D t, M.mem n ω ∧ Fn0_d n L a ∧ Rd_entry_d n m k ∧
-    Rf_fun_d I N T m b ∧ Rc_graph_d I N T k b a ∧ Rf_val_d I N T b u F ∧
-    Ep_space_d κ n D ∧ M.IsRestrictionOf I t k D ∧
-    ∀ A, M.mem A U ↔ ∃ B, M.mem B N ∧ Rd_entry_d B u T ∧ Rt_trace_d I D t T B A
-
-def er_measure_m {d} (ω κ L N T F k a U : Term d) : Formula 1 d := set[d] ⟪
-  ∃ n m b u D t, n ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(n, ⌜L⌝ₛ, ⌜a⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(n, m, ⌜k⌝ₛ) ∧
-    ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, m, b) ∧
-    ⌜rc_graph_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, ⌜k⌝ₛ, b, ⌜a⌝ₛ) ∧
-    ⌜rf_val_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, b, u, ⌜F⌝ₛ) ∧
-    ⌜ep_space_m⌝ₚ(⌜κ⌝ₛ, n, D) ∧ ⌜Formula.isRestriction kpair_convention_l⌝ₚ(t, ⌜k⌝ₛ, D) ∧
-    (∀ A, A ∈ ⌜U⌝ₛ ↔ (∃ B ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(B, u, ⌜T⌝ₛ) ∧
-      ⌜rt_trace_m (𝒞 := kpair_convention_l)⌝ₚ(D, t, ⌜T⌝ₛ, B, A)))⟫
-derive_free_closed er_measure_m
-
-theorem er_measure_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L N T F k a U : Term d) :
-    Formula.satisfies ρ (er_measure_m ω κ L N T F k a U) ↔
-      Er_measure_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ)
-        (F.eval ρ) (k.eval ρ) (a.eval ρ) (U.eval ρ) := by
-  simp only [er_measure_m, Er_measure_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, fn0_sat_l hE, rd_entry0_sat_l hE,
-    rf_fun_sat_l I, rf_val_sat_l I, rc_graph_sat_l I hE, ep_space_sat_l hE,
-    Formula.satisfies_isRestriction_iff I, rt_trace_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Er_measure_d / er_measure_m (ω κ L N T F k a U) in M using I :=
+  ⟪∃ n m b u D t, n ∈ ω ∧ Fn0_d(n, L, a) ∧ esp_entry(n, m, k) ∧
+    spw_fun(N, T, m, b) ∧
+    Rc_graph_d(N, T, k, b, a) ∧
+    spw_value(N, T, b, u, F) ∧
+    Ep_space_d(κ, n, D) ∧ Formula.satisfies_isRestriction_iff(t, k, D) ∧
+    (∀ A, A ∈ U ↔ (∃ B ∈ N, esp_entry(B, u, T) ∧
+    Rt_trace_d(D, t, T, B, A)))⟫
 
 variable (hZF : M.Models ZF)
 local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)

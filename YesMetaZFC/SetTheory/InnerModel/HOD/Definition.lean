@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Complexity
 import YesMetaZFC.SetTheory.TransitiveClosure
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # HOD 的内部成员谓词
 
@@ -11,16 +12,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Hod_d (x : M.Domain) : Prop := ∃ T, M.TransitiveSet T ∧ M.mem x T ∧ ∀ y, M.mem y T → Od_d y
-
-def hod_m {d} (x : Term d) : Formula 1 d := .existsE (.conj (Formula.isTransitive .newest)
-  (.conj (.mem x.weaken .newest) (Formula.forallMem .newest (od_m .newest))))
-derive_free_closed hod_m
-
-theorem hod_sat_l {d} (ρ : Env M d) (x : Term d) : Formula.satisfies ρ (hod_m x) ↔ Hod_d (x.eval ρ) := by
-  simp only [hod_m, Hod_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isTransitive_iff, Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff,
-    od_sat_l, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate Hod_d / hod_m (x) in M :=
+  ⟪∃ T, Formula.satisfies_isTransitive_iff(T) ∧ x ∈ T ∧ (∀ y ∈ T, od_sat_l(y))⟫
 
 theorem hod_od_l {x : M.Domain} (h : Hod_d x) : Od_d x := h.elim fun _ h => h.2.2 x h.2.1
 
@@ -48,18 +41,12 @@ theorem hod_ordinal_l (hZF : M.Models ZF) {x : M.Domain} (hx : M.IsOrdinal x) : 
   obtain ⟨s, hs, hxs⟩ := KP.ordinal_successor_l (ZF.modelsKP hZF) hx
   exact ⟨s, hs.transitive, hxs.predecessor_mem, fun y hy => od_ordinal_l hZF (hs.mem hy)⟩
 
-def hod_sigma_m {d} (x : Term d) : Formula 1 d := .existsE (.conj (Formula.isTransitive .newest)
-  (.conj (.mem x.weaken .newest) (Formula.forallMem .newest (od_sigma_m .newest))))
-derive_free_closed hod_sigma_m
+variable (hZF : M.Models ZF) in
+set_predicate existing Hod_d / hod_sigma_m (x) in M using hZF :=
+  ⟪∃ T, Formula.satisfies_isTransitive_iff(T) ∧ x ∈ T ∧ (∀ y ∈ T, od_sigma_sat_l(y))⟫
 
 theorem hod_sigma_complexity_l {d} (x : Term d) : (hod_sigma_m x).IsSigma2 :=
   .existsE (.conj (.lift (.lift (.base (Formula.isTransitive_delta0 _))))
     (.conj (.lift (.lift (.base (.mem _ _)))) (.forallMem _ (od_sigma_complexity_l _))))
-
-theorem hod_sigma_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (x : Term d) :
-    Formula.satisfies ρ (hod_sigma_m x) ↔ Hod_d (x.eval ρ) := by
-  simp only [hod_sigma_m, Hod_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isTransitive_iff, Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff,
-    od_sigma_sat_l hZF, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 end YesMetaZFC.SetTheory.InnerModel

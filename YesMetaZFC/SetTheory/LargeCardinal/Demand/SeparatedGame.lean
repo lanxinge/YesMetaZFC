@@ -175,33 +175,30 @@ structure Td_rules_d (hZF : M.Models ZF) (p : Tg_params_d M.Domain) (X F L J : M
   checks : ∀ h, M.mem h L ↔ M.mem h F ∧ Td_check_d hZF p X h
   owner : Tg_owner_d hZF p.ω p.c p.a p.b J
 
+section
+variable (hZF : M.Models ZF)
+
+set_predicate Td_rules_fields_d / td_rules_fields_m (p:12 X F L J) in M
+    using hZF, hZF.1, (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪esp_omega(p[0]) ∧ (∀ x ∈ p[1] , ⊥) ∧ ee_test_succ(p[2] , p[1]) ∧ ee_test_succ(p[3] , p[2]) ∧ ee_test_succ(p[4] , p[3]) ∧
+    (∀ h, h ∈ L ↔ h ∈ F ∧ Td_check_fields_d(p, X, h)) ∧
+    ∀ i, i ∈ J ↔ i ∈ p[0] ∧ ∃ n r, n ∈ p[0] ∧ Formula.satisfies_isOrdinalDivision_iff(i, p[4] , n, r) ∧
+      (esp_eq(r, p[2]) ∨ esp_eq(r, p[3]) ∧ gm_even_sat_l(p[0] , n))⟫
+
+end
+
 def td_rules_m {d} (p : Tg_params_d (Term d)) (X F L J : Term d) : Formula 1 d :=
-  set[d] ⟪⌜Formula.isOmega⌝ₚ(⌜p.ω⌝ₛ) ∧ ⌜Formula.isEmpty⌝ₚ(⌜p.e⌝ₛ) ∧
-    ⌜Formula.isSuccessor⌝ₚ(⌜p.a⌝ₛ,⌜p.e⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜p.b⌝ₛ,⌜p.a⌝ₛ) ∧
-    ⌜Formula.isSuccessor⌝ₚ(⌜p.c⌝ₛ,⌜p.b⌝ₛ) ∧
-    (∀ h, h ∈ ⌜L⌝ₛ ↔ h ∈ ⌜F⌝ₛ ∧ ⌜fun h => td_check_m (p.map_l Term.weaken) X.weaken h⌝ₚ(h)) ∧
-    (∀ i, i ∈ ⌜J⌝ₛ ↔ i ∈ ⌜p.ω⌝ₛ ∧ (∃ n r, n ∈ ⌜p.ω⌝ₛ ∧
-      ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(i,⌜p.c⌝ₛ,n,r) ∧
-      (r = ⌜p.a⌝ₛ ∨ r = ⌜p.b⌝ₛ ∧ ⌜gm_even_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p.ω⌝ₛ,n))))⟫
+  td_rules_fields_m p.values_l X F L J
 
 @[simp] theorem td_rules_closed_l {d} (p : Tg_params_d (Term d)) (X F L J : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hF : F.freeSupport = [])
     (hL : L.freeSupport = []) (hJ : J.freeSupport = []) : (td_rules_m p X F L J).FreeClosed := by
-  have hc := td_check_closed_l (p.map_l Term.weaken) X.weaken .newest (p.weaken_closed_l hp)
-    (by simpa using hX) rfl
-  rcases hp with ⟨hw,he,ha,hb,hc',_⟩
-  simp -implicitDefEqProofs [td_rules_m,Definitional.Formula.FreeClosed,hw,he,ha,hb,hc',hF,hL,hJ,hc]
+  simp -implicitDefEqProofs [td_rules_m, p.values_closed_l hp, hX, hF, hL, hJ]
 
 theorem td_rules_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L J : Term d) :
     Formula.satisfies ρ (td_rules_m p X F L J) ↔ Td_rules_d hZF (p.map_l (fun t => t.eval ρ))
       (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [td_rules_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isEmpty_iff,Formula.satisfies_isSuccessor_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,td_check_sat_l hZF,Formula.satisfies_exists_iff,
-    Formula.satisfies_isOrdinalDivision_iff I hZF.1,Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,gm_even_sat_l I hZF.1,
-    Tg_params_d.map_l,Definitional.Term.eval_weaken]
+  rw [td_rules_m, td_rules_fields_sat_l hZF]
   exact ⟨fun ⟨a,b,c,d,e,f,g⟩ => ⟨a,b,c,d,e,f,g⟩,
     fun h => ⟨h.omega,h.empty,h.one,h.two,h.three,h.checks,h.owner⟩⟩
 
@@ -277,36 +274,33 @@ variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
+set_predicate Td_answer_control_fields_d / td_answer_control_fields_m (p:12 X R) in M using hZF, hZF.1, (ZF.modelsKP hZF), I :=
+  ⟪∀ i ∈ p[0] , ∀ n ∈ p[0] , ∀ h ∈ R, ∀ v,
+    Fn0_d(i,X,h) → Formula.satisfies_isOrdinalDivision_iff(i,p[4] ,n,p[2]) →
+    td_answer_fields_sat_l(p,n,h,v) → ∃ t j,
+    fseq_end_sat_l(p[0] ,t,h,v) ∧ j ∈ p[0] ∧ Formula.satisfies_isSuccessor_iff(j,i) ∧
+    Fn0_d(j,X,t) ∧ t ∈ R ∧ Formula.satisfies_isOrdinalDivision_iff(j,p[4] ,n,p[3]) ∧
+    Tg_event_d(p[4] ,n,p[2] ,t,v)⟫
+
+
 def td_answer_control_m {d} (p : Tg_params_d (Term d)) (X R : Term d) : Formula 1 d :=
-  let q := p.map_l (fun t => t.weaken.weaken.weaken.weaken)
-  set[d] ⟪∀ i ∈ ⌜p.ω⌝ₛ, ∀ n ∈ ⌜p.ω⌝ₛ, ∀ h ∈ ⌜R⌝ₛ, ∀ v,
-    ⌜fn0_m⌝ₚ(i, ⌜X⌝ₛ, h) → ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(i, ⌜p.c⌝ₛ, n, ⌜p.a⌝ₛ) →
-    ⌜fun n h v => td_answer_m q n h v⌝ₚ(n, h, v) → ∃ t j,
-      ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p.ω⌝ₛ, t, h, v) ∧ j ∈ ⌜p.ω⌝ₛ ∧
-      ⌜Formula.isSuccessor⌝ₚ(j, i) ∧ ⌜fn0_m⌝ₚ(j, ⌜X⌝ₛ, t) ∧ t ∈ ⌜R⌝ₛ ∧
-      ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(j, ⌜p.c⌝ₛ, n, ⌜p.b⌝ₛ) ∧
-      ⌜tg_event_m⌝ₚ(⌜p.c⌝ₛ, n, ⌜p.a⌝ₛ, t, v)⟫
+  td_answer_control_fields_m p.values_l X R
 
 @[simp] theorem td_answer_control_closed_l {d} (p : Tg_params_d (Term d)) (X R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
     (td_answer_control_m p X R).FreeClosed := by
-  have hp' : (p.map_l (fun t => t.weaken.weaken.weaken.weaken)).closed_l := by
-    simpa only [Tg_params_d.closed_l, Tg_params_d.map_l, Definitional.Term.freeSupport_weaken] using hp
-  have closed := td_answer_closed_l _ (.bound 2) (.bound 1) (.bound 0) hp' rfl rfl rfl
-  rcases hp with ⟨hw, _, ha, hb, hc, _⟩
-  simp -implicitDefEqProofs [td_answer_control_m, Definitional.Formula.FreeClosed, hw, ha, hb, hc, hX, hR]
-  exact closed
+  exact td_answer_control_fields_m_freeClosed _ _ _ (p.values_closed_l hp) hX hR
 
 theorem td_answer_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (setup : Td_setup_d hZFC (p.map_l (fun t => t.eval ρ)) (X.eval ρ))
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d I false (p.ω.eval ρ) (p.e.eval ρ) (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ)
       (J.eval ρ) (σ.eval ρ) (R.eval ρ)) : Formula.satisfies ρ (td_answer_control_m p X R) := by
-  simp only [td_answer_control_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
+  simp only [td_answer_control_m, td_answer_control_fields_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, fn0_sat_l hZF.1, Formula.satisfies_isOrdinalDivision_iff I hZF.1,
-    td_answer_sat_l hZF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    td_answer_fields_sat_l hZF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     fseq_end_sat_l I hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff,
-    tg_event_sat_l I hZF.1, Tg_params_d.map_l, Definitional.Term.eval_weaken]
+    tg_event_sat_l I hZF.1, Definitional.Term.eval_weaken]
   intro i hi n hn h hh v fn div answer
   exact rules.answer_l hZF control hi hn hh fn div answer (setup.answer_member_l hZFC answer)
 
@@ -354,37 +348,35 @@ theorem Td_rules_d.aux_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L G
     tg_division_next_l hZF oc div rules.one succ (oc.transitive p.b rules.three.predecessor_mem p.a rules.two.predecessor_mem),
     aux, i, div, ei ▸ d.last_value⟩
 
+variable (hZF : M.Models ZF) in
+set_predicate Td_aux_control_fields_d / td_aux_control_fields_m (p:12 X σ R) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪∀ i ∈ p[0] , ∀ n ∈ p[0] , ∀ h ∈ R,
+    Fn0_d(i,X,h) → Formula.satisfies_isOrdinalDivision_iff(i,p[4] ,n,p[1]) →
+    ∃ a t j, a ∈ X ∧ esp_entry(h,a,σ) ∧ fseq_end_sat_l(p[0] ,t,h,a) ∧ j ∈ p[0] ∧
+    Formula.satisfies_isSuccessor_iff(j,i) ∧ Fn0_d(j,X,t) ∧ t ∈ R ∧
+    Formula.satisfies_isOrdinalDivision_iff(j,p[4] ,n,p[2]) ∧
+    td_aux_fields_sat_l(p,n,h,a) ∧ Tg_event_d(p[4] ,n,p[1] ,t,a)⟫
+
+
 def td_aux_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
-  let q := p.map_l (fun t => t.weaken.weaken.weaken.weaken.weaken.weaken)
-  set[d] ⟪∀ i ∈ ⌜p.ω⌝ₛ, ∀ n ∈ ⌜p.ω⌝ₛ, ∀ h ∈ ⌜R⌝ₛ,
-    ⌜fn0_m⌝ₚ(i, ⌜X⌝ₛ, h) → ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(i, ⌜p.c⌝ₛ, n, ⌜p.e⌝ₛ) →
-    ∃ a t j, a ∈ ⌜X⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(h, a, ⌜σ⌝ₛ) ∧
-      ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p.ω⌝ₛ, t, h, a) ∧ j ∈ ⌜p.ω⌝ₛ ∧
-      ⌜Formula.isSuccessor⌝ₚ(j, i) ∧ ⌜fn0_m⌝ₚ(j, ⌜X⌝ₛ, t) ∧ t ∈ ⌜R⌝ₛ ∧
-      ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(j, ⌜p.c⌝ₛ, n, ⌜p.a⌝ₛ) ∧
-      ⌜fun n h a => td_aux_m q n h a⌝ₚ(n, h, a) ∧ ⌜tg_event_m⌝ₚ(⌜p.c⌝ₛ, n, ⌜p.e⌝ₛ, t, a)⟫
+  td_aux_control_fields_m p.values_l X σ R
 
 @[simp] theorem td_aux_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (td_aux_control_m p X σ R).FreeClosed := by
-  have hp' : (p.map_l (fun t => t.weaken.weaken.weaken.weaken.weaken.weaken)).closed_l := by
-    simpa only [Tg_params_d.closed_l, Tg_params_d.map_l, Definitional.Term.freeSupport_weaken] using hp
-  have hc := td_aux_closed_l _ (.bound 4) (.bound 3) (.bound 2) hp' rfl rfl rfl
-  rcases hp with ⟨hw, he, h₁, _, h₃, _⟩
-  simp -implicitDefEqProofs [td_aux_control_m, Definitional.Formula.FreeClosed, hw, he, h₁, h₃, hX, hσ, hR]
-  exact hc
+  exact td_aux_control_fields_m_freeClosed _ _ _ _ (p.values_closed_l hp) hX hσ hR
 
 theorem td_aux_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false (p.ω.eval ρ) (p.e.eval ρ)
       (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (σ.eval ρ) (R.eval ρ)) :
     Formula.satisfies ρ (td_aux_control_m p X σ R) := by
-  simp only [td_aux_control_m, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+  simp only [td_aux_control_m, td_aux_control_fields_m, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
     fn0_sat_l hZF.1, Formula.satisfies_isOrdinalDivision_iff (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     rd_entry0_sat_l hZF.1, fseq_end_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
-    Formula.satisfies_isSuccessor_iff, td_aux_sat_l hZF, tg_event_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
-    Tg_params_d.map_l, Definitional.Term.eval_weaken]
+    Formula.satisfies_isSuccessor_iff, td_aux_fields_sat_l hZF, tg_event_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
+    Definitional.Term.eval_weaken]
   intro i hi n hn h hh fn div
   exact rules.aux_l hZF control hi hn hh fn div
 
@@ -426,40 +418,37 @@ theorem Td_rules_d.start_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L
   obtain ⟨ℓ,k,κ,u,d,q,N,m,x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
     data,_,_,_,_,_,_,_,_,_,_,_,_,branch⟩ := aux
   rcases branch with ⟨eq,_⟩ | ⟨_,old⟩
-  · exact ⟨ℓ,κ,u,eq ▸ data⟩
+  · exact ⟨ℓ,κ,u,Eq.mp (congrArg (fun k => Td_move_d a ℓ k κ u) eq) data⟩
   · exact (rules.empty ℓ old.1).elim
 
+variable (hZF : M.Models ZF) in
+set_predicate Td_start_control_fields_d / td_start_control_fields_m (p:12 X σ R) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪∃ a h j, a ∈ X ∧ esp_entry(p[1] ,a,σ) ∧ fseq_end_sat_l(p[0] ,h,p[1] ,a) ∧ j ∈ p[0] ∧
+    Formula.satisfies_isSuccessor_iff(j,p[1]) ∧ Fn0_d(j,X,h) ∧ h ∈ R ∧
+    Formula.satisfies_isOrdinalDivision_iff(j,p[4] ,p[1] ,p[2]) ∧
+    td_aux_fields_sat_l(p,p[1] ,p[1] ,a) ∧ Tg_event_d(p[4] ,p[1] ,p[1] ,h,a) ∧
+    (∃ ℓ κ u, td_move_sat_l(a,ℓ,p[1] ,κ,u))⟫
+
+
 def td_start_control_m {d} (p : Tg_params_d (Term d)) (X σ R : Term d) : Formula 1 d :=
-  let q := p.map_l (fun t => t.weaken.weaken.weaken)
-  set[d] ⟪∃ a h j, a ∈ ⌜X⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(⌜p.e⌝ₛ,a,⌜σ⌝ₛ) ∧
-    ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p.ω⌝ₛ,h,⌜p.e⌝ₛ,a) ∧ j ∈ ⌜p.ω⌝ₛ ∧
-    ⌜Formula.isSuccessor⌝ₚ(j,⌜p.e⌝ₛ) ∧ ⌜fn0_m⌝ₚ(j,⌜X⌝ₛ,h) ∧ h ∈ ⌜R⌝ₛ ∧
-    ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(j,⌜p.c⌝ₛ,⌜p.e⌝ₛ,⌜p.a⌝ₛ) ∧
-    ⌜fun e a => td_aux_m q e e a⌝ₚ(⌜p.e⌝ₛ,a) ∧
-    ⌜tg_event_m⌝ₚ(⌜p.c⌝ₛ,⌜p.e⌝ₛ,⌜p.e⌝ₛ,h,a) ∧
-    (∃ ℓ κ u, ⌜td_move_m⌝ₚ(a,ℓ,⌜p.e⌝ₛ,κ,u))⟫
+  td_start_control_fields_m p.values_l X σ R
 
 @[simp] theorem td_start_control_closed_l {d} (p : Tg_params_d (Term d)) (X σ R : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) (hσ : σ.freeSupport = []) (hR : R.freeSupport = []) :
     (td_start_control_m p X σ R).FreeClosed := by
-  have hp' : (p.map_l (fun t => t.weaken.weaken.weaken)).closed_l := by
-    simpa only [Tg_params_d.closed_l,Tg_params_d.map_l,Definitional.Term.freeSupport_weaken] using hp
-  have he : p.e.weaken.weaken.weaken.freeSupport = [] := by simpa using hp.2.1
-  rcases hp with ⟨hw,h₀,h₁,_,h₃,_⟩
-  simp -implicitDefEqProofs [td_start_control_m,Definitional.Formula.FreeClosed,hw,h₀,h₁,h₃,hX,hσ,hR]
-  exact td_aux_closed_l _ _ _ _ hp' he he rfl
+  exact td_start_control_fields_m_freeClosed _ _ _ _ (p.values_closed_l hp) hX hσ hR
 
 theorem td_start_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
     (rules : Td_rules_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (F.eval ρ) (L.eval ρ) (J.eval ρ))
     (control : Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) false (p.ω.eval ρ) (p.e.eval ρ)
       (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (σ.eval ρ) (R.eval ρ)) :
     Formula.satisfies ρ (td_start_control_m p X σ R) := by
-  simp only [td_start_control_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+  simp only [td_start_control_m, td_start_control_fields_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
     rd_entry0_sat_l hZF.1,fseq_end_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
-    Formula.satisfies_isSuccessor_iff,fn0_sat_l hZF.1,td_aux_sat_l hZF,
+    Formula.satisfies_isSuccessor_iff,fn0_sat_l hZF.1,td_aux_fields_sat_l hZF,
     Formula.satisfies_isOrdinalDivision_iff (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
     tg_event_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,td_move_sat_l hZF.1,
-    Tg_params_d.map_l,Definitional.Term.eval_weaken]
+    Definitional.Term.eval_weaken]
   exact rules.start_l hZF control
 
 end YesMetaZFC.SetTheory.LargeCardinal

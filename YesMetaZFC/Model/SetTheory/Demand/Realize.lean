@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
 import YesMetaZFC.Model.SetTheory.Demand.Reply
 import YesMetaZFC.SetTheory.CumulativeClosure
 import YesMetaZFC.Model.SetTheory.Demand.NodeScope
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 指定待回应标签的实际后继秩界
 
@@ -80,32 +81,12 @@ open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}}
 
-private def Td_tuple_d (I : kpair_convention_l.Interpretation M)
-    (ω e X S a b k : M.Domain) : Prop :=
-  ∃ d q r a' b', M.IsOrdinalAddition I d k k ∧ M.SuccessorOf q d ∧ M.mem q ω ∧
-    Fn0_d q X r ∧ Rd_entry_d e S r ∧ M.IsRestrictionOf I a' a k ∧
-      M.IsRestrictionOf I b' b k ∧ Td_groups_d I ω e q r a' b'
+variable (I : kpair_convention_l.Interpretation M) in
+private set_predicate Td_tuple_d / td_tuple_m (ω e X S a b k) in M using I :=
+  ⟪∃ d q r a' b', Formula.satisfies_isOrdinalAddition_iff(d, k, k) ∧ Formula.satisfies_isSuccessor_iff(q, d) ∧
+    q ∈ ω ∧ fn0_sat_l(q, X, r) ∧ rd_entry0_sat_l(e, S, r) ∧ Formula.satisfies_isRestriction_iff(a', a, k) ∧
+    Formula.satisfies_isRestriction_iff(b', b, k) ∧ td_groups_sat_l(ω, e, q, r, a', b')⟫
 
-private def td_tuple_m {d} (ω e X S a b k : Term d) : Formula 1 d := set[d] ⟪
-  ∃ d q r a' b', ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(d,⌜k⌝ₛ,⌜k⌝ₛ) ∧
-    ⌜Formula.isSuccessor⌝ₚ(q,d) ∧ q ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(q,⌜X⌝ₛ,r) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ,⌜S⌝ₛ,r) ∧
-    ⌜Formula.isRestriction kpair_convention_l⌝ₚ(a',⌜a⌝ₛ,⌜k⌝ₛ) ∧
-    ⌜Formula.isRestriction kpair_convention_l⌝ₚ(b',⌜b⌝ₛ,⌜k⌝ₛ) ∧
-    ⌜td_groups_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,q,r,a',b')⟫
-
-derive_free_closed td_tuple_m
-
-private theorem td_tuple_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω e X S a b k : Term d) :
-    Formula.satisfies ρ (td_tuple_m ω e X S a b k) ↔
-      Td_tuple_d I (ω.eval ρ) (e.eval ρ) (X.eval ρ) (S.eval ρ)
-        (a.eval ρ) (b.eval ρ) (k.eval ρ) := by
-  simp only [td_tuple_m,Td_tuple_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_isOrdinalAddition_iff I hE,Formula.satisfies_isSuccessor_iff,
-    Formula.satisfies_mem_iff,fn0_sat_l hE,rd_entry0_sat_l hE,
-    Formula.satisfies_isRestriction_iff I,td_groups_sat_l I hE,Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

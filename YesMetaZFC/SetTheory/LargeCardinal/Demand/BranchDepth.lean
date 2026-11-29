@@ -15,29 +15,23 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def td_parent_old_m {d} (Ω : Term d) (v : Fin 19 → Term d) (k j : Term d)
-    (s : Fin 73 → Term d) (w : Fin 75 → Term d) : Formula 1 d :=
-  .conj (.mem (w 73) (v 12)) (.conj (rd_entry0_m (w 73) (w 74) (v 11))
-    (.conj (rt_tuple_m (fun i : Fin 73 => w (i.castAdd 2)) (w 74)) (.conj (set[d] ⟪
-      ⌜w 62⌝ₛ = ⌜k⌝ₛ ∧ ⌜KP.succ0_m⌝ₚ(⌜s 70⌝ₛ,⌜w 70⌝ₛ) ∧
-      (∀ p y, ⌜rd_entry0_m⌝ₚ(p,y,⌜s 71⌝ₛ) ↔
-        ⌜td_depth_next_m⌝ₚ(⌜Ω⌝ₛ,⌜w 70⌝ₛ,⌜w 71⌝ₛ,⌜w 72⌝ₛ,⌜j⌝ₛ,p,y))⟫)
-      (td_aux_growth_m (s 64) (s 65) j (fun i => w (i.castAdd 13)) (fun i => s (i.castAdd 11))))))
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-def td_parent_m {d} (Ω : Term d) (v : Fin 19 → Term d) (k G : Term d) (s : Fin 73 → Term d) : Formula 1 d :=
-  let e : Term d → Term (75+(d+1)) := fun t => t.weaken.rename (Fin.natAdd 75)
-  .existsE (.conj (it_map_m G.weaken k.weaken (v 6).weaken .newest)
-    (.disj (.conj (Formula.extensionalEq k.weaken (v 5).weaken) (Formula.isEmpty (s 70).weaken))
-      (rb_exists_m (td_parent_old_m (e Ω) (fun i => e (v i)) (e k)
-        ((Term.newest : Term (d+1)).rename (Fin.natAdd 75)) (fun i => e (s i))
-        (fun i => .bound (i.castAdd (d+1)))))))
+set_predicate Td_parent_native_d / td_parent_m (Ω v:19 k G s:73) in M using I satisfies td_parent_read_l :=
+  ⟪∃ j, It_map_d(G, k, v[6] , j) ∧ ((esp_eq(k, v[5]) ∧ Formula.satisfies_isEmpty_iff(s[70])) ∨
+    ∃ w : 75, w[73] ∈ v[12] ∧ esp_entry(w[73] , w[74] , v[11]) ∧ rt_tuple_sat_l(selectₛ(w, fun (i : Fin 73) => i.castAdd 2) , w[74]) ∧
+      (esp_eq(w[62] , k) ∧ KP.succ0_sat_l(s[70] , w[70]) ∧
+        (∀ p y, esp_entry(p, y, s[71]) ↔ td_depth_next_sat_l(Ω, w[70] , w[71] , w[72] , j, p, y))) ∧
+      td_aux_growth_sat_l(s[64] , s[65] , j, selectₛ(w, fun (i : Fin 62) => i.castAdd 13) , selectₛ(s, fun (i : Fin 62) => i.castAdd 11)))⟫
+
+end
 
 @[simp] theorem td_parent_closed_l {d} (Ω : Term d) (v : Fin 19 → Term d) (k G : Term d) (s : Fin 73 → Term d)
     (hΩ : Ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
     (hk : k.freeSupport = []) (hG : G.freeSupport = []) (hs : ∀ i, (s i).freeSupport = []) :
     (td_parent_m Ω v k G s).FreeClosed := by
-  simp -implicitDefEqProofs [td_parent_m,td_parent_old_m,Definitional.Formula.FreeClosed,hΩ,hv,hk,hG,hs]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) rfl
+  simp -implicitDefEqProofs [hΩ, hv, hk, hG, hs]
 
 set_option maxRecDepth 2048 in
 theorem td_parent_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {d} (ρ : Env M d)
@@ -45,14 +39,7 @@ theorem td_parent_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensio
     Formula.satisfies ρ (td_parent_m Ω v k G s) ↔
       Td_parent_d I (Ω.eval ρ) (fun i => (v i).eval ρ) (k.eval ρ) (G.eval ρ)
         (Td_archive_row_d.from_values_d (fun i => (s i).eval ρ)) := by
-  simp only [td_parent_m,td_parent_old_m,Td_parent_d,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,it_map_sat_l hE,Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE,Formula.satisfies_isEmpty_iff,rb_exists_sat_l,
-    Formula.satisfies_mem_iff,rd_entry0_sat_l hE,rt_tuple_sat_l hE,KP.succ0_sat_l hE,
-    Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,td_depth_next_sat_l hE,
-    td_aux_growth_sat_l I hE,
-    rb_old_eval_l,Definitional.Term.eval_weaken,Definitional.Term.eval_newest,Term.eval_bound,
-    Fin.addCases_left,Td_archive_row_d.from_values_d]
+  simp only [td_parent_read_l I hE, Td_parent_native_d, Td_parent_d, Td_archive_row_d.from_values_d]
   apply exists_congr
   intro j
   apply and_congr_right
@@ -61,7 +48,7 @@ theorem td_parent_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensio
   constructor
   · rintro ⟨w,hl,entry,tuple,⟨index,depth,table⟩,growth⟩
     let old := Td_archive_row_d.from_values_d (fun i : Fin 73 => w (i.castAdd 2))
-    exact ⟨w 73,w 74,old,hl,entry,by simpa only [old,Td_archive_row_d.values_from_l] using tuple,
+    exact ⟨w 73,w 74,old,hl,entry,Eq.mpr (congrArg (fun u => Rt_tuple_d (M := M) u (w 74)) (Td_archive_row_d.values_from_l _)) tuple,
       index,depth,table,growth⟩
   · rintro ⟨l,r,old,hl,entry,tuple,index,depth,table,growth⟩
     let w : Fin 75 → M.Domain := Fin.addCases (m := 73) (n := 2) old.values_d (fun i => [l,r].get i)
@@ -83,26 +70,22 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def td_run_input_body_m {d} (x J : Term d) (w : Fin 19 → Term d) (a b : Fin 47 → Term d)
-    (u : Fin 51 → Term d) : Formula 1 d :=
-  .conj (rb_conj_m (fun i : Fin 47 => rd_entry0_m (a i) (u (i.castAdd 4)) J))
-  (.conj (rb_conj_m (fun i : Fin 19 => Formula.extensionalEq (b (i.castAdd 28)) (u ((i.castAdd 28).castAdd 4))))
-  (.conj (rd_entry0_m x (u 50) (w 3))
-    (rr_truth_m (𝒞 := kpair_convention_l) td_digit0_m (w 0) (w 1)
-      (td_digit_values_d (fun i => u (i.castAdd 4)) b (u 47) (u 48) (u 49) (u 50)))))
+section
+variable (hKP : M.Models KP)
 
-def td_run_input_m {d} (x J : Term d) (w : Fin 19 → Term d) (a b : Fin 47 → Term d) : Formula 1 d :=
-  let e : Term d → Term (51+d) := fun t => t.rename (Fin.natAdd 51)
-  rb_exists_m (td_run_input_body_m (e x) (e J) (fun i => e (w i)) (fun i => e (a i)) (fun i => e (b i))
-    (fun i => .bound (i.castAdd d)))
+set_predicate Td_run_input_native_d / td_run_input_m (x J w:19 a:47 b:47) in M using hKP.1, (kp_pair_l hKP), td_digit0_m, td_digit0_closed_l satisfies td_run_input_read_l :=
+  ⟪∃ u : 51, (⋀ᶠ i : 47, esp_entry(a[i] , u[⌜i.castAdd 4⌝ₛ] , J)) ∧
+    (⋀ᶠ i : 19, esp_eq(b[⌜i.castAdd 28⌝ₛ] , u[⌜(i.castAdd 28).castAdd 4⌝ₛ])) ∧
+    esp_entry(x, u[50] , w[3]) ∧
+    rr_truth_sat_l(w[0] , w[1] , rowₛ[u[0] ,u[19] ,u[6] ,u[17] ,u[47] ,u[48] ,b[20] ,b[21] ,u[49] ,u[50] ,u[20]])⟫
+
+end
 
 @[simp] theorem td_run_input_closed_l {d} (x J : Term d) (w : Fin 19 → Term d) (a b : Fin 47 → Term d)
     (hx : x.freeSupport = []) (hj : J.freeSupport = []) (hw : ∀ i, (w i).freeSupport = [])
     (ha : ∀ i, (a i).freeSupport = []) (hb : ∀ i, (b i).freeSupport = []) :
     (td_run_input_m x J w a b).FreeClosed := by
-  simp -implicitDefEqProofs [td_run_input_m,td_run_input_body_m,Definitional.Formula.FreeClosed,hx,hj,hw,ha,hb]
-  apply rr_truth_closed_l td_digit0_m td_digit0_closed_l <;>
-    simp [hw,hb,td_digit_values_d,Fin.forall_fin_succ]
+  simp -implicitDefEqProofs [hx, hj, hw, ha, hb]
 
 theorem td_run_input_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
     (x J : Term d) (w : Fin 19 → Term d) (a b : Fin 47 → Term d) :
@@ -112,10 +95,7 @@ theorem td_run_input_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
         ∃ h t y z, Rd_entry_d (x.eval ρ) z ((w 3).eval ρ) ∧
           Rr_truth_d (kp_pair_l hKP) ((w 0).eval ρ) ((w 1).eval ρ) td_digit0_m
             (td_digit_values_d u (fun i => (b i).eval ρ) h t y z) := by
-  simp only [td_run_input_m,td_run_input_body_m,rb_exists_sat_l,Formula.satisfies_conj_iff,rb_conj_sat_l,
-    rd_entry0_sat_l hKP.1,Formula.satisfies_extensionalEq_iff_eq hKP.1,
-    rr_truth_sat_l (kp_pair_l hKP) _ td_digit0_m td_digit0_closed_l,td_digit_values_map_l,
-    rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
+  rw [td_run_input_read_l hKP]
   constructor
   · rintro ⟨u,points,head,xz,move⟩
     exact ⟨fun i => u (i.castAdd 4),points,head,u 47,u 48,u 49,u 50,xz,move⟩
@@ -125,20 +105,19 @@ theorem td_run_input_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
     · simpa only [v,Fin.addCases_left] using points
     · simpa only [v,Fin.addCases_left] using head
 
-private def td_step_tail_m {d} (Ω : Term d) (v w : Fin 19 → Term d) (k G : Term d) : Formula 1 d :=
-  let e : Term d → Term (74+d) := fun t => t.rename (Fin.natAdd 74)
-  let s : Fin 73 → Term (74+d) := fun i => .bound ((i.castAdd 1).castAdd d)
-  let r : Term (74+d) := .bound ((73 : Fin 74).castAdd d)
-  rb_exists_m (.conj (Formula.extensionalEq (s 62) (e (v 6))) (.conj (rt_tuple_m s r)
-    (.conj (td_parent_m (e Ω) (fun i => e (v i)) (e k) (e G) s)
-      (set[74+d] ⟪∀ i t, ⌜rd_entry0_m⌝ₚ(i,t,⌜e (w 11)⌝ₛ) ↔
-        ⌜rd_entry0_m⌝ₚ(i,t,⌜e (v 11)⌝ₛ) ∨ i = ⌜e (v 12)⌝ₛ ∧ t = ⌜r⌝ₛ⟫))))
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+private set_predicate Td_step_tail_native_d / td_step_tail_m (Ω v:19 w:19 k G) in M using I satisfies td_step_tail_read_l :=
+  ⟪∃ r : 74, esp_eq(r[62] , v[6]) ∧ rt_tuple_sat_l(selectₛ(r, fun (i : Fin 73) => i.castAdd 1) , r[73]) ∧ td_parent_sat_l(Ω, v, k, G, selectₛ(r, fun (i : Fin 73) => i.castAdd 1)) ∧ (∀ i t, rd_entry0_sat_l(i, t, w[11]) ↔
+    rd_entry0_sat_l(i, t, v[11]) ∨ esp_eq(i, v[12]) ∧ esp_eq(t, r[73]))⟫
+
+end
 
 @[simp] private theorem td_step_tail_closed_l {d} (Ω : Term d) (v w : Fin 19 → Term d) (k G : Term d)
     (hΩ : Ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = [])
     (hk : k.freeSupport = []) (hG : G.freeSupport = []) : (td_step_tail_m Ω v w k G).FreeClosed := by
   simp -implicitDefEqProofs [td_step_tail_m,Definitional.Formula.FreeClosed,hΩ,hv,hw,hk,hG]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) rfl
 
 set_option maxRecDepth 2048 in
 private theorem td_step_tail_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {d} (ρ : Env M d)
@@ -148,55 +127,44 @@ private theorem td_step_tail_sat_l (I : kpair_convention_l.Interpretation M) (hE
         s.i = (v 6).eval ρ ∧ Rt_tuple_d s.values_d r ∧
         Td_parent_d I (Ω.eval ρ) (fun i => (v i).eval ρ) (k.eval ρ) (G.eval ρ) s ∧
         (∀ i t, Rd_entry_d i t ((w 11).eval ρ) ↔ Rd_entry_d i t ((v 11).eval ρ) ∨ i = (v 12).eval ρ ∧ t = r) := by
-  simp only [td_step_tail_m,rb_exists_sat_l,Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE,rt_tuple_sat_l hE,td_parent_sat_l I hE,
-    Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,rd_entry0_sat_l hE,
-    Formula.satisfies_disj_iff,Definitional.Term.eval_weaken,rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
+  simp (disch := assumption) only [td_step_tail_read_l (I := I), Td_step_tail_native_d]
   constructor
   · rintro ⟨v,index,tuple,parent,append⟩
     refine ⟨Td_archive_row_d.from_values_d (fun i : Fin 73 => v (i.castAdd 1)),v 73,index,?_,parent,append⟩
-    simpa only [Td_archive_row_d.values_from_l] using tuple
+    exact Eq.mpr (congrArg (fun u => Rt_tuple_d (M := M) u (v 73)) (Td_archive_row_d.values_from_l _)) tuple
   · rintro ⟨s,r,index,tuple,parent,append⟩
     let u : Fin 74 → M.Domain := Fin.addCases (m := 73) (n := 1) s.values_d (fun _ => r)
     refine ⟨u,index,tuple,?_,append⟩
     simpa only [u,Fin.addCases_left,Td_archive_row_d.from_values_l] using parent
 
-private def td_run_step_body_m {d} (g : Fin 10 → Term d) (x : Term d) (v w : Fin 19 → Term d)
-    (a b : Fin 47 → Term d) (e : Fin 6 → Term d) : Formula 1 d :=
-  .conj (set[d] ⟪⌜it_tree_m⌝ₚ(⌜g 0⌝ₛ,⌜g 1⌝ₛ,⌜w 5⌝ₛ,⌜e 1⌝ₛ,⌜e 2⌝ₛ,⌜e 3⌝ₛ,⌜e 4⌝ₛ) ∧
-    ⌜it_extension_m⌝ₚ(⌜v 6⌝ₛ,⌜v 5⌝ₛ,⌜e 0⌝ₛ,⌜v 7⌝ₛ,⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 10⌝ₛ,
-      ⌜w 5⌝ₛ,⌜e 1⌝ₛ,⌜e 2⌝ₛ,⌜e 3⌝ₛ,⌜e 4⌝ₛ) ∧
-    ⌜it_extension_m⌝ₚ(⌜w 5⌝ₛ,⌜v 6⌝ₛ,⌜v 5⌝ₛ,⌜e 1⌝ₛ,⌜e 2⌝ₛ,⌜e 3⌝ₛ,⌜e 4⌝ₛ,
-      ⌜w 6⌝ₛ,⌜w 7⌝ₛ,⌜w 8⌝ₛ,⌜w 9⌝ₛ,⌜w 10⌝ₛ) ∧
-    ⌜it_map_m⌝ₚ(⌜w 9⌝ₛ,⌜v 5⌝ₛ,⌜w 5⌝ₛ,⌜e 5⌝ₛ) ∧ ⌜KP.succ0_m⌝ₚ(⌜w 12⌝ₛ,⌜v 12⌝ₛ)⟫)
-  (.conj (td_run_input_m x (e 5) w a b) (td_step_tail_m (g 0) v w (e 0) (e 3)))
+section
+variable (hZF : M.Models ZF)
 
-def td_run_step_m {d} (g : Fin 10 → Term d) (x : Term d) (v w : Fin 19 → Term d)
-    (a b : Fin 47 → Term d) : Formula 1 d :=
-  let e : Term d → Term (6+d) := fun t => t.rename (Fin.natAdd 6)
-  .conj (ic_round_m (g 0) (td_copy_frame_d v) (td_copy_frame_d w))
-    (rb_exists_m (td_run_step_body_m (fun i => e (g i)) (e x) (fun i => e (v i)) (fun i => e (w i))
-      (fun i => e (a i)) (fun i => e (b i)) (fun i => .bound (i.castAdd d))))
+set_predicate Td_run_step_native_d / td_run_step_m (g:10 x v:19 w:19 a:47 b:47) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) satisfies td_run_step_read_l :=
+  ⟪ic_round_sat_l(g[0] , selectₛ(v, (fun i : Fin 9 => ([5,6,7,8,9,10,0,1,13] : List (Fin 19)).get i)),
+      selectₛ(w, (fun i : Fin 9 => ([5,6,7,8,9,10,0,1,13] : List (Fin 19)).get i))) ∧
+    ∃ e : 6, (it_tree_sat_l(g[0] , g[1] , w[5] , e[1] , e[2] , e[3] , e[4]) ∧
+      it_extension_sat_l(v[6] , v[5] , e[0] , v[7] , v[8] , v[9] , v[10] , w[5] , e[1] , e[2] , e[3] , e[4]) ∧
+      it_extension_sat_l(w[5] , v[6] , v[5] , e[1] , e[2] , e[3] , e[4] , w[6] , w[7] , w[8] , w[9] , w[10]) ∧
+      It_map_d(w[9] , v[5] , w[5] , e[5]) ∧ KP.succ0_sat_l(w[12] , v[12])) ∧
+    td_run_input_sat_l(x, e[5] , w, a, b) ∧ td_step_tail_sat_l(g[0] , v, w, e[0] , e[3])⟫
+
+end
 
 @[simp] theorem td_run_step_closed_l {d} (g : Fin 10 → Term d) (x : Term d) (v w : Fin 19 → Term d)
     (a b : Fin 47 → Term d) (hg : ∀ i, (g i).freeSupport = []) (hx : x.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = [])
     (ha : ∀ i, (a i).freeSupport = []) (hb : ∀ i, (b i).freeSupport = []) :
     (td_run_step_m g x v w a b).FreeClosed := by
-  simp -implicitDefEqProofs [td_run_step_m,td_run_step_body_m,Definitional.Formula.FreeClosed,
-    td_copy_frame_d,hg,hx,hv,hw,ha,hb]
+  simp -implicitDefEqProofs [hg, hx, hv, hw, ha, hb]
 
 theorem td_run_step_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (g : Fin 10 → Term d) (x : Term d)
     (v w : Fin 19 → Term d) (a b : Fin 47 → Term d) :
     Formula.satisfies ρ (td_run_step_m g x v w a b) ↔
       Td_run_step_d hZF (fun i => (g i).eval ρ) (x.eval ρ) (fun i => (v i).eval ρ)
         (fun i => (w i).eval ρ) (fun i => (a i).eval ρ) (fun i => (b i).eval ρ) := by
-  simp only [td_run_step_m,Td_run_step_d,Formula.satisfies_conj_iff,ic_round_sat_l hZF]
+  simp only [td_run_step_read_l hZF, Td_run_step_native_d, Td_run_step_d]
   apply and_congr_right; intro _
-  simp only [td_run_step_body_m,rb_exists_sat_l,Formula.satisfies_conj_iff,
-    it_tree_sat_l hZF,it_extension_sat_l hZF.1,it_map_sat_l hZF.1,KP.succ0_sat_l hZF.1,
-    td_run_input_sat_l (ZF.modelsKP hZF),td_step_tail_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
-    rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
   exact ⟨fun ⟨e,⟨a,b,c,d,f⟩,g,h⟩ => ⟨e 0,e 1,e 2,e 3,e 4,e 5,a,b,c,d,f,g,h⟩,
     fun ⟨k,T,Q,G,E,J,a,b,c,d,e,f,g⟩ => ⟨fun i => [k,T,Q,G,E,J].get i,⟨a,b,c,d,e⟩,f,g⟩⟩
 
@@ -217,15 +185,9 @@ def Td_edge_d (g : Fin 10 → M.Domain) (x s t : M.Domain) : Prop :=
     Td_run_step_d hZF g x (fun i => v (i.castAdd 47)) (fun i => w (i.castAdd 47))
       (fun i => v (Fin.natAdd 19 i)) (fun i => w (Fin.natAdd 19 i))
 
-def td_edge_m {d} (g : Fin 10 → Term d) (x s t : Term d) : Formula 1 d :=
-  let e : Term d → Term (66+d) := fun z => z.rename (Fin.natAdd 66)
-  let f : Term (66+d) → Term (66+(66+d)) := fun z => z.rename (Fin.natAdd 66)
-  let v : Fin 66 → Term (66+(66+d)) := fun i => f (.bound (i.castAdd d))
-  let w : Fin 66 → Term (66+(66+d)) := fun i => .bound (i.castAdd (66+d))
-  rb_exists_m (n := 66) (rb_exists_m (n := 66) (.conj (rt_tuple_m v (f (e s)))
-    (.conj (rt_tuple_m w (f (e t))) (td_run_step_m (fun i => f (e (g i))) (f (e x))
-      (fun i => v (i.castAdd 47)) (fun i => w (i.castAdd 47))
-      (fun i => v (Fin.natAdd 19 i)) (fun i => w (Fin.natAdd 19 i))))))
+set_predicate Td_edge_native_d / td_edge_m (g:10 x s t) in M using hZF, hZF.1 satisfies td_edge_read_l :=
+  ⟪∃ x4 : 66, ∃ x5 : 66, rt_tuple_sat_l(x4, s) ∧ rt_tuple_sat_l(x5, t) ∧
+    td_run_step_sat_l(g, x, selectₛ(x4, fun (i : Fin 19) => i.castAdd 47) , selectₛ(x5, fun (i : Fin 19) => i.castAdd 47) , selectₛ(x4, fun (i : Fin 47) => Fin.natAdd 19 i) , selectₛ(x5, fun (i : Fin 47) => Fin.natAdd 19 i))⟫
 
 @[simp] theorem td_edge_closed_l {d} (g : Fin 10 → Term d) (x s t : Term d)
     (hg : ∀ i, (g i).freeSupport = []) (hx : x.freeSupport = [])
@@ -236,9 +198,7 @@ def td_edge_m {d} (g : Fin 10 → Term d) (x s t : Term d) : Formula 1 d :=
 
 theorem td_edge_sat_l {d} (ρ : Env M d) (g : Fin 10 → Term d) (x s t : Term d) :
     Formula.satisfies ρ (td_edge_m g x s t) ↔ Td_edge_d hZF (fun i => (g i).eval ρ) (x.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [td_edge_m,Td_edge_d,rb_exists_sat_l,Formula.satisfies_conj_iff,
-    rt_tuple_sat_l hZF.1,td_run_step_sat_l hZF,Definitional.Term.eval_rename,
-    Env.reindex,Function.comp_def,Term.eval_bound,Fin.addCases_left,Fin.addCases_right]
+  exact td_edge_read_l hZF ρ g x s t
 
 theorem Td_edge_d.read_l {g : Fin 10 → M.Domain} {x s t : M.Domain} {v w : Fin 66 → M.Domain}
     (h : Td_edge_d hZF g x s t) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
@@ -903,16 +863,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_node_row_d (D k r : M.Domain) : Prop := ∃ m, Rd_entry_d m r D ∧ Rt_coord_d (62 : Fin 73) r k
-def td_node_row_m {d} (D k r : Term d) : Formula 1 d := .existsE
-  (.conj (rd_entry0_m .newest r.weaken D.weaken) (rt_coord_m (62 : Fin 73) r.weaken k.weaken))
-derive_free_closed td_node_row_m
-
-theorem td_node_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D k r : Term d) :
-    Formula.satisfies ρ (td_node_row_m D k r) ↔ Td_node_row_d (D.eval ρ) (k.eval ρ) (r.eval ρ) := by
-  simp only [td_node_row_m,Td_node_row_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE,rt_coord_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Td_node_row_d / td_node_row_m (D k r) in M :=
+  ⟪∃ m, esp_entry(m, r, D) ∧ rt_coord_sat_l[(72 : Nat), (62 : Fin 73)] (r, k)⟫
 
 structure Td_branch_rows_d (I : kpair_convention_l.Interpretation M) (Ω D T G b start r₀ A J F : M.Domain) : Prop where
   indices : Fn0_d Ω b J

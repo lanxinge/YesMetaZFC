@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Demand.Reply
 import YesMetaZFC.Model.SetTheory.Demand.Untag
 import YesMetaZFC.SetTheory.Descriptive.Tree.HistoryTree
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 双辅助字母域的不交不变量
 
@@ -12,18 +13,9 @@ open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def Td_separated_d (S : M.Domain) : Prop :=
-  ∀ z, Td_letter_d false S z → ¬ Td_letter_d true S z
+set_predicate Td_separated_d / td_separated_m (S) in M :=
+  ⟪∀ z, td_letter_sat_l[false] (S, z) → ¬ td_letter_sat_l[true] (S, z)⟫
 
-def td_separated_m {d} (S : Term d) : Formula 1 d := set[d] ⟪
-  ∀ z, ⌜td_letter_m false⌝ₚ(⌜S⌝ₛ,z) → ¬ ⌜td_letter_m true⌝ₚ(⌜S⌝ₛ,z)⟫
-derive_free_closed td_separated_m
-
-theorem td_separated_sat_l (hE : Extensional M) {d} (ρ : Env M d) (S : Term d) :
-    Formula.satisfies ρ (td_separated_m S) ↔ Td_separated_d (S.eval ρ) := by
-  simp only [td_separated_m,Td_separated_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_neg_iff,td_letter_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
 
 theorem Td_separated_d.alphabet_l {S A B : M.Domain}
     (h : Td_separated_d S) (alphabet : Td_alphabet_d S A B) :

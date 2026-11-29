@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Hereditary.NameBound
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 按旧索引与条件选择小子名称
 
@@ -12,29 +13,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Hchild_d (M : SetTheory.Structure.{u}) (B R z b f t p i q s : M.Domain) : Prop :=
-  Name_d M B s ∧ ∃ v a, Entry_d M v a t ∧ Below_d M B R z q p ∧ Entry_d M q a R ∧
-    Nvalue_d M B R z b f q v i ∧ Eq_force_d M B R z q s v
+set_predicate Hchild_d[M] / hchild_m (B R z b f t p i q s) in M :=
+  ⟪name_sat_l(B, s) ∧ (∃ v a, entry_sat_l(v, a, t) ∧ below_sat_l(B, R, z, q, p) ∧ entry_sat_l(q, a, R) ∧
+    nvalue_sat_l(B, R, z, b, f, q, v, i) ∧ eq_force_sat_l(B, R, z, q, s, v))⟫
 
-def hchild_m {n} (B R z b f t p i q s : Term n) : Formula 1 n :=
-  .conj (name_m B s) (.existsE (.existsE
-    (.conj (entry_m (.bound 1) .newest t.weaken.weaken)
-      (.conj (below_m B.weaken.weaken R.weaken.weaken z.weaken.weaken q.weaken.weaken p.weaken.weaken)
-        (.conj (entry_m q.weaken.weaken .newest R.weaken.weaken)
-          (.conj (nvalue_m B.weaken.weaken R.weaken.weaken z.weaken.weaken b.weaken.weaken
-            f.weaken.weaken q.weaken.weaken (.bound 1) i.weaken.weaken)
-            (eq_force_m B.weaken.weaken R.weaken.weaken z.weaken.weaken q.weaken.weaken
-              s.weaken.weaken (.bound 1))))))))
-derive_free_closed hchild_m
-
-theorem hchild_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b f t p i q s : Term n) :
-    Formula.satisfies ρ (hchild_m B R z b f t p i q s) ↔
-      Hchild_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (t.eval ρ)
-        (p.eval ρ) (i.eval ρ) (q.eval ρ) (s.eval ρ) := by
-  simp only [hchild_m, Hchild_d, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    name_sat_l M hE, entry_sat_l M hE, below_sat_l M hE, nvalue_sat_l hE, eq_force_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_one_push,
-    Term.eval_bound_zero_push]
 
 /-- 选择图来自对象模型的选择公理，值域确实包含于 H，且每个值都是名称。 -/
 theorem hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}

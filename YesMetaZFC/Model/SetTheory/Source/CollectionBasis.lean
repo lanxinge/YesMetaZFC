@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Internal.UniversalClosure
 import YesMetaZFC.Model.SetTheory.Internal.Uniformization
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 源内单射图的限制证书
 
@@ -22,14 +23,12 @@ structure Sc_index_d (μ A f : M.Domain) : Prop where
   functional : ∀ a, M.mem a A → ∀ b, M.mem b μ → ∀ c, M.mem c μ → Rd_entry_d a b f → Rd_entry_d a c f → b = c
   injective : ∀ a, M.mem a A → ∀ b, M.mem b A → ∀ c, M.mem c μ → Rd_entry_d a c f → Rd_entry_d b c f → a = b
 
-def sc_index_m {n} (μ A f : Term n) : Formula 1 n := .conj (KP.ord0_m μ) (.conj (sc_total0_m A μ f)
-  (.conj (Formula.forallMem A (Formula.forallMem μ.weaken (Formula.forallMem μ.weaken.weaken
-    (.imp (rd_entry0_m (.bound 2) (.bound 1) f.weaken.weaken.weaken)
-      (.imp (rd_entry0_m (.bound 2) .newest f.weaken.weaken.weaken) (Formula.extensionalEq (.bound 1) .newest))))))
-    (Formula.forallMem A (Formula.forallMem A.weaken (Formula.forallMem μ.weaken.weaken
-      (.imp (rd_entry0_m (.bound 2) .newest f.weaken.weaken.weaken)
-        (.imp (rd_entry0_m (.bound 1) .newest f.weaken.weaken.weaken) (Formula.extensionalEq (.bound 2) (.bound 1)))))))))
-derive_free_closed sc_index_m
+variable (hKP : M.Models KP) in
+set_predicate Sc_index_formula_d / sc_index_m (μ A f) in M using hKP, hKP.1 satisfies sc_index_formula_l :=
+  ⟪KP.ord0_sat_l(μ) ∧ sc_total0_sat_l(A, μ, f) ∧ (∀ x ∈ A, ∀ y ∈ μ, ∀ z ∈ μ, rd_entry0_sat_l(x, y, f) →
+    rd_entry0_sat_l(x, z, f) → Formula.satisfies_extensionalEq_iff_eq(y, z)) ∧
+    (∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ μ, rd_entry0_sat_l(x, z, f) → rd_entry0_sat_l(y, z, f) →
+    Formula.satisfies_extensionalEq_iff_eq(x, y))⟫
 
 theorem sc_index_delta_l {n} (μ A f : Term n) : (sc_index_m μ A f).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (sc_total0_delta_l ..)
@@ -71,9 +70,9 @@ theorem Sc_index_d.mono_l {μ A B f : M.Domain} (h : Sc_index_d μ A f)
 
 def Sc_small_d (X A : M.Domain) : Prop := ∃ μ f, M.mem μ X ∧ M.mem f X ∧ Sc_index_d μ A f
 
-def sc_small_m {n} (A : Term n) : Formula 1 n :=
-  .existsE (.existsE (sc_index_m (.bound 1) A.weaken.weaken .newest))
-derive_free_closed sc_small_m
+variable (hKP : M.Models KP) in
+set_predicate Sc_small_check_d / sc_small_m (A) in M using hKP satisfies sc_small_read_l :=
+  ⟪∃ μ f, sc_index_sat_l(μ, A, f)⟫
 
 theorem Sc_small_d.mono_l {X A B : M.Domain} (h : Sc_small_d X A) (hBA : M.MemberSubset B A) : Sc_small_d X B := by
   obtain ⟨μ, f, hμ, hf, idx⟩ := h
@@ -83,9 +82,10 @@ theorem sc_small_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet 
     (hx : Nonempty {x // M.mem x X}) {n} (ρ : Env (rt_model_l X hx) n) (A : Term n) :
     Formula.satisfies ρ (sc_small_m A) ↔ Sc_small_d X (A.eval ρ).val := by
   have matrix (η : Env (rt_model_l X hx) (n+2)) :
-      Formula.satisfies η (sc_index_m (.bound 1) A.weaken.weaken .newest) ↔
+      Formula.satisfies η (sc_index_m Term.newest.weaken A.weaken.weaken .newest) ↔
         Sc_index_d (η.bound 1).val (A.weaken.weaken.eval η).val (η.bound 0).val := by
-    have tr := (rt_model_delta_l hX hx (sc_index_delta_l (.bound 1) A.weaken.weaken .newest) η).trans (sc_index_sat_l hKP ..)
+    have tr := (rt_model_delta_l hX hx (sc_index_delta_l Term.newest.weaken A.weaken.weaken .newest) η).trans
+      (sc_index_sat_l hKP ..)
     cases A <;> exact tr
   simp only [sc_small_m, Formula.satisfies_exists_iff, matrix, Definitional.Term.eval_weaken]
   exact ⟨fun ⟨μ, f, h⟩ => ⟨μ.val, f.val, μ.property, f.property, h⟩,
@@ -377,18 +377,19 @@ theorem Smap_d.small_l (hZF : M.Models ZF) {ω c d X R Y S j A B : M.Domain}
       ⟨fun _ => a, fun _ => a⟩ ⟨fun _ => b, fun _ => b⟩ (fun _ => image)).trans
         (rf_small_native_l I my.2.1 b).symm)
 
-def rf_small_m {d} (X R A : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := 𝒞) (sc_small_m .newest) X R (fun _ : Fin 1 => A)
-
-@[simp] theorem rf_small_closed_l {d} (X R A : Term d)
-    (hx : X.freeSupport = []) (hr : R.freeSupport = []) (ha : A.freeSupport = []) :
-    (rf_small_m (𝒞 := 𝒞) X R A).FreeClosed :=
-  rr_truth_closed_l _ (by simp -implicitDefEqProofs) X R _ hx hr (fun _ => ha)
+set_predicate Rf_small_check_d / rf_small_m (X R A) in M using I,
+    (sc_small_m (.newest : Term 1)),
+    (sc_small_m_freeClosed (.newest : Term 1) rfl)
+    satisfies rf_small_read_l :=
+  ⟪rr_truth_sat_l(X, R, rowₛ[A])⟫
 
 theorem rf_small_sat_l {d} (ρ : Env M d) (X R A : Term d) :
     Formula.satisfies ρ (rf_small_m (𝒞 := 𝒞) X R A) ↔
       Rf_small_d I (X.eval ρ) (R.eval ρ) (A.eval ρ) := by
-  rw [rf_small_m, rr_truth_sat_l I ρ _ (by simp -implicitDefEqProofs)]
+  simp only [rf_small_read_l I, Rf_small_check_d]
+  have e : Surface.sp_cons (A.eval ρ) Fin.elim0 = (fun _ : Fin 1 => A.eval ρ) :=
+    funext (Fin.cases rfl (fun i => Fin.elim0 i))
+  rw [e]
   exact ⟨fun ⟨h, valid⟩ => ⟨h 0, valid⟩, fun ⟨h, valid⟩ => ⟨fun _ => h, valid⟩⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -39,12 +39,18 @@ theorem wf_desc_invariant_l (hZF : M.Models ZF) {ω C R f W H z x₀ : M.Domain}
       exact closed x y (fn.bound_l hkx).2 hy (desc i k y x hik hiy hkx) ((sat i).mp ih y hiy)
   exact fun i x hix => (sat i).mp (all i (fn.bound_l hix).1) x hix
 
-theorem wf_no_desc_l (hZF : M.Models ZF) {ω X R f : M.Domain} (hω : M.IsOmega ω)
+theorem wf_no_desc_sep_l (hE : Extensional M) (sep : Sep_schema_d M) {ω X R f : M.Domain} (hω : M.IsOmega ω)
     (hw : Wf_rel_d X R) (hf : Fn0_d ω X f) : ¬ Wf_desc_d R f := by
   intro hd
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  have fn := fn0_function_l (ZF.modelsKP hZF) hf
-  obtain ⟨Y, hY⟩ := ZF.exists_range_of_setFunction hZF I fn.1 fn.2.1
+  let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
+  let ψ : UnarySchema 1 := { body := .existsE (rd_entry0_m .newest (.bound 1) (.bound 2)) }
+  obtain ⟨Y,h⟩ := sep ψ ρ X
+  have spec x : M.mem x Y ↔ M.mem x X ∧ ∃ i, Rd_entry_d i x f := by
+    refine (h x).trans (and_congr_right fun _ => ?_)
+    simp only [ψ,Formula.satisfies_exists_iff,rd_entry0_sat_l hE]
+    rfl
+  have hY x : M.mem x Y ↔ ∃ i, Rd_entry_d i x f := (spec x).trans
+    ⟨And.right,fun ⟨i,e⟩ => ⟨(hf.bound_l e).2,i,e⟩⟩
   obtain ⟨z, _, hzω⟩ := hω.1.1
   obtain ⟨x, _, hzx⟩ := hf.2.1 z hzω
   obtain ⟨a, ha, hm⟩ := hw Y (fun y hy => ((hY y).mp hy).elim fun _ hh => (hf.bound_l hh).2)
@@ -53,6 +59,10 @@ theorem wf_no_desc_l (hZF : M.Models ZF) {ω X R f : M.Domain} (hω : M.IsOmega 
   obtain ⟨j, hij, hjω⟩ := hω.1.2 i (hf.bound_l hia).1
   obtain ⟨b, _, hjb⟩ := hf.2.1 j hjω
   exact hm b ((hY b).mpr ⟨j, hjb⟩) (hd i j a b hij hia hjb)
+
+theorem wf_no_desc_l (hZF : M.Models ZF) {ω X R f : M.Domain} (hω : M.IsOmega ω)
+    (hw : Wf_rel_d X R) (hf : Fn0_d ω X f) : ¬ Wf_desc_d R f :=
+  wf_no_desc_sep_l hZF.1 (ZF.separates_l hZF) hω hw hf
 
 theorem wf_of_no_desc_l (hZF : M.Models ZF) {ω X R : M.Domain}
     (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)

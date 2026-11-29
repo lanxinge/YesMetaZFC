@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.Recursion.Existence
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Step
 import YesMetaZFC.SetTheory.KP.Natural
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 有限基的内部迭代
 
@@ -62,9 +63,8 @@ theorem rd_iter_op_unique_l (hKP : M.Models KP) (U F Y Z : M.Domain)
 
 def Rd_iter_d (U a Y : M.Domain) : Prop := Rc_value_d rd_iter_op_s (rd_seed_env_l U) a Y
 
-def rd_iter_m {n} (U a Y : Term n) : Formula 1 n :=
-  binary_pred_m (rc_value_s rd_iter_op_s).schema (fun _ => U) a Y
-derive_free_closed rd_iter_m
+set_predicate Rd_iter_syntax_d / rd_iter_m (U a Y) in M satisfies rd_iter_anchor_read_l :=
+  ⟪binary_pred_anchor_l[(rc_value_s rd_iter_op_s).schema] (constₛ(1,U), a, Y, U)⟫
 
 theorem rd_iter_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U a Y : Term n) :
     Formula.satisfies ρ (rd_iter_m U a Y) ↔ Rd_iter_d (U.eval ρ) (a.eval ρ) (Y.eval ρ) := by

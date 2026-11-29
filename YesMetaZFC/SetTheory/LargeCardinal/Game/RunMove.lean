@@ -81,8 +81,8 @@ theorem Tg_context_d.answer_members_l {ω X R μ K η C Y S μ' K' η' D B T r c
     (base : Formula.satisfies θ tg_reply_base0_m) :
     M.mem (θ.bound 4).val (ρ.bound 11).val ∧ M.mem (θ.bound 5).val (ρ.bound 11).val ∧
       M.mem (θ.bound 6).val (ρ.bound 11).val := by
-  obtain ⟨seed, data⟩ := (Formula.satisfies_conj_iff ..).mp round
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff,
+  obtain ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp round
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at seed
   have he : M.mem (ρ.bound 17).val ω := hw ▸ seed.2.2.1
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
@@ -106,8 +106,7 @@ theorem Tg_context_d.answer_members_l {ω X R μ K η C Y S μ' K' η' D B T r c
       [(ρ.bound 16).val, (ρ.bound 17).val, (ρ.bound 23).val, (ρ.bound 24).val].get i :=
     (eqψ (i.castAdd 3)).trans (same i)
   have compare := (context.kernel_mem_l owner.transitive owner.code (context.read_l hZF owner).1.transitive nc).reply_queries_l ρ round
-  simp only [tg_reply_compare0_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at compare
+  simp only [tg_reply_compare0_m] at compare
   have facts := compare (ψ.bound 4) (ψ.bound 5) (ψ.bound 6) (by
     unfold tg_reply_base_m
     apply (Formula.satisfies_bind ..).mpr
@@ -165,8 +164,8 @@ theorem Tg_context_d.answer_table_l {Y S μ' K' η' D B T r c d π σ C₀ γ Z 
         (p 38) ⟨r'.val, b'.val, h'.val⟩ := by
   have fs := (context.read_l hZF owner).1
   have ft := (current.read_l hZF source).1
-  obtain ⟨seed, data⟩ := (Formula.satisfies_conj_iff ..).mp round
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff] at seed
+  obtain ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp round
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   obtain ⟨_, empty, _, _, _, _, _, succ, succ', _⟩ := seed
   have empty := (Formula.satisfies_isEmpty_iff ..).mp empty
   have zero (x : M.Domain) (hx : M.mem x (p 17)) : False :=
@@ -201,7 +200,7 @@ theorem Tg_context_d.answer_table_l {Y S μ' K' η' D B T r c d π σ C₀ γ Z 
   let g : Fin 7 → Term 12 := fun i => [.bound 0, .bound 1, .bound 2, .bound 3, .bound 7, .bound 9, .bound 10].get i
   let ζ := Definitional.Env.substitute ψ g
   have base : Formula.satisfies ζ tg_reply_base0_m := (Formula.satisfies_bind ψ g tg_reply_base0_m).mp
-    ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp queries).1).2
+    ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries).1).2
   have same : ∀ i : Fin 4, (ζ.bound (i.castAdd 3)).val = [p 16, p 17, p 23, p 24].get i := by
     intro i
     exact Fin.cases (hw'.trans hw.symm) (Fin.cases he (Fin.cases el (Fin.cases en (fun a => Fin.elim0 a)))) i
@@ -315,13 +314,13 @@ theorem Tg_context_d.answer_history_l {Y S μ' K' η' D B T r c d π σ C₀ γ 
       (show (θ.bound 37).val = p 38 from same 6)]
     exact valid
   -- 同一请求在后继层有实际秩层见证；由原表项得到完整回答并追加策略历史。
-  have seed := (Formula.satisfies_conj_iff ..).mp round |>.1
-  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_rename, Formula.satisfies_conj_iff] at seed
+  have seed := (tg_round0_sat_l ρ).mp round |>.1
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   have empty := (Formula.satisfies_isEmpty_iff ..).mp seed.2.1
   have zero (x : M.Domain) (hx : M.mem x (θ.bound 1).val) : False := by
     have hx' : M.mem x (p 17) := same 1 ▸ hx
     exact empty ⟨x, (context.read_l hZF owner).1.transitive _ (ρ.bound 17).property x hx'⟩ hx'
-  have data := (Formula.satisfies_conj_iff ..).mp round |>.2
+  have data := (tg_round0_sat_l ρ).mp round |>.2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
   obtain ⟨_, _, _, _, _, _, _, _, _, language, _⟩ := data
   simp only [tg_reply_language_m, Formula.satisfies_bind, tg_reply_language0_m,
@@ -375,38 +374,20 @@ variable {M : Structure.{u}}
 
 variable (I : kpair_convention_l.Interpretation M)
 
-def Tg_real_d (X R A C c b n h s : M.Domain) : Prop := Fn0_d n A s ∧ Tg_play_d I X R C c b h s
+set_predicate Tg_real_d / tg_real_m (X R A C c b n h s) in M using I :=
+  ⟪Fn0_d(n, A, s) ∧ tg_play_sat_l(X, R, C, c, b, h, s)⟫
 
-def tg_real_m {d} (X R A C c b n h s : Term d) : Formula 1 d :=
-  .conj (fn0_m n A s) (tg_play_m X R C c b h s)
 @[simp] theorem tg_real_closed_l {d} (X R A C c b n h s : Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hA : A.freeSupport = [])
     (hC : C.freeSupport = []) (hc : c.freeSupport = []) (hb : b.freeSupport = [])
     (hn : n.freeSupport = []) (hh : h.freeSupport = []) (hs : s.freeSupport = []) :
     (tg_real_m X R A C c b n h s).FreeClosed := by
   simp -implicitDefEqProofs [tg_real_m, Definitional.Formula.FreeClosed,hX,hR,hA,hC,hc,hb,hn,hh,hs]
-theorem tg_real_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X R A C c b n h s : Term d) :
-    Formula.satisfies ρ (tg_real_m X R A C c b n h s) ↔ Tg_real_d I (X.eval ρ) (R.eval ρ)
-      (A.eval ρ) (C.eval ρ) (c.eval ρ) (b.eval ρ) (n.eval ρ) (h.eval ρ) (s.eval ρ) := by
-  simp only [tg_real_m,Tg_real_d,Formula.satisfies_conj_iff,fn0_sat_l hE,tg_play_sat_l I]
-
-def Tg_turn_move_d (ω A X R C c b n h Y S C' c' b' m h' x : M.Domain) : Prop :=
-  ∃ s t y, Tg_real_d I X R A C c b n h s ∧ Tg_real_d I Y S A C' c' b' m h' t ∧
-    Fseq_end_d I ω t s y ∧ (Gm_even_d I ω n → y = x)
-def tg_turn_move_m {d} (ω A X R C c b n h Y S C' c' b' m h' x : Term d) : Formula 1 d := set[d] ⟪∃ s t y,
-  ⌜tg_real_m⌝ₚ(⌜X⌝ₛ,⌜R⌝ₛ,⌜A⌝ₛ,⌜C⌝ₛ,⌜c⌝ₛ,⌜b⌝ₛ,⌜n⌝ₛ,⌜h⌝ₛ,s) ∧
-  ⌜tg_real_m⌝ₚ(⌜Y⌝ₛ,⌜S⌝ₛ,⌜A⌝ₛ,⌜C'⌝ₛ,⌜c'⌝ₛ,⌜b'⌝ₛ,⌜m⌝ₛ,⌜h'⌝ₛ,t) ∧
-  ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,t,s,y) ∧ (⌜gm_even_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜n⌝ₛ) → y = ⌜x⌝ₛ)⟫
-derive_free_closed tg_turn_move_m
-
-theorem tg_turn_move_sat_l (hE : Extensional M) {d} (ρ : Env M d)
-    (ω A X R C c b n h Y S C' c' b' m h' x : Term d) :
-    Formula.satisfies ρ (tg_turn_move_m ω A X R C c b n h Y S C' c' b' m h' x) ↔
-    Tg_turn_move_d I (ω.eval ρ) (A.eval ρ) (X.eval ρ) (R.eval ρ) (C.eval ρ) (c.eval ρ) (b.eval ρ) (n.eval ρ) (h.eval ρ)
-      (Y.eval ρ) (S.eval ρ) (C'.eval ρ) (c'.eval ρ) (b'.eval ρ) (m.eval ρ) (h'.eval ρ) (x.eval ρ) := by
-  simp only [tg_turn_move_m,Tg_turn_move_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,tg_real_sat_l I hE,
-    fseq_end_sat_l I hE,gm_even_sat_l I hE,Formula.satisfies_imp_iff,Formula.satisfies_extensionalEq_iff_eq hE,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_turn_move_d / tg_turn_move_m (ω A X R C c b n h Y S C' c' b' m h' x) in M using I :=
+  ⟪∃ s t y,
+    Tg_real_d(X, R, A, C, c, b, n, h, s) ∧
+    Tg_real_d(Y, S, A, C', c', b', m, h', t) ∧
+    fseq_end_sat_l(ω, t, s, y) ∧ (Gm_even_d(ω, n) → esp_eq(y, x))⟫
 
 theorem tg_issued_real_l (hE : Extensional M) {a X R ω C : M.Domain} (model : Smem_d I a X R) (xt : M.TransitiveSet X) (hC : M.mem C X)
     (fs : Fs_read_d ω C) (nc : Nonempty {x // M.mem x C})
@@ -520,9 +501,9 @@ theorem Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x : M.Domain} {v : Fin 18 → 
   have images (i) : Rd_entry_d (ι.bound i).val (θ.bound i).val j := images i
   have ωθ : (θ.bound 0).val = ω := fn ω _ ω (h.omega ▸ images 0)
     (hj.omega_l I hZF h.source.source.omega h.source.source.transitive sn.source.transitive h.model mn h.source.source.omega_mem)
-  have seed := (Formula.satisfies_conj_iff ..).mp round |>.1
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff] at seed
-  have data := (Formula.satisfies_conj_iff ..).mp round |>.2
+  have seed := (tg_round0_sat_l _).mp round |>.1
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
+  have data := (tg_round0_sat_l _).mp round |>.2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
   obtain ⟨_, _, _, _, _, _, _, _, _, language, _, _, _, hb, hz, h₀, h₁, h₂, h₃, h₄, h₅, h₆, _⟩ := data
   simp only [tg_reply_language_m, Formula.satisfies_bind, tg_reply_language0_m,
@@ -749,20 +730,12 @@ variable {M : Structure.{u}}
 section Prefix
 variable (I : kpair_convention_l.Interpretation M)
 
-def Tg_run_real_d (A n r s : M.Domain) : Prop := ∃ X R C c b h,
-  Rt_coord_d (0 : Fin 64) r X ∧ Rt_coord_d (1 : Fin 64) r R ∧
-  Rt_coord_d (5 : Fin 64) r C ∧ Rt_coord_d (22 : Fin 64) r c ∧
-  Rt_coord_d (21 : Fin 64) r b ∧ Rt_coord_d (38 : Fin 64) r h ∧ Tg_real_d I X R A C c b n h s
-def tg_run_real_m {d} (A n r s : Term d) : Formula 1 d := set[d] ⟪∃ X R C c b h,
-  ⌜rt_coord_m (0 : Fin 64)⌝ₚ(⌜r⌝ₛ,X) ∧ ⌜rt_coord_m (1 : Fin 64)⌝ₚ(⌜r⌝ₛ,R) ∧
-  ⌜rt_coord_m (5 : Fin 64)⌝ₚ(⌜r⌝ₛ,C) ∧ ⌜rt_coord_m (22 : Fin 64)⌝ₚ(⌜r⌝ₛ,c) ∧
-  ⌜rt_coord_m (21 : Fin 64)⌝ₚ(⌜r⌝ₛ,b) ∧ ⌜rt_coord_m (38 : Fin 64)⌝ₚ(⌜r⌝ₛ,h) ∧
-  ⌜tg_real_m⌝ₚ(X,R,⌜A⌝ₛ,C,c,b,⌜n⌝ₛ,h,⌜s⌝ₛ)⟫
-derive_free_closed tg_run_real_m
-theorem tg_run_real_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A n r s : Term d) :
-    Formula.satisfies ρ (tg_run_real_m A n r s) ↔ Tg_run_real_d I (A.eval ρ) (n.eval ρ) (r.eval ρ) (s.eval ρ) := by
-  simp only [tg_run_real_m,Tg_run_real_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rt_coord_sat_l hE,tg_real_sat_l I hE,Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_run_real_d / tg_run_real_m (A n r s) in M using I :=
+  ⟪∃ X R C c b h,
+    rt_coord_sat_l[(63 : Nat), (0 : Fin 64)] (r, X) ∧ rt_coord_sat_l[(63 : Nat), (1 : Fin 64)] (r, R) ∧
+    rt_coord_sat_l[(63 : Nat), (5 : Fin 64)] (r, C) ∧ rt_coord_sat_l[(63 : Nat), (22 : Fin 64)] (r, c) ∧
+    rt_coord_sat_l[(63 : Nat), (21 : Fin 64)] (r, b) ∧ rt_coord_sat_l[(63 : Nat), (38 : Fin 64)] (r, h) ∧
+    Tg_real_d(X, R, A, C, c, b, n, h, s)⟫
 
 theorem Tg_run_real_d.read_l {A n r s : M.Domain} {q : Fin 64 → M.Domain}
     (h : Tg_run_real_d I A n r s) (code : Rt_tuple_d q r) : Tg_real_d I (q 0) (q 1) A (q 5) (q 22) (q 21) n (q 38) s := by
@@ -781,19 +754,11 @@ end Prefix
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_run_move_d (ω A n m r t x : M.Domain) : Prop := ∃ s q y,
-  Tg_run_real_d I A n r s ∧ Tg_run_real_d I A m t q ∧ Fseq_end_d I ω q s y ∧ (Gm_even_d I ω n → y = x)
-def tg_run_move_m {d} (ω A n m r t x : Term d) : Formula 1 d := set[d] ⟪∃ s q y,
-  ⌜tg_run_real_m⌝ₚ(⌜A⌝ₛ,⌜n⌝ₛ,⌜r⌝ₛ,s) ∧ ⌜tg_run_real_m⌝ₚ(⌜A⌝ₛ,⌜m⌝ₛ,⌜t⌝ₛ,q) ∧
-  ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,q,s,y) ∧
-  (⌜gm_even_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ,⌜n⌝ₛ) → y = ⌜x⌝ₛ)⟫
-derive_free_closed tg_run_move_m
-theorem tg_run_move_sat_l {d} (ρ : Env M d) (ω A n m r t x : Term d) :
-    Formula.satisfies ρ (tg_run_move_m ω A n m r t x) ↔ Tg_run_move_d hZF
-      (ω.eval ρ) (A.eval ρ) (n.eval ρ) (m.eval ρ) (r.eval ρ) (t.eval ρ) (x.eval ρ) := by
-  simp only [tg_run_move_m,Tg_run_move_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    tg_run_real_sat_l I hZF.1,fseq_end_sat_l I hZF.1,gm_even_sat_l I hZF.1,Formula.satisfies_imp_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_run_move_d / tg_run_move_m (ω A n m r t x) in M using hZF, hZF.1, I :=
+  ⟪∃ s q y,
+    tg_run_real_sat_l(A, n, r, s) ∧ tg_run_real_sat_l(A, m, t, q) ∧
+    fseq_end_sat_l(ω, q, s, y) ∧
+    (Gm_even_d(ω, n) → esp_eq(y, x))⟫
 
 theorem Tg_run_code_d.real_l {ω c o C γ Z A n r : M.Domain} (h : Tg_run_code_d hZF ω c o C γ Z A n r) :
     ∃ s, Tg_run_real_d I A n r s := by

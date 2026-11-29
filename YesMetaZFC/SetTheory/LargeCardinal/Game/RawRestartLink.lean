@@ -124,8 +124,8 @@ theorem Ic_common_d.raw_restart_link_l
       Pn.mem p (ρ.bound 42).val ∨ KPair_d Pn p (ρ.bound 22).val (r.bound 1).val :=
     Eq.mp (congrArg (fun x : Pn.Domain × Pn.Domain => Pn.mem p (r.bound 2).val ↔
       Pn.mem p x.2 ∨ KPair_d Pn p x.1 (r.bound 1).val) both) (ends p)
-  have seed := ((Formula.satisfies_conj_iff ..).mp old).1
-  simp only [tg_seed0_m,Formula.satisfies_rename,tg_seed_m,Formula.satisfies_conj_iff] at seed
+  have seed := ((tg_round0_sat_l ρ).mp old).1
+  simp only [tg_seed0_m,tg_seed_m,Formula.satisfies_conj_iff] at seed
   have succ := (rt_successor_l ft.transitive nd hP.1 (ρ.bound 23) (ρ.bound 22)).mp
     ((Formula.satisfies_isSuccessor_iff ..).mp seed.2.2.2.2.2.2.2.1)
   exact ⟨pointS,pointT,Tg_restart_link_d.of_native_l I mp.2.1 hP.1

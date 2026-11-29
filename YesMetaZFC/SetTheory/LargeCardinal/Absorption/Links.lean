@@ -89,47 +89,33 @@ structure Ab_machine_d (Ω cY Y S : M.Domain) (v : Fin 26 → M.Domain) : Prop w
   code : Rd_entry_d (v 14) (v 0) (v 23)
   returns : Rd_entry_d (v 14) (v 3) (v 25)
 
-def ab_machine_m {n} (Ω cY Y S : Term n) (v : Fin 26 → Term n) : Formula 1 n :=
-  .conj (ab_queue_m Ω cY Y (ab_head_v v) (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21))
-    (set[n] ⟪⌜wi_state_m⌝ₚ(⌜Ω⌝ₛ,⌜v 7⌝ₛ,⌜v 22⌝ₛ,⌜v 23⌝ₛ,⌜v 24⌝ₛ,⌜cY⌝ₛ,⌜Y⌝ₛ,⌜S⌝ₛ,⌜v 25⌝ₛ) ∧
-      ⌜rd_entry0_m⌝ₚ(⌜v 14⌝ₛ,⌜v 0⌝ₛ,⌜v 23⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜v 14⌝ₛ,⌜v 3⌝ₛ,⌜v 25⌝ₛ)⟫)
+set_predicate Ab_machine_native_d / ab_machine_m (Ω cY Y S v:26) in M using hZF, hZF.1, I satisfies ab_machine_read_l :=
+  ⟪ab_queue_sat_l(Ω, cY, Y, selectₛ(v, fun (i : Fin 14) => i.castAdd 12) , v[14] , v[15] , v[16] , v[17] , v[18] , v[19] , v[20] , v[21]) ∧
+    wi_state_sat_l(Ω, v[7] , v[22] , v[23] , v[24] , cY, Y, S, v[25]) ∧
+    esp_entry(v[14] , v[0] , v[23]) ∧ esp_entry(v[14] , v[3] , v[25])⟫
 
 @[simp] theorem ab_machine_closed_l {n} (Ω cY Y S : Term n) (v : Fin 26 → Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = []) (hS : S.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) : (ab_machine_m Ω cY Y S v).FreeClosed := by
-  simp -implicitDefEqProofs [ab_machine_m,ab_head_v,Definitional.Formula.FreeClosed,hΩ,hcY,hY,hS,hv]
+  simp -implicitDefEqProofs [ab_machine_m,Definitional.Formula.FreeClosed,hΩ,hcY,hY,hS,hv]
 
 theorem ab_machine_sat_l {n} (ρ : Env M n) (Ω cY Y S : Term n) (v : Fin 26 → Term n) :
     Formula.satisfies ρ (ab_machine_m Ω cY Y S v) ↔
       Ab_machine_d hZF (Ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (S.eval ρ) (fun i => (v i).eval ρ) := by
-  simp only [ab_machine_m,Formula.satisfies_conj_iff,ab_queue_sat_l I hZF.1,
-    wi_state_sat_l hZF,rd_entry0_sat_l hZF.1]
+  rw [ab_machine_read_l hZF]
   exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨h.queue,h.history,h.code,h.returns⟩⟩
 
 /-- 原吸收方块与完整模型历史共用同一条根边。 -/
-def Ab_machine_step_d (Ω : M.Domain) (v w : Fin 26 → M.Domain) (j K x : M.Domain) : Prop :=
-  Ab_step_d I Ω (ab_head_v v) (ab_head_v w) (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21)
-    (w 15) (w 17) (w 18) (w 19) (w 20) (w 21) j K x ∧ w 14 = v 7 ∧
-    Wi_keep_d (v 23) (v 24) (v 25) (w 23) (w 24) (w 25) ∧ It_map_d (w 24) (v 14) (v 7) j
-
-def ab_machine_step_m {n} (Ω : Term n) (v w : Fin 26 → Term n) (j K x : Term n) : Formula 1 n :=
-  .conj (ab_step_m Ω (ab_head_v v) (ab_head_v w) (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21)
-    (w 15) (w 17) (w 18) (w 19) (w 20) (w 21) j K x)
-    (set[n] ⟪⌜w 14⌝ₛ = ⌜v 7⌝ₛ ∧ ⌜wi_keep_m⌝ₚ(⌜v 23⌝ₛ,⌜v 24⌝ₛ,⌜v 25⌝ₛ,⌜w 23⌝ₛ,⌜w 24⌝ₛ,⌜w 25⌝ₛ) ∧
-      ⌜it_map_m⌝ₚ(⌜w 24⌝ₛ,⌜v 14⌝ₛ,⌜v 7⌝ₛ,⌜j⌝ₛ)⟫)
+set_predicate Ab_machine_step_d / ab_machine_step_m (Ω v:26 w:26 j K x) in M using hZF.1, I :=
+  ⟪ab_step_sat_l(Ω, selectₛ(v, fun (i : Fin 14) => i.castAdd 12) , selectₛ(w, fun (i : Fin 14) => i.castAdd 12) , v[14] , v[15] , v[16] , v[17] , v[18] , v[19] , v[20] , v[21] ,
+      w[15] , w[17] , w[18] , w[19] , w[20] , w[21] , j, K, x) ∧ esp_eq(w[14] , v[7]) ∧
+    wi_keep_sat_l(v[23] , v[24] , v[25] , w[23] , w[24] , w[25]) ∧ It_map_d(w[24] , v[14] , v[7] , j)⟫
 
 @[simp] theorem ab_machine_step_closed_l {n} (Ω : Term n) (v w : Fin 26 → Term n) (j K x : Term n)
     (hΩ : Ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = [])
     (hj : j.freeSupport = []) (hK : K.freeSupport = []) (hx : x.freeSupport = []) :
     (ab_machine_step_m Ω v w j K x).FreeClosed := by
-  simp -implicitDefEqProofs [ab_machine_step_m,ab_head_v,Definitional.Formula.FreeClosed,hΩ,hv,hw,hj,hK,hx]
-
-theorem ab_machine_step_sat_l {n} (ρ : Env M n) (Ω : Term n) (v w : Fin 26 → Term n) (j K x : Term n) :
-    Formula.satisfies ρ (ab_machine_step_m Ω v w j K x) ↔
-      Ab_machine_step_d hZF (Ω.eval ρ) (fun i => (v i).eval ρ) (fun i => (w i).eval ρ) (j.eval ρ) (K.eval ρ) (x.eval ρ) := by
-  simp only [ab_machine_step_m,Ab_machine_step_d,Formula.satisfies_conj_iff,ab_step_sat_l I hZF.1,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,wi_keep_sat_l hZF.1,it_map_sat_l hZF.1]
-  rfl
+  simp -implicitDefEqProofs [ab_machine_step_m,Definitional.Formula.FreeClosed,hΩ,hv,hw,hj,hK,hx]
 
 /-- 已吸收首个实数的真实首帧自动成为完整机器的初始集合状态。 -/
 theorem Ab_frame_d.machine_zero_l {Ω cY Y S o : M.Domain} {v : Fin 14 → M.Domain}
@@ -172,7 +158,10 @@ theorem Ab_machine_d.step_l {Ω cY Y S θ x : M.Domain} {v : Fin 26 → M.Domain
     simp only [ab_head_v,w,Fin.addCases_left]
   have machine : Ab_machine_d hZF Ω cY Y S w := ⟨head.symm ▸ queue,hist,code,ret⟩
   have move : Ab_machine_step_d hZF Ω v w j K x :=
-    ⟨head.symm ▸ step,rfl,extension.keep_l hZF h.history,edge⟩
+    ⟨Eq.mpr (congrArg (fun z => Ab_step_d I Ω (ab_head_v v) z
+      (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21)
+      (w 15) (w 17) (w 18) (w 19) (w 20) (w 21) j K x) head) step,
+      rfl,extension.keep_l hZF h.history,edge⟩
   obtain ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) w
   exact ⟨r,w,j,K,tuple,machine,move⟩
 
@@ -188,46 +177,35 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def Ab_record_d (Ω cY Y S i x r : M.Domain) : Prop :=
-  ∃ v : Fin 26 → M.Domain, Rt_tuple_d v r ∧ Ab_machine_d hZF Ω cY Y S v ∧ v 14 = i ∧ v 13 = x
+set_predicate Ab_record_row_d / ab_record_row_m (v:26 Ω cY Y S i x r) in M using hZF, hZF.1 :=
+  ⟪rt_tuple_sat_l(v, r) ∧ ab_machine_sat_l(Ω, cY, Y, S, v) ∧ esp_eq(v[14] , i) ∧ esp_eq(v[13] , x)⟫
 
 def ab_record_body_m {n} (Ω cY Y S i x r : Term n) : Formula 1 (26+n) :=
   let g : Term n → Term (26+n) := fun t => t.rename (Fin.natAdd 26)
-  let v : Fin 26 → Term (26+n) := fun k => .bound (k.castAdd n)
-  .conj (rt_tuple_m v (g r)) (.conj (ab_machine_m (g Ω) (g cY) (g Y) (g S) v)
-    (.conj (Formula.extensionalEq (v 14) (g i)) (Formula.extensionalEq (v 13) (g x))))
+  ab_record_row_m (fun k : Fin 26 => .bound (k.castAdd n)) (g Ω) (g cY) (g Y) (g S) (g i) (g x) (g r)
 
-def ab_record_m {n} (Ω cY Y S i x r : Term n) : Formula 1 n :=
-  rb_exists_m (ab_record_body_m Ω cY Y S i x r)
+set_predicate Ab_record_d / ab_record_m (Ω cY Y S i x r) in M using hZF, hZF.1 :=
+  ⟪∃ v : 26, Ab_record_row_d(v, Ω, cY, Y, S, i, x, r)⟫
 
 @[simp] theorem ab_record_body_closed_l {n} (Ω cY Y S i x r : Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = []) (hS : S.freeSupport = [])
     (hi : i.freeSupport = []) (hx : x.freeSupport = []) (hr : r.freeSupport = []) :
     (ab_record_body_m Ω cY Y S i x r).FreeClosed := by
-  simp -implicitDefEqProofs [ab_record_body_m,Definitional.Formula.FreeClosed,hΩ,hcY,hY,hS,hi,hx]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hr)
+  simp -implicitDefEqProofs [ab_record_body_m, hΩ, hcY, hY, hS, hi, hx, hr]
+
 @[simp] theorem ab_record_closed_l {n} (Ω cY Y S i x r : Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = []) (hS : S.freeSupport = [])
     (hi : i.freeSupport = []) (hx : x.freeSupport = []) (hr : r.freeSupport = []) :
     (ab_record_m Ω cY Y S i x r).FreeClosed := by
   exact (rb_exists_closed_l _).mpr (ab_record_body_closed_l _ _ _ _ _ _ _ hΩ hcY hY hS hi hx hr)
 
-theorem ab_record_sat_l {n} (ρ : Env M n) (Ω cY Y S i x r : Term n) :
-    Formula.satisfies ρ (ab_record_m Ω cY Y S i x r) ↔
-      Ab_record_d hZF (Ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (S.eval ρ) (i.eval ρ) (x.eval ρ) (r.eval ρ) := by
-  simp only [ab_record_m,ab_record_body_m,Ab_record_d,rb_exists_sat_l,Formula.satisfies_conj_iff,rt_tuple_sat_l hZF.1,
-    ab_machine_sat_l hZF,Formula.satisfies_extensionalEq_iff_eq hZF.1,rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
-
 def Ab_record_step_d (Ω r s x : M.Domain) : Prop :=
   ∃ v w : Fin 26 → M.Domain, ∃ j K, Rt_tuple_d v r ∧ Rt_tuple_d w s ∧ Ab_machine_step_d hZF Ω v w j K x
 
-def ab_record_step_m {n} (Ω r s x : Term n) : Formula 1 n :=
-  let g : Term n → Term (54+n) := fun t => t.rename (Fin.natAdd 54)
-  let u : Fin 54 → Term (54+n) := fun k => .bound (k.castAdd n)
-  let v : Fin 26 → Term (54+n) := fun k => u (k.castAdd 28)
-  let w : Fin 26 → Term (54+n) := fun k => u (Fin.natAdd 26 (k.castAdd 2))
-  rb_exists_m (.conj (rt_tuple_m v (g r)) (.conj (rt_tuple_m w (g s))
-    (ab_machine_step_m (g Ω) v w (u 52) (u 53) (g x))))
+set_predicate Ab_record_step_native_d / ab_record_step_m (Ω r s x) in M using hZF, hZF.1 satisfies ab_record_step_read_l :=
+  ⟪∃ j : 54, rt_tuple_sat_l(selectₛ(j, fun (i : Fin 26) => i.castAdd 28) , r) ∧ rt_tuple_sat_l(selectₛ(j, fun (i : Fin 26) => (Fin.natAdd 26 i).castAdd 2) , s) ∧
+    ab_machine_step_sat_l(Ω, selectₛ(j, fun (i : Fin 26) => i.castAdd 28) , selectₛ(j, fun (i : Fin 26) => (Fin.natAdd 26 i).castAdd 2) , j[52] , j[53] , x)⟫
+
 @[simp] theorem ab_record_step_closed_l {n} (Ω r s x : Term n)
     (hΩ : Ω.freeSupport = []) (hr : r.freeSupport = []) (hs : s.freeSupport = []) (hx : x.freeSupport = []) :
     (ab_record_step_m Ω r s x).FreeClosed := by
@@ -255,8 +233,7 @@ theorem ab_record_keep_l (hE : Extensional M) {n} (ρ : Env M n) (Ω r s x : Ter
 theorem ab_record_step_sat_l {n} (ρ : Env M n) (Ω r s x : Term n) :
     Formula.satisfies ρ (ab_record_step_m Ω r s x) ↔
       Ab_record_step_d hZF (Ω.eval ρ) (r.eval ρ) (s.eval ρ) (x.eval ρ) := by
-  simp only [ab_record_step_m,rb_exists_sat_l,Formula.satisfies_conj_iff,rt_tuple_sat_l hZF.1,
-    ab_machine_step_sat_l hZF,rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
+  simp only [ab_record_step_read_l hZF, Ab_record_step_native_d]
   constructor
   · rintro ⟨u,first,second,step⟩
     exact ⟨(fun k => u (k.castAdd 28)),(fun k => u (Fin.natAdd 26 (k.castAdd 2))),u 52,u 53,first,second,step⟩
@@ -303,29 +280,19 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ab_history_d (r s : M.Domain) : Prop := ∃ v : Fin 26 → M.Domain,
-  Rt_tuple_d v r ∧ Rd_quad_d s (v 22) (v 23) (v 24) (v 25)
-
-def ab_history_m {n} (r s : Term n) : Formula 1 n :=
-  let g : Term n → Term (26+n) := fun t => t.rename (Fin.natAdd 26)
-  let v : Fin 26 → Term (26+n) := fun k => .bound (k.castAdd n)
-  rb_exists_m (.conj (rt_tuple_m v (g r)) (rd_quad_m (g s) (v 22) (v 23) (v 24) (v 25)))
+set_predicate Ab_history_d / ab_history_m (r s) in M :=
+  ⟪∃ v : 26, rt_tuple_sat_l(v, r) ∧ Rd_quad_d(s, v[22] , v[23] , v[24] , v[25])⟫
 
 @[simp] theorem ab_history_closed_l {n} (r s : Term n) (hr : r.freeSupport = []) (hs : s.freeSupport = []) :
     (ab_history_m r s).FreeClosed := by
   simp -implicitDefEqProofs [ab_history_m,Definitional.Formula.FreeClosed,hs]
   exact rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hr)
 
-theorem ab_history_sat_l (hE : Extensional M) {n} (ρ : Env M n) (r s : Term n) :
-    Formula.satisfies ρ (ab_history_m r s) ↔ Ab_history_d (r.eval ρ) (s.eval ρ) := by
-  simp only [ab_history_m,Ab_history_d,rb_exists_sat_l,Formula.satisfies_conj_iff,
-    rt_tuple_sat_l hE,rd_quad_sat_l hE,rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
-
 theorem Ab_history_d.unique_l (hE : Extensional M) {r s t : M.Domain}
     (h : Ab_history_d r s) (g : Ab_history_d r t) : s = t := by
   obtain ⟨v,vr,p,pp,q,qp,sp⟩ := h
   obtain ⟨w,wr,p',pp',q',qp',tp⟩ := g
-  have eq := rt_tuple_inj_l vr wr
+  have eq : v = w := rt_tuple_inj_l vr wr
   subst w
   have ep := kpair_unique_l M hE pp' pp
   subst p'
@@ -375,57 +342,28 @@ def ab_record_native_m : Formula 1 7 := ab_record_m (.bound 0) (.bound 1) (.boun
 @[simp] theorem ab_record_native_closed_l : ab_record_native_m.FreeClosed := by
   simp -implicitDefEqProofs [ab_record_native_m]
 
-def ab_relative0_m : Formula 1 8 := .conj (.mem (.bound 7) (.bound 0))
-  (lr_rel_m ab_record_native_m (.bound 0) (fun i => .bound i.succ))
-@[simp] theorem ab_relative0_closed_l : ab_relative0_m.FreeClosed :=
-  ⟨⟨rfl,rfl⟩,lr_rel_closed_l _ ab_record_native_closed_l _ _ rfl (fun _ => rfl)⟩
+variable {M : Structure.{u}} in
+set_predicate Ab_relative_d / ab_relative_m (P Ω cY Y S i x r) in M :=
+  ⟪r ∈ P ∧ lr_rel_anchor_sat_l[⟨ab_record_native_m,
+    ab_record_native_closed_l⟩] (P, rowₛ[Ω, cY, Y, S, i, x, r])⟫
 
-def Ab_relative_d {M : Structure.{u}} (P Ω cY Y S i x r : M.Domain) : Prop :=
-  Formula.satisfies (⟨fun k => [P,Ω,cY,Y,S,i,x,r].get k,fun _ => P⟩ : Env M 8) ab_relative0_m
-
-def ab_relative_m {n} (P Ω cY Y S i x r : Term n) : Formula 1 n :=
-  ab_relative0_m.bind (fun k => [P,Ω,cY,Y,S,i,x,r].get k)
 @[simp] theorem ab_relative_closed_l {n} (P Ω cY Y S i x r : Term n)
     (hP : P.freeSupport = []) (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = [])
     (hS : S.freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) (hr : r.freeSupport = []) :
     (ab_relative_m P Ω cY Y S i x r).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _
-    (Fin.cases hP (Fin.cases hΩ (Fin.cases hcY (Fin.cases hY (Fin.cases hS
-      (Fin.cases hi (Fin.cases hx (Fin.cases hr (fun k => Fin.elim0 k))))))))) _).mpr ab_relative0_closed_l
+  ab_relative_m_freeClosed P Ω cY Y S i x r hP hΩ hcY hY hS hi hx hr
 
-theorem ab_relative_sat_l {M : Structure.{u}} {n} (ρ : Env M n) (P Ω cY Y S i x r : Term n) :
-    Formula.satisfies ρ (ab_relative_m P Ω cY Y S i x r) ↔
-      Ab_relative_d (P.eval ρ) (Ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (S.eval ρ) (i.eval ρ) (x.eval ρ) (r.eval ρ) := by
-  rw [ab_relative_m,Formula.satisfies_bind]
-  apply Formula.closed_env_l _ ab_relative0_closed_l
-  funext k
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))) k
 
-def ab_relative_step0_m : Formula 1 5 := .conj (.mem (.bound 2) (.bound 0)) (.conj (.mem (.bound 3) (.bound 0))
-  (lr_rel_m (ab_record_step_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)) (.bound 0) (fun i => .bound i.succ)))
-@[simp] theorem ab_relative_step0_closed_l : ab_relative_step0_m.FreeClosed :=
-  ⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,lr_rel_closed_l _ (by simp -implicitDefEqProofs) _ _ rfl (fun _ => rfl)⟩⟩
+variable {M : Structure.{u}} in
+set_predicate Ab_relative_step_d / ab_relative_step_m (P Ω r s x) in M :=
+  ⟪r ∈ P ∧ s ∈ P ∧ lr_rel_anchor_sat_l[⟨(ab_record_step_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)),
+    by simp -implicitDefEqProofs⟩] (P, rowₛ[Ω, r, s, x])⟫
 
-def Ab_relative_step_d {M : Structure.{u}} (P Ω r s x : M.Domain) : Prop :=
-  Formula.satisfies (⟨fun k => [P,Ω,r,s,x].get k,fun _ => P⟩ : Env M 5) ab_relative_step0_m
-
-def ab_relative_step_m {n} (P Ω r s x : Term n) : Formula 1 n :=
-  ab_relative_step0_m.bind (fun k => [P,Ω,r,s,x].get k)
 @[simp] theorem ab_relative_step_closed_l {n} (P Ω r s x : Term n)
     (hP : P.freeSupport = []) (hΩ : Ω.freeSupport = []) (hr : r.freeSupport = []) (hs : s.freeSupport = [])
     (hx : x.freeSupport = []) : (ab_relative_step_m P Ω r s x).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _
-    (Fin.cases hP (Fin.cases hΩ (Fin.cases hr (Fin.cases hs (Fin.cases hx (fun k => Fin.elim0 k)))))) _).mpr
-      ab_relative_step0_closed_l
+  ab_relative_step_m_freeClosed P Ω r s x hP hΩ hr hs hx
 
-theorem ab_relative_step_sat_l {M : Structure.{u}} {n} (ρ : Env M n) (P Ω r s x : Term n) :
-    Formula.satisfies ρ (ab_relative_step_m P Ω r s x) ↔
-      Ab_relative_step_d (P.eval ρ) (Ω.eval ρ) (r.eval ρ) (s.eval ρ) (x.eval ρ) := by
-  rw [ab_relative_step_m,Formula.satisfies_bind]
-  apply Formula.closed_env_l _ ab_relative_step0_closed_l
-  funext k
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))) k
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
   {c P R : M.Domain} (model : Smem_d I c P R) (trans : M.TransitiveSet P)
@@ -442,7 +380,12 @@ theorem ab_relative_read_l (ω cY Y S i x r : (smdl_structure_l I (R := R) model
     (.bound 0) (fun k => .bound k.succ) rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))))
-  exact ⟨fun h => decode.mp h.2,fun h => ⟨r.property,decode.mpr h⟩⟩
+  have slots : (fun k : Fin 7 => (Term.bound k.succ : Term 8).eval η) =
+      Surface.sp_cons ω.val (Surface.sp_cons cY.val (Surface.sp_cons Y.val (Surface.sp_cons S.val (Surface.sp_cons i.val (Surface.sp_cons x.val (Surface.sp_cons r.val (Fin.elim0))))))) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))))
+  have bounded := lr_rel_anchor_sat_l ⟨ab_record_native_m, ab_record_native_closed_l⟩ η (.bound 0) (fun k => .bound k.succ)
+  rw [slots] at bounded
+  exact ⟨fun h => decode.mp (bounded.mpr h.2), fun h => ⟨r.property, bounded.mp (decode.mpr h)⟩⟩
 
 theorem ab_relative_step_read_l (ω r s x : (smdl_structure_l I (R := R) model.1.2.1).Domain) :
     Ab_relative_step_d P ω.val r.val s.val x.val ↔
@@ -456,7 +399,12 @@ theorem ab_relative_step_read_l (ω r s x : (smdl_structure_l I (R := R) model.1
   have decode := lr_rel_decode_l I model.1 model.2 trans φ (by simp -implicitDefEqProofs [φ]) ρ η
     (.bound 0) (fun k => .bound k.succ) rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))
-  exact ⟨fun h => decode.mp h.2.2,fun h => ⟨r.property,s.property,decode.mpr h⟩⟩
+  have slots : (fun k : Fin 4 => (Term.bound k.succ : Term 5).eval η) =
+      Surface.sp_cons ω.val (Surface.sp_cons r.val (Surface.sp_cons s.val (Surface.sp_cons x.val (Fin.elim0)))) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+  have bounded := lr_rel_anchor_sat_l ⟨φ, by simp -implicitDefEqProofs [φ]⟩ η (.bound 0) (fun k => .bound k.succ)
+  rw [slots] at bounded
+  exact ⟨fun h => decode.mp (bounded.mpr h.2.2), fun h => ⟨r.property, s.property, bounded.mp (decode.mpr h)⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -745,24 +693,17 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def ab_next_m : Formula 1 7 := .existsE
-  (.conj (ab_record_native_m.bind (fun i => ([.bound 1,.bound 2,.bound 3,.bound 4,.bound 5,.bound 7,.newest] : List (Term 8)).get i))
-    ((ab_record_step_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)).bind
-      (fun i => ([.bound 1,.bound 6,.newest,.bound 7] : List (Term 8)).get i)))
-
-@[simp] theorem ab_next_closed_l : ab_next_m.FreeClosed := by
-  change _ ∧ _
-  exact ⟨(Definitional.Formula.freeClosed_bind_iff_of_closed _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) _).mpr ab_record_native_closed_l,
-    (Definitional.Formula.freeClosed_bind_iff_of_closed _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))) _).mpr
-        (by simp -implicitDefEqProofs)⟩
+variable {M : Structure.{u}} in
+set_predicate Ab_next_d / ab_next_m (Ω cY Y S i s x) bound in M :=
+  ⟪∃ r, Formula.satisfies_bind_closed_l[⟨ab_record_native_m, ab_record_native_closed_l⟩]
+    (r, rowₛ[Ω, cY, Y, S, i, x, r]) ∧
+    Formula.satisfies_bind_closed_l[⟨(ab_record_step_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)),
+      by simp -implicitDefEqProofs⟩] (r, rowₛ[Ω, s, r, x])⟫
 
 def ab_test_queries_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) : List Lr_formula :=
   [⟨7,ab_record_native_m,ab_record_native_closed_l⟩,
    ⟨4,ab_record_step_m (.bound 0) (.bound 1) (.bound 2) (.bound 3),by simp -implicitDefEqProofs⟩,
-   ⟨7,ab_next_m,ab_next_closed_l⟩,
+   ⟨7,ab_next_m,ab_next_m_freeClosed⟩,
    ⟨n+1,Relative.dr_m φ .newest (fun i => .bound i.succ),Relative.dr_closed_l φ hc _ _ rfl (fun _ => rfl)⟩,
    ⟨33,ab_record_body_m (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6),
      by simp -implicitDefEqProofs⟩]

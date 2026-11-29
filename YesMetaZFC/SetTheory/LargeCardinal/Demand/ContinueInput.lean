@@ -17,31 +17,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_max_program_d (I : kpair_convention_l.Interpretation M) (ω e z : M.Domain) : Prop :=
-  M.mem z ω ∧ ∀ ν X c R f α, V_d I ν X → Smem_d I c X R →
-    M.IsSetFunctionFromTo I f ω X → Rd_entry_d e α f →
-      (Sc_sat_d I ω c z f ↔ M.SuccessorOf ν α)
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Td_max_program_d / td_max_program0_m (ω e z) bound in M using I satisfies td_max_program_sat_l :=
+  ⟪z ∈ ω ∧ (∀ ν X c R f α, v_sat_l(ν,X) → Smem_d(c,X,R) →
+    Formula.satisfies_isFunctionFromTo_iff(f,ω,X) → rd_entry0_sat_l(e,α,f) →
+    (sc_sat_formula_l(ω,c,z,f) ↔ Formula.satisfies_isSuccessor_iff(ν,α)))⟫
 
-def td_max_program0_m : Formula 1 3 := set[3] ⟪
-  ⌜(.bound 2 : Term 3)⌝ₛ ∈ ⌜(.bound 0 : Term 3)⌝ₛ ∧
-  (∀ ν X c R f α, ⌜v_m kpair_convention_l⌝ₚ(ν,X) → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c,X,R) →
-    ⌜Formula.isFunctionFromTo kpair_convention_l⌝ₚ(f,⌜(.bound 0 : Term 3)⌝ₛ,X) →
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,α,f) →
-    (⌜sc_sat_m (𝒞 := kpair_convention_l)⌝ₚ(⌜(.bound 0 : Term 3)⌝ₛ,c,⌜(.bound 2 : Term 3)⌝ₛ,f) ↔
-      ⌜Formula.isSuccessor⌝ₚ(ν,α)))⟫
-
-theorem td_max_program0_closed_l : td_max_program0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_max_program0_m,Definitional.Formula.FreeClosed]
-
-theorem td_max_program_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    (ρ : Env M 3) : Formula.satisfies ρ td_max_program0_m ↔
-      Td_max_program_d I (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) := by
-  simp only [td_max_program0_m,Td_max_program_d,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,v_sat_l I hE,smem_sat_l I,
-    Formula.satisfies_isFunctionFromTo_iff I hE,rd_entry0_sat_l hE,
-    Formula.satisfies_iff_iff,sc_sat_formula_l I hE,Formula.satisfies_isSuccessor_iff,
-    Definitional.Term.eval_weaken]
-  rfl
+theorem td_max_program0_closed_l : td_max_program0_m.FreeClosed := td_max_program0_m_freeClosed
 
 def Td_max_code_d (e l z p : M.Domain) : Prop :=
   ∃ C, KPair_d M p z C ∧ Rd_entry_d e l C
@@ -189,15 +171,15 @@ theorem td_continue_input_l
   have hKP := ZF.modelsKP hZF
   have state := (td_issued_sat_l I hZF.1 ι).mp issued
   have control := state.control
-  simp only [td_control0_m,Formula.satisfies_conj_iff] at control
+  simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
   let p := tg_control_params_d (fun i => ι.bound (i.castAdd 28))
   have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) :=
-    (td_rules_sat_l hZF ..).mp control.2.2.1
+    (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
   have payload := state.payload
   obtain ⟨parsed,hk,hκ,current,_,hq,_,_,limitκ,payloadEE,programRow⟩ := payload
   have auxiliary := state.auxiliary
-  simp only [td_issued_aux0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    fseq_end_sat_l I hZF.1,td_aux_sat_l hZF] at auxiliary
+  simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    fseq_end_sat_l I hZF.1,td_aux_fields_sat_l hZF] at auxiliary
   obtain ⟨h,endt,aux⟩ := auxiliary
   change Td_aux_d hZF p (ι.bound 19) h (ι.bound 21) at aux
   obtain ⟨ℓ',k',κ',u',d',q',n',m',x,s,B,U,Du,Dw,pn,pm,pp,pb,ph,C,V,E,g₀,g₁,g₂,g₃,
@@ -314,7 +296,7 @@ theorem td_continue_input_l
       θ.bound 6,θ.bound 7,θ.bound 8,θ.bound 9,ι.bound 39,ι.bound 40,ι.bound 41,
       ι.bound 42,ι.bound 43,ι.bound 44,ι.bound 45,χ].get i,ι.free⟩
   have seed : Formula.satisfies ρ tc_seed0_m := by
-    simp only [tc_seed0_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
+    simp only [tc_seed0_m,tc_seed_fields_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
       Formula.satisfies_isLimitOrdinal_iff,Formula.satisfies_mem_iff,v_sigma_sat_l hKP,
       tt_constants0_sat_l hZF.1,ee_elastic_sat_l,tx_exceeds_sat_l hZF]
     refine ⟨rules.omega,?_,?_,queryRequest.1,hκ,rankCurrent,constantsCurrent,elastic,?_,hχ⟩
@@ -334,7 +316,7 @@ theorem td_continue_input_l
   let ψ : Env M 12 := ⟨fun i =>
     [ι.bound 25,ι.bound 28,ι.bound 0,ι.bound 24,ι.bound 27,B,U,E,g₀,g₁,g₂,g₃].get i,ι.free⟩
   have candidate : Formula.satisfies ψ tg_candidate0_m := by
-    simp only [tg_candidate0_m,Formula.satisfies_conj_iff,Formula.satisfies_rename]
+    rw [tg_candidate_parts_l]
     refine ⟨?_,?_⟩
     · exact (Formula.closed_env_l ee_language0_m ee_language0_closed_l (by
         funext i

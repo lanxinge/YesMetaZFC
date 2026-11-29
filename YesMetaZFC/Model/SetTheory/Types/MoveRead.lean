@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 import YesMetaZFC.Model.SetTheory.Internal.FiniteTailSource
 import YesMetaZFC.Model.SetTheory.Types.MoveQuote
 import YesMetaZFC.Model.SetTheory.Types.LowerSource
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # V(ν+ω) 中指定序数的完整类型
 
@@ -15,26 +16,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Li_type_d (ω e U D ν t : M.Domain) : Prop := ∃ η X c R,
-  M.IsOrdinalAddition I η ν ω ∧ V_d I η X ∧ Smem_d I c X R ∧ M.mem ν X ∧ M.MemberSubset U X ∧
-    Tt_truth_d I ω c e e ν D t
+variable (hKP : M.Models KP) in
+set_predicate Li_type_d / li_type_m (ω e U D ν t) in M using I, hKP.1, hKP :=
+  ⟪∃ η X c R, Formula.satisfies_isOrdinalAddition_iff(η, ν, ω) ∧ v_sat_l(η, X) ∧ smem_sat_l(c, X, R) ∧ ν ∈ X ∧
+    U ⊆ X ∧ (∀ p, p ∈ t ↔ (p ∈ D ∧ tt_query_sat_l(ω, c, e, e, ν, p)))⟫
 
-def li_type_m {d} (ω e U D ν t : Term d) : Formula 1 d := set[d] ⟪∃ η X c R,
-  ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(η, ⌜ν⌝ₛ, ⌜ω⌝ₛ) ∧
-  ⌜v_m kpair_convention_l⌝ₚ(η, X) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) ∧
-  ⌜ν⌝ₛ ∈ X ∧ ⌜U⌝ₛ ⊆ X ∧ (∀ p, p ∈ ⌜t⌝ₛ ↔
-    (p ∈ ⌜D⌝ₛ ∧ ⌜tt_query_m⌝ₚ(⌜ω⌝ₛ, c, ⌜e⌝ₛ, ⌜e⌝ₛ, ⌜ν⌝ₛ, p)))⟫
-derive_free_closed li_type_m
-
-theorem li_type_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e U D ν t : Term d) :
-    Formula.satisfies ρ (li_type_m ω e U D ν t) ↔
-      Li_type_d I (ω.eval ρ) (e.eval ρ) (U.eval ρ) (D.eval ρ) (ν.eval ρ) (t.eval ρ) := by
-  simp only [li_type_m, Li_type_d, Tt_truth_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_isOrdinalAddition_iff I hKP.1,
-    v_sat_l I hKP.1, smem_sat_l I, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, tt_query_sat_l I hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 variable (hZF : M.Models ZF)
 
@@ -130,13 +116,12 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tm_type_m {d} (ω C κ k n Z E δ e ν t : Term d) : Formula 1 d := set[d] ⟪∃ β A h,
-  ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(β, ⌜ν⌝ₛ, ⌜k⌝ₛ) ∧
-  ⌜v_m FlatPairing.convention⌝ₚ(β, A) ∧
-  ⌜Formula.isFunctionFromTo FlatPairing.convention⌝ₚ(h, ⌜n⌝ₛ, A) ∧
-  ⌜tm_assign0_m⌝ₚ(⌜ω⌝ₛ, ⌜Z⌝ₛ, A, ⌜e⌝ₛ, ⌜ν⌝ₛ, ⌜E⌝ₛ, ⌜n⌝ₛ, h) ∧
-  ⌜tf_lower_type_m⌝ₚ(⌜ω⌝ₛ, ⌜C⌝ₛ, ⌜κ⌝ₛ, ⌜n⌝ₛ, A, h, ⌜δ⌝ₛ, ⌜t⌝ₛ)⟫
-derive_free_closed tm_type_m
+variable (Q : kpair_convention_l.Interpretation M) (K : FlatPairing.convention.Interpretation M) in
+set_predicate Tm_type_formula_d / tm_type_m (ω C κ k n Z E δ e ν t) in M :=
+  ⟪∃ β A h, Formula.satisfies_isOrdinalAddition_iff[kpair_convention_l, Q] (β, ν, k) ∧
+    v_sat_l[FlatPairing.convention, K] (β, A) ∧
+    Formula.satisfies_isFunctionFromTo_iff[FlatPairing.convention, K] (h, n, A) ∧
+    tm_assign0_read_l(ω, Z, A, e, ν, E, n, h) ∧ tf_lower_type_read_l(ω, C, κ, n, A, h, δ, t)⟫
 
 /-- 第零坐标为移动高度，其余十个坐标为共同参数。 -/
 def tm_type_f : Formula 1 11 := tm_type_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)

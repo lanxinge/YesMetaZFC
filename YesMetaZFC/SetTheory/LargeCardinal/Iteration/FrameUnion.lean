@@ -219,18 +219,6 @@ theorem it_root_l {ω c : M.Domain} (ready : It_source_d hZF ω c) :
     (fun i _ j k hj hk => ((idread i j).mp hj).symm.trans ((idread i k).mp hk))
     (fun i j hi hj => (idread i j).mp hj ▸ hi)
   have ts i j : Rd_entry_d i j T ↔ M.mem i α ∧ i = j := (ts₀ i j).trans (and_congr_right fun _ => idread i j)
-  obtain ⟨C, hC⟩ := KP.exists_singleton (ZF.modelsKP hZF) c
-  obtain ⟨Q, hQ, qs⟩ := ZF.exists_constantFunction hZF I (source := α) ((hC c).mpr rfl)
-  obtain ⟨e, he, es⟩ := smap_identity_l I hZF (c := c) (X := X) ready.omega
-  obtain ⟨D, hD⟩ := KP.exists_singleton (ZF.modelsKP hZF) e
-  obtain ⟨G, hG, gs⟩ := ZF.exists_constantFunction hZF I (source := T) ((hD e).mpr rfl)
-  have maps i j f : It_map_d G i j f ↔ Rd_entry_d i j T ∧ f = e := by
-    constructor
-    · rintro ⟨r, hr, hrf⟩
-      obtain ⟨hrT, eq⟩ := (gs r f).mp hrf
-      exact ⟨⟨r, hr, hrT⟩, eq⟩
-    · rintro ⟨⟨r, hr, hrT⟩, rfl⟩
-      exact ⟨r, hr, (gs r _).mpr ⟨hrT, rfl⟩⟩
   have impossible i j (hj : M.mem j α) (hs : M.SuccessorOf j i) : False :=
     hz i (one j hj ▸ hs.predecessor_mem)
   have no_limit i (hi : M.mem i α) (hl : M.IsLimitOrdinal i) : False := by
@@ -243,25 +231,7 @@ theorem it_root_l {ω c : M.Domain} (ready : It_source_d hZF ω c) :
     fun i j hij => Or.inl ((ts i j).mp hij).2,
     fun i j k hik hjk => Or.inl ((ts i j).mpr ⟨((ts i k).mp hik).1, ((ts i k).mp hik).2.trans ((ts j k).mp hjk).2.symm⟩),
     fun i j hj hs => (impossible i j hj hs).elim, fun i hi hl => (no_limit i hi hl).elim⟩
-  have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G := by
-    refine ⟨order, hQ.1, hQ.2.1, fun i b hb => ?_, hG.1, hG.2.1, ?_, ?_, ?_⟩
-    · exact ((qs i b).mp hb).2.symm ▸ ⟨X, R, code⟩
-    · intro i j f b Y S d Z V hf hb hd mb md
-      have eb := ((qs i b).mp hb).2
-      have ed := ((qs j d).mp hd).2
-      have ef := ((maps i j f).mp hf).2
-      subst b d f
-      obtain ⟨rfl, rfl⟩ := smdl_unique_l I mb code
-      obtain ⟨rfl, rfl⟩ := smdl_unique_l I md code
-      exact he
-    · intro i f hf x y hxy
-      exact ((es x y).mp (((maps i i f).mp hf).2 ▸ hxy)).2
-    · intro i j k f g h hf hg hh x y z hxy hyz
-      have ef := ((maps i j f).mp hf).2
-      have eg := ((maps j k g).mp hg).2
-      have eh := ((maps i k h).mp hh).2
-      subst f g h
-      exact ((es x y).mp hxy).2.symm ▸ hyz
+  obtain ⟨Q,G,_,diagram,qs,_,_⟩ := it_constant_diagram_l hZF ready.omega order code
   have empty i x (hix : Rd_entry_d i x z) : False := hix.elim fun r hr => hz r hr.2
   refine ⟨z, α, T, Q, G, hz, hα,
     { omega := ready.omega, diagram := diagram, root := ?_
@@ -577,7 +547,6 @@ theorem it_root_cut_l {ω c X R K β V : M.Domain} (source : Ep_source_d (kp_pai
   · intro i j p _ _ _ _ _ _ _ hp
     exact (hp.elim fun r hr => hz r hr.2).elim
 
-
 end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 实际终点向前恢复有限 nice 树的隶属呈示
@@ -590,14 +559,18 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def it_mem0_m {d} (c : Term d) : Formula 1 d := set[d] ⟪∃ X R,
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ,X,R) ∧ Trans(X)⟫
-derive_free_closed it_mem0_m
+section
+variable (hKP : M.Models KP)
+
+private set_predicate It_mem0_native_d / it_mem0_m (c) in M using hKP, (kp_pair_l hKP) satisfies it_mem0_read_l :=
+  ⟪∃ X R,
+    Smem_d(c, X, R) ∧ Formula.satisfies_isTransitive_iff(X)⟫
+
+end
 
 private theorem it_mem0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (c : Term d) :
     Formula.satisfies ρ (it_mem0_m c) ↔ It_mem_d (kp_pair_l hKP) (c.eval ρ) := by
-  simp only [it_mem0_m,It_mem_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    smem_sat_l (kp_pair_l hKP),Formula.satisfies_isTransitive_iff,Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [it_mem0_read_l, It_mem0_native_d, It_mem_d]
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -699,28 +672,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_tree_keep_d (v w : Fin 14 → M.Domain) : Prop :=
-  M.MemberSubset (v 6) (w 6) ∧
-  (∀ i j, M.mem j (v 6) → (Rd_entry_d i j (w 8) ↔ Rd_entry_d i j (v 8))) ∧
-  (∀ a : Fin 6, M.MemberSubset (v ⟨8+a.val,by omega⟩) (w ⟨8+a.val,by omega⟩)) ∧
-  ∀ i, Rd_entry_d i (v 7) (v 8) → Rd_entry_d i (w 7) (w 8)
-
-def tg_tree_keep_m {d} (v w : Fin 14 → Term d) : Formula 1 d :=
-  .conj (Formula.subset (v 6) (w 6)) (.conj
-    (set[d] ⟪∀ i j, j ∈ ⌜v 6⌝ₛ → (⌜rd_entry0_m⌝ₚ(i,j,⌜w 8⌝ₛ) ↔ ⌜rd_entry0_m⌝ₚ(i,j,⌜v 8⌝ₛ))⟫)
-    (.conj (rb_conj_m (fun a : Fin 6 => Formula.subset (v ⟨8+a.val,by omega⟩) (w ⟨8+a.val,by omega⟩)))
-      (set[d] ⟪∀ i, ⌜rd_entry0_m⌝ₚ(i,⌜v 7⌝ₛ,⌜v 8⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i,⌜w 7⌝ₛ,⌜w 8⌝ₛ)⟫)))
+set_predicate Tg_tree_keep_d / tg_tree_keep_m (v:14 w:14) in M :=
+  ⟪v[6] ⊆ w[6] ∧ (∀ i j, j ∈ v[6] → (esp_entry(i, j, w[8]) ↔ esp_entry(i, j, v[8]))) ∧
+    (⋀ᶠ a : 6, v[⌜Fin.natAdd 8 a⌝ₛ] ⊆ w[⌜Fin.natAdd 8 a⌝ₛ]) ∧
+    ∀ i, esp_entry(i, (v[7]), v[8]) → esp_entry(i, (w[7]), w[8])⟫
 
 @[simp] theorem tg_tree_keep_closed_l {d} (v w : Fin 14 → Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) : (tg_tree_keep_m v w).FreeClosed := by
   simp -implicitDefEqProofs [tg_tree_keep_m,Definitional.Formula.FreeClosed,hv,hw]
-
-theorem tg_tree_keep_sat_l (hE : Extensional M) {d} (η : Env M d) (v w : Fin 14 → Term d) :
-    Formula.satisfies η (tg_tree_keep_m v w) ↔ Tg_tree_keep_d (fun i => (v i).eval η) (fun i => (w i).eval η) := by
-  simp only [tg_tree_keep_m,Tg_tree_keep_d,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_iff_iff,rd_entry0_sat_l hE,rb_conj_sat_l,Definitional.Term.eval_weaken]
-  rfl
 
 theorem Tg_tree_keep_d.refl_l (v : Fin 14 → M.Domain) : Tg_tree_keep_d v v :=
   ⟨fun _ h => h,fun _ _ _ => Iff.rfl,fun _ _ h => h,fun _ h => h⟩
@@ -730,34 +689,28 @@ theorem Tg_tree_keep_d.trans_l {v w z : Fin 14 → M.Domain} (h : Tg_tree_keep_d
   fun i j hj => (g.2.1 i j (h.1 j hj)).trans (h.2.1 i j hj),
   fun a x hx => g.2.2.1 a x (h.2.2.1 a x hx),fun i hi => g.2.2.2 i (h.2.2.2 i hi)⟩
 
-def Tg_run_keep_d {n} (idx : Fin 14 → Fin (n+1)) (s t : M.Domain) : Prop := ∃ v w : Fin (n+1) → M.Domain,
-  Rt_tuple_d v s ∧ Rt_tuple_d w t ∧ Tg_tree_keep_d (fun i => v (idx i)) (fun i => w (idx i))
+section
+variable {n : Nat} (idx : Fin 14 → Fin (n+1))
 
-def tg_run_keep_m {d n} (idx : Fin 14 → Fin (n+1)) (s t : Term d) : Formula 1 d :=
-  let e : Term d → Term ((n+1)+d) := fun x => x.rename (Fin.natAdd (n+1))
-  let f : Term ((n+1)+d) → Term ((n+1)+((n+1)+d)) := fun x => x.rename (Fin.natAdd (n+1))
-  let v : Fin (n+1) → Term ((n+1)+((n+1)+d)) := fun i => f (.bound (i.castAdd d))
-  let w : Fin (n+1) → Term ((n+1)+((n+1)+d)) := fun i => .bound (i.castAdd ((n+1)+d))
-  rb_exists_m (n := n+1) (rb_exists_m (n := n+1) (.conj (rt_tuple_m v (f (e s)))
-    (.conj (rt_tuple_m w (f (e t))) (tg_tree_keep_m (fun i => v (idx i)) (fun i => w (idx i))))))
+set_predicate Tg_run_keep_d / tg_run_keep_m[idx] (s t) in M satisfies tg_run_keep_read_l :=
+  ⟪∃ v : n.succ, ∃ w : n.succ, rt_tuple_sat_l(v, s) ∧ rt_tuple_sat_l(w, t) ∧
+    Tg_tree_keep_d(selectₛ(v, idx), selectₛ(w, idx))⟫
+
+end
 
 @[simp] theorem tg_run_keep_closed_l {d n} (idx : Fin 14 → Fin (n+1)) (s t : Term d)
     (hs : s.freeSupport = []) (ht : t.freeSupport = []) : (tg_run_keep_m idx s t).FreeClosed := by
-  simp -implicitDefEqProofs [tg_run_keep_m,Definitional.Formula.FreeClosed]
-  exact ⟨rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs),
-    rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using ht)⟩
+  simp -implicitDefEqProofs [hs, ht]
 
 theorem tg_run_keep_sat_l (hE : Extensional M) {d n} (η : Env M d) (idx : Fin 14 → Fin (n+1)) (s t : Term d) :
-    Formula.satisfies η (tg_run_keep_m idx s t) ↔ Tg_run_keep_d idx (s.eval η) (t.eval η) := by
-  simp only [tg_run_keep_m,Tg_run_keep_d,rb_exists_sat_l,Formula.satisfies_conj_iff,rt_tuple_sat_l hE,
-    tg_tree_keep_sat_l hE,Definitional.Term.eval_rename,Env.reindex,Function.comp_def,
-    Term.eval_bound,Fin.addCases_left,Fin.addCases_right]
+    Formula.satisfies η (tg_run_keep_m idx s t) ↔ Tg_run_keep_d idx (s.eval η) (t.eval η) :=
+  tg_run_keep_read_l idx hE η s t
 
 theorem Tg_run_keep_d.trans_l {n} {idx : Fin 14 → Fin (n+1)} {s t u : M.Domain}
     (h : Tg_run_keep_d idx s t) (g : Tg_run_keep_d idx t u) : Tg_run_keep_d idx s u := by
   obtain ⟨v,w,vs,wt,h⟩ := h
   obtain ⟨w',z,wt',zu,g⟩ := g
-  have eq := rt_tuple_inj_l wt' wt
+  have eq : w' = w := rt_tuple_inj_l wt' wt
   subst w'
   exact ⟨v,z,vs,zu,h.trans_l g⟩
 
@@ -779,15 +732,15 @@ theorem Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1
   have mono {i j s t} {v w : Fin (n+1) → M.Domain} (ij : M.mem i j)
       (hs : Rd_entry_d i s f) (ht : Rd_entry_d j t f) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) : Tg_tree_keep_d (fun i => v (idx i)) (fun i => w (idx i)) := by
     obtain ⟨v', w', ps', pt', keep⟩ := (sat _ _).mp (chain i j s t ij hs ht)
-    have ev := rt_tuple_inj_l ps' ps
-    have ew := rt_tuple_inj_l pt' pt
+    have ev : v' = v := rt_tuple_inj_l ps' ps
+    have ew : w' = w := rt_tuple_inj_l pt' pt
     exact ev ▸ ew ▸ keep
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (hf.bound_l hs).1 j (hf.bound_l ht).1 with eq | ij | ji
   · have eq := hZF.1.eq_of_same_members i j eq
     subst j
     have eq := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 i t s ht hs
     subst t
-    have eq := rt_tuple_inj_l pt ps
+    have eq : w = v := rt_tuple_inj_l pt ps
     subst w
     exact ⟨i, s, v, hs, ps, .refl_l (fun i => v (idx i)), .refl_l (fun i => v (idx i))⟩
   · exact ⟨j, t, w, ht, pt, mono ij hs ht ps pt, .refl_l (fun i => w (idx i))⟩
@@ -805,29 +758,21 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-/-- 固定记录坐标中的集合取并；元数不限制模型内部的阶段数。 -/
-def Tg_run_value_d {n} (a : Fin (n+1)) (f x : M.Domain) : Prop := ∃ v : Fin (n+1) → M.Domain,
-  ∃ i s, Rd_entry_d i s f ∧ Rt_tuple_d v s ∧ M.mem x (v a)
+section
+variable {n : Nat} (a : Fin (n+1))
 
-def tg_run_value0_m {n} (a : Fin (n+1)) : Formula 1 2 :=
-  let v : Fin (n+1) → Term ((n+1)+2) := fun i => .bound (i.castAdd 2)
-  let f : Term ((n+1)+2) := .bound (Fin.natAdd (n+1) (0 : Fin 2))
-  let x : Term ((n+1)+2) := .bound (Fin.natAdd (n+1) (1 : Fin 2))
-  rb_exists_m (n := n+1) (.existsE (.existsE
-    (.conj (rd_entry0_m (.bound 1) .newest f.weaken.weaken)
-      (.conj (rt_tuple_m (fun i => (v i).weaken.weaken) .newest) (.mem x.weaken.weaken (v a).weaken.weaken)))))
+/-- 固定记录坐标中的集合取并；元数不限制模型内部的阶段数。 -/
+set_predicate Tg_run_value_d / tg_run_value0_m[a] (f x) bound in M satisfies tg_run_value0_read_l :=
+  ⟪∃ v : n.succ, ∃ i s, esp_entry(i, s, f) ∧ rt_tuple_sat_l(v, s) ∧ x ∈ v[a]⟫
+
+end
 
 theorem tg_run_value0_closed_l {n} (a : Fin (n+1)) : (tg_run_value0_m a).FreeClosed := by
-  simp -implicitDefEqProofs [tg_run_value0_m,Definitional.Formula.FreeClosed]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) rfl
+  simp -implicitDefEqProofs []
 
 theorem tg_run_value0_sat_l (hE : Extensional M) {n} (a : Fin (n+1)) (η : Env M 2) :
-    Formula.satisfies η (tg_run_value0_m a) ↔ Tg_run_value_d a (η.bound 0) (η.bound 1) := by
-  simp only [tg_run_value0_m,Tg_run_value_d,rb_exists_sat_l,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,rd_entry0_sat_l hE,rt_tuple_sat_l hE,Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken,Term.eval_bound,Definitional.Term.eval_newest,
-    Fin.addCases_left,Fin.addCases_right]
-  rfl
+    Formula.satisfies η (tg_run_value0_m a) ↔ Tg_run_value_d a (η.bound 0) (η.bound 1) :=
+  tg_run_value0_read_l a hE η
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

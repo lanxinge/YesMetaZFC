@@ -11,6 +11,7 @@ import YesMetaZFC.Model.SetTheory.Internal.UniformizationSource
 import YesMetaZFC.SetTheory.Filter.SourceUltrafilter
 import YesMetaZFC.SetTheory.InaccessibleEnumeration
 import YesMetaZFC.SetTheory.Card.SmallEnumeration
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 相对秩层的实际初始实例与初等传输
 
@@ -26,11 +27,12 @@ theorem vr_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
     (hn : Nonempty {x : M.Domain // M.mem x X}) {n} (ρ : Env (rt_model_l X hn) n) (α V : Term n) :
     Formula.satisfies ρ (v_sigma_m α V) ↔ Vr_d X (α.eval ρ).val (V.eval ρ).val := by
   have matrix (η : Env (rt_model_l X hn) (n+3)) :
-      Formula.satisfies η (vc_matrix_m α.weaken.weaken.weaken V.weaken.weaken.weaken (.bound 2) (.bound 1) .newest) ↔
+      Formula.satisfies η (vc_matrix_m α.weaken.weaken.weaken V.weaken.weaken.weaken
+        Term.newest.weaken.weaken Term.newest.weaken .newest) ↔
         Vc_d (α.weaken.weaken.weaken.eval η).val (V.weaken.weaken.weaken.eval η).val
           (η.bound 2).val (η.bound 1).val (η.bound 0).val := by
     have tr := (rt_model_delta_l hX hn (vc_matrix_delta_l α.weaken.weaken.weaken
-      V.weaken.weaken.weaken (.bound 2) (.bound 1) .newest) η).trans (vc_matrix_sat_l hKP ..)
+      V.weaken.weaken.weaken Term.newest.weaken.weaken Term.newest.weaken .newest) η).trans (vc_matrix_sat_l hKP ..)
     cases α <;> cases V <;> exact tr
   simp only [v_sigma_m, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff, matrix,
     Definitional.Term.eval_weaken]
@@ -40,8 +42,9 @@ theorem vr_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
 def Sc_hierarchy_d (X : M.Domain) : Prop := ∀ α, M.mem α X → M.IsOrdinal α →
   ∃ V, M.mem V X ∧ Vr_d X α V
 
-def sc_hierarchy_m : Formula 1 0 := .forallE (.imp (KP.ord0_m .newest)
-  (.existsE (v_sigma_m (.bound 1) .newest)))
+variable (hKP : M.Models KP) in
+set_predicate Sc_hierarchy_check_d / sc_hierarchy_m () bound in M using hKP satisfies sc_hierarchy_read_l :=
+  ⟪∀ a, KP.ord0_sat_l(a) → ∃ X, v_sigma_sat_l(a, X)⟫
 
 theorem sc_hierarchy_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
     (hn : Nonempty {x : M.Domain // M.mem x X}) (ρ : Env (rt_model_l X hn) 0) :
@@ -114,10 +117,9 @@ variable {M : Structure.{u}}
 def Sc_omega_bound_d (ω X δ : M.Domain) : Prop := ∀ f, M.mem f X → Fn0_d ω δ f →
   ∃ β, M.mem β δ ∧ ∀ n y, Rd_entry_d n y f → M.mem y β
 
-def sc_omega_bound_m {n} (ω δ f : Term n) : Formula 1 n := .imp (fn0_m ω δ f)
-  (Formula.existsMem δ (Formula.forallMem ω.weaken (Formula.forallMem δ.weaken.weaken
-    (.imp (rd_entry0_m (.bound 1) .newest f.weaken.weaken.weaken) (.mem .newest (.bound 2))))))
-derive_free_closed sc_omega_bound_m
+set_predicate Sc_omega_bound_check_d / sc_omega_bound_m (ω δ f) in M satisfies sc_omega_bound_read_l :=
+  ⟪fn0_sat_l(ω, δ, f) → (∃ β ∈ δ, ∀ n ∈ ω, ∀ y ∈ δ, rd_entry0_sat_l(n, y, f) → y ∈ β)⟫
+
 
 theorem sc_omega_bound_delta_l {n} (ω δ f : Term n) : (sc_omega_bound_m ω δ f).IsDelta0 :=
   .imp (fn0_delta_l ..) (.existsMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem _ _)))))
@@ -125,9 +127,7 @@ theorem sc_omega_bound_delta_l {n} (ω δ f : Term n) : (sc_omega_bound_m ω δ 
 theorem sc_omega_bound_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω δ f : Term n) :
     Formula.satisfies ρ (sc_omega_bound_m ω δ f) ↔ (Fn0_d (ω.eval ρ) (δ.eval ρ) (f.eval ρ) →
       ∃ β, M.mem β (δ.eval ρ) ∧ ∀ i y, Rd_entry_d i y (f.eval ρ) → M.mem y β) := by
-  simp only [sc_omega_bound_m, Formula.satisfies_imp_iff, fn0_sat_l hE, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_forallMem_iff, rd_entry0_sat_l hE, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  simp (disch := assumption) only [sc_omega_bound_read_l (M := M), Sc_omega_bound_check_d]
   exact ⟨fun h hf => (h hf).imp fun β hb => ⟨hb.1, fun i y hy => hb.2 i (hf.bound_l hy).1 y (hf.bound_l hy).2 hy⟩,
     fun h hf => (h hf).imp fun β hb => ⟨hb.1, fun i _ y _ hy => hb.2 i y hy⟩⟩
 
@@ -231,8 +231,8 @@ theorem sc_function_space_l (hZF : M.Models ZF) {ω c X R D A : M.Domain} (hω :
   exact ⟨fun ⟨hf, fn⟩ => ⟨((subsets f).mp hf).1, fn⟩,
     fun ⟨hf, fn⟩ => ⟨(subsets f).mpr ⟨hf, fun p hp => (product p).mpr (fn.1 p hp)⟩, fn⟩⟩
 
-def sc_power_m : Formula 1 0 := .forallE (.existsE (Formula.isPowerSet .newest (.bound 1)))
-derive_free_closed sc_power_m
+set_predicate Sc_power_check_d / sc_power_m () bound in M satisfies sc_power_read_l :=
+  ⟪∀ a, ∃ p, Formula.satisfies_isPowerSet_iff(p, a)⟫
 
 theorem sc_power_sat_l {X : M.Domain} (hX : M.TransitiveSet X)
     (hn : Nonempty {x // M.mem x X}) (ρ : Env (rt_model_l X hn) 0) :
@@ -294,9 +294,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def sc_inaccessible_m {d} (ω κ : Term d) : Formula 1 d := .conj (.mem ω κ)
-  (.conj (Formula.isRegularCardinal kpair_convention_l κ) (Formula.isStrongLimitCardinal kpair_convention_l κ))
-derive_free_closed sc_inaccessible_m
+variable (I₀ : kpair_convention_l.Interpretation M) in
+set_predicate Sc_inaccessible_check_d / sc_inaccessible_m (ω κ) in M using I₀ satisfies sc_inaccessible_read_l :=
+  ⟪ω ∈ κ ∧ Formula.satisfies_isRegularCardinal_iff(κ) ∧ Formula.satisfies_isStrongLimitCardinal_iff(κ)⟫
 
 def Sc_inaccessible_d (ω X κ : M.Domain) : Prop :=
   ∃ hω : M.mem ω X, ∃ hκ : M.mem κ X, Formula.satisfies
@@ -722,12 +722,10 @@ structure Sc_rank_size_d (I : kpair_convention_l.Interpretation M) (X L : M.Doma
   lower : ∀ α, M.mem α L → ∃ W μ f,
     M.mem W X ∧ Vr_d X α W ∧ M.mem μ L ∧ M.mem f X ∧ M.IsSetBijectionFromTo I f μ W
 
-def sc_rank_size_m {d} (L : Term d) : Formula 1 d := .conj
-  (.existsE (.existsE (.conj (v_sigma_m L.weaken.weaken (.bound 1))
-    (sh_bijection_m .newest L.weaken.weaken (.bound 1)))))
-  (Formula.forallMem L (.existsE (Formula.existsMem L.weaken.weaken (.existsE
-    (.conj (v_sigma_m (.bound 3) (.bound 2)) (sh_bijection_m .newest (.bound 1) (.bound 2)))))))
-derive_free_closed sc_rank_size_m
+variable (hKP : M.Models KP) in
+set_predicate Sc_rank_size_check_d / sc_rank_size_m (L) in M using hKP satisfies sc_rank_size_read_l :=
+  ⟪(∃ W f, v_sigma_sat_l(L, W) ∧ sh_bijection_sat_l(f, L, W)) ∧
+    ∀ α ∈ L, ∃ W, ∃ μ ∈ L, ∃ f, v_sigma_sat_l(α, W) ∧ sh_bijection_sat_l(f, μ, W)⟫
 
 theorem sc_rank_size_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
     (nx : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X nx) d) (L : Term d) :
@@ -797,11 +795,11 @@ variable {M : Structure.{u}}
 def Sc_inaccessible_closure_d (I : kpair_convention_l.Interpretation M) (ω X : M.Domain) : Prop :=
   ∀ L, Sc_inaccessible_d ω X L → Sc_regular_d X L ∧ Sc_rank_size_d I X L
 
-def sc_inaccessible_closure_m {d} (ω : Term d) : Formula 1 d := .forallE
-  (.imp (sc_inaccessible_m ω.weaken .newest) (.conj
-    (Formula.forallMem .newest (.forallE (sc_omega_bound_m (.bound 1) (.bound 2) .newest)))
-    (sc_rank_size_m .newest)))
-derive_free_closed sc_inaccessible_closure_m
+variable (hKP : M.Models KP) in
+set_predicate Sc_inaccessible_closure_check_d / sc_inaccessible_closure_m (ω) in M
+    using (kp_pair_l hKP), hKP, hKP.1 satisfies sc_inaccessible_closure_read_l :=
+  ⟪∀ L, Sc_inaccessible_check_d(ω, L) →
+    (∀ μ ∈ L, ∀ f, Sc_omega_bound_check_d(μ, L, f)) ∧ Sc_rank_size_check_d(L)⟫
 
 theorem sc_inaccessible_closure_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSet X)
     (hp : ∀ a b, M.mem a X → M.mem b X → ∃ p, M.mem p X ∧ Pair_d M p a b)

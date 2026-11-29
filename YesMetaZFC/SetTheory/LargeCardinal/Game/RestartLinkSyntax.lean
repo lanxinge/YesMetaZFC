@@ -14,16 +14,11 @@ universe u
 variable {M : Structure.{u}}
 
 -- 新旧元数、新旧实数图、新旧标签图、新旧恢复图和本次新增值。
-def tg_restart_link0_m : Formula 1 9 := set[9] ⟪
-  ⌜KP.succ0_m⌝ₚ(⌜(.bound 0 : Term 9)⌝ₛ,⌜(.bound 1 : Term 9)⌝ₛ) ∧
-  ⌜(.bound 3 : Term 9)⌝ₛ ⊆ ⌜(.bound 2 : Term 9)⌝ₛ ∧
-  ⌜(.bound 5 : Term 9)⌝ₛ ⊆ ⌜(.bound 4 : Term 9)⌝ₛ ∧
-  ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ,⌜(.bound 8 : Term 9)⌝ₛ,⌜(.bound 6 : Term 9)⌝ₛ) ∧
-  (∀ p, p ∈ ⌜(.bound 6 : Term 9)⌝ₛ ↔ p ∈ ⌜(.bound 7 : Term 9)⌝ₛ ∨
-    ⌜kpair0_m⌝ₚ(p,⌜(.bound 1 : Term 9)⌝ₛ,⌜(.bound 8 : Term 9)⌝ₛ))⟫
+set_predicate Tg_restart_link_check_d / tg_restart_link0_m (m n A B C D G H x) bound in M :=
+  ⟪KP.succ0_sat_l(m,n) ∧ B ⊆ A ∧ D ⊆ C ∧ esp_entry(n,x,G) ∧
+    (∀ p, p ∈ G ↔ p ∈ H ∨ kpair0_sat_l(p,n,x))⟫
 
-theorem tg_restart_link0_closed_l : tg_restart_link0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_restart_link0_m,Definitional.Formula.FreeClosed]
+theorem tg_restart_link0_closed_l : tg_restart_link0_m.FreeClosed := tg_restart_link0_m_freeClosed
 
 -- v 依次保存原边所送的树、长度、实数图、标签图和恢复图；w 是同一新存档的完整记录。
 def Tg_restart_link_d (I : kpair_convention_l.Interpretation M) (X R : M.Domain)
@@ -177,41 +172,35 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_restart_link_m {d} (X R : Term d) (v : Fin 5 → Term d) (w : Fin 54 → Term d) : Formula 1 d :=
-  .conj (Formula.extensionalEq (v 0) (w 19)) (.existsE
-    (rr_truth_m (𝒞 := kpair_convention_l) tg_restart_link0_m X.weaken R.weaken
-      (fun i => [(w 22).weaken,(v 1).weaken,(w 40).weaken,(v 2).weaken,(w 41).weaken,
-        (v 3).weaken,(w 42).weaken,(v 4).weaken,.newest].get i)))
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Tg_restart_link_native_d / tg_restart_link_m (X R v:5 w:54) in M
+    using I, tg_restart_link0_m, tg_restart_link0_closed_l satisfies tg_restart_link_read_l :=
+  ⟪esp_eq(v[0] , w[19]) ∧ ∃ x,
+    rr_truth_sat_l(X, R, rowₛ[w[22] ,v[1] ,w[40] ,v[2] ,w[41] ,v[3] ,w[42] ,v[4] ,x])⟫
+
+end
 
 @[simp] theorem tg_restart_link_closed_l {d} (X R : Term d) (v : Fin 5 → Term d) (w : Fin 54 → Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) :
     (tg_restart_link_m X R v w).FreeClosed := by
-  simp only [tg_restart_link_m,Definitional.Formula.FreeClosed]
-  refine ⟨by simp -implicitDefEqProofs [hv,hw] ,rr_truth_closed_l _ tg_restart_link0_closed_l _ _ _ ?_ ?_ ?_⟩
-  · simpa using hX
-  · simpa using hR
-  · simp -implicitDefEqProofs [Fin.forall_fin_succ,hv,hw]
+  simp -implicitDefEqProofs [hX, hR, hv, hw]
 
 theorem tg_restart_link_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (X R : Term d) (v : Fin 5 → Term d) (w : Fin 54 → Term d) :
     Formula.satisfies ρ (tg_restart_link_m X R v w) ↔
       Tg_restart_link_d I (X.eval ρ) (R.eval ρ) (fun i => (v i).eval ρ) (fun i => (w i).eval ρ) := by
-  simp only [tg_restart_link_m,Tg_restart_link_d,Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE,Formula.satisfies_exists_iff,
-    rr_truth_sat_l I _ _ tg_restart_link0_closed_l,Definitional.Term.eval_weaken]
+  rw [tg_restart_link_read_l I hE]
   apply and_congr_right
   intro _
   apply exists_congr
   intro x
-  have same (t : Term d) := Definitional.Term.eval_weaken ρ x t
-  have values : (fun i : Fin 9 => ([(w 22).weaken,(v 1).weaken,(w 40).weaken,(v 2).weaken,
-      (w 41).weaken,(v 3).weaken,(w 42).weaken,(v 4).weaken,.newest].get i).eval (ρ.push x)) =
-      (fun i => [(w 22).eval ρ,(v 1).eval ρ,(w 40).eval ρ,(v 2).eval ρ,
-        (w 41).eval ρ,(v 3).eval ρ,(w 42).eval ρ,(v 4).eval ρ,x].get i) :=
-    funext (Fin.cases (same (w 22)) (Fin.cases (same (v 1)) (Fin.cases (same (w 40))
-      (Fin.cases (same (v 2)) (Fin.cases (same (w 41)) (Fin.cases (same (v 3))
-        (Fin.cases (same (w 42)) (Fin.cases (same (v 4)) (Fin.cases rfl (fun i => Fin.elim0 i))))))))))
-  exact values ▸ Iff.rfl
+  apply iff_of_eq
+  congr 1
+  funext i
+  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))))) i
 
 end YesMetaZFC.SetTheory.LargeCardinal

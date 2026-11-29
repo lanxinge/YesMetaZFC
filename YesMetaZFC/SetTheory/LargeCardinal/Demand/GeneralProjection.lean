@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.LargeCardinal.Game.GeneralProjection
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.BranchDepth
 import YesMetaZFC.SetTheory.LargeCardinal.Demand.BranchProjection
+import YesMetaZFC.SetTheory.LargeCardinal.Demand.MarkedHistory
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CopyTree
 
 /-! # 良基 demanding 极限固定原字母
@@ -132,9 +133,10 @@ def Td_gp_d (Ω o c A S f : M.Domain) : Prop :=
   ∃ ρ γ, Rk_d I A ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧ Td_mem_shifted_d hZF Ω o c γ S f
 
 /-- 实际运行保留根腿、字母固定性及整个原低秩切片的逐点固定性。 -/
-def Td_fixed_shifted_d (Ω o c X γ A S₀ f : M.Domain) : Prop :=
+def Td_fixed_shifted_d (Ω o c X γ A S₀ f C : M.Domain) (μ : Td_mark_context_m M) : Prop :=
   ∃ T Q G E, It_tree_d hZF Ω c Ω T Q G E ∧ It_owned_d I Ω Q E ∧
     It_copyable_d hZF Ω c T Q G E ∧ It_critical_bound_d I γ Q E ∧
+    Td_mark_history_d hZF Ω C T Q G E μ ∧
     ∀ b, It_wf_branch_d hZF Ω Ω T Q G b →
       ∃ d N W P j S Y F U V, Smem_d I d N W ∧ M.TransitiveSet N ∧
         It_cone_d (kp_pair_l (ZF.modelsKP hZF)) Ω b Q G d N W P ∧ Rd_entry_d o j P ∧ Rd_entry_d S₀ S j ∧
@@ -143,28 +145,29 @@ def Td_fixed_shifted_d (Ω o c X γ A S₀ f : M.Domain) : Prop :=
         ∃ K, M.mem γ X ∧ M.mem K X ∧ Vr_d X γ K ∧ M.mem A K ∧
           ∀ x, M.mem x K → Rd_entry_d x x j
 
-def Td_fixed_gp_d (Ω o c X A S f : M.Domain) : Prop :=
-  ∃ ρ γ, Rk_d I A ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧ Td_fixed_shifted_d hZF Ω o c X γ A S f
+def Td_fixed_gp_d (Ω o c X A S f C : M.Domain) (μ : Td_mark_context_m M) : Prop :=
+  ∃ ρ γ, Rk_d I A ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧ Td_fixed_shifted_d hZF Ω o c X γ A S f C μ
 
-theorem Td_fixed_gp_d.projection_l {Ω o c X A S f : M.Domain}
-    (fixed : Td_fixed_gp_d hZF Ω o c X A S f) : Td_gp_d hZF Ω o c A S f := by
-  obtain ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,branches⟩ := fixed
+theorem Td_fixed_gp_d.projection_l {Ω o c X A S f C : M.Domain} {μ : Td_mark_context_m M}
+    (fixed : Td_fixed_gp_d hZF Ω o c X A S f C μ) : Td_gp_d hZF Ω o c A S f := by
+  obtain ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,_,branches⟩ := fixed
   refine ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,?_⟩
   intro b wf
   obtain ⟨d,N,W,P,j,S',Y,F,U,V,target,trans,cone,leg,image,space,closed,alphabet,projection,_⟩ := branches b wf
   exact ⟨d,N,W,P,j,S',Y,F,U,V,target,trans,cone,leg,image,space,closed,alphabet,projection⟩
 
-theorem Td_run_d.fixed_shifted_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {U : Fin 6 → M.Domain}
+theorem Td_run_d.fixed_shifted_l {g : Fin 10 → M.Domain} {X K r a f H C : M.Domain} {U : Fin 6 → M.Domain} {μ : Td_mark_context_m M}
     (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
     (copy : It_copyable_d hZF (g 0) (g 1) (U 0) (U 1) (U 2) (U 3))
+    (hist : Td_mark_history_d hZF (g 0) C (U 0) (U 1) (U 2) (U 3) μ)
     (root : Zc_model_d I (g 0) (g 1) (g 3) (g 4)) {wr B A : M.Domain}
     (cut : Tg_root_cut_d I (g 1) (g 3) (g 4) wr (g 5) B (g 8) (g 6) A)
     (source : Smem_d I (g 1) (g 3) (g 4)) (trans : M.TransitiveSet (g 3))
     (played : Td_run_play_d I (g 0) A H f) :
-    Td_fixed_shifted_d hZF (g 0) (g 2) (g 1) (g 3) (g 5) (g 8) (g 9) f := by
+    Td_fixed_shifted_d hZF (g 0) (g 2) (g 1) (g 3) (g 5) (g 8) (g 9) f C μ := by
   have hRoot := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF u.tree.omega))
   refine ⟨U 0,U 1,U 2,U 3,u.tree,u.owned,copy,
-    (run.critical_l hZF u).mem_l hZF source trans hRoot cut.rank cut.carrier,?_⟩
+    (run.critical_l hZF u).mem_l hZF source trans hRoot cut.rank cut.carrier,hist,?_⟩
   intro b wf
   obtain ⟨d,N,W,P,j,S,Y,F,x,A',B',target,nt,cone,leg,image,comp,space,tree,alphabet,projection⟩ :=
     run.wf_projection_l hZF u root (fun x hx => ((cut.letters x).mp hx).1) played wf

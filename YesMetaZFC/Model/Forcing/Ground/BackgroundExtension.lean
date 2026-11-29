@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.Notation.Predicate
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
 import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.SetTheory.Internal.Quotient
@@ -19,9 +20,13 @@ variable {M : Structure.{u}} (hM : M.Models ZF) {c X R : M.Domain}
 local notation "I" => kp_pair_l (ZF.modelsKP hM)
 local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left source)))
 
-private def bg_atom_m (k : Bool) : Formula 1 6 :=
-  if k then eq_force_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-  else mem_force_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+section
+variable {M : YesMetaZFC.SetTheory.Structure} (k : Bool)
+
+private set_predicate bg_atom_native_d / bg_atom_m (B R z p x y) bound in M using k satisfies bg_atom_shape_l :=
+  ⟪if k then eq_force_sat_l(B, R, z, p, x, y) else mem_force_sat_l(B, R, z, p, x, y)⟫
+
+end
 
 private theorem bg_atom_closed_l (k : Bool) : (bg_atom_m k).FreeClosed := by
   cases k <;> simp -implicitDefEqProofs [bg_atom_m]
@@ -220,7 +225,7 @@ theorem bg_quot_collapse_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (Z
   let N := smdl_structure_l (kp_pair_l (ZF.modelsKP hM)) (R := R) source.1.2.1
   let G : N.Domain → Prop := fun p => M.mem p.val H
   let E := extension_l N native B T z G
-  obtain ⟨Y,F,transY,graph,bij,rel⟩ := wc_iso_l hM
+  obtain ⟨Y,F,transY,graph,bij,rel⟩ := wc_iso_l (ZF.modelsKP hM) (ZF.separates_l hM)
     (bg_quot_wf_l hM source trans native order generic code) (bg_quot_ext_l hM source trans native order generic code)
   rcases code with ⟨inside,names,fn,onto,_,kernel,member⟩
   have hall (x : E.Domain) : ∃ y, ∃ t a, Qval_d N B T z G t x ∧ Rd_entry_d t.val a q ∧ Rd_entry_d a y F := by
@@ -278,7 +283,8 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
     let E := extension_l N native B T z G
     ∃ Y : M.Domain, ∃ e : E.Domain → M.Domain, M.TransitiveSet Y ∧ (∀ x, M.mem (e x) Y) ∧
       Function.Injective e ∧ (∀ x y, M.mem y (e x) ↔ ∃ w, E.mem w x ∧ e w = y) ∧
-      ∀ a x, Gval_d N B T z G a x → e x = a.val := by
+      (∀ a x, Gval_d N B T z G a x → e x = a.val) ∧
+      ∀ y, M.mem y Y → ∃ x, e x = y := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let G : N.Domain → Prop := fun p => M.mem p.val H
   let E := extension_l N native B T z G
@@ -354,7 +360,13 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
       obtain ⟨v,_,wv⟩ := fn.2.2 w (trans a (fn.input_mem_of_pairMember ay) w wa)
       exact ⟨w,wa,(ps w).mp (ih w wa) v wv ▸ wv⟩))
   have commute (a : N.Domain) : e (j a) = a.val := (ps a.val).mp (fixed a.val) _ ((graph a _).mpr rfl)
-  refine ⟨Y,e,ht,range,ei,ef,fun a x value => ?_⟩
-  exact congrArg e (value.unique_l O native g (ground a)) |>.trans (commute a)
+  refine ⟨Y,e,ht,range,ei,ef,fun a x value => ?_,?_⟩
+  · exact congrArg e (value.unique_l O native g (ground a)) |>.trans (commute a)
+  · intro y hy
+    obtain ⟨a,ha,ay⟩ := bij.2 y hy
+    obtain ⟨τ,τa⟩ := code.onto a ha
+    let t : N.Domain := ⟨τ,code.inside τ (code.function.bound_l τa).1⟩
+    obtain ⟨x,tx⟩ := name_value_l (R := T) (z := z) (U := G) ((code.names t).mp (code.function.bound_l τa).1)
+    exact ⟨x,bij.1.1.1.2 a (e x) y (keep t x a tx τa) ay⟩
 
 end YesMetaZFC.Model.Forcing.Internal

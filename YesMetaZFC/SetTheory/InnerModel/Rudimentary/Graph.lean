@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Bounded
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 十三项运算的统一 Δ₀ 图
 
@@ -10,28 +11,34 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
+private set_predicate Rd_diff_bounds_d / rd_diff_graph_m (x y w) in M :=
+  ⟪w ⊆ x ∧ (∀ t ∈ x, t ∈ w ↔ t ∉ y)⟫
+
+private set_predicate Rd_union_graph_bounds_d / rd_union_graph_m (x w) in M :=
+  ⟪(∀ a ∈ x, a ⊆ w) ∧ (∀ t ∈ w, ∃ a ∈ x, t ∈ a)⟫
+
+private set_predicate Rd_adj_bounds_d / rd_adj_graph_m (x y z w) in M :=
+  ⟪∃ q ∈ w, kpair0_sat_l(q, y, z) ∧ pair0_sat_l(w, x, q)⟫
+
 def rd_graph_m {n} : Rd_sym → Term n → Term n → Term n → Term n → Formula 1 n
   | .pair, x, y, _, w => pair0_m w x y
-  | .diff, x, y, _, w => .conj (Formula.subset w x)
-      (Formula.forallMem x (.iff (.mem .newest w.weaken) (.neg (.mem .newest y.weaken))))
+  | .diff, x, y, _, w => rd_diff_graph_m x y w
   | .prod, x, y, _, w => ri_image_m .prod x y w
   | .mid, x, y, _, w => ri_image_m .mid x y w
   | .last, x, y, _, w => ri_image_m .last x y w
-  | .union, x, _, _, w => .conj (Formula.forallMem x (Formula.subset .newest w.weaken))
-      (Formula.forallMem w (Formula.existsMem x.weaken (.mem (.bound 1) .newest)))
+  | .union, x, _, _, w => rd_union_graph_m x w
   | .range, x, y, _, w => ri_image_m .range x y w
   | .mem, x, y, _, w => ri_image_m .mem x y w
   | .fibers, x, y, _, w => ri_image_m .fibers x y w
   | .opair, x, y, _, w => kpair0_m w x y
   | .triple, x, y, z, w => rd_triple0_m w x y z
-  | .adj, x, y, z, w => Formula.existsMem w (.conj (kpair0_m .newest y.weaken z.weaken)
-      (pair0_m w.weaken x.weaken .newest))
+  | .adj, x, y, z, w => rd_adj_graph_m x y z w
   | .fiber, x, y, _, w => rd_fiber0_m x y w
 
 @[simp] theorem rd_graph_closed_l {n} (k : Rd_sym) (x y z w : Term n)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) (hz : z.freeSupport = []) (hw : w.freeSupport = []) :
     (rd_graph_m k x y z w).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [rd_graph_m, Definitional.Formula.FreeClosed, hx, hy, hz, hw]
+  cases k <;> simp -implicitDefEqProofs [rd_graph_m, hx, hy, hz, hw]
 
 theorem rd_graph_delta_l {n} (k : Rd_sym) (x y z w : Term n) : (rd_graph_m k x y z w).IsDelta0 := by
   cases k
@@ -64,16 +71,12 @@ theorem rd_graph_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (x y 
   | fibers => exact image .fibers
   | fiber => exact rd_fiber0_sat_l hKP.1 ρ x y w
   | diff =>
-    simp only [rd_graph_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-      Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-      Formula.satisfies_neg_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+    rw [rd_graph_m, rd_diff_graph_sat_l, Rd_diff_bounds_d]
     exact ⟨fun ⟨h, g⟩ t => ⟨fun ht => ⟨h t ht, (g t (h t ht)).mp ht⟩,
       fun ⟨ht, hn⟩ => (g t ht).mpr hn⟩, fun h => ⟨fun t ht => ((h t).mp ht).1,
       fun t ht => ⟨fun hw => ((h t).mp hw).2, fun hn => (h t).mpr ⟨ht, hn⟩⟩⟩⟩
   | union =>
-    simp only [rd_graph_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-      Formula.satisfies_existsMem_iff, Formula.satisfies_subset_iff, Formula.satisfies_mem_iff,
-      Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+    rw [rd_graph_m, rd_union_graph_sat_l, Rd_union_graph_bounds_d]
     exact ⟨fun ⟨h, g⟩ t => ⟨g t, fun ⟨a, ha, ht⟩ => h a ha t ht⟩,
       fun h => ⟨fun a ha t ht => (h t).mpr ⟨a, ha, ht⟩, fun t => (h t).mp⟩⟩
   | opair =>
@@ -89,8 +92,7 @@ theorem rd_graph_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (x y 
     have hv := rd_triple_value_l hKP.1 (show Rd_triple_d p (x.eval ρ) (y.eval ρ) (z.eval ρ) from ⟨q, hq, hp⟩)
     exact (rd_fun_unique_l hKP.1 hv h) ▸ ⟨q, hq, hp⟩
   | adj =>
-    simp only [rd_graph_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      kpair0_sat_l hKP.1, pair0_sat_l hKP.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+    rw [rd_graph_m, rd_adj_graph_sat_l hKP.1, Rd_adj_bounds_d]
     refine ⟨fun ⟨q, _, hq, hp⟩ => rd_adj_value_l hKP.1 hq hp, fun h => ?_⟩
     obtain ⟨q, hq⟩ := I.total (y.eval ρ) (z.eval ρ)
     obtain ⟨p, hp⟩ := KP.exists_pair hKP (x.eval ρ) q
@@ -98,3 +100,4 @@ theorem rd_graph_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (x y 
     exact ⟨q, he ▸ (hp q).mpr (Or.inr rfl), hq, he ▸ hp⟩
 
 end YesMetaZFC.SetTheory.InnerModel
+

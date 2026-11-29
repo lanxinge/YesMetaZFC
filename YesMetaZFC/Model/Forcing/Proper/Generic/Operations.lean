@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Generic.Rule
 import YesMetaZFC.SetTheory.Card.FiniteSequenceEnd
 import YesMetaZFC.SetTheory.FinitaryClub
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 统一判定与见证选择的实际有限元运算
 
@@ -14,91 +15,21 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Ng_dense_op_d {n} (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b X k D : M.Domain) : Prop :=
-  ∃ l f, KPair_d M k l f ∧ Ng_rule_decide_d φ ρ B R z b X l f D
+variable (hE : Extensional M) {n : Nat} (φ : UnarySchema (n+3)) in
+set_predicate Ng_dense_op_d / ng_dense_op_m (ρ:assign[n] B R z b X k D) in M using hE, φ :=
+  ⟪∃ l f, kpair_sat_l(k, l, f) ∧ Ng_rule_decide_d(ρ, B, R, z, b, X, l, f, D)⟫
 
-def ng_dense_op_m {n d} (φ : UnarySchema (n+3)) (e : Fin n → Term d)
-    (B R z b X k D : Term d) : Formula 1 d :=
-  .existsE (.existsE (.conj (kpair_m k.weaken.weaken (.bound 1) .newest)
-    (ng_rule_decide_m φ (fun i => (e i).weaken.weaken) B.weaken.weaken R.weaken.weaken
-      z.weaken.weaken b.weaken.weaken X.weaken.weaken (.bound 1) .newest D.weaken.weaken)))
+variable (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n : Nat}
+    (φ : UnarySchema (n+3)) in
+set_predicate Ng_select_at_d / ng_select_at_m (ρ:assign[n] B R z b ω l F t) in M using I, hE, φ :=
+  ⟪∃ f p, fseq_end_sat_l(ω, F, f, p) ∧ Ng_rule_d(ρ, B, R, z, b, l, f, p, t)⟫
 
-@[simp] theorem ng_dense_op_closed_l {n d} (φ : UnarySchema (n+3)) (e : Fin n → Term d)
-    (B R z b X k D : Term d) (he : ∀ i, (e i).freeSupport = [])
-    (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (hb : b.freeSupport = []) (hX : X.freeSupport = []) (hk : k.freeSupport = []) (hD : D.freeSupport = []) :
-    (ng_dense_op_m φ e B R z b X k D).FreeClosed := by
-  simp -implicitDefEqProofs [ng_dense_op_m, Definitional.Formula.FreeClosed, *]
-
-theorem ng_dense_op_sat_l (hE : Extensional M) {n d} (φ : UnarySchema (n+3)) (ρ : Env M d)
-    (e : Fin n → Term d) (B R z b X k D : Term d) :
-    Formula.satisfies ρ (ng_dense_op_m φ e B R z b X k D) ↔
-      Ng_dense_op_d φ ⟨fun i => (e i).eval ρ, ρ.free⟩ (B.eval ρ) (R.eval ρ) (z.eval ρ)
-        (b.eval ρ) (X.eval ρ) (k.eval ρ) (D.eval ρ) := by
-  simp only [ng_dense_op_m, Ng_dense_op_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, ng_rule_decide_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
-
-def Ng_select_at_d (I : kpair_convention_l.Interpretation M) {n}
-    (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b ω l F t : M.Domain) : Prop :=
-  ∃ f p, Fseq_end_d I ω F f p ∧ Ng_rule_d φ ρ B R z b l f p t
-
-def ng_select_at_m {n d} (φ : UnarySchema (n+3)) (e : Fin n → Term d)
-    (B R z b ω l F t : Term d) : Formula 1 d :=
-  .existsE (.existsE (.conj (fseq_end_m (𝒞 := kpair_convention_l)
-    ω.weaken.weaken F.weaken.weaken (.bound 1) .newest)
-    (ng_rule_m φ (fun i => (e i).weaken.weaken) B.weaken.weaken R.weaken.weaken z.weaken.weaken
-      b.weaken.weaken l.weaken.weaken (.bound 1) .newest t.weaken.weaken)))
-
-@[simp] theorem ng_select_at_closed_l {n d} (φ : UnarySchema (n+3)) (e : Fin n → Term d)
-    (B R z b ω l F t : Term d) (he : ∀ i, (e i).freeSupport = [])
-    (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (hb : b.freeSupport = []) (hω : ω.freeSupport = []) (hl : l.freeSupport = [])
-    (hF : F.freeSupport = []) (ht : t.freeSupport = []) : (ng_select_at_m φ e B R z b ω l F t).FreeClosed := by
-  simp -implicitDefEqProofs [ng_select_at_m, Definitional.Formula.FreeClosed, *]
-
-theorem ng_select_at_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {n d} (φ : UnarySchema (n+3)) (ρ : Env M d) (e : Fin n → Term d) (B R z b ω l F t : Term d) :
-    Formula.satisfies ρ (ng_select_at_m φ e B R z b ω l F t) ↔
-      Ng_select_at_d I φ ⟨fun i => (e i).eval ρ, ρ.free⟩ (B.eval ρ) (R.eval ρ) (z.eval ρ)
-        (b.eval ρ) (ω.eval ρ) (l.eval ρ) (F.eval ρ) (t.eval ρ) := by
-  simp only [ng_select_at_m, Ng_select_at_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fseq_end_sat_l I hE, ng_rule_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
-
-def Ng_select_op_d (I : kpair_convention_l.Interpretation M) {n}
-    (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b ω X u k t : M.Domain) : Prop :=
-  ∃ l F, KPair_d M k l F ∧ (Ng_select_at_d I φ ρ B R z b ω l F t ∨
-    ((¬ ∃ s, M.mem s X ∧ Ng_select_at_d I φ ρ B R z b ω l F s) ∧ t = u))
-
-def ng_select_op_m {n d} (φ : UnarySchema (n+3)) (e : Fin n → Term d)
-    (B R z b ω X u k t : Term d) : Formula 1 d :=
-  .existsE (.existsE (.conj (kpair_m k.weaken.weaken (.bound 1) .newest) (.disj
-    (ng_select_at_m φ (fun i => (e i).weaken.weaken) B.weaken.weaken R.weaken.weaken z.weaken.weaken
-      b.weaken.weaken ω.weaken.weaken (.bound 1) .newest t.weaken.weaken)
-    (.conj (.neg (.existsE (.conj (.mem .newest X.weaken.weaken.weaken)
-      (ng_select_at_m φ (fun i => (e i).weaken.weaken.weaken) B.weaken.weaken.weaken
-        R.weaken.weaken.weaken z.weaken.weaken.weaken b.weaken.weaken.weaken ω.weaken.weaken.weaken
-        (.bound 2) (.bound 1) .newest)))) (Formula.extensionalEq t.weaken.weaken u.weaken.weaken)))))
-
-@[simp] theorem ng_select_op_closed_l {n d} (φ : UnarySchema (n+3)) (e : Fin n → Term d)
-    (B R z b ω X u k t : Term d) (he : ∀ i, (e i).freeSupport = [])
-    (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (hb : b.freeSupport = []) (hω : ω.freeSupport = []) (hX : X.freeSupport = [])
-    (hu : u.freeSupport = []) (hk : k.freeSupport = []) (ht : t.freeSupport = []) :
-    (ng_select_op_m φ e B R z b ω X u k t).FreeClosed := by
-  simp -implicitDefEqProofs [ng_select_op_m, Definitional.Formula.FreeClosed, *]
-
-theorem ng_select_op_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {n d} (φ : UnarySchema (n+3)) (ρ : Env M d) (e : Fin n → Term d) (B R z b ω X u k t : Term d) :
-    Formula.satisfies ρ (ng_select_op_m φ e B R z b ω X u k t) ↔
-      Ng_select_op_d I φ ⟨fun i => (e i).eval ρ, ρ.free⟩ (B.eval ρ) (R.eval ρ) (z.eval ρ)
-        (b.eval ρ) (ω.eval ρ) (X.eval ρ) (u.eval ρ) (k.eval ρ) (t.eval ρ) := by
-  simp only [ng_select_op_m, Ng_select_op_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, Formula.satisfies_disj_iff, ng_select_at_sat_l I hE,
-    Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    Definitional.Term.eval_weaken]
-  rfl
+variable (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n : Nat}
+    (φ : UnarySchema (n+3)) in
+set_predicate Ng_select_op_d / ng_select_op_m (ρ:assign[n] B R z b ω X u k t) in M using I, hE, φ :=
+  ⟪∃ l F, kpair_sat_l(k, l, F) ∧ (Ng_select_at_d(ρ, B, R, z, b, ω, l, F, t) ∨
+    ¬ (∃ s, s ∈ X ∧ Ng_select_at_d(ρ, B, R, z, b, ω, l, F, s)) ∧
+      Formula.satisfies_extensionalEq_iff_eq(t, u))⟫
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -152,7 +83,7 @@ omit hZFC in
 theorem ng_dense_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))
     (ρ σ : Env M n) (he : ∀ i, ρ.bound i = σ.bound i) (B R z b X k D) :
     Ng_dense_op_d φ ρ B R z b X k D ↔ Ng_dense_op_d φ σ B R z b X k D := by
-  simp only [Ng_dense_op_d, Ng_rule_decide_d, Ng_rule_has_d, Neg_d,
+  simp only [Ng_dense_op_d, Ng_rule_decide_d, Ng_rule_has_d,
     ng_rule_env_l hE φ ρ σ he]
 
 omit hZFC in

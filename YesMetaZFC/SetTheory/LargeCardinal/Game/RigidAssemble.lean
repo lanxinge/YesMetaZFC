@@ -27,20 +27,20 @@ theorem tg_rigid_assemble_l (kernel : Tg_kernel_d M)
     M.mem (ψ.bound 8) (ρ.bound 13) := by
   have result := kernel.continue_l ρ seed
   have fullPool := ((Formula.satisfies_conj_iff ..).mp result).2.2
-  simp only [tc_seed0_m, Formula.satisfies_conj_iff] at seed
+  simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at seed
   obtain ⟨omega, _, oldLanguage, _, _, _, _, _, exceeds, _⟩ := seed
   simp only [ee_language_m, Formula.satisfies_bind, ee_language0_m, ee_domain_pack_m,
     ee_domain_pack0_m, Formula.satisfies_conj_iff] at oldLanguage
   have oldPool := oldLanguage.1.2.1
   have hwU : M.mem (ρ.bound 0) (ρ.bound 5) := oldLanguage.1.1
-  obtain ⟨language, elastic⟩ := (Formula.satisfies_conj_iff ..).mp candidate
-  simp only [Formula.satisfies_rename, ee_language0_m, Formula.satisfies_conj_iff] at language
+  obtain ⟨language, elastic⟩ := (tg_candidate_parts_l χ).mp candidate
+  simp only [ee_language0_m, Formula.satisfies_conj_iff] at language
   let ξ : Env M 29 := ⟨fun i => [ε.bound 0,ε.bound 1,ε.bound 2,ε.bound 3,ε.bound 4,ε.bound 5,ε.bound 6,
     ρ.bound 1,ρ.bound 2,ρ.bound 5,ρ.bound 6,ρ.bound 7,χ.bound 3,χ.bound 4,χ.bound 1,χ.bound 6,
     χ.bound 7,ρ.bound 12,χ.bound 8,χ.bound 9,χ.bound 0,ψ.bound 4,ψ.bound 5,ψ.bound 6,
     ψ.bound 7,ψ.bound 8,ψ.bound 9,ψ.bound 10,ψ.bound 11].get i, ρ.free⟩
   have raw : Formula.satisfies ξ tc_rigid_seed0_m := by
-    simp only [tc_rigid_seed0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
+    simp only [tc_rigid_seed0_m, tc_rigid_seed_fields_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
     refine ⟨?_, ?_, ?_, ?_, ?_, hh, ?_, ?_, ?_, ?_, scope.1, scope.2.1, scope.2.2, ?_⟩
     · apply (Formula.satisfies_isOmega_iff ..).mpr
       change M.IsOmega (ε.bound 0)
@@ -94,7 +94,7 @@ theorem tg_rigid_assemble_l (kernel : Tg_kernel_d M)
       change Formula.satisfies ξ (tg_query_base0_m.bind f)
       apply (Formula.satisfies_bind ξ f tg_query_base0_m).mpr
       apply (Formula.closed_env_l tg_query_base0_m tg_query_base0_closed_l ?_).mp
-        ((Formula.satisfies_conj_iff ..).mp queries).1
+        ((tg_query_row_iff_l _).mp queries).1
       funext i
       exact Fin.cases (ωψ.trans ωε.symm) (Fin.cases eψ (Fin.cases lψ
         (Fin.cases (nψ.trans mχ.symm) (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl

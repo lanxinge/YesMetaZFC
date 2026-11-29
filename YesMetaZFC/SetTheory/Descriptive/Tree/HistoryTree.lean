@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecode
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 字母映射下树的逆像
 
@@ -12,18 +13,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Tr_pull_d (f F T S : M.Domain) : Prop := ∀ p, M.mem p S ↔
-  M.mem p F ∧ ∃ q, M.mem q T ∧ Fseq_recode_d I f p q
-
-def tr_pull_m {d} (f F T S : Term d) : Formula 1 d := set[d] ⟪∀ p,
-  p ∈ ⌜S⌝ₛ ↔ p ∈ ⌜F⌝ₛ ∧ (∃ q ∈ ⌜T⌝ₛ, ⌜fseq_recode_m (𝒞 := 𝒞)⌝ₚ(⌜f⌝ₛ,p,q))⟫
-derive_free_closed tr_pull_m
-
-theorem tr_pull_sat_l {d} (ρ : Env M d) (f F T S : Term d) :
-    Formula.satisfies ρ (tr_pull_m (𝒞 := 𝒞) f F T S) ↔ Tr_pull_d I (f.eval ρ) (F.eval ρ) (T.eval ρ) (S.eval ρ) := by
-  simp only [tr_pull_m, Tr_pull_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff,
-    fseq_recode_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Tr_pull_d / tr_pull_m (f F T S) in M using I :=
+  ⟪∀ p, p ∈ S ↔ p ∈ F ∧ (∃ q ∈ T, fseq_recode_sat_l(f, p, q))⟫
 
 theorem tr_pull_exists_l (hZF : M.Models ZF) (f F T : M.Domain) : ∃ S, Tr_pull_d I f F T S := by
   let ρ : Env M 2 := ⟨fun i => [f, T].get i, fun _ => f⟩

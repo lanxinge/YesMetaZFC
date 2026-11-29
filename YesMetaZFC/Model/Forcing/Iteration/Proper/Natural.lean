@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Proper.Lemma
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Countable
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部有限阶段的完整区间迭代引理
 
@@ -12,28 +13,11 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_pil_stage_d (I : kpair_convention_l.Interpretation M) (F G b N β : M.Domain) : Prop :=
-  ∀ α B R D V, M.mem α N → M.MemberSubset α β → Entry_d M α B F → Entry_d M α R G →
-    Entry_d M β D F → Entry_d M β V G → Row_pil_d I α B R b D V N
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_pil_stage_d / row_pil_stage_m (F G b N β) in M using I :=
+  ⟪∀ α B R D V, α ∈ N → α ⊆ β → entry_sat_l(α, B, F) → entry_sat_l(α, R, G) → entry_sat_l(β, D, F) →
+    entry_sat_l(β, V, G) → row_pil_sat_l(α, B, R, b, D, V, N)⟫
 
-def row_pil_stage_m {n} (F G b N β : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.forallE (.forallE
-    (.imp (.mem (.bound 4) N.weaken.weaken.weaken.weaken.weaken)
-      (.imp (Formula.subset (.bound 4) β.weaken.weaken.weaken.weaken.weaken)
-        (.imp (entry_m (.bound 4) (.bound 3) F.weaken.weaken.weaken.weaken.weaken)
-          (.imp (entry_m (.bound 4) (.bound 2) G.weaken.weaken.weaken.weaken.weaken)
-            (.imp (entry_m β.weaken.weaken.weaken.weaken.weaken (.bound 1) F.weaken.weaken.weaken.weaken.weaken)
-              (.imp (entry_m β.weaken.weaken.weaken.weaken.weaken .newest G.weaken.weaken.weaken.weaken.weaken)
-                (row_pil_m (.bound 4) (.bound 3) (.bound 2) b.weaken.weaken.weaken.weaken.weaken
-                  (.bound 1) .newest N.weaken.weaken.weaken.weaken.weaken)))))))))))
-derive_free_closed row_pil_stage_m
-
-theorem row_pil_stage_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (F G b N β : Term n) : Formula.satisfies ρ (row_pil_stage_m F G b N β) ↔
-      Row_pil_stage_d I (F.eval ρ) (G.eval ρ) (b.eval ρ) (N.eval ρ) (β.eval ρ) := by
-  simp only [row_pil_stage_m, Row_pil_stage_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_subset_iff, entry_sat_l M hE, row_pil_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 /-- 实际相邻区间统一推出全部内部有限区间；归纳本身只需 ZF。 -/
 theorem row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}

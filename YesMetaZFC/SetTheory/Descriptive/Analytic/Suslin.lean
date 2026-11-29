@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Descriptive.RealPair.Maps
 import YesMetaZFC.SetTheory.Descriptive.RealPair.Finite
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
 import YesMetaZFC.SetTheory.Descriptive.Borel.Universe
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Borel 集的解析表示
 
@@ -16,16 +17,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Dg_d (B J D : M.Domain) : Prop := ∀ t, M.mem t D ↔ M.mem t B ∧ ∃ x, M.mem x B ∧ Rp_d I J x x t
-def dg_m {d} (B J D : Term d) : Formula 1 d := .forallE (.iff (.mem .newest D.weaken)
-  (.conj (.mem .newest B.weaken) (Formula.existsMem B.weaken
-    (rp_m (𝒞 := 𝒞) J.weaken.weaken .newest .newest (.bound 1)))))
-derive_free_closed dg_m
-theorem dg_sat_l {d} (ρ : Env M d) (B J D : Term d) :
-    Formula.satisfies ρ (dg_m (𝒞 := 𝒞) B J D) ↔ Dg_d I (B.eval ρ) (J.eval ρ) (D.eval ρ) := by
-  simp only [dg_m, Dg_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_existsMem_iff,
-    rp_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Dg_d / dg_m (B J D) in M using I :=
+  ⟪∀ t, t ∈ D ↔ t ∈ B ∧ (∃ x ∈ B, rp_sat_l(J, x, x, t))⟫
 
 theorem dg_closed_l (hZF : M.Models ZF) {ω B A J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) :
@@ -169,16 +162,8 @@ theorem an_closed_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
     obtain ⟨T, _, ht⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hd
     exact (an_proj_l I).mpr ⟨D, tree_body_borel_l I hZF hB.1 hA ha ht, hk⟩
 
-def Atree_d (A B J T K : M.Domain) : Prop := Tree_d A T ∧ ∃ C, Body_d A B T C ∧ Pr_d I B J C K
-def atree_m {d} (A B J T K : Term d) : Formula 1 d := .conj (tree_m A T) (.existsE (.conj
-  (body_m A.weaken B.weaken T.weaken .newest) (pr_m (𝒞 := 𝒞) B.weaken J.weaken .newest K.weaken)))
-derive_free_closed atree_m
-
-theorem atree_sat_l {d} (ρ : Env M d) (A B J T K : Term d) :
-    Formula.satisfies ρ (atree_m (𝒞 := 𝒞) A B J T K) ↔
-      Atree_d I (A.eval ρ) (B.eval ρ) (J.eval ρ) (T.eval ρ) (K.eval ρ) := by
-  simp only [atree_m, Atree_d, Formula.satisfies_conj_iff, tree_sat_l, Formula.satisfies_exists_iff,
-    body_sat_l, pr_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Atree_d / atree_m (A B J T K) in M using I :=
+  ⟪tree_sat_l(A, T) ∧ (∃ C, body_sat_l(A, B, T, C) ∧ pr_sat_l(B, J, C, K))⟫
 
 theorem an_tree_iff_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J) :
@@ -200,24 +185,9 @@ theorem an_normal_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
   exact ⟨T, C, ht, ⟨htree, C, hb, hk⟩, ktree_pruned_l I hZF hB hA hc.1 ht, hu⟩
 
 /-- 实数对在树中形成分支：每个内部长度都有对应的成对前缀节点。 -/
-def Tpath_d (ω J T x y : M.Domain) : Prop := ∀ n, M.mem n ω → ∃ s t r,
-  M.IsSetFunctionFromTo I s n ω ∧ M.IsSetFunctionFromTo I t n ω ∧
-  M.MemberSubset s x ∧ M.MemberSubset t y ∧ Rp_d I J s t r ∧ M.mem r T
-def tpath_m {d} (ω J T x y : Term d) : Formula 1 d := Formula.forallMem ω (.existsE (.existsE (.existsE (.conj
-  (Formula.isFunctionFromTo 𝒞 (.bound 2) (.bound 3) ω.weaken.weaken.weaken.weaken) (.conj
-  (Formula.isFunctionFromTo 𝒞 (.bound 1) (.bound 3) ω.weaken.weaken.weaken.weaken) (.conj
-  (Formula.subset (.bound 2) x.weaken.weaken.weaken.weaken) (.conj
-  (Formula.subset (.bound 1) y.weaken.weaken.weaken.weaken) (.conj
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
-  (.mem .newest T.weaken.weaken.weaken.weaken)))))))))
-derive_free_closed tpath_m
-
-theorem tpath_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J T x y : Term d) :
-    Formula.satisfies ρ (tpath_m (𝒞 := 𝒞) ω J T x y) ↔
-      Tpath_d I (ω.eval ρ) (J.eval ρ) (T.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  simp only [tpath_m, Tpath_d, Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_subset_iff, rp_sat_l I, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Tpath_d / tpath_m (ω J T x y) in M using I :=
+  ⟪∀ n ∈ ω, ∃ s t r, Formula.satisfies_isFunctionFromTo_iff(s, n, ω) ∧
+    Formula.satisfies_isFunctionFromTo_iff(t, n, ω) ∧ s ⊆ x ∧ t ⊆ y ∧ rp_sat_l(J, s, t, r) ∧ r ∈ T⟫
 
 theorem tpath_branch_l (hZF : M.Models ZF) {ω A J T x y p} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J)
@@ -278,28 +248,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Cp_d (ω J r : M.Domain) : Prop := ∃ a b s t v,
-  Fp_d I ω J r a b ∧ Fp_d I ω J a s t ∧ Fp_d I ω J b s v
-def cp_m {d} (ω J r : Term d) : Formula 1 d := .existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (fp_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken J.weaken.weaken.weaken.weaken.weaken r.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3)) (.conj
-  (fp_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken J.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 2) (.bound 1))
-  (fp_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken J.weaken.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) .newest)))))))
-derive_free_closed cp_m
-theorem cp_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J r : Term d) :
-    Formula.satisfies ρ (cp_m (𝒞 := 𝒞) ω J r) ↔ Cp_d I (ω.eval ρ) (J.eval ρ) (r.eval ρ) := by
-  simp only [cp_m, Cp_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fp_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Cp_d / cp_m (ω J r) in M using I :=
+  ⟪∃ a b s t v, fp_sat_l(ω, J, r, a, b) ∧ fp_sat_l(ω, J, a, s, t) ∧ fp_sat_l(ω, J, b, s, v)⟫
 
-def Stn_d (ω J T U r : M.Domain) : Prop := ∃ a b, Fp_d I ω J r a b ∧ M.mem a T ∧ M.mem b U
-def stn_m {d} (ω J T U r : Term d) : Formula 1 d := .existsE (.existsE (.conj
-  (fp_m (𝒞 := 𝒞) ω.weaken.weaken J.weaken.weaken r.weaken.weaken (.bound 1) .newest)
-  (.conj (.mem (.bound 1) T.weaken.weaken) (.mem .newest U.weaken.weaken))))
-derive_free_closed stn_m
-theorem stn_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J T U r : Term d) :
-    Formula.satisfies ρ (stn_m (𝒞 := 𝒞) ω J T U r) ↔
-      Stn_d I (ω.eval ρ) (J.eval ρ) (T.eval ρ) (U.eval ρ) (r.eval ρ) := by
-  simp only [stn_m, Stn_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fp_sat_l I hE, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Stn_d / stn_m (ω J T U r) in M using I :=
+  ⟪∃ a b, fp_sat_l(ω, J, r, a, b) ∧ a ∈ T ∧ b ∈ U⟫
 
 theorem cp_prefix_l (hZF : M.Models ZF) {ω A J r q} (hA : Fseq_space_d I ω ω A)
     (hJ : Npair_d I ω J) (hr : M.mem r A) (hq : Cp_d I ω J q) (hrq : M.MemberSubset r q) : Cp_d I ω J r := by
@@ -423,34 +376,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Se_d (ω J U E G b a i d : M.Domain) : Prop := ∃ v q,
-  M.mem v U ∧ Step_d I ω b v ∧ Fp_d I ω J q a v ∧ M.PairMember I v i E ∧ M.PairMember I q d G
-def se_m {d} (ω J U E G b a i c : Term d) : Formula 1 d := .existsE (.existsE (.conj
-  (.mem (.bound 1) U.weaken.weaken) (.conj (step_m (𝒞 := 𝒞) ω.weaken.weaken b.weaken.weaken (.bound 1)) (.conj
-  (fp_m (𝒞 := 𝒞) ω.weaken.weaken J.weaken.weaken .newest a.weaken.weaken (.bound 1)) (.conj
-  (Formula.orderedPairMem 𝒞 (.bound 1) i.weaken.weaken E.weaken.weaken)
-  (Formula.orderedPairMem 𝒞 .newest c.weaken.weaken G.weaken.weaken))))))
-derive_free_closed se_m
-theorem se_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J U E G b a i c : Term d) :
-    Formula.satisfies ρ (se_m (𝒞 := 𝒞) ω J U E G b a i c) ↔
-      Se_d I (ω.eval ρ) (J.eval ρ) (U.eval ρ) (E.eval ρ) (G.eval ρ) (b.eval ρ) (a.eval ρ) (i.eval ρ) (c.eval ρ) := by
-  simp only [se_m, Se_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    step_sat_l I hE, fp_sat_l I hE, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Se_d / se_m (ω J U E G b a i c) in M using I :=
+  ⟪∃ v q, v ∈ U ∧ step_sat_l(ω, b, v) ∧ fp_sat_l(ω, J, q, a, v) ∧ Formula.satisfies_orderedPairMem_iff(v,
+    i, E) ∧ Formula.satisfies_orderedPairMem_iff(q, c, G)⟫
 
-def Sr_d (ω J U E G b a c : M.Domain) : Prop := ∃ H, M.IsSetRelation I H ∧
-  (∀ i d, M.PairMember I i d H ↔ Se_d I ω J U E G b a i d) ∧ Binf_d I ω H c
-def sr_m {d} (ω J U E G b a c : Term d) : Formula 1 d := .existsE (.conj (Formula.isRelation 𝒞 .newest) (.conj
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
-    (se_m (𝒞 := 𝒞) ω.weaken.weaken.weaken J.weaken.weaken.weaken U.weaken.weaken.weaken E.weaken.weaken.weaken
-      G.weaken.weaken.weaken b.weaken.weaken.weaken a.weaken.weaken.weaken (.bound 1) .newest))))
-  (binf_m (𝒞 := 𝒞) ω.weaken .newest c.weaken)))
-derive_free_closed sr_m
-theorem sr_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J U E G b a c : Term d) :
-    Formula.satisfies ρ (sr_m (𝒞 := 𝒞) ω J U E G b a c) ↔
-      Sr_d I (ω.eval ρ) (J.eval ρ) (U.eval ρ) (E.eval ρ) (G.eval ρ) (b.eval ρ) (a.eval ρ) (c.eval ρ) := by
-  simp only [sr_m, Sr_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    se_sat_l I hE, binf_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Sr_d / sr_m (ω J U E G b a c) in M using I :=
+  ⟪∃ H, Formula.satisfies_isRelation_iff(H) ∧ (∀ i d, Formula.satisfies_orderedPairMem_iff(i, d, H) ↔
+    Se_d(ω, J, U, E, G, b, a, i, d)) ∧ binf_sat_l(ω, H, c)⟫
+
 theorem sr_unique_l (hE : Extensional M) {ω J U E G b a c d}
     (h : Sr_d I ω J U E G b a c) (k : Sr_d I ω J U E G b a d) : c = d := by
   obtain ⟨H, hh, he, hc⟩ := h
@@ -459,33 +392,14 @@ theorem sr_unique_l (hE : Extensional M) {ω J U E G b a c d}
   subst F
   exact binf_unique_l I hE hc hd
 
-def So_d (ω J T U E G a b i c : M.Domain) : Prop := ∃ u,
-  M.mem u T ∧ Step_d I ω a u ∧ M.PairMember I u i E ∧ Sr_d I ω J U E G b u c
-def so_m {d} (ω J T U E G a b i c : Term d) : Formula 1 d := Formula.existsMem T (.conj
-  (step_m (𝒞 := 𝒞) ω.weaken a.weaken .newest) (.conj
-  (Formula.orderedPairMem 𝒞 .newest i.weaken E.weaken)
-  (sr_m (𝒞 := 𝒞) ω.weaken J.weaken U.weaken E.weaken G.weaken b.weaken .newest c.weaken)))
-derive_free_closed so_m
-theorem so_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J T U E G a b i c : Term d) :
-    Formula.satisfies ρ (so_m (𝒞 := 𝒞) ω J T U E G a b i c) ↔
-      So_d I (ω.eval ρ) (J.eval ρ) (T.eval ρ) (U.eval ρ) (E.eval ρ) (G.eval ρ) (a.eval ρ) (b.eval ρ) (i.eval ρ) (c.eval ρ) := by
-  simp only [so_m, So_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    step_sat_l I hE, sr_sat_l I hE, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate So_d / so_m (ω J T U E G a b i c) in M using I :=
+  ⟪∃ u ∈ T, step_sat_l(ω, a, u) ∧ Formula.satisfies_orderedPairMem_iff(u, i, E) ∧ Sr_d(ω, J, U, E, G, b, u,
+    c)⟫
 
-def Sm_d (ω J T U E G a b c : M.Domain) : Prop := ∃ H, M.IsSetRelation I H ∧
-  (∀ i d, M.PairMember I i d H ↔ So_d I ω J T U E G a b i d) ∧ Bsup_d I ω H c
-def sm_m {d} (ω J T U E G a b c : Term d) : Formula 1 d := .existsE (.conj (Formula.isRelation 𝒞 .newest) (.conj
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
-    (so_m (𝒞 := 𝒞) ω.weaken.weaken.weaken J.weaken.weaken.weaken T.weaken.weaken.weaken U.weaken.weaken.weaken E.weaken.weaken.weaken
-      G.weaken.weaken.weaken a.weaken.weaken.weaken b.weaken.weaken.weaken (.bound 1) .newest))))
-  (bsup_m (𝒞 := 𝒞) ω.weaken .newest c.weaken)))
-derive_free_closed sm_m
-theorem sm_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J T U E G a b c : Term d) :
-    Formula.satisfies ρ (sm_m (𝒞 := 𝒞) ω J T U E G a b c) ↔
-      Sm_d I (ω.eval ρ) (J.eval ρ) (T.eval ρ) (U.eval ρ) (E.eval ρ) (G.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) := by
-  simp only [sm_m, Sm_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    so_sat_l I hE, bsup_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Sm_d / sm_m (ω J T U E G a b c) in M using I :=
+  ⟪∃ H, Formula.satisfies_isRelation_iff(H) ∧ (∀ i d, Formula.satisfies_orderedPairMem_iff(i, d, H) ↔
+    So_d(ω, J, T, U, E, G, a, b, i, d)) ∧ bsup_sat_l(ω, H, c)⟫
+
 theorem sm_unique_l (hE : Extensional M) {ω J T U E G a b c d}
     (h : Sm_d I ω J T U E G a b c) (k : Sm_d I ω J T U E G a b d) : c = d := by
   obtain ⟨H, hh, he, hc⟩ := h
@@ -582,22 +496,9 @@ theorem sm_congr_l {ω J T U E G H a b c}
       (exists_congr fun u => and_congr_right fun hu => and_congr_right fun hs =>
         and_congr_right fun _ => rows u hu hs d)
 
-def Sc_d (ω J T U E G r c : M.Domain) : Prop := ∃ a b, Fp_d I ω J r a b ∧
-  ((Cp_d I ω J r ∧ Sm_d I ω J T U E G a b c) ∨
-    (¬ Cp_d I ω J r ∧ ∃ s t, Fp_d I ω J a s t ∧ Bbasic_d I s c))
-def sc_m {d} (ω J T U E G r c : Term d) : Formula 1 d := .existsE (.existsE (.conj
-  (fp_m (𝒞 := 𝒞) ω.weaken.weaken J.weaken.weaken r.weaken.weaken (.bound 1) .newest) (.disj (.conj
-  (cp_m (𝒞 := 𝒞) ω.weaken.weaken J.weaken.weaken r.weaken.weaken)
-  (sm_m (𝒞 := 𝒞) ω.weaken.weaken J.weaken.weaken T.weaken.weaken U.weaken.weaken E.weaken.weaken G.weaken.weaken (.bound 1) .newest c.weaken.weaken))
-  (.conj (.neg (cp_m (𝒞 := 𝒞) ω.weaken.weaken J.weaken.weaken r.weaken.weaken)) (.existsE (.existsE (.conj
-  (fp_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken J.weaken.weaken.weaken.weaken (.bound 3) (.bound 1) .newest)
-  (bbasic_m (𝒞 := 𝒞) (.bound 1) c.weaken.weaken.weaken.weaken))))))))
-derive_free_closed sc_m
-theorem sc_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J T U E G r c : Term d) :
-    Formula.satisfies ρ (sc_m (𝒞 := 𝒞) ω J T U E G r c) ↔
-      Sc_d I (ω.eval ρ) (J.eval ρ) (T.eval ρ) (U.eval ρ) (E.eval ρ) (G.eval ρ) (r.eval ρ) (c.eval ρ) := by
-  simp only [sc_m, Sc_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_disj_iff,
-    fp_sat_l I hE, cp_sat_l I hE, sm_sat_l I hE, bbasic_sat_l I hE, Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Sc_d / sc_m (ω J T U E G r c) in M using I :=
+  ⟪∃ a b, fp_sat_l(ω, J, r, a, b) ∧ (Cp_d(ω, J, r) ∧ Sm_d(ω, J, T, U, E, G, a, b, c) ∨ ¬ Cp_d(ω, J, r) ∧ (∃
+    s t, fp_sat_l(ω, J, a, s, t) ∧ bbasic_sat_l(s, c)))⟫
 
 theorem separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
@@ -650,7 +551,7 @@ theorem separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Bair
     · exact (cq cp).elim
     · exact (cp cq).elim
     · exact bbasic_unique_l I hZF.1 hc ((fp_unique_l I hZF.1 hJ px ps).1 ▸ hd)
-  obtain ⟨G, hg, step⟩ := wf_bounded_recursion_l I hZF total unique hw
+  obtain ⟨G, hg, step⟩ := wf_bounded_recursion_l I (ht := total) (hu := unique) hZF hw
   exact ⟨X, R, E, G, hX, hw, hR, he, hg.1, fun r hr => (hg.2.2 r hr).imp fun _ h => h.2,
     fun r c hc => ⟨(hC c).mp (hg.output_mem_of_pairMember hc), (hp G r c).mp (step r c hc)⟩⟩
 
@@ -662,18 +563,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def As_d (A B J T a x : M.Domain) : Prop := ∃ y p,
-  M.mem y B ∧ M.mem p B ∧ Rp_d I J x y p ∧ Branch_d A T p ∧ M.MemberSubset a p
-def as_m {d} (A B J T a x : Term d) : Formula 1 d := .existsE (.existsE (.conj
-  (.mem (.bound 1) B.weaken.weaken) (.conj (.mem .newest B.weaken.weaken) (.conj
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken x.weaken.weaken (.bound 1) .newest) (.conj
-  (branch_m A.weaken.weaken T.weaken.weaken .newest) (Formula.subset a.weaken.weaken .newest))))))
-derive_free_closed as_m
-theorem as_sat_l {d} (ρ : Env M d) (A B J T a x : Term d) :
-    Formula.satisfies ρ (as_m (𝒞 := 𝒞) A B J T a x) ↔
-      As_d I (A.eval ρ) (B.eval ρ) (J.eval ρ) (T.eval ρ) (a.eval ρ) (x.eval ρ) := by
-  simp only [as_m, As_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, rp_sat_l I, branch_sat_l, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate As_d / as_m (A B J T a x) in M using I :=
+  ⟪∃ y p, y ∈ B ∧ p ∈ B ∧ rp_sat_l(J, x, y, p) ∧ branch_sat_l(A, T, p) ∧ a ⊆ p⟫
 
 theorem as_child_l (hZF : M.Models ZF) {ω A B J T a x} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.mem a A) (h : As_d I A B J T a x) :
@@ -702,19 +593,9 @@ theorem as_root_l {A B J T K z} (h : Atree_d I A B J T K) (hz : ∀ p, ¬ M.mem 
     ⟨y, p, hy, hp, pair, ((hc p).mp hpc).2, fun p hp => (hz p hp).elim⟩,
     fun ⟨y, p, hy, hp, pair, path, _⟩ => ⟨y, p, hy, hp, pair, (hc p).mpr ⟨hp, path⟩⟩⟩)
 
-def Bsep_d (ω A B J T U a b c : M.Domain) : Prop := ∀ x, M.mem x B →
-  (As_d I A B J T a x → Bsat_d I ω A A c x) ∧ (As_d I A B J U b x → ¬ Bsat_d I ω A A c x)
-def bsep_m {d} (ω A B J T U a b c : Term d) : Formula 1 d := Formula.forallMem B (.conj
-  (.imp (as_m (𝒞 := 𝒞) A.weaken B.weaken J.weaken T.weaken a.weaken .newest)
-    (bsat_m (𝒞 := 𝒞) ω.weaken A.weaken A.weaken c.weaken .newest))
-  (.imp (as_m (𝒞 := 𝒞) A.weaken B.weaken J.weaken U.weaken b.weaken .newest)
-    (.neg (bsat_m (𝒞 := 𝒞) ω.weaken A.weaken A.weaken c.weaken .newest))))
-derive_free_closed bsep_m
-theorem bsep_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A B J T U a b c : Term d) :
-    Formula.satisfies ρ (bsep_m (𝒞 := 𝒞) ω A B J T U a b c) ↔
-      Bsep_d I (ω.eval ρ) (A.eval ρ) (B.eval ρ) (J.eval ρ) (T.eval ρ) (U.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) := by
-  simp only [bsep_m, Bsep_d, Formula.satisfies_forallMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_imp_iff, as_sat_l I, bsat_sat_l I hE, Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Bsep_d / bsep_m (ω A B J T U a b c) in M using I :=
+  ⟪∀ x ∈ B, (As_d(A, B, J, T, a, x) → bsat_sat_l(ω, A, A, c, x)) ∧ (As_d(A, B, J, U, b, x) → ¬
+    bsat_sat_l(ω, A, A, c, x))⟫
 
 theorem separation_code_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.RealPair.Maps
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实数参数截面及其与补、投影的交换 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -6,17 +7,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sect_d (B J U p K : M.Domain) : Prop := M.mem p B ∧ ∀ x q,
-  M.mem x B → Rp_d I J p x q → (M.mem q U ↔ M.mem x K)
-def sect_m {d} (B J U p K : Term d) : Formula 1 d := .conj (.mem p B) (.forallE (.forallE
-  (.imp (.mem (.bound 1) B.weaken.weaken) (.imp (rp_m (𝒞 := 𝒞) J.weaken.weaken p.weaken.weaken (.bound 1) .newest)
-    (.iff (.mem .newest U.weaken.weaken) (.mem (.bound 1) K.weaken.weaken))))))
-derive_free_closed sect_m
-theorem sect_sat_l {d} (ρ : Env M d) (B J U p K : Term d) :
-    Formula.satisfies ρ (sect_m (𝒞 := 𝒞) B J U p K) ↔
-      Sect_d I (B.eval ρ) (J.eval ρ) (U.eval ρ) (p.eval ρ) (K.eval ρ) := by
-  simp only [sect_m, Sect_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rp_sat_l I, Formula.satisfies_iff_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Sect_d / sect_m (B J U p K) in M using I :=
+  ⟪p ∈ B ∧ (∀ x q, x ∈ B → rp_sat_l(J, p, x, q) → (q ∈ U ↔ x ∈ K))⟫
 
 theorem sect_compl_l (hZF : M.Models ZF) {ω B J U V K L p} (hB : Baire_d I ω B)
     (hJ : Npair_d I ω J) (h : Sect_d I B J U p K) (hu : Cm_d B U V) (hk : Cm_d B K L) : Sect_d I B J V p L := by

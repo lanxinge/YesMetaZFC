@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Reflection.RankLargest
 import YesMetaZFC.Model.SetTheory.Reflection.RankSatisfaction
 import YesMetaZFC.SetTheory.FlatPairing.StructureSource
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 最大序数以下的完整满足关系
 
@@ -12,20 +13,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Ft_prev_d (J : FlatPairing.convention.Interpretation M) (ω F n r f : M.Domain) : Prop :=
-  ∃ ν X c R, Sv_max_d ν ∧ V_d J ν X ∧ Smem_d J c X R ∧ Ft_sat_d J ω X R F n r f
+variable (J : FlatPairing.convention.Interpretation M) in
+set_predicate Ft_prev_d / ft_prev_m (ω F n r f) in M using J :=
+  ⟪∃ ν X c R, sv_max_sat_l(ν) ∧ v_sat_l(ν, X) ∧ smem_sat_l(c, X, R) ∧ ft_sat_sat_l(ω, X, R, F, n, r, f)⟫
 
-def ft_prev_m {d} (ω F n r f : Term d) : Formula 1 d := set[d] ⟪∃ ν X c R,
-  ⌜sv_max_m⌝ₚ(ν) ∧ ⌜v_m FlatPairing.convention⌝ₚ(ν, X) ∧
-  ⌜smem_m (𝒞 := FlatPairing.convention)⌝ₚ(c, X, R) ∧
-  ⌜ft_sat_m (𝒞 := FlatPairing.convention)⌝ₚ(⌜ω⌝ₛ, X, R, ⌜F⌝ₛ, ⌜n⌝ₛ, ⌜r⌝ₛ, ⌜f⌝ₛ)⟫
-derive_free_closed ft_prev_m
-
-theorem ft_prev_sat_l (J : FlatPairing.convention.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω F n r f : Term d) :
-    Formula.satisfies ρ (ft_prev_m ω F n r f) ↔ Ft_prev_d J (ω.eval ρ) (F.eval ρ) (n.eval ρ) (r.eval ρ) (f.eval ρ) := by
-  simp only [ft_prev_m, Ft_prev_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    sv_max_sat_l, v_sat_l J hE, smem_sat_l J, ft_sat_sat_l J hE, Definitional.Term.eval_weaken]; rfl
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
   {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω) (hV : V_d I ν X) (hW : V_d I μ Y)

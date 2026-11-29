@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.Model.SetTheory.Internal.Isomorphism
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全称闭包的内部赋值规格
 
@@ -12,21 +13,13 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Senv_tail_d (ω b f g : M.Domain) : Prop := ∀ i, M.mem i ω → ¬ M.mem i b →
-  ∀ x, M.PairMember I i x f ↔ M.PairMember I i x g
+set_predicate_rule suc_entry := Formula.satisfies_orderedPairMem_iff
+set_predicate_rule suc_sfm := sfm_sat_l
+set_predicate_rule suc_space := Formula.satisfies_isFunctionSpace_iff
+set_predicate_rule suc_sat := ssat_sat_l
 
-def senv_tail_m {d} (ω b f g : Term d) : Formula 1 d := Formula.forallMem ω
-  (.imp (.neg (.mem .newest b.weaken)) (.forallE (.iff
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest f.weaken.weaken)
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest g.weaken.weaken))))
-derive_free_closed senv_tail_m
-
-theorem senv_tail_sat_l {d} (ρ : Env M d) (ω b f g : Term d) :
-    Formula.satisfies ρ (senv_tail_m (𝒞 := 𝒞) ω b f g) ↔
-      Senv_tail_d I (ω.eval ρ) (b.eval ρ) (f.eval ρ) (g.eval ρ) := by
-  simp only [senv_tail_m, Senv_tail_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Senv_tail_d / senv_tail_m (ω b f g) in M using I :=
+  ⟪∀ i ∈ ω, i ∉ b → ∀ x, suc_entry(i, x, f) ↔ suc_entry(i, x, g)⟫
 
 /-- 拼接两张真实赋值图：b 内取 g，b 外取 f。 -/
 theorem senv_patch_l (hZF : M.Models ZF) {ω X b f g : M.Domain}
@@ -62,32 +55,10 @@ theorem senv_patch_l (hZF : M.Models ZF) {ω X b f g : M.Domain}
   · exact ⟨fun hx => (spec i x).mpr ⟨hi, (sat i x).mpr (Or.inr ⟨hn, hx⟩)⟩,
       fun hx => ((sat i x).mp ((spec i x).mp hx).2).elim (fun h => (hn h.1).elim) And.right⟩
 
-def Sall_d (ω b F n r G m k : M.Domain) : Prop := Sfm_d I ω m G ∧ M.mem k m ∧
-  ∀ X R E f, M.IsFunctionSpace I E ω X → M.mem f E →
-    (Ssat_d I X R E G m k f ↔ ∀ g, M.mem g E → Senv_tail_d I ω b f g → Ssat_d I X R E F n r g)
-
-def sall_m {d} (ω b F n r G m k : Term d) : Formula 1 d :=
-  let w (t : Term d) := t.weaken.weaken.weaken.weaken
-  .conj (sfm_m (𝒞 := 𝒞) ω m G) (.conj (.mem k m) (.forallE (.forallE (.forallE (.forallE
-    (.imp (Formula.isFunctionSpace 𝒞 (.bound 1) (w ω) (.bound 3)) (.imp (.mem .newest (.bound 1))
-      (.iff (ssat_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) (w G) (w m) (w k) .newest)
-        (Formula.forallMem (.bound 1) (.imp
-          (senv_tail_m (𝒞 := 𝒞) (w ω).weaken (w b).weaken (.bound 1) .newest)
-          (ssat_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (w F).weaken (w n).weaken (w r).weaken .newest)))))))))))
-@[simp] theorem sall_closed_l {d} (ω b F n r G m k : Term d)
-    (hω : ω.freeSupport = []) (hb : b.freeSupport = []) (hF : F.freeSupport = []) (hn : n.freeSupport = [])
-    (hr : r.freeSupport = []) (hG : G.freeSupport = []) (hm : m.freeSupport = []) (hk : k.freeSupport = []) :
-    (sall_m (𝒞 := 𝒞) ω b F n r G m k).FreeClosed := by
-  simp -implicitDefEqProofs [sall_m, Definitional.Formula.FreeClosed, Formula.isFunctionSpace,
-    hω, hb, hF, hn, hr, hG, hm, hk]
-
-theorem sall_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω b F n r G m k : Term d) :
-    Formula.satisfies ρ (sall_m (𝒞 := 𝒞) ω b F n r G m k) ↔
-      Sall_d I (ω.eval ρ) (b.eval ρ) (F.eval ρ) (n.eval ρ) (r.eval ρ) (G.eval ρ) (m.eval ρ) (k.eval ρ) := by
-  simp only [sall_m, Sall_d, Formula.satisfies_conj_iff, sfm_sat_l I hE, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_isFunctionSpace_iff I hE,
-    Formula.satisfies_iff_iff, ssat_sat_l I hE, Formula.satisfies_forallMem_iff, senv_tail_sat_l I,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Sall_d / sall_m (ω b F n r G m k) in M using I :=
+  ⟪suc_sfm(ω, m, G) ∧ k ∈ m ∧ ∀ X R E f,
+    suc_space(E, ω, X) → f ∈ E → (suc_sat(X, R, E, G, m, k, f) ↔
+      ∀ g ∈ E, Senv_tail_d(ω, b, f, g) → suc_sat(X, R, E, F, n, r, g))⟫
 
 end YesMetaZFC.SetTheory.Internal
 

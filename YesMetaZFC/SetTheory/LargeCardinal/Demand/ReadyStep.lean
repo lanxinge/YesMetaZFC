@@ -121,22 +121,19 @@ def Td_ready_d (p : Tg_params_d M.Domain) (X n h : M.Domain) : Prop :=
     Tg_digits_d hZF p.c p.b n p.A h z ∧
     (n = p.e ∨ ∃ j a ℓ k κ u, M.SuccessorOf n j ∧ Tg_event_d I p.c j p.e h a ∧ Td_move_d a ℓ k κ u ∧ M.mem κ p.δ)
 
-def td_ready_m {d} (ω e c b δ A X n h : Term d) : Formula 1 d := set[d] ⟪⌜n⌝ₛ ∈ ⌜ω⌝ₛ ∧
-  (∃ i z, i ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(i, ⌜X⌝ₛ, ⌜h⌝ₛ) ∧
-    ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(i, ⌜c⌝ₛ, ⌜n⌝ₛ, ⌜e⌝ₛ) ∧
-    ⌜tg_digits_m⌝ₚ(⌜c⌝ₛ, ⌜b⌝ₛ, ⌜n⌝ₛ, ⌜A⌝ₛ, ⌜h⌝ₛ, z) ∧
-    (⌜n⌝ₛ = ⌜e⌝ₛ ∨ (∃ j a ℓ k κ u, ⌜Formula.isSuccessor⌝ₚ(⌜n⌝ₛ, j) ∧
-      ⌜tg_event_m⌝ₚ(⌜c⌝ₛ, j, ⌜e⌝ₛ, ⌜h⌝ₛ, a) ∧ ⌜td_move_m⌝ₚ(a, ℓ, k, κ, u) ∧ κ ∈ ⌜δ⌝ₛ)))⟫
-derive_free_closed td_ready_m
+set_predicate Td_ready_native_d / td_ready_m (ω e c b δ A X n h) in M using I, hZF, hZF.1 satisfies td_ready_read_l :=
+  ⟪n ∈ ω ∧
+    (∃ i z, i ∈ ω ∧ Fn0_d(i, X, h) ∧
+    Formula.satisfies_isOrdinalDivision_iff(i, c, n, e) ∧
+    Tg_digits_d(c, b, n, A, h, z) ∧
+    (esp_eq(n, e) ∨ (∃ j a ℓ k κ u, ee_test_succ(n, j) ∧
+    Tg_event_d(c, j, e, h, a) ∧ td_move_sat_l(a, ℓ, k, κ, u) ∧ κ ∈ δ)))⟫
 
 theorem td_ready_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X n h : Term d) :
     Formula.satisfies ρ (td_ready_m p.ω p.e p.c p.b p.δ p.A X n h) ↔
       Td_ready_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (n.eval ρ) (h.eval ρ) := by
-  simp only [td_ready_m, Td_ready_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, fn0_sat_l hZF.1, Formula.satisfies_isOrdinalDivision_iff I hZF.1,
-    tg_digits_sat_l hZF, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Formula.satisfies_isSuccessor_iff, tg_event_sat_l I hZF.1, td_move_sat_l hZF.1,
-    Tg_params_d.map_l, Definitional.Term.eval_weaken]; rfl
+  simp only [td_ready_read_l hZF, Td_ready_native_d, Td_ready_d]
+  rfl
 
 /-- 逐步检查实际构造可追加历史，不依赖泛型捕获层或额外合法性判定器。 -/
 theorem Td_histories_d.admit_l {p : Tg_params_d M.Domain} {X F L i n h a : M.Domain}

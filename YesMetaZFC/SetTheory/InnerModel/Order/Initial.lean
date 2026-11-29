@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.InternalState
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Jensen 序的精确初段及其层内集合化
 
@@ -14,19 +15,16 @@ variable {M : Structure.{u}}
 def Js_pred_d (U R x I : M.Domain) : Prop := ∀ y, M.mem y I ↔ M.mem y U ∧ Rd_entry_d y x R
 def Js_initial_d (x I : M.Domain) : Prop := L_d x ∧ ∀ y, M.mem y I ↔ Js_lt_d y x
 
-def js_pred_m {n} (U R x I : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem I (.conj (.mem .newest U.weaken) (rd_entry0_m .newest x.weaken R.weaken)))
-    (Formula.forallMem U (.imp (rd_entry0_m .newest x.weaken R.weaken) (.mem .newest I.weaken)))
-derive_free_closed js_pred_m
+set_predicate Js_pred_bounds_d / js_pred_m (U R x I) in M satisfies js_pred_read_l :=
+  ⟪(∀ y ∈ I, y ∈ U ∧ rd_entry0_sat_l(y, x, R)) ∧
+    (∀ y ∈ U, rd_entry0_sat_l(y, x, R) → y ∈ I)⟫
 theorem js_pred_delta_l {n} (U R x I : Term n) : (js_pred_m U R x I).IsDelta0 :=
   .conj (.forallMem _ (.conj (.mem _ _) (rd_entry0_delta_l ..)))
     (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem _ _)))
 
 theorem js_pred_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U R x I : Term n) :
     Formula.satisfies ρ (js_pred_m U R x I) ↔ Js_pred_d (U.eval ρ) (R.eval ρ) (x.eval ρ) (I.eval ρ) := by
-  simp only [js_pred_m, Js_pred_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [js_pred_read_l hE, Js_pred_bounds_d, Js_pred_d]
   exact ⟨fun ⟨h, g⟩ y => ⟨h y, fun hy => g y hy.1 hy.2⟩,
     fun h => ⟨fun y => (h y).mp, fun y hy hxy => (h y).mpr ⟨hy, hxy⟩⟩⟩
 

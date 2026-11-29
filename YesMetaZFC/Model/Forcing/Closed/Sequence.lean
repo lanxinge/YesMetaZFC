@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Closed.Syntax
 import YesMetaZFC.Model.Forcing.Names.SequenceForcing
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 固定条件下名称下降链的逐项装配
 
@@ -14,31 +15,12 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Nchain_d (I : kpair_convention_l.Interpretation M) (B R z p ω A T f : M.Domain) : Prop :=
-  M.IsSetFunction I f ∧ M.IsDomainOf I ω f ∧
-    (∀ i s, Entry_d M i s f → Name_d M B s ∧ Mem_force_d M B R z p s A) ∧
-    ∀ i j s t, M.mem i j → Entry_d M i s f → Entry_d M j t f → Rel_force_d M B R z T p t s
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Nchain_d / nchain_m (B R z p ω A T f) in M using I :=
+  ⟪Formula.satisfies_isFunction_iff(f) ∧ Formula.satisfies_isDomain_iff(ω, f) ∧ (∀ i s, entry_sat_l(i, s, f) →
+    name_sat_l(B, s) ∧ mem_force_sat_l(B, R, z, p, s, A)) ∧ (∀ i j s t, i ∈ j → entry_sat_l(i, s, f) →
+    entry_sat_l(j, t, f) → rel_force_sat_l(B, R, z, T, p, t, s))⟫
 
-def nchain_m {n} (B R z p ω A T f : Term n) : Formula 1 n :=
-  .conj (Formula.isFunction kpair_convention_l f) (.conj (Formula.isDomain kpair_convention_l ω f)
-    (.conj (.forallE (.forallE (.imp (entry_m (.bound 1) .newest f.weaken.weaken)
-      (.conj (name_m B.weaken.weaken .newest)
-        (mem_force_m B.weaken.weaken R.weaken.weaken z.weaken.weaken p.weaken.weaken .newest A.weaken.weaken)))))
-      (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound 2))
-        (.imp (entry_m (.bound 3) (.bound 1) f.weaken.weaken.weaken.weaken)
-          (.imp (entry_m (.bound 2) .newest f.weaken.weaken.weaken.weaken)
-            (rel_force_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken z.weaken.weaken.weaken.weaken
-              T.weaken.weaken.weaken.weaken p.weaken.weaken.weaken.weaken .newest (.bound 1)))))))))))
-derive_free_closed nchain_m
-
-theorem nchain_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (B R z p ω A T f : Term n) : Formula.satisfies ρ (nchain_m B R z p ω A T f) ↔
-      Nchain_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (ω.eval ρ) (A.eval ρ) (T.eval ρ) (f.eval ρ) := by
-  simp only [nchain_m, Nchain_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_isDomain_iff I, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    entry_sat_l M hE, name_sat_l M hE, mem_force_sat_l M hE, Formula.satisfies_mem_iff,
-    rel_force_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 variable {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)

@@ -403,14 +403,14 @@ theorem td_raw_reset_l
       (xy : Rd_entry_d x y j₁) (value : Rd_entry_d y.val E t) : Rd_entry_d x.val E j₂ :=
     (commute x y x.val E hx xy ((idGraph x.val x.val).mpr
       ⟨(carrierΓ x.val).mpr ⟨x.property,hVX x hx⟩,rfl⟩)).mp value
-  have sourceSeed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have sourceSeed := ((td_round0_sat_l _).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at sourceSeed
   have language := sourceSeed.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff,
     ee_domain_pack_m,ee_domain_pack0_m,Formula.satisfies_mem_iff] at language
   have ωU : N₀.mem (ρ.bound 19) (ρ.bound 35) := language.1.1
   have ωV := (v_transitive_l (kp_pair_l (ZF.modelsKP native)) rankV) _ hU _ ωU
-  have sourceRound := ((Formula.satisfies_conj_iff ..).mp round).2
+  have sourceRound := ((td_round0_sat_l _).mp round).2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at sourceRound
   have record := (td_record_sat_l (kp_pair_l (ZF.modelsKP native)) native.1 ..).mp
     sourceRound.2.2.2.2.2.2.2.2.2.2.1
@@ -569,8 +569,8 @@ theorem td_raw_reset_l
     (congrArg Subtype.val (realEmpty.trans ((hρ 1).trans (low 1)))).symm ▸
       keep 1 ((v_transitive_l (kp_pair_l (ZF.modelsKP native)) rankKκ) _ wK _ (reset ▸ state.payload.2.1))
   have controlP := (td_issued_sat_l (kp_pair_l hP) nativeP.1 ι').mp issued' |>.control
-  simp only [td_control0_m,Formula.satisfies_conj_iff] at controlP
-  have rulesP := (td_rules_sat_l nativeP ..).mp controlP.2.2.1
+  simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at controlP
+  have rulesP := (td_rules_sat_l nativeP _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp controlP.2.2.1
   let realEnv : Env Pn 4 := ⟨fun i => [ι'.bound 4,ι'.bound 2,ι'.bound 20,ι'.bound 1].get i,ι'.free⟩
   have realPlay : Td_play_at_d I P R₂ (ι'.bound 4).val (ι'.bound 2).val (ι'.bound 20).val (ι'.bound 1).val :=
     (td_play_native_l I mt.2.1 hP realEnv).mpr ⟨ι'.bound 3,rulesP.two,fun _ _ ⟨p,_,hp⟩ => (rulesP.empty p hp).elim⟩

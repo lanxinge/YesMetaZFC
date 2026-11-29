@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Cumulative
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.KP.Ordinal
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy.Levy
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 累积层级的全称递归证书
 
@@ -13,47 +14,24 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Vc_step_d (a B F W t : M.Domain) : Prop := M.mem t W ↔
-  ∃ b, M.mem b a ∧ ∃ Y, M.mem Y B ∧ Rd_entry_d b Y F ∧ M.MemberSubset t Y
+set_predicate Vc_step_d / vc_step_m (a B F W t) in M :=
+  ⟪t ∈ W ↔ ∃ b ∈ a,  ∃ Y ∈ B, rd_entry0_sat_l(b, Y, F) ∧ t ⊆ Y⟫
 
-def vc_step_m {d} (a B F W t : Term d) : Formula 1 d :=
-  .iff (.mem t W) (Formula.existsMem a (Formula.existsMem B.weaken
-    (.conj (rd_entry0_m (.bound 1) .newest F.weaken.weaken) (Formula.subset t.weaken.weaken .newest))))
-derive_free_closed vc_step_m
-
-theorem vc_step_delta_l {d} (a B F W t : Term d) : (vc_step_m a B F W t).IsDelta0 :=
+theorem vc_step_delta_l {d} (a B F W t : Term d) : Formula.IsDelta0 (vc_step_m a B F W t) :=
   .iff (.mem _ _) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom _ _ _))))
 
-theorem vc_step_sat_l (hE : Extensional M) {d} (ρ : Env M d) (a B F W t : Term d) :
-    Formula.satisfies ρ (vc_step_m a B F W t) ↔
-      Vc_step_d (a.eval ρ) (B.eval ρ) (F.eval ρ) (W.eval ρ) (t.eval ρ) := by
-  simp only [vc_step_m, Vc_step_d, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hE,
-    Formula.satisfies_subset_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+section
+variable (hKP : M.Models KP)
 
-def Vc_d (a X B F t : M.Domain) : Prop := M.IsOrdinal a ∧ Fn0_d a B F ∧
-  (∀ b, M.mem b a → ∀ Y, M.mem Y B → Rd_entry_d b Y F → Vc_step_d b B F Y t) ∧ Vc_step_d a B F X t
+set_predicate Vc_d / vc_matrix_m (a X B F t) in M using hKP, hKP.1 :=
+  ⟪KP.ord0_sat_l(a) ∧ fn0_sat_l(a, B, F) ∧ (∀ b ∈ a,  ∀ Y ∈ B, rd_entry0_sat_l(b, Y, F) →
+    Vc_step_d(b, B, F, Y, t)) ∧ Vc_step_d(a, B, F, X, t)⟫
 
-def vc_matrix_m {d} (a X B F t : Term d) : Formula 1 d :=
-  .conj (KP.ord0_m a) (.conj (fn0_m a B F) (.conj
-    (Formula.forallMem a (Formula.forallMem B.weaken (.imp
-      (rd_entry0_m (.bound 1) .newest F.weaken.weaken)
-      (vc_step_m (.bound 1) B.weaken.weaken F.weaken.weaken .newest t.weaken.weaken))))
-    (vc_step_m a B F X t)))
-derive_free_closed vc_matrix_m
+end
 
-theorem vc_matrix_delta_l {d} (a X B F t : Term d) : (vc_matrix_m a X B F t).IsDelta0 :=
+theorem vc_matrix_delta_l {d} (a X B F t : Term d) : Formula.IsDelta0 (vc_matrix_m a X B F t) :=
   .conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..) (.conj
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (vc_step_delta_l ..)))) (vc_step_delta_l ..)))
-
-theorem vc_matrix_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (a X B F t : Term d) :
-    Formula.satisfies ρ (vc_matrix_m a X B F t) ↔
-      Vc_d (a.eval ρ) (X.eval ρ) (B.eval ρ) (F.eval ρ) (t.eval ρ) := by
-  simp only [vc_matrix_m, Vc_d, Formula.satisfies_conj_iff, KP.ord0_sat_l hKP,
-    fn0_sat_l hKP.1, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hKP.1, vc_step_sat_l hKP.1, Definitional.Term.eval_weaken]
-  rfl
 
 theorem vc_sound_l (hKP : M.Models KP) {a X B F : M.Domain} (h : ∀ t, Vc_d a X B F t) :
     V_d (kp_pair_l hKP) a X := by
@@ -87,9 +65,13 @@ theorem vc_complete_l (hKP : M.Models KP) {a X : M.Domain} (h : V_d (kp_pair_l h
       ⟨b, hF.input_mem_of_pairMember hy, Y, hF.output_mem_of_pairMember hy, hy, ht⟩,
       fun ⟨b, _, Y, _, hy, ht⟩ => ⟨b, Y, hy, ht⟩⟩
 
-def v_sigma_m {d} (a X : Term d) : Formula 1 d := .existsE (.existsE (.forallE
-  (vc_matrix_m a.weaken.weaken.weaken X.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)))
-derive_free_closed v_sigma_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate v_sigma_native_d / v_sigma_m (a X) in M using hKP satisfies v_sigma_native_sat_l :=
+  ⟪∃ x2 x3,  ∀ x4, Vc_d(a, X, x2, x3, x4)⟫
+
+end
 
 theorem v_sigma_complexity_l {d} (a X : Term d) : (v_sigma_m a X).IsSigma2 :=
   .existsE (.existsE (.lift (.forallE (.lift (.base (vc_matrix_delta_l ..))))))

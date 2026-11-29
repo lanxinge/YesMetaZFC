@@ -10,25 +10,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Ja_lift_d (T G U k π P : M.Domain) : Prop := M.IsSetFunction I P ∧
-  (∀ i, (∃ p, Rd_entry_d i p P) ↔ Rd_entry_d i k T) ∧
-  ∀ i p, Rd_entry_d i p P → M.IsSetRelation I p ∧
-    ∀ n y, Rd_entry_d n y p ↔ M.mem n k ∧ Ja_value_d G U k π i n y
-
-def ja_lift_m {d} (T G U k π P : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜P⌝ₛ) ∧
-    (∀ i, (∃ p, ⌜rd_entry0_m⌝ₚ(i, p, ⌜P⌝ₛ)) ↔ ⌜rd_entry0_m⌝ₚ(i, ⌜k⌝ₛ, ⌜T⌝ₛ)) ∧
-    (∀ i p, ⌜rd_entry0_m⌝ₚ(i, p, ⌜P⌝ₛ) → ⌜Formula.isRelation kpair_convention_l⌝ₚ(p) ∧
-      (∀ n y, ⌜rd_entry0_m⌝ₚ(n, y, p) ↔ n ∈ ⌜k⌝ₛ ∧ ⌜ja_value_m⌝ₚ(⌜G⌝ₛ, ⌜U⌝ₛ, ⌜k⌝ₛ, ⌜π⌝ₛ, i, n, y)))⟫
-derive_free_closed ja_lift_m
-
-theorem ja_lift_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T G U k π P : Term d) :
-    Formula.satisfies ρ (ja_lift_m T G U k π P) ↔
-      Ja_lift_d I (T.eval ρ) (G.eval ρ) (U.eval ρ) (k.eval ρ) (π.eval ρ) (P.eval ρ) := by
-  simp only [ja_lift_m, Ja_lift_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_isFunction_iff I hE, Formula.satisfies_isRelation_iff I,
-    rd_entry0_sat_l hE, Formula.satisfies_mem_iff, ja_value_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ja_lift_d / ja_lift_m (T G U k π P) in M using I :=
+  ⟪esp_function(P) ∧
+    (∀ i, (∃ p, esp_entry(i, p, P)) ↔ esp_entry(i, k, T)) ∧
+    (∀ i p, esp_entry(i, p, P) → st_rel(p) ∧
+    (∀ n y, esp_entry(n, y, p) ↔ n ∈ k ∧ Ja_value_d(G, U, k, π, i, n, y)))⟫
 
 theorem Ja_lift_d.unique_l (hKP : M.Models KP) {T G U k π P Q : M.Domain}
     (h : Ja_lift_d (kp_pair_l hKP) T G U k π P) (g : Ja_lift_d (kp_pair_l hKP) T G U k π Q) : P = Q := by

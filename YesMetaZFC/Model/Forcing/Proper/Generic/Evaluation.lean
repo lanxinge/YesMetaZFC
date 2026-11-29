@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Generic.Hull
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 名称集合上的实际泛型求值函数图
 
@@ -13,16 +14,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Ng_pair_d (B b s q : M.Domain) : Prop := ∃ t, Check_d M b s t ∧ Nkpair_d M B t s q
+set_predicate Ng_pair_d / ng_pair_m (B b s q) in M :=
+  ⟪∃ t, check_sat_l(b, s, t) ∧ nkpair_sat_l(B, t, s, q)⟫
 
-def ng_pair_m {n} (B b s q : Term n) : Formula 1 n :=
-  .existsE (.conj (check_m b.weaken s.weaken .newest) (nkpair_m B.weaken .newest s.weaken q.weaken))
-derive_free_closed ng_pair_m
-
-theorem ng_pair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B b s q : Term n) :
-    Formula.satisfies ρ (ng_pair_m B b s q) ↔ Ng_pair_d M (B.eval ρ) (b.eval ρ) (s.eval ρ) (q.eval ρ) := by
-  simp only [ng_pair_m, Ng_pair_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    check_sat_l M hE, nkpair_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 theorem ng_pair_family_l (hZF : M.Models ZF) {B b S} (hb : M.mem b B)
     (hS : ∀ s, M.mem s S → Name_d M B s) : ∃ T,

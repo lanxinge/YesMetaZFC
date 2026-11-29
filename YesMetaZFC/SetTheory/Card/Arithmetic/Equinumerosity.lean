@@ -1002,126 +1002,71 @@ theorem equinumerous_functionSpace
       hTargetSpace hSourceSpace hInverseDomainMap hInverseBaseMap.1 with
     ⟨reverse, hReverse⟩
   exact equinumerous_of_injections hZF 𝕀 hForward hReverse
+/-- 笛卡尔积的重括号双射及其实际逐项条目。 -/
+theorem exists_associatedCartesianProduct_l
+    {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
+    {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
+    {A B C L P R Q : ℳ.Domain}
+    (left : ℳ.IsCartesianProduct 𝕀 L A B) (src : ℳ.IsCartesianProduct 𝕀 P L C)
+    (right : ℳ.IsCartesianProduct 𝕀 R B C) (dst : ℳ.IsCartesianProduct 𝕀 Q A R) :
+    ∃ f, ℳ.IsSetBijectionFromTo 𝕀 f P Q ∧
+      ∀ p q, ℳ.PairMember 𝕀 p q f ↔ ℳ.mem p P ∧
+        ∃ a b c l r, 𝕀.Codes l a b ∧ 𝕀.Codes p l c ∧ 𝕀.Codes r b c ∧ 𝕀.Codes q a r := by
+  let ρ : Env ℳ 0 := ⟨Fin.elim0, fun _ => P⟩
+  let φ := Definitional.Project.BinarySchema.associateCartesianProductValue 𝒞
+  have sat p q : φ.denote ρ p q ↔ ∃ a b c l r,
+      𝕀.Codes l a b ∧ 𝕀.Codes p l c ∧ 𝕀.Codes r b c ∧ 𝕀.Codes q a r :=
+    Definitional.Project.Formula.denote_associateCartesianProductValue_iff 𝕀 ρ p q
+  have unique {p q q'} (pq : φ.denote ρ p q) (pq' : φ.denote ρ p q') : q = q' := by
+    obtain ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := (sat ..).mp pq
+    obtain ⟨a',b',c',l',r',ab',lc',bc',ar'⟩ := (sat ..).mp pq'
+    obtain ⟨rfl,rfl⟩ := 𝕀.injective lc lc'
+    obtain ⟨rfl,rfl⟩ := 𝕀.injective ab ab'
+    exact 𝕀.unique ar (𝕀.unique bc bc' ▸ ar')
+  obtain ⟨f,fn,read⟩ := exists_setFunctionFromTo_of_denote hZF 𝕀 φ ρ (source := P) (target := Q)
+    (fun p hp => by
+      obtain ⟨l,hl,c,hc,lc⟩ := (src p).mp hp
+      obtain ⟨a,ha,b,hb,ab⟩ := (left l).mp hl
+      obtain ⟨r,bc⟩ := 𝕀.total b c
+      obtain ⟨q,ar⟩ := 𝕀.total a r
+      exact ⟨q,(sat ..).mpr ⟨a,b,c,l,r,ab,lc,bc,ar⟩⟩)
+    (fun _ _ _ _ h k => unique h k)
+    (fun p q hp pq => by
+      obtain ⟨a,b,c,l,r,ab,lc,bc,ar⟩ := (sat ..).mp pq
+      obtain ⟨l',hl,c',hc,lc'⟩ := (src p).mp hp
+      obtain ⟨rfl,rfl⟩ := 𝕀.injective lc lc'
+      obtain ⟨a',ha,b',hb,ab'⟩ := (left l).mp hl
+      obtain ⟨rfl,rfl⟩ := 𝕀.injective ab ab'
+      exact (dst q).mpr ⟨a,ha,r,(right r).mpr ⟨b,hb,c,hc,bc⟩,ar⟩)
+  have law p q := (read p q).trans (and_congr_right fun _ => sat p q)
+  refine ⟨f,⟨⟨fn,?_⟩,?_⟩,law⟩
+  · intro p p' q pq pq'
+    obtain ⟨_,a,b,c,l,r,ab,lc,bc,ar⟩ := (law ..).mp pq
+    obtain ⟨_,a',b',c',l',r',ab',lc',bc',ar'⟩ := (law ..).mp pq'
+    obtain ⟨rfl,rfl⟩ := 𝕀.injective ar ar'
+    obtain ⟨rfl,rfl⟩ := 𝕀.injective bc bc'
+    exact 𝕀.unique lc (𝕀.unique ab ab' ▸ lc')
+  · intro q hq
+    obtain ⟨a,ha,r,hr,ar⟩ := (dst q).mp hq
+    obtain ⟨b,hb,c,hc,bc⟩ := (right r).mp hr
+    obtain ⟨l,ab⟩ := 𝕀.total a b
+    obtain ⟨p,lc⟩ := 𝕀.total l c
+    have hp := (src p).mpr ⟨l,(left l).mpr ⟨a,ha,b,hb,ab⟩,c,hc,lc⟩
+    exact ⟨p,hp,(law ..).mpr ⟨hp,a,b,c,l,r,ab,lc,bc,ar⟩⟩
+
 /-- 笛卡尔积满足标准重括号等势。 -/
 theorem equinumerous_associatedCartesianProduct
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
-    {left middle right leftProduct source rightProduct target : ℳ.Domain} (hLeftProduct :
-      ℳ.IsCartesianProduct 𝕀 leftProduct left middle) (hSource :
-      ℳ.IsCartesianProduct 𝕀 source leftProduct right) (hRightProduct :
-      ℳ.IsCartesianProduct 𝕀 rightProduct middle right) (hTarget :
-      ℳ.IsCartesianProduct 𝕀 target left rightProduct) :
+    {left middle right leftProduct source rightProduct target : ℳ.Domain}
+    (hLeftProduct : ℳ.IsCartesianProduct 𝕀 leftProduct left middle)
+    (hSource : ℳ.IsCartesianProduct 𝕀 source leftProduct right)
+    (hRightProduct : ℳ.IsCartesianProduct 𝕀 rightProduct middle right)
+    (hTarget : ℳ.IsCartesianProduct 𝕀 target left rightProduct) :
     ℳ.Equinumerous 𝕀 source target := by
-  let env : Env ℳ 0 := {
-    bound := Fin.elim0
-    free := fun _ => Classical.choice ℳ.nonempty
-  }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.associateCartesianProductValue 𝒞) env
-  · intro input hInput
-    rcases (hSource input).mp hInput with
-      ⟨leftPair, hLeftPair, rightValue, hRight, hInputCode⟩
-    rcases (hLeftProduct leftPair).mp hLeftPair with
-      ⟨leftValue, hLeft, middleValue, hMiddle, hLeftCode⟩
-    rcases 𝕀.total middleValue rightValue with
-      ⟨rightPair, hRightCode⟩
-    rcases 𝕀.total leftValue rightPair with
-      ⟨output, hOutputCode⟩
-    exact ⟨output, (Definitional.Project.Formula.denote_associateCartesianProductValue_iff
-        𝕀 env input output).mpr
-          ⟨leftValue, middleValue, rightValue,
-            leftPair, rightPair,
-            hLeftCode, hInputCode, hRightCode, hOutputCode⟩⟩
-  · intro input _ first second hFirst hSecond
-    rw [Definitional.Project.Formula.denote_associateCartesianProductValue_iff 𝕀]
-      at hFirst hSecond
-    rcases hFirst with
-      ⟨firstLeft, firstMiddle, firstRight,
-        firstLeftPair, firstRightPair,
-        hFirstLeftCode, hFirstInput, hFirstRightCode, hFirstOutput⟩
-    rcases hSecond with
-      ⟨secondLeft, secondMiddle, secondRight,
-        secondLeftPair, secondRightPair,
-        hSecondLeftCode, hSecondInput, hSecondRightCode, hSecondOutput⟩
-    rcases 𝕀.injective hFirstInput hSecondInput with
-      ⟨hLeftPairEq, hRightEq⟩
-    subst secondLeftPair
-    subst secondRight
-    rcases 𝕀.injective hFirstLeftCode hSecondLeftCode with
-      ⟨hLeftEq, hMiddleEq⟩
-    subst secondLeft
-    subst secondMiddle
-    have hRightPairEq := 𝕀.unique hFirstRightCode hSecondRightCode
-    subst secondRightPair
-    exact 𝕀.unique hFirstOutput hSecondOutput
-  · intro input output hInput hValue
-    rw [Definitional.Project.Formula.denote_associateCartesianProductValue_iff 𝕀]
-      at hValue
-    rcases hValue with
-      ⟨leftValue, middleValue, rightValue,
-        leftPair, rightPair,
-        hLeftCode, hInputCode, hRightCode, hOutputCode⟩
-    rcases (hSource input).mp hInput with
-      ⟨sourceLeftPair, hSourceLeftPair,
-        sourceRightValue, hSourceRight, hSourceInputCode⟩
-    rcases 𝕀.injective hInputCode hSourceInputCode with
-      ⟨hLeftPairEq, hRightEq⟩
-    subst sourceLeftPair
-    subst sourceRightValue
-    rcases (hLeftProduct leftPair).mp hSourceLeftPair with
-      ⟨sourceLeftValue, hSourceLeft,
-        sourceMiddleValue, hSourceMiddle, hSourceLeftCode⟩
-    rcases 𝕀.injective hLeftCode hSourceLeftCode with
-      ⟨hLeftEq, hMiddleEq⟩
-    subst sourceLeftValue
-    subst sourceMiddleValue
-    apply (hTarget output).mpr
-    exact ⟨leftValue,
-      hSourceLeft,
-      rightPair, (hRightProduct rightPair).mpr
-        ⟨middleValue, hSourceMiddle,
-          rightValue, hSourceRight, hRightCode⟩,
-      hOutputCode⟩
-  · intro first second output _ _ hFirst hSecond
-    rw [Definitional.Project.Formula.denote_associateCartesianProductValue_iff 𝕀]
-      at hFirst hSecond
-    rcases hFirst with
-      ⟨firstLeft, firstMiddle, firstRight,
-        firstLeftPair, firstRightPair,
-        hFirstLeftCode, hFirstInput, hFirstRightCode, hFirstOutput⟩
-    rcases hSecond with
-      ⟨secondLeft, secondMiddle, secondRight,
-        secondLeftPair, secondRightPair,
-        hSecondLeftCode, hSecondInput, hSecondRightCode, hSecondOutput⟩
-    rcases 𝕀.injective hFirstOutput hSecondOutput with
-      ⟨hLeftEq, hRightPairEq⟩
-    subst secondLeft
-    subst secondRightPair
-    rcases 𝕀.injective hFirstRightCode hSecondRightCode with
-      ⟨hMiddleEq, hRightEq⟩
-    subst secondMiddle
-    subst secondRight
-    have hLeftPairEq := 𝕀.unique hFirstLeftCode hSecondLeftCode
-    subst secondLeftPair
-    exact 𝕀.unique hFirstInput hSecondInput
-  · intro output hOutput
-    rcases (hTarget output).mp hOutput with
-      ⟨leftValue, hLeft, rightPair, hRightPair, hOutputCode⟩
-    rcases (hRightProduct rightPair).mp hRightPair with
-      ⟨middleValue, hMiddle, rightValue, hRight, hRightCode⟩
-    rcases 𝕀.total leftValue middleValue with
-      ⟨leftPair, hLeftCode⟩
-    rcases 𝕀.total leftPair rightValue with
-      ⟨input, hInputCode⟩
-    exact ⟨input, (hSource input).mpr
-        ⟨leftPair, (hLeftProduct leftPair).mpr
-            ⟨leftValue, hLeft,
-              middleValue, hMiddle, hLeftCode⟩,
-          rightValue, hRight, hInputCode⟩, (Definitional.Project.Formula.denote_associateCartesianProductValue_iff
-        𝕀 env input output).mpr
-          ⟨leftValue, middleValue, rightValue,
-            leftPair, rightPair,
-            hLeftCode, hInputCode, hRightCode, hOutputCode⟩⟩
+  obtain ⟨f,h,_⟩ := exists_associatedCartesianProduct_l hZF 𝕀 hLeftProduct hSource hRightProduct hTarget
+  exact ⟨f,h⟩
+
 /-- 带标签不交并满足标准重括号等势。 -/
 theorem equinumerous_associatedTaggedUnion
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

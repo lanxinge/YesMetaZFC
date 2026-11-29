@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Ord.Code.Prefix
 import YesMetaZFC.SetTheory.Card.FiniteSequenceRecursion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全部内部有限序数列的规范编码
 
@@ -11,22 +12,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Oc_seq_d (ω F c : M.Domain) : Prop := ∃ n b, M.mem n ω ∧ M.IsOrdinalValuedSequence I F n ∧
-  Oc_fold_d I F n b ∧ Oc_pair_d I n b c
-
-def oc_seq_m {d} (ω F c : Term d) : Formula 1 d := .existsE (.existsE
-  (.conj (.mem (.bound 1) ω.weaken.weaken)
-    (.conj (Formula.isOrdinalValuedSequence 𝒞 F.weaken.weaken (.bound 1))
-      (.conj (oc_fold_m (𝒞 := 𝒞) F.weaken.weaken (.bound 1) .newest)
-        (oc_pair_m (𝒞 := 𝒞) (.bound 1) .newest c.weaken.weaken)))))
-derive_free_closed oc_seq_m
-
-theorem oc_seq_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω F c : Term d) :
-    Formula.satisfies ρ (oc_seq_m (𝒞 := 𝒞) ω F c) ↔ Oc_seq_d I (ω.eval ρ) (F.eval ρ) (c.eval ρ) := by
-  simp only [oc_seq_m, Oc_seq_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_isOrdinalValuedSequence_iff I hE,
-    oc_fold_sat_l I hE, oc_pair_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Oc_seq_d / oc_seq_m (ω F c) in M using I :=
+  ⟪∃ n b, n ∈ ω ∧ Formula.satisfies_isOrdinalValuedSequence_iff(F, n) ∧ oc_fold_sat_l(F, n, b) ∧
+    Oc_pair_d(n, b, c)⟫
 
 theorem oc_seq_prefix_l {F n} (h : M.IsOrdinalValuedSequence I F n) : Oc_prefix_d I n F := by
   refine ⟨h.1.2.1, fun i hi => ?_⟩

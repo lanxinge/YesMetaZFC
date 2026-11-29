@@ -1,3 +1,4 @@
+import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
 import YesMetaZFC.Model.Forcing.Automorphism.RealSetName
 import YesMetaZFC.Model.Forcing.Truth.ClosedTruth
 import YesMetaZFC.Model.Forcing.CCC.Basic
@@ -6,6 +7,7 @@ import YesMetaZFC.Model.Forcing.Ground.Ordinals
 import YesMetaZFC.SetTheory.InnerModel.OD.Separation
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.InnerModel.HOD.Presentation
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 弱齐性与地参数判定的一致性
 
@@ -21,24 +23,15 @@ variable (M : SetTheory.Structure.{u})
 def Whom_d (B R z : M.Domain) : Prop := ∀ p q, M.mem p B → p ≠ z → M.mem q B → q ≠ z →
   ∃ F s, Aut_d M B R z F ∧ Entry_d M p s F ∧ Cmp_d M B R z s q
 
-def whom_m {n} (B R z : Term n) : Formula 1 n :=
-  Formula.forallMem B (Formula.forallMem B.weaken
-    (.imp (.neg (Formula.extensionalEq (.bound 1) z.weaken.weaken))
-      (.imp (.neg (Formula.extensionalEq .newest z.weaken.weaken))
-        (.existsE (.existsE (.conj
-          (aut_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-            z.weaken.weaken.weaken.weaken (.bound 1))
-          (.conj (entry_m (.bound 3) .newest (.bound 1))
-            (cmp_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-              z.weaken.weaken.weaken.weaken .newest (.bound 2)))))))))
-derive_free_closed whom_m
+set_predicate Whom_check_d / whom_m (B R z) in M satisfies whom_read_l :=
+  ⟪∀ p ∈ B, ∀ q ∈ B, ¬ Formula.satisfies_extensionalEq_iff_eq(p, z) →
+    ¬ Formula.satisfies_extensionalEq_iff_eq(q, z) → (∃ F s, aut_sat_l(B, R, z, F) ∧ entry_sat_l(p, s, F) ∧
+    cmp_sat_l(B, R, z, s, q))⟫
+
 
 theorem whom_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z : Term n) :
     Formula.satisfies ρ (whom_m B R z) ↔ Whom_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) := by
-  simp only [whom_m, Whom_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, aut_sat_l hE,
-    entry_sat_l M hE, cmp_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  simp (disch := assumption) only [whom_read_l (M := M), Whom_check_d, Whom_d]
   exact ⟨fun h p q hp hz hq hqz => h p hp q hq hz hqz, fun h p hp q hq hz hqz => h p q hp hz hq hqz⟩
 
 /-- 基点与名称见证均量化；定义中没有预先指定的泛型或条件参数。 -/
@@ -84,42 +77,32 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u
 
-def gforce_m {n d} (φ : Formula 1 n) (B R z : Term d) (e : Fin n → Term d) : Formula 1 d :=
-  .existsE (.conj (.mem .newest B.weaken)
-    (.conj (.neg (Formula.extensionalEq .newest z.weaken))
-      (od_ex_m n (.conj
-        (lr_and_m (fun i : Fin n => check_m (lr_shift_l n .newest)
-          (lr_shift_l n (e i).weaken) (.bound ⟨i.val, by omega⟩)))
-        (force_at_m φ (fun i => .bound ⟨i.val, by omega⟩)
-          (lr_shift_l n B.weaken) (lr_shift_l n R.weaken) (lr_shift_l n z.weaken)
-          (lr_shift_l n .newest))))))
+section
+variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : Formula 1 n) (hc : φ.FreeClosed)
+
+set_predicate gforce_native_d / gforce_m (B R z e:n) in M using hc satisfies gforce_shape_l :=
+  ⟪∃ p ∈ B, ¬ Formula.satisfies_extensionalEq_iff_eq(p, z) ∧ (∃ v : n,
+    (⋀ᶠ i : n, check_sat_l(p, e[i], v[i])) ∧ force_at_anchor_sat_l(v, B, R, z, p, p))⟫
+
+end
 
 @[simp] theorem gforce_closed_l {n d} (φ : Formula 1 n) (B R z : Term d) (e : Fin n → Term d)
     (hφ : φ.FreeClosed) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
     (hz : z.freeSupport = []) (he : ∀ i, (e i).freeSupport = []) : (gforce_m φ B R z e).FreeClosed := by
-  simp only [gforce_m, Definitional.Formula.FreeClosed]
-  refine ⟨⟨rfl, by simpa using hB⟩,
-    (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, by simpa using hz⟩, od_ex_closed_l n _ ?_⟩
-  simp only [Definitional.Formula.FreeClosed]
-  refine ⟨?_, force_at_closed_l _ _ _ _ _ _ hφ (fun _ => rfl)
-    (by simpa using hB) (by simpa using hR) (by simpa using hz) (by simp)⟩
-  exact lr_and_closed_l _ (fun i => check_m_freeClosed _ _ _ (by simp) (by simpa using he i) rfl)
+  apply gforce_m_freeClosed <;> assumption
 
 theorem gforce_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d}
     (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ : Env M d) (B R z : Term d) (e : Fin n → Term d) :
     Formula.satisfies ρ (gforce_m φ B R z e) ↔
       Gforce_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ (fun i => (e i).eval ρ) := by
-  simp only [gforce_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    od_ex_sat_l, lr_and_sat_l, check_sat_l M hE, force_at_sat_l, lr_shift_sat_l,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  simp only [Definitional.Term.eval, lr_env_bound_l, lr_env_free_l]
+  rw [gforce_shape_l (hc := hφ) (hExt := hE)]
   constructor
   · rintro ⟨p, hp, hpz, v, hv, hf⟩
-    exact ⟨p, ⟨v, ρ.free⟩, hp, hpz, hv, hf⟩
-  · rintro ⟨p, η, hp, hpz, hη, hf⟩
-    exact ⟨p, hp, hpz, η.bound, hη,
-      (forces_env_l hE φ hφ η ⟨η.bound, ρ.free⟩ (fun _ => rfl) p).mp hf⟩
+    exact ⟨p, ⟨v, fun _ => p⟩, hp, hpz, hv, hf⟩
+  · rintro ⟨p, η, hp, hpz, hv, hf⟩
+    exact ⟨p, hp, hpz, η.bound, hv,
+      (forces_env_l hE φ hφ η ⟨η.bound, fun _ => p⟩ (fun _ => rfl) p).mp hf⟩
+
 
 end YesMetaZFC.Model.Forcing.Internal
 

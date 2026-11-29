@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Hierarchy
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 以传递集合为基的 Jensen 递归
 
@@ -71,17 +72,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} (S : M.Domain)
 
-def Ja_value_d (a Y : M.Domain) : Prop := (rc_value_s ja_op_s).schema.denote (ja_env_l S) a Y
+set_predicate Ja_value_d / ja_value_m (S a Y) in M :=
+  ⟪binary_pred_anchor_l[(rc_value_s ja_op_s).schema] (constₛ(1,S), a, Y, S)⟫
+
 def Ja_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Ja_value_d S a Y
-def ja_value_m {d} (S a Y : Term d) : Formula 1 d :=
-  binary_pred_m (rc_value_s ja_op_s).schema (fun _ => S) a Y
-derive_free_closed ja_value_m
-
-theorem ja_value_sat_l {d} (ρ : Env M d) (S a Y : Term d) :
-    Formula.satisfies ρ (ja_value_m S a Y) ↔ Ja_value_d (S.eval ρ) (a.eval ρ) (Y.eval ρ) := by
-  rw [ja_value_m, binary_pred_sat_l]
-  exact Formula.closed_env_l _ (rc_value_s ja_op_s).schema.freeClosed rfl
-
 theorem ja_value_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ Y, Ja_value_d S a Y := by
   obtain ⟨Y, hY⟩ := rc_value_exists_l hM ja_op_s (ja_env_l S) (ja_op_total_l hM _) (ja_op_unique_l hM _) a
   exact ⟨Y, (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mpr hY⟩

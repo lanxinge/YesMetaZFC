@@ -13,10 +13,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def it_native_quality_m {d} (ω κ L F : Term d) : Formula 1 d := set[d] ⟪
-  ∃ δ X K R, ⌜v_sigma_m⌝ₚ(δ,X) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(δ) ∧
-    ⌜ep_source_m⌝ₚ(⌜ω⌝ₛ,⌜κ⌝ₛ,K,X,R) ∧ ⌜ex_quality_m⌝ₚ(⌜ω⌝ₛ,⌜κ⌝ₛ,⌜L⌝ₛ,X,⌜F⌝ₛ)⟫
-derive_free_closed it_native_quality_m
+variable (hKP : M.Models KP) in
+set_predicate It_native_quality_d / it_native_quality_m (ω κ L F) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies it_native_quality_fields_read_l :=
+  ⟪∃ δ X K R, v_sigma_sat_l(δ,X) ∧ Formula.satisfies_isLimitOrdinal_iff(δ) ∧
+    ep_source_sat_l(ω,κ,K,X,R) ∧ Ex_quality_fields_d(ω,κ,L,X,F)⟫
 
 def it_native_quality0_m : Formula 1 4 :=
   it_native_quality_m (.bound 3) (.bound 2) (.bound 1) .newest
@@ -51,34 +51,26 @@ def It_owner_d (I : kpair_convention_l.Interpretation M) (Ω c κ L F : M.Domain
   ∃ X R, Smdl_d I c X R ∧ ∃ w z, Rr_layer_d I Ω X R w z ∧
     Rr_truth_d I X R it_native_quality0_m (Fin.cases F (Fin.cases L (Fin.cases κ (fun _ => w))))
 
-def it_owner_m {d} (Ω c κ L F : Term d) : Formula 1 d := set[d] ⟪
-  ∃ X R w z, ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ,X,R) ∧
-    ⌜rr_layer_m⌝ₚ(⌜Ω⌝ₛ,X,R,w,z) ∧
-    ⌜fun X R F L κ w => rr_truth_m (𝒞 := kpair_convention_l) it_native_quality0_m X R
-      (Fin.cases F (Fin.cases L (Fin.cases κ (fun _ => w))))⌝ₚ(X,R,⌜F⌝ₛ,⌜L⌝ₛ,⌜κ⌝ₛ,w)⟫
+attribute [local simp] it_native_quality0_closed_l
+
+variable (I : kpair_convention_l.Interpretation M) (hE : Extensional M) in
+set_predicate It_owner_native_d / it_owner_m (Ω c κ L F) in M
+    using I, hE, it_native_quality0_closed_l satisfies it_owner_read_l :=
+  ⟪∃ X R w z, Smdl_d(c, X, R) ∧ rr_layer_sat_l(Ω, X, R, w, z) ∧
+    rr_truth_sat_l(X, R, consₛ(F,consₛ(L,consₛ(κ,constₛ(1,w)))))⟫
 
 @[simp] theorem it_owner_closed_l {d} (Ω c κ L F : Term d)
     (hΩ : Ω.freeSupport = []) (hc : c.freeSupport = []) (hκ : κ.freeSupport = [])
-    (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (it_owner_m Ω c κ L F).FreeClosed := by
-  simp -implicitDefEqProofs [it_owner_m,Definitional.Formula.FreeClosed,hΩ,hc]
-  apply rr_truth_closed_l _ it_native_quality0_closed_l _ _ _ rfl rfl
-  simp -implicitDefEqProofs [Fin.forall_fin_succ,hF,hL,hκ]
+    (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (it_owner_m Ω c κ L F).FreeClosed :=
+  it_owner_m_freeClosed Ω c κ L F hΩ hc hκ hL hF
 
 theorem it_owner_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (Ω c κ L F : Term d) :
     Formula.satisfies ρ (it_owner_m Ω c κ L F) ↔
       It_owner_d I (Ω.eval ρ) (c.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  simp only [it_owner_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    smdl_sat_l I,rr_layer_sat_l I hE,
-    rr_truth_sat_l I _ it_native_quality0_m it_native_quality0_closed_l,
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest,tt_eval_cases_l]
-  change (∃ X R w z, Smdl_d I (c.eval ρ) X R ∧
-    Rr_layer_d I (Ω.eval ρ) X R w z ∧
-    Rr_truth_d I X R it_native_quality0_m
-      (Fin.cases (F.eval ρ) (Fin.cases (L.eval ρ) (Fin.cases (κ.eval ρ) (fun _ => w))))) ↔ _
-  dsimp only [It_owner_d]
-  exact ⟨fun ⟨X,R,w,z,m,n,q⟩ => ⟨X,R,m,w,z,n,q⟩,
-    fun ⟨X,R,m,w,z,n,q⟩ => ⟨X,R,w,z,m,n,q⟩⟩
+  rw [it_owner_read_l I hE]
+  exact ⟨fun ⟨X, R, w, z, m, n, q⟩ => ⟨X, R, m, w, z, n, q⟩,
+    fun ⟨X, R, m, w, z, n, q⟩ => ⟨X, R, w, z, m, n, q⟩⟩
 
 variable (I : kpair_convention_l.Interpretation M)
 
@@ -103,21 +95,9 @@ theorem it_owner_l {Ω c X R z : M.Domain} (model : Smdl_d I c X R)
     funext i; exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) i
   exact ⟨X,R,model,w.val,z,numbers,eq ▸ raw⟩
 
-def It_owned_d (Ω Q E : M.Domain) : Prop :=
-  ∀ i p κ L F, Rd_entry_d i p E → It_payload_d p κ L F →
-    ∃ c, Rd_entry_d i c Q ∧ It_owner_d I Ω c κ L F
-
-def it_owned_m {d} (Ω Q E : Term d) : Formula 1 d := set[d] ⟪
-  ∀ i p κ L F, ⌜rd_entry0_m⌝ₚ(i,p,⌜E⌝ₛ) → ⌜it_payload_m⌝ₚ(p,κ,L,F) →
-    ∃ c, ⌜rd_entry0_m⌝ₚ(i,c,⌜Q⌝ₛ) ∧ ⌜it_owner_m⌝ₚ(⌜Ω⌝ₛ,c,κ,L,F)⟫
-derive_free_closed it_owned_m
-
-theorem it_owned_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Ω Q E : Term d) :
-    Formula.satisfies ρ (it_owned_m Ω Q E) ↔ It_owned_d I (Ω.eval ρ) (Q.eval ρ) (E.eval ρ) := by
-  simp only [it_owned_m,It_owned_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hE,
-    it_payload_sat_l hE,it_owner_sat_l I hE,
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
+set_predicate It_owned_d / it_owned_m (Ω Q E) in M using I :=
+  ⟪∀ i p κ L F, esp_entry(i, p, E) → It_payload_d(p, κ, L, F) →
+    ∃ c, esp_entry(i, c, Q) ∧ it_owner_sat_l(Ω, c, κ, L, F)⟫
 
 theorem It_extension_d.owned_l {Ω α ξ k T Q G E β U Q' G' E' : M.Domain}
     (extension : It_extension_d α ξ k T Q G E β U Q' G' E')

@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.HereditaryCollapse
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.SetTheory.CumulativeFunction
 import YesMetaZFC.Model.SetTheory.Source.Relation
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 塌缩存在句子的源模型闭包与初等保持
 
@@ -19,9 +20,9 @@ def Sc_wf_d (X A R : M.Domain) : Prop :=
   ∀ Y, M.mem Y X → M.MemberSubset Y A → (∃ a, M.mem a Y) →
     ∃ a, M.mem a Y ∧ ∀ b, M.mem b Y → ¬ Rd_entry_d b a R
 
-def sc_collapse_m : Formula 1 0 := .forallE (.forallE
-  (.imp (sc_small_m (.bound 1)) (.imp (wf_rel_m (.bound 1) .newest) (.imp (wc_ext_m (.bound 1) .newest)
-    (.existsE (.existsE (wc_iso_m (.bound 3) (.bound 2) (.bound 1) .newest)))))))
+variable (hKP : M.Models KP) in
+set_predicate Sc_collapse_check_d / sc_collapse_m () bound in M using hKP, hKP.1 satisfies sc_collapse_read_l :=
+  ⟪∀ A R, Sc_small_check_d(A) → wf_rel_sat_l(A, R) → wc_ext_sat_l(A, R) → ∃ B F, wc_iso_sat_l(A, R, B, F)⟫
 
 theorem sc_collapse_closed_l : sc_collapse_m.FreeClosed := by
   simp -implicitDefEqProofs [sc_collapse_m, Definitional.Formula.FreeClosed]
@@ -55,13 +56,13 @@ theorem sc_collapse_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveS
       ∀ A R, M.mem A X → M.mem R X → Sc_small_d X A → Sc_wf_d X A R → Wc_ext_d A R →
         ∃ B F, M.mem B X ∧ M.mem F X ∧ Wc_iso_d A R B F := by
   have wf (η : Env (rt_model_l X hn) 2) :
-      Formula.satisfies η (wf_rel_m (.bound 1) .newest) ↔ Sc_wf_d X (η.bound 1).val (η.bound 0).val :=
+      Formula.satisfies η (wf_rel_m Term.newest.weaken .newest) ↔ Sc_wf_d X (η.bound 1).val (η.bound 0).val :=
     (wf_rel_sat_l (rt_model_ext_l hKP.1 hX hn) η _ _).trans (sc_wf_relative_l hKP.1 hX hn _ _)
   have ext (η : Env (rt_model_l X hn) 2) :
-      Formula.satisfies η (wc_ext_m (.bound 1) .newest) ↔ Wc_ext_d (η.bound 1).val (η.bound 0).val :=
+      Formula.satisfies η (wc_ext_m Term.newest.weaken .newest) ↔ Wc_ext_d (η.bound 1).val (η.bound 0).val :=
     (rt_model_delta_l hX hn (wc_ext_delta_l ..) η).trans (wc_ext_sat_l hKP.1 ..)
   have cert (η : Env (rt_model_l X hn) 4) :
-      Formula.satisfies η (wc_iso_m (.bound 3) (.bound 2) (.bound 1) .newest) ↔
+      Formula.satisfies η (wc_iso_m Term.newest.weaken.weaken.weaken Term.newest.weaken.weaken Term.newest.weaken .newest) ↔
         Wc_iso_d (η.bound 3).val (η.bound 2).val (η.bound 1).val (η.bound 0).val :=
     (rt_model_delta_l hX hn (wc_iso_delta_l ..) η).trans (wc_iso_sat_l hKP.1 ..)
   simp only [sc_collapse_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
@@ -110,7 +111,7 @@ theorem sc_v_collapse_l (hZF : M.Models ZF) {δ V : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (sc_collapse_mem_l I (ZF.modelsKP hZF) (v_transitive_l I hV) model).mpr
   intro A T hA _ small hw he
-  obtain ⟨B, F, iso⟩ := wc_iso_exists_l hZF (fun Y hs => hw Y (v_subset_mem_l I hV hA hs) hs) he
+  obtain ⟨B, F, iso⟩ := wc_iso_exists_l (ZF.modelsKP hZF) (ZF.separates_l hZF) (fun Y hs => hw Y (v_subset_mem_l I hV hA hs) hs) he
   obtain ⟨μ, f, hμ, _, idx⟩ := small
   obtain ⟨g, hg⟩ := idx.bound_l (ZF.modelsKP hZF)
   obtain ⟨q, hq, _⟩ := ZF.exists_inverseBijectionWithPairs hZF I (iso.bijection_l (ZF.modelsKP hZF))

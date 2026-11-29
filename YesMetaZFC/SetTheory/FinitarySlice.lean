@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.FinitaryClub
 import YesMetaZFC.SetTheory.Card.FiniteSequenceEnd
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 以有限参数末项索引的运算切片
 
@@ -12,23 +13,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Fc_slice_d (ω G i k x : M.Domain) : Prop := ∃ l f F k',
-  I.Codes k l f ∧ Fseq_end_d I ω F f i ∧ I.Codes k' l F ∧ M.PairMember I k' x G
-
-def fc_slice_m {d} (ω G i k x : Term d) : Formula 1 d :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (𝒞.code k.weaken.weaken.weaken.weaken (.bound 3) (.bound 2))
-    (.conj (fseq_end_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken (.bound 1) (.bound 2) i.weaken.weaken.weaken.weaken)
-    (.conj (𝒞.code .newest (.bound 3) (.bound 1))
-      (Formula.orderedPairMem 𝒞 .newest x.weaken.weaken.weaken.weaken G.weaken.weaken.weaken.weaken)))))))
-derive_free_closed fc_slice_m
-
-theorem fc_slice_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω G i k x : Term d) :
-    Formula.satisfies ρ (fc_slice_m (𝒞 := 𝒞) ω G i k x) ↔
-      Fc_slice_d I (ω.eval ρ) (G.eval ρ) (i.eval ρ) (k.eval ρ) (x.eval ρ) := by
-  simp only [fc_slice_m, Fc_slice_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, fseq_end_sat_l I hE, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Fc_slice_d / fc_slice_m (ω G i k x) in M using I :=
+  ⟪∃ l f F k', OrderedPairConvention.Interpretation.satisfies_code_iff(k, l, f) ∧
+    fseq_end_sat_l(ω, F, f, i) ∧ OrderedPairConvention.Interpretation.satisfies_code_iff(k', l, F) ∧
+    Formula.satisfies_orderedPairMem_iff(k', x, G)⟫
 
 /-- 共同运算 G 在阶段 i 上的实际切片，同时保持所有含 i 的闭集。 -/
 theorem ZF.fc_slice_l (hZF : M.Models ZF) {ω X S T D G i} (hω : M.IsOmega ω)

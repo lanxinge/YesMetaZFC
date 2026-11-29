@@ -24,22 +24,9 @@ theorem ed_countable_l {ω κ D U : M.Domain} (hωκ : M.mem ω κ)
   obtain ⟨v, hv⟩ := hp E hEU
   exact ⟨v, ((he v).mp hv).1, fun n B hn hnB => ((he v).mp hv).2 n hn B (hF.bound_l hnB).2 hnB⟩
 
-def Ew_down_d (R a n v : M.Domain) : Prop := ∃ m f g x y, M.SuccessorOf m n ∧
-  Rd_entry_d n f a ∧ Rd_entry_d m g a ∧ Rd_entry_d v x f ∧ Rd_entry_d v y g ∧ Rd_entry_d y x R
-
-def ew_down_m {d} (R a n v : Term d) : Formula 1 d := .existsE (.existsE (.existsE (.existsE (.existsE
-  (.conj (Formula.isSuccessor (.bound 4) n.weaken.weaken.weaken.weaken.weaken) (.conj
-    (rd_entry_m n.weaken.weaken.weaken.weaken.weaken (.bound 3) a.weaken.weaken.weaken.weaken.weaken) (.conj
-      (rd_entry_m (.bound 4) (.bound 2) a.weaken.weaken.weaken.weaken.weaken) (.conj
-        (rd_entry_m v.weaken.weaken.weaken.weaken.weaken (.bound 1) (.bound 3)) (.conj
-          (rd_entry_m v.weaken.weaken.weaken.weaken.weaken .newest (.bound 2))
-          (rd_entry_m .newest (.bound 1) R.weaken.weaken.weaken.weaken.weaken))))))))))
-derive_free_closed ew_down_m
-
-theorem ew_down_sat_l (hE : Extensional M) {d} (ρ : Env M d) (R a n v : Term d) :
-    Formula.satisfies ρ (ew_down_m R a n v) ↔ Ew_down_d (R.eval ρ) (a.eval ρ) (n.eval ρ) (v.eval ρ) := by
-  simp only [ew_down_m, Ew_down_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isSuccessor_iff, rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ew_down_d / ew_down_m (R a n v) in M :=
+  ⟪∃ m f g x y, Formula.satisfies_isSuccessor_iff(m, n) ∧ jf_entry(n, f, a) ∧ jf_entry(m, g, a) ∧
+    jf_entry(v, x, f) ∧ jf_entry(v, y, g) ∧ jf_entry(y, x, R)⟫
 
 theorem ew_down_value_l (hE : Extensional M) {ω D X G R a n m f g v x y : M.Domain}
     (ha : Fn0_d ω G a) (hG : ∀ f, M.mem f G → Fn0_d D X f) (hm : M.SuccessorOf m n)

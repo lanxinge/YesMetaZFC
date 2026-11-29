@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Projective.Section
 import YesMetaZFC.SetTheory.Descriptive.Normal.Closed
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际通用闭集
 
@@ -11,26 +12,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Uv_d (A E z p x : M.Domain) : Prop := ∀ s, M.mem s A → M.MemberSubset s x → ¬ Nv_d I E p s z
-def uv_m {d} (A E z p x : Term d) : Formula 1 d := Formula.forallMem A
-  (.imp (Formula.subset .newest x.weaken) (.neg (nv_m (𝒞 := 𝒞) E.weaken p.weaken .newest z.weaken)))
-derive_free_closed uv_m
-theorem uv_sat_l {d} (ρ : Env M d) (A E z p x : Term d) :
-    Formula.satisfies ρ (uv_m (𝒞 := 𝒞) A E z p x) ↔ Uv_d I (A.eval ρ) (E.eval ρ) (z.eval ρ) (p.eval ρ) (x.eval ρ) := by
-  simp only [uv_m, Uv_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_neg_iff, nv_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Uv_d / uv_m (A E z p x) in M using I :=
+  ⟪∀ s ∈ A, s ⊆ x → ¬ nv_sat_l(E, p, s, z)⟫
 
-def Uc_d (A B J E z q : M.Domain) : Prop := ∃ p x, M.mem p B ∧ M.mem x B ∧ Rp_d I J p x q ∧ Uv_d I A E z p x
-def uc_m {d} (A B J E z q : Term d) : Formula 1 d := .existsE (.existsE (.conj
-  (.mem (.bound 1) B.weaken.weaken) (.conj (.mem .newest B.weaken.weaken) (.conj
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken (.bound 1) .newest q.weaken.weaken)
-  (uv_m (𝒞 := 𝒞) A.weaken.weaken E.weaken.weaken z.weaken.weaken (.bound 1) .newest)))))
-derive_free_closed uc_m
-theorem uc_sat_l {d} (ρ : Env M d) (A B J E z q : Term d) :
-    Formula.satisfies ρ (uc_m (𝒞 := 𝒞) A B J E z q) ↔
-      Uc_d I (A.eval ρ) (B.eval ρ) (J.eval ρ) (E.eval ρ) (z.eval ρ) (q.eval ρ) := by
-  simp only [uc_m, Uc_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, rp_sat_l I, uv_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Uc_d / uc_m (A B J E z q) in M using I :=
+  ⟪∃ p x, p ∈ B ∧ x ∈ B ∧ rp_sat_l(J, p, x, q) ∧ Uv_d(A, E, z, p, x)⟫
 
 theorem uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (E z : M.Domain) :
@@ -63,16 +49,17 @@ theorem uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
   have ob := obs x' p' sub.2 sub.1
   exact val s hs ob.1 ob.2
 
-theorem universal_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
-    (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J) :
-    ∃ C, Cl_d A B C ∧ ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
+/-- 固定实际编号和零，通用闭关系的定义与各闭集的截面使用同一份编号。 -/
+theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d I ω B)
+    (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω) (hJ : Npair_d I ω J)
+    (hz : ∀ x, ¬ M.mem x z) (hzω : M.mem z ω) :
+    ∃ C, Cl_d A B C ∧ (∀ q, M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q) ∧
+      ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
   classical
-  obtain ⟨E, he⟩ := ha
-  obtain ⟨z, hz, hzω⟩ := hB.1.1.1
   obtain ⟨o, ho, hoω⟩ := hB.1.1.2 z hzω
   have noz : o ≠ z := fun e => hz z (e ▸ ho.predecessor_mem)
   obtain ⟨C, hc, ec⟩ := uc_closed_l I hZF hB hA hJ E z
-  refine ⟨C, hc, fun K hk => ?_⟩
+  refine ⟨C, hc, ec, fun K hk => ?_⟩
   obtain ⟨T, _, body⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hk
   let ρ : Env M 3 := ((⟨fun _ => T, fun _ => T⟩ : Env M 1).push z).push o
   let φ : BinarySchema 3 := {
@@ -112,5 +99,13 @@ theorem universal_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     exact (body x).mpr ⟨hx, value.mp val⟩
   · intro hxK
     exact ⟨hq, p, x, (hB.2 p).mpr hpf, hx, pair, value.mpr ((body x).mp hxK).2⟩
+
+theorem universal_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
+    (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J) :
+    ∃ C, Cl_d A B C ∧ ∀ K, Cl_d A B K → ∃ p, Sect_d I B J C p K := by
+  obtain ⟨E,he⟩ := ha
+  obtain ⟨z,hz,hzω⟩ := hB.1.1.1
+  obtain ⟨C,hc,_,all⟩ := universal_closed_data_l I hZF hB hA he hJ hz hzω
+  exact ⟨C,hc,all⟩
 
 end YesMetaZFC.SetTheory.Descriptive

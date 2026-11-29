@@ -12,34 +12,23 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-private def Ja_pick_d (Q ι p n : M.Domain) : Prop := ∃ i k c X R x,
-  KPair_d M p i k ∧ Rd_entry_d i c Q ∧ KPair_d M c X R ∧ M.mem x X ∧ Rd_entry_d x n ι ∧
-    ∀ y, M.mem y X → Rd_entry_d y k ι → n = k
-
-private def ja_pick_m {d} (Q ι p n : Term d) : Formula 1 d := set[d] ⟪
-  ∃ i k c X R x, ⌜kpair_m⌝ₚ(⌜p⌝ₛ, i, k) ∧ ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) ∧
-    ⌜kpair_m⌝ₚ(c, X, R) ∧ x ∈ X ∧ ⌜rd_entry0_m⌝ₚ(x, ⌜n⌝ₛ, ⌜ι⌝ₛ) ∧
-      (∀ y ∈ X, ⌜rd_entry0_m⌝ₚ(y, k, ⌜ι⌝ₛ) → ⌜n⌝ₛ = k)⟫
-derive_free_closed ja_pick_m
-
-private theorem ja_pick_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Q ι p n : Term d) :
-    Formula.satisfies ρ (ja_pick_m Q ι p n) ↔ Ja_pick_d (Q.eval ρ) (ι.eval ρ) (p.eval ρ) (n.eval ρ) := by
-  simp only [ja_pick_m, Ja_pick_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, rd_entry0_sat_l hE, Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken]; rfl
+private set_predicate Ja_pick_d / ja_pick_m (Q ι p n) in M :=
+  ⟪∃ i k c X R x, jf_pair(p, i, k) ∧ esp_entry(i, c, Q) ∧
+    jf_pair(c, X, R) ∧ x ∈ X ∧ esp_entry(x, n, ι) ∧
+    (∀ y ∈ X, esp_entry(y, k, ι) → esp_eq(n, k))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem ja_enum_l {ω α T Q G Z ι : M.Domain} (hω : M.IsOmega ω)
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inj : M.IsSetInjectionFromTo I ι Z ω)
+theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
+    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inj : M.IsSetInjectionFromTo I ι Z ν)
     (cover : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z) :
-    ∃ E, Ja_enum_d I ω α Q E := by
-  obtain ⟨D, hd⟩ := ZF.exists_cartesianProduct hZF I α ω
+    ∃ E, Ja_enum_d I ν α Q E := by
+  obtain ⟨D, hd⟩ := ZF.exists_cartesianProduct hZF I α ν
   let φ : BinarySchema 2 := { body := ja_pick_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => ι), fun _ => ι⟩
   have sat p n : φ.denote ρ p n ↔ Ja_pick_d Q ι p n := ja_pick_sat_l hZF.1 ..
-  obtain ⟨u, fu, us⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) (hω.isOrdinal (ZF.modelsKP hZF)) (by
+  obtain ⟨u, fu, us⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) ord (by
     intro p hp
     obtain ⟨i, hi, k, _, hp⟩ := (hd p).mp hp
     obtain ⟨c, X, R, hc, mx⟩ := h.model_l hZF hi
@@ -68,7 +57,7 @@ theorem ja_enum_l {ω α T Q G Z ι : M.Domain} (hω : M.IsOmega ω)
     obtain ⟨m, hpm, hym⟩ := (psat p y).mp hy
     exact inj.2 x y n hxn ((fn0_function_l (ZF.modelsKP hZF) fu).1.2 p m n hpm hpn ▸ hym))
     (fun p x _ hx => ((psat p x).mp hx).elim fun n hn => inj.1.input_mem_of_pairMember hn.2)
-  have coordinates p i k (hp : KPair_d M p i k) (hr : ∃ x, Rd_entry_d p x r) : M.mem i α ∧ M.mem k ω := by
+  have coordinates p i k (hp : KPair_d M p i k) (hr : ∃ x, Rd_entry_d p x r) : M.mem i α ∧ M.mem k ν := by
     obtain ⟨x, hx⟩ := hr
     obtain ⟨i', hi, k', hk, hp'⟩ := (hd p).mp (fr.input_mem_of_pairMember hx)
     obtain ⟨ei, ek⟩ := kpair_injective_l M hp' hp
@@ -96,14 +85,14 @@ theorem ja_enum_l {ω α T Q G Z ι : M.Domain} (hω : M.IsOmega ω)
     subst X' R'
     exact (rs p x).mpr ⟨hpD, (psat p x).mpr ⟨n, hpn, (pick x hx hxk).symm ▸ hxk⟩⟩
   have row i c X R (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X R) :
-      ∃ e, Fn0_d ω X e ∧ It_project_d r i e ∧ ∀ x, M.mem x X → ∃ n, M.mem n ω ∧ Rd_entry_d n x e := by
+      ∃ e, Fn0_d ν X e ∧ It_project_d r i e ∧ ∀ x, M.mem x X → ∃ n, M.mem n ν ∧ Rd_entry_d n x e := by
     let χ : BinarySchema 2 := { body := .existsE (.conj (kpair_m .newest (.bound 3) (.bound 2))
       (rd_entry0_m .newest (.bound 1) (.bound 4))) }
     let δ : Env M 2 := ⟨Fin.cases i (fun _ => r), fun _ => r⟩
     have cs n x : χ.denote δ n x ↔ ∃ p, KPair_d M p i n ∧ Rd_entry_d p x r := by
       simp only [χ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1]; rfl
-    obtain ⟨e, fe, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := ω) (target := X) (by
+    obtain ⟨e, fe, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := ν) (target := X) (by
       intro n hn
       obtain ⟨p, hp⟩ := (I).total i n
       obtain ⟨x, _, hpx⟩ := fr.2.2 p ((hd p).mpr ⟨i, (h.model_domain i).mpr ⟨c, hc⟩, n, hn, hp⟩)
@@ -130,19 +119,24 @@ theorem ja_enum_l {ω α T Q G Z ι : M.Domain} (hω : M.IsOmega ω)
   obtain ⟨f, ff, fp, onto⟩ := row i c X R hc mx
   exact fp.unique_l hZF.1 ((es i e).mp he).2 ▸ ⟨ff, onto⟩
 
-/-! 阶段行与锥腿的复合在模型内部给出 `B × ω` 到极限载体的满射。
+theorem ja_enum_l {ω α T Q G Z ι : M.Domain} (hω : M.IsOmega ω)
+    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inj : M.IsSetInjectionFromTo I ι Z ω)
+    (cover : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z) :
+    ∃ E, Ja_enum_d I ω α Q E := ja_enum_bound_l hZF (hω.isOrdinal (ZF.modelsKP hZF)) h inj cover
+
+/-! 阶段行与锥腿的复合在模型内部给出 `B × ν` 到极限载体的满射。
 代码只有阶段和行内编号；目标值由两张实际函数图唯一决定。
 这里不要求目标载体可数、传递或外部良基，也不选择外部代表。 -/
-theorem It_cone_d.enumeration_l {ω α T Q G B d N W P E : M.Domain}
+theorem It_cone_d.enumeration_l {ω ν α T Q G B d N W P E : M.Domain}
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
-    (en : Ja_enum_d I ω α Q E) (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) :
-    ∃ D f, M.IsCartesianProduct I D B ω ∧ M.IsSetFunctionFromTo I f D N ∧
+    (en : Ja_enum_d I ν α Q E) (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) :
+    ∃ D f, M.IsCartesianProduct I D B ν ∧ M.IsSetFunctionFromTo I f D N ∧
       M.IsSetSurjectiveOnto I f D N ∧
       ∀ p y, Rd_entry_d p y f ↔ ∃ i n e g x,
-        M.mem i B ∧ M.mem n ω ∧ KPair_d M p i n ∧
+        M.mem i B ∧ M.mem n ν ∧ KPair_d M p i n ∧
         Rd_entry_d i e E ∧ Rd_entry_d n x e ∧
         Rd_entry_d i g P ∧ Rd_entry_d x y g := by
-  obtain ⟨D, product⟩ := ZF.exists_cartesianProduct hZF I B ω
+  obtain ⟨D, product⟩ := ZF.exists_cartesianProduct hZF I B ν
   let φ : BinarySchema 2 := { body := set[4] ⟪∃ i n e g x,
     ⌜kpair_m⌝ₚ(⌜(Term.bound 1 : Term 4)⌝ₛ,i,n) ∧
     ⌜rd_entry0_m⌝ₚ(i,e,⌜(Term.bound 2 : Term 4)⌝ₛ) ∧
@@ -157,7 +151,7 @@ theorem It_cone_d.enumeration_l {ω α T Q G B d N W P E : M.Domain}
       Formula.satisfies_conj_iff, kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1,
       Definitional.Term.eval_weaken]; rfl
   have coordinates {p i n} (hp : M.mem p D) (pair : KPair_d M p i n) :
-      M.mem i B ∧ M.mem n ω := by
+      M.mem i B ∧ M.mem n ν := by
     obtain ⟨j, hj, k, hk, pair'⟩ := (product p).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
     exact ⟨hj, hk⟩

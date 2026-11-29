@@ -11,12 +11,17 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ex_strength0_m {d} (ω κ L X F K H : Term d) : Formula 1 d := set[d] ⟪
-  ⌜ω⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜κ⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜L⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜F⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜KP.ord0_m⌝ₚ(⌜L⌝ₛ) ∧ ⌜K⌝ₛ ∈ ⌜X⌝ₛ ∧
-  (∃ P ∈ ⌜X⌝ₛ, ∃ A ∈ ⌜X⌝ₛ, ∃ Q ∈ ⌜X⌝ₛ, ∃ Y ∈ ⌜X⌝ₛ, ∃ e ∈ ⌜X⌝ₛ,
-    ⌜FilterZF.source_m⌝ₚ(⌜X⌝ₛ, ⌜κ⌝ₛ, P) ∧ ⌜eb_collapse_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜K⌝ₛ, ⌜X⌝ₛ, P, ⌜F⌝ₛ, A, Q, Y, e, ⌜H⌝ₛ) ∧
-    ⌜es_strength0_m⌝ₚ(⌜X⌝ₛ, ⌜L⌝ₛ, Y))⟫
-derive_free_closed ex_strength0_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Ex_strength0_fields_d / ex_strength0_m (ω κ L X F K H) in M
+    using hKP, hKP.1 satisfies ex_strength0_read_l :=
+  ⟪ω ∈ X ∧ κ ∈ X ∧ L ∈ X ∧ F ∈ X ∧ KP.ord0_sat_l(L) ∧ K ∈ X ∧
+    (∃ P ∈ X, ∃ A ∈ X, ∃ Q ∈ X, ∃ Y ∈ X, ∃ e ∈ X,
+      FilterZF.source_sat_l(X, κ, P) ∧ Eb_collapse_fields_d(ω, κ, L, K, X, P, F, A, Q, Y, e, H) ∧
+      Es_strength_d(X, L, Y))⟫
+
+end
 
 theorem ex_strength0_delta_l {d} (ω κ L X F K H : Term d) : (ex_strength0_m ω κ L X F K H).IsDelta0 := by
   unfold ex_strength0_m
@@ -30,21 +35,21 @@ theorem ex_strength0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ L X F K
     (sl : Fseq_space_d (kp_pair_l hKP) (ω.eval ρ) (L.eval ρ) (H.eval ρ)) :
     Formula.satisfies ρ (ex_strength0_m ω κ L X F K H) ↔
       Ex_strength_d (kp_pair_l hKP) (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) := by
-  let w (t : Term d) := t.weaken.weaken.weaken.weaken.weaken
   have collapse (P A Q Y e : M.Domain) :
-      Formula.satisfies (((((ρ.push P).push A).push Q).push Y).push e)
-        (eb_collapse_m (w ω) (w κ) (w L) (w K) (w X) Term.newest.weaken.weaken.weaken.weaken (w F)
-          Term.newest.weaken.weaken.weaken Term.newest.weaken.weaken Term.newest.weaken .newest (w H)) ↔
-        Eb_collapse_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (K.eval ρ) (X.eval ρ) P (F.eval ρ) A Q Y e := by
-    simpa only [w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
-      (eb_collapse_sat_l hKP (((((ρ.push P).push A).push Q).push Y).push e)
-        (w ω) (w κ) (w L) (w K) (w X) Term.newest.weaken.weaken.weaken.weaken (w F)
-        Term.newest.weaken.weaken.weaken Term.newest.weaken.weaken Term.newest.weaken .newest (w H)
-        (by simpa only [w, Definitional.Term.eval_weaken] using sl))
-  dsimp only [w] at collapse
-  simp only [ex_strength0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    KP.ord0_sat_l hKP, Formula.satisfies_existsMem_iff, FilterZF.source_sat_l,
-    collapse, es_strength0_sat_l, Definitional.Term.eval_weaken]
+      Eb_collapse_fields_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (K.eval ρ) (X.eval ρ) P
+        (F.eval ρ) A Q Y e (H.eval ρ) ↔
+      Eb_collapse_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (K.eval ρ) (X.eval ρ) P (F.eval ρ) A Q Y e := by
+    let η := ((((ρ.push P).push A).push Q).push Y).push e
+    let w (t : Term d) := t.weaken.weaken.weaken.weaken.weaken
+    let col := eb_collapse_read_l hKP η (w ω) (w κ) (w L) (w K) (w X) Term.newest.weaken.weaken.weaken.weaken
+      (w F) Term.newest.weaken.weaken.weaken Term.newest.weaken.weaken Term.newest.weaken .newest (w H)
+    have seq : Fseq_space_d (kp_pair_l hKP) ((w ω).eval η) ((w L).eval η) ((w H).eval η) := by
+      simpa only [η, w, Definitional.Term.eval_weaken] using sl
+    simpa only [η, w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
+      col.symm.trans (eb_collapse_sat_l hKP η (w ω) (w κ) (w L) (w K) (w X)
+        Term.newest.weaken.weaken.weaken.weaken (w F) Term.newest.weaken.weaken.weaken
+        Term.newest.weaken.weaken Term.newest.weaken .newest (w H) seq)
+  simp only [ex_strength0_read_l hKP, Ex_strength0_fields_d, collapse]
   constructor
   · rintro ⟨hw, hk, hl, hf, ho, hK, P, hP, A, _, Q, _, Y, hY, e, _, power, col, strength⟩
     exact ⟨hw, hk, hl, hf, ho, K.eval ρ, P, A, Q, Y, e, hK, hP, hY, sk, power, col, strength⟩

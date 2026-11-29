@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.Forcing.Collapse.ProductReflection
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原泛型的实际坐标滤子列与全部有限前缀
 
@@ -17,18 +18,14 @@ def Fp_coord_d (X P G i K : M.Domain) : Prop := ∀ a, M.mem a K ↔ M.mem a X �
   (∃ q, M.mem q P ∧ Rd_entry_d i a q) ∧
   ∃ p b, M.mem p G ∧ Rd_entry_d i b p ∧ M.MemberSubset a b
 
-def fp_coord_m {d} (X P G i K : Term d) : Formula 1 d := set[d] ⟪
-  ∀ a, a ∈ ⌜K⌝ₛ ↔ a ∈ ⌜X⌝ₛ ∧ (∃ q ∈ ⌜P⌝ₛ, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ,a,q)) ∧
-    (∃ p ∈ ⌜G⌝ₛ, ∃ b, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ,b,p) ∧ a ⊆ b)⟫
-derive_free_closed fp_coord_m
+set_predicate Fp_coord_check_d / fp_coord_m (X P G i K) in M satisfies fp_coord_read_l :=
+  ⟪∀ a, a ∈ K ↔ a ∈ X ∧ (∃ q ∈ P, rd_entry0_sat_l(i, a, q)) ∧ (∃ p ∈ G, ∃ b, rd_entry0_sat_l(i, b, p) ∧ a ⊆ b)⟫
+
 
 theorem fp_coord_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X P G i K : Term d) :
     Formula.satisfies ρ (fp_coord_m X P G i K) ↔
       Fp_coord_d (X.eval ρ) (P.eval ρ) (G.eval ρ) (i.eval ρ) (K.eval ρ) := by
-  simp only [fp_coord_m,Fp_coord_d,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
-    Formula.satisfies_exists_iff,rd_entry0_sat_l hE,Formula.satisfies_subset_iff,
-    Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [fp_coord_read_l (M := M), Fp_coord_check_d, Fp_coord_d]
   exact forall_congr' fun _ => iff_congr Iff.rfl (and_congr_right fun _ => and_congr_right fun _ =>
     ⟨fun ⟨p,hp,b,edge,sub⟩ => ⟨p,b,hp,edge,sub⟩,fun ⟨p,b,hp,edge,sub⟩ => ⟨p,hp,b,edge,sub⟩⟩)
 

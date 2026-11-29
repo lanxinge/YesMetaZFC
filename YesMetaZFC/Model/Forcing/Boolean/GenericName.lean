@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.GroundGeneric
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际小泛型名字的局部力迫证书
 
@@ -30,25 +31,17 @@ def gn_force_m {n} (B R z p A S v D τ : Term n) : Formula 1 n :=
   force_at_closed_l _ _ _ _ _ _ gn_body_closed_l
     (Fin.cases hτ (Fin.cases hD (Fin.cases hv (Fin.cases hS (fun _ => hA))))) hB hR hz hp
 
-def gn_m {n} (B R z b Q T w 𝒟 τ p : Term n) : Formula 1 n := set[n] ⟪
-  ⌜name_m⌝ₚ(⌜B⌝ₛ,⌜τ⌝ₛ) ∧ (∃ A, ∃ S, ∃ v, ∃ D,
-    ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜Q⌝ₛ,A) ∧ ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜T⌝ₛ,S) ∧
-    ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜w⌝ₛ,v) ∧ ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜𝒟⌝ₛ,D) ∧
-    ⌜gn_force_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜p⌝ₛ,A,S,v,D,⌜τ⌝ₛ))⟫
-derive_free_closed gn_m
+theorem gn_force_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p A S v D τ : Term n) :
+    Formula.satisfies ρ (gn_force_m B R z p A S v D τ) ↔
+      Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) gn_body_m
+        ⟨Fin.cases (τ.eval ρ) (Fin.cases (D.eval ρ) (Fin.cases (v.eval ρ)
+          (Fin.cases (S.eval ρ) (fun _ => A.eval ρ)))), fun _ => τ.eval ρ⟩ (p.eval ρ) :=
+  (force_at_sat_l gn_body_m ρ _ B R z p).trans (forces_env_l hE gn_body_m gn_body_closed_l _ _
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) _)
 
-theorem gn_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b Q T w 𝒟 τ p : Term n) :
-    Formula.satisfies ρ (gn_m B R z b Q T w 𝒟 τ p) ↔
-      Gn_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (Q.eval ρ) (T.eval ρ)
-        (w.eval ρ) (𝒟.eval ρ) (τ.eval ρ) (p.eval ρ) := by
-  simp only [gn_m,Gn_d,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,
-    name_sat_l M hE,check_sat_l M hE,gn_force_m,force_at_sat_l,Definitional.Term.eval_weaken]
-  refine and_congr_right fun _ => exists_congr fun A => exists_congr fun S => exists_congr fun v =>
-    exists_congr fun D => and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
-      and_congr_right fun _ => ?_
-  exact forces_env_l hE gn_body_m gn_body_closed_l _ _ (fun i => by
-    refine Fin.cases ?_ (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) i
-    exact by simp only [Fin.cases_zero,Definitional.Term.eval_weaken]) _
+set_predicate existing Gn_d / gn_m (B R z b Q T w 𝒟 τ p) in M :=
+  ⟪name_sat_l(B, τ) ∧ ∃ A S v D, check_sat_l(b, Q, A) ∧ check_sat_l(b, T, S) ∧
+    check_sat_l(b, w, v) ∧ check_sat_l(b, 𝒟, D) ∧ gn_force_sat_l(B, R, z, p, A, S, v, D, τ)⟫
 
 variable (hZF : M.Models ZF) {B R z b Q T w 𝒟 τ p : M.Domain} (O : Cond_order_d M B R z)
 include O

@@ -22,34 +22,26 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_step_d (p : Tg_params_d M.Domain) (i h v : M.Domain) : Prop := ∃ n r,
-  M.mem n p.ω ∧ M.IsOrdinalDivision I i p.c n r ∧
-    ((r = p.e ∧ Tg_aux_d hZF p n h v) ∨ (r = p.a ∧ Tg_answer_d hZF p n h v) ∨ (r = p.b ∧ M.mem v p.A))
+set_predicate Tg_step_fields_d / tg_step_fields_m (p:12 i h v) in M
+    using I, hZF, hZF.1, (ZF.modelsKP hZF) :=
+  ⟪∃ n r, n ∈ p[0] ∧ Formula.satisfies_isOrdinalDivision_iff(i, p[4] , n, r) ∧
+    ((esp_eq(r, p[1]) ∧ tg_aux_fields_sat_l(p, n, h, v)) ∨
+     (esp_eq(r, p[2]) ∧ tg_answer_fields_sat_l(p, n, h, v)) ∨ (esp_eq(r, p[3]) ∧ v ∈ p[6]))⟫
+
+def Tg_step_d (p : Tg_params_d M.Domain) (i h v : M.Domain) : Prop :=
+  Tg_step_fields_d hZF p.values_l i h v
 
 def tg_step_m {d} (p : Tg_params_d (Term d)) (i h v : Term d) : Formula 1 d :=
-  .existsE (.existsE (.conj (.mem (.bound 1) p.ω.weaken.weaken) (.conj
-    (Formula.isOrdinalDivision kpair_convention_l i.weaken.weaken p.c.weaken.weaken (.bound 1) .newest)
-    (.disj (.conj (Formula.extensionalEq .newest p.e.weaken.weaken)
-      (tg_aux_m (p.map_l (fun t => t.weaken.weaken)) (.bound 1) h.weaken.weaken v.weaken.weaken))
-    (.disj (.conj (Formula.extensionalEq .newest p.a.weaken.weaken)
-      (tg_answer_m (p.map_l (fun t => t.weaken.weaken)) (.bound 1) h.weaken.weaken v.weaken.weaken))
-      (.conj (Formula.extensionalEq .newest p.b.weaken.weaken) (.mem v.weaken.weaken p.A.weaken.weaken)))))))
-
-@[simp] theorem tg_step_closed_l {d} (p : Tg_params_d (Term d)) (i h v : Term d)
-    (hp : p.closed_l) (hi : i.freeSupport = []) (hh : h.freeSupport = []) (hv : v.freeSupport = []) :
-    (tg_step_m p i h v).FreeClosed := by
-  have hp' : (p.map_l (fun t => t.weaken.weaken)).closed_l := by
-    simpa only [Tg_params_d.closed_l, Tg_params_d.map_l, Definitional.Term.freeSupport_weaken] using hp
-  rcases hp with ⟨hω, he, ha, hb, hc, _, hA, _⟩
-  simp -implicitDefEqProofs [tg_step_m, Definitional.Formula.FreeClosed, hω, he, ha, hb, hc, hA, hi, hh, hv, hp']
+  tg_step_fields_m p.values_l i h v
 
 theorem tg_step_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (i h v : Term d) :
     Formula.satisfies ρ (tg_step_m p i h v) ↔ Tg_step_d hZF (p.map_l (fun t => t.eval ρ)) (i.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simp only [tg_step_m, Tg_step_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_isOrdinalDivision_iff I hZF.1, Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1, tg_aux_sat_l hZF, tg_answer_sat_l hZF,
-    Tg_params_d.map_l, Definitional.Term.eval_weaken]
-  rfl
+  simpa only [tg_step_m, Tg_step_d, Tg_params_d.values_map_l] using
+    (tg_step_fields_sat_l hZF ρ p.values_l i h v)
+
+@[simp] theorem tg_step_closed_l {d} (p : Tg_params_d (Term d)) (i h v : Term d)
+    (hp : p.closed_l) (h0 : i.freeSupport = []) (h1 : h.freeSupport = []) (h2 : v.freeSupport = []) : (tg_step_m p i h v).FreeClosed := by
+  simp -implicitDefEqProofs [tg_step_m, p.values_closed_l hp, h0, h1, h2]
 
 theorem tg_step_read_l {p : Tg_params_d M.Domain} {i n r h v : M.Domain}
     (hi : M.IsOrdinal i) (hc : M.IsOrdinal p.c) (nonzero : ∃ x, M.mem x p.c)
@@ -63,32 +55,25 @@ theorem tg_step_read_l {p : Tg_params_d M.Domain} {i n r h v : M.Domain}
   obtain ⟨en', er'⟩ := unique n' r' d'
   exact (en'.trans en.symm) ▸ (er'.trans er.symm) ▸ rule
 
-def Tg_check_d (p : Tg_params_d M.Domain) (X f : M.Domain) : Prop := (∀ v, ¬ M.mem v f) ∨
-  ∃ i j h v, M.mem j p.ω ∧ M.SuccessorOf j i ∧ Fn0_d j X f ∧ M.IsRestrictionOf I h f i ∧
-    Rd_entry_d i v f ∧ Tg_step_d hZF p i h v
+set_predicate Tg_check_fields_d / tg_check_fields_m (p:12 X f) in M
+    using I, hZF, hZF.1, (ZF.modelsKP hZF) :=
+  ⟪(∀ v ∈ f, ⊥) ∨ ∃ i j h v, j ∈ p[0] ∧ ee_test_succ(j, i) ∧ Fn0_d(j, X, f) ∧
+    er_frame_restrict(h, f, i) ∧ esp_entry(i, v, f) ∧ Tg_step_fields_d(p, i, h, v)⟫
+
+def Tg_check_d (p : Tg_params_d M.Domain) (X f : M.Domain) : Prop :=
+  Tg_check_fields_d hZF p.values_l X f
 
 def tg_check_m {d} (p : Tg_params_d (Term d)) (X f : Term d) : Formula 1 d :=
-  .disj (Formula.forallMem f .falsum) (.existsE (.existsE (.existsE (.existsE
-    (.conj (.mem (.bound 2) p.ω.weaken.weaken.weaken.weaken) (.conj (Formula.isSuccessor (.bound 2) (.bound 3))
-      (.conj (fn0_m (.bound 2) X.weaken.weaken.weaken.weaken f.weaken.weaken.weaken.weaken)
-        (.conj (Formula.isRestriction kpair_convention_l (.bound 1) f.weaken.weaken.weaken.weaken (.bound 3))
-          (.conj (rd_entry0_m (.bound 3) .newest f.weaken.weaken.weaken.weaken)
-            (tg_step_m (p.map_l (fun t => t.weaken.weaken.weaken.weaken)) (.bound 3) (.bound 1) .newest))))))))))
-
-@[simp] theorem tg_check_closed_l {d} (p : Tg_params_d (Term d)) (X f : Term d)
-    (hp : p.closed_l) (hX : X.freeSupport = []) (hf : f.freeSupport = []) : (tg_check_m p X f).FreeClosed := by
-  have hp' : (p.map_l (fun t => t.weaken.weaken.weaken.weaken)).closed_l := by
-    simpa only [Tg_params_d.closed_l, Tg_params_d.map_l, Definitional.Term.freeSupport_weaken] using hp
-  simp -implicitDefEqProofs [tg_check_m, Definitional.Formula.FreeClosed, hp.1, hX, hf, hp']
+  tg_check_fields_m p.values_l X f
 
 theorem tg_check_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X f : Term d) :
     Formula.satisfies ρ (tg_check_m p X f) ↔ Tg_check_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (f.eval ρ) := by
-  simp only [tg_check_m, Tg_check_d, Formula.satisfies_disj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_falsum_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff, fn0_sat_l hZF.1,
-    Formula.satisfies_isRestriction_iff I, rd_entry0_sat_l hZF.1, tg_step_sat_l hZF,
-    Tg_params_d.map_l, Definitional.Term.eval_weaken]
-  rfl
+  simpa only [tg_check_m, Tg_check_d, Tg_params_d.values_map_l] using
+    (tg_check_fields_sat_l hZF ρ p.values_l X f)
+
+@[simp] theorem tg_check_closed_l {d} (p : Tg_params_d (Term d)) (X f : Term d)
+    (hp : p.closed_l) (h0 : X.freeSupport = []) (h1 : f.freeSupport = []) : (tg_check_m p X f).FreeClosed := by
+  simp -implicitDefEqProofs [tg_check_m, p.values_closed_l hp, h0, h1]
 
 /-- 最后一步检查的存在证书由实际追加图唯一确定。 -/
 theorem Tg_check_d.end_l {p : Tg_params_d M.Domain} {X i h t a : M.Domain}
@@ -148,10 +133,36 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_low_d (hZF : M.Models ZF) (ω e δ S ν : M.Domain) : Prop :=
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  ∃ ρ θ γ U D μ, Rk_d I S ρ ∧ M.IsOrdinal θ ∧ M.IsUnionOfTwo θ δ ρ ∧
-    M.IsOrdinalAddition I γ θ ω ∧ V_d I γ U ∧ Tt_pool_d I ω e U D ∧ Li_least_d I ω e U D θ ν μ
+section
+variable (hZF : M.Models ZF)
+
+set_predicate Tg_low_d / tg_low0_m (ω e δ S ν) bound in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) satisfies tg_low0_read_l :=
+  ⟪∃ ρ θ γ U D μ,
+    Rk_d(S, ρ) ∧ Formula.satisfies_isOrdinal_iff(θ) ∧
+    (∀ x, x ∈ θ ↔ x ∈ δ ∨ x ∈ ρ) ∧ Formula.satisfies_isOrdinalAddition_iff(γ, θ, ω) ∧
+    er_rank(γ, U) ∧ tt_pool_sat_l(ω, e, U, D) ∧
+    Li_least_d(ω, e, U, D, θ, ν, μ)⟫
+
+end
+
+@[simp] theorem tg_low0_closed_l : tg_low0_m.FreeClosed := tg_low0_m_freeClosed
+
+def tg_low_m {d} (ω e δ S ν : Term d) : Formula 1 d :=
+  tg_low0_m.bind (fun i => [ω, e, δ, S, ν].get i)
+
+@[simp] theorem tg_low_closed_l {d} (ω e δ S ν : Term d)
+    (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = [])
+    (hS : S.freeSupport = []) (hν : ν.freeSupport = []) : (tg_low_m ω e δ S ν).FreeClosed := by
+  apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_low0_closed_l
+  simp only [Fin.forall_fin_succ]
+  exact ⟨hw, he, hd, hS, hν, fun i => Fin.elim0 i⟩
+
+theorem tg_low_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω e δ S ν : Term d) :
+    Formula.satisfies ρ (tg_low_m ω e δ S ν) ↔
+      Tg_low_d hZF (ω.eval ρ) (e.eval ρ) (δ.eval ρ) (S.eval ρ) (ν.eval ρ) := by
+  rw [tg_low_m, Formula.satisfies_bind]
+  exact tg_low0_read_l hZF _
+
 
 theorem tg_low_l (hZF : M.Models ZF) {ω δ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) (S : M.Domain) :
     ∃ e ν, (∀ x, ¬ M.mem x e) ∧ M.mem e ω ∧ Tg_low_d hZF ω e δ S ν := by
@@ -340,37 +351,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_low0_m : Formula 1 5 :=
-  let ω := Term.bound 0; let e := Term.bound 1; let δ := Term.bound 2
-  let S := Term.bound 3; let ν := Term.bound 4
-  set[5] ⟪∃ ρ θ γ U D μ,
-  ⌜rk_m (𝒞 := kpair_convention_l)⌝ₚ(⌜S⌝ₛ, ρ) ∧ ⌜Formula.isOrdinal⌝ₚ(θ) ∧
-  (∀ x, x ∈ θ ↔ x ∈ ⌜δ⌝ₛ ∨ x ∈ ρ) ∧ ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(γ, θ, ⌜ω⌝ₛ) ∧
-  ⌜v_m kpair_convention_l⌝ₚ(γ, U) ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, U, D) ∧
-  ⌜li_least_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, U, D, θ, ⌜ν⌝ₛ, μ)⟫
-@[simp] theorem tg_low0_closed_l : tg_low0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_low0_m, Definitional.Formula.FreeClosed]
 
-def tg_low_m {d} (ω e δ S ν : Term d) : Formula 1 d :=
-  tg_low0_m.bind (fun i => [ω, e, δ, S, ν].get i)
 
-@[simp] theorem tg_low_closed_l {d} (ω e δ S ν : Term d)
-    (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = [])
-    (hS : S.freeSupport = []) (hν : ν.freeSupport = []) : (tg_low_m ω e δ S ν).FreeClosed := by
-  apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_low0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact ⟨hw, he, hd, hS, hν, fun i => Fin.elim0 i⟩
-
-theorem tg_low_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω e δ S ν : Term d) :
-    Formula.satisfies ρ (tg_low_m ω e δ S ν) ↔
-      Tg_low_d hZF (ω.eval ρ) (e.eval ρ) (δ.eval ρ) (S.eval ρ) (ν.eval ρ) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [tg_low_m, Formula.satisfies_bind, tg_low0_m, Tg_low_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rk_sat_l I hZF.1, Formula.satisfies_isOrdinal_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_isOrdinalAddition_iff I hZF.1, v_sat_l I hZF.1, tt_pool_sat_l I (ZF.modelsKP hZF),
-    li_least_sat_l I (ZF.modelsKP hZF), Definitional.Term.eval_weaken]
-  rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -573,15 +555,17 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_image_m {d} (ω κ δ l n U D u τ Q w b z r q h : Term d) (σ : Fin 7 → Term d) : Formula 1 d := set[d] ⟪
-  ∃ X K R L F c d Y T j κ' U' D' u',
-    ⌜ti_image_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜δ⌝ₛ, ⌜τ⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜u⌝ₛ, X, K, R, L, F, c, d, Y, T, j, κ', U', D', u') ∧
-    (∃ W, ⌜v_sigma_m⌝ₚ(L, W) ∧ ⌜Q⌝ₛ ∈ W) ∧
-    ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ, ⌜l⌝ₛ, U', D') ∧
-    ⌜fun ω l n κ τ U D Q u w b z r q h s₀ s₁ s₂ s₃ s₄ s₅ s₆ => tg_reply_m ω l n κ τ U D Q u w b z r q h
-      (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-      (⌜ω⌝ₛ, ⌜l⌝ₛ, ⌜n⌝ₛ, κ', ⌜τ⌝ₛ, U', D', ⌜Q⌝ₛ, u', ⌜w⌝ₛ, ⌜b⌝ₛ, ⌜z⌝ₛ, ⌜r⌝ₛ, ⌜q⌝ₛ, ⌜h⌝ₛ,
-        ⌜σ 0⌝ₛ, ⌜σ 1⌝ₛ, ⌜σ 2⌝ₛ, ⌜σ 3⌝ₛ, ⌜σ 4⌝ₛ, ⌜σ 5⌝ₛ, ⌜σ 6⌝ₛ)⟫
+section
+variable (hKP : M.Models KP)
+
+set_predicate Tg_image_native_d / tg_image_m (ω κ δ l n U D u τ Q w b z r q h σ:7) in M
+    using hKP, hKP.1, (kp_pair_l hKP) satisfies tg_image_fields_read_l :=
+  ⟪∃ X K R L F c d Y T j κ' U' D' u',
+    ti_image_sat_l(ω,κ,δ,τ,U,D,u,X,K,R,L,F,c,d,Y,T,j,κ',U',D',u') ∧
+    (∃ W, v_sigma_sat_l(L,W) ∧ Q ∈ W) ∧ tt_pool_sat_l(ω,l,U',D') ∧
+    tg_reply_sat_l(ω,l,n,κ',τ,U',D',Q,u',w,b,z,r,q,h,σ)⟫
+
+end
 
 @[simp] theorem tg_image_closed_l {d} (ω κ δ l n U D u τ Q w b z r q h : Term d) (σ : Fin 7 → Term d)
     (hω : ω.freeSupport = []) (hκ : κ.freeSupport = []) (hδ : δ.freeSupport = [])
@@ -591,7 +575,7 @@ def tg_image_m {d} (ω κ δ l n U D u τ Q w b z r q h : Term d) (σ : Fin 7 �
     (hh : h.freeSupport = []) (hσ : ∀ i, (σ i).freeSupport = []) :
     (tg_image_m ω κ δ l n U D u τ Q w b z r q h σ).FreeClosed := by
   simp -implicitDefEqProofs [tg_image_m, Definitional.Formula.FreeClosed, hω, hκ, hδ, hl, hn, hU, hD, hu,
-    hτ, hQ, hw, hb, hz, hr, hq, hh, hσ, Fin.forall_fin_succ]
+    hτ, hQ, hw, hb, hz, hr, hq, hh, hσ]
 
 variable (hKP : M.Models KP)
 local notation "I" => kp_pair_l hKP
@@ -620,16 +604,7 @@ theorem tg_image_sat_l {d} (ρ : Env M d) (ω κ δ l n U D u τ Q w b z r q h :
       Rd_entry_d (D.eval ρ) D' j ∧ Rd_entry_d (u.eval ρ) u' j ∧ Tt_pool_d I (ω.eval ρ) (l.eval ρ) U' D' ∧
       Tg_reply_d I (ω.eval ρ) (l.eval ρ) (n.eval ρ) κ' (τ.eval ρ) U' D' (Q.eval ρ) u' (w.eval ρ)
         (b.eval ρ) (fun i => (σ i).eval ρ) (z.eval ρ) ⟨r.eval ρ, q.eval ρ, h.eval ρ⟩ := by
-  have eta (f : Fin 7 → M.Domain) :
-      (Fin.cases (f 0) (Fin.cases (f 1) (Fin.cases (f 2) (Fin.cases (f 3)
-        (Fin.cases (f 4) (Fin.cases (f 5) (fun _ => f 6))))))) = f := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  simp only [tg_image_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    ti_image_sat_l hKP, v_sigma_sat_l hKP, Formula.satisfies_mem_iff,
-    tt_pool_sat_l I hKP, tg_reply_sat_l hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, tt_eval_cases_l, eta (fun i => (σ i).eval ρ)]
+  rw [tg_image_fields_read_l hKP]
   constructor
   · rintro ⟨X, K, R, L, F, c, d, Y, T, j, κ', U', D', u', core, queryRank, pool, reply⟩
     obtain ⟨rank, source, hL, hk, ht, loc, card, strong, mx, my, ultra, critical, bound, limit, hU, hD, hu⟩ := core
@@ -725,49 +700,46 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-/-- 更新输入保存完整实现、原 dcp 弹性、实际树节点及标签图的自然数值域。 -/
-def tg_seed_m {d} (ω e δ S ν κ k l n α A c R r B U D P u v b a z χ s t g
-    g₀ g₁ g₂ g₃ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ σ₆ : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOmega⌝ₚ(⌜ω⌝ₛ) ∧ ⌜Formula.isEmpty⌝ₚ(⌜e⌝ₛ) ∧ ⌜e⌝ₛ ∈ ⌜ω⌝ₛ ∧
-  ⌜woodin_m (𝒞 := kpair_convention_l)⌝ₚ(⌜δ⌝ₛ) ∧ ⌜tg_low_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, ⌜δ⌝ₛ, ⌜S⌝ₛ, ⌜ν⌝ₛ) ∧
-  ⌜e⌝ₛ ∈ ⌜S⌝ₛ ∧ ⌜κ⌝ₛ ∈ ⌜δ⌝ₛ ∧ ⌜Formula.isSuccessor⌝ₚ(⌜l⌝ₛ, ⌜k⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜n⌝ₛ, ⌜l⌝ₛ) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜α⌝ₛ, ⌜ν⌝ₛ) ∧ ⌜v_m kpair_convention_l⌝ₚ(⌜α⌝ₛ, ⌜A⌝ₛ) ∧
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ, ⌜A⌝ₛ, ⌜R⌝ₛ) ∧
-  ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, ⌜c⌝ₛ, ⌜A⌝ₛ, ⌜R⌝ₛ, ⌜n⌝ₛ, ⌜r⌝ₛ, ⌜δ⌝ₛ, ⌜U⌝ₛ, ⌜P⌝ₛ, ⌜u⌝ₛ) ∧
-  ⌜ee_language_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜l⌝ₛ, ⌜B⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜g₀⌝ₛ, ⌜g₁⌝ₛ, ⌜g₂⌝ₛ, ⌜g₃⌝ₛ) ∧
-  ⌜td_dcp_m⌝ₚ(⌜l⌝ₛ, ⌜n⌝ₛ, ⌜D⌝ₛ, ⌜u⌝ₛ, ⌜v⌝ₛ) ∧ ⌜ee_elastic_m⌝ₚ(⌜g₀⌝ₛ, ⌜g₁⌝ₛ, ⌜g₂⌝ₛ, ⌜g₃⌝ₛ, ⌜v⌝ₛ) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ, ⌜S⌝ₛ, ⌜r⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜l⌝ₛ, ⌜ν⌝ₛ, ⌜r⌝ₛ) ∧
-  ⌜sg_set_m (𝒞 := kpair_convention_l)⌝ₚ(⌜e⌝ₛ, ⌜l⌝ₛ, ⌜r⌝ₛ, ⌜g⌝ₛ) ∧ ⌜tg_node_m⌝ₚ(⌜k⌝ₛ, ⌜S⌝ₛ, ⌜s⌝ₛ, ⌜t⌝ₛ, ⌜g⌝ₛ) ∧
-  ⌜fun ω l b a z s₀ s₁ s₂ s₃ s₄ s₅ s₆ => ts_program_m ω l b a z
-    (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-    (⌜ω⌝ₛ, ⌜l⌝ₛ, ⌜b⌝ₛ, ⌜a⌝ₛ, ⌜z⌝ₛ, ⌜σ₀⌝ₛ, ⌜σ₁⌝ₛ, ⌜σ₂⌝ₛ, ⌜σ₃⌝ₛ, ⌜σ₄⌝ₛ, ⌜σ₅⌝ₛ, ⌜σ₆⌝ₛ) ∧ ⌜χ⌝ₛ ∈ ⌜δ⌝ₛ ∧
-    ⌜tg_bound_raw_m⌝ₚ(⌜δ⌝ₛ, ⌜S⌝ₛ, ⌜ν⌝ₛ) ∧ ⌜fn0_m⌝ₚ(⌜k⌝ₛ, ⌜ω⌝ₛ, ⌜t⌝ₛ)⟫
+section
+variable (hZFC : M.Models ZFC)
+local notation "hZF" => ZFC.models_zf_l hZFC
+local notation "hKP" => ZF.modelsKP hZF
+local notation "I" => kp_pair_l hKP
 
+/-- 更新输入保存完整实现、原 dcp 弹性、实际树节点及标签图的自然数值域。 -/
+set_predicate Tg_seed_native_d / tg_seed_m (ω e δ S ν κ k l n α A c R r B U D P u v b a z χ s t g
+    g₀ g₁ g₂ g₃ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ σ₆) in M using hZFC, hZF, hKP, hZF.1, I :=
+  ⟪Formula.satisfies_isOmega_iff(ω) ∧ Formula.satisfies_isEmpty_iff(e) ∧ e ∈ ω ∧
+    woodin_sat_l(δ) ∧ tg_low_sat_l(ω,e,δ,S,ν) ∧ e ∈ S ∧ κ ∈ δ ∧
+    Formula.satisfies_isSuccessor_iff(l,k) ∧ Formula.satisfies_isSuccessor_iff(n,l) ∧
+    Formula.satisfies_isSuccessor_iff(α,ν) ∧ v_sat_l(α,A) ∧ Smem_d(c,A,R) ∧
+    tt_realized_sat_l(ω,c,A,R,n,r,δ,U,P,u) ∧ ee_language_sat_l(ω,κ,l,B,U,D,g₀,g₁,g₂,g₃) ∧
+    Td_dcp_d(l,n,D,u,v) ∧ ee_elastic_sat_l(g₀,g₁,g₂,g₃,v) ∧ esp_entry(e,S,r) ∧ esp_entry(l,ν,r) ∧
+    sg_set_sat_l(e,l,r,g) ∧ Tg_node_d(k,S,s,t,g) ∧
+    ts_program_sat_l(ω,l,b,a,z,consₛ(σ₀,consₛ(σ₁,consₛ(σ₂,consₛ(σ₃,consₛ(σ₄,consₛ(σ₅,constₛ(1,σ₆)))))))) ∧
+    χ ∈ δ ∧ tg_bound_raw_sat_l(δ,S,ν) ∧ Fn0_d(k,ω,t)⟫
 
 /-- 一轮的同一组见证同时保存完整实现、弹性和回答超幂。 -/
-def tg_round_m {d} (ω e δ ν κ l n r U D u b z χ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ σ₆
-    τ C V Q w η Z a H f₀ f₁ f₂ f₃ q₀ q₁ q₂ : Term d) : Formula 1 d := set[d] ⟪
-    ⌜χ⌝ₛ ∈ ⌜τ⌝ₛ ∧ ⌜κ⌝ₛ ∈ ⌜τ⌝ₛ ∧ ⌜τ⌝ₛ ∈ ⌜δ⌝ₛ ∧
-    (∃ ξ ζ, ⌜Formula.isSuccessor⌝ₚ(ξ, ⌜ν⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(ζ, ξ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜η⌝ₛ, ζ)) ∧
-    ⌜v_sigma_m⌝ₚ(⌜η⌝ₛ, ⌜Z⌝ₛ) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜a⌝ₛ, ⌜Z⌝ₛ, ⌜H⌝ₛ) ∧
-    ⌜ee_language_m⌝ₚ(⌜ω⌝ₛ, ⌜τ⌝ₛ, ⌜n⌝ₛ, ⌜C⌝ₛ, ⌜V⌝ₛ, ⌜Q⌝ₛ, ⌜f₀⌝ₛ, ⌜f₁⌝ₛ, ⌜f₂⌝ₛ, ⌜f₃⌝ₛ) ∧
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜Z⌝ₛ, ⌜H⌝ₛ, ⌜n⌝ₛ, ⌜r⌝ₛ, ⌜δ⌝ₛ, ⌜V⌝ₛ, ⌜Q⌝ₛ, ⌜w⌝ₛ) ∧
-    ⌜ee_elastic_m⌝ₚ(⌜f₀⌝ₛ, ⌜f₁⌝ₛ, ⌜f₂⌝ₛ, ⌜f₃⌝ₛ, ⌜w⌝ₛ) ∧
-    ⌜tg_reply_language_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, ⌜l⌝ₛ, ⌜n⌝ₛ, ⌜τ⌝ₛ, ⌜C⌝ₛ, ⌜V⌝ₛ, ⌜Q⌝ₛ, ⌜q₀⌝ₛ, ⌜q₁⌝ₛ, ⌜q₂⌝ₛ) ∧
-    ⌜q₀⌝ₛ ∈ ⌜w⌝ₛ ∧ ⌜q₁⌝ₛ ∈ ⌜w⌝ₛ ∧ ⌜q₂⌝ₛ ∈ ⌜w⌝ₛ ∧
-    ⌜b⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜z⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜σ₀⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜σ₁⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜σ₂⌝ₛ ∈ ⌜ω⌝ₛ ∧
-    ⌜σ₃⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜σ₄⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜σ₅⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜σ₆⌝ₛ ∈ ⌜ω⌝ₛ ∧
-    ⌜fun ω κ δ l n U D u τ Q w b z r q h s₀ s₁ s₂ s₃ s₄ s₅ s₆ => tg_image_m ω κ δ l n U D u τ Q w b z r q h
-      (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-      (⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜δ⌝ₛ, ⌜l⌝ₛ, ⌜n⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜u⌝ₛ, ⌜τ⌝ₛ, ⌜Q⌝ₛ, ⌜w⌝ₛ, ⌜b⌝ₛ, ⌜z⌝ₛ, ⌜q₀⌝ₛ, ⌜q₁⌝ₛ, ⌜q₂⌝ₛ,
-        ⌜σ₀⌝ₛ, ⌜σ₁⌝ₛ, ⌜σ₂⌝ₛ, ⌜σ₃⌝ₛ, ⌜σ₄⌝ₛ, ⌜σ₅⌝ₛ, ⌜σ₆⌝ₛ)⟫
+set_predicate Tg_round_native_d / tg_round_m (ω e δ ν κ l n r U D u b z χ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ σ₆
+    τ C V Q w η Z a H f₀ f₁ f₂ f₃ q₀ q₁ q₂) in M using hZFC, hZF, hKP, hZF.1, I :=
+  ⟪χ ∈ τ ∧ κ ∈ τ ∧ τ ∈ δ ∧
+    (∃ ξ ζ, Formula.satisfies_isSuccessor_iff(ξ,ν) ∧ Formula.satisfies_isSuccessor_iff(ζ,ξ) ∧
+      Formula.satisfies_isSuccessor_iff(η,ζ)) ∧ v_sigma_sat_l(η,Z) ∧ Smem_d(a,Z,H) ∧
+    ee_language_sat_l(ω,τ,n,C,V,Q,f₀,f₁,f₂,f₃) ∧ tt_realized_sat_l(ω,a,Z,H,n,r,δ,V,Q,w) ∧
+    ee_elastic_sat_l(f₀,f₁,f₂,f₃,w) ∧ tg_reply_language_sat_l(ω,e,l,n,τ,C,V,Q,q₀,q₁,q₂) ∧
+    q₀ ∈ w ∧ q₁ ∈ w ∧ q₂ ∈ w ∧ b ∈ ω ∧ z ∈ ω ∧ σ₀ ∈ ω ∧ σ₁ ∈ ω ∧ σ₂ ∈ ω ∧
+    σ₃ ∈ ω ∧ σ₄ ∈ ω ∧ σ₅ ∈ ω ∧ σ₆ ∈ ω ∧
+    tg_image_sat_l(ω,κ,δ,l,n,U,D,u,τ,Q,w,b,z,q₀,q₁,q₂,
+      consₛ(σ₀,consₛ(σ₁,consₛ(σ₂,consₛ(σ₃,consₛ(σ₄,consₛ(σ₅,constₛ(1,σ₆))))))))⟫
 
-/-- 更新仅存在量化这一组共同见证，不重新选择其中的类型或查询。 -/
-def tg_successor_m {d} (ω e δ ν κ l n r U D u b z χ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ σ₆ : Term d) : Formula 1 d := set[d] ⟪
-  ∃ τ C V Q w η Z a H f₀ f₁ f₂ f₃ q₀ q₁ q₂,
-    ⌜tg_round_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, ⌜δ⌝ₛ, ⌜ν⌝ₛ, ⌜κ⌝ₛ, ⌜l⌝ₛ, ⌜n⌝ₛ, ⌜r⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜u⌝ₛ,
-      ⌜b⌝ₛ, ⌜z⌝ₛ, ⌜χ⌝ₛ, ⌜σ₀⌝ₛ, ⌜σ₁⌝ₛ, ⌜σ₂⌝ₛ, ⌜σ₃⌝ₛ, ⌜σ₄⌝ₛ, ⌜σ₅⌝ₛ, ⌜σ₆⌝ₛ,
-      τ, C, V, Q, w, η, Z, a, H, f₀, f₁, f₂, f₃, q₀, q₁, q₂)⟫
+/-- 后继句子只量化新见证；原输入各坐标保持固定。 -/
+set_predicate Tg_successor_native_d / tg_successor_m (ω e δ ν κ l n r U D u b z χ σ₀ σ₁ σ₂ σ₃ σ₄ σ₅ σ₆)
+    in M using hZFC :=
+  ⟪∃ τ C V Q w η Z a H f₀ f₁ f₂ f₃ q₀ q₁ q₂,
+    Tg_round_native_d(ω,e,δ,ν,κ,l,n,r,U,D,u,b,z,χ,σ₀,σ₁,σ₂,σ₃,σ₄,σ₅,σ₆,
+      τ,C,V,Q,w,η,Z,a,H,f₀,f₁,f₂,f₃,q₀,q₁,q₂)⟫
+
+end
 
 -- 绑定位置依次为原输入 ω,e,δ,S,ν,κ,k,l,n,α,A,c,R,r,B,U,D,P,u,v,b,a,z,χ,s,t,g，
 -- 再接四个弹性查询与七个程序槽位。所有参数都在原模型中，不使用宿主自然数游戏。
@@ -792,18 +764,27 @@ def tg_witness0_m : Formula 1 54 := tg_round_m
   (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
 
 /-- 一轮状态同时保存原树、元组和节点事实，避免搬运实现时遗失这些联系。 -/
-def tg_round0_m : Formula 1 54 := .conj
-  (tg_seed0_m.rename (fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  tg_witness0_m
-
 @[simp] theorem tg_seed0_closed_l : tg_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_seed0_m, tg_seed_m, Definitional.Formula.FreeClosed, Fin.forall_fin_succ]
+  simp -implicitDefEqProofs [tg_seed0_m, tg_seed_m, Definitional.Formula.FreeClosed]
 @[simp] theorem tg_successor0_closed_l : tg_successor0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_successor0_m, tg_successor_m, tg_round_m, Definitional.Formula.FreeClosed, Fin.forall_fin_succ]
+  simp -implicitDefEqProofs [tg_successor0_m, tg_successor_m, tg_round_m, Definitional.Formula.FreeClosed]
 @[simp] theorem tg_witness0_closed_l : tg_witness0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_witness0_m, tg_round_m, Definitional.Formula.FreeClosed, Fin.forall_fin_succ]
+  simp -implicitDefEqProofs [tg_witness0_m, tg_round_m, Definitional.Formula.FreeClosed]
+set_predicate Tg_round_record_fields_d / tg_round_record_fields_m (v:54) in M
+    using tg_seed0_closed_l, tg_witness0_closed_l :=
+  ⟪Formula.satisfies_bind_closed_l[⟨tg_seed0_m,tg_seed0_closed_l⟩] (v[16] ,selectₛ(v, fun i : Fin 38 => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) ∧
+    Formula.satisfies_bind_closed_l[⟨tg_witness0_m,tg_witness0_closed_l⟩] (v[16] ,v)⟫
+
+def tg_round0_m : Formula 1 54 := tg_round_record_fields_m Term.bound
+
+/-- 完整轮记录由去掉十六个见证坐标的原输入和在整行上读取的见证组成。 -/
+theorem tg_round0_sat_l {M : Structure} (ρ : Env M 54) :
+    Formula.satisfies ρ tg_round0_m ↔
+      Formula.satisfies (ρ.reindex (fun i : Fin 38 => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) tg_seed0_m ∧ Formula.satisfies ρ tg_witness0_m :=
+  and_congr (Formula.satisfies_bind ..) (Formula.satisfies_bind ..)
+
 @[simp] theorem tg_round0_closed_l : tg_round0_m.FreeClosed :=
-  ⟨(Definitional.Formula.freeClosed_rename _ _).mpr tg_seed0_closed_l, tg_witness0_closed_l⟩
+  tg_round_record_fields_m_freeClosed _ (fun _ => rfl)
 
 def tg_renewal_m : Formula 1 0 := Formula.forallClosure 38 (.imp tg_seed0_m tg_successor0_m)
 
@@ -824,7 +805,7 @@ theorem tg_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     td_dcp_sat_l I hZF.1, ee_elastic_sat_l, rd_entry0_sat_l hZF.1, sg_set_sat_l I hZF.1,
     tg_node_sat_l I hZF.1, ts_program_sat_l hZF, Formula.satisfies_exists_iff,
     tg_reply_language_sat_l hZF, v_sigma_sat_l (ZF.modelsKP hZF), tg_image_sat_l (ZF.modelsKP hZF),
-    Definitional.Term.eval_weaken, tt_eval_cases_l]
+    Definitional.Term.eval_weaken]
   rintro ⟨hω, he, heω, hd, low, root, hκδ, _, succ, height, hA, model, type, language, drop,
     elastic, first, last, set, node, prog, hχ, _⟩
   obtain ⟨τ, C, V, Q, w, η, Z, d, H, q', p, X, K, R₀, L, F, c₀, d₀, Y, T, j, κ', U', D', u',
@@ -840,11 +821,16 @@ theorem tg_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
   have seen : M.mem p.root w ∧ M.mem p.bound w ∧ M.mem p.height w := by
     obtain ⟨_, _, _, _, hr, hb, hh⟩ := reply
     exact ⟨hr, hb, hh⟩
-  exact ⟨τ, C, V, Q, w, η, Z, d, H, q'.largest, q'.domain, q'.inaccessible, q'.stretch, p.root, p.bound, p.height,
+  refine ⟨τ, C, V, Q, w, η, Z, d, H, q'.largest, q'.domain, q'.inaccessible, q'.stretch, p.root, p.bound, p.height,
     hχτ, hκτ, hτδ, level, hZ, model', lang, real, el, target, seen.1, seen.2.1, seen.2.2,
     prog.length, prog.natural, hs 0, hs 1, hs 2, hs 3, hs 4, hs 5, hs 6,
     X, K, R₀, L, F, c₀, d₀, Y, T, j, κ', U', D', u',
-    hX, source, hLδ, hκL, hτL, ⟨W, rank, hQW⟩, loc, inacc, strength, mx, my, ultra, critical, bound, κlimit, hU, hD, hu, pool, reply⟩
+    hX, source, hLδ, hκL, hτL, ⟨W, rank, hQW⟩, loc, inacc, strength, mx, my, ultra, critical, bound, κlimit, hU, hD, hu, pool, ?_⟩
+  refine Eq.mp ?_ reply
+  congr 1
+  funext i
+  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+    (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -868,8 +854,7 @@ theorem tg_round_members_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
       M.mem (ρ.bound 23).val ω ∧ M.mem (ρ.bound 24).val ω ∧
       M.mem (ρ.bound 22).val ω ∧ Fn0_d (ρ.bound 22).val ω (ρ.bound 41).val ∧ M.mem (ρ.bound 41).val B ∧
       ∀ i : Fin 9, M.mem (ρ.bound ([36,38,47,48,49,50,51,52,53].get i)).val ω := by
-  obtain ⟨seed, answer⟩ := (Formula.satisfies_conj_iff ..).mp valid
-  have seed := (Formula.satisfies_rename ..).mp seed
+  obtain ⟨seed, answer⟩ := (tg_round0_sat_l ρ).mp valid
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   obtain ⟨_, _, _, _, _, _, _, first, successor, _, _, _, realized, language,
     _, _, _, _, _, _, _, _, _, labels⟩ := seed

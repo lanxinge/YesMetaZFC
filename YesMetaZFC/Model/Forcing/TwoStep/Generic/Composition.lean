@@ -49,7 +49,7 @@ theorem two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_
       have hFD := two_step_image_dense_l O hZF hU h L hA hT hF hx hxp hp hs hd
       have hE := preserves_zf_l O hZF hU
       obtain ⟨v, hv, hvF⟩ := hH.meets a ha F (fun t ht => by
-        obtain ⟨w, hwQ, hwt, hwF⟩ := hFD t ht.1 ht.2.2
+        obtain ⟨w, hwQ, hwt, hwF⟩ := hFD t ⟨ht.1, ht.2.2⟩
         exact ⟨w, ⟨hwQ, fun he => KP.mem_irrefl_d (ZF.modelsKP hE) Q (he ▸ hwQ), hwt⟩, hwF⟩)
       obtain ⟨y, q, t, hy, hyD, hq, hyq, ht⟩ := (hF v).mp hvF
       exact ⟨y, ⟨hy, q, t, v, hyq, hq, ht, hv⟩, hyD⟩

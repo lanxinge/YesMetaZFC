@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.SetConstruction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 模型内部的 Kuratowski 有序对
 
@@ -13,20 +14,6 @@ variable (M : SetTheory.Structure.{u})
 
 def Pair_d (p a b : M.Domain) : Prop := ∀ z, M.mem z p ↔ z = a ∨ z = b
 
-def KPair_d (p a b : M.Domain) : Prop :=
-  ∃ s t, M.IsSingletonOf s a ∧ Pair_d M t a b ∧ Pair_d M p s t
-
-def kpair_m {n} (p a b : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (Formula.isSingleton (.bound 1) a.weaken.weaken)
-    (.conj (Formula.isUnorderedPair .newest a.weaken.weaken b.weaken.weaken)
-      (Formula.isUnorderedPair p.weaken.weaken (.bound 1) .newest))))
-
-derive_free_closed kpair_m
-
-def kpair_convention_l : OrderedPairConvention where
-  code := kpair_m
-  freeClosed_code := kpair_m_freeClosed
-
 theorem pair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p a b : Term n) :
     Formula.satisfies ρ (Formula.isUnorderedPair p a b) ↔
       Pair_d M (p.eval ρ) (a.eval ρ) (b.eval ρ) := by
@@ -35,12 +22,12 @@ theorem pair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p a b : Term n) :
     Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_newest,
     Definitional.Term.eval_weaken]
 
-theorem kpair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p a b : Term n) :
-    Formula.satisfies ρ (kpair_m p a b) ↔ KPair_d M (p.eval ρ) (a.eval ρ) (b.eval ρ) := by
-  simp only [kpair_m, KPair_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isSingleton_iff hE, pair_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest,
-    Term.eval_bound_one_push, Term.eval_bound_zero_push]
+set_predicate KPair_d / kpair_m (p a b) in M :=
+  ⟪∃ s t, Formula.satisfies_isSingleton_iff(s, a) ∧ pair_sat_l(t, a, b) ∧ pair_sat_l(p, s, t)⟫
+
+def kpair_convention_l : OrderedPairConvention where
+  code := kpair_m
+  freeClosed_code := kpair_m_freeClosed
 
 theorem kpair_unique_l (hE : Extensional M) {p q a b}
     (h : KPair_d M p a b) (k : KPair_d M q a b) : p = q := by

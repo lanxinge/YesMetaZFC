@@ -19,7 +19,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP hM)
 local notation "J" => kp_pair_l (ZF.modelsKP hN)
 
 omit hM hN in
-private theorem ssk_fill_image_l (hP : M.Models KP) (hQ : N.Models KP) {ω u n s f : M.Domain}
+theorem ssk_fill_image_l (hP : M.Models KP) (hQ : N.Models KP) {ω u n s f : M.Domain}
     (fs : M.IsSetRelation (kp_pair_l hP) s)
     (fill : Senv_fill_d (kp_pair_l hP) ω u n s f) :
     Senv_fill_d (kp_pair_l hQ) (j ω) (j u) (j n) (j s) (j f) := by

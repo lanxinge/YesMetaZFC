@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.ClosureLetters
 import YesMetaZFC.Model.SetTheory.Internal.Registration
 import YesMetaZFC.SetTheory.Card.FiniteSequenceComposition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 两条见证列和两张登记表的实际配对字母
 
@@ -35,11 +36,9 @@ structure Jt_cols_d (a b c d l r q t z s p v w : M.Domain) : Prop where
   zv : Fseq_recode_d I l z v
   zw : Fseq_recode_d I r z w
 
-def jt_cols_m {n} (a b c d l r q t z s p v w : Term n) : Formula 1 n :=
-  .conj (fseq_recode_m (𝒞 := kpair_convention_l) a q t) (.conj (fseq_recode_m (𝒞 := kpair_convention_l) b q z)
-    (.conj (fseq_recode_m (𝒞 := kpair_convention_l) c t s) (.conj (fseq_recode_m (𝒞 := kpair_convention_l) d t p)
-      (.conj (fseq_recode_m (𝒞 := kpair_convention_l) l z v) (fseq_recode_m (𝒞 := kpair_convention_l) r z w)))))
-derive_free_closed jt_cols_m
+set_predicate Jt_cols_formula_d / jt_cols_m (a b c d l r q t z s p v w) in M using I satisfies jt_cols_formula_l :=
+  ⟪fseq_recode_sat_l(a, q, t) ∧ fseq_recode_sat_l(b, q, z) ∧ fseq_recode_sat_l(c, t, s) ∧
+    fseq_recode_sat_l(d, t, p) ∧ fseq_recode_sat_l(l, z, v) ∧ fseq_recode_sat_l(r, z, w)⟫
 
 theorem jt_cols_sat_l {n} (ρ : Env M n) (a b c d l r q t z s p v w : Term n) :
     Formula.satisfies ρ (jt_cols_m a b c d l r q t z s p v w) ↔
@@ -119,26 +118,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Jt_word_d (ω Y As Ag ds dg hg lg a b c d l r C q : M.Domain) : Prop := ∃ n t z s p v w e g f,
-  M.mem n ω ∧ Fn0_d n Y q ∧ Jt_cols_d hZF a b c d l r q t z s p v w ∧ M.mem s As ∧ M.mem p Ag ∧
-    Fseq_recode_d I ds s e ∧ Fseq_recode_d I dg p e ∧ Fseq_recode_d I hg p g ∧ Fseq_recode_d I lg g f ∧
-      Rg_at_d n e f v ∧ Rg_at_d n e C w
+set_predicate Jt_word_d / jt_word_m (ω Y As Ag ds dg hg lg a b c d l r C q) in M using hZF.1, I, hZF :=
+  ⟪∃ n t z s p v w e g f, n ∈ ω ∧ fn0_sat_l(n, Y, q) ∧ jt_cols_sat_l(a, b, c, d, l, r, q, t, z, s, p, v, w) ∧
+    s ∈ As ∧ p ∈ Ag ∧ fseq_recode_sat_l(ds, s, e) ∧ fseq_recode_sat_l(dg, p, e) ∧
+    fseq_recode_sat_l(hg, p, g) ∧ fseq_recode_sat_l(lg, g, f) ∧ rg_at_sat_l(n, e, f, v) ∧
+    rg_at_sat_l(n, e, C, w)⟫
 
-def jt_word_m {m} (ω Y As Ag ds dg hg lg a b c d l r C q : Term m) : Formula 1 m := set[m] ⟪∃ n t z s p v w e g f,
-  n ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(n,⌜Y⌝ₛ,⌜q⌝ₛ) ∧
-  ⌜jt_cols_m⌝ₚ(⌜a⌝ₛ,⌜b⌝ₛ,⌜c⌝ₛ,⌜d⌝ₛ,⌜l⌝ₛ,⌜r⌝ₛ,⌜q⌝ₛ,t,z,s,p,v,w) ∧ s ∈ ⌜As⌝ₛ ∧ p ∈ ⌜Ag⌝ₛ ∧
-  ⌜fseq_recode_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ds⌝ₛ,s,e) ∧ ⌜fseq_recode_m (𝒞 := kpair_convention_l)⌝ₚ(⌜dg⌝ₛ,p,e) ∧
-  ⌜fseq_recode_m (𝒞 := kpair_convention_l)⌝ₚ(⌜hg⌝ₛ,p,g) ∧ ⌜fseq_recode_m (𝒞 := kpair_convention_l)⌝ₚ(⌜lg⌝ₛ,g,f) ∧
-  ⌜rg_at_m⌝ₚ(n,e,f,v) ∧ ⌜rg_at_m⌝ₚ(n,e,⌜C⌝ₛ,w)⟫
-derive_free_closed jt_word_m
-
-theorem jt_word_sat_l {m} (ρ : Env M m) (ω Y As Ag ds dg hg lg a b c d l r C q : Term m) :
-    Formula.satisfies ρ (jt_word_m ω Y As Ag ds dg hg lg a b c d l r C q) ↔
-      Jt_word_d hZF (ω.eval ρ) (Y.eval ρ) (As.eval ρ) (Ag.eval ρ) (ds.eval ρ) (dg.eval ρ) (hg.eval ρ) (lg.eval ρ)
-        (a.eval ρ) (b.eval ρ) (c.eval ρ) (d.eval ρ) (l.eval ρ) (r.eval ρ) (C.eval ρ) (q.eval ρ) := by
-  simp only [jt_word_m,Jt_word_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    fn0_sat_l hZF.1,jt_cols_sat_l hZF,fseq_recode_sat_l I,rg_at_sat_l hZF.1,Definitional.Term.eval_weaken]
-  rfl
 
 structure Jt_tree_d (ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A : M.Domain) : Prop where
   letters : Jt_letters_d hZF ω Ys Yg Z W Y a b c d l r
@@ -258,10 +243,9 @@ structure Nr_cols_d (a b c d l r dx dh q x h t z s u v w : M.Domain) : Prop wher
   witness : Fseq_recode_d I dh q h
   auxiliary : Jt_cols_d hZF a b c d l r h t z s u v w
 
-def nr_cols_m {n} (a b c d l r dx dh q x h t z s u v w : Term n) : Formula 1 n :=
-  .conj (fseq_recode_m (𝒞 := kpair_convention_l) dx q x)
-    (.conj (fseq_recode_m (𝒞 := kpair_convention_l) dh q h) (jt_cols_m a b c d l r h t z s u v w))
-derive_free_closed nr_cols_m
+set_predicate Nr_cols_formula_d / nr_cols_m (a b c d l r dx dh q x h t z s u v w) in M using I, hZF satisfies nr_cols_formula_l :=
+  ⟪fseq_recode_sat_l(dx, q, x) ∧ fseq_recode_sat_l(dh, q, h) ∧
+    jt_cols_sat_l(a, b, c, d, l, r, h, t, z, s, u, v, w)⟫
 
 theorem nr_cols_sat_l {n} (ρ : Env M n) (a b c d l r dx dh q x h t z s u v w : Term n) :
     Formula.satisfies ρ (nr_cols_m a b c d l r dx dh q x h t z s u v w) ↔

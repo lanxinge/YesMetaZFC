@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Successor
 import YesMetaZFC.SetTheory.KP.Finite
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范扩张的有界集合图
 
@@ -11,19 +12,16 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def rw_domain_m {n} (U P : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem P (Formula.existsMem U.weaken (Formula.existsMem U.weaken.weaken
-    (Formula.existsMem U.weaken.weaken.weaken (rd_triple0_m (.bound 3) (.bound 2) (.bound 1) .newest)))))
-    (Formula.forallMem U (Formula.forallMem U.weaken (Formula.forallMem U.weaken.weaken
-      (Formula.existsMem P.weaken.weaken.weaken (rd_triple0_m .newest (.bound 3) (.bound 2) (.bound 1))))))
-derive_free_closed rw_domain_m
+set_predicate Rw_domain_bounds_d / rw_domain_m (U P) in M satisfies rw_domain_read_l :=
+  ⟪(∀ p ∈ P, ∃ a ∈ U, ∃ b ∈ U, ∃ c ∈ U, rd_triple0_sat_l(p, a, b, c)) ∧
+    (∀ a ∈ U, ∀ b ∈ U, ∀ c ∈ U, ∃ p ∈ P, rd_triple0_sat_l(p, a, b, c))⟫
+
 theorem rw_domain_delta_l {n} (U P : Term n) : (rw_domain_m U P).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (.existsMem _ (rd_triple0_delta_l ..)))))
     (.forallMem _ (.forallMem _ (.forallMem _ (.existsMem _ (rd_triple0_delta_l ..)))))
 theorem rw_domain_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (U P : Term n) :
     Formula.satisfies ρ (rw_domain_m U P) ↔ Rw_domain_d (U.eval ρ) (P.eval ρ) := by
-  simp only [rw_domain_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff, rd_triple0_sat_l hKP.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [rw_domain_read_l hKP.1, Rw_domain_bounds_d]
   constructor
   · rintro ⟨h, g⟩ p
     refine ⟨h p, fun ⟨a, ha, b, hb, c, hc, hp⟩ => ?_⟩
@@ -35,17 +33,17 @@ theorem rw_domain_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (U P : Term n) :
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total a q
     exact ⟨p, (h p).mpr ⟨a, ha, b, hb, c, hc, q, hq, hp⟩, q, hq, hp⟩
 
-def rw_image_m {n} (k : Rd_sym) (U P Y : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem Y (Formula.existsMem P.weaken (rw_fun_m k U.weaken.weaken .newest (.bound 1))))
-    (Formula.forallMem P (Formula.existsMem Y.weaken (rw_fun_m k U.weaken.weaken (.bound 1) .newest)))
-derive_free_closed rw_image_m
+variable (hKP : M.Models KP) (k : Rd_sym) in
+set_predicate Rw_image_bounds_d / rw_image_m (U P Y) in M using hKP satisfies rw_image_read_l :=
+  ⟪(∀ y ∈ Y, ∃ p ∈ P, rw_fun_formula_l[k] (U, p, y)) ∧
+    (∀ p ∈ P, ∃ y ∈ Y, rw_fun_formula_l[k] (U, p, y))⟫
+
 theorem rw_image_delta_l {n} (k : Rd_sym) (U P Y : Term n) : (rw_image_m k U P Y).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (rw_fun_delta_l ..))) (.forallMem _ (.existsMem _ (rw_fun_delta_l ..)))
 theorem rw_image_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (U P Y : Term n)
     (hp : Rw_domain_d (U.eval ρ) (P.eval ρ)) :
     Formula.satisfies ρ (rw_image_m k U P Y) ↔ Rw_image_d k (U.eval ρ) (P.eval ρ) (Y.eval ρ) := by
-  simp only [rw_image_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff, rw_fun_formula_l hKP, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [rw_image_read_l hKP k, Rw_image_bounds_d]
   constructor
   · rintro ⟨h, g⟩ x
     refine ⟨h x, fun ⟨p, hp, hx⟩ => ?_⟩

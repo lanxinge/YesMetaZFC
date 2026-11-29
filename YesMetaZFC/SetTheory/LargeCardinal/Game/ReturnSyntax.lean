@@ -339,77 +339,26 @@ theorem Tg_odd_compatible_d.growth_l {ω T G b H π N P : M.Domain}
 
 end
 
-private def tg_return_body_m : Formula 1 79 := .conj
-  (tg_past_at_m (.bound 69) (.bound 72) (.bound 73) (.bound 0) (.bound 1) (.bound 2)
-    (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)) (.conj
-  (tg_saved_code_m (.bound 0) (.bound 1) (.bound 68) (.bound 7) (.bound 8)
-    (fun i : Fin 54 => .bound (Fin.natAdd 14 (i.castAdd 11))))
-  (set[79] ⟪⌜(.bound 74 : Term 79)⌝ₛ = ⌜(.bound 36 : Term 79)⌝ₛ ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 9 : Term 79)⌝ₛ, ⌜(.bound 33 : Term 79)⌝ₛ, ⌜(.bound 70 : Term 79)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 10 : Term 79)⌝ₛ, ⌜(.bound 54 : Term 79)⌝ₛ, ⌜(.bound 70 : Term 79)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 11 : Term 79)⌝ₛ, ⌜(.bound 55 : Term 79)⌝ₛ, ⌜(.bound 70 : Term 79)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 12 : Term 79)⌝ₛ, ⌜(.bound 56 : Term 79)⌝ₛ, ⌜(.bound 70 : Term 79)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 73 : Term 79)⌝ₛ, ⌜(.bound 13 : Term 79)⌝ₛ, ⌜(.bound 71 : Term 79)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 9 : Term 79)⌝ₛ, ⌜(.bound 75 : Term 79)⌝ₛ, ⌜(.bound 13 : Term 79)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 10 : Term 79)⌝ₛ, ⌜(.bound 76 : Term 79)⌝ₛ, ⌜(.bound 13 : Term 79)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 11 : Term 79)⌝ₛ, ⌜(.bound 77 : Term 79)⌝ₛ, ⌜(.bound 13 : Term 79)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜(.bound 12 : Term 79)⌝ₛ, ⌜(.bound 78 : Term 79)⌝ₛ, ⌜(.bound 13 : Term 79)⌝ₛ)⟫))
+set_predicate Tg_return_node_native_d / tg_return_node0_m (ω H π P m i n S s t g) bound in M
+    satisfies tg_return_node0_read_l :=
+  ⟪∃ v : 54, ∃ u : 14,
+    Tg_past_at_d(H, m, i, u[0] , u[1] , u[2] , u[3] , u[4] , u[5] , u[6] , u[7] , u[8]) ∧
+    tg_saved_code_sat_l(u[0] , u[1] , ω, u[7] , u[8] , v) ∧ esp_eq(n, v[22]) ∧
+    esp_entry(u[9] , v[19] , π) ∧ esp_entry(u[10] , v[40] , π) ∧ esp_entry(u[11] , v[41] , π) ∧
+    esp_entry(u[12] , v[42] , π) ∧ esp_entry(i, u[13] , P) ∧
+    esp_entry(u[9] , S, u[13]) ∧ esp_entry(u[10] , s, u[13]) ∧ esp_entry(u[11] , t, u[13]) ∧ esp_entry(u[12] , g, u[13])⟫
 
-def tg_return_node0_m : Formula 1 11 := rt_exists_m 54 (rt_exists_m 14 tg_return_body_m)
-
-private theorem tg_return_body_closed_l : tg_return_body_m.FreeClosed := by
-  refine ⟨by simp -implicitDefEqProofs, ?_⟩
-  exact ⟨tg_saved_code_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl (fun _ => rfl),
-    by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩
-
-theorem tg_return_node0_closed_l : tg_return_node0_m.FreeClosed :=
-  (rt_exists_closed_l _).mpr ((rt_exists_closed_l _).mpr tg_return_body_closed_l)
+theorem tg_return_node0_closed_l : tg_return_node0_m.FreeClosed := tg_return_node0_m_freeClosed
 
 theorem tg_return_node0_sat_l (hE : Extensional M) (ρ : Env M 11) :
     Formula.satisfies ρ tg_return_node0_m ↔ Tg_return_node_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2)
       (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8) (ρ.bound 9) (ρ.bound 10) := by
-  have read (v : Fin 54 → M.Domain) (u : Fin 14 → M.Domain) :
-      Formula.satisfies (rt_push_d (rt_push_d ρ 54 v) 14 u) tg_return_body_m ↔
-        Tg_past_at_d (ρ.bound 1) (ρ.bound 4) (ρ.bound 5) (u 0) (u 1) (u 2) (u 3) (u 4) (u 5) (u 6) (u 7) (u 8) ∧
-        Tg_saved_code_d (u 0) (u 1) (ρ.bound 0) (u 7) (u 8) v ∧ ρ.bound 6 = v 22 ∧
-        Rd_entry_d (u 9) (v 19) (ρ.bound 2) ∧ Rd_entry_d (u 10) (v 40) (ρ.bound 2) ∧
-        Rd_entry_d (u 11) (v 41) (ρ.bound 2) ∧ Rd_entry_d (u 12) (v 42) (ρ.bound 2) ∧
-        Rd_entry_d (ρ.bound 5) (u 13) (ρ.bound 3) ∧ Rd_entry_d (u 9) (ρ.bound 7) (u 13) ∧
-        Rd_entry_d (u 10) (ρ.bound 8) (u 13) ∧ Rd_entry_d (u 11) (ρ.bound 9) (u 13) ∧ Rd_entry_d (u 12) (ρ.bound 10) (u 13) := by
-    -- 两个固定元组先一次合并赋值，避免逐个字段反复展开六十八层 push。
-    let σ : Env M 79 := ⟨Fin.addCases (motive := fun _ => M.Domain) u
-      (Fin.addCases (motive := fun _ => M.Domain) v ρ.bound), ρ.free⟩
-    have values : (rt_push_d (rt_push_d ρ 54 v) 14 u).bound = σ.bound := by
-      funext i
-      refine Fin.addCases (m := 14) (n := 65) (fun j => ?_) (fun j => ?_) i
-      · simp only [σ, Fin.addCases_left]
-        have e : j.castAdd 65 = (⟨j.val, by omega⟩ : Fin 79) := Fin.ext rfl
-        exact (congrArg (rt_push_d (rt_push_d ρ 54 v) 14 u).bound e).trans
-          (rt_push_new_l (rt_push_d ρ 54 v) u j)
-      · simp only [σ, Fin.addCases_right]
-        rw [show (rt_push_d (rt_push_d ρ 54 v) 14 u).bound (Fin.natAdd 14 j) =
-          (rt_push_d ρ 54 v).bound j from rt_push_old_l (rt_push_d ρ 54 v) u j]
-        refine Fin.addCases (m := 54) (n := 11) (fun k => ?_) (fun k => ?_) j
-        · simp only [Fin.addCases_left]
-          have e : k.castAdd 11 = (⟨k.val, by omega⟩ : Fin 65) := Fin.ext rfl
-          exact (congrArg (rt_push_d ρ 54 v).bound e).trans (rt_push_new_l ρ v k)
-        · simp only [Fin.addCases_right]
-          have e : Fin.natAdd 54 k = (⟨54+k.val, by omega⟩ : Fin 65) := Fin.ext rfl
-          exact (congrArg (rt_push_d ρ 54 v).bound e).trans (rt_push_old_l ρ v k)
-    apply (Formula.closed_env_l tg_return_body_m tg_return_body_closed_l values).trans
-    simp only [tg_return_body_m, Formula.satisfies_conj_iff, tg_past_at_sat_l hE, tg_saved_code_sat_l,
-      Formula.satisfies_extensionalEq_iff_eq hE, rd_entry0_sat_l hE, Term.eval_bound,
-      σ, Fin.addCases_left, Fin.addCases_right]
-    rfl
-  rw [tg_return_node0_m, rt_exists_sat_l]
+  rw [tg_return_node0_read_l hE]
   constructor
-  · rintro ⟨v, hv⟩
-    obtain ⟨u, hu⟩ := (rt_exists_sat_l ..).mp hv
-    obtain ⟨row, code, num, facts⟩ := (read v u).mp hu
+  · rintro ⟨v, u, row, code, num, facts⟩
     exact ⟨u 0, u 1, u 2, u 3, u 4, u 5, u 6, u 7, u 8, v, row, code, num, u 9, u 10, u 11, u 12, u 13, facts⟩
   · rintro ⟨Y, R, μ, K, η, C, L, V, q, v, row, code, num, a, b, c, d, j, facts⟩
-    let u : Fin 14 → M.Domain := fun i => [Y, R, μ, K, η, C, L, V, q, a, b, c, d, j].get i
-    exact ⟨v, (rt_exists_sat_l ..).mpr ⟨u, (read v u).mpr ⟨row, code, num, facts⟩⟩⟩
+    exact ⟨v, (fun i => [Y, R, μ, K, η, C, L, V, q, a, b, c, d, j].get i), row, code, num, facts⟩
 
 def tg_return_node_m {d} (ω H π P m i n S s t g : Term d) : Formula 1 d :=
   tg_return_node0_m.bind (fun j => [ω,H,π,P,m,i,n,S,s,t,g].get j)

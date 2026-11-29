@@ -16,9 +16,9 @@ theorem Tg_context_d.control_card_l {ω X R μ K η C : M.Domain}
   have fs := (context.read_l hZF source).1
   let J := rt_pair_l fs.transitive nc hZF.1 fs.pair
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at valid
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at valid
   have rules := valid.2.2.1
-  simp only [tg_rules_m, Formula.satisfies_conj_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have omega := (Formula.satisfies_isOmega_iff ..).mp rules.1
   obtain ⟨w, _, omega', below, regular, strong, _⟩ := (woodin_sat_l J ext ..).mp rules.2.2.2.2.2.1
   have ew := ext.eq_of_same_members w (ρ.bound 0)

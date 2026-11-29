@@ -2,6 +2,8 @@ import YesMetaZFC.SetTheory.Card.Cofinality.Boundedness
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.KP.Ordinal
+import YesMetaZFC.SetTheory.Card.InfiniteBound
+import YesMetaZFC.SetTheory.Card.OrdinalImage
 
 /-! # 不可数共尾性以下的 τ+ω
 
@@ -70,5 +72,32 @@ theorem oa_omega_bound_l {ω δ χ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.
     rcases (ordinalAddition_mem_iff hZF I (hω.isOrdinal (modelsKP hZF)) sum).mp hx with hx | ⟨i,hi,add⟩
     · exact hη.1.transitive τ hτη x hx
     · exact oa_finite_bound_l hZF I hω hη hτη hi add
+
+/-- 序数 τ+ω 实际分解成 τ 及自然数加法的值域，两者可用同一无限基数编号。 -/
+theorem oa_omega_size_l {ω τ ℓ ν : M.Domain} (hw : M.IsOmega ω)
+    (inf : M.IsInfiniteCardinal I ω ν) (size : M.CardinalLessOrEqual I τ ν) (sum : M.IsOrdinalAddition I ℓ τ ω) :
+    M.CardinalLessOrEqual I ℓ ν := by
+  let kp := ZF.modelsKP hZF
+  let φ : BinarySchema 1 := {body := Formula.isOrdinalAddition 𝒞 .newest (.bound 2) (.bound 1)}
+  let ρ : Env M 1 := ⟨fun _ => τ,fun _ => τ⟩
+  have sat i a : φ.denote ρ i a ↔ M.IsOrdinalAddition I a τ i :=
+    Formula.satisfies_isOrdinalAddition_iff I hZF.1 ..
+  have ow := hw.isOrdinal kp
+  obtain ⟨f,ff,read⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ℓ)
+    (fun i hi => (ordinalAddition_existsUnique hZF I τ (ow.mem hi)).imp fun a h => (sat i a).mpr h.1)
+    (fun i hi a b ha hb => by
+      obtain ⟨v,_,he⟩ := ordinalAddition_existsUnique hZF I τ (ow.mem hi)
+      exact (he a ((sat i a).mp ha)).trans (he b ((sat i b).mp hb)).symm)
+    (fun i a hi ha => (ordinalAddition_mem_iff hZF I ow sum).mpr (.inr ⟨i,hi,(sat i a).mp ha⟩))
+  obtain ⟨A,range⟩ := exists_range_of_setFunction hZF I ff.1 ff.2.1
+  have fA : M.IsSetFunctionFromTo I f ω A := ⟨ff.1,ff.2.1,fun i hi =>
+    (ff.2.2 i hi).imp fun y hy => ⟨(range y).mpr ⟨i,hy.2⟩,hy.2⟩⟩
+  have small := ordinal_image_bound_l I hZF inf.1.1 inf.2 fA (fun y hy =>
+    ((range y).mp hy).imp fun i h => ⟨ff.input_mem_of_pairMember h,h⟩)
+  have union y : M.mem y ℓ ↔ M.mem y τ ∨ M.mem y A :=
+    (ordinalAddition_mem_iff hZF I ow sum).trans (or_congr_right
+      ⟨fun ⟨i,hi,h⟩ => (range y).mpr ⟨i,(read i y).mpr ⟨hi,(sat i y).mpr h⟩⟩,
+        fun hy => ((range y).mp hy).imp fun i h => ⟨ff.input_mem_of_pairMember h,(sat i y).mp ((read i y).mp h).2⟩⟩)
+  exact infinite_union_two_l I hZF hw inf size small union
 
 end YesMetaZFC.SetTheory.ZF

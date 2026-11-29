@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Hierarchy
 import YesMetaZFC.SetTheory.InnerModel.Order.JoinOrder
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 有序微层级归纳所用的原公式
 
@@ -12,16 +13,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def js_value_m {n} (a U R : Term n) : Formula 1 n := .existsE
-  (.conj (js_state_m a.weaken .newest) (kpair0_m .newest U.weaken R.weaken))
-derive_free_closed js_value_m
-theorem js_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (a U R : Term n) :
-    Formula.satisfies ρ (js_value_m a U R) ↔ Js_value_d (a.eval ρ) (U.eval ρ) (R.eval ρ) := by
-  simp only [js_value_m, Js_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    js_state_sat_l, kpair0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate existing Js_value_d / js_value_m (a U R) in M :=
+  ⟪∃ p, js_state_sat_l(a, p) ∧ kpair0_sat_l(p, U, R)⟫
 
-def rw_successor_m {n} (U R V S : Term n) : Formula 1 n :=
-  binary_pred_m rw_successor_s.schema (Fin.cases R (fun _ => S)) U V
+set_predicate Rw_successor_syntax_d / rw_successor_m (U R V S) in M satisfies rw_successor_anchor_read_l :=
+  ⟪binary_pred_anchor_l[rw_successor_s.schema] (consₛ(R,constₛ(1,S)), U, V, U)⟫
 @[simp] theorem rw_successor_closed_l {n} (U R V S : Term n)
     (hU : U.freeSupport = []) (hR : R.freeSupport = []) (hV : V.freeSupport = []) (hS : S.freeSupport = []) :
     (rw_successor_m U R V S).FreeClosed := binary_pred_closed_l _ _ _ _ (Fin.cases hR (fun _ => hS)) hU hV
@@ -30,16 +26,8 @@ theorem rw_successor_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (U R V S :
   rw [rw_successor_m, binary_pred_sat_l, rw_successor_sat_l hKP]
   rfl
 
-def rw_end_m {n} (U R V S : Term n) : Formula 1 n := .conj (Formula.subset U V)
-  (.forallE (.forallE (.imp (.mem .newest U.weaken.weaken)
-    (.iff (rd_entry0_m (.bound 1) .newest S.weaken.weaken)
-      (.conj (.mem (.bound 1) U.weaken.weaken) (rd_entry0_m (.bound 1) .newest R.weaken.weaken))))))
-derive_free_closed rw_end_m
-theorem rw_end_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U R V S : Term n) :
-    Formula.satisfies ρ (rw_end_m U R V S) ↔ Rw_end_d (U.eval ρ) (R.eval ρ) (V.eval ρ) (S.eval ρ) := by
-  simp only [rw_end_m, Rw_end_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]; rfl
+set_predicate existing Rw_end_d / rw_end_m (U R V S) in M :=
+  ⟪U ⊆ V ∧ (∀ a b, b ∈ U → (rd_entry0_sat_l(a, b, S) ↔ a ∈ U ∧ rd_entry0_sat_l(a, b, R)))⟫
 
 def js_coherence_s : UnarySchema 0 where
   body := .imp (KP.ord0_m .newest) (.forallE (.forallE

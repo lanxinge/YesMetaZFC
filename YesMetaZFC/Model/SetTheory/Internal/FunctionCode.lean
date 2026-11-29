@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 传递集合上的有界公式程序
 
@@ -57,17 +58,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sfun_d (X D f : M.Domain) : Prop := M.mem f X ∧ ∃ C, M.mem C X ∧ Fn0_d D C f
+set_predicate Sfun_d / sfun_m (X D f) in M :=
+  ⟪f ∈ X ∧ (∃ C ∈ X, fn0_sat_l(D, C, f))⟫
 
-def sfun_m {d} (X D f : Term d) : Formula 1 d := .conj (.mem f X)
-  (Formula.existsMem X (fn0_m D.weaken .newest f.weaken))
-derive_free_closed sfun_m
-
-theorem sfun_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X D f : Term d) :
-    Formula.satisfies ρ (sfun_m X D f) ↔ Sfun_d (X.eval ρ) (D.eval ρ) (f.eval ρ) := by
-  simp only [sfun_m, Sfun_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff, fn0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem Sfun_d.function_l {X D f : M.Domain} (h : Sfun_d X D f) (hX : M.TransitiveSet X) : Fn0_d D X f :=
   h.2.elim fun C hC => hC.2.mono_target_l (hX C hC.1)

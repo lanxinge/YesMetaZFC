@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Model.Forcing.Check.Order
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 函数名称的旧值判定
 
@@ -12,19 +13,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-def Old_value_d (M : SetTheory.Structure.{u}) (B R z b f p i x : M.Domain) : Prop :=
-  ∃ s, Check_d M b i s ∧ Nvalue_d M B R z b f p s x
+set_predicate Old_value_d[M] / old_value_m (B R z b f p i x) in M :=
+  ⟪∃ s, check_sat_l(b, i, s) ∧ nvalue_sat_l(B, R, z, b, f, p, s, x)⟫
 
-def old_value_m {n} (B R z b f p i x : Term n) : Formula 1 n :=
-  .existsE (.conj (check_m b.weaken i.weaken .newest)
-    (nvalue_m B.weaken R.weaken z.weaken b.weaken f.weaken p.weaken .newest x.weaken))
-derive_free_closed old_value_m
-
-theorem old_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b f p i x : Term n) :
-    Formula.satisfies ρ (old_value_m B R z b f p i x) ↔
-      Old_value_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (p.eval ρ) (i.eval ρ) (x.eval ρ) := by
-  simp only [old_value_m, Old_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    check_sat_l M hE, nvalue_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
@@ -73,8 +64,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}} {B R z : M.Domain}
 
-def onto_body_m : Formula 1 3 := Formula.isSurjectiveOnto kpair_convention_l .newest (.bound 1) (.bound 2)
-theorem onto_body_closed_l : onto_body_m.FreeClosed := Formula.isSurjectiveOnto_freeClosed _ _ _ _ rfl rfl rfl
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Onto_body_formula_d / onto_body_m (x0 x1 x2) bound in M using I satisfies onto_body_formula_l :=
+  ⟪Formula.satisfies_isSurjectiveOnto_iff(x0, x1, x2)⟫
+
+theorem onto_body_closed_l : onto_body_m.FreeClosed := onto_body_m_freeClosed
 
 def Onto_name_d (B R z a T w f : M.Domain) : Prop := Fn_name_d M B R z a T w f ∧
   Forces_d M B R z onto_body_m (fn_env_l T w f) a
@@ -141,7 +135,7 @@ theorem onto_name_of_value_l {b T w f : M.Domain} {G : M.Domain → Prop}
   have truth : Formula.satisfies η (.conj fn_body_m onto_body_m) :=
     (Formula.satisfies_conj_iff η _ _).mpr
       ⟨(Formula.satisfies_isFunctionFromTo_iff _ (extension_ext_l O hZF generic) η _ _ _).mpr fn,
-       (Formula.satisfies_isSurjectiveOnto_iff _ η _ _ _).mpr onto⟩
+       (onto_body_formula_l (kpair_interpretation_l _ (extension_ext_l O hZF generic) (internal_pair_l O hZF generic)) η).mpr onto⟩
   obtain ⟨p,hp,force⟩ := (forcing_truth_l O hZF generic _ closed ρ η values).mpr truth
   obtain ⟨a,ha,ap,ab⟩ := generic.directed p b hp hb
   have pos := generic.proper a ha

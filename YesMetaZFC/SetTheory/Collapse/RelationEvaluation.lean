@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Collapse.RelationSyntax
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 有集合值域界的内部良基递归
 
@@ -31,25 +32,18 @@ theorem wop_sat_l {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVector n
     cases i using Fin.cases <;> simp [Definitional.TermVector.eval]
   rw [h]
 
-def Wfr_d {n} (φ : BinarySchema (n+1)) (ρ : Env M n) (X R Y G : M.Domain) : Prop := M.IsSetFunction I G ∧
-  ∀ a c, M.PairMember I a c G → M.mem a X ∧ M.mem c Y ∧
-    (∀ b, M.mem b X → Rd_entry_d b a R → ∃ d, M.PairMember I b d G) ∧ φ.denote (ρ.push G) a c
-def wfr_m {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVector n d) (X R Y G : Term d) : Formula 1 d :=
-  .conj (Formula.isFunction 𝒞 G) (.forallE (.forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest G.weaken.weaken)
-    (.conj (.mem (.bound 1) X.weaken.weaken) (.conj (.mem .newest Y.weaken.weaken) (.conj
-      (Formula.forallMem X.weaken.weaken (.imp (rd_entry_m .newest (.bound 2) R.weaken.weaken.weaken)
-        (.existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest G.weaken.weaken.weaken.weaken))))
-      (wop_m φ e.weaken.weaken G.weaken.weaken (.bound 1) .newest)))))))
-derive_free_closed wfr_m
-theorem wfr_sat_l (hE : Extensional M) {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVector n d)
-    (ρ : Env M d) (X R Y G : Term d) : Formula.satisfies ρ (wfr_m (𝒞 := 𝒞) φ e X R Y G) ↔
-      Wfr_d I φ (e.evalEnv ρ) (X.eval ρ) (R.eval ρ) (Y.eval ρ) (G.eval ρ) := by
-  simp only [wfr_m, Wfr_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, rd_entry_sat_l hE,
-    Formula.satisfies_exists_iff, wop_sat_l, Definitional.TermVector.evalEnv_weaken, Definitional.Term.eval_weaken]; rfl
+section
+variable (hE : Extensional M) {n : Nat} (φ : BinarySchema (n+1))
 
-theorem wfr_agree_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+1)} {ρ : Env M n} {X R Y G H}
+set_predicate Wfr_d / wfr_m (e:env[n] X R Y G) in M using I, hE, φ :=
+  ⟪Formula.satisfies_isFunction_iff(G) ∧ ∀ a c, Formula.satisfies_orderedPairMem_iff(a, c, G) →
+    a ∈ X ∧ c ∈ Y ∧ (∀ b ∈ X, rd_entry_sat_l(b, a, R) → ∃ d, Formula.satisfies_orderedPairMem_iff(b, d, G)) ∧
+    wop_sat_l(e, G, a, c)⟫
+
+end
+
+theorem wfr_agree_l (hE : Extensional M) (sep : Sep_schema_d M)
+    {n} {φ : BinarySchema (n+1)} {ρ : Env M n} {X R Y G H}
     (hw : Wf_rel_d X R)
     (hu : ∀ a G H c d, M.mem a X → M.IsSetFunction I G → M.IsSetFunction I H →
       (∀ b v, M.mem b X → Rd_entry_d b a R → (M.PairMember I b v G ↔ M.PairMember I b v H)) →
@@ -62,8 +56,8 @@ theorem wfr_agree_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+1)} {ρ : Env 
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (Formula.extensionalEq (.bound 1) .newest)))) }
   have hp a : ψ.denote η a ↔ ∀ c d, M.PairMember I a c G → M.PairMember I a d H → c = d := by
     simp only [ψ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  have all := wf_rel_ind_l hZF hw ψ η (fun a ha ih => (hp a).mpr (by
+      Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hE]; rfl
+  have all := wf_rel_ind_sep_l sep hw ψ η (fun a ha ih => (hp a).mpr (by
     intro c d hc hd
     apply hu a G H c d ha hG.1 hH.1 ?_ (hG.2 a c hc).2.2.2 (hH.2 a d hd).2.2.2
     intro b v hb hr

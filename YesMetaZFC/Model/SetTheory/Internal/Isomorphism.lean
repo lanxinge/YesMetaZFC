@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.Model.SetTheory.Embedding.Elementary
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部同构保持全部公式码的真值
 
@@ -24,21 +25,16 @@ def Smap_row_d (ω X R E Y S K F n j r : M.Domain) : Prop := ∀ f g,
   M.mem f E → M.mem g K → Smap_assign_d I ω j f g →
     (Ssat_d I X R E F n r f ↔ Ssat_d I Y S K F n r g)
 
-def smap_row_m {d} (ω X R E Y S K F n j r : Term d) : Formula 1 d :=
-  Formula.forallMem E (Formula.forallMem K.weaken
-    (.imp (smap_assign_m (𝒞 := 𝒞) ω.weaken.weaken j.weaken.weaken (.bound 1) .newest)
-      (.iff (ssat_m (𝒞 := 𝒞) X.weaken.weaken R.weaken.weaken E.weaken.weaken
-        F.weaken.weaken n.weaken.weaken r.weaken.weaken (.bound 1))
-        (ssat_m (𝒞 := 𝒞) Y.weaken.weaken S.weaken.weaken K.weaken.weaken
-          F.weaken.weaken n.weaken.weaken r.weaken.weaken .newest))))
-derive_free_closed smap_row_m
+set_predicate Smap_row_check_d / smap_row_m (ω X R E Y S K F n j r) in M using I satisfies smap_row_read_l :=
+  ⟪∀ f ∈ E, ∀ g ∈ K, smap_assign_sat_l(ω, j, f, g) → (ssat_sat_l(X, R, E, F, n, r, f) ↔
+    ssat_sat_l(Y, S, K, F, n, r, g))⟫
+
 
 theorem smap_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R E Y S K F n j r : Term d) :
     Formula.satisfies ρ (smap_row_m (𝒞 := 𝒞) ω X R E Y S K F n j r) ↔
       Smap_row_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (E.eval ρ) (Y.eval ρ) (S.eval ρ)
         (K.eval ρ) (F.eval ρ) (n.eval ρ) (j.eval ρ) (r.eval ρ) := by
-  simp only [smap_row_m, Smap_row_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    smap_assign_sat_l I, Formula.satisfies_iff_iff, ssat_sat_l I hE, Definitional.Term.eval_weaken]
+  rw [smap_row_read_l I hE]
   exact ⟨fun h f g hf hg => h f hf g hg, fun h f hf g hg => h f g hf hg⟩
 
 theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}

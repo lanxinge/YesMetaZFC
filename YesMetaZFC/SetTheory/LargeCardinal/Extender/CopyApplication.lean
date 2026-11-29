@@ -83,18 +83,14 @@ variable {M : Structure.{u}}
 def Ec_node_d (π σ q u E : M.Domain) : Prop := ∃ a B a' D v, KPair_d M u a B ∧ Rd_entry_d a a' σ ∧
   Ec_class_d π B D ∧ KPair_d M v a' D ∧ Rd_entry_d v E q
 
-def ec_node_m {d} (π σ q u E : Term d) : Formula 1 d :=
-  let w (t : Term d) := t.weaken.weaken.weaken.weaken.weaken
-  .existsE (.existsE (.existsE (.existsE (.existsE (.conj (kpair_m (w u) (.bound 4) (.bound 3))
-    (.conj (rd_entry_m (.bound 4) (.bound 2) (w σ)) (.conj (ec_class_m (w π) (.bound 3) (.bound 1))
-      (.conj (kpair_m .newest (.bound 2) (.bound 1)) (rd_entry_m .newest (w E) (w q))))))))))
-derive_free_closed ec_node_m
+set_predicate Ec_node_native_d / ec_node_m (π σ q u E) in M satisfies ec_node_read_l :=
+  ⟪∃ a B a' D v, jf_pair(u, a, B) ∧ jf_entry(a, a', σ) ∧ ec_class_sat_l(π, B, D) ∧ jf_pair(v, a', D) ∧
+    jf_entry(v, E, q)⟫
 
 theorem ec_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (π σ q u E : Term d) :
     Formula.satisfies ρ (ec_node_m π σ q u E) ↔
       Ec_node_d (π.eval ρ) (σ.eval ρ) (q.eval ρ) (u.eval ρ) (E.eval ρ) := by
-  simp only [ec_node_m, Ec_node_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, rd_entry_sat_l hE, ec_class_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ec_node_read_l, Ec_node_native_d, Ec_node_d]
 
 /-- 同一对极限上的完整复制证书，包括实际常值方块、唯一性与良基性回传。 -/
 def Ec_limit_d (hZF : M.Models ZF) (ω c X d Y π σ q q' e C W e' C' W' : M.Domain) : Prop :=

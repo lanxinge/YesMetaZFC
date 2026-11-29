@@ -14,22 +14,15 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_anchor_d (I : kpair_convention_l.Interpretation M) (γ B X R π : M.Domain) : Prop :=
-  ∃ a V s t, Rr_layer_d I γ X R a s ∧ Rr_layer_d I B X R V t ∧ Rr_rank_d I X R a V ∧
-    ∀ x y, Rd_entry_d x y t → Rd_entry_d x y π
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-def tg_anchor_m {d} (γ B X R π : Term d) : Formula 1 d := set[d] ⟪∃ a V s t,
-  ⌜rr_layer_m⌝ₚ(⌜γ⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, a, s) ∧ ⌜rr_layer_m⌝ₚ(⌜B⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, V, t) ∧
-  ⌜rr_rank_m⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, a, V) ∧ (∀ x y, ⌜rd_entry0_m⌝ₚ(x, y, t) → ⌜rd_entry0_m⌝ₚ(x, y, ⌜π⌝ₛ))⟫
-derive_free_closed tg_anchor_m
+set_predicate Tg_anchor_d / tg_anchor_m (γ B X R π) in M using I :=
+  ⟪∃ a V s t,
+    sc_layer(γ, X, R, a, s) ∧ sc_layer(B, X, R, V, t) ∧
+    rr_rank_sat_l(X, R, a, V) ∧ (∀ x y, esp_entry(x, y, t) → esp_entry(x, y, π))⟫
 
-theorem tg_anchor_sat_l (I : kpair_convention_l.Interpretation M) (ext : Extensional M)
-    {d} (ρ : Env M d) (γ B X R π : Term d) :
-    Formula.satisfies ρ (tg_anchor_m γ B X R π) ↔
-      Tg_anchor_d I (γ.eval ρ) (B.eval ρ) (X.eval ρ) (R.eval ρ) (π.eval ρ) := by
-  simp only [tg_anchor_m, Tg_anchor_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rr_layer_sat_l I ext, rr_rank_sat_l I, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l ext, Definitional.Term.eval_weaken]; rfl
+end
 
 /-- 真实传递隶属表示中，完整解释还原为原层及其逐点固定性。 -/
 theorem Tg_anchor_d.read_l (hKP : M.Models KP) {γ B c X R π : M.Domain}

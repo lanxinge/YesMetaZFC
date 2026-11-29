@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.FlatPairing.Tag
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原平坦有序对约定的实际解释
 
@@ -13,15 +14,13 @@ variable {M : Structure.{u}}
 def Fp_pair_d (ω x y p : M.Domain) : Prop := ∀ z,
   M.mem z p ↔ (∃ a, M.mem a x ∧ Fp_tag_d false ω a z) ∨ ∃ b, M.mem b y ∧ Fp_tag_d true ω b z
 
-def fp_pair0_m {d} (ω x y p : Term d) : Formula 1 d := .conj
-  (Formula.forallMem p (.disj
-    (Formula.existsMem x.weaken (fp_tag0_m false ω.weaken.weaken .newest (.bound 1)))
-    (Formula.existsMem y.weaken (fp_tag0_m true ω.weaken.weaken .newest (.bound 1)))))
-  (.conj (Formula.forallMem x (Formula.existsMem p.weaken (fp_tag0_m false ω.weaken.weaken (.bound 1) .newest)))
-    (Formula.forallMem y (Formula.existsMem p.weaken (fp_tag0_m true ω.weaken.weaken (.bound 1) .newest))))
-derive_free_closed fp_pair0_m
+set_predicate fp_pair0_native_d / fp_pair0_m (ω x y p) in M satisfies fp_pair0_native_sat_l :=
+  ⟪(∀ x4 ∈ p, (∃ x5 ∈ x, fp_tag_shape_l[false] (ω, x5, x4)) ∨ ∃ x6 ∈ y, fp_tag_shape_l[true] (ω, x6, x4)) ∧
+    (∀ x7 ∈ x,  ∃ x8 ∈ p, fp_tag_shape_l[false] (ω, x7, x8)) ∧ ∀ x9 ∈ y, 
+    ∃ x10 ∈ p, fp_tag_shape_l[true] (ω, x9, x10)⟫
 
-theorem fp_pair0_delta_l {d} (ω x y p : Term d) : (fp_pair0_m ω x y p).IsDelta0 :=
+
+theorem fp_pair0_delta_l {d} (ω x y p : Term d) : Formula.IsDelta0 (fp_pair0_m ω x y p) :=
   .conj (.forallMem _ (.disj (.existsMem _ (fp_tag0_delta_l ..)) (.existsMem _ (fp_tag0_delta_l ..))))
     (.conj (.forallMem _ (.existsMem _ (fp_tag0_delta_l ..))) (.forallMem _ (.existsMem _ (fp_tag0_delta_l ..))))
 

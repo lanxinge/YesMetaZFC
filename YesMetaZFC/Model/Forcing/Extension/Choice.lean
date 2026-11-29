@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 import YesMetaZFC.Model.Forcing.Maximum.Bounded
 import YesMetaZFC.Model.SmallGraph.ZFC
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际地模型泛型滤子实例
 
@@ -174,18 +175,9 @@ open SetTheory SetTheory.Definitional.Project SmallGraph
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Sub_name_d (R t s : M.Domain) : Prop := ∀ a b, Entry_d M a b s → Source_d M R t a b
+set_predicate Sub_name_d / sub_name_m (R t s) in M :=
+  ⟪∀ a b, entry_sat_l(a, b, s) → source_sat_l(R, t, a, b)⟫
 
-def sub_name_m {n} (R t s : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp (entry_m (.bound 1) .newest s.weaken.weaken)
-    (source_m R.weaken.weaken t.weaken.weaken (.bound 1) .newest)))
-derive_free_closed sub_name_m
-
-theorem sub_name_sat_l (hE : Extensional M) {n} (ρ : Env M n) (R t s : Term n) :
-    Formula.satisfies ρ (sub_name_m R t s) ↔ Sub_name_d M (R.eval ρ) (t.eval ρ) (s.eval ρ) := by
-  simp only [sub_name_m, Sub_name_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    entry_sat_l M hE, source_sat_l M hE, Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push]
 
 theorem sub_name_val_l {M : SetTheory.Structure.{u}} {B R z} {U : M.Domain → Prop}
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)

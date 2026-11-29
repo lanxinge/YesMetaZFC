@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.FunctionGraph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部函数图的有界复合与坐标重排
 
@@ -23,25 +24,13 @@ theorem Fn0_d.ext_l (hE : Extensional M) {A B C F G : M.Domain} (hf : Fn0_d A B 
   exact hE.eq_of_same_members F G (fun p => ⟨sub hf he p, sub hg (fun a ha =>
     (he a ha).imp fun _ h => h.symm) p⟩)
 
-def Cp0_d (m n K q s t : M.Domain) : Prop := Fn0_d m K t ∧ ∀ i, M.mem i m →
-  ∃ r, M.mem r n ∧ ∃ x, M.mem x K ∧ Rd_entry_d i r q ∧ Rd_entry_d r x s ∧ Rd_entry_d i x t
-
-def cp0_m {d} (m n K q s t : Term d) : Formula 1 d := .conj (fn0_m m K t)
-  (Formula.forallMem m (Formula.existsMem n.weaken (Formula.existsMem K.weaken.weaken (.conj
-    (rd_entry0_m (.bound 2) (.bound 1) q.weaken.weaken.weaken) (.conj
-      (rd_entry0_m (.bound 1) .newest s.weaken.weaken.weaken) (rd_entry0_m (.bound 2) .newest t.weaken.weaken.weaken))))))
-derive_free_closed cp0_m
+set_predicate Cp0_d / cp0_m (m n K q s t) in M :=
+  ⟪fn0_sat_l(m, K, t) ∧ (∀ i ∈ m, ∃ r ∈ n, ∃ x ∈ K, rd_entry0_sat_l(i, r, q) ∧ rd_entry0_sat_l(r, x, s) ∧
+    rd_entry0_sat_l(i, x, t))⟫
 
 theorem cp0_delta_l {d} (m n K q s t : Term d) : (cp0_m m n K q s t).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.existsMem _ (.existsMem _
     (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))
-
-theorem cp0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (m n K q s t : Term d) :
-    Formula.satisfies ρ (cp0_m m n K q s t) ↔
-      Cp0_d (m.eval ρ) (n.eval ρ) (K.eval ρ) (q.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [cp0_m, Cp0_d, Formula.satisfies_conj_iff, fn0_sat_l hE,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem cp0_unique_l (hE : Extensional M) {m n K q s t v : M.Domain} (hq : Fn0_d m n q) (hs : Fn0_d n K s)
     (ht : Cp0_d m n K q s t) (hv : Cp0_d m n K q s v) : t = v := by
@@ -65,6 +54,17 @@ theorem Cp0_d.value_l {A B C t f g v w x : M.Domain} (h : Cp0_d A B C t f g)
   subst w'
   exact ⟨fun hx => (h.1.2.2 v (h.1.bound_l hx).1 x (h.1.bound_l hx).2 y hy hx hgy).symm ▸ hfy,
     fun hx => (hf.2.2 w (ht.bound_l hw).2 x (hf.bound_l hx).2 y hy hx hfy).symm ▸ hgy⟩
+
+/-- 复合图的任意边精确经过唯一的中间值。 -/
+theorem Cp0_d.entry_l {A B C f g h x z : M.Domain} (comp : Cp0_d A B C f g h)
+    (ff : Fn0_d A B f) (fg : Fn0_d B C g) :
+    Rd_entry_d x z h ↔ ∃ y, Rd_entry_d x y f ∧ Rd_entry_d y z g := by
+  constructor
+  · intro xz
+    obtain ⟨y,_,xy⟩ := ff.2.1 x (comp.1.bound_l xz).1
+    exact ⟨y,xy,(comp.value_l ff fg xy).mp xz⟩
+  · rintro ⟨y,xy,yz⟩
+    exact (comp.value_l ff fg xy).mpr yz
 
 theorem Cp0_d.assoc_l {A B C X t s u f g k : M.Domain}
     (ht : Fn0_d B A t) (hs : Fn0_d C B s) (hu : Cp0_d C B A s t u) (hf : Fn0_d A X f)
@@ -123,6 +123,19 @@ theorem fn0_identity_l (hKP : M.Models KP) (X : M.Domain) :
     (fun x _ y z hy hz => ((sat x y).mp hy).symm.trans ((sat x z).mp hz))
     (fun x hx y hy => (sat x y).mp hy ▸ hx)
   exact ⟨q, fq, fun x y => (spec x y).trans (and_congr Iff.rfl (sat x y))⟩
+
+/-- KP 内的常值图，值域只须含给定常值。 -/
+theorem fn0_constant_l (K : M.Models KP) {A B c : M.Domain} (cB : M.mem c B) :
+    ∃ F, Fn0_d A B F ∧ ∀ x y, Rd_entry_d x y F ↔ M.mem x A ∧ y = c := by
+  let φ : Delta0BinarySchema 1 := {body := Formula.extensionalEq .newest (.bound 2),delta0 := .atom ..}
+  let ρ : Env M 1 := ⟨fun _ => c,fun _ => c⟩
+  have read x y : (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ y = c :=
+    (S1_binary.of_delta0_sat_l ..).trans (Formula.satisfies_extensionalEq_iff_eq K.1 ..)
+  obtain ⟨F,fn,spec⟩ := s1_function_l K (S1_binary.of_delta0 φ) ρ A B
+    (fun x _ => ⟨c,(read x c).mpr rfl⟩)
+    (fun x _ y z hy hz => ((read x y).mp hy).trans ((read x z).mp hz).symm)
+    (fun x _ y hy => ((read x y).mp hy).symm ▸ cB)
+  exact ⟨F,fn,fun x y => (spec x y).trans (and_congr_right fun _ => read x y)⟩
 
 /-- 给定实际函数空间，一次内部收集构造全部坐标重排。 -/
 theorem cp0_projection_l (hKP : M.Models KP) {m n K q H D} (hq : Fn0_d m n q)

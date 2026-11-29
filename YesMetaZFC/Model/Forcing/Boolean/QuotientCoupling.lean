@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.QuotientName
 import YesMetaZFC.Model.Forcing.Boolean.RegularExtension
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 商分解的共同条件序
 
@@ -26,23 +27,12 @@ structure Qc_d (Q T w u A S e L V d J P N : M.Domain) : Prop where
   principal : M.IsSetFunctionFromTo I N u A
   graph : ∀ q a, Entry_d M q a N ↔ M.mem q u ∧ Rpr_d Q T w q a
 
-def Qc_cond_d (Q T w c d P q x : M.Domain) : Prop :=
-  Below_d M Q T w q c ∧ x ≠ d ∧ ∃ a, Entry_d M x a P ∧ M.mem q a
+set_predicate Qc_cond_d / qc_cond_m (Q T w c d P q x) in M using hZF.1 :=
+  ⟪below_sat_l(Q, T, w, q, c) ∧ (¬ Formula.satisfies_extensionalEq_iff_eq(x, d)) ∧ (∃ a, entry_sat_l(x, a, P) ∧
+    q ∈ a)⟫
 
-def qc_cond_m {n} (Q T w c d P q x : Term n) : Formula 1 n := set[n] ⟪
-  ⌜below_m⌝ₚ(⌜Q⌝ₛ,⌜T⌝ₛ,⌜w⌝ₛ,⌜q⌝ₛ,⌜c⌝ₛ) ∧ ⌜x⌝ₛ ≠ ⌜d⌝ₛ ∧
-  (∃ a, ⌜entry_m⌝ₚ(⌜x⌝ₛ,a,⌜P⌝ₛ) ∧ ⌜q⌝ₛ ∈ a)⟫
-derive_free_closed qc_cond_m
 
 include hZF
-
-theorem qc_cond_sat_l {n} (ρ : Env M n) (Q T w c d P q x : Term n) :
-    Formula.satisfies ρ (qc_cond_m Q T w c d P q x) ↔
-      Qc_cond_d (Q.eval ρ) (T.eval ρ) (w.eval ρ) (c.eval ρ) (d.eval ρ) (P.eval ρ) (q.eval ρ) (x.eval ρ) := by
-  simp only [qc_cond_m,Qc_cond_d,Formula.satisfies_conj_iff,below_sat_l M hZF.1,
-    Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Formula.satisfies_exists_iff,entry_sat_l M hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
-  rfl
 
 structure Qcp_d (Q T w c L V d J P N C R F : M.Domain) : Prop where
   graph : ∀ v, M.mem v C → ∃ q x, KPair_d M v q x

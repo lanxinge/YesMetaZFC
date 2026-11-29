@@ -43,10 +43,11 @@ syntax:35 setFormula:36 " ∧ " setFormula:35 : setFormula
 syntax:30 setFormula:31 " ∨ " setFormula:30 : setFormula
 syntax:25 setFormula:26 " → " setFormula : setFormula
 syntax:20 setFormula:21 " ↔ " setFormula : setFormula
-syntax:10 "∀ " ident+ ", " setFormula:10 : setFormula
-syntax:10 "∃ " ident+ ", " setFormula:10 : setFormula
-syntax:10 "∀ " ident " ∈ " setTerm ", " setFormula:10 : setFormula
-syntax:10 "∃ " ident " ∈ " setTerm ", " setFormula:10 : setFormula
+-- 量词可以紧随联结词；正文仍按最低的量词优先级读到末尾。
+syntax:max "∀ " ident+ ", " setFormula:10 : setFormula
+syntax:max "∃ " ident+ ", " setFormula:10 : setFormula
+syntax:max "∀ " ident " ∈ " setTerm ", " setFormula:10 : setFormula
+syntax:max "∃ " ident " ∈ " setTerm ", " setFormula:10 : setFormula
 /-- 构造指定 de Bruijn 深度的纯集合论公式。 -/
 syntax:max "set[" term "]" " ⟪" setFormula "⟫" : term
 /-- 构造深度为零的纯集合论公式。 -/

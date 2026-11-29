@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Boolean.CompleteHom
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 完备代数及完全同态的原语言公式
 
@@ -9,10 +10,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def imp_m (𝒞 : OrderedPairConvention) {n} (B R a b c : Term n) : Formula 1 n := set[n] ⟪
-  ⌜c⌝ₛ ∈ ⌜B⌝ₛ ∧ (∀ d ∈ ⌜B⌝ₛ, ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(d,⌜c⌝ₛ,⌜R⌝ₛ) ↔
-    (∀ m, ⌜(meet_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,d,⌜a⌝ₛ,m) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(m,⌜b⌝ₛ,⌜R⌝ₛ)))⟫
-derive_free_closed imp_m
+set_predicate imp_native_d / imp_m[𝒞] (B R a b c) in M using I satisfies imp_native_sat_l :=
+  ⟪c ∈ B ∧ (∀ d ∈ B, Formula.satisfies_orderedPairMem_iff(d, c, R) ↔
+    (∀ m, Meet_d(B, R, d, a, m) → Formula.satisfies_orderedPairMem_iff(m, b, R)))⟫
 
 theorem imp_sat_l {n} (ρ : Env M n) (B R a b c : Term n) :
     Formula.satisfies ρ (imp_m 𝒞 B R a b c) ↔ Imp_d I (B.eval ρ) (R.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ) := by
@@ -21,10 +21,9 @@ theorem imp_sat_l {n} (ρ : Env M n) (B R a b c : Term n) :
     Formula.satisfies_orderedPairMem_iff I,meet_sat_d I,Definitional.Term.eval_weaken]
   rfl
 
-def bsup_m (𝒞 : OrderedPairConvention) {n} (B R A a : Term n) : Formula 1 n := set[n] ⟪
-  ⌜a⌝ₛ ∈ ⌜B⌝ₛ ∧ (∀ x ∈ ⌜A⌝ₛ, ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(x,⌜a⌝ₛ,⌜R⌝ₛ)) ∧
-  (∀ b ∈ ⌜B⌝ₛ, (∀ x ∈ ⌜A⌝ₛ, ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(x,b,⌜R⌝ₛ)) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(⌜a⌝ₛ,b,⌜R⌝ₛ))⟫
-derive_free_closed bsup_m
+set_predicate bsup_native_d / bsup_m[𝒞] (B R A a) in M using I satisfies bsup_native_sat_l :=
+  ⟪a ∈ B ∧ (∀ x ∈ A, Formula.satisfies_orderedPairMem_iff(x, a, R)) ∧
+    (∀ b ∈ B, (∀ x ∈ A, Formula.satisfies_orderedPairMem_iff(x, b, R)) → Formula.satisfies_orderedPairMem_iff(a, b, R))⟫
 
 theorem bsup_sat_l {n} (ρ : Env M n) (B R A a : Term n) :
     Formula.satisfies ρ (bsup_m 𝒞 B R A a) ↔ Bsup_d I (B.eval ρ) (R.eval ρ) (A.eval ρ) (a.eval ρ) := by
@@ -33,19 +32,18 @@ theorem bsup_sat_l {n} (ρ : Env M n) (B R A a : Term n) :
     Definitional.Term.eval_weaken]
   rfl
 
-def cba_m (𝒞 : OrderedPairConvention) {n} (B R z : Term n) : Formula 1 n := set[n] ⟪
-  (∀ a ∈ ⌜B⌝ₛ, ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(a,a,⌜R⌝ₛ)) ∧
-  (∀ a ∈ ⌜B⌝ₛ, ∀ b ∈ ⌜B⌝ₛ, ∀ c ∈ ⌜B⌝ₛ,
-    ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(a,b,⌜R⌝ₛ) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(b,c,⌜R⌝ₛ) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(a,c,⌜R⌝ₛ)) ∧
-  (∀ a ∈ ⌜B⌝ₛ, ∀ b ∈ ⌜B⌝ₛ,
-    ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(a,b,⌜R⌝ₛ) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(b,a,⌜R⌝ₛ) → a = b) ∧
-  ⌜z⌝ₛ ∈ ⌜B⌝ₛ ∧ (∀ a ∈ ⌜B⌝ₛ, ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(⌜z⌝ₛ,a,⌜R⌝ₛ)) ∧
-  (∀ a ∈ ⌜B⌝ₛ, ∀ b ∈ ⌜B⌝ₛ, ∃ c, ⌜(meet_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,a,b,c)) ∧
-  (∀ a ∈ ⌜B⌝ₛ, ∀ b ∈ ⌜B⌝ₛ, ∃ c, ⌜(imp_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,a,b,c)) ∧
-  (∀ a ∈ ⌜B⌝ₛ, ∀ b, ∀ c, ⌜(imp_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,a,⌜z⌝ₛ,b) →
-    ⌜(imp_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,b,⌜z⌝ₛ,c) → c = a) ∧
-  (∀ A, A ⊆ ⌜B⌝ₛ → ∃ a, ⌜(bsup_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,A,a))⟫
-derive_free_closed cba_m
+set_predicate cba_native_d / cba_m[𝒞] (B R z) in M using I satisfies cba_native_sat_l :=
+  ⟪(∀ a ∈ B, Formula.satisfies_orderedPairMem_iff(a, a, R)) ∧
+    (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B,
+    Formula.satisfies_orderedPairMem_iff(a, b, R) → Formula.satisfies_orderedPairMem_iff(b, c, R) → Formula.satisfies_orderedPairMem_iff(a, c, R)) ∧
+    (∀ a ∈ B, ∀ b ∈ B,
+    Formula.satisfies_orderedPairMem_iff(a, b, R) → Formula.satisfies_orderedPairMem_iff(b, a, R) → Formula.satisfies_extensionalEq_iff_eq(a, b)) ∧
+    z ∈ B ∧ (∀ a ∈ B, Formula.satisfies_orderedPairMem_iff(z, a, R)) ∧
+    (∀ a ∈ B, ∀ b ∈ B, ∃ c, Meet_d(B, R, a, b, c)) ∧
+    (∀ a ∈ B, ∀ b ∈ B, ∃ c, imp_sat_l(B, R, a, b, c)) ∧
+    (∀ a ∈ B, ∀ b, ∀ c, imp_sat_l(B, R, a, z, b) →
+    imp_sat_l(B, R, b, z, c) → Formula.satisfies_extensionalEq_iff_eq(c, a)) ∧
+    (∀ A, A ⊆ B → ∃ a, bsup_sat_l(B, R, A, a))⟫
 
 theorem cba_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z : Term n) :
     Formula.satisfies ρ (cba_m 𝒞 B R z) ↔ Cba_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) := by
@@ -64,20 +62,19 @@ theorem cba_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z : Term n) :
       (fun a ha b hb => h.meet a b ha hb),(fun a ha b hb => h.imp a b ha hb),
       (fun a ha b c => h.double_neg a b c ha),h.sup⟩
 
-def cbh_m (𝒞 : OrderedPairConvention) {n} (B R z C S w F : Term n) : Formula 1 n := set[n] ⟪
-  ⌜(Formula.isFunctionFromTo 𝒞)⌝ₚ(⌜F⌝ₛ,⌜B⌝ₛ,⌜C⌝ₛ) ∧ ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(⌜z⌝ₛ,⌜w⌝ₛ,⌜F⌝ₛ) ∧
-  (∀ a, ∀ b, ∀ c, ∀ x, ∀ y, ∀ v,
-    ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(a,x,⌜F⌝ₛ) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(b,y,⌜F⌝ₛ) →
-    ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(c,v,⌜F⌝ₛ) → ⌜(meet_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,a,b,c) → ⌜(meet_m 𝒞)⌝ₚ(⌜C⌝ₛ,⌜S⌝ₛ,x,y,v)) ∧
-  (∀ a, ∀ b, ∀ x, ∀ y,
-    ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(a,x,⌜F⌝ₛ) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(b,y,⌜F⌝ₛ) →
-    ⌜(imp_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,a,⌜z⌝ₛ,b) → ⌜(imp_m 𝒞)⌝ₚ(⌜C⌝ₛ,⌜S⌝ₛ,x,⌜w⌝ₛ,y)) ∧
-  (∀ A, ∀ a, ∀ x, A ⊆ ⌜B⌝ₛ → ⌜(bsup_m 𝒞)⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,A,a) →
-    ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(a,x,⌜F⌝ₛ) →
-    (∀ b ∈ A, ∀ y, ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(b,y,⌜F⌝ₛ) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(y,x,⌜S⌝ₛ)) ∧
-    (∀ d ∈ ⌜C⌝ₛ, (∀ b ∈ A, ∀ y, ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(b,y,⌜F⌝ₛ) → ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(y,d,⌜S⌝ₛ)) →
-      ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(x,d,⌜S⌝ₛ)))⟫
-derive_free_closed cbh_m
+set_predicate cbh_native_d / cbh_m[𝒞] (B R z C S w F) in M using I satisfies cbh_native_sat_l :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(F, B, C) ∧ Formula.satisfies_orderedPairMem_iff(z, w, F) ∧
+    (∀ a, ∀ b, ∀ c, ∀ x, ∀ y, ∀ v,
+    Formula.satisfies_orderedPairMem_iff(a, x, F) → Formula.satisfies_orderedPairMem_iff(b, y, F) →
+    Formula.satisfies_orderedPairMem_iff(c, v, F) → Meet_d(B, R, a, b, c) → Meet_d(C, S, x, y, v)) ∧
+    (∀ a, ∀ b, ∀ x, ∀ y,
+    Formula.satisfies_orderedPairMem_iff(a, x, F) → Formula.satisfies_orderedPairMem_iff(b, y, F) →
+    imp_sat_l(B, R, a, z, b) → imp_sat_l(C, S, x, w, y)) ∧
+    (∀ A, ∀ a, ∀ x, A ⊆ B → bsup_sat_l(B, R, A, a) →
+    Formula.satisfies_orderedPairMem_iff(a, x, F) →
+    (∀ b ∈ A, ∀ y, Formula.satisfies_orderedPairMem_iff(b, y, F) → Formula.satisfies_orderedPairMem_iff(y, x, S)) ∧
+    (∀ d ∈ C, (∀ b ∈ A, ∀ y, Formula.satisfies_orderedPairMem_iff(b, y, F) → Formula.satisfies_orderedPairMem_iff(y, d, S)) →
+    Formula.satisfies_orderedPairMem_iff(x, d, S)))⟫
 
 theorem cbh_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z C S w F : Term n) :
     Formula.satisfies ρ (cbh_m 𝒞 B R z C S w F) ↔

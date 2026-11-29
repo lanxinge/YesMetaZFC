@@ -19,7 +19,7 @@ import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 真值运输无需测试模型满足完整 ZFC。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
+open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 section Upload
@@ -108,7 +108,7 @@ end YesMetaZFC.SetTheory.LargeCardinal
 同一运行的 8.6 与共同层出口，最后得到真实背景 L(ℝ) 中的同一断言。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
+open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -233,7 +233,7 @@ end YesMetaZFC.SetTheory.LargeCardinal
 扩张实际恢复为背景图，再对这四个实数参数调用原 8.5。解码仍指向原 x。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
+open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -252,7 +252,7 @@ theorem ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I
     let hN := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
     let H : N.Domain → Prop := fun p => M.mem p.val G
     ∀ {φ : Formula 1 4}, φ.FreeClosed → ∀ sign a r τ b p,
-      Rp_name_d hN ω A Q r → H b → H p → Qs_force_d φ sign Q U r ω a τ b p →
+      Rp_name_d hN ω A Q r → H b → H p → Qs_force_d (dq_signed_m φ sign) Q U r ω a τ b p →
       Fn_value_d hN Subtype.val Q U Q ω τ H x →
       Relative.Lq_signed_d hZF φ sign ω.val a.val x := by
   dsimp only
@@ -266,8 +266,10 @@ theorem ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I
   have hE := preserves_zf_l O native g
   obtain ⟨j,y,τy,ground,_,read⟩ := named
   obtain ⟨Z,rZ⟩ := name_value_l (R := U) (z := Q) (U := H) name.name
+  let η : Env E 4 := ⟨fun i => [Z,j ω,j a,y].get i,fun _ => Z⟩
+  have sat := (qs_truth_l native O g (dq_signed_closed_l hc sign) (ω := ω) (a := a) hb j ground rZ τy).mp ⟨p,hp,force⟩
   obtain ⟨z,c₁,s₁,code₁,basis,binaryA,binary,decoded,truth⟩ :=
-    (qs_truth_l native O g hc sign hb j ground rZ τy).mp ⟨p,hp,force⟩
+    (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc sign η).mp sat
   obtain ⟨j₀,checks,jfull,ji⟩ := check_map_l O native g hb
   have ej : j₀ = j := funext fun t => (gval_check_map_l O native g hb j₀ checks t (j t)).mp (ground t)
   subst j₀
@@ -305,7 +307,7 @@ Woodin 序列、全乘积和规范实数并名字由返回初等图反射。
 原秩层作为 8.5 的实际返回目标，给出真实 L(ℝ) 中关于同一 a、x 的见证。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
+open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -324,7 +326,7 @@ theorem gh_query_upload_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
     (hwB : M.mem ω.val B) (A' σ' a' τ' b' p' : (smdl_structure_l I (R := RB) h.model.1.2.1).Domain)
     (imageA : Rd_entry_d A.val A'.val π) (imageσ : Rd_entry_d σ.val σ'.val π) (imagea : Rd_entry_d a₀.val a'.val π)
     (hb : M.mem b'.val G) (hp : M.mem p'.val G)
-    (force : Qs_force_d (M := smdl_structure_l I (R := RB) h.model.1.2.1) φ sign
+    (force : Qs_force_d (M := smdl_structure_l I (R := RB) h.model.1.2.1) (dq_signed_m φ sign)
       ⟨P',(h.collapse.function.bound_l h.conditions).2⟩ ⟨V',(h.collapse.function.bound_l h.order).2⟩
       σ' ⟨ω.val,hwB⟩ a' τ' b' p')
     (named : Fn_value_d (ZFC.models_zf_l (h.theory.native_l I hZF hw)) Subtype.val

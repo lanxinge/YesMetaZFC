@@ -66,7 +66,8 @@ theorem Tg_anchor_d.query_peer_l {r Z Q x X R y Y S π σ C₀ D κ K β B : M.D
     (∀ i, M.mem (p i) B) ∧ ∃ θ : Env (rt_model_l D nd) 12,
       (∀ i, (θ.bound i).val = p i) ∧ Formula.satisfies θ tg_query_row0_m := by
   obtain ⟨_, hB, rank, _⟩ := anchor.read_l (ZF.modelsKP hZF) source.transitive mx
-  have all := tg_query_base_rank_l hZF nc ρ source hC fs hB rank limit hw low ((Formula.satisfies_conj_iff ..).mp valid).1
+  have base := ((tg_query_row_iff_l ρ).mp valid).1
+  have all := tg_query_base_rank_l hZF nc ρ source hC fs hB rank limit hw low base
   exact ⟨all, anchor.peer_l hZF target source.omega source.transitive yt mz mx my j k iC iD fs.transitive dt
     nc nd tg_query_row0_m tg_query_row0_closed_l ρ all valid⟩
 

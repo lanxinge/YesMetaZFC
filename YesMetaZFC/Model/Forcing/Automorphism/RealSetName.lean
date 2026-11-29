@@ -7,6 +7,7 @@ import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
 import YesMetaZFC.Model.Forcing.Stage.Extension
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 条件自同构的内部集合图
 
@@ -30,18 +31,11 @@ structure Aut_d (B R z F : M.Domain) : Prop where
     (Entry_d M p q R ↔ Entry_d M s t R)
   zero : ∀ p q, Entry_d M p q F → (p = z ↔ q = z)
 
-def aut_m {n} (B R z F : Term n) : Formula 1 n :=
-  .conj (Formula.isBijectionFromTo kpair_convention_l F B B)
-    (.conj
-      (.forallE <| .forallE <| .forallE <| .forallE <| .imp
-        (entry_m (.bound 3) (.bound 1) F.weaken.weaken.weaken.weaken) <| .imp
-        (entry_m (.bound 2) .newest F.weaken.weaken.weaken.weaken)
-        (.iff (entry_m (.bound 3) (.bound 2) R.weaken.weaken.weaken.weaken)
-          (entry_m (.bound 1) .newest R.weaken.weaken.weaken.weaken)))
-      (.forallE <| .forallE <| .imp (entry_m (.bound 1) .newest F.weaken.weaken)
-        (.iff (Formula.extensionalEq (.bound 1) z.weaken.weaken)
-          (Formula.extensionalEq .newest z.weaken.weaken))))
-derive_free_closed aut_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Aut_formula_d / aut_m (B R z F) in M using I satisfies aut_formula_l :=
+  ⟪Formula.satisfies_isBijectionFromTo_iff(F, B, B) ∧ (∀ x, ∀ y, ∀ u, ∀ v, entry_sat_l(x, u, F) →
+    entry_sat_l(y, v, F) → (entry_sat_l(x, y, R) ↔ entry_sat_l(u, v, R))) ∧ (∀ x, ∀ y, entry_sat_l(x, y, F) →
+    (x = z ↔ y = z))⟫
 
 variable {M} {B R z F G : M.Domain}
 
@@ -280,28 +274,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-private def Aut_eq_d (B R z F q s t : M.Domain) : Prop := ∃ p x y,
-  Entry_d M p q F ∧ Name_d M B x ∧ Name_d M B y ∧
-    Nmap_d M F x s ∧ Nmap_d M F y t ∧ Eq_force_d M B R z p x y
+private set_predicate Aut_eq_d / aut_eq_m (B R z F q s t) in M :=
+  ⟪∃ p, ∃ x, ∃ y, entry_sat_l(p, q, F) ∧ name_sat_l(B, x) ∧ name_sat_l(B, y) ∧ nmap_sat_l(F, x, s) ∧
+    nmap_sat_l(F, y, t) ∧ eq_force_sat_l(B, R, z, p, x, y)⟫
 
-private def aut_eq_m {n} (B R z F q s t : Term n) : Formula 1 n :=
-  .existsE <| .existsE <| .existsE <|
-    .conj (entry_m (.bound 2) q.weaken.weaken.weaken F.weaken.weaken.weaken) <|
-    .conj (name_m B.weaken.weaken.weaken (.bound 1)) <|
-    .conj (name_m B.weaken.weaken.weaken .newest) <|
-    .conj (nmap_m F.weaken.weaken.weaken (.bound 1) s.weaken.weaken.weaken) <|
-    .conj (nmap_m F.weaken.weaken.weaken .newest t.weaken.weaken.weaken)
-      (eq_force_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-        (.bound 2) (.bound 1) .newest)
-derive_free_closed aut_eq_m
-
-private theorem aut_eq_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z F q s t : Term n) :
-    Formula.satisfies ρ (aut_eq_m B R z F q s t) ↔
-      Aut_eq_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (F.eval ρ) (q.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [aut_eq_m, Aut_eq_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    entry_sat_l M hE, name_sat_l M hE, nmap_sat_l M hE, eq_force_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 variable {B R z F : M.Domain}
 

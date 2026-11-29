@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.HereditaryFunction
 import YesMetaZFC.SetTheory.InaccessibleHierarchy
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Trace
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.Represent
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原强嵌入的像历史在已覆盖秩层处取真实值
 
@@ -59,54 +60,32 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Su0_d (D X f : M.Domain) : Prop := Fn0_d D X f ∧ ∀ x, M.mem x X → ∃ a, M.mem a D ∧ Rd_entry_d a x f
-def su0_m {d} (D X f : Term d) : Formula 1 d := .conj (fn0_m D X f)
-  (Formula.forallMem X (Formula.existsMem D.weaken (rd_entry0_m .newest (.bound 1) f.weaken.weaken)))
-derive_free_closed su0_m
+set_predicate_rule er_fn := fn0_sat_l
+set_predicate_rule er_entry := rd_entry0_sat_l
+
+set_predicate Su0_d / su0_m (D X f) in M :=
+  ⟪er_fn(D, X, f) ∧ ∀ x ∈ X, ∃ a ∈ D, er_entry(a, x, f)⟫
 theorem su0_delta_l {d} (D X f : Term d) : (su0_m D X f).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
-theorem su0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D X f : Term d) :
-    Formula.satisfies ρ (su0_m D X f) ↔ Su0_d (D.eval ρ) (X.eval ρ) (f.eval ρ) := by
-  simp only [su0_m, Su0_d, Formula.satisfies_conj_iff, fn0_sat_l hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
-def Er_enum_d (I : kpair_convention_l.Interpretation M) (α p : M.Domain) : Prop :=
-  ∃ V μ g, V_d I α V ∧ KPair_d M p μ g ∧ M.IsCardinal I μ ∧ M.IsSetBijectionFromTo I g μ V
-def er_enum_m {d} (α p : Term d) : Formula 1 d := .existsE (.existsE (.existsE
-  (.conj (v_m kpair_convention_l α.weaken.weaken.weaken (.bound 2))
-    (.conj (kpair_m p.weaken.weaken.weaken (.bound 1) .newest) (.conj
-      (Formula.isCardinal kpair_convention_l (.bound 1))
-      (Formula.isBijectionFromTo kpair_convention_l .newest (.bound 1) (.bound 2)))))))
-derive_free_closed er_enum_m
-theorem er_enum_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (α p : Term d) : Formula.satisfies ρ (er_enum_m α p) ↔ Er_enum_d I (α.eval ρ) (p.eval ρ) := by
-  simp only [er_enum_m, Er_enum_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, v_sat_l I hE,
-    kpair_sat_l M hE, Formula.satisfies_isCardinal_iff I hE, Formula.satisfies_isBijectionFromTo_iff I hE,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate_rule er_rank := v_sat_l
+set_predicate_rule er_pair := kpair_sat_l
+set_predicate_rule er_card := Formula.satisfies_isCardinal_iff
+set_predicate_rule er_bij := Formula.satisfies_isBijectionFromTo_iff
 
-def Er_stage_d (κ H F T G h : M.Domain) : Prop := ∀ α, M.mem α κ → ∀ U, M.mem U H → ∀ p, M.mem p T →
-  Rd_entry_d α U F → Rd_entry_d α p G → ∃ μ, M.mem μ T ∧ ∃ g, M.mem g T ∧ KPair_d M p μ g ∧
-    Su0_d μ U g ∧ ∀ ν, M.mem ν κ → Su0_d ν U h → M.MemberSubset μ ν
-def er_stage_m {d} (κ H F T G h : Term d) : Formula 1 d :=
-  Formula.forallMem κ (Formula.forallMem H.weaken (Formula.forallMem T.weaken.weaken
-    (.imp (rd_entry0_m (.bound 2) (.bound 1) F.weaken.weaken.weaken)
-      (.imp (rd_entry0_m (.bound 2) .newest G.weaken.weaken.weaken)
-        (Formula.existsMem T.weaken.weaken.weaken (Formula.existsMem T.weaken.weaken.weaken.weaken
-          (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.conj (su0_m (.bound 1) (.bound 3) .newest)
-            (Formula.forallMem κ.weaken.weaken.weaken.weaken.weaken
-              (.imp (su0_m .newest (.bound 4) h.weaken.weaken.weaken.weaken.weaken.weaken)
-                (Formula.subset (.bound 2) .newest)))))))))))
-derive_free_closed er_stage_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Er_enum_d / er_enum_m (α p) in M using I :=
+  ⟪∃ V μ g, er_rank(α, V) ∧ er_pair(p, μ, g) ∧ er_card(μ) ∧ er_bij(g, μ, V)⟫
+
+set_predicate_rule er_pair0 := kpair0_sat_l
+
+set_predicate Er_stage_d / er_stage_m (κ H F T G h) in M :=
+  ⟪∀ α ∈ κ, ∀ U ∈ H, ∀ p ∈ T, er_entry(α, U, F) → er_entry(α, p, G) →
+    ∃ μ ∈ T, ∃ g ∈ T, er_pair0(p, μ, g) ∧ Su0_d(μ, U, g) ∧ ∀ ν ∈ κ, Su0_d(ν, U, h) → μ ⊆ ν⟫
 theorem er_stage_delta_l {d} (κ H F T G h : Term d) : (er_stage_m κ H F T G h).IsDelta0 :=
   .forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..)
     (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (su0_delta_l ..)
       (.forallMem _ (.imp (su0_delta_l ..) (.atom _ _ _)))))))))))
-theorem er_stage_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ H F T G h : Term d) :
-    Formula.satisfies ρ (er_stage_m κ H F T G h) ↔
-      Er_stage_d (κ.eval ρ) (H.eval ρ) (F.eval ρ) (T.eval ρ) (G.eval ρ) (h.eval ρ) := by
-  simp only [er_stage_m, Er_stage_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hE, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l hE,
-    su0_sat_l hE, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -227,26 +206,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Er_hit_d (T G i r s x : M.Domain) : Prop := ∃ α, M.mem α T ∧ ∃ β, M.mem β T ∧
-  ∃ p, M.mem p T ∧ ∃ μ, M.mem μ T ∧ ∃ g, M.mem g T ∧ Rd_entry_d i α s ∧ Rd_entry_d r β s ∧
-    Rd_entry_d α p G ∧ KPair_d M p μ g ∧ Rd_entry_d β x g
-def er_hit_m {d} (T G i r s x : Term d) : Formula 1 d :=
-  let w (t : Term d) : Term (d+5) := t.weaken.weaken.weaken.weaken.weaken
-  Formula.existsMem T (Formula.existsMem T.weaken (Formula.existsMem T.weaken.weaken
-    (Formula.existsMem T.weaken.weaken.weaken (Formula.existsMem T.weaken.weaken.weaken.weaken
-      (.conj (rd_entry0_m (w i) (.bound 4) (w s)) (.conj (rd_entry0_m (w r) (.bound 3) (w s))
-        (.conj (rd_entry0_m (.bound 4) (.bound 2) (w G))
-          (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (rd_entry0_m (.bound 3) (w x) .newest)))))))))
-derive_free_closed er_hit_m
+set_predicate Er_hit_d / er_hit_m (T G i r s x) in M :=
+  ⟪∃ α ∈ T, ∃ β ∈ T, ∃ p ∈ T, ∃ μ ∈ T, ∃ g ∈ T, er_entry(i, α, s) ∧ er_entry(r, β, s) ∧
+    er_entry(α, p, G) ∧ er_pair0(p, μ, g) ∧ er_entry(β, x, g)⟫
 theorem er_hit_delta_l {d} (T G i r s x : Term d) : (er_hit_m T G i r s x).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
       (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))))))))
-theorem er_hit_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T G i r s x : Term d) :
-    Formula.satisfies ρ (er_hit_m T G i r s x) ↔
-      Er_hit_d (T.eval ρ) (G.eval ρ) (i.eval ρ) (r.eval ρ) (s.eval ρ) (x.eval ρ) := by
-  simp only [er_hit_m, Er_hit_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, kpair0_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
 theorem Er_hit_d.bound_l {T G i r s x : M.Domain} (hT : M.TransitiveSet T) (h : Er_hit_d T G i r s x) : M.mem x T := by
   obtain ⟨_, _, _, _, _, _, _, _, g, hg, _, _, _, _, p, hp, hpg⟩ := h

@@ -14,90 +14,86 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def it_branch_m {d} (α T B : Term d) : Formula 1 d := set[d] ⟪
-  ⌜B⌝ₛ ⊆ ⌜α⌝ₛ ∧ (∀ i j, i ∈ ⌜B⌝ₛ → j ∈ ⌜B⌝ₛ → ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ) ∨ ⌜rd_entry0_m⌝ₚ(j, i, ⌜T⌝ₛ)) ∧
-  (∀ i j, ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ) → j ∈ ⌜B⌝ₛ → i ∈ ⌜B⌝ₛ) ∧
-  (∀ i ∈ ⌜α⌝ₛ, ∃ j ∈ ⌜B⌝ₛ, i = j ∨ i ∈ j)⟫
-derive_free_closed it_branch_m
+set_predicate It_branch_native_d / it_branch_m (α T B) in M satisfies it_branch_read_l :=
+  ⟪B ⊆ α ∧ (∀ i j, i ∈ B → j ∈ B → esp_entry(i, j, T) ∨ esp_entry(j, i, T)) ∧
+    (∀ i j, esp_entry(i, j, T) → j ∈ B → i ∈ B) ∧
+    (∀ i ∈ α, ∃ j ∈ B, esp_eq(i, j) ∨ i ∈ j)⟫
+
 theorem it_branch_sat_l (hE : Extensional M) {d} (η : Env M d) (α T B : Term d) :
     Formula.satisfies η (it_branch_m α T B) ↔ It_branch_d (α.eval η) (T.eval η) (B.eval η) := by
-  simp only [it_branch_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [it_branch_read_l, It_branch_native_d]
   exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun h => ⟨h.subset, h.chain, h.down, h.cofinal⟩⟩
 
-def it_tag_m {d} (B Q A p R : Term d) : Formula 1 d := set[d] ⟪
-  (∀ u, u ∈ ⌜A⌝ₛ ↔ ∃ i x, i ∈ ⌜B⌝ₛ ∧ ⌜kpair0_m⌝ₚ(u, i, x) ∧ ⌜ep_at_m⌝ₚ(⌜Q⌝ₛ, i, x)) ∧
-  ⌜fn0_m⌝ₚ(⌜A⌝ₛ, ⌜B⌝ₛ, ⌜p⌝ₛ) ∧
-  (∀ u i x, ⌜kpair0_m⌝ₚ(u, i, x) → (⌜rd_entry0_m⌝ₚ(u, i, ⌜p⌝ₛ) ↔ u ∈ ⌜A⌝ₛ)) ∧
-  (∀ u v, ⌜rd_entry0_m⌝ₚ(u, v, ⌜R⌝ₛ) ↔ u ∈ ⌜A⌝ₛ ∧ v ∈ ⌜A⌝ₛ ∧
-    (∃ i x y, ⌜kpair0_m⌝ₚ(u, i, x) ∧ ⌜kpair0_m⌝ₚ(v, i, y) ∧ ⌜ep_rel_m⌝ₚ(⌜Q⌝ₛ, i, x, y)))⟫
-derive_free_closed it_tag_m
+set_predicate It_tag_native_d / it_tag_m (B Q A p R) in M satisfies it_tag_read_l :=
+  ⟪(∀ u, u ∈ A ↔ ∃ i x, i ∈ B ∧ eb_pair(u, i, x) ∧ Ep_at_d(Q, i, x)) ∧
+    Fn0_d(A, B, p) ∧
+    (∀ u i x, eb_pair(u, i, x) → (esp_entry(u, i, p) ↔ u ∈ A)) ∧
+    (∀ u v, esp_entry(u, v, R) ↔ u ∈ A ∧ v ∈ A ∧
+    (∃ i x y, eb_pair(u, i, x) ∧ eb_pair(v, i, y) ∧ Ep_rel_d(Q, i, x, y)))⟫
+
 theorem it_tag_sat_l (hE : Extensional M) {d} (η : Env M d) (B Q A p R : Term d) :
     Formula.satisfies η (it_tag_m B Q A p R) ↔ It_tag_d (B.eval η) (Q.eval η) (A.eval η) (p.eval η) (R.eval η) := by
-  simp only [it_tag_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, kpair0_sat_l hE,
-    rd_entry0_sat_l hE, ep_at_sat_l hE, ep_rel_sat_l hE, fn0_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [it_tag_read_l, It_tag_native_d]
   exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun h => ⟨h.nodes, h.projection, h.index, h.relations⟩⟩
 
-def it_system_m {d} (B L Q G A p H R : Term d) : Formula 1 d := set[d] ⟪
-  ⌜it_tag_m⌝ₚ(⌜B⌝ₛ, ⌜Q⌝ₛ, ⌜A⌝ₛ, ⌜p⌝ₛ, ⌜R⌝ₛ) ∧ ⌜di_system_m⌝ₚ(⌜B⌝ₛ, ⌜L⌝ₛ, ⌜A⌝ₛ, ⌜p⌝ₛ, ⌜H⌝ₛ, ⌜R⌝ₛ) ∧
-  (∀ u v i j x y, ⌜kpair0_m⌝ₚ(u, i, x) → ⌜kpair0_m⌝ₚ(v, j, y) →
-    (⌜rd_entry0_m⌝ₚ(u, v, ⌜H⌝ₛ) ↔ u ∈ ⌜A⌝ₛ ∧ v ∈ ⌜A⌝ₛ ∧ ⌜it_arrow_m⌝ₚ(⌜G⌝ₛ, i, j, x, y)))⟫
-derive_free_closed it_system_m
+set_predicate It_system_native_d / it_system_m (B L Q G A p H R) in M satisfies it_system_read_l :=
+  ⟪it_tag_sat_l(B, Q, A, p, R) ∧ di_system_sat_l(B, L, A, p, H, R) ∧
+    (∀ u v i j x y, eb_pair(u, i, x) → eb_pair(v, j, y) →
+    (esp_entry(u, v, H) ↔ u ∈ A ∧ v ∈ A ∧ It_arrow_d(G, i, j, x, y)))⟫
+
 theorem it_system_sat_l (hE : Extensional M) {d} (η : Env M d) (B L Q G A p H R : Term d) :
     Formula.satisfies η (it_system_m B L Q G A p H R) ↔
       It_system_d (B.eval η) (L.eval η) (Q.eval η) (G.eval η) (A.eval η) (p.eval η) (H.eval η) (R.eval η) := by
-  simp only [it_system_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, kpair0_sat_l hE, rd_entry0_sat_l hE,
-    it_tag_sat_l hE, di_system_sat_l hE, it_arrow_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [it_system_read_l, It_system_native_d]
   exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, c⟩, fun h => ⟨h.tags, h.system, h.arrows⟩⟩
 
-def it_embedding_m {d} (ω B Q G a N W P : Term d) : Formula 1 d := set[d] ⟪
-  ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(⌜a⌝ₛ, ⌜N⌝ₛ, ⌜W⌝ₛ) ∧ ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜P⌝ₛ) ∧
-  ⌜Formula.isDomain kpair_convention_l⌝ₚ(⌜B⌝ₛ, ⌜P⌝ₛ) ∧
-  (∀ i f c X R, ⌜rd_entry0_m⌝ₚ(i, f, ⌜P⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) →
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) → ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, c, ⌜a⌝ₛ, X, ⌜N⌝ₛ, f)) ∧
-  (∀ i j f u v, ⌜it_map_m⌝ₚ(⌜G⌝ₛ, i, j, f) → ⌜rd_entry0_m⌝ₚ(i, u, ⌜P⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, v, ⌜P⌝ₛ) →
-    ∀ x y z, ⌜rd_entry0_m⌝ₚ(x, y, f) → ⌜rd_entry0_m⌝ₚ(y, z, v) → ⌜rd_entry0_m⌝ₚ(x, z, u))⟫
-derive_free_closed it_embedding_m
+variable (K : M.Models KP) in
+set_predicate It_embedding_native_d / it_embedding_m (ω B Q G a N W P) in M using (kp_pair_l K), K.1 satisfies it_embedding_read_l :=
+  ⟪smdl_sat_l(a, N, W) ∧ esp_function(P) ∧ esp_domain(B, P) ∧
+    (∀ i f c X R, esp_entry(i, f, P) → esp_entry(i, c, Q) → smdl_sat_l(c, X, R) → smap_sat_l(ω, c, a, X, N, f)) ∧
+    ∀ i j f u v, It_map_d(G, i, j, f) → esp_entry(i, u, P) → esp_entry(j, v, P) →
+      ∀ x y z, esp_entry(x, y, f) → esp_entry(y, z, v) → esp_entry(x, z, u)⟫
+
+theorem it_embedding_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω B Q G a N W P : Term d) :
+    Formula.satisfies η (it_embedding_m ω B Q G a N W P) ↔
+      It_embedding_d (kp_pair_l K) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
+  rw [it_embedding_read_l K]
+  exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.model,h.function,h.domain,h.elementary,h.commute⟩⟩
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem it_embedding_sat_l {d} (η : Env M d) (ω B Q G a N W P : Term d) :
     Formula.satisfies η (it_embedding_m ω B Q G a N W P) ↔
-      It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
-  simp only [it_embedding_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isFunction_iff I hZF.1, Formula.satisfies_isDomain_iff I, smdl_sat_l I,
-    smap_sat_l I hZF.1, it_map_sat_l hZF.1, rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]
-  exact ⟨fun ⟨a, b, c, d, e⟩ => ⟨a, b, c, d, e⟩, fun h => ⟨h.model, h.function, h.domain, h.elementary, h.commute⟩⟩
+      It_embedding_d I (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) :=
+  it_embedding_kp_sat_l (ZF.modelsKP hZF) η ω B Q G a N W P
 
-def it_cone_m {d} (ω B Q G a N W P : Term d) : Formula 1 d := set[d] ⟪
-  ⌜it_embedding_m⌝ₚ(⌜ω⌝ₛ, ⌜B⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ, ⌜a⌝ₛ, ⌜N⌝ₛ, ⌜W⌝ₛ, ⌜P⌝ₛ) ∧
-  (∀ y ∈ ⌜N⌝ₛ, ∃ i f x, ⌜rd_entry0_m⌝ₚ(i, f, ⌜P⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(x, y, f))⟫
-derive_free_closed it_cone_m
-theorem it_cone_sat_l {d} (η : Env M d) (ω B Q G a N W P : Term d) :
+variable (K : M.Models KP) in
+set_predicate It_cone_native_d / it_cone_m (ω B Q G a N W P) in M using K, K.1 satisfies it_cone_read_l :=
+  ⟪it_embedding_kp_sat_l(ω, B, Q, G, a, N, W, P) ∧
+    (∀ y ∈ N, ∃ i f x, esp_entry(i, f, P) ∧ esp_entry(x, y, f))⟫
+
+theorem it_cone_kp_sat_l (K : M.Models KP) {d} (η : Env M d) (ω B Q G a N W P : Term d) :
     Formula.satisfies η (it_cone_m ω B Q G a N W P) ↔
-      It_cone_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
-  simp only [it_cone_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff,
-    it_embedding_sat_l hZF, rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]
+      It_cone_d (kp_pair_l K) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) := by
+  simp only [it_cone_read_l K, It_cone_native_d]
   exact ⟨fun ⟨a, b⟩ => ⟨a, b⟩, fun h => ⟨h.toIt_embedding_d, h.cover⟩⟩
 
-def wi_limit_m {d} (ω B Q G c N W P : Term d) : Formula 1 d := set[d] ⟪
-  ∃ L A p H R r, ⌜it_system_m⌝ₚ(⌜B⌝ₛ, L, ⌜Q⌝ₛ, ⌜G⌝ₛ, A, p, H, R) ∧
-    ⌜di_limit_m⌝ₚ(A, p, H, R, r, ⌜N⌝ₛ, ⌜W⌝ₛ) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ, ⌜N⌝ₛ, ⌜W⌝ₛ) ∧
-    ⌜it_cone_m⌝ₚ(⌜ω⌝ₛ, ⌜B⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ, ⌜c⌝ₛ, ⌜N⌝ₛ, ⌜W⌝ₛ, ⌜P⌝ₛ) ∧
-    (∀ i f, ⌜rd_entry0_m⌝ₚ(i, f, ⌜P⌝ₛ) ↔ i ∈ ⌜B⌝ₛ ∧ ⌜it_project_m⌝ₚ(r, i, f))⟫
-derive_free_closed wi_limit_m
+theorem it_cone_sat_l {d} (η : Env M d) (ω B Q G a N W P : Term d) :
+    Formula.satisfies η (it_cone_m ω B Q G a N W P) ↔
+      It_cone_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (a.eval η) (N.eval η) (W.eval η) (P.eval η) :=
+  it_cone_kp_sat_l (ZF.modelsKP hZF) η ω B Q G a N W P
+
+set_predicate Wi_limit_native_d / wi_limit_m (ω B Q G c N W P) in M using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies wi_limit_read_l :=
+  ⟪∃ L A p H R r, it_system_sat_l(B, L, Q, G, A, p, H, R) ∧
+    di_limit_sat_l(A, p, H, R, r, N, W) ∧ Smem_d(c, N, W) ∧
+    it_cone_sat_l(ω, B, Q, G, c, N, W, P) ∧
+    (∀ i f, esp_entry(i, f, P) ↔ i ∈ B ∧ It_project_d(r, i, f))⟫
+
 theorem wi_limit_sat_l {d} (η : Env M d) (ω B Q G c N W P : Term d) :
     Formula.satisfies η (wi_limit_m ω B Q G c N W P) ↔
       Wi_limit_d hZF (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (c.eval η) (N.eval η) (W.eval η) (P.eval η) := by
-  simp only [wi_limit_m, Wi_limit_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    it_system_sat_l hZF.1, di_limit_sat_l hZF.1, smem_sat_l I, it_cone_sat_l hZF,
-    rd_entry0_sat_l hZF.1, it_project_sat_l (ZF.modelsKP hZF), Definitional.Term.eval_weaken]; rfl
+  simp only [wi_limit_read_l hZF, Wi_limit_native_d, Wi_limit_d]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -135,7 +131,7 @@ theorem wi_limit_tree_sat_l {d} (η : Env M d) (ω B T Q G c N W P : Term d) :
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
     it_system_sat_l hZF.1, di_limit_sat_l hZF.1, smem_sat_l I,
     it_cone_sat_l hZF, rd_entry0_sat_l hZF.1,
-    it_project_sat_l (ZF.modelsKP hZF), wf_rel_sat_l hZF.1,
+    it_project_sat_l hZF.1, wf_rel_sat_l hZF.1,
     Definitional.Term.eval_weaken]
   rfl
 
@@ -183,65 +179,56 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def wi_state_m {d} (ω α T Q G a A S P : Term d) : Formula 1 d := set[d] ⟪
-  ⌜it_diagram_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, ⌜T⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ) ∧
-  (∀ i j, j ∈ ⌜α⌝ₛ → i ∈ j → ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ)) ∧
-  (∀ i c, ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) → ∃ X R K,
-    ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) ∧ ⌜ep_source_m⌝ₚ(⌜ω⌝ₛ, ⌜ω⌝ₛ, K, X, R)) ∧
-  (∀ i c X R, ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) → ⌜kpair0_m⌝ₚ(c, X, R) →
-    ⌜Formula.cardinalLessOrEqual kpair_convention_l⌝ₚ(X, ⌜ω⌝ₛ)) ∧
-  ⌜it_embedding_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜P⌝ₛ)⟫
-derive_free_closed wi_state_m
+set_predicate Wi_state_native_d / wi_state_m (ω α T Q G a A S P) in M using I, hZF, hZF.1, (ZF.modelsKP hZF) satisfies wi_state_read_l :=
+  ⟪it_diagram_sat_l(ω, α, T, Q, G) ∧
+    (∀ i j, j ∈ α → i ∈ j → esp_entry(i, j, T)) ∧
+    (∀ i c, esp_entry(i, c, Q) → ∃ X R K,
+    Smem_d(c, X, R) ∧ ep_source_sat_l(ω, ω, K, X, R)) ∧
+    (∀ i c X R, esp_entry(i, c, Q) → eb_pair(c, X, R) →
+    shd_le(X, ω)) ∧
+    it_embedding_sat_l(ω, α, Q, G, a, A, S, P)⟫
+
 theorem wi_state_sat_l {d} (η : Env M d) (ω α T Q G a A S P : Term d) :
     Formula.satisfies η (wi_state_m ω α T Q G a A S P) ↔
       Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (a.eval η) (A.eval η) (S.eval η) (P.eval η) := by
-  simp only [wi_state_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, it_diagram_sat_l hZF, rd_entry0_sat_l hZF.1, Formula.satisfies_exists_iff, smem_sat_l I, ep_source_sat_l (ZF.modelsKP hZF),
-    kpair0_sat_l hZF.1, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,
-    it_embedding_sat_l hZF, Definitional.Term.eval_weaken]
+  simp only [wi_state_read_l hZF, Wi_state_native_d]
   exact ⟨fun ⟨a, b, c, d, e⟩ => ⟨⟨a, b, c, d⟩, e⟩, fun h => ⟨h.diagram, h.linear, h.sources, h.count, h.returns⟩⟩
 
-def wi_keep_m {d} (Q G P Q' G' P' : Term d) : Formula 1 d := set[d] ⟪
-  (∀ i c, ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q'⌝ₛ)) ∧
-  (∀ i j f, ⌜it_map_m⌝ₚ(⌜G⌝ₛ, i, j, f) → ⌜it_map_m⌝ₚ(⌜G'⌝ₛ, i, j, f)) ∧
-  (∀ i f, ⌜rd_entry0_m⌝ₚ(i, f, ⌜P⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i, f, ⌜P'⌝ₛ))⟫
-derive_free_closed wi_keep_m
+set_predicate Wi_keep_native_d / wi_keep_m (Q G P Q' G' P') in M satisfies wi_keep_read_l :=
+  ⟪(∀ i c, esp_entry(i, c, Q) → esp_entry(i, c, Q')) ∧
+    (∀ i j f, It_map_d(G, i, j, f) → It_map_d(G', i, j, f)) ∧
+    (∀ i f, esp_entry(i, f, P) → esp_entry(i, f, P'))⟫
+
 theorem wi_keep_sat_l (hE : Extensional M) {d} (η : Env M d) (Q G P Q' G' P' : Term d) :
     Formula.satisfies η (wi_keep_m Q G P Q' G' P') ↔
       Wi_keep_d (Q.eval η) (G.eval η) (P.eval η) (Q'.eval η) (G'.eval η) (P'.eval η) := by
-  simp only [wi_keep_m, Wi_keep_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, rd_entry0_sat_l hE, it_map_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [wi_keep_read_l, Wi_keep_native_d, Wi_keep_d]
 
-def wi_at_m {d} (H i T Q G P : Term d) : Formula 1 d := set[d] ⟪
-  ∃ s, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, s, ⌜H⌝ₛ) ∧ ⌜rd_quad_m⌝ₚ(s, ⌜T⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ, ⌜P⌝ₛ)⟫
-derive_free_closed wi_at_m
+set_predicate Wi_at_native_d / wi_at_m (H i T Q G P) in M satisfies wi_at_read_l :=
+  ⟪∃ s, esp_entry(i, s, H) ∧ Rd_quad_d(s, T, Q, G, P)⟫
+
 theorem wi_at_sat_l (hE : Extensional M) {d} (η : Env M d) (H i T Q G P : Term d) :
     Formula.satisfies η (wi_at_m H i T Q G P) ↔ Wi_at_d (H.eval η) (i.eval η) (T.eval η) (Q.eval η) (G.eval η) (P.eval η) := by
-  simp only [wi_at_m, Wi_at_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, rd_quad_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [wi_at_read_l, Wi_at_native_d, Wi_at_d]
 
-def wi_past_m {d} (H Q G P : Term d) : Formula 1 d := set[d] ⟪
-  ∀ i U Q' G' P', ⌜wi_at_m⌝ₚ(⌜H⌝ₛ, i, U, Q', G', P') → ⌜wi_keep_m⌝ₚ(Q', G', P', ⌜Q⌝ₛ, ⌜G⌝ₛ, ⌜P⌝ₛ)⟫
-derive_free_closed wi_past_m
+set_predicate Wi_past_native_d / wi_past_m (H Q G P) in M satisfies wi_past_read_l :=
+  ⟪∀ i U Q' G' P', wi_at_sat_l(H, i, U, Q', G', P') → wi_keep_sat_l(Q', G', P', Q, G, P)⟫
+
 theorem wi_past_sat_l (hE : Extensional M) {d} (η : Env M d) (H Q G P : Term d) :
     Formula.satisfies η (wi_past_m H Q G P) ↔ Wi_past_d (H.eval η) (Q.eval η) (G.eval η) (P.eval η) := by
-  simp only [wi_past_m, Wi_past_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    wi_at_sat_l hE, wi_keep_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [wi_past_read_l, Wi_past_native_d, Wi_past_d]
 
-def wi_history_m {d} (ω a A S α D H : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜α⌝ₛ, ⌜D⌝ₛ, ⌜H⌝ₛ) ∧
-  (∀ i s, ⌜rd_entry0_m⌝ₚ(i, s, ⌜H⌝ₛ) → ∃ β T Q G P, ⌜KP.succ0_m⌝ₚ(β, i) ∧
-    ⌜rd_quad_m⌝ₚ(s, T, Q, G, P) ∧ ⌜wi_state_m⌝ₚ(⌜ω⌝ₛ, β, T, Q, G, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, P)) ∧
-  (∀ i j T Q G P U Q' G' P', i ∈ j → ⌜wi_at_m⌝ₚ(⌜H⌝ₛ, i, T, Q, G, P) →
-    ⌜wi_at_m⌝ₚ(⌜H⌝ₛ, j, U, Q', G', P') → ⌜wi_keep_m⌝ₚ(Q, G, P, Q', G', P'))⟫
-derive_free_closed wi_history_m
+set_predicate Wi_history_native_d / wi_history_m (ω a A S α D H) in M using hZF, hZF.1 satisfies wi_history_read_l :=
+  ⟪Fn0_d(α, D, H) ∧
+    (∀ i s, esp_entry(i, s, H) → ∃ β T Q G P, KP.succ0_sat_l(β, i) ∧
+    Rd_quad_d(s, T, Q, G, P) ∧ wi_state_sat_l(ω, β, T, Q, G, a, A, S, P)) ∧
+    (∀ i j T Q G P U Q' G' P', i ∈ j → wi_at_sat_l(H, i, T, Q, G, P) →
+    wi_at_sat_l(H, j, U, Q', G', P') → wi_keep_sat_l(Q, G, P, Q', G', P'))⟫
+
 theorem wi_history_sat_l {d} (η : Env M d) (ω a A S α D H : Term d) :
     Formula.satisfies η (wi_history_m ω a A S α D H) ↔
       Wi_history_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (α.eval η) (D.eval η) (H.eval η) := by
-  simp only [wi_history_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1,
-    KP.succ0_sat_l hZF.1, rd_quad_sat_l hZF.1, wi_state_sat_l hZF,
-    wi_at_sat_l hZF.1, wi_keep_sat_l hZF.1, Definitional.Term.eval_weaken]
+  simp only [wi_history_read_l hZF, Wi_history_native_d]
   exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, c⟩, fun h => ⟨h.function, h.rows, h.past⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -308,28 +295,21 @@ variable {M : Structure.{u}}
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def it_wf_branch_m {d} (ω α T Q G B : Term d) : Formula 1 d := set[d] ⟪
-  ⌜it_branch_m⌝ₚ(⌜α⌝ₛ,⌜T⌝ₛ,⌜B⌝ₛ) ∧
-  (∃ L A p H R q c C V,
-    (∀ i j, ⌜rd_entry0_m⌝ₚ(i,j,L) ↔ i ∈ ⌜B⌝ₛ ∧ j ∈ ⌜B⌝ₛ ∧
-      ⌜rd_entry0_m⌝ₚ(i,j,⌜T⌝ₛ)) ∧
-    ⌜it_system_m⌝ₚ(⌜B⌝ₛ,L,⌜Q⌝ₛ,⌜G⌝ₛ,A,p,H,R) ∧
-    ⌜di_elementary_m⌝ₚ(⌜ω⌝ₛ,L,A,p,H,R) ∧
-    ⌜di_limit_m⌝ₚ(A,p,H,R,q,C,V) ∧
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(c,C,V) ∧
-    ⌜wf_rel_m⌝ₚ(C,V))⟫
-derive_free_closed it_wf_branch_m
+set_predicate It_wf_branch_native_d / it_wf_branch_m (ω α T Q G B) in M using hZF, hZF.1, I satisfies it_wf_branch_read_l :=
+  ⟪it_branch_sat_l(α, T, B) ∧
+    (∃ L A p H R q c C V,
+    (∀ i j, esp_entry(i, j, L) ↔ i ∈ B ∧ j ∈ B ∧
+    esp_entry(i, j, T)) ∧
+    it_system_sat_l(B, L, Q, G, A, p, H, R) ∧
+    di_elementary_sat_l(ω, L, A, p, H, R) ∧
+    di_limit_sat_l(A, p, H, R, q, C, V) ∧
+    Smdl_d(c, C, V) ∧
+    Wf_rel_d(C, V))⟫
 
 theorem it_wf_branch_sat_l {d} (η : Env M d) (ω α T Q G B : Term d) :
     Formula.satisfies η (it_wf_branch_m ω α T Q G B) ↔
       It_wf_branch_d hZF (ω.eval η) (α.eval η) (T.eval η) (Q.eval η) (G.eval η) (B.eval η) := by
-  simp only [it_wf_branch_m, It_wf_branch_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    it_branch_sat_l hZF.1, it_system_sat_l hZF.1,
-    di_elementary_sat_l I hZF.1, di_limit_sat_l hZF.1,
-    smdl_sat_l I, wf_rel_sat_l hZF.1, rd_entry0_sat_l hZF.1,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  simp only [it_wf_branch_read_l hZF, It_wf_branch_native_d, It_wf_branch_d]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -342,82 +322,64 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def wi_tree_m {d} (t T Q G E L : Term d) : Formula 1 d := set[d] ⟪
-  ∃ p, ⌜kpair0_m⌝ₚ(p, ⌜E⌝ₛ, ⌜L⌝ₛ) ∧ ⌜rd_quad_m⌝ₚ(⌜t⌝ₛ, ⌜T⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ, p)⟫
-derive_free_closed wi_tree_m
+set_predicate Wi_tree_native_d / wi_tree_m (t T Q G E L) in M satisfies wi_tree_read_l :=
+  ⟪∃ p, eb_pair(p, E, L) ∧ Rd_quad_d(t, T, Q, G, p)⟫
+
 theorem wi_tree_sat_l (hE : Extensional M) {d} (η : Env M d) (t T Q G E L : Term d) :
     Formula.satisfies η (wi_tree_m t T Q G E L) ↔
       Wi_tree_d (t.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) (L.eval η) := by
-  simp only [wi_tree_m, Wi_tree_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, rd_quad_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [wi_tree_read_l, Wi_tree_native_d, Wi_tree_d]
 
-def wi_success_m {d} (ω α t B Q G : Term d) : Formula 1 d := set[d] ⟪
-  ∃ ξ T₀ Q₀ G₀ E₀ L₀ c N W F j, ⌜KP.succ0_m⌝ₚ(⌜α⌝ₛ, ξ) ∧ ⌜wi_tree_m⌝ₚ(⌜t⌝ₛ, T₀, Q₀, G₀, E₀, L₀) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜α⌝ₛ, c, ⌜Q⌝ₛ) ∧ ⌜it_branch_m⌝ₚ(⌜ω⌝ₛ, T₀, ⌜B⌝ₛ) ∧
-    ⌜wi_limit_m⌝ₚ(⌜ω⌝ₛ, ⌜B⌝ₛ, Q₀, G₀, c, N, W, F) ∧ ⌜it_map_m⌝ₚ(⌜G⌝ₛ, ξ, ⌜α⌝ₛ, j) ∧
-    (∀ o, ⌜Formula.isEmpty⌝ₚ(o) → ⌜rd_entry0_m⌝ₚ(o, j, F))⟫
-derive_free_closed wi_success_m
+set_predicate Wi_success_native_d / wi_success_m (ω α t B Q G) in M using hZF, hZF.1 satisfies wi_success_read_l :=
+  ⟪∃ ξ T₀ Q₀ G₀ E₀ L₀ c N W F j, KP.succ0_sat_l(α, ξ) ∧ wi_tree_sat_l(t, T₀, Q₀, G₀, E₀, L₀) ∧
+    esp_entry(α, c, Q) ∧ it_branch_sat_l(ω, T₀, B) ∧
+    wi_limit_sat_l(ω, B, Q₀, G₀, c, N, W, F) ∧ It_map_d(G, ξ, α, j) ∧
+    (∀ o, Formula.satisfies_isEmpty_iff(o) → esp_entry(o, j, F))⟫
+
 theorem wi_success_sat_l {d} (η : Env M d) (ω α t B Q G : Term d) :
     Formula.satisfies η (wi_success_m ω α t B Q G) ↔
       Wi_success_d hZF (ω.eval η) (α.eval η) (t.eval η) (B.eval η) (Q.eval η) (G.eval η) := by
-  simp only [wi_success_m, Wi_success_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_isEmpty_iff,
-    KP.succ0_sat_l hZF.1, wi_tree_sat_l hZF.1, rd_entry0_sat_l hZF.1, it_branch_sat_l hZF.1,
-    wi_limit_sat_l hZF, it_map_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
+  simp only [wi_success_read_l hZF, Wi_success_native_d, Wi_success_d]
 
-def wi_continuous_m {d} (ω a A S α H Q' G' : Term d) : Formula 1 d := set[d] ⟪
-  ∃ T Q G P c N W F, ⌜wi_state_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, T, Q, G, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, P) ∧
-    ⌜wi_past_m⌝ₚ(⌜H⌝ₛ, Q, G, P) ∧ ⌜rd_entry0_m⌝ₚ(⌜α⌝ₛ, c, ⌜Q'⌝ₛ) ∧
-    ⌜wi_limit_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, Q, G, c, N, W, F) ∧
-    (∀ i j, i ∈ ⌜α⌝ₛ → (⌜it_map_m⌝ₚ(⌜G'⌝ₛ, i, ⌜α⌝ₛ, j) ↔ ⌜rd_entry0_m⌝ₚ(i, j, F)))⟫
-derive_free_closed wi_continuous_m
+set_predicate Wi_continuous_native_d / wi_continuous_m (ω a A S α H Q' G') in M using hZF, hZF.1 satisfies wi_continuous_read_l :=
+  ⟪∃ T Q G P c N W F, wi_state_sat_l(ω, α, T, Q, G, a, A, S, P) ∧
+    wi_past_sat_l(H, Q, G, P) ∧ esp_entry(α, c, Q') ∧
+    wi_limit_sat_l(ω, α, Q, G, c, N, W, F) ∧
+    (∀ i j, i ∈ α → (It_map_d(G', i, α, j) ↔ esp_entry(i, j, F)))⟫
+
 theorem wi_continuous_sat_l {d} (η : Env M d) (ω a A S α H Q' G' : Term d) :
     Formula.satisfies η (wi_continuous_m ω a A S α H Q' G') ↔
       Wi_continuous_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (α.eval η) (H.eval η) (Q'.eval η) (G'.eval η) := by
-  simp only [wi_continuous_m, Wi_continuous_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Formula.satisfies_iff_iff,
-    wi_state_sat_l hZF, wi_past_sat_l hZF.1, rd_entry0_sat_l hZF.1, wi_limit_sat_l hZF,
-    it_map_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
+  simp only [wi_continuous_read_l hZF, Wi_continuous_native_d, Wi_continuous_d]
 
 /-! 强连续应答的公式层，保留返回树、规范极限及目标枝良基证书。 -/
-def wi_continuous_tree_m {d} (ω a A S α H Q' G' : Term d) : Formula 1 d := set[d] ⟪
-  ∃ T Q G P c N W F,
-    ⌜wi_state_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, T, Q, G, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, P) ∧
-    ⌜wi_past_m⌝ₚ(⌜H⌝ₛ, Q, G, P) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜α⌝ₛ, c, ⌜Q'⌝ₛ) ∧
-    ⌜wi_limit_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, Q, G, c, N, W, F) ∧
-    ⌜wi_limit_tree_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, T, Q, G, c, N, W, F) ∧
-    ⌜it_wf_branch_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, T, Q, G, ⌜α⌝ₛ) ∧
-    (∀ i j, i ∈ ⌜α⌝ₛ →
-      (⌜it_map_m⌝ₚ(⌜G'⌝ₛ, i, ⌜α⌝ₛ, j) ↔ ⌜rd_entry0_m⌝ₚ(i, j, F)))⟫
-derive_free_closed wi_continuous_tree_m
+set_predicate Wi_continuous_tree_native_d / wi_continuous_tree_m (ω a A S α H Q' G') in M using hZF, hZF.1 satisfies wi_continuous_tree_read_l :=
+  ⟪∃ T Q G P c N W F,
+    wi_state_sat_l(ω, α, T, Q, G, a, A, S, P) ∧
+    wi_past_sat_l(H, Q, G, P) ∧
+    esp_entry(α, c, Q') ∧
+    wi_limit_sat_l(ω, α, Q, G, c, N, W, F) ∧
+    wi_limit_tree_sat_l(ω, α, T, Q, G, c, N, W, F) ∧
+    it_wf_branch_sat_l(ω, α, T, Q, G, α) ∧
+    (∀ i j, i ∈ α →
+    (It_map_d(G', i, α, j) ↔ esp_entry(i, j, F)))⟫
 
 theorem wi_continuous_tree_sat_l {d} (η : Env M d) (ω a A S α H Q' G' : Term d) :
     Formula.satisfies η (wi_continuous_tree_m ω a A S α H Q' G') ↔
       Wi_continuous_tree_d hZF (ω.eval η) (a.eval η) (A.eval η) (S.eval η)
         (α.eval η) (H.eval η) (Q'.eval η) (G'.eval η) := by
-  simp only [wi_continuous_tree_m, Wi_continuous_tree_d,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_iff_iff,
-    wi_state_sat_l hZF, wi_past_sat_l hZF.1, rd_entry0_sat_l hZF.1,
-    wi_limit_sat_l hZF, wi_limit_tree_sat_l hZF,
-    it_wf_branch_sat_l hZF, it_map_sat_l hZF.1,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  simp only [wi_continuous_tree_read_l hZF, Wi_continuous_tree_native_d, Wi_continuous_tree_d]
 
-def wi_answer_m {d} (ω a A S o s₀ α H t B s : Term d) : Formula 1 d := set[d] ⟪
-  ∃ β T Q G P, ⌜KP.succ0_m⌝ₚ(β, ⌜α⌝ₛ) ∧ ⌜rd_quad_m⌝ₚ(⌜s⌝ₛ, T, Q, G, P) ∧
-    ⌜wi_state_m⌝ₚ(⌜ω⌝ₛ, β, T, Q, G, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, P) ∧ ⌜wi_past_m⌝ₚ(⌜H⌝ₛ, Q, G, P) ∧
-    ((⌜α⌝ₛ = ⌜o⌝ₛ ∧ ⌜B⌝ₛ = ⌜o⌝ₛ ∧ ⌜s⌝ₛ = ⌜s₀⌝ₛ) ∨ ⌜wi_success_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, ⌜t⌝ₛ, ⌜B⌝ₛ, Q, G) ∨
-      (⌜Formula.isLimitOrdinal⌝ₚ(⌜α⌝ₛ) ∧ ⌜B⌝ₛ = ⌜o⌝ₛ ∧ ⌜wi_continuous_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜α⌝ₛ, ⌜H⌝ₛ, Q, G)))⟫
-derive_free_closed wi_answer_m
+set_predicate Wi_answer_native_d / wi_answer_m (ω a A S o s₀ α H t B s) in M using hZF, hZF.1 satisfies wi_answer_read_l :=
+  ⟪∃ β T Q G P, KP.succ0_sat_l(β, α) ∧ Rd_quad_d(s, T, Q, G, P) ∧
+    wi_state_sat_l(ω, β, T, Q, G, a, A, S, P) ∧ wi_past_sat_l(H, Q, G, P) ∧
+    ((esp_eq(α, o) ∧ esp_eq(B, o) ∧ esp_eq(s, s₀)) ∨ wi_success_sat_l(ω, α, t, B, Q, G) ∨
+    (Formula.satisfies_isLimitOrdinal_iff(α) ∧ esp_eq(B, o) ∧ wi_continuous_sat_l(ω, a, A, S, α, H, Q, G)))⟫
+
 theorem wi_answer_sat_l {d} (η : Env M d) (ω a A S o s₀ α H t B s : Term d) :
     Formula.satisfies η (wi_answer_m ω a A S o s₀ α H t B s) ↔ Wi_answer_d hZF
       (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η) (α.eval η) (H.eval η) (t.eval η) (B.eval η) (s.eval η) := by
-  simp only [wi_answer_m, Wi_answer_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_isLimitOrdinal_iff,
-    KP.succ0_sat_l hZF.1, rd_quad_sat_l hZF.1, wi_state_sat_l hZF, wi_past_sat_l hZF.1,
-    wi_success_sat_l hZF, wi_continuous_sat_l hZF, Definitional.Term.eval_weaken]; rfl
+  simp only [wi_answer_read_l hZF, Wi_answer_native_d, Wi_answer_d]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -468,30 +430,22 @@ universe u
 variable {M : Structure.{u}}
 variable (hZF : M.Models ZF)
 
-def wi_answer_tree_m {d} (ω a A S o s₀ α H t B s : Term d) : Formula 1 d := set[d] ⟪
-  ∃ β T Q G P,
-    ⌜KP.succ0_m⌝ₚ(β, ⌜α⌝ₛ) ∧
-    ⌜rd_quad_m⌝ₚ(⌜s⌝ₛ, T, Q, G, P) ∧
-    ⌜wi_state_m⌝ₚ(⌜ω⌝ₛ, β, T, Q, G, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, P) ∧
-    ⌜wi_past_m⌝ₚ(⌜H⌝ₛ, Q, G, P) ∧
-    ((⌜α⌝ₛ = ⌜o⌝ₛ ∧ ⌜B⌝ₛ = ⌜o⌝ₛ ∧ ⌜s⌝ₛ = ⌜s₀⌝ₛ) ∨
-      ⌜wi_success_tree_m⌝ₚ(⌜ω⌝ₛ, ⌜α⌝ₛ, ⌜t⌝ₛ, ⌜B⌝ₛ, Q, G) ∨
-      (⌜Formula.isLimitOrdinal⌝ₚ(⌜α⌝ₛ) ∧ ⌜B⌝ₛ = ⌜o⌝ₛ ∧
-        ⌜wi_continuous_tree_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜α⌝ₛ, ⌜H⌝ₛ, Q, G)))⟫
-derive_free_closed wi_answer_tree_m
+set_predicate Wi_answer_tree_native_d / wi_answer_tree_m (ω a A S o s₀ α H t B s) in M using hZF, hZF.1 satisfies wi_answer_tree_read_l :=
+  ⟪∃ β T Q G P,
+    KP.succ0_sat_l(β, α) ∧
+    Rd_quad_d(s, T, Q, G, P) ∧
+    wi_state_sat_l(ω, β, T, Q, G, a, A, S, P) ∧
+    wi_past_sat_l(H, Q, G, P) ∧
+    ((esp_eq(α, o) ∧ esp_eq(B, o) ∧ esp_eq(s, s₀)) ∨
+    wi_success_tree_sat_l(ω, α, t, B, Q, G) ∨
+    (Formula.satisfies_isLimitOrdinal_iff(α) ∧ esp_eq(B, o) ∧
+    wi_continuous_tree_sat_l(ω, a, A, S, α, H, Q, G)))⟫
 
 theorem wi_answer_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ α H t B s : Term d) :
     Formula.satisfies η (wi_answer_tree_m ω a A S o s₀ α H t B s) ↔
       Wi_answer_tree_d hZF
         (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η)
         (α.eval η) (H.eval η) (t.eval η) (B.eval η) (s.eval η) := by
-  simp only [wi_answer_tree_m, Wi_answer_tree_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Formula.satisfies_isLimitOrdinal_iff,
-    KP.succ0_sat_l hZF.1, rd_quad_sat_l hZF.1, wi_state_sat_l hZF,
-    wi_past_sat_l hZF.1, wi_success_tree_sat_l hZF,
-    wi_continuous_tree_sat_l hZF, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest]
+  simp only [wi_answer_tree_read_l hZF, Wi_answer_tree_native_d, Wi_answer_tree_d]
 
 end YesMetaZFC.SetTheory.LargeCardinal

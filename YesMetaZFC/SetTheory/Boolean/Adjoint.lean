@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Boolean.CompleteHom
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 完全布尔同态的规范左伴随
 
@@ -21,22 +22,10 @@ theorem Boolean_d.neg_order_l {A R z a b n m : M.Domain} (h : Boolean_d I A R z)
       fun eq => eq ▸ h.order.refl z h.bot_mem⟩)
   exact (h.neg_test_l I hb ha an (meet_comm_d I ht)).symm
 
-def Badj_d (A R B S F b a : M.Domain) : Prop := M.mem b B ∧ M.mem a A ∧
-  ∀ c y, M.PairMember I c y F → (M.PairMember I b y S ↔ M.PairMember I a c R)
-
-def badj_m (𝒞 : OrderedPairConvention) {n} (A R B S F b a : Term n) : Formula 1 n := set[n] ⟪
-  ⌜b⌝ₛ ∈ ⌜B⌝ₛ ∧ ⌜a⌝ₛ ∈ ⌜A⌝ₛ ∧ (∀ c, ∀ y,
-    ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(c,y,⌜F⌝ₛ) →
-    (⌜(Formula.orderedPairMem 𝒞)⌝ₚ(⌜b⌝ₛ,y,⌜S⌝ₛ) ↔ ⌜(Formula.orderedPairMem 𝒞)⌝ₚ(⌜a⌝ₛ,c,⌜R⌝ₛ)))⟫
-derive_free_closed badj_m
-
-theorem badj_sat_l {n} (ρ : Env M n) (A R B S F b a : Term n) :
-    Formula.satisfies ρ (badj_m 𝒞 A R B S F b a) ↔
-      Badj_d I (A.eval ρ) (R.eval ρ) (B.eval ρ) (S.eval ρ) (F.eval ρ) (b.eval ρ) (a.eval ρ) := by
-  simp only [badj_m,Badj_d,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_orderedPairMem_iff I,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Badj_d / badj_m[𝒞] (A R B S F b a) in M using I :=
+  ⟪b ∈ B ∧ a ∈ A ∧ (∀ c, ∀ y,
+    Formula.satisfies_orderedPairMem_iff(c, y, F) →
+    (Formula.satisfies_orderedPairMem_iff(b, y, S) ↔ Formula.satisfies_orderedPairMem_iff(a, c, R)))⟫
 
 theorem Badj_d.unique_l {A R B S F b a c : M.Domain} (O : Order_d I A R)
     (fn : M.IsSetFunctionFromTo I F A B) (h : Badj_d I A R B S F b a)

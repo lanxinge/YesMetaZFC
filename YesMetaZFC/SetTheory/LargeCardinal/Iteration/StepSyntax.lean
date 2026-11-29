@@ -46,8 +46,6 @@ def It_extension_d (α ξ k T Q G E β U Q' G' E' : M.Domain) : Prop := M.Succes
   (∀ i a, Rd_entry_d i a E → Rd_entry_d i a E') ∧
   (∀ i a, i ≠ ξ → (Rd_entry_d i a E' ↔ Rd_entry_d i a E))
 
-
-
 /-- 每个已有操作只有原树定义中的空操作或真实扩展器两种情形。 -/
 theorem It_tree_d.move_cases_l (hZF : M.Models ZF) {ω c α T Q G E i p : M.Domain}
     (tree : It_tree_d hZF ω c α T Q G E) (hp : Rd_entry_d i p E) :
@@ -104,8 +102,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem it_countable_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
-    (tree : It_tree_d hZF ω c₀ ω T Q G E) (mx : Smdl_d I c₀ X₀ R₀) (cx : M.CardinalLessOrEqual I X₀ ω) :
+theorem it_countable_l {ω α c₀ T Q G E X₀ R₀ : M.Domain}
+    (tree : It_tree_d hZF ω c₀ α T Q G E) (short : M.MemberSubset α ω)
+    (mx : Smdl_d I c₀ X₀ R₀) (cx : M.CardinalLessOrEqual I X₀ ω) :
     ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω := by
   let φ : UnarySchema 2 := { body := set[3] ⟪∀ i, (i = ⌜(Term.newest : Term 3)⌝ₛ ∨ i ∈ ⌜(Term.newest : Term 3)⌝ₛ) →
     ∀ c X R, ⌜rd_entry0_m⌝ₚ(i, c, ⌜(Term.bound 1 : Term 3)⌝ₛ) → ⌜kpair_m⌝ₚ(c, X, R) →
@@ -129,16 +128,14 @@ theorem it_countable_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
         exact ex.symm ▸ cx
       · exact (hz i hi).elim
     · intro n hn ih m hm
-      have hmω : M.mem m ω := by
-        obtain ⟨m', hm', hm'ω⟩ := tree.omega.1.2 n hn
-        exact Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hm'ω
       have old i (hi : M.mem i m) := (sat n).mp ih i (((hm i).mp hi).elim Or.inr
         (fun eq => Or.inl (hZF.1.eq_of_same_members i n eq)))
       apply (sat m).mpr
       intro i hi c X R hc hp
       rcases hi with eq | hi
       · subst i
-        obtain ⟨k, a, d, b, f, p, pred, ha, hd, hb, _, _, step⟩ := tree.steps n m hmω hm
+        obtain ⟨k, a, d, b, f, p, pred, ha, hd, hb, _, _, step⟩ :=
+          tree.steps n m ((tree.diagram.model_domain m).mpr ⟨c,hc⟩) hm
         have ec := tree.diagram.model_function.2 m b c hb hc
         subst b
         rcases step with ⟨_, _, same, _⟩ | edge
@@ -151,7 +148,8 @@ theorem it_countable_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
           exact edge.countable_l hZF tree.omega ((sat n).mp ih n (Or.inl rfl) a N S ha mn.1)
             (old k pred.1 d Y V hd my.1) mn my mt
       · exact old i hi c X R hc hp
-  exact fun i c X R hc hp => (sat i).mp (all i ((tree.diagram.model_domain i).mpr ⟨c, hc⟩)) i (Or.inl rfl) c X R hc hp
+  exact fun i c X R hc hp => (sat i).mp (all i (short i ((tree.diagram.model_domain i).mpr ⟨c,hc⟩))) i
+    (Or.inl rfl) c X R hc hp
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -261,15 +259,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def It_image_d (G i δ y : M.Domain) : Prop := ∃ f, It_map_d G i δ f ∧ ∃ x, Rd_entry_d x y f
-def it_image_m {d} (G i δ y : Term d) : Formula 1 d := .existsE
-  (.conj (it_map_m G.weaken i.weaken δ.weaken .newest) (.existsE (rd_entry_m .newest y.weaken.weaken (.bound 1))))
-derive_free_closed it_image_m
-
-theorem it_image_sat_l (hE : Extensional M) {d} (ρ : Env M d) (G i δ y : Term d) :
-    Formula.satisfies ρ (it_image_m G i δ y) ↔ It_image_d (G.eval ρ) (i.eval ρ) (δ.eval ρ) (y.eval ρ) := by
-  simp only [it_image_m, It_image_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    it_map_sat_l hE, rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate It_image_d / it_image_m (G i δ y) in M :=
+  ⟪∃ f, It_map_d(G, i, δ, f) ∧ ∃ x, jf_entry(x, y, f)⟫
 
 theorem it_branch_limit_l (hZF : M.Models ZF) {ω α T Q G δ : M.Domain}
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (hδ : M.mem δ α) (cover : It_limit_d T Q G δ) :
@@ -389,56 +380,50 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def ea_agree_m {d} (ω κ X Y : Term d) : Formula 1 d := set[d] ⟪
-  ∀ n D A, n ∈ ⌜ω⌝ₛ → ⌜ep_space_m⌝ₚ(⌜κ⌝ₛ, n, D) → A ⊆ D → (A ∈ ⌜X⌝ₛ ↔ A ∈ ⌜Y⌝ₛ)⟫
-derive_free_closed ea_agree_m
+set_predicate Ea_agree_native_d / ea_agree_m (ω κ X Y) in M satisfies ea_agree_read_l :=
+  ⟪∀ n D A, n ∈ ω → Ep_space_d(κ, n, D) → A ⊆ D → (A ∈ X ↔ A ∈ Y)⟫
+
 theorem ea_agree_sat_l (hE : Extensional M) {d} (η : Env M d) (ω κ X Y : Term d) :
     Formula.satisfies η (ea_agree_m ω κ X Y) ↔ Ea_agree_d (ω.eval η) (κ.eval η) (X.eval η) (Y.eval η) := by
-  simp only [ea_agree_m, Ea_agree_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff,
-    ep_space_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ea_agree_read_l, Ea_agree_native_d, Ea_agree_d]
+  rfl
 
-def ep_constants_m {d} (X q i : Term d) : Formula 1 d := set[d] ⟪
-  ∀ x E, ⌜rd_entry0_m⌝ₚ(x, E, ⌜i⌝ₛ) → ∃ u a B f D, D ∈ ⌜X⌝ₛ ∧ ⌜sfun_m⌝ₚ(⌜X⌝ₛ, D, f) ∧
-    ⌜rs_const_m⌝ₚ(D, x, f) ∧ f ∈ B ∧ ⌜kpair0_m⌝ₚ(u, a, B) ∧ ⌜rd_entry0_m⌝ₚ(u, E, ⌜q⌝ₛ)⟫
-derive_free_closed ep_constants_m
+set_predicate Ep_constants_native_d / ep_constants_m (X q i) in M satisfies ep_constants_read_l :=
+  ⟪∀ x E, esp_entry(x, E, i) → ∃ u a B f D, D ∈ X ∧ Sfun_d(X, D, f) ∧
+    Rs_const_d(D, x, f) ∧ f ∈ B ∧ eb_pair(u, a, B) ∧ esp_entry(u, E, q)⟫
 
 theorem ep_constants_sat_l (hE : Extensional M) {d} (η : Env M d) (X q i : Term d) :
     Formula.satisfies η (ep_constants_m X q i) ↔ Ep_constants_d (X.eval η) (q.eval η) (i.eval η) := by
-  simp only [ep_constants_m, Ep_constants_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    rd_entry0_sat_l hE, sfun_sat_l hE, rs_const_sat_l hE, kpair0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ep_constants_read_l, Ep_constants_native_d, Ep_constants_d]
 
-def it_ultra_m {d} (ω κ L F c d' j : Term d) : Formula 1 d := set[d] ⟪
-  ∃ X R Y S J O Z A p T V q b C W i e,
-    ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ, X, R) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜d'⌝ₛ, Y, S) ∧
-    ⌜ep_system_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, X, R, ⌜F⌝ₛ, J, O, Z, A, p, T, V) ∧
-    ⌜di_limit_m⌝ₚ(A, p, T, V, q, C, W) ∧ ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(b, C, W) ∧
-    ⌜wc_graph_m⌝ₚ(C, W, e) ∧ ⌜Formula.isBijectionFromTo kpair_convention_l⌝ₚ(e, C, Y) ∧
-    ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, b, ⌜d'⌝ₛ, C, Y, e) ∧
-    ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜c⌝ₛ, b, X, C, i) ∧ ⌜ep_constants_m⌝ₚ(X, q, i) ∧
-    ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜c⌝ₛ, ⌜d'⌝ₛ, X, Y, ⌜j⌝ₛ) ∧ ⌜it_comp_m⌝ₚ(i, e, ⌜j⌝ₛ)⟫
-derive_free_closed it_ultra_m
+section
+variable (J : kpair_convention_l.Interpretation M)
+
+set_predicate It_ultra_native_d / it_ultra_m (ω κ L F c d' j) in M using J satisfies it_ultra_fields_read_l :=
+  ⟪∃ X R Y S J O Z A p T V q b C W i e,
+    Smem_d(c, X, R) ∧ Smem_d(d', Y, S) ∧
+    ep_system_sat_l(ω, κ, L, X, R, F, J, O, Z, A, p, T, V) ∧
+    di_limit_sat_l(A, p, T, V, q, C, W) ∧ Smdl_d(b, C, W) ∧
+    wc_graph_sat_l(C, W, e) ∧ Formula.satisfies_isBijectionFromTo_iff(e, C, Y) ∧
+    smap_sat_l(ω, b, d', C, Y, e) ∧
+    smap_sat_l(ω, c, b, X, C, i) ∧ ep_constants_sat_l(X, q, i) ∧
+    smap_sat_l(ω, c, d', X, Y, j) ∧ it_comp_sat_l(i, e, j)⟫
+
+end
 
 theorem it_ultra_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M) {d} (η : Env M d) (ω κ L F c d' j : Term d) :
     Formula.satisfies η (it_ultra_m ω κ L F c d' j) ↔
       It_ultra_d J (ω.eval η) (κ.eval η) (L.eval η) (F.eval η) (c.eval η) (d'.eval η) (j.eval η) := by
-  simp only [it_ultra_m, It_ultra_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    smem_sat_l J, smdl_sat_l J, ep_system_sat_l J hE, di_limit_sat_l hE, wc_graph_sat_l hE,
-    Formula.satisfies_isBijectionFromTo_iff J hE, smap_sat_l J hE, ep_constants_sat_l hE,
-    it_comp_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [it_ultra_fields_read_l (J := J), It_ultra_native_d, It_ultra_d]
 
-def it_source_m {d} (ω c : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOmega⌝ₚ(⌜ω⌝ₛ) ∧ (∃ X R w K z,
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ, X, R) ∧
-    ⌜er_source_m⌝ₚ(⌜ω⌝ₛ, w, w, K, X, R) ∧ ⌜rr_layer_m⌝ₚ(⌜ω⌝ₛ, X, R, w, z))⟫
-derive_free_closed it_source_m
+set_predicate It_source_native_d / it_source_m (ω c) in M using hZF, hZF.1, I satisfies it_source_read_l :=
+  ⟪esp_omega(ω) ∧ (∃ X R w K z,
+    Smdl_d(c, X, R) ∧
+    er_source_sat_l(ω, w, w, K, X, R) ∧ sc_layer(ω, X, R, w, z))⟫
 
 theorem it_source_sat_l {d} (η : Env M d) (ω c : Term d) :
     Formula.satisfies η (it_source_m ω c) ↔ It_source_d hZF (ω.eval η) (c.eval η) := by
-  simp only [it_source_m, Formula.satisfies_conj_iff, Formula.satisfies_isOmega_iff,
-    Formula.satisfies_exists_iff, smdl_sat_l I, er_source_sat_l I hZF.1, rr_layer_sat_l I hZF.1,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [it_source_read_l hZF]
   exact ⟨fun ⟨hw, h⟩ => ⟨hw, h⟩, fun h => ⟨h.omega, h.objects⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

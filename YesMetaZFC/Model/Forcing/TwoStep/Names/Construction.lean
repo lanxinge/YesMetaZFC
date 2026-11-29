@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Names.Recursion
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Construction
 import YesMetaZFC.Model.Forcing.TwoStep.Order
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原模型内两步名称转换的实际存在性
 
@@ -13,24 +14,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-private def Curry_wit_d (B H v w : M.Domain) : Prop := ∃ a c u p s k,
-  KPair_d M v a c ∧ KPair_d M c p s ∧ Entry_d M a u H ∧ Nkpair_d M B u s k ∧ KPair_d M w k p
+private set_predicate Curry_wit_d / curry_wit_m (B H v w) in M :=
+  ⟪∃ a c u p s k, kpair_sat_l(v, a, c) ∧ kpair_sat_l(c, p, s) ∧ entry_sat_l(a, u, H) ∧
+    nkpair_sat_l(B, u, s, k) ∧ kpair_sat_l(w, k, p)⟫
 
-private def curry_wit_m {n} (B H v w : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (kpair_m v.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5) (.bound 4))
-      (.conj (kpair_m (.bound 4) (.bound 2) (.bound 1))
-        (.conj (entry_m (.bound 5) (.bound 3) H.weaken.weaken.weaken.weaken.weaken.weaken)
-          (.conj (nkpair_m B.weaken.weaken.weaken.weaken.weaken.weaken (.bound 3) (.bound 1) .newest)
-            (kpair_m w.weaken.weaken.weaken.weaken.weaken.weaken .newest (.bound 2)))))))))))
-derive_free_closed curry_wit_m
-
-private theorem curry_wit_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B H v w : Term n) :
-    Formula.satisfies ρ (curry_wit_m B H v w) ↔ Curry_wit_d M (B.eval ρ) (H.eval ρ) (v.eval ρ) (w.eval ρ) := by
-  simp only [curry_wit_m, Curry_wit_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, entry_sat_l M hE, nkpair_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 private theorem curry_image_l (hZF : M.Models ZF) (B C H x : M.Domain)
     (hd : ∀ a c, Entry_d M a c x → ∃ u, Entry_d M a u H)

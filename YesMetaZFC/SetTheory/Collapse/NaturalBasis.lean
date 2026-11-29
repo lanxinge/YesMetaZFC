@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.PairReflection
 import YesMetaZFC.SetTheory.KP.Natural
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 由常零与后继实数回收全部自然数
 
@@ -20,13 +21,12 @@ structure Mc_nat_d (ω z c s : M.Domain) : Prop where
   successor : Fn0_d ω ω s
   successor_entry : ∀ n y, Rd_entry_d n y s ↔ M.mem n ω ∧ M.SuccessorOf y n
 
-def mc_nat_m {n} (ω z c s : Term n) : Formula 1 n := set[n] ⟪
-  ⌜Formula.isOmega⌝ₚ(⌜ω⌝ₛ) ∧ ⌜Formula.isEmpty⌝ₚ(⌜z⌝ₛ) ∧
-  ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜ω⌝ₛ,⌜c⌝ₛ) ∧
-  (∀ i, ∀ y, (⌜rd_entry0_m⌝ₚ(i,y,⌜c⌝ₛ) ↔ i ∈ ⌜ω⌝ₛ ∧ y = ⌜z⌝ₛ)) ∧
-  ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜ω⌝ₛ,⌜s⌝ₛ) ∧
-  (∀ i, ∀ y, (⌜rd_entry0_m⌝ₚ(i,y,⌜s⌝ₛ) ↔ i ∈ ⌜ω⌝ₛ ∧ ⌜KP.succ0_m⌝ₚ(y,i)))⟫
-derive_free_closed mc_nat_m
+set_predicate mc_nat_native_d / mc_nat_m (ω z c s) in M satisfies mc_nat_native_sat_l :=
+  ⟪Formula.satisfies_isOmega_iff(ω) ∧ Formula.satisfies_isEmpty_iff(z) ∧
+    fn0_sat_l(ω, ω, c) ∧
+    (∀ i, ∀ y, (rd_entry0_sat_l(i, y, c) ↔ i ∈ ω ∧ Formula.satisfies_extensionalEq_iff_eq(y, z))) ∧
+    fn0_sat_l(ω, ω, s) ∧
+    (∀ i, ∀ y, (rd_entry0_sat_l(i, y, s) ↔ i ∈ ω ∧ KP.succ0_sat_l(y, i)))⟫
 
 theorem mc_nat_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term n) :
     Formula.satisfies ρ (mc_nat_m ω z c s) ↔ Mc_nat_d (ω.eval ρ) (z.eval ρ) (c.eval ρ) (s.eval ρ) := by

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Projection
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 第二阶段稠密集的地模型提升
 
@@ -12,40 +13,16 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Stage_dense_d (Q D F s : M.Domain) : Prop :=
-  ∀ t, M.mem t Q → Entry_d M t s D → ∃ v, M.mem v Q ∧ Entry_d M v t D ∧ M.mem v F
+set_predicate Stage_dense_d / stage_dense_m (Q D F s) in M :=
+  ⟪∀ t, t ∈ Q ∧ rel_at_sat_l(t, s, D) → (∃ v, v ∈ Q ∧ rel_at_sat_l(v, t, D) ∧ v ∈ F)⟫
 
-def stage_dense_m {n} (Q D F s : Term n) : Formula 1 n :=
-  .forallE (.imp (.conj (.mem .newest Q.weaken) (rel_at_m .newest s.weaken D.weaken))
-    (.existsE (.conj (.mem .newest Q.weaken.weaken)
-      (.conj (rel_at_m .newest (.bound 1) D.weaken.weaken) (.mem .newest F.weaken.weaken)))))
-derive_free_closed stage_dense_m
-
-theorem stage_dense_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q D F s : Term n) :
-    Formula.satisfies ρ (stage_dense_m Q D F s) ↔
-      Stage_dense_d M (Q.eval ρ) (D.eval ρ) (F.eval ρ) (s.eval ρ) := by
-  simp only [stage_dense_m, Stage_dense_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_exists_iff, Formula.satisfies_mem_iff,
-    rel_at_sat_l hE, Definitional.Term.eval_newest, Definitional.Term.eval_weaken, and_imp]
-  rfl
 
 def stage_env_l (A T F s : M.Domain) : Env M 4 :=
   (((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push F).push s
 
-def Step_hits_d (B R z F x : M.Domain) : Prop :=
-  ∃ p s, KPair_d M x p s ∧ Mem_force_d M B R z p s F
+set_predicate Step_hits_d / step_hits_m (B R z F x) in M :=
+  ⟪∃ p s, kpair_sat_l(x, p, s) ∧ mem_force_sat_l(B, R, z, p, s, F)⟫
 
-def step_hits_m {n} (B R z F x : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (kpair_m x.weaken.weaken (.bound 1) .newest)
-    (mem_force_m B.weaken.weaken R.weaken.weaken z.weaken.weaken (.bound 1) .newest F.weaken.weaken)))
-derive_free_closed step_hits_m
-
-theorem step_hits_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z F x : Term n) :
-    Formula.satisfies ρ (step_hits_m B R z F x) ↔
-      Step_hits_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (F.eval ρ) (x.eval ρ) := by
-  simp only [step_hits_m, Step_hits_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, mem_force_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem step_hits_defined_l (hE : Extensional M) (B R z F : M.Domain) :
     Defined_d M (Step_hits_d M B R z F) := by

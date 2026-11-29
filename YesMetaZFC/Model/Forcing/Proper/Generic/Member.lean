@@ -45,7 +45,7 @@ theorem selem_wit_pick_l {d N S B R z p s t} (hS : Ssub_d I c d H T N S) (he : S
       Eq_force_d A (ρ.bound 5) (ρ.bound 4) (ρ.bound 3) (ρ.bound 0) (ρ.bound 2) a) ↔ _
     rw [smem_entry_l I hS.source hT htr a b (ρ.bound 1), smem_entry_l I hS.source hT htr (ρ.bound 0) b (ρ.bound 4)]
     exact and_congr_right fun hab => and_congr Iff.rfl
-      (smem_eq_force_l hZFC hω hχ hωχ hH hS.source hT _ _ _ _ _ a hs (name_entry_l M ht hab).1)
+      (smem_eq_force_l hZFC hω hχ.isLimitOrdinal hωχ hH hS.source hT _ _ _ _ _ a hs (name_entry_l M ht hab).1)
   obtain ⟨a, b, hab, hpb, hea⟩ := hw
   let a' : A.Domain := ⟨a, (trans_entry_l htr (hS.subset t htN) hab).1⟩
   let b' : A.Domain := ⟨b, (trans_entry_l htr (hS.subset t htN) hab).2⟩

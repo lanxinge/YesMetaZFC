@@ -8,21 +8,23 @@ namespace YesMetaZFC.SetTheory
 open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-variable (hZF : M.Models ZF) {n} {φ : BinarySchema (n+1)} {ρ : Env M n} {X R Y : M.Domain}
+variable {n} {φ : BinarySchema (n+1)} {ρ : Env M n} {X R Y : M.Domain}
 variable (ht : ∀ a G, M.mem a X → M.IsSetFunction I G →
   (∀ b, M.mem b X → Rd_entry_d b a R → ∃ d, M.mem d Y ∧ M.PairMember I b d G) →
     ∃ c, M.mem c Y ∧ φ.denote (ρ.push G) a c)
 variable (hu : ∀ a G H c d, M.mem a X → M.IsSetFunction I G → M.IsSetFunction I H →
   (∀ b v, M.mem b X → Rd_entry_d b a R → (M.PairMember I b v G ↔ M.PairMember I b v H)) →
     φ.denote (ρ.push G) a c → φ.denote (ρ.push H) a d → c = d)
-include hZF ht hu
+include ht hu
 
-theorem wfr_adjoin_l {G a c} (hG : Wfr_d I φ ρ X R Y G) (ha : M.mem a X) (hc : M.mem c Y)
+theorem wfr_adjoin_l
+    (insert : ∀ F p : M.Domain, ∃ H, ∀ q, M.mem q H ↔ M.mem q F ∨ q = p)
+    {G a c} (hG : Wfr_d I φ ρ X R Y G) (ha : M.mem a X) (hc : M.mem c Y)
     (hna : ¬ ∃ d, M.PairMember I a d G)
     (ready : ∀ b, M.mem b X → Rd_entry_d b a R → ∃ d, M.mem d Y ∧ M.PairMember I b d G)
     (hop : φ.denote (ρ.push G) a c) : ∃ F, Wfr_d I φ ρ X R Y F ∧ M.PairMember I a c F := by
   obtain ⟨p, hp⟩ := I.total a c
-  obtain ⟨F, hf⟩ := KP.exists_insert (ZF.modelsKP hZF) G p
+  obtain ⟨F, hf⟩ := insert G p
   have pair b d : M.PairMember I b d F ↔ M.PairMember I b d G ∨ (b = a ∧ d = c) := by
     constructor
     · rintro ⟨q, hq, hqF⟩
@@ -58,24 +60,26 @@ theorem wfr_adjoin_l {G a c} (hG : Wfr_d I φ ρ X R Y G) (ha : M.mem a X) (hc :
       transfer h.1 (ready_old hbd) h.2.2.2⟩
   · exact ⟨ha, hc, fun s hs hsb => (ready s hs hsb).imp fun v hv => (pair s v).mpr (Or.inl hv.2), transfer ha ready hop⟩
 
-/-- 有界值域良基递归的实际总图；算子的具体实例由调用者的原公式给出。 -/
-theorem wf_bounded_recursion_l (hw : Wf_rel_d X R) :
+/-- 部分解都在给定的幂集中，可用分离与并收集，插入一个有序对便可继续递归。 -/
+theorem wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
+    (union : ∀ F : M.Domain, ∃ G, ∀ p, M.mem p G ↔ ∃ H, M.mem H F ∧ M.mem p H)
+    (insert : ∀ F p : M.Domain, ∃ H, ∀ q, M.mem q H ↔ M.mem q F ∨ q = p)
+    {P Q : M.Domain} (hP : M.IsCartesianProduct I P X Y) (hQ : M.IsPowerSetOf Q P)
+    (hw : Wf_rel_d X R) :
     ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c := by
   classical
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I X Y
-  obtain ⟨Q, hQ⟩ := ZF.exists_powerSet hZF P
   let η := ((ρ.push X).push R).push Y
   let ψ : UnarySchema (n+3) := {
     body := wfr_m (𝒞 := 𝒞) φ (Definitional.TermVector.boundParameters n 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hp H : ψ.denote η H ↔ Wfr_d I φ ρ X R Y H := by
-    simp only [ψ, η, UnarySchema.denote, wfr_sat_l I hZF.1, Definitional.TermVector.evalEnv_boundParameters_four]; rfl
-  obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF ψ η Q
+    simp only [ψ, η, UnarySchema.denote, wfr_sat_l I ext, Definitional.TermVector.evalEnv_boundParameters_four]; rfl
+  obtain ⟨C, hC'⟩ := sep ψ η Q
   have hC H : M.mem H C ↔ Wfr_d I φ ρ X R Y H := ((hC' H).trans
     (and_congr_right fun _ => hp H)).trans ⟨And.right, fun h => ⟨(hQ H).mpr (fun p hp => by
       obtain ⟨a, c, hac⟩ := h.1.1 p hp
       have hh := h.2 a c ⟨p, hac, hp⟩
       exact (hP p).mpr ⟨a, hh.1, c, hh.2.1, hac⟩), h⟩⟩
-  obtain ⟨G, hg⟩ := KP.exists_union (ZF.modelsKP hZF) C
+  obtain ⟨G, hg⟩ := union C
   have pair a c : M.PairMember I a c G ↔ ∃ H, Wfr_d I φ ρ X R Y H ∧ M.PairMember I a c H := by
     constructor
     · rintro ⟨p, hp, hpg⟩
@@ -88,7 +92,7 @@ theorem wf_bounded_recursion_l (hw : Wf_rel_d X R) :
     intro a c d hc hd
     obtain ⟨H, hH, hc⟩ := (pair a c).mp hc
     obtain ⟨F, hF, hd⟩ := (pair a d).mp hd
-    exact wfr_agree_l I hZF hw hu hH hF a c d hc hd
+    exact wfr_agree_l I ext sep hw hu hH hF a c d hc hd
   have part : Wfr_d I φ ρ X R Y G := by
     refine ⟨fn, fun a c hac => ?_⟩
     obtain ⟨H, hH, hac⟩ := (pair a c).mp hac
@@ -108,18 +112,31 @@ theorem wf_bounded_recursion_l (hw : Wf_rel_d X R) :
     let δ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
     have hp a : θ.denote δ a ↔ ∃ c, M.PairMember I a c G := by
       simp only [θ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
-    have all := wf_rel_ind_l hZF hw θ δ (fun a ha ih => (hp a).mpr (by
+    have all := wf_rel_ind_sep_l sep hw θ δ (fun a ha ih => (hp a).mpr (by
       by_cases hn : ∃ c, M.PairMember I a c G
       · exact hn
       · have ready b (hb : M.mem b X) (hba : Rd_entry_d b a R) : ∃ c, M.mem c Y ∧ M.PairMember I b c G := by
           obtain ⟨c, hc⟩ := (hp b).mp (ih b hb hba)
           exact ⟨c, (part.2 b c hc).2.1, hc⟩
         obtain ⟨c, hcY, hc⟩ := ht a G ha fn ready
-        obtain ⟨F, hF, hac⟩ := wfr_adjoin_l I hZF ht hu part ha hcY hn ready hc
+        obtain ⟨F, hF, hac⟩ := wfr_adjoin_l I ht hu insert part ha hcY hn ready hc
         exact ⟨c, (pair a c).mpr ⟨F, hF, hac⟩⟩))
     exact fun a ha => (hp a).mp (all a ha)
   exact ⟨G, ⟨fn, fun a => ⟨total a, fun ⟨c, hc⟩ => (part.2 a c hc).1⟩,
     fun a ha => (total a ha).imp fun c hc => ⟨(part.2 a c hc).2.1, hc⟩⟩,
     fun a c hc => (part.2 a c hc).2.2.2⟩
+
+theorem wf_bounded_recursion_sep_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {P Q : M.Domain} (hP : M.IsCartesianProduct I P X Y) (hQ : M.IsPowerSetOf Q P)
+    (hw : Wf_rel_d X R) :
+    ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c :=
+  wf_bounded_recursion_ops_l I ht hu kp.1 sep (KP.exists_union kp) (KP.exists_insert kp) hP hQ hw
+
+/-- ZF 中由原集合运算构造有界递归所需的两个承载集合。 -/
+theorem wf_bounded_recursion_l (hZF : M.Models ZF) (hw : Wf_rel_d X R) :
+    ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c := by
+  obtain ⟨P,hP⟩ := ZF.exists_cartesianProduct hZF I X Y
+  obtain ⟨Q,hQ⟩ := ZF.exists_powerSet hZF P
+  exact wf_bounded_recursion_sep_l I ht hu (ZF.modelsKP hZF) (ZF.separates_l hZF) hP hQ hw
 
 end YesMetaZFC.SetTheory

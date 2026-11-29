@@ -11,6 +11,7 @@ import YesMetaZFC.SetTheory.Rank
 import YesMetaZFC.Model.SetTheory.Reflection.RankLargest
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Model.SetTheory.Internal.FiniteRecordRelative
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 类型游戏的完整节点谓词
 
@@ -22,49 +23,21 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tg_graph_d (k f : M.Domain) : Prop := M.IsSetFunction I f ∧ M.IsDomainOf I k f
+set_predicate Tg_graph_d / tg_graph_m (k f) in M using I :=
+  ⟪Formula.satisfies_isFunction_iff(f) ∧ Formula.satisfies_isDomain_iff(k, f)⟫
 
-def tg_graph_m {d} (k f : Term d) : Formula 1 d :=
-  .conj (Formula.isFunction kpair_convention_l f) (Formula.isDomain kpair_convention_l k f)
-derive_free_closed tg_graph_m
 
-theorem tg_graph_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k f : Term d) :
-    Formula.satisfies ρ (tg_graph_m k f) ↔ Tg_graph_d I (k.eval ρ) (f.eval ρ) := by
-  simp only [tg_graph_m, Tg_graph_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_isFunction_iff I hE, Formula.satisfies_isDomain_iff I]
+set_predicate Tg_join_d / tg_join_m (k s t g q) in M using I :=
+  ⟪tg_graph_sat_l(k, q) ∧ (∀ i ∈ k, ∃ x y z v p, Formula.satisfies_orderedPairMem_iff(i, x, s) ∧
+    Formula.satisfies_orderedPairMem_iff(i, y, t) ∧ Formula.satisfies_orderedPairMem_iff(i, z, g) ∧
+    OrderedPairConvention.Interpretation.satisfies_code_iff(v, y, z) ∧
+    OrderedPairConvention.Interpretation.satisfies_code_iff(p, x, v) ∧
+    Formula.satisfies_orderedPairMem_iff(i, p, q))⟫
 
-def Tg_join_d (k s t g q : M.Domain) : Prop := Tg_graph_d I k q ∧ ∀ i, M.mem i k →
-  ∃ x y z v p, M.PairMember I i x s ∧ M.PairMember I i y t ∧ M.PairMember I i z g ∧
-    I.Codes v y z ∧ I.Codes p x v ∧ M.PairMember I i p q
 
-def tg_join_m {d} (k s t g q : Term d) : Formula 1 d := set[d] ⟪⌜tg_graph_m⌝ₚ(⌜k⌝ₛ, ⌜q⌝ₛ) ∧
-  (∀ i ∈ ⌜k⌝ₛ, ∃ x y z v p, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i, x, ⌜s⌝ₛ) ∧
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i, y, ⌜t⌝ₛ) ∧
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i, z, ⌜g⌝ₛ) ∧
-    ⌜kpair_convention_l.code⌝ₚ(v, y, z) ∧ ⌜kpair_convention_l.code⌝ₚ(p, x, v) ∧
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i, p, ⌜q⌝ₛ))⟫
-derive_free_closed tg_join_m
+set_predicate Tg_node_d / tg_node_m (k S s t g) in M using I :=
+  ⟪tg_graph_sat_l(k, s) ∧ tg_graph_sat_l(k, t) ∧ tg_graph_sat_l(k, g) ∧ (∃ q ∈ S, tg_join_sat_l(k, s, t, g, q))⟫
 
-theorem tg_join_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k s t g q : Term d) :
-    Formula.satisfies ρ (tg_join_m k s t g q) ↔ Tg_join_d I (k.eval ρ) (s.eval ρ) (t.eval ρ) (g.eval ρ) (q.eval ρ) := by
-  simp only [tg_join_m, Tg_join_d, Formula.satisfies_conj_iff, tg_graph_sat_l I hE,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I,
-    I.satisfies_code_iff, Definitional.Term.eval_weaken]
-  rfl
-
-def Tg_node_d (k S s t g : M.Domain) : Prop := Tg_graph_d I k s ∧ Tg_graph_d I k t ∧
-  Tg_graph_d I k g ∧ ∃ q, M.mem q S ∧ Tg_join_d I k s t g q
-
-def tg_node_m {d} (k S s t g : Term d) : Formula 1 d := set[d] ⟪
-  ⌜tg_graph_m⌝ₚ(⌜k⌝ₛ, ⌜s⌝ₛ) ∧ ⌜tg_graph_m⌝ₚ(⌜k⌝ₛ, ⌜t⌝ₛ) ∧ ⌜tg_graph_m⌝ₚ(⌜k⌝ₛ, ⌜g⌝ₛ) ∧
-    (∃ q ∈ ⌜S⌝ₛ, ⌜tg_join_m⌝ₚ(⌜k⌝ₛ, ⌜s⌝ₛ, ⌜t⌝ₛ, ⌜g⌝ₛ, q))⟫
-derive_free_closed tg_node_m
-
-theorem tg_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k S s t g : Term d) :
-    Formula.satisfies ρ (tg_node_m k S s t g) ↔ Tg_node_d I (k.eval ρ) (S.eval ρ) (s.eval ρ) (t.eval ρ) (g.eval ρ) := by
-  simp only [tg_node_m, Tg_node_d, Formula.satisfies_conj_iff, tg_graph_sat_l I hE,
-    Formula.satisfies_existsMem_iff, tg_join_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem tg_graph_empty_l {e : M.Domain} (he : ∀ x, ¬ M.mem x e) : Tg_graph_d I e e := by
   have no a b : ¬ M.PairMember I a b e := fun ⟨p, _, hp⟩ => he p hp
@@ -261,13 +234,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tg_join_bound_m {d} (n A B C P Y s a b q : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜n⌝ₛ,⌜A⌝ₛ,⌜s⌝ₛ) ∧ ⌜fn0_m⌝ₚ(⌜n⌝ₛ,⌜B⌝ₛ,⌜a⌝ₛ) ∧
-  ⌜fn0_m⌝ₚ(⌜n⌝ₛ,⌜C⌝ₛ,⌜b⌝ₛ) ∧ ⌜fn0_m⌝ₚ(⌜n⌝ₛ,⌜Y⌝ₛ,⌜q⌝ₛ) ∧
-  (∀ i ∈ ⌜n⌝ₛ, ∃ x ∈ ⌜A⌝ₛ, ∃ y ∈ ⌜B⌝ₛ, ∃ z ∈ ⌜C⌝ₛ, ∃ t ∈ ⌜P⌝ₛ, ∃ p ∈ ⌜Y⌝ₛ,
-    ⌜rd_entry0_m⌝ₚ(i,x,⌜s⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(i,y,⌜a⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(i,z,⌜b⌝ₛ) ∧
-    ⌜kpair0_m⌝ₚ(t,y,z) ∧ ⌜kpair0_m⌝ₚ(p,x,t) ∧ ⌜rd_entry0_m⌝ₚ(i,p,⌜q⌝ₛ))⟫
-derive_free_closed tg_join_bound_m
+set_predicate Tg_join_bound_formula_d / tg_join_bound_m (n A B C P Y s a b q) in M satisfies tg_join_bound_formula_l :=
+  ⟪fn0_sat_l(n, A, s) ∧ fn0_sat_l(n, B, a) ∧ fn0_sat_l(n, C, b) ∧ fn0_sat_l(n, Y, q) ∧
+    (∀ i ∈ n, ∃ x ∈ A, ∃ y ∈ B, ∃ z ∈ C, ∃ t ∈ P, ∃ p ∈ Y, rd_entry0_sat_l(i, x, s) ∧
+    rd_entry0_sat_l(i, y, a) ∧ rd_entry0_sat_l(i, z, b) ∧ kpair0_sat_l(t, y, z) ∧ kpair0_sat_l(p, x, t) ∧
+    rd_entry0_sat_l(i, p, q))⟫
 
 theorem tg_join_bound_delta_l {d} (n A B C P Y s a b q : Term d) : (tg_join_bound_m n A B C P Y s a b q).IsDelta0 := by
   unfold tg_join_bound_m
@@ -458,10 +429,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Tg_node_query_d (I : kpair_convention_l.Interpretation M) (ω e n l U D s t k q : M.Domain) : Prop :=
-  M.mem q D ∧ ∀ c X R r δ T S, Smem_d I c X R → M.TransitiveSet X →
-    Tt_realized_d I ω c X R n r δ U D T → Rd_entry_d e S r →
-      (M.mem q T ↔ ∃ g, M.mem g X ∧ Sg_set_d I e l r g ∧ Tg_node_d I k S s t g)
+variable (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP) in
+set_predicate Tg_node_query_d / tg_node_query_m (ω e n l U D s t k q) in M using hKP.1, I, hKP :=
+  ⟪q ∈ D ∧ (∀ c X R r δ T S, smem_sat_l(c, X, R) → Formula.satisfies_isTransitive_iff(X) →
+    tt_realized_sat_l(ω, c, X, R, n, r, δ, U, D, T) → rd_entry0_sat_l(e, S, r) → (q ∈ T ↔
+    ∃ g ∈ X, sg_set_sat_l(e, l, r, g) ∧ tg_node_sat_l(k, S, s, t, g)))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -520,12 +492,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Tg_root_query_d (I : kpair_convention_l.Interpretation M) (ω e n U D q : M.Domain) : Prop :=
-  M.mem q D ∧ ∀ c X R r δ T S, Smem_d I c X R → M.TransitiveSet X →
-    Tt_realized_d I ω c X R n r δ U D T → Rd_entry_d e S r → (M.mem q T ↔ M.mem e S)
+variable (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP) in
+set_predicate Tg_root_query_d / tg_root_query_m (ω e n U D q) in M using hKP.1, I, hKP :=
+  ⟪q ∈ D ∧ (∀ c X R r δ T S, smem_sat_l(c, X, R) → Formula.satisfies_isTransitive_iff(X) →
+    tt_realized_sat_l(ω, c, X, R, n, r, δ, U, D, T) → rd_entry0_sat_l(e, S, r) → (q ∈ T ↔ e ∈ S))⟫
 
-def tg_root_m {d} (S : Term d) : Formula 1 d := set[d] ⟪∃ e ∈ ⌜S⌝ₛ, ∀ x ∈ e, ⊥⟫
-derive_free_closed tg_root_m
+set_predicate Tg_root_d / tg_root_m (S) in M satisfies tg_root_read_l :=
+  ⟪∃ e ∈ S, ∀ x ∈ e, ⊥⟫
 
 theorem tg_root_delta_l {d} (S : Term d) : (tg_root_m S).IsDelta0 :=
   .existsMem _ (.forallMem _ .falsum)
@@ -564,12 +537,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Tg_bound_d (I : kpair_convention_l.Interpretation M) (δ S α : M.Domain) : Prop :=
-  M.IsOrdinal α ∧ M.mem δ α ∧ ∃ B, V_d I α B ∧ M.mem S B
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Tg_bound_d / tg_bound_raw_m (δ S α) in M using I :=
+  ⟪Formula.satisfies_isOrdinal_iff(α) ∧ δ ∈ α ∧ (∃ B, v_sat_l(α, B) ∧ S ∈ B)⟫
 
-def tg_bound_m {d} (δ S α : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOrdinal⌝ₚ(⌜α⌝ₛ) ∧ ⌜δ⌝ₛ ∈ ⌜α⌝ₛ ∧ (∃ B, ⌜v_m FlatPairing.convention⌝ₚ(⌜α⌝ₛ, B) ∧ ⌜S⌝ₛ ∈ B)⟫
-derive_free_closed tg_bound_m
+variable (K : FlatPairing.convention.Interpretation M) in
+set_predicate Tg_bound_check_d / tg_bound_m (δ S α) in M using K :=
+  ⟪Formula.satisfies_isOrdinal_iff(α) ∧ δ ∈ α ∧ ∃ B, v_sat_l(α, B) ∧ S ∈ B⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -673,8 +647,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Tg_height_d (α η : M.Domain) : Prop :=
-  ∃ β γ, M.SuccessorOf β α ∧ M.SuccessorOf γ β ∧ M.SuccessorOf η γ
+set_predicate Tg_height_d / tg_height_raw_m (α η) in M :=
+  ⟪∃ β γ, Formula.satisfies_isSuccessor_iff(β, α) ∧ Formula.satisfies_isSuccessor_iff(γ, β) ∧
+    Formula.satisfies_isSuccessor_iff(η, γ)⟫
 
 /-- α<ν 且 ν+1<α+3 时，ν 必为 α+1。 -/
 theorem Tg_height_d.gap_l (hE : Extensional M) (hirr : ∀ x, ¬ M.mem x x) {α η ν ρ : M.Domain}
@@ -693,10 +668,9 @@ theorem Tg_height_d.gap_l (hE : Extensional M) (hirr : ∀ x, ¬ M.mem x x) {α 
     · exact (hirr ν ((hE.eq_of_same_members ν α eq).symm ▸ hαν)).elim
   · exact (hE.eq_of_same_members ν β eq).symm ▸ hb
 
-def tg_height_m {d} (α : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOrdinal⌝ₚ(⌜α⌝ₛ) ∧ (∃ β γ, ⌜Formula.isSuccessor⌝ₚ(β, ⌜α⌝ₛ) ∧
-    ⌜Formula.isSuccessor⌝ₚ(γ, β) ∧ ⌜sv_max_m⌝ₚ(γ))⟫
-derive_free_closed tg_height_m
+set_predicate Tg_height_check_d / tg_height_m (α) in M :=
+  ⟪Formula.satisfies_isOrdinal_iff(α) ∧ ∃ β γ, Formula.satisfies_isSuccessor_iff(β, α) ∧
+    Formula.satisfies_isSuccessor_iff(γ, β) ∧ sv_max_sat_l(γ)⟫
 
 def Tg_height_query_d (I : kpair_convention_l.Interpretation M) (ω l n U D q : M.Domain) : Prop :=
   M.mem q D ∧ ∀ η X c R r δ T α, V_d I η X → Smem_d I c X R →
@@ -754,45 +728,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def tg_node_query_m {d} (ω e n l U D s t k q : Term d) : Formula 1 d := set[d] ⟪⌜q⌝ₛ ∈ ⌜D⌝ₛ ∧
-  (∀ c X R r δ T S, ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) → ⌜Formula.isTransitive⌝ₚ(X) →
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, X, R, ⌜n⌝ₛ, r, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, T) → ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ, S, r) →
-    (⌜q⌝ₛ ∈ T ↔ ∃ g ∈ X, ⌜sg_set_m (𝒞 := kpair_convention_l)⌝ₚ(⌜e⌝ₛ, ⌜l⌝ₛ, r, g) ∧
-      ⌜tg_node_m⌝ₚ(⌜k⌝ₛ, S, ⌜s⌝ₛ, ⌜t⌝ₛ, g)))⟫
-derive_free_closed tg_node_query_m
 
-theorem tg_node_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e n l U D s t k q : Term d) :
-    Formula.satisfies ρ (tg_node_query_m ω e n l U D s t k q) ↔ Tg_node_query_d I
-      (ω.eval ρ) (e.eval ρ) (n.eval ρ) (l.eval ρ) (U.eval ρ) (D.eval ρ) (s.eval ρ) (t.eval ρ) (k.eval ρ) (q.eval ρ) := by
-  simp only [tg_node_query_m, Tg_node_query_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_existsMem_iff, smem_sat_l I, Formula.satisfies_isTransitive_iff,
-    tt_realized_sat_l I hKP, rd_entry0_sat_l hKP.1, sg_set_sat_l I hKP.1, tg_node_sat_l I hKP.1,
-    Definitional.Term.eval_weaken]
-  rfl
 
-def tg_root_query_m {d} (ω e n U D q : Term d) : Formula 1 d := set[d] ⟪⌜q⌝ₛ ∈ ⌜D⌝ₛ ∧
-  (∀ c X R r δ T S, ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) → ⌜Formula.isTransitive⌝ₚ(X) →
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, X, R, ⌜n⌝ₛ, r, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, T) → ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ, S, r) →
-    (⌜q⌝ₛ ∈ T ↔ ⌜e⌝ₛ ∈ S))⟫
-derive_free_closed tg_root_query_m
+variable (hKP : M.Models KP) in
+set_predicate Tg_max_query0_formula_d / tg_max_query0_m (ω l n U D q) bound in M using I, hKP.1, hKP satisfies tg_max_query0_formula_l :=
+  ⟪q ∈ D ∧ (∀ ν X c R r δ T α, v_sat_l(ν, X) → smem_sat_l(c, X, R) →
+    tt_realized_sat_l(ω, c, X, R, n, r, δ, U, D, T) → rd_entry0_sat_l(l, α, r) → (q ∈ T ↔
+    Formula.satisfies_isSuccessor_iff(ν, α)))⟫
 
-theorem tg_root_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e n U D q : Term d) :
-    Formula.satisfies ρ (tg_root_query_m ω e n U D q) ↔
-      Tg_root_query_d I (ω.eval ρ) (e.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (q.eval ρ) := by
-  simp only [tg_root_query_m, Tg_root_query_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
-    smem_sat_l I, Formula.satisfies_isTransitive_iff, tt_realized_sat_l I hKP, rd_entry0_sat_l hKP.1,
-    Definitional.Term.eval_weaken]
-  rfl
-
-def tg_max_query0_m : Formula 1 6 :=
-  let ω := Term.bound 0; let l := Term.bound 1; let n := Term.bound 2
-  let U := Term.bound 3; let D := Term.bound 4; let q := Term.bound 5
-  set[6] ⟪⌜q⌝ₛ ∈ ⌜D⌝ₛ ∧
-  (∀ ν X c R r δ T α, ⌜v_m kpair_convention_l⌝ₚ(ν, X) → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) →
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, X, R, ⌜n⌝ₛ, r, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, T) → ⌜rd_entry0_m⌝ₚ(⌜l⌝ₛ, α, r) →
-    (⌜q⌝ₛ ∈ T ↔ ⌜Formula.isSuccessor⌝ₚ(ν, α)))⟫
 theorem tg_max_query0_closed_l : tg_max_query0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_max_query0_m,Definitional.Formula.FreeClosed]
 
@@ -810,40 +753,17 @@ def tg_max_query_m {d} (ω l n U D q : Term d) : Formula 1 d :=
 theorem tg_max_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω l n U D q : Term d) :
     Formula.satisfies ρ (tg_max_query_m ω l n U D q) ↔
       Tg_max_query_d I (ω.eval ρ) (l.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (q.eval ρ) := by
-  simp only [tg_max_query_m,Formula.satisfies_bind,tg_max_query0_m, Tg_max_query_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff, v_sat_l I hKP.1,
-    smem_sat_l I, tt_realized_sat_l I hKP, rd_entry0_sat_l hKP.1, Formula.satisfies_isSuccessor_iff,
-    Definitional.Term.eval_weaken]
-  rfl
+  rw [tg_max_query_m, Formula.satisfies_bind]
+  exact tg_max_query0_formula_l I hKP _
 
-def tg_bound_raw_m {d} (δ S α : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOrdinal⌝ₚ(⌜α⌝ₛ) ∧ ⌜δ⌝ₛ ∈ ⌜α⌝ₛ ∧ (∃ B, ⌜v_m kpair_convention_l⌝ₚ(⌜α⌝ₛ, B) ∧ ⌜S⌝ₛ ∈ B)⟫
-derive_free_closed tg_bound_raw_m
 
-def tg_height_raw_m {d} (α η : Term d) : Formula 1 d := set[d] ⟪∃ β γ,
-  ⌜Formula.isSuccessor⌝ₚ(β, ⌜α⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(γ, β) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜η⌝ₛ, γ)⟫
-derive_free_closed tg_height_raw_m
 
-theorem tg_bound_raw_sat_l (hE : Extensional M) {d} (ρ : Env M d) (δ S α : Term d) :
-    Formula.satisfies ρ (tg_bound_raw_m δ S α) ↔ Tg_bound_d I (δ.eval ρ) (S.eval ρ) (α.eval ρ) := by
-  simp only [tg_bound_raw_m, Tg_bound_d, Formula.satisfies_conj_iff, Formula.satisfies_isOrdinal_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, v_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+variable (hKP : M.Models KP) in
+set_predicate Tg_bound_query0_formula_d / tg_bound_query0_m (ω e l n U D q) bound in M using I, hKP.1, hKP satisfies tg_bound_query0_formula_l :=
+  ⟪q ∈ D ∧ (∀ η X c R r δ T S α, v_sat_l(η, X) → smem_sat_l(c, X, R) →
+    tt_realized_sat_l(ω, c, X, R, n, r, δ, U, D, T) → rd_entry0_sat_l(e, S, r) → rd_entry0_sat_l(l, α, r) →
+    (q ∈ T ↔ tg_bound_raw_sat_l(δ, S, α)))⟫
 
-theorem tg_height_raw_sat_l {d} (ρ : Env M d) (α η : Term d) :
-    Formula.satisfies ρ (tg_height_raw_m α η) ↔ Tg_height_d (α.eval ρ) (η.eval ρ) := by
-  simp only [tg_height_raw_m, Tg_height_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isSuccessor_iff, Definitional.Term.eval_weaken]
-  rfl
-
-def tg_bound_query0_m : Formula 1 7 :=
-  let ω := Term.bound 0; let e := Term.bound 1; let l := Term.bound 2; let n := Term.bound 3
-  let U := Term.bound 4; let D := Term.bound 5; let q := Term.bound 6
-  set[7] ⟪⌜q⌝ₛ ∈ ⌜D⌝ₛ ∧
-  (∀ η X c R r δ T S α, ⌜v_m kpair_convention_l⌝ₚ(η, X) → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) →
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, X, R, ⌜n⌝ₛ, r, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, T) →
-    ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ, S, r) → ⌜rd_entry0_m⌝ₚ(⌜l⌝ₛ, α, r) →
-    (⌜q⌝ₛ ∈ T ↔ ⌜tg_bound_raw_m⌝ₚ(δ, S, α)))⟫
 theorem tg_bound_query0_closed_l : tg_bound_query0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_bound_query0_m,Definitional.Formula.FreeClosed]
 
@@ -862,19 +782,17 @@ def tg_bound_query_m {d} (ω e l n U D q : Term d) : Formula 1 d :=
 theorem tg_bound_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e l n U D q : Term d) :
     Formula.satisfies ρ (tg_bound_query_m ω e l n U D q) ↔ Tg_bound_query_d I
       (ω.eval ρ) (e.eval ρ) (l.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (q.eval ρ) := by
-  simp only [tg_bound_query_m,Formula.satisfies_bind,tg_bound_query0_m, Tg_bound_query_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff, v_sat_l I hKP.1,
-    smem_sat_l I, tt_realized_sat_l I hKP, rd_entry0_sat_l hKP.1, tg_bound_raw_sat_l I hKP.1,
-    Definitional.Term.eval_weaken]
-  rfl
+  rw [tg_bound_query_m, Formula.satisfies_bind]
+  exact tg_bound_query0_formula_l I hKP _
 
-def tg_height_query0_m : Formula 1 6 :=
-  let ω := Term.bound 0; let l := Term.bound 1; let n := Term.bound 2
-  let U := Term.bound 3; let D := Term.bound 4; let q := Term.bound 5
-  set[6] ⟪⌜q⌝ₛ ∈ ⌜D⌝ₛ ∧
-  (∀ η X c R r δ T α, ⌜v_m kpair_convention_l⌝ₚ(η, X) → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) →
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, X, R, ⌜n⌝ₛ, r, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, T) → ⌜rd_entry0_m⌝ₚ(⌜l⌝ₛ, α, r) →
-    (⌜q⌝ₛ ∈ T ↔ ⌜tg_height_raw_m⌝ₚ(α, η)))⟫
+
+
+variable (hKP : M.Models KP) in
+set_predicate Tg_height_query0_formula_d / tg_height_query0_m (ω l n U D q) bound in M using I, hKP.1, hKP satisfies tg_height_query0_formula_l :=
+  ⟪q ∈ D ∧ (∀ η X c R r δ T α, v_sat_l(η, X) → smem_sat_l(c, X, R) →
+    tt_realized_sat_l(ω, c, X, R, n, r, δ, U, D, T) → rd_entry0_sat_l(l, α, r) → (q ∈ T ↔
+    tg_height_raw_sat_l(α, η)))⟫
+
 theorem tg_height_query0_closed_l : tg_height_query0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_height_query0_m,Definitional.Formula.FreeClosed]
 
@@ -892,11 +810,10 @@ def tg_height_query_m {d} (ω l n U D q : Term d) : Formula 1 d :=
 theorem tg_height_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω l n U D q : Term d) :
     Formula.satisfies ρ (tg_height_query_m ω l n U D q) ↔ Tg_height_query_d I
       (ω.eval ρ) (l.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (q.eval ρ) := by
-  simp only [tg_height_query_m,Formula.satisfies_bind,tg_height_query0_m, Tg_height_query_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff, v_sat_l I hKP.1,
-    smem_sat_l I, tt_realized_sat_l I hKP, rd_entry0_sat_l hKP.1, tg_height_raw_sat_l,
-    Definitional.Term.eval_weaken]
-  rfl
+  rw [tg_height_query_m, Formula.satisfies_bind]
+  exact tg_height_query0_formula_l I hKP _
+
+
 
 end YesMetaZFC.SetTheory.Internal
 

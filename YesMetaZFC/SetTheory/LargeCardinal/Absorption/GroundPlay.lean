@@ -19,25 +19,16 @@ open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ag_match_d (I : kpair_convention_l.Interpretation M) (ω T H x e s : M.Domain) : Prop :=
-  ∀ k n a y q, M.mem k ω → M.IsOrdinalAddition I n k k → Entry_d M n a s → KPair_d M a y q →
-    M.mem q H ∧ Entry_d M k y x ∧ ∀ r, Entry_d M k r e → M.mem r H → Entry_d M q r T
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-def ag_match_m {d} (ω T H x e s : Term d) : Formula 1 d := set[d] ⟪
-  ∀ k n a y q, k ∈ ⌜ω⌝ₛ → ⌜(Formula.isOrdinalAddition kpair_convention_l)⌝ₚ(n,k,k) →
-    ⌜entry_m⌝ₚ(n,a,⌜s⌝ₛ) → ⌜kpair_m⌝ₚ(a,y,q) →
-    q ∈ ⌜H⌝ₛ ∧ ⌜entry_m⌝ₚ(k,y,⌜x⌝ₛ) ∧
-      (∀ r, ⌜entry_m⌝ₚ(k,r,⌜e⌝ₛ) → r ∈ ⌜H⌝ₛ → ⌜entry_m⌝ₚ(q,r,⌜T⌝ₛ))⟫
-derive_free_closed ag_match_m
+set_predicate Ag_match_d / ag_match_m (ω T H x e s) in M using I :=
+  ⟪∀ k n a y q, k ∈ ω → Formula.satisfies_isOrdinalAddition_iff(n, k, k) →
+    entry_sat_l(n, a, s) → er_pair(a, y, q) →
+    q ∈ H ∧ entry_sat_l(k, y, x) ∧
+    (∀ r, entry_sat_l(k, r, e) → r ∈ H → entry_sat_l(q, r, T))⟫
 
-theorem ag_match_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω T H x e s : Term d) :
-    Formula.satisfies ρ (ag_match_m ω T H x e s) ↔
-      Ag_match_d I (ω.eval ρ) (T.eval ρ) (H.eval ρ) (x.eval ρ) (e.eval ρ) (s.eval ρ) := by
-  simp only [ag_match_m,Ag_match_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_isOrdinalAddition_iff I hE,entry_sat_l M hE,
-    kpair_sat_l M hE,Formula.satisfies_conj_iff,Definitional.Term.eval_weaken]
-  rfl
+end
 
 theorem Ag_match_d.restrict_l {I : kpair_convention_l.Interpretation M} {ω T H x e s t : M.Domain}
     (h : Ag_match_d I ω T H x e s) (sub : M.MemberSubset t s) : Ag_match_d I ω T H x e t :=

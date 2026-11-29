@@ -1,22 +1,22 @@
-# 内部关系源
+# 传递关系源模型（`Model/SetTheory/Source`）
 
-本目录按依赖次序组织相关定义、构造与证明。公开声明保留原命名空间，调用时直接导入下列模块。
+[返回模型论总览](../../README.md) · [返回内部模型总览](../Internal/README.md)
 
-| 模块 | 数学内容 |
+本目录在 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 下形式化具有良好闭包性质的**内部传递源模型（Source Models）**（如正则 $H(\chi)$、极限秩层 $V_\delta$ 及其可数传递初等坍塌壳），提供源内部的全公式分离、小定义域收集与统一化、有限序列空间保持、相对秩层装配及树枝绝对性。
+
+---
+
+## 模块职责与阅读顺序
+
+| 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [Basic](Basic.lean) | 原 Project AST 的原子消去 |
-| [BinaryRelation](BinaryRelation.lean) | 任意内部二元程序的原关系真值图 |
-| [Cantor](Cantor.lean) | 源内 Cantor–Bernstein 构造 |
-| [ClosureSyntax](ClosureSyntax.lean) | 原关系中的指定有限序列空间；小定义域收集的原关系保持与实际初值；原关系小集合收集的完整历史编码；有限序列空间在后继模型中的实际保持 |
-| [CollectionBasis](CollectionBasis.lean) | 源内单射图的限制证书；源内函数与其图的编号；原关系中的小集合与编号；原关系中的小定义域统一化 |
-| [Elementary](Elementary.lean) | 完整内部初等性的原公式调用 |
-| [Field](Field.lean) | 实际初等源中的子集代数与限制超滤 |
-| [FinitePartial](FinitePartial.lean) | 源模型包含全部背景内部有限函数；有限定义域上的部分图属于源 |
-| [InaccessibleSyntax](InaccessibleSyntax.lean) | 任意集合载体上的原公式相对化；内部不可达判断的背景原公式 |
-| [OmegaClosed](OmegaClosed.lean) | 源内传递包络；外部下降链的源内反射；枝反射的可定义良基关系；枝反射与统一标签关系的良基性 |
-| [Presentation](Presentation.lean) | 塌缩存在句子的源模型闭包与初等保持；源内小关系的传递像及求值图 |
-| [RankClosure](RankClosure.lean) | 严格相对秩段的集合代数与层级闭包 |
-| [RankSizeInitial](RankSizeInitial.lean) | 相对秩层的实际初始实例与初等传输；模型内的不可数共尾性及其初等保持；秩模型的相对幂集闭包；所属模型中的原始不可达性 |
-| [Relation](Relation.lean) | 源内函数值族的逐点求值；向源内枚举加入指定参数；有界分离族的源内函数图；源内部的实际坐标重排图 |
-| [Theory](Theory.lean) | 源内基本运算与有界关系选择；原关系中的全内部分离与集合代数 |
-| [Transport](Transport.lean) | 不同源之间的代表函数与真值集合搬运 |
+| [Basic.lean](Basic.lean) & [Elementary.lean](Elementary.lean) | 宿主对象语言（Project AST）定义原子的消去展开，以及利用源模型的完整内部初等性保持宿主公式并回拉存在见证（`selem_source_l`、`selem_witness_l`）。 |
+| [Theory.lean](Theory.lean) & [BinaryRelation.lean](BinaryRelation.lean) | 源模型内部的基本集合代数运算、有界关系选择、全体内部公式码的分离模式，以及任意内部二元程序在源模型上的关系真值图。 |
+| [CollectionBasis.lean](CollectionBasis.lean) & [ClosureSyntax.lean](ClosureSyntax.lean) | 源模型内部的小集合编号、函数图编号、**小定义域收集（Collection）与小定义域统一化（Uniformization）**，以及有限序列空间在源模型与后继超幂模型中的保持。 |
+| [FinitePartial.lean](FinitePartial.lean) & [Relation.lean](Relation.lean) | 证明源模型包含背景中所有取值于源的内部有限函数与有限部分图；提供源内函数族的逐点求值、有界分离族函数图与坐标重排图。 |
+| [Cantor.lean](Cantor.lean) | 源模型内部的 Cantor–Bernstein 双射构造（无需跳出源模型）。 |
+| [Presentation.lean](Presentation.lean) | **`sc_presentation_l`** 与 **`sc_h_collapse_l`**：源模型内部小外延良基关系的 Mostowski 传递坍塌闭包、求值图还原及跨源传递子模型编码识别。 |
+| [RankClosure.lean](RankClosure.lean) & [RankSizeInitial.lean](RankSizeInitial.lean) | 严格相对秩段的集合代数与相对累积层级 `sc_hierarchy_iff_l`；源内部的不可数共尾性、相对幂集闭包与原始强不可达基数的内部刻画（`Sc_inaccessible_d`）。 |
+| [InaccessibleSyntax.lean](InaccessibleSyntax.lean) | 任意集合载体上的公式相对化与内部强不可达性の一阶公式表达。 |
+| [OmegaClosed.lean](OmegaClosed.lean) | 源内部传递包络、外部下降链向源内的反射，以及具有枝反射（branch reflection）性质的源模型上可定义良基关系的良基性保持。 |
+| [Field.lean](Field.lean) & [Transport.lean](Transport.lean) | 初等源内部的子集布尔代数、限制超滤，以及不同源模型之间函数代表与真值集合的搬运。 |

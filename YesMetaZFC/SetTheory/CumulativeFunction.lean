@@ -34,10 +34,11 @@ theorem v_ordinal_height_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpretati
   exact ordinal_down_l (ZF.modelsKP hZF) hγ (v_ordinal_l J hV)
     (fun x hx => (sat η).mp (ih η hη) W hW x (hγ.mem hx) (sub x hx)) hη
 
-theorem v_small_function_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I ν δ)
-    (hμ : M.mem μ ν) (hD : M.CardinalLessOrEqual I D μ) (hDZ : M.mem D Z)
+/-- 小函数的值域有实际秩界；定义域无须已经属于 Vδ。 -/
+theorem v_small_range_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I ν δ)
+    (hμ : M.mem μ ν) (hD : M.CardinalLessOrEqual I D μ)
     (hZ : V_d I δ Z) (hf : M.IsSetFunctionFromTo I F D Z) :
-    ∃ C, M.mem C Z ∧ M.IsSetFunctionFromTo I F D C ∧ M.mem F Z := by
+    ∃ β C, M.mem β δ ∧ V_d I β C ∧ M.IsSetFunctionFromTo I F D C := by
   obtain ⟨Q, hQ⟩ := hcf.hasCofinalSequence
   have hδ := hQ.isLimitOrdinal
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => Z), fun _ => F⟩
@@ -68,7 +69,6 @@ theorem v_small_function_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I �
     (fun α hα => ((hS α).mp hα).elim fun _ hi => hg.output_mem_of_pairMember hi) hμ size).exists_bound
   obtain ⟨β, hβ, hγβ⟩ := hδ.2.2 γ hγ
   obtain ⟨C, hc⟩ := v_exists_l I hZF (hδ.1.mem hβ)
-  have hC := v_mem_l I hZF hc hZ hβ
   have values i x (hix : Rd_entry_d i x F) : M.mem x C := by
     obtain ⟨α, _, hiα⟩ := hg.2.2 i (hf.input_mem_of_pairMember hix)
     obtain ⟨y, _, hiy, hy⟩ := (sat i α).mp ((spec i α).mp hiα).2
@@ -77,6 +77,17 @@ theorem v_small_function_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I �
       (fun eq => eq.symm ▸ hγβ) (fun hαγ => (hδ.1.mem hβ).transitive γ hγβ α hαγ))
   have fc : M.IsSetFunctionFromTo I F D C := ⟨hf.1, hf.2.1,
     fun i hi => (hf.2.2 i hi).imp fun x hx => ⟨values i x hx.2, hx.2⟩⟩
+  exact ⟨β,C,hβ,hc,fc⟩
+
+/-- 值域有界后，定义域入秩段恰好足以将整张函数图收回同一秩段。 -/
+theorem v_small_function_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I ν δ)
+    (hμ : M.mem μ ν) (hD : M.CardinalLessOrEqual I D μ) (hDZ : M.mem D Z)
+    (hZ : V_d I δ Z) (hf : M.IsSetFunctionFromTo I F D Z) :
+    ∃ C, M.mem C Z ∧ M.IsSetFunctionFromTo I F D C ∧ M.mem F Z := by
+  obtain ⟨β,C,hβ,hc,fc⟩ := v_small_range_l hZF hcf hμ hD hZ hf
+  have hC := v_mem_l I hZF hc hZ hβ
+  obtain ⟨Q,hQ⟩ := hcf.hasCofinalSequence
+  have hδ := hQ.isLimitOrdinal
   obtain ⟨Y, hY, hDY, hCY⟩ := v_joint_bound_l I hZ hDZ hC
   exact ⟨C, hC, fc, v_relation_mem_l I hZ hδ hY fun p hp =>
     (fn0_of_function_l (modelsKP hZF) fc).1 p hp |>.elim fun i hi => hi.2.elim fun x hx =>

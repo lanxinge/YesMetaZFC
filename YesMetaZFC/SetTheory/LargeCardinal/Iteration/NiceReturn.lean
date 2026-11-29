@@ -690,23 +690,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Jr_value_d (H G' T G U o F i δ : M.Domain) : Prop := ∃ X A π z Z α g F' P s,
-  Ic_at_d H i X A π z Z α ∧ It_map_d G' o i g ∧ Rd_entry_d F F' g ∧
-    Ja_lift_d I T G U i π P ∧ KPair_d M s i P ∧ Rd_entry_d s δ F'
-
-def jr_value_m {d} (H G' T G U o F i δ : Term d) : Formula 1 d := set[d] ⟪
-  ∃ X A π z Z α g F' P s, ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, ⌜i⌝ₛ, X, A, π, z, Z, α) ∧
-    ⌜it_map_m⌝ₚ(⌜G'⌝ₛ, ⌜o⌝ₛ, ⌜i⌝ₛ, g) ∧ ⌜rd_entry0_m⌝ₚ(⌜F⌝ₛ, F', g) ∧
-    ⌜ja_lift_m⌝ₚ(⌜T⌝ₛ, ⌜G⌝ₛ, ⌜U⌝ₛ, ⌜i⌝ₛ, π, P) ∧
-    ⌜kpair0_m⌝ₚ(s, ⌜i⌝ₛ, P) ∧ ⌜rd_entry0_m⌝ₚ(s, ⌜δ⌝ₛ, F')⟫
-derive_free_closed jr_value_m
-
-theorem jr_value_sat_l (hE : Extensional M) {d} (ρ : Env M d) (H G' T G U o F i δ : Term d) :
-    Formula.satisfies ρ (jr_value_m H G' T G U o F i δ) ↔
-      Jr_value_d I (H.eval ρ) (G'.eval ρ) (T.eval ρ) (G.eval ρ) (U.eval ρ) (o.eval ρ) (F.eval ρ) (i.eval ρ) (δ.eval ρ) := by
-  simp only [jr_value_m, Jr_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    ic_at_sat_l hE, it_map_sat_l hE, rd_entry0_sat_l hE, ja_lift_sat_l I hE,
-    kpair0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Jr_value_d / jr_value_m (H G' T G U o F i δ) in M using I :=
+  ⟪∃ X A π z Z α g F' P s, Ic_at_d(H, i, X, A, π, z, Z, α) ∧
+    It_map_d(G', o, i, g) ∧ esp_entry(F, F', g) ∧
+    ja_lift_sat_l(T, G, U, i, π, P) ∧
+    eb_pair(s, i, P) ∧ esp_entry(s, δ, F')⟫
 
 variable (hZF : M.Models ZF)
 local notation "J" => kp_pair_l (ZF.modelsKP hZF)
@@ -864,22 +852,15 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-private def Jr_cut_d (ω H D i a : M.Domain) : Prop := ∃ X A π z Z α δ V S,
-  Ic_at_d H i X A π z Z α ∧ Rd_entry_d i δ D ∧ Smem_d I a V S ∧
-    M.mem V Z ∧ Vr_d Z δ V ∧ M.mem ω V ∧ M.MemberSubset A V
+section
+variable (hKP : M.Models KP)
 
-private def jr_cut_m {d} (ω H D i a : Term d) : Formula 1 d := set[d] ⟪
-  ∃ X A π z Z α δ V S, ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, ⌜i⌝ₛ, X, A, π, z, Z, α) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, δ, ⌜D⌝ₛ) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜a⌝ₛ, V, S) ∧
-    V ∈ Z ∧ ⌜pn_rank_m⌝ₚ(Z, δ, V) ∧ ⌜ω⌝ₛ ∈ V ∧ A ⊆ V⟫
-derive_free_closed jr_cut_m
+private set_predicate Jr_cut_d / jr_cut_m (ω H D i a) in M using hKP, hKP.1, I :=
+  ⟪∃ X A π z Z α δ V S, Ic_at_d(H, i, X, A, π, z, Z, α) ∧
+    esp_entry(i, δ, D) ∧ Smem_d(a, V, S) ∧
+    V ∈ Z ∧ pn_rank_sat_l(Z, δ, V) ∧ ω ∈ V ∧ A ⊆ V⟫
 
-private theorem jr_cut_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω H D i a : Term d) :
-    Formula.satisfies ρ (jr_cut_m ω H D i a) ↔
-      Jr_cut_d I (ω.eval ρ) (H.eval ρ) (D.eval ρ) (i.eval ρ) (a.eval ρ) := by
-  simp only [jr_cut_m, Jr_cut_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    ic_at_sat_l hKP.1, rd_entry0_sat_l hKP.1, smem_sat_l I, Formula.satisfies_mem_iff,
-    pn_rank_sat_l hKP, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
+end
 
 variable (hZF : M.Models ZF)
 local notation "J" => kp_pair_l (ZF.modelsKP hZF)

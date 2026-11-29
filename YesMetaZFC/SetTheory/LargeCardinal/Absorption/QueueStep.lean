@@ -22,35 +22,21 @@ structure Ab_birth_d (Ω X R P T t E e F : M.Domain) : Prop where
   enumeration : Td_enum_d Ω X R E e
   history : Td_depth_d I Ω X R E t F
 
-def ab_birth_m {n} (Ω X R P T t E e F : Term n) : Formula 1 n := set[n] ⟪
-  ⌜df_family_m⌝ₚ(⌜X⌝ₛ,⌜P⌝ₛ,⌜T⌝ₛ,⌜E⌝ₛ) ∧ ⌜td_enum_m⌝ₚ(⌜Ω⌝ₛ,⌜X⌝ₛ,⌜R⌝ₛ,⌜E⌝ₛ,⌜e⌝ₛ) ∧
-  ⌜td_depth_m⌝ₚ(⌜Ω⌝ₛ,⌜X⌝ₛ,⌜R⌝ₛ,⌜E⌝ₛ,⌜t⌝ₛ,⌜F⌝ₛ)⟫
-derive_free_closed ab_birth_m
+set_predicate Ab_birth_native_d / ab_birth_m (Ω X R P T t E e F) in M using I satisfies ab_birth_read_l :=
+  ⟪df_family_sat_l(X, P, T, E) ∧ td_enum_sat_l(Ω, X, R, E, e) ∧
+    td_depth_sat_l(Ω, X, R, E, t, F)⟫
 
 theorem ab_birth_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω X R P T t E e F : Term n) :
     Formula.satisfies ρ (ab_birth_m Ω X R P T t E e F) ↔
       Ab_birth_d I (Ω.eval ρ) (X.eval ρ) (R.eval ρ) (P.eval ρ) (T.eval ρ) (t.eval ρ) (E.eval ρ) (e.eval ρ) (F.eval ρ) := by
-  simp only [ab_birth_m,Formula.satisfies_conj_iff,df_family_sat_l hE,td_enum_sat_l hE,td_depth_sat_l I hE]
+  rw [ab_birth_read_l I hE]
   exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.family,h.enumeration,h.history⟩⟩
 
 /-- 游标 k 读取出生编号 (i,l)；当前出生行尚未进入旧表时直接读取其完整枚举。 -/
-def Ab_pick_d (Ω t F e k D : M.Domain) : Prop :=
-  ∀ i l p, M.mem i Ω → M.mem l Ω → Oc_pair_d I i l k → KPair_d M p i l →
-    (M.mem i t ∧ Rd_entry_d p D F) ∨ (i = t ∧ Rd_entry_d l D e)
-
-def ab_pick_m {n} (Ω t F e k D : Term n) : Formula 1 n := set[n] ⟪∀ i l p,
-  i ∈ ⌜Ω⌝ₛ → l ∈ ⌜Ω⌝ₛ → ⌜oc_pair_m (𝒞 := kpair_convention_l)⌝ₚ(i,l,⌜k⌝ₛ) → ⌜kpair0_m⌝ₚ(p,i,l) →
-    ((i ∈ ⌜t⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(p,⌜D⌝ₛ,⌜F⌝ₛ)) ∨ (i = ⌜t⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(l,⌜D⌝ₛ,⌜e⌝ₛ)))⟫
-derive_free_closed ab_pick_m
-
-theorem ab_pick_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω t F e k D : Term n) :
-    Formula.satisfies ρ (ab_pick_m Ω t F e k D) ↔
-      Ab_pick_d I (Ω.eval ρ) (t.eval ρ) (F.eval ρ) (e.eval ρ) (k.eval ρ) (D.eval ρ) := by
-  simp only [ab_pick_m,Ab_pick_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE,oc_pair_sat_l I hE,kpair0_sat_l hE,rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ab_pick_d / ab_pick_m (Ω t F e k D) in M using I :=
+  ⟪∀ i l p,
+    i ∈ Ω → l ∈ Ω → scc_ord_pair(i, l, k) → eb_pair(p, i, l) →
+    ((i ∈ t ∧ esp_entry(p, D, F)) ∨ (esp_eq(i, t) ∧ esp_entry(l, D, e)))⟫
 
 variable (hZF : M.Models ZF)
 local notation "J" => kp_pair_l (ZF.modelsKP hZF)
@@ -433,11 +419,10 @@ structure Ab_queue_d (Ω cY Y : M.Domain) (v : Fin 14 → M.Domain) (t E e B k D
   task : Ab_task_d I Ω v D m d
   done : v 7 = m → M.mem k t ∧ M.mem d (v 11)
 
-def ab_queue_m {n} (Ω cY Y : Term n) (v : Fin 14 → Term n) (t E e B k D m d : Term n) : Formula 1 n :=
-  .conj (ab_frame_m Ω cY Y v) (.conj (ab_birth_m Ω (v 1) (v 2) (v 5) (v 6) t E e B)
-    (.conj (Formula.isSuccessor (v 7) t) (.conj (.mem k Ω) (.conj (Formula.subset k t)
-      (.conj (ab_pick_m Ω t B e k D) (.conj (ab_task_m Ω v D m d)
-        (.imp (Formula.extensionalEq (v 7) m) (.conj (.mem k t) (.mem d (v 11))))))))))
+set_predicate Ab_queue_native_d / ab_queue_m (Ω cY Y v:14 t E e B k D m d) in M using I satisfies ab_queue_read_l :=
+  ⟪ab_frame_sat_l(Ω, cY, Y, v) ∧ ab_birth_sat_l(Ω, v[1] , v[2] , v[5] , v[6] , t, E, e, B) ∧
+    ee_test_succ(v[7] , t) ∧ k ∈ Ω ∧ k ⊆ t ∧ Ab_pick_d(Ω, t, B, e, k, D) ∧ ab_task_sat_l(Ω, v, D, m, d) ∧
+    (esp_eq(v[7] , m) → k ∈ t ∧ d ∈ v[11])⟫
 
 @[simp] theorem ab_queue_closed_l {n} (Ω cY Y : Term n) (v : Fin 14 → Term n) (t E e B k D m d : Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
@@ -451,9 +436,7 @@ theorem ab_queue_sat_l (hE : Extensional M) {n} (ρ : Env M n)
     Formula.satisfies ρ (ab_queue_m Ω cY Y v t E e B k D m d) ↔
       Ab_queue_d I (Ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (fun i => (v i).eval ρ)
         (t.eval ρ) (E.eval ρ) (e.eval ρ) (B.eval ρ) (k.eval ρ) (D.eval ρ) (m.eval ρ) (d.eval ρ) := by
-  simp only [ab_queue_m,Formula.satisfies_conj_iff,ab_frame_sat_l I hE,ab_birth_sat_l I hE,
-    Formula.satisfies_isSuccessor_iff,Formula.satisfies_mem_iff,Formula.satisfies_subset_iff,
-    ab_pick_sat_l I hE,ab_task_sat_l I hE,Formula.satisfies_imp_iff,Formula.satisfies_extensionalEq_iff_eq hE]
+  rw [ab_queue_read_l I hE]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h⟩ => ⟨a,b,c,d,e,f,g,h⟩,
     fun h => ⟨h.frame,h.birth,h.stage,h.cursor,h.bound,h.pick,h.task,h.done⟩⟩
 
@@ -467,11 +450,9 @@ structure Ab_work_d (Ω : M.Domain) (v : Fin 14 → M.Domain) (t B e k D m d k' 
   choice : (M.mem (v 7) m ∧ k' = k ∧ D' = D ∧ m' = m ∧ d' = d) ∨
     (v 7 = m ∧ M.SuccessorOf k' k)
 
-def ab_work_m {n} (Ω : Term n) (v : Fin 14 → Term n) (t B e k D m d k' D' m' d' : Term n) : Formula 1 n :=
-  .conj (.mem k' Ω) (.conj (Formula.subset k' t) (.conj (ab_pick_m Ω t B e k' D')
-    (.conj (ab_task_m Ω v D' m' d') (.conj (.mem (v 7) m') (set[n] ⟪
-      (⌜v 7⌝ₛ ∈ ⌜m⌝ₛ ∧ ⌜k'⌝ₛ = ⌜k⌝ₛ ∧ ⌜D'⌝ₛ = ⌜D⌝ₛ ∧ ⌜m'⌝ₛ = ⌜m⌝ₛ ∧ ⌜d'⌝ₛ = ⌜d⌝ₛ) ∨
-        (⌜v 7⌝ₛ = ⌜m⌝ₛ ∧ ⌜Formula.isSuccessor⌝ₚ(⌜k'⌝ₛ,⌜k⌝ₛ))⟫)))))
+set_predicate Ab_work_native_d / ab_work_m (Ω v:14 t B e k D m d k' D' m' d') in M using I satisfies ab_work_read_l :=
+  ⟪k' ∈ Ω ∧ k' ⊆ t ∧ Ab_pick_d(Ω, t, B, e, k', D') ∧ ab_task_sat_l(Ω, v, D', m', d') ∧ v[7] ∈ m' ∧ ((v[7] ∈ m ∧ esp_eq(k', k) ∧ esp_eq(D', D) ∧ esp_eq(m', m) ∧ esp_eq(d', d)) ∨
+    (esp_eq(v[7] ,m) ∧ ee_test_succ(k', k)))⟫
 
 @[simp] theorem ab_work_closed_l {n} (Ω : Term n) (v : Fin 14 → Term n) (t B e k D m d k' D' m' d' : Term n)
     (hΩ : Ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
@@ -486,9 +467,7 @@ theorem ab_work_sat_l (hE : Extensional M) {n} (ρ : Env M n)
     Formula.satisfies ρ (ab_work_m Ω v t B e k D m d k' D' m' d') ↔
       Ab_work_d I (Ω.eval ρ) (fun i => (v i).eval ρ) (t.eval ρ) (B.eval ρ) (e.eval ρ) (k.eval ρ)
         (D.eval ρ) (m.eval ρ) (d.eval ρ) (k'.eval ρ) (D'.eval ρ) (m'.eval ρ) (d'.eval ρ) := by
-  simp only [ab_work_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_subset_iff,
-    ab_pick_sat_l I hE,ab_task_sat_l I hE,Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE,Formula.satisfies_isSuccessor_iff]
+  rw [ab_work_read_l I hE]
   exact ⟨fun ⟨a,b,c,d,e,f⟩ => ⟨a,b,c,d,e,f⟩,
     fun h => ⟨h.cursor,h.bound,h.pick,h.task,h.active,h.choice⟩⟩
 
@@ -564,21 +543,13 @@ structure Ab_step_d (Ω : M.Domain) (v v' : Fin 14 → M.Domain)
   table : ∀ p Z, Rd_entry_d p Z B' ↔ Td_depth_next_d Ω t B e j p Z
   real : v' 13 = x
 
-def ab_step_m {n} (Ω : Term n) (v v' : Fin 14 → Term n)
-    (t E e B k D m d E' B' k' D' m' d' j K x : Term n) : Formula 1 n :=
-  let work : Formula 1 n := .existsE (.existsE (.conj
-    (ab_work_m Ω.weaken.weaken (fun i => (v i).weaken.weaken) t.weaken.weaken B.weaken.weaken e.weaken.weaken
-      k.weaken.weaken D.weaken.weaken m.weaken.weaken d.weaken.weaken k'.weaken.weaken (.bound 1) m'.weaken.weaken .newest)
-    (.conj (rd_entry0_m (.bound 1) D'.weaken.weaken j.weaken.weaken) (rd_entry0_m .newest d'.weaken.weaken j.weaken.weaken))))
-  .conj work (set[n] ⟪⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜Ω⌝ₛ,⌜v 0⌝ₛ,⌜v' 0⌝ₛ,⌜v 1⌝ₛ,⌜v' 1⌝ₛ,⌜j⌝ₛ) ∧
-    ⌜it_comp_m⌝ₚ(⌜j⌝ₛ,⌜v' 3⌝ₛ,⌜v 3⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜v' 7⌝ₛ,⌜v 7⌝ₛ) ∧
-    ⌜Formula.isRestriction kpair_convention_l⌝ₚ(⌜v 10⌝ₛ,⌜v' 10⌝ₛ,⌜v 7⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜v 7⌝ₛ,⌜K⌝ₛ,⌜v' 10⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜v 4⌝ₛ,⌜v' 4⌝ₛ,⌜j⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜v 5⌝ₛ,⌜v' 5⌝ₛ,⌜j⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜v 6⌝ₛ,⌜v' 6⌝ₛ,⌜j⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜v 8⌝ₛ,⌜v 8⌝ₛ,⌜j⌝ₛ) ∧ (∀ q, q ∈ ⌜v 8⌝ₛ → ⌜rd_entry0_m⌝ₚ(q,q,⌜j⌝ₛ)) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜E⌝ₛ,⌜E'⌝ₛ,⌜j⌝ₛ) ∧
-    (∀ p Z, ⌜rd_entry0_m⌝ₚ(p,Z,⌜B'⌝ₛ) ↔ ⌜td_depth_next_m⌝ₚ(⌜Ω⌝ₛ,⌜t⌝ₛ,⌜B⌝ₛ,⌜e⌝ₛ,⌜j⌝ₛ,p,Z)) ∧
-    ⌜v' 13⌝ₛ = ⌜x⌝ₛ⟫)
+set_predicate Ab_step_native_d / ab_step_m (Ω v:14 v':14 t E e B k D m d E' B' k' D' m' d' j K x) in M using I satisfies ab_step_read_l :=
+  ⟪(∃ U u, ab_work_sat_l(Ω, v, t, B, e, k, D, m, d, k', U, m', u) ∧ esp_entry(U, D', j) ∧ esp_entry(u, d', j)) ∧
+    smap_sat_l(Ω, v[0] , v'[0] , v[1] , v'[1] , j) ∧ It_comp_d(j, v'[3] , v[3]) ∧ ee_test_succ(v'[7] , v[7]) ∧
+    er_frame_restrict(v[10] , v'[10] , v[7]) ∧ esp_entry(v[7] , K, v'[10]) ∧
+    esp_entry(v[4] , v'[4] , j) ∧ esp_entry(v[5] , v'[5] , j) ∧ esp_entry(v[6] , v'[6] , j) ∧
+    esp_entry(v[8] , v[8] , j) ∧ (∀ q, q ∈ v[8] → esp_entry(q, q, j)) ∧ esp_entry(E, E', j) ∧
+    (∀ p Z, esp_entry(p, Z, B') ↔ Td_depth_next_d(Ω, t, B, e, j, p, Z)) ∧ esp_eq(v'[13] , x)⟫
 
 @[simp] theorem ab_step_closed_l {n} (Ω : Term n) (v v' : Fin 14 → Term n)
     (t E e B k D m d E' B' k' D' m' d' j K x : Term n)
@@ -589,8 +560,7 @@ def ab_step_m {n} (Ω : Term n) (v v' : Fin 14 → Term n)
     (hD' : D'.freeSupport = []) (hm' : m'.freeSupport = []) (hd' : d'.freeSupport = [])
     (hj : j.freeSupport = []) (hK : K.freeSupport = []) (hx : x.freeSupport = []) :
     (ab_step_m Ω v v' t E e B k D m d E' B' k' D' m' d' j K x).FreeClosed := by
-  simp -implicitDefEqProofs [ab_step_m,Definitional.Formula.FreeClosed,hΩ,hv,hv',ht,hE,he,hB,hk,hD,hm,hd,
-    hE',hB',hk',hD',hm',hd',hj,hK,hx]
+  simp -implicitDefEqProofs [hΩ, hv, hv', ht, hE, he, hB, hk, hD, hm, hd, hE', hB', hk', hD', hm', hd', hj, hK, hx]
 
 theorem ab_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω : Term n) (v v' : Fin 14 → Term n)
     (t E e B k D m d E' B' k' D' m' d' j K x : Term n) :
@@ -598,11 +568,7 @@ theorem ab_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Ω : Term n) (v v
       Ab_step_d I (Ω.eval ρ) (fun i => (v i).eval ρ) (fun i => (v' i).eval ρ)
         (t.eval ρ) (E.eval ρ) (e.eval ρ) (B.eval ρ) (k.eval ρ) (D.eval ρ) (m.eval ρ) (d.eval ρ)
         (E'.eval ρ) (B'.eval ρ) (k'.eval ρ) (D'.eval ρ) (m'.eval ρ) (d'.eval ρ) (j.eval ρ) (K.eval ρ) (x.eval ρ) := by
-  simp only [ab_step_m,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,ab_work_sat_l I hE,
-    rd_entry0_sat_l hE,smap_sat_l I hE,it_comp_sat_l hE,Formula.satisfies_isSuccessor_iff,
-    Formula.satisfies_isRestriction_iff I,Formula.satisfies_forall_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_imp_iff,Formula.satisfies_iff_iff,td_depth_next_sat_l hE,
-    Formula.satisfies_extensionalEq_iff_eq hE,Definitional.Term.eval_weaken]
+  rw [ab_step_read_l I hE]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n⟩ => ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n⟩,
     fun h => ⟨h.work,h.map,h.square,h.stage,h.keep,h.last,h.alphabet,h.product,h.order,h.fixed,h.points,h.family,h.table,h.real⟩⟩
 

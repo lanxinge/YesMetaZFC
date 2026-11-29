@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.IndexedIteration
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 交替博弈输入的确定递归及有限前缀因果性
 
@@ -14,17 +15,11 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 variable {b : Bool}
 
-def Gi_input_d (b : Bool) (ω a f n x : M.Domain) : Prop := (Gm_turn_d I b ω n ∧ Rd_entry_d n x f) ∨
-  (¬ (Gm_turn_d I b ω n ∧ ∃ y, Rd_entry_d n y f)) ∧ x = a
-def gi_input_m (b : Bool) {d} (ω a f n x : Term d) : Formula 1 d := set[d] ⟪
-  (⌜gm_turn_m (𝒞 := kpair_convention_l) b⌝ₚ(⌜ω⌝ₛ,⌜n⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜n⌝ₛ,⌜x⌝ₛ,⌜f⌝ₛ)) ∨
-  (¬ (⌜gm_turn_m (𝒞 := kpair_convention_l) b⌝ₚ(⌜ω⌝ₛ,⌜n⌝ₛ) ∧ (∃ y, ⌜rd_entry0_m⌝ₚ(⌜n⌝ₛ,y,⌜f⌝ₛ)))) ∧ ⌜x⌝ₛ = ⌜a⌝ₛ⟫
-derive_free_closed gi_input_m
-theorem gi_input_sat_l (b : Bool) {d} (ρ : Env M d) (ω a f n x : Term d) :
-    Formula.satisfies ρ (gi_input_m b ω a f n x) ↔ Gi_input_d hZF b (ω.eval ρ) (a.eval ρ) (f.eval ρ) (n.eval ρ) (x.eval ρ) := by
-  simp only [gi_input_m,Gi_input_d,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,gm_turn_sat_l I hZF.1 b,
-    rd_entry0_sat_l hZF.1,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]; rfl
+variable (b : Bool) in
+set_predicate Gi_input_d / gi_input_m (ω a f n x) in M using hZF, I, hZF.1 :=
+  ⟪(gm_turn_sat_l[b] (ω, n) ∧ rd_entry0_sat_l(n, x, f)) ∨ (¬ (gm_turn_sat_l[b] (ω, n) ∧ (∃ y,
+    rd_entry0_sat_l(n, y, f)))) ∧ Formula.satisfies_extensionalEq_iff_eq(x, a)⟫
+
 theorem Gi_input_d.unique_l {ω a f n x y : M.Domain} (fn : M.IsSetFunction I f)
     (h : Gi_input_d hZF b ω a f n x) (g : Gi_input_d hZF b ω a f n y) : x = y := by
   rcases h with ⟨he,hx⟩ | ⟨hn,rfl⟩ <;> rcases g with ⟨he',hy⟩ | ⟨hn',rfl⟩
@@ -33,21 +28,11 @@ theorem Gi_input_d.unique_l {ω a f n x y : M.Domain} (fn : M.IsSetFunction I f)
   · exact (hn ⟨he',y,hy⟩).elim
   · rfl
 
-def Gi_d (b : Bool) (ω X K r a f H : M.Domain) : Prop := Fn0_d ω X H ∧
-  (∀ o, (∀ z, ¬ M.mem z o) → Rd_entry_d o r H) ∧
-  ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H →
-    ∃ x p, Gi_input_d hZF b ω a f i x ∧ (I).Codes p s x ∧ Rd_entry_d p t K
-def gi_m (b : Bool) {d} (ω X K r a f H : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜X⌝ₛ,⌜H⌝ₛ) ∧ (∀ o, (∀ z, ¬ z ∈ o) → ⌜rd_entry0_m⌝ₚ(o,⌜r⌝ₛ,⌜H⌝ₛ)) ∧
-  (∀ i j s t, ⌜KP.succ0_m⌝ₚ(j,i) → ⌜rd_entry0_m⌝ₚ(i,s,⌜H⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j,t,⌜H⌝ₛ) →
-    ∃ x p, ⌜(gi_input_m b)⌝ₚ(⌜ω⌝ₛ,⌜a⌝ₛ,⌜f⌝ₛ,i,x) ∧ ⌜kpair_m⌝ₚ(p,s,x) ∧ ⌜rd_entry0_m⌝ₚ(p,t,⌜K⌝ₛ))⟫
-derive_free_closed gi_m
-theorem gi_sat_l (b : Bool) {d} (ρ : Env M d) (ω X K r a f H : Term d) : Formula.satisfies ρ (gi_m b ω X K r a f H) ↔
-    Gi_d hZF b (ω.eval ρ) (X.eval ρ) (K.eval ρ) (r.eval ρ) (a.eval ρ) (f.eval ρ) (H.eval ρ) := by
-  simp only [gi_m,Gi_d,Formula.satisfies_conj_iff,fn0_sat_l hZF.1,Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l hZF.1,
-    KP.succ0_sat_l hZF.1,Formula.satisfies_exists_iff,gi_input_sat_l hZF b,kpair_sat_l M hZF.1,
-    Definitional.Term.eval_weaken]; rfl
+variable (b : Bool) in
+set_predicate Gi_d / gi_m (ω X K r a f H) in M using hZF, hZF.1 :=
+  ⟪Fn0_d(ω, X, H) ∧ (∀ o, (∀ z, ¬ z ∈ o) → rd_entry0_sat_l(o, r, H)) ∧ (∀ i j s t, KP.succ0_sat_l(j, i) →
+    rd_entry0_sat_l(i, s, H) → rd_entry0_sat_l(j, t, H) → ∃ x p, Gi_input_d[b] (ω, a, f, i, x) ∧
+    kpair_sat_l(p, s, x) ∧ rd_entry0_sat_l(p, t, K))⟫
 
 theorem gi_exists_l {ω A X D K r a f : M.Domain} (hw : M.IsOmega ω)
     (prod : M.IsCartesianProduct I D X A) (fn : Fn0_d D X K) (hr : M.mem r X) (ha : M.mem a A)

@@ -1,6 +1,9 @@
 import YesMetaZFC.Model.Forcing.Check.Syntax
 import YesMetaZFC.Model.Forcing.Names.Realization
 import YesMetaZFC.SetTheory.FunctionConstruction
+import YesMetaZFC.SetTheory.KP.Kuratowski
+import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Construction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部原子力迫的带条件双模拟公式
 
@@ -13,123 +16,35 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Triple_d (q p s t : M.Domain) : Prop := ∃ a, KPair_d M a s t ∧ KPair_d M q p a
-def Rel_d (F p s t : M.Domain) : Prop := ∃ q, Triple_d M q p s t ∧ M.mem q F
-def Below_d (B R z q p : M.Domain) : Prop := M.mem q B ∧ q ≠ z ∧ Entry_d M q p R
+set_predicate Triple_d / triple_m (q p s t) in M :=
+  ⟪∃ a, kpair_sat_l(a, s, t) ∧ kpair_sat_l(q, p, a)⟫
 
-def Match_wit_d (k : Bool) (B R z F q a t : M.Domain) : Prop :=
-  ∃ r d c, Below_d M B R z r q ∧ Entry_d M d c t ∧ Entry_d M r c R ∧
-    (if k then Rel_d M F r d a else Rel_d M F r a d)
+set_predicate Rel_d / rel_m (F p s t) in M :=
+  ⟪∃ q, triple_sat_l(q, p, s, t) ∧ q ∈ F⟫
 
-def Match_d (k : Bool) (B R z F p s t : M.Domain) : Prop :=
-  ∀ a b, Entry_d M a b s → ∀ q, Below_d M B R z q p → Entry_d M q b R →
-    Match_wit_d M k B R z F q a t
+set_predicate Below_d / below_m (B R z q p) in M :=
+  ⟪q ∈ B ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(q, z) ∧ entry_sat_l(q, p, R)⟫
 
-def Bisim_d (B R z F : M.Domain) : Prop := ∀ p s t, Rel_d M F p s t →
-  Match_d M false B R z F p s t ∧ Match_d M true B R z F p t s
+variable (hE : Extensional M) (k : Bool) in
+set_predicate Match_wit_d / match_wit_m (B R z F q a t) in M using k, hE :=
+  ⟪∃ r d c, below_sat_l(B, R, z, r, q) ∧ entry_sat_l(d, c, t) ∧ entry_sat_l(r, c, R) ∧
+    (if k then rel_sat_l(F, r, d, a) else rel_sat_l(F, r, a, d))⟫
+
+variable (hE : Extensional M) (k : Bool) in
+set_predicate Match_d / match_m (B R z F p s t) in M using k, hE :=
+  ⟪∀ a b, entry_sat_l(a, b, s) → (∀ q, below_sat_l(B, R, z, q, p) → entry_sat_l(q, b, R) →
+    match_wit_sat_l(B, R, z, F, q, a, t))⟫
+
+set_predicate Bisim_d / bisim_m (B R z F) in M :=
+  ⟪∀ p s t, rel_sat_l(F, p, s, t) → match_sat_l[false] (B, R, z, F, p, s, t) ∧
+    match_sat_l[true] (B, R, z, F, p, t, s)⟫
 
 /-- 对条件集中的 p，内部集合双模拟是等号力迫的证书。 -/
-def Eq_force_d (B R z p s t : M.Domain) : Prop :=
-  M.mem p B ∧ ∃ F, Bisim_d M B R z F ∧ Rel_d M F p s t
+set_predicate Eq_force_d / eq_force_m (B R z p s t) in M :=
+  ⟪p ∈ B ∧ (∃ F, bisim_sat_l(B, R, z, F) ∧ rel_sat_l(F, p, s, t))⟫
 
-def triple_m {n} (q p s t : Term n) : Formula 1 n :=
-  .existsE (.conj (kpair_m .newest s.weaken t.weaken) (kpair_m q.weaken p.weaken .newest))
-derive_free_closed triple_m
 
-def rel_m {n} (F p s t : Term n) : Formula 1 n :=
-  .existsE (.conj (triple_m .newest p.weaken s.weaken t.weaken) (.mem .newest F.weaken))
-derive_free_closed rel_m
 
-def below_m {n} (B R z q p : Term n) : Formula 1 n :=
-  .conj (.mem q B) (.conj (.neg (Formula.extensionalEq q z)) (entry_m q p R))
-derive_free_closed below_m
-
-def match_wit_m (k : Bool) {n} (B R z F q a t : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.conj
-    (below_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-      (.bound 2) q.weaken.weaken.weaken)
-    (.conj (entry_m (.bound 1) .newest t.weaken.weaken.weaken)
-      (.conj (entry_m (.bound 2) .newest R.weaken.weaken.weaken)
-        (if k then rel_m F.weaken.weaken.weaken (.bound 2) (.bound 1) a.weaken.weaken.weaken
-          else rel_m F.weaken.weaken.weaken (.bound 2) a.weaken.weaken.weaken (.bound 1)))))))
-@[simp] theorem match_wit_m_freeClosed (k : Bool) {n} (B R z F q a t : Term n)
-    (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (hF : F.freeSupport = []) (hq : q.freeSupport = []) (ha : a.freeSupport = [])
-    (ht : t.freeSupport = []) : (match_wit_m k B R z F q a t).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [match_wit_m, Definitional.Formula.FreeClosed,
-    hB, hR, hz, hF, hq, ha, ht]
-
-def match_m (k : Bool) {n} (B R z F p s t : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp (entry_m (.bound 1) .newest s.weaken.weaken)
-    (.forallE (.imp
-      (below_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-        .newest p.weaken.weaken.weaken)
-      (.imp (entry_m .newest (.bound 1) R.weaken.weaken.weaken)
-        (match_wit_m k B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-          F.weaken.weaken.weaken .newest (.bound 2) t.weaken.weaken.weaken))))))
-derive_free_closed match_m
-
-def bisim_m {n} (B R z F : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.imp
-    (rel_m F.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
-    (.conj (match_m false B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-      F.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
-      (match_m true B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-        F.weaken.weaken.weaken (.bound 2) .newest (.bound 1))))))
-derive_free_closed bisim_m
-
-def eq_force_m {n} (B R z p s t : Term n) : Formula 1 n :=
-  .conj (.mem p B) (.existsE (.conj (bisim_m B.weaken R.weaken z.weaken .newest)
-    (rel_m .newest p.weaken s.weaken t.weaken)))
-derive_free_closed eq_force_m
-
-theorem triple_sat_l (hE : Extensional M) {n} (ρ : Env M n) (q p s t : Term n) :
-    Formula.satisfies ρ (triple_m q p s t) ↔ Triple_d M (q.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [triple_m, Triple_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-
-theorem rel_sat_l (hE : Extensional M) {n} (ρ : Env M n) (F p s t : Term n) :
-    Formula.satisfies ρ (rel_m F p s t) ↔ Rel_d M (F.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [rel_m, Rel_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, triple_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-
-theorem below_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z q p : Term n) :
-    Formula.satisfies ρ (below_m B R z q p) ↔
-      Below_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (q.eval ρ) (p.eval ρ) := by
-  simp only [below_m, Below_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE, entry_sat_l M hE]
-
-theorem match_wit_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n)
-    (B R z F q a t : Term n) : Formula.satisfies ρ (match_wit_m k B R z F q a t) ↔
-      Match_wit_d M k (B.eval ρ) (R.eval ρ) (z.eval ρ) (F.eval ρ) (q.eval ρ) (a.eval ρ) (t.eval ρ) := by
-  cases k <;> simp only [match_wit_m, Match_wit_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, below_sat_l M hE,
-    entry_sat_l M hE, rel_sat_l M hE, Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push]
-
-theorem match_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n)
-    (B R z F p s t : Term n) : Formula.satisfies ρ (match_m k B R z F p s t) ↔
-      Match_d M k (B.eval ρ) (R.eval ρ) (z.eval ρ) (F.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [match_m, Match_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    below_sat_l M hE, entry_sat_l M hE, match_wit_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push]
-
-theorem bisim_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z F : Term n) :
-    Formula.satisfies ρ (bisim_m B R z F) ↔
-      Bisim_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (F.eval ρ) := by
-  simp only [bisim_m, Bisim_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_conj_iff, rel_sat_l M hE, match_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push]
-
-theorem eq_force_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p s t : Term n) :
-    Formula.satisfies ρ (eq_force_m B R z p s t) ↔
-      Eq_force_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [eq_force_m, Eq_force_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, bisim_sat_l M hE, rel_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 
 theorem triple_inj_l {q p s t p' s' t'} (h : Triple_d M q p s t) (k : Triple_d M q p' s' t') :
     p = p' ∧ s = s' ∧ t = t' := by
@@ -171,11 +86,10 @@ theorem triple_exists_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a 
   obtain ⟨q, hq⟩ := (kpair_interpretation_l M hE hP).total p a
   exact ⟨q, a, ha, hq⟩
 
-theorem triple_carrier_l (hZF : M.Models ZF) (B S : M.Domain) :
+theorem triple_carrier_l (kp : M.Models KP) (B S : M.Domain) :
     ∃ X, Triple_carrier_d M B S X := by
-  let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I S S
-  obtain ⟨X, hX⟩ := ZF.exists_cartesianProduct hZF I B T
+  obtain ⟨T, hT⟩ := KP.kprod_exists_l kp S S
+  obtain ⟨X, hX⟩ := KP.kprod_exists_l kp B T
   refine ⟨X, fun q => (hX q).trans ?_⟩
   constructor
   · rintro ⟨p, hp, a, ha, hq⟩
@@ -191,16 +105,16 @@ structure Max_bisim_d (B R z X F : M.Domain) : Prop where
     ∀ q, M.mem q G → M.mem q F
 
 /-- 内部幂集分离出的所有双模拟的并，仍然是双模拟。 -/
-theorem bisim_max_l (hZF : M.Models ZF) (B R z X : M.Domain) :
+theorem bisim_max_on_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    (B R z : M.Domain) {X P : M.Domain} (hP : M.IsPowerSetOf P X) :
     ∃ F, Max_bisim_d M B R z X F := by
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let φ : UnarySchema 3 := { body := bisim_m (.bound 3) (.bound 2) (.bound 1) (.bound 0) }
-  obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ P
+  obtain ⟨C, hC⟩ := sep φ ρ P
   have hc G : M.mem G C ↔ (∀ q, M.mem q G → M.mem q X) ∧ Bisim_d M B R z G := by
     rw [hC G, hP G]
-    exact and_congr_right fun _ => bisim_sat_l M hZF.1 (ρ.push G) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-  obtain ⟨F, hF⟩ := KP.exists_union (ZF.modelsKP hZF) C
+    exact and_congr_right fun _ => bisim_sat_l M kp.1 (ρ.push G) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+  obtain ⟨F, hF⟩ := KP.exists_union kp C
   have hg {G} (hG : M.mem G C) : ∀ q, M.mem q G → M.mem q F :=
     fun q hq => (hF q).mpr ⟨G, hG, hq⟩
   refine ⟨F, ⟨?_, ?_, fun G hG hb => hg ((hc G).mpr ⟨hG, hb⟩)⟩⟩
@@ -211,6 +125,131 @@ theorem bisim_max_l (hZF : M.Models ZF) (B R z X : M.Domain) :
     obtain ⟨G, hG, hqG⟩ := (hF q).mp hqF
     obtain ⟨hl, hr⟩ := ((hc G).mp hG).2 p s t ⟨q, hq, hqG⟩
     exact ⟨match_mono_l M (hg hG) false hl, match_mono_l M (hg hG) true hr⟩
+
+theorem bisim_max_l (hZF : M.Models ZF) (B R z X : M.Domain) :
+    ∃ F, Max_bisim_d M B R z X F := by
+  obtain ⟨P,hP⟩ := ZF.exists_powerSet hZF X
+  exact bisim_max_on_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) B R z hP
+
+section Bounded
+open SetTheory.InnerModel
+
+set_predicate Fb_rel_d / fb_rel_m (F p s t) in M using (Extensional M) :=
+  ⟪∃ w ∈ F, ∃ v ∈ w, ∃ a ∈ v, kpair0_sat_l(w,p,a) ∧ kpair0_sat_l(a,s,t)⟫
+
+theorem fb_rel_delta_l {n} (F p s t : Term n) : (fb_rel_m F p s t).IsDelta0 :=
+  .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kpair0_delta_l ..))))
+
+theorem fb_rel_iff_l {F p s t : M.Domain} : Fb_rel_d M F p s t ↔ Rel_d M F p s t := by
+  constructor
+  · rintro ⟨w,wF,v,hv,a,ha,c,d⟩
+    exact ⟨w,⟨a,d,c⟩,wF⟩
+  · rintro ⟨w,⟨a,d,c⟩,wF⟩
+    obtain ⟨v,vw,av⟩ := (kpair_union_l M c a).mpr (.inr rfl)
+    exact ⟨w,wF,v,vw,a,av,c,d⟩
+
+variable (e : Extensional M) (k : Bool) in
+private set_predicate Fb_match_d / fb_match_m (B R z S F p s t) in M using e, k :=
+  ⟪∀ a ∈ S, ∀ b ∈ B, rd_entry0_sat_l(a,b,s) → ∀ q ∈ B,
+    ¬ Formula.satisfies_extensionalEq_iff_eq(q,z) → rd_entry0_sat_l(q,p,R) → rd_entry0_sat_l(q,b,R) →
+    ∃ r ∈ B, ∃ d ∈ S, ∃ c ∈ B,
+      ¬ Formula.satisfies_extensionalEq_iff_eq(r,z) ∧ rd_entry0_sat_l(r,q,R) ∧
+      rd_entry0_sat_l(d,c,t) ∧ rd_entry0_sat_l(r,c,R) ∧
+      (if k then Fb_rel_d(F,r,d,a) else Fb_rel_d(F,r,a,d))⟫
+
+private theorem fb_match_delta_l (k : Bool) {n} (B R z S F p s t : Term n) :
+    (fb_match_m k B R z S F p s t).IsDelta0 := by
+  refine .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.forallMem _ (.imp (.neg (.atom ..))
+    (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) ?_))))))
+  refine .existsMem _ (.existsMem _ (.existsMem _ (.conj (.neg (.atom ..)) (.conj (rd_entry0_delta_l ..)
+    (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) ?_))))))
+  cases k <;> exact fb_rel_delta_l ..
+
+private theorem fb_match_iff_l (k : Bool) {B R z S F p s t : M.Domain}
+    (hS : Supp_d M B S) (hs : M.mem s S) (ht : M.mem t S) :
+    Fb_match_d M k B R z S F p s t ↔ Match_d M k B R z F p s t := by
+  have rel {r a d : M.Domain} :
+      (if k then Fb_rel_d M F r d a else Fb_rel_d M F r a d) ↔
+      (if k then Rel_d M F r d a else Rel_d M F r a d) := by
+    cases k <;> exact fb_rel_iff_l M
+  constructor
+  · intro h a b ab q hq qb
+    obtain ⟨aS,bB⟩ := supp_entry_l M hS hs ab
+    obtain ⟨r,rB,d,dS,c,cB,rz,rq,dc,rc,rd⟩ := h a aS b bB ab q hq.1 hq.2.1 hq.2.2 qb
+    exact ⟨r,d,c,⟨rB,rz,rq⟩,dc,rc,rel.mp rd⟩
+  · intro h a _ b _ ab q qB qz qp qb
+    obtain ⟨r,d,c,hr,dc,rc,rd⟩ := h a b ab q ⟨qB,qz,qp⟩ qb
+    obtain ⟨dS,cB⟩ := supp_entry_l M hS ht dc
+    exact ⟨r,hr.1,d,dS,c,cB,hr.2.1,hr.2.2,dc,rc,rel.mpr rd⟩
+
+variable (e : Extensional M) in
+private set_predicate Fb_cert_d / fb_cert_m (B R z S X F) in M using e :=
+  ⟪F ⊆ X ∧ ∀ p ∈ B, ∀ s ∈ S, ∀ t ∈ S, Fb_rel_d(F,p,s,t) →
+    fb_match_sat_l[false](B,R,z,S,F,p,s,t) ∧ fb_match_sat_l[true](B,R,z,S,F,p,t,s)⟫
+
+private theorem fb_cert_delta_l {n} (B R z S X F : Term n) : (fb_cert_m B R z S X F).IsDelta0 :=
+  .conj (.atom ..) (.forallMem _ (.forallMem _ (.forallMem _ (.imp (fb_rel_delta_l ..)
+    (.conj (fb_match_delta_l false ..) (fb_match_delta_l true ..))))))
+
+private theorem fb_cert_iff_l {B R z S X F : M.Domain} (hS : Supp_d M B S)
+    (hX : Triple_carrier_d M B S X) :
+    Fb_cert_d M B R z S X F ↔ M.MemberSubset F X ∧ Bisim_d M B R z F := by
+  constructor
+  · intro h
+    refine ⟨h.1,fun p s t rel => ?_⟩
+    obtain ⟨q,tag,qF⟩ := rel
+    obtain ⟨p',s',t',pB,sS,tS,tag'⟩ := (hX q).mp (h.1 q qF)
+    obtain ⟨rfl,rfl,rfl⟩ := triple_inj_l M tag tag'
+    obtain ⟨left,right⟩ := h.2 p pB s sS t tS ((fb_rel_iff_l M).mpr ⟨q,tag,qF⟩)
+    exact ⟨(fb_match_iff_l M false hS sS tS).mp left,(fb_match_iff_l M true hS tS sS).mp right⟩
+  · rintro ⟨sub,sim⟩
+    refine ⟨sub,fun p _ s sS t tS rel => ?_⟩
+    obtain ⟨left,right⟩ := sim p s t ((fb_rel_iff_l M).mp rel)
+    exact ⟨(fb_match_iff_l M false hS sS tS).mpr left,(fb_match_iff_l M true hS tS sS).mpr right⟩
+
+/-- 支撑已闭时，每个可模拟三元组只需收集一个有界证书。收集证书的并得到最大关系。 -/
+theorem bisim_max_support_l (kp : M.Models KP) (sep : Sep_schema_d M) {B R z S X : M.Domain}
+    (hS : Supp_d M B S) (hX : Triple_carrier_d M B S X) :
+    ∃ F, Max_bisim_d M B R z X F := by
+  let ρ : Env M 5 := ⟨fun i => [B,R,z,S,X].get i,fun _ => B⟩
+  let φ : Delta0BinarySchema 5 := {
+    body := .conj (.mem (.bound 1) .newest) (fb_cert_m (.bound 2) (.bound 3) (.bound 4)
+      (.bound 5) (.bound 6) .newest)
+    delta0 := .conj (.mem ..) (fb_cert_delta_l ..) }
+  have sat q F : φ.toBinarySchema.denote ρ q F ↔ M.mem q F ∧ Fb_cert_d M B R z S X F := by
+    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,fb_cert_sat_l M kp.1]
+    rfl
+  let ψ : UnarySchema 5 := {body := .existsE φ.body,freeClosed := φ.toBinarySchema.freeClosed}
+  have live q : ψ.denote ρ q ↔ ∃ F, M.mem q F ∧ Fb_cert_d M B R z S X F :=
+    (Formula.satisfies_exists_iff ..).trans (exists_congr fun F => sat q F)
+  obtain ⟨D,cut⟩ := sep ψ ρ X
+  obtain ⟨W,cover⟩ := KP.collection_exists_d kp φ ρ D (fun q qD =>
+    ((live q).mp ((cut q).mp qD).2).imp fun F h => (sat q F).mpr h)
+  let χ : Delta0UnarySchema 5 := {
+    body := fb_cert_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := fb_cert_delta_l .. }
+  obtain ⟨C,box⟩ := KP.separation_exists_d kp χ ρ W
+  have valid F : M.mem F C ↔ M.mem F W ∧ Fb_cert_d M B R z S X F :=
+    (box F).trans (and_congr_right fun _ => fb_cert_sat_l M kp.1 ..)
+  obtain ⟨F,u⟩ := KP.exists_union kp C
+  have join {G} (gC : M.mem G C) : M.MemberSubset G F :=
+    fun q qG => (u q).mpr ⟨G,gC,qG⟩
+  have cert G (gC : M.mem G C) := (fb_cert_iff_l M hS hX).mp ((valid G).mp gC).2
+  refine ⟨F,⟨?_,?_,?_⟩⟩
+  · intro q qF
+    obtain ⟨G,gC,qG⟩ := (u q).mp qF
+    exact (cert G gC).1 q qG
+  · rintro p s t ⟨q,tag,qF⟩
+    obtain ⟨G,gC,qG⟩ := (u q).mp qF
+    obtain ⟨left,right⟩ := (cert G gC).2 p s t ⟨q,tag,qG⟩
+    exact ⟨match_mono_l M (join gC) false left,match_mono_l M (join gC) true right⟩
+  · intro G sub sim q qG
+    have qD := (cut q).mpr ⟨sub q qG,(live q).mpr ⟨G,qG,(fb_cert_iff_l M hS hX).mpr ⟨sub,sim⟩⟩⟩
+    obtain ⟨H,hW,h⟩ := cover q qD
+    obtain ⟨qH,c⟩ := (sat q H).mp h
+    exact join ((valid H).mpr ⟨hW,c⟩) q qH
+
+end Bounded
 
 /-- 最大关系的反向匹配方程：把满足一步匹配的新三元组加入即可。 -/
 theorem bisim_unfold_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b)
@@ -235,10 +274,10 @@ theorem bisim_unfold_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b
   exact ⟨q, hq, hF.greatest G hb hg q ((hG q).mpr (Or.inr rfl))⟩
 
 /-- 三元组关系限制到一个闭支撑；匹配到的子名称仍在同一支撑中。 -/
-theorem bisim_restrict_l (hZF : M.Models ZF) {B R z S X F}
+theorem bisim_restrict_l (kp : M.Models KP) {B R z S X F}
     (hS : Supp_d M B S) (hX : Triple_carrier_d M B S X) (hF : Bisim_d M B R z F) :
     ∃ G, (∀ q, M.mem q G ↔ M.mem q F ∧ M.mem q X) ∧ Bisim_d M B R z G := by
-  obtain ⟨G, hG⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) F X
+  obtain ⟨G, hG⟩ := KP.intersection_exists_d kp F X
   refine ⟨G, hG, ?_⟩
   rintro p s t ⟨q, hq, hqG⟩
   obtain ⟨hqF, hqX⟩ := (hG q).mp hqG
@@ -258,13 +297,13 @@ theorem bisim_restrict_l (hZF : M.Models ZF) {B R z S X F}
   exact ⟨hm false hs ht h.1, hm true ht hs h.2⟩
 
 /-- 任意闭支撑上的最大关系计算全局内部等号力迫；支撑选择不改变结果。 -/
-theorem eq_force_local_l (hZF : M.Models ZF) {B R z S X F}
+theorem eq_force_local_l (kp : M.Models KP) {B R z S X F}
     (hS : Supp_d M B S) (hX : Triple_carrier_d M B S X) (hF : Max_bisim_d M B R z X F)
     {p s t} (hp : M.mem p B) (hs : M.mem s S) (ht : M.mem t S) :
     Eq_force_d M B R z p s t ↔ Rel_d M F p s t := by
   constructor
   · rintro ⟨_, G, hg, q, hq, hqG⟩
-    obtain ⟨H, hH, hh⟩ := bisim_restrict_l M hZF hS hX hg
+    obtain ⟨H, hH, hh⟩ := bisim_restrict_l M kp hS hX hg
     have hi r (hr : M.mem r H) := ((hH r).mp hr).2
     exact ⟨q, hq, hF.greatest H hi hh q
       ((hH q).mpr ⟨hqG, (hX q).mpr ⟨p, s, t, hp, hs, ht, hq⟩⟩)⟩
@@ -288,32 +327,12 @@ def Eq_match_d (k : Bool) (B R z p s t : M.Domain) : Prop :=
     ∃ r d c, Below_d M B R z r q ∧ Entry_d M d c t ∧ Entry_d M r c R ∧
       (if k then Eq_force_d M B R z r d a else Eq_force_d M B R z r a d)
 
-def Mem_force_d (B R z p s t : M.Domain) : Prop := M.mem p B ∧
-  ∀ q, Below_d M B R z q p → ∃ r a b,
-    Below_d M B R z r q ∧ Entry_d M a b t ∧ Entry_d M r b R ∧ Eq_force_d M B R z r s a
+set_predicate Mem_force_d / mem_force_m (B R z p s t) in M :=
+  ⟪p ∈ B ∧ (∀ q, below_sat_l(B, R, z, q, p) → (∃ r a b, below_sat_l(B, R, z, r, q) ∧ entry_sat_l(a, b, t) ∧
+    entry_sat_l(r, b, R) ∧ eq_force_sat_l(B, R, z, r, s, a)))⟫
 
-def mem_force_m {n} (B R z p s t : Term n) : Formula 1 n :=
-  .conj (.mem p B) (.forallE (.imp (below_m B.weaken R.weaken z.weaken .newest p.weaken)
-    (.existsE (.existsE (.existsE (.conj
-      (below_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-        z.weaken.weaken.weaken.weaken (.bound 2) (.bound 3))
-      (.conj (entry_m (.bound 1) .newest t.weaken.weaken.weaken.weaken)
-        (.conj (entry_m (.bound 2) .newest R.weaken.weaken.weaken.weaken)
-          (eq_force_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-            z.weaken.weaken.weaken.weaken (.bound 2) s.weaken.weaken.weaken.weaken (.bound 1))))))))))
-derive_free_closed mem_force_m
 
-theorem mem_force_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p s t : Term n) :
-    Formula.satisfies ρ (mem_force_m B R z p s t) ↔
-      Mem_force_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [mem_force_m, Mem_force_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_exists_iff, Formula.satisfies_mem_iff,
-    below_sat_l M hE, entry_sat_l M hE, eq_force_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
-    Term.eval_bound_three_push]
-
-private theorem match_local_l (hZF : M.Models ZF) {B R z S X F}
+private theorem match_local_l (kp : M.Models KP) {B R z S X F}
     (hS : Supp_d M B S) (hX : Triple_carrier_d M B S X) (hF : Max_bisim_d M B R z X F)
     (k : Bool) {p s t} (hs : M.mem s S) (ht : M.mem t S) :
     Match_d M k B R z F p s t ↔ Eq_match_d M k B R z p s t := by
@@ -321,8 +340,8 @@ private theorem match_local_l (hZF : M.Models ZF) {B R z S X F}
       (if k then Rel_d M F r d a else Rel_d M F r a d) ↔
       (if k then Eq_force_d M B R z r d a else Eq_force_d M B R z r a d) := by
     cases k
-    · exact (eq_force_local_l M hZF hS hX hF hr ha hd).symm
-    · exact (eq_force_local_l M hZF hS hX hF hr hd ha).symm
+    · exact (eq_force_local_l M kp hS hX hF hr ha hd).symm
+    · exact (eq_force_local_l M kp hS hX hF hr hd ha).symm
   constructor
   · intro h a b hab q hq hqb
     obtain ⟨r, d, c, hr, hd, hrc, hF⟩ := h a b hab q hq hqb
@@ -334,21 +353,116 @@ private theorem match_local_l (hZF : M.Models ZF) {B R z S X F}
       (supp_entry_l M hS ht hd).1).mpr hE⟩
 
 /-- 等号的双向递归方程由实际最大双模拟证明，不把该方程作为输入假设。 -/
-theorem eq_force_unfold_l (hZF : M.Models ZF) {B R z p s t}
+theorem eq_force_unfold_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {B R z p s t}
     (hs : Name_d M B s) (ht : Name_d M B t) : Eq_force_d M B R z p s t ↔
       M.mem p B ∧ Eq_match_d M false B R z p s t ∧ Eq_match_d M true B R z p t s := by
-  obtain ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
-    (KP.exists_union (ZF.modelsKP hZF)) hs ht
-  obtain ⟨X, hX⟩ := triple_carrier_l M hZF B S
-  obtain ⟨F, hF⟩ := bisim_max_l M hZF B R z X
+  obtain ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair kp) (KP.exists_union kp) hs ht
+  obtain ⟨X, hX⟩ := triple_carrier_l M kp B S
+  obtain ⟨F, hF⟩ := bisim_max_support_l M kp sep (R := R) (z := z) hS hX
   have he hp : Eq_force_d M B R z p s t ↔
       Eq_match_d M false B R z p s t ∧ Eq_match_d M true B R z p t s :=
-    (eq_force_local_l M hZF hS hX hF hp hsS htS).trans
-      ((bisim_unfold_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-        (KP.exists_union (ZF.modelsKP hZF)) hX hF hp hsS htS).trans
-          (and_congr (match_local_l M hZF hS hX hF false hsS htS)
-            (match_local_l M hZF hS hX hF true htS hsS)))
+    (eq_force_local_l M kp hS hX hF hp hsS htS).trans
+      ((bisim_unfold_l M kp.1 (KP.exists_pair kp) (KP.exists_union kp) hX hF hp hsS htS).trans
+          (and_congr (match_local_l M kp hS hX hF false hsS htS)
+            (match_local_l M kp hS hX hF true htS hsS)))
   exact ⟨fun h => ⟨h.1, (he h.1).mp h⟩, fun h => (he h.1).mpr h.2⟩
+
+theorem eq_force_unfold_l (hZF : M.Models ZF) {B R z p s t}
+    (hs : Name_d M B s) (ht : Name_d M B t) : Eq_force_d M B R z p s t ↔
+      M.mem p B ∧ Eq_match_d M false B R z p s t ∧ Eq_match_d M true B R z p t s :=
+  eq_force_unfold_weak_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht
+
+section Table
+open SetTheory.InnerModel
+
+set_predicate Fb_support_d / fb_support_m (B S) in M using (Extensional M) :=
+  ⟪∀ t ∈ S, ∀ w ∈ t, ∃ s ∈ S, ∃ p ∈ B, kpair0_sat_l(w,s,p)⟫
+
+theorem fb_support_delta_l {n} (B S : Term n) : (fb_support_m B S).IsDelta0 :=
+  .forallMem _ (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
+
+theorem fb_support_iff_l {B S : M.Domain} : Fb_support_d M B S ↔ Supp_d M B S :=
+  ⟨fun h t ht w hw => by
+    obtain ⟨s,hs,p,hp,e⟩ := h t ht w hw
+    exact ⟨s,p,e,hs,hp⟩,
+   fun h t ht w hw => by
+    obtain ⟨s,p,e,hs,hp⟩ := h t ht w hw
+    exact ⟨s,hs,p,hp,e⟩⟩
+
+variable (e : Extensional M) in
+set_predicate Fb_eq_table_d / fb_eq_table_m (B R z S F) in M using e :=
+  ⟪∀ p ∈ B, ∀ s ∈ S, ∀ t ∈ S, Fb_rel_d(F,p,s,t) ↔
+    fb_match_sat_l[false](B,R,z,S,F,p,s,t) ∧ fb_match_sat_l[true](B,R,z,S,F,p,t,s)⟫
+
+theorem fb_eq_table_delta_l {n} (B R z S F : Term n) : (fb_eq_table_m B R z S F).IsDelta0 :=
+  .forallMem _ (.forallMem _ (.forallMem _ (.iff (fb_rel_delta_l ..)
+    (.conj (fb_match_delta_l false ..) (fb_match_delta_l true ..)))))
+
+/-- 闭支撑上的双向匹配方程有实际集合解。 -/
+theorem fb_eq_table_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {B R z S : M.Domain} (hS : Supp_d M B S) : ∃ F, Fb_eq_table_d M B R z S F := by
+  obtain ⟨X,hX⟩ := triple_carrier_l M kp B S
+  obtain ⟨F,hF⟩ := bisim_max_support_l M kp sep (R := R) (z := z) hS hX
+  refine ⟨F,fun p hp s hs t ht => (fb_rel_iff_l M).trans ?_⟩
+  exact (bisim_unfold_l M kp.1 (KP.exists_pair kp) (KP.exists_union kp) hX hF hp hs ht).trans
+    (and_congr (fb_match_iff_l M false hS hs ht).symm (fb_match_iff_l M true hS ht hs).symm)
+
+/-- 任何实际有界解都给出正确等号。唯一性沿首个名称的子名称归纳。 -/
+theorem fb_eq_table_read_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    (wf : _root_.WellFounded M.mem) {B R z S F : M.Domain}
+    (hS : Supp_d M B S) (hF : Fb_eq_table_d M B R z S F)
+    {s t p : M.Domain} (hs : M.mem s S) (ht : M.mem t S) (hp : M.mem p B) :
+    Fb_rel_d M F p s t ↔ Eq_force_d M B R z p s t := by
+  induction s using wf.transGen.induction generalizing t p with
+  | h s ih =>
+    refine (hF p hp s hs t ht).trans ((and_congr (fb_match_iff_l M false hS hs ht)
+      (fb_match_iff_l M true hS ht hs)).trans ?_)
+    refine (Iff.trans ?_ (eq_force_unfold_weak_l M kp sep ⟨S,hs,hS⟩ ⟨S,ht,hS⟩).symm)
+    refine ⟨fun ⟨h,k⟩ => ⟨hp,?_,?_⟩,fun ⟨_,h,k⟩ => ⟨?_,?_⟩⟩
+    · intro a b ab q hq qb
+      obtain ⟨r,d,c,hr,dc,rc,ad⟩ := h a b ab q hq qb
+      exact ⟨r,d,c,hr,dc,rc,(ih a (entry_descent_l M ab) (supp_entry_l M hS hs ab).1
+        (supp_entry_l M hS ht dc).1 hr.1).mp ((fb_rel_iff_l M).mpr ad)⟩
+    · intro a b ab q hq qb
+      obtain ⟨r,d,c,hr,dc,rc,da⟩ := k a b ab q hq qb
+      exact ⟨r,d,c,hr,dc,rc,(ih d (entry_descent_l M dc) (supp_entry_l M hS hs dc).1
+        (supp_entry_l M hS ht ab).1 hr.1).mp ((fb_rel_iff_l M).mpr da)⟩
+    · intro a b ab q hq qb
+      obtain ⟨r,d,c,hr,dc,rc,ad⟩ := h a b ab q hq qb
+      exact ⟨r,d,c,hr,dc,rc,(fb_rel_iff_l M).mp ((ih a (entry_descent_l M ab)
+        (supp_entry_l M hS hs ab).1 (supp_entry_l M hS ht dc).1 hr.1).mpr ad)⟩
+    · intro a b ab q hq qb
+      obtain ⟨r,d,c,hr,dc,rc,da⟩ := k a b ab q hq qb
+      exact ⟨r,d,c,hr,dc,rc,(fb_rel_iff_l M).mp ((ih d (entry_descent_l M dc)
+        (supp_entry_l M hS hs dc).1 (supp_entry_l M hS ht ab).1 hr.1).mpr da)⟩
+
+variable (e : Extensional M) in
+set_predicate Fb_mem_d / fb_mem_m (B R z S F p s t) in M using e :=
+  ⟪p ∈ B ∧ ∀ q ∈ B, ¬ Formula.satisfies_extensionalEq_iff_eq(q,z) → rd_entry0_sat_l(q,p,R) →
+    ∃ r ∈ B, ∃ a ∈ S, ∃ b ∈ B, ¬ Formula.satisfies_extensionalEq_iff_eq(r,z) ∧ rd_entry0_sat_l(r,q,R) ∧
+      rd_entry0_sat_l(a,b,t) ∧ rd_entry0_sat_l(r,b,R) ∧ Fb_rel_d(F,r,s,a)⟫
+
+theorem fb_mem_delta_l {n} (B R z S F p s t : Term n) : (fb_mem_m B R z S F p s t).IsDelta0 :=
+  .conj (.mem ..) (.forallMem _ (.imp (.neg (.atom ..)) (.imp (rd_entry0_delta_l ..)
+    (.existsMem _ (.existsMem _ (.existsMem _ (.conj (.neg (.atom ..)) (.conj (rd_entry0_delta_l ..)
+      (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (fb_rel_delta_l ..)))))))))))
+
+theorem fb_mem_read_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    (wf : _root_.WellFounded M.mem) {B R z S F : M.Domain}
+    (hS : Supp_d M B S) (hF : Fb_eq_table_d M B R z S F)
+    {s t p : M.Domain} (hs : M.mem s S) (ht : M.mem t S) :
+    Fb_mem_d M B R z S F p s t ↔ Mem_force_d M B R z p s t := by
+  refine ⟨fun h => ⟨h.1,?_⟩,fun h => ⟨h.1,?_⟩⟩
+  · intro q hq
+    obtain ⟨r,hr,a,ha,b,hb,rz,rq,ab,rb,sa⟩ := h.2 q hq.1 hq.2.1 hq.2.2
+    exact ⟨r,a,b,⟨hr,rz,rq⟩,ab,rb,(fb_eq_table_read_l M kp sep wf hS hF hs ha hr).mp sa⟩
+  · intro q hq qz qp
+    obtain ⟨r,a,b,hr,ab,rb,sa⟩ := h.2 q ⟨hq,qz,qp⟩
+    obtain ⟨ha,hb⟩ := supp_entry_l M hS ht ab
+    exact ⟨r,hr.1,a,ha,b,hb,hr.2.1,hr.2.2,ab,rb,(fb_eq_table_read_l M kp sep wf hS hF hs ha hr.1).mpr sa⟩
+
+end Table
 
 /-- 原子真值是条件集内的实际可定义子集。 -/
 theorem eq_force_set_l (hZF : M.Models ZF) (B R z s t : M.Domain) :

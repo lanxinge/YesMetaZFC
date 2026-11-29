@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Filter.Source
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
 import YesMetaZFC.Model.SetTheory.ReducedPower.Restriction
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationNormalize
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 从实际初等嵌入派生内部超滤
 
@@ -15,21 +16,10 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Ed_trace_d (j a B U : M.Domain) : Prop := ∀ s, M.mem s U ↔
-  M.mem s B ∧ ∃ t, M.PairMember I s t j ∧ M.mem a t
+set_predicate_rule ed_pair_mem := Formula.satisfies_orderedPairMem_iff
 
-def ed_trace_m {d} (j a B U : Term d) : Formula 1 d := .forallE (.iff (.mem .newest U.weaken)
-  (.conj (.mem .newest B.weaken) (.existsE (.conj
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest j.weaken.weaken) (.mem a.weaken.weaken .newest)))))
-derive_free_closed ed_trace_m
-
-theorem ed_trace_sat_l {d} (ρ : Env M d) (j a B U : Term d) :
-    Formula.satisfies ρ (ed_trace_m (𝒞 := 𝒞) j a B U) ↔
-      Ed_trace_d I (j.eval ρ) (a.eval ρ) (B.eval ρ) (U.eval ρ) := by
-  simp only [ed_trace_m, Ed_trace_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ed_trace_d / ed_trace_m (j a B U) in M using I :=
+  ⟪∀ s, s ∈ U ↔ s ∈ B ∧ ∃ t, ed_pair_mem(s, t, j) ∧ a ∈ t⟫
 
 theorem ed_trace_exists_l (hZF : M.Models ZF) (j a B : M.Domain) : ∃ U, Ed_trace_d I j a B U := by
   let ρ : Env M 2 := ⟨Fin.cases j (fun _ => a), fun _ => a⟩
@@ -41,22 +31,8 @@ theorem ed_trace_exists_l (hZF : M.Models ZF) (j a B : M.Domain) : ∃ U, Ed_tra
     Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
   rfl
 
-def Ed_filter_d (j a D U : M.Domain) : Prop := ∀ s, M.mem s U ↔
-  M.MemberSubset s D ∧ ∃ t, M.PairMember I s t j ∧ M.mem a t
-
-def ed_filter_m {d} (j a D U : Term d) : Formula 1 d :=
-  .forallE (.iff (.mem .newest U.weaken) (.conj (Formula.subset .newest D.weaken)
-    (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest j.weaken.weaken)
-      (.mem a.weaken.weaken .newest)))))
-derive_free_closed ed_filter_m
-
-theorem ed_filter_sat_l {d} (ρ : Env M d) (j a D U : Term d) :
-    Formula.satisfies ρ (ed_filter_m (𝒞 := 𝒞) j a D U) ↔
-      Ed_filter_d I (j.eval ρ) (a.eval ρ) (D.eval ρ) (U.eval ρ) := by
-  simp only [ed_filter_m, Ed_filter_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ed_filter_d / ed_filter_m (j a D U) in M using I :=
+  ⟪∀ s, s ∈ U ↔ s ⊆ D ∧ ∃ t, ed_pair_mem(s, t, j) ∧ a ∈ t⟫
 
 theorem ed_filter_exists_l (hZF : M.Models ZF) (j a D : M.Domain) : ∃ U, Ed_filter_d I j a D U := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF D
@@ -258,16 +234,10 @@ open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-def Ee_value_d (j a f y : M.Domain) : Prop := ∃ g, Rd_entry_d f g j ∧ Rd_entry_d a y g
+set_predicate_rule ee_entry := rd_entry_sat_l
 
-def ee_value_m {d} (j a f y : Term d) : Formula 1 d := .existsE
-  (.conj (rd_entry_m f.weaken .newest j.weaken) (rd_entry_m a.weaken y.weaken .newest))
-derive_free_closed ee_value_m
-
-theorem ee_value_sat_l (hE : Extensional M) {d} (ρ : Env M d) (j a f y : Term d) :
-    Formula.satisfies ρ (ee_value_m j a f y) ↔ Ee_value_d (j.eval ρ) (a.eval ρ) (f.eval ρ) (y.eval ρ) := by
-  simp only [ee_value_m, Ee_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ee_value_d / ee_value_m (j a f y) in M :=
+  ⟪∃ g, ee_entry(f, g, j) ∧ ee_entry(a, y, g)⟫
 
 theorem ed_evaluation_l (hZF : M.Models ZF) {ω X A Y B j D D' a f : M.Domain}
     (hω : M.IsOmega ω) (h : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A Y B j)

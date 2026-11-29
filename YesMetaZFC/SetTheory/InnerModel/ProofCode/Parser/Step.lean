@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Table
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 有界构造树的实际内部语法检查器
 
@@ -14,30 +15,25 @@ variable {M : Structure.{u}}
 def Pg_gen_d (T V c : M.Domain) : Prop :=
   (∃ a, M.mem a T ∧ Pc_leaf_d T c a ∧ M.IsOrdinal a) ∨
     ∃ k a, M.mem a T ∧ ∃ b, M.mem b T ∧ ∃ d, M.mem d T ∧
-      Pc_node_d T k c a b d ∧ M.mem a V ∧ M.mem b V ∧ M.mem d V
+      Pc_node_d k T c a b d ∧ M.mem a V ∧ M.mem b V ∧ M.mem d V
 
-def pg_gen_m {n} (T V c : Term n) : Formula 1 n :=
-  .disj (Formula.existsMem T (.conj (pc_leaf_m T.weaken c.weaken .newest) (KP.ord0_m .newest)))
-    (rd_any_m rd_menu_l (fun k => Formula.existsMem T (Formula.existsMem T.weaken (Formula.existsMem T.weaken.weaken
-      (.conj (pc_node_m T.weaken.weaken.weaken k c.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)
-        (.conj (.mem (.bound 2) V.weaken.weaken.weaken)
-          (.conj (.mem (.bound 1) V.weaken.weaken.weaken) (.mem .newest V.weaken.weaken.weaken))))))))
-derive_free_closed pg_gen_m
+variable (hKP : M.Models KP) in
+set_predicate Pg_gen_menu_d / pg_gen_m (T V c) in M using hKP, hKP.1 satisfies pg_gen_read_l :=
+  ⟪(∃ a ∈ T, pc_leaf_sat_l(T, c, a) ∧ KP.ord0_sat_l(a)) ∨
+    (⋁ˡ k ∈ rd_menu_l, ∃ a ∈ T, ∃ b ∈ T, ∃ d ∈ T, pc_node_sat_l[k] (T, c, a, b, d) ∧ a ∈ V ∧ b ∈ V ∧ d ∈ V)⟫
+
 theorem pg_gen_delta_l {n} (T V c : Term n) : (pg_gen_m T V c).IsDelta0 :=
   .disj (.existsMem _ (.conj (pc_leaf_delta_l ..) (KP.ord0_delta_l _)))
     (rd_any_delta_l _ _ (fun _ => .existsMem _ (.existsMem _ (.existsMem _ (.conj (pc_node_delta_l ..)
       (.conj (.mem _ _) (.conj (.mem _ _) (.mem _ _))))))))
 theorem pg_gen_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (T V c : Term n) :
     Formula.satisfies ρ (pg_gen_m T V c) ↔ Pg_gen_d (T.eval ρ) (V.eval ρ) (c.eval ρ) := by
-  simp only [pg_gen_m, Pg_gen_d, Formula.satisfies_disj_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_conj_iff, pc_leaf_sat_l hKP.1, KP.ord0_sat_l hKP, rd_any_sat_l,
-    pc_node_sat_l hKP.1, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [pg_gen_read_l hKP, Pg_gen_menu_d, Pg_gen_d]
   exact or_congr Iff.rfl ⟨fun ⟨k, _, h⟩ => ⟨k, h⟩, fun ⟨k, h⟩ => ⟨k, rd_menu_mem_l k, h⟩⟩
 
 def Pg_slice_d (T V Y : M.Domain) : Prop := ∀ c, M.mem c Y ↔ M.mem c T ∧ Pg_gen_d T V c
-def pg_slice_m {n} (T V Y : Term n) : Formula 1 n := .conj (Formula.subset Y T)
-  (Formula.forallMem T (.iff (.mem .newest Y.weaken) (pg_gen_m T.weaken V.weaken .newest)))
-derive_free_closed pg_slice_m
+set_predicate Pg_slice_bounds_d / pg_slice_m (T V Y) in M satisfies pg_slice_read_l :=
+  ⟪Y ⊆ T ∧ (∀ x ∈ T, x ∈ Y ↔ pg_gen_sat_l(T, V, x))⟫
 theorem pg_slice_delta_l {n} (T V Y : Term n) : (pg_slice_m T V Y).IsDelta0 :=
   .conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (pg_gen_delta_l ..)))
 theorem pg_slice_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (T V Y : Term n) :
@@ -86,8 +82,8 @@ theorem pg_op_unique_l (hKP : M.Models KP) (T F Y Z : M.Domain)
   exact hKP.1.eq_of_same_members Y Z (fun c => (hy c).trans (hz c).symm)
 
 def Pg_level_d (T n Y : M.Domain) : Prop := Rc_value_d pg_op_s (rd_seed_env_l T) n Y
-def pg_level_m {n} (T h Y : Term n) : Formula 1 n := binary_pred_m (rc_value_s pg_op_s).schema (fun _ => T) h Y
-derive_free_closed pg_level_m
+set_predicate Pg_level_syntax_d / pg_level_m (T h Y) in M satisfies pg_level_anchor_read_l :=
+  ⟪binary_pred_anchor_l[(rc_value_s pg_op_s).schema] (constₛ(1,T), h, Y, T)⟫
 theorem pg_level_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T h Y : Term n) :
     Formula.satisfies ρ (pg_level_m T h Y) ↔ Pg_level_d (T.eval ρ) (h.eval ρ) (Y.eval ρ) := by
   rw [pg_level_m, binary_pred_sat_l]

@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 
 private theorem node_min_l (hM : M.Models KPi) {T X p : M.Domain} {k}
     (ht : M.TransitiveSet T) (hx : M.MemberSubset X T)
-    (hs : ∀ c, M.mem c X → ∃ a b d, Pc_node_d T k c a b d)
+    (hs : ∀ c, M.mem c X → ∃ a b d, Pc_node_d k T c a b d)
     (hp : ∀ c, M.mem c X → ∀ i a, Po_arg_d i T c a → Ps_height_d p a)
     (ih : ∀ Y, (∀ a, M.mem a Y → Ps_height_d p a) → (∃ a, M.mem a Y) → Po_min_d Po_lt_d Y)
     (hn : ∃ c, M.mem c X) : Po_min_d Po_lt_d X := by

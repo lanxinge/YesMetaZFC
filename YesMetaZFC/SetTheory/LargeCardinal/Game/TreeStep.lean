@@ -37,6 +37,7 @@ theorem Tg_game_d.control_context_l
   have reflected := (reflect ⟨1, φ, hc⟩ (List.mem_cons_self ..)
     ((⟨Fin.elim0, fun _ => p.ω⟩ : Env M 0).push r) (Fin.cases hr (fun i => Fin.elim0 i))).mp valid
   have record : Rt_record_in_d tg_control0_m C r := by
+    apply (rt_record_in0_sat_l tg_control0_m (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env _ 2)).mp
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨hr, ?_⟩
     exact (Formula.closed_env_l _ (lr_rel_closed_l φ hc .newest (fun i => .bound i.succ)

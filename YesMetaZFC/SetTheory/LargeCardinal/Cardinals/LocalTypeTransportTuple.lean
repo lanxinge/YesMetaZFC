@@ -17,23 +17,16 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
+section
+variable (hKP : M.Models KP)
+
 /-- 两个指定序数在各自 V(ν+ω) 中实现同一完整内部类型。 -/
-def Li_pair_d (ω e U D ν μ : M.Domain) : Prop :=
-  M.IsOrdinal ν ∧ M.IsOrdinal μ ∧ M.mem ν μ ∧
-    ∃ t, Li_type_d I ω e U D ν t ∧ Li_type_d I ω e U D μ t
+set_predicate Li_pair_d / li_pair_m (ω e U D ν μ) in M using hKP, I :=
+  ⟪Formula.satisfies_isOrdinal_iff(ν) ∧ Formula.satisfies_isOrdinal_iff(μ) ∧ ν ∈ μ ∧
+    (∃ t, li_type_sat_l(ω, e, U, D, ν, t) ∧
+    li_type_sat_l(ω, e, U, D, μ, t))⟫
 
-def li_pair_m {d} (ω e U D ν μ : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isOrdinal⌝ₚ(⌜ν⌝ₛ) ∧ ⌜Formula.isOrdinal⌝ₚ(⌜μ⌝ₛ) ∧ ⌜ν⌝ₛ ∈ ⌜μ⌝ₛ ∧
-  (∃ t, ⌜li_type_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜ν⌝ₛ, t) ∧
-    ⌜li_type_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜μ⌝ₛ, t))⟫
-derive_free_closed li_pair_m
-
-theorem li_pair_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e U D ν μ : Term d) :
-    Formula.satisfies ρ (li_pair_m ω e U D ν μ) ↔
-      Li_pair_d I (ω.eval ρ) (e.eval ρ) (U.eval ρ) (D.eval ρ) (ν.eval ρ) (μ.eval ρ) := by
-  simp only [li_pair_m, Li_pair_d, Formula.satisfies_conj_iff, Formula.satisfies_isOrdinal_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, li_type_sat_l I hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+end
 
 variable (hZF : M.Models ZF)
 
@@ -109,23 +102,15 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Li_least_d (ω e U D δ ν μ : M.Domain) : Prop :=
-  M.mem δ ν ∧ Li_pair_d I ω e U D ν μ ∧ ∀ a b, M.mem δ a → Li_pair_d I ω e U D a b →
-    ¬ M.mem b μ ∧ (b = μ → ¬ M.mem a ν)
+section
+variable (hKP : M.Models KP)
 
-def li_least_m {d} (ω e U D δ ν μ : Term d) : Formula 1 d := set[d] ⟪
-  ⌜δ⌝ₛ ∈ ⌜ν⌝ₛ ∧ ⌜li_pair_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜ν⌝ₛ, ⌜μ⌝ₛ) ∧
-  (∀ a b, ⌜δ⌝ₛ ∈ a → ⌜li_pair_m⌝ₚ(⌜ω⌝ₛ, ⌜e⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, a, b) →
-    (¬ (b ∈ ⌜μ⌝ₛ)) ∧ (b = ⌜μ⌝ₛ → ¬ (a ∈ ⌜ν⌝ₛ)))⟫
-derive_free_closed li_least_m
+set_predicate Li_least_d / li_least_m (ω e U D δ ν μ) in M using hKP, hKP.1, I :=
+  ⟪δ ∈ ν ∧ Li_pair_d(ω, e, U, D, ν, μ) ∧
+    (∀ a b, δ ∈ a → Li_pair_d(ω, e, U, D, a, b) →
+    (¬ (b ∈ μ)) ∧ (std_eq(b, μ) → ¬ (a ∈ ν)))⟫
 
-theorem li_least_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e U D δ ν μ : Term d) :
-    Formula.satisfies ρ (li_least_m ω e U D δ ν μ) ↔
-      Li_least_d I (ω.eval ρ) (e.eval ρ) (U.eval ρ) (D.eval ρ) (δ.eval ρ) (ν.eval ρ) (μ.eval ρ) := by
-  simp only [li_least_m, Li_least_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hKP.1, li_pair_sat_l I hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+end
 
 variable (hZF : M.Models ZF)
 include hZF

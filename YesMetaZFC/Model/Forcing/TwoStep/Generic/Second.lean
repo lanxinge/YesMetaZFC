@@ -64,7 +64,7 @@ theorem two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d
   · rintro q ⟨hq, x, p, s, a, hx, hxp, hs, haq⟩ F hDense
     have haQ := (coord hx hxp hs).2
     have hd : Stage_dense_d E Q D F a := by
-      intro v hv hva
+      rintro v ⟨hv, hva⟩
       obtain ⟨w, hw, hwF⟩ := hDense v ⟨hv, pos hv, P.2 v a q hv haQ hq hva haq⟩
       exact ⟨w, hw.1, hw.2.2, hwF⟩
     obtain ⟨f, hfN, hf⟩ := value_name_l F

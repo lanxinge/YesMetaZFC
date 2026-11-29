@@ -12,17 +12,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ep_value_d (q e a f x : M.Domain) : Prop := ∃ E, Ep_repr_d q a f E ∧ Rd_entry_d E x e
-
-def ep_value_m {d} (q e a f x : Term d) : Formula 1 d := .existsE
-  (.conj (ep_repr_m q.weaken a.weaken f.weaken .newest) (rd_entry_m .newest x.weaken e.weaken))
-derive_free_closed ep_value_m
-
-theorem ep_value_sat_l (hE : Extensional M) {d} (ρ : Env M d) (q e a f x : Term d) :
-    Formula.satisfies ρ (ep_value_m q e a f x) ↔
-      Ep_value_d (q.eval ρ) (e.eval ρ) (a.eval ρ) (f.eval ρ) (x.eval ρ) := by
-  simp only [ep_value_m, Ep_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    ep_repr_sat_l hE, rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ep_value_d / ep_value_m (q e a f x) in M :=
+  ⟪∃ E, Ep_repr_d(q, a, f, E) ∧ jf_entry(E, x, e)⟫
 
 /-- 同一实际代表的值唯一；只用原商的等号核和实现图的函数性。 -/
 theorem Ep_value_d.unique_l (hZF : M.Models ZF)

@@ -16,11 +16,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def td_query_total_m {d} (ω e δ A Q : Term d) : Formula 1 d := set[d] ⟪
-  ∀ κ ∈ ⌜δ⌝ₛ, ∀ k s, ⌜tg_query_request_m⌝ₚ(⌜ω⌝ₛ,κ,k,s,⌜A⌝ₛ) →
-    ∃ x c, ⌜rd_quad_m⌝ₚ(x,κ,k,s,⌜A⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(x,c,⌜Q⌝ₛ) ∧
-      ⌜td_query_packet_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,κ,k,s,⌜A⌝ₛ,c)⟫
-derive_free_closed td_query_total_m
+variable (hZF : M.Models ZF) in
+set_predicate Td_query_total_d / td_query_total_m (ω e δ A Q) in M using hZF, hZF.1 :=
+  ⟪∀ κ ∈ δ, ∀ k s, tg_query_request_sat_l(ω,κ,k,s,A) →
+    ∃ x c, rd_quad_sat_l(x,κ,k,s,A) ∧ esp_entry(x,c,Q) ∧ td_query_packet_sat_l(ω,e,κ,k,s,A,c)⟫
 
 theorem Td_setup_d.query_total_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X : M.Domain}
     (setup : Td_setup_d hZFC p X) {d} (ρ : Env M d) (ω e δ A Q : Term d)
@@ -35,44 +34,39 @@ theorem Td_setup_d.query_total_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain
   intro κ hk k s request
   exact setup.queries.get_l hZFC setup.limit setup.above setup.rank hk request
 
-def td_tables_m {d} (ω e δ A E P Q : Term d) : Formula 1 d := .conj (set[d] ⟪
-  (∀ κ ∈ ⌜δ⌝ₛ, ∀ n ∈ ⌜ω⌝ₛ, ∀ B U D g h i z,
-    ⌜Formula.isLimitOrdinal⌝ₚ(κ) → ⌜tg_ee_data_m⌝ₚ(⌜E⌝ₛ,κ,n,B,U,D,g,h,i,z) →
-    ⌜ee_language_m⌝ₚ(⌜ω⌝ₛ,κ,n,B,U,D,g,h,i,z)) ∧
-  (∀ n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆,
-    ⌜fun P n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆ => tg_program_data_m P n b z
-      (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-      (⌜P⌝ₛ,n,b,z,s₀,s₁,s₂,s₃,s₄,s₅,s₆) → ∃ a,
-    ⌜fun ω n b a z s₀ s₁ s₂ s₃ s₄ s₅ s₆ => ts_program_m ω n b a z
-      (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-      (⌜ω⌝ₛ,n,b,a,z,s₀,s₁,s₂,s₃,s₄,s₅,s₆)) ∧
-  (∀ n ∈ ⌜ω⌝ₛ, ∃ b z s₀ s₁ s₂ s₃ s₄ s₅ s₆,
-    ⌜fun P n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆ => tg_program_data_m P n b z
-      (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-      (⌜P⌝ₛ,n,b,z,s₀,s₁,s₂,s₃,s₄,s₅,s₆)) ∧
-  (∀ κ ∈ ⌜δ⌝ₛ, ∀ k s B U Du Dw pn pm pp pb ph,
-    ⌜tg_query_request_m⌝ₚ(⌜ω⌝ₛ,κ,k,s,⌜A⌝ₛ) →
-    ⌜td_query_data_m⌝ₚ(⌜Q⌝ₛ,κ,k,s,⌜A⌝ₛ,B,U,Du,Dw,pn,pm,pp,pb,ph) → ∃ d q n m,
-    ⌜td_arity_m⌝ₚ(k,d,q,n,m) ∧ ⌜(v_m kpair_convention_l)⌝ₚ(κ,B) ∧
-    ⌜tt_constants0_m⌝ₚ(κ,B,U) ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ,n,U,Du) ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ,m,U,Dw) ∧
-    ⌜td_node_query_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,n,q,U,Du,s,k,pn) ∧
-    ⌜tg_max_query_m⌝ₚ(⌜ω⌝ₛ,q,n,U,Du,pm) ∧
-    ⌜td_pending_query_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜e⌝ₛ,m,q,U,Dw,k,pp) ∧
-    ⌜tg_bound_query_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,n,m,U,Dw,pb) ∧ ⌜tg_height_query_m⌝ₚ(⌜ω⌝ₛ,n,m,U,Dw,ph) ∧
-    ⌜td_reply_base_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜e⌝ₛ,k,q,n,m,pp,pb,ph))⟫)
-  (.conj (td_query_total_m ω e δ A Q)
-    (.conj (set[d] ⟪∀ κ ∈ ⌜δ⌝ₛ, ∀ n ∈ ⌜ω⌝ₛ, ⌜Formula.isLimitOrdinal⌝ₚ(κ) →
-      ∃ B U D g h i z, ⌜tg_ee_data_m⌝ₚ(⌜E⌝ₛ,κ,n,B,U,D,g,h,i,z) ∧
-        ⌜ee_language_m⌝ₚ(⌜ω⌝ₛ,κ,n,B,U,D,g,h,i,z)⟫)
-      (.conj (Formula.isFunction kpair_convention_l E)
-        (.conj (Formula.isFunction kpair_convention_l P) (Formula.isFunction kpair_convention_l Q)))))
+section
+variable (hZFC : M.Models ZFC)
+local notation "hZF" => ZFC.models_zf_l hZFC
+local notation "hKP" => ZF.modelsKP hZF
+local notation "I" => kp_pair_l hKP
+
+set_predicate Td_tables_d / td_tables_m (ω e δ A E P Q) in M using hZFC, hZF, hKP, hZF.1, I :=
+  ⟪((∀ κ ∈ δ, ∀ n ∈ ω, ∀ B U D g h i z,
+      Formula.satisfies_isLimitOrdinal_iff(κ) → tg_ee_data_sat_l(E,κ,n,B,U,D,g,h,i,z) →
+      ee_language_sat_l(ω,κ,n,B,U,D,g,h,i,z)) ∧
+    (∀ n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆, tg_program_data_sat_l(P,n,b,z,rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆]) →
+      ∃ a, ts_program_sat_l(ω,n,b,a,z,rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆])) ∧
+    (∀ n ∈ ω, ∃ b z s₀ s₁ s₂ s₃ s₄ s₅ s₆,
+      tg_program_data_sat_l(P,n,b,z,rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆])) ∧
+    (∀ κ ∈ δ, ∀ k s B U Du Dw pn pm pp pb ph, tg_query_request_sat_l(ω,κ,k,s,A) →
+      td_query_data_sat_l(Q,κ,k,s,A,B,U,Du,Dw,pn,pm,pp,pb,ph) →
+      ∃ d q n m, td_arity_sat_l(k,d,q,n,m) ∧ v_sat_l(κ,B) ∧ tt_constants0_sat_l(κ,B,U) ∧
+        tt_pool_sat_l(ω,n,U,Du) ∧ tt_pool_sat_l(ω,m,U,Dw) ∧ td_node_query_sat_l(ω,e,n,q,U,Du,s,k,pn) ∧
+        tg_max_query_sat_l(ω,q,n,U,Du,pm) ∧ td_pending_query_sat_l(ω,A,e,m,q,U,Dw,k,pp) ∧
+        tg_bound_query_sat_l(ω,e,n,m,U,Dw,pb) ∧ tg_height_query_sat_l(ω,n,m,U,Dw,ph) ∧
+        td_reply_base_sat_l(ω,A,e,k,q,n,m,pp,pb,ph))) ∧
+    Td_query_total_d(ω,e,δ,A,Q) ∧
+    (∀ κ ∈ δ, ∀ n ∈ ω, Formula.satisfies_isLimitOrdinal_iff(κ) →
+      ∃ B U D g h i z, tg_ee_data_sat_l(E,κ,n,B,U,D,g,h,i,z) ∧ ee_language_sat_l(ω,κ,n,B,U,D,g,h,i,z)) ∧
+    esp_function(E) ∧ esp_function(P) ∧ esp_function(Q)⟫
+
+end
 
 @[simp] theorem td_tables_closed_l {d} (ω e δ A E P Q : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = [])
     (hA : A.freeSupport = []) (hE : E.freeSupport = []) (hP : P.freeSupport = []) (hQ : Q.freeSupport = []) :
     (td_tables_m ω e δ A E P Q).FreeClosed := by
-  simp -implicitDefEqProofs [td_tables_m,Definitional.Formula.FreeClosed,hw,he,hd,hA,hE,hP,hQ,
-    Fin.forall_fin_succ]
+  simp -implicitDefEqProofs [td_tables_m,Definitional.Formula.FreeClosed,hw,he,hd,hA,hE,hP,hQ]
 
 /-- 每个读取及总性分量均由同一 setup 的原表实际给出。 -/
 theorem Td_setup_d.tables_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X : M.Domain}
@@ -91,7 +85,7 @@ theorem Td_setup_d.tables_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X 
     tg_max_query_sat_l I (ZF.modelsKP hZF),td_pending_query_sat_l I (ZF.modelsKP hZF),
     tg_bound_query_sat_l I (ZF.modelsKP hZF),tg_height_query_sat_l I (ZF.modelsKP hZF),
     td_reply_base_sat_l I (ZF.modelsKP hZF),
-    Formula.satisfies_isFunction_iff I hZF.1,Definitional.Term.eval_weaken,tt_eval_cases_l,
+    Formula.satisfies_isFunction_iff I hZF.1,Definitional.Term.eval_weaken,
     hw,he,hd,hA,hE,hP,hQ]
   refine ⟨⟨?_,?_,?_,?_⟩,setup.query_total_l hZFC ρ ω e δ A Q hw he hd hA hQ,?_,
     setup.elastic.elim (fun _ h => (fn0_function_l (ZF.modelsKP hZF) h.2.1).1),
@@ -101,7 +95,12 @@ theorem Td_setup_d.tables_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X 
     exact setup.elastic.elim fun _ table => table.read_l hZFC hk hn limit row
   · intro n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆ row
     obtain ⟨H,_,table,_⟩ := setup.programs
-    exact table.read_l hZFC row
+    obtain ⟨a, prog⟩ := table.read_l hZFC row
+    refine ⟨a, Eq.mp ?_ prog⟩
+    congr 1
+    funext i
+    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+      (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
   · intro n hn
     obtain ⟨H,_,table,_⟩ := setup.programs
     obtain ⟨b,z,σ,_,row,_⟩ := table.get_l hZFC hn
@@ -185,7 +184,7 @@ theorem td_digit_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L 
     (letters : M.MemberSubset (p.A.eval ρ) (X.eval ρ))
     (control : Cg_control_d I false (p.ω.eval ρ) (p.e.eval ρ) (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ)
       (J.eval ρ) (σ.eval ρ) (R.eval ρ)) : Formula.satisfies ρ (tg_digit_control_m p X σ R) := by
-  simp only [tg_digit_control_m, tg_digit_end_m, Formula.satisfies_forallMem_iff,
+  simp only [tg_digit_control_m, tg_digit_control_fields_m, tg_digit_end_m, Formula.satisfies_forallMem_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_conj_iff, fn0_sat_l hZF.1,
     Formula.satisfies_isOrdinalDivision_iff I hZF.1, gm_even_sat_l I hZF.1, Formula.satisfies_neg_iff,
     Formula.satisfies_exists_iff, fseq_end_sat_l I hZF.1, Formula.satisfies_mem_iff,
@@ -207,39 +206,47 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def td_geometry_m {d} (p : Tg_params_d (Term d)) (X : Term d) : Formula 1 d := set[d] ⟪
-  ⌜woodin_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p.δ⌝ₛ) ∧ ⌜v_m kpair_convention_l⌝ₚ(⌜p.δ⌝ₛ,⌜X⌝ₛ) ∧
-  ⌜p.A⌝ₛ ∈ ⌜X⌝ₛ ∧ ⌜p.e⌝ₛ ∈ ⌜p.S⌝ₛ ∧
-  ⌜tg_low_m⌝ₚ(⌜p.ω⌝ₛ,⌜p.e⌝ₛ,⌜p.δ⌝ₛ,⌜p.S⌝ₛ,⌜p.ν⌝ₛ)⟫
+section
+variable (hZF : M.Models ZF)
+local notation "hKP" => ZF.modelsKP hZF
+local notation "I" => kp_pair_l hKP
+
+set_predicate Td_geometry_fields_d / td_geometry_fields_m (p:12 X) in M using hZF, hZF.1, hKP, I :=
+  ⟪woodin_sat_l(p[5]) ∧ v_sat_l(p[5] ,X) ∧ p[6] ∈ X ∧ p[1] ∈ p[7] ∧
+    tg_low_sat_l(p[0] ,p[1] ,p[5] ,p[7] ,p[8])⟫
+
+end
+
+def td_geometry_m {d} (p : Tg_params_d (Term d)) (X : Term d) : Formula 1 d :=
+  td_geometry_fields_m p.values_l X
 
 @[simp] theorem td_geometry_closed_l {d} (p : Tg_params_d (Term d)) (X : Term d)
     (hp : p.closed_l) (hX : X.freeSupport = []) : (td_geometry_m p X).FreeClosed := by
-  rcases hp with ⟨hw,he,_,_,_,hd,hA,hS,hν,_⟩
-  simp -implicitDefEqProofs [td_geometry_m,Definitional.Formula.FreeClosed,hw,he,hd,hA,hS,hν,hX]
+  exact td_geometry_fields_m_freeClosed _ _ (p.values_closed_l hp) hX
+
+section
+variable (hZFC : M.Models ZFC)
+local notation "hZF" => ZFC.models_zf_l hZFC
+local notation "hKP" => ZF.modelsKP hZF
+local notation "I" => kp_pair_l hKP
 
 /-- 十二个原参数及 X/F/L/G/J/σ/R，全程保留同一原策略。 -/
-def td_control0_m : Formula 1 19 :=
-  let v : Fin 19 → Term 19 := Term.bound
-  let p := tg_control_params_d v
-  .conj (td_tables_m p.ω p.e p.δ p.A p.E p.P p.Q)
-    (.conj (cg_control_m false p.ω p.e (v 12) (v 13) (v 14) (v 15) (v 16) (v 17) (v 18))
-      (.conj (td_rules_m p (v 12) (v 13) (v 14) (v 16))
-        (.conj (td_aux_control_m p (v 12) (v 17) (v 18))
-          (.conj (td_start_control_m p (v 12) (v 17) (v 18))
-            (.conj (td_answer_control_m p (v 12) (v 18))
-              (.conj (tg_digit_control_m p (v 12) (v 17) (v 18))
-                (.conj (cg_rank_m p.ω (v 12) (v 18))
-                  (.conj (tg_index_m p.c) (td_geometry_m p (v 12))))))))))
+set_predicate Td_control_fields_d / td_control_fields_m (v:19) in M using hZFC, hZF, hKP, hZF.1, I :=
+  ⟪Td_tables_d(v[0] ,v[1] ,v[5] ,v[6] ,v[9] ,v[10] ,v[11]) ∧
+    cg_control_sat_l[false] (v[0] ,v[1] ,v[12] ,v[13] ,v[14] ,v[15] ,v[16] ,v[17] ,v[18]) ∧
+    Td_rules_fields_d(selectₛ(v, fun (i : Fin 12) => i.castAdd 7) ,v[12] ,v[13] ,v[14] ,v[16]) ∧
+    Td_aux_control_fields_d(selectₛ(v, fun (i : Fin 12) => i.castAdd 7) ,v[12] ,v[17] ,v[18]) ∧
+    Td_start_control_fields_d(selectₛ(v, fun (i : Fin 12) => i.castAdd 7) ,v[12] ,v[17] ,v[18]) ∧
+    Td_answer_control_fields_d(selectₛ(v, fun (i : Fin 12) => i.castAdd 7) ,v[12] ,v[18]) ∧
+    Tg_digit_control_fields_d(selectₛ(v, fun (i : Fin 12) => i.castAdd 7) ,v[12] ,v[17] ,v[18]) ∧ Cg_rank_exists_d(v[0] ,v[12] ,v[18]) ∧
+    tg_index_sat_l(v[4]) ∧ Td_geometry_fields_d(selectₛ(v, fun (i : Fin 12) => i.castAdd 7) ,v[12])⟫
 
-theorem td_control0_closed_l : td_control0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_control0_m,tg_control_params_d,Definitional.Formula.FreeClosed]
-  refine ⟨?_,?_,?_,?_,?_,?_⟩
-  · apply td_rules_closed_l <;> simp [Tg_params_d.closed_l]
-  · apply td_aux_control_closed_l <;> simp [Tg_params_d.closed_l]
-  · apply td_start_control_closed_l <;> simp [Tg_params_d.closed_l]
-  · apply td_answer_control_closed_l <;> simp [Tg_params_d.closed_l]
-  · apply tg_digit_control_closed_l <;> simp [Tg_params_d.closed_l]
-  · apply td_geometry_closed_l <;> simp [Tg_params_d.closed_l]
+end
+
+def td_control0_m : Formula 1 19 := td_control_fields_m Term.bound
+
+theorem td_control0_closed_l : td_control0_m.FreeClosed :=
+  td_control_fields_m_freeClosed _ (fun _ => rfl)
 
 theorem Td_game_d.control_record_l (hZFC : M.Models ZFC)
     {p : Tg_params_d M.Domain} {X F L G J B W O Z g σ : M.Domain}
@@ -269,16 +276,16 @@ theorem Td_game_d.control_record_l (hZFC : M.Models ZFC)
       tg_index_unique_l hZF (game.setup.omega.members_areOrdinals (ZF.modelsKP hZF) p.c hc)
   have rules := game.rules_l hZFC
   have valid : Formula.satisfies ρ td_control0_m := by
-    simp only [td_control0_m,Formula.satisfies_conj_iff]
+    simp only [td_control0_m, td_control_fields_m, tg_control_prefix_l,Formula.satisfies_conj_iff]
     refine ⟨game.setup.tables_l hZFC ρ (.bound 0) (.bound 1) (.bound 5) (.bound 6) (.bound 9) (.bound 10) (.bound 11)
       rfl rfl rfl rfl rfl rfl rfl,(cg_control_sat_l I hZF.1 false ..).mpr control,
-      (td_rules_sat_l hZF ..).mpr rules,
-      td_aux_control_l hZF ρ _ _ (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules control,
-      td_start_control_l hZF ρ _ _ (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules control,
-      td_answer_control_l hZFC ρ _ _ (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) _ game.setup rules control,
-      td_digit_control_l hZF ρ _ _ (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules
+      (td_rules_sat_l hZF ρ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mpr rules,
+      td_aux_control_l hZF ρ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules control,
+      td_start_control_l hZF ρ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules control,
+      td_answer_control_l hZFC ρ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) _ game.setup rules control,
+      td_digit_control_l hZF ρ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules
         ((v_transitive_l I game.setup.rank) p.A game.setup.letters) control,ranked,indexed,?_⟩
-    simp only [td_geometry_m,Formula.satisfies_conj_iff,woodin_sat_l I hZF.1,v_sat_l I hZF.1,
+    simp only [td_geometry_fields_m,Formula.satisfies_conj_iff,woodin_sat_l I hZF.1,v_sat_l I hZF.1,
       Formula.satisfies_mem_iff,tg_low_sat_l hZF]
     exact ⟨woodin,game.setup.rank,game.setup.letters,root,game.setup.low⟩
   exact ⟨R,r,tuple,valid,(rt_record_sat_l hZF.1 _ _ _ td_control0_closed_l).mpr ⟨v,tuple,valid⟩⟩

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Jensen 有限基的一步集合扩张 -/
 
@@ -38,18 +39,15 @@ theorem rd_any_sat_l {n} (ρ : Env M n) (L : List Rd_sym) (f : Rd_sym → Formul
 def Rd_value_d (U t : M.Domain) : Prop := ∃ k a b c,
   M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ Rd_fun_d k a b c t
 
-def rd_value_m {n} (U t : Term n) : Formula 1 n :=
-  Formula.existsMem U (Formula.existsMem U.weaken (Formula.existsMem U.weaken.weaken
-    (rd_any_m rd_menu_l (fun k => rd_graph_m k (.bound 2) (.bound 1) .newest t.weaken.weaken.weaken))))
-derive_free_closed rd_value_m
+set_predicate Rd_value_menu_d / rd_value_m (U t) in M satisfies rd_value_read_l :=
+  ⟪∃ a ∈ U, ∃ b ∈ U, ∃ c ∈ U, ⋁ˡ k ∈ rd_menu_l, rd_graph_sat_l[k] (a, b, c, t)⟫
 
 theorem rd_value_delta_l {n} (U t : Term n) : (rd_value_m U t).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (rd_any_delta_l _ _ (fun _ => rd_graph_delta_l ..))))
 
 theorem rd_value_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (U t : Term n) :
     Formula.satisfies ρ (rd_value_m U t) ↔ Rd_value_d (U.eval ρ) (t.eval ρ) := by
-  simp only [rd_value_m, Formula.satisfies_existsMem_iff, rd_any_sat_l, rd_graph_sat_l hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [rd_value_read_l hKP, Rd_value_menu_d, Rd_value_d]
   exact ⟨fun ⟨a, ha, b, hb, c, hc, k, _, h⟩ => ⟨k, a, b, c, ha, hb, hc, h⟩,
     fun ⟨k, a, b, c, ha, hb, hc, h⟩ => ⟨a, ha, b, hb, c, hc, k, rd_menu_mem_l k, h⟩⟩
 
@@ -135,12 +133,9 @@ theorem rd_all_sat_l {n} (ρ : Env M n) (f : Rd_sym → Formula 1 n) :
   simp only [rd_all_m, Formula.satisfies_neg_iff, rd_any_sat_l, not_exists, not_and, Classical.not_not]
   exact ⟨fun h k => h k (rd_menu_mem_l k), fun h k _ => h k⟩
 
-def rd_step_m {n} (U V : Term n) : Formula 1 n :=
-  .conj (Formula.subset U V) (.conj (Formula.forallMem V
-    (.disj (.mem .newest U.weaken) (rd_value_m U.weaken .newest)))
-    (rd_all_m (fun k => Formula.forallMem U (Formula.forallMem U.weaken (Formula.forallMem U.weaken.weaken
-      (Formula.existsMem V.weaken.weaken.weaken (rd_graph_m k (.bound 3) (.bound 2) (.bound 1) .newest)))))))
-derive_free_closed rd_step_m
+set_predicate Rd_step_bounds_d / rd_step_m (U V) in M satisfies rd_step_read_l :=
+  ⟪U ⊆ V ∧ (∀ t ∈ V, t ∈ U ∨ rd_value_sat_l(U, t)) ∧
+    (¬ (⋁ˡ k ∈ rd_menu_l, ¬ (∀ a ∈ U, ∀ b ∈ U, ∀ c ∈ U, ∃ t ∈ V, rd_graph_sat_l[k] (a, b, c, t))))⟫
 
 theorem rd_step_delta_l {n} (U V : Term n) : (rd_step_m U V).IsDelta0 :=
   .conj (.atom _ _ _) (.conj (.forallMem _ (.disj (.mem _ _) (rd_value_delta_l ..)))
@@ -148,10 +143,11 @@ theorem rd_step_delta_l {n} (U V : Term n) : (rd_step_m U V).IsDelta0 :=
 
 theorem rd_step_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (U V : Term n) :
     Formula.satisfies ρ (rd_step_m U V) ↔ Rd_step_d (U.eval ρ) (V.eval ρ) := by
-  simp only [rd_step_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-    rd_value_sat_l hKP, rd_all_sat_l, Formula.satisfies_existsMem_iff, rd_graph_sat_l hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  classical
+  have menu (P : Rd_sym → Prop) : (¬ ∃ k, k ∈ rd_menu_l ∧ ¬ P k) ↔ ∀ k, P k := by
+    simp only [not_exists, not_and, Classical.not_not]
+    exact ⟨fun h k => h k (rd_menu_mem_l k), fun h k _ => h k⟩
+  rw [rd_step_read_l hKP, Rd_step_bounds_d, menu]
   constructor
   · rintro ⟨h, g, f⟩ t
     refine ⟨g t, fun ht => ht.elim (h t) ?_⟩

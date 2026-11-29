@@ -48,10 +48,10 @@ theorem Tg_context_d.rigid_l {κ K R γ Z : M.Domain}
         M.mem (ψ.bound 6).val (χ.bound 6).val) ∧ M.mem (ψ.bound 8).val (p 13) := by
   have fs := (context.read_l hZF source).1
   have data := seed
-  simp only [tc_seed0_m, Formula.satisfies_conj_iff] at data
+  simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at data
   obtain ⟨_, _, _, _, _, oldRank, oldConstants, _, exceeds, _⟩ := data
-  have language := ((Formula.satisfies_conj_iff ..).mp candidate).1
-  simp only [Formula.satisfies_rename, ee_language0_m, Formula.satisfies_conj_iff] at language
+  have language := ((tg_candidate_parts_l χ).mp candidate).1
+  simp only [ee_language0_m, Formula.satisfies_conj_iff] at language
   obtain ⟨_, limit, newRank, constants, _⟩ := language
   have rank₀ := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ (.bound 8) (.bound 10)).mp oldRank
   have rank₁ := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc χ (.bound 3) (.bound 5)).mp newRank
@@ -142,9 +142,9 @@ theorem Tg_context_d.issued_queries_l {ω X R μ K η C γ Z : M.Domain}
       obtain ⟨i, hi, v, hv, pair⟩ := ft.1 p hp
       exact ⟨i, source.omega.transitive (ZF.modelsKP hZF) _ (hw ▸ hk) i hi, v, hw ▸ hv, pair⟩)
   have control := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have rules := control.2.2.1
-  simp only [tg_rules_m, Formula.satisfies_conj_iff, Formula.satisfies_isEmpty_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have he : ∀ x, ¬ M.mem x (ρ.bound 1).val := fun x hx =>
     rules.2.1 ⟨x, fs.transitive _ (ρ.bound 1).property x hx⟩ hx
   have heω := num_mem_l hZF.1 source.omega (show Num_d 0 (ρ.bound 1).val from he)
@@ -183,40 +183,10 @@ variable (I : kpair_convention_l.Interpretation M)
 def Tg_saved_play_d (Y R ω V q Z B T C c b h : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d Y R ω V q v ∧ M.mem (v 40) Z ∧ Tg_play_d I B T C c b h (v 40)
 
-def tg_saved_play0_m : Formula 1 12 := rt_exists_m 54 (.conj
-  (tg_saved_code_m (.bound 54) (.bound 55) (.bound 56) (.bound 57) (.bound 58)
-    (fun i : Fin 54 => .bound (i.castAdd 12)))
-  (.conj (.mem (.bound 40) (.bound 59))
-    (tg_play_m (.bound 60) (.bound 61) (.bound 62) (.bound 63) (.bound 64) (.bound 65) (.bound 40))))
+set_predicate existing Tg_saved_play_d / tg_saved_play0_m (Y R ω V q Z B T C c b h) bound in M using I :=
+  ⟪∃ v : 54, tg_saved_code_sat_l(Y, R, ω, V, q, v) ∧ v[40] ∈ Z ∧ tg_play_sat_l(B, T, C, c, b, h, v[40])⟫
 
-theorem tg_saved_play0_closed_l : tg_saved_play0_m.FreeClosed := by
-  apply (rt_exists_closed_l _).mpr
-  refine ⟨tg_saved_code_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl (fun _ => rfl), ?_⟩
-  exact ⟨⟨rfl, rfl⟩, tg_play_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl⟩
-
-theorem tg_saved_play0_sat_l (ρ : Env M 12) : Formula.satisfies ρ tg_saved_play0_m ↔
-    Tg_saved_play_d I (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5)
-      (ρ.bound 6) (ρ.bound 7) (ρ.bound 8) (ρ.bound 9) (ρ.bound 10) (ρ.bound 11) := by
-  rw [tg_saved_play0_m, rt_exists_sat_l]
-  apply exists_congr
-  intro v
-  simp only [Formula.satisfies_conj_iff, tg_saved_code_sat_l, tg_play_sat_l I, Formula.satisfies_mem_iff, Term.eval_bound]
-  have tuple : (fun j : Fin 54 => (rt_push_d ρ 54 v).bound (j.castAdd 12)) = v := funext (rt_push_new_l ρ v)
-  rw [tuple]
-  rw [
-    show (rt_push_d ρ 54 v).bound 54 = ρ.bound 0 from rt_push_old_l ρ v 0,
-      show (rt_push_d ρ 54 v).bound 55 = ρ.bound 1 from rt_push_old_l ρ v 1,
-      show (rt_push_d ρ 54 v).bound 56 = ρ.bound 2 from rt_push_old_l ρ v 2,
-      show (rt_push_d ρ 54 v).bound 57 = ρ.bound 3 from rt_push_old_l ρ v 3,
-      show (rt_push_d ρ 54 v).bound 58 = ρ.bound 4 from rt_push_old_l ρ v 4,
-      show (rt_push_d ρ 54 v).bound 59 = ρ.bound 5 from rt_push_old_l ρ v 5,
-      show (rt_push_d ρ 54 v).bound 60 = ρ.bound 6 from rt_push_old_l ρ v 6,
-      show (rt_push_d ρ 54 v).bound 61 = ρ.bound 7 from rt_push_old_l ρ v 7,
-      show (rt_push_d ρ 54 v).bound 62 = ρ.bound 8 from rt_push_old_l ρ v 8,
-      show (rt_push_d ρ 54 v).bound 63 = ρ.bound 9 from rt_push_old_l ρ v 9,
-      show (rt_push_d ρ 54 v).bound 64 = ρ.bound 10 from rt_push_old_l ρ v 10,
-      show (rt_push_d ρ 54 v).bound 65 = ρ.bound 11 from rt_push_old_l ρ v 11]
-  rfl
+theorem tg_saved_play0_closed_l : tg_saved_play0_m.FreeClosed := tg_saved_play0_m_freeClosed
 
 def tg_saved_play_m {d} (Y R ω V q Z B T C c b h : Term d) : Formula 1 d :=
   tg_saved_play0_m.bind (fun i => [Y,R,ω,V,q,Z,B,T,C,c,b,h].get i)
@@ -236,20 +206,10 @@ theorem tg_saved_play_sat_l {d} (ρ : Env M d) (Y R ω V q Z B T C c b h : Term 
   rw [tg_saved_play_m, Formula.satisfies_bind, tg_saved_play0_sat_l I]
   rfl
 
-def Tg_past_play_d (ω H Z B T C c b h : M.Domain) : Prop := ∀ m i Y R μ K η D L V q,
-  Tg_past_at_d H m i Y R μ K η D L V q → Tg_saved_play_d I Y R ω V q Z B T C c b h
-
-def tg_past_play_m {d} (ω H Z B T C c b h : Term d) : Formula 1 d := set[d] ⟪∀ m i Y R μ K η D L V q,
-  ⌜tg_past_at_m⌝ₚ(⌜H⌝ₛ,m,i,Y,R,μ,K,η,D,L,V,q) →
-    ⌜tg_saved_play_m⌝ₚ(Y,R,⌜ω⌝ₛ,V,q,⌜Z⌝ₛ,⌜B⌝ₛ,⌜T⌝ₛ,⌜C⌝ₛ,⌜c⌝ₛ,⌜b⌝ₛ,⌜h⌝ₛ)⟫
-derive_free_closed tg_past_play_m
-
-theorem tg_past_play_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω H Z B T C c b h : Term d) :
-    Formula.satisfies ρ (tg_past_play_m ω H Z B T C c b h) ↔
-      Tg_past_play_d I (ω.eval ρ) (H.eval ρ) (Z.eval ρ) (B.eval ρ) (T.eval ρ)
-        (C.eval ρ) (c.eval ρ) (b.eval ρ) (h.eval ρ) := by
-  simp only [tg_past_play_m, Tg_past_play_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    tg_past_at_sat_l hE, tg_saved_play_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_past_play_d / tg_past_play_m (ω H Z B T C c b h) in M using I :=
+  ⟪∀ m i Y R μ K η D L V q,
+    Tg_past_at_d(H, m, i, Y, R, μ, K, η, D, L, V, q) →
+    tg_saved_play_sat_l(Y, R, ω, V, q, Z, B, T, C, c, b, h)⟫
 
 theorem tg_past_play_empty_l {ω H Z B T C c b h : M.Domain} (empty : ∀ x, ¬ M.mem x H) : Tg_past_play_d I ω H Z B T C c b h :=
   fun _ _ _ _ _ _ _ _ _ _ _ ⟨_, ⟨p, _, hp⟩, _⟩ => (empty p hp).elim
@@ -409,7 +369,7 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   have mχ : (χ.bound 1).val = p 9 := (eqχ 1).trans (links 3)
   have fs := (context.read_l hZF owner.source).1
   have facts := seed
-  simp only [tc_seed0_m, Formula.satisfies_conj_iff] at facts
+  simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at facts
   let fp : Fin 12 → Term 29 := fun i => [.bound 0, .bound 3, .bound 14, .bound 15, .bound 16,
     .bound 21, .bound 22, .bound 23, .bound 24, .bound 25, .bound 26, .bound 27].get i
   let ρp := Definitional.Env.substitute ρ fp
@@ -418,7 +378,7 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   simp only [ts_program0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at prog
   have hb : M.mem (p 14) ω := hw ▸ prog.2.1
   have valid := (context.kernel_mem_l owner.source.transitive owner.source.code (context.read_l hZF owner.source).1.transitive nc).continue_l ρ seed
-  simp only [tc_result0_m, tc_image_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff] at valid
+  simp only [tc_result0_m] at valid
   obtain ⟨⟨A, K₁, R₁, L, F, a, a', B, S₁, f, κ', U', D', u', core, hχL, _, subtype⟩, _, _⟩ := valid
   have hχL : M.mem (p 28) L.val := (Formula.satisfies_mem_iff ..).mp hχL
   let ε := ρ.push A |>.push K₁ |>.push R₁ |>.push L |>.push F |>.push a |>.push a' |>.push B
@@ -433,15 +393,13 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
       owner.source pₛ context.member (context.rank_l (ZF.modelsKP hZF) owner.source.transitive owner.source.code) fs (by exact hw) (by exact hδ) (by exact regular) core
   have subtype := ts_subtype_source_l (ZF.modelsKP hZF) fs.transitive nc _ _ _ _ _ _ _ _ _ _ _ _ subtype
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at subtype
-  have slots : (fun i : Fin 7 => (Definitional.Term.eval ε
-      (Fin.cases (q (.bound 21)) (Fin.cases (q (.bound 22)) (Fin.cases (q (.bound 23))
-        (Fin.cases (q (.bound 24)) (Fin.cases (q (.bound 25)) (Fin.cases (q (.bound 26))
-          (fun _ => q (.bound 27))))))) i)).val) = σ := by
+  have subtype' : Ts_subtype_d ω (p 3) κ'.val (p 8) (p 9) U'.val (p 13) (p 14) σ (p 16) u'.val := by
+    rw [← hw]
+    refine Eq.mp ?_ subtype
+    congr 1
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  have subtype' : Ts_subtype_d ω (p 3) κ'.val (p 8) (p 9) U'.val (p 13) (p 14) σ (p 16) u'.val :=
-    slots ▸ (hw ▸ subtype)
+      (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
   have hL := (loc.ordinals_l (ZF.modelsKP hZF) small.transitive small.code).2
   obtain ⟨β, T', J', G', E', H', d', j, N, R', K₀, W, κ₀, next, ext, target, edge, mn, ready,
     ultra, critical, bound, payload, heights, hW, common, level, agreement, same, fixed⟩ :=
@@ -479,8 +437,8 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   have jPrior := tree.tree.diagram.elementary o k π₀ c₀ B₀ R₀ d Y S root₀ (tree.tree.root o ho) hd mb my.1
   -- 旧回答基底由实际较早轮读取，再沿同一根图送到当前层。
   have fs₀ := (prior.read_l hZF source.source).1
-  obtain ⟨oldSeed, oldRound⟩ := (Formula.satisfies_conj_iff ..).mp old
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff] at oldSeed
+  obtain ⟨oldSeed, oldRound⟩ := (tg_round0_sat_l ρ₀).mp old
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at oldSeed
   have omega₀ := (Formula.satisfies_isOmega_iff ..).mp oldSeed.1
   let w₀ : (rt_model_l C₀ nc₀).Domain := ⟨ω, (prior.omega_l source.source.code)⟩
   have actualω := rt_omega_l fs₀.transitive nc₀ hZF.1 w₀ source.source.omega
@@ -593,7 +551,7 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   -- 同一候选的低层实现、最大序数查询及原节点在目标层合流，保留原排列。
   have eqe := hj.1.1.1.2 (ρ₀.bound 17).val (θ.bound 17).val (ρ₀.bound 17).val (images 17) (natural _ heω)
   have candidateDomain := (Formula.satisfies_conj_iff ..).mp candidate |>.1
-  simp only [Formula.satisfies_rename, ee_language0_m, ee_domain_pack_m,
+  simp only [ee_language0_m, ee_domain_pack_m,
     Formula.satisfies_bind, ee_domain_pack0_m, Formula.satisfies_conj_iff] at candidateDomain
   have hωU : M.mem ω (χ.bound 6).val := ωχ ▸ (show M.mem (χ.bound 2).val (χ.bound 6).val from candidateDomain.1.1)
   have witness' : Tg_realized_in_d ω (θ.bound 18).val (θ.bound 24).val (θ.bound 29).val
@@ -659,8 +617,8 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   have eqp i := congrArg Subtype.val (eqp₀ i)
   let ρ₂ := tg_round_env_d (tg_restart_env_d θ χ' εr πp v₂) a₂
   -- 恢复图的包含与真实有限函数域，给出沿同一奇数边恰好增加一个点。
-  have os := (Formula.satisfies_conj_iff ..).mp (moved.mp old) |>.1
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff] at os
+  have os := (tg_round0_sat_l θ).mp (moved.mp old) |>.1
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at os
   obtain ⟨_, _, _, _, _, _, _, oldSucc, _, _, _, _, _, _, _, _, _, _, _, oldNode, _⟩ := os
   have oldNode := (tg_node_source_l ft.transitive nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) _ _ _ _ _ _).mp oldNode
   have oldGraph := oldNode.2.2.1
@@ -725,8 +683,7 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
     exact heights
   have hδ₂ := (context'.round_regular_l hZF nv ρ₂ ready ωθ round₂).1
   have oldData := (Formula.satisfies_conj_iff ..).mp (moved.mp old) |>.2
-  simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff] at oldData
+  simp only [tg_witness0_m, tg_round_m] at oldData
   have hLδ₂ : M.mem L.val (ρ₂.bound 18).val := ordinal_down_l (ZF.modelsKP hZF) hLimit.1 hδ₂.1
     (fun x hx => Eq.mpr (congrArg (fun z => M.mem x z) eqκ) (bound x hx)) oldData.2.2.1
   have hκW₂ : M.mem (ρ₂.bound 21).val W := Eq.mpr (congrArg (fun z => M.mem z W) ((eqχ 3).trans τχ))
@@ -752,7 +709,7 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   have lower₂ : M.MemberSubset γ (ρ₂.bound 21).val := by
     exact Eq.mpr (congrArg (fun z => M.MemberSubset γ z) ((eqχ 3).trans τχ))
       (fun x hx => hτ.1.transitive (p 1) exceeds.1 x (lower x hx))
-  have roundData := (Formula.satisfies_conj_iff ..).mp round₂ |>.2
+  have roundData := (tg_round0_sat_l _).mp round₂ |>.2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at roundData
   have hκL₂ := limit₂.1.transitive (ρ₂.bound 15).val bound₂ (ρ₂.bound 21).val roundData.2.1

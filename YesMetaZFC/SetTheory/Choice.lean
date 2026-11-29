@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.Aleph.Hartogs
 import YesMetaZFC.SetTheory.Axioms.ZFC
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 模型内部选择与序数枚举
 
@@ -79,39 +80,29 @@ theorem selector_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S
 section Syntax
 omit h
 
-def Rem_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S F T : M.Domain) : Prop :=
-  ∀ x, M.mem x T ↔ M.mem x S ∧ ¬ ∃ i, M.PairMember I i x F
+section
+variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def rem_m (𝒞 : OrderedPairConvention) {n} (S F T : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest T.weaken) (.conj (.mem .newest S.weaken)
-    (.neg (.existsE (Formula.orderedPairMem 𝒞 .newest (.bound 1) F.weaken.weaken)))))
-derive_free_closed rem_m
+set_predicate Rem_d / rem_m[𝒞] (S F T) in M using I :=
+  ⟪∀ x, x ∈ T ↔ x ∈ S ∧ ¬ (∃ i, Formula.satisfies_orderedPairMem_iff(i, x, F))⟫
 
-theorem rem_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    {n} (ρ : Env M n) (S F T : Term n) :
-    Formula.satisfies ρ (rem_m 𝒞 S F T) ↔ Rem_d I (S.eval ρ) (F.eval ρ) (T.eval ρ) := by
-  simp only [rem_m, Rem_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_one_push,
-    Term.eval_bound_zero_push]
+end
 
-def Enum_step_d {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S C a F x : M.Domain) : Prop :=
-  ∃ T, Rem_d I S F T ∧ ((M.mem x T ∧ M.PairMember I T x C) ∨ ((∀ y, ¬ M.mem y T) ∧ x = a))
+section
+variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+
+set_predicate Enum_step_d / enum_step_body_m[𝒞] (S C a F x) in M using I :=
+  ⟪∃ T, Rem_d(S, F, T) ∧ ((x ∈ T ∧ Formula.satisfies_orderedPairMem_iff(T, x, C)) ∨
+    ((∀ y, y ∉ T) ∧ Formula.satisfies_extensionalEq_iff_eq(x, a)))⟫
+end
 
 def enum_step_m (𝒞 : OrderedPairConvention) : BinarySchema 3 where
-  body := .existsE (.conj (rem_m 𝒞 (.bound 5) (.bound 2) .newest)
-    (.disj (.conj (.mem (.bound 1) .newest) (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 4)))
-      (.conj (.forallE (.neg (.mem .newest (.bound 1)))) (Formula.extensionalEq (.bound 1) (.bound 3)))))
+  body := enum_step_body_m 𝒞 (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
 theorem enum_step_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hE : Extensional M) (ρ : Env M 3) (F x : M.Domain) :
-    (enum_step_m 𝒞).denote ρ F x ↔ Enum_step_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) F x := by
-  simp only [enum_step_m, BinarySchema.denote, Enum_step_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_neg_iff, rem_sat_l I,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hE]
-  rfl
+    (enum_step_m 𝒞).denote ρ F x ↔ Enum_step_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) F x :=
+  enum_step_body_sat_l I hE ((ρ.push F).push x) _ _ _ _ _
 
 end Syntax
 

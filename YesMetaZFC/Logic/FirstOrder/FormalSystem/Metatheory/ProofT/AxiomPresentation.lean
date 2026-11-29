@@ -16,17 +16,19 @@ open Nonlogical.BasicSetTheory QuineEncoding.SyntaxCoding
 
 set_option autoImplicit false
 
+universe u v w
+
 /-- 原理论公理的显式语法证书族。 -/
-structure AxiomPresentation (T : SetTheory) where
+structure AxiomPresentation {σ : Signature.{u, v, w}} (T : Theory σ) where
   Certificate : Type
-  sentence : Certificate → SetSentence
+  sentence : Certificate → Sentence σ
   sound : ∀ certificate, T (sentence certificate)
   complete : ∀ {formula}, T formula → ∃ certificate, sentence certificate = formula
 
 namespace AxiomPresentation
 
 /-- 一条固定公理用唯一证书命名。 -/
-def singleton (formula : SetSentence) :
+def singleton {σ : Signature.{u, v, w}} (formula : Sentence σ) :
     AxiomPresentation (Theory.singleton formula) where
   Certificate := Unit
   sentence := fun _ => formula
@@ -36,7 +38,7 @@ def singleton (formula : SetSentence) :
     exact ⟨(), hTarget.symm⟩
 
 /-- 理论并用带标签的证书和保持两个分支的身份。 -/
-def union {T U : SetTheory}
+def union {σ : Signature.{u, v, w}} {T U : Theory σ}
     (left : AxiomPresentation T) (right : AxiomPresentation U) :
     AxiomPresentation (Theory.union T U) where
   Certificate := Sum left.Certificate right.Certificate
@@ -57,13 +59,13 @@ def union {T U : SetTheory}
         exact ⟨.inr certificate, hCertificate⟩
 
 /-- 加入固定公理时同步扩张证书分支。 -/
-def insert (formula : SetSentence) {T : SetTheory}
+def insert {σ : Signature.{u, v, w}} (formula : Sentence σ) {T : Theory σ}
     (presentation : AxiomPresentation T) :
     AxiomPresentation (Theory.insert formula T) :=
   union (singleton formula) presentation
 
 /-- 参数化公理族保留参数及该参数分支的证书。 -/
-def indexed {Index : Type} {family : Index → SetTheory}
+def indexed {σ : Signature.{u, v, w}} {Index : Type} {family : Index → Theory σ}
     (presentations : ∀ index, AxiomPresentation (family index)) :
     AxiomPresentation (fun formula => ∃ index, family index formula) where
   Certificate := (index : Index) × (presentations index).Certificate

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeWellFounded
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 获胜策略在合法有限历史上的实际后继
 
@@ -152,16 +153,13 @@ structure Cg_control_d (b : Bool) (ω e X F L G J σ R : M.Domain) : Prop where
     Fseq_end_d I ω t h a → (((if b then ¬ M.mem n J else M.mem n J) ∧ M.mem t L) ∨
       ((if b then M.mem n J else ¬ M.mem n J) ∧ Rd_entry_d h a σ)) → M.mem t R
 
-def cg_control_m (b : Bool) {d} (ω e X F L G J σ R : Term d) : Formula 1 d :=
-  let own {d} (n J : Term d) := if b then (.mem n J : Formula 1 d) else .neg (.mem n J)
-  let opp {d} (n J : Term d) := if b then (.neg (.mem n J) : Formula 1 d) else .mem n J
-  set[d] ⟪
-  ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ) ∧ ⌜fn0_m⌝ₚ(⌜F⌝ₛ, ⌜X⌝ₛ, ⌜σ⌝ₛ) ∧
-  ⌜cg_legal_m⌝ₚ(⌜F⌝ₛ, ⌜L⌝ₛ, ⌜G⌝ₛ) ∧ ⌜e⌝ₛ ∈ ⌜R⌝ₛ ∧
-  (∀ h, h ∈ ⌜R⌝ₛ ↔ h ∈ ⌜G⌝ₛ ∧ ⌜(cg_follows_m b)⌝ₚ(⌜ω⌝ₛ, ⌜J⌝ₛ, ⌜σ⌝ₛ, h)) ∧
-  (∀ n ∈ ⌜ω⌝ₛ, ∀ h ∈ ⌜R⌝ₛ, ∀ a ∈ ⌜X⌝ₛ, ∀ t,
-    ⌜fn0_m⌝ₚ(n, ⌜X⌝ₛ, h) → ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, t, h, a) →
-    ((⌜opp⌝ₚ(n, ⌜J⌝ₛ) ∧ t ∈ ⌜L⌝ₛ) ∨ (⌜own⌝ₚ(n, ⌜J⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(h, a, ⌜σ⌝ₛ))) → t ∈ ⌜R⌝ₛ)⟫
+variable (hE : Extensional M) (b : Bool) in
+set_predicate Cg_control_rules_d / cg_control_m (ω e X F L G J σ R) in M using I, hE satisfies cg_control_read_l :=
+  ⟪fseq_space_sat_l(ω, X, F) ∧ Fn0_d(F, X, σ) ∧ Cg_legal_d(F, L, G) ∧ e ∈ R ∧
+    (∀ h, h ∈ R ↔ h ∈ G ∧ Cg_follows_d[b] (ω, J, σ, h)) ∧
+    (∀ n ∈ ω, ∀ h ∈ R, ∀ a ∈ X, ∀ t, Fn0_d(n, X, h) → fseq_end_sat_l(ω, t, h, a) →
+      (((if b then n ∉ J else n ∈ J) ∧ t ∈ L) ∨
+        ((if b then n ∈ J else n ∉ J) ∧ rd_entry0_sat_l(h, a, σ))) → t ∈ R)⟫
 
 @[simp] theorem cg_control_closed_l (b : Bool) {d} (ω e X F L G J σ R : Term d)
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hX : X.freeSupport = [])
@@ -173,11 +171,7 @@ def cg_control_m (b : Bool) {d} (ω e X F L G J σ R : Term d) : Formula 1 d :=
 theorem cg_control_sat_l (hE : Extensional M) (b : Bool) {d} (ρ : Env M d) (ω e X F L G J σ R : Term d) :
     Formula.satisfies ρ (cg_control_m b ω e X F L G J σ R) ↔ Cg_control_d I b
       (ω.eval ρ) (e.eval ρ) (X.eval ρ) (F.eval ρ) (L.eval ρ) (G.eval ρ) (J.eval ρ) (σ.eval ρ) (R.eval ρ) := by
-  cases b <;> simp only [cg_control_m, Bool.false_eq_true, ↓reduceIte, Formula.satisfies_conj_iff, fseq_space_sat_l I hE, fn0_sat_l hE,
-    cg_legal_sat_l, Formula.satisfies_mem_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    cg_follows_sat_l I hE, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    fseq_end_sat_l I hE, Formula.satisfies_disj_iff, Formula.satisfies_neg_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken] <;>
+  rw [cg_control_read_l I hE b, Cg_control_rules_d]
   exact ⟨fun ⟨a, b, c, d, e, f⟩ => ⟨a, b, c, d, e, fun n h a t hn hh ha => f n hn h hh a ha t⟩,
     fun h => ⟨h.space, h.strategy, h.legal, h.root, h.positions,
       fun n hn s hs a ha t => h.step n s a t hn hs ha⟩⟩

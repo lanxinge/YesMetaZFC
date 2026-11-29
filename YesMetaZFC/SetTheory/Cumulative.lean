@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Recursion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原模型内的累积层级
 
@@ -11,39 +12,17 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def V_step_d (F V : M.Domain) : Prop :=
-  ∀ x, M.mem x V ↔ ∃ β W, M.PairMember I β W F ∧ M.MemberSubset x W
-
-def v_step_m (𝒞 : OrderedPairConvention) {n} (F V : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest V.weaken) (.existsE (.existsE
-    (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest F.weaken.weaken.weaken)
-      (Formula.subset (.bound 2) .newest)))))
-derive_free_closed v_step_m
+set_predicate V_step_d / v_step_m[𝒞] (F V) in M using I :=
+  ⟪∀ x, x ∈ V ↔ ∃ β W, Formula.satisfies_orderedPairMem_iff(β, W, F) ∧ x ⊆ W⟫
 
 def v_op_l (𝒞 : OrderedPairConvention) : BinarySchema 0 := { body := v_step_m 𝒞 (.bound 1) .newest }
-
-def V_d (α V : M.Domain) : Prop := M.IsRecursionValue I (V_step_d I) α V
-
-def v_m (𝒞 : OrderedPairConvention) {n} (α V : Term n) : Formula 1 n :=
-  Formula.isRecursionValue 𝒞 (v_op_l 𝒞) Definitional.TermVector.empty α V
-derive_free_closed v_m
-
-theorem v_step_sat_l {n} (ρ : Env M n) (F V : Term n) :
-    Formula.satisfies ρ (v_step_m 𝒞 F V) ↔ V_step_d I (F.eval ρ) (V.eval ρ) := by
-  simp only [v_step_m, V_step_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem v_op_denote_l (ρ : Env M 0) : (v_op_l 𝒞).denote ρ = V_step_d I := by
   funext F V
   exact propext (v_step_sat_l I ((ρ.push F).push V) _ _)
 
-theorem v_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α V : Term n) :
-    Formula.satisfies ρ (v_m 𝒞 α V) ↔ V_d I (α.eval ρ) (V.eval ρ) := by
-  rw [v_m, Formula.satisfies_isRecursionValue_iff I hE, v_op_denote_l I]
-  rfl
+set_predicate V_d / v_m[𝒞] (α V) in M using I, (v_op_l 𝒞), (fun _ : Fin 0 → M.Domain => V_step_d I), (v_op_denote_l I) :=
+  ⟪Formula.satisfies_recursion_read_l(rowₛ[], α, V)⟫
 
 theorem v_step_unique_l (hE : Extensional M) {F V W} (hV : V_step_d I F V) (hW : V_step_d I F W) : V = W :=
   hE.eq_of_same_members V W (fun x => (hV x).trans (hW x).symm)

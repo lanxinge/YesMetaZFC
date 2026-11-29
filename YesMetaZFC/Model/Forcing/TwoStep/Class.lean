@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全部条件名称上的二步序
 
@@ -11,43 +12,15 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Step_le_d (B R z T x y : M.Domain) : Prop :=
-  ∃ p s q t, KPair_d M x p s ∧ KPair_d M y q t ∧ Below_d M B R z p q ∧ Rel_force_d M B R z T p s t
+set_predicate Step_le_d / step_le_m (B R z T x y) in M :=
+  ⟪∃ p s q t, kpair_sat_l(x, p, s) ∧ kpair_sat_l(y, q, t) ∧ below_sat_l(B, R, z, p, q) ∧
+    rel_force_sat_l(B, R, z, T, p, s, t)⟫
 
-def step_le_m {n} (B R z T x y : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (kpair_m x.weaken.weaken.weaken.weaken (.bound 3) (.bound 2))
-      (.conj (kpair_m y.weaken.weaken.weaken.weaken (.bound 1) .newest)
-        (.conj (below_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-          z.weaken.weaken.weaken.weaken (.bound 3) (.bound 1))
-          (rel_force_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-            z.weaken.weaken.weaken.weaken T.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) .newest)))))))
-derive_free_closed step_le_m
 
-theorem step_le_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z T x y : Term n) :
-    Formula.satisfies ρ (step_le_m B R z T x y) ↔
-      Step_le_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (T.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  simp only [step_le_m, Step_le_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, below_sat_l M hE, rel_force_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+set_predicate Step_named_d / step_named_m (B R z b A x) in M :=
+  ⟪∃ p s, kpair_sat_l(x, p, s) ∧ name_sat_l(B, s) ∧ below_sat_l(B, R, z, p, b) ∧
+    mem_force_sat_l(B, R, z, p, s, A)⟫
 
-def Step_named_d (B R z b A x : M.Domain) : Prop :=
-  ∃ p s, KPair_d M x p s ∧ Name_d M B s ∧ Below_d M B R z p b ∧ Mem_force_d M B R z p s A
-
-def step_named_m {n} (B R z b A x : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (kpair_m x.weaken.weaken (.bound 1) .newest)
-    (.conj (name_m B.weaken.weaken .newest)
-      (.conj (below_m B.weaken.weaken R.weaken.weaken z.weaken.weaken (.bound 1) b.weaken.weaken)
-        (mem_force_m B.weaken.weaken R.weaken.weaken z.weaken.weaken (.bound 1) .newest A.weaken.weaken)))))
-derive_free_closed step_named_m
-
-theorem step_named_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b A x : Term n) :
-    Formula.satisfies ρ (step_named_m B R z b A x) ↔
-      Step_named_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (A.eval ρ) (x.eval ρ) := by
-  simp only [step_named_m, Step_named_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, name_sat_l M hE, below_sat_l M hE, mem_force_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 variable {M} {B R z b A T : M.Domain}
 

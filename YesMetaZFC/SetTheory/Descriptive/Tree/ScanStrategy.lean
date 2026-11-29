@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.SetTheory.Descriptive.Demand.InputIteration
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.RelationChain
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 最小编号驱动的三步响应表
 
@@ -14,26 +15,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Cg_scan_step_d (ω X F J σ g K h x t : M.Domain) : Prop := ∃ i a h₁ w h₂ n y,
-  Rd_entry_d h i K ∧ Rd_entry_d i a g ∧ M.mem h₁ F ∧ Fseq_end_d I ω h₁ h a ∧
-  Rd_entry_d h₁ w σ ∧ M.mem h₂ F ∧ Fseq_end_d I ω h₂ h₁ w ∧ Fn0_d n X h₂ ∧
-  ((M.mem n J ∧ Rd_entry_d h₂ y σ) ∨ (¬ M.mem n J ∧ y = x)) ∧ M.mem t F ∧ Fseq_end_d I ω t h₂ y
-
-def cg_scan_step_m {d} (ω X F J σ g K h x t : Term d) : Formula 1 d := set[d] ⟪∃ i a h₁ w h₂ n y,
-  ⌜rd_entry0_m⌝ₚ(⌜h⌝ₛ, i, ⌜K⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(i, a, ⌜g⌝ₛ) ∧ h₁ ∈ ⌜F⌝ₛ ∧
-  ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, h₁, ⌜h⌝ₛ, a) ∧
-  ⌜rd_entry0_m⌝ₚ(h₁, w, ⌜σ⌝ₛ) ∧ h₂ ∈ ⌜F⌝ₛ ∧ ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, h₂, h₁, w) ∧
-  ⌜fn0_m⌝ₚ(n, ⌜X⌝ₛ, h₂) ∧ ((n ∈ ⌜J⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(h₂, y, ⌜σ⌝ₛ)) ∨ (¬ n ∈ ⌜J⌝ₛ ∧ y = ⌜x⌝ₛ)) ∧
-  ⌜t⌝ₛ ∈ ⌜F⌝ₛ ∧ ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜t⌝ₛ, h₂, y)⟫
-derive_free_closed cg_scan_step_m
-
-theorem cg_scan_step_sat_l {d} (ρ : Env M d) (ω X F J σ g K h x t : Term d) :
-    Formula.satisfies ρ (cg_scan_step_m ω X F J σ g K h x t) ↔ Cg_scan_step_d hZF
-      (ω.eval ρ) (X.eval ρ) (F.eval ρ) (J.eval ρ) (σ.eval ρ) (g.eval ρ) (K.eval ρ) (h.eval ρ) (x.eval ρ) (t.eval ρ) := by
-  simp only [cg_scan_step_m, Cg_scan_step_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff, fseq_end_sat_l I hZF.1, fn0_sat_l hZF.1,
-    Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Cg_scan_step_d / cg_scan_step_m (ω X F J σ g K h x t) in M using hZF, I, hZF.1 :=
+  ⟪∃ i a h₁ w h₂ n y, rd_entry0_sat_l(h, i, K) ∧ rd_entry0_sat_l(i, a, g) ∧ h₁ ∈ F ∧ fseq_end_sat_l(ω, h₁,
+    h, a) ∧ rd_entry0_sat_l(h₁, w, σ) ∧ h₂ ∈ F ∧ fseq_end_sat_l(ω, h₂, h₁, w) ∧ Fn0_d(n, X, h₂) ∧ ((n ∈ J ∧
+    rd_entry0_sat_l(h₂, y, σ)) ∨ (¬ n ∈ J ∧ Formula.satisfies_extensionalEq_iff_eq(y, x))) ∧ t ∈ F ∧
+    fseq_end_sat_l(ω, t, h₂, y)⟫
 
 theorem Cg_scan_step_d.unique_l {ω X F J σ g K h x t u : M.Domain}
     (fk : M.IsSetFunction I K) (fg : M.IsSetFunction I g) (fs : M.IsSetFunction I σ)
@@ -135,26 +121,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Cg_scan_answer_d (ω A F T e a s y : M.Domain) : Prop := ∃ n H h p t z v,
-  M.IsDomainOf I n s ∧ Gi_d hZF false ω F T e a s H ∧ Rd_entry_d n h H ∧
-  (I).Codes p h a ∧ Rd_entry_d p t T ∧ Fseq_end_d I ω t z v ∧
-  ((M.mem v A ∧ y = v) ∨ (¬ M.mem v A ∧ y = a))
-
-def cg_scan_answer_m {d} (ω A F T e a s y : Term d) : Formula 1 d := set[d] ⟪∃ n H h p t z v,
-  ⌜Formula.isDomain kpair_convention_l⌝ₚ(n, ⌜s⌝ₛ) ∧
-  ⌜(gi_m false)⌝ₚ(⌜ω⌝ₛ, ⌜F⌝ₛ, ⌜T⌝ₛ, ⌜e⌝ₛ, ⌜a⌝ₛ, ⌜s⌝ₛ, H) ∧
-  ⌜rd_entry0_m⌝ₚ(n, h, H) ∧ ⌜kpair0_m⌝ₚ(p, h, ⌜a⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(p, t, ⌜T⌝ₛ) ∧
-  ⌜fseq_end_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, t, z, v) ∧
-  ((v ∈ ⌜A⌝ₛ ∧ ⌜y⌝ₛ = v) ∨ (¬ v ∈ ⌜A⌝ₛ ∧ ⌜y⌝ₛ = ⌜a⌝ₛ))⟫
-derive_free_closed cg_scan_answer_m
-
-theorem cg_scan_answer_sat_l {d} (ρ : Env M d) (ω A F T e a s y : Term d) :
-    Formula.satisfies ρ (cg_scan_answer_m ω A F T e a s y) ↔ Cg_scan_answer_d hZF
-      (ω.eval ρ) (A.eval ρ) (F.eval ρ) (T.eval ρ) (e.eval ρ) (a.eval ρ) (s.eval ρ) (y.eval ρ) := by
-  simp only [cg_scan_answer_m, Cg_scan_answer_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isDomain_iff I, gi_sat_l hZF false, rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1,
-    fseq_end_sat_l I hZF.1, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1, Definitional.Term.eval_weaken]; rfl
+set_predicate Cg_scan_answer_d / cg_scan_answer_m (ω A F T e a s y) in M using hZF, I, hZF.1 :=
+  ⟪∃ n H h p t z v, Formula.satisfies_isDomain_iff(n, s) ∧ Gi_d[false] (ω, F, T, e, a, s, H) ∧
+    rd_entry0_sat_l(n, h, H) ∧ kpair0_sat_l(p, h, a) ∧ rd_entry0_sat_l(p, t, T) ∧ fseq_end_sat_l(ω, t, z,
+    v) ∧ ((v ∈ A ∧ Formula.satisfies_extensionalEq_iff_eq(y, v)) ∨ (¬ v ∈ A ∧
+    Formula.satisfies_extensionalEq_iff_eq(y, a)))⟫
 
 theorem Cg_scanner_d.answer_l {ω A X F L J σ g K D T e a s n : M.Domain}
     (c : Cg_scanner_d hZF ω A X F L J σ g K D T) (hw : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e)

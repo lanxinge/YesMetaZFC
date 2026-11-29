@@ -85,16 +85,16 @@ theorem tg_issued_answer_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issu
   have answer := tg_answer_build_l I hE p issued.event issued.move pair issued.labels
     issued.first issued.last issued.elastic below request query issued.program reply
   have control := issued.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have step := control.2.2.2.2.2.2.1
-  simp only [tg_answer_control_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
+  simp only [tg_answer_control_fields_m, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, fn0_sat_l hE, Formula.satisfies_isOrdinalDivision_iff I hE,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, fseq_end_sat_l I hE,
     Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff, tg_event_sat_l I hE] at step
   have check := step (ρ.bound 45) issued.time (ρ.bound 19) issued.round
     (ρ.bound 20) issued.position v issued.history issued.clock
   have checked := check (by
-    simp only [tg_answer_m, Formula.satisfies_bind]
+    simp only [tg_answer_fields_m, Formula.satisfies_bind]
     apply (Formula.closed_env_l tg_answer0_m tg_answer0_closed_l (ρ := _) (η := _) ?_).mp answer
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl

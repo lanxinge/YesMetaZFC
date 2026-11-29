@@ -3,6 +3,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.RankSkolem
 import YesMetaZFC.Model.SetTheory.Embedding.Elementary
 import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.SetTheory.Descriptive.Tree.HistoryTree
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 带见证位置表的有限闭包尝试
 
@@ -15,24 +16,16 @@ open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def Cl_at_d (ω X T J K n e u : M.Domain) : Prop :=
-  ∀ m t q v k l s p x, M.mem m ω → M.mem t T → Fn0_d m n q → KPair_d M v t q →
-    Rd_entry_d v k J → M.mem k n → Rd_entry_d k l u → M.mem l n → Cp0_d m n X q e s →
-    KPair_d M p t s → Rd_entry_d l x e → Rd_entry_d p x K
+set_predicate_rule scl_fn := fn0_sat_l
+set_predicate_rule scl_pair := kpair0_sat_l
+set_predicate_rule scl_entry := rd_entry0_sat_l
+set_predicate_rule scl_comp := cp0_sat_l
 
-def cl_at_m {d} (ω X T J K n e u : Term d) : Formula 1 d := set[d] ⟪∀ m t q v k l s p x,
-  m ∈ ⌜ω⌝ₛ → t ∈ ⌜T⌝ₛ → ⌜fn0_m⌝ₚ(m,⌜n⌝ₛ,q) → ⌜kpair0_m⌝ₚ(v,t,q) →
-  ⌜rd_entry0_m⌝ₚ(v,k,⌜J⌝ₛ) → k ∈ ⌜n⌝ₛ → ⌜rd_entry0_m⌝ₚ(k,l,⌜u⌝ₛ) → l ∈ ⌜n⌝ₛ →
-  ⌜cp0_m⌝ₚ(m,⌜n⌝ₛ,⌜X⌝ₛ,q,⌜e⌝ₛ,s) → ⌜kpair0_m⌝ₚ(p,t,s) →
-  ⌜rd_entry0_m⌝ₚ(l,x,⌜e⌝ₛ) → ⌜rd_entry0_m⌝ₚ(p,x,⌜K⌝ₛ)⟫
-derive_free_closed cl_at_m
-
-theorem cl_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X T J K n e u : Term d) :
-    Formula.satisfies ρ (cl_at_m ω X T J K n e u) ↔
-      Cl_at_d (ω.eval ρ) (X.eval ρ) (T.eval ρ) (J.eval ρ) (K.eval ρ) (n.eval ρ) (e.eval ρ) (u.eval ρ) := by
-  simp only [cl_at_m,Cl_at_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff,fn0_sat_l hE,kpair0_sat_l hE,rd_entry0_sat_l hE,cp0_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Cl_at_d / cl_at_m (ω X T J K n e u) in M :=
+  ⟪∀ m t q v k l s p x,
+    m ∈ ω → t ∈ T → scl_fn(m, n, q) → scl_pair(v, t, q) → scl_entry(v, k, J) → k ∈ n →
+    scl_entry(k, l, u) → l ∈ n → scl_comp(m, n, X, q, e, s) → scl_pair(p, t, s) →
+    scl_entry(l, x, e) → scl_entry(p, x, K)⟫
 
 structure Cl_node_d (ω X T J K n e u : M.Domain) : Prop where
   natural : M.mem n ω
@@ -40,9 +33,8 @@ structure Cl_node_d (ω X T J K n e u : M.Domain) : Prop where
   witnesses : Fn0_d n ω u
   check : Cl_at_d ω X T J K n e u
 
-def cl_node_m {d} (ω X T J K n e u : Term d) : Formula 1 d :=
-  .conj (.mem n ω) (.conj (fn0_m n X e) (.conj (fn0_m n ω u) (cl_at_m ω X T J K n e u)))
-derive_free_closed cl_node_m
+set_predicate Cl_node_formula_d / cl_node_m (ω X T J K n e u) in M satisfies cl_node_formula_l :=
+  ⟪n ∈ ω ∧ fn0_sat_l(n, X, e) ∧ fn0_sat_l(n, ω, u) ∧ cl_at_sat_l(ω, X, T, J, K, n, e, u)⟫
 
 theorem cl_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X T J K n e u : Term d) :
     Formula.satisfies ρ (cl_node_m ω X T J K n e u) ↔
@@ -218,22 +210,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Cl_word_d (ω X T J K Y d h p : M.Domain) : Prop := ∃ n e u,
-  Fn0_d n Y p ∧ Fseq_recode_d (kp_pair_l (ZF.modelsKP hZF)) d p e ∧
-    Fseq_recode_d (kp_pair_l (ZF.modelsKP hZF)) h p u ∧ Cl_node_d ω X T J K n e u
+set_predicate_rule scl_recode := fseq_recode_sat_l
+set_predicate_rule scl_node := cl_node_sat_l
 
-def cl_word_m {a} (ω X T J K Y d h p : Term a) : Formula 1 a := set[a] ⟪∃ n e u,
-  ⌜fn0_m⌝ₚ(n,⌜Y⌝ₛ,⌜p⌝ₛ) ∧ ⌜(fseq_recode_m (𝒞 := kpair_convention_l))⌝ₚ(⌜d⌝ₛ,⌜p⌝ₛ,e) ∧
-    ⌜(fseq_recode_m (𝒞 := kpair_convention_l))⌝ₚ(⌜h⌝ₛ,⌜p⌝ₛ,u) ∧
-    ⌜cl_node_m⌝ₚ(⌜ω⌝ₛ,⌜X⌝ₛ,⌜T⌝ₛ,⌜J⌝ₛ,⌜K⌝ₛ,n,e,u)⟫
-derive_free_closed cl_word_m
-
-theorem cl_word_sat_l {a} (ρ : Env M a) (ω X T J K Y d h p : Term a) :
-    Formula.satisfies ρ (cl_word_m ω X T J K Y d h p) ↔
-      Cl_word_d hZF (ω.eval ρ) (X.eval ρ) (T.eval ρ) (J.eval ρ) (K.eval ρ) (Y.eval ρ) (d.eval ρ) (h.eval ρ) (p.eval ρ) := by
-  simp only [cl_word_m,Cl_word_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    fn0_sat_l hZF.1,fseq_recode_sat_l I,cl_node_sat_l hZF.1,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Cl_word_d / cl_word_m (ω X T J K Y d h p) in M using I, hZF.1 :=
+  ⟪∃ n e u, scl_fn(n, Y, p) ∧ scl_recode(d, p, e) ∧ scl_recode(h, p, u) ∧
+    scl_node(ω, X, T, J, K, n, e, u)⟫
 
 theorem cl_tree_exists_l {ω X T J K Y d h F : M.Domain}
     (fd : M.IsSetFunctionFromTo I d Y X) (fh : M.IsSetFunctionFromTo I h Y ω)

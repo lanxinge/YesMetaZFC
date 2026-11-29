@@ -25,11 +25,12 @@ theorem successor_not_union_l {δ α} (hα : M.IsOrdinal α) (hδ : M.SuccessorO
 theorem row_action_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F H e}
     (hω : M.IsOmega ω) (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
     (h : Row_system_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) δ F H e) (hSupp : Row_system_supp_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω F) :
-    ∃ D V, Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ δ F H e D V ∧ Row_extend_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H e D V ∧
-      ∀ D' V', Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ δ F H e D' V' → D' = D ∧ V' = V := by
+    ∃ D V, Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ F H e D V ∧ Row_extend_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H e D V ∧
+      ∀ D' V', Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ F H e D' V' → D' = D ∧ V' = V := by
   classical
   by_cases hs : ∃ α, M.SuccessorOf δ α
   · obtain ⟨D, V, hd, he, hu⟩ := hRule δ F H e h hSupp hs
+    rw [← row_rule_env_cons_l ρ δ F H e] at hd hu
     refine ⟨D, V, Or.inl ⟨hs, hd⟩, he, fun D' V' h' => ?_⟩
     rcases h' with h' | h'
     · exact hu D' V' h'.2
@@ -52,7 +53,7 @@ theorem row_action_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F H e
 omit hZF in
 theorem row_op_decode_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e S c δ F H}
     (h : Row_good_d (kpair_interpretation_l M hE hP) k ω e S δ F H) (hc : Row_op_d (kpair_interpretation_l M hE hP) k ω e φ ρ S c) :
-    ∃ D V, Row_action_d (kpair_interpretation_l M hE hP) k ω φ ρ δ F H e D V ∧ KPair_d M c D V := by
+    ∃ D V, Row_action_d (kpair_interpretation_l M hE hP) φ k ρ ω δ F H e D V ∧ KPair_d M c D V := by
   rcases hc with ⟨δ', F', H', D, V, h', ha, hc⟩ | ⟨hn, _⟩
   · have hd := Structure.IsSequenceOfLength.length_eq hE h.1 h'.1
     obtain ⟨hf, hh⟩ := row_history_unique_l hE h.2.1 h'.2.1
@@ -84,7 +85,7 @@ theorem row_op_total_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e}
 theorem row_op_extend_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω e S c δ F H}
     (hω : M.IsOmega ω) (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)
     (h : Row_good_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e S δ F H) (hc : Row_op_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ S c) :
-    ∃ D V, KPair_d M c D V ∧ Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ δ F H e D V ∧ Row_extend_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H e D V := by
+    ∃ D V, KPair_d M c D V ∧ Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ F H e D V ∧ Row_extend_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H e D V := by
   obtain ⟨D, V, ha, he, hu⟩ := row_action_l hZF hω hRule h.2.2.1 h.2.2.2
   obtain ⟨D', V', ha', hc'⟩ := row_op_decode_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) h hc
   obtain ⟨hd, hv⟩ := hu D' V' ha'

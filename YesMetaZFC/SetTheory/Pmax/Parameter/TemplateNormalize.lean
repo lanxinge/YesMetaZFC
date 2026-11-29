@@ -1,0 +1,117 @@
+import YesMetaZFC.SetTheory.Pmax.Parameter.TemplateNormalizeZero
+import YesMetaZFC.SetTheory.Pmax.Parameter.TemplateNormalizeStep
+
+/-! # 所有有限元数的实际参数载荷 -/
+namespace YesMetaZFC.SetTheory.Pmax
+open Definitional.Project InnerModel Internal Descriptive LargeCardinal Model.Forcing.Internal
+universe u
+variable {M : Structure.{u}} (Z : M.Models ZF)
+local notation "K" => ZF.modelsKP Z
+local notation "I" => kp_pair_l K
+
+/-- 用逐点配对逐次加入绑定实数。零元时所有输入都对应唯一的空列。 -/
+def Kq_raw_d (J : kpair_convention_l.Interpretation M) (ω N : M.Domain) :
+    {n : Nat} → (Fin n → M.Domain) → M.Domain → Prop
+  | 0, _, r => Fn0_d ω ω r
+  | _ + 1, v, r => Fn0_d ω ω r ∧ Fn0_d ω ω (v 0) ∧
+      ∃ x, Kq_raw_d J ω N (fun i => v i.succ) x ∧ Rp_d J N x (v 0) r
+
+omit Z in
+theorem Kq_raw_d.real_l {ω N : M.Domain} {J : kpair_convention_l.Interpretation M}
+    {n : Nat} {v : Fin n → M.Domain} {r : M.Domain} (h : Kq_raw_d J ω N v r) :
+    Fn0_d ω ω r ∧ ∀ i, Fn0_d ω ω (v i) := by
+  induction n generalizing r with
+  | zero => exact ⟨h,fun i => Fin.elim0 i⟩
+  | succ n ih =>
+    obtain ⟨fr,h₀,x,hx,_⟩ := h
+    exact ⟨fr,Fin.cases (motive := fun i => Fn0_d ω ω (v i)) h₀ (ih hx).2⟩
+
+theorem kq_raw_decode_l {ω N r : M.Domain} (digits : Npair_d I ω N) (fr : Fn0_d ω ω r) (n : Nat) :
+    ∃ v : Fin n → M.Domain, Kq_raw_d I ω N v r := by
+  induction n generalizing r with
+  | zero => exact ⟨Fin.elim0,fr⟩
+  | succ n ih =>
+    obtain ⟨x,y,fx,fy,pair⟩ := rp_decode_l I Z digits (fn0_function_l K fr)
+    obtain ⟨v,hv⟩ := ih (fn0_of_function_l K fx)
+    refine ⟨Fin.cases y v,fr,?_,x,?_,?_⟩
+    · exact fn0_of_function_l K fy
+    · exact hv
+    · exact pair
+
+theorem kq_raw_encode_l {ω N : M.Domain} (digits : Npair_d I ω N)
+    {n : Nat} (v : Fin n → M.Domain) (hv : ∀ i, Fn0_d ω ω (v i)) :
+    ∃ r, Kq_raw_d I ω N v r := by
+  induction n with
+  | zero =>
+    obtain ⟨r,fn⟩ := ZF.exists_identityBijection Z I ω
+    exact ⟨r,fn0_of_function_l K fn.1.1⟩
+  | succ n ih =>
+    obtain ⟨x,hx⟩ := ih (fun i => v i.succ) (fun i => hv i.succ)
+    obtain ⟨r,fr,pr⟩ := rp_exists_l I Z digits (fn0_function_l K hx.real_l.1) (fn0_function_l K (hv 0))
+    exact ⟨r,fn0_of_function_l K fr,hv 0,x,hx,pr⟩
+
+/-- 对给定元数在地面构造一张实际有限图。它的字面像把每个新输入
+    评价为同一原模板约定下的二值载荷，包括任意新增实数列。 -/
+theorem kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : Num_d 0 o)
+    (prod : M.IsCartesianProduct I L ω ω) (digits : Npair_d I ω N)
+    (fnJ : M.IsSetFunctionFromTo I J L ω)
+    (table : ∀ i j k, Kq_pair_d L J i j k ↔ M.mem i ω ∧ M.mem j ω ∧ Oc_pair_d I i j k)
+    (space : Fseq_space_d I ω ω F) (n : Nat) :
+    ∃ g, Pf_map_d I ω F g ∧
+      ∀ (E : Structure.{u}) (ZE : E.Models ZF) (e : M.Domain → E.Domain), Function.Injective e →
+        (∀ a y, E.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y) →
+        ∀ {B}, Baire_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) B →
+        ∀ (v : Fin n → E.Domain) r, Kq_raw_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) (e N) v r →
+          ∃ s b, Wt_seq_d (kp_pair_l (ZF.modelsKP ZE)) v s ∧ E.mem b B ∧
+            Rs_pack_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) s b ∧ Pf_eval_d (e g) r b := by
+  have ow := num_mem_l Z.1 hw zero
+  obtain ⟨j,hj,readj⟩ := kq_join_graph_l Z (N := N) hw ow table space
+  induction n with
+  | zero =>
+    obtain ⟨g,hg,read⟩ := kq_zero_graph_l Z ow space
+    refine ⟨g,hg,?_⟩
+    intro E ZE e ei ef B ba v r raw
+    let K' := ZF.modelsKP ZE
+    let I' := kp_pair_l K'
+    have zero' : Num_d 0 (e o) := fun x h => by
+      obtain ⟨a,ha,_⟩ := (ef o x).mp h
+      exact zero a ha
+    have space' := image_fseq_l Z ZE e ei ef hw ba.1 space
+    obtain ⟨map',read'⟩ := kq_zero_graph_image_l Z ZE e ei ef hg read
+    obtain ⟨s,ws⟩ := wt_seq_exists_l I' K' v
+    obtain ⟨b,bB,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 zero')
+      (ws.function_l I' K' zero' (fun i => Fin.elim0 i))
+    exact ⟨s,b,ws,bB,pack,kq_zero_eval_l ZE ba.1 zero' space' map' read' ws pack⟩
+  | succ n ih =>
+    obtain ⟨g,hg,eval⟩ := ih
+    obtain ⟨h,hm,read⟩ := kq_norm_step_graph_l Z prod digits space hg hj
+    refine ⟨h,hm,?_⟩
+    intro E ZE e ei ef B ba v r raw
+    let K' := ZF.modelsKP ZE
+    let I' := kp_pair_l K'
+    have zero' : Num_d 0 (e o) := fun x h => by
+      obtain ⟨a,ha,_⟩ := (ef o x).mp h
+      exact zero a ha
+    have prod' := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair K') e ei ef prod
+    have digits' := kq_digits_image_l Z ZE e ei ef digits
+    have table' := kq_pair_table_image_l Z ZE e ei ef hw prod fnJ table
+    have space' := image_fseq_l Z ZE e ei ef hw ba.1 space
+    obtain ⟨map',read'⟩ := kq_norm_step_image_l Z ZE e ei ef hm read
+    obtain ⟨j',jr'⟩ := kq_join_graph_image_l Z ZE e ei ef hj readj
+    obtain ⟨fr,fy,x,rx,pair⟩ := raw
+    obtain ⟨s,b,ws,bB,pack,ev⟩ := eval E ZE e ei ef ba (fun i => v i.succ) x rx
+    obtain ⟨a,na⟩ := num_exists_l K' n
+    have fS := ws.function_l I' K' na (fun i => (ba.2 (v i.succ)).mpr (fn0_function_l K' (rx.real_l.2 i)))
+    have yB := (ba.2 (v 0)).mpr (fn0_function_l K' fy)
+    obtain ⟨c,t,cw,ac,fT,cons⟩ := cons_exists_l I' ZE ba.1 zero' yB (num_mem_l ZE.1 ba.1 na) fS
+    have wt := kq_cons_read_l ZE zero' na ws
+      ⟨fn0_of_function_l K' fS,fn0_of_function_l K' fT,ac,yB,(cons.2 (e o) (v 0)).mpr (.inl ⟨rfl,rfl⟩),
+        fun i _ j _ ij x _ ix => (cons.2 j x).mpr (.inr ⟨i,ix,ij⟩)⟩
+    have eq : Fin.cases (v 0) (fun i => v i.succ) = v := funext (Fin.cases rfl (fun _ => rfl))
+    obtain ⟨z,zB,joined,_⟩ := rs_pack_exists_l ZE ba cw fT
+    obtain ⟨q,fq,pq⟩ := rp_exists_l I' ZE digits' (fn0_function_l K' pack.1.1) (fn0_function_l K' fy)
+    have ev' := kq_join_eval_l ZE ba.1 zero' prod' digits' table' space' j' jr'
+      (fn0_of_function_l K' fq) fy pq cons pack joined
+    exact ⟨t,z,eq ▸ wt,zB,joined,kq_norm_step_eval_l ZE space' prod' digits' map' read' pair pq ev ev'⟩
+
+end YesMetaZFC.SetTheory.Pmax

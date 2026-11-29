@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.Collapse.RelationSequence
 import YesMetaZFC.Model.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.Collapse.RelationRank
 import YesMetaZFC.SetTheory.Descriptive.Normal.Closed
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意字母表前缀树的有界子边
 
@@ -14,22 +15,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Tb_step_d (ω A s t : M.Domain) : Prop := ∃ n, M.mem n ω ∧ ∃ m, M.mem m ω ∧
-  Fn0_d n A s ∧ Fn0_d m A t ∧ M.SuccessorOf m n ∧ M.MemberSubset s t
-
-def tb_step_m {n} (ω A s t : Term n) : Formula 1 n := Formula.existsMem ω
-  (Formula.existsMem ω.weaken (.conj (fn0_m (.bound 1) A.weaken.weaken s.weaken.weaken)
-    (.conj (fn0_m .newest A.weaken.weaken t.weaken.weaken)
-      (.conj (KP.succ0_m .newest (.bound 1)) (Formula.subset s.weaken.weaken t.weaken.weaken)))))
-derive_free_closed tb_step_m
+set_predicate Tb_step_d / tb_step_m (ω A s t) in M :=
+  ⟪∃ n ∈ ω, ∃ m ∈ ω, Fn0_d(n, A, s) ∧ Fn0_d(m, A, t) ∧ KP.succ0_sat_l(m, n) ∧ s ⊆ t⟫
 
 theorem tb_step_delta_l {n} (ω A s t : Term n) : (tb_step_m ω A s t).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..) (.conj (KP.succ0_delta_l ..) (.atom _ _ _)))))
-
-theorem tb_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω A s t : Term n) :
-    Formula.satisfies ρ (tb_step_m ω A s t) ↔ Tb_step_d (ω.eval ρ) (A.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [tb_step_m, Tb_step_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    fn0_sat_l hE, KP.succ0_sat_l hE, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
 
 theorem tb_step_l (hZF : M.Models ZF) {ω A J s t : M.Domain} (hω : M.IsOmega ω)
     (hJ : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω A J) (hs : M.mem s J) (ht : M.mem t J) :
@@ -241,14 +231,13 @@ structure Cg_rank_d (ω X R α F : M.Domain) : Prop where
   decrease : ∀ s t a b, Rd_entry_d s a F → Rd_entry_d t b F → Tb_step_d ω X s t → M.mem b a
   proper : ∀ s t a b, Rd_entry_d s a F → Rd_entry_d t b F → M.MemberSubset s t → s ≠ t → M.mem b a
 
-def cg_rank0_m {d} (ω X R α F : Term d) : Formula 1 d := set[d] ⟪
-  ⌜KP.ord0_m⌝ₚ(⌜α⌝ₛ) ∧ ⌜fn0_m⌝ₚ(⌜R⌝ₛ, ⌜α⌝ₛ, ⌜F⌝ₛ) ∧
-  (∀ s ∈ ⌜R⌝ₛ, ∀ t ∈ ⌜R⌝ₛ, ∀ a ∈ ⌜α⌝ₛ, ∀ b ∈ ⌜α⌝ₛ,
-    ⌜rd_entry0_m⌝ₚ(s, a, ⌜F⌝ₛ) → ⌜rd_entry0_m⌝ₚ(t, b, ⌜F⌝ₛ) →
-    ⌜tb_step_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, s, t) → b ∈ a) ∧
-  (∀ s ∈ ⌜R⌝ₛ, ∀ t ∈ ⌜R⌝ₛ, ∀ a ∈ ⌜α⌝ₛ, ∀ b ∈ ⌜α⌝ₛ,
-    ⌜rd_entry0_m⌝ₚ(s, a, ⌜F⌝ₛ) → ⌜rd_entry0_m⌝ₚ(t, b, ⌜F⌝ₛ) → s ⊆ t → ¬ (s = t) → b ∈ a)⟫
-derive_free_closed cg_rank0_m
+variable (hKP : M.Models KP) in
+set_predicate Cg_rank_bounds_d / cg_rank0_m (ω X R α F) in M using hKP, hKP.1 satisfies cg_rank0_read_l :=
+  ⟪KP.ord0_sat_l(α) ∧ Fn0_d(R, α, F) ∧
+    (∀ s ∈ R, ∀ t ∈ R, ∀ a ∈ α, ∀ b ∈ α, rd_entry0_sat_l(s, a, F) → rd_entry0_sat_l(t, b, F) →
+      tb_step_sat_l(ω, X, s, t) → b ∈ a) ∧
+    (∀ s ∈ R, ∀ t ∈ R, ∀ a ∈ α, ∀ b ∈ α, rd_entry0_sat_l(s, a, F) → rd_entry0_sat_l(t, b, F) →
+      s ⊆ t → ¬ Formula.satisfies_extensionalEq_iff_eq(s, t) → b ∈ a)⟫
 
 theorem cg_rank0_delta_l {d} (ω X R α F : Term d) : (cg_rank0_m ω X R α F).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..) (.conj
@@ -260,19 +249,15 @@ theorem cg_rank0_delta_l {d} (ω X R α F : Term d) : (cg_rank0_m ω X R α F).I
 theorem cg_rank0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω X R α F : Term d) :
     Formula.satisfies ρ (cg_rank0_m ω X R α F) ↔
       Cg_rank_d (ω.eval ρ) (X.eval ρ) (R.eval ρ) (α.eval ρ) (F.eval ρ) := by
-  simp only [cg_rank0_m, Formula.satisfies_conj_iff, KP.ord0_sat_l hKP, fn0_sat_l hKP.1,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hKP.1,
-    tb_step_sat_l hKP.1, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hKP.1, Definitional.Term.eval_weaken]
+  rw [cg_rank0_read_l hKP, Cg_rank_bounds_d]
   exact ⟨fun ⟨ha, fn, decrease, proper⟩ => ⟨ha, fn, fun s t a b hs ht step => decrease s (fn.bound_l hs).1
       t (fn.bound_l ht).1 a (fn.bound_l hs).2 b (fn.bound_l ht).2 hs ht step,
       fun s t a b hs ht => proper s (fn.bound_l hs).1 t (fn.bound_l ht).1 a (fn.bound_l hs).2 b (fn.bound_l ht).2 hs ht⟩,
     fun rank => ⟨rank.ordinal, rank.function, fun s _ t _ a _ b _ => rank.decrease s t a b,
       fun s _ t _ a _ b _ => rank.proper s t a b⟩⟩
 
-def cg_rank_m {d} (ω X R : Term d) : Formula 1 d := .existsE (.existsE
-  (cg_rank0_m ω.weaken.weaken X.weaken.weaken R.weaken.weaken (.bound 1) .newest))
-derive_free_closed cg_rank_m
+set_predicate Cg_rank_exists_d / cg_rank_m (ω X R) in M :=
+  ⟪∃ α F, cg_rank0_sat_l(ω, X, R, α, F)⟫
 
 include hZF in
 /-- 实际秩函数排除任意内部无限逐项延长链；这里不再使用 DC。 -/
@@ -290,12 +275,13 @@ theorem Cg_rank_d.no_chain_l {ω X R α F H : M.Domain} (hω : M.IsOmega ω)
   exact (edges b a).mpr ⟨gf.output_mem_of_pairMember hb, gf.output_mem_of_pairMember ha,
     rank.decrease s t a b sa tb (next i j s t succ hs ht)⟩
 
-theorem tree_rank_l {ω X F T : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
+/-- 良基树的规范秩满到其序数界，因而序数界受节点集的大小约束。 -/
+theorem tree_rank_onto_l {ω X F T : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (space : Fseq_space_d I ω X F) (tree : Tree_d F T)
     (no : ∀ f, M.IsSetFunctionFromTo I f ω X → ¬ Branch_d F T f) :
-    ∃ α H, Cg_rank_d ω X T α H := by
+    ∃ α H, Cg_rank_d ω X T α H ∧ M.IsSetSurjectiveOnto I H T α := by
   obtain ⟨E, edges⟩ := tree_edges_l I hZF ω T
-  obtain ⟨α, H, ha, fn, _, rank⟩ := wr_exists_l I hZF
+  obtain ⟨α, H, ha, fn, onto, rank⟩ := wr_exists_l I hZF
     (tree_wf_dc_l I hZF hw dc space tree edges no)
   have decrease s t a b (hs : Rd_entry_d s a H) (ht : Rd_entry_d t b H)
       (step : Tb_step_d ω X s t) : M.mem b a := by
@@ -303,8 +289,14 @@ theorem tree_rank_l {ω X F T : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     have htT := fn.input_mem_of_pairMember ht
     exact ((rank.2.2 s a hs).2 b).mpr ⟨t, b, htT, (edges.2 s t).mpr
       ⟨hsT, htT, (tb_step_l hZF hw space (tree.1 s hsT) (tree.1 t htT)).mp step⟩, ht, Or.inl rfl⟩
-  exact ⟨α, H, ha, fn0_of_function_l (ZF.modelsKP hZF) fn, decrease,
-    tb_rank_prefix_l hZF hw space tree ha (fn0_of_function_l (ZF.modelsKP hZF) fn) decrease⟩
+  exact ⟨α, H, ⟨ha, fn0_of_function_l (ZF.modelsKP hZF) fn, decrease,
+    tb_rank_prefix_l hZF hw space tree ha (fn0_of_function_l (ZF.modelsKP hZF) fn) decrease⟩, onto⟩
+
+theorem tree_rank_l {ω X F T : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
+    (space : Fseq_space_d I ω X F) (tree : Tree_d F T)
+    (no : ∀ f, M.IsSetFunctionFromTo I f ω X → ¬ Branch_d F T f) :
+    ∃ α H, Cg_rank_d ω X T α H :=
+  (tree_rank_onto_l hZF hw dc space tree no).imp fun _ h => h.imp fun _ h => h.1
 
 theorem Cg_rank_d.no_branch_l {ω X F T α H f : M.Domain} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω X F) (tree : Tree_d F T) (rank : Cg_rank_d ω X T α H)

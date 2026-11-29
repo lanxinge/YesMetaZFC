@@ -124,8 +124,8 @@ theorem Tg_context_d.continue_seed_l {B T w z r c d π σ C₀ L W : M.Domain}
   have ft := (current.read_l hZF source).1
   let J := rt_pair_l ft.transitive nd hZF.1 ft.pair
   have ext := rt_model_ext_l hZF.1 ft.transitive nd
-  obtain ⟨seed, data⟩ := (Formula.satisfies_conj_iff ..).mp round
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff] at seed
+  obtain ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp round
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   obtain ⟨_, _, _, _, _, _, _, first₀, last₀, _, _, _, _, _, _, _, _, _, _, _, _, _, _, labels₀⟩ := seed
   have first₀ := (rt_successor_l fs.transitive nc hZF.1 (ρ.bound 23) (ρ.bound 22)).mp
     ((Formula.satisfies_isSuccessor_iff ..).mp first₀)
@@ -222,18 +222,18 @@ theorem Tg_context_d.continue_tree_l {ω X η C Y η₀ C₀ μ μ₀ K K₀ R S
   have ext := rt_model_ext_l hZF.1 fs.transitive nc
   have state := (tg_issued_sat_l P ext ι).mp issued
   have control := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have rules := control.2.2.1
-  simp only [tg_rules_m, Formula.satisfies_conj_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have card : Sc_inaccessible_d ω X (ι.bound 5).val :=
     context.control_card_l hZF owner.source nc _ state.control hw
   have δlimit := card.limit_l (ZF.modelsKP hZF) owner.source.transitive (owner.source.algebra_l (ZF.modelsKP hZF)).pair
   obtain ⟨_, _, _, iₛ⟩ := owner.read_l hZF
   have δregular := (iₛ _ card).1
-  obtain ⟨oldSeed, oldBody⟩ := (Formula.satisfies_conj_iff ..).mp old
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff] at oldSeed
+  obtain ⟨oldSeed, oldBody⟩ := (tg_round0_sat_l ρ₀).mp old
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at oldSeed
   have empty₀ := (Formula.satisfies_isEmpty_iff ..).mp oldSeed.2.1
-  have empty := (Formula.satisfies_isEmpty_iff ..).mp rules.2.1
+  have empty := (Formula.satisfies_forallMem_iff ..).mp rules.2.1
   have he : (ι.bound 1).val = (ρ₀.bound 17).val := hZF.1.eq_of_same_members _ _ (fun x =>
     iff_of_false (fun hx => empty ⟨x, fs.transitive _ (ι.bound 1).property x hx⟩ hx)
       (fun hx => empty₀ ⟨x, ft.transitive _ (ρ₀.bound 17).property x hx⟩ hx))
@@ -435,7 +435,7 @@ theorem Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L H b
       sameS.symm ▸ (identity _ _ hS).symm ▸ hS
     have request : Tg_request_d Eq (fun i => (ι.bound i).val) (fun i => (ρ.bound i).val) :=
       fun i => congrArg Subtype.val (matched v i)
-    have body := (Formula.satisfies_conj_iff ..).mp round |>.2
+    have body := (tg_round0_sat_l _).mp round |>.2
     simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at body
     have high : M.MemberSubset γ (v 15).val := fun x hx => (limit.1.mem bound).transitive _ body.2.1 x (lowerε x hx)
     have eU : (ε.bound 15).val = (ι.bound 30).val := request 15
@@ -443,8 +443,8 @@ theorem Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L H b
     have eu : (ε.bound 18).val = (ι.bound 25).val := request 17
     have digitZero : (ρ.bound 40).val = (ι.bound 1).val := congrArg Subtype.val digitZero
     have rules := (Formula.satisfies_conj_iff ..).mp state.control |>.2.2.1
-    simp only [tg_rules_m] at rules
-    have empty₀ := (Formula.satisfies_isEmpty_iff ..).mp rules.2.1
+    simp only [tg_rules_fields_m] at rules
+    have empty₀ := (Formula.satisfies_forallMem_iff ..).mp rules.2.1
     have he : ∀ z, ¬ M.mem z (ι.bound 1).val := fun z hz => empty₀ ⟨z,fs.transitive _ (ι.bound 1).property z hz⟩ hz
     have lowS : M.mem (ρ.bound 40).val Z := digitZero.symm ▸
       rankZ.transitive_l source.source.transitive hZ ω hωZ _
@@ -527,18 +527,6 @@ theorem Tg_run_d.read_l {ω c₀ o Cᵣ γ Z A : M.Domain} {v : Fin 18 → M.Dom
     ⟨v 17, h.record.elim fun mem _ => mem 1⟩ finite.transitive nd h.values
   exact ⟨nd, ρ, eq, valid⟩
 
-def Tg_run_next_d (ω c₀ : M.Domain) (v : Fin 18 → M.Domain) (u : Fin 46 → M.Domain)
-    (w : Fin 18 → M.Domain) (t : Fin 46 → M.Domain) : Prop :=
-  ∃ k β T Q G E L j h,
-    It_pnice_d hZF ω c₀ β T Q G E L ∧
-    It_extension_d (v 6) (v 7) k (v 8) (v 9) (v 10) (v 11) β T Q G E ∧
-    It_extension_d β (v 6) (v 7) T Q G E (w 6) (w 8) (w 9) (w 10) (w 11) ∧
-    w 7 = β ∧ M.SuccessorOf (t 19) (u 19) ∧ It_map_d (w 10) (v 7) (w 7) j ∧
-    (∀ i : Fin 19, Rd_entry_d (u (i.castAdd 27)) (t (i.castAdd 27)) j) ∧
-    Rd_entry_d (u 20) h j ∧ M.MemberSubset h (t 20) ∧ h ≠ t 20 ∧ M.MemberSubset (v 13) (w 13) ∧
-    ∃ Y R μ K η C L V q S n s g, Tg_past_at_d (w 13) (u 19) (v 6) Y R μ K η C L V q ∧
-      Tg_saved_branch_d Y R ω V q S n s (u 23) g ∧ Tg_odd_d ω (v 13) (v 7) (v 6) k G (u 1) (u 23) (u 22) (u 7) S n s g
-
 end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 统一历史不变量的原一阶编码 -/
@@ -548,43 +536,31 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def tg_run_m {d} (ω c₀ o C γ Z A : Term d) (v : Fin 18 → Term d) (u : Fin 46 → Term d) : Formula 1 d := set[d] ⟪
-  ⌜ic_model_m⌝ₚ(⌜ω⌝ₛ, ⌜v 2⌝ₛ, ⌜v 3⌝ₛ, ⌜v 0⌝ₛ, ⌜v 1⌝ₛ) ∧
-  ⌜tg_context_data_m⌝ₚ(⌜ω⌝ₛ, ⌜v 0⌝ₛ, ⌜v 1⌝ₛ, ⌜v 4⌝ₛ, ⌜v 5⌝ₛ) ∧ ⌜v 7⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜KP.succ0_m⌝ₚ(⌜v 6⌝ₛ, ⌜v 7⌝ₛ) ∧
-  ⌜it_pnice_m⌝ₚ(⌜ω⌝ₛ, ⌜c₀⌝ₛ, ⌜v 6⌝ₛ, ⌜v 8⌝ₛ, ⌜v 9⌝ₛ, ⌜v 10⌝ₛ, ⌜v 11⌝ₛ, ⌜v 12⌝ₛ) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜v 7⌝ₛ, ⌜v 15⌝ₛ, ⌜v 9⌝ₛ) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 15⌝ₛ, ⌜v 0⌝ₛ, ⌜v 1⌝ₛ) ∧
-  ⌜it_map_m⌝ₚ(⌜v 10⌝ₛ, ⌜o⌝ₛ, ⌜v 7⌝ₛ, ⌜v 16⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜C⌝ₛ, ⌜v 5⌝ₛ, ⌜v 16⌝ₛ) ∧
-  ⌜tg_anchor_m⌝ₚ(⌜γ⌝ₛ, ⌜Z⌝ₛ, ⌜v 0⌝ₛ, ⌜v 1⌝ₛ, ⌜v 16⌝ₛ) ∧
-  ⌜rf_record_m (𝒞 := kpair_convention_l) tg_issued0_m⌝ₚ(⌜v 0⌝ₛ, ⌜v 1⌝ₛ, ⌜v 5⌝ₛ, ⌜v 17⌝ₛ) ∧
-  ⌜rf_tuple_m (𝒞 := kpair_convention_l) (v 0) (v 1) u⌝ₚ(⌜v 17⌝ₛ) ∧
-  ⌜u 0⌝ₛ = ⌜ω⌝ₛ ∧ ⌜u 6⌝ₛ = ⌜A⌝ₛ ∧ ⌜γ⌝ₛ ⊆ ⌜u 24⌝ₛ ∧
-  ⌜tg_past_m⌝ₚ(⌜ω⌝ₛ, ⌜u 19⌝ₛ, ⌜v 13⌝ₛ, ⌜v 0⌝ₛ, ⌜v 14⌝ₛ) ∧ ⌜tg_past_links_m⌝ₚ(⌜v 13⌝ₛ, ⌜v 9⌝ₛ) ∧
-  ⌜tg_past_roots_m⌝ₚ(⌜ω⌝ₛ, ⌜v 13⌝ₛ, ⌜v 10⌝ₛ, ⌜o⌝ₛ, ⌜C⌝ₛ, ⌜γ⌝ₛ, ⌜Z⌝ₛ) ∧
-  ⌜tg_past_events_m⌝ₚ(⌜ω⌝ₛ, ⌜v 13⌝ₛ, ⌜v 0⌝ₛ, ⌜v 1⌝ₛ, ⌜v 5⌝ₛ, ⌜u 4⌝ₛ, ⌜u 1⌝ₛ, ⌜u 2⌝ₛ, ⌜u 20⌝ₛ) ∧
-  ⌜v 14⌝ₛ ∈ ⌜u 24⌝ₛ ∧ (∀ i ν, ⌜rd_entry0_m⌝ₚ(i, ν, ⌜v 12⌝ₛ) → ν ∈ ⌜v 14⌝ₛ ∨ ν = ⌜v 14⌝ₛ) ∧
-  ⌜u 19⌝ₛ ∈ ⌜v 6⌝ₛ ∧ ⌜tg_common_tree_m⌝ₚ(⌜ω⌝ₛ, ⌜v 13⌝ₛ, ⌜v 10⌝ₛ, ⌜o⌝ₛ, ⌜v 16⌝ₛ, ⌜u 7⌝ₛ) ∧
-  ⌜tg_past_play_m⌝ₚ(⌜ω⌝ₛ,⌜v 13⌝ₛ,⌜Z⌝ₛ,⌜v 0⌝ₛ,⌜v 1⌝ₛ,⌜v 5⌝ₛ,⌜u 4⌝ₛ,⌜u 3⌝ₛ,⌜u 20⌝ₛ) ∧
-  ⌜it_critical_bound_m⌝ₚ(⌜γ⌝ₛ,⌜v 9⌝ₛ,⌜v 11⌝ₛ)⟫
+set_predicate Tg_run_native_d / tg_run_m (ω c₀ o C γ Z A v:18 u:46) in M
+    using hZF, hZF.1, I, tg_issued0_m, tg_issued0_closed_l satisfies tg_run_read_l :=
+  ⟪ic_model_sat_l(ω,v[2] ,v[3] ,v[0] ,v[1]) ∧ tg_context_data_sat_l(ω,v[0] ,v[1] ,v[4] ,v[5]) ∧
+    v[7] ∈ ω ∧ KP.succ0_sat_l(v[6] ,v[7]) ∧ it_pnice_sat_l(ω,c₀,v[6] ,v[8] ,v[9] ,v[10] ,v[11] ,v[12]) ∧
+    esp_entry(v[7] ,v[15] ,v[9]) ∧ smem_sat_l(v[15] ,v[0] ,v[1]) ∧ It_map_d(v[10] ,o,v[7] ,v[16]) ∧
+    esp_entry(C,v[5] ,v[16]) ∧ tg_anchor_sat_l(γ,Z,v[0] ,v[1] ,v[16]) ∧
+    rf_record_sat_l(v[0] ,v[1] ,v[5] ,v[17]) ∧ rf_tuple_sat_l(v[0] ,v[1] ,u,v[17]) ∧
+    esp_eq(u[0] ,ω) ∧ esp_eq(u[6] ,A) ∧ γ ⊆ u[24] ∧
+    tg_past_sat_l(ω,u[19] ,v[13] ,v[0] ,v[14]) ∧ tg_past_links_sat_l(v[13] ,v[9]) ∧
+    tg_past_roots_sat_l(ω,v[13] ,v[10] ,o,C,γ,Z) ∧ tg_past_events_sat_l(ω,v[13] ,v[0] ,v[1] ,v[5] ,u[4] ,u[1] ,u[2] ,u[20]) ∧
+    v[14] ∈ u[24] ∧ (∀ i ν, esp_entry(i,ν,v[12]) → ν ∈ v[14] ∨ esp_eq(ν,v[14])) ∧
+    u[19] ∈ v[6] ∧ tg_common_tree_sat_l(ω,v[13] ,v[10] ,o,v[16] ,u[7]) ∧
+    tg_past_play_sat_l(ω,v[13] ,Z,v[0] ,v[1] ,v[5] ,u[4] ,u[3] ,u[20]) ∧ It_critical_bound_d(γ,v[9] ,v[11])⟫
 
 @[simp] theorem tg_run_closed_l {d} (ω c₀ o C γ Z A : Term d) (v : Fin 18 → Term d) (u : Fin 46 → Term d)
     (hw : ω.freeSupport = []) (hc : c₀.freeSupport = []) (ho : o.freeSupport = []) (hC : C.freeSupport = [])
     (hγ : γ.freeSupport = []) (hZ : Z.freeSupport = []) (hA : A.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hu : ∀ i, (u i).freeSupport = []) : (tg_run_m ω c₀ o C γ Z A v u).FreeClosed := by
-  simp -implicitDefEqProofs [tg_run_m, Definitional.Formula.FreeClosed, hw, hc, ho, hC, hγ, hZ, hA, hv, hu,
-    rf_record_closed_l _ tg_issued0_closed_l _ _ _ _ (hv 0) (hv 1) (hv 5) (hv 17)]
+  simp -implicitDefEqProofs [hw, hc, ho, hC, hγ, hZ, hA, hv, hu]
 
 theorem tg_run_sat_l {d} (η : Env M d) (ω c₀ o C γ Z A : Term d) (v : Fin 18 → Term d) (u : Fin 46 → Term d) :
     Formula.satisfies η (tg_run_m ω c₀ o C γ Z A v u) ↔
       Tg_run_d hZF (ω.eval η) (c₀.eval η) (o.eval η) (C.eval η) (γ.eval η) (Z.eval η) (A.eval η)
         (fun i => (v i).eval η) (fun i => (u i).eval η) := by
-  simp only [tg_run_m, Formula.satisfies_conj_iff, ic_model_sat_l hZF, tg_context_data_sat_l I,
-    Formula.satisfies_mem_iff, KP.succ0_sat_l hZF.1, it_pnice_sat_l hZF, rd_entry0_sat_l hZF.1, smem_sat_l I,
-    it_map_sat_l hZF.1, tg_anchor_sat_l I hZF.1, rf_record_sat_l I _ _ tg_issued0_closed_l,
-    rf_tuple_sat_l I, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_subset_iff,
-    tg_past_sat_l hZF, tg_past_links_sat_l I hZF.1, tg_past_roots_sat_l I hZF.1,
-    tg_past_events_sat_l I hZF.1, tg_common_tree_sat_l hZF.1, tg_past_play_sat_l I hZF.1, it_critical_bound_sat_l I hZF.1,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_disj_iff, Definitional.Term.eval_weaken]
+  rw [tg_run_read_l hZF]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,z,bound⟩ => ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,z,bound⟩,
     fun h => ⟨h.source,h.context,h.finite,h.successor,h.tree,h.node,h.model,h.root,h.image,h.anchor,
       h.record,h.values,h.omega,h.alphabet,h.lower,h.past,h.links,h.roots,h.events,h.below,h.bounds,h.span,h.tree_name,h.play,h.critical⟩⟩
@@ -592,38 +568,10 @@ theorem tg_run_sat_l {d} (η : Env M d) (ω c₀ o C γ Z A : Term d) (v : Fin 1
 def Tg_run_code_d (ω c₀ o C γ Z A n s : M.Domain) : Prop := ∃ q : Fin 64 → M.Domain,
   Rt_tuple_d q s ∧ Tg_run_d hZF ω c₀ o C γ Z A (fun i => q (i.castAdd 46)) (fun i => q (Fin.natAdd 18 i)) ∧ q 37 = n
 
-def tg_run_code0_m : Formula 1 9 := rt_exists_m 64
-  (.conj (rt_tuple_m (fun i : Fin 64 => .bound (i.castAdd 9)) (.bound 72))
-    (.conj (tg_run_m (.bound 64) (.bound 65) (.bound 66) (.bound 67) (.bound 68) (.bound 69) (.bound 70)
-      (fun i => .bound ((i.castAdd 46).castAdd 9)) (fun i => .bound ((Fin.natAdd 18 i).castAdd 9)))
-      (Formula.extensionalEq (.bound 37) (.bound 71))))
+set_predicate existing Tg_run_code_d / tg_run_code0_m (ω c₀ o C γ Z A n s) bound in M using hZF, hZF.1 :=
+  ⟪∃ q : 64, rt_tuple_sat_l(q, s) ∧ tg_run_sat_l(ω, c₀, o, C, γ, Z, A, selectₛ(q, fun (i : Fin 18) => i.castAdd 46) , selectₛ(q, fun (i : Fin 46) => Fin.natAdd 18 i)) ∧ esp_eq(q[37] , n)⟫
 
-theorem tg_run_code0_closed_l : tg_run_code0_m.FreeClosed := by
-  apply (rt_exists_closed_l _).mpr
-  refine ⟨rt_tuple_closed_l _ _ (fun _ => rfl) rfl, ?_, ?_⟩
-  · apply tg_run_closed_l <;> first | rfl | exact fun _ => rfl
-  · exact Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))
-
-theorem tg_run_code0_sat_l (η : Env M 9) : Formula.satisfies η tg_run_code0_m ↔
-    Tg_run_code_d hZF (η.bound 0) (η.bound 1) (η.bound 2) (η.bound 3) (η.bound 4) (η.bound 5) (η.bound 6) (η.bound 7) (η.bound 8) := by
-  rw [tg_run_code0_m, rt_exists_sat_l]
-  apply exists_congr
-  intro q
-  simp only [Formula.satisfies_conj_iff, rt_tuple_sat_l hZF.1, tg_run_sat_l hZF,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1, Term.eval_bound]
-  have new (i : Fin 64) : (rt_push_d η 64 q).bound (i.castAdd 9) = q i := rt_push_new_l η q i
-  have old (i : Fin 9) : (rt_push_d η 64 q).bound (Fin.natAdd 64 i) = η.bound i := rt_push_old_l η q i
-  simp only [new]
-  rw [show (rt_push_d η 64 q).bound 72 = η.bound 8 from old 8,
-    show (rt_push_d η 64 q).bound 64 = η.bound 0 from old 0,
-    show (rt_push_d η 64 q).bound 65 = η.bound 1 from old 1,
-    show (rt_push_d η 64 q).bound 66 = η.bound 2 from old 2,
-    show (rt_push_d η 64 q).bound 67 = η.bound 3 from old 3,
-    show (rt_push_d η 64 q).bound 68 = η.bound 4 from old 4,
-    show (rt_push_d η 64 q).bound 69 = η.bound 5 from old 5,
-    show (rt_push_d η 64 q).bound 70 = η.bound 6 from old 6,
-    show (rt_push_d η 64 q).bound 71 = η.bound 7 from old 7,
-    show (rt_push_d η 64 q).bound 37 = q 37 from new 37]
+theorem tg_run_code0_closed_l : tg_run_code0_m.FreeClosed := tg_run_code0_m_freeClosed
 
 def tg_run_code_m {d} (ω c₀ o C γ Z A n s : Term d) : Formula 1 d :=
   tg_run_code0_m.bind (fun i => [ω,c₀,o,C,γ,Z,A,n,s].get i)
@@ -650,56 +598,40 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def tg_run_next_m {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d) : Formula 1 d := set[d] ⟪
-  ∃ k β T Q G E L j h,
-    ⌜it_pnice_m⌝ₚ(⌜ω⌝ₛ, ⌜c₀⌝ₛ, β, T, Q, G, E, L) ∧
-    ⌜it_extension_m⌝ₚ(⌜v 6⌝ₛ, ⌜v 7⌝ₛ, k, ⌜v 8⌝ₛ, ⌜v 9⌝ₛ, ⌜v 10⌝ₛ, ⌜v 11⌝ₛ, β, T, Q, G, E) ∧
-    ⌜it_extension_m⌝ₚ(β, ⌜v 6⌝ₛ, ⌜v 7⌝ₛ, T, Q, G, E, ⌜w 6⌝ₛ, ⌜w 8⌝ₛ, ⌜w 9⌝ₛ, ⌜w 10⌝ₛ, ⌜w 11⌝ₛ) ∧
-    ⌜w 7⌝ₛ = β ∧ ⌜KP.succ0_m⌝ₚ(⌜t 19⌝ₛ, ⌜u 19⌝ₛ) ∧ ⌜it_map_m⌝ₚ(⌜w 10⌝ₛ, ⌜v 7⌝ₛ, ⌜w 7⌝ₛ, j) ∧
-    (⌜rd_entry0_m⌝ₚ(⌜u 0⌝ₛ, ⌜t 0⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 1⌝ₛ, ⌜t 1⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 2⌝ₛ, ⌜t 2⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 3⌝ₛ, ⌜t 3⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 4⌝ₛ, ⌜t 4⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 5⌝ₛ, ⌜t 5⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 6⌝ₛ, ⌜t 6⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 7⌝ₛ, ⌜t 7⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 8⌝ₛ, ⌜t 8⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 9⌝ₛ, ⌜t 9⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 10⌝ₛ, ⌜t 10⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 11⌝ₛ, ⌜t 11⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 12⌝ₛ, ⌜t 12⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 13⌝ₛ, ⌜t 13⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 14⌝ₛ, ⌜t 14⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 15⌝ₛ, ⌜t 15⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 16⌝ₛ, ⌜t 16⌝ₛ, j) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 17⌝ₛ, ⌜t 17⌝ₛ, j) ∧
-     ⌜rd_entry0_m⌝ₚ(⌜u 18⌝ₛ, ⌜t 18⌝ₛ, j)) ∧ ⌜rd_entry0_m⌝ₚ(⌜u 20⌝ₛ, h, j) ∧ h ⊆ ⌜t 20⌝ₛ ∧
-    ¬ (h = ⌜t 20⌝ₛ) ∧ ⌜v 13⌝ₛ ⊆ ⌜w 13⌝ₛ ∧
-    (∃ Y R μ K η C L V q S n s g, ⌜tg_past_at_m⌝ₚ(⌜w 13⌝ₛ, ⌜u 19⌝ₛ, ⌜v 6⌝ₛ, Y, R, μ, K, η, C, L, V, q) ∧
-      ⌜tg_saved_branch_m⌝ₚ(Y, R, ⌜ω⌝ₛ, V, q, S, n, s, ⌜u 23⌝ₛ, g) ∧
-      ⌜tg_odd_m⌝ₚ(⌜ω⌝ₛ, ⌜v 13⌝ₛ, ⌜v 7⌝ₛ, ⌜v 6⌝ₛ, k, G, ⌜u 1⌝ₛ, ⌜u 23⌝ₛ, ⌜u 22⌝ₛ, ⌜u 7⌝ₛ, S, n, s, g))⟫
+set_predicate Tg_run_next_d / tg_run_next_fields_m (ω c₀ v:18 u:46 w:18 t:46) in M using hZF, hZF.1 satisfies tg_run_next_fields_read_l :=
+  ⟪∃ k β T Q G E L j h,
+    it_pnice_sat_l(ω, c₀, β, T, Q, G, E, L) ∧
+    it_extension_sat_l(v[6] , v[7] , k, v[8] , v[9] , v[10] , v[11] , β, T, Q, G, E) ∧
+    it_extension_sat_l(β, v[6] , v[7] , T, Q, G, E, w[6] , w[8] , w[9] , w[10] , w[11]) ∧
+    esp_eq(w[7] , β) ∧ KP.succ0_sat_l(t[19] , u[19]) ∧ It_map_d(w[10] , v[7] , w[7] , j) ∧
+    (⋀ᶠ i : 19, esp_entry(u[⌜i.castAdd 27⌝ₛ] , t[⌜i.castAdd 27⌝ₛ] , j)) ∧ esp_entry(u[20] , h, j) ∧ h ⊆ t[20] ∧
+    ¬ esp_eq(h, t[20]) ∧ v[13] ⊆ w[13] ∧
+    (∃ Y R μ K η C L V q S n s g, Tg_past_at_d(w[13] , u[19] , v[6] , Y, R, μ, K, η, C, L, V, q) ∧
+    tg_saved_branch_sat_l(Y, R, ω, V, q, S, n, s, u[23] , g) ∧
+    Tg_odd_d(ω, v[13] , v[7] , v[6] , k, G, u[1] , u[23] , u[22] , u[7] , S, n, s, g))⟫
+
+def tg_run_next_m {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d) : Formula 1 d :=
+  tg_run_next_fields_m ω c₀ v u w t
 
 @[simp] theorem tg_run_next_closed_l {d} (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d)
     (hw : ω.freeSupport = []) (hc : c₀.freeSupport = [])
     (hv : ∀ i, (v i).freeSupport = []) (hw' : ∀ i, (w i).freeSupport = [])
-    (hu : ∀ i, (u i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) : (tg_run_next_m ω c₀ v w u t).FreeClosed := by
-  simp -implicitDefEqProofs [tg_run_next_m, Definitional.Formula.FreeClosed, hw, hc, hv, hw', hu, ht]
+    (hu : ∀ i, (u i).freeSupport = []) (ht : ∀ i, (t i).freeSupport = []) : (tg_run_next_m ω c₀ v w u t).FreeClosed :=
+  tg_run_next_fields_m_freeClosed ω c₀ v u w t hw hc hv hu hw' ht
 
 theorem tg_run_next_sat_l {d} (η : Env M d) (ω c₀ : Term d) (v w : Fin 18 → Term d) (u t : Fin 46 → Term d) :
     Formula.satisfies η (tg_run_next_m ω c₀ v w u t) ↔ Tg_run_next_d hZF (ω.eval η) (c₀.eval η)
-      (fun i => (v i).eval η) (fun i => (u i).eval η) (fun i => (w i).eval η) (fun i => (t i).eval η) := by
-  simp only [tg_run_next_m, Tg_run_next_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    it_pnice_sat_l hZF, it_extension_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    KP.succ0_sat_l hZF.1, it_map_sat_l hZF.1, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff, tg_past_at_sat_l hZF.1,
-    tg_saved_branch_sat_l hZF.1, tg_odd_sat_l hZF.1, Formula.satisfies_neg_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Fin.forall_fin_succ, Fin.forall_fin_zero, and_true]
-  rfl
+      (fun i => (v i).eval η) (fun i => (u i).eval η) (fun i => (w i).eval η) (fun i => (t i).eval η) :=
+  tg_run_next_fields_read_l hZF η ω c₀ v u w t
 
 def Tg_run_edge_d (ω c₀ s t : M.Domain) : Prop := ∃ q : Fin 128 → M.Domain,
   Rt_tuple_d (fun i : Fin 64 => q (i.castAdd 64)) s ∧ Rt_tuple_d (fun i : Fin 64 => q (Fin.natAdd 64 i)) t ∧
   Tg_run_next_d hZF ω c₀ (fun i => q ((i.castAdd 46).castAdd 64)) (fun i => q ((Fin.natAdd 18 i).castAdd 64))
     (fun i => q (Fin.natAdd 64 (i.castAdd 46))) (fun i => q (Fin.natAdd 64 (Fin.natAdd 18 i)))
 
-def tg_run_edge0_m : Formula 1 4 := rt_exists_m 128
-  (.conj (rt_tuple_m (fun i : Fin 64 => .bound ((i.castAdd 64).castAdd 4)) (.bound 130))
-    (.conj (rt_tuple_m (fun i : Fin 64 => .bound ((Fin.natAdd 64 i).castAdd 4)) (.bound 131))
-      (tg_run_next_m (.bound 128) (.bound 129)
-        (fun i => .bound (((i.castAdd 46).castAdd 64).castAdd 4))
-        (fun i => .bound ((Fin.natAdd 64 (i.castAdd 46)).castAdd 4))
-        (fun i => .bound (((Fin.natAdd 18 i).castAdd 64).castAdd 4))
-        (fun i => .bound ((Fin.natAdd 64 (Fin.natAdd 18 i)).castAdd 4)))))
+set_predicate existing Tg_run_edge_d / tg_run_edge0_m (ω c₀ s t) bound in M using hZF, hZF.1 :=
+  ⟪∃ q : 128, rt_tuple_sat_l(selectₛ(q, fun (i : Fin 64) => i.castAdd 64) , s) ∧ rt_tuple_sat_l(selectₛ(q, fun (i : Fin 64) => Fin.natAdd 64 i) , t) ∧
+    Tg_run_next_d(ω, c₀, selectₛ(q, fun (i : Fin 18) => (i.castAdd 46).castAdd 64) , selectₛ(q, fun (i : Fin 46) => (Fin.natAdd 18 i).castAdd 64) , selectₛ(q, fun (i : Fin 18) => Fin.natAdd 64 (i.castAdd 46)) , selectₛ(q, fun (i : Fin 46) => Fin.natAdd 64 (Fin.natAdd 18 i)))⟫
 
 theorem Tg_run_edge_d.read_l {ω c s t : M.Domain} {v w : Fin 64 → M.Domain}
     (edge : Tg_run_edge_d hZF ω c s t) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
@@ -710,24 +642,7 @@ theorem Tg_run_edge_d.read_l {ω c s t : M.Domain} {v w : Fin 64 → M.Domain}
   have ew := rt_tuple_inj_l pt' pt
   exact ev ▸ ew ▸ step
 
-theorem tg_run_edge0_closed_l : tg_run_edge0_m.FreeClosed := by
-  apply (rt_exists_closed_l _).mpr
-  refine ⟨rt_tuple_closed_l _ _ (fun _ => rfl) rfl, rt_tuple_closed_l _ _ (fun _ => rfl) rfl, ?_⟩
-  apply tg_run_next_closed_l <;> first | rfl | exact fun _ => rfl
-
-theorem tg_run_edge0_sat_l (η : Env M 4) : Formula.satisfies η tg_run_edge0_m ↔
-    Tg_run_edge_d hZF (η.bound 0) (η.bound 1) (η.bound 2) (η.bound 3) := by
-  rw [tg_run_edge0_m, rt_exists_sat_l]
-  apply exists_congr
-  intro q
-  simp only [Formula.satisfies_conj_iff, rt_tuple_sat_l hZF.1, tg_run_next_sat_l hZF, Term.eval_bound]
-  have new (i : Fin 128) : (rt_push_d η 128 q).bound (i.castAdd 4) = q i := rt_push_new_l η q i
-  have old (i : Fin 4) : (rt_push_d η 128 q).bound (Fin.natAdd 128 i) = η.bound i := rt_push_old_l η q i
-  simp only [new]
-  rw [show (rt_push_d η 128 q).bound 128 = η.bound 0 from old 0,
-    show (rt_push_d η 128 q).bound 129 = η.bound 1 from old 1,
-    show (rt_push_d η 128 q).bound 130 = η.bound 2 from old 2,
-    show (rt_push_d η 128 q).bound 131 = η.bound 3 from old 3]
+theorem tg_run_edge0_closed_l : tg_run_edge0_m.FreeClosed := tg_run_edge0_m_freeClosed
 
 def tg_run_edge_m {d} (ω c₀ s t : Term d) : Formula 1 d := tg_run_edge0_m.bind (fun i => [ω,c₀,s,t].get i)
 
@@ -902,26 +817,10 @@ variable {M : Structure.{u}}
 def Tg_run_name_d (S s : M.Domain) : Prop := ∃ v : Fin 64 → M.Domain,
   Rt_tuple_d v s ∧ Rd_entry_d S (v 25) (v 16)
 
-def tg_run_name0_m : Formula 1 2 := rt_exists_m 64
-  (.conj (rt_tuple_m (fun i => .bound (i.castAdd 2)) (.bound 65))
-    (rd_entry0_m (.bound 64) (.bound 25) (.bound 16)))
+set_predicate existing Tg_run_name_d / tg_run_name0_m (S s) bound in M :=
+  ⟪∃ v : 64, rt_tuple_sat_l(v, s) ∧ esp_entry(S, v[25] , v[16])⟫
 
-theorem tg_run_name0_closed_l : tg_run_name0_m.FreeClosed := by
-  apply (rt_exists_closed_l _).mpr
-  refine ⟨rt_tuple_closed_l _ _ (fun _ => rfl) rfl, ?_⟩
-  simp -implicitDefEqProofs [rd_entry0_m]
-
-theorem tg_run_name0_sat_l (hE : Extensional M) (η : Env M 2) :
-    Formula.satisfies η tg_run_name0_m ↔ Tg_run_name_d (η.bound 0) (η.bound 1) := by
-  rw [tg_run_name0_m, rt_exists_sat_l]
-  apply exists_congr
-  intro v
-  simp only [Formula.satisfies_conj_iff, rt_tuple_sat_l hE, rd_entry0_sat_l hE, Term.eval_bound]
-  have new (i : Fin 64) : (rt_push_d η 64 v).bound (i.castAdd 2) = v i := rt_push_new_l η v i
-  simp only [new]
-  rw [show (rt_push_d η 64 v).bound 65 = η.bound 1 from rt_push_old_l η v 1,
-    show (rt_push_d η 64 v).bound 64 = η.bound 0 from rt_push_old_l η v 0]
-  rfl
+theorem tg_run_name0_closed_l : tg_run_name0_m.FreeClosed := tg_run_name0_m_freeClosed
 
 def tg_run_name_m {d} (S s : Term d) : Formula 1 d := tg_run_name0_m.bind (Fin.cases S (fun _ => s))
 @[simp] theorem tg_run_name_closed_l {d} (S s : Term d) (hS : S.freeSupport = []) (hs : s.freeSupport = []) :

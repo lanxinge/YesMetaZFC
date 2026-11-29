@@ -34,14 +34,13 @@ structure Ab_original_d (Ω cY Y S G F : M.Domain) (v : Fin 26 → M.Domain) : P
   task : M.mem (v 21) G
   frozen : ∀ d, M.mem d G → Fp_ready_d I (v 7) (v 10) d
 
-def ab_original_m {n} (Ω cY Y S G F : Term n) (v : Fin 26 → Term n) : Formula 1 n :=
-  .conj (ab_machine_m Ω cY Y S v) (set[n] ⟪
-    ⌜gset_m⌝ₚ(⌜v 5⌝ₛ,⌜v 6⌝ₛ,⌜v 5⌝ₛ,⌜v 1⌝ₛ,⌜G⌝ₛ) ∧
-    ⌜Formula.isSequenceOfLength kpair_convention_l⌝ₚ(⌜F⌝ₛ,⌜Ω⌝ₛ) ∧
-    (∀ i K, ⌜rd_entry0_m⌝ₚ(i,K,⌜F⌝ₛ) ↔ i ∈ ⌜Ω⌝ₛ ∧ ⌜fp_coord_m⌝ₚ(⌜v 1⌝ₛ,⌜v 5⌝ₛ,⌜G⌝ₛ,i,K)) ∧
-    ⌜v 13⌝ₛ ∈ ⌜v 1⌝ₛ ∧ ⌜Formula.isRestriction kpair_convention_l⌝ₚ(⌜v 10⌝ₛ,⌜F⌝ₛ,⌜v 7⌝ₛ) ∧
-    ⌜fp_filter_project_m⌝ₚ(⌜v 8⌝ₛ,⌜v 6⌝ₛ,⌜G⌝ₛ,⌜v 11⌝ₛ) ∧ ⌜v 21⌝ₛ ∈ ⌜G⌝ₛ ∧
-    (∀ d, d ∈ ⌜G⌝ₛ → ⌜fp_ready_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 7⌝ₛ,⌜v 10⌝ₛ,d))⟫)
+set_predicate Ab_original_native_d / ab_original_m (Ω cY Y S G F v:26) in M using I, hZF, hZF.1 satisfies ab_original_read_l :=
+  ⟪ab_machine_sat_l(Ω, cY, Y, S, v) ∧ (gset_sat_l(v[5] , v[6] , v[5] , v[1] , G) ∧
+    st_seq(F, Ω) ∧
+    (∀ i K, rd_entry0_sat_l(i, K, F) ↔ i ∈ Ω ∧ fp_coord_sat_l(v[1] , v[5] , G, i, K)) ∧
+    v[13] ∈ v[1] ∧ er_frame_restrict(v[10] , F, v[7]) ∧
+    fp_filter_project_sat_l(v[8] , v[6] , G, v[11]) ∧ v[21] ∈ G ∧
+    (∀ d, d ∈ G → fp_ready_sat_l(v[7] , v[10] , d)))⟫
 
 @[simp] theorem ab_original_closed_l {n} (Ω cY Y S G F : Term n) (v : Fin 26 → Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = [])
@@ -53,11 +52,7 @@ theorem ab_original_sat_l {n} (ρ : Env M n) (Ω cY Y S G F : Term n) (v : Fin 2
     Formula.satisfies ρ (ab_original_m Ω cY Y S G F v) ↔
       Ab_original_d hZF (Ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (S.eval ρ) (G.eval ρ) (F.eval ρ)
         (fun i => (v i).eval ρ) := by
-  simp only [ab_original_m,Formula.satisfies_conj_iff,ab_machine_sat_l hZF,gset_sat_l hZF.1,
-    Formula.satisfies_isSequenceOfLength_iff I hZF.1,Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff,rd_entry0_sat_l hZF.1,Formula.satisfies_mem_iff,fp_coord_sat_l hZF.1,
-    Formula.satisfies_isRestriction_iff I,fp_filter_project_sat_l hZF.1,
-    Formula.satisfies_imp_iff,fp_ready_sat_l I,Definitional.Term.eval_weaken]
+  simp only [ab_original_read_l hZF, Ab_original_native_d]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h,i⟩ => ⟨a,b,c,d,e,f,g,h,i⟩,
     fun h => ⟨h.machine,h.generic,h.sequence,h.coordinates,h.real_inside,h.cut,h.projection,h.task,h.frozen⟩⟩
 
@@ -319,7 +314,10 @@ theorem Ab_original_d.step_l {Ω cY Y S G F : M.Domain} {v : Fin 26 → M.Domain
   have original : Ab_original_d hZF Ω cY Y S G F w :=
     ⟨machine,h.generic,h.sequence,h.coordinates,h.real_inside,cut,projection,gd,frozen⟩
   obtain ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) w
-  refine ⟨r,w,j,K,tuple,original,⟨head.symm ▸ step,rfl,extension.keep_l hZF h.machine.history,edge⟩,?_,fixed⟩
+  refine ⟨r,w,j,K,tuple,original,⟨Eq.mpr (congrArg (fun z => Ab_step_d I Ω (ab_head_v v) z
+    (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21)
+    (w 15) (w 17) (w 18) (w 19) (w 20) (w 21) j K (v 13)) head) step,
+    rfl,extension.keep_l hZF h.machine.history,edge⟩,?_,fixed⟩
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))
 
@@ -335,16 +333,9 @@ open Definitional.Project InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def Ab_original_record_d (Ω cY Y S G F B x i r : M.Domain) : Prop :=
-  ∃ v : Fin 26 → M.Domain, Rt_tuple_d v r ∧ Ab_original_d hZF Ω cY Y S G F v ∧
-    Rt_tuple_d (fun k : Fin 7 => v (k.castAdd 19)) B ∧ v 14 = i ∧ v 13 = x
-
-def ab_original_record_m {n} (Ω cY Y S G F B x i r : Term n) : Formula 1 n :=
-  let g : Term n → Term (26+n) := fun t => t.rename (Fin.natAdd 26)
-  let v : Fin 26 → Term (26+n) := fun k => .bound (k.castAdd n)
-  rb_exists_m (.conj (rt_tuple_m v (g r)) (.conj (ab_original_m (g Ω) (g cY) (g Y) (g S) (g G) (g F) v)
-    (.conj (rt_tuple_m (fun k : Fin 7 => v (k.castAdd 19)) (g B))
-      (.conj (Formula.extensionalEq (v 14) (g i)) (Formula.extensionalEq (v 13) (g x))))))
+set_predicate Ab_original_record_d / ab_original_record_m (Ω cY Y S G F B x i r) in M using hZF, hZF.1 :=
+  ⟪∃ x10 : 26, rt_tuple_sat_l(x10, r) ∧ ab_original_sat_l(Ω, cY, Y, S, G, F, x10) ∧
+    rt_tuple_sat_l(selectₛ(x10, fun (i : Fin 7) => i.castAdd 19) , B) ∧ esp_eq(x10[14] , i) ∧ esp_eq(x10[13] , x)⟫
 
 @[simp] theorem ab_original_record_closed_l {n} (Ω cY Y S G F B x i r : Term n)
     (hΩ : Ω.freeSupport = []) (hcY : cY.freeSupport = []) (hY : Y.freeSupport = []) (hS : S.freeSupport = [])
@@ -354,26 +345,13 @@ def ab_original_record_m {n} (Ω cY Y S G F B x i r : Term n) : Formula 1 n :=
   exact ⟨rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hr),
     rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hB)⟩
 
-theorem ab_original_record_sat_l {n} (ρ : Env M n) (Ω cY Y S G F B x i r : Term n) :
-    Formula.satisfies ρ (ab_original_record_m Ω cY Y S G F B x i r) ↔
-      Ab_original_record_d hZF (Ω.eval ρ) (cY.eval ρ) (Y.eval ρ) (S.eval ρ) (G.eval ρ)
-        (F.eval ρ) (B.eval ρ) (x.eval ρ) (i.eval ρ) (r.eval ρ) := by
-  simp only [ab_original_record_m,Ab_original_record_d,rb_exists_sat_l,Formula.satisfies_conj_iff,
-    rt_tuple_sat_l hZF.1,ab_original_sat_l hZF,Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
-
 def Ab_original_step_d (Ω r s x : M.Domain) : Prop :=
   ∃ v w : Fin 26 → M.Domain, ∃ j K, Rt_tuple_d v r ∧ Rt_tuple_d w s ∧
     Ab_machine_step_d hZF Ω v w j K x ∧ ∀ a, M.mem a (v 1) → Rd_entry_d a a j
 
-def ab_original_step_m {n} (Ω r s x : Term n) : Formula 1 n :=
-  let g : Term n → Term (54+n) := fun t => t.rename (Fin.natAdd 54)
-  let u : Fin 54 → Term (54+n) := fun k => .bound (k.castAdd n)
-  let v : Fin 26 → Term (54+n) := fun k => u (k.castAdd 28)
-  let w : Fin 26 → Term (54+n) := fun k => u (Fin.natAdd 26 (k.castAdd 2))
-  rb_exists_m (.conj (rt_tuple_m v (g r)) (.conj (rt_tuple_m w (g s))
-    (.conj (ab_machine_step_m (g Ω) v w (u 52) (u 53) (g x))
-      (Formula.forallMem (v 1) (rd_entry0_m .newest .newest (u 52).weaken)))))
+set_predicate Ab_original_step_native_d / ab_original_step_m (Ω r s x) in M using hZF, hZF.1 satisfies ab_original_step_read_l :=
+  ⟪∃ j : 54, rt_tuple_sat_l(selectₛ(j, fun (i : Fin 26) => i.castAdd 28) , r) ∧ rt_tuple_sat_l(selectₛ(j, fun (i : Fin 26) => (Fin.natAdd 26 i).castAdd 2) , s) ∧
+    ab_machine_step_sat_l(Ω, selectₛ(j, fun (i : Fin 26) => i.castAdd 28) , selectₛ(j, fun (i : Fin 26) => (Fin.natAdd 26 i).castAdd 2) , j[52] , j[53] , x) ∧ ∀ K ∈ j[1] , esp_entry(K, K, j[52])⟫
 
 @[simp] theorem ab_original_step_closed_l {n} (Ω r s x : Term n)
     (hΩ : Ω.freeSupport = []) (hr : r.freeSupport = []) (hs : s.freeSupport = []) (hx : x.freeSupport = []) :
@@ -385,9 +363,7 @@ def ab_original_step_m {n} (Ω r s x : Term n) : Formula 1 n :=
 theorem ab_original_step_sat_l {n} (ρ : Env M n) (Ω r s x : Term n) :
     Formula.satisfies ρ (ab_original_step_m Ω r s x) ↔
       Ab_original_step_d hZF (Ω.eval ρ) (r.eval ρ) (s.eval ρ) (x.eval ρ) := by
-  simp only [ab_original_step_m,rb_exists_sat_l,Formula.satisfies_conj_iff,rt_tuple_sat_l hZF.1,
-    ab_machine_step_sat_l hZF,Formula.satisfies_forallMem_iff,rd_entry0_sat_l hZF.1,
-    rb_old_eval_l,Term.eval_bound,Fin.addCases_left,Definitional.Term.eval_weaken]
+  simp only [ab_original_step_read_l hZF, Ab_original_step_native_d]
   constructor
   · rintro ⟨u,first,second,step,points⟩
     exact ⟨(fun k => u (k.castAdd 28)),(fun k => u (Fin.natAdd 26 (k.castAdd 2))),u 52,u 53,first,second,step,points⟩
@@ -772,7 +748,7 @@ theorem ab_relative_next_l {ω T α V d Q P c R π : M.Domain} {n m}
     simp only [Formula.satisfies_conj_iff,Formula.satisfies_bind]
     exact ⟨(ab_record_sat_l hZF _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mpr next,
       (ab_record_step_sat_l hZF _ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr step⟩
-  have pulled := (h.formula_l hZF hw ab_next_m ab_next_closed_l (by simp [ab_test_queries_l]) ρ' η' image').mpr existsNext
+  have pulled := (h.formula_l hZF hw ab_next_m ab_next_m_freeClosed (by simp [ab_test_queries_l]) ρ' η' image').mpr existsNext
   obtain ⟨s,new,move⟩ := (Formula.satisfies_exists_iff ρ' _).mp pulled
   refine ⟨s.val,(ab_relative_read_l I h.model h.transitive w cY Y S j x s).mpr ?_,
     (ab_relative_step_read_l I h.model h.transitive w r s x).mpr ?_⟩

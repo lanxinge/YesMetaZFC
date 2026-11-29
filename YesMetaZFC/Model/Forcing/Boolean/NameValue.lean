@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Check.SupportBound
 import YesMetaZFC.Model.Forcing.Extension.Isomorphism
 import YesMetaZFC.Model.Forcing.Truth.Truth
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 名字的成员真值所构成的实际集合图
 
@@ -14,23 +15,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-def Bv_mem_d (B R z b τ q V : M.Domain) : Prop := ∀ p, M.mem p V ↔
-  M.mem p B ∧ p ≠ z ∧ ∃ a, Check_d M b q a ∧ Mem_force_d M B R z p a τ
+set_predicate Bv_mem_d / bv_mem_m (B R z b τ q V) in M using hZF.1 :=
+  ⟪∀ p, p ∈ V ↔ (p ∈ B ∧ (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) ∧ (∃ a, check_sat_l(b, q, a) ∧
+    mem_force_sat_l(B, R, z, p, a, τ)))⟫
 
-def bv_mem_m {d} (B R z b τ q V : Term d) : Formula 1 d := set[d] ⟪
-  ∀ p, p ∈ ⌜V⌝ₛ ↔ (p ∈ ⌜B⌝ₛ ∧ p ≠ ⌜z⌝ₛ ∧
-    (∃ a, ⌜check_m⌝ₚ(⌜b⌝ₛ,⌜q⌝ₛ,a) ∧ ⌜mem_force_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,p,a,⌜τ⌝ₛ)))⟫
-derive_free_closed bv_mem_m
 include hZF
-
-theorem bv_mem_sat_l {d} (ρ : Env M d) (B R z b τ q V : Term d) :
-    Formula.satisfies ρ (bv_mem_m B R z b τ q V) ↔
-      Bv_mem_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (τ.eval ρ) (q.eval ρ) (V.eval ρ) := by
-  simp only [bv_mem_m,Bv_mem_d,Formula.extensionalNe,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_exists_iff,
-    check_sat_l M hZF.1,mem_force_sat_l M hZF.1,Definitional.Term.eval_weaken]
-  rfl
 
 theorem bv_mem_exists_l (B R z b τ q : M.Domain) : ∃ V, Bv_mem_d B R z b τ q V := by
   let ρ : Env M 6 := ⟨fun i => [B,R,z,b,τ,q].get i,fun _ => B⟩

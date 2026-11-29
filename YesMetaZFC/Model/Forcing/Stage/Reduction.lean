@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Stage.Embedding
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 局部阶段映射的约减公式与受限加强
 
@@ -10,11 +11,9 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def red_m {n} (R Q S w F x p : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp (.conj (entry_m (.bound 1) .newest F.weaken.weaken)
-    (entry_m (.bound 1) p.weaken.weaken R.weaken.weaken))
-    (cmp_m Q.weaken.weaken S.weaken.weaken w.weaken.weaken x.weaken.weaken .newest)))
-derive_free_closed red_m
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Red_formula_d / red_m (R Q S w F x p) in M satisfies red_formula_l :=
+  ⟪∀ y z, entry_sat_l(y, z, F) ∧ entry_sat_l(y, p, R) → cmp_sat_l(Q, S, w, x, z)⟫
 
 theorem red_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
     (ρ : Env M n) (R Q S w F x p : Term n) :

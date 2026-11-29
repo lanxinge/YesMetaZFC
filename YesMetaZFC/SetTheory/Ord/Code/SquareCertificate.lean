@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Ord.Code.BoundedOrder
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.KP.OrdinalCore
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范代码方块的实际 Δ₀ 坍塌证书
 
@@ -14,33 +15,24 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Oc_square_d (t X η F : M.Domain) : Prop := M.IsOrdinal t ∧ Oc_grid_d t X ∧
-  M.IsOrdinal η ∧ Fn0_d X η F ∧
-  (∀ d, M.mem d η → ∃ p, M.mem p X ∧ Rd_entry_d p d F) ∧
-  ∀ p, M.mem p X → ∀ q, M.mem q X → ∀ d, M.mem d η → ∀ e, M.mem e η →
-    Rd_entry_d p d F → Rd_entry_d q e F → (Oc_less_d t p q ↔ M.mem d e)
+section
+variable (hKP : M.Models KP)
 
-def oc_square_m {d} (t X η F : Term d) : Formula 1 d := set[d] ⟪
-  ⌜KP.ord0_m⌝ₚ(⌜t⌝ₛ) ∧ ⌜oc_grid_m⌝ₚ(⌜t⌝ₛ,⌜X⌝ₛ) ∧ ⌜KP.ord0_m⌝ₚ(⌜η⌝ₛ) ∧
-  ⌜fn0_m⌝ₚ(⌜X⌝ₛ,⌜η⌝ₛ,⌜F⌝ₛ) ∧
-  (∀ d ∈ ⌜η⌝ₛ, ∃ p ∈ ⌜X⌝ₛ, ⌜rd_entry0_m⌝ₚ(p,d,⌜F⌝ₛ)) ∧
-  (∀ p ∈ ⌜X⌝ₛ, ∀ q ∈ ⌜X⌝ₛ, ∀ d ∈ ⌜η⌝ₛ, ∀ e ∈ ⌜η⌝ₛ,
-    ⌜rd_entry0_m⌝ₚ(p,d,⌜F⌝ₛ) → ⌜rd_entry0_m⌝ₚ(q,e,⌜F⌝ₛ) →
-      (⌜oc_less_m⌝ₚ(⌜t⌝ₛ,p,q) ↔ d ∈ e))⟫
-derive_free_closed oc_square_m
+set_predicate Oc_square_d / oc_square_m (t X η F) in M using hKP, hKP.1 :=
+  ⟪KP.ord0_sat_l(t) ∧ Oc_grid_d(t, X) ∧ KP.ord0_sat_l(η) ∧
+    fn0_sat_l(X, η, F) ∧
+    (∀ d ∈ η, ∃ p ∈ X, rd_entry0_sat_l(p, d, F)) ∧
+    (∀ p ∈ X, ∀ q ∈ X, ∀ d ∈ η, ∀ e ∈ η,
+    rd_entry0_sat_l(p, d, F) → rd_entry0_sat_l(q, e, F) →
+    (Oc_less_d(t, p, q) ↔ d ∈ e))⟫
 
-theorem oc_square_delta_l {d} (t X η F : Term d) : (oc_square_m t X η F).IsDelta0 :=
+end
+
+theorem oc_square_delta_l {d} (t X η F : Term d) : Formula.IsDelta0 (oc_square_m t X η F) :=
   .conj (KP.ord0_delta_l _) (.conj (oc_grid_delta_l ..) (.conj (KP.ord0_delta_l _) (.conj (fn0_delta_l ..)
     (.conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
       (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
         (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.iff (oc_less_delta_l ..) (.mem _ _))))))))))))
-
-theorem oc_square_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (t X η F : Term d) :
-    Formula.satisfies ρ (oc_square_m t X η F) ↔ Oc_square_d (t.eval ρ) (X.eval ρ) (η.eval ρ) (F.eval ρ) := by
-  simp only [oc_square_m,Oc_square_d,Formula.satisfies_conj_iff,KP.ord0_sat_l hKP,oc_grid_sat_l hKP.1,
-    fn0_sat_l hKP.1,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hKP.1,
-    Formula.satisfies_imp_iff,Formula.satisfies_iff_iff,oc_less_sat_l hKP.1,Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 include hZF
 

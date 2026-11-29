@@ -61,9 +61,9 @@ theorem tg_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain) (�
     body := tg_dense_hit_m a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
       (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
     freeClosed := by
-      simp -implicitDefEqProofs [tg_dense_hit_m, Definitional.Formula.FreeClosed, a]
-      apply tg_generic_target_closed_l <;>
-        simp -implicitDefEqProofs [Tg_params_d.closed_l, Tg_params_d.map_l] }
+      apply tg_dense_hit_fields_m_freeClosed
+      · exact a.values_closed_l (by simp [a, Tg_params_d.closed_l])
+      all_goals rfl }
   refine ⟨22, φ, ρ, fun q => ?_⟩
   exact tg_dense_hit_sat_l hZF (ρ.push q) a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
     (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
@@ -270,22 +270,19 @@ def Tg_ready_d (p : Tg_params_d M.Domain) (X n h : M.Domain) : Prop :=
     Tg_digits_d hZF p.c p.b n p.A h z ∧
     (n = p.e ∨ ∃ j a ℓ t κ u, M.SuccessorOf n j ∧ Tg_event_d I p.c j p.e h a ∧ Tg_aux_data_d a ℓ t κ u ∧ M.mem κ p.δ)
 
-def tg_ready_m {d} (ω e c b δ A X n h : Term d) : Formula 1 d := set[d] ⟪⌜n⌝ₛ ∈ ⌜ω⌝ₛ ∧
-  (∃ i z, i ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(i, ⌜X⌝ₛ, ⌜h⌝ₛ) ∧
-    ⌜Formula.isOrdinalDivision kpair_convention_l⌝ₚ(i, ⌜c⌝ₛ, ⌜n⌝ₛ, ⌜e⌝ₛ) ∧
-    ⌜tg_digits_m⌝ₚ(⌜c⌝ₛ, ⌜b⌝ₛ, ⌜n⌝ₛ, ⌜A⌝ₛ, ⌜h⌝ₛ, z) ∧
-    (⌜n⌝ₛ = ⌜e⌝ₛ ∨ (∃ j a ℓ t κ u, ⌜Formula.isSuccessor⌝ₚ(⌜n⌝ₛ, j) ∧
-      ⌜tg_event_m⌝ₚ(⌜c⌝ₛ, j, ⌜e⌝ₛ, ⌜h⌝ₛ, a) ∧ ⌜tg_aux_data_m⌝ₚ(a, ℓ, t, κ, u) ∧ κ ∈ ⌜δ⌝ₛ)))⟫
-derive_free_closed tg_ready_m
+set_predicate Tg_ready_native_d / tg_ready_m (ω e c b δ A X n h) in M using I, hZF, hZF.1 satisfies tg_ready_read_l :=
+  ⟪n ∈ ω ∧
+    (∃ i z, i ∈ ω ∧ Fn0_d(i, X, h) ∧
+    Formula.satisfies_isOrdinalDivision_iff(i, c, n, e) ∧
+    Tg_digits_d(c, b, n, A, h, z) ∧
+    (esp_eq(n, e) ∨ (∃ j a ℓ t κ u, ee_test_succ(n, j) ∧
+    Tg_event_d(c, j, e, h, a) ∧ Tg_aux_data_d(a, ℓ, t, κ, u) ∧ κ ∈ δ)))⟫
 
 theorem tg_ready_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X n h : Term d) :
     Formula.satisfies ρ (tg_ready_m p.ω p.e p.c p.b p.δ p.A X n h) ↔
       Tg_ready_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (n.eval ρ) (h.eval ρ) := by
-  simp only [tg_ready_m, Tg_ready_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, fn0_sat_l hZF.1, Formula.satisfies_isOrdinalDivision_iff I hZF.1,
-    tg_digits_sat_l hZF, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Formula.satisfies_isSuccessor_iff, tg_event_sat_l I hZF.1, tg_aux_data_sat_l hZF.1,
-    Tg_params_d.map_l, Definitional.Term.eval_weaken]; rfl
+  simp only [tg_ready_read_l hZF, Tg_ready_native_d, Tg_ready_d]
+  rfl
 
 variable (hZFC : M.Models ZFC)
 local notation "hZ" => ZFC.models_zf_l hZFC

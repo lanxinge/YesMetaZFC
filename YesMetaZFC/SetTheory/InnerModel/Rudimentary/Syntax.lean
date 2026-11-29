@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Kuratowski
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Jensen 有限基及保持传递性的一步运算
 
@@ -17,102 +18,107 @@ inductive Rd_sym where
   | opair | triple | adj | fiber
   deriving DecidableEq
 
-def Rd_entry_d (x y R : M.Domain) : Prop := ∃ p, KPair_d M p x y ∧ M.mem p R
+set_predicate Rd_entry_d / rd_entry_m (x y R) in M :=
+  ⟪∃ p, kpair_sat_l(p, x, y) ∧ p ∈ R⟫
 
-def rd_entry_m {n} (x y R : Term n) : Formula 1 n :=
-  Formula.orderedPairMem kpair_convention_l x y R
-derive_free_closed rd_entry_m
+set_predicate Rd_triple_d / rd_triple_m (p x y z) in M :=
+  ⟪∃ q, kpair_sat_l(q, y, z) ∧ kpair_sat_l(p, x, q)⟫
 
-theorem rd_entry_sat_l (hE : Extensional M) {n} (ρ : Env M n) (x y R : Term n) :
-    Formula.satisfies ρ (rd_entry_m x y R) ↔ Rd_entry_d (x.eval ρ) (y.eval ρ) (R.eval ρ) := by
-  simp only [rd_entry_m, Formula.orderedPairMem, kpair_convention_l, Rd_entry_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, kpair_sat_l M hE, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate Rd_fiber_d / rd_fiber_m (R y D) in M :=
+  ⟪∀ x, x ∈ D ↔ Rd_entry_d(x, y, R)⟫
 
-def Rd_triple_d (p x y z : M.Domain) : Prop := ∃ q, KPair_d M q y z ∧ KPair_d M p x q
+private set_predicate Rd_pair_mem_d / rd_pair_mem_m (x y t) in M :=
+  ⟪Formula.satisfies_extensionalEq_iff_eq(t, x) ∨ Formula.satisfies_extensionalEq_iff_eq(t, y)⟫
 
-def rd_triple_m {n} (p x y z : Term n) : Formula 1 n :=
-  .existsE (.conj (kpair_m .newest y.weaken z.weaken) (kpair_m p.weaken x.weaken .newest))
-derive_free_closed rd_triple_m
+private set_predicate Rd_diff_mem_d / rd_diff_mem_m (x y t) in M :=
+  ⟪t ∈ x ∧ t ∉ y⟫
 
-theorem rd_triple_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y z : Term n) :
-    Formula.satisfies ρ (rd_triple_m p x y z) ↔ Rd_triple_d (p.eval ρ) (x.eval ρ) (y.eval ρ) (z.eval ρ) := by
-  simp only [rd_triple_m, Rd_triple_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+private set_predicate Rd_prod_mem_d / rd_prod_mem_m (x y t) in M :=
+  ⟪∃ a b, a ∈ x ∧ b ∈ y ∧ kpair_sat_l(t, a, b)⟫
 
-def Rd_fiber_d (R y D : M.Domain) : Prop := ∀ x, M.mem x D ↔ Rd_entry_d x y R
+private set_predicate Rd_mid_mem_d / rd_mid_mem_m (x y t) in M :=
+  ⟪∃ a b c, b ∈ x ∧ Rd_entry_d(a, c, y) ∧ Rd_triple_d(t, a, b, c)⟫
 
-def rd_fiber_m {n} (R y D : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest D.weaken) (rd_entry_m .newest y.weaken R.weaken))
-derive_free_closed rd_fiber_m
+private set_predicate Rd_last_mem_d / rd_last_mem_m (x y t) in M :=
+  ⟪∃ a b c, c ∈ x ∧ Rd_entry_d(a, b, y) ∧ Rd_triple_d(t, a, b, c)⟫
 
-theorem rd_fiber_sat_l (hE : Extensional M) {n} (ρ : Env M n) (R y D : Term n) :
-    Formula.satisfies ρ (rd_fiber_m R y D) ↔ Rd_fiber_d (R.eval ρ) (y.eval ρ) (D.eval ρ) := by
-  simp only [rd_fiber_m, Rd_fiber_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, rd_entry_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+private set_predicate Rd_union_mem_d / rd_union_mem_m (x t) in M :=
+  ⟪∃ a ∈ x, t ∈ a⟫
+
+private set_predicate Rd_range_mem_d / rd_range_mem_m (x t) in M :=
+  ⟪∃ a, Rd_entry_d(a, t, x)⟫
+
+private set_predicate Rd_mem_mem_d / rd_mem_mem_m (x t) in M :=
+  ⟪∃ a b, a ∈ x ∧ b ∈ x ∧ a ∈ b ∧ kpair_sat_l(t, a, b)⟫
+
+private set_predicate Rd_fibers_mem_d / rd_fibers_mem_m (x y t) in M :=
+  ⟪∃ b ∈ y, Rd_fiber_d(x, b, t)⟫
+
+private set_predicate Rd_opair_mem_d / rd_opair_mem_m (x y t) in M :=
+  ⟪Formula.satisfies_isSingleton_iff(t, x) ∨ pair_sat_l(t, x, y)⟫
+
+private set_predicate Rd_triple_mem_d / rd_triple_mem_m (x y z t) in M :=
+  ⟪Formula.satisfies_isSingleton_iff(t, x) ∨ (∃ p, kpair_sat_l(p, y, z) ∧ pair_sat_l(t, x, p))⟫
+
+private set_predicate Rd_adj_mem_d / rd_adj_mem_m (x y z t) in M :=
+  ⟪Formula.satisfies_extensionalEq_iff_eq(t, x) ∨ kpair_sat_l(t, y, z)⟫
 
 def Rd_mem_d : Rd_sym → M.Domain → M.Domain → M.Domain → M.Domain → Prop
-  | .pair, x, y, _, t => t = x ∨ t = y
-  | .diff, x, y, _, t => M.mem t x ∧ ¬ M.mem t y
-  | .prod, x, y, _, t => ∃ a b, M.mem a x ∧ M.mem b y ∧ KPair_d M t a b
-  | .mid, x, y, _, t => ∃ a b c, M.mem b x ∧ Rd_entry_d a c y ∧ Rd_triple_d t a b c
-  | .last, x, y, _, t => ∃ a b c, M.mem c x ∧ Rd_entry_d a b y ∧ Rd_triple_d t a b c
-  | .union, x, _, _, t => ∃ a, M.mem a x ∧ M.mem t a
-  | .range, x, _, _, t => ∃ a, Rd_entry_d a t x
-  | .mem, x, _, _, t => ∃ a b, M.mem a x ∧ M.mem b x ∧ M.mem a b ∧ KPair_d M t a b
-  | .fibers, x, y, _, t => ∃ b, M.mem b y ∧ Rd_fiber_d x b t
-  | .opair, x, y, _, t => M.IsSingletonOf t x ∨ Pair_d M t x y
-  | .triple, x, y, z, t => M.IsSingletonOf t x ∨ ∃ p, KPair_d M p y z ∧ Pair_d M t x p
-  | .adj, x, y, z, t => t = x ∨ KPair_d M t y z
+  | .pair, x, y, _, t => Rd_pair_mem_d x y t
+  | .diff, x, y, _, t => Rd_diff_mem_d x y t
+  | .prod, x, y, _, t => Rd_prod_mem_d x y t
+  | .mid, x, y, _, t => Rd_mid_mem_d x y t
+  | .last, x, y, _, t => Rd_last_mem_d x y t
+  | .union, x, _, _, t => Rd_union_mem_d x t
+  | .range, x, _, _, t => Rd_range_mem_d x t
+  | .mem, x, _, _, t => Rd_mem_mem_d x t
+  | .fibers, x, y, _, t => Rd_fibers_mem_d x y t
+  | .opair, x, y, _, t => Rd_opair_mem_d x y t
+  | .triple, x, y, z, t => Rd_triple_mem_d x y z t
+  | .adj, x, y, z, t => Rd_adj_mem_d x y z t
   | .fiber, x, y, _, t => Rd_entry_d t y x
 
 def rd_mem_m {n} : Rd_sym → Term n → Term n → Term n → Term n → Formula 1 n
-  | .pair, x, y, _, t => .disj (Formula.extensionalEq t x) (Formula.extensionalEq t y)
-  | .diff, x, y, _, t => .conj (.mem t x) (.neg (.mem t y))
-  | .prod, x, y, _, t => .existsE (.existsE (.conj (.mem (.bound 1) x.weaken.weaken)
-      (.conj (.mem .newest y.weaken.weaken) (kpair_m t.weaken.weaken (.bound 1) .newest))))
-  | .mid, x, y, _, t => .existsE (.existsE (.existsE (.conj (.mem (.bound 1) x.weaken.weaken.weaken)
-      (.conj (rd_entry_m (.bound 2) .newest y.weaken.weaken.weaken)
-        (rd_triple_m t.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)))))
-  | .last, x, y, _, t => .existsE (.existsE (.existsE (.conj (.mem .newest x.weaken.weaken.weaken)
-      (.conj (rd_entry_m (.bound 2) (.bound 1) y.weaken.weaken.weaken)
-        (rd_triple_m t.weaken.weaken.weaken (.bound 2) (.bound 1) .newest)))))
-  | .union, x, _, _, t => Formula.existsMem x (.mem t.weaken .newest)
-  | .range, x, _, _, t => .existsE (rd_entry_m .newest t.weaken x.weaken)
-  | .mem, x, _, _, t => .existsE (.existsE (.conj (.mem (.bound 1) x.weaken.weaken)
-      (.conj (.mem .newest x.weaken.weaken) (.conj (.mem (.bound 1) .newest)
-        (kpair_m t.weaken.weaken (.bound 1) .newest)))))
-  | .fibers, x, y, _, t => Formula.existsMem y (rd_fiber_m x.weaken .newest t.weaken)
-  | .opair, x, y, _, t => .disj (Formula.isSingleton t x) (Formula.isUnorderedPair t x y)
-  | .triple, x, y, z, t => .disj (Formula.isSingleton t x)
-      (.existsE (.conj (kpair_m .newest y.weaken z.weaken) (Formula.isUnorderedPair t.weaken x.weaken .newest)))
-  | .adj, x, y, z, t => .disj (Formula.extensionalEq t x) (kpair_m t y z)
+  | .pair, x, y, _, t => rd_pair_mem_m x y t
+  | .diff, x, y, _, t => rd_diff_mem_m x y t
+  | .prod, x, y, _, t => rd_prod_mem_m x y t
+  | .mid, x, y, _, t => rd_mid_mem_m x y t
+  | .last, x, y, _, t => rd_last_mem_m x y t
+  | .union, x, _, _, t => rd_union_mem_m x t
+  | .range, x, _, _, t => rd_range_mem_m x t
+  | .mem, x, _, _, t => rd_mem_mem_m x t
+  | .fibers, x, y, _, t => rd_fibers_mem_m x y t
+  | .opair, x, y, _, t => rd_opair_mem_m x y t
+  | .triple, x, y, z, t => rd_triple_mem_m x y z t
+  | .adj, x, y, z, t => rd_adj_mem_m x y z t
   | .fiber, x, y, _, t => rd_entry_m t y x
 
 @[simp] theorem rd_mem_closed_l {n} (k : Rd_sym) (x y z t : Term n)
     (hx : x.freeSupport = []) (hy : y.freeSupport = []) (hz : z.freeSupport = []) (ht : t.freeSupport = []) :
     (rd_mem_m k x y z t).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [rd_mem_m, Definitional.Formula.FreeClosed, hx, hy, hz, ht]
+  cases k <;> simp -implicitDefEqProofs [rd_mem_m, hx, hy, hz, ht]
 
 theorem rd_mem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (k : Rd_sym) (x y z t : Term n) :
     Formula.satisfies ρ (rd_mem_m k x y z t) ↔ Rd_mem_d k (x.eval ρ) (y.eval ρ) (z.eval ρ) (t.eval ρ) := by
-  cases k <;> simp only [rd_mem_m, Rd_mem_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_isSingleton_iff hE,
-    pair_sat_l M hE, kpair_sat_l M hE, rd_entry_sat_l hE, rd_triple_sat_l hE, rd_fiber_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest] <;> rfl
+  cases k
+  · exact rd_pair_mem_sat_l hE ..
+  · exact rd_diff_mem_sat_l ..
+  · exact rd_prod_mem_sat_l hE ..
+  · exact rd_mid_mem_sat_l hE ..
+  · exact rd_last_mem_sat_l hE ..
+  · exact rd_union_mem_sat_l ..
+  · exact rd_range_mem_sat_l hE ..
+  · exact rd_mem_mem_sat_l hE ..
+  · exact rd_fibers_mem_sat_l hE ..
+  · exact rd_opair_mem_sat_l hE ..
+  · exact rd_triple_mem_sat_l hE ..
+  · exact rd_adj_mem_sat_l hE ..
+  · exact rd_entry_sat_l hE ..
 
+variable (hE : Extensional M) (k : Rd_sym) in
 /-- 所有运算均以唯一输出关系呈现，不选择模型中的集合对象。 -/
-def Rd_fun_d (k : Rd_sym) (x y z w : M.Domain) : Prop := ∀ t, M.mem t w ↔ Rd_mem_d k x y z t
-
-def rd_fun_m {n} (k : Rd_sym) (x y z w : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest w.weaken) (rd_mem_m k x.weaken y.weaken z.weaken .newest))
-derive_free_closed rd_fun_m
-
-theorem rd_fun_sat_l (hE : Extensional M) {n} (ρ : Env M n) (k : Rd_sym) (x y z w : Term n) :
-    Formula.satisfies ρ (rd_fun_m k x y z w) ↔ Rd_fun_d k (x.eval ρ) (y.eval ρ) (z.eval ρ) (w.eval ρ) := by
-  simp only [rd_fun_m, Rd_fun_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, rd_mem_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate Rd_fun_d / rd_fun_m (x y z w) in M using hE :=
+  ⟪∀ t, t ∈ w ↔ rd_mem_sat_l[k] (x, y, z, t)⟫
 
 theorem rd_fun_unique_l (hE : Extensional M) {k : Rd_sym} {x y z v w : M.Domain}
     (hv : Rd_fun_d k x y z v) (hw : Rd_fun_d k x y z w) : v = w :=

@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Functions.Generic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际泛型滤子的内部名称
 
@@ -11,20 +12,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Gname_d (B b γ : M.Domain) : Prop := Name_d M B γ ∧
-  ∀ t p, Entry_d M t p γ ↔ M.mem p B ∧ Check_d M b p t
+set_predicate Gname_d / gname_m (B b γ) in M :=
+  ⟪name_sat_l(B, γ) ∧ (∀ t p, entry_sat_l(t, p, γ) ↔ p ∈ B ∧ check_sat_l(b, p, t))⟫
 
-def gname_m {n} (B b γ : Term n) : Formula 1 n := .conj (name_m B γ)
-  (.forallE (.forallE (.iff (entry_m (.bound 1) .newest γ.weaken.weaken)
-    (.conj (.mem .newest B.weaken.weaken) (check_m b.weaken.weaken .newest (.bound 1))))))
-derive_free_closed gname_m
-
-theorem gname_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B b γ : Term n) :
-    Formula.satisfies ρ (gname_m B b γ) ↔ Gname_d (M := M) (B.eval ρ) (b.eval ρ) (γ.eval ρ) := by
-  simp only [gname_m, Gname_d, Formula.satisfies_conj_iff, name_sat_l M hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, entry_sat_l M hE,
-    Formula.satisfies_mem_iff, check_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem gname_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) : ∃ γ, Gname_d (M := M) B b γ := by
   obtain ⟨S, hS, hn⟩ := check_image_l hZF hb B

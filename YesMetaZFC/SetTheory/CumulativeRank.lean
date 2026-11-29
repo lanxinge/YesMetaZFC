@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Cumulative
 import YesMetaZFC.SetTheory.MembershipInduction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 累积层级覆盖原模型中的全部集合
 
@@ -12,16 +13,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def V_bound_d (x α : M.Domain) : Prop := ∃ V, V_d I α V ∧ M.mem x V
-
-def v_bound_m (𝒞 : OrderedPairConvention) {n} (x α : Term n) : Formula 1 n :=
-  .existsE (.conj (v_m 𝒞 α.weaken .newest) (.mem x.weaken .newest))
-derive_free_closed v_bound_m
-
-theorem v_bound_sat_l (hE : Extensional M) {n} (ρ : Env M n) (x α : Term n) :
-    Formula.satisfies ρ (v_bound_m 𝒞 x α) ↔ V_bound_d I (x.eval ρ) (α.eval ρ) := by
-  simp only [v_bound_m, V_bound_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    v_sat_l I hE, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate V_bound_d / v_bound_m[𝒞] (x α) in M using I :=
+  ⟪∃ V, v_sat_l(α, V) ∧ x ∈ V⟫
 
 /-- 原模型中的每个集合属于一个实际累积层；输入可以是外部非良基模型对象。 -/
 theorem ZF.v_cover_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α V, V_d I α V ∧ M.mem x V := by

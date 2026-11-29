@@ -18,16 +18,16 @@ variable {M : Structure.{u}}
 
 def Tr_tag_d (i p : M.Domain) : Prop := ∃ x, KPair_d M p i x
 
-def tr_tag_m {d} (i p : Term d) : Formula 1 d := set[d] ⟪
-  ∃ a ∈ ⌜p⌝ₛ, ∃ x ∈ a, ⌜kpair0_m⌝ₚ(⌜p⌝ₛ, ⌜i⌝ₛ, x)⟫
-derive_free_closed tr_tag_m
+set_predicate Tr_tag_check_d / tr_tag_m (i p) in M satisfies tr_tag_read_l :=
+  ⟪∃ a ∈ p, ∃ x ∈ a, kpair0_sat_l(p, i, x)⟫
+
 
 theorem tr_tag_delta_l {d} (i p : Term d) : (tr_tag_m i p).IsDelta0 :=
   .existsMem _ (.existsMem _ (kpair0_delta_l ..))
 
 theorem tr_tag_sat_l (hE : Extensional M) {d} (ρ : Env M d) (i p : Term d) :
     Formula.satisfies ρ (tr_tag_m i p) ↔ Tr_tag_d (i.eval ρ) (p.eval ρ) := by
-  simp only [tr_tag_m, Formula.satisfies_existsMem_iff, kpair0_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [tr_tag_read_l (M := M), Tr_tag_check_d]
   exact ⟨fun ⟨_, _, x, _, h⟩ => ⟨x, h⟩, fun ⟨x, h⟩ => by
     obtain ⟨a, ha, hx⟩ := (kpair_union_l M h x).mpr (Or.inr rfl)
     exact ⟨a, ha, x, hx, h⟩⟩
@@ -40,14 +40,13 @@ theorem Tr_tag_d.unique_l {i j p : M.Domain} (h : Tr_tag_d i p) (g : Tr_tag_d j 
 def Tr_zero_d (p : M.Domain) : Prop := ∃ i, (∀ x, ¬ M.mem x i) ∧ Tr_tag_d i p
 def Tr_step_d (p q : M.Domain) : Prop := ∃ i j, Tr_tag_d i p ∧ Tr_tag_d j q ∧ M.SuccessorOf j i
 
-def tr_zero_m {d} (p : Term d) : Formula 1 d := set[d] ⟪
-  ∃ a ∈ ⌜p⌝ₛ, ∃ i ∈ a, (∀ x ∈ i, ⊥) ∧ ⌜tr_tag_m⌝ₚ(i, ⌜p⌝ₛ)⟫
-derive_free_closed tr_zero_m
+set_predicate Tr_zero_check_d / tr_zero_m (p) in M satisfies tr_zero_read_l :=
+  ⟪∃ a ∈ p, ∃ i ∈ a, (∀ x ∈ i, ⊥) ∧ tr_tag_sat_l(i, p)⟫
 
-def tr_step_m {d} (p q : Term d) : Formula 1 d := set[d] ⟪
-  ∃ a ∈ ⌜p⌝ₛ, ∃ i ∈ a, ∃ b ∈ ⌜q⌝ₛ, ∃ j ∈ b,
-    ⌜tr_tag_m⌝ₚ(i, ⌜p⌝ₛ) ∧ ⌜tr_tag_m⌝ₚ(j, ⌜q⌝ₛ) ∧ ⌜KP.succ0_m⌝ₚ(j, i)⟫
-derive_free_closed tr_step_m
+
+set_predicate Tr_step_check_d / tr_step_m (p q) in M satisfies tr_step_read_l :=
+  ⟪∃ a ∈ p, ∃ i ∈ a, ∃ b ∈ q, ∃ j ∈ b, tr_tag_sat_l(i, p) ∧ tr_tag_sat_l(j, q) ∧ KP.succ0_sat_l(j, i)⟫
+
 
 theorem tr_zero_delta_l {d} (p : Term d) : (tr_zero_m p).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (.forallMem _ .falsum) (tr_tag_delta_l ..)))
@@ -58,16 +57,14 @@ theorem tr_step_delta_l {d} (p q : Term d) : (tr_step_m p q).IsDelta0 :=
 
 theorem tr_zero_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Term d) :
     Formula.satisfies ρ (tr_zero_m p) ↔ Tr_zero_d (p.eval ρ) := by
-  simp only [tr_zero_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff, tr_tag_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [tr_zero_read_l (M := M), Tr_zero_check_d]
   exact ⟨fun ⟨_, _, i, _, hi, hp⟩ => ⟨i, hi, hp⟩, fun ⟨i, hi, x, hp⟩ => by
     obtain ⟨a, ha, hx⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
     exact ⟨a, ha, i, hx, hi, x, hp⟩⟩
 
 theorem tr_step_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p q : Term d) :
     Formula.satisfies ρ (tr_step_m p q) ↔ Tr_step_d (p.eval ρ) (q.eval ρ) := by
-  simp only [tr_step_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    tr_tag_sat_l hE, KP.succ0_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [tr_step_read_l (M := M), Tr_step_check_d]
   exact ⟨fun ⟨_, _, i, _, _, _, j, _, hp, hq, hs⟩ => ⟨i, j, hp, hq, hs⟩,
     fun ⟨i, j, ⟨x, hp⟩, ⟨y, hq⟩, hs⟩ => by
       obtain ⟨a, ha, hi⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
@@ -90,15 +87,13 @@ variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 def Tr_roles_d (k f : M.Domain) : Prop := ∀ i j p,
   M.mem i k → M.SuccessorOf j i → M.PairMember I j p f → Tr_tag_d i p
 
-def tr_roles_m {d} (k f : Term d) : Formula 1 d := set[d] ⟪∀ i ∈ ⌜k⌝ₛ, ∀ j p,
-  ⌜KP.succ0_m⌝ₚ(j, i) → ⌜Formula.orderedPairMem 𝒞⌝ₚ(j, p, ⌜f⌝ₛ) → ⌜tr_tag_m⌝ₚ(i, p)⟫
-derive_free_closed tr_roles_m
+set_predicate Tr_roles_check_d / tr_roles_m (k f) in M using I satisfies tr_roles_read_l :=
+  ⟪∀ i ∈ k, ∀ j p, KP.succ0_sat_l(j, i) → Formula.satisfies_orderedPairMem_iff(j, p, f) → tr_tag_sat_l(i, p)⟫
+
 
 theorem tr_roles_sat_l (hE : Extensional M) {d} (ρ : Env M d) (k f : Term d) :
     Formula.satisfies ρ (tr_roles_m (𝒞 := 𝒞) k f) ↔ Tr_roles_d I (k.eval ρ) (f.eval ρ) := by
-  simp only [tr_roles_m, Tr_roles_d, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, KP.succ0_sat_l hE, Formula.satisfies_orderedPairMem_iff I,
-    tr_tag_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [tr_roles_read_l (M := M) (I := I), Tr_roles_check_d, Tr_roles_d]
   exact ⟨fun h i j p hi => h i hi j p, fun h i hi j p => h i j p hi⟩
 
 theorem tr_roles_last_l (hE : Extensional M) {k l f q} (hs : M.SuccessorOf l k)
@@ -126,27 +121,15 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Tr_prog_d (ω k m G u : M.Domain) : Prop := ∀ c X R E f,
-  Smem_d I c X R → M.TransitiveSet X → M.IsFunctionSpace I E ω X → M.mem f E →
-    (Ssat_d I X R E G m u f ↔ Tr_roles_d I k f)
+set_predicate_rule str_mdl := smem_sat_l
+set_predicate_rule str_trans := Formula.satisfies_isTransitive_iff
+set_predicate_rule str_space := Formula.satisfies_isFunctionSpace_iff
+set_predicate_rule str_sat := ssat_sat_l
+set_predicate_rule str_roles := tr_roles_sat_l
 
-def tr_prog_m {d} (ω k m G u : Term d) : Formula 1 d := set[d] ⟪∀ c X R E f,
-  ⌜smem_m (𝒞 := 𝒞)⌝ₚ(c, X, R) → ⌜Formula.isTransitive⌝ₚ(X) →
-  ⌜Formula.isFunctionSpace 𝒞⌝ₚ(E, ⌜ω⌝ₛ, X) → f ∈ E →
-    (⌜ssat_m (𝒞 := 𝒞)⌝ₚ(X, R, E, ⌜G⌝ₛ, ⌜m⌝ₛ, ⌜u⌝ₛ, f) ↔ ⌜tr_roles_m (𝒞 := 𝒞)⌝ₚ(⌜k⌝ₛ, f))⟫
-
-@[simp] theorem tr_prog_closed_l {d} (ω k m G u : Term d)
-    (hω : ω.freeSupport = []) (hk : k.freeSupport = []) (hm : m.freeSupport = [])
-    (hG : G.freeSupport = []) (hu : u.freeSupport = []) : (tr_prog_m (𝒞 := 𝒞) ω k m G u).FreeClosed := by
-  simp -implicitDefEqProofs [tr_prog_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hk, hm, hG, hu]
-
-theorem tr_prog_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω k m G u : Term d) :
-    Formula.satisfies ρ (tr_prog_m (𝒞 := 𝒞) ω k m G u) ↔
-      Tr_prog_d I (ω.eval ρ) (k.eval ρ) (m.eval ρ) (G.eval ρ) (u.eval ρ) := by
-  simp only [tr_prog_m, Tr_prog_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    smem_sat_l I, Formula.satisfies_isTransitive_iff, Formula.satisfies_isFunctionSpace_iff I hE,
-    Formula.satisfies_mem_iff, Formula.satisfies_iff_iff, ssat_sat_l I hE, tr_roles_sat_l I hE,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Tr_prog_d / tr_prog_m (ω k m G u) in M using I :=
+  ⟪∀ c X R E f, str_mdl(c, X, R) → str_trans(X) → str_space(E, ω, X) → f ∈ E →
+    (str_sat(X, R, E, G, m, u, f) ↔ str_roles(k, f))⟫
 
 theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega ω) (hk : M.mem k ω) :
     ∃ a m G u, Sformula_d I ω a m G u ∧ ∀ c X R f,

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Tuple
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际 rud 运算的有界最小生成参数
 
@@ -23,8 +24,9 @@ theorem rw_fun_sat_l (hKP : M.Models KP) (k : Rd_sym) (ρ : Env M 1) (p x : M.Do
     (rw_fun_s k).toBinarySchema.denote ρ p x ↔ Rw_fun_d k (ρ.bound 0) p x := by
   simp only [BinarySchema.denote, rw_fun_s, Rw_fun_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rd_triple0_sat_l hKP.1, rd_graph_sat_l hKP]; rfl
-def rw_fun_m {n} (k : Rd_sym) (U p x : Term n) : Formula 1 n := binary_pred_m (rw_fun_s k).toBinarySchema (fun _ => U) p x
-derive_free_closed rw_fun_m
+variable (k : Rd_sym) in
+set_predicate Rw_fun_syntax_d / rw_fun_m (U p x) in M satisfies rw_fun_anchor_read_l :=
+  ⟪binary_pred_anchor_l[(rw_fun_s k).toBinarySchema] (constₛ(1,U), p, x, U)⟫
 theorem rw_fun_delta_l {n} (k : Rd_sym) (U p x : Term n) : (rw_fun_m k U p x).IsDelta0 := (rw_fun_s k).delta0.bind_l _
 theorem rw_fun_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (U p x : Term n) :
     Formula.satisfies ρ (rw_fun_m k U p x) ↔ Rw_fun_d k (U.eval ρ) (p.eval ρ) (x.eval ρ) := by
@@ -48,18 +50,13 @@ theorem rw_image_exists_l (hKP : M.Models KP) (k : Rd_sym) {U P : M.Domain} (hp 
     (fun p _ x y hx hy => rw_fun_unique_l hKP.1 ((rw_fun_sat_l hKP k ρ p x).mp hx) ((rw_fun_sat_l hKP k ρ p y).mp hy))
   exact ⟨Y, fun x => (hy x).trans (exists_congr fun p => and_congr_right fun _ => rw_fun_sat_l hKP k ρ p x)⟩
 
-def Rw_min_d (k : Rd_sym) (U R P p x : M.Domain) : Prop := M.mem p P ∧ Rw_fun_d k U p x ∧
-  ∀ q, M.mem q P → Rw_lex_d U R q p → ¬ Rw_fun_d k U q x
-def rw_min_m {n} (k : Rd_sym) (U R P p x : Term n) : Formula 1 n := .conj (.mem p P) (.conj (rw_fun_m k U p x)
-  (Formula.forallMem P (.imp (rw_lex_m U.weaken R.weaken .newest p.weaken) (.neg (rw_fun_m k U.weaken .newest x.weaken)))))
-derive_free_closed rw_min_m
+variable (hKP : M.Models KP) (k : Rd_sym) in
+set_predicate Rw_min_d / rw_min_m (U R P p x) in M using hKP, hKP.1 :=
+  ⟪p ∈ P ∧ rw_fun_formula_l[k] (U, p, x) ∧
+    (∀ q ∈ P, rw_lex_formula_l(U, R, q, p) → ¬ rw_fun_formula_l[k] (U, q, x))⟫
+
 theorem rw_min_delta_l {n} (k : Rd_sym) (U R P p x : Term n) : (rw_min_m k U R P p x).IsDelta0 :=
   .conj (.mem _ _) (.conj (rw_fun_delta_l ..) (.forallMem _ (.imp (rw_lex_delta_l ..) (.neg (rw_fun_delta_l ..)))))
-theorem rw_min_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (U R P p x : Term n) :
-    Formula.satisfies ρ (rw_min_m k U R P p x) ↔ Rw_min_d k (U.eval ρ) (R.eval ρ) (P.eval ρ) (p.eval ρ) (x.eval ρ) := by
-  simp only [rw_min_m, Rw_min_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rw_fun_formula_l hKP,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rw_lex_formula_l hKP.1, Formula.satisfies_neg_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 theorem rw_min_exists_l (hKP : M.Models KP) {U R P x : M.Domain} {k}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp : Rw_domain_d U P)

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 import YesMetaZFC.SetTheory.KP.Transitive
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Σ₁ 算子的内部成员递归证书
 
@@ -22,19 +23,16 @@ structure Rc_cert_d {n} (φ : S1_binary n) (ρ : Env M n) (A F T : M.Domain) : P
   step : ∀ a, M.mem a A → ∃ R, M.mem R T ∧ Res0_d R F a T ∧
     ∀ y, M.mem y T → Rd_entry_d a y F → ∃ w, M.mem w T ∧ φ.matrix_binary.toBinarySchema.denote (ρ.push R) y w
 
-def rc_cert_m {n d} (φ : S1_binary n) (e : Fin n → Term d) (A F T : Term d) : Formula 1 d :=
-  .conj (Formula.isTransitive T) (.conj (.mem A T) (.conj (.mem F T)
-    (.conj (Formula.isTransitive A) (.conj (fn0_m A T F)
-      (Formula.forallMem A (Formula.existsMem T.weaken
-        (.conj (res0_m .newest F.weaken.weaken (.bound 1) T.weaken.weaken)
-          (Formula.forallMem T.weaken.weaken (.imp (rd_entry0_m (.bound 2) .newest F.weaken.weaken.weaken)
-            (Formula.existsMem T.weaken.weaken.weaken
-              (φ.matrix_m (fun i => (e i).weaken.weaken.weaken.weaken) (.bound 2) (.bound 1) .newest)))))))))))
+variable {n : Nat} (φ : S1_binary n) in
+set_predicate Rc_cert_fields_d / rc_cert_m (e:assign[n] A F T) in M using φ satisfies rc_cert_read_l :=
+  ⟪Formula.satisfies_isTransitive_iff(T) ∧ A ∈ T ∧ F ∈ T ∧ Formula.satisfies_isTransitive_iff(A) ∧
+    Fn0_d(A, T, F) ∧ (∀ a ∈ A, ∃ R ∈ T, res0_sat_l(R, F, a, T) ∧
+      (∀ y ∈ T, rd_entry0_sat_l(a, y, F) → (∃ w ∈ T, S1_binary.matrix_sat_l(e, R, y, w))))⟫
 
 @[simp] theorem rc_cert_closed_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (A F T : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hA : A.freeSupport = []) (hF : F.freeSupport = []) (hT : T.freeSupport = []) :
-    (rc_cert_m φ e A F T).FreeClosed := by
-  simp -implicitDefEqProofs [rc_cert_m, Definitional.Formula.FreeClosed, he, hA, hF, hT]
+    (rc_cert_m φ e A F T).FreeClosed :=
+  rc_cert_m_freeClosed φ e A F T he hA hF hT
 
 theorem rc_cert_delta_l {n d} (φ : S1_binary n) (e : Fin n → Term d) (A F T : Term d) :
     (rc_cert_m φ e A F T).IsDelta0 := by
@@ -47,10 +45,7 @@ theorem rc_cert_sat_l (hE : Extensional M) {n d} (φ : S1_binary n) (η : Env M 
     (e : Fin n → Term d) (A F T : Term d) :
     Formula.satisfies η (rc_cert_m φ e A F T) ↔
       Rc_cert_d φ ⟨fun i => (e i).eval η, η.free⟩ (A.eval η) (F.eval η) (T.eval η) := by
-  simp only [rc_cert_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff, res0_sat_l hE, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hE, S1_binary.matrix_sat_l, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [rc_cert_read_l φ hE, Rc_cert_fields_d]
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩,
     fun h => ⟨h.trans, h.domain, h.graph, h.hereditary, h.function, h.step⟩⟩
 
@@ -74,6 +69,15 @@ theorem rc_matrix_sat_l (hE : Extensional M) {n} (φ : S1_binary n) (ρ : Env M 
   change (∃ A, M.mem A T ∧ ∃ F, M.mem F T ∧ Rc_cert_d φ ρ A F T ∧ M.mem x A ∧ Rd_entry_d x y F) ↔ _
   exact ⟨fun ⟨A, _, F, _, h, hx, hy⟩ => ⟨A, F, h, hx, hy⟩,
     fun ⟨A, F, h, hx, hy⟩ => ⟨A, h.domain, F, h.graph, h, hx, hy⟩⟩
+
+/-- 闭合递归证书只读取有限参数；自由坐标可以由任一实际项锚定。 -/
+theorem rc_matrix_anchor_sat_l (hE : Extensional M) {n d} (φ : S1_binary n) (ρ : Env M d)
+    (e : Fin n → Term d) (x y T o : Term d) :
+    Formula.satisfies ρ ((rc_value_s φ).matrix_m e x y T) ↔
+      ∃ A F, Rc_cert_d φ ⟨fun i => (e i).eval ρ, fun _ => o.eval ρ⟩ A F (T.eval ρ) ∧
+        M.mem (x.eval ρ) A ∧ Rd_entry_d (x.eval ρ) (y.eval ρ) F := by
+  rw [S1_binary.matrix_anchor_l (rc_value_s φ) ρ e x y T o]
+  exact rc_matrix_sat_l hE φ ⟨fun i => (e i).eval ρ, fun _ => o.eval ρ⟩ (x.eval ρ) (y.eval ρ) (T.eval ρ)
 
 theorem rc_value_sat_l (hE : Extensional M) {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
     (rc_value_s φ).schema.denote ρ x y ↔ Rc_value_d φ ρ x y := by

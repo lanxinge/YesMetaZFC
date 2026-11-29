@@ -41,7 +41,7 @@ theorem Ic_common_d.demand_view_l
   have hX := ZF.modelsKP zx
   have hY := ZF.modelsKP zy
   have omega := (td_round_native_l hX ρ round).1
-  have parts := (Formula.satisfies_conj_iff ..).mp round |>.2
+  have parts := (td_round0_sat_l ρ).mp round |>.2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at parts
   obtain ⟨_,_,_,_,_,_,language,type,elastic,_,record,_⟩ := parts
   have type := (tt_realized_sat_l (kp_pair_l hX) hX ..).mp type

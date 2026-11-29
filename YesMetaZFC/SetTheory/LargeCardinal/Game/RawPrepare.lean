@@ -276,7 +276,7 @@ theorem Tg_raw_request_d.prepare_l
     mx.2.1 mn.2.1 hx hN wx cf (ρ.bound 15).val (θ.bound 1).val
     (nx.omega_l I (ZF.modelsKP hZF) tree.omega hX.1) cof uncountable τL (points 1)
   have facts := seed
-  simp only [tc_seed0_m,Formula.satisfies_conj_iff] at facts
+  simp only [tc_seed0_m] at facts
   obtain ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
   have limitν := (rt_limit_l fsN.transitive nd hN (ν.bound 8)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limitν)

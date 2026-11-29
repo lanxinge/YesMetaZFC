@@ -16,16 +16,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ic_cell_d (r X A π z Z α : M.Domain) : Prop :=
-  ∃ s t, Rd_triple_d r X A s ∧ Rd_triple_d s π z t ∧ KPair_d M t Z α
-def ic_cell_m {d} (r X A π z Z α : Term d) : Formula 1 d := set[d] ⟪
-  ∃ s t, ⌜rd_triple0_m⌝ₚ(⌜r⌝ₛ, ⌜X⌝ₛ, ⌜A⌝ₛ, s) ∧ ⌜rd_triple0_m⌝ₚ(s, ⌜π⌝ₛ, ⌜z⌝ₛ, t) ∧ ⌜kpair0_m⌝ₚ(t, ⌜Z⌝ₛ, ⌜α⌝ₛ)⟫
-derive_free_closed ic_cell_m
-theorem ic_cell_sat_l (hE : Extensional M) {d} (η : Env M d) (r X A π z Z α : Term d) :
-    Formula.satisfies η (ic_cell_m r X A π z Z α) ↔
-      Ic_cell_d (r.eval η) (X.eval η) (A.eval η) (π.eval η) (z.eval η) (Z.eval η) (α.eval η) := by
-  simp only [ic_cell_m, Ic_cell_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_triple0_sat_l hE, kpair0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ic_cell_d / ic_cell_m (r X A π z Z α) in M :=
+  ⟪∃ s t, sb_triple(r, X, A, s) ∧ sb_triple(s, π, z, t) ∧ eb_pair(t, Z, α)⟫
+
 theorem Ic_cell_d.unique_l {r X A π z Z α Y B σ u U β : M.Domain}
     (h : Ic_cell_d r X A π z Z α) (g : Ic_cell_d r Y B σ u U β) :
     X = Y ∧ A = B ∧ π = σ ∧ z = u ∧ Z = U ∧ α = β := by
@@ -45,15 +38,9 @@ theorem ic_cell_exists_l (hKP : M.Models KP) (X A π z Z α : M.Domain) : ∃ r,
   obtain ⟨r, hr⟩ := I.total X q
   exact ⟨r, s, t, ⟨q, hq, hr⟩, ⟨p, hp, hs⟩, ht⟩
 
-def Ic_at_d (H i X A π z Z α : M.Domain) : Prop := ∃ r, Rd_entry_d i r H ∧ Ic_cell_d r X A π z Z α
-def ic_at_m {d} (H i X A π z Z α : Term d) : Formula 1 d := set[d] ⟪
-  ∃ r, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, r, ⌜H⌝ₛ) ∧ ⌜ic_cell_m⌝ₚ(r, ⌜X⌝ₛ, ⌜A⌝ₛ, ⌜π⌝ₛ, ⌜z⌝ₛ, ⌜Z⌝ₛ, ⌜α⌝ₛ)⟫
-derive_free_closed ic_at_m
-theorem ic_at_sat_l (hE : Extensional M) {d} (η : Env M d) (H i X A π z Z α : Term d) :
-    Formula.satisfies η (ic_at_m H i X A π z Z α) ↔
-      Ic_at_d (H.eval η) (i.eval η) (X.eval η) (A.eval η) (π.eval η) (z.eval η) (Z.eval η) (α.eval η) := by
-  simp only [ic_at_m, Ic_at_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, ic_cell_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ic_at_d / ic_at_m (H i X A π z Z α) in M :=
+  ⟪∃ r, esp_entry(i, r, H) ∧ Ic_cell_d(r, X, A, π, z, Z, α)⟫
+
 theorem Ic_at_d.unique_l (hKP : M.Models KP) {H i X A π z Z α Y B σ u U β : M.Domain}
     (hf : M.IsSetFunction (kp_pair_l hKP) H) (h : Ic_at_d H i X A π z Z α) (g : Ic_at_d H i Y B σ u U β) :
     X = Y ∧ A = B ∧ π = σ ∧ z = u ∧ Z = U ∧ α = β := by
@@ -62,38 +49,19 @@ theorem Ic_at_d.unique_l (hKP : M.Models KP) {H i X A π z Z α Y B σ u U β : 
   exact hc.unique_l (hf.2 i s r hs hr ▸ sc)
 
 /-- 只比较已经实施的支撑：较后操作的后继必须在当前历史内。 -/
-def Ic_ordered_d (H L n : M.Domain) : Prop :=
-  ∀ i j r X A π z Z α Y B σ u U β ρ ψ a b,
-    Ic_at_d H i X A π z Z α → Ic_at_d H j Y B σ u U β → M.SuccessorOf r j → M.mem r n →
-    Rd_entry_d i ρ L → Rd_entry_d j ψ L → Rd_entry_d ρ a π → Rd_entry_d ψ b σ → M.mem i j → M.mem a b
-def ic_ordered_m {d} (H L n : Term d) : Formula 1 d := set[d] ⟪
-  ∀ i j r X A π z Z α Y B σ u U β ρ ψ a b,
-    ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, i, X, A, π, z, Z, α) → ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, j, Y, B, σ, u, U, β) →
-    ⌜KP.succ0_m⌝ₚ(r, j) → r ∈ ⌜n⌝ₛ → ⌜rd_entry0_m⌝ₚ(i, ρ, ⌜L⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j, ψ, ⌜L⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(ρ, a, π) → ⌜rd_entry0_m⌝ₚ(ψ, b, σ) → i ∈ j → a ∈ b⟫
-derive_free_closed ic_ordered_m
-theorem ic_ordered_sat_l (hE : Extensional M) {d} (η : Env M d) (H L n : Term d) :
-    Formula.satisfies η (ic_ordered_m H L n) ↔ Ic_ordered_d (H.eval η) (L.eval η) (n.eval η) := by
-  simp only [ic_ordered_m, Ic_ordered_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    ic_at_sat_l hE, KP.succ0_sat_l hE, Formula.satisfies_mem_iff, rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Ic_ordered_d / ic_ordered_m (H L n) in M :=
+  ⟪∀ i j r X A π z Z α Y B σ u U β ρ ψ a b,
+    Ic_at_d(H, i, X, A, π, z, Z, α) → Ic_at_d(H, j, Y, B, σ, u, U, β) →
+    KP.succ0_sat_l(r, j) → r ∈ n → esp_entry(i, ρ, L) → esp_entry(j, ψ, L) →
+    esp_entry(ρ, a, π) → esp_entry(ψ, b, σ) → i ∈ j → a ∈ b⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Ic_edge_d (ω κ L F σ u U Z z v f : M.Domain) : Prop := ∃ κ' L' F',
-  Rd_entry_d κ κ' σ ∧ Rd_entry_d L L' σ ∧ Rd_entry_d F F' σ ∧
-    It_ultra_d I ω κ' L' F' z v f ∧ Ea_agree_d ω κ' Z U ∧ Ic_quality_d hZF ω κ' L' F' u U
-def ic_edge_m {d} (ω κ L F σ u U Z z v f : Term d) : Formula 1 d := set[d] ⟪
-  ∃ κ' L' F', ⌜rd_entry0_m⌝ₚ(⌜κ⌝ₛ, κ', ⌜σ⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜L⌝ₛ, L', ⌜σ⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜F⌝ₛ, F', ⌜σ⌝ₛ) ∧ ⌜it_ultra_m⌝ₚ(⌜ω⌝ₛ, κ', L', F', ⌜z⌝ₛ, ⌜v⌝ₛ, ⌜f⌝ₛ) ∧
-    ⌜ea_agree_m⌝ₚ(⌜ω⌝ₛ, κ', ⌜Z⌝ₛ, ⌜U⌝ₛ) ∧ ⌜ic_quality_m⌝ₚ(⌜ω⌝ₛ, κ', L', F', ⌜u⌝ₛ, ⌜U⌝ₛ)⟫
-derive_free_closed ic_edge_m
-theorem ic_edge_sat_l {d} (η : Env M d) (ω κ L F σ u U Z z v f : Term d) :
-    Formula.satisfies η (ic_edge_m ω κ L F σ u U Z z v f) ↔ Ic_edge_d hZF
-      (ω.eval η) (κ.eval η) (L.eval η) (F.eval η) (σ.eval η) (u.eval η) (U.eval η) (Z.eval η) (z.eval η) (v.eval η) (f.eval η) := by
-  simp only [ic_edge_m, Ic_edge_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hZF.1, it_ultra_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1, ea_agree_sat_l hZF.1, ic_quality_sat_l hZF, Definitional.Term.eval_weaken]; rfl
+set_predicate Ic_edge_d / ic_edge_m (ω κ L F σ u U Z z v f) in M using I, hZF, hZF.1 :=
+  ⟪∃ κ' L' F', esp_entry(κ, κ', σ) ∧ esp_entry(L, L', σ) ∧
+    esp_entry(F, F', σ) ∧ it_ultra_sat_l(ω, κ', L', F', z, v, f) ∧
+    ea_agree_sat_l(ω, κ', Z, U) ∧ ic_quality_sat_l(ω, κ', L', F', u, U)⟫
 
 structure Ic_history_d (ω T Q G E L n H S Q' G' : M.Domain) : Prop where
   diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω n S Q' G'
@@ -118,43 +86,36 @@ structure Ic_history_d (ω T Q G E L n H S Q' G' : M.Domain) : Prop where
       ∀ f x y, It_map_d G' i j f → Rd_entry_d x y f → x = y
   increasing : Ic_ordered_d H L n
 
-def ic_history_m {d} (ω T Q G E L n H S Q' G' : Term d) : Formula 1 d := set[d] ⟪
-  ⌜it_diagram_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, ⌜S⌝ₛ, ⌜Q'⌝ₛ, ⌜G'⌝ₛ) ∧
-  (∀ i j, ⌜rd_entry0_m⌝ₚ(i, j, ⌜S⌝ₛ) ↔ ⌜rd_entry0_m⌝ₚ(i, j, ⌜T⌝ₛ) ∧ j ∈ ⌜n⌝ₛ) ∧
-  ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜H⌝ₛ) ∧ ⌜Formula.isDomain kpair_convention_l⌝ₚ(⌜n⌝ₛ, ⌜H⌝ₛ) ∧
-  (∀ i r, ⌜rd_entry0_m⌝ₚ(i, r, ⌜H⌝ₛ) → ∃ c X A π z Z α, ⌜ic_cell_m⌝ₚ(r, X, A, π, z, Z, α) ∧
-    ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(i, z, ⌜Q'⌝ₛ) ∧ ⌜ic_row_m⌝ₚ(⌜ω⌝ₛ, c, X, A, π, z, Z, α)) ∧
-  (∀ i j X A π z Z α Y B σ u U β,
-    ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, i, X, A, π, z, Z, α) → ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, j, Y, B, σ, u, U, β) → i ∈ j →
-    ⌜ic_past_m⌝ₚ(⌜Q⌝ₛ, ⌜L⌝ₛ, i, j, X, A, π, Y, B, σ)) ∧
-  (∀ i j X A π z Z α Y B σ u U β g,
-    ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, i, X, A, π, z, Z, α) → ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, j, Y, B, σ, u, U, β) →
-    ⌜it_map_m⌝ₚ(⌜G'⌝ₛ, i, j, g) → ⌜rd_entry0_m⌝ₚ(A, B, g)) ∧
-  (∀ i j X A π z Z α Y B σ u U β f g,
-    ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, i, X, A, π, z, Z, α) → ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, j, Y, B, σ, u, U, β) →
-    ⌜it_map_m⌝ₚ(⌜G⌝ₛ, i, j, f) → ⌜it_map_m⌝ₚ(⌜G'⌝ₛ, i, j, g) → ∀ x x' y y',
-    ⌜rd_entry0_m⌝ₚ(x, x', π) → ⌜rd_entry0_m⌝ₚ(x, y, f) → ⌜rd_entry0_m⌝ₚ(x', y', g) → ⌜rd_entry0_m⌝ₚ(y, y', σ)) ∧
-  (∀ i j k H₀ B σ u U β X A π z Z α P C τ v V γ p κ ρ F f,
-    ⌜KP.succ0_m⌝ₚ(j, i) → ⌜it_pred_m⌝ₚ(⌜T⌝ₛ, k, j) →
-    ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, i, H₀, B, σ, u, U, β) → ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, k, X, A, π, z, Z, α) →
-    ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, j, P, C, τ, v, V, γ) → ⌜rd_entry0_m⌝ₚ(i, p, ⌜E⌝ₛ) → ⌜it_payload_m⌝ₚ(p, κ, ρ, F) →
-    ⌜it_map_m⌝ₚ(⌜G'⌝ₛ, k, j, f) → ⌜ic_edge_m⌝ₚ(⌜ω⌝ₛ, κ, ρ, F, σ, u, U, Z, z, v, f)) ∧
-  (∀ i j p, ⌜KP.succ0_m⌝ₚ(j, i) → j ∈ ⌜n⌝ₛ → ⌜rd_entry0_m⌝ₚ(i, p, ⌜E⌝ₛ) → (∀ x, ¬ x ∈ p) →
-    (∀ r, ⌜rd_entry0_m⌝ₚ(i, r, ⌜H⌝ₛ) ↔ ⌜rd_entry0_m⌝ₚ(j, r, ⌜H⌝ₛ)) ∧
-      (∀ f x y, ⌜it_map_m⌝ₚ(⌜G'⌝ₛ, i, j, f) → ⌜rd_entry0_m⌝ₚ(x, y, f) → x = y)) ∧ ⌜ic_ordered_m⌝ₚ(⌜H⌝ₛ, ⌜L⌝ₛ, ⌜n⌝ₛ)⟫
-derive_free_closed ic_history_m
+set_predicate Ic_history_native_d / ic_history_m (ω T Q G E L n H S Q' G') in M using I, hZF, hZF.1, (ZF.modelsKP hZF) satisfies ic_history_read_l :=
+  ⟪it_diagram_sat_l(ω, n, S, Q', G') ∧
+    (∀ i j, esp_entry(i, j, S) ↔ esp_entry(i, j, T) ∧ j ∈ n) ∧
+    esp_function(H) ∧ esp_domain(n, H) ∧
+    (∀ i r, esp_entry(i, r, H) → ∃ c X A π z Z α, Ic_cell_d(r, X, A, π, z, Z, α) ∧
+    esp_entry(i, c, Q) ∧ esp_entry(i, z, Q') ∧ Ic_row_d(ω, c, X, A, π, z, Z, α)) ∧
+    (∀ i j X A π z Z α Y B σ u U β,
+    Ic_at_d(H, i, X, A, π, z, Z, α) → Ic_at_d(H, j, Y, B, σ, u, U, β) → i ∈ j →
+    ic_past_sat_l(Q, L, i, j, X, A, π, Y, B, σ)) ∧
+    (∀ i j X A π z Z α Y B σ u U β g,
+    Ic_at_d(H, i, X, A, π, z, Z, α) → Ic_at_d(H, j, Y, B, σ, u, U, β) →
+    It_map_d(G', i, j, g) → esp_entry(A, B, g)) ∧
+    (∀ i j X A π z Z α Y B σ u U β f g,
+    Ic_at_d(H, i, X, A, π, z, Z, α) → Ic_at_d(H, j, Y, B, σ, u, U, β) →
+    It_map_d(G, i, j, f) → It_map_d(G', i, j, g) → ∀ x x' y y',
+    esp_entry(x, x', π) → esp_entry(x, y, f) → esp_entry(x', y', g) → esp_entry(y, y', σ)) ∧
+    (∀ i j k H₀ B σ u U β X A π z Z α P C τ v V γ p κ ρ F f,
+    KP.succ0_sat_l(j, i) → it_pred_sat_l(T, k, j) →
+    Ic_at_d(H, i, H₀, B, σ, u, U, β) → Ic_at_d(H, k, X, A, π, z, Z, α) →
+    Ic_at_d(H, j, P, C, τ, v, V, γ) → esp_entry(i, p, E) → It_payload_d(p, κ, ρ, F) →
+    It_map_d(G', k, j, f) → Ic_edge_d(ω, κ, ρ, F, σ, u, U, Z, z, v, f)) ∧
+    (∀ i j p, KP.succ0_sat_l(j, i) → j ∈ n → esp_entry(i, p, E) → (∀ x, ¬ x ∈ p) →
+    (∀ r, esp_entry(i, r, H) ↔ esp_entry(j, r, H)) ∧
+    (∀ f x y, It_map_d(G', i, j, f) → esp_entry(x, y, f) → esp_eq(x, y))) ∧ Ic_ordered_d(H, L, n)⟫
 
 theorem ic_history_sat_l {d} (η : Env M d) (ω T Q G E L n H S Q' G' : Term d) :
     Formula.satisfies η (ic_history_m ω T Q G E L n H S Q' G') ↔ Ic_history_d hZF
       (ω.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) (L.eval η) (n.eval η)
       (H.eval η) (S.eval η) (Q'.eval η) (G'.eval η) := by
-  simp only [ic_history_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_isFunction_iff I hZF.1, Formula.satisfies_isDomain_iff I, KP.succ0_sat_l hZF.1,
-    rd_entry0_sat_l hZF.1, it_diagram_sat_l hZF, ic_cell_sat_l hZF.1, ic_row_sat_l hZF, ic_at_sat_l hZF.1,
-    it_map_sat_l hZF.1, it_pred_sat_l hZF.1,
-    it_payload_sat_l hZF.1, ic_edge_sat_l hZF, ic_past_sat_l (ZF.modelsKP hZF), ic_ordered_sat_l hZF.1,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Definitional.Term.eval_weaken]
+  rw [ic_history_read_l hZF]
   exact ⟨fun ⟨a, b, c, d, e, f, g, h, i, j, k⟩ => ⟨a, b, c, d, e, f, g, h, i, j, k⟩,
     fun h => ⟨h.diagram, h.order, h.function, h.domain, h.rows, h.past, h.cuts, h.squares, h.steps, h.pads, h.increasing⟩⟩
 

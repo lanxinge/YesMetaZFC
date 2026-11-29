@@ -30,14 +30,20 @@ structure Tg_archive_row_d (α : Type u) where
 def Tg_archive_row_d.values_d {α : Type u} (s : Tg_archive_row_d α) : Fin 13 → α :=
   fun j => [s.i,s.c,s.X,s.R,s.w,s.η,s.C,s.L,s.U,s.q,s.p,s.A,s.π].get j
 
-def tg_saved_code0_m : Formula 1 59 := .conj
-  (rf_ext_m (𝒞 := kpair_convention_l) (.bound 54) (.bound 55))
-  (rf_tuple_m (𝒞 := kpair_convention_l) (.bound 54) (.bound 55)
-    (Fin.cases (.bound 56) (Fin.cases (.bound 57) (fun i : Fin 54 => .bound (i.castAdd 5)))) (.bound 58))
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Tg_saved_code_native_d / tg_saved_code_body_m (Y R ω V q v:54) in M using I :=
+  ⟪rf_ext_sat_l(Y, R) ∧ rf_tuple_sat_l(Y, R, consₛ(ω, consₛ(V, v)), q)⟫
+
+end
+
+def tg_saved_code0_m : Formula 1 59 :=
+  tg_saved_code_body_m (.bound 54) (.bound 55) (.bound 56) (.bound 57) (.bound 58)
+    (fun i => .bound (i.castAdd 5))
 
 theorem tg_saved_code0_closed_l : tg_saved_code0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_saved_code0_m, Definitional.Formula.FreeClosed]
-  exact rf_tuple_closed_l _ _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl
+  simp -implicitDefEqProofs [tg_saved_code0_m]
 
 def Tg_saved_code_d (Y R ω V q : M.Domain) (v : Fin 54 → M.Domain) : Prop :=
   Formula.satisfies (⟨Fin.addCases (m := 54) (n := 5) v (fun i : Fin 5 => [Y,R,ω,V,q].get i), fun _ => q⟩ : Env M 59) tg_saved_code0_m
@@ -70,15 +76,15 @@ theorem tg_saved_code_sat_l {d} (ρ : Env M d) (Y R ω V q : Term d) (v : Fin 54
 theorem tg_saved_code_read_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {Y R ω V q : M.Domain} {v : Fin 54 → M.Domain} :
     Tg_saved_code_d Y R ω V q v ↔ Rf_ext_d I Y R ∧ Rf_tuple_d I Y R (Fin.cases ω (Fin.cases V v)) q := by
-  simp only [Tg_saved_code_d, tg_saved_code0_m, Formula.satisfies_conj_iff, rf_ext_sat_l I hE, rf_tuple_sat_l I]
-  have row : (fun i : Fin 56 =>
-      ((Fin.cases (.bound 56) (Fin.cases (.bound 57) (fun j : Fin 54 => .bound (j.castAdd 5))) i : Term 59).eval
-        (⟨Fin.addCases (m := 54) (n := 5) v (fun j : Fin 5 => [Y,R,ω,V,q].get j), fun _ => q⟩ : Env M 59))) =
-      Fin.cases ω (Fin.cases V v) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (fun j => by
+  let η : Env M 59 :=
+    ⟨Fin.addCases (m := 54) (n := 5) v (fun j : Fin 5 => [Y,R,ω,V,q].get j), fun _ => q⟩
+  change Formula.satisfies η (tg_saved_code_body_m (.bound 54) (.bound 55) (.bound 56)
+    (.bound 57) (.bound 58) (fun i => .bound (i.castAdd 5))) ↔ _
+  rw [tg_saved_code_body_sat_l I hE, Tg_saved_code_native_d]
+  have row : (fun j : Fin 54 => ((.bound (j.castAdd 5) : Term 59).eval η)) = v :=
+    funext fun j => by
       change Fin.addCases _ _ (j.castAdd 5) = v j
-      exact Fin.addCases_left ..)) i
+      exact Fin.addCases_left ..
   rw [row]
   rfl
 
@@ -108,8 +114,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tg_saved_name_d (S X R w U q p : M.Domain) : Prop :=
-  ∀ v : Fin 54 → M.Domain, Tg_saved_code_d X R w U q v → M.PairMember I S (v 19) p
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Tg_saved_name_d / tg_saved_name_m (S X R w U q p) in M using I :=
+  ⟪∀ x7 : 54, tg_saved_code_sat_l(X, R, w, U, q, x7) → scc_entry(S, x7[19], p)⟫
+
+end
 
 theorem Tg_saved_name_d.of_code_l (hE : Extensional M)
     {S X R w U q p : M.Domain} {v : Fin 54 → M.Domain}
@@ -153,24 +164,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_saved_name_m {d} (S X R w U q p : Term d) : Formula 1 d :=
-  let r : Term d → Term (54+d) := fun t => t.rename (Fin.natAdd 54)
-  rb_forall_m (.imp (tg_saved_code_m (r X) (r R) (r w) (r U) (r q)
-    (fun i => .bound (i.castAdd d)))
-    (Formula.orderedPairMem kpair_convention_l (r S) (.bound ⟨19,by omega⟩) (r p)))
-
 @[simp] theorem tg_saved_name_closed_l {d} (S X R w U q p : Term d)
     (hS : S.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hw : w.freeSupport = []) (hU : U.freeSupport = []) (hq : q.freeSupport = [])
     (hp : p.freeSupport = []) : (tg_saved_name_m S X R w U q p).FreeClosed := by
   simp -implicitDefEqProofs [tg_saved_name_m,Definitional.Formula.FreeClosed,hS,hX,hR,hw,hU,hq,hp]
-
-theorem tg_saved_name_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d)
-    (S X R w U q p : Term d) : Formula.satisfies ρ (tg_saved_name_m S X R w U q p) ↔
-      Tg_saved_name_d I (S.eval ρ) (X.eval ρ) (R.eval ρ) (w.eval ρ) (U.eval ρ) (q.eval ρ) (p.eval ρ) := by
-  simp only [tg_saved_name_m,Tg_saved_name_d,rb_forall_sat_l,Formula.satisfies_imp_iff,
-    tg_saved_code_sat_l,Formula.satisfies_orderedPairMem_iff I,rb_old_eval_l,Term.eval_bound,
-    Fin.addCases_left]
-  rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal

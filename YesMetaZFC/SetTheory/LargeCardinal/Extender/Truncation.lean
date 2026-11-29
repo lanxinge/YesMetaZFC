@@ -116,10 +116,15 @@ variable {M : Structure.{u}}
 def Ea_test_d (p : Bool) (κ i r s : M.Domain) : Prop := ∃ x y, M.mem x κ ∧ M.mem y κ ∧
   Rd_entry_d i x s ∧ Rd_entry_d r y s ∧ if p then x = y else M.mem x y
 
-def ea_test_m {d} (p : Bool) (κ i r s : Term d) : Formula 1 d := Formula.existsMem κ
-  (Formula.existsMem κ.weaken (.conj (rd_entry0_m i.weaken.weaken (.bound 1) s.weaken.weaken)
-    (.conj (rd_entry0_m r.weaken.weaken .newest s.weaken.weaken)
-      (if p then Formula.extensionalEq (.bound 1) .newest else .mem (.bound 1) .newest))))
+section
+variable (p : Bool)
+
+set_predicate Ea_test_native_d / ea_test_m[p] (κ i r s) in M satisfies ea_test_formula_read_l :=
+  ⟪∃ x ∈ κ, ∃ y ∈ κ, esp_entry(i, x, s) ∧ esp_entry(r, y, s) ∧
+    (if p then esp_eq(x, y) else x ∈ y)⟫
+
+end
+
 @[simp] theorem ea_test_closed_l {d} (p : Bool) (κ i r s : Term d)
     (hκ : κ.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) (hs : s.freeSupport = []) :
     (ea_test_m p κ i r s).FreeClosed := by
@@ -130,11 +135,9 @@ theorem ea_test_delta_l {d} (p : Bool) (κ i r s : Term d) : (ea_test_m p κ i r
   · exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.atom _ _ _))))
 theorem ea_test_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Bool) (κ i r s : Term d) :
     Formula.satisfies ρ (ea_test_m p κ i r s) ↔ Ea_test_d p (κ.eval ρ) (i.eval ρ) (r.eval ρ) (s.eval ρ) := by
-  cases p <;> simp only [ea_test_m, Ea_test_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hE,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken] <;>
-    exact exists_congr fun x => ⟨fun ⟨hx, y, hy, hi, hr, ht⟩ => ⟨y, hx, hy, hi, hr, ht⟩,
-      fun ⟨y, hx, hy, hi, hr, ht⟩ => ⟨hx, y, hy, hi, hr, ht⟩⟩
+  rw [ea_test_formula_read_l p hE]
+  exact exists_congr fun x => ⟨fun ⟨hx, y, hy, hi, hr, ht⟩ => ⟨y, hx, hy, hi, hr, ht⟩,
+    fun ⟨y, hx, hy, hi, hr, ht⟩ => ⟨hx, y, hy, hi, hr, ht⟩⟩
 
 theorem ea_test_read_l (p : Bool) {n κ s i r x y : M.Domain} (hs : Fn0_d n κ s)
     (hi : Rd_entry_d i x s) (hr : Rd_entry_d r y s) : Ea_test_d p κ i r s ↔ if p then x = y else M.mem x y := by
@@ -311,19 +314,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ex_bp_at_d (κ n i A s x : M.Domain) : Prop := M.mem x κ ∧ ∃ t, M.mem t A ∧ M.MemberSubset s t ∧
-  Rd_entry_d n x t ∧ ∃ y, M.mem y κ ∧ Rd_entry_d i y s ∧ M.mem x y
-
-def ex_bp_at_m {d} (κ n i A s x : Term d) : Formula 1 d := .conj (.mem x κ)
-  (Formula.existsMem A (.conj (Formula.subset s.weaken .newest) (.conj
-    (rd_entry0_m n.weaken x.weaken .newest) (Formula.existsMem κ.weaken
-      (.conj (rd_entry0_m i.weaken.weaken .newest s.weaken.weaken) (.mem x.weaken.weaken .newest))))))
-derive_free_closed ex_bp_at_m
-theorem ex_bp_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ n i A s x : Term d) :
-    Formula.satisfies ρ (ex_bp_at_m κ n i A s x) ↔
-      Ex_bp_at_d (κ.eval ρ) (n.eval ρ) (i.eval ρ) (A.eval ρ) (s.eval ρ) (x.eval ρ) := by
-  simp only [ex_bp_at_m, Ex_bp_at_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_subset_iff, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ex_bp_at_d / ex_bp_at_m (κ n i A s x) in M :=
+  ⟪x ∈ κ ∧ ∃ t ∈ A, s ⊆ t ∧ esp_entry(n, x, t) ∧ ∃ y ∈ κ, esp_entry(i, y, s) ∧ x ∈ y⟫
 
 def Ex_bp_d (κ n i A B : M.Domain) : Prop := ∀ s, M.mem s B ↔ Fn0_d n κ s ∧ ∃ x, Ex_bp_at_d κ n i A s x
 
@@ -603,160 +595,114 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def em_family_m {d} (ω κ L F : Term d) : Formula 1 d :=
-  (.conj (.forallE (.forallE (.imp (.mem (.bound 1) ω.weaken.weaken) (.imp (fn0_m (.bound 1) L.weaken.weaken
-    .newest) (.existsE (rd_entry_m (.bound 1) .newest F.weaken.weaken.weaken)))))) (.conj (.forallE (.forallE
-    (.forallE (.imp (rd_entry_m (.bound 2) (.bound 1) F.weaken.weaken.weaken) (.imp (rd_entry_m (.bound 2) .newest
-    F.weaken.weaken.weaken) (Formula.extensionalEq (.bound 1) .newest)))))) (.forallE (.forallE (.imp (rd_entry_m
-    (.bound 1) .newest F.weaken.weaken) (.existsE (.existsE (.conj (.mem (.bound 1) ω.weaken.weaken.weaken.weaken)
-    (.conj (fn0_m (.bound 1) L.weaken.weaken.weaken.weaken (.bound 3)) (.conj (.forallE (.iff (.mem .newest
-    (.bound 1)) (fn0_m (.bound 2) κ.weaken.weaken.weaken.weaken.weaken .newest))) (FilterZF.maximal_m .newest
-    (.bound 2))))))))))))
-derive_free_closed em_family_m
+set_predicate Em_family_native_d / em_family_m (ω κ L F) in M satisfies em_family_read_l :=
+  ⟪(∀ x4 x5, x4 ∈ ω → Fn0_d(x4, L, x5) → ∃ x6, jf_entry(x5, x6, F)) ∧ (∀ x7 x8 x9, jf_entry(x7, x8, F) →
+    jf_entry(x7, x9, F) → esp_eq(x8, x9)) ∧ ∀ x10 x11, jf_entry(x10, x11, F) → ∃ x12 x13, x12 ∈ ω ∧
+    Fn0_d(x12, L, x10) ∧ (∀ x14, x14 ∈ x13 ↔ Fn0_d(x12, κ, x14)) ∧ esp_maximal(x13, x11)⟫
 
-def en_normal_m {d} (ω κ L F : Term d) : Formula 1 d :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 7)
-    ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken) (.imp (fn0_m (.bound 7)
-    L.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 6)) (.imp (rd_entry_m (.bound 6) (.bound 5)
-    F.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken) (.imp (.forallE (.iff (.mem .newest (.bound 5))
-    (fn0_m (.bound 8) κ.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken .newest))) (.imp (fn0_m
-    (.bound 4) κ.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 3)) (.imp (rd_entry_m (.bound 2)
-    (.bound 1) (.bound 6)) (.imp (.mem .newest (.bound 5)) (.imp (.forallE (.imp (.mem .newest (.bound 1)) (.forallE
-    (.forallE (.imp (rd_entry_m (.bound 2) (.bound 1) (.bound 6)) (.imp (rd_entry_m (.bound 5) .newest (.bound 2))
-    (.mem (.bound 1) .newest))))))) (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 4)
-    ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken) (.conj
-    (Formula.isSuccessor (.bound 4) (.bound 12)) (.conj (fn0_m (.bound 4)
-    L.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 3)) (.conj
-    (Formula.subset (.bound 11) (.bound 3)) (.conj (rd_entry_m (.bound 12) (.bound 1) (.bound 3)) (.conj (.mem
-    (.bound 1) (.bound 6)) (.conj (rd_entry_m (.bound 3) (.bound 2)
-    F.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken) (.conj (.mem
-    .newest (.bound 2)) (.forallE (.imp (.mem .newest (.bound 1)) (en_graph_m (.bound 13)
-    κ.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 6)
-    (.bound 9) .newest))))))))))))))))))))))))))))))))
-derive_free_closed en_normal_m
+set_predicate existing En_normal_d / en_normal_m (ω κ L F) in M :=
+  ⟪∀ n a U D f i α A, n ∈ ω → Fn0_d(n, L, a) → jf_entry(a, U, F) →
+    (∀ s, s ∈ D ↔ Fn0_d(n, κ, s)) → Fn0_d(D, κ, f) → jf_entry(i, α, a) → A ∈ U →
+    (∀ s, s ∈ A → ∀ x y, jf_entry(s, x, f) → jf_entry(i, y, s) → x ∈ y) →
+    ∃ m b V β B, m ∈ ω ∧ Formula.satisfies_isSuccessor_iff(m, n) ∧ Fn0_d(m, L, b) ∧ a ⊆ b ∧
+      jf_entry(n, β, b) ∧ β ∈ α ∧ jf_entry(b, V, F) ∧ B ∈ V ∧ ∀ s, s ∈ B → En_graph_d(n, κ, A, f, s)⟫
 
-def ea_part_m {d} (p : Bool) (ω κ L F : Term d) : Formula 1 d :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 6)
-    ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken) (.imp (fn0_m (.bound 6)
-    L.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5)) (.imp (rd_entry_m (.bound 5) (.bound 4)
-    F.weaken.weaken.weaken.weaken.weaken.weaken.weaken) (.imp (rd_entry_m (.bound 3) (.bound 1) (.bound 5)) (.imp
-    (rd_entry_m (.bound 2) .newest (.bound 5)) (.existsE (.conj (.forallE (.iff (.mem .newest (.bound 1)) (.conj
-    (fn0_m (.bound 8) κ.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken .newest) (ea_test_m p
-    κ.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 5) (.bound 4) .newest)))) (.iff (.mem
-    .newest (.bound 5)) (if p then (Formula.extensionalEq (.bound 2) (.bound 1)) else (.mem (.bound 2)
-    (.bound 1))))))))))))))))))
-@[simp] theorem ea_part_m_closed_l {d} (p : Bool) (ω κ L F : Term d)
-    (hω : ω.freeSupport = []) (hκ : κ.freeSupport = []) (hL : L.freeSupport = []) (hF : F.freeSupport = []) : (ea_part_m p ω κ L F).FreeClosed := by
-  cases p <;> simp -implicitDefEqProofs [ea_part_m, Definitional.Formula.FreeClosed, hω, hκ, hL, hF]
+section
+variable (p : Bool)
 
-def ex_complete_m {d} (κ L F : Term d) : Formula 1 d :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (fn0_m (.bound 3) L.weaken.weaken.weaken.weaken (.bound 2)) (.imp
-    (rd_entry_m (.bound 2) (.bound 1) F.weaken.weaken.weaken.weaken) (.imp (.forallE (.iff (.mem .newest (.bound 1))
-    (fn0_m (.bound 4) κ.weaken.weaken.weaken.weaken.weaken .newest))) (ed_complete_m κ.weaken.weaken.weaken.weaken
-    .newest (.bound 1)))))))))
-derive_free_closed ex_complete_m
+set_predicate existing Ea_part_d / ea_part_m[p] (ω κ L F) in M satisfies ea_part_formula_read_l :=
+  ⟪∀ n a U i r α β, n ∈ ω → Fn0_d(n, L, a) → jf_entry(a, U, F) → jf_entry(i, α, a) → jf_entry(r, β, a) →
+    ∃ T, (∀ s, s ∈ T ↔ Fn0_d(n, κ, s) ∧ ea_test_sat_l[p] (κ, i, r, s)) ∧
+      (T ∈ U ↔ (if p then esp_eq(α, β) else α ∈ β))⟫
 
-def ex_principal_m {d} (ω κ F : Term d) : Formula 1 d :=
-  (.forallE (.forallE (.forallE (.imp (.mem (.bound 2) ω.weaken.weaken.weaken) (.imp (fn0_m (.bound 2)
-    κ.weaken.weaken.weaken (.bound 1)) (.imp (rd_entry_m (.bound 1) .newest F.weaken.weaken.weaken) (.forallE (.iff
-    (.mem .newest (.bound 1)) (.conj (.forallE (.imp (.mem .newest (.bound 1)) (fn0_m (.bound 4)
-    κ.weaken.weaken.weaken.weaken.weaken .newest))) (.mem (.bound 2) .newest))))))))))
-derive_free_closed ex_principal_m
+end
 
-def ex_nonprincipal_m {d} (κ F : Term d) : Formula 1 d :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (rd_entry_m (.bound 3) (.bound 2) F.weaken.weaken.weaken.weaken)
-    (.imp (rd_entry_m (.bound 1) .newest (.bound 3)) (.imp (.neg (.mem .newest κ.weaken.weaken.weaken.weaken))
-    (ed_nonprincipal_m (.bound 2)))))))))
-derive_free_closed ex_nonprincipal_m
+set_predicate Ex_complete_native_d / ex_complete_m (κ L F) in M satisfies ex_complete_read_l :=
+  ⟪∀ n a U D, Fn0_d(n, L, a) → jf_entry(a, U, F) → (∀ s, s ∈ D ↔ Fn0_d(n, κ, s)) → Ed_complete_d(κ, D, U)⟫
 
-def ex_countable_m {d} (ω κ L F : Term d) : Formula 1 d :=
-  (.forallE (.forallE (.imp (ef_levels_m ω.weaken.weaken κ.weaken.weaken (.bound 1)) (.imp ((es_fiber_m (𝒞 :=
-    kpair_convention_l)) ω.weaken.weaken L.weaken.weaken F.weaken.weaken (.bound 1) .newest) (.existsE (ef_fiber_m
-    ω.weaken.weaken.weaken κ.weaken.weaken.weaken (.bound 2) .newest))))))
-derive_free_closed ex_countable_m
+set_predicate Ex_principal_native_d / ex_principal_m (ω κ F) in M satisfies ex_principal_read_l :=
+  ⟪∀ n a U, n ∈ ω → Fn0_d(n, κ, a) → jf_entry(a, U, F) → ∀ A, A ∈ U ↔ (∀ s, s ∈ A → Fn0_d(n, κ, s)) ∧ a ∈ A⟫
+
+set_predicate Ex_nonprincipal_native_d / ex_nonprincipal_m (κ F) in M satisfies ex_nonprincipal_read_l :=
+  ⟪∀ a U i α, jf_entry(a, U, F) → jf_entry(i, α, a) → ¬ α ∈ κ → Ed_nonprincipal_d(U)⟫
+
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Ex_countable_d / ex_countable_m (ω κ L F) in M using I satisfies ex_countable_read_l :=
+  ⟪∀ H f, Ef_levels_d(ω, κ, H) → Es_fiber_d(ω, L, F, H, f) → ∃ g, Ef_fiber_d(ω, κ, H, g)⟫
+
+end
 
 theorem em_family_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d) :
     Formula.satisfies ρ (em_family_m ω κ L F) ↔ Em_family_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  simp only [em_family_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, Formula.satisfies_exists_iff, rd_entry_sat_l hE,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_iff_iff, FilterZF.maximal_sat_d, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [em_family_read_l, Em_family_native_d]
   exact ⟨fun ⟨ht, hf, hm⟩ => ⟨ht, hf, hm⟩, fun h => ⟨h.total, h.function, h.measure⟩⟩
 
-theorem en_normal_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d) :
-    Formula.satisfies ρ (en_normal_m ω κ L F) ↔ En_normal_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  simp only [en_normal_m, En_normal_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, rd_entry_sat_l hE, Formula.satisfies_iff_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_isSuccessor_iff,
-    Formula.satisfies_subset_iff, en_graph_sat_l hE, Definitional.Term.eval_weaken]; rfl
-
 theorem ea_part_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p : Bool) (ω κ L F : Term d) :
-    Formula.satisfies ρ (ea_part_m p ω κ L F) ↔ Ea_part_d p (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  cases p <;> simp only [ea_part_m, Ea_part_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, fn0_sat_l hE,
-    rd_entry_sat_l hE, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_iff_iff,
-    ea_test_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken] <;> rfl
+    Formula.satisfies ρ (ea_part_m p ω κ L F) ↔ Ea_part_d p (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) :=
+  ea_part_formula_read_l p hE ρ ω κ L F
 
-def ea_atoms_m {d} (ω κ L F : Term d) : Formula 1 d := .conj (ea_part_m false ω κ L F) (ea_part_m true ω κ L F)
-derive_free_closed ea_atoms_m
+set_predicate Ea_atoms_native_d / ea_atoms_m (ω κ L F) in M satisfies ea_atoms_read_l :=
+  ⟪ea_part_sat_l[false] (ω, κ, L, F) ∧ ea_part_sat_l[true] (ω, κ, L, F)⟫
+
 theorem ea_atoms_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d) :
     Formula.satisfies ρ (ea_atoms_m ω κ L F) ↔ Ea_atoms_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  simp only [ea_atoms_m, Formula.satisfies_conj_iff, ea_part_sat_l hE]
+  simp (disch := assumption) only [ea_atoms_read_l, Ea_atoms_native_d]
   exact ⟨fun h p => by cases p; exact h.1; exact h.2, fun h => ⟨h false, h true⟩⟩
 
 theorem ex_complete_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ L F : Term d) :
     Formula.satisfies ρ (ex_complete_m κ L F) ↔ ∀ n a U D, Fn0_d n (L.eval ρ) a → Rd_entry_d a U (F.eval ρ) →
       (∀ s, M.mem s D ↔ Fn0_d n (κ.eval ρ) s) → Ed_complete_d (κ.eval ρ) D U := by
-  simp only [ex_complete_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, fn0_sat_l hE,
-    rd_entry_sat_l hE, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, ed_complete_sat_l hE,
-    Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ex_complete_read_l, Ex_complete_native_d]
 
 theorem ex_principal_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ F : Term d) :
     Formula.satisfies ρ (ex_principal_m ω κ F) ↔ ∀ n a U, M.mem n (ω.eval ρ) → Fn0_d n (κ.eval ρ) a →
       Rd_entry_d a U (F.eval ρ) → ∀ A, M.mem A U ↔ (∀ s, M.mem s A → Fn0_d n (κ.eval ρ) s) ∧ M.mem a A := by
-  simp only [ex_principal_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, fn0_sat_l hE,
-    rd_entry_sat_l hE, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_conj_iff,
-    Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ex_principal_read_l, Ex_principal_native_d]
 
 theorem ex_nonprincipal_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ F : Term d) :
     Formula.satisfies ρ (ex_nonprincipal_m κ F) ↔ ∀ a U i α, Rd_entry_d a U (F.eval ρ) → Rd_entry_d i α a →
       ¬ M.mem α (κ.eval ρ) → Ed_nonprincipal_d U := by
-  simp only [ex_nonprincipal_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rd_entry_sat_l hE,
-    Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, ed_nonprincipal_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ex_nonprincipal_read_l, Ex_nonprincipal_native_d]
 
 theorem ex_countable_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L F : Term d)
     (I : kpair_convention_l.Interpretation M) : Formula.satisfies ρ (ex_countable_m ω κ L F) ↔
       ∀ H f, Ef_levels_d (ω.eval ρ) (κ.eval ρ) H → Es_fiber_d I (ω.eval ρ) (L.eval ρ) (F.eval ρ) H f →
-        ∃ g, Ef_fiber_d (ω.eval ρ) (κ.eval ρ) H g := by
-  simp only [ex_countable_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, ef_levels_sat_l hE,
-    es_fiber_sat_l I hE, Formula.satisfies_exists_iff, ef_fiber_sat_l hE, Definitional.Term.eval_weaken]; rfl
+        ∃ g, Ef_fiber_d (ω.eval ρ) (κ.eval ρ) H g :=
+  ex_countable_read_l I hE ρ ω κ L F
 
-def ex_pre_m {d} (ω κ L F : Term d) : Formula 1 d := .conj (Formula.isOmega ω)
-  (.conj (Formula.isCardinal kpair_convention_l κ) (.conj (.mem ω κ) (.conj (Formula.isOrdinal L)
-    (.conj (.mem κ L) (.conj (Formula.isFunction kpair_convention_l F) (.conj (em_family_m ω κ L F) (.conj (es_coherent_m (𝒞 := kpair_convention_l) ω κ L F)
-      (.conj (ex_complete_m κ L F) (.conj (ea_atoms_m ω κ L F) (.conj (en_normal_m ω κ L F)
-        (.conj (ex_principal_m ω κ F) (ex_nonprincipal_m κ F))))))))))))
-derive_free_closed ex_pre_m
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Ex_pre_native_d / ex_pre_m (ω κ L F) in M using I satisfies ex_pre_read_l :=
+  ⟪esp_omega(ω) ∧ esp_cardinal(κ) ∧ ω ∈ κ ∧ Formula.satisfies_isOrdinal_iff(L) ∧ κ ∈ L ∧ esp_function(F) ∧
+    em_family_sat_l(ω, κ, L, F) ∧ Es_coherent_d(ω, κ, L, F) ∧ ex_complete_sat_l(κ, L, F) ∧
+    ea_atoms_sat_l(ω, κ, L, F) ∧ en_normal_sat_l(ω, κ, L, F) ∧ ex_principal_sat_l(ω, κ, F) ∧
+    ex_nonprincipal_sat_l(κ, F)⟫
+
+end
 
 theorem ex_pre_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (ω κ L F : Term d) :
     Formula.satisfies ρ (ex_pre_m ω κ L F) ↔ Ex_pre_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  simp only [ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isCardinal_iff I hE, Formula.satisfies_mem_iff,
-    Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_isOrdinal_iff, em_family_sat_l hE, es_coherent_sat_l I hE,
-    ex_complete_sat_l hE, ea_atoms_sat_l hE, en_normal_sat_l hE,
-    ex_principal_sat_l hE, ex_nonprincipal_sat_l hE]
+  simp (disch := assumption) only [ex_pre_read_l (I := I), Ex_pre_native_d]
   exact ⟨fun ⟨a, b, c, d, e, f, g, h, i, j, k, l, m⟩ => ⟨a, b, c, d, e, f, g, h, i, j, k, l, m⟩,
     fun h => ⟨h.omega, h.critical, h.uncountable, h.length, h.above, h.graph, h.measures, h.coherent,
       h.complete, h.atoms, h.normal, h.principal, h.nonprincipal⟩⟩
 
-def ex_short_m {d} (ω κ L F : Term d) : Formula 1 d := .conj (ex_pre_m ω κ L F) (ex_countable_m ω κ L F)
-derive_free_closed ex_short_m
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Ex_short_native_d / ex_short_m (ω κ L F) in M using I satisfies ex_short_read_l :=
+  ⟪ex_pre_sat_l(ω, κ, L, F) ∧ ex_countable_sat_l(ω, κ, L, F)⟫
+
+end
+
 theorem ex_short_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (ω κ L F : Term d) :
     Formula.satisfies ρ (ex_short_m ω κ L F) ↔ Ex_short_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  simp only [ex_short_m, Formula.satisfies_conj_iff, ex_pre_sat_l I hE,
-    ex_countable_sat_l hE ρ ω κ L F I]
+  simp (disch := assumption) only [ex_short_read_l (I := I), Ex_short_native_d]
   exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.toEx_pre_d, h.countable⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

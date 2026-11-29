@@ -17,7 +17,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def It_payload_d (p κ L F : M.Domain) : Prop := ∃ r, KPair_d M p κ r ∧ KPair_d M r L F
+set_predicate It_payload_d / it_payload_m (p κ L F) in M :=
+  ⟪∃ r, eb_pair(p, κ, r) ∧ eb_pair(r, L, F)⟫
 
 theorem It_payload_d.unique_l {p κ L F κ' L' F' : M.Domain}
     (h : It_payload_d p κ L F) (g : It_payload_d p κ' L' F') : κ = κ' ∧ L = L' ∧ F = F' := by
@@ -26,26 +27,24 @@ theorem It_payload_d.unique_l {p κ L F κ' L' F' : M.Domain}
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp gp
   exact ⟨rfl, kpair_injective_l M hr gs⟩
 
+section
+variable (hZF : M.Models ZF)
 
-def it_payload_m {d} (p κ L F : Term d) : Formula 1 d := set[d] ⟪
-  ∃ r, ⌜kpair0_m⌝ₚ(⌜p⌝ₛ, ⌜κ⌝ₛ, r) ∧ ⌜kpair0_m⌝ₚ(r, ⌜L⌝ₛ, ⌜F⌝ₛ)⟫
-derive_free_closed it_payload_m
+set_predicate It_active_d / it_active_m (ω c a b j p) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪∃ κ ℓ F X R Y S,
+    It_payload_d(p, κ, ℓ, F) ∧ Smdl_d(c, X, R) ∧
+    Smdl_d(a, Y, S) ∧
+    (∃ w z Γ k L J O Z A q V W r N T,
+    it_local_sat_l(w, X, R, κ, ℓ, F) ∧ sc_layer(ω, X, R, w, z) ∧
+    er_agree_sat_l(ω, X, R, κ, z, Γ, Y, S, k) ∧
+    (∀ x, x ∈ L ↔ x ∈ X ∧ esp_entry(x, ℓ, R)) ∧
+    er_graph_sat_l(ω, L, X, R, κ, ℓ, F, z, Y, S, k, J, O, Z, A, q, V, W) ∧
+    di_system_sat_l(J, O, A, q, V, W) ∧ di_limit_sat_l(A, q, V, W, r, N, T) ∧
+    Smdl_d(b, N, T) ∧
+    smap_sat_l(ω, a, b, Y, N, j) ∧
+    Er_constants_d(Y, r, j))⟫
 
-theorem it_payload_sat_l (ext : Extensional M) {d} (ρ : Env M d) (p κ L F : Term d) :
-    Formula.satisfies ρ (it_payload_m p κ L F) ↔ It_payload_d (p.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  simp only [it_payload_m, It_payload_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l ext, Definitional.Term.eval_weaken]; rfl
-
-def It_active_d (hZF : M.Models ZF) (ω c d b j p : M.Domain) : Prop :=
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  ∃ κ ℓ F X R Y S, It_payload_d p κ ℓ F ∧ Smdl_d I c X R ∧ Smdl_d I d Y S ∧
-    ∃ w z Γ k L J O Z A q V W r N T,
-      It_local_d I w X R κ ℓ F ∧ Rr_layer_d I ω X R w z ∧
-      Er_agree_d I ω X R κ z Γ Y S k ∧
-      (∀ x, M.mem x L ↔ M.mem x X ∧ Rd_entry_d x ℓ R) ∧
-      Er_graph_d I ω L X R κ ℓ F z Y S k J O Z A q V W ∧
-      Di_system_d J O A q V W ∧ Di_limit_d A q V W r N T ∧ Smdl_d I b N T ∧
-      Smap_d I ω d b Y N j ∧ Er_constants_d Y r j
+end
 
 /-- 只在已有实际传递隶属呈示时，将同一活动边的所属判断还原到背景 ω。 -/
 theorem It_active_d.local_mem_l (hZF : M.Models ZF) {ω c d b j p X R κ L F : M.Domain}
@@ -58,32 +57,6 @@ theorem It_active_d.local_mem_l (hZF : M.Models ZF) {ω c d b j p X R κ L F : M
   obtain ⟨rfl, rfl⟩ := smdl_unique_l (kp_pair_l (ZF.modelsKP hZF)) mx model.1
   obtain ⟨rfl, _⟩ := numbers.omega_mem_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.modelsKP hZF) hω trans model
   exact loc
-
-def it_active_m {d} (ω c a b j p : Term d) : Formula 1 d := set[d] ⟪∃ κ ℓ F X R Y S,
-  ⌜it_payload_m⌝ₚ(⌜p⌝ₛ, κ, ℓ, F) ∧ ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ, X, R) ∧
-  ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(⌜a⌝ₛ, Y, S) ∧
-  (∃ w z Γ k L J O Z A q V W r N T,
-    ⌜it_local_m⌝ₚ(w, X, R, κ, ℓ, F) ∧ ⌜rr_layer_m⌝ₚ(⌜ω⌝ₛ, X, R, w, z) ∧
-    ⌜er_agree_m⌝ₚ(⌜ω⌝ₛ, X, R, κ, z, Γ, Y, S, k) ∧
-    (∀ x, x ∈ L ↔ x ∈ X ∧ ⌜rd_entry0_m⌝ₚ(x, ℓ, R)) ∧
-    ⌜er_graph_m⌝ₚ(⌜ω⌝ₛ, L, X, R, κ, ℓ, F, z, Y, S, k, J, O, Z, A, q, V, W) ∧
-    ⌜di_system_m⌝ₚ(J, O, A, q, V, W) ∧ ⌜di_limit_m⌝ₚ(A, q, V, W, r, N, T) ∧
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(⌜b⌝ₛ, N, T) ∧
-    ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜b⌝ₛ, Y, N, ⌜j⌝ₛ) ∧
-    ⌜er_constants_m⌝ₚ(Y, r, ⌜j⌝ₛ))⟫
-derive_free_closed it_active_m
-
-theorem it_active_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω c a b j p : Term d) :
-    Formula.satisfies ρ (it_active_m ω c a b j p) ↔
-      It_active_d hZF (ω.eval ρ) (c.eval ρ) (a.eval ρ) (b.eval ρ) (j.eval ρ) (p.eval ρ) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [it_active_m, It_active_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    it_payload_sat_l hZF.1, smdl_sat_l I, it_local_sat_l I, rr_layer_sat_l I hZF.1,
-    rd_entry0_sat_l hZF.1, er_agree_sat_l I hZF.1,
-    er_graph_sat_l I hZF.1, di_system_sat_l hZF.1, di_limit_sat_l hZF.1,
-    smap_sat_l I hZF.1, er_constants_sat_l hZF.1, Definitional.Term.eval_weaken]
-  rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

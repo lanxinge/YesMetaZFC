@@ -7,6 +7,7 @@ import YesMetaZFC.Model.SetTheory.Truth.SetTruthReals
 import YesMetaZFC.SetTheory.Ord.Code.SquareCertificate
 import YesMetaZFC.SetTheory.Descriptive.Game.GameShift
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 派生 Jensen 模型的实际有限参数表示
 
@@ -81,27 +82,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Fr_read_d (J : kpair_convention_l.Interpretation M) (ω B n r s : M.Domain) : Prop := Fn0_d n B s ∧
-  ∀ i x, M.PairMember J i x s → ∀ j v, M.PairMember J j v x ↔
-    M.mem j ω ∧ ∃ k, Oc_pair_d J i j k ∧ M.PairMember J k v r
-
-def fr_read_m {d} (ω B n r s : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜n⌝ₛ,⌜B⌝ₛ,⌜s⌝ₛ) ∧ (∀ i, ∀ x,
-    ⌜(Formula.orderedPairMem kpair_convention_l)⌝ₚ(i,x,⌜s⌝ₛ) → ∀ j, ∀ v,
-      (⌜(Formula.orderedPairMem kpair_convention_l)⌝ₚ(j,v,x) ↔ j ∈ ⌜ω⌝ₛ ∧
-        (∃ k, ⌜(oc_pair_m (𝒞 := kpair_convention_l))⌝ₚ(i,j,k) ∧
-          ⌜(Formula.orderedPairMem kpair_convention_l)⌝ₚ(k,v,⌜r⌝ₛ))))⟫
-derive_free_closed fr_read_m
-
-theorem fr_read_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω B n r s : Term d) :
-    Formula.satisfies ρ (fr_read_m ω B n r s) ↔
-      Fr_read_d J (ω.eval ρ) (B.eval ρ) (n.eval ρ) (r.eval ρ) (s.eval ρ) := by
-  simp only [fr_read_m,Fr_read_d,Formula.satisfies_conj_iff,fn0_sat_l hE,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,Formula.satisfies_orderedPairMem_iff J,
-    oc_pair_sat_l J hE,Definitional.Term.eval_weaken]
-  rfl
+variable (J : kpair_convention_l.Interpretation M) in
+set_predicate Fr_read_d / fr_read_m (ω B n r s) in M using J :=
+  ⟪Fn0_d(n, B, s) ∧ (∀ i, ∀ x, Formula.satisfies_orderedPairMem_iff(i, x, s) → ∀ j, ∀ v,
+    (Formula.satisfies_orderedPairMem_iff(j, v, x) ↔ j ∈ ω ∧ (∃ k, oc_pair_sat_l(i, j, k) ∧
+    Formula.satisfies_orderedPairMem_iff(k, v, r))))⟫
 
 theorem fr_read_unique_l (hKP : M.Models KP) {ω B n r s t : M.Domain}
     (functions : ∀ x, M.mem x B → Fn0_d ω ω x)
@@ -273,19 +258,16 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 参数次序为完整实数族、指定实数、序数码、待查询实数。 -/
-def lr_payoff_m : Formula 1 4 := set[4] ⟪∃ p, ∃ A,
-  ⌜kpair_m⌝ₚ(p,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 1 : Term 4)⌝ₛ) ∧
-  ⌜ob_eval_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,p,A) ∧ ⌜(.bound 3 : Term 4)⌝ₛ ∈ A⟫
+set_predicate Lr_payoff_fields_d / lr_payoff_m (B a q y) bound in M
+    using I, hZF.1 satisfies lr_payoff_read_l :=
+  ⟪∃ p A, kpair_sat_l(p, B, a) ∧ ob_eval_sat_l(q, p, A) ∧ y ∈ A⟫
 
-theorem lr_payoff_closed_l : lr_payoff_m.FreeClosed := by
-  simp only [lr_payoff_m,Definitional.Formula.FreeClosed]
-  simp -implicitDefEqProofs
+theorem lr_payoff_closed_l : lr_payoff_m.FreeClosed := lr_payoff_m_freeClosed
 
 theorem lr_payoff_sat_l {B a p q A y : M.Domain} (pair : KPair_d M p B a)
     (code : Ob_eval_d I q p A) :
     Formula.satisfies (⟨fun i => [B,a,q,y].get i,fun _ => B⟩ : Env M 4) lr_payoff_m ↔ M.mem y A := by
-  simp only [lr_payoff_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    kpair_sat_l M hZF.1,ob_eval_sat_l I hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
+  rw [lr_payoff_read_l hZF, Lr_payoff_fields_d]
   constructor
   · rintro ⟨p',A',pair',code',member⟩
     have eq : p' = p := kpair_unique_l M hZF.1 pair' pair
@@ -351,8 +333,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def jp_member_m {d} (φ : Formula 1 4) (U B a q y : Term d) : Formula 1 d :=
-  st_m φ U (fun i => [B,a,q,y].get i)
+variable (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate Jp_member_d / jp_member_m (U B a q y) in M using φ, hc :=
+  ⟪st_sat_l(U, rowₛ[B, a, q, y])⟫
 
 theorem jp_member_delta_l {d} (φ : Formula 1 4) (U B a q y : Term d) : (jp_member_m φ U B a q y).IsDelta0 :=
   .conj (.existsMem _ .truth) (.conj
@@ -362,40 +345,21 @@ theorem jp_member_delta_l {d} (φ : Formula 1 4) (U B a q y : Term d) : (jp_memb
 @[simp] theorem jp_member_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (U B a q y : Term d)
     (hU : U.freeSupport = []) (hB : B.freeSupport = []) (ha : a.freeSupport = [])
     (hq : q.freeSupport = []) (hy : y.freeSupport = []) : (jp_member_m φ U B a q y).FreeClosed :=
-  st_closed_l φ hc U _ hU (Fin.cases hB (Fin.cases ha (Fin.cases hq (Fin.cases hy (fun i => Fin.elim0 i)))))
-
-theorem jp_member_sat_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M d) (U B a q y : Term d) :
-    Formula.satisfies ρ (jp_member_m φ U B a q y) ↔
-      St_d (U.eval ρ) φ (Fin.cases (B.eval ρ) (Fin.cases (a.eval ρ)
-        (Fin.cases (q.eval ρ) (Fin.cases (y.eval ρ) Fin.elim0)))) := by
-  rw [jp_member_m,st_sat_l φ hc]
-  have eq : (fun i : Fin 4 => ([B,a,q,y].get i).eval ρ) =
-      Fin.cases (B.eval ρ) (Fin.cases (a.eval ρ) (Fin.cases (q.eval ρ) (Fin.cases (y.eval ρ) Fin.elim0))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
-  exact iff_of_eq (congrArg (St_d (U.eval ρ) φ) eq)
+  jp_member_m_freeClosed φ U B a q y hc hU hB ha hq hy
 
 def Jp_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4) (S B a c A : M.Domain) : Prop :=
   ∃ γ q U, Oc_pair_d J γ q c ∧ Ja_d S γ U ∧ M.mem B U ∧ M.mem a U ∧ M.mem q U ∧
     ∀ y, M.mem y A ↔ M.mem y B ∧ St_d U φ (Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases y Fin.elim0))))
 
-def jp_m {d} (φ : Formula 1 4) (S B a c A : Term d) : Formula 1 d := set[d] ⟪∃ γ, ∃ q, ∃ U,
-  ⌜(oc_pair_m (𝒞 := kpair_convention_l))⌝ₚ(γ,q,⌜c⌝ₛ) ∧
-  (⌜KP.ord0_m⌝ₚ(γ) ∧ ⌜ja_value_m⌝ₚ(⌜S⌝ₛ,γ,U)) ∧
-  ⌜B⌝ₛ ∈ U ∧ ⌜a⌝ₛ ∈ U ∧ q ∈ U ∧
-  (∀ y, y ∈ ⌜A⌝ₛ ↔ y ∈ ⌜B⌝ₛ ∧ ⌜(jp_member_m φ)⌝ₚ(U,⌜B⌝ₛ,⌜a⌝ₛ,q,y))⟫
+variable (J : kpair_convention_l.Interpretation M) (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate existing Jp_d / jp_m (S B a c A) in M using J, hKP, hKP.1, φ, hc :=
+  ⟪∃ γ q U, Oc_pair_d(γ, q, c) ∧ (KP.ord0_sat_l(γ) ∧ ja_value_sat_l(S, γ, U)) ∧
+    B ∈ U ∧ a ∈ U ∧ q ∈ U ∧ (∀ y, y ∈ A ↔ y ∈ B ∧ jp_member_sat_l(U, B, a, q, y))⟫
 
 @[simp] theorem jp_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (S B a c A : Term d)
     (hS : S.freeSupport = []) (hB : B.freeSupport = []) (ha : a.freeSupport = [])
     (hc' : c.freeSupport = []) (hA : A.freeSupport = []) : (jp_m φ S B a c A).FreeClosed := by
   simp -implicitDefEqProofs [jp_m,Definitional.Formula.FreeClosed,hS,hB,ha,hc',hA,hc]
-
-theorem jp_sat_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M d) (S B a c A : Term d) :
-    Formula.satisfies ρ (jp_m φ S B a c A) ↔
-      Jp_d I φ (S.eval ρ) (B.eval ρ) (a.eval ρ) (c.eval ρ) (A.eval ρ) := by
-  simp -implicitDefEqProofs only [jp_m,Jp_d,Ja_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    oc_pair_sat_l I hZF.1,KP.ord0_sat_l (ZF.modelsKP hZF),ja_value_sat_l,
-    Formula.satisfies_mem_iff,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    jp_member_sat_l φ hc,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 theorem Jp_d.ordinal_l {φ S B a c A} (h : Jp_d I φ S B a c A) : M.IsOrdinal c := by
   obtain ⟨_,_,_,code,_⟩ := h
@@ -454,12 +418,9 @@ theorem ja_cert_sat_l (hE : Extensional M) {d} (ρ : Env M d) (S D H W : Term d)
       (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (congrFun same)))))).mp valid⟩
   exact ⟨move rfl,move rfl⟩
 
-def Jp_value_d (φ : Formula 1 4) (B a q Y A : M.Domain) : Prop := M.MemberSubset A B ∧
-  ∀ x, M.mem x B → (M.mem x A ↔ St_d Y φ (Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases x Fin.elim0)))))
-
-def jp_value_m {d} (φ : Formula 1 4) (B a q Y A : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.subset⌝ₚ(⌜A⌝ₛ,⌜B⌝ₛ) ∧
-  (∀ x ∈ ⌜B⌝ₛ, x ∈ ⌜A⌝ₛ ↔ ⌜(jp_member_m φ)⌝ₚ(⌜Y⌝ₛ,⌜B⌝ₛ,⌜a⌝ₛ,⌜q⌝ₛ,x))⟫
+variable (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate Jp_value_d / jp_value_m (B a q Y A) in M using φ, hc :=
+  ⟪A ⊆ B ∧ (∀ x ∈ B, x ∈ A ↔ jp_member_sat_l(Y, B, a, q, x))⟫
 
 @[simp] theorem jp_value_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (B a q Y A : Term d)
     (hb : B.freeSupport = []) (ha : a.freeSupport = []) (hq : q.freeSupport = [])
@@ -468,13 +429,6 @@ def jp_value_m {d} (φ : Formula 1 4) (B a q Y A : Term d) : Formula 1 d := set[
 
 theorem jp_value_delta_l {d} (φ : Formula 1 4) (B a q Y A : Term d) : (jp_value_m φ B a q Y A).IsDelta0 :=
   .conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (jp_member_delta_l ..)))
-
-theorem jp_value_sat_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M d) (B a q Y A : Term d) :
-    Formula.satisfies ρ (jp_value_m φ B a q Y A) ↔ Jp_value_d φ (B.eval ρ) (a.eval ρ) (q.eval ρ) (Y.eval ρ) (A.eval ρ) := by
-  simp only [jp_value_m,Jp_value_d,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
-    jp_member_sat_l φ hc,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
-  rfl
 
 theorem jp_value_exists_l (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) (B a q Y : M.Domain) :
     ∃ A, Jp_value_d φ B a q Y A := by
@@ -495,15 +449,11 @@ theorem Jp_value_d.unique_l (hE : Extensional M) {φ : Formula 1 4} {B a q Y A D
     ⟨fun h => (right.2 x (left.1 x h)).mpr ((left.2 x (left.1 x h)).mp h),
       fun h => (left.2 x (right.1 x h)).mpr ((right.2 x (right.1 x h)).mp h)⟩)
 
-def Jp_local_d (φ : Formula 1 4) (B a c A t X K H W : M.Domain) : Prop :=
-  ∃ p, M.mem p X ∧ ∃ γ, M.mem γ t ∧ ∃ q, M.mem q t ∧ ∃ Y, M.mem Y W ∧
-    KPair_d M p γ q ∧ Rd_entry_d p c K ∧ Rd_entry_d γ Y H ∧
-    M.mem B Y ∧ M.mem a Y ∧ M.mem q Y ∧ Jp_value_d φ B a q Y A
-
-def jp_local_m {d} (φ : Formula 1 4) (B a c A t X K H W : Term d) : Formula 1 d := set[d] ⟪
-  ∃ p ∈ ⌜X⌝ₛ, ∃ γ ∈ ⌜t⌝ₛ, ∃ q ∈ ⌜t⌝ₛ, ∃ Y ∈ ⌜W⌝ₛ,
-    ⌜kpair0_m⌝ₚ(p,γ,q) ∧ ⌜rd_entry0_m⌝ₚ(p,⌜c⌝ₛ,⌜K⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(γ,Y,⌜H⌝ₛ) ∧
-    ⌜B⌝ₛ ∈ Y ∧ ⌜a⌝ₛ ∈ Y ∧ q ∈ Y ∧ ⌜(jp_value_m φ)⌝ₚ(⌜B⌝ₛ,⌜a⌝ₛ,q,Y,⌜A⌝ₛ)⟫
+variable (hE : Extensional M) (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate Jp_local_d / jp_local_m (B a c A t X K H W) in M using hE, φ, hc :=
+  ⟪∃ p ∈ X, ∃ γ ∈ t, ∃ q ∈ t, ∃ Y ∈ W,
+    kpair0_sat_l(p, γ, q) ∧ rd_entry0_sat_l(p, c, K) ∧ rd_entry0_sat_l(γ, Y, H) ∧
+    B ∈ Y ∧ a ∈ Y ∧ q ∈ Y ∧ Jp_value_d(B, a, q, Y, A)⟫
 
 @[simp] theorem jp_local_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (B a c A t X K H W : Term d)
     (hb : B.freeSupport = []) (ha : a.freeSupport = []) (hc' : c.freeSupport = []) (hA : A.freeSupport = [])
@@ -516,13 +466,6 @@ theorem jp_local_delta_l {d} (φ : Formula 1 4) (B a c A t X K H W : Term d) :
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
       (.conj (.mem _ _) (.conj (.mem _ _) (.conj (.mem _ _) (jp_value_delta_l ..))))))))))
-
-theorem jp_local_sat_l (hE : Extensional M) {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M d)
-    (B a c A t X K H W : Term d) : Formula.satisfies ρ (jp_local_m φ B a c A t X K H W) ↔
-      Jp_local_d φ (B.eval ρ) (a.eval ρ) (c.eval ρ) (A.eval ρ) (t.eval ρ) (X.eval ρ) (K.eval ρ) (H.eval ρ) (W.eval ρ) := by
-  simp only [jp_local_m,Jp_local_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-    kpair0_sat_l hE,rd_entry0_sat_l hE,Formula.satisfies_mem_iff,jp_value_sat_l φ hc,
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 /-- 单个原递归证书已覆盖整个方块边长，无须另选逐层证书。 -/
 theorem ja_initial_certificate_l (hM : M.Models KPi) (S t : M.Domain) :
@@ -570,9 +513,9 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 def Jp_bad_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4)
     (ω S B T a c : M.Domain) : Prop := ∃ A, Jp_d J φ S B a c A ∧ ¬ Det_d J ω B T A
 
-def jp_bad_m {d} (φ : Formula 1 4) (ω S B T a c : Term d) : Formula 1 d :=
-  .existsE (.conj (jp_m φ S.weaken B.weaken a.weaken c.weaken .newest)
-    (.neg (det_m (𝒞 := kpair_convention_l) ω.weaken B.weaken T.weaken .newest)))
+variable (J : kpair_convention_l.Interpretation M) (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate existing Jp_bad_d / jp_bad_m (ω S B T a c) in M using J, hKP, hKP.1, φ, hc :=
+  ⟪∃ A, jp_sat_l(S, B, a, c, A) ∧ ¬ det_sat_l(ω, B, T, A)⟫
 
 @[simp] theorem jp_bad_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ω S B T a c : Term d)
     (hw : ω.freeSupport = []) (hs : S.freeSupport = []) (hb : B.freeSupport = [])
@@ -580,32 +523,19 @@ def jp_bad_m {d} (φ : Formula 1 4) (ω S B T a c : Term d) : Formula 1 d :=
     (jp_bad_m φ ω S B T a c).FreeClosed := by
   simp -implicitDefEqProofs [jp_bad_m,Definitional.Formula.FreeClosed,hw,hs,hb,ht,ha,hc',hc]
 
-theorem jp_bad_sat_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M d) (ω S B T a c : Term d) :
-    Formula.satisfies ρ (jp_bad_m φ ω S B T a c) ↔
-      Jp_bad_d I φ (ω.eval ρ) (S.eval ρ) (B.eval ρ) (T.eval ρ) (a.eval ρ) (c.eval ρ) := by
-  simp only [jp_bad_m,Jp_bad_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    jp_sat_l hZF φ hc,Formula.satisfies_neg_iff,det_sat_l I hZF.1,Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest]
-
 def Jp_min_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4)
     (ω S B T a c : M.Domain) : Prop := Jp_bad_d J φ ω S B T a c ∧
       ∀ d, M.mem d c → ¬ Jp_bad_d J φ ω S B T a d
 
-def jp_min_m {d} (φ : Formula 1 4) (ω S B T a c : Term d) : Formula 1 d :=
-  .conj (jp_bad_m φ ω S B T a c) (Formula.forallMem c
-    (.neg (jp_bad_m φ ω.weaken S.weaken B.weaken T.weaken a.weaken .newest)))
+variable (J : kpair_convention_l.Interpretation M) (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate existing Jp_min_d / jp_min_m (ω S B T a c) in M using J, hKP, φ, hc :=
+  ⟪jp_bad_sat_l(ω, S, B, T, a, c) ∧ (∀ d ∈ c, ¬ jp_bad_sat_l(ω, S, B, T, a, d))⟫
 
 @[simp] theorem jp_min_closed_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ω S B T a c : Term d)
     (hw : ω.freeSupport = []) (hs : S.freeSupport = []) (hb : B.freeSupport = [])
     (ht : T.freeSupport = []) (ha : a.freeSupport = []) (hc' : c.freeSupport = []) :
     (jp_min_m φ ω S B T a c).FreeClosed := by
   simp -implicitDefEqProofs [jp_min_m,Definitional.Formula.FreeClosed,hw,hs,hb,ht,ha,hc',hc]
-
-theorem jp_min_sat_l {d} (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M d) (ω S B T a c : Term d) :
-    Formula.satisfies ρ (jp_min_m φ ω S B T a c) ↔
-      Jp_min_d I φ (ω.eval ρ) (S.eval ρ) (B.eval ρ) (T.eval ρ) (a.eval ρ) (c.eval ρ) := by
-  simp only [jp_min_m,Jp_min_d,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_neg_iff,jp_bad_sat_l hZF φ hc,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 theorem jp_min_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω S B T a c : M.Domain}
     (bad : Jp_bad_d I φ ω S B T a c) : ∃ d, Jp_min_d I φ ω S B T a d := by
@@ -614,7 +544,7 @@ theorem jp_min_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω S B T a c : M.Domai
   let ψ : UnarySchema 5 := {
     body := jp_bad_m φ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
     freeClosed := jp_bad_closed_l φ hc _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl }
-  have sat d : ψ.denote ρ d ↔ Jp_bad_d I φ ω S B T a d := jp_bad_sat_l hZF φ hc ..
+  have sat d : ψ.denote ρ d ↔ Jp_bad_d I φ ω S B T a d := jp_bad_sat_l I (ZF.modelsKP hZF) φ hc ..
   obtain ⟨d,_,yes,least⟩ := ZF.ordinal_min_l hZF ψ ρ ordinal ((sat c).mpr bad)
   exact ⟨d,(sat d).mp yes,fun e he h => least e he ((sat e).mpr h)⟩
 
@@ -687,7 +617,7 @@ theorem jp_family_l (φ : Formula 1 4) (hc : φ.FreeClosed) (S B a c : M.Domain)
   have sat d A : ψ.denote ρ d A ↔ Jp_d I φ S B a d A ∨
       (¬ (∃ D, Jp_d I φ S B a d D)) ∧ A = e := by
     simp only [ψ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-      jp_sat_l hZF φ hc,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,
+      jp_sat_l I (ZF.modelsKP hZF) φ hc,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
     rfl
   have total d : ∃ A, ψ.denote ρ d A := by
@@ -733,21 +663,17 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 def Jm_d (J : kpair_convention_l.Interpretation M) (φ : Formula 1 4) (B a c : M.Domain) : Prop :=
   M.mem a B ∧ ∃ ω S T, Baire_d J ω B ∧ Tc_d B S ∧ Fseq_space_d J ω ω T ∧ Jp_min_d J φ ω S B T a c
 
-def jm_m (φ : Formula 1 4) : Formula 1 3 :=
-  .conj (.mem (.bound 1) (.bound 0)) (.existsE (.existsE (.existsE
-    (.conj (baire_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3))
-      (.conj (tc_m (.bound 3) (.bound 1))
-        (.conj (fseq_space_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 2) (.bound 0))
-          (jp_min_m φ (.bound 2) (.bound 1) (.bound 3) (.bound 0) (.bound 4) (.bound 5))))))))
+variable (J : kpair_convention_l.Interpretation M) (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeClosed) in
+set_predicate existing Jm_d / jm_m (B a c) bound in M using J, hKP, hKP.1, φ, hc satisfies jm_read_l :=
+  ⟪a ∈ B ∧ ∃ ω S T, Baire_d(ω, B) ∧ tc_sat_l(B, S) ∧ fseq_space_sat_l(ω, ω, T) ∧
+    Jp_min_d(ω, S, B, T, a, c)⟫
 
-theorem jm_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (jm_m φ).FreeClosed := by
-  simp -implicitDefEqProofs [jm_m,Definitional.Formula.FreeClosed,hc]
+theorem jm_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (jm_m φ).FreeClosed :=
+  jm_m_freeClosed φ hc
 
 theorem jm_sat_l (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M 3) :
-    Formula.satisfies ρ (jm_m φ) ↔ Jm_d I φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) := by
-  simp only [jm_m,Jm_d,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,
-    baire_sat_l I hZF.1,tc_sat_l,fseq_space_sat_l I hZF.1,jp_min_sat_l hZF φ hc]
-  rfl
+    Formula.satisfies ρ (jm_m φ) ↔ Jm_d I φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) :=
+  jm_read_l I (ZF.modelsKP hZF) φ hc ρ
 
 theorem Jm_d.ordinal_l {φ B a c} (h : Jm_d I φ B a c) : M.IsOrdinal c := by
   obtain ⟨_,_,_,_,_,_,_,⟨A,present,_⟩,_⟩ := h

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Internal.Theory
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 中间坐标的实际集合公式
 
@@ -12,21 +13,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sg_set_d (e n f A : M.Domain) : Prop := ∀ x,
-  M.mem x A ↔ ∃ i, M.mem i n ∧ i ≠ e ∧ M.PairMember I i x f
+set_predicate Sg_set_d / sg_set_m (e n f A) in M using I :=
+  ⟪∀ x, x ∈ A ↔ (∃ i ∈ n, ¬ (Formula.satisfies_extensionalEq_iff_eq(i, e)) ∧
+    Formula.satisfies_orderedPairMem_iff(i, x, f))⟫
 
-def sg_set_m {d} (e n f A : Term d) : Formula 1 d := set[d] ⟪∀ x, x ∈ ⌜A⌝ₛ ↔
-  (∃ i ∈ ⌜n⌝ₛ, ¬ (i = ⌜e⌝ₛ) ∧ ⌜Formula.orderedPairMem 𝒞⌝ₚ(i, x, ⌜f⌝ₛ))⟫
-derive_free_closed sg_set_m
-
-theorem sg_set_sat_l (hE : Extensional M) {d} (ρ : Env M d) (e n f A : Term d) :
-    Formula.satisfies ρ (sg_set_m (𝒞 := 𝒞) e n f A) ↔
-      Sg_set_d I (e.eval ρ) (n.eval ρ) (f.eval ρ) (A.eval ρ) := by
-  simp only [sg_set_m, Sg_set_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
 
 theorem sg_set_build_l (hZF : M.Models ZF) {ω e n b p : M.Domain}
     (hω : M.IsOmega ω) (hn : M.mem n ω) (hb : M.mem b ω) (hp : M.mem p ω)

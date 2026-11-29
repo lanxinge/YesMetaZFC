@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Existence
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 模型内部的隶属坍塌递归
 
@@ -14,11 +15,10 @@ variable {M : Structure.{u}}
 
 def Mc_op_d (X F Y : M.Domain) : Prop := ∀ y, M.mem y Y ↔ ∃ x, M.mem x X ∧ Rd_entry_d x y F
 
-def mc_op_m {n} (X F Y : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem Y (Formula.existsMem X.weaken (rd_entry0_m .newest (.bound 1) F.weaken.weaken)))
-    (Formula.forallMem X (Formula.forallMem F.weaken (Formula.forallMem .newest (Formula.forallMem .newest
-      (.imp (kpair0_m (.bound 2) (.bound 3) .newest) (.mem .newest Y.weaken.weaken.weaken.weaken))))))
-derive_free_closed mc_op_m
+set_predicate Mc_op_native_d / mc_op_m (X F Y) in M satisfies mc_op_native_l :=
+  ⟪(∀ y ∈ Y, ∃ x ∈ X, rd_entry0_sat_l(x, y, F)) ∧ ∀ x ∈ X, ∀ p ∈ F, ∀ w ∈ p, ∀ y ∈ w,
+    kpair0_sat_l(p, x, y) → y ∈ Y⟫
+
 theorem mc_op_delta_l {n} (X F Y : Term n) : (mc_op_m X F Y).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
     (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _ (.imp (kpair0_delta_l ..) (.mem _ _))))))
@@ -59,13 +59,16 @@ theorem mc_op_unique_l (hE : Extensional M) {X F Y Z : M.Domain} (h : Mc_op_d X 
 
 def mc_env_l (X : M.Domain) : Env M 1 := ⟨fun _ => X, fun _ => X⟩
 def Mc_value_d (X x y : M.Domain) : Prop := Rc_value_d mc_op_s (mc_env_l X) x y
-def mc_value_m {n} (X x y : Term n) : Formula 1 n := binary_pred_m (rc_value_s mc_op_s).schema (fun _ => X) x y
-derive_free_closed mc_value_m
+set_predicate Mc_schema_value_d / mc_value_m (X x y) in M using ((rc_value_s mc_op_s).schema) satisfies mc_schema_value_l :=
+  ⟪binary_pred_anchor_l(rowₛ[X], x, y, X)⟫
+
 theorem mc_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X x y : Term n) :
     Formula.satisfies ρ (mc_value_m X x y) ↔ Mc_value_d (X.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  rw [mc_value_m, binary_pred_sat_l]
+  refine (mc_schema_value_l ρ X x y).trans ?_
   apply Iff.trans ?_ (rc_value_sat_l hE mc_op_s (mc_env_l (X.eval ρ)) (x.eval ρ) (y.eval ρ))
-  exact Formula.closed_env_l _ (rc_value_s mc_op_s).schema.freeClosed rfl
+  apply Formula.closed_env_l _ (rc_value_s mc_op_s).schema.freeClosed
+  funext i
+  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))) i
 
 theorem mc_value_exists_l (hM : M.Models KPi) (X x : M.Domain) : ∃ y, Mc_value_d X x y := by
   let hKP := (KPi.models_iff_l.mp hM).1

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Minimum.Formula
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 由最小 J 构造码得到 L 对象的全局良序
 
@@ -89,8 +90,8 @@ theorem lo_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) : lo_lt_
     exact ⟨T, v, (ht v (by simp)).2, w, (ht w (by simp)).2, V, (ht V (by simp)).2,
       W, (ht W (by simp)).2, Q, (ht Q (by simp)).2, hv, hw, h⟩
 
-def lo_lt_m {n} (x y : Term n) : Formula 1 n := binary_pred_m lo_lt_s.schema Fin.elim0 x y
-derive_free_closed lo_lt_m
+set_predicate Lo_lt_syntax_d / lo_lt_m (x y) in M satisfies lo_lt_anchor_read_l :=
+  ⟪binary_pred_anchor_l[lo_lt_s.schema] (rowₛ[], x, y, x)⟫
 theorem lo_lt_formula_l (hM : M.Models KPi) {n} (ρ : Env M n) (x y : Term n) :
     Formula.satisfies ρ (lo_lt_m x y) ↔ Lo_lt_d (x.eval ρ) (y.eval ρ) := by
   rw [lo_lt_m, binary_pred_sat_l, lo_lt_sat_l hM]

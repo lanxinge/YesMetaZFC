@@ -9,6 +9,7 @@ import YesMetaZFC.Model.SetTheory.Internal.ClosureLetters
 import YesMetaZFC.Model.Forcing.Ground.CheckPool
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.SetTheory.FunctionRetraction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全部旧全局稠密集的实际集合与幂集编码
 
@@ -193,12 +194,16 @@ structure Gn_at_d (Q T n e f u : M.Domain) : Prop where
   hits : ∀ i k D p, M.mem i n → M.mem k n → Entry_d M i D e → Entry_d M i k u →
     Entry_d M k p f → Dense_set_d M Q T Q D → M.mem p D
 
-def gn_at_m {a} (Q T n e f u : Term a) : Formula 1 a := .conj
-  (set[a] ⟪∀ i j p q, i ∈ ⌜n⌝ₛ → j ∈ ⌜n⌝ₛ → ⌜Formula.isSuccessor⌝ₚ(j,i) →
-    ⌜entry_m⌝ₚ(i,p,⌜f⌝ₛ) → ⌜entry_m⌝ₚ(j,q,⌜f⌝ₛ) → ⌜entry_m⌝ₚ(q,p,⌜T⌝ₛ)⟫)
-  (set[a] ⟪∀ i k D p, i ∈ ⌜n⌝ₛ → k ∈ ⌜n⌝ₛ → ⌜entry_m⌝ₚ(i,D,⌜e⌝ₛ) →
-    ⌜entry_m⌝ₚ(i,k,⌜u⌝ₛ) → ⌜entry_m⌝ₚ(k,p,⌜f⌝ₛ) → ⌜dense_set_m⌝ₚ(⌜Q⌝ₛ,⌜T⌝ₛ,⌜Q⌝ₛ,D) → p ∈ D⟫)
-derive_free_closed gn_at_m
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+set_predicate gn_at_native_d / gn_at_m (Q T n e f u) in M satisfies gn_at_shape_l :=
+  ⟪(∀ i j p q, i ∈ n → j ∈ n → Formula.satisfies_isSuccessor_iff(j, i) →
+    entry_sat_l(i, p, f) → entry_sat_l(j, q, f) → entry_sat_l(q, p, T)) ∧
+    (∀ i k D p, i ∈ n → k ∈ n → entry_sat_l(i, D, e) →
+    entry_sat_l(i, k, u) → entry_sat_l(k, p, f) → dense_set_sat_l(Q, T, Q, D) → p ∈ D)⟫
+
+end
 
 theorem gn_at_sat_l (hE : Extensional M) {a} (ρ : Env M a) (Q T n e f u : Term a) :
     Formula.satisfies ρ (gn_at_m Q T n e f u) ↔ Gn_at_d (Q.eval ρ) (T.eval ρ) (n.eval ρ) (e.eval ρ) (f.eval ρ) (u.eval ρ) := by
@@ -213,9 +218,8 @@ structure Gn_node_d (ω X Q T n e f u : M.Domain) : Prop where
   witnesses : Fn0_d n ω u
   check : Gn_at_d Q T n e f u
 
-def gn_node_m {a} (ω X Q T n e f u : Term a) : Formula 1 a :=
-  .conj (.mem n ω) (.conj (fn0_m n X e) (.conj (fn0_m n Q f) (.conj (fn0_m n ω u) (gn_at_m Q T n e f u))))
-derive_free_closed gn_node_m
+set_predicate Gn_node_formula_d / gn_node_m (ω X Q T n e f u) in M satisfies gn_node_formula_l :=
+  ⟪n ∈ ω ∧ fn0_sat_l(n, X, e) ∧ fn0_sat_l(n, Q, f) ∧ fn0_sat_l(n, ω, u) ∧ gn_at_sat_l(Q, T, n, e, f, u)⟫
 
 theorem gn_node_sat_l (hE : Extensional M) {a} (ρ : Env M a) (ω X Q T n e f u : Term a) :
     Formula.satisfies ρ (gn_node_m ω X Q T n e f u) ↔
@@ -324,24 +328,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Gn_word_d (ω X Q T Y d h l r p : M.Domain) : Prop := ∃ n e b f u,
-  Fn0_d n Y p ∧ Fseq_recode_d I d p e ∧ Fseq_recode_d I h p b ∧
-    Fseq_recode_d I l b f ∧ Fseq_recode_d I r b u ∧ Gn_node_d ω X Q T n e f u
+set_predicate Gn_word_d / gn_word_m (ω X Q T Y d h l r p) in M using hZF.1, I :=
+  ⟪∃ n e b f u, fn0_sat_l(n, Y, p) ∧ fseq_recode_sat_l(d, p, e) ∧ fseq_recode_sat_l(h, p, b) ∧
+    fseq_recode_sat_l(l, b, f) ∧ fseq_recode_sat_l(r, b, u) ∧ gn_node_sat_l(ω, X, Q, T, n, e, f, u)⟫
 
-def gn_word_m {a} (ω X Q T Y d h l r p : Term a) : Formula 1 a := set[a] ⟪∃ n e b f u,
-  ⌜fn0_m⌝ₚ(n,⌜Y⌝ₛ,⌜p⌝ₛ) ∧ ⌜fseq_recode_m (𝒞 := kpair_convention_l)⌝ₚ(⌜d⌝ₛ,⌜p⌝ₛ,e) ∧
-  ⌜fseq_recode_m (𝒞 := kpair_convention_l)⌝ₚ(⌜h⌝ₛ,⌜p⌝ₛ,b) ∧
-  ⌜fseq_recode_m (𝒞 := kpair_convention_l)⌝ₚ(⌜l⌝ₛ,b,f) ∧ ⌜fseq_recode_m (𝒞 := kpair_convention_l)⌝ₚ(⌜r⌝ₛ,b,u) ∧
-  ⌜gn_node_m⌝ₚ(⌜ω⌝ₛ,⌜X⌝ₛ,⌜Q⌝ₛ,⌜T⌝ₛ,n,e,f,u)⟫
-derive_free_closed gn_word_m
-
-theorem gn_word_sat_l {a} (ρ : Env M a) (ω X Q T Y d h l r p : Term a) :
-    Formula.satisfies ρ (gn_word_m ω X Q T Y d h l r p) ↔
-      Gn_word_d hZF (ω.eval ρ) (X.eval ρ) (Q.eval ρ) (T.eval ρ) (Y.eval ρ)
-        (d.eval ρ) (h.eval ρ) (l.eval ρ) (r.eval ρ) (p.eval ρ) := by
-  simp only [gn_word_m,Gn_word_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    fn0_sat_l hZF.1,fseq_recode_sat_l I,gn_node_sat_l hZF.1,Definitional.Term.eval_weaken]
-  rfl
 
 structure Gn_tree_d (ω X Q T Z Y d h l r F A : M.Domain) : Prop where
   inner : M.IsCartesianProduct I Z Q ω

@@ -1,0 +1,84 @@
+% SZS status Theorem for collection_index
+% SZS output start Proof for collection_index
+fof(f1,axiom,(
+  relative(s)),
+  file('markdown/proofs/vampire/collection_index.p','relative_choice')).
+fof(f2,axiom,(
+  target(s)),
+  file('markdown/proofs/vampire/collection_index.p','relative_choice_in_target')).
+fof(f3,axiom,(
+  ! [X0] : (relative(X0) => leq(s,X0))),
+  file('markdown/proofs/vampire/collection_index.p','relative_lower_bound')).
+fof(f4,axiom,(
+  ! [X0] : (target(X0) => leq(t,X0))),
+  file('markdown/proofs/vampire/collection_index.p','target_lower_bound')).
+fof(f5,axiom,(
+  (leq(s,t) & leq(t,s)) => s = t),
+  file('markdown/proofs/vampire/collection_index.p','antisymmetry_at_choices')).
+fof(f6,conjecture,(
+  s = t <=> relative(t)),
+  file('markdown/proofs/vampire/collection_index.p','common_index_iff')).
+fof(f7,negated_conjecture,(
+  ~(s = t <=> relative(t))),
+  inference(negated_conjecture,[status(cth)],[f6])).
+fof(f8,plain,(
+  ! [X0] : (leq(s,X0) | ~relative(X0))),
+  inference(ennf_transformation,[],[f3])).
+fof(f9,plain,(
+  ! [X0] : (leq(t,X0) | ~target(X0))),
+  inference(ennf_transformation,[],[f4])).
+fof(f10,plain,(
+  s = t | (~leq(s,t) | ~leq(t,s))),
+  inference(ennf_transformation,[],[f5])).
+fof(f11,plain,(
+  s = t | ~leq(s,t) | ~leq(t,s)),
+  inference(flattening,[],[f10])).
+fof(f12,plain,(
+  s = t <~> relative(t)),
+  inference(ennf_transformation,[],[f7])).
+fof(f13,plain,(
+  (~relative(t) | s != t) & (relative(t) | s = t)),
+  inference(nnf_transformation,[],[f12])).
+fof(f14,plain,(
+  relative(s)),
+  inference(cnf_transformation,[],[f1])).
+fof(f15,plain,(
+  target(s)),
+  inference(cnf_transformation,[],[f2])).
+fof(f16,plain,(
+  ( ! [X0] : (leq(s,X0) | ~relative(X0)) )),
+  inference(cnf_transformation,[],[f8])).
+fof(f17,plain,(
+  ( ! [X0] : (leq(t,X0) | ~target(X0)) )),
+  inference(cnf_transformation,[],[f9])).
+fof(f18,plain,(
+  ~leq(t,s) | ~leq(s,t) | s = t),
+  inference(cnf_transformation,[],[f11])).
+fof(f19,plain,(
+  relative(t) | s = t),
+  inference(cnf_transformation,[],[f13])).
+fof(f20,plain,(
+  s != t | ~relative(t)),
+  inference(cnf_transformation,[],[f13])).
+fof(f21,plain,(
+  ~leq(s,t) | s = t | ~target(s)),
+  inference(resolution,[],[f18,f17])).
+fof(f22,plain,(
+  ~leq(s,t) | s = t),
+  inference(forward_subsumption_resolution,[],[f21,f15])).
+fof(f23,plain,(
+  s = t | ~relative(t)),
+  inference(resolution,[],[f22,f16])).
+fof(f24,plain,(
+  ~relative(t)),
+  inference(forward_subsumption_resolution,[],[f23,f20])).
+fof(f25,plain,(
+  s = t),
+  inference(resolution,[],[f24,f19])).
+fof(f28,plain,(
+  ~relative(s)),
+  inference(superposition,[],[f24,f25])).
+fof(f30,plain,(
+  $false),
+  inference(forward_subsumption_resolution,[],[f28,f14])).
+% SZS output end Proof for collection_index

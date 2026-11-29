@@ -28,15 +28,15 @@ variable {M : Structure.{u}}
 def Sc_cover_d (X : M.Domain) : Prop := ∀ A, M.mem A X →
   ∃ T, M.mem T X ∧ M.TransitiveSet T ∧ M.MemberSubset A T
 
-def sc_cover_m : Formula 1 0 := .forallE (.existsE
-  (.conj (Formula.isTransitive .newest) (Formula.subset (.bound 1) .newest)))
-derive_free_closed sc_cover_m
+/-- 源内句子在相对结构中量化，背景谓词用 `X` 明示量词范围。 -/
+set_predicate Sc_cover_check_d / sc_cover_m () bound in M satisfies sc_cover_read_l :=
+  ⟪∀ A, ∃ T, Formula.satisfies_isTransitive_iff(T) ∧ A ⊆ T⟫
 
 theorem sc_cover_sat_l {X : M.Domain} (hX : M.TransitiveSet X)
     (hn : Nonempty {x // M.mem x X}) (ρ : Env (rt_model_l X hn) 0) :
     Formula.satisfies ρ sc_cover_m ↔ Sc_cover_d X := by
   have matrix (η : Env (rt_model_l X hn) 2) : Formula.satisfies η
-      (.conj (Formula.isTransitive .newest) (Formula.subset (.bound 1) .newest)) ↔
+      (.conj (Formula.isTransitive .newest) (Formula.subset Term.newest.weaken .newest)) ↔
       M.TransitiveSet (η.bound 0).val ∧ M.MemberSubset (η.bound 1).val (η.bound 0).val :=
     (rt_model_delta_l hX hn (.conj (.forallMem _ (.forallMem _ (.mem ..))) (.atom ..)) η).trans
       ((Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_isTransitive_iff ..) (Formula.satisfies_subset_iff ..)))
@@ -68,7 +68,7 @@ theorem sc_cover_iff_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
   let η : Env (rt_model_l Y ny) 0 := ⟨Fin.elim0, fun _ => ⟨y, hy⟩⟩
   obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
   have tr := spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ he, hn.empty_pred_l _ he, hj⟩ nx ny
-    sc_cover_m (by simp -implicitDefEqProofs [sc_cover_m, Definitional.Formula.FreeClosed]) ρ η (fun i => Fin.elim0 i)
+    sc_cover_m sc_cover_m_freeClosed ρ η (fun i => Fin.elim0 i)
   exact (sc_cover_sat_l hX nx ρ).symm.trans (tr.trans (sc_cover_sat_l hY ny η))
 
 theorem sc_rank_cover_l {Z α V : M.Domain}
@@ -126,13 +126,10 @@ variable {M : Structure.{u}}
 
 def Sb_chain_d (ω A R f : M.Domain) : Prop := Fn0_d ω A f ∧ Wf_desc_d R f
 
-def sb_chain_m {n} (ω A R f : Term n) : Formula 1 n := .conj (fn0_m ω A f)
-  (Formula.forallMem ω (Formula.forallMem ω.weaken (Formula.forallMem A.weaken.weaken
-    (Formula.forallMem A.weaken.weaken.weaken (.imp (KP.succ0_m (.bound 2) (.bound 3))
-      (.imp (rd_entry0_m (.bound 3) (.bound 1) f.weaken.weaken.weaken.weaken)
-        (.imp (rd_entry0_m (.bound 2) .newest f.weaken.weaken.weaken.weaken)
-          (rd_entry0_m .newest (.bound 1) R.weaken.weaken.weaken.weaken))))))))
-derive_free_closed sb_chain_m
+set_predicate Sb_chain_check_d / sb_chain_m (ω A R f) in M satisfies sb_chain_read_l :=
+  ⟪fn0_sat_l(ω, A, f) ∧ (∀ x ∈ ω, ∀ y ∈ ω, ∀ z ∈ A, ∀ u ∈ A, KP.succ0_sat_l(y, x) → rd_entry0_sat_l(x, z, f) →
+    rd_entry0_sat_l(y, u, f) → rd_entry0_sat_l(u, z, R))⟫
+
 
 theorem sb_chain_delta_l {n} (ω A R f : Term n) : (sb_chain_m ω A R f).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.forallMem _ (.forallMem _
@@ -140,8 +137,7 @@ theorem sb_chain_delta_l {n} (ω A R f : Term n) : (sb_chain_m ω A R f).IsDelta
 
 theorem sb_chain_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω A R f : Term n) :
     Formula.satisfies ρ (sb_chain_m ω A R f) ↔ Sb_chain_d (ω.eval ρ) (A.eval ρ) (R.eval ρ) (f.eval ρ) := by
-  simp only [sb_chain_m, Formula.satisfies_conj_iff, fn0_sat_l hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, KP.succ0_sat_l hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [sb_chain_read_l (M := M), Sb_chain_check_d]
   exact ⟨fun ⟨hf, h⟩ => ⟨hf, fun i j x y hs hx hy => h i (hf.bound_l hx).1 j (hf.bound_l hy).1
     x (hf.bound_l hx).2 y (hf.bound_l hy).2 hs hx hy⟩,
     fun ⟨hf, hd⟩ => ⟨hf, fun i _ j _ x _ y _ => hd i j x y⟩⟩
@@ -149,12 +145,9 @@ theorem sb_chain_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω A R f : Term 
 def Sb_edge_d (A R u v : M.Domain) : Prop := ∃ x, M.mem x A ∧ ∃ y, M.mem y A ∧
   Rd_triple_d u A R x ∧ Rd_triple_d v A R y ∧ Rd_entry_d x y R
 
-def sb_edge_m {n} (ω A R u v : Term n) : Formula 1 n := .conj (omega0_m ω)
-  (Formula.existsMem A (Formula.existsMem A.weaken
-    (.conj (rd_triple0_m u.weaken.weaken A.weaken.weaken R.weaken.weaken (.bound 1))
-      (.conj (rd_triple0_m v.weaken.weaken A.weaken.weaken R.weaken.weaken .newest)
-        (rd_entry0_m (.bound 1) .newest R.weaken.weaken)))))
-derive_free_closed sb_edge_m
+set_predicate Sb_edge_check_d / sb_edge_m (ω A R u v) in M satisfies sb_edge_read_l :=
+  ⟪omega0_sat_l(ω) ∧ ∃ x ∈ A, ∃ y ∈ A,
+    rd_triple0_sat_l(u, A, R, x) ∧ rd_triple0_sat_l(v, A, R, y) ∧ rd_entry0_sat_l(x, y, R)⟫
 
 theorem sb_edge_delta_l {n} (ω A R u v : Term n) : (sb_edge_m ω A R u v).IsDelta0 :=
   .conj (omega0_delta_l _) (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..)
@@ -163,15 +156,13 @@ theorem sb_edge_delta_l {n} (ω A R u v : Term n) : (sb_edge_m ω A R u v).IsDel
 theorem sb_edge_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω A R u v : Term n) :
     Formula.satisfies ρ (sb_edge_m ω A R u v) ↔ Omega0_d (ω.eval ρ) ∧
       Sb_edge_d (A.eval ρ) (R.eval ρ) (u.eval ρ) (v.eval ρ) := by
-  simp only [sb_edge_m, Sb_edge_d, Formula.satisfies_conj_iff, omega0_sat_l hE,
-    Formula.satisfies_existsMem_iff, rd_triple0_sat_l hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  exact sb_edge_read_l hE ρ ω A R u v
 
 def Sb_bad_d (ω X u v : M.Domain) : Prop := ∃ A R, M.mem A X ∧ M.mem R X ∧
   Sb_edge_d A R u v ∧ ¬ ∃ f, M.mem f X ∧ Sb_chain_d ω A R f
 
-def sb_bad_m : Formula 1 2 := .existsE (.existsE (.existsE
-  (.conj (sb_edge_m (.bound 2) (.bound 1) .newest (.bound 4) (.bound 3))
-    (.neg (.existsE (sb_chain_m (.bound 3) (.bound 2) (.bound 1) .newest))))))
+set_predicate Sb_bad_check_d / sb_bad_m (v u) bound in M satisfies sb_bad_read_l :=
+  ⟪∃ ω A R, Sb_edge_check_d(ω, A, R, u, v) ∧ (¬ ∃ f, sb_chain_sat_l(ω, A, R, f))⟫
 
 theorem sb_bad_closed_l : sb_bad_m.FreeClosed := by
   simp -implicitDefEqProofs [sb_bad_m, Definitional.Formula.FreeClosed]
@@ -183,15 +174,29 @@ theorem sb_bad_sat_l (hZF : M.Models ZF) {ω c X R : M.Domain} (hω : M.IsOmega 
   let I := kp_pair_l (ZF.modelsKP hZF)
   let N := smdl_structure_l I (R := R) hm.1.2.1
   have edge (η : Env N 5) := (smem_delta_image_l I hm hX
-    (sb_edge_delta_l (.bound 2) (.bound 1) .newest (.bound 4) (.bound 3)) η).trans (sb_edge_sat_l hZF.1 ..)
+    (sb_edge_delta_l (Term.newest : Term 3).weaken.weaken (Term.newest : Term 4).weaken .newest
+      (Term.bound 1 : Term 2).weaken.weaken.weaken (Term.bound 0 : Term 2).weaken.weaken.weaken) η).trans
+    (sb_edge_sat_l hZF.1 ..)
   have chain (η : Env N 6) := (smem_delta_image_l I hm hX
-    (sb_chain_delta_l (.bound 3) (.bound 2) (.bound 1) .newest) η).trans (sb_chain_sat_l hZF.1 ..)
-  simp only [sb_bad_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff, edge, chain]
+    (sb_chain_delta_l (Term.newest : Term 3).weaken.weaken.weaken (Term.newest : Term 4).weaken.weaken
+      (Term.newest : Term 5).weaken .newest) η).trans (sb_chain_sat_l hZF.1 ..)
+  have read : Formula.satisfies ρ sb_bad_m ↔
+      ∃ Ω A S : N.Domain, (Omega0_d Ω.val ∧ Sb_edge_d A.val S.val (ρ.bound 1).val (ρ.bound 0).val) ∧
+        ¬ ∃ f : N.Domain, Sb_chain_d Ω.val A.val S.val f.val := by
+    refine (Formula.satisfies_exists_iff ..).trans (exists_congr fun Ω => ?_)
+    refine (Formula.satisfies_exists_iff ..).trans (exists_congr fun A => ?_)
+    refine (Formula.satisfies_exists_iff ..).trans (exists_congr fun S => ?_)
+    refine (Formula.satisfies_conj_iff ..).trans (and_congr (edge (((ρ.push Ω).push A).push S)) ?_)
+    exact (Formula.satisfies_neg_iff ..).trans (not_congr
+      ((Formula.satisfies_exists_iff ..).trans (exists_congr fun f => chain ((((ρ.push Ω).push A).push S).push f))))
+  rw [read]
   constructor
   · rintro ⟨Ω, A, S, ⟨ho, he⟩, no⟩
     have eq := (omega0_iff_l (ZF.models_kpi_l hZF) hω).mp ho
-    exact ⟨A.val, S.val, A.property, S.property, he, fun ⟨f, hf, h⟩ => no ⟨⟨f, hf⟩, eq.symm ▸ h⟩⟩
+    refine ⟨A.val, S.val, A.property, S.property, he, ?_⟩
+    rintro ⟨f, hf, h⟩
+    let f' : N.Domain := ⟨f, hf⟩
+    exact no ⟨f', eq.symm ▸ h⟩
   · rintro ⟨A, S, hA, hS, he, no⟩
     exact ⟨⟨ω, hωX⟩, ⟨A, hA⟩, ⟨S, hS⟩, ⟨(omega0_iff_l (ZF.models_kpi_l hZF) hω).mpr rfl, he⟩,
       fun ⟨f, hf⟩ => no ⟨f.val, f.property, hf⟩⟩
@@ -286,28 +291,18 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Sb_hull_d (T B : M.Domain) : Prop := M.TransitiveSet T ∧ M.MemberSubset T B ∧
-  (∀ u, M.mem u B → M.mem u T ∨ ∃ A, M.mem A T ∧ ∃ R, M.mem R T ∧ ∃ x, M.mem x T ∧ Rd_triple_d u A R x) ∧
-  ∀ A, M.mem A T → ∀ R, M.mem R T → ∀ x, M.mem x T → ∃ u, M.mem u B ∧ Rd_triple_d u A R x
+set_predicate_rule sb_transitive := Formula.satisfies_isTransitive_iff
+set_predicate_rule sb_triple := rd_triple0_sat_l
 
-def sb_hull_m {d} (T B : Term d) : Formula 1 d := .conj (Formula.isTransitive T) (.conj (Formula.subset T B)
-  (.conj (Formula.forallMem B (.disj (.mem .newest T.weaken)
-    (Formula.existsMem T.weaken (Formula.existsMem T.weaken.weaken (Formula.existsMem T.weaken.weaken.weaken
-      (rd_triple0_m (.bound 3) (.bound 2) (.bound 1) .newest))))))
-    (Formula.forallMem T (Formula.forallMem T.weaken (Formula.forallMem T.weaken.weaken
-      (Formula.existsMem B.weaken.weaken.weaken (rd_triple0_m .newest (.bound 3) (.bound 2) (.bound 1))))))))
-derive_free_closed sb_hull_m
+set_predicate Sb_hull_d / sb_hull_m (T B) in M :=
+  ⟪sb_transitive(T) ∧ T ⊆ B ∧
+    (∀ u ∈ B, u ∈ T ∨ ∃ A ∈ T, ∃ R ∈ T, ∃ x ∈ T, sb_triple(u, A, R, x)) ∧
+    ∀ A ∈ T, ∀ R ∈ T, ∀ x ∈ T, ∃ u ∈ B, sb_triple(u, A, R, x)⟫
 
-theorem sb_hull_delta_l {d} (T B : Term d) : (sb_hull_m T B).IsDelta0 := by
+theorem sb_hull_delta_l {d} (T B : Term d) : Formula.IsDelta0 (sb_hull_m T B) := by
   refine .conj (.forallMem _ (.forallMem _ (.mem ..))) (.conj (.atom ..) (.conj ?_ ?_))
   · exact .forallMem _ (.disj (.mem ..) (.existsMem _ (.existsMem _ (.existsMem _ (rd_triple0_delta_l ..)))))
   · exact .forallMem _ (.forallMem _ (.forallMem _ (.existsMem _ (rd_triple0_delta_l ..))))
-
-theorem sb_hull_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T B : Term d) :
-    Formula.satisfies ρ (sb_hull_m T B) ↔ Sb_hull_d (T.eval ρ) (B.eval ρ) := by
-  simp only [sb_hull_m, Sb_hull_d, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, rd_triple0_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
 theorem Sb_hull_d.closed_l (hE : Extensional M) {T B A R u v : M.Domain}
     (h : Sb_hull_d T B) (hv : M.mem v B) (edge : Sb_edge_d A R u v) : M.mem u B := by
@@ -435,45 +430,21 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Sc_omega_closed_d (ω X R : M.Domain) : Prop := ∃ w z,
-  Rr_layer_d I ω X R w z ∧ ∀ f, Fn0_d ω X f →
-    ∃ F, Rf_fun_d I X R w F ∧ Rc_graph_d I X R z F f
+set_predicate_rule sc_layer := rr_layer_sat_l
+set_predicate_rule sc_fn0 := fn0_sat_l
+set_predicate_rule sc_fun := rf_fun_sat_l
+set_predicate_rule sc_graph := rc_graph_sat_l
+set_predicate_rule sc_entry := rd_entry0_sat_l
+set_predicate_rule sc_pair_mem := Formula.satisfies_orderedPairMem_iff
 
-def Sc_bounded_omega_closed_d (ω X R : M.Domain) : Prop := ∃ w z,
-  Rr_layer_d I ω X R w z ∧ ∀ A f, M.mem A X → Fn0_d ω X f →
-    (∀ n x, Rd_entry_d n x f → M.PairMember I x A R) →
-      ∃ F, Rf_fun_d I X R w F ∧ Rc_graph_d I X R z F f
+set_predicate Sc_omega_closed_d / sc_omega_closed_m (ω X R) in M using I :=
+  ⟪∃ w z, sc_layer(ω, X, R, w, z) ∧
+    ∀ f, sc_fn0(ω, X, f) → ∃ F, sc_fun(X, R, w, F) ∧ sc_graph(X, R, z, F, f)⟫
 
-def sc_omega_closed_m {d} (ω X R : Term d) : Formula 1 d := set[d] ⟪∃ w z,
-  ⌜rr_layer_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, w, z) ∧
-  (∀ f, ⌜fn0_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, f) → ∃ F,
-    ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, w, F) ∧
-    ⌜rc_graph_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, z, F, f))⟫
-derive_free_closed sc_omega_closed_m
-
-def sc_bounded_omega_closed_m {d} (ω X R : Term d) : Formula 1 d := set[d] ⟪∃ w z,
-  ⌜rr_layer_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, w, z) ∧
-  (∀ A ∈ ⌜X⌝ₛ, ∀ f, ⌜fn0_m⌝ₚ(⌜ω⌝ₛ, ⌜X⌝ₛ, f) →
-    (∀ n x, ⌜rd_entry0_m⌝ₚ(n, x, f) → ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, A, ⌜R⌝ₛ)) →
-    ∃ F, ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, w, F) ∧
-      ⌜rc_graph_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, z, F, f))⟫
-derive_free_closed sc_bounded_omega_closed_m
-
-theorem sc_omega_closed_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R : Term d) :
-    Formula.satisfies ρ (sc_omega_closed_m ω X R) ↔ Sc_omega_closed_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) := by
-  simp only [sc_omega_closed_m, Sc_omega_closed_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    rr_layer_sat_l I hE, fn0_sat_l hE, rf_fun_sat_l I, rc_graph_sat_l I hE, Definitional.Term.eval_weaken]; rfl
-
-theorem sc_bounded_omega_closed_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X R : Term d) :
-    Formula.satisfies ρ (sc_bounded_omega_closed_m ω X R) ↔
-      Sc_bounded_omega_closed_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) := by
-  simp only [sc_bounded_omega_closed_m, Sc_bounded_omega_closed_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, rr_layer_sat_l I hE, fn0_sat_l hE, rf_fun_sat_l I, rc_graph_sat_l I hE,
-    rd_entry0_sat_l hE, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  exact exists_congr fun w => exists_congr fun z => and_congr_right fun _ =>
-    ⟨fun h A f hA => h A hA f, fun h A hA f => h A f hA⟩
+set_predicate Sc_bounded_omega_closed_d / sc_bounded_omega_closed_m (ω X R) in M using I :=
+  ⟪∃ w z, sc_layer(ω, X, R, w, z) ∧
+    ∀ A ∈ X, ∀ f, sc_fn0(ω, X, f) → (∀ n x, sc_entry(n, x, f) → sc_pair_mem(x, A, R)) →
+    ∃ F, sc_fun(X, R, w, F) ∧ sc_graph(X, R, z, F, f)⟫
 
 theorem Sc_omega_closed_d.at_l (hKP : M.Models KP) {ω X R w z : M.Domain}
     (hω : M.IsOmega ω) (ext : Rf_ext_d I X R) (closed : Sc_omega_closed_d I ω X R)
@@ -490,12 +461,12 @@ theorem Sc_bounded_omega_closed_d.at_l (hKP : M.Models KP) {ω X R w z : M.Domai
         ∃ F, Rf_fun_d I X R w F ∧ Rc_graph_d I X R z F f := by
   obtain ⟨v, t, old, lift⟩ := closed
   obtain ⟨rfl, rfl⟩ := old.omega_unique_l I hKP hω numbers ext
-  exact lift
+  exact fun A f hA => lift A hA f
 
 theorem Sc_omega_closed_d.bounded_l {ω X R : M.Domain}
     (closed : Sc_omega_closed_d I ω X R) : Sc_bounded_omega_closed_d I ω X R := by
   obtain ⟨w, z, numbers, lift⟩ := closed
-  exact ⟨w, z, numbers, fun _ f _ ff _ => lift f ff⟩
+  exact ⟨w, z, numbers, fun _ _ f ff _ => lift f ff⟩
 
 private theorem sc_omega_read_l (hE : Extensional M) {ω c X R z f F : M.Domain}
     (hX : M.TransitiveSet X) (model : Smem_d I c X R) (hw : M.mem ω X)
@@ -557,7 +528,7 @@ theorem sc_bounded_omega_closed_mem_l {ω c X R : M.Domain} (hω : M.IsOmega ω)
       (fun _ x hnx => (model.2 x A).mpr ⟨(fx.bound_l hnx).2, hA, (ff.bound_l hnx).2⟩)
     exact (sc_omega_read_l Kp hKP.1 hX model hw id fx fn graph).1
   · intro closed
-    refine ⟨ω, z, numbers, fun A f hA ff bound => ?_⟩
+    refine ⟨ω, z, numbers, fun A hA f ff bound => ?_⟩
     have fa := ff.retarget_l (fun n x hnx => ((model.2 x A).mp (bound n x hnx)).2.2)
     have hf := closed A hA f fa
     refine ⟨f, (rf_fun_mem_l Kp hKP.1 hX model hw).mpr ⟨hf, A, hA, fa⟩, ?_⟩

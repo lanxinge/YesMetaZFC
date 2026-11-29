@@ -280,7 +280,7 @@ theorem Er_rank_cut_at_d.demand_double_l
   have issued' : Formula.satisfies ι' td_issued0_m :=
     (smap_source_l I hZF tree.omega mn mh embed td_issued0_m td_issued0_closed_l
       ι ι' (fun i => (iι i).2)).mp issued
-  have sourceSeed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have sourceSeed := ((td_round0_sat_l ε).mp round).1
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at sourceSeed
   have language := sourceSeed.2.2.2.2.2.2.2.2.2.2.2.2.1
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff,
@@ -292,7 +292,7 @@ theorem Er_rank_cut_at_d.demand_double_l
   have natural := elementary.natural_l nativeP source.omega source.transitive transTarget mx my source.omega_mem
   have omegaFixed := elementary.omega_l (kp_pair_l hP) nativeP source.omega source.transitive
     transTarget mx my source.omega_mem
-  have sourceRound := ((Formula.satisfies_conj_iff ..).mp round).2
+  have sourceRound := ((td_round0_sat_l ε).mp round).2
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff] at sourceRound
   have record := (td_record_sat_l (kp_pair_l hP) hP.1 ..).mp sourceRound.2.2.2.2.2.2.2.2.2.2.1
   have hnP := omegaP.transitive hP (ε.bound 9) hm' (ε.bound 28) record.height_end.predecessor_mem

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.LocalSuccessor
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 有序状态的总坐标读取
 
@@ -11,30 +12,28 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Rp_coord_d (i : Bool) (p x y : M.Domain) : Prop := if i then KPair_d M p y x else KPair_d M p x y
-def rp_coord_m {n} (i : Bool) (p x y : Term n) : Formula 1 n := if i then kpair0_m p y x else kpair0_m p x y
+variable (hE : Extensional M) (i : Bool) in
+set_predicate Rp_coord_d / rp_coord_m (p x y) in M using hE :=
+  ⟪if i then kpair0_sat_l(p, y, x) else kpair0_sat_l(p, x, y)⟫
+
 @[simp] theorem rp_coord_closed_l {n} (i : Bool) (p x y : Term n)
     (hp : p.freeSupport = []) (hx : x.freeSupport = []) (hy : y.freeSupport = []) : (rp_coord_m i p x y).FreeClosed := by
   cases i <;> simp -implicitDefEqProofs [rp_coord_m, hp, hx, hy]
 theorem rp_coord_delta_l {n} (i : Bool) (p x y : Term n) : (rp_coord_m i p x y).IsDelta0 := by
   cases i <;> exact kpair0_delta_l ..
-theorem rp_coord_sat_l (hE : Extensional M) {n} (ρ : Env M n) (i : Bool) (p x y : Term n) :
-    Formula.satisfies ρ (rp_coord_m i p x y) ↔ Rp_coord_d i (p.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  cases i <;> exact kpair0_sat_l hE ..
 
 def Rp_proj_d (i : Bool) (p x : M.Domain) : Prop :=
   (∃ y, Rp_coord_d i p x y) ∨ (¬ Ri_valid_d p ∧ ∀ z, ¬ M.mem z x)
-def rp_proj_m {n} (i : Bool) (p x : Term n) : Formula 1 n :=
-  .disj (Formula.existsMem p (Formula.existsMem .newest (rp_coord_m i p.weaken.weaken x.weaken.weaken .newest)))
-    (.conj (.neg (ri_valid_m p)) (Formula.forallMem x .falsum))
-derive_free_closed rp_proj_m
+variable (hE : Extensional M) (i : Bool) in
+set_predicate Rp_proj_bounds_d / rp_proj_m (p x) in M using hE satisfies rp_proj_read_l :=
+  ⟪(∃ s ∈ p, ∃ y ∈ s, Rp_coord_d[i] (p, x, y)) ∨
+    (¬ ri_valid_sat_l(p) ∧ (∀ z ∈ x, ⊥))⟫
+
 theorem rp_proj_delta_l {n} (i : Bool) (p x : Term n) : (rp_proj_m i p x).IsDelta0 :=
   .disj (.existsMem _ (.existsMem _ (rp_coord_delta_l ..))) (.conj (.neg (ri_valid_delta_l _)) (.forallMem _ .falsum))
 theorem rp_proj_sat_l (hE : Extensional M) {n} (ρ : Env M n) (i : Bool) (p x : Term n) :
     Formula.satisfies ρ (rp_proj_m i p x) ↔ Rp_proj_d i (p.eval ρ) (x.eval ρ) := by
-  simp only [rp_proj_m, Formula.satisfies_disj_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff,
-    rp_coord_sat_l hE, ri_valid_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [rp_proj_read_l hE i, Rp_proj_bounds_d, Rp_proj_d]
   apply or_congr _ Iff.rfl
   constructor
   · rintro ⟨_, _, y, _, h⟩; exact ⟨y, h⟩

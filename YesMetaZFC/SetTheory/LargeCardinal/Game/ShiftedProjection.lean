@@ -182,19 +182,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_projection_d (ω Y T S x : M.Domain) : Prop := ∃ q t u,
-  Fn0_d ω Y q ∧ Branch_d T S q ∧ Tg_graph_d I ω t ∧ Tg_graph_d I ω u ∧ Tg_join_d I ω x t u q
-
-def tg_projection_m {d} (ω Y T S x : Term d) : Formula 1 d := set[d] ⟪∃ q t u,
-  ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜Y⌝ₛ,q) ∧ ⌜branch_m⌝ₚ(⌜T⌝ₛ,⌜S⌝ₛ,q) ∧
-  ⌜tg_graph_m⌝ₚ(⌜ω⌝ₛ,t) ∧ ⌜tg_graph_m⌝ₚ(⌜ω⌝ₛ,u) ∧ ⌜tg_join_m⌝ₚ(⌜ω⌝ₛ,⌜x⌝ₛ,t,u,q)⟫
-derive_free_closed tg_projection_m
-
-theorem tg_projection_sat_l {d} (ρ : Env M d) (ω Y T S x : Term d) :
-    Formula.satisfies ρ (tg_projection_m ω Y T S x) ↔
-      Tg_projection_d hZF (ω.eval ρ) (Y.eval ρ) (T.eval ρ) (S.eval ρ) (x.eval ρ) := by
-  simp only [tg_projection_m, Tg_projection_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fn0_sat_l hZF.1, branch_sat_l, tg_graph_sat_l I hZF.1, tg_join_sat_l I hZF.1, Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_projection_d / tg_projection_m (ω Y T S x) in M using hZF, hZF.1, I :=
+  ⟪∃ q t u,
+    Fn0_d(ω, Y, q) ∧ Branch_d(T, S, q) ∧
+    tg_graph_sat_l(ω, t) ∧ tg_graph_sat_l(ω, u) ∧ tg_join_sat_l(ω, x, t, u, q)⟫
 
 def Tg_projection_win_d (b : Bool) (ω A Y T S : M.Domain) : Prop :=
   ∃ F J B W σ, Fseq_space_d I ω A F ∧ M.IsFunctionSpace I B ω A ∧
@@ -519,17 +510,10 @@ open Definitional.Project InnerModel Internal Descriptive
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Tv_drop_value_d (p q : M.Domain) : Prop := ∃ a b c v,
-  (I).Codes p a v ∧ (I).Codes v b c ∧ (I).Codes q a c
-
-def tv_drop_value_m {d} (p q : Term d) : Formula 1 d := set[d] ⟪∃ a b c v,
-  ⌜kpair_convention_l.code⌝ₚ(⌜p⌝ₛ,a,v) ∧ ⌜kpair_convention_l.code⌝ₚ(v,b,c) ∧ ⌜kpair_convention_l.code⌝ₚ(⌜q⌝ₛ,a,c)⟫
-derive_free_closed tv_drop_value_m
-
-theorem tv_drop_value_sat_l {d} (ρ : Env M d) (p q : Term d) :
-    Formula.satisfies ρ (tv_drop_value_m p q) ↔ Tv_drop_value_d I (p.eval ρ) (q.eval ρ) := by
-  simp only [tv_drop_value_m, Tv_drop_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Tv_drop_value_d / tv_drop_value_m (p q) in M using I :=
+  ⟪∃ a b c v, OrderedPairConvention.Interpretation.satisfies_code_iff(p, a, v) ∧
+    OrderedPairConvention.Interpretation.satisfies_code_iff(v, b, c) ∧
+    OrderedPairConvention.Interpretation.satisfies_code_iff(q, a, c)⟫
 
 theorem Tv_drop_value_d.unique_l {p q r : M.Domain} (h : Tv_drop_value_d I p q) (k : Tv_drop_value_d I p r) : q = r := by
   obtain ⟨a, b, c, v, ap, bc, ac⟩ := h
@@ -564,26 +548,14 @@ theorem tv_drop_l (hZF : M.Models ZF) {A B Γ P Y Z : M.Domain}
   exact ⟨d, fn, fun p q => (graph p q).trans (and_congr_right fun _ => sat p q)⟩
 
 /-- 二坐标树体的第一投影，分支和第一坐标均为所在模型的实际函数图。 -/
-def Tp_projection_d (ω A Y F T x : M.Domain) : Prop := ∃ q,
-  M.IsSetFunctionFromTo I q ω Y ∧ Branch_d F T q ∧ M.IsLeftFunctionProjection I x q ω A
-
-def tp_projection_m {d} (ω A Y F T x : Term d) : Formula 1 d := .existsE (.conj
-  (Formula.isFunctionFromTo kpair_convention_l .newest ω.weaken Y.weaken) (.conj
-    (branch_m F.weaken T.weaken .newest)
-    (Formula.isLeftFunctionProjection kpair_convention_l x.weaken .newest ω.weaken A.weaken)))
+set_predicate Tp_projection_d / tp_projection_m (ω A Y F T x) in M using I :=
+  ⟪∃ q, spw_fn(q, ω, Y) ∧ Branch_d(F, T, q) ∧ Formula.satisfies_isLeftFunctionProjection_iff(x, q, ω, A)⟫
 
 @[simp] theorem tp_projection_closed_l {d} (ω A Y F T x : Term d)
     (hw : ω.freeSupport = []) (ha : A.freeSupport = []) (hy : Y.freeSupport = [])
     (hf : F.freeSupport = []) (ht : T.freeSupport = []) (hx : x.freeSupport = []) :
     (tp_projection_m ω A Y F T x).FreeClosed := by
   simp -implicitDefEqProofs [tp_projection_m, Formula.isLeftFunctionProjection, Definitional.Formula.FreeClosed, hw, ha, hy, hf, ht, hx]
-
-theorem tp_projection_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A Y F T x : Term d) :
-    Formula.satisfies ρ (tp_projection_m ω A Y F T x) ↔ Tp_projection_d I
-      (ω.eval ρ) (A.eval ρ) (Y.eval ρ) (F.eval ρ) (T.eval ρ) (x.eval ρ) := by
-  simp only [tp_projection_m, Tp_projection_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isFunctionFromTo_iff I hE, branch_sat_l,
-    Formula.satisfies_isLeftFunctionProjection_iff I hE, Definitional.Term.eval_weaken]; rfl
 
 theorem tp_right_l (hZF : M.Models ZF) {D A Γ Y q : M.Domain} (pair : M.IsCartesianProduct I Y A Γ)
     (fq : M.IsSetFunctionFromTo I q D Y) : ∃ g, M.IsRightFunctionProjection I g q D Γ := by
@@ -804,7 +776,6 @@ theorem Tg_gp_d.wf_projection_of_branch_l
   obtain ⟨d, N, W, P, j, Y', F', S', hdata⟩ := branches b hb
   exact ⟨ρ, γ, T, Q, G, E, b, d, N, W, P, j, Y', F', S',
     hρ, hργ, hγ, tree, bound, hb, hdata⟩
-
 
 /-! 将已有良基分支选择器接入 shifted payoff。这里的选择函数只在
 具体给定的迭代图、修剪条件和相容良基实现下使用，逐点返回的枝再由

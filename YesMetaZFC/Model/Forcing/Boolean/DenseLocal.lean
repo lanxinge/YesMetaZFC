@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.DenseGround
 import YesMetaZFC.Model.Forcing.Embedding.Rank
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原正锥上的稠密比较及其初等运输
 
@@ -16,27 +17,25 @@ structure Dmap_at_d (P R z Q S w F a : M.Domain) : Prop extends Reg_map_d M P R 
   range : ∀ p x, Entry_d M p x F → Below_d M Q S w x a
   dense : ∀ x, Below_d M Q S w x a → ∃ p y, Entry_d M p y F ∧ Entry_d M y x S
 
-def dmap_at_m {n} (P R z Q S w F a : Term n) : Formula 1 n := set[n] ⟪
-  (∀ p ∈ ⌜P⌝ₛ, p ≠ ⌜z⌝ₛ → ∃ x, ⌜entry_m⌝ₚ(p,x,⌜F⌝ₛ)) ∧
-  (∀ p x, ⌜entry_m⌝ₚ(p,x,⌜F⌝ₛ) → p ∈ ⌜P⌝ₛ ∧ p ≠ ⌜z⌝ₛ ∧ x ∈ ⌜Q⌝ₛ ∧ x ≠ ⌜w⌝ₛ) ∧
-  (∀ p q x y, ⌜entry_m⌝ₚ(p,x,⌜F⌝ₛ) → ⌜entry_m⌝ₚ(q,y,⌜F⌝ₛ) →
-    ⌜entry_m⌝ₚ(p,q,⌜R⌝ₛ) → ⌜entry_m⌝ₚ(x,y,⌜S⌝ₛ)) ∧
-  (∀ p q x y, ⌜entry_m⌝ₚ(p,x,⌜F⌝ₛ) → ⌜entry_m⌝ₚ(q,y,⌜F⌝ₛ) →
-    ⌜cmp_m⌝ₚ(⌜Q⌝ₛ,⌜S⌝ₛ,⌜w⌝ₛ,x,y) → ⌜cmp_m⌝ₚ(⌜P⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,p,q)) ∧
-  (∀ x ∈ ⌜Q⌝ₛ, x ≠ ⌜w⌝ₛ → ∀ p y, ⌜entry_m⌝ₚ(p,y,⌜F⌝ₛ) → ⌜entry_m⌝ₚ(x,y,⌜S⌝ₛ) →
-    ∃ r, r ∈ ⌜P⌝ₛ ∧ r ≠ ⌜z⌝ₛ ∧ ⌜red_m⌝ₚ(⌜R⌝ₛ,⌜Q⌝ₛ,⌜S⌝ₛ,⌜w⌝ₛ,⌜F⌝ₛ,x,r)) ∧
-  (∀ p x y, ⌜entry_m⌝ₚ(p,x,⌜F⌝ₛ) → ⌜entry_m⌝ₚ(p,y,⌜F⌝ₛ) → x = y) ∧
-  (∀ p x, ⌜entry_m⌝ₚ(p,x,⌜F⌝ₛ) → ⌜below_m⌝ₚ(⌜Q⌝ₛ,⌜S⌝ₛ,⌜w⌝ₛ,x,⌜a⌝ₛ)) ∧
-  (∀ x, ⌜below_m⌝ₚ(⌜Q⌝ₛ,⌜S⌝ₛ,⌜w⌝ₛ,x,⌜a⌝ₛ) →
-    ∃ p y, ⌜entry_m⌝ₚ(p,y,⌜F⌝ₛ) ∧ ⌜entry_m⌝ₚ(y,x,⌜S⌝ₛ))⟫
-derive_free_closed dmap_at_m
+set_predicate Dmap_at_formula_d / dmap_at_m (P R z Q S w F a) in M satisfies dmap_at_formula_l :=
+  ⟪(∀ p ∈ P, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) → ∃ x, entry_sat_l(p, x, F)) ∧
+    (∀ p x, entry_sat_l(p, x, F) → p ∈ P ∧ (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) ∧ x ∈ Q ∧
+    (¬ Formula.satisfies_extensionalEq_iff_eq(x, w))) ∧ (∀ p q x y, entry_sat_l(p, x, F) →
+    entry_sat_l(q, y, F) → entry_sat_l(p, q, R) → entry_sat_l(x, y, S)) ∧ (∀ p q x y, entry_sat_l(p, x, F) →
+    entry_sat_l(q, y, F) → cmp_sat_l(Q, S, w, x, y) → cmp_sat_l(P, R, z, p, q)) ∧
+    (∀ x ∈ Q, (¬ Formula.satisfies_extensionalEq_iff_eq(x, w)) → ∀ p y, entry_sat_l(p, y, F) →
+    entry_sat_l(x, y, S) → ∃ r, r ∈ P ∧ (¬ Formula.satisfies_extensionalEq_iff_eq(r, z)) ∧
+    red_sat_l(R, Q, S, w, F, x, r)) ∧ (∀ p x y, entry_sat_l(p, x, F) → entry_sat_l(p, y, F) →
+    Formula.satisfies_extensionalEq_iff_eq(x, y)) ∧ (∀ p x, entry_sat_l(p, x, F) →
+    below_sat_l(Q, S, w, x, a)) ∧ (∀ x, below_sat_l(Q, S, w, x, a) → ∃ p y, entry_sat_l(p, y, F) ∧
+    entry_sat_l(y, x, S))⟫
 
 theorem dmap_at_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P R z Q S w F a : Term n) :
     Formula.satisfies ρ (dmap_at_m P R z Q S w F a) ↔
       Dmap_at_d (P.eval ρ) (R.eval ρ) (z.eval ρ) (Q.eval ρ) (S.eval ρ) (w.eval ρ) (F.eval ρ) (a.eval ρ) := by
   simp only [dmap_at_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
     Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_exists_iff,
-    Formula.satisfies_mem_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
+    Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,
     Formula.satisfies_extensionalEq_iff_eq hE,entry_sat_l M hE,cmp_sat_l M hE,
     red_sat_l hE,below_sat_l M hE,Definitional.Term.eval_weaken]
   exact ⟨fun ⟨a,b,c,d,e,f,g,h⟩ => ⟨⟨a,b,c,d,e⟩,f,g,h⟩,

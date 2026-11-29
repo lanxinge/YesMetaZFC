@@ -81,7 +81,7 @@ theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z�
   have oldRoot₂ := (ext.2.2.2.1 o ξ π ((padded.tree.diagram.model_domain ξ).mpr ⟨c, oldNode⟩)).mpr oldRoot
   have iRoot₂ := result.tree.diagram.comp o ξ β π j π₂ oldRoot₂ edge root₂ Cᵣ C C' iRoot iC
   have data := (Formula.satisfies_conj_iff ..).mp valid |>.2
-  simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at data
+  simp only [tg_witness0_m, tg_round_m] at data
   have hκL := limit.1.transitive (v 15).val bound (p 5) data.2.1
   have copy := fixedV
   obtain ⟨V₀, hV₀, rank₀, _, _, pointwise⟩ := copy

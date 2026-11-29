@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Rule
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 比较的内部有限证书与 Σ₁ 定义
 
@@ -16,12 +17,9 @@ structure Po_cert_d (F T : M.Domain) : Prop where
   row : ∀ r, M.mem r F → ∃ h, M.mem h T ∧ ∃ c, M.mem c T ∧ ∃ x, M.mem x T ∧
     Rd_triple_d r h c x ∧ KP.N0_d h ∧ Po_step_d T (Pc_read_d F h) c x
 
-def po_cert_m {n} (F T : Term n) : Formula 1 n :=
-  .conj (Formula.isTransitive T) (.conj (.mem F T) (Formula.forallMem F
-    (Formula.existsMem T.weaken (Formula.existsMem T.weaken.weaken (Formula.existsMem T.weaken.weaken.weaken
-      (.conj (rd_triple0_m (.bound 3) (.bound 2) (.bound 1) .newest) (.conj (KP.n0_m (.bound 2))
-        (po_step_m T.weaken.weaken.weaken.weaken F.weaken.weaken.weaken.weaken (.bound 2) (.bound 1) .newest))))))))
-derive_free_closed po_cert_m
+set_predicate Po_cert_fields_d / po_cert_m (F T) in M satisfies po_cert_read_l :=
+  ⟪Formula.satisfies_isTransitive_iff(T) ∧ F ∈ T ∧ (∀ p ∈ F,
+    ∃ h ∈ T, ∃ c ∈ T, ∃ d ∈ T, rd_triple0_sat_l(p, h, c, d) ∧ KP.n0_sat_l(h) ∧ po_step_sat_l(T, F, h, c, d))⟫
 
 theorem po_cert_delta_l {n} (F T : Term n) : (po_cert_m F T).IsDelta0 :=
   .conj (Formula.isTransitive_delta0 _) (.conj (.mem _ _) (.forallMem _ (.existsMem _ (.existsMem _ (.existsMem _
@@ -58,8 +56,8 @@ theorem po_rank_sat_l (hKP : M.Models KP) (ρ : Env M 1) (c x : M.Domain) :
   change (∃ T F, M.mem F T ∧ Po_cert_d F T ∧ Pc_at_d F (ρ.bound 0) c x) ↔ _
   exact ⟨fun ⟨T, F, _, hf, hx⟩ => ⟨T, F, hf, hx⟩, fun ⟨T, F, hf, hx⟩ => ⟨T, F, hf.graph, hf, hx⟩⟩
 
-def po_rank_m {n} (h c x : Term n) : Formula 1 n := binary_pred_m po_rank_s.schema (fun _ => h) c x
-derive_free_closed po_rank_m
+set_predicate Po_rank_syntax_d / po_rank_m (h c x) in M satisfies po_rank_anchor_read_l :=
+  ⟪binary_pred_anchor_l[po_rank_s.schema] (constₛ(1,h), c, x, h)⟫
 
 theorem po_rank_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (h c x : Term n) :
     Formula.satisfies ρ (po_rank_m h c x) ↔ Po_rank_d (h.eval ρ) (c.eval ρ) (x.eval ρ) := by
@@ -82,8 +80,8 @@ theorem po_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c x : M.Domain) :
   exact ⟨fun ⟨T, h, _, F, _, hf, hx⟩ => ⟨h, T, F, hf, hx⟩,
     fun ⟨h, T, F, hf, hx⟩ => ⟨T, h, (hf.at_l hx).1, F, hf.graph, hf, hx⟩⟩
 
-def po_lt_m {n} (c x : Term n) : Formula 1 n := binary_pred_m po_lt_s.schema Fin.elim0 c x
-derive_free_closed po_lt_m
+set_predicate Po_lt_syntax_d / po_lt_m (c x) in M satisfies po_lt_anchor_read_l :=
+  ⟪binary_pred_anchor_l[po_lt_s.schema] (rowₛ[], c, x, c)⟫
 
 theorem po_lt_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (c x : Term n) :
     Formula.satisfies ρ (po_lt_m c x) ↔ Po_lt_d (c.eval ρ) (x.eval ρ) := by

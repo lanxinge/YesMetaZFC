@@ -14,23 +14,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-private def Ec_project_d (ω κ L X R F Z a p : M.Domain) : Prop := ∃ c n D U G C V,
-  Rd_entry_d a c Z ∧ M.mem n ω ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧ Rd_entry_d a U F ∧
-    (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f) ∧ Rp_model_d I D X U R c G p C V
-
-private def ec_project_m {d} (ω κ L X R F Z a p : Term d) : Formula 1 d := set[d] ⟪
-  ∃ c n D U G C V, ⌜rd_entry0_m⌝ₚ(⌜a⌝ₛ, c, ⌜Z⌝ₛ) ∧ n ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(n, ⌜L⌝ₛ, ⌜a⌝ₛ) ∧
-    ⌜ep_space_m⌝ₚ(⌜κ⌝ₛ, n, D) ∧ ⌜rd_entry0_m⌝ₚ(⌜a⌝ₛ, U, ⌜F⌝ₛ) ∧
-    (∀ f, f ∈ G ↔ f ∈ ⌜X⌝ₛ ∧ ⌜fn0_m⌝ₚ(D, ⌜X⌝ₛ, f)) ∧
-    ⌜rp_model_m (𝒞 := kpair_convention_l)⌝ₚ(D, ⌜X⌝ₛ, U, ⌜R⌝ₛ, c, G, ⌜p⌝ₛ, C, V)⟫
-derive_free_closed ec_project_m
-
-private theorem ec_project_sat_l {d} (ρ : Env M d) (ω κ L X R F Z a p : Term d) :
-    Formula.satisfies ρ (ec_project_m ω κ L X R F Z a p) ↔ Ec_project_d hZF
-      (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (R.eval ρ) (F.eval ρ) (Z.eval ρ) (a.eval ρ) (p.eval ρ) := by
-  simp only [ec_project_m, Ec_project_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff, fn0_sat_l hZF.1, ep_space_sat_l hZF.1,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, rp_model_sat_l I hZF.1, Definitional.Term.eval_weaken]; rfl
+private set_predicate Ec_project_d / ec_project_m (ω κ L X R F Z a p) in M using hZF, hZF.1, I :=
+  ⟪∃ c n D U G C V, esp_entry(a, c, Z) ∧ n ∈ ω ∧ Fn0_d(n, L, a) ∧
+    Ep_space_d(κ, n, D) ∧ esp_entry(a, U, F) ∧
+    (∀ f, f ∈ G ↔ f ∈ X ∧ Fn0_d(D, X, f)) ∧
+    ep_component_model(D, X, U, R, c, G, p, C, V)⟫
 
 private theorem ec_project_unique_l {ω κ L X R F Z a p q : M.Domain} (ff : M.IsSetFunction I F)
     (hp : Ec_project_d hZF ω κ L X R F Z a p) (hq : Ec_project_d hZF ω κ L X R F Z a q) : p = q := by
@@ -47,10 +35,9 @@ private theorem ec_project_unique_l {ω κ L X R F Z a p q : M.Domain} (ff : M.I
   exact mp.map.projection.1.1.eq_of_pairMember_iff hZF.1 mq.map.projection.1.1
     (fun f B => (mp.map.classes f B).trans (mq.map.classes f B).symm)
 
-private def ec_count_image_m {d} (P q v E : Term d) : Formula 1 d := set[d] ⟪
-  ∃ a f r B u, ⌜kpair_m⌝ₚ(⌜v⌝ₛ, a, f) ∧ ⌜rd_entry0_m⌝ₚ(a, r, ⌜P⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(f, B, r) ∧ ⌜kpair_m⌝ₚ(u, a, B) ∧ ⌜rd_entry0_m⌝ₚ(u, ⌜E⌝ₛ, ⌜q⌝ₛ)⟫
-derive_free_closed ec_count_image_m
+private set_predicate Ec_count_image_d / ec_count_image_m (P q v E) in M :=
+  ⟪∃ a f r B u, kpair_sat_l(v,a,f) ∧ esp_entry(a,r,P) ∧
+    esp_entry(f,B,r) ∧ kpair_sat_l(u,a,B) ∧ esp_entry(u,E,q)⟫
 
 theorem ep_countable_l {ω κ L X R F J O Z A p T S q C W : M.Domain}
     (hω : M.IsOmega ω) (ff : M.IsSetFunction I F) (cx : M.CardinalLessOrEqual I X ω) (cl : M.CardinalLessOrEqual I L ω)
@@ -86,8 +73,7 @@ theorem ep_countable_l {ω κ L X R F J O Z A p T S q C W : M.Domain}
   let η : Env M 2 := ⟨Fin.cases P (fun _ => q), fun _ => q⟩
   have read v E : ψ.denote η v E ↔ ∃ a f r B u, KPair_d M v a f ∧ Rd_entry_d a r P ∧
       Rd_entry_d f B r ∧ KPair_d M u a B ∧ Rd_entry_d u E q := by
-    simp only [ψ, ec_count_image_m, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
+    exact ec_count_image_sat_l hZF.1 ..
   let θ : UnarySchema 2 := { body := .existsE ψ.body, freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, ψ.freeClosed] }
   obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF θ η H
   have legal v : M.mem v B ↔ M.mem v H ∧ ∃ E, ψ.denote η v E := by

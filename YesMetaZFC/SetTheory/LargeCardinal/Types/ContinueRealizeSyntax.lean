@@ -13,34 +13,39 @@ universe u
 variable {M : Structure.{u}}
 
 -- ω,n,b,z,η,Y,c,R,r,δ,U,D,t,κ,τ,m,A,V,W,u；最后七项是原程序槽位。
-def tc_realize_seed0_m : Formula 1 27 :=
-  let p : Fin 27 → Term 27 := Term.bound
-  let σ : Fin 7 → Term 27 := fun i => [p 20, p 21, p 22, p 23, p 24, p 25, p 26].get i
-  set[27] ⟪⌜Formula.isOmega⌝ₚ(⌜p 0⌝ₛ) ∧ ⌜ts_numeric_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 2⌝ₛ, ⌜p 3⌝ₛ, ⌜σ⌝ₛ) ∧
-    ⌜v_sigma_m⌝ₚ(⌜p 4⌝ₛ, ⌜p 5⌝ₛ) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p 6⌝ₛ, ⌜p 5⌝ₛ, ⌜p 7⌝ₛ) ∧
-    ⌜tt_realized_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 6⌝ₛ, ⌜p 5⌝ₛ, ⌜p 7⌝ₛ, ⌜p 1⌝ₛ, ⌜p 8⌝ₛ, ⌜p 9⌝ₛ, ⌜p 10⌝ₛ, ⌜p 11⌝ₛ, ⌜p 12⌝ₛ) ∧
-    ⌜Formula.isLimitOrdinal⌝ₚ(⌜p 13⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜p 14⌝ₛ) ∧ ⌜p 15⌝ₛ ∈ ⌜p 0⌝ₛ ∧
-    ⌜v_sigma_m⌝ₚ(⌜p 14⌝ₛ, ⌜p 16⌝ₛ) ∧ ⌜tt_constants0_m⌝ₚ(⌜p 14⌝ₛ, ⌜p 16⌝ₛ, ⌜p 17⌝ₛ) ∧
-    ⌜tt_pool_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 15⌝ₛ, ⌜p 17⌝ₛ, ⌜p 18⌝ₛ) ∧
-    ⌜ts_subtype_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 13⌝ₛ, ⌜p 14⌝ₛ, ⌜p 15⌝ₛ, ⌜p 10⌝ₛ, ⌜p 19⌝ₛ, ⌜p 2⌝ₛ, ⌜p 3⌝ₛ, ⌜p 12⌝ₛ, ⌜σ⌝ₛ)⟫
+section
+variable (hZF₀ : M.Models ZF)
+local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
 
-def tc_realize_result0_m : Formula 1 27 :=
-  let p : Fin 27 → Term 27 := Term.bound
-  set[27] ⟪∃ ν, ν ∈ ⌜p 4⌝ₛ ∧
-    ⌜ts_at_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 9⌝ₛ, ⌜p 1⌝ₛ, ⌜p 8⌝ₛ, ⌜p 15⌝ₛ, ⌜p 17⌝ₛ, ⌜p 18⌝ₛ, ⌜p 19⌝ₛ, ν)⟫
+set_predicate Tc_realize_seed_fields_d / tc_realize_seed_fields_m (p:27) in M using hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
+  ⟪Formula.satisfies_isOmega_iff(p[0]) ∧ ts_numeric_sat_l(p[0],p[1],p[2],p[3],selectₛ(p, Fin.natAdd 20)) ∧
+    v_sigma_sat_l(p[4],p[5]) ∧ Smem_d(p[6],p[5],p[7]) ∧
+    tt_realized_sat_l(p[0],p[6],p[5],p[7],p[1],p[8],p[9],p[10],p[11],p[12]) ∧
+    Formula.satisfies_isLimitOrdinal_iff(p[13]) ∧ Formula.satisfies_isLimitOrdinal_iff(p[14]) ∧ p[15] ∈ p[0] ∧
+    v_sigma_sat_l(p[14],p[16]) ∧ tt_constants0_sat_l(p[14],p[16],p[17]) ∧
+    tt_pool_sat_l(p[0],p[15],p[17],p[18]) ∧
+    ts_subtype_sat_l(p[0],p[1],p[13],p[14],p[15],p[10],p[19],p[2],p[3],p[12],selectₛ(p, Fin.natAdd 20))⟫
 
-theorem tc_realize_seed0_closed_l : tc_realize_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tc_realize_seed0_m, Definitional.Formula.FreeClosed]
-  have hs : ∀ i : Fin 7, ([Term.bound 20, Term.bound 21, Term.bound 22, Term.bound 23,
-      Term.bound 24, Term.bound 25, Term.bound 26].get i : Term 27).freeSupport = [] := by
-    intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  exact ⟨ts_numeric_closed_l _ _ _ _ _ rfl rfl rfl rfl hs,
-    ts_subtype_closed_l _ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl hs⟩
+end
 
-theorem tc_realize_result0_closed_l : tc_realize_result0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tc_realize_result0_m, Definitional.Formula.FreeClosed]
+def tc_realize_seed0_m : Formula 1 27 := tc_realize_seed_fields_m Term.bound
+
+section
+variable (hZF₀ : M.Models ZF)
+local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
+
+set_predicate Tc_realize_result_fields_d / tc_realize_result_fields_m (p:27) in M using hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
+  ⟪∃ ν, ν ∈ p[4] ∧ ts_at_sat_l(p[0],p[9],p[1],p[8],p[15],p[17],p[18],p[19],ν)⟫
+
+end
+
+def tc_realize_result0_m : Formula 1 27 := tc_realize_result_fields_m Term.bound
+
+theorem tc_realize_seed0_closed_l : tc_realize_seed0_m.FreeClosed :=
+  tc_realize_seed_fields_m_freeClosed _ (fun _ => rfl)
+
+theorem tc_realize_result0_closed_l : tc_realize_result0_m.FreeClosed :=
+  tc_realize_result_fields_m_freeClosed _ (fun _ => rfl)
 
 def tc_realize_m : Formula 1 0 := Formula.forallClosure 27 (.imp tc_realize_seed0_m tc_realize_result0_m)
 
@@ -52,7 +57,7 @@ theorem tc_realize_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain) :
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (Formula.satisfies_forallClosure_iff ε _).mpr
   intro p
-  simp only [tc_realize_seed0_m, tc_realize_result0_m, Formula.satisfies_imp_iff, Formula.satisfies_conj_iff,
+  simp only [tc_realize_seed0_m, tc_realize_seed_fields_m, tc_realize_result0_m, tc_realize_result_fields_m, Formula.satisfies_imp_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOmega_iff, ts_numeric_sat_l hZF, v_sigma_sat_l (ZF.modelsKP hZF), smem_sat_l I,
     tt_realized_sat_l I (ZF.modelsKP hZF), Formula.satisfies_isLimitOrdinal_iff, Formula.satisfies_mem_iff,
     tt_constants0_sat_l hZF.1, tt_pool_sat_l I (ZF.modelsKP hZF), ts_subtype_sat_l (ZF.modelsKP hZF),

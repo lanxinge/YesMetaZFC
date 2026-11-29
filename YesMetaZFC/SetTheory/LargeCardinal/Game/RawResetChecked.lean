@@ -143,7 +143,7 @@ theorem Tg_raw_request_d.reset_checked_l
   let base := Definitional.Env.substitute queryEnv fields
   have baseTruth : Formula.satisfies base tg_reply_base0_m :=
     (Formula.satisfies_bind queryEnv fields tg_reply_base0_m).mp
-      ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp queries).1).2
+      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries).1).2
   have facts := language
   simp only [tg_reply_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at facts
   let wn : Pn.Domain := ⟨w₂,current.omega_mem⟩
@@ -246,7 +246,7 @@ theorem Tg_raw_request_d.reset_checked_l
       (fun i c hi => (next.diagram.model_domain i).mpr ⟨c,hi⟩) mid tree₂.move_function
       move₂ payload (extension₂.2.2.1 m d node) mn
       ((extension₂.2.2.2.1 o m q₁ succ.predecessor_mem).mpr root₁) sourceSlice below
-  have body := ((Formula.satisfies_conj_iff ..).mp round).2
+  have body := ((tg_round0_sat_l _).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff] at body
   have language := body.2.2.2.2.2.2.1
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language
@@ -269,9 +269,9 @@ theorem Tg_raw_request_d.reset_checked_l
   have state₂ := (tg_issued_sat_l (rt_pair_l fp.transitive nd hP.1 fp.pair)
     (rt_model_ext_l hP.1 fp.transitive nd) ι₂).mp issued₂
   have rules := state₂.control
-  simp only [tg_control0_m,Formula.satisfies_conj_iff] at rules
+  simp only [tg_control0_m, tg_control_fields_m,Formula.satisfies_conj_iff] at rules
   have rules := rules.2.2.1
-  simp only [tg_rules_m,Formula.satisfies_conj_iff,Formula.satisfies_isEmpty_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have shortPlay : Tg_play_d I P R₂ C₂ (ι₂.bound 4).val.val (ι₂.bound 3).val.val
       (ι₂.bound 20).val.val (ι₂.bound 1).val.val :=
     (tg_play_native_l I mp.2.1 hP.1 Cp fp.transitive nd (rt_pair_l fp.transitive nd hP.1 fp.pair)

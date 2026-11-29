@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Collapse.RelationSyntax
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部良基布尔递归
 
@@ -11,51 +12,15 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Br_step_d (T R L N U V a : M.Domain) : Prop := M.mem a L ∨
-  (M.mem a N ∧ ∀ b, M.mem b T → Rd_entry_d b a R → ¬ M.mem b V) ∨
-  (M.mem a U ∧ ∃ b, M.mem b T ∧ Rd_entry_d b a R ∧ M.mem b V)
-def br_step_m {d} (T R L N U V a : Term d) : Formula 1 d := .disj (.mem a L) (.disj
-  (.conj (.mem a N) (Formula.forallMem T (.imp (rd_entry_m .newest a.weaken R.weaken)
-    (.neg (.mem .newest V.weaken)))))
-  (.conj (.mem a U) (Formula.existsMem T (.conj (rd_entry_m .newest a.weaken R.weaken)
-    (.mem .newest V.weaken)))))
-derive_free_closed br_step_m
-theorem br_step_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T R L N U V a : Term d) :
-    Formula.satisfies ρ (br_step_m T R L N U V a) ↔
-      Br_step_d (T.eval ρ) (R.eval ρ) (L.eval ρ) (N.eval ρ) (U.eval ρ) (V.eval ρ) (a.eval ρ) := by
-  simp only [br_step_m, Br_step_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_neg_iff, rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Br_step_d / br_step_m (T R L N U V a) in M :=
+  ⟪a ∈ L ∨ a ∈ N ∧ (∀ b ∈ T, Rd_entry_d(b, a, R) → b ∉ V) ∨ a ∈ U ∧ (∃ b ∈ T, Rd_entry_d(b, a, R) ∧ b ∈ V)⟫
 
-def Br_part_d (T R L N U A V : M.Domain) : Prop := M.MemberSubset A T ∧ M.MemberSubset V A ∧
-  (∀ a, M.mem a A → ∀ b, M.mem b T → Rd_entry_d b a R → M.mem b A) ∧
-  ∀ a, M.mem a A → (M.mem a V ↔ Br_step_d T R L N U V a)
-def br_part_m {d} (T R L N U A V : Term d) : Formula 1 d := .conj (Formula.subset A T)
-  (.conj (Formula.subset V A) (.conj
-    (Formula.forallMem A (Formula.forallMem T.weaken (.imp (rd_entry_m .newest (.bound 1) R.weaken.weaken)
-      (.mem .newest A.weaken.weaken))))
-    (Formula.forallMem A (.iff (.mem .newest V.weaken)
-      (br_step_m T.weaken R.weaken L.weaken N.weaken U.weaken V.weaken .newest)))))
-derive_free_closed br_part_m
-theorem br_part_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T R L N U A V : Term d) :
-    Formula.satisfies ρ (br_part_m T R L N U A V) ↔
-      Br_part_d (T.eval ρ) (R.eval ρ) (L.eval ρ) (N.eval ρ) (U.eval ρ) (A.eval ρ) (V.eval ρ) := by
-  simp only [br_part_m, Br_part_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rd_entry_sat_l hE,
-    Formula.satisfies_mem_iff, Formula.satisfies_iff_iff, br_step_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Br_part_d / br_part_m (T R L N U A V) in M :=
+  ⟪A ⊆ T ∧ V ⊆ A ∧ (∀ a ∈ A, ∀ b ∈ T, Rd_entry_d(b, a, R) → b ∈ A) ∧ (∀ a ∈ A, a ∈ V ↔ Br_step_d(T, R, L,
+    N, U, V, a))⟫
 
-def Br_eval_d (T R L N U V : M.Domain) : Prop := M.MemberSubset V T ∧
-  ∀ a, M.mem a T → (M.mem a V ↔ Br_step_d T R L N U V a)
-def br_eval_m {d} (T R L N U V : Term d) : Formula 1 d := .conj (Formula.subset V T)
-  (Formula.forallMem T (.iff (.mem .newest V.weaken)
-    (br_step_m T.weaken R.weaken L.weaken N.weaken U.weaken V.weaken .newest)))
-derive_free_closed br_eval_m
-theorem br_eval_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T R L N U V : Term d) :
-    Formula.satisfies ρ (br_eval_m T R L N U V) ↔
-      Br_eval_d (T.eval ρ) (R.eval ρ) (L.eval ρ) (N.eval ρ) (U.eval ρ) (V.eval ρ) := by
-  simp only [br_eval_m, Br_eval_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    br_step_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Br_eval_d / br_eval_m (T R L N U V) in M :=
+  ⟪V ⊆ T ∧ (∀ a ∈ T, a ∈ V ↔ Br_step_d(T, R, L, N, U, V, a))⟫
 
 theorem br_step_congr_l {T R L N U V W a : M.Domain}
     (h : ∀ b, M.mem b T → Rd_entry_d b a R → (M.mem b V ↔ M.mem b W)) :

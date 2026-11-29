@@ -16,44 +16,23 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_query_packet_d (hZF : M.Models ZF) (ω e κ k s A c : M.Domain) : Prop :=
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  ∃ d q n m B U Du Dw pn pm pp pb ph t u,
-    Td_arity_d I k d q n m ∧
-    Rd_quad_d c B U Du t ∧ Rd_quad_d t Dw pn pm u ∧ Rd_triple_d u pp pb ph ∧
-    V_d I κ B ∧ (∀ x, M.mem x U ↔ M.mem x B ∨ x = κ) ∧
-    Tt_pool_d I ω n U Du ∧ Tt_pool_d I ω m U Dw ∧
-    Td_node_query_d I ω e n q U Du s k pn ∧ Tg_max_query_d I ω q n U Du pm ∧
-    Td_pending_query_d I ω A e m q U Dw k pp ∧ Tg_bound_query_d I ω e n m U Dw pb ∧
-    Tg_height_query_d I ω n m U Dw ph ∧ Td_reply_base_d I ω A e k q n m pp pb ph
+section
+variable (hZF : M.Models ZF)
 
-def td_query_packet_m {l} (ω e κ k s A c : Term l) : Formula 1 l := set[l] ⟪
-  ∃ d q n m B U Du Dw pn pm pp pb ph t u,
-    ⌜td_arity_m⌝ₚ(⌜k⌝ₛ,d,q,n,m) ∧
-    ⌜rd_quad_m⌝ₚ(⌜c⌝ₛ,B,U,Du,t) ∧ ⌜rd_quad_m⌝ₚ(t,Dw,pn,pm,u) ∧ ⌜rd_triple0_m⌝ₚ(u,pp,pb,ph) ∧
-    ⌜v_sigma_m⌝ₚ(⌜κ⌝ₛ,B) ∧ ⌜tt_constants0_m⌝ₚ(⌜κ⌝ₛ,B,U) ∧
-    ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ,n,U,Du) ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ,m,U,Dw) ∧
-    ⌜td_node_query_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,n,q,U,Du,⌜s⌝ₛ,⌜k⌝ₛ,pn) ∧
-    ⌜tg_max_query_m⌝ₚ(⌜ω⌝ₛ,q,n,U,Du,pm) ∧
-    ⌜td_pending_query_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜e⌝ₛ,m,q,U,Dw,⌜k⌝ₛ,pp) ∧
-    ⌜tg_bound_query_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,n,m,U,Dw,pb) ∧
-    ⌜tg_height_query_m⌝ₚ(⌜ω⌝ₛ,n,m,U,Dw,ph) ∧
-    ⌜td_reply_base_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜e⌝ₛ,⌜k⌝ₛ,q,n,m,pp,pb,ph)⟫
-derive_free_closed td_query_packet_m
+set_predicate Td_query_packet_d / td_query_packet_m (ω e κ k s A c) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪∃ d q n m B U Du Dw pn pm pp pb ph t u,
+    td_arity_sat_l(k, d, q, n, m) ∧
+    Rd_quad_d(c, B, U, Du, t) ∧ Rd_quad_d(t, Dw, pn, pm, u) ∧ sb_triple(u, pp, pb, ph) ∧
+    v_sigma_sat_l(κ, B) ∧ tt_constants0_sat_l(κ, B, U) ∧
+    tt_pool_sat_l(ω, n, U, Du) ∧ tt_pool_sat_l(ω, m, U, Dw) ∧
+    td_node_query_sat_l(ω, e, n, q, U, Du, s, k, pn) ∧
+    tg_max_query_sat_l(ω, q, n, U, Du, pm) ∧
+    td_pending_query_sat_l(ω, A, e, m, q, U, Dw, k, pp) ∧
+    tg_bound_query_sat_l(ω, e, n, m, U, Dw, pb) ∧
+    tg_height_query_sat_l(ω, n, m, U, Dw, ph) ∧
+    Td_reply_base_d(ω, A, e, k, q, n, m, pp, pb, ph)⟫
 
-theorem td_query_packet_sat_l (hZF : M.Models ZF) {l} (ρ : Env M l) (ω e κ k s A c : Term l) :
-    Formula.satisfies ρ (td_query_packet_m ω e κ k s A c) ↔ Td_query_packet_d hZF
-      (ω.eval ρ) (e.eval ρ) (κ.eval ρ) (k.eval ρ) (s.eval ρ) (A.eval ρ) (c.eval ρ) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  simp only [td_query_packet_m,Td_query_packet_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    td_arity_sat_l I hZF.1,rd_quad_sat_l hZF.1,rd_triple0_sat_l hZF.1,
-    v_sigma_sat_l (ZF.modelsKP hZF),tt_constants0_sat_l hZF.1,
-    tt_pool_sat_l I (ZF.modelsKP hZF),td_node_query_sat_l I (ZF.modelsKP hZF),
-    tg_max_query_sat_l I (ZF.modelsKP hZF),td_pending_query_sat_l I (ZF.modelsKP hZF),
-    tg_bound_query_sat_l I (ZF.modelsKP hZF),tg_height_query_sat_l I (ZF.modelsKP hZF),
-    td_reply_base_sat_l I (ZF.modelsKP hZF),
-    Definitional.Term.eval_weaken]
-  rfl
+end
 
 /-- 请求实际生产全部五个查询，包码属于给定 Vδ；封装不使用选择公理。 -/
 theorem td_query_packet_exists_l (hZF : M.Models ZF) {ω e δ X κ k s A : M.Domain}
@@ -113,18 +92,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_query_key_d (hZF : M.Models ZF) (ω δ x : M.Domain) : Prop :=
-  ∃ κ k s A, Rd_quad_d x κ k s A ∧ M.mem κ δ ∧ Tg_query_request_d hZF ω κ k s A
+section
+variable (hZF : M.Models ZF)
 
-def td_query_key_m {d} (ω δ x : Term d) : Formula 1 d := set[d] ⟪∃ κ k s A,
-  ⌜rd_quad_m⌝ₚ(⌜x⌝ₛ, κ, k, s, A) ∧ κ ∈ ⌜δ⌝ₛ ∧ ⌜tg_query_request_m⌝ₚ(⌜ω⌝ₛ, κ, k, s, A)⟫
-derive_free_closed td_query_key_m
+set_predicate Td_query_key_d / td_query_key_m (ω δ x) in M using hZF, hZF.1 :=
+  ⟪∃ κ k s A,
+    Rd_quad_d(x, κ, k, s, A) ∧ κ ∈ δ ∧ tg_query_request_sat_l(ω, κ, k, s, A)⟫
 
-theorem td_query_key_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω δ x : Term d) :
-    Formula.satisfies ρ (td_query_key_m ω δ x) ↔ Td_query_key_d hZF (ω.eval ρ) (δ.eval ρ) (x.eval ρ) := by
-  simp only [td_query_key_m, Td_query_key_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, rd_quad_sat_l hZF.1, tg_query_request_sat_l hZF, Definitional.Term.eval_weaken]
-  rfl
+end
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -198,24 +173,10 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_query_data_d (Γ κ k s A B U Du Dw pn pm pp pb ph : M.Domain) : Prop :=
-  ∃ x c t v, Rd_quad_d x κ k s A ∧ Rd_entry_d x c Γ ∧
-    Rd_quad_d c B U Du t ∧ Rd_quad_d t Dw pn pm v ∧ Rd_triple_d v pp pb ph
-
-def td_query_data_m {d} (Γ κ k s A B U Du Dw pn pm pp pb ph : Term d) : Formula 1 d := set[d] ⟪
-  ∃ x c t v, ⌜rd_quad_m⌝ₚ(x,⌜κ⌝ₛ,⌜k⌝ₛ,⌜s⌝ₛ,⌜A⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(x,c,⌜Γ⌝ₛ) ∧ ⌜rd_quad_m⌝ₚ(c,⌜B⌝ₛ,⌜U⌝ₛ,⌜Du⌝ₛ,t) ∧
-    ⌜rd_quad_m⌝ₚ(t,⌜Dw⌝ₛ,⌜pn⌝ₛ,⌜pm⌝ₛ,v) ∧ ⌜rd_triple0_m⌝ₚ(v,⌜pp⌝ₛ,⌜pb⌝ₛ,⌜ph⌝ₛ)⟫
-derive_free_closed td_query_data_m
-
-theorem td_query_data_sat_l (hE : Extensional M) {d} (ρ : Env M d)
-    (Γ κ k s A B U Du Dw pn pm pp pb ph : Term d) :
-    Formula.satisfies ρ (td_query_data_m Γ κ k s A B U Du Dw pn pm pp pb ph) ↔
-      Td_query_data_d (Γ.eval ρ) (κ.eval ρ) (k.eval ρ) (s.eval ρ) (A.eval ρ) (B.eval ρ)
-        (U.eval ρ) (Du.eval ρ) (Dw.eval ρ) (pn.eval ρ) (pm.eval ρ) (pp.eval ρ) (pb.eval ρ) (ph.eval ρ) := by
-  simp only [td_query_data_m,Td_query_data_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rd_quad_sat_l hE,rd_entry0_sat_l hE,rd_triple0_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Td_query_data_d / td_query_data_m (Γ κ k s A B U Du Dw pn pm pp pb ph) in M :=
+  ⟪∃ x c t v, Rd_quad_d(x, κ, k, s, A) ∧
+    esp_entry(x, c, Γ) ∧ Rd_quad_d(c, B, U, Du, t) ∧
+    Rd_quad_d(t, Dw, pn, pm, v) ∧ sb_triple(v, pp, pb, ph)⟫
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC

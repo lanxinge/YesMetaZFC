@@ -47,9 +47,9 @@ theorem tg_issued_control_l (hKP : M.Models KP) {w η C : M.Domain}
   have state := (tg_issued_sat_l J (rt_model_ext_l hKP.1 fs.transitive nc) ρ).mp valid
   let θ : Env (rt_model_l C nc) 19 := ⟨fun i => ρ.bound (i.castAdd 27), fun _ => ρ.bound 0⟩
   have control : Formula.satisfies θ tg_control0_m := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have rules := control.2.2.1
-  simp only [tg_rules_m, Formula.satisfies_conj_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   exact ⟨state.bound, ti_woodin_regular_l hKP rank limit fs nc θ (.bound 5) rules.2.2.2.2.2.1⟩
 
 /-- 实际完整回答给出新域的严格界与 δ 的原生正则性。 -/
@@ -58,8 +58,7 @@ theorem tg_round_control_l (hKP : M.Models KP) {w η C : M.Domain}
     (fs : Fs_read_d w C) (nc : Nonempty {x // M.mem x C})
     (ρ : Env (rt_model_l C nc) 54) (valid : Formula.satisfies ρ tg_round0_m) :
     M.mem (ρ.bound 15).val (ρ.bound 18).val ∧ M.IsRegularCardinal (kp_pair_l hKP) (ρ.bound 18).val := by
-  obtain ⟨seed, data⟩ := (Formula.satisfies_conj_iff ..).mp valid
-  have seed := (Formula.satisfies_rename ..).mp seed
+  obtain ⟨seed, data⟩ := (tg_round0_sat_l ρ).mp valid
   simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at data
   exact ⟨data.2.2.1, ti_woodin_regular_l hKP rank limit fs nc _ (.bound 2) seed.2.2.2.1⟩

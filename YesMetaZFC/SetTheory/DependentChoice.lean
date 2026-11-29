@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Choice
 import YesMetaZFC.SetTheory.Ord.Natural
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 集合关系的内部选择与依赖递归
 
@@ -72,13 +73,9 @@ theorem uniformize_formula_l (hZFC : M.Models ZFC) {n} (φ : BinarySchema n) (ρ
     exact ⟨y, hyY, (hr x y).mpr ⟨hx x hxX, hy y hyY, hφ⟩⟩)
   exact ⟨F, hF, fun x y hxy => ((hr x y).mp (hf x y hxy)).2.2⟩
 
-def Next_d (F a x y : M.Domain) : Prop := M.PairMember I x y F ∨
-  ((¬ ∃ z, M.PairMember I x z F) ∧ y = a)
-
-def next_m (𝒞 : OrderedPairConvention) {n} (F a x y : Term n) : Formula 1 n :=
-  .disj (Formula.orderedPairMem 𝒞 x y F) (.conj
-    (.neg (.existsE (Formula.orderedPairMem 𝒞 x.weaken .newest F.weaken))) (Formula.extensionalEq y a))
-derive_free_closed next_m
+set_predicate Next_d / next_m[𝒞] (F a x y) in M using I :=
+  ⟪Formula.satisfies_orderedPairMem_iff(x, y, F) ∨
+    ((¬ ∃ z, Formula.satisfies_orderedPairMem_iff(x, z, F)) ∧ Formula.satisfies_extensionalEq_iff_eq(y, a))⟫
 
 def iter_m (𝒞 : OrderedPairConvention) : BinarySchema 2 where
   body := .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1))

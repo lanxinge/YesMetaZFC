@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.ReducedPower.SourceComposition
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Relations.SeparationSource
 import YesMetaZFC.Model.SetTheory.Embedding.Range
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原关系模型内部的函数复合
 
@@ -68,25 +69,10 @@ theorem sc_compose_raw_l {ω c' Y S : M.Domain}
     have eq := ft.2.2 x hx u hu v hv hxu hxv
     exact ff.2.2 u hu y hy z hz huy (eq.symm ▸ hvz)
 
-def Rf_pull_d (Y S d t f g : M.Domain) : Prop := Rf_fun_d I Y S d g ∧
-  ∀ x y z, M.mem z Y → Rf_val_d I Y S x y t → (Rf_val_d I Y S x z g ↔ Rf_val_d I Y S y z f)
+set_predicate Rf_pull_d / rf_pull_m (Y S d t f g) in M using I :=
+  ⟪rf_fun_sat_l(Y, S, d, g) ∧ (∀ x y, ∀ z ∈ Y, rf_val_sat_l(Y, S, x, y, t) → (rf_val_sat_l(Y, S, x, z, g) ↔
+    rf_val_sat_l(Y, S, y, z, f)))⟫
 
-def rf_pull_m {n} (Y S d t f g : Term n) : Formula 1 n :=
-  .conj (rf_fun_m (𝒞 := kpair_convention_l) Y S d g) (.forallE (.forallE (Formula.forallMem Y.weaken.weaken
-    (.imp (rf_val_m (𝒞 := kpair_convention_l) Y.weaken.weaken.weaken S.weaken.weaken.weaken
-      (.bound 2) (.bound 1) t.weaken.weaken.weaken)
-      (.iff (rf_val_m (𝒞 := kpair_convention_l) Y.weaken.weaken.weaken S.weaken.weaken.weaken
-        (.bound 2) .newest g.weaken.weaken.weaken)
-        (rf_val_m (𝒞 := kpair_convention_l) Y.weaken.weaken.weaken S.weaken.weaken.weaken
-          (.bound 1) .newest f.weaken.weaken.weaken))))))
-derive_free_closed rf_pull_m
-
-theorem rf_pull_sat_l {n} (ρ : Env M n) (Y S d t f g : Term n) :
-    Formula.satisfies ρ (rf_pull_m Y S d t f g) ↔
-      Rf_pull_d hZF (Y.eval ρ) (S.eval ρ) (d.eval ρ) (t.eval ρ) (f.eval ρ) (g.eval ρ) := by
-  simp only [rf_pull_m, Rf_pull_d, Formula.satisfies_conj_iff, rf_fun_sat_l I,
-    Formula.satisfies_forall_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_iff_iff, rf_val_sat_l I, Definitional.Term.eval_weaken]; rfl
 
 theorem rf_pull_exists_l {ω c X R c' Y S q f : M.Domain}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Definability
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范码名合法性、解码及求值的 Σ₁ 接口 -/
 
@@ -44,12 +45,17 @@ theorem pn_decode_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v c : M.Domain) :
     exact ⟨T, a, (ht a (by simp)).2, h, (ht h (by simp)).2, n, (ht n (by simp)).2,
       C, (ht C (by simp)).2, W, (ht W (by simp)).2, V, (ht V (by simp)).2, hv, ha, hh, hn, hs, hC, hc⟩
 
-def pn_valid_m {n} (v : Term n) : Formula 1 n := .existsE (binary_pred_m pn_decode_s.schema Fin.elim0 v.weaken .newest)
-derive_free_closed pn_valid_m
+private theorem pn_decode_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (v c : Term n) :
+    Formula.satisfies ρ (binary_pred_m pn_decode_s.schema Fin.elim0 v c) ↔
+      ∃ a h, Pn_name_d (v.eval ρ) a h (c.eval ρ) := by
+  rw [binary_pred_sat_l, pn_decode_sat_l hKP]
+
+set_predicate Pn_valid_code_d / pn_valid_m (v) in M satisfies pn_valid_read_l :=
+  ⟪∃ c, pn_decode_formula_l(v, c)⟫
+
 theorem pn_valid_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (v : Term n) :
     Formula.satisfies ρ (pn_valid_m v) ↔ Pn_valid_d (v.eval ρ) := by
-  simp only [pn_valid_m, Formula.satisfies_exists_iff, binary_pred_sat_l, pn_decode_sat_l hKP,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken, Pn_valid_d]
+  rw [pn_valid_read_l hKP, Pn_valid_code_d, Pn_valid_d]
   exact ⟨fun ⟨c, a, h, hn⟩ => ⟨a, h, c, hn⟩, fun ⟨a, h, c, hn⟩ => ⟨c, a, h, hn⟩⟩
 
 def pn_eval_s : S1_binary 0 := pn_decode_s.comp pc_eval_s

@@ -26,68 +26,45 @@ variable {M : Structure.{u}}
 
 def ag_mem_body_m : Formula 1 2 := .neg (.mem .newest (.bound 1))
 
+derive_free_closed ag_mem_body_m
+
 def Ag_demand_d (Q T b q p d : M.Domain) : Prop := ∃ s, Check_d M b p s ∧
   ¬ Forces_d M Q T Q ag_mem_body_m ((⟨fun _ => d,fun _ => d⟩ : Env M 1).push s) q
 
-def ag_demand_m {n} (Q T b q p d : Term n) : Formula 1 n := .existsE
-  (.conj (check_m b.weaken p.weaken .newest)
-    (.neg (force_at_m ag_mem_body_m (Fin.cases .newest (fun _ => d.weaken))
-      Q.weaken T.weaken Q.weaken q.weaken)))
-derive_free_closed ag_mem_body_m
-@[simp] theorem ag_demand_m_freeClosed {n} (Q T b q p d : Term n)
-    (hQ : Q.freeSupport = []) (hT : T.freeSupport = []) (hb : b.freeSupport = [])
-    (hq : q.freeSupport = []) (hp : p.freeSupport = []) (hd : d.freeSupport = []) :
-    (ag_demand_m Q T b q p d).FreeClosed := by
-  simp only [ag_demand_m,Definitional.Formula.FreeClosed]
-  constructor
-  · exact check_m_freeClosed _ _ _ (by simpa using hb) (by simpa using hp) rfl
-  · exact force_at_closed_l _ _ _ _ _ _ ag_mem_body_m_freeClosed
-      (Fin.cases rfl (fun _ => by simpa using hd))
-      (by simpa using hQ) (by simpa using hT) (by simpa using hQ) (by simpa using hq)
+set_predicate Ag_demand_fields_d / ag_demand_m (Q T b q p d) in M
+    using (2 : Nat), ag_mem_body_m, ag_mem_body_m_freeClosed satisfies ag_demand_read_l :=
+  ⟪∃ s, check_sat_l(b, p, s) ∧ ¬ force_at_anchor_sat_l(rowₛ[s,d] , Q, T, Q, q, d)⟫
 
 theorem ag_demand_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q T b q p d : Term n) :
     Formula.satisfies ρ (ag_demand_m Q T b q p d) ↔
       Ag_demand_d (Q.eval ρ) (T.eval ρ) (b.eval ρ) (q.eval ρ) (p.eval ρ) (d.eval ρ) := by
-  simp only [ag_demand_m,Ag_demand_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    check_sat_l M hE,Formula.satisfies_neg_iff,force_at_sat_l,Definitional.Term.eval_weaken]
+  rw [ag_demand_read_l hE, Ag_demand_fields_d, Ag_demand_d]
   apply exists_congr
   intro s
   apply and_congr_right
   intro _
   apply not_congr
   exact forces_env_l hE ag_mem_body_m ag_mem_body_m_freeClosed _ _
-    (Fin.cases rfl (Fin.cases (Definitional.Term.eval_weaken ρ s d) (fun i => Fin.elim0 i))) _
+    (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))) _
 
 def ag_value_body_m : Formula 1 3 := .neg (entry_m (.bound 1) (.bound 2) .newest)
+
+derive_free_closed ag_value_body_m
 
 def Ag_value_d (C R c τ q p i x : M.Domain) : Prop := ∃ s t v,
   Check_d M c i s ∧ Check_d M c x t ∧ KPair_d M v q p ∧
     ¬ Forces_d M C R C ag_value_body_m
       (⟨fun k => [τ,s,t].get k,fun _ => τ⟩ : Env M 3) v
 
-def ag_value_m {n} (C R c τ q p i x : Term n) : Formula 1 n := set[n] ⟪∃ s t v,
-  ⌜check_m⌝ₚ(⌜c⌝ₛ,⌜i⌝ₛ,s) ∧ ⌜check_m⌝ₚ(⌜c⌝ₛ,⌜x⌝ₛ,t) ∧ ⌜kpair_m⌝ₚ(v,⌜q⌝ₛ,⌜p⌝ₛ) ∧
-  ¬ ⌜(fun C R τ s t v => force_at_m ag_value_body_m (Fin.cases τ (Fin.cases s (fun _ => t))) C R C v)⌝ₚ
-    (⌜C⌝ₛ,⌜R⌝ₛ,⌜τ⌝ₛ,s,t,v)⟫
-derive_free_closed ag_value_body_m
-@[simp] theorem ag_value_m_freeClosed {n} (C R c τ q p i x : Term n)
-    (hC : C.freeSupport = []) (hR : R.freeSupport = []) (hc : c.freeSupport = [])
-    (hτ : τ.freeSupport = []) (hq : q.freeSupport = []) (hp : p.freeSupport = [])
-    (hi : i.freeSupport = []) (hx : x.freeSupport = []) :
-    (ag_value_m C R c τ q p i x).FreeClosed := by
-  simp only [ag_value_m,Definitional.Formula.FreeClosed]
-  refine ⟨check_m_freeClosed _ _ _ (by simpa using hc) (by simpa using hi) rfl,
-    check_m_freeClosed _ _ _ (by simpa using hc) (by simpa using hx) rfl,
-    kpair_m_freeClosed _ _ _ rfl (by simpa using hq) (by simpa using hp),?_⟩
-  exact force_at_closed_l _ _ _ _ _ _ ag_value_body_m_freeClosed
-    (Fin.cases (by simpa using hτ) (Fin.cases rfl (fun _ => rfl)))
-    (by simpa using hC) (by simpa using hR) (by simpa using hC) rfl
+set_predicate Ag_value_fields_d / ag_value_m (C R c τ q p i x) in M
+    using (3 : Nat), ag_value_body_m, ag_value_body_m_freeClosed satisfies ag_value_read_l :=
+  ⟪∃ s t v, check_sat_l(c, i, s) ∧ check_sat_l(c, x, t) ∧ kpair_sat_l(v, q, p) ∧
+    ¬ force_at_anchor_sat_l(rowₛ[τ,s,t] , C, R, C, v, τ)⟫
 
 theorem ag_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (C R c τ q p i x : Term n) :
     Formula.satisfies ρ (ag_value_m C R c τ q p i x) ↔
       Ag_value_d (C.eval ρ) (R.eval ρ) (c.eval ρ) (τ.eval ρ) (q.eval ρ) (p.eval ρ) (i.eval ρ) (x.eval ρ) := by
-  simp only [ag_value_m,Ag_value_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    check_sat_l M hE,kpair_sat_l M hE,Formula.satisfies_neg_iff,force_at_sat_l,Definitional.Term.eval_weaken]
+  rw [ag_value_read_l hE, Ag_value_fields_d, Ag_value_d]
   apply exists_congr; intro s
   apply exists_congr; intro t
   apply exists_congr; intro v
@@ -96,10 +73,7 @@ theorem ag_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (C R c τ q p i x
   apply and_congr_right; intro _
   apply not_congr
   exact forces_env_l hE ag_value_body_m ag_value_body_m_freeClosed _ _
-    (Fin.cases (by
-      change τ.weaken.weaken.weaken.eval (((ρ.push s).push t).push v) = τ.eval ρ
-      simp only [Definitional.Term.eval_weaken])
-      (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))) _
 
 structure Ag_aux_d (I : kpair_convention_l.Interpretation M)
     (ω Q T P U C R b c A h a v : M.Domain) : Prop where
@@ -112,31 +86,31 @@ structure Ag_aux_d (I : kpair_convention_l.Interpretation M)
     Entry_d M n p v → Entry_d M b τ v → Entry_d M i z h → KPair_d M z w r →
     M.mem k ω → M.IsOrdinalAddition I i k k → (M.mem i n ∨ i = n) → Ag_value_d C R c τ q p k w
 
-def ag_aux_m {d} (ω Q T P U C R b c A h a v : Term d) : Formula 1 d := set[d] ⟪
-  (∀ i p, ⌜entry_m⌝ₚ(i,p,⌜v⌝ₛ) → (i = ⌜b⌝ₛ → p ∈ ⌜A⌝ₛ) ∧ (i ≠ ⌜b⌝ₛ → p ∈ ⌜P⌝ₛ)) ∧
-  (∀ i j p r, ⌜entry_m⌝ₚ(i,p,⌜v⌝ₛ) → ⌜entry_m⌝ₚ(j,r,⌜v⌝ₛ) →
-    ⌜Formula.isSuccessor⌝ₚ(i,j) → j ≠ ⌜b⌝ₛ → ⌜entry_m⌝ₚ(p,r,⌜U⌝ₛ)) ∧
-  (∀ i d l p n y x q, ⌜entry_m⌝ₚ(i,d,⌜a⌝ₛ) → ⌜entry_m⌝ₚ(l,p,⌜v⌝ₛ) →
-    ⌜Formula.isSuccessor⌝ₚ(l,i) → ⌜entry_m⌝ₚ(n,y,⌜h⌝ₛ) → ⌜kpair_m⌝ₚ(y,x,q) →
-    ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,n) → (l ∈ n ∨ l = n) →
-      ⌜ag_demand_m⌝ₚ(⌜Q⌝ₛ,⌜T⌝ₛ,⌜b⌝ₛ,q,p,d)) ∧
-  (∀ n y x q p τ i k z w r, ⌜entry_m⌝ₚ(n,y,⌜h⌝ₛ) → ⌜kpair_m⌝ₚ(y,x,q) →
-    ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,n) → n ≠ ⌜b⌝ₛ →
-    ⌜entry_m⌝ₚ(n,p,⌜v⌝ₛ) → ⌜entry_m⌝ₚ(⌜b⌝ₛ,τ,⌜v⌝ₛ) → ⌜entry_m⌝ₚ(i,z,⌜h⌝ₛ) →
-    ⌜kpair_m⌝ₚ(z,w,r) → k ∈ ⌜ω⌝ₛ → ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(i,k,k) →
-    (i ∈ n ∨ i = n) → ⌜ag_value_m⌝ₚ(⌜C⌝ₛ,⌜R⌝ₛ,⌜c⌝ₛ,τ,q,p,k,w))⟫
-derive_free_closed ag_aux_m
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+set_predicate Ag_aux_native_d / ag_aux_m (ω Q T P U C R b c A h a v) in M using I satisfies ag_aux_read_l :=
+  ⟪(∀ i p, entry_sat_l(i, p, v) → (esp_eq(i, b) → p ∈ A) ∧ (¬ esp_eq(i, b) → p ∈ P)) ∧
+    (∀ i j p r, entry_sat_l(i, p, v) → entry_sat_l(j, r, v) →
+    ee_test_succ(i, j) → ¬ esp_eq(j, b) → entry_sat_l(p, r, U)) ∧
+    (∀ i d l p n y x q, entry_sat_l(i, d, a) → entry_sat_l(l, p, v) →
+    ee_test_succ(l, i) → entry_sat_l(n, y, h) → er_pair(y, x, q) →
+    Gm_even_d(ω, n) → (l ∈ n ∨ esp_eq(l, n)) →
+    ag_demand_sat_l(Q, T, b, q, p, d)) ∧
+    (∀ n y x q p τ i k z w r, entry_sat_l(n, y, h) → er_pair(y, x, q) →
+    Gm_even_d(ω, n) → ¬ esp_eq(n, b) →
+    entry_sat_l(n, p, v) → entry_sat_l(b, τ, v) → entry_sat_l(i, z, h) →
+    er_pair(z, w, r) → k ∈ ω → Formula.satisfies_isOrdinalAddition_iff(i, k, k) →
+    (i ∈ n ∨ esp_eq(i, n)) → ag_value_sat_l(C, R, c, τ, q, p, k, w))⟫
+
+end
 
 theorem ag_aux_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (ω Q T P U C R b c A h a v : Term d) :
     Formula.satisfies ρ (ag_aux_m ω Q T P U C R b c A h a v) ↔
       Ag_aux_d I (ω.eval ρ) (Q.eval ρ) (T.eval ρ) (P.eval ρ) (U.eval ρ) (C.eval ρ) (R.eval ρ)
         (b.eval ρ) (c.eval ρ) (A.eval ρ) (h.eval ρ) (a.eval ρ) (v.eval ρ) := by
-  simp only [ag_aux_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    entry_sat_l M hE,Formula.satisfies_extensionalEq_iff_eq hE,Formula.extensionalNe,
-    Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,Formula.satisfies_isSuccessor_iff,
-    kpair_sat_l M hE,gm_even_sat_l I hE,Formula.satisfies_disj_iff,ag_demand_sat_l hE,
-    Formula.satisfies_isOrdinalAddition_iff I hE,ag_value_sat_l hE,Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [ag_aux_read_l (I := I), Ag_aux_native_d]
   exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨h.names,h.decreasing,h.dense,h.values⟩⟩
 
 theorem Ag_aux_d.restrict_l {I : kpair_convention_l.Interpretation M}
@@ -260,25 +234,16 @@ open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ag_node_d (I : kpair_convention_l.Interpretation M)
-    (ω Q T P U C R b c N A R₀ D V q : M.Domain) : Prop :=
-  ∃ n h a v, M.mem n ω ∧ Fn0_d n A h ∧ M.mem h R₀ ∧ Fn0_d n D a ∧ Fn0_d n V v ∧
-    Tg_join_d I n h a v q ∧ Ag_aux_d I ω Q T P U C R b c N h a v
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-def ag_node_m {d} (ω Q T P U C R b c N A R₀ D V q : Term d) : Formula 1 d := set[d] ⟪∃ n h a v,
-  n ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(n,⌜A⌝ₛ,h) ∧ h ∈ ⌜R₀⌝ₛ ∧ ⌜fn0_m⌝ₚ(n,⌜D⌝ₛ,a) ∧
-  ⌜fn0_m⌝ₚ(n,⌜V⌝ₛ,v) ∧ ⌜tg_join_m⌝ₚ(n,h,a,v,⌜q⌝ₛ) ∧
-  ⌜ag_aux_m⌝ₚ(⌜ω⌝ₛ,⌜Q⌝ₛ,⌜T⌝ₛ,⌜P⌝ₛ,⌜U⌝ₛ,⌜C⌝ₛ,⌜R⌝ₛ,⌜b⌝ₛ,⌜c⌝ₛ,⌜N⌝ₛ,h,a,v)⟫
-derive_free_closed ag_node_m
+set_predicate Ag_node_d / ag_node_m (ω Q T P U C R b c N A R₀ D V q) in M using I :=
+  ⟪∃ n h a v,
+    n ∈ ω ∧ Fn0_d(n, A, h) ∧ h ∈ R₀ ∧ Fn0_d(n, D, a) ∧
+    Fn0_d(n, V, v) ∧ tg_join_sat_l(n, h, a, v, q) ∧
+    ag_aux_sat_l(ω, Q, T, P, U, C, R, b, c, N, h, a, v)⟫
 
-theorem ag_node_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω Q T P U C R b c N A R₀ D V q : Term d) :
-    Formula.satisfies ρ (ag_node_m ω Q T P U C R b c N A R₀ D V q) ↔
-      Ag_node_d I (ω.eval ρ) (Q.eval ρ) (T.eval ρ) (P.eval ρ) (U.eval ρ) (C.eval ρ) (R.eval ρ)
-        (b.eval ρ) (c.eval ρ) (N.eval ρ) (A.eval ρ) (R₀.eval ρ) (D.eval ρ) (V.eval ρ) (q.eval ρ) := by
-  simp only [ag_node_m,Ag_node_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,fn0_sat_l hE,tg_join_sat_l I hE,ag_aux_sat_l I hE,Definitional.Term.eval_weaken]
-  rfl
+end
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -610,14 +575,14 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def ag_tree_m {d} (v : Fin 18 → Term d) : Formula 1 d := set[d] ⟪
-  (∀ x, x ∈ ⌜v 13⌝ₛ ↔ x ∈ ⌜v 9⌝ₛ ∨ x ∈ ⌜v 3⌝ₛ) ∧
-  ⌜(Formula.isCartesianProduct kpair_convention_l)⌝ₚ(⌜v 14⌝ₛ,⌜v 12⌝ₛ,⌜v 13⌝ₛ) ∧
-  ⌜(Formula.isCartesianProduct kpair_convention_l)⌝ₚ(⌜v 15⌝ₛ,⌜v 10⌝ₛ,⌜v 14⌝ₛ) ∧
-  ⌜(fseq_space_m (𝒞 := kpair_convention_l))⌝ₚ(⌜v 0⌝ₛ,⌜v 15⌝ₛ,⌜v 16⌝ₛ) ∧
-  (∀ q, q ∈ ⌜v 17⌝ₛ ↔ q ∈ ⌜v 16⌝ₛ ∧
-    ⌜ag_node_m⌝ₚ(⌜v 0⌝ₛ,⌜v 1⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 4⌝ₛ,⌜v 5⌝ₛ,⌜v 6⌝ₛ,
-      ⌜v 7⌝ₛ,⌜v 8⌝ₛ,⌜v 9⌝ₛ,⌜v 10⌝ₛ,⌜v 11⌝ₛ,⌜v 12⌝ₛ,⌜v 13⌝ₛ,q))⟫
+set_predicate Ag_tree_native_d / ag_tree_m (v:18) in M using I, hZF, hZF.1 satisfies ag_tree_read_l :=
+  ⟪(∀ x, x ∈ v[13] ↔ x ∈ v[9] ∨ x ∈ v[3]) ∧
+    Formula.satisfies_isCartesianProduct_iff(v[14] , v[12] , v[13]) ∧
+    Formula.satisfies_isCartesianProduct_iff(v[15] , v[10] , v[14]) ∧
+    fseq_space_sat_l(v[0] , v[15] , v[16]) ∧
+    (∀ q, q ∈ v[17] ↔ q ∈ v[16] ∧
+    Ag_node_d(v[0] , v[1] , v[2] , v[3] , v[4] , v[5] , v[6] ,
+    v[7] , v[8] , v[9] , v[10] , v[11] , v[12] , v[13] , q))⟫
 
 @[simp] theorem ag_tree_closed_l {d} (v : Fin 18 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (ag_tree_m v).FreeClosed := by
@@ -629,10 +594,7 @@ theorem ag_tree_sat_l {d} (ρ : Env M d) (v : Fin 18 → Term d) :
         ((v 5).eval ρ) ((v 6).eval ρ) ((v 7).eval ρ) ((v 8).eval ρ) ((v 9).eval ρ)
         ((v 10).eval ρ) ((v 11).eval ρ) ((v 12).eval ρ) ((v 13).eval ρ) ((v 14).eval ρ)
         ((v 15).eval ρ) ((v 16).eval ρ) ((v 17).eval ρ) := by
-  simp only [ag_tree_m,Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_isCartesianProduct_iff I,fseq_space_sat_l I hZF.1,
-    ag_node_sat_l I hZF.1,Definitional.Term.eval_weaken]
+  simp only [ag_tree_read_l hZF, Ag_tree_native_d]
   exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.second,h.pair,h.triple,h.space,h.nodes⟩⟩
 
 /-- 第十九项是第二最小字母域；第一最小字母域就是第十二项稠密名字族。 -/
@@ -644,10 +606,9 @@ structure Ag_frame_d (v : Fin 19 → M.Domain) : Prop where
   tree : Tree_d (v 16) (v 17)
   alphabet : Td_alphabet_d (v 17) (v 12) (v 18)
 
-def ag_frame_m {d} (v : Fin 19 → Term d) : Formula 1 d :=
-  .conj (Formula.isOmega (v 0)) (.conj (Formula.isEmpty (v 7))
-    (.conj (ag_tree_m (fun i => v i.castSucc))
-      (.conj (tree_m (v 16) (v 17)) (td_alphabet_m (v 17) (v 12) (v 18)))))
+set_predicate Ag_frame_native_d / ag_frame_m (v:19) in M using hZF, hZF.1 satisfies ag_frame_read_l :=
+  ⟪esp_omega(v[0]) ∧ Formula.satisfies_isEmpty_iff(v[7]) ∧ ag_tree_sat_l(selectₛ(v, fun (i : Fin 18) => i.castAdd 1)) ∧ Tree_d(v[16] , v[17]) ∧
+    Td_alphabet_d(v[17] , v[12] , v[18])⟫
 
 @[simp] theorem ag_frame_closed_l {d} (v : Fin 19 → Term d) (hv : ∀ i, (v i).freeSupport = []) :
     (ag_frame_m v).FreeClosed := by
@@ -655,8 +616,7 @@ def ag_frame_m {d} (v : Fin 19 → Term d) : Formula 1 d :=
 
 theorem ag_frame_sat_l {d} (ρ : Env M d) (v : Fin 19 → Term d) :
     Formula.satisfies ρ (ag_frame_m v) ↔ Ag_frame_d hZF (fun i => (v i).eval ρ) := by
-  simp only [ag_frame_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isEmpty_iff,ag_tree_sat_l hZF,tree_sat_l,td_alphabet_sat_l hZF.1]
+  simp only [ag_frame_read_l hZF, Ag_frame_native_d]
   exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,e⟩,fun h => ⟨h.omega,h.empty,h.auxiliary,h.tree,h.alphabet⟩⟩
 
 theorem Ag_frame_d.native_map_l {Ω c d X R Y S j : M.Domain}
@@ -1015,22 +975,23 @@ structure Ag_branch_d (Ω z c X Q G b : M.Domain) (v : Fin 19 → M.Domain) (f :
   join : Tg_join_d I Ω f a u q
   read : Ag_read_d native (w 0) (w 1) (w 2) (w 3) (w 4) (w 5) (w 6) (w 7) (w 8) (w 9) Subtype.val f a u
 
-def Ag_gp_d (Ω z c X : M.Domain) (v : Fin 19 → M.Domain) (f : M.Domain) : Prop :=
+def Ag_gp_d (Ω z c X : M.Domain) (v : Fin 19 → M.Domain) (f C : M.Domain) (μ : Td_mark_context_m M) : Prop :=
   ∃ ρ γ, Rk_d I (v 10) ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧ ∃ T Q G E,
     It_tree_d hZF Ω c Ω T Q G E ∧ It_owned_d I Ω Q E ∧
       It_copyable_d hZF Ω c T Q G E ∧ It_critical_bound_d I γ Q E ∧
+      Td_mark_history_d hZF Ω C T Q G E μ ∧
       ∀ b, It_wf_branch_d hZF Ω Ω T Q G b → Nonempty (Ag_branch_d hZF Ω z c X Q G b v f)
 
-theorem Ag_frame_d.read_gp_l {Ω c X R z f : M.Domain} (hw : M.IsOmega Ω)
+theorem Ag_frame_d.read_gp_l {Ω c X R z f C : M.Domain} {μ : Td_mark_context_m M} (hw : M.IsOmega Ω)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {v : Fin 19 → (smdl_structure_l I (R := R) source.1.2.1).Domain}
     (frame : Ag_frame_d native v) (eqω : (v 0).val = Ω)
     (ff : Fn0_d Ω (v 10).val f)
-    (good : Td_fixed_gp_d hZF Ω z c X (v 10).val (v 17).val f) :
-    Ag_gp_d hZF Ω z c X (fun i => (v i).val) f := by
-  obtain ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,branches⟩ := good
-  refine ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,?_⟩
+    (good : Td_fixed_gp_d hZF Ω z c X (v 10).val (v 17).val f C μ) :
+    Ag_gp_d hZF Ω z c X (fun i => (v i).val) f C μ := by
+  obtain ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,hist,branches⟩ := good
+  refine ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,hist,?_⟩
   intro b wf
   obtain ⟨d,N,W,P,j,S,Y,F,U,V,target,nt,cone,leg,image,space,closed,letters,projection,map,fixedA,pointA,low⟩ := branches b wf
   have native' := map.native_models_l hZF hw source.1 target.1 native

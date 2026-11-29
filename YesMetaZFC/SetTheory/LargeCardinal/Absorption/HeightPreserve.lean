@@ -69,7 +69,7 @@ theorem Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOme
   have background := bg_extension_l hZF r.target r.transitive r.native O coded
   dsimp only at background
   rw [predicate] at background
-  obtain ⟨Y,e,trans,range,inj,full,fixed⟩ := background
+  obtain ⟨Y,e,trans,range,inj,full,fixed,_⟩ := background
   obtain ⟨q,hq⟩ := generic.inhabited
   have base := generic.upward q (r.w 8) hq hbase (top q (generic.proper q hq).1)
   have ground a : Gval_d N (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K) a (j a) := by

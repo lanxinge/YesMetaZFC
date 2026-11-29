@@ -243,13 +243,6 @@ theorem tc_image_absolute_l {ω η C : M.Domain}
   simp only [ε, a, Definitional.Term.eval_weaken] at names seq product
   have subtype := ts_subtype_source_l (ZF.modelsKP hZF) fs.transitive nc _ _ _ _ _ _ _ _ _ _ _ _ subtype
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest, hw] at subtype
-  have eta (f : Fin 7 → Term (s + 14)) :
-      (Fin.cases (f 0) (Fin.cases (f 1) (Fin.cases (f 2) (Fin.cases (f 3)
-        (Fin.cases (f 4) (Fin.cases (f 5) (fun _ => f 6))))))) = f := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  simp only [eta (fun i => a (σ i)), a, Definitional.Term.eval_weaken] at subtype
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at high
   apply (tc_image_sat_l (ZF.modelsKP hZF) _ o κ δ n U D u τ m w b z χ σ).mpr
   simp only [@eval_image_env_l (rt_model_l C nc) M Subtype.val, hw]

@@ -141,25 +141,12 @@ open Definitional.Project Descriptive InnerModel Internal Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Ag_round_d (ω D V A b τ g U H Γ h : M.Domain) : Prop := ∃ k n a v,
-  M.mem k ω ∧ M.IsOrdinalAddition I n k k ∧ Fn0_d n A h ∧ Fn0_d k D a ∧ Fn0_d k V v ∧
-    Dg_weave_d I ω h a v ∧ Ag_guard_d b τ g U H Γ a v
-
-def ag_round_m {d} (ω D V A b τ g U H Γ h : Term d) : Formula 1 d := set[d] ⟪∃ k n a v,
-  k ∈ ⌜ω⌝ₛ ∧ ⌜(Formula.isOrdinalAddition kpair_convention_l)⌝ₚ(n,k,k) ∧
-    ⌜fn0_m⌝ₚ(n,⌜A⌝ₛ,⌜h⌝ₛ) ∧ ⌜fn0_m⌝ₚ(k,⌜D⌝ₛ,a) ∧ ⌜fn0_m⌝ₚ(k,⌜V⌝ₛ,v) ∧
-    ⌜dg_weave_m⌝ₚ(⌜ω⌝ₛ,⌜h⌝ₛ,a,v) ∧
-    ⌜ag_guard_m⌝ₚ(⌜b⌝ₛ,⌜τ⌝ₛ,⌜g⌝ₛ,⌜U⌝ₛ,⌜H⌝ₛ,⌜Γ⌝ₛ,a,v)⟫
-derive_free_closed ag_round_m
-
-theorem ag_round_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D V A b τ g U H Γ h : Term d) :
-    Formula.satisfies ρ (ag_round_m ω D V A b τ g U H Γ h) ↔
-      Ag_round_d I (ω.eval ρ) (D.eval ρ) (V.eval ρ) (A.eval ρ) (b.eval ρ) (τ.eval ρ)
-        (g.eval ρ) (U.eval ρ) (H.eval ρ) (Γ.eval ρ) (h.eval ρ) := by
-  simp only [ag_round_m,Ag_round_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_isOrdinalAddition_iff I hE,fn0_sat_l hE,
-    dg_weave_sat_l I hE,ag_guard_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ag_round_d / ag_round_m (ω D V A b τ g U H Γ h) in M using I :=
+  ⟪∃ k n a v,
+    k ∈ ω ∧ Formula.satisfies_isOrdinalAddition_iff(n, k, k) ∧
+    Fn0_d(n, A, h) ∧ Fn0_d(k, D, a) ∧ Fn0_d(k, V, v) ∧
+    dg_weave_sat_l(ω, h, a, v) ∧
+    ag_guard_sat_l(b, τ, g, U, H, Γ, a, v)⟫
 
 theorem ag_round_root_l (hZF : M.Models ZF) {ω D V A b τ g U H Γ : M.Domain}
     (hw : M.IsOmega ω) (empty : ∀ z, ¬ M.mem z b) :
@@ -302,25 +289,12 @@ open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Ag_tag_round_d (ω D V A e o b τ g U H Γ h : M.Domain) : Prop := ∃ k n a v c d,
-  M.mem k ω ∧ M.IsOrdinalAddition I n k k ∧ Fn0_d n A h ∧ Fn0_d k D a ∧ Fn0_d k V v ∧
-    Tag_graph_d e a c ∧ Tag_graph_d o v d ∧ Dg_weave_d I ω h c d ∧ Ag_guard_d b τ g U H Γ a v
-
-def ag_tag_round_m {d} (ω D V A e o b τ g U H Γ h : Term d) : Formula 1 d := set[d] ⟪∃ k n a v c d,
-  k ∈ ⌜ω⌝ₛ ∧ ⌜(Formula.isOrdinalAddition kpair_convention_l)⌝ₚ(n,k,k) ∧
-    ⌜fn0_m⌝ₚ(n,⌜A⌝ₛ,⌜h⌝ₛ) ∧ ⌜fn0_m⌝ₚ(k,⌜D⌝ₛ,a) ∧ ⌜fn0_m⌝ₚ(k,⌜V⌝ₛ,v) ∧
-    ⌜tag_graph_m⌝ₚ(⌜e⌝ₛ,a,c) ∧ ⌜tag_graph_m⌝ₚ(⌜o⌝ₛ,v,d) ∧ ⌜dg_weave_m⌝ₚ(⌜ω⌝ₛ,⌜h⌝ₛ,c,d) ∧
-    ⌜ag_guard_m⌝ₚ(⌜b⌝ₛ,⌜τ⌝ₛ,⌜g⌝ₛ,⌜U⌝ₛ,⌜H⌝ₛ,⌜Γ⌝ₛ,a,v)⟫
-derive_free_closed ag_tag_round_m
-
-theorem ag_tag_round_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D V A e o b τ g U H Γ h : Term d) :
-    Formula.satisfies ρ (ag_tag_round_m ω D V A e o b τ g U H Γ h) ↔
-      Ag_tag_round_d I (ω.eval ρ) (D.eval ρ) (V.eval ρ) (A.eval ρ) (e.eval ρ) (o.eval ρ)
-        (b.eval ρ) (τ.eval ρ) (g.eval ρ) (U.eval ρ) (H.eval ρ) (Γ.eval ρ) (h.eval ρ) := by
-  simp only [ag_tag_round_m,Ag_tag_round_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_isOrdinalAddition_iff I hE,fn0_sat_l hE,
-    tag_graph_sat_l hE,dg_weave_sat_l I hE,ag_guard_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ag_tag_round_d / ag_tag_round_m (ω D V A e o b τ g U H Γ h) in M using I :=
+  ⟪∃ k n a v c d,
+    k ∈ ω ∧ Formula.satisfies_isOrdinalAddition_iff(n, k, k) ∧
+    Fn0_d(n, A, h) ∧ Fn0_d(k, D, a) ∧ Fn0_d(k, V, v) ∧
+    Tag_graph_d(e, a, c) ∧ Tag_graph_d(o, v, d) ∧ dg_weave_sat_l(ω, h, c, d) ∧
+    ag_guard_sat_l(b, τ, g, U, H, Γ, a, v)⟫
 
 theorem ag_tag_round_root_l (hZF : M.Models ZF) {ω D V A e o b τ g U H Γ : M.Domain}
     (hw : M.IsOmega ω) (empty : ∀ z, ¬ M.mem z b) :

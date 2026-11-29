@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Proper.Syntax
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Club
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # properness 的实际 club 见证与初等模型主条件
 
@@ -12,31 +13,11 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Pr_base_d (ω B R z X C : M.Domain) : Prop :=
-  (∀ a, M.mem a X ↔ M.mem a B ∨ M.MemberSubset a B) ∧ Cc_club_d I ω X C ∧
-    ∀ N, M.mem N C → ∀ p, M.mem p N → M.mem p B → p ≠ z →
-      ∃ q, Below_d M B R z q p ∧ Mstr_d M B R z N q
+set_predicate Pr_base_d / pr_base_m (ω B R z X C) in M using I :=
+  ⟪(∀ a, a ∈ X ↔ a ∈ B ∨ a ⊆ B) ∧ cc_club_sat_l(ω, X, C) ∧ (∀ N ∈ C, ∀ p ∈ N, p ∈ B →
+    ¬ Formula.satisfies_extensionalEq_iff_eq(p, z) → (∃ q, below_sat_l(B, R, z, q, p) ∧
+    mstr_sat_l(B, R, z, N, q)))⟫
 
-def pr_base_m {n} (ω B R z X C : Term n) : Formula 1 n :=
-  .conj (.forallE (.iff (.mem .newest X.weaken) (.disj (.mem .newest B.weaken) (Formula.subset .newest B.weaken))))
-    (.conj (cc_club_m kpair_convention_l ω X C)
-      (Formula.forallMem C (Formula.forallMem .newest
-        (.imp (.mem .newest B.weaken.weaken)
-          (.imp (.neg (Formula.extensionalEq .newest z.weaken.weaken)) (.existsE
-            (.conj (below_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken .newest (.bound 1))
-              (mstr_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken (.bound 2) .newest))))))))
-derive_free_closed pr_base_m
-
-theorem pr_base_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω B R z X C : Term n) :
-    Formula.satisfies ρ (pr_base_m ω B R z X C) ↔
-      Pr_base_d I (ω.eval ρ) (B.eval ρ) (R.eval ρ) (z.eval ρ) (X.eval ρ) (C.eval ρ) := by
-  simp only [pr_base_m, Pr_base_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_subset_iff, cc_club_sat_l I hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    Formula.satisfies_exists_iff, below_sat_l M hE, mstr_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 /-- 原 properness 自动产生供所有初等子模型共同使用的实际 club 见证。 -/
 theorem pr_base_exists_l (hZF : M.Models ZF) {ω B R z} (h : Proper_d I ω B R z) :

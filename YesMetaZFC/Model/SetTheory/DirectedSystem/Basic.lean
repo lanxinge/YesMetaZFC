@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 集合编码的定向系统
 
@@ -38,34 +39,15 @@ structure Di_system_d (J L A p T R : M.Domain) : Prop where
     (Rd_entry_d x y R ↔ Rd_entry_d u v R)
 
 /-- 两个带标号元素在某个共同分量中成为同一个元素。 -/
-def Di_eq_d (T x y : M.Domain) : Prop := ∃ z, Rd_entry_d x z T ∧ Rd_entry_d y z T
+set_predicate Di_eq_d / di_eq_m (T x y) in M :=
+  ⟪∃ z, rd_entry_sat_l(x, z, T) ∧ rd_entry_sat_l(y, z, T)⟫
 
-def di_eq_m {d} (T x y : Term d) : Formula 1 d := .existsE
-  (.conj (rd_entry_m x.weaken .newest T.weaken) (rd_entry_m y.weaken .newest T.weaken))
-derive_free_closed di_eq_m
-
-theorem di_eq_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T x y : Term d) :
-    Formula.satisfies ρ (di_eq_m T x y) ↔ Di_eq_d (T.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  simp only [di_eq_m, Di_eq_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
 /-- 在同一未来分量中读取关系。见证的指标不必是最小上界。 -/
-def Di_rel_d (p T R x y : M.Domain) : Prop := ∃ i u v,
-  Rd_entry_d u i p ∧ Rd_entry_d v i p ∧ Rd_entry_d x u T ∧ Rd_entry_d y v T ∧ Rd_entry_d u v R
+set_predicate Di_rel_d / di_rel_m (p T R x y) in M :=
+  ⟪∃ i u v, rd_entry_sat_l(u, i, p) ∧ rd_entry_sat_l(v, i, p) ∧ rd_entry_sat_l(x, u, T) ∧
+    rd_entry_sat_l(y, v, T) ∧ rd_entry_sat_l(u, v, R)⟫
 
-def di_rel_m {d} (p T R x y : Term d) : Formula 1 d := .existsE (.existsE (.existsE
-  (.conj (rd_entry_m (.bound 1) (.bound 2) p.weaken.weaken.weaken) (.conj
-    (rd_entry_m .newest (.bound 2) p.weaken.weaken.weaken) (.conj
-      (rd_entry_m x.weaken.weaken.weaken (.bound 1) T.weaken.weaken.weaken) (.conj
-        (rd_entry_m y.weaken.weaken.weaken .newest T.weaken.weaken.weaken)
-        (rd_entry_m (.bound 1) .newest R.weaken.weaken.weaken)))))))
-derive_free_closed di_rel_m
-
-theorem di_rel_sat_l (hE : Extensional M) {d} (ρ : Env M d) (p T R x y : Term d) :
-    Formula.satisfies ρ (di_rel_m p T R x y) ↔
-      Di_rel_d (p.eval ρ) (T.eval ρ) (R.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  simp only [di_rel_m, Di_rel_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
 theorem Di_eq_d.symm_l {T x y : M.Domain} (h : Di_eq_d T x y) : Di_eq_d T y x :=
   h.imp fun _ hh => hh.symm

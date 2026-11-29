@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Order.Global
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范码序的 Σ₁ 正规形及合法码名上的 Δ₁ 判定
 
@@ -61,8 +62,8 @@ theorem pn_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v w : M.Domain) :
     exact ⟨T, a, (hT a (by simp)).2, h, (hT h (by simp)).2, c, (hT c (by simp)).2,
       b, (hT b (by simp)).2, m, (hT m (by simp)).2, d, (hT d (by simp)).2, W, (hT W (by simp)).2, hv, hw, he⟩
 
-def pn_lt_m {n} (v w : Term n) : Formula 1 n := binary_pred_m pn_lt_s.schema Fin.elim0 v w
-derive_free_closed pn_lt_m
+set_predicate Pn_lt_syntax_d / pn_lt_m (v w) in M satisfies pn_lt_anchor_read_l :=
+  ⟪binary_pred_anchor_l[pn_lt_s.schema] (rowₛ[], v, w, v)⟫
 theorem pn_lt_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (v w : Term n) :
     Formula.satisfies ρ (pn_lt_m v w) ↔ Pn_lt_d (v.eval ρ) (w.eval ρ) := by
   rw [pn_lt_m, binary_pred_sat_l, pn_lt_sat_l hKP]

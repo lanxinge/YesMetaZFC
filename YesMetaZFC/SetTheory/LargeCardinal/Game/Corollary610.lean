@@ -336,7 +336,7 @@ theorem Tg_setup_d.capture_threshold_l {p : Tg_params_d M.Domain}
   have real₀ := (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hM) fs) (fn0_function_l (ZF.modelsKP hM) digits.1).1).mpr
     ((image_subset_iff_l e hi he).mp sz)
   obtain ⟨d₀, hd₀, fq⟩ := (histories.1 q).mp hq
-  have caught := target.capture_l hM hN e hi he setup.omega hw histories (fn0_of_function_l (ZF.modelsKP hM) fq) hd₀ ia hiω before
+  have caught := Tg_generic_target_d.capture_l hM hN e hi he (p := p) target setup.omega hw histories (fn0_of_function_l (ZF.modelsKP hM) fq) hd₀ ia hiω before
     fn.1 kept scan cross gv vi data (setup.limit.1.mem hκ₀) sj ev hn₀ hz₀ fh div digits real₀ ln (keep event₀) (keep event₁)
   have eq := hi (fn.1.2 j (e a₂) (e a₁) ga (caught.1.symm ▸ kept i a₁ ia)); subst a₂
   exact ⟨n₀, h, a₁, j, κ, C, u, hn₀, ln, nh, ki, ga, target, caught.2.2⟩

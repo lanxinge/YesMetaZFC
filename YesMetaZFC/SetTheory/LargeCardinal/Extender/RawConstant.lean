@@ -69,20 +69,10 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 超幂边的逐点常值证书；同一极限中的所有值都有实际代表。 -/
-def Er_constants_d (Y r j : M.Domain) : Prop := ∀ x E, Rd_entry_d x E j →
-  ∃ a D f, Fn0_d D Y f ∧ Rs_const_d D x f ∧ Ep_repr_d r a f E
-
-def er_constants_m {n} (Y r j : Term n) : Formula 1 n := set[n] ⟪∀ x E,
-  ⌜rd_entry0_m⌝ₚ(x, E, ⌜j⌝ₛ) → ∃ a D f,
-    ⌜fn0_m⌝ₚ(D, ⌜Y⌝ₛ, f) ∧ ⌜rs_const_m⌝ₚ(D, x, f) ∧ ⌜ep_repr_m⌝ₚ(⌜r⌝ₛ, a, f, E)⟫
-derive_free_closed er_constants_m
-
-theorem er_constants_sat_l (ext : Extensional M) {n} (ρ : Env M n) (Y r j : Term n) :
-    Formula.satisfies ρ (er_constants_m Y r j) ↔ Er_constants_d (Y.eval ρ) (r.eval ρ) (j.eval ρ) := by
-  simp only [er_constants_m, Er_constants_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l ext,
-    fn0_sat_l ext, rs_const_sat_l ext, ep_repr_sat_l ext, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Er_constants_d / er_constants_m (Y r j) in M :=
+  ⟪∀ x E,
+    esp_entry(x, E, j) → ∃ a D f,
+    Fn0_d(D, Y, f) ∧ rs_const_sat_l(D, x, f) ∧ Ep_repr_d(r, a, f, E)⟫
 
 theorem Er_graph_d.constant_l {ω L N T z Y S k J O Z A p V W r C W' D E x a b f g H P : M.Domain}
     (nx : ∃ x, M.mem x N) (K : kpair_convention_l.Interpretation (smdl_structure_l I (R := T) nx))

@@ -6,6 +6,7 @@ import YesMetaZFC.Model.Forcing.Ground.SubsetOrder
 import YesMetaZFC.Model.Forcing.Ground.TreeShift
 import YesMetaZFC.Model.Forcing.Collapse.ProductRealCollapse
 import YesMetaZFC.Model.Forcing.Truth.ClosedTruth
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 两条有限条件实际产生坍缩自同构
 
@@ -359,32 +360,15 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Fc_row_d (i a b k s t : M.Domain) : Prop := (k = i ∧ Fs_swap_d a b s t) ∨ (k ≠ i ∧ t = s)
-def fc_row_m {d} (i a b k s t : Term d) : Formula 1 d := set[d] ⟪
-  (⌜k⌝ₛ = ⌜i⌝ₛ ∧ ⌜fs_swap_m⌝ₚ(⌜a⌝ₛ,⌜b⌝ₛ,⌜s⌝ₛ,⌜t⌝ₛ)) ∨ (⌜k⌝ₛ ≠ ⌜i⌝ₛ ∧ ⌜t⌝ₛ = ⌜s⌝ₛ)⟫
-derive_free_closed fc_row_m
+set_predicate Fc_row_d / fc_row_m (i a b k s t) in M :=
+  ⟪(Formula.satisfies_extensionalEq_iff_eq(k, i) ∧ fs_swap_sat_l(a, b, s, t)) ∨
+    ((¬ Formula.satisfies_extensionalEq_iff_eq(k, i)) ∧ Formula.satisfies_extensionalEq_iff_eq(t, s))⟫
 
-def Fc_swap_d (i a b s t : M.Domain) : Prop :=
-  (∀ v, M.mem v t → ∃ k x, KPair_d M v k x) ∧
-    ∀ k x, Entry_d M k x t ↔ ∃ y, Entry_d M k y s ∧ Fc_row_d i a b k y x
-def fc_swap_m {d} (i a b s t : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isRelation kpair_convention_l⌝ₚ(⌜t⌝ₛ) ∧
-    (∀ k x, ⌜entry_m⌝ₚ(k,x,⌜t⌝ₛ) ↔ ∃ y, ⌜entry_m⌝ₚ(k,y,⌜s⌝ₛ) ∧ ⌜fc_row_m⌝ₚ(⌜i⌝ₛ,⌜a⌝ₛ,⌜b⌝ₛ,k,y,x))⟫
-derive_free_closed fc_swap_m
 
-theorem fc_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (i a b k s t : Term d) :
-    Formula.satisfies ρ (fc_row_m i a b k s t) ↔
-      Fc_row_d (i.eval ρ) (a.eval ρ) (b.eval ρ) (k.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [fc_row_m,Fc_row_d,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE,Formula.extensionalNe,Formula.satisfies_neg_iff,fs_swap_sat_l hE]
+set_predicate Fc_swap_d / fc_swap_m (i a b s t) in M :=
+  ⟪(∀ v ∈ t, ∃ k x, kpair_sat_l(v, k, x)) ∧ (∀ k x, entry_sat_l(k, x, t) ↔ ∃ y, entry_sat_l(k, y, s) ∧
+    fc_row_sat_l(i, a, b, k, y, x))⟫
 
-theorem fc_swap_sat_l (hE : Extensional M) {d} (ρ : Env M d) (i a b s t : Term d) :
-    Formula.satisfies ρ (fc_swap_m i a b s t) ↔ Fc_swap_d (i.eval ρ) (a.eval ρ) (b.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [fc_swap_m,Fc_swap_d,Formula.isRelation,kpair_convention_l,Formula.satisfies_conj_iff,
-    Formula.satisfies_forallMem_iff,Formula.satisfies_exists_iff,Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff,kpair_sat_l M hE,entry_sat_l M hE,fc_row_sat_l hE,
-    Definitional.Term.eval_weaken]
-  rfl
 
 theorem Fc_row_d.unique_l (hE : Extensional M) {i a b k s t u : M.Domain}
     (h : Fc_row_d i a b k s t) (g : Fc_row_d i a b k s u) : t = u := by
@@ -563,39 +547,17 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Ft_active_d (n p q i a b : M.Domain) : Prop := ¬ M.mem i n ∧ Entry_d M i a p ∧ Entry_d M i b q
-def Ft_row_d (n p q i s t : M.Domain) : Prop :=
-  (∃ a b, Ft_active_d n p q i a b ∧ Fs_swap_d a b s t) ∨ ((¬ ∃ a b, Ft_active_d n p q i a b) ∧ t = s)
-def Ft_swap_d (n p q s t : M.Domain) : Prop :=
-  (∀ v, M.mem v t → ∃ i y, KPair_d M v i y) ∧
-    ∀ i y, Entry_d M i y t ↔ ∃ x, Entry_d M i x s ∧ Ft_row_d n p q i x y
+set_predicate Ft_active_d / ft_active_m (n p q i a b) in M :=
+  ⟪i ∉ n ∧ entry_sat_l(i, a, p) ∧ entry_sat_l(i, b, q)⟫
 
-def ft_active_m {d} (n p q i a b : Term d) : Formula 1 d := set[d] ⟪
-  ⌜i⌝ₛ ∉ ⌜n⌝ₛ ∧ ⌜entry_m⌝ₚ(⌜i⌝ₛ,⌜a⌝ₛ,⌜p⌝ₛ) ∧ ⌜entry_m⌝ₚ(⌜i⌝ₛ,⌜b⌝ₛ,⌜q⌝ₛ)⟫
-derive_free_closed ft_active_m
-def ft_row_m {d} (n p q i s t : Term d) : Formula 1 d := set[d] ⟪
-  (∃ a b, ⌜ft_active_m⌝ₚ(⌜n⌝ₛ,⌜p⌝ₛ,⌜q⌝ₛ,⌜i⌝ₛ,a,b) ∧ ⌜fs_swap_m⌝ₚ(a,b,⌜s⌝ₛ,⌜t⌝ₛ)) ∨
-    ((¬ (∃ a b, ⌜ft_active_m⌝ₚ(⌜n⌝ₛ,⌜p⌝ₛ,⌜q⌝ₛ,⌜i⌝ₛ,a,b))) ∧ ⌜t⌝ₛ = ⌜s⌝ₛ)⟫
-derive_free_closed ft_row_m
-def ft_swap_m {d} (n p q s t : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isRelation kpair_convention_l⌝ₚ(⌜t⌝ₛ) ∧
-    (∀ i y, ⌜entry_m⌝ₚ(i,y,⌜t⌝ₛ) ↔ ∃ x, ⌜entry_m⌝ₚ(i,x,⌜s⌝ₛ) ∧ ⌜ft_row_m⌝ₚ(⌜n⌝ₛ,⌜p⌝ₛ,⌜q⌝ₛ,i,x,y))⟫
-derive_free_closed ft_swap_m
+set_predicate Ft_row_d / ft_row_m (n p q i s t) in M :=
+  ⟪(∃ a b, ft_active_sat_l(n, p, q, i, a, b) ∧ fs_swap_sat_l(a, b, s, t)) ∨
+    ((¬ (∃ a b, ft_active_sat_l(n, p, q, i, a, b))) ∧ Formula.satisfies_extensionalEq_iff_eq(t, s))⟫
 
-theorem ft_active_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n p q i a b : Term d) :
-    Formula.satisfies ρ (ft_active_m n p q i a b) ↔ Ft_active_d (n.eval ρ) (p.eval ρ) (q.eval ρ) (i.eval ρ) (a.eval ρ) (b.eval ρ) := by
-  simp only [ft_active_m,Ft_active_d,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,entry_sat_l M hE]
-theorem ft_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n p q i s t : Term d) :
-    Formula.satisfies ρ (ft_row_m n p q i s t) ↔ Ft_row_d (n.eval ρ) (p.eval ρ) (q.eval ρ) (i.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [ft_row_m,Ft_row_d,Formula.satisfies_disj_iff,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff,ft_active_sat_l hE,fs_swap_sat_l hE,Formula.satisfies_extensionalEq_iff_eq hE,Definitional.Term.eval_weaken]
-  rfl
-theorem ft_swap_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n p q s t : Term d) :
-    Formula.satisfies ρ (ft_swap_m n p q s t) ↔ Ft_swap_d (n.eval ρ) (p.eval ρ) (q.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [ft_swap_m,Ft_swap_d,Formula.isRelation,kpair_convention_l,Formula.satisfies_conj_iff,
-    Formula.satisfies_forallMem_iff,Formula.satisfies_exists_iff,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    kpair_sat_l M hE,entry_sat_l M hE,ft_row_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ft_swap_d / ft_swap_m (n p q s t) in M :=
+  ⟪(∀ v ∈ t, ∃ i y, kpair_sat_l(v, i, y)) ∧ (∀ i y, entry_sat_l(i, y, t) ↔ ∃ x, entry_sat_l(i, x, s) ∧
+    ft_row_sat_l(n, p, q, i, x, y))⟫
+
 
 section Row
 variable (hE : Extensional M) {n p q i : M.Domain}

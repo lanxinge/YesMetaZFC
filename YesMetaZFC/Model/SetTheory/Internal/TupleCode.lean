@@ -21,17 +21,14 @@ universe u
 variable {M : Structure.{u}} {𝒞 𝒟 : OrderedPairConvention}
   (I : 𝒞.Interpretation M) (J : 𝒟.Interpretation M)
 
-def Sx_node_d (c d : M.Domain) : Prop := ∃ k p i j q,
-  I.Codes c k p ∧ I.Codes p i j ∧ J.Codes q i j ∧ J.Codes d k q
+set_predicate_rule sxt_code := OrderedPairConvention.Interpretation.satisfies_code_iff
+set_predicate_rule sxt_fn := Formula.satisfies_isFunction_iff
+set_predicate_rule sxt_entry := Formula.satisfies_orderedPairMem_iff
+set_predicate_rule sxt_sat := ssat_sat_l
 
-def sx_node_m {n} (c d : Term n) : Formula 1 n := set[n] ⟪∃ k p i j q,
-  ⌜𝒞.code⌝ₚ(⌜c⌝ₛ, k, p) ∧ ⌜𝒞.code⌝ₚ(p, i, j) ∧ ⌜𝒟.code⌝ₚ(q, i, j) ∧ ⌜𝒟.code⌝ₚ(⌜d⌝ₛ, k, q)⟫
-derive_free_closed sx_node_m
-
-theorem sx_node_sat_l {n} (ρ : Env M n) (c d : Term n) :
-    Formula.satisfies ρ (sx_node_m (𝒞 := 𝒞) (𝒟 := 𝒟) c d) ↔ Sx_node_d I J (c.eval ρ) (d.eval ρ) := by
-  simp only [sx_node_m, Sx_node_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, J.satisfies_code_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Sx_node_d / sx_node_m (c d) in M :=
+  ⟪∃ k p i j q, sxt_code[𝒞, I] (c, k, p) ∧ sxt_code[𝒞, I] (p, i, j) ∧
+    sxt_code[𝒟, J] (q, i, j) ∧ sxt_code[𝒟, J] (d, k, q)⟫
 
 theorem Sx_node_d.unique_l {c d e} (h : Sx_node_d I J c d) (g : Sx_node_d I J c e) : d = e := by
   obtain ⟨k, p, i, j, q, hc, hp, hq, hd⟩ := h
@@ -65,21 +62,9 @@ theorem sx_node_exists_l {ω r c} (h : Sfm_node_d I ω r c) : ∃ d, Sx_node_d I
     exact ⟨d, o, p, i, j, q, hc, hp, hq, hd⟩
   rcases h with ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ | ⟨_, _, hs, _, _⟩ <;> exact op hs
 
-def Sx_program_d (F G : M.Domain) : Prop := M.IsSetFunction J G ∧ ∀ r d,
-  M.PairMember J r d G ↔ ∃ c, M.PairMember I r c F ∧ Sx_node_d I J c d
-
-def sx_program_m {n} (F G : Term n) : Formula 1 n := set[n] ⟪
-  ⌜Formula.isFunction 𝒟⌝ₚ(⌜G⌝ₛ) ∧ (∀ r d,
-    (⌜Formula.orderedPairMem 𝒟⌝ₚ(r, d, ⌜G⌝ₛ) ↔ (∃ c,
-      ⌜Formula.orderedPairMem 𝒞⌝ₚ(r, c, ⌜F⌝ₛ) ∧ ⌜sx_node_m (𝒞 := 𝒞) (𝒟 := 𝒟)⌝ₚ(c, d))))⟫
-derive_free_closed sx_program_m
-
-theorem sx_program_sat_l (hE : Extensional M) {n} (ρ : Env M n) (F G : Term n) :
-    Formula.satisfies ρ (sx_program_m (𝒞 := 𝒞) (𝒟 := 𝒟) F G) ↔ Sx_program_d I J (F.eval ρ) (G.eval ρ) := by
-  simp only [sx_program_m, Sx_program_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunction_iff J hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_orderedPairMem_iff J,
-    sx_node_sat_l I J, Definitional.Term.eval_weaken]; rfl
+set_predicate Sx_program_d / sx_program_m (F G) in M :=
+  ⟪sxt_fn[𝒟, J] (G) ∧ ∀ r d, sxt_entry[𝒟, J] (r, d, G) ↔
+    ∃ c, sxt_entry[𝒞, I] (r, c, F) ∧ Sx_node_d[𝒞, 𝒟, I, J] (c, d)⟫
 
 theorem Sx_program_d.program_l {ω n F G} (h : Sx_program_d I J F G) (hf : Sfm_d I ω n F) : Sfm_d J ω n G := by
   refine ⟨hf.1, ⟨hf.2.1.1, h.1, fun r => ⟨?_, ?_⟩⟩, fun r d hd => ?_⟩
@@ -139,38 +124,16 @@ universe u
 variable {M : Structure.{u}} {𝒞 𝒟 : OrderedPairConvention}
   (I : 𝒞.Interpretation M) (J : 𝒟.Interpretation M)
 
-def Sx_graph_d (F G : M.Domain) : Prop := ∀ x y, M.PairMember J x y G ↔ M.PairMember I x y F
-
-def sx_graph_m {n} (F G : Term n) : Formula 1 n := set[n] ⟪∀ x y,
-  (⌜Formula.orderedPairMem 𝒟⌝ₚ(x, y, ⌜G⌝ₛ) ↔ ⌜Formula.orderedPairMem 𝒞⌝ₚ(x, y, ⌜F⌝ₛ))⟫
-derive_free_closed sx_graph_m
-
-theorem sx_graph_sat_l {n} (ρ : Env M n) (F G : Term n) :
-    Formula.satisfies ρ (sx_graph_m (𝒞 := 𝒞) (𝒟 := 𝒟) F G) ↔ Sx_graph_d I J (F.eval ρ) (G.eval ρ) := by
-  simp only [sx_graph_m, Sx_graph_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_orderedPairMem_iff J, Definitional.Term.eval_weaken]; rfl
+set_predicate Sx_graph_d / sx_graph_m (F G) in M :=
+  ⟪∀ x y, sxt_entry[𝒟, J] (x, y, G) ↔ sxt_entry[𝒞, I] (x, y, F)⟫
 
 theorem Sx_graph_d.update_l {f g i x a b} (h : Sx_graph_d I J f g)
     (ha : Senv_update_d I f i x a) (hb : Senv_update_d J g i x b) : Sx_graph_d I J a b :=
   fun j y => (hb.2 j y).trans ((or_congr Iff.rfl (and_congr Iff.rfl (h j y))).trans (ha.2 j y).symm)
 
-def Sx_row_d (X R S E D F G n r : M.Domain) : Prop := ∀ f g,
-  M.mem f E → M.mem g D → Sx_graph_d I J f g →
-    (Ssat_d I X R E F n r f ↔ Ssat_d J X S D G n r g)
-
-def sx_row_m {d} (X R S E D F G n r : Term d) : Formula 1 d := set[d] ⟪∀ f g,
-  f ∈ ⌜E⌝ₛ → g ∈ ⌜D⌝ₛ → ⌜sx_graph_m (𝒞 := 𝒞) (𝒟 := 𝒟)⌝ₚ(f, g) →
-    (⌜ssat_m (𝒞 := 𝒞)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜E⌝ₛ, ⌜F⌝ₛ, ⌜n⌝ₛ, ⌜r⌝ₛ, f) ↔
-      ⌜ssat_m (𝒞 := 𝒟)⌝ₚ(⌜X⌝ₛ, ⌜S⌝ₛ, ⌜D⌝ₛ, ⌜G⌝ₛ, ⌜n⌝ₛ, ⌜r⌝ₛ, g))⟫
-derive_free_closed sx_row_m
-
-theorem sx_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X R S E D F G n r : Term d) :
-    Formula.satisfies ρ (sx_row_m (𝒞 := 𝒞) (𝒟 := 𝒟) X R S E D F G n r) ↔
-      Sx_row_d I J (X.eval ρ) (R.eval ρ) (S.eval ρ) (E.eval ρ) (D.eval ρ)
-        (F.eval ρ) (G.eval ρ) (n.eval ρ) (r.eval ρ) := by
-  simp only [sx_row_m, Sx_row_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, sx_graph_sat_l I J, Formula.satisfies_iff_iff,
-    ssat_sat_l I hE, ssat_sat_l J hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Sx_row_d / sx_row_m (X R S E D F G n r) in M :=
+  ⟪∀ f g, f ∈ E → g ∈ D → Sx_graph_d[𝒞, 𝒟, I, J] (f, g) →
+    (sxt_sat[𝒞, I] (X, R, E, F, n, r, f) ↔ sxt_sat[𝒟, J] (X, S, D, G, n, r, g))⟫
 
 theorem Sx_program_d.correct_l (hZF : M.Models ZF) {ω X R S E D F G n r}
     (h : Sx_program_d I J F G) (hf : Sfm_d I ω n F)
@@ -343,34 +306,16 @@ theorem Fs_trace_d.zero_code_l (hE : Extensional M) {ω X f H e p : M.Domain}
 namespace Internal
 variable (Q : kpair_convention_l.Interpretation M) (K : FlatPairing.convention.Interpretation M)
 
-def St_pack_d (ω w b k m G u : M.Domain) : Prop := ∀ μ Y c R E f g p,
-  V_d Q μ Y → M.mem ω Y → Smem_d Q c Y R → M.IsFunctionSpace Q E ω Y → M.mem f E →
-    M.IsSetFunctionFromTo K g ω Y → Sx_graph_d Q K f g → M.PairMember Q w ω f → M.PairMember Q b p f →
-      (Ssat_d Q Y R E G m u f ↔ Fs_code_d K ω Y g k p)
-
-def st_pack_m {d} (ω w b k m G u : Term d) : Formula 1 d := set[d] ⟪∀ μ Y c R E f g p,
-  ⌜v_m kpair_convention_l⌝ₚ(μ, Y) → ⌜ω⌝ₛ ∈ Y → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-  ⌜Formula.isFunctionSpace kpair_convention_l⌝ₚ(E, ⌜ω⌝ₛ, Y) → f ∈ E →
-  ⌜Formula.isFunctionFromTo FlatPairing.convention⌝ₚ(g, ⌜ω⌝ₛ, Y) →
-  ⌜sx_graph_m (𝒞 := kpair_convention_l) (𝒟 := FlatPairing.convention)⌝ₚ(f, g) →
-  ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜w⌝ₛ, ⌜ω⌝ₛ, f) →
-  ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜b⌝ₛ, p, f) →
-    (⌜ssat_m (𝒞 := kpair_convention_l)⌝ₚ(Y, R, E, ⌜G⌝ₛ, ⌜m⌝ₛ, ⌜u⌝ₛ, f) ↔
-      ⌜fs_code_m (𝒞 := FlatPairing.convention)⌝ₚ(⌜ω⌝ₛ, Y, g, ⌜k⌝ₛ, p))⟫
-
-@[simp] theorem st_pack_closed_l {d} (ω w b k m G u : Term d)
-    (hω : ω.freeSupport = []) (hw : w.freeSupport = []) (hb : b.freeSupport = []) (hk : k.freeSupport = [])
-    (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
-    (st_pack_m ω w b k m G u).FreeClosed := by
-  simp -implicitDefEqProofs [st_pack_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hw, hb, hk, hm, hG, hu]
-
-theorem st_pack_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω w b k m G u : Term d) :
-    Formula.satisfies ρ (st_pack_m ω w b k m G u) ↔
-      St_pack_d Q K (ω.eval ρ) (w.eval ρ) (b.eval ρ) (k.eval ρ) (m.eval ρ) (G.eval ρ) (u.eval ρ) := by
-  simp only [st_pack_m, St_pack_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    v_sat_l Q hE, Formula.satisfies_mem_iff, smem_sat_l Q, Formula.satisfies_isFunctionSpace_iff Q hE,
-    Formula.satisfies_isFunctionFromTo_iff K hE, sx_graph_sat_l Q K, Formula.satisfies_orderedPairMem_iff Q,
-    Formula.satisfies_iff_iff, ssat_sat_l Q hE, fs_code_sat_l K hE, Definitional.Term.eval_weaken]; rfl
+set_predicate St_pack_d / st_pack_m (ω w b k m G u) in M :=
+  ⟪∀ μ Y c R E f g p,
+    v_sat_l[kpair_convention_l, Q] (μ, Y) → ω ∈ Y → smem_sat_l[kpair_convention_l, Q] (c, Y, R) →
+    Formula.satisfies_isFunctionSpace_iff[kpair_convention_l, Q] (E, ω, Y) → f ∈ E →
+    Formula.satisfies_isFunctionFromTo_iff[FlatPairing.convention, K] (g, ω, Y) →
+    sx_graph_sat_l[kpair_convention_l, FlatPairing.convention, Q, K] (f, g) →
+    Formula.satisfies_orderedPairMem_iff[kpair_convention_l, Q] (w, ω, f) →
+    Formula.satisfies_orderedPairMem_iff[kpair_convention_l, Q] (b, p, f) →
+      (ssat_sat_l[kpair_convention_l, Q] (Y, R, E, G, m, u, f) ↔
+        fs_code_sat_l[FlatPairing.convention, K] (ω, Y, g, k, p))⟫
 
 end Internal
 end YesMetaZFC.SetTheory

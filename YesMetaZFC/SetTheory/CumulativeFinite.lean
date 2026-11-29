@@ -12,8 +12,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "Q" => kp_pair_l (modelsKP hZF)
 
-theorem v_finite_function_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
-    (hη : M.IsLimitOrdinal η) (hY : V_d Q η Y) (hωY : M.mem ω Y) (hn : M.mem n ω)
+theorem v_finite_function_of_mem_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
+    (hη : M.IsLimitOrdinal η) (hY : V_d Q η Y) (hnY : M.mem n Y) (hn : M.mem n ω)
     (hf : M.IsSetFunctionFromTo Q F n Y) :
     ∃ C, M.mem C Y ∧ M.IsSetFunctionFromTo Q F n C ∧ M.mem F Y := by
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => Y), fun _ => F⟩
@@ -54,9 +54,15 @@ theorem v_finite_function_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
     exact (rk_mem_l Q hZF (hf.1.2 i y x hy hx ▸ rank) hc).mpr (bound α ((range α).mpr ⟨i, hα⟩))
   have fc : M.IsSetFunctionFromTo Q F n C := ⟨hf.1, hf.2.1,
     fun i hi => (hf.2.2 i hi).imp fun x hx => ⟨values i x hx.2, hx.2⟩⟩
-  obtain ⟨B, hB, hnB, hcB⟩ := v_joint_bound_l Q hY (v_transitive_l Q hY ω hωY n hn) hCY
+  obtain ⟨B, hB, hnB, hcB⟩ := v_joint_bound_l Q hY hnY hCY
   exact ⟨C, hCY, fc, v_relation_mem_l Q hY hη hB fun p hp =>
     (fn0_of_function_l (modelsKP hZF) fc).1 p hp |>.elim fun i hi => hi.2.elim fun x hx =>
       ⟨i, hnB i hi.1, x, hcB x hx.1, hx.2⟩⟩
+
+theorem v_finite_function_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
+    (hη : M.IsLimitOrdinal η) (hY : V_d Q η Y) (hωY : M.mem ω Y) (hn : M.mem n ω)
+    (hf : M.IsSetFunctionFromTo Q F n Y) :
+    ∃ C, M.mem C Y ∧ M.IsSetFunctionFromTo Q F n C ∧ M.mem F Y :=
+  v_finite_function_of_mem_l hZF hω hη hY (v_transitive_l Q hY ω hωY n hn) hn hf
 
 end YesMetaZFC.SetTheory.ZF

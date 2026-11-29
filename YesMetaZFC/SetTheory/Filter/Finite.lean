@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Filter.Countable
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.FunctionConstruction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部有限测度约束的共同细化
 
@@ -11,19 +12,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Mt_d (n U F C : M.Domain) : Prop := M.mem C U ∧
-  ∀ i B, M.mem i n → Rd_entry_d i B F → M.MemberSubset C B
-
-def mt_m {d} (n U F C : Term d) : Formula 1 d := .conj (.mem C U) (.forallE (.forallE
-  (.imp (.mem (.bound 1) n.weaken.weaken) (.imp (rd_entry_m (.bound 1) .newest F.weaken.weaken)
-    (Formula.subset C.weaken.weaken .newest)))))
-derive_free_closed mt_m
-
-theorem mt_sat_l (hE : Extensional M) {d} (ρ : Env M d) (n U F C : Term d) :
-    Formula.satisfies ρ (mt_m n U F C) ↔ Mt_d (n.eval ρ) (U.eval ρ) (F.eval ρ) (C.eval ρ) := by
-  simp only [mt_m, Mt_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rd_entry_sat_l hE,
-    Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Mt_d / mt_m (n U F C) in M :=
+  ⟪C ∈ U ∧ ∀ i B, i ∈ n → rd_entry_sat_l(i, B, F) → C ⊆ B⟫
 
 theorem finite_meet_l (hZF : M.Models ZF) {ω D U : M.Domain} (hω : M.IsOmega ω) (hU : Base_d D U) :
     ∀ n, M.mem n ω → ∀ F, Fn0_d n U F → ∃ C, Mt_d n U F C := by

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Relations.OmegaCut
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 只以函数图为参数的复合关系
 
@@ -12,17 +13,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Cg_d (r s t : M.Domain) : Prop := ∃ a b c, Fn0_d a b r ∧ Fn0_d b c s ∧ Cp0_d a b c r s t
+set_predicate Cg_d / cg_m (r s t) in M :=
+  ⟪∃ a b c, fn0_sat_l(a, b, r) ∧ fn0_sat_l(b, c, s) ∧ cp0_sat_l(a, b, c, r, s, t)⟫
 
-def cg_m {n} (r s t : Term n) : Formula 1 n := set[n] ⟪∃ a b c,
-  ⌜fn0_m⌝ₚ(a, b, ⌜r⌝ₛ) ∧ ⌜fn0_m⌝ₚ(b, c, ⌜s⌝ₛ) ∧ ⌜cp0_m⌝ₚ(a, b, c, ⌜r⌝ₛ, ⌜s⌝ₛ, ⌜t⌝ₛ)⟫
-
-derive_free_closed cg_m
-
-theorem cg_sat_l (ext : Extensional M) {n} (ρ : Env M n) (r s t : Term n) :
-    Formula.satisfies ρ (cg_m r s t) ↔ Cg_d (r.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [cg_m, Cg_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fn0_sat_l ext, cp0_sat_l ext, Definitional.Term.eval_weaken]; rfl
 
 /-- 给定实际两个函数后，图复合就是通常的带定义域复合。 -/
 theorem cg_iff_l (ext : Extensional M) {a b c r s t : M.Domain}

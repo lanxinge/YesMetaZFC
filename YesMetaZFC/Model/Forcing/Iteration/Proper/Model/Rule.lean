@@ -32,7 +32,8 @@ theorem row_iteration_pr_family_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {
   obtain ⟨F', G', hF, hG, hi, ha⟩ := row_iteration_step_l hZF hω hRule h hD hV
   have hα := hi.1.conditions.1.mem hβ.predecessor_mem
   rcases ha with ⟨hs, ha⟩ | hl
-  · obtain ⟨α', B, R, hβ', hB, hR, hn⟩ := hPr β F' G' b D V hi.1 hs ha
+  · rw [row_rule_env_cons_l ρ β F' G' b] at ha
+    obtain ⟨α', B, R, hβ', hB, hR, hn⟩ := hPr β F' G' b D V hi.1 hs ha
     have he := Structure.SuccessorOf.predecessor_eq hZF.1 hα hβ hβ'
     subst α'
     exact ⟨B, R, ((hF.2 α B).mp hB).2, ((hG.2 α R).mp hR).2, hn⟩

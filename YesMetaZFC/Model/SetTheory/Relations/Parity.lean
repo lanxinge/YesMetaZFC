@@ -95,12 +95,12 @@ def Rr_closed_d (Y S H : M.Domain) : Prop := ∀ a b, M.mem a Y → M.mem b Y �
 
 def Rr_small_d (Y S H : M.Domain) : Prop := ∀ a, M.mem a Y → M.PairMember I a H S → Rf_small_d I Y S a
 
-def rr_closed_m : Formula 1 1 := Formula.forallMem .newest (.forallE
-  (.imp (Formula.subset .newest (.bound 1)) (.mem .newest (.bound 2))))
+set_predicate Rr_closed_check_d / rr_closed_m (H) bound in M :=
+  ⟪∀ a ∈ H, ∀ b, b ⊆ a → b ∈ H⟫
 
-def rr_small_m : Formula 1 1 := Formula.forallMem .newest (sc_small_m .newest)
-derive_free_closed rr_closed_m
-derive_free_closed rr_small_m
+variable (hKP : M.Models KP) in
+set_predicate Rr_small_check_d / rr_small_m (H) bound in M using hKP :=
+  ⟪∀ a ∈ H, Sc_small_check_d(a)⟫
 
 theorem rr_closed_native_l {Y S} (ny : ∃ y, M.mem y Y) (H : (smdl_structure_l I (R := S) ny).Domain) :
     Formula.satisfies (⟨fun _ => H, fun _ => H⟩ : Env (smdl_structure_l I (R := S) ny) 1) rr_closed_m ↔
@@ -158,23 +158,19 @@ structure Rr_layer_d (Γ Y S H k : M.Domain) : Prop where
   predecessors : ∀ x z, M.PairMember I x z k → ∀ w,
     M.PairMember I w z S ↔ ∃ y, M.mem y x ∧ M.PairMember I y w k
 
-def rr_layer_m {d} (Γ Y S H k : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isTransitive⌝ₚ(⌜Γ⌝ₛ) ∧ ⌜H⌝ₛ ∈ ⌜Y⌝ₛ ∧
-  ⌜Formula.isInjectionFromTo kpair_convention_l⌝ₚ(⌜k⌝ₛ, ⌜Γ⌝ₛ, ⌜Y⌝ₛ) ∧
-  (∀ x, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, ⌜H⌝ₛ, ⌜S⌝ₛ) ↔
-    ∃ n ∈ ⌜Γ⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(n, x, ⌜k⌝ₛ)) ∧
-  (∀ n x, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(n, x, ⌜k⌝ₛ) →
-    ∀ y, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(y, x, ⌜S⌝ₛ) ↔
-      ∃ m ∈ n, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(m, y, ⌜k⌝ₛ))⟫
-derive_free_closed rr_layer_m
+set_predicate rr_layer_native_d / rr_layer_m (Γ Y S H k) in M using I satisfies rr_layer_read_l :=
+  ⟪Formula.satisfies_isTransitive_iff(Γ) ∧ H ∈ Y ∧
+    Formula.satisfies_isInjectionFromTo_iff(k, Γ, Y) ∧
+    (∀ z, Formula.satisfies_orderedPairMem_iff(z, H, S) ↔
+      ∃ x ∈ Γ, Formula.satisfies_orderedPairMem_iff(x, z, k)) ∧
+    (∀ x z, Formula.satisfies_orderedPairMem_iff(x, z, k) →
+      ∀ w, Formula.satisfies_orderedPairMem_iff(w, z, S) ↔
+        ∃ y ∈ x, Formula.satisfies_orderedPairMem_iff(y, w, k))⟫
 
 theorem rr_layer_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Γ Y S H k : Term d) :
     Formula.satisfies ρ (rr_layer_m Γ Y S H k) ↔
       Rr_layer_d I (Γ.eval ρ) (Y.eval ρ) (S.eval ρ) (H.eval ρ) (k.eval ρ) := by
-  simp only [rr_layer_m, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_isInjectionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
+  rw [rr_layer_read_l I hE]
   exact ⟨fun ⟨t,h,f,i,p⟩ => ⟨t,h,f,i,p⟩, fun h => ⟨h.transitive,h.member,h.injection,h.image,h.predecessors⟩⟩
 
 /-- 完整前驱解释把任意背景序数读成原关系中的有界序数公式。 -/

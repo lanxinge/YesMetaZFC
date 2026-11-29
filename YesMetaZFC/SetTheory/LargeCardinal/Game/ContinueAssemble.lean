@@ -93,7 +93,7 @@ theorem tg_continue_assemble_l {ω C k₀ l₀ : M.Domain}
     ⟨A₁, E₁, names₁, seq₁, prod₁⟩).unique_l hZF.1 I
       ((congrArg Subtype.val θm).symm ▸ (congrArg Subtype.val θV).symm ▸ ⟨A₀, E₀, names₀, seq₀, prod₀⟩))
   have control := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have tables := control.1
   simp only [tg_tables_m, Formula.satisfies_conj_iff] at tables
   have programs := tables.1.2.1
@@ -106,9 +106,9 @@ theorem tg_continue_assemble_l {ω C k₀ l₀ : M.Domain}
     θ.bound 6, θ.bound 7, θ.bound 8, θ.bound 9, ι.bound 38, ι.bound 39, ι.bound 40,
     ι.bound 41, ι.bound 42, ι.bound 43, ι.bound 44, χ₀].get i, ι.free⟩
   refine ⟨ε, ?_, ?_, wu, mi, ?_, sub, rfl⟩
-  · simp only [tc_seed0_m, Formula.satisfies_conj_iff]
+  · simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff]
     have rules := control.2.2.1
-    simp only [tg_rules_m, Formula.satisfies_conj_iff] at rules
+    simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
     simp only [tg_reply_language0_m, Formula.satisfies_conj_iff] at newLanguage
     refine ⟨rules.1, ?_, ?_, newLanguage.2.2.2.1, state.bound, newLanguage.2.2.2.2.1,
       newLanguage.2.2.2.2.2.1, ?_, ?_, hχ⟩

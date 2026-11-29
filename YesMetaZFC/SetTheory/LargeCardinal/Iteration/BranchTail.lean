@@ -104,20 +104,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def It_project_d (r i f : M.Domain) : Prop := (∀ p, M.mem p f → ∃ x y, KPair_d M p x y) ∧
-  ∀ x y, Rd_entry_d x y f ↔ ∃ a, KPair_d M a i x ∧ Rd_entry_d a y r
-
-def it_project_m {d} (r i f : Term d) : Formula 1 d := .conj (Formula.isRelation kpair_convention_l f)
-  (.forallE (.forallE (.iff (rd_entry_m (.bound 1) .newest f.weaken.weaken) (.existsE
-    (.conj (kpair_m .newest i.weaken.weaken.weaken (.bound 2)) (rd_entry_m .newest (.bound 1) r.weaken.weaken.weaken))))))
-derive_free_closed it_project_m
-
-theorem it_project_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (r i f : Term d) :
-    Formula.satisfies ρ (it_project_m r i f) ↔ It_project_d (r.eval ρ) (i.eval ρ) (f.eval ρ) := by
-  simp only [it_project_m, It_project_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_isRelation_iff (kp_pair_l hKP), Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_exists_iff, kpair_sat_l M hKP.1,
-    rd_entry_sat_l hKP.1, Definitional.Term.eval_weaken]; rfl
+set_predicate It_project_d / it_project_m (r i f) in M :=
+  ⟪(∀ p ∈ f, ∃ x y, kpair_sat_l(p, x, y)) ∧
+    (∀ x y, rd_entry_sat_l(x, y, f) ↔ ∃ a, kpair_sat_l(a, i, x) ∧ rd_entry_sat_l(a, y, r))⟫
 
 theorem It_project_d.unique_l (hE : Extensional M) {r i f g : M.Domain}
     (hf : It_project_d r i f) (hg : It_project_d r i g) : f = g := by
@@ -174,7 +163,7 @@ theorem it_projects_l {B r : M.Domain} (total : ∀ i, M.mem i B → ∃ f, It_p
       ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f := by
   let φ : BinarySchema 1 := { body := it_project_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => r, fun _ => r⟩
-  have sat i f : φ.denote ρ i f ↔ It_project_d r i f := it_project_sat_l (ZF.modelsKP hZF) ..
+  have sat i f : φ.denote ρ i f ↔ It_project_d r i f := it_project_sat_l hZF.1 ..
   have ht i hi := (total i hi).imp (fun f hf => (sat i f).mpr hf)
   have unique i f g (hf : φ.denote ρ i f) (hg : φ.denote ρ i g) : f = g :=
     ((sat i f).mp hf).unique_l hZF.1 ((sat i g).mp hg)
@@ -502,31 +491,23 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_limit_value_d {n} (b a : Fin (n+1)) (f P i x : M.Domain) : Prop := ∃ v : Fin (n+1) → M.Domain,
-  ∃ s j, Rd_entry_d i s f ∧ Rt_tuple_d v s ∧ Rd_entry_d (v b) j P ∧ Rd_entry_d (v a) x j
+section
+variable {n : Nat} (b a : Fin (n+1))
 
-def tg_limit_value_m {d n} (b a : Fin (n+1)) (f P i x : Term d) : Formula 1 d :=
-  let e : Term d → Term ((n+1)+d) := fun t => t.rename (Fin.natAdd (n+1))
-  let v : Fin (n+1) → Term ((n+1)+d) := fun j => .bound (j.castAdd d)
-  rb_exists_m (n := n+1) (.existsE (.existsE
-    (.conj (rd_entry0_m (e i).weaken.weaken (.bound 1) (e f).weaken.weaken)
-      (.conj (rt_tuple_m (fun j => (v j).weaken.weaken) (.bound 1))
-        (.conj (rd_entry0_m (v b).weaken.weaken .newest (e P).weaken.weaken)
-          (rd_entry0_m (v a).weaken.weaken (e x).weaken.weaken .newest))))))
+set_predicate Tg_limit_value_d / tg_limit_value_m[b,a] (f P i x) in M satisfies tg_limit_value_read_l :=
+  ⟪∃ v : n.succ, ∃ s j, esp_entry(i, s, f) ∧ rt_tuple_sat_l(v, s) ∧ esp_entry((v[b]), j, P) ∧ esp_entry((v[a]), x, j)⟫
+
+end
 
 @[simp] theorem tg_limit_value_closed_l {d n} (b a : Fin (n+1)) (f P i x : Term d)
     (hf : f.freeSupport = []) (hP : P.freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) :
     (tg_limit_value_m b a f P i x).FreeClosed := by
-  simp -implicitDefEqProofs [tg_limit_value_m,Definitional.Formula.FreeClosed,hf,hP,hi,hx]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) rfl
+  simp -implicitDefEqProofs [hf, hP, hi, hx]
 
 theorem tg_limit_value_sat_l (hE : Extensional M) {d n} (b a : Fin (n+1))
     (η : Env M d) (f P i x : Term d) : Formula.satisfies η (tg_limit_value_m b a f P i x) ↔
-      Tg_limit_value_d b a (f.eval η) (P.eval η) (i.eval η) (x.eval η) := by
-  simp only [tg_limit_value_m,Tg_limit_value_d,rb_exists_sat_l,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,rd_entry0_sat_l hE,rt_tuple_sat_l hE,Definitional.Term.eval_weaken,
-    rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
-  rfl
+      Tg_limit_value_d b a (f.eval η) (P.eval η) (i.eval η) (x.eval η) :=
+  tg_limit_value_read_l b a hE η f P i x
 
 theorem It_embedding_d.record_values_l (hZF : M.Models ZF) {n} (b a : Fin (n+1))
     {ω B Q G d N W P D f : M.Domain} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P)
@@ -547,7 +528,7 @@ theorem It_embedding_d.record_values_l (hZF : M.Models ZF) {n} (b a : Fin (n+1))
     obtain ⟨w,t,k,ht,pt,hk,hy⟩ := hy
     have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i t s ht hs
     subst t
-    have eq := rt_tuple_inj_l pt ps
+    have eq : w = v := rt_tuple_inj_l pt ps
     subst w
     have eq := cone.function.2 (v b) k j hk hj
     subst k

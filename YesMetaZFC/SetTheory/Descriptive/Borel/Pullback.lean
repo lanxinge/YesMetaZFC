@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Descriptive.Borel.Relabel
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
 import YesMetaZFC.SetTheory.Descriptive.Topology.Continuous
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 在叶节点增加一层并节点
 
@@ -132,38 +133,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Bplab_d (ω A E f F b t : M.Domain) : Prop := M.mem b A ∧ M.mem t A ∧ ∃ a s i,
-  M.PairMember I a s F ∧ M.PairMember I t i E ∧ Cov_d I f s t ∧ Fseq_end_d I ω b a i
-def bplab_m {d} (ω A E f F b t : Term d) : Formula 1 d := .conj (.mem b A) (.conj (.mem t A)
-  (.existsE (.existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) F.weaken.weaken.weaken)
-    (.conj (Formula.orderedPairMem 𝒞 t.weaken.weaken.weaken .newest E.weaken.weaken.weaken) (.conj
-      (cov_m (𝒞 := 𝒞) f.weaken.weaken.weaken (.bound 1) t.weaken.weaken.weaken)
-      (fseq_end_m (𝒞 := 𝒞) ω.weaken.weaken.weaken b.weaken.weaken.weaken (.bound 2) .newest))))))))
-derive_free_closed bplab_m
-theorem bplab_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A E f F b t : Term d) :
-    Formula.satisfies ρ (bplab_m (𝒞 := 𝒞) ω A E f F b t) ↔
-      Bplab_d I (ω.eval ρ) (A.eval ρ) (E.eval ρ) (f.eval ρ) (F.eval ρ) (b.eval ρ) (t.eval ρ) := by
-  simp only [bplab_m, Bplab_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, cov_sat_l I,
-    fseq_end_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Bplab_d / bplab_m (ω A E f F b t) in M using I :=
+  ⟪b ∈ A ∧ t ∈ A ∧ (∃ a s i, Formula.satisfies_orderedPairMem_iff(a, s, F) ∧
+    Formula.satisfies_orderedPairMem_iff(t, i, E) ∧ cov_sat_l(f, s, t) ∧ fseq_end_sat_l(ω, b, a, i))⟫
 
-def Bpex_d (ω A E f T F U Q G : M.Domain) : Prop :=
-  (∀ a, M.mem a U ↔ M.mem a T ∨ ∃ s, Bplab_d I ω A E f F a s) ∧ Edge_d I ω U Q ∧
-  M.IsSetRelation I G ∧ ∀ a s, M.PairMember I a s G ↔ Bplab_d I ω A E f F a s
-def bpex_m {d} (ω A E f T F U Q G : Term d) : Formula 1 d := .conj
-  (.forallE (.iff (.mem .newest U.weaken) (.disj (.mem .newest T.weaken) (.existsE
-    (bplab_m (𝒞 := 𝒞) ω.weaken.weaken A.weaken.weaken E.weaken.weaken f.weaken.weaken F.weaken.weaken (.bound 1) .newest)))))
-  (.conj (edge_m (𝒞 := 𝒞) ω U Q) (.conj (Formula.isRelation 𝒞 G)
-    (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest G.weaken.weaken)
-      (bplab_m (𝒞 := 𝒞) ω.weaken.weaken A.weaken.weaken E.weaken.weaken f.weaken.weaken F.weaken.weaken (.bound 1) .newest))))))
-derive_free_closed bpex_m
-theorem bpex_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A E f T F U Q G : Term d) :
-    Formula.satisfies ρ (bpex_m (𝒞 := 𝒞) ω A E f T F U Q G) ↔
-      Bpex_d I (ω.eval ρ) (A.eval ρ) (E.eval ρ) (f.eval ρ) (T.eval ρ) (F.eval ρ) (U.eval ρ) (Q.eval ρ) (G.eval ρ) := by
-  simp only [bpex_m, Bpex_d, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_exists_iff, bplab_sat_l I hE, edge_sat_l I hE,
-    Formula.satisfies_isRelation_iff I, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Bpex_d / bpex_m (ω A E f T F U Q G) in M using I :=
+  ⟪(∀ a, a ∈ U ↔ a ∈ T ∨ (∃ s, Bplab_d(ω, A, E, f, F, a, s))) ∧ edge_sat_l(ω, U, Q) ∧
+    Formula.satisfies_isRelation_iff(G) ∧ (∀ a s, Formula.satisfies_orderedPairMem_iff(a, s, G) ↔
+    Bplab_d(ω, A, E, f, F, a, s))⟫
 
 theorem bpex_exists_l (hZF : M.Models ZF) {ω A E f T F} (hT : M.MemberSubset T A) :
     ∃ U Q G, Bpex_d I ω A E f T F U Q G := by
@@ -204,21 +181,9 @@ theorem bpex_blext_l (hE : Extensional M) {ω A E f T F U Q G}
     obtain ⟨_, _, a, s, i, ha, _, _, hb⟩ := (h.2.2.2 b t).mp ht
     exact ⟨a, s, ha, i, hb⟩
 
-def Bpull_d (ω A E f c d : M.Domain) : Prop := ∃ T R N F U Q G,
-  Bpack_d I c T R N F ∧ Bpack_d I d U Q N G ∧ Bpex_d I ω A E f T F U Q G
-def bpull_m {d} (ω A E f c e : Term d) : Formula 1 d :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-    (bpack_m (𝒞 := 𝒞) c.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 6) (.bound 5) (.bound 4) (.bound 3)) (.conj
-    (bpack_m (𝒞 := 𝒞) e.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 2) (.bound 1) (.bound 4) .newest)
-    (bpex_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken A.weaken.weaken.weaken.weaken.weaken.weaken.weaken
-      E.weaken.weaken.weaken.weaken.weaken.weaken.weaken f.weaken.weaken.weaken.weaken.weaken.weaken.weaken
-      (.bound 6) (.bound 3) (.bound 2) (.bound 1) .newest)))))))))
-derive_free_closed bpull_m
-theorem bpull_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A E f c e : Term d) :
-    Formula.satisfies ρ (bpull_m (𝒞 := 𝒞) ω A E f c e) ↔
-      Bpull_d I (ω.eval ρ) (A.eval ρ) (E.eval ρ) (f.eval ρ) (c.eval ρ) (e.eval ρ) := by
-  simp only [bpull_m, Bpull_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    bpack_sat_l I, bpex_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Bpull_d / bpull_m (ω A E f c e) in M using I :=
+  ⟪∃ T R N F U Q G, bpack_sat_l(c, T, R, N, F) ∧ bpack_sat_l(e, U, Q, N, G) ∧ Bpex_d(ω, A, E, f, T, F, U,
+    Q, G)⟫
 
 theorem bpull_unique_l (hE : Extensional M) {ω A E f c d e}
     (h : Bpull_d I ω A E f c d) (k : Bpull_d I ω A E f c e) : d = e := by

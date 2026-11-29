@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Proper.Master.Syntax
+import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
 
 /-! # 将局部稠密要求扩充为全局稠密集
 
@@ -6,28 +7,30 @@ import YesMetaZFC.Model.Forcing.Proper.Master.Syntax
 包含 p 的滤子命中这个全局稠密集时，只能命中原要求。
 -/
 namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project
+open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
-include hZF
+private set_predicate Gd_refine_d / gd_refine_m (B R z p D q) in M :=
+  ⟪¬ Formula.satisfies_extensionalEq_iff_eq(q,z) ∧
+    (¬ (∃ r ∈ B, ¬ Formula.satisfies_extensionalEq_iff_eq(r,z) ∧ rd_entry0_sat_l(r,q,R) ∧ rd_entry0_sat_l(r,p,R)) ∨
+      (rd_entry0_sat_l(q,p,R) ∧ q ∈ D))⟫
 
-theorem dense_globalize_l {B R z p D : M.Domain} (O : Cond_order_d M B R z)
+theorem dense_globalize_kp_l (kp : M.Models KP) {B R z p D : M.Domain} (O : Cond_order_d M B R z)
     (hp : M.mem p B) (dense : Dense_d M B R z (fun q => M.mem q D) p) :
     ∃ E, Dense_set_d M B R z E ∧ ∀ q, M.mem q E ↔ M.mem q B ∧ q ≠ z ∧
       (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
   let ρ : Env M 5 := ⟨fun i => [B,R,z,p,D].get i,fun _ => B⟩
-  let φ : UnarySchema 5 := { body := set[6] ⟪
-    ⌜(.newest : Term 6)⌝ₛ ≠ ⌜(.bound 3 : Term 6)⌝ₛ ∧
-      (¬ ⌜cmp_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,
-        ⌜(.newest : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ) ∨
-       (⌜entry_m⌝ₚ(⌜(.newest : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ) ∧
-         ⌜(.newest : Term 6)⌝ₛ ∈ ⌜(.bound 5 : Term 6)⌝ₛ))⟫ }
-  have sat q : φ.denote ρ q ↔ q ≠ z ∧ (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
-    simp only [UnarySchema.denote,φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_disj_iff,cmp_sat_l M hZF.1,
-      entry_sat_l M hZF.1,Formula.satisfies_mem_iff]
-    rfl
-  obtain ⟨E,sep⟩ := ZF.separation_exists_d hZF φ ρ B
+  let φ : Delta0UnarySchema 5 := {
+    body := gd_refine_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := .conj (.neg (.atom _ _ _)) (.disj (.neg (.existsMem _ (.conj (.neg (.atom _ _ _))
+      (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) (.conj (rd_entry0_delta_l ..) (.mem _ _))) }
+  have sat q : φ.toUnarySchema.denote ρ q ↔ q ≠ z ∧ (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
+    have same : (∃ r, M.mem r B ∧ r ≠ z ∧ Entry_d M r q R ∧ Entry_d M r p R) ↔ Cmp_d M B R z q p :=
+      ⟨fun ⟨r,hr,nz,rq,rp⟩ => ⟨r,⟨hr,nz,rq⟩,rp⟩,fun ⟨r,rq,rp⟩ => ⟨r,rq.1,rq.2.1,rq.2.2,rp⟩⟩
+    have read : φ.toUnarySchema.denote ρ q ↔ Gd_refine_d B R z p D q :=
+      gd_refine_sat_l kp.1 (ρ.push q) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    exact read.trans (and_congr Iff.rfl (or_congr (not_congr same) Iff.rfl))
+  obtain ⟨E,sep⟩ := KP.separation_exists_d kp φ ρ B
   have members q := (sep q).trans (and_congr_right fun _ => sat q)
   refine ⟨E,⟨fun q hq => ⟨((members q).mp hq).1,((members q).mp hq).2.1⟩,?_⟩,members⟩
   intro q hq nz
@@ -36,6 +39,14 @@ theorem dense_globalize_l {B R z p D : M.Domain} (O : Cond_order_d M B R z)
     exact ⟨s,below_trans_l O hq sr rq,(members s).mpr ⟨sr.1,sr.2.1,
       Or.inr ⟨O.trans s r p sr.1 rq.1 hp sr.2.2 rp,sD⟩⟩⟩
   · exact ⟨q,below_refl_l O hq nz,(members q).mpr ⟨hq,nz,Or.inl no⟩⟩
+
+include hZF
+
+theorem dense_globalize_l {B R z p D : M.Domain} (O : Cond_order_d M B R z)
+    (hp : M.mem p B) (dense : Dense_d M B R z (fun q => M.mem q D) p) :
+    ∃ E, Dense_set_d M B R z E ∧ ∀ q, M.mem q E ↔ M.mem q B ∧ q ≠ z ∧
+      (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) :=
+  dense_globalize_kp_l (ZF.modelsKP hZF) O hp dense
 
 /-- 命中局部稠密集时同时留在指定泛型条件以下；不要求稠密集向下闭合。 -/
 theorem Generic_d.meets_below_l {B R z p D : M.Domain} {G : M.Domain → Prop}

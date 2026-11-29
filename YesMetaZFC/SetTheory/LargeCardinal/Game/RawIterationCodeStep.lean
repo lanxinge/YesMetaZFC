@@ -94,21 +94,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def Tg_raw_iteration_edge_d (ω c A x s t : M.Domain) : Prop :=
-  ∃ v w : Fin 66 → M.Domain, Rt_tuple_d v s ∧ Rt_tuple_d w t ∧
-    Tg_raw_iteration_next_d hZF ω c A x
-      (fun i => v (i.castAdd 46)) (fun i => w (i.castAdd 46))
-      (fun i => v (Fin.natAdd 20 i)) (fun i => w (Fin.natAdd 20 i))
-
-def tg_raw_iteration_edge_m {d} (ω c A x s t : Term d) : Formula 1 d :=
-  let e : Term d → Term (66+d) := fun z => z.rename (Fin.natAdd 66)
-  let f : Term (66+d) → Term (66+(66+d)) := fun z => z.rename (Fin.natAdd 66)
-  let v : Fin 66 → Term (66+(66+d)) := fun i => f (.bound (i.castAdd d))
-  let w : Fin 66 → Term (66+(66+d)) := fun i => .bound (i.castAdd (66+d))
-  rb_exists_m (n := 66) (rb_exists_m (n := 66) (.conj (rt_tuple_m v (f (e s)))
-    (.conj (rt_tuple_m w (f (e t))) (tg_raw_iteration_next_m (f (e ω)) (f (e c)) (f (e A)) (f (e x))
-      (fun i => v (i.castAdd 46)) (fun i => w (i.castAdd 46))
-      (fun i => v (Fin.natAdd 20 i)) (fun i => w (Fin.natAdd 20 i))))))
+set_predicate Tg_raw_iteration_edge_d / tg_raw_iteration_edge_m (ω c A x s t) in M using hZF, hZF.1 :=
+  ⟪∃ v : 66, ∃ w : 66, rt_tuple_sat_l(v, s) ∧ rt_tuple_sat_l(w, t) ∧
+    tg_raw_iteration_next_sat_l(ω, c, A, x, selectₛ(v, fun (i : Fin 20) => i.castAdd 46) , selectₛ(w, fun (i : Fin 20) => i.castAdd 46) , selectₛ(v, fun (i : Fin 46) => Fin.natAdd 20 i) , selectₛ(w, fun (i : Fin 46) => Fin.natAdd 20 i))⟫
 
 @[simp] theorem tg_raw_iteration_edge_closed_l {d} (ω c A x s t : Term d)
     (hω : ω.freeSupport = []) (hc : c.freeSupport = []) (hA : A.freeSupport = [])
@@ -117,13 +105,6 @@ def tg_raw_iteration_edge_m {d} (ω c A x s t : Term d) : Formula 1 d :=
   simp -implicitDefEqProofs [tg_raw_iteration_edge_m,Definitional.Formula.FreeClosed,hω,hc,hA,hx]
   exact ⟨rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs),
     rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using ht)⟩
-
-theorem tg_raw_iteration_edge_sat_l {d} (ρ : Env M d) (ω c A x s t : Term d) :
-    Formula.satisfies ρ (tg_raw_iteration_edge_m ω c A x s t) ↔
-      Tg_raw_iteration_edge_d hZF (ω.eval ρ) (c.eval ρ) (A.eval ρ) (x.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [tg_raw_iteration_edge_m,Tg_raw_iteration_edge_d,rb_exists_sat_l,Formula.satisfies_conj_iff,
-    rt_tuple_sat_l hZF.1,tg_raw_iteration_next_sat_l hZF,Definitional.Term.eval_rename,
-    Env.reindex,Function.comp_def,Term.eval_bound,Fin.addCases_left,Fin.addCases_right]
 
 theorem Tg_raw_iteration_edge_d.read_l {ω c A x s t : M.Domain} {v w : Fin 66 → M.Domain}
     (h : Tg_raw_iteration_edge_d hZF ω c A x s t) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :

@@ -525,6 +525,20 @@ theorem Tp_filter_d.image_l {ω Y A d F T K C : M.Domain}
     obtain ⟨t, hg, rfl⟩ := (he T s).mp ht
     exact (image_member_l e hi he).mpr ((inter t).mpr ⟨hg, (image_member_l e hi he).mp hs⟩)
 
+/-- 实际分支与其首坐标图沿成员满映射一同保持。 -/
+theorem Tp_projection_d.image_l {ω A H Y F T x : M.Domain}
+    (pair : M.IsCartesianProduct I Y A H) (project : Tp_projection_d I ω A Y F T x) :
+    Tp_projection_d J (e ω) (e A) (e Y) (e F) (e T) (e x) := by
+  obtain ⟨d,left⟩ := tp_left_l I hM pair
+  obtain ⟨q,fq,branch,proj⟩ := project
+  have fq' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he fq
+  have code := (left.projection_l I hM fq).mpr proj
+  refine ⟨e q,fq',?_,((left.image_l hM hN e hi he).projection_l J hN fq').mp
+    (image_fseq_recode_l hM hN e hi he left.1 fq code)⟩
+  intro s hs sub
+  obtain ⟨t,ht,rfl⟩ := (he F s).mp hs
+  exact (image_member_l e hi he).mpr (branch t ht ((image_subset_iff_l e hi he).mp sub))
+
 theorem tp_projection_reflect_l {ω A Γ Y F T x : M.Domain} (hw : M.IsOmega ω)
     (hwN : N.IsOmega (e ω)) (dc : Dc_d I ω) (pair : M.IsCartesianProduct I Y A Γ)
     (space : Fseq_space_d I ω Y F) (tree : Tree_d F T) (fx : M.IsSetFunctionFromTo I x ω A)

@@ -158,6 +158,25 @@ private theorem regular_all_l {P : M.Domain → M.Domain → Prop}
     fun p hp hn hd t ht => (h t ht).2 p hp hn (fun q hq =>
       (hd q hq).elim fun r hr => ⟨r, hr.1, hr.2 t ht⟩)⟩
 
+/-- 闭正文的力迫只读取有限坐标；自由赋值可取任一实际项的值。 -/
+theorem force_at_anchor_sat_l (hE : Extensional M) {n m} (φ : Formula 1 n) (closed : φ.FreeClosed)
+    (ρ : Env M m) (e : Fin n → Term m) (B R z p a : Term m) :
+    Formula.satisfies ρ (force_at_m φ e B R z p) ↔
+      Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ ⟨fun i => (e i).eval ρ, fun _ => a.eval ρ⟩ (p.eval ρ) :=
+  (force_at_sat_l φ ρ e B R z p).trans
+    (forces_env_l hE φ closed ⟨fun i => (e i).eval ρ, ρ.free⟩
+      ⟨fun i => (e i).eval ρ, fun _ => a.eval ρ⟩ (fun _ => rfl) (p.eval ρ))
+
+/-- 闭正文的全局力迫只读取实际行参数；自由赋值锚定于条件集。 -/
+theorem force_all_anchor_sat_l (hE : Extensional M) {n m}
+    (φ : {body : Formula 1 n // body.FreeClosed}) (ρ : Env M m) (e : Fin n → Term m) (B R z : Term m) :
+    Formula.satisfies ρ (force_all_m φ.val e B R z) ↔ ∀ p, M.mem p (B.eval ρ) → p ≠ z.eval ρ →
+      Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ.val ⟨fun i => (e i).eval ρ, fun _ => B.eval ρ⟩ p := by
+  rw [force_all_sat_l hE]
+  exact forall_congr' fun p => imp_congr_right fun _ => imp_congr_right fun _ =>
+    forces_env_l hE φ.val φ.property ⟨fun i => (e i).eval ρ, ρ.free⟩
+      ⟨fun i => (e i).eval ρ, fun _ => B.eval ρ⟩ (fun _ => rfl) p
+
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF
 
@@ -440,9 +459,9 @@ theorem eq_force_order_l {s t p} (hs : Name_d M B s) (ht : Name_d M B t) :
       (he : Eq_force_d M B R z p s t) : Eq_force_d M B S z p s t := by
     obtain ⟨W, hsW, htW, hW⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
       (KP.exists_union (ZF.modelsKP hZF)) hs ht
-    obtain ⟨X, hX⟩ := triple_carrier_l M hZF B W
+    obtain ⟨X, hX⟩ := triple_carrier_l M (ZF.modelsKP hZF) B W
     obtain ⟨F, hF⟩ := bisim_max_l M hZF B R z X
-    have hf := (eq_force_local_l M hZF hW hX hF he.1 hsW htW).mp he
+    have hf := (eq_force_local_l M (ZF.modelsKP hZF) hW hX hF he.1 hsW htW).mp he
     refine ⟨he.1, F, ?_, hf⟩
     intro v a b hab
     obtain ⟨w, hw, hwF⟩ := hab

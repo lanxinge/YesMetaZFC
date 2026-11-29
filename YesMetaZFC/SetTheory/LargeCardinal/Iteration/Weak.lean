@@ -93,7 +93,7 @@ theorem Wi_tree_d.mem_l {t c X R T Q G E L : M.Domain} (hωZ : M.mem ω Z)
     have eq := nice.tree.diagram.model_function.2 i a d ha hd
     subst a
     exact (nice.tree.sources i d hd).mem_l hZF ⟨Y,W,my,yt⟩
-  have counts := it_countable_l hZF nice.tree mx.1 count
+  have counts := it_countable_l hZF nice.tree (fun _ h => h) mx.1 count
   have models i d (hd : Rd_entry_d i d Q) : ∃ Y W,
       Smdl_d I d Y W ∧ M.TransitiveSet Y ∧ M.CardinalLessOrEqual I Y ω := by
     obtain ⟨Y, W, _, my, source⟩ := actual i d hd
@@ -150,17 +150,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def Wi_request_d (ω a A S o s₀ r u : M.Domain) : Prop := ∃ α H t B s,
-  Rd_triple_d r α H t ∧ KPair_d M u B s ∧ Wi_answer_d hZF ω a A S o s₀ α H t B s
-def wi_request_m {d} (ω a A S o s₀ r u : Term d) : Formula 1 d := set[d] ⟪
-  ∃ α H t B s, ⌜rd_triple0_m⌝ₚ(⌜r⌝ₛ, α, H, t) ∧ ⌜kpair0_m⌝ₚ(⌜u⌝ₛ, B, s) ∧
-    ⌜wi_answer_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜o⌝ₛ, ⌜s₀⌝ₛ, α, H, t, B, s)⟫
-derive_free_closed wi_request_m
-theorem wi_request_sat_l {d} (η : Env M d) (ω a A S o s₀ r u : Term d) :
-    Formula.satisfies η (wi_request_m ω a A S o s₀ r u) ↔ Wi_request_d hZF
-      (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η) (r.eval η) (u.eval η) := by
-  simp only [wi_request_m, Wi_request_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_triple0_sat_l hZF.1, kpair0_sat_l hZF.1, wi_answer_sat_l hZF, Definitional.Term.eval_weaken]; rfl
+set_predicate Wi_request_d / wi_request_m (ω a A S o s₀ r u) in M using hZF, hZF.1 :=
+  ⟪∃ α H t B s, sb_triple(r, α, H, t) ∧ eb_pair(u, B, s) ∧
+    wi_answer_sat_l(ω, a, A, S, o, s₀, α, H, t, B, s)⟫
 
 structure Wi_selector_d (ω a A S o s₀ Z Ψ : M.Domain) : Prop where
   function : Fn0_d Z Z Ψ
@@ -233,10 +225,10 @@ theorem wi_selector_tree_exists_of_formula_l
   · intro r u edge available
     exact ((sat r u).mp (selects r u edge)).elim id
       (fun hh => (hh.2 available).elim)
-def wi_select_m {d} (ω a A S o s₀ Z u₀ r u : Term d) : Formula 1 d := set[d] ⟪
-  ⌜wi_request_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜o⌝ₛ, ⌜s₀⌝ₛ, ⌜r⌝ₛ, ⌜u⌝ₛ) ∨
-  (⌜u⌝ₛ = ⌜u₀⌝ₛ ∧ ¬ (∃ v ∈ ⌜Z⌝ₛ, ⌜wi_request_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜o⌝ₛ, ⌜s₀⌝ₛ, ⌜r⌝ₛ, v)))⟫
-derive_free_closed wi_select_m
+variable (hZF : M.Models ZF) in
+set_predicate Wi_select_d / wi_select_m (ω a A S o s₀ Z u₀ r u) in M using hZF, hZF.1 :=
+  ⟪wi_request_sat_l(ω,a,A,S,o,s₀,r,u) ∨
+    (esp_eq(u,u₀) ∧ ¬ (∃ v ∈ Z, wi_request_sat_l(ω,a,A,S,o,s₀,r,v)))⟫
 
 /-- 原选择公理在实际 Z 上一次选择所有可用应答，不使用元层数据选择。 -/
 theorem wi_selector_exists_l (hZFC : M.Models ZFC) {ω a A S o s₀ Z u₀ : M.Domain}
@@ -278,17 +270,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Wi_input_d (o F α t : M.Domain) : Prop :=
-  (∃ ξ, M.SuccessorOf α ξ ∧ Rd_entry_d ξ t F) ∨ ((∀ ξ, ¬ M.SuccessorOf α ξ) ∧ t = o)
-def wi_input_m {d} (o F α t : Term d) : Formula 1 d := set[d] ⟪
-  (∃ ξ, ⌜KP.succ0_m⌝ₚ(⌜α⌝ₛ, ξ) ∧ ⌜rd_entry0_m⌝ₚ(ξ, ⌜t⌝ₛ, ⌜F⌝ₛ)) ∨
-  ((∀ ξ, ¬ ⌜KP.succ0_m⌝ₚ(⌜α⌝ₛ, ξ)) ∧ ⌜t⌝ₛ = ⌜o⌝ₛ)⟫
-derive_free_closed wi_input_m
-theorem wi_input_sat_l (hE : Extensional M) {d} (η : Env M d) (o F α t : Term d) :
-    Formula.satisfies η (wi_input_m o F α t) ↔ Wi_input_d (o.eval η) (F.eval η) (α.eval η) (t.eval η) := by
-  simp only [wi_input_m, Wi_input_d, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, KP.succ0_sat_l hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Wi_input_d / wi_input_m (o F α t) in M :=
+  ⟪(∃ ξ, KP.succ0_sat_l(α, ξ) ∧ esp_entry(ξ, t, F)) ∨
+    ((∀ ξ, ¬ KP.succ0_sat_l(α, ξ)) ∧ esp_eq(t, o))⟫
 
 theorem Wi_input_d.unique_l (hKP : M.Models KP) {o F α t v : M.Domain} (ho : M.IsOrdinal α)
     (hf : M.IsSetFunction (kp_pair_l hKP) F) (h : Wi_input_d o F α t) (g : Wi_input_d o F α v) : t = v := by
@@ -299,20 +283,21 @@ theorem Wi_input_d.unique_l (hKP : M.Models KP) {o F α t v : M.Domain} (ho : M.
     · exact (no ξ hξ).elim
   · exact g.elim (fun ⟨ξ, hξ, _⟩ => (no ξ hξ).elim) (fun hh => ht.trans hh.2.symm)
 
+variable (hKP : M.Models KP) in
+set_predicate Wi_drive_native_d / wi_drive_m (o Ψ F H s) in M
+    using hKP.1, (kp_pair_l hKP) satisfies wi_drive_read_l :=
+  ⟪∃ α t r u B, Formula.satisfies_isDomain_iff(α, H) ∧
+    Wi_input_d(o, F, α, t) ∧ Rd_triple_d(r, α, H, t) ∧ Rd_entry_d(r, u, Ψ) ∧ kpair0_sat_l(u, B, s)⟫
+
 def Wi_drive_d (o Ψ F H s : M.Domain) : Prop := ∃ α t r u B,
   (∀ i, M.mem i α ↔ ∃ v, Rd_entry_d i v H) ∧ Wi_input_d o F α t ∧ Rd_triple_d r α H t ∧
     Rd_entry_d r u Ψ ∧ KPair_d M u B s
-def wi_drive_m {d} (o Ψ F H s : Term d) : Formula 1 d := set[d] ⟪
-  ∃ α t r u B, ⌜Formula.isDomain kpair_convention_l⌝ₚ(α, ⌜H⌝ₛ) ∧ ⌜wi_input_m⌝ₚ(⌜o⌝ₛ, ⌜F⌝ₛ, α, t) ∧
-    ⌜rd_triple0_m⌝ₚ(r, α, ⌜H⌝ₛ, t) ∧ ⌜rd_entry0_m⌝ₚ(r, u, ⌜Ψ⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(u, B, ⌜s⌝ₛ)⟫
-derive_free_closed wi_drive_m
+
 def wi_drive_schema : BinarySchema 3 where
   body := wi_drive_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 theorem wi_drive_sat_l (hKP : M.Models KP) (η : Env M 3) (H s : M.Domain) :
     wi_drive_schema.denote η H s ↔ Wi_drive_d (η.bound 2) (η.bound 1) (η.bound 0) H s := by
-  simp only [wi_drive_schema, BinarySchema.denote, wi_drive_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isDomain_iff (kp_pair_l hKP), wi_input_sat_l hKP.1,
-    rd_triple0_sat_l hKP.1, rd_entry0_sat_l hKP.1, kpair0_sat_l hKP.1, Definitional.Term.eval_weaken]; rfl
+  exact wi_drive_read_l hKP ((η.push H).push s) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
 def Wi_run_d (hZF : M.Models ZF) (o Ψ F α Z H : M.Domain) : Prop :=
   M.IsRecursiveSequenceIn (kp_pair_l (ZF.modelsKP hZF)) (Wi_drive_d o Ψ F) H α Z
@@ -456,29 +441,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def Wi_position_d (Ω Z F : M.Domain) : Prop := ∃ α ξ, M.mem α Ω ∧ M.SuccessorOf α ξ ∧ Fn0_d α Z F
-def wi_position_m {d} (Ω Z F : Term d) : Formula 1 d := set[d] ⟪
-  ∃ α ξ, α ∈ ⌜Ω⌝ₛ ∧ ⌜KP.succ0_m⌝ₚ(α, ξ) ∧ ⌜fn0_m⌝ₚ(α, ⌜Z⌝ₛ, ⌜F⌝ₛ)⟫
-derive_free_closed wi_position_m
-theorem wi_position_sat_l (hE : Extensional M) {d} (η : Env M d) (Ω Z F : Term d) :
-    Formula.satisfies η (wi_position_m Ω Z F) ↔ Wi_position_d (Ω.eval η) (Z.eval η) (F.eval η) := by
-  simp only [wi_position_m, Wi_position_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, KP.succ0_sat_l hE, fn0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Wi_position_d / wi_position_m (Ω Z F) in M :=
+  ⟪∃ α ξ, α ∈ Ω ∧ KP.succ0_sat_l(α, ξ) ∧ Fn0_d(α, Z, F)⟫
 
-def Wi_public_d (o Ψ Z F B : M.Domain) : Prop := ∃ α ξ H t r u s,
-  M.SuccessorOf α ξ ∧ Fn0_d α Z F ∧ Wi_run_d hZF o Ψ F α Z H ∧ Rd_entry_d ξ t F ∧
-    Rd_triple_d r α H t ∧ Rd_entry_d r u Ψ ∧ KPair_d M u B s
-def wi_public_m {d} (o Ψ Z F B : Term d) : Formula 1 d := set[d] ⟪
-  ∃ α ξ H t r u s, ⌜KP.succ0_m⌝ₚ(α, ξ) ∧ ⌜fn0_m⌝ₚ(α, ⌜Z⌝ₛ, ⌜F⌝ₛ) ∧
-    ⌜wi_run_m⌝ₚ(⌜o⌝ₛ, ⌜Ψ⌝ₛ, ⌜F⌝ₛ, α, ⌜Z⌝ₛ, H) ∧ ⌜rd_entry0_m⌝ₚ(ξ, t, ⌜F⌝ₛ) ∧
-    ⌜rd_triple0_m⌝ₚ(r, α, H, t) ∧ ⌜rd_entry0_m⌝ₚ(r, u, ⌜Ψ⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(u, ⌜B⌝ₛ, s)⟫
-derive_free_closed wi_public_m
-theorem wi_public_sat_l {d} (η : Env M d) (o Ψ Z F B : Term d) :
-    Formula.satisfies η (wi_public_m o Ψ Z F B) ↔
-      Wi_public_d hZF (o.eval η) (Ψ.eval η) (Z.eval η) (F.eval η) (B.eval η) := by
-  simp only [wi_public_m, Wi_public_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    KP.succ0_sat_l hZF.1, fn0_sat_l hZF.1, wi_run_sat_l hZF, rd_entry0_sat_l hZF.1,
-    rd_triple0_sat_l hZF.1, kpair0_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
+set_predicate Wi_public_d / wi_public_m (o Ψ Z F B) in M using hZF, hZF.1 :=
+  ⟪∃ α ξ H t r u s, KP.succ0_sat_l(α, ξ) ∧ Fn0_d(α, Z, F) ∧
+    wi_run_sat_l(o, Ψ, F, α, Z, H) ∧ esp_entry(ξ, t, F) ∧
+    sb_triple(r, α, H, t) ∧ esp_entry(r, u, Ψ) ∧ eb_pair(u, B, s)⟫
 
 def Wi_strategy_d (o Ψ Ω Z D Γ : M.Domain) : Prop :=
   (∀ F, M.mem F D ↔ Wi_position_d Ω Z F) ∧ Fn0_d D Z Γ ∧
@@ -673,7 +642,6 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-
 def Wi_play_d (ω a A S F R α ξ B : M.Domain) : Prop := ∃ H t s β T Q G P,
   M.IsRestrictionOf I H R α ∧ Rd_entry_d ξ t F ∧ Rd_entry_d α s R ∧ Rd_quad_d s T Q G P ∧
     M.SuccessorOf β α ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω β T Q G a A S P ∧ Wi_success_d hZF ω α t B Q G
@@ -690,7 +658,6 @@ theorem Wi_play_tree_d.to_play_d {ω a A S F R α ξ B : M.Domain}
     (h : Wi_play_tree_d hZF ω a A S F R α ξ B) : Wi_play_d hZF ω a A S F R α ξ B := by
   obtain ⟨H, t, s, β, T, Q, G, P, rh, move, hs, pack, hb, state, success⟩ := h
   exact ⟨H, t, s, β, T, Q, G, P, rh, move, hs, pack, hb, state, success.to_success_d⟩
-
 
 theorem Wi_strategy_d.play_l {ω a A S o s₀ Ψ Ω Λ Z D Γ F R α ξ F' B : M.Domain}
     (strategy : Wi_strategy_d hZF o Ψ Ω Z D Γ) (hΨ : M.IsSetFunction I Ψ)

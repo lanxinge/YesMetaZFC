@@ -16,12 +16,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-/-- 内部可数共尾集给出实际严格 ω 共尾列，序列的所有值仍在原集合中。 -/
-theorem cc_strict_cofinal_l (hZF : M.Models ZF) {ω A α} (hω : M.IsOmega ω)
-    (hA : M.IsCofinalSubset A α) (hc : M.CardinalLessOrEqual I A ω) :
-    ∃ Q, M.IsSetFunctionFromTo I Q ω A ∧ M.IsCofinalOrdinalSequence I Q ω α := by
-  obtain ⟨t, ht⟩ := hA.1.2.1
-  obtain ⟨a, ha, _⟩ := (hA.2.2 t).mp ht
+/-- 内部可数共尾集给出从任意指定成员出发的实际严格 ω 共尾列。 -/
+theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmega ω)
+    (hA : M.IsCofinalSubset A α) (hc : M.CardinalLessOrEqual I A ω) (ha : M.mem a A) :
+    ∃ Q, M.IsSetFunctionFromTo I Q ω A ∧ M.IsCofinalOrdinalSequence I Q ω α ∧
+      ∀ o, (∀ x, ¬ M.mem x o) → M.PairMember I o a Q := by
   obtain ⟨G, hG⟩ := hc
   obtain ⟨g, hg, hgr⟩ := injection_retract_l I hZF hG (fun _ h => h) ha
   have next x (hx : M.mem x A) : ∃ y, M.mem y A ∧ M.mem x y := (hA.2.2 x).mp (hA.2.1 x hx)
@@ -84,7 +83,7 @@ theorem cc_strict_cofinal_l (hZF : M.Models ZF) {ω A α} (hω : M.IsOmega ω)
     intro p y _ hy
     obtain ⟨_, _, _, _, _, hy, _⟩ := (hψ p y).mp hy
     exact hy.1)
-  obtain ⟨Q, hQ, _, hs⟩ := indexed_iteration_l I hZF hω hD hF ha
+  obtain ⟨Q, hQ, root, hs⟩ := indexed_iteration_l I hZF hω hD hF ha
   have step i j x y (hij : M.SuccessorOf j i) (hix : M.PairMember I i x Q) (hjy : M.PairMember I j y Q) :
       M.mem x y ∧ ∀ z, M.PairMember I i z g → M.mem z y := by
     obtain ⟨p, hp, hpy⟩ := hs i j x y hij hix hjy
@@ -101,8 +100,8 @@ theorem cc_strict_cofinal_l (hZF : M.Models ZF) {ω A α} (hω : M.IsOmega ω)
   have ord : M.IsOrdinalValuedSequence I Q ω := ⟨⟨hω.isOrdinal (ZF.modelsKP hZF), hQ.1, hQ.2.1⟩,
     fun _ _ x hx => hA.1.1.mem (hA.2.1 x (hQ.output_mem_of_pairMember hx))⟩
   obtain ⟨T, hT⟩ := exists_range_of_setFunction hZF I hQ.1 hQ.2.1
-  refine ⟨Q, hQ, hA.1, ⟨ord, fun i _ j _ hij x y hx hy => (hθ x y).mp (inc i j x y hij hx hy)⟩,
-    ⟨hA.1.1, ord, T, hT, ?_⟩, fun _ _ x hx => hA.2.1 x (hQ.output_mem_of_pairMember hx)⟩
+  refine ⟨Q, hQ, ⟨hA.1, ⟨ord, fun i _ j _ hij x y hx hy => (hθ x y).mp (inc i j x y hij hx hy)⟩,
+    ⟨hA.1.1, ord, T, hT, ?_⟩, fun _ _ x hx => hA.2.1 x (hQ.output_mem_of_pairMember hx)⟩, root⟩
   intro x
   constructor
   · intro hx
@@ -116,6 +115,15 @@ theorem cc_strict_cofinal_l (hZF : M.Models ZF) {ω A α} (hω : M.IsOmega ω)
   · rintro ⟨y, hy, hxy⟩
     obtain ⟨i, hiy⟩ := (hT y).mp hy
     exact hA.1.1.transitive y (hA.2.1 y (hQ.output_mem_of_pairMember hiy)) x hxy
+
+/-- 内部可数共尾集给出实际严格 ω 共尾列，序列的所有值仍在原集合中。 -/
+theorem cc_strict_cofinal_l (hZF : M.Models ZF) {ω A α} (hω : M.IsOmega ω)
+    (hA : M.IsCofinalSubset A α) (hc : M.CardinalLessOrEqual I A ω) :
+    ∃ Q, M.IsSetFunctionFromTo I Q ω A ∧ M.IsCofinalOrdinalSequence I Q ω α := by
+  obtain ⟨t, ht⟩ := hA.1.2.1
+  obtain ⟨a, ha, _⟩ := (hA.2.2 t).mp ht
+  obtain ⟨Q, fn, cf, _⟩ := cc_strict_cofinal_from_l I hZF hω hA hc ha
+  exact ⟨Q, fn, cf⟩
 
 /-- ω 是非零极限序数中的最小者，所以严格 ω 共尾列已经给出精确共尾度。 -/
 theorem cf_omega_iff_l (hZF : M.Models ZF) {ω α} (hω : M.IsOmega ω) :

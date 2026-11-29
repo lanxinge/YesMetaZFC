@@ -21,30 +21,32 @@ def Ic_height_d (I : kpair_convention_l.Interpretation M) (H Q N R σ n i l : M.
       Rd_entry_d i c Q ∧ Rd_entry_d n d Q ∧ Smdl_d I c X S ∧ Smdl_d I d N R ∧
       Ic_agree_d I X S A π N R B σ L l φ V W D t
 
+section
+variable (hKP : M.Models KP)
+
+set_predicate Ic_height_native_d / ic_height_m (H Q N R σ n i l) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies ic_height_read_l :=
+  ⟪rr_ord_sat_l(N, R, l) ∧ (∃ X A π z Z α B u U β c d S L φ V W D t,
+    Ic_at_d(H, i, X, A, π, z, Z, α) ∧
+    Ic_at_d(H, n, N, B, σ, u, U, β) ∧
+    esp_entry(i, c, Q) ∧ esp_entry(n, d, Q) ∧
+    Smdl_d(c, X, S) ∧
+    Smdl_d(d, N, R) ∧
+    ic_agree_sat_l(X, S, A, π, N, R, B, σ, L, l, φ, V, W, D, t))⟫
+
+end
+
+theorem ic_height_sat_l (hKP : M.Models KP) {d} (η : Env M d) (H Q N R σ n i l : Term d) :
+    Formula.satisfies η (ic_height_m H Q N R σ n i l) ↔
+      Ic_height_d (kp_pair_l hKP) (H.eval η) (Q.eval η) (N.eval η) (R.eval η)
+        (σ.eval η) (n.eval η) (i.eval η) (l.eval η) :=
+  ic_height_read_l hKP η H Q N R σ n i l
+
 /-- 实际有限端点的最大元，空集时使用原模型的空序数。 -/
 structure Ic_bound_d (I : kpair_convention_l.Interpretation M) (H Q N R σ n b : M.Domain) : Prop where
   ordinal : Rr_truth_d I N R (KP.ord0_m .newest) (fun _ : Fin 1 => b)
   origin : (∀ x, M.mem x N → ¬ Rd_entry_d x b R) ∨
     ∃ i, M.mem i n ∧ Ic_height_d I H Q N R σ n i b
   upper : ∀ i l, M.mem i n → Ic_height_d I H Q N R σ n i l → Rd_entry_d l b R ∨ l = b
-
-def ic_height_m {d} (H Q N R σ n i l : Term d) : Formula 1 d :=
-  .conj (rr_ord_m N R l) (set[d] ⟪∃ X A π z Z α B u U β c d S L φ V W D t,
-    ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, ⌜i⌝ₛ, X, A, π, z, Z, α) ∧
-    ⌜ic_at_m⌝ₚ(⌜H⌝ₛ, ⌜n⌝ₛ, ⌜N⌝ₛ, B, ⌜σ⌝ₛ, u, U, β) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ, c, ⌜Q⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜n⌝ₛ, d, ⌜Q⌝ₛ) ∧
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, S) ∧
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(d, ⌜N⌝ₛ, ⌜R⌝ₛ) ∧
-    ⌜ic_agree_m⌝ₚ(X, S, A, π, ⌜N⌝ₛ, ⌜R⌝ₛ, B, ⌜σ⌝ₛ, L, ⌜l⌝ₛ, φ, V, W, D, t)⟫)
-derive_free_closed ic_height_m
-
-theorem ic_height_sat_l (hKP : M.Models KP) {d} (η : Env M d) (H Q N R σ n i l : Term d) :
-    Formula.satisfies η (ic_height_m H Q N R σ n i l) ↔
-      Ic_height_d (kp_pair_l hKP) (H.eval η) (Q.eval η) (N.eval η) (R.eval η)
-        (σ.eval η) (n.eval η) (i.eval η) (l.eval η) := by
-  simp only [ic_height_m, Ic_height_d, Formula.satisfies_conj_iff, rr_ord_sat_l (kp_pair_l hKP),
-    Formula.satisfies_exists_iff, ic_at_sat_l hKP.1, rd_entry0_sat_l hKP.1,
-    smdl_sat_l (kp_pair_l hKP), ic_agree_sat_l hKP, Definitional.Term.eval_weaken]; rfl
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -257,7 +259,6 @@ theorem Ic_history_d.past_extend_l
       Or.inl rfl, hm.predecessor_mem, active, fun _ _ => rfl, qc, qd, mn, mc, adjacent⟩,
       μ, ν, ψ, A, V, F, t, c, R, qc, mn, adjacent, Or.inr rfl⟩
 
-
 end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! ## 实际复制历史界的对象语言 -/
@@ -266,22 +267,22 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ic_bound_m {d} (H Q N R σ n b : Term d) : Formula 1 d := set[d] ⟪
-  ⌜rr_ord_m⌝ₚ(⌜N⌝ₛ,⌜R⌝ₛ,⌜b⌝ₛ) ∧
-  ((∀ x ∈ ⌜N⌝ₛ, ¬ ⌜rd_entry0_m⌝ₚ(x,⌜b⌝ₛ,⌜R⌝ₛ)) ∨
-    (∃ i ∈ ⌜n⌝ₛ, ⌜ic_height_m⌝ₚ(⌜H⌝ₛ,⌜Q⌝ₛ,⌜N⌝ₛ,⌜R⌝ₛ,⌜σ⌝ₛ,⌜n⌝ₛ,i,⌜b⌝ₛ))) ∧
-  (∀ i l, i ∈ ⌜n⌝ₛ → ⌜ic_height_m⌝ₚ(⌜H⌝ₛ,⌜Q⌝ₛ,⌜N⌝ₛ,⌜R⌝ₛ,⌜σ⌝ₛ,⌜n⌝ₛ,i,l) →
-    ⌜rd_entry0_m⌝ₚ(l,⌜b⌝ₛ,⌜R⌝ₛ) ∨ l = ⌜b⌝ₛ)⟫
-derive_free_closed ic_bound_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate Ic_bound_native_d / ic_bound_m (H Q N R σ n b) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies ic_bound_read_l :=
+  ⟪rr_ord_sat_l(N, R, b) ∧
+    ((∀ x ∈ N, ¬ esp_entry(x, b, R)) ∨
+    (∃ i ∈ n, ic_height_sat_l(H, Q, N, R, σ, n, i, b))) ∧
+    (∀ i l, i ∈ n → ic_height_sat_l(H, Q, N, R, σ, n, i, l) →
+    esp_entry(l, b, R) ∨ esp_eq(l, b))⟫
+
+end
 
 theorem ic_bound_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (H Q N R σ n b : Term d) :
     Formula.satisfies ρ (ic_bound_m H Q N R σ n b) ↔
       Ic_bound_d (kp_pair_l hKP) (H.eval ρ) (Q.eval ρ) (N.eval ρ) (R.eval ρ) (σ.eval ρ) (n.eval ρ) (b.eval ρ) := by
-  simp only [ic_bound_m,Formula.satisfies_conj_iff,rr_ord_sat_l (kp_pair_l hKP),
-    Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,rd_entry0_sat_l hKP.1,
-    Formula.satisfies_disj_iff,Formula.satisfies_existsMem_iff,ic_height_sat_l hKP,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,Formula.satisfies_extensionalEq_iff_eq hKP.1,
-    Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [ic_bound_read_l, Ic_bound_native_d]
   exact ⟨fun ⟨a,b,c⟩ => ⟨a,b,c⟩,fun h => ⟨h.ordinal,h.origin,h.upper⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -299,11 +300,18 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 -- n,m,T,Q,G,E,N,R,χ。
-def Ic_frame_d (ω : M.Domain) (v : Fin 9 → M.Domain) (H S Q G : M.Domain) : Prop :=
-  M.mem (v 0) ω ∧ ∃ Λ, M.IsSetFunction I Λ ∧
-    (∀ i ρ, Rd_entry_d i ρ Λ ↔ ∃ p κ F, Rd_entry_d i p (v 5) ∧ It_payload_d p κ ρ F) ∧
-    Ic_history_d hZF ω (v 2) (v 3) (v 4) (v 5) Λ (v 1) H S Q G ∧
-    ∃ A π z Z α, Ic_at_d H (v 0) (v 6) A π z Z α ∧ Ic_bound_d I H (v 3) (v 6) (v 7) π (v 0) (v 8)
+section
+variable (hZF : M.Models ZF)
+
+set_predicate Ic_frame_d / ic_frame_m (ω v:9 H S Q G) in M using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪v[0] ∈ ω ∧ (∃ Λ, esp_function(Λ) ∧
+    (∀ i ρ, esp_entry(i, ρ, Λ) ↔ ∃ p κ F,
+    esp_entry(i, p, v[5]) ∧ It_payload_d(p, κ, ρ, F)) ∧
+    ic_history_sat_l(ω, v[2] , v[3] , v[4] , v[5] , Λ, v[1] , H, S, Q, G) ∧
+    (∃ A π z Z α, Ic_at_d(H, v[0] , v[6] , A, π, z, Z, α) ∧
+    ic_bound_sat_l(H, v[3] , v[6] , v[7] , π, v[0] , v[8])))⟫
+
+end
 
 def Ic_round_d (ω : M.Domain) (v w : Fin 9 → M.Domain) : Prop :=
   ∀ H S Q G, Ic_frame_d hZF ω v H S Q G →
@@ -330,39 +338,20 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ic_frame_m {d} (ω : Term d) (v : Fin 9 → Term d) (H S Q G : Term d) : Formula 1 d := set[d] ⟪
-  ⌜v 0⌝ₛ ∈ ⌜ω⌝ₛ ∧ (∃ Λ, ⌜Formula.isFunction kpair_convention_l⌝ₚ(Λ) ∧
-    (∀ i ρ, ⌜rd_entry0_m⌝ₚ(i,ρ,Λ) ↔ ∃ p κ F,
-      ⌜rd_entry0_m⌝ₚ(i,p,⌜v 5⌝ₛ) ∧ ⌜it_payload_m⌝ₚ(p,κ,ρ,F)) ∧
-    ⌜ic_history_m⌝ₚ(⌜ω⌝ₛ,⌜v 2⌝ₛ,⌜v 3⌝ₛ,⌜v 4⌝ₛ,⌜v 5⌝ₛ,Λ,⌜v 1⌝ₛ,⌜H⌝ₛ,⌜S⌝ₛ,⌜Q⌝ₛ,⌜G⌝ₛ) ∧
-    (∃ A π z Z α, ⌜ic_at_m⌝ₚ(⌜H⌝ₛ,⌜v 0⌝ₛ,⌜v 6⌝ₛ,A,π,z,Z,α) ∧
-      ⌜ic_bound_m⌝ₚ(⌜H⌝ₛ,⌜v 3⌝ₛ,⌜v 6⌝ₛ,⌜v 7⌝ₛ,π,⌜v 0⌝ₛ,⌜v 8⌝ₛ)))⟫
-
 @[simp] theorem ic_frame_closed_l {d} (ω : Term d) (v : Fin 9 → Term d) (H S Q G : Term d)
     (hω : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = [])
     (hH : H.freeSupport = []) (hS : S.freeSupport = []) (hQ : Q.freeSupport = []) (hG : G.freeSupport = []) :
     (ic_frame_m ω v H S Q G).FreeClosed := by
   simp -implicitDefEqProofs [ic_frame_m,Definitional.Formula.FreeClosed,hω,hv,hH,hS,hQ,hG]
 
-theorem ic_frame_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d)
-    (ω : Term d) (v : Fin 9 → Term d) (H S Q G : Term d) :
-    Formula.satisfies ρ (ic_frame_m ω v H S Q G) ↔
-      Ic_frame_d hZF (ω.eval ρ) (fun i => (v i).eval ρ) (H.eval ρ) (S.eval ρ) (Q.eval ρ) (G.eval ρ) := by
-  simp only [ic_frame_m,Ic_frame_d,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_isFunction_iff (kp_pair_l (ZF.modelsKP hZF)) hZF.1,rd_entry0_sat_l hZF.1,
-    it_payload_sat_l hZF.1,ic_history_sat_l hZF,ic_at_sat_l hZF.1,ic_bound_sat_l (ZF.modelsKP hZF),
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
+section
+variable (hZF : M.Models ZF)
 
-def ic_round_m {d} (ω : Term d) (v w : Fin 9 → Term d) : Formula 1 d :=
-  let e : Term d → Term (4+d) := fun t => t.rename (Fin.natAdd 4)
-  let u : Fin 4 → Term (4+d) := fun i => .bound (i.castAdd d)
-  let e' : Term (4+d) → Term (4+(4+d)) := fun t => t.rename (Fin.natAdd 4)
-  let z : Fin 4 → Term (4+(4+d)) := fun i => .bound (i.castAdd (4+d))
-  rb_forall_m (.imp (ic_frame_m (e ω) (fun i => e (v i)) (u 0) (u 1) (u 2) (u 3))
-    (rb_exists_m (n := 4) (.conj (ic_frame_m (e' (e ω)) (fun i => e' (e (w i))) (z 0) (z 1) (z 2) (z 3))
-      (.conj (Formula.subset (e' (u 0)) (z 0))
-        (.conj (Formula.subset (e' (u 2)) (z 2)) (Formula.subset (e' (u 3)) (z 3)))))))
+set_predicate Ic_round_native_d / ic_round_m (ω v:9 w:9) in M using hZF satisfies ic_round_read_l :=
+  ⟪∀ H : 4, Ic_frame_d(ω, v, H[0] , H[1] , H[2] , H[3]) → ∃ S : 4, Ic_frame_d(ω, w, S[0] , S[1] , S[2] , S[3]) ∧
+    H[0] ⊆ S[0] ∧ H[2] ⊆ S[2] ∧ H[3] ⊆ S[3]⟫
+
+end
 
 @[simp] theorem ic_round_closed_l {d} (ω : Term d) (v w : Fin 9 → Term d)
     (hω : ω.freeSupport = []) (hv : ∀ i, (v i).freeSupport = []) (hw : ∀ i, (w i).freeSupport = []) :
@@ -372,9 +361,7 @@ def ic_round_m {d} (ω : Term d) (v w : Fin 9 → Term d) : Formula 1 d :=
 theorem ic_round_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω : Term d) (v w : Fin 9 → Term d) :
     Formula.satisfies ρ (ic_round_m ω v w) ↔
       Ic_round_d hZF (ω.eval ρ) (fun i => (v i).eval ρ) (fun i => (w i).eval ρ) := by
-  simp only [ic_round_m,rb_forall_sat_l,rb_exists_sat_l,Formula.satisfies_imp_iff,
-    Formula.satisfies_conj_iff,ic_frame_sat_l hZF,Formula.satisfies_subset_iff,
-    Term.eval_bound,Fin.addCases_left,Definitional.Term.eval_rename,Env.reindex,Function.comp_def,Fin.addCases_right]
+  simp (disch := assumption) only [ic_round_read_l, Ic_round_native_d]
   constructor
   · intro h H S Q G frame
     obtain ⟨z,next,rows,codes,maps⟩ := h (fun i => [H,S,Q,G].get i) frame

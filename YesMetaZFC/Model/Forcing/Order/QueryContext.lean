@@ -19,13 +19,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_tree_d.branch_l {φ : Formula 1 4} {sign : Bool}
+theorem Qs_tree_d.branch_l {φ : Formula 1 4} 
     {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S σ a₀ S' q x h t z s u v w e f : M.Domain}
     {base : Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S}
-    (tree : Qs_tree_d hZF φ sign base σ a₀ S') (hw : M.IsOmega ω)
+    (tree : Qs_tree_d hZF φ base σ a₀ S') (hw : M.IsOmega ω)
     (fq : M.IsSetFunctionFromTo I q ω Y) (cols : Nr_cols_d hZF a b c d l r dx dh q x h t z s u v w)
     (se : Fseq_recode_d I de s e) (sf : Fseq_recode_d I df s f) :
-    Branch_d F S' q ↔ Branch_d F S q ∧ Qs_at_d φ sign X Q T σ ω a₀ ω e f v w := by
+    Branch_d F S' q ↔ Branch_d F S q ∧ Qs_at_d φ X Q T σ ω a₀ ω e f v w := by
   obtain ⟨_,_,fs,_,fv,fw⟩ := cols.functions_l hZF base.letters fq
   have fe := se.function_l I hZF base.enumeration fs
   have ff := sf.function_l I hZF base.conditions fs
@@ -76,7 +76,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
+theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
       de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq H x : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -88,12 +88,12 @@ theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Boo
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (tree : Qs_tree_d hZF φ sign link.tree σ.val a₀.val Aq)
+    (tree : Qs_tree_d hZF φ link.tree σ.val a₀.val Aq)
     (params : Jt_params_d ω.val X P.val V.val C) (hp₀ : M.mem p₀.val H) (hb : M.mem b₀.val H)
     (real : Fn0_d ω.val ω.val x)
     (named : Fn_value_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) Subtype.val P V P ω τ (fun p => M.mem p.val H) x)
     (name : Name_d (smdl_structure_l I (R := R) source.1.2.1) P σ)
-    (force : Qs_force_d φ sign P V σ ω a₀ τ b₀ p₀) :
+    (force : Qs_force_d φ P V σ ω a₀ τ b₀ p₀) :
     ∃ N cN RN H' q q' h' t' z' u' v' w' B π j cB RB P' V' G,
       M.IsSetFunctionFromTo I q' ω.val Yn ∧ Branch_d Fn Aq q' ∧
       Nr_cols_d hZF an bn cn dn ln rn dx dh q' x h' t' z' q u' v' w' ∧
@@ -109,9 +109,9 @@ theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Boo
   obtain ⟨N,cN,RN,H',q,q',h',t',z',u',v',w',B,π,j,cB,RB,P',V',G,
       fq',branch',cols,fq,branch,hull,collapse,code,accept,constants,e,f,q₀,se,sf,_,below,baseIndex,nameIndex,zero⟩ :=
     link.complete_l hZFC source trans ω P V p₀ b₀ τ hw certificate O generic sh gn joint params hp₀ hb real named
-  have root := (qs_check_read_l I source trans native.1 hc sign P V σ ω a₀ b₀ τ q₀).mpr
+  have root := (qs_check_read_l I source trans native.1 hc P V σ ω a₀ b₀ τ q₀).mpr
     (force.strengthen_l native O hc (generic.proper b₀ hb).1 name nτ (generic.proper p₀ hp₀).1 below)
-  have signed : Qs_at_d φ sign X P.val V.val σ.val ω.val a₀.val ω.val e f v' w' := by
+  have signed : Qs_at_d φ X P.val V.val σ.val ω.val a₀.val ω.val e f v' w' := by
     intro o i j p b τ' _ _ _ empty oi oj ib jτ op
     exact (baseIndex o i b oi ib).symm ▸ (nameIndex o j τ' oj jτ).symm ▸ (zero o p empty op).symm ▸ root
   exact ⟨N,cN,RN,H',q,q',h',t',z',u',v',w',B,π,j,cB,RB,P',V',G,
@@ -132,7 +132,7 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
+theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
       de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -147,13 +147,13 @@ theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed) {
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (tree : Qs_tree_d hZF φ sign link.tree σ.val a₀.val Aq)
+    (tree : Qs_tree_d hZF φ link.tree σ.val a₀.val Aq)
     (params : Jt_params_d ω.val X P.val V.val C) (hp₀ : H p₀.val) (hb : H b₀.val)
     {x : (extension_l M hZF P.val V.val P.val H).Domain} (real : Fn0_d (j ω.val) (j ω.val) x)
     (named : Fn_value_d (ZFC.models_zf_l (certificate.native_l I hZF hw)) (j ∘ Subtype.val)
       P V P ω τ (H ∘ Subtype.val) x)
     (name : Name_d (smdl_structure_l I (R := R) source.1.2.1) P σ)
-    (force : Qs_force_d φ sign P V σ ω a₀ τ b₀ p₀) :
+    (force : Qs_force_d φ P V σ ω a₀ τ b₀ p₀) :
     let U := extension_l M hZF P.val V.val P.val H
     ∃ q : U.Domain, Fn0_d (j ω.val) (j Yn) q ∧ Branch_d (j Fn) (j Aq) q ∧
       ∀ i v, Entry_d U i v x ↔ ∃ z t, Entry_d U i z q ∧ KPair_d U z v t := by
@@ -215,7 +215,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
+theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {c X R N d H B π j cB RB P' V' G e f x u v w : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (native : Extensional (smdl_structure_l I (R := R) source.1.2.1))
@@ -225,7 +225,7 @@ theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
     (fe : Fn0_d ω.val N e) (ff : Fn0_d ω.val N f) (fx : Fn0_d ω.val ω.val x)
     (fu : Fn0_d ω.val ω.val u) (fv : Fn0_d ω.val ω.val v) (fw : Fn0_d ω.val ω.val w)
     (accepted : ∀ i p, Rd_entry_d i p f → M.mem p H) (run : Nr_at_d ω.val X P.val V.val ω.val e f x u v w)
-    (signed : Qs_at_d φ sign X P.val V.val σ.val ω.val a₀.val ω.val e f v w)
+    (signed : Qs_at_d φ X P.val V.val σ.val ω.val a₀.val ω.val e f v w)
     (σ' a' : (smdl_structure_l I (R := RB) h.model.1.2.1).Domain)
     (imageσ : Rd_entry_d σ.val σ'.val π) (imagea : Rd_entry_d a₀.val a'.val π) :
     let C := smdl_structure_l I (R := RB) h.model.1.2.1
@@ -233,7 +233,7 @@ theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
     let p : C.Domain := ⟨P',(h.collapse.function.bound_l h.conditions).2⟩
     let t : C.Domain := ⟨V',(h.collapse.function.bound_l h.order).2⟩
     ∃ hwB : M.mem ω.val B, ∃ τ' b' p' : C.Domain, M.mem b'.val G ∧ M.mem p'.val G ∧
-      Qs_force_d φ sign p t σ' ⟨ω.val,hwB⟩ a' τ' b' p' ∧
+      Qs_force_d φ p t σ' ⟨ω.val,hwB⟩ a' τ' b' p' ∧
       Fn_value_d hC Subtype.val p t p ⟨ω.val,hwB⟩ τ' (fun p => M.mem p.val G) x := by
   let L := smdl_structure_l I (R := R) source.1.2.1
   let C := smdl_structure_l I (R := RB) h.model.1.2.1
@@ -254,15 +254,15 @@ theorem qs_value_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
   have gΩ : g Ω = ω := Subtype.ext (h.embedding.1.1.1.2 _ _ _ (values Ω)
     (h.embedding.omega_l I hZF hw h.transitive trans h.model source hwB))
   let ρ : Env C 8 := ⟨fun i => [P₁,V₁,σ',Ω,a',τ',b',p'].get i,fun _ => σ'⟩
-  have old : Formula.satisfies (image_env_l g ρ) (qs_force0_m φ sign) := by
-    apply (qs_force_sat_l native hc sign _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mpr
-    change Qs_force_d φ sign (g P₁) (g V₁) (g σ') (g Ω) (g a') (g τ') (g b') (g p')
+  have old : Formula.satisfies (image_env_l g ρ) (qs_force0_m φ) := by
+    apply (qs_force_sat_l native hc _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mpr
+    change Qs_force_d φ (g P₁) (g V₁) (g σ') (g Ω) (g a') (g τ') (g b') (g p')
     rw [gP,gV,gσ,gΩ,ga]
-    exact (qs_check_read_l I source trans native hc sign P V σ ω a₀ (g b') (g τ') (g p')).mp
+    exact (qs_check_read_l I source trans native hc P V σ ω a₀ (g b') (g τ') (g p')).mp
       (by simpa only [point b' b bb,point τ' τ ττ,point p' p₀ pp] using root)
   exact ⟨hwB,τ',b',p',bG,pG,
-    (qs_force_sat_l small.1 hc sign ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mp
-      ((elem (qs_force0_m φ sign) (qs_force0_closed_l hc sign) ρ).mpr old),named⟩
+    (qs_force_sat_l small.1 hc ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mp
+      ((elem (qs_force0_m φ) (qs_force0_closed_l hc) ρ).mpr old),named⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -277,7 +277,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem Qs_tree_d.sound_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
+theorem Qs_tree_d.sound_l {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag C Z W Y a b c' d' l r F A
       de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An Aq q' : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -288,13 +288,14 @@ theorem Qs_tree_d.sound_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (tree : Qs_tree_d hZF φ sign link.tree σ.val a₀.val Aq)
+    (tree : Qs_tree_d hZF φ link.tree σ.val a₀.val Aq)
     (params : Jt_params_d ω.val X P.val V.val C)
     (σC : ∃ i, Rd_entry_d i σ.val C) (aC : ∃ i, Rd_entry_d i a₀.val C)
     (fq' : M.IsSetFunctionFromTo I q' ω.val Yn) (branch' : Branch_d Fn Aq q') :
     ∃ x h' t' z' q u' v' w' N cN RN H B π j cB RB P' V' G,
       Fn0_d ω.val ω.val x ∧ Nr_cols_d hZF an bn cn dn ln rn dx dh q' x h' t' z' q u' v' w' ∧
       M.IsSetFunctionFromTo I q ω.val Y ∧ Branch_d F A q ∧ Gh_model_d hZF ω.val c X R N cN RN P.val V.val H ∧
+      M.CardinalLessOrEqual I N ω.val ∧ Fc_closed_d I ω.val T K N ∧
       ∃ collapse : Gh_collapse_d hZF ω.val c X N cN P.val V.val H B π j cB RB P' V' G,
         (∀ i z, Entry_d M i z C → ∃ z', Rd_entry_d z z' π ∧ Rd_entry_d z' z j) ∧
         let U := smdl_structure_l I (R := RB) collapse.model.1.2.1
@@ -303,13 +304,13 @@ theorem Qs_tree_d.sound_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
         let t : U.Domain := ⟨V',(collapse.collapse.function.bound_l collapse.order).2⟩
         ∃ hwB : M.mem ω.val B, ∃ σ' a' τ' b' p' : U.Domain,
           Rd_entry_d σ.val σ'.val π ∧ Rd_entry_d a₀.val a'.val π ∧ M.mem b'.val G ∧ M.mem p'.val G ∧
-          Qs_force_d φ sign p t σ' ⟨ω.val,hwB⟩ a' τ' b' p' ∧
+          Qs_force_d φ p t σ' ⟨ω.val,hwB⟩ a' τ' b' p' ∧
           Fn_value_d hU Subtype.val p t p ⟨ω.val,hwB⟩ τ' (fun p => M.mem p.val G) x := by
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have base : Branch_d Fn An q' := fun q hq sub => ((tree.nodes q).mp (branch' q hq sub)).1
   obtain ⟨x,h',t',z',q,u',v',w',e,f,cols',fx,fq,fu,fv,fw,_,_,branch,qe,qf,run⟩ := link.tree.decode_l hZF hw fq' base
   have signed := ((tree.branch_l hZF hw fq' cols' qe qf).mp branch').2
-  obtain ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants⟩ :=
+  obtain ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants,closed⟩ :=
     jt_model_l hZF hw source trans native P V O sh gn joint params fq branch
   obtain ⟨qe₀,qf₀⟩ := link.projections.compatible_l hZF cols se pg gf
   have eqe := qe₀.unique_l I hZF.1 qe
@@ -323,7 +324,7 @@ theorem Qs_tree_d.sound_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool}
   obtain ⟨a',ha',imagea⟩ := collapse.collapse.function.2.1 a₀.val (constants k a₀.val ka)
   obtain ⟨hwB,τ',b',p',bG,pG,force,named⟩ := qs_value_l hZF hc source trans native.1 ω P V σ a₀ hw collapse O
     fe ff fx fu fv fw accepted run signed ⟨σ',hσ'⟩ ⟨a',ha'⟩ imageσ imagea
-  refine ⟨x,h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols',fq,branch,hull,collapse,?_,
+  refine ⟨x,h',t',z',q,u',v',w',N,cN,RN,H,B,π,j,cB,RB,P',V',G,fx,cols',fq,branch,hull,count,closed,collapse,?_,
     hwB,⟨σ',hσ'⟩,⟨a',ha'⟩,τ',b',p',imageσ,imagea,bG,pG,force,named⟩
   intro i z iz
   obtain ⟨z',_,zz⟩ := collapse.collapse.function.2.1 z (constants i z iz)
@@ -342,7 +343,7 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theorem qs_context_l {φ : Formula 1 4} (hc : φ.FreeClosed)
+theorem qs_context_l {φ : Bool → Formula 1 4} (hc : ∀ s, (φ s).FreeClosed)
     {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg lg rg Fg Ag P V B A₀ σ a₀ : M.Domain}
     (hw : M.IsOmega ω) (sh : Sh_tree_d hZF ω c X R u S L T E K Wₛ D J Ys ds hs Fs As)
     (gn : Gn_tree_d hZF ω X P V Zg Yg dg hg lg rg Fg Ag)
@@ -352,15 +353,15 @@ theorem qs_context_l {φ : Formula 1 4} (hc : φ.FreeClosed)
       ∃ Z W Y a b c' d' l r F A, ∃ joint : Jt_tree_d hZF ω X P C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A,
       ∃ de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An,
       ∃ link : Nr_link_d hZF joint V de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An,
-      ∃ positive negative, Qs_tree_d hZF φ true link.tree σ a₀ positive ∧ Qs_tree_d hZF φ false link.tree σ a₀ negative := by
+      ∃ positive negative, Qs_tree_d hZF (φ true) link.tree σ a₀ positive ∧ Qs_tree_d hZF (φ false) link.tree σ a₀ negative := by
   let params : Fin 3 → M.Domain := fun i => [A₀,σ,a₀].get i
   obtain ⟨C,registered,points,cover⟩ := jt_params_finite_l hZF hw hP hV fb params
     (Fin.cases hA (Fin.cases hσ (Fin.cases ha₀ (fun i => Fin.elim0 i))))
   obtain ⟨Z,W,Y,a,b,c',d',l,r,F,A,joint⟩ := jt_tree_l hZF (C := C) hw sh.left gn.left gn.right gn.condition
     sh.sequences gn.sequences sh.tree gn.tree
   obtain ⟨de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link⟩ := nr_link_l hZF hw joint V
-  obtain ⟨positive,pos⟩ := qs_tree_l hZF hc true link.tree σ a₀
-  obtain ⟨negative,neg⟩ := qs_tree_l hZF hc false link.tree σ a₀
+  obtain ⟨positive,pos⟩ := qs_tree_l hZF (hc true) link.tree σ a₀
+  obtain ⟨negative,neg⟩ := qs_tree_l hZF (hc false) link.tree σ a₀
   exact ⟨C,registered,points 0,points 1,points 2,cover,Z,W,Y,a,b,c',d',l,r,F,A,joint,
     de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link,positive,negative,pos,neg⟩
 

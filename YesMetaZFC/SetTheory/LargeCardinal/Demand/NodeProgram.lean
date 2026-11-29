@@ -10,34 +10,17 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Td_node_program_d (I : kpair_convention_l.Interpretation M) (ω e l i j z : M.Domain) : Prop :=
-  M.mem z ω ∧ ∀ c X R f S s k, Smem_d I c X R → M.TransitiveSet X →
-    M.IsSetFunctionFromTo I f ω X → Rd_entry_d e S f → Rd_entry_d i s f → Rd_entry_d j k f →
-      (Sc_sat_d I ω c z f ↔ ∃ a b, M.mem a X ∧ M.mem b X ∧
-        Td_groups_d I ω e l f a b ∧ Tg_node_d I k S s a b)
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Td_node_program_d / td_node_program0_m (ω e l i j z) bound in M
+    using I satisfies td_node_program_sat_l :=
+  ⟪z ∈ ω ∧ (∀ c X R f S s k,
+    Smem_d(c,X,R) → Formula.satisfies_isTransitive_iff(X) →
+    Formula.satisfies_isFunctionFromTo_iff(f,ω,X) →
+    rd_entry0_sat_l(e,S,f) → rd_entry0_sat_l(i,s,f) → rd_entry0_sat_l(j,k,f) →
+    (sc_sat_formula_l(ω,c,z,f) ↔ ∃ a b, a ∈ X ∧ b ∈ X ∧
+      Td_groups_d(ω,e,l,f,a,b) ∧ Tg_node_d(k,S,s,a,b)))⟫
 
-def td_node_program0_m : Formula 1 6 :=
-  let v : Fin 6 → Term 6 := Term.bound
-  set[6] ⟪⌜v 5⌝ₛ ∈ ⌜v 0⌝ₛ ∧ (∀ c X R f S s k,
-    ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c,X,R) → ⌜Formula.isTransitive⌝ₚ(X) →
-    ⌜Formula.isFunctionFromTo kpair_convention_l⌝ₚ(f,⌜v 0⌝ₛ,X) →
-    ⌜rd_entry0_m⌝ₚ(⌜v 1⌝ₛ,S,f) → ⌜rd_entry0_m⌝ₚ(⌜v 3⌝ₛ,s,f) → ⌜rd_entry0_m⌝ₚ(⌜v 4⌝ₛ,k,f) →
-    (⌜sc_sat_m (𝒞 := kpair_convention_l)⌝ₚ(⌜v 0⌝ₛ,c,⌜v 5⌝ₛ,f) ↔
-      ∃ a b, a ∈ X ∧ b ∈ X ∧ ⌜td_groups_m⌝ₚ(⌜v 0⌝ₛ,⌜v 1⌝ₛ,⌜v 2⌝ₛ,f,a,b) ∧
-        ⌜tg_node_m⌝ₚ(k,S,s,a,b)))⟫
-
-theorem td_node_program0_closed_l : td_node_program0_m.FreeClosed := by
-  simp -implicitDefEqProofs [td_node_program0_m,Definitional.Formula.FreeClosed]
-
-theorem td_node_program_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    (ρ : Env M 6) : Formula.satisfies ρ td_node_program0_m ↔
-      Td_node_program_d I (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) := by
-  simp only [td_node_program0_m,Td_node_program_d,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,smem_sat_l I,
-    Formula.satisfies_isTransitive_iff,Formula.satisfies_isFunctionFromTo_iff I hE,
-    rd_entry0_sat_l hE,Formula.satisfies_iff_iff,sc_sat_formula_l I hE,
-    Formula.satisfies_exists_iff,td_groups_sat_l I hE,tg_node_sat_l I hE,Definitional.Term.eval_weaken]
-  rfl
+theorem td_node_program0_closed_l : td_node_program0_m.FreeClosed := td_node_program0_m_freeClosed
 
 def Td_node_code_d (n i j z p s k : M.Domain) : Prop :=
   ∃ C a b, KPair_d M p z C ∧ KPair_d M a s s ∧ KPair_d M b k k ∧

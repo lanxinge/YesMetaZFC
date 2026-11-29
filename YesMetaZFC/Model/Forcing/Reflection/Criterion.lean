@@ -250,18 +250,19 @@ theorem source_of_generics_l {n} (α β : Formula 1 n) (hα : α.FreeClosed) (h�
   source_of_generics_theory_l (Γ := ZF) α β hα hβ B R z p hB hR hz hp
     (fun N hN _ => valid N hN) hZF hZF ρ O hpos hne hraw
 
-/-- 原模型条件由实际公式 α 给出，名称参数由闭项代入指定；不要求原模型可数。 -/
-theorem forces_of_generics_l {n k} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+/-- 在可数反例模型中允许使用其实际枚举继续构造后续泛型；原背景只须满足指定理论。 -/
+theorem forces_of_countable_generics_l {Γ : SetTheory.Theory} {n k} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (α : Formula 1 k) (hα : α.FreeClosed) (e : Fin n → Term k) (B R z p : Term k)
     (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
     (hz : z.freeSupport = []) (hp : p.freeSupport = [])
-    (valid : ∀ N : SetTheory.Structure.{u}, ∀ hN : N.Models ZF, ∀ η : Env N k,
+    (valid : ∀ N : SetTheory.Structure.{u}, ∀ hN : N.Models ZF, N.Models Γ →
+      (∃ f : Nat → N.Domain, Function.Surjective f) → ∀ η : Env N k,
       Cond_order_d N (B.eval η) (R.eval η) (z.eval η) →
       (∀ i, Name_d N (B.eval η) ((e i).eval η)) → N.mem (p.eval η) (B.eval η) → p.eval η ≠ z.eval η →
       Formula.satisfies η α → ∀ U, Generic_d N (B.eval η) (R.eval η) (z.eval η) U → U (p.eval η) →
       ∀ ξ : Env (extension_l N hN (B.eval η) (R.eval η) (z.eval η) U) n,
         (∀ i, Qval_d N (B.eval η) (R.eval η) (z.eval η) U ((e i).eval η) (ξ.bound i)) → Formula.satisfies ξ φ)
-    {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) (ρ : Env M k)
+    {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) (hΓ : M.Models Γ) (ρ : Env M k)
     (O : Cond_order_d M (B.eval ρ) (R.eval ρ) (z.eval ρ))
     (hn : ∀ i, Name_d M (B.eval ρ) ((e i).eval ρ))
     (hpos : M.mem (p.eval ρ) (B.eval ρ)) (hne : p.eval ρ ≠ z.eval ρ) (hraw : Formula.satisfies ρ α) :
@@ -309,6 +310,26 @@ theorem forces_of_generics_l {n k} (φ : Formula 1 n) (hφ : φ.FreeClosed)
   have hnot : ¬ Formula.satisfies ξ φ := (Formula.satisfies_neg_iff ξ φ).mp
     ((forcing_truth_l L hN hU (.neg φ) (by simpa only [Definitional.Formula.FreeClosed] using hφ) δ ξ hv).mp
       ⟨r, hrU, (forces_neg_l hE φ δ r).mpr hneg⟩)
-  exact hnot (valid N hN η L names hpos' hne' ((tr α hα).mp hraw) U hU hpU ξ (fun i => hv (.bound i)))
+  exact hnot (valid N hN ((hTheory Γ).mpr hΓ) ⟨f,hf⟩ η L names hpos' hne'
+    ((tr α hα).mp hraw) U hU hpU ξ (fun i => hv (.bound i)))
+
+/-- 原模型条件由实际公式 α 给出，名称参数由闭项代入指定；不要求原模型可数。 -/
+theorem forces_of_generics_l {n k} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+    (α : Formula 1 k) (hα : α.FreeClosed) (e : Fin n → Term k) (B R z p : Term k)
+    (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
+    (hz : z.freeSupport = []) (hp : p.freeSupport = [])
+    (valid : ∀ N : SetTheory.Structure.{u}, ∀ hN : N.Models ZF, ∀ η : Env N k,
+      Cond_order_d N (B.eval η) (R.eval η) (z.eval η) →
+      (∀ i, Name_d N (B.eval η) ((e i).eval η)) → N.mem (p.eval η) (B.eval η) → p.eval η ≠ z.eval η →
+      Formula.satisfies η α → ∀ U, Generic_d N (B.eval η) (R.eval η) (z.eval η) U → U (p.eval η) →
+      ∀ ξ : Env (extension_l N hN (B.eval η) (R.eval η) (z.eval η) U) n,
+        (∀ i, Qval_d N (B.eval η) (R.eval η) (z.eval η) U ((e i).eval η) (ξ.bound i)) → Formula.satisfies ξ φ)
+    {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) (ρ : Env M k)
+    (O : Cond_order_d M (B.eval ρ) (R.eval ρ) (z.eval ρ))
+    (hn : ∀ i, Name_d M (B.eval ρ) ((e i).eval ρ))
+    (hpos : M.mem (p.eval ρ) (B.eval ρ)) (hne : p.eval ρ ≠ z.eval ρ) (hraw : Formula.satisfies ρ α) :
+    Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ ⟨fun i => (e i).eval ρ, ρ.free⟩ (p.eval ρ) :=
+  forces_of_countable_generics_l (Γ := ZF) φ hφ α hα e B R z p he hB hR hz hp
+    (fun N hN _ _ => valid N hN) hZF hZF ρ O hn hpos hne hraw
 
 end YesMetaZFC.Model.Forcing.Internal

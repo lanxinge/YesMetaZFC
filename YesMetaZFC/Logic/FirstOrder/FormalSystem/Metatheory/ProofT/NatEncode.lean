@@ -17,7 +17,7 @@ def tree {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder 
   | _, _, .modus_ponens premise implication => .node 2 [tree codec premise, tree codec implication]
   | _, _, .forall_generalization premise => .node 3 [tree codec premise]
   | _, formula, .free_strengthening premise => .node 4 [SyntaxEncode.formula formula, tree codec premise]
-  | _, _, @ProofCertificate.free_substitution _ _ source _ subst _ premise =>
+  | _, _, @ProofCertificate.free_substitution _ _ _ source _ subst _ premise =>
       .node 5 [SyntaxEncode.context source,
         SyntaxEncode.arguments (SyntaxEncode.substitutionArguments source subst), tree codec premise]
 

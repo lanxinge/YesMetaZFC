@@ -33,8 +33,7 @@ theorem td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_round0
       Ts_real_d hZF (η.bound 0) (ρ.bound 21) (η.bound 1) (ρ.bound 10)
         (η.bound 4) V D (η.bound 6) (ρ.bound 5) := by
   have hKP := ZF.modelsKP hZF
-  obtain ⟨seed,round⟩ := (Formula.satisfies_conj_iff ..).mp old
-  have seed := (Formula.satisfies_rename ..).mp seed
+  obtain ⟨seed,round⟩ := (td_round0_sat_l ρ).mp old
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   have omega : M.IsOmega (η.bound 0) := (same 0).symm ▸
     (Formula.satisfies_isOmega_iff ..).mp seed.1
@@ -182,8 +181,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 /-- 旧实数字母域严格落在回答的秩层内，供下一次临界点以下的共同方块使用。 -/
 theorem td_round_letters_l (ρ : Env M 62) (round : Formula.satisfies ρ td_round0_m) :
     V_d I (ρ.bound 0) (ρ.bound 1) ∧ M.mem (ρ.bound 50) (ρ.bound 1) := by
-  obtain ⟨seed,witness⟩ := (Formula.satisfies_conj_iff ..).mp round
-  have seed := (Formula.satisfies_rename ..).mp seed
+  obtain ⟨seed,witness⟩ := (td_round0_sat_l ρ).mp round
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff] at seed
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,language,_,_,_,_,_,_,_,letters,_⟩ := seed
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,
@@ -229,8 +227,7 @@ theorem td_round_recover_l (ρ : Env M 62) (round : Formula.satisfies ρ td_roun
       M.mem z (ρ.bound 48) ∧ Rd_entry_d (ρ.bound 25) z b ∧
       (∀ x, M.mem x b ↔ M.mem x (ρ.bound 46) ∨ KPair_d M x (ρ.bound 25) z) := by
   have hKP := ZF.modelsKP hZF
-  obtain ⟨seed,witness⟩ := (Formula.satisfies_conj_iff ..).mp round
-  have seed := (Formula.satisfies_rename ..).mp seed
+  obtain ⟨seed,witness⟩ := (td_round0_sat_l ρ).mp round
   simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
     Formula.satisfies_isEmpty_iff,woodin_sat_l I hZF.1,tg_low_sat_l hZF,
     tg_node_sat_l I hZF.1,td_tree_sat_l I hZF.1,td_alphabet_sat_l hZF.1,

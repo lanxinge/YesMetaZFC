@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Filter.Internal
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部滤子的单元素扩张与超滤判据
 
@@ -11,12 +12,8 @@ open Definitional.Project
 universe u
 variable {ℳ : Structure.{u}}
 
-def maximal_m {n : Nat} (A F : Term n) : Formula 1 n :=
-  .conj (filter_m A F) (.conj (proper_m F) (.forallE
-    (.imp (filter_m A.weaken .newest) (.imp (proper_m .newest)
-      (.imp (Formula.subset F.weaken .newest) (Formula.subset .newest F.weaken))))))
-
-derive_free_closed maximal_m
+set_predicate maximal_native_d / maximal_m (A F) in ℳ satisfies maximal_native_sat_l :=
+  ⟪filter_sat_d(A, F) ∧ Proper_d(F) ∧ ∀ x2, filter_sat_d(A, x2) → Proper_d(x2) → F ⊆ x2 → x2 ⊆ F⟫
 
 theorem maximal_sat_d {n : Nat} (e : Env ℳ n) (A F : Term n) :
     Formula.satisfies e (maximal_m A F) ↔ Maximal_d (A.eval e) (F.eval e) := by

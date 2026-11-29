@@ -14,33 +14,10 @@ variable {M : Structure.{u}}
 def Tg_saved_high_d (Y R ω V q γ : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d Y R ω V q v ∧ M.MemberSubset γ (v 15)
 
-def tg_saved_high0_m : Formula 1 6 := rt_exists_m 54 (.conj
-  (tg_saved_code_m (.bound 54) (.bound 55) (.bound 56) (.bound 57) (.bound 58)
-    (fun i : Fin 54 => .bound (i.castAdd 6)))
-  (Formula.subset (.bound 59) (.bound 15)))
+set_predicate existing Tg_saved_high_d / tg_saved_high0_m (Y R ω V q γ) bound in M :=
+  ⟪∃ v : 54, tg_saved_code_sat_l(Y, R, ω, V, q, v) ∧ γ ⊆ v[15]⟫
 
-theorem tg_saved_high0_closed_l : tg_saved_high0_m.FreeClosed := by
-  apply (rt_exists_closed_l _).mpr
-  refine ⟨tg_saved_code_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl (fun _ => rfl), ?_⟩
-  exact Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))
-
-theorem tg_saved_high0_sat_l (ρ : Env M 6) :
-    Formula.satisfies ρ tg_saved_high0_m ↔ Tg_saved_high_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) := by
-  rw [tg_saved_high0_m, rt_exists_sat_l]
-  apply exists_congr
-  intro v
-  simp only [Formula.satisfies_conj_iff, tg_saved_code_sat_l, Formula.satisfies_subset_iff, Term.eval_bound]
-  have tuple : (fun i : Fin 54 => (rt_push_d ρ 54 v).bound (i.castAdd 6)) = v := funext (rt_push_new_l ρ v)
-  rw [tuple]
-  have o0 : (rt_push_d ρ 54 v).bound 54 = ρ.bound 0 := rt_push_old_l ρ v 0
-  have o1 : (rt_push_d ρ 54 v).bound 55 = ρ.bound 1 := rt_push_old_l ρ v 1
-  have o2 : (rt_push_d ρ 54 v).bound 56 = ρ.bound 2 := rt_push_old_l ρ v 2
-  have o3 : (rt_push_d ρ 54 v).bound 57 = ρ.bound 3 := rt_push_old_l ρ v 3
-  have o4 : (rt_push_d ρ 54 v).bound 58 = ρ.bound 4 := rt_push_old_l ρ v 4
-  have o5 : (rt_push_d ρ 54 v).bound 59 = ρ.bound 5 := rt_push_old_l ρ v 5
-  have n15 : (rt_push_d ρ 54 v).bound 15 = v 15 := rt_push_new_l ρ v 15
-  simp only [o0, o1, o2, o3, o4, o5, n15]
-  rfl
+theorem tg_saved_high0_closed_l : tg_saved_high0_m.FreeClosed := tg_saved_high0_m_freeClosed
 
 def tg_saved_high_m {d} (Y R ω V q γ : Term d) : Formula 1 d :=
   tg_saved_high0_m.bind (fun i => [Y,R,ω,V,q,γ].get i)
@@ -56,23 +33,10 @@ theorem tg_saved_high_sat_l {d} (ρ : Env M d) (Y R ω V q γ : Term d) :
 
 variable (I : kpair_convention_l.Interpretation M)
 
-def Tg_past_roots_d (ω H G o Cᵣ γ Z : M.Domain) : Prop := ∀ m i Y R μ K η C L V q,
-  Tg_past_at_d H m i Y R μ K η C L V q →
-    (∃ π, It_map_d G o i π ∧ Rd_entry_d Cᵣ C π ∧ Tg_anchor_d I γ Z Y R π) ∧ Tg_saved_high_d Y R ω V q γ
-
-def tg_past_roots_m {d} (ω H G o Cᵣ γ Z : Term d) : Formula 1 d := set[d] ⟪
-  ∀ m i Y R μ K η C L V q, ⌜tg_past_at_m⌝ₚ(⌜H⌝ₛ, m, i, Y, R, μ, K, η, C, L, V, q) →
-    (∃ π, ⌜it_map_m⌝ₚ(⌜G⌝ₛ, ⌜o⌝ₛ, i, π) ∧ ⌜rd_entry0_m⌝ₚ(⌜Cᵣ⌝ₛ, C, π) ∧
-      ⌜tg_anchor_m⌝ₚ(⌜γ⌝ₛ, ⌜Z⌝ₛ, Y, R, π)) ∧ ⌜tg_saved_high_m⌝ₚ(Y, R, ⌜ω⌝ₛ, V, q, ⌜γ⌝ₛ)⟫
-derive_free_closed tg_past_roots_m
-
-theorem tg_past_roots_sat_l (ext : Extensional M) {d} (ρ : Env M d) (ω H G o Cᵣ γ Z : Term d) :
-    Formula.satisfies ρ (tg_past_roots_m ω H G o Cᵣ γ Z) ↔
-      Tg_past_roots_d I (ω.eval ρ) (H.eval ρ) (G.eval ρ) (o.eval ρ) (Cᵣ.eval ρ) (γ.eval ρ) (Z.eval ρ) := by
-  simp only [tg_past_roots_m, Tg_past_roots_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, tg_past_at_sat_l ext, it_map_sat_l ext,
-    rd_entry0_sat_l ext, tg_anchor_sat_l I ext, tg_saved_high_sat_l, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Tg_past_roots_d / tg_past_roots_m (ω H G o Cᵣ γ Z) in M using I :=
+  ⟪∀ m i Y R μ K η C L V q, Tg_past_at_d(H, m, i, Y, R, μ, K, η, C, L, V, q) →
+    (∃ π, It_map_d(G, o, i, π) ∧ esp_entry(Cᵣ, C, π) ∧
+    Tg_anchor_d(γ, Z, Y, R, π)) ∧ tg_saved_high_sat_l(Y, R, ω, V, q, γ)⟫
 
 theorem tg_past_roots_empty_l {ω H G o Cᵣ γ Z : M.Domain} (empty : ∀ x, ¬ M.mem x H) :
     Tg_past_roots_d I ω H G o Cᵣ γ Z :=

@@ -14,6 +14,7 @@ import YesMetaZFC.SetTheory.Descriptive.Game.GameWitness
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.SetTheory.InnerModel.Relative.PayoffQuerySound
 import YesMetaZFC.SetTheory.InnerModel.Relative.TruthImage
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 有限反射下固定可数传递种子的测试壳
 
@@ -374,35 +375,36 @@ variable {M : Structure.{u}}
 def rg_slots_l {n} : Fin (n+2) → Fin (n+4) :=
   Fin.cases 0 (Fin.cases 1 (fun i => i.succ.succ.succ.succ))
 
-def rg_graph_m {n} (φ : Delta0BinarySchema n) : Formula 1 (n+2) :=
-  .conj (Formula.forallMem (.bound 0) (Formula.existsMem (.bound 2)
-    (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest))))
-    (Formula.forallMem (.bound 1) (Formula.forallMem (.bound 2)
-      (.iff (rd_entry0_m (.bound 1) .newest (.bound 2)) (φ.body.rename rg_slots_l))))
+section
+variable {n : Nat} (φ : Delta0BinarySchema n) (hE : Extensional M)
 
-@[simp] theorem rg_graph_closed_l {n} (φ : Delta0BinarySchema n) : (rg_graph_m φ).FreeClosed := by
-  simp -implicitDefEqProofs [rg_graph_m,Definitional.Formula.FreeClosed,φ.freeClosed]
+local notation "i₀" => (Fin.mk 0 (Nat.zero_lt_succ (n+1)) : Fin (n+2))
+local notation "i₁" => (Fin.mk 1 (Nat.succ_lt_succ (Nat.zero_lt_succ n)) : Fin (n+2))
+
+set_predicate Rg_graph_formula_d / rg_graph_m (e:assign[(n+2)]) bound in M
+    using hE, (φ.toBinarySchema) satisfies rg_graph_read_l :=
+  ⟪(∀ p ∈ e[⌜i₀⌝ₛ], ∃ a ∈ e[⌜i₁⌝ₛ], ∃ b ∈ e[⌜i₁⌝ₛ], kpair0_sat_l(p,a,b)) ∧
+    (∀ a ∈ e[⌜i₁⌝ₛ], ∀ b ∈ e[⌜i₁⌝ₛ], rd_entry0_sat_l(a,b,e[⌜i₀⌝ₛ]) ↔
+      binary_pred_sat_l(selectₛ(e, fun i : Fin n => i.succ.succ),a,b))⟫
+
+end
+
+@[simp] theorem rg_graph_closed_l {n} (φ : Delta0BinarySchema n) : (rg_graph_m φ).FreeClosed :=
+  rg_graph_m_freeClosed φ
 
 theorem rg_graph_delta_l {n} (φ : Delta0BinarySchema n) : (rg_graph_m φ).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
-    (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (φ.delta0.rename_l _))))
+    (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..) (φ.delta0.bind_l _))))
 
 theorem rg_graph_sat_l (hE : Extensional M) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (A f : M.Domain) :
     Formula.satisfies ((ρ.push A).push f) (rg_graph_m φ) ↔
       (∀ p, M.mem p f → ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧ KPair_d M p a b) ∧
       ∀ a b, Rd_entry_d a b f ↔ M.mem a A ∧ M.mem b A ∧ φ.toBinarySchema.denote ρ a b := by
-  have eval a b : Formula.satisfies ((((ρ.push A).push f).push a).push b) (φ.body.rename rg_slots_l) ↔
-      φ.toBinarySchema.denote ρ a b := by
-    rw [Formula.satisfies_rename]
-    have env : ((((ρ.push A).push f).push a).push b).reindex rg_slots_l = (ρ.push a).push b := by
-      rw [Env.mk.injEq]
-      constructor
-      · exact funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
-      · rfl
-    rw [env]
-    rfl
-  simp only [rg_graph_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff,kpair0_sat_l hE,Formula.satisfies_iff_iff,rd_entry0_sat_l hE,eval]
+  have read : Formula.satisfies ((ρ.push A).push f) (rg_graph_m φ) ↔
+      (∀ p, M.mem p f → ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧ KPair_d M p a b) ∧
+      ∀ a, M.mem a A → ∀ b, M.mem b A → (Rd_entry_d a b f ↔ φ.toBinarySchema.denote ρ a b) :=
+    rg_graph_read_l φ hE ((ρ.push A).push f)
+  rw [read]
   constructor
   · rintro ⟨shape,rule⟩
     refine ⟨shape,fun a b => ⟨?_,?_⟩⟩
@@ -465,10 +467,9 @@ structure Oh_bound_d (Y θ : M.Domain) : Prop where
   ordinal : M.IsOrdinal θ
   bound : ∀ α, M.mem α Y → M.IsOrdinal α → M.mem α θ
 
-def oh_cut_m {n} (Y θ : Term n) : Formula 1 n :=
-  .conj (KP.ord0_m θ) (.conj (Formula.subset θ Y)
-    (Formula.forallMem Y (.iff (.mem .newest θ.weaken) (KP.ord0_m .newest))))
-derive_free_closed oh_cut_m
+variable (hKP : M.Models KP) in
+set_predicate Oh_cut_formula_d / oh_cut_m (Y θ) in M using hKP satisfies oh_cut_formula_l :=
+  ⟪KP.ord0_sat_l(θ) ∧ θ ⊆ Y ∧ (∀ x ∈ Y, x ∈ θ ↔ KP.ord0_sat_l(x))⟫
 
 theorem oh_cut_delta_l {n} (Y θ : Term n) : (oh_cut_m Y θ).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (.atom ..) (.forallMem _ (.iff (.mem ..) (KP.ord0_delta_l _))))

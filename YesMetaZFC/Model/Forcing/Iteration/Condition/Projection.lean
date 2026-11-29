@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Splice
 import YesMetaZFC.Model.Forcing.Truth.Definability
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 坐标阶段之间的限制投影与尾部提升
 
@@ -12,17 +13,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_tail_reg_d (I : kpair_convention_l.Interpretation M) (α B R D V : M.Domain) : Prop :=
-  ∀ p q a b, M.mem p D → M.mem q D → M.IsRestrictionOf I a p α → M.IsRestrictionOf I b q α →
-    Entry_d M a b R →
-      Dense_d M B R B (fun c => ∀ w, Row_splice_d M α c p w → Entry_d M w q V) a → Entry_d M p q V
-
-def row_splice_dense_m {n} (α B R V p q a : Term n) : Formula 1 n :=
-  .forallE (.imp (below_m B.weaken R.weaken B.weaken .newest a.weaken)
-    (.existsE (.conj (below_m B.weaken.weaken R.weaken.weaken B.weaken.weaken .newest (.bound 1))
-      (.forallE (.imp (row_splice_m α.weaken.weaken.weaken (.bound 1) p.weaken.weaken.weaken .newest)
-        (entry_m .newest q.weaken.weaken.weaken V.weaken.weaken.weaken))))))
-derive_free_closed row_splice_dense_m
+set_predicate Row_splice_dense_formula_d / row_splice_dense_m (α B R V p q a) in M satisfies row_splice_dense_formula_l :=
+  ⟪∀ x, below_sat_l(B, R, B, x, a) → (∃ y, below_sat_l(B, R, B, y, x) ∧ (∀ z, row_splice_sat_l(α, y, p, z) →
+    entry_sat_l(z, q, V)))⟫
 
 theorem row_splice_dense_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α B R V p q a : Term n) :
     Formula.satisfies ρ (row_splice_dense_m α B R V p q a) ↔
@@ -33,25 +26,12 @@ theorem row_splice_dense_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α B R V
     entry_sat_l M hE, Definitional.Term.eval_weaken]
   rfl
 
-def row_tail_reg_m {n} (α B R D V : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.forallE
-    (.imp (.mem (.bound 3) D.weaken.weaken.weaken.weaken)
-      (.imp (.mem (.bound 2) D.weaken.weaken.weaken.weaken)
-        (.imp (Formula.isRestriction kpair_convention_l (.bound 1) (.bound 3) α.weaken.weaken.weaken.weaken)
-          (.imp (Formula.isRestriction kpair_convention_l .newest (.bound 2) α.weaken.weaken.weaken.weaken)
-            (.imp (entry_m (.bound 1) .newest R.weaken.weaken.weaken.weaken)
-              (.imp (row_splice_dense_m α.weaken.weaken.weaken.weaken B.weaken.weaken.weaken.weaken
-                R.weaken.weaken.weaken.weaken V.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) (.bound 1))
-                (entry_m (.bound 3) (.bound 2) V.weaken.weaken.weaken.weaken))))))))))
-derive_free_closed row_tail_reg_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_tail_reg_d / row_tail_reg_m (α B R D V) in M using I :=
+  ⟪∀ p q a b, p ∈ D → q ∈ D → Formula.satisfies_isRestriction_iff(a, p, α) →
+    Formula.satisfies_isRestriction_iff(b, q, α) → entry_sat_l(a, b, R) →
+    row_splice_dense_sat_l(α, B, R, V, p, q, a) → entry_sat_l(p, q, V)⟫
 
-theorem row_tail_reg_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (α B R D V : Term n) : Formula.satisfies ρ (row_tail_reg_m α B R D V) ↔
-      Row_tail_reg_d I (α.eval ρ) (B.eval ρ) (R.eval ρ) (D.eval ρ) (V.eval ρ) := by
-  simp only [row_tail_reg_m, Row_tail_reg_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_isRestriction_iff I, entry_sat_l M hE,
-    row_splice_dense_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 structure Row_link_d (I : kpair_convention_l.Interpretation M) (α B R D V : M.Domain) : Prop where
   rows : ∀ p, M.mem p B → Row_d M α p

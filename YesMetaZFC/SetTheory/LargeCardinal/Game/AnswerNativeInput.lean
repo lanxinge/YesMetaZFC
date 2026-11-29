@@ -391,8 +391,7 @@ theorem tg_reply_rank_reflect_l {ω η C : M.Domain} (hω : M.IsOmega ω)
   let v₀ : (rt_model_l C nc).Domain := ⟨v, hv⟩
   have sub : Formula.satisfies ρ (Formula.subset (.bound 9) (.bound 7)) :=
     (rt_model_delta_l fs.transitive nc (.atom ..) ρ).mpr ((Formula.satisfies_subset_iff ..).mpr subset)
-  simp only [tg_reply0_m, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
+  simp only [tg_reply0_m]
   refine ⟨sub, v₀, ?_, ?_, hr, hq, hh⟩
   · apply (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) fs.transitive nc fs.pair
       (ρ.push v₀) (.bound 2) (.bound 3) (.bound 7) (.bound 9) .newest).mpr
@@ -510,12 +509,11 @@ theorem tg_answer_input_l {ω η C : M.Domain} (hω : M.IsOmega ω)
   have hnι : M.mem (ι.bound 27).val ω := Eq.mp (congrArg (fun x => M.mem x ω) (same 1).symm) hn
   have finite := hω.transitive hKP _ hnι _ state.first.predecessor_mem
   have rules := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at rules
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at rules
   have rules := rules.2.2.1
-  simp only [tg_rules_m, Formula.satisfies_conj_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have empty : ∀ x, ¬ M.mem x (ι.bound 1).val := fun x hx =>
-    (Formula.satisfies_isEmpty_iff ..).mp rules.2.1
-      ⟨x, fs.transitive _ (ι.bound 1).property x hx⟩ hx
+    rules.2.1 ⟨x, fs.transitive _ (ι.bound 1).property x hx⟩ hx
   have request := tg_query_request_rank_l hZF hω rank limit fs nc
     (θ.bound 4) (ι.bound 26) (ι.bound 1) hτ finite empty
   let key : Env (rt_model_l C nc) 5 :=

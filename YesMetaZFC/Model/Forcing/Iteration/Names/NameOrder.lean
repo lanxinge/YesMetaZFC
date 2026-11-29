@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.Selection
 import YesMetaZFC.Model.Forcing.Iteration.Names.Witness
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 商条件名称以下的后继尾部
 
@@ -12,24 +13,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_below_name_d (α B R b t D N T τ p s : M.Domain) : Prop :=
-  ∀ u a, Row_pick_d (M := M) α B R b t D N τ u a → Below_d M B R B a p →
-    Rel_force_d M B R B T a s u
+set_predicate Row_below_name_d / row_below_name_m (α B R b t D N T τ p s) in M :=
+  ⟪∀ u a, row_pick_sat_l(α, B, R, b, t, D, N, τ, u, a) → below_sat_l(B, R, B, a, p) →
+    rel_force_sat_l(B, R, B, T, a, s, u)⟫
 
-def row_below_name_m {n} (α B R b t D N T τ p s : Term n) : Formula 1 n :=
-  .forallE (.forallE (.imp (row_pick_m α.weaken.weaken B.weaken.weaken R.weaken.weaken
-    b.weaken.weaken t.weaken.weaken D.weaken.weaken N.weaken.weaken τ.weaken.weaken (.bound 1) .newest)
-    (.imp (below_m B.weaken.weaken R.weaken.weaken B.weaken.weaken .newest p.weaken.weaken)
-      (rel_force_m B.weaken.weaken R.weaken.weaken B.weaken.weaken T.weaken.weaken .newest s.weaken.weaken (.bound 1)))))
-derive_free_closed row_below_name_m
-
-theorem row_below_name_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α B R b t D N T τ p s : Term n) :
-    Formula.satisfies ρ (row_below_name_m α B R b t D N T τ p s) ↔
-      Row_below_name_d (M := M) (α.eval ρ) (B.eval ρ) (R.eval ρ) (b.eval ρ) (t.eval ρ)
-        (D.eval ρ) (N.eval ρ) (T.eval ρ) (τ.eval ρ) (p.eval ρ) (s.eval ρ) := by
-  simp only [row_below_name_m, Row_below_name_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    row_pick_sat_l hE, below_sat_l M hE, rel_force_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 /-- 对混合坐标的加强，在每个旧条件决定分支上也是加强。 -/
 theorem row_select_below_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ p u s}

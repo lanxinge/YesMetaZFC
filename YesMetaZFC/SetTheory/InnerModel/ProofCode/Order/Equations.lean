@@ -26,7 +26,7 @@ theorem po_leaf_mono_l {T U c a : M.Domain} (ht : M.MemberSubset T U) : Pc_leaf_
   fun ⟨e, he, h⟩ => ⟨e, ht e he, h⟩
 
 theorem po_node_mono_l {T U c a b d : M.Domain} {k} (ht : M.MemberSubset T U) :
-    Pc_node_d T k c a b d → Pc_node_d U k c a b d :=
+    Pc_node_d k T c a b d → Pc_node_d k U c a b d :=
   fun ⟨t, htt, v, hv, h⟩ => ⟨t, ht t htt, v, ht v hv, h⟩
 
 private theorem tag_l (hKP : M.Models KP) {i j : Nat} {c d t s a b t' s' x y : M.Domain}
@@ -55,7 +55,7 @@ theorem po_leaf_iff_l (hM : M.Models KPi) {A B c d a b : M.Domain}
       po_leaf_mono_l (ht A (hT A (by simp))) hc, po_leaf_mono_l (ht B (hT B (by simp))) hd, h⟩)
 
 theorem po_leaf_node_l (hM : M.Models KPi) {A B c d a x y z : M.Domain} {k}
-    (hc : Pc_leaf_d A c a) (hd : Pc_node_d B k d x y z) : Po_lt_d c d := by
+    (hc : Pc_leaf_d A c a) (hd : Pc_node_d k B d x y z) : Po_lt_d c d := by
   obtain ⟨e, he, hn, hp⟩ := hc
   obtain ⟨t, htt, v, hv, ho, _, hq⟩ := hd
   obtain ⟨T, ht, hT⟩ := pc_cover_l hM [A, B, a]
@@ -64,7 +64,7 @@ theorem po_leaf_node_l (hM : M.Models KPi) {A B c d a x y z : M.Domain} {k}
       hp, hq, num_lt_l (KPi.models_iff_l.mp hM).1.1 hn ho (pc_tag_pos_l k)⟩))
 
 theorem po_node_leaf_false_l (hKP : M.Models KP) {A B c d a x y z : M.Domain} {k}
-    (hc : Pc_node_d A k c x y z) (hd : Pc_leaf_d B d a) : ¬ Po_lt_d c d := by
+    (hc : Pc_node_d k A c x y z) (hd : Pc_leaf_d B d a) : ¬ Po_lt_d c d := by
   intro h
   obtain ⟨T, h⟩ := po_unfold_l h
   rcases h with ⟨p, _, q, _, hp, _, _⟩ | ⟨t, _, s, _, p, _, q, _, hp, hq, h⟩ |
@@ -76,7 +76,7 @@ theorem po_node_leaf_false_l (hKP : M.Models KP) {A B c d a x y z : M.Domain} {k
   · exact pc_leaf_node_false_l hKP hd hq
 
 theorem po_node_iff_l (hM : M.Models KPi) {A B c d a b e x y z : M.Domain} {k l}
-    (hc : Pc_node_d A k c a b e) (hd : Pc_node_d B l d x y z) :
+    (hc : Pc_node_d k A c a b e) (hd : Pc_node_d l B d x y z) :
     Po_lt_d c d ↔ pc_tag_l k < pc_tag_l l ∨ (k = l ∧ Po_lex_d Po_lt_d a b e x y z) := by
   let hKP := (KPi.models_iff_l.mp hM).1
   constructor

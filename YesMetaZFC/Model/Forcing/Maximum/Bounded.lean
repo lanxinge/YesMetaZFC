@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Choice
 import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.Model.Forcing.Maximum.WitnessPool
 import YesMetaZFC.Model.Forcing.Maximum.Normal
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 按内部序数枚举选择名称
 
@@ -15,43 +16,14 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Poss_mem_d (B R z F p i t : M.Domain) : Prop :=
-  ∃ s, Entry_d M i s F ∧ ∃ q, Below_d M B R z q p ∧ Mem_force_d M B R z q s t
+set_predicate Poss_mem_d / poss_mem_m (B R z F p i t) in M :=
+  ⟪∃ s, entry_sat_l(i, s, F) ∧ (∃ q, below_sat_l(B, R, z, q, p) ∧ mem_force_sat_l(B, R, z, q, s, t))⟫
 
-def Min_mem_d (B R z F κ p s t : M.Domain) : Prop :=
-  ∃ i, M.mem i κ ∧ Entry_d M i s F ∧ Mem_force_d M B R z p s t ∧
-    ∀ j, M.mem j i → ¬ Poss_mem_d M B R z F p j t
+set_predicate Min_mem_d / min_mem_m (B R z F κ p s t) in M :=
+  ⟪∃ i, i ∈ κ ∧ entry_sat_l(i, s, F) ∧ mem_force_sat_l(B, R, z, p, s, t) ∧ (∀ j, j ∈ i →
+    ¬ poss_mem_sat_l(B, R, z, F, p, j, t))⟫
 
-def poss_mem_m {n} (B R z F p i t : Term n) : Formula 1 n :=
-  .existsE (.conj (entry_m i.weaken .newest F.weaken)
-    (.existsE (.conj (below_m B.weaken.weaken R.weaken.weaken z.weaken.weaken .newest p.weaken.weaken)
-      (mem_force_m B.weaken.weaken R.weaken.weaken z.weaken.weaken .newest (.bound 1) t.weaken.weaken))))
-derive_free_closed poss_mem_m
 
-def min_mem_m {n} (B R z F κ p s t : Term n) : Formula 1 n :=
-  .existsE (.conj (.mem .newest κ.weaken) (.conj (entry_m .newest s.weaken F.weaken)
-    (.conj (mem_force_m B.weaken R.weaken z.weaken p.weaken s.weaken t.weaken)
-      (.forallE (.imp (.mem .newest (.bound 1)) (.neg
-        (poss_mem_m B.weaken.weaken R.weaken.weaken z.weaken.weaken F.weaken.weaken
-          p.weaken.weaken .newest t.weaken.weaken)))))))
-derive_free_closed min_mem_m
-
-theorem poss_mem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z F p i t : Term n) :
-    Formula.satisfies ρ (poss_mem_m B R z F p i t) ↔
-      Poss_mem_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (F.eval ρ) (p.eval ρ) (i.eval ρ) (t.eval ρ) := by
-  simp only [poss_mem_m, Poss_mem_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    entry_sat_l M hE, below_sat_l M hE, mem_force_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_one_push,
-    Term.eval_bound_zero_push]
-
-theorem min_mem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z F κ p s t : Term n) :
-    Formula.satisfies ρ (min_mem_m B R z F κ p s t) ↔
-      Min_mem_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (F.eval ρ) (κ.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [min_mem_m, Min_mem_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_mem_iff, entry_sat_l M hE, mem_force_sat_l M hE, poss_mem_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, Term.eval_bound_one_push,
-    Term.eval_bound_zero_push]
 
 theorem min_mem_defined_l (hE : Extensional M) (B R z F κ t : M.Domain) :
     Defined_d M (fun p => ∃ s, Min_mem_d M B R z F κ p s t) := by

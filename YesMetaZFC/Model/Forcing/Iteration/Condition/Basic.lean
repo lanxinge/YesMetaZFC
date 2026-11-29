@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Construction
 import YesMetaZFC.SetTheory.Card.Finite
 import YesMetaZFC.SetTheory.Card.Omega
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 支撑迭代的内部部分函数条件
 
@@ -18,52 +19,25 @@ structure Row_d (α p : M.Domain) : Prop where
   functional : ∀ i s t, Entry_d M i s p → Entry_d M i t p → s = t
   domain : ∀ i s, Entry_d M i s p → M.mem i α
 
-def Coord_d (p D : M.Domain) : Prop := ∀ i, M.mem i D ↔ ∃ s, Entry_d M i s p
+set_predicate Coord_d / coord_m (p D) in M :=
+  ⟪∀ i, i ∈ D ↔ (∃ s, entry_sat_l(i, s, p))⟫
 
-def Row_append_d (α t p s q : M.Domain) : Prop :=
-  (s = t ∧ q = p) ∨ (s ≠ t ∧ ∃ v, KPair_d M v α s ∧ ∀ w, M.mem w q ↔ M.mem w p ∨ w = v)
+set_predicate Row_append_d / row_append_m (α t p s q) in M :=
+  ⟪Formula.satisfies_extensionalEq_iff_eq(s, t) ∧ Formula.satisfies_extensionalEq_iff_eq(q, p) ∨
+    ¬ Formula.satisfies_extensionalEq_iff_eq(s, t) ∧ (∃ v, kpair_sat_l(v, α, s) ∧ (∀ w, w ∈ q ↔ w ∈ p ∨
+    Formula.satisfies_extensionalEq_iff_eq(w, v)))⟫
 
-def row_m {n} (α p : Term n) : Formula 1 n :=
-  .conj (Formula.isRelation kpair_convention_l p) (.conj
-    (.forallE (.forallE (.forallE (.imp (entry_m (.bound 2) (.bound 1) p.weaken.weaken.weaken)
-      (.imp (entry_m (.bound 2) .newest p.weaken.weaken.weaken) (Formula.extensionalEq (.bound 1) .newest))))))
-    (.forallE (.forallE (.imp (entry_m (.bound 1) .newest p.weaken.weaken) (.mem (.bound 1) α.weaken.weaken)))))
-derive_free_closed row_m
-
-def coord_m {n} (p D : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest D.weaken) (.existsE (entry_m (.bound 1) .newest p.weaken.weaken)))
-derive_free_closed coord_m
-
-def row_append_m {n} (α t p s q : Term n) : Formula 1 n :=
-  .disj (.conj (Formula.extensionalEq s t) (Formula.extensionalEq q p))
-    (.conj (.neg (Formula.extensionalEq s t)) (.existsE (.conj (kpair_m .newest α.weaken s.weaken)
-      (.forallE (.iff (.mem .newest q.weaken.weaken)
-        (.disj (.mem .newest p.weaken.weaken) (Formula.extensionalEq .newest (.bound 1))))))))
-derive_free_closed row_append_m
+set_predicate Row_formula_d / row_m (α p) in M satisfies row_formula_l :=
+  ⟪(∀ x ∈ p, ∃ y z, kpair_sat_l(x, y, z)) ∧ (∀ x y z, entry_sat_l(x, y, p) → entry_sat_l(x, z, p) →
+    Formula.satisfies_extensionalEq_iff_eq(y, z)) ∧ (∀ x y, entry_sat_l(x, y, p) → x ∈ α)⟫
 
 theorem row_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α p : Term n) :
     Formula.satisfies ρ (row_m α p) ↔ Row_d M (α.eval ρ) (p.eval ρ) := by
-  simp only [row_m, Formula.isRelation, kpair_convention_l, Formula.satisfies_conj_iff,
+  simp only [row_m, Formula.satisfies_conj_iff,
     Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, kpair_sat_l M hE, entry_sat_l M hE, Formula.satisfies_mem_iff,
     Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact ⟨fun hh => ⟨hh.1, hh.2.1, hh.2.2⟩, fun hh => ⟨hh.graph, hh.functional, hh.domain⟩⟩
-
-theorem coord_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p D : Term n) :
-    Formula.satisfies ρ (coord_m p D) ↔ Coord_d M (p.eval ρ) (D.eval ρ) := by
-  simp only [coord_m, Coord_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, entry_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-theorem row_append_sat_l (hE : Extensional M) {n} (ρ : Env M n) (α t p s q : Term n) :
-    Formula.satisfies ρ (row_append_m α t p s q) ↔
-      Row_append_d M (α.eval ρ) (t.eval ρ) (p.eval ρ) (s.eval ρ) (q.eval ρ) := by
-  simp only [row_append_m, Row_append_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_exists_iff,
-    kpair_sat_l M hE, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem row_empty_l {α e} (he : ∀ x, ¬ M.mem x e) : Row_d M α e where
   graph v hv := False.elim (he v hv)

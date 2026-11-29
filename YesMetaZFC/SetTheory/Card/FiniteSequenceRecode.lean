@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceLift
 import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 字母双射诱导有限序列的序同构
 
@@ -10,19 +11,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Fseq_recode_d (f p q : M.Domain) : Prop := (∀ z, M.mem z q → ∃ i y, (I).Codes z i y) ∧
-  ∀ i y, M.PairMember I i y q ↔ ∃ x, M.PairMember I i x p ∧ M.PairMember I x y f
-
-def fseq_recode_m {d} (f p q : Term d) : Formula 1 d :=
-  .conj (Formula.isRelation 𝒞 q) (Formula.isComposition 𝒞 q f p)
-derive_free_closed fseq_recode_m
-
-theorem fseq_recode_sat_l {d} (ρ : Env M d) (f p q : Term d) :
-    Formula.satisfies ρ (fseq_recode_m (𝒞 := 𝒞) f p q) ↔ Fseq_recode_d I (f.eval ρ) (p.eval ρ) (q.eval ρ) := by
-  simp only [fseq_recode_m, Fseq_recode_d, Formula.isComposition, Formula.satisfies_conj_iff,
-    Formula.satisfies_isRelation_iff I, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Fseq_recode_d / fseq_recode_m (f p q) in M using I :=
+  ⟪Formula.satisfies_isRelation_iff(q) ∧
+    ∀ i y, Formula.satisfies_orderedPairMem_iff(i, y, q) ↔
+      ∃ x, Formula.satisfies_orderedPairMem_iff(i, x, p) ∧ Formula.satisfies_orderedPairMem_iff(x, y, f)⟫
 
 theorem Fseq_recode_d.unique_l (hE : Extensional M) {f p q r : M.Domain}
     (hq : Fseq_recode_d I f p q) (hr : Fseq_recode_d I f p r) : q = r := by

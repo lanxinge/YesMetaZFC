@@ -146,7 +146,8 @@ def Ep_strong_limit_d (hZF : M.Models ZF) (ω κ L X R A V F j Y : M.Domain) : P
     Di_limit_d D p T S q C W ∧ Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C W ∧ Wf_rel_d C W ∧
     Di_elementary_d (kp_pair_l (ZF.modelsKP hZF)) ω O D p T S ∧ Ep_collapse_d hZF ω X R q c C W ∧
     Ee_factor_d hZF j Y q C W ∧ Ep_strength_d hZF ω κ L X R A V j Y q c C W ∧
-    Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F ∧ Er_level_d X L V ∧ Sc_inaccessible_d ω X L ∧ It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F
+    Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X F ∧ Er_level_d X L V ∧ Sc_inaccessible_d ω X L ∧
+    It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω X R κ L F ∧ M.MemberSubset Y X
 
 /-- 从已构造的强性证书自动得到严格正则秩截断的源与全部扩展器证书。 -/
 theorem Ep_strong_limit_d.rank_l (hZF : M.Models ZF) {ω κ K L X R A V F j Y α U : M.Domain}
@@ -155,7 +156,7 @@ theorem Ep_strong_limit_d.rank_l (hZF : M.Models ZF) {ω κ K L X R A V F j Y α
     (h : Ep_strong_limit_d hZF ω κ L X R A V F j Y) : ∃ S,
       Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K U S ∧ Ex_strength_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L U F ∧
       Er_level_d U L V ∧ Sc_inaccessible_d ω U L ∧ It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω U S κ L F := by
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, strength, level, inaccessible, locality⟩ := h
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, strength, level, inaccessible, locality, _⟩ := h
   have above : M.mem κ L := by
     obtain ⟨_, _, _, _, pre⟩ := (it_local_mem_l (kp_pair_l (ZF.modelsKP hZF)) source.code).mp locality
     simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff] at pre
@@ -203,7 +204,7 @@ theorem woodin_rank_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
   obtain ⟨ν₀, Y, B, j, W, k, S, F, K, _, R, hw, hLν, hLk, hS, hSY, hF, short, _, _, source, model⟩ :=
     family L hL hκL
   obtain ⟨J, O, Z, D, p, T, V, q, c, C, Q, system, limit, code, wf, elementary, collapse, factor, length⟩ := model
-  obtain ⟨hY, _, _, hW, hWY, embed, crit, _, agreement⟩ := hw
+  obtain ⟨hY, hYX, _, hW, hWY, embed, crit, _, agreement⟩ := hw
   have hν₀ := v_ordinal_l I hW
   have sub : M.MemberSubset V₀ W := ZF.v_mono_l I hZF hV₀ hW (hν₀.transitive L hLν)
   have cover := er_inaccessible_cover_l hZFC source hX hr hs hκ embed hY crit
@@ -225,7 +226,7 @@ theorem woodin_rank_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
   exact ⟨L, K, F, R, V₀, Y, j, hL, hκL, hνL, hωL, rL, sL, hV₀, short, source,
     J, O, Z, D, p, T, V, q, c, C, Q, system, limit, code, wf, elementary, collapse, factor, strength, exact_strength, level,
     sc_v_inaccessible_l hZF hX hLX hωL rL sL,
-    short.local_l hZF hX hr.isLimitOrdinal hLX hFX source.code⟩
+    short.local_l hZF hX hr.isLimitOrdinal hLX hFX source.code,hYX⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -478,7 +479,7 @@ theorem woodin_type_stretch_l (hZFC : M.Models ZFC) {θ η : M.Domain}
   have projection p : M.mem p v ↔ M.mem p D₀ ∧ M.mem p t' := (type₀ p).trans
     ⟨fun hh => ⟨hh.1, (image p (vt D₀ hD₀V p hh.1)).mpr ⟨domain_cover p hh.1, hh.2⟩⟩,
       fun hh => ⟨hh.1, ((image p (vt D₀ hD₀V p hh.1)).mp hh.2).2⟩⟩
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, strength, _, inaccessible, locality⟩ := strong
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, strength, _, inaccessible, locality, _⟩ := strong
   -- 合并公式自行检验扩展器并构造超幂，调用端只保留原类型及查询域。
   let ξ (z : M.Domain) : Env M 8 := ⟨Fin.cases z (Fin.cases D₀ (Fin.cases t (Fin.cases F
     (Fin.cases X (Fin.cases L (Fin.cases κ (fun _ => ω))))))), fun _ => t⟩

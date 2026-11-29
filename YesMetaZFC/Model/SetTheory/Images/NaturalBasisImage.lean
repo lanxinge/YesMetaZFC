@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.NaturalBasis
 import YesMetaZFC.Model.SetTheory.ProjectBounded
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范常零及后继图的有界读取与成员满保持
 
@@ -16,11 +17,9 @@ def Mc_basis_d (ω z c s : M.Domain) : Prop :=
     (∀ i, M.mem i ω → Rd_entry_d i z c) ∧
       ∀ i y, M.mem i ω → M.mem y ω → M.SuccessorOf y i → Rd_entry_d i y s
 
-def mc_basis_m {n} (ω z c s : Term n) : Formula 1 n := .conj (Formula.forallMem z .falsum) (set[n] ⟪
-  ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜ω⌝ₛ,⌜c⌝ₛ) ∧ ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜ω⌝ₛ,⌜s⌝ₛ) ∧
-  (∀ i ∈ ⌜ω⌝ₛ, ⌜rd_entry0_m⌝ₚ(i,⌜z⌝ₛ,⌜c⌝ₛ)) ∧
-  (∀ i ∈ ⌜ω⌝ₛ, ∀ y ∈ ⌜ω⌝ₛ, ⌜KP.succ0_m⌝ₚ(y,i) → ⌜rd_entry0_m⌝ₚ(i,y,⌜s⌝ₛ))⟫)
-derive_free_closed mc_basis_m
+set_predicate Mc_basis_check_d / mc_basis_m (ω z c s) in M satisfies mc_basis_read_l :=
+  ⟪(∀ i ∈ z, ⊥) ∧ fn0_sat_l(ω, ω, c) ∧ fn0_sat_l(ω, ω, s) ∧
+    (∀ i ∈ ω, rd_entry0_sat_l(i, z, c)) ∧ (∀ i ∈ ω, ∀ y ∈ ω, KP.succ0_sat_l(y, i) → rd_entry0_sat_l(i, y, s))⟫
 
 theorem mc_basis_delta_l {n} (ω z c s : Term n) : (mc_basis_m ω z c s).IsDelta0 :=
   .conj (.forallMem _ .falsum) (.conj (fn0_delta_l ..) (.conj (fn0_delta_l ..)
@@ -28,8 +27,7 @@ theorem mc_basis_delta_l {n} (ω z c s : Term n) : (mc_basis_m ω z c s).IsDelta
 
 theorem mc_basis_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term n) :
     Formula.satisfies ρ (mc_basis_m ω z c s) ↔ Mc_basis_d (ω.eval ρ) (z.eval ρ) (c.eval ρ) (s.eval ρ) := by
-  simp only [mc_basis_m,Mc_basis_d,Formula.satisfies_conj_iff,Formula.satisfies_falsum_iff,fn0_sat_l hE,
-    Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l hE,KP.succ0_sat_l hE,Definitional.Term.eval_weaken]
+  simp only [mc_basis_read_l hE, Mc_basis_check_d, Mc_basis_d]
   exact ⟨fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,fun i y hi hy => e i hi y hy⟩,
     fun ⟨a,b,c,d,e⟩ => ⟨a,b,c,d,fun i hi y hy => e i y hi hy⟩⟩
 

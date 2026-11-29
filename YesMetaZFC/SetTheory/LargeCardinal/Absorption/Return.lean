@@ -662,10 +662,11 @@ def Ag_real_d {Ω z c X Q G b f : M.Domain} {v : Fin 19 → M.Domain}
             Fn0_d (u (j (r.w 0))) (u (j A)) (u y) ∧ Fn_read_d Subtype.val (u ∘ j) (u y) x ∧
             ∀ g, M.IsSetRelation I g → (Fn_read_d Subtype.val (u ∘ j) (u y) g ↔ g = x)
 
-def Ag_hgp_d (Ω z c X : M.Domain) (v : Fin 19 → M.Domain) (f H x : M.Domain) : Prop :=
+def Ag_hgp_d (Ω z c X : M.Domain) (v : Fin 19 → M.Domain) (f H x C : M.Domain) (μ : Td_mark_context_m M) : Prop :=
   ∃ ρ γ, Rk_d I (v 10) ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧ ∃ T Q G E,
     It_tree_d hZF Ω c Ω T Q G E ∧ It_owned_d I Ω Q E ∧
       It_copyable_d hZF Ω c T Q G E ∧ It_critical_bound_d I γ Q E ∧
+      Td_mark_history_d hZF Ω C T Q G E μ ∧
       ∀ b, It_wf_branch_d hZF Ω Ω T Q G b → ∃ r : Ag_branch_d hZF Ω z c X Q G b v f,
         Generic_d (smdl_structure_l I (R := r.W) r.target.1.2.1) (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H) ∧
           Ag_real_d hZF r H x
@@ -875,23 +876,23 @@ theorem Ag_branch_d.dense_truth_l {Ω c X R z Q G b f x H q : M.Domain} (hΩ : M
   exact ⟨D,value,ag_value_of_cofinal_demand_l r.native O generic' hb e checks value
     (r.demand_cofinal_l hZF hΩ source xt native s hw eqω inh sub trace fq coords cofinal id la li)⟩
 
-theorem Ag_gp_d.realize_l {Ω c X R z f x H q : M.Domain} (hΩ : M.IsOmega Ω)
+theorem Ag_gp_d.realize_l {Ω c X R z f x H q C : M.Domain} {μ : Td_mark_context_m M} (hΩ : M.IsOmega Ω)
     (source : Smem_d I c X R) (xt : M.TransitiveSet X)
     (native : (smdl_structure_l I (R := R) source.1.2.1).Models ZF)
     {ω κ δ A : (smdl_structure_l I (R := R) source.1.2.1).Domain}
     {p : Ag_forcing_d native ω κ δ A} (s : Ag_system_d native p)
     (hw : (smdl_structure_l I (R := R) source.1.2.1).IsOmega ω) (eqω : ω.val = Ω)
     (inh : ∃ y, (smdl_structure_l I (R := R) source.1.2.1).mem y A)
-    (good : Ag_gp_d hZF Ω z c X (fun i => (s.aux_params_l native i).val) f)
+    (good : Ag_gp_d hZF Ω z c X (fun i => (s.aux_params_l native i).val) f C μ)
     (sub : M.MemberSubset H p.Q.val)
     (generic : Generic_d (smdl_structure_l I (R := R) source.1.2.1) p.Q p.T p.Q (fun t => M.mem t.val H))
     (trace : Ag_trace_d hZF Ω A.val s.A.val s.F₀.val s.R₀.val f x H) (fq : Fn0_d Ω p.Q.val q)
     (coords : ∀ k n a y t, M.mem k Ω → M.IsOrdinalAddition I n k k → Entry_d M n a f →
       KPair_d M a y t → Entry_d M k y x ∧ Entry_d M k t q)
     (cofinal : ∀ t, M.mem t H → ∀ i, M.mem i Ω → ∃ k u, M.mem i k ∧ Entry_d M k u q ∧ Entry_d M u t p.T.val) :
-    Ag_hgp_d hZF Ω z c X (fun i => (s.aux_params_l native i).val) f H x := by
-  obtain ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,branches⟩ := good
-  refine ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,?_⟩
+    Ag_hgp_d hZF Ω z c X (fun i => (s.aux_params_l native i).val) f H x C μ := by
+  obtain ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,hist,branches⟩ := good
+  refine ⟨ρ,γ,rank,lower,ordinal,T,Q,G,E,tree,owned,copy,bound,hist,?_⟩
   intro b wf
   obtain ⟨r⟩ := branches b wf
   have small := r.small_generic_l hZF hΩ source xt native s inh sub generic
@@ -935,16 +936,18 @@ theorem ag_strategy_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
     ∃ s : Ag_system_d (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) p,
     ∃ e o T U V : (smdl_structure_l I (R := R) certificate.model.2.1).Domain,
       Nonempty (Td_retag_d (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) ω s.A s.S p.D s.V₀ e o T U V) ∧
-      Td_separated_d T ∧ Td_alphabet_d T U V ∧ ∃ z σ : M.Domain,
+      Td_separated_d T ∧ Td_alphabet_d T U V ∧ ∃ z σ C V₀ : M.Domain, ∃ μ : Td_mark_context_m M,
         (∀ x, ¬ M.mem x z) ∧ Gt_strategy_d hZF false Ω s.A.val s.R₀.val σ ∧
+        Td_mark_pool_d hZF Ω z c X C V₀ μ ∧
+        M.mem κ.val (μ.g 6) ∧ Rd_entry_d κ.val (μ.g 5) (μ.g 4) ∧
         (∀ f, Fn0_d Ω s.A.val f → Branch_d s.F₀.val s.R₀.val f → Gm_follows_d I false Ω σ f →
-          Ag_gp_d hZF Ω z c X (fun i => (s.aux_params_l (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) i).val) f) ∧
+          Ag_gp_d hZF Ω z c X (fun i => (s.aux_params_l (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) i).val) f C μ) ∧
         ∀ H x, M.MemberSubset H p.Q.val →
           Generic_d (smdl_structure_l I (R := R) certificate.model.2.1) p.Q p.T p.Q (fun r => M.mem r.val H) →
           Fn0_d Ω A.val x → ∃ f q,
             Ag_trace_d hZF Ω A.val s.A.val s.F₀.val s.R₀.val f x H ∧
             Gm_follows_d I false Ω σ f ∧
-            Ag_hgp_d hZF Ω z c X (fun i => (s.aux_params_l (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) i).val) f H x ∧
+            Ag_hgp_d hZF Ω z c X (fun i => (s.aux_params_l (ZFC.models_zf_l (certificate.native_l I hZF hΩ)) i).val) f H x C μ ∧
             Fn0_d Ω p.Q.val q ∧
             (∀ k n a y r, M.mem k Ω → M.IsOrdinalAddition I n k k → Entry_d M n a f →
               KPair_d M a y r → Entry_d M k y x ∧ Entry_d M k r q) ∧
@@ -973,18 +976,34 @@ theorem ag_strategy_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
     (by simpa only [eω,eA] using! s.source.space) (s.source.tree_l hN) root
     (by simpa only [eω] using! next)
   rcases result with good | bad
-  · have good : ∃ z σ, (∀ x, ¬ M.mem x z) ∧ Gt_strategy_d hZF false Ω s.A.val s.R₀.val σ ∧
+  · have good : ∃ z σ C V, ∃ μ : Td_mark_context_m M, (∀ x, ¬ M.mem x z) ∧ Gt_strategy_d hZF false Ω s.A.val s.R₀.val σ ∧
+        Td_mark_pool_d hZF Ω z c X C V μ ∧
+        μ.A = s.A.val ∧
         ∀ f, Fn0_d Ω s.A.val f → Branch_d s.F₀.val s.R₀.val f → Gm_follows_d I false Ω σ f →
-          Td_fixed_gp_d hZF Ω z c X s.A.val T.val f := by
+          Td_fixed_gp_d hZF Ω z c X s.A.val T.val f C μ := by
       simpa only [eA,eT] using good
-    obtain ⟨z,σ,empty,strategy,taggedPlays⟩ := good
+    obtain ⟨z,σ,C,V₀,μ,empty,strategy,pool,letters,taggedPlays⟩ := good
+    obtain ⟨w₀,B₀,cut⟩ := pool.root_cut
+    have eqR := (smdl_unique_l I cut.model source.1).2
+    have cut' : Tg_root_cut_d I c X R w₀ (μ.g 5) B₀ (μ.g 8) (μ.g 6) μ.A := eqR ▸ cut
+    let γ : N.Domain := ⟨μ.g 5,cut'.rank.1⟩
+    let B : N.Domain := ⟨B₀,cut'.rank.2.1⟩
+    let A' : N.Domain := ⟨μ.g 8,(source.1.2.2.2 _ _ cut'.alphabet).1⟩
+    have rankB := (rr_rank_native_l I source.1.2.1 (ZF.modelsKP hN) γ B).mp cut'.rank
+    have aQ : M.mem p.Q.val μ.A := letters.symm ▸ ((source.2 p.Q.val s.A.val).mp
+      ((s.source.alphabet p.Q).mpr (Or.inr s.source.full))).2.2
+    have qB := (v_transitive_l J rankB) A' cut'.alphabet p.Q ((cut'.letters _).mp aQ).2
+    have smallB := p.small_rank_l hN hw rankB qB
+    have smallγ := ZF.v_ordinal_height_l hN rankB (strong.1.1.mem small) smallB
+    have κD := (cut'.carrier κ.val).mpr ⟨κ.property,smallB⟩
+    have κγ : Rd_entry_d κ.val (μ.g 5) (μ.g 4) := eqR.symm ▸ smallγ
     obtain ⟨eqω,_,_⟩ := tg_numbers_mem_l hZF hΩ certificate source trans ω hw
     have plays f (ff : Fn0_d Ω s.A.val f) (branch : Branch_d s.F₀.val s.R₀.val f)
-        (follows : Gm_follows_d I false Ω σ f) : Ag_gp_d hZF Ω z c X (fun i => (s.aux_params_l hN i).val) f := by
+        (follows : Gm_follows_d I false Ω σ f) : Ag_gp_d hZF Ω z c X (fun i => (s.aux_params_l hN i).val) f C μ := by
       have raw := (taggedPlays f ff branch follows).untag_l hZF hΩ source trans hN hw eqω retag
         s.alphabet alphabet empty ff
       exact (s.frame_l hN hw).read_gp_l hZF hΩ source trans hN eqω ff raw
-    refine ⟨p,s,e,o,T,U,V,⟨retag⟩,sep,alphabet,z,σ,empty,strategy,plays,?_⟩
+    refine ⟨p,s,e,o,T,U,V,⟨retag⟩,sep,alphabet,z,σ,C,V₀,μ,empty,strategy,pool,κD,κγ,plays,?_⟩
     intro H x sub generic fx
     have infinite : N.IsInfiniteCardinal J ω δ :=
       ⟨strong.1,ZF.exists_inclusionInjection hN J (strong.1.1.transitive ω above)⟩
@@ -1028,13 +1047,13 @@ local notation "hZF" => ZFC.models_zf_l hZFC
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 从已构造的全分支结论选择实际返回枝；使用同一原树和同一 H、x。 -/
-theorem Ag_hgp_d.return_l {Ω z c X R d Y S θ π f H x : M.Domain} {v : Fin 19 → M.Domain}
-    (good : Ag_hgp_d hZF Ω z c X v f H x)
+theorem Ag_hgp_d.return_l {Ω z c X R d Y S θ π f H x C : M.Domain} {μ : Td_mark_context_m M} {v : Fin 19 → M.Domain}
+    (good : Ag_hgp_d hZF Ω z c X v f H x C μ)
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (count : M.CardinalLessOrEqual I X Ω) (empty : ∀ a, ¬ M.mem a z)
     (rank : V_d I θ Y) (target : Smem_d I d Y S) (embed : Smap_d I Ω c d X Y π) :
     Ag_return_d hZF Ω z c X d Y π v f H x := by
-  obtain ⟨ρ,γ,rk,lower,ordinal,T,Q,G,E,tree,_,copy,bound,branches⟩ := good
+  obtain ⟨ρ,γ,rk,lower,ordinal,T,Q,G,E,tree,_,copy,bound,_,branches⟩ := good
   obtain ⟨b,returned⟩ := it_copyable_return_l hZFC tree copy source trans count empty rank target embed
   have data := returned
   obtain ⟨L,A,p,F,R₀,q,d₀,N,W,P,σ,branch,system,limit,mn,_,_,_,_,_,_,_,order,wfN⟩ := data
@@ -1077,7 +1096,7 @@ theorem ag_absorb_l {Ω c X R d Y S θ π : M.Domain} (hΩ : M.IsOmega Ω)
   obtain ⟨j,hj⟩ := ZF.exists_inclusionInjection hZF I (trans P.val P.property)
   have pc := pc_count_l hZF certificate.model.2.1 δ P power carrier
     (ZF.exists_compositionInjection hZF I hj hi)
-  obtain ⟨p,s,e,o,T,U,V,_,_,_,z,σ,empty,_,_,plays⟩ :=
+  obtain ⟨p,s,e,o,T,U,V,_,_,_,z,σ,_,_,_,empty,_,_,_,_,_,plays⟩ :=
     ag_strategy_l hZFC hΩ certificate source trans hw woodin rank letters inh small pc
   refine ⟨p,s,z,empty,?_⟩
   intro H x sub generic fx

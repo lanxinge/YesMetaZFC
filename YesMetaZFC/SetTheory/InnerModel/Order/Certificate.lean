@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Formula
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 固定运算菜单的 Δ₀ 构造证书
 
@@ -14,28 +15,38 @@ variable {M : Structure.{u}}
 def Rw_add_cert_d (k : Rd_sym) (B U R P V S W T : M.Domain) : Prop :=
   ∃ Y, M.mem Y B ∧ ∃ Q, M.mem Q B ∧ Rw_image_d k U P Y ∧ Rw_rel_d (Rw_cmp_d k U R P) Y Q ∧
     M.IsUnionOfTwo W V Y ∧ Rw_rel_d (Rw_append_d V S Q) W T
-def rw_add_cert_m {n} (k : Rd_sym) (B U R P V S W T : Term n) : Formula 1 n :=
-  Formula.existsMem B (Formula.existsMem B.weaken
-    (.conj (rw_image_m k U.weaken.weaken P.weaken.weaken (.bound 1))
-      (.conj (rw_table_m (rw_cmp_s k) U.weaken.weaken R.weaken.weaken P.weaken.weaken (.bound 1) .newest)
-        (.conj (join0_m W.weaken.weaken V.weaken.weaken (.bound 1))
-          (rw_table_m rw_append_s V.weaken.weaken S.weaken.weaken .newest W.weaken.weaken T.weaken.weaken)))))
-derive_free_closed rw_add_cert_m
+private theorem rw_cmp_table_sat_l (hKP : M.Models KP) (k : Rd_sym) {n} (ρ : Env M n)
+    (U R P Y Q : Term n) :
+    Formula.satisfies ρ (rw_table_m (rw_cmp_s k) U R P Y Q) ↔
+      Rw_rel_d (Rw_cmp_d k (U.eval ρ) (R.eval ρ) (P.eval ρ)) (Y.eval ρ) (Q.eval ρ) := by
+  rw [rw_table_formula_l hKP]
+  simp only [Rw_rel_d, rw_cmp_sat_l hKP] <;> rfl
+
+private theorem rw_append_table_sat_l (hKP : M.Models KP) {n} (ρ : Env M n)
+    (V S Q W T : Term n) :
+    Formula.satisfies ρ (rw_table_m rw_append_s V S Q W T) ↔
+      Rw_rel_d (Rw_append_d (V.eval ρ) (S.eval ρ) (Q.eval ρ)) (W.eval ρ) (T.eval ρ) := by
+  rw [rw_table_formula_l hKP]
+  simp only [Rw_rel_d, rw_append_sat_l hKP.1] <;> rfl
+
+variable (hKP : M.Models KP) (k : Rd_sym) in
+set_predicate Rw_add_bounds_d / rw_add_cert_m (B U R P V S W T) in M using hKP satisfies rw_add_cert_read_l :=
+  ⟪∃ Y ∈ B, ∃ Q ∈ B, rw_image_read_l[k] (U, P, Y) ∧ rw_cmp_table_sat_l[k] (U, R, P, Y, Q) ∧
+    join0_sat_l(W, V, Y) ∧ rw_append_table_sat_l(V, S, Q, W, T)⟫
+
 theorem rw_add_cert_delta_l {n} (k : Rd_sym) (B U R P V S W T : Term n) :
     (rw_add_cert_m k B U R P V S W T).IsDelta0 := .existsMem _ (.existsMem _
       (.conj (rw_image_delta_l ..) (.conj (rw_table_delta_l ..) (.conj (join0_delta_l ..) (rw_table_delta_l ..)))))
 theorem rw_add_cert_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (B U R P V S W T : Term n)
     (hp : Rw_domain_d (U.eval ρ) (P.eval ρ)) : Formula.satisfies ρ (rw_add_cert_m k B U R P V S W T) ↔
       Rw_add_cert_d k (B.eval ρ) (U.eval ρ) (R.eval ρ) (P.eval ρ) (V.eval ρ) (S.eval ρ) (W.eval ρ) (T.eval ρ) := by
-  simp only [rw_add_cert_m, Rw_add_cert_d, Formula.satisfies_existsMem_iff, Definitional.Term.eval_weaken]
-  apply exists_congr; intro Y; apply and_congr_right; intro _
-  apply exists_congr; intro Q; apply and_congr_right; intro _
-  have hp' : Rw_domain_d (U.weaken.weaken.eval ((ρ.push Y).push Q))
-      (P.weaken.weaken.eval ((ρ.push Y).push Q)) := by simpa only [Definitional.Term.eval_weaken] using hp
-  simp only [Formula.satisfies_conj_iff, rw_image_sat_l hKP _ k _ _ _ hp', rw_table_formula_l hKP, join0_sat_l,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  simp only [Rw_rel_d, rw_cmp_sat_l hKP, rw_append_sat_l hKP.1]
-  simp -implicitDefEqProofs [Definitional.Term.eval_weaken]; rfl
+  rw [rw_add_cert_read_l hKP k, Rw_add_bounds_d, Rw_add_cert_d]
+  refine exists_congr fun Y => and_congr_right fun _ => exists_congr fun Q => and_congr_right fun _ => ?_
+  have hp' : Rw_domain_d (U.weaken.eval (ρ.push Y)) (P.weaken.eval (ρ.push Y)) := by
+    simpa only [Definitional.Term.eval_weaken] using hp
+  have image := (rw_image_read_l hKP k (ρ.push Y) U.weaken P.weaken .newest).symm.trans
+    (rw_image_sat_l hKP (ρ.push Y) k U.weaken P.weaken .newest hp')
+  exact and_congr (by simpa only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using image) Iff.rfl
 
 def Rw_fold_cert_d : List Rd_sym → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → M.Domain → Prop
   | [], _, _, _, _, V, S, W, T => W = V ∧ T = S

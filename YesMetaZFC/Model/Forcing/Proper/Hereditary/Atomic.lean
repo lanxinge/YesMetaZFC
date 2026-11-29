@@ -15,8 +15,7 @@ variable {M : SetTheory.Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
 local notation "I" => kpair_interpretation_l M (And.left hZFC) (KP.exists_pair (ZF.modelsKP hZF))
 variable {ω χ H c T : M.Domain} (hω : M.IsOmega ω)
-  (hχ : M.IsRegularCardinal (kpair_interpretation_l M hZFC.1
-    (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ) (hωχ : M.mem ω χ)
+  (hχ : M.IsLimitOrdinal χ) (hωχ : M.mem ω χ)
   (hH : H_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) χ H)
   (hM : Smdl_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) c H T)
   (hT : ∀ x y, M.PairMember (kpair_interpretation_l M hZFC.1

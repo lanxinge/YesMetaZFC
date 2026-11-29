@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Base
 import YesMetaZFC.Model.Forcing.Maximum.Bounded
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # proper 后继的统一 club 名称
 
@@ -12,8 +13,10 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def pr_name_body_m : Formula 1 5 := .conj (Formula.isOmega (.bound 2))
-  (pr_base_m (.bound 2) (.bound 3) (.bound 4) (.bound 3) (.bound 1) .newest)
+variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M) in
+set_predicate Pr_name_body_formula_d / pr_name_body_m (x0 x1 x2 x3 x4) bound in M using I satisfies pr_name_body_formula_l :=
+  ⟪Formula.satisfies_isOmega_iff(x2) ∧ pr_base_sat_l(x2, x3, x4, x3, x1, x0)⟫
+
 @[simp] theorem pr_name_body_closed_l : pr_name_body_m.FreeClosed := by
   simp only [pr_name_body_m, Definitional.Formula.FreeClosed]
   exact ⟨Formula.isOmega_freeClosed _ rfl, pr_base_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
@@ -25,31 +28,30 @@ def Pr_name_d (M : SetTheory.Structure.{u}) (B R z b A T w X C : M.Domain) : Pro
   Name_d M B A ∧ Name_d M B T ∧ Name_d M B w ∧ Name_d M B X ∧ Name_d M B C ∧
     Forces_d M B R z pr_name_body_m (pr_name_env_l A T w X C) b
 
-def pr_name_m {n} (B R z b A T w X C : Term n) : Formula 1 n :=
-  .conj (name_m B A) (.conj (name_m B T) (.conj (name_m B w) (.conj (name_m B X) (.conj (name_m B C)
-    (force_at_m pr_name_body_m (Fin.cases C (Fin.cases X (Fin.cases w (Fin.cases A (fun _ => T))))) B R z b)))))
+variable (M : SetTheory.Structure.{u}) in
+set_predicate Pr_name_check_d / pr_name_m (B R z b A T w X C) in M
+    using pr_name_body_m, pr_name_body_closed_l satisfies pr_name_read_l :=
+  ⟪name_sat_l(B, A) ∧ name_sat_l(B, T) ∧ name_sat_l(B, w) ∧ name_sat_l(B, X) ∧ name_sat_l(B, C) ∧
+    force_at_anchor_sat_l(rowₛ[C,X,w,A,T], B, R, z, b, T)⟫
 
 @[simp] theorem pr_name_closed_l {n} (B R z b A T w X C : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hb : b.freeSupport = [])
     (hA : A.freeSupport = []) (hT : T.freeSupport = []) (hw : w.freeSupport = [])
-    (hX : X.freeSupport = []) (hC : C.freeSupport = []) : (pr_name_m B R z b A T w X C).FreeClosed := by
-  simp only [pr_name_m, Definitional.Formula.FreeClosed]
-  exact ⟨name_m_freeClosed _ _ hB hA, name_m_freeClosed _ _ hB hT, name_m_freeClosed _ _ hB hw,
-    name_m_freeClosed _ _ hB hX, name_m_freeClosed _ _ hB hC,
-    force_at_closed_l _ _ _ _ _ _ pr_name_body_closed_l
-      (Fin.cases hC (Fin.cases hX (Fin.cases hw (Fin.cases hA (fun _ => hT))))) hB hR hz hb⟩
+    (hX : X.freeSupport = []) (hC : C.freeSupport = []) :
+    (pr_name_m B R z b A T w X C).FreeClosed :=
+  pr_name_m_freeClosed B R z b A T w X C hB hR hz hb hA hT hw hX hC
 
 theorem pr_name_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
     (B R z b A T w X C : Term n) : Formula.satisfies ρ (pr_name_m B R z b A T w X C) ↔
       Pr_name_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (A.eval ρ) (T.eval ρ) (w.eval ρ) (X.eval ρ) (C.eval ρ) := by
-  simp only [pr_name_m, Pr_name_d, Formula.satisfies_conj_iff, name_sat_l M hE, force_at_sat_l]
+  simp only [pr_name_read_l M hE, Pr_name_check_d, Pr_name_d]
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   exact forces_env_l hE pr_name_body_m pr_name_body_closed_l _ _
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) _
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))) _
 
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 

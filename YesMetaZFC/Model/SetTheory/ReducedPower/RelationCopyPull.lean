@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationNormalize
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Relations.CompositionGraph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原关系代表族的一阶规格
 
@@ -11,21 +12,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Rc_family_d (Y S D d t G : M.Domain) : Prop := ∀ g, M.mem g G ↔ Fn0_d D Y g ∧
-  ∃ f, Rf_fun_d I Y S d f ∧ Rc_graph_d I Y S t f g
+set_predicate Rc_family_d / rc_family_m (Y S D d t G) in M using I :=
+  ⟪∀ g, g ∈ G ↔ fn0_sat_l(D, Y, g) ∧ (∃ f, rf_fun_sat_l(Y, S, d, f) ∧ rc_graph_sat_l(Y, S, t, f, g))⟫
 
-def rc_family_m {n} (Y S D d t G : Term n) : Formula 1 n := .forallE
-  (.iff (.mem .newest G.weaken) (.conj (fn0_m D.weaken Y.weaken .newest) (.existsE
-    (.conj (rf_fun_m (𝒞 := kpair_convention_l) Y.weaken.weaken S.weaken.weaken d.weaken.weaken .newest)
-      (rc_graph_m (𝒞 := kpair_convention_l) Y.weaken.weaken S.weaken.weaken t.weaken.weaken .newest (.bound 1))))))
-derive_free_closed rc_family_m
-
-theorem rc_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Y S D d t G : Term n) :
-    Formula.satisfies ρ (rc_family_m Y S D d t G) ↔
-      Rc_family_d I (Y.eval ρ) (S.eval ρ) (D.eval ρ) (d.eval ρ) (t.eval ρ) (G.eval ρ) := by
-  simp only [rc_family_m, Rc_family_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, fn0_sat_l hE,
-    Formula.satisfies_exists_iff, rf_fun_sat_l I, rc_graph_sat_l I hE, Definitional.Term.eval_weaken]; rfl
 
 theorem rc_family_native_l {Y S D t G : M.Domain} (ny : ∃ y, M.mem y Y)
     (en : Extensional (smdl_structure_l I (R := S) ny))
@@ -144,22 +133,10 @@ theorem Rc_graph_d.code_unique_l {X R t d f f' g : M.Domain}
   exact ⟨y, hxy, (rf_val_native_l I nx en x y F').mp ((graph' s x.val y.val hs).mp
     ((graph s x.val y.val hs).mpr ((rf_val_native_l I nx en x y F).mpr hxy)))⟩
 
-def Rc_copy_d (X R d t Y S u π g h : M.Domain) : Prop := ∃ f f',
-  Rf_fun_d I X R d f ∧ Rc_graph_d I X R t f g ∧ Rd_entry_d f f' π ∧ Rc_graph_d I Y S u f' h
+set_predicate Rc_copy_d / rc_copy_m (X R d t Y S u π g h) in M using I :=
+  ⟪∃ f f', rf_fun_sat_l(X, R, d, f) ∧ rc_graph_sat_l(X, R, t, f, g) ∧ rd_entry0_sat_l(f, f', π) ∧
+    rc_graph_sat_l(Y, S, u, f', h)⟫
 
-def rc_copy_m {n} (X R d t Y S u π g h : Term n) : Formula 1 n := set[n] ⟪∃ f f',
-  ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜d⌝ₛ, f) ∧
-  ⌜rc_graph_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜t⌝ₛ, f, ⌜g⌝ₛ) ∧
-  ⌜rd_entry0_m⌝ₚ(f, f', ⌜π⌝ₛ) ∧
-  ⌜rc_graph_m (𝒞 := kpair_convention_l)⌝ₚ(⌜Y⌝ₛ, ⌜S⌝ₛ, ⌜u⌝ₛ, f', ⌜h⌝ₛ)⟫
-derive_free_closed rc_copy_m
-
-theorem rc_copy_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X R d t Y S u π g h : Term n) :
-    Formula.satisfies ρ (rc_copy_m X R d t Y S u π g h) ↔
-      Rc_copy_d I (X.eval ρ) (R.eval ρ) (d.eval ρ) (t.eval ρ) (Y.eval ρ) (S.eval ρ)
-        (u.eval ρ) (π.eval ρ) (g.eval ρ) (h.eval ρ) := by
-  simp only [rc_copy_m, Rc_copy_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rf_fun_sat_l I, rc_graph_sat_l I hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
 variable (hZF : M.Models ZF)
 local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)
@@ -207,6 +184,34 @@ theorem rc_copy_family_l {ω c a X R Y S π D E d e t u G H : M.Domain}
       ((sat g h).mp hh).2 ((sat g k).mp hk).2)
     (fun g h _ hh => ((sat g h).mp hh).1)
   exact ⟨K, fn, fun g h => (spec g h).trans (and_congr_right fun _ => sat g h)⟩
+
+/-- 源结构同构时，实际代表复制满到整个目标代表族，逆图读取同一对函数码。 -/
+theorem rc_copy_family_iso_l {ω c a X R Y S π D E d e t u G H : M.Domain}
+    (hw : M.IsOmega ω) (mx : Smdl_d Kp c X R) (my : Smdl_d Kp a Y S)
+    (map : Smap_d Kp ω c a X Y π) (bij : M.IsSetBijectionFromTo Kp π X Y)
+    (ext : Rf_ext_d Kp X R) (de : Rd_entry_d d e π)
+    (ft : Fn0_d D X t) (fu : Fn0_d E Y u)
+    (dt : ∀ s x, Rd_entry_d s x t → Rd_entry_d x d R)
+    (du : ∀ s x, Rd_entry_d s x u → Rd_entry_d x e S)
+    (ot : ∀ x, Rd_entry_d x d R → ∃ s, Rd_entry_d s x t)
+    (ou : ∀ x, Rd_entry_d x e S → ∃ s, Rd_entry_d s x u)
+    (source : Rc_family_d Kp X R D d t G) (target : Rc_family_d Kp Y S E e u H) :
+    ∃ K, M.IsSetBijectionFromTo Kp K G H ∧ ∀ g h, Rd_entry_d g h K ↔
+      M.mem g G ∧ M.mem h H ∧ Rc_copy_d Kp X R d t Y S u π g h := by
+  obtain ⟨K,Kf,ks⟩ := rc_copy_family_l hZF hw mx my map ext de fu ot du source target
+  obtain ⟨π',inverse,ip⟩ := ZF.exists_inverseBijectionWithPairs hZF Kp bij
+  have rev := smap_of_iso_l Kp hZF hw my mx inverse (fun a b x y ax by₀ =>
+    (map.relation_l Kp hZF hw mx my ((ip a x).mp ax) ((ip b y).mp by₀)).symm)
+  have ext' := map.extensional_l hZF hw mx my ext
+  obtain ⟨L,Lf,ls⟩ := rc_copy_family_l hZF hw my mx rev ext' ((ip e d).mpr de) ft ou dt target source
+  have backward g h (gh : Rd_entry_d g h K) : Rd_entry_d h g L := by
+    obtain ⟨hg,hh,f,f',ff,tf,ef,uf⟩ := (ks g h).mp gh
+    exact (ls h g).mpr ⟨hh,hg,f',f,ff.map_l Kp hZF hw mx my map de ef,uf,(ip f' f).mpr ef,tf⟩
+  have forward h g (hg : Rd_entry_d h g L) : Rd_entry_d g h K := by
+    obtain ⟨hh,hg,f',f,ff,uf,ef,tf⟩ := (ls h g).mp hg
+    exact (ks g h).mpr ⟨hg,hh,f,f',ff.map_l Kp hZF hw my mx rev ((ip e d).mpr de) ef,tf,(ip f' f).mp ef,uf⟩
+  exact ⟨K,⟨⟨Kf,fun x y z xz yz => Lf.1.2 z x y (backward x z xz) (backward y z yz)⟩,
+    fun y hy => by obtain ⟨x,hx,yx⟩ := Lf.2.2 y hy; exact ⟨x,hx,forward y x yx⟩⟩,ks⟩
 
 end YesMetaZFC.SetTheory.Internal
 

@@ -61,4 +61,48 @@ theorem ground_rep_eq_l {x} {G H : WF_graph.{v}}
 def Ground_d (x : M.Domain) (y : SG_set.{v}) : Prop :=
   ∃ G : WF_graph.{v}, Ground_rep_d M x G ∧ SG_set.mk G = y
 
+/-- 在同一节点 universe 中直接使用原载体呈现地模型成员关系。 -/
+def ground_map_l (wf : _root_.WellFounded M.mem) (x : M.Domain) : SG_set.{u} :=
+  SG_set.mk (ground_graph_l M wf x id)
+
+theorem ground_setlike_l : Setlike_d.{u,u} M := fun a =>
+  ⟨{x // M.mem x a},Subtype.val,fun x => ⟨fun h => ⟨⟨x,h⟩,rfl⟩,fun ⟨z,e⟩ => e ▸ z.property⟩⟩
+
+private theorem ground_map_at_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (a : Option M.Domain) :
+    Ground_rep_d M (ground_node_l M x id a) ((ground_graph_l M wf x id).at_node a) :=
+  ⟨ground_node_l M x id,rfl,fun _ _ h => h,fun _ y h => ⟨some y,h,rfl⟩⟩
+
+theorem ground_map_rep_l (wf : _root_.WellFounded M.mem) (x : M.Domain) : Ground_d M x (ground_map_l M wf x) :=
+  ⟨ground_graph_l M wf x id,⟨ground_node_l M x id,rfl,fun _ _ h => h,fun _ y h => ⟨some y,h,rfl⟩⟩,rfl⟩
+
+theorem ground_map_full_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (y : SG_set.{u}) :
+    y ∈ ground_map_l M wf x ↔ ∃ a, M.mem a x ∧ ground_map_l M wf a = y := by
+  let G := ground_graph_l M wf x id
+  have same a : SG_set.mk (G.at_node a) = ground_map_l M wf (ground_node_l M x id a) := by
+    obtain ⟨H,hH,e⟩ := ground_map_rep_l M wf (ground_node_l M x id a)
+    exact (ground_rep_eq_l M (ground_map_at_l M wf x a) hH).trans e
+  refine (SG_set.mem_mk G y).trans ⟨?_,?_⟩
+  · rintro ⟨a,ha,e⟩
+    exact ⟨ground_node_l M x id a,ha,(same a).symm.trans e.symm⟩
+  · rintro ⟨a,ha,e⟩
+    exact ⟨some a,ha,e.symm.trans (same (some a)).symm⟩
+
+theorem ground_map_injective_l (wf : _root_.WellFounded M.mem) (ext : Extensional M) :
+    Function.Injective (ground_map_l M wf) := by
+  intro x
+  induction x using wf.induction with
+  | h x ih =>
+    intro y e
+    apply ext.eq_of_same_members
+    intro a
+    constructor
+    · intro ha
+      have h := (ground_map_full_l M wf x _).mpr ⟨a,ha,rfl⟩
+      obtain ⟨b,hb,ab⟩ := (ground_map_full_l M wf y _).mp (e ▸ h)
+      exact (ih a ha ab.symm).symm ▸ hb
+    · intro ha
+      have h := (ground_map_full_l M wf y _).mpr ⟨a,ha,rfl⟩
+      obtain ⟨b,hb,ba⟩ := (ground_map_full_l M wf x _).mp (e.symm ▸ h)
+      exact ih b hb ba ▸ hb
+
 end YesMetaZFC.Model.Forcing.Internal

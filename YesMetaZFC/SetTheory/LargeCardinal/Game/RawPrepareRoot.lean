@@ -134,8 +134,7 @@ theorem Tg_root_slice_d.reply_members_l
   have same (i : Fin 4) : ψ.bound (i.castAdd 3) = ρ.bound ([16,17,23,24].get i) :=
     Subtype.ext (Subtype.ext (pool.2 _ _ _ ((restrict.2 _ _).mp (images (i.castAdd 3))).2 (points i)))
   have compare := kernel.reply_queries_l ρ round
-  simp only [tg_reply_compare0_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at compare
+  simp only [tg_reply_compare0_m] at compare
   have members := compare (ψ.bound 4) (ψ.bound 5) (ψ.bound 6) (by
     unfold tg_reply_base_m
     apply (Formula.satisfies_bind ..).mpr

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.CCC.Basic
 import YesMetaZFC.Model.Forcing.Functions.Generic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 参数化 Cohen 坐标的稠密要求
 
@@ -57,24 +58,9 @@ theorem fn_input_l {B R ω X Y : M.Domain} {U : M.Domain → Prop}
     obtain ⟨q, hq, hqp, haq⟩ := ZF.fn_insert_l _ hZF hω ((hB p).mp hp.1) ha hy hn
     exact ⟨q, subset_below_l hZF hR hp.1 ((hB q).mpr hq) hqp, y, haq⟩
 
-def Split_d (M : SetTheory.Structure.{u}) (ω i j o l p : M.Domain) : Prop :=
-  ∃ n a c, M.mem n ω ∧ KPair_d M a i n ∧ KPair_d M c j n ∧ Entry_d M a o p ∧ Entry_d M c l p
+set_predicate Split_d[M] / split_m (ω i j o l p) in M :=
+  ⟪∃ n a c, n ∈ ω ∧ kpair_sat_l(a, i, n) ∧ kpair_sat_l(c, j, n) ∧ entry_sat_l(a, o, p) ∧ entry_sat_l(c, l, p)⟫
 
-def split_m {n} (ω i j o l p : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.conj (.mem (.bound 2) ω.weaken.weaken.weaken)
-    (.conj (kpair_m (.bound 1) i.weaken.weaken.weaken (.bound 2))
-      (.conj (kpair_m .newest j.weaken.weaken.weaken (.bound 2))
-        (.conj (entry_m (.bound 1) o.weaken.weaken.weaken p.weaken.weaken.weaken)
-          (entry_m .newest l.weaken.weaken.weaken p.weaken.weaken.weaken)))))))
-derive_free_closed split_m
-
-theorem split_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω i j o l p : Term n) :
-    Formula.satisfies ρ (split_m ω i j o l p) ↔
-      Split_d M (ω.eval ρ) (i.eval ρ) (j.eval ρ) (o.eval ρ) (l.eval ρ) (p.eval ρ) := by
-  simp only [split_m, Split_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, kpair_sat_l M hE, entry_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push]
 
 variable {B R ω κ P Y o l : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R B) (hZFC : M.Models ZFC) (hU : Generic_d M B R B U)
@@ -112,25 +98,9 @@ theorem rows_split_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o l)
     (fun x hx => hqr x ((hq x).mpr (Or.inl hx))), n, a, c, hn, ha, hc, ?_, hcr⟩
   exact haq.elim fun d hd => ⟨d, hd.1, hqr d hd.2⟩
 
-def Diagonal_d (M : SetTheory.Structure.{u}) (ω i A o l p : M.Domain) : Prop :=
-  ∃ n a, M.mem n ω ∧ KPair_d M a i n ∧
-    ((M.mem n A ∧ Entry_d M a o p) ∨ (¬ M.mem n A ∧ Entry_d M a l p))
+set_predicate Diagonal_d[M] / diagonal_m (ω i A o l p) in M :=
+  ⟪∃ n a, n ∈ ω ∧ kpair_sat_l(a, i, n) ∧ (n ∈ A ∧ entry_sat_l(a, o, p) ∨ ¬ n ∈ A ∧ entry_sat_l(a, l, p))⟫
 
-def diagonal_m {n} (ω i A o l p : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (.mem (.bound 1) ω.weaken.weaken)
-    (.conj (kpair_m .newest i.weaken.weaken (.bound 1))
-      (.disj (.conj (.mem (.bound 1) A.weaken.weaken) (entry_m .newest o.weaken.weaken p.weaken.weaken))
-        (.conj (.neg (.mem (.bound 1) A.weaken.weaken)) (entry_m .newest l.weaken.weaken p.weaken.weaken))))))
-derive_free_closed diagonal_m
-
-omit O hZFC hU hω in
-theorem diagonal_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω i A o l p : Term n) :
-    Formula.satisfies ρ (diagonal_m ω i A o l p) ↔
-      Diagonal_d M (ω.eval ρ) (i.eval ρ) (A.eval ρ) (o.eval ρ) (l.eval ρ) (p.eval ρ) := by
-  simp only [diagonal_m, Diagonal_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-    kpair_sat_l M hE, entry_sat_l M hE, Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_one_push, Term.eval_bound_zero_push]
 
 omit O in
 theorem row_diagonal_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o l)

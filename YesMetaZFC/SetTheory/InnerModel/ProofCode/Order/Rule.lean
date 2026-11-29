@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.SetCover
 import YesMetaZFC.SetTheory.InnerModel.Order.Selection
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 构造树的字典序规则
 
@@ -18,14 +19,14 @@ def Po_step_d (T : M.Domain) (R : M.Domain → M.Domain → Prop) (c d : M.Domai
     KPair_d M c t a ∧ KPair_d M d s b ∧ M.mem t s) ∨
   ∃ k a, M.mem a T ∧ ∃ b, M.mem b T ∧ ∃ e, M.mem e T ∧
     ∃ x, M.mem x T ∧ ∃ y, M.mem y T ∧ ∃ z, M.mem z T ∧
-      Pc_node_d T k c a b e ∧ Pc_node_d T k d x y z ∧ Po_lex_d R a b e x y z
+      Pc_node_d k T c a b e ∧ Pc_node_d k T d x y z ∧ Po_lex_d R a b e x y z
 
 def po_node_s (k : Rd_sym) : Delta0BinarySchema 3 where
   -- 参数为 (高度,历史,集合界)；六个局部变量依次是左右两棵树的三个子码。
   body := Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
     Formula.existsMem (.bound 7) <| Formula.existsMem (.bound 8) <| Formula.existsMem (.bound 9) <|
-      .conj (pc_node_m (.bound 10) k (.bound 7) (.bound 5) (.bound 4) (.bound 3)) <|
-        .conj (pc_node_m (.bound 10) k (.bound 6) (.bound 2) (.bound 1) .newest) <|
+      .conj (pc_node_m k (.bound 10) (.bound 7) (.bound 5) (.bound 4) (.bound 3)) <|
+        .conj (pc_node_m k (.bound 10) (.bound 6) (.bound 2) (.bound 1) .newest) <|
           .disj (pc_read_m (.bound 9) (.bound 8) (.bound 5) (.bound 2)) <|
             .conj (Formula.extensionalEq (.bound 5) (.bound 2)) <|
               .disj (pc_read_m (.bound 9) (.bound 8) (.bound 4) (.bound 1)) <|
@@ -36,17 +37,10 @@ def po_node_s (k : Rd_sym) : Delta0BinarySchema 3 where
     (.conj (pc_node_delta_l ..) (.conj (pc_node_delta_l ..) (.disj (pc_read_delta_l ..)
       (.conj (.atom _ _ _) (.disj (pc_read_delta_l ..) (.conj (.atom _ _ _) (pc_read_delta_l ..))))))))))))
 
-def po_step_m {n} (T F h c d : Term n) : Formula 1 n :=
-  .disj (Formula.existsMem T (Formula.existsMem T.weaken
-    (.conj (pc_leaf_m T.weaken.weaken c.weaken.weaken (.bound 1))
-      (.conj (pc_leaf_m T.weaken.weaken d.weaken.weaken .newest) (.mem (.bound 1) .newest)))))
-  (.disj (Formula.existsMem T (Formula.existsMem T.weaken (Formula.existsMem T.weaken.weaken
-    (Formula.existsMem T.weaken.weaken.weaken
-      (.conj (kpair0_m c.weaken.weaken.weaken.weaken (.bound 3) (.bound 1))
-        (.conj (kpair0_m d.weaken.weaken.weaken.weaken (.bound 2) .newest) (.mem (.bound 3) (.bound 2))))))))
-    (rd_any_m rd_menu_l (fun k => binary_pred_m (po_node_s k).toBinarySchema
-      (Fin.cases h (Fin.cases F (fun _ => T))) c d)))
-derive_free_closed po_step_m
+set_predicate Po_step_fields_d / po_step_m (T F h c d) in M satisfies po_step_read_l :=
+  ⟪(∃ a ∈ T, ∃ b ∈ T, Pc_leaf_d(T, c, a) ∧ Pc_leaf_d(T, d, b) ∧ a ∈ b) ∨
+    (∃ a ∈ T, ∃ b ∈ T, ∃ x ∈ T, ∃ y ∈ T, kpair0_sat_l(c, a, x) ∧ kpair0_sat_l(d, b, y) ∧ a ∈ b) ∨
+    (⋁ˡ k ∈ rd_menu_l, binary_pred_anchor_l[(po_node_s k).toBinarySchema] (consₛ(h,consₛ(F,constₛ(1,T))), c, d, T))⟫
 
 theorem po_step_delta_l {n} (T F h c d : Term n) : (po_step_m T F h c d).IsDelta0 :=
   .disj (.existsMem _ (.existsMem _ (.conj (pc_leaf_delta_l ..) (.conj (pc_leaf_delta_l ..) (.mem _ _)))))
@@ -57,15 +51,13 @@ theorem po_step_delta_l {n} (T F h c d : Term n) : (po_step_m T F h c d).IsDelta
 theorem po_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T F h c d : Term n) :
     Formula.satisfies ρ (po_step_m T F h c d) ↔
       Po_step_d (T.eval ρ) (Pc_read_d (F.eval ρ) (h.eval ρ)) (c.eval ρ) (d.eval ρ) := by
-  simp only [po_step_m, Po_step_d, Formula.satisfies_disj_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_conj_iff, pc_leaf_sat_l hE, kpair0_sat_l hE, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, rd_any_sat_l, binary_pred_sat_l]
+  rw [po_step_read_l hE, Po_step_fields_d, Po_step_d]
   apply or_congr Iff.rfl; apply or_congr Iff.rfl
   have hs k : (po_node_s k).toBinarySchema.denote
-      ⟨fun i => ((Fin.cases h (Fin.cases F (fun _ => T)) : Fin 3 → Term n) i).eval ρ, ρ.free⟩ (c.eval ρ) (d.eval ρ) ↔
+      ⟨Surface.sp_cons (h.eval ρ) (Surface.sp_cons (F.eval ρ) (fun _ => T.eval ρ)), fun _ => T.eval ρ⟩ (c.eval ρ) (d.eval ρ) ↔
       ∃ a, M.mem a (T.eval ρ) ∧ ∃ b, M.mem b (T.eval ρ) ∧ ∃ e, M.mem e (T.eval ρ) ∧
         ∃ x, M.mem x (T.eval ρ) ∧ ∃ y, M.mem y (T.eval ρ) ∧ ∃ z, M.mem z (T.eval ρ) ∧
-          Pc_node_d (T.eval ρ) k (c.eval ρ) a b e ∧ Pc_node_d (T.eval ρ) k (d.eval ρ) x y z ∧
+          Pc_node_d k (T.eval ρ) (c.eval ρ) a b e ∧ Pc_node_d k (T.eval ρ) (d.eval ρ) x y z ∧
             Po_lex_d (Pc_read_d (F.eval ρ) (h.eval ρ)) a b e x y z := by
     simp only [BinarySchema.denote, po_node_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       pc_node_sat_l hE, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE, pc_read_sat_l hE]
@@ -76,7 +68,7 @@ theorem po_step_mono_l {T U : M.Domain} {R S : M.Domain → M.Domain → Prop}
     (ht : M.MemberSubset T U) (hr : ∀ a b, R a b → S a b) {c d} :
     Po_step_d T R c d → Po_step_d U S c d := by
   have leaf {c a} : Pc_leaf_d T c a → Pc_leaf_d U c a := fun ⟨e, he, h⟩ => ⟨e, ht e he, h⟩
-  have node {k c a b e} : Pc_node_d T k c a b e → Pc_node_d U k c a b e :=
+  have node {k c a b e} : Pc_node_d k T c a b e → Pc_node_d k U c a b e :=
     fun ⟨t, htt, v, hv, h⟩ => ⟨t, ht t htt, v, ht v hv, h⟩
   rintro (⟨a, ha, b, hb, hc, hd, h⟩ | ⟨t, htt, s, hs, a, ha, b, hb, hc, hd, h⟩ |
     ⟨k, a, ha, b, hb, e, he, x, hx, y, hy, z, hz, hc, hd, h⟩)

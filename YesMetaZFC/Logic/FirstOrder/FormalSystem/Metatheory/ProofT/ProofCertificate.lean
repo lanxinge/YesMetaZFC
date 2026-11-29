@@ -15,37 +15,39 @@ open Nonlogical.BasicSetTheory QuineEncoding.SyntaxCoding
 
 set_option autoImplicit false
 
+universe u v w x
+
 /-- 与普通推导规则同形、但使用显式公理数据的有限证书。 -/
-inductive ProofCertificate {T : SetTheory} (axioms : AxiomPresentation T) :
-    (free : SetContext) → SetOpenFormula free → Type where
-  | logical_axiom {free : SetContext} {formula : SetOpenFormula free}
-      (certificate : HilbertBaseAxiom signature formula) :
+inductive ProofCertificate {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T) :
+    (free : SortContext σ) → OpenFormula σ free → Type (max u v w) where
+  | logical_axiom {free : SortContext σ} {formula : OpenFormula σ free}
+      (certificate : HilbertBaseAxiom σ formula) :
       ProofCertificate axioms free formula
-  | theory_axiom {free : SetContext} (certificate : axioms.Certificate) :
+  | theory_axiom {free : SortContext σ} (certificate : axioms.Certificate) :
       ProofCertificate axioms free (Formula.fromSentence (axioms.sentence certificate))
-  | modus_ponens {free : SetContext} {antecedent consequent : SetOpenFormula free}
+  | modus_ponens {free : SortContext σ} {antecedent consequent : OpenFormula σ free}
       (premise : ProofCertificate axioms free antecedent)
       (implication : ProofCertificate axioms free (.imp antecedent consequent)) :
       ProofCertificate axioms free consequent
-  | forall_generalization {free : SetContext} {sort : SetSort}
-      {formula : SetOpenFormula (sort :: free)}
+  | forall_generalization {free : SortContext σ} {sort : σ.SortSymbol}
+      {formula : OpenFormula σ (sort :: free)}
       (premise : ProofCertificate axioms (sort :: free) formula) :
       ProofCertificate axioms free (formula.forallFreeTop sort)
-  | free_strengthening {free : SetContext} {sort : SetSort}
-      {formula : SetOpenFormula free}
+  | free_strengthening {free : SortContext σ} {sort : σ.SortSymbol}
+      {formula : OpenFormula σ free}
       (premise : ProofCertificate axioms (sort :: free) (formula.weakenFree sort)) :
       ProofCertificate axioms free formula
-  | free_substitution {sourceFree targetFree : SetContext}
-      (substitution : VariableSubstitution signature sourceFree [] targetFree)
-      {formula : SetOpenFormula sourceFree}
+  | free_substitution {sourceFree targetFree : SortContext σ}
+      (substitution : VariableSubstitution σ sourceFree [] targetFree)
+      {formula : OpenFormula σ sourceFree}
       (premise : ProofCertificate axioms sourceFree formula) :
       ProofCertificate axioms targetFree (formula.substituteFree substitution)
 
 namespace ProofCertificate
 
 /-- 重放证书，只在公理行调用公理表示的可靠性定理。 -/
-def replay {T : SetTheory} {axioms : AxiomPresentation T}
-    {free : SetContext} {formula : SetOpenFormula free} :
+def replay {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+    {free : SortContext σ} {formula : OpenFormula σ free} :
     ProofCertificate axioms free formula → HilbertDerivation T free formula
   | .logical_axiom certificate => .logical_axiom certificate
   | .theory_axiom certificate => .theory_axiom (axioms.sound certificate)
@@ -55,8 +57,8 @@ def replay {T : SetTheory} {axioms : AxiomPresentation T}
   | .free_substitution substitution premise => .free_substitution substitution premise.replay
 
 /-- 每个普通推导都有同一结论的显式公理证书推导。 -/
-theorem complete {T : SetTheory} (axioms : AxiomPresentation T)
-    {free : SetContext} {formula : SetOpenFormula free}
+theorem complete {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
+    {free : SortContext σ} {formula : OpenFormula σ free}
     (proof : HilbertDerivation T free formula) :
     Nonempty (ProofCertificate axioms free formula) := by
   induction proof with
@@ -80,8 +82,8 @@ theorem complete {T : SetTheory} (axioms : AxiomPresentation T)
       exact ⟨.free_substitution substitution premise⟩
 
 /-- 证书存在性与原始可证性完全相同，适用于任意 free 上下文。 -/
-theorem nonempty_iff_provable {T : SetTheory} (axioms : AxiomPresentation T)
-    {free : SetContext} (formula : SetOpenFormula free) :
+theorem nonempty_iff_provable {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
+    {free : SortContext σ} (formula : OpenFormula σ free) :
     Nonempty (ProofCertificate axioms free formula) ↔ Provable T formula := by
   constructor
   · rintro ⟨certificate⟩
@@ -92,37 +94,59 @@ theorem nonempty_iff_provable {T : SetTheory} (axioms : AxiomPresentation T)
 end ProofCertificate
 
 /-- 可独立传递的闭证明证书，同时保存其实际结论。 -/
-structure ClosedProofCertificate {T : SetTheory} (axioms : AxiomPresentation T) where
-  conclusion : SetSentence
+structure ClosedProofCertificate {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T) where
+  conclusion : Sentence σ
   proof : ProofCertificate axioms [] conclusion
 
 namespace ClosedProofCertificate
 
-/-- 闭证书的结论检查；结构证书的规则合法性由内在索引保证。 -/
+/-- 用给定的可计算句子编码比较闭证书的结论与目标。 -/
+def check_with_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+    {C : Type x} [DecidableEq C] (certificate : ClosedProofCertificate axioms)
+    (encode : Sentence σ → C) (s : Sentence σ) : Bool :=
+  decide (encode certificate.conclusion = encode s)
+
+theorem check_with_iff_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+    {C : Type x} [DecidableEq C] {encode : Sentence σ → C} (inj : Function.Injective encode)
+    (certificate : ClosedProofCertificate axioms) (s : Sentence σ) :
+    certificate.check_with_l encode s = true ↔ certificate.conclusion = s := by
+  simp only [check_with_l, decide_eq_true_eq]
+  exact ⟨fun h => inj h, congrArg encode⟩
+
+theorem check_with_sound_l {σ : Signature.{u, v, w}} {T : Theory σ} {axioms : AxiomPresentation T}
+    {C : Type x} [DecidableEq C] {encode : Sentence σ → C} (inj : Function.Injective encode)
+    {certificate : ClosedProofCertificate axioms} {s : Sentence σ}
+    (h : certificate.check_with_l encode s = true) : Derives T [] s := by
+  have eq := (check_with_iff_l inj certificate s).mp h
+  cases eq
+  exact ⟨certificate.proof.replay⟩
+
+theorem check_with_complete_l {σ : Signature.{u, v, w}} {T : Theory σ} (axioms : AxiomPresentation T)
+    {C : Type x} [DecidableEq C] (encode : Sentence σ → C) {s : Sentence σ}
+    (h : Derives T [] s) : ∃ c : ClosedProofCertificate axioms, c.check_with_l encode s = true := by
+  obtain ⟨proof⟩ := h
+  obtain ⟨c⟩ := ProofCertificate.complete axioms proof
+  exact ⟨⟨s, c⟩, by simp [check_with_l]⟩
+
+/-- 以 Quine 语法码检查 FormalSystem 的闭证书结论。 -/
 def check {T : SetTheory} {axioms : AxiomPresentation T}
     (certificate : ClosedProofCertificate axioms) (formula : SetSentence) : Bool :=
-  decide (formula_code certificate.conclusion = formula_code formula)
+  certificate.check_with_l formula_code formula
 
 @[simp] theorem check_eq_true_iff {T : SetTheory} {axioms : AxiomPresentation T}
     (certificate : ClosedProofCertificate axioms) (formula : SetSentence) :
-    certificate.check formula = true ↔ certificate.conclusion = formula := by
-  simp only [check, decide_eq_true_eq]
-  exact ⟨fun hCode => formula_code_injective hCode,
-    fun hFormula => congrArg formula_code hFormula⟩
+    certificate.check formula = true ↔ certificate.conclusion = formula :=
+  check_with_iff_l (fun _ _ h => formula_code_injective h) certificate formula
 
 theorem check_sound {T : SetTheory} {axioms : AxiomPresentation T}
     {certificate : ClosedProofCertificate axioms} {formula : SetSentence}
-    (hChecked : certificate.check formula = true) : Derives T [] formula := by
-  have hConclusion := (certificate.check_eq_true_iff formula).mp hChecked
-  cases hConclusion
-  exact ⟨certificate.proof.replay⟩
+    (hChecked : certificate.check formula = true) : Derives T [] formula :=
+  check_with_sound_l (fun _ _ h => formula_code_injective h) hChecked
 
 theorem check_complete {T : SetTheory} (axioms : AxiomPresentation T)
     {formula : SetSentence} (hFormula : Derives T [] formula) :
-    ∃ certificate : ClosedProofCertificate axioms, certificate.check formula = true := by
-  obtain ⟨proof⟩ := hFormula
-  obtain ⟨certificate⟩ := ProofCertificate.complete axioms proof
-  exact ⟨⟨formula, certificate⟩, by simp⟩
+    ∃ certificate : ClosedProofCertificate axioms, certificate.check formula = true :=
+  check_with_complete_l axioms formula_code hFormula
 
 end ClosedProofCertificate
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT

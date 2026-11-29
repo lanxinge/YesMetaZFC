@@ -204,9 +204,14 @@ theorem regular_mem_l (s t : M.Domain) :
     exact h.2 r (below_trans_l O hp hr hq)
   · exact fun _ hp _ hd => mem_force_dense_l O hp hd
 
+theorem regular_eq_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {s t} (hs : Name_d M B s) (ht : Name_d M B t) :
+    Regular_d M B R z (fun p => Eq_force_d M B R z p s t) :=
+  ⟨eq_force_lower_weak_l O kp sep hs ht, fun _ hp _ h => eq_force_dense_weak_l O kp sep hs ht hp h⟩
+
 theorem regular_eq_l (hZF : M.Models ZF) {s t} (hs : Name_d M B s) (ht : Name_d M B t) :
     Regular_d M B R z (fun p => Eq_force_d M B R z p s t) :=
-  ⟨eq_force_lower_l O hZF hs ht, fun _ hp _ h => eq_force_dense_l O hZF hs ht hp h⟩
+  regular_eq_weak_l O (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht
 
 omit O in
 /-- 正条件没有正则性质时，可加强到该性质的加强否定。 -/
@@ -225,9 +230,15 @@ theorem regular_neg_witness_l {P : M.Domain → Prop} (h : Regular_d M B R z P)
 variable (hZF : M.Models ZF) (hU : Generic_d M B R z U)
 include hZF hU
 
+omit hZF in
+theorem eval_neg_sep_l (ext : Extensional M) (sep : Sep_schema_d M)
+    {P : M.Domain → Prop} {Q : Prop} (hD : Defined_d M P)
+    (h : Eval_d M B R z U P Q) : Eval_d M B R z U (Neg_d M B R z P) (¬ Q) :=
+  ⟨regular_neg_l O h.1.1, (generic_neg_sep_l O ext sep hU hD h.1.1).trans (not_congr h.2)⟩
+
 theorem eval_neg_l {P : M.Domain → Prop} {Q : Prop} (hD : Defined_d M P)
     (h : Eval_d M B R z U P Q) : Eval_d M B R z U (Neg_d M B R z P) (¬ Q) :=
-  ⟨regular_neg_l O h.1.1, (generic_neg_l O hZF hU hD h.1.1).trans (not_congr h.2)⟩
+  eval_neg_sep_l O hU hZF.1 (ZF.separates_l hZF) hD h
 
 omit O hZF in
 theorem eval_conj_l {P Q : M.Domain → Prop} {A C : Prop}
@@ -245,12 +256,14 @@ theorem eval_conj_l {P Q : M.Domain → Prop} {A C : Prop}
     exact ⟨r, hr, h.1.1 p r (hU.proper p hp).1 ⟨hr'.1, hr'.2, hrp⟩ hP,
       k.1.1 q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hQ⟩
 
+omit hZF in
 /-- 对可定义名称族的全称量词取真值；反例见证集也必须具有实际公式。 -/
-theorem eval_all_l {P : M.Domain → M.Domain → Prop} {Q : M.Domain → Prop}
-    (hD : Defined_d M (fun p => ∀ x, Name_d M B x → P x p))
-    (hC : Defined_d M (fun p => ∃ x, Name_d M B x ∧ Neg_d M B R z (P x) p))
-    (h : ∀ x, Name_d M B x → Eval_d M B R z U (P x) (Q x)) :
-    Eval_d M B R z U (fun p => ∀ x, Name_d M B x → P x p) (∀ x, Name_d M B x → Q x) := by
+theorem eval_all_sep_l (ext : Extensional M) (sep : Sep_schema_d M)
+    {dom : M.Domain → Prop} {P : M.Domain → M.Domain → Prop} {Q : M.Domain → Prop}
+    (hD : Defined_d M (fun p => ∀ x, dom x → P x p))
+    (hC : Defined_d M (fun p => ∃ x, dom x ∧ Neg_d M B R z (P x) p))
+    (h : ∀ x, dom x → Eval_d M B R z U (P x) (Q x)) :
+    Eval_d M B R z U (fun p => ∀ x, dom x → P x p) (∀ x, dom x → Q x) := by
   refine ⟨⟨fun p q hp hq hP x hx => (h x hx).1.1 p q hp hq (hP x hx), ?_⟩, ?_⟩
   · intro p hp hn hd x hx
     exact (h x hx).1.2 p hp hn (fun q hq => (hd q hq).elim fun r hr => ⟨r, hr.1, hr.2 x hx⟩)
@@ -260,8 +273,8 @@ theorem eval_all_l {P : M.Domain → M.Domain → Prop} {Q : M.Domain → Prop}
     · intro hQ
       apply Classical.byContradiction
       intro hn
-      obtain ⟨p, hp, hnP⟩ := (generic_decide_l O hZF hU hD).elim (fun h => False.elim (hn h)) id
-      obtain ⟨q, hq, x, hx, hnX⟩ := generic_pick_l hZF hU hC hp (by
+      obtain ⟨p, hp, hnP⟩ := (generic_decide_sep_l O ext sep hU hD).elim (fun h => False.elim (hn h)) id
+      obtain ⟨q, hq, x, hx, hnX⟩ := generic_pick_sep_l sep hU hC hp (by
         intro q hq
         apply Classical.byContradiction
         intro hnC
@@ -278,6 +291,13 @@ theorem eval_all_l {P : M.Domain → M.Domain → Prop} {Q : M.Domain → Prop}
       exact hnX s ⟨hs'.1, hs'.2, hsq⟩
         ((h x hx).1.1 r s (hU.proper r hr).1 ⟨hs'.1, hs'.2, hsr⟩ hP)
 
+theorem eval_all_l {P : M.Domain → M.Domain → Prop} {Q : M.Domain → Prop}
+    (hD : Defined_d M (fun p => ∀ x, Name_d M B x → P x p))
+    (hC : Defined_d M (fun p => ∃ x, Name_d M B x ∧ Neg_d M B R z (P x) p))
+    (h : ∀ x, Name_d M B x → Eval_d M B R z U (P x) (Q x)) :
+    Eval_d M B R z U (fun p => ∀ x, Name_d M B x → P x p) (∀ x, Name_d M B x → Q x) :=
+  eval_all_sep_l O hU hZF.1 (ZF.separates_l hZF) hD hC h
+
 end YesMetaZFC.Model.Forcing.Internal
 
 /-! ## 全部原公式的内部力迫真值定理
@@ -288,7 +308,7 @@ end YesMetaZFC.Model.Forcing.Internal
 
 namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
-universe u
+universe u v
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
 
 theorem defined_congr_l {P Q : M.Domain → Prop} (h : Defined_d M P) (e : ∀ p, P p ↔ Q p) :
@@ -296,17 +316,19 @@ theorem defined_congr_l {P Q : M.Domain → Prop} (h : Defined_d M P) (e : ∀ p
   obtain ⟨n, φ, ρ, hφ⟩ := h
   exact ⟨n, φ, ρ, fun p => (hφ p).trans (e p)⟩
 
-variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
-include O hZF hU
+section
+variable (O : Cond_order_d M B R z) (ext : Extensional M) (sep : Sep_schema_d M)
+  (hU : Generic_d M B R z U)
+include O ext sep hU
 
 private theorem code_eval_neg_l {n} {C : Formula 1 (n + 4)} {ρ : Env M n} {Q : Prop}
     (hC : C.FreeClosed) (h : Eval_d M B R z U (Code_d M B R z C ρ) Q) :
     Eval_d M B R z U (Code_d M B R z (neg_code_m C) ρ) (¬ Q) := by
-  have he := funext fun p => propext (code_neg_l M hZF.1 B R z C ρ p)
+  have he := funext fun p => propext (code_neg_l M ext B R z C ρ p)
   rw [he]
-  exact eval_neg_l O hZF hU (code_defined_l M B R z C hC ρ) h
+  exact eval_neg_sep_l O hU ext sep (code_defined_l M B R z C hC ρ) h
 
-omit O hZF in
+omit O ext sep in
 private theorem code_eval_conj_l {n} {C D : Formula 1 (n + 4)} {ρ : Env M n} {P Q : Prop}
     (h : Eval_d M B R z U (Code_d M B R z C ρ) P)
     (k : Eval_d M B R z U (Code_d M B R z D ρ) Q) :
@@ -321,104 +343,91 @@ private theorem code_eval_imp_l {n} {C D : Formula 1 (n + 4)} {ρ : Env M n} {P 
     (h : Eval_d M B R z U (Code_d M B R z C ρ) P)
     (k : Eval_d M B R z U (Code_d M B R z D ρ) Q) :
     Eval_d M B R z U (Code_d M B R z (imp_code_m C D) ρ) (P → Q) := by
-  have hn := code_eval_neg_l O hZF hU hD k
+  have hn := code_eval_neg_l O ext sep hU hD k
   have hc := code_eval_conj_l hU h hn
   have hCD : (Definitional.Formula.conj C (neg_code_m D)).FreeClosed := by
     simp only [Definitional.Formula.FreeClosed]; exact ⟨hC, neg_code_m_freeClosed _ hD⟩
-  apply eval_congr_l (code_eval_neg_l O hZF hU hCD hc)
+  apply eval_congr_l (code_eval_neg_l O ext sep hU hCD hc)
   classical
   simp only [not_and, Classical.not_not]
 
-local notation "E" => extension_l M hZF B R z U
+end
 
-def Env_val_d {n} (ρ : Env M n) (η : Env E n) : Prop :=
-  ∀ t : Term n, Qval_d M B R z U (t.eval ρ) (t.eval η)
+/-- 名称语义共享公式归纳。商类语义与实际小图求值分别验证原子和名称覆盖。 -/
+structure Name_read_d {E : Structure.{v}} (V : M.Domain → E.Domain → Prop) : Prop where
+  value : ∀ t, Name_d M B t → ∃ x, V t x
+  cover : ∀ x, ∃ t, Name_d M B t ∧ V t x
+  unique : ∀ {t x y}, V t x → V t y → x = y
+  mem_truth : ∀ {s t x y}, V s x → V t y → ((∃ p, U p ∧ Mem_force_d M B R z p s t) ↔ E.mem x y)
+  eq_eval : ∀ {s t x y}, V s x → V t y → Eval_d M B R z U (fun p => Eq_force_d M B R z p s t) (x = y)
 
-/-- 名称赋值直接投到商类；不选择商的代表元。 -/
-def qenv_l {n} (ρ : Env M n) (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) : Env E n where
-  bound i := Quot.mk _ ⟨ρ.bound i, hρ (.bound i)⟩
-  free i := Quot.mk _ ⟨ρ.free i, hρ (.free i)⟩
+def Val_env_d {E : Structure.{v}} {n} (V : M.Domain → E.Domain → Prop) (ρ : Env M n) (η : Env E n) : Prop :=
+  ∀ t : Term n, V (t.eval ρ) (t.eval η)
 
-omit O hU in
-theorem qenv_val_l {n} (ρ : Env M n) (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) :
-    Env_val_d (R := R) (z := z) (U := U) hZF ρ
-      (qenv_l hZF ρ hρ) := by
-  intro t
-  cases t with
-  | bound i => exact ⟨hρ (.bound i), rfl⟩
-  | free i => exact ⟨hρ (.free i), rfl⟩
-
-omit O hU in
-theorem env_val_push_l {n} {ρ : Env M n} {η : Env E n} (h : Env_val_d hZF ρ η)
-    {t : M.Domain} {x : (E).Domain} (hx : Qval_d M B R z U t x) :
-    Env_val_d hZF (ρ.push t) (η.push x) := by
+private theorem val_env_push_l {E : Structure.{v}} {V : M.Domain → E.Domain → Prop}
+    {n} {ρ : Env M n} {η : Env E n} (h : Val_env_d V ρ η)
+    {t : M.Domain} {x : E.Domain} (hx : V t x) : Val_env_d V (ρ.push t) (η.push x) := by
   intro s
   cases s with
   | free i => exact h (.free i)
   | bound i => exact Fin.cases hx (fun i => h (.bound i)) i
 
-omit O hU in
-theorem env_val_name_l {n} {ρ : Env M n} {η : Env E n} (h : Env_val_d hZF ρ η) (t : Term n) :
-    Name_d M B (t.eval ρ) := qval_name_l (h t)
-
-omit O hU in
-/-- 任意扩张赋值都可在 Prop 中提升为内部名称赋值，不导出全局选择函数。 -/
-theorem lift_env_l {n} (η : Env E n) : ∃ ρ : Env M n, Env_val_d hZF ρ η := by
-  obtain ⟨b, hb⟩ := Classical.axiomOfChoice (fun i => value_name_l (η.bound i))
-  obtain ⟨f, hf⟩ := Classical.axiomOfChoice (fun i => value_name_l (η.free i))
-  refine ⟨⟨b, f⟩, fun t => ?_⟩
-  cases t with
-  | bound i => exact (hb i).2
-  | free i => exact (hf i).2
+section
+variable (O : Cond_order_d M B R z) (ext : Extensional M) (sep : Sep_schema_d M)
+  (hU : Generic_d M B R z U)
+  {E : Structure.{v}} {V : M.Domain → E.Domain → Prop}
+  (rd : Name_read_d (B := B) (R := R) (z := z) (U := U) V)
+include O ext sep hU rd
 
 private theorem code_eval_all_l {n} {C : Formula 1 (n + 5)} {ρ : Env M n} {Q : (E).Domain → Prop}
     (hC : C.FreeClosed)
-    (h : ∀ t, Name_d M B t → ∀ x : (E).Domain, Qval_d M B R z U t x →
+    (h : ∀ t, Name_d M B t → ∀ x : (E).Domain, V t x →
       Eval_d M B R z U (Code_d M B R z C (ρ.push t)) (Q x)) :
     Eval_d M B R z U (Code_d M B R z (all_code_m C) ρ) (∀ x, Q x) := by
-  have he := funext fun p => propext (code_all_l M hZF.1 B R z C ρ p)
+  have he := funext fun p => propext (code_all_l M ext B R z C ρ p)
   rw [he]
   have hd := defined_congr_l (code_defined_l M B R z (all_code_m C) (all_code_m_freeClosed _ hC) ρ)
-    (code_all_l M hZF.1 B R z C ρ)
+    (code_all_l M ext B R z C ρ)
   have hc : Defined_d M (fun p => ∃ t, Name_d M B t ∧ Neg_d M B R z (Code_d M B R z C (ρ.push t)) p) :=
     defined_congr_l (code_defined_l M B R z (some_code_m (neg_code_m C))
       (some_code_m_freeClosed _ (neg_code_m_freeClosed _ hC)) ρ) (fun p => by
-        rw [code_some_l M hZF.1]
-        exact exists_congr fun t => and_congr_right fun _ => code_neg_l M hZF.1 B R z C (ρ.push t) p)
+        rw [code_some_l M ext]
+        exact exists_congr fun t => and_congr_right fun _ => code_neg_l M ext B R z C (ρ.push t) p)
   have hall : Eval_d M B R z U (fun p => ∀ t, Name_d M B t → Code_d M B R z C (ρ.push t) p)
-      (∀ t, Name_d M B t → ∃ x : (E).Domain, Qval_d M B R z U t x ∧ Q x) := by
-    apply eval_all_l O hZF hU hd hc
+      (∀ t, Name_d M B t → ∃ x : (E).Domain, V t x ∧ Q x) := by
+    apply eval_all_sep_l O hU ext sep hd hc
     intro t ht
-    obtain ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := U) ht
+    obtain ⟨x, hx⟩ := rd.value t ht
     apply eval_congr_l (h t ht x hx)
     exact ⟨fun hQ => ⟨x, hx, hQ⟩, fun ⟨y, hy, hQ⟩ =>
-      (show y = x from qval_unique_l hy hx) ▸ hQ⟩
+      (show y = x from rd.unique hy hx) ▸ hQ⟩
   apply eval_congr_l hall
   constructor
   · intro h x
-    obtain ⟨t, ht, hx⟩ := value_name_l x
+    obtain ⟨t, ht, hx⟩ := rd.cover x
     obtain ⟨y, hy, hQ⟩ := h t ht
-    exact (show y = x from qval_unique_l hy hx) ▸ hQ
+    exact (show y = x from rd.unique hy hx) ▸ hQ
   · intro h t ht
-    obtain ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := U) ht
+    obtain ⟨x, hx⟩ := rd.value t ht
     exact ⟨x, hx, h x⟩
 
+omit sep hU in
 private theorem code_eval_mem_l {n} (s t : Term n) {ρ : Env M n} {η : Env E n}
-    (hρ : Env_val_d hZF ρ η) :
-    Eval_d M B R z U (Code_d M B R z (mem_code_m s t) ρ) ((E).mem (s.eval η) (t.eval η)) := by
-  rw [funext fun p => propext (code_mem_l M hZF.1 B R z s t ρ p)]
-  exact ⟨regular_mem_l O _ _, qval_mem_forcing_l O hZF hU (hρ s) (hρ t)⟩
+    (hρ : Val_env_d V ρ η) :
+    Eval_d M B R z U (Code_d M B R z (mem_code_m s t) ρ) (E.mem (s.eval η) (t.eval η)) := by
+  rw [funext fun p => propext (code_mem_l M ext B R z s t ρ p)]
+  exact ⟨regular_mem_l O _ _, rd.mem_truth (hρ s) (hρ t)⟩
 
+omit O sep hU in
 private theorem code_eval_eq_l {n} (s t : Term n) {ρ : Env M n} {η : Env E n}
-    (hρ : Env_val_d hZF ρ η) :
+    (hρ : Val_env_d V ρ η) :
     Eval_d M B R z U (Code_d M B R z (eq_code_m s t) ρ) (s.eval η = t.eval η) := by
-  rw [funext fun p => propext (code_eq_l M hZF.1 B R z s t ρ p)]
-  exact ⟨regular_eq_l O hZF (qval_name_l (hρ s)) (qval_name_l (hρ t)),
-    qval_eq_l O hZF hU (hρ s) (hρ t)⟩
+  rw [funext fun p => propext (code_eq_l M ext B R z s t ρ p)]
+  exact rd.eq_eval (hρ s) (hρ t)
 
 /-- 同时核验正则性及全部连接词、量词的求值真值。 -/
-theorem formula_eval_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env M n) (η : Env E n) (hρ : Env_val_d hZF ρ η) :
+theorem formula_eval_core_l (eE : Extensional E) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+    (ρ : Env M n) (η : Env E n) (hρ : Val_env_d V ρ η) :
     Eval_d M B R z U (Forces_d M B R z φ ρ) (Formula.satisfies η φ) := by
   unfold Forces_d
   induction φ <;> simp only [Definitional.Formula.FreeClosed] at hφ
@@ -434,71 +443,158 @@ theorem formula_eval_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
       ⟨fun _ => trivial, fun _ => hU.inhabited.elim fun p hp => ⟨p, hp, trivial⟩⟩⟩
   case mem s t =>
     simp only [force_code_m, Formula.satisfies_mem_iff]
-    exact code_eval_mem_l O hZF hU s t hρ
+    exact code_eval_mem_l O ext rd s t hρ
   case atom r _ ts =>
     cases r
-    · apply eval_congr_l (code_eval_eq_l O hZF hU (ts 0) (ts 1) hρ)
+    · apply eval_congr_l (code_eval_eq_l ext rd (ts 0) (ts 1) hρ)
       simp only [Formula.satisfies_atom_extensionalEq_iff]
       change ((ts 0).eval η = (ts 1).eval η) ↔ _
       exact ⟨fun h x => congrArg (fun y => (E).mem x y) h |>.to_iff,
-        fun h => (extension_ext_l O hZF hU).eq_of_same_members _ _ h⟩
+        fun h => eE.eq_of_same_members _ _ h⟩
     · simp only [force_code_m, Formula.satisfies_atom_subset_iff]
       change Eval_d M B R z U (Code_d M B R z (all_code_m _) ρ)
         (∀ x : (E).Domain, (E).mem x ((ts 0).eval η) → (E).mem x ((ts 1).eval η))
-      apply code_eval_all_l O hZF hU
+      apply code_eval_all_l O ext sep hU rd
         (imp_code_m_freeClosed _ _ (mem_code_m_freeClosed _ _ rfl (by simpa using hφ 0))
           (mem_code_m_freeClosed _ _ rfl (by simpa using hφ 1)))
       intro t ht x hx
-      exact code_eval_imp_l O hZF hU
+      exact code_eval_imp_l O ext sep hU
         (mem_code_m_freeClosed _ _ rfl (by simpa using hφ 0))
         (mem_code_m_freeClosed _ _ rfl (by simpa using hφ 1))
         (by simpa only [Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using
-          code_eval_mem_l O hZF hU .newest (ts 0).weaken (env_val_push_l hZF hρ hx))
+          code_eval_mem_l O ext rd .newest (ts 0).weaken (val_env_push_l hρ hx))
         (by simpa only [Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using
-          code_eval_mem_l O hZF hU .newest (ts 1).weaken (env_val_push_l hZF hρ hx))
+          code_eval_mem_l O ext rd .newest (ts 1).weaken (val_env_push_l hρ hx))
   case neg φ ih =>
     simp only [force_code_m, Formula.satisfies_neg_iff]
-    exact code_eval_neg_l O hZF hU (force_code_closed_l φ hφ) (ih hφ ρ η hρ)
+    exact code_eval_neg_l O ext sep hU (force_code_closed_l φ hφ) (ih hφ ρ η hρ)
   case conj φ ψ ih jh =>
     simp only [force_code_m, Formula.satisfies_conj_iff]
     exact code_eval_conj_l hU (ih hφ.1 ρ η hρ) (jh hφ.2 ρ η hρ)
   case disj φ ψ ih jh =>
     have hφ' := force_code_closed_l φ hφ.1
     have hψ' := force_code_closed_l ψ hφ.2
-    have h := code_eval_conj_l hU (code_eval_neg_l O hZF hU hφ' (ih hφ.1 ρ η hρ))
-      (code_eval_neg_l O hZF hU hψ' (jh hφ.2 ρ η hρ))
+    have h := code_eval_conj_l hU (code_eval_neg_l O ext sep hU hφ' (ih hφ.1 ρ η hρ))
+      (code_eval_neg_l O ext sep hU hψ' (jh hφ.2 ρ η hρ))
     have hc : (Definitional.Formula.conj (neg_code_m (force_code_m φ)) (neg_code_m (force_code_m ψ))).FreeClosed := by
       simp only [Definitional.Formula.FreeClosed]; exact ⟨neg_code_m_freeClosed _ hφ', neg_code_m_freeClosed _ hψ'⟩
-    apply eval_congr_l (code_eval_neg_l O hZF hU hc h)
+    apply eval_congr_l (code_eval_neg_l O ext sep hU hc h)
     classical
     simp only [Formula.satisfies_disj_iff, not_and, Classical.not_not]
     exact Classical.or_iff_not_imp_left.symm
   case imp φ ψ ih jh =>
     simp only [force_code_m, Formula.satisfies_imp_iff]
-    exact code_eval_imp_l O hZF hU
+    exact code_eval_imp_l O ext sep hU
       (force_code_closed_l φ hφ.1) (force_code_closed_l ψ hφ.2) (ih hφ.1 ρ η hρ) (jh hφ.2 ρ η hρ)
   case iff φ ψ ih jh =>
     simp only [force_code_m, Formula.satisfies_iff_iff]
-    have h := code_eval_imp_l O hZF hU (force_code_closed_l φ hφ.1) (force_code_closed_l ψ hφ.2)
+    have h := code_eval_imp_l O ext sep hU (force_code_closed_l φ hφ.1) (force_code_closed_l ψ hφ.2)
       (ih hφ.1 ρ η hρ) (jh hφ.2 ρ η hρ)
-    have k := code_eval_imp_l O hZF hU (force_code_closed_l ψ hφ.2) (force_code_closed_l φ hφ.1)
+    have k := code_eval_imp_l O ext sep hU (force_code_closed_l ψ hφ.2) (force_code_closed_l φ hφ.1)
       (jh hφ.2 ρ η hρ) (ih hφ.1 ρ η hρ)
     exact eval_congr_l (code_eval_conj_l hU h k) ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
   case forallE φ ih =>
     simp only [force_code_m, Formula.satisfies_forall_iff]
-    exact code_eval_all_l O hZF hU (force_code_closed_l φ hφ)
-      (fun t _ x hx => ih hφ (ρ.push t) (η.push x) (env_val_push_l hZF hρ hx))
+    exact code_eval_all_l O ext sep hU rd (force_code_closed_l φ hφ)
+      (fun t _ x hx => ih hφ (ρ.push t) (η.push x) (val_env_push_l hρ hx))
   case existsE φ ih =>
     have hc := force_code_closed_l φ hφ
-    have h := code_eval_all_l O hZF hU (neg_code_m_freeClosed _ hc)
-      (fun t _ x hx => code_eval_neg_l O hZF hU hc
-        (ih hφ (ρ.push t) (η.push x) (env_val_push_l hZF hρ hx)))
-    apply eval_congr_l (code_eval_neg_l O hZF hU (all_code_m_freeClosed _ (neg_code_m_freeClosed _ hc)) h)
+    have h := code_eval_all_l O ext sep hU rd (neg_code_m_freeClosed _ hc)
+      (fun t _ x hx => code_eval_neg_l O ext sep hU hc
+        (ih hφ (ρ.push t) (η.push x) (val_env_push_l hρ hx)))
+    apply eval_congr_l (code_eval_neg_l O ext sep hU (all_code_m_freeClosed _ (neg_code_m_freeClosed _ hc)) h)
     classical
     simp only [Formula.satisfies_exists_iff, Classical.not_forall, Classical.not_not]
 
+end
+
+/-- 实际小图解释扩张的全部公式真值，地面只用 KP 和全分离。 -/
+theorem val_formula_eval_l (O : Cond_order_d M B R z) (kp : M.Models KP) (sep : Sep_schema_d M)
+    (g : Generic_d M B R z U)
+    (wf : _root_.WellFounded M.mem) (like : Setlike_d.{u,v} M) (empty : ∃ t, Name_d M B t)
+    {n} (φ : Formula 1 n) (fc : φ.FreeClosed) (ρ : Env M n)
+    (η : Env (ext_structure_l (name_domain_l M wf like B empty) U) n)
+    (hρ : Val_env_d (E := ext_structure_l (name_domain_l M wf like B empty) U)
+      (fun t x => Val_d M B U t x.val) ρ η) :
+    Eval_d M B R z U (Forces_d M B R z φ ρ) (Formula.satisfies η φ) := by
+  let N := name_domain_l M wf like B empty
+  let E := ext_structure_l N U
+  have names x : Ext_l N U x ↔ ∃ t, Val_d M B U t x := ext_iff_l M wf like B empty U x
+  let rd : Name_read_d (B := B) (R := R) (z := z) (U := U) (E := E)
+      (fun t x => Val_d M B U t x.val) := {
+    value t ht := by
+      obtain ⟨x,hx,_⟩ := val_exists_unique_l M wf like B U ht
+      exact ⟨⟨x,(names x).mpr ⟨t,hx⟩⟩,hx⟩
+    cover x := by
+      obtain ⟨t,hx⟩ := (names x.val).mp x.property
+      exact ⟨t,hx.elim fun _ h => h.1.1,hx⟩
+    unique hx hy := Subtype.ext (val_unique_l hx hy)
+    mem_truth := val_mem_forcing_l O kp sep g
+    eq_eval hx hy := ⟨regular_eq_weak_l O kp sep (hx.elim fun _ h => h.1.1)
+      (hy.elim fun _ h => h.1.1), (val_eq_forcing_l O kp sep g hx hy).trans
+      ⟨Subtype.ext,congrArg Subtype.val⟩⟩ }
+  exact formula_eval_core_l O kp.1 sep g rd (ext_extensional_l N U) φ fc ρ η hρ
+
+variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
+include O hZF hU
+
+local notation "E₀" => extension_l M hZF B R z U
+
+def Env_val_d {n} (ρ : Env M n) (η : Env E₀ n) : Prop :=
+  ∀ t : Term n, Qval_d M B R z U (t.eval ρ) (t.eval η)
+
+/-- 名称赋值直接投到商类；不选择商的代表元。 -/
+def qenv_l {n} (ρ : Env M n) (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) : Env E₀ n where
+  bound i := Quot.mk _ ⟨ρ.bound i, hρ (.bound i)⟩
+  free i := Quot.mk _ ⟨ρ.free i, hρ (.free i)⟩
+
+omit O hU in
+theorem qenv_val_l {n} (ρ : Env M n) (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)) :
+    Env_val_d (R := R) (z := z) (U := U) hZF ρ
+      (qenv_l hZF ρ hρ) := by
+  intro t
+  cases t with
+  | bound i => exact ⟨hρ (.bound i), rfl⟩
+  | free i => exact ⟨hρ (.free i), rfl⟩
+
+omit O hU in
+theorem env_val_push_l {n} {ρ : Env M n} {η : Env E₀ n} (h : Env_val_d hZF ρ η)
+    {t : M.Domain} {x : (E₀).Domain} (hx : Qval_d M B R z U t x) :
+    Env_val_d hZF (ρ.push t) (η.push x) := by
+  intro s
+  cases s with
+  | free i => exact h (.free i)
+  | bound i => exact Fin.cases hx (fun i => h (.bound i)) i
+
+omit O hU in
+theorem env_val_name_l {n} {ρ : Env M n} {η : Env E₀ n} (h : Env_val_d hZF ρ η) (t : Term n) :
+    Name_d M B (t.eval ρ) := qval_name_l (h t)
+
+omit O hU in
+/-- 任意扩张赋值都可在 Prop 中提升为内部名称赋值，不导出全局选择函数。 -/
+theorem lift_env_l {n} (η : Env E₀ n) : ∃ ρ : Env M n, Env_val_d hZF ρ η := by
+  obtain ⟨b, hb⟩ := Classical.axiomOfChoice (fun i => value_name_l (η.bound i))
+  obtain ⟨f, hf⟩ := Classical.axiomOfChoice (fun i => value_name_l (η.free i))
+  refine ⟨⟨b, f⟩, fun t => ?_⟩
+  cases t with
+  | bound i => exact (hb i).2
+  | free i => exact (hf i).2
+
+/-- 同一公式归纳应用于原内部商。 -/
+theorem formula_eval_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
+    (ρ : Env M n) (η : Env E₀ n) (hρ : Env_val_d hZF ρ η) :
+    Eval_d M B R z U (Forces_d M B R z φ ρ) (Formula.satisfies η φ) := by
+  let rd : Name_read_d (B := B) (R := R) (z := z) (U := U)
+      (E := extension_l M hZF B R z U) (Qval_d M B R z U) := {
+    value _ ht := name_value_l ht
+    cover := value_name_l
+    unique := qval_unique_l
+    mem_truth := qval_mem_forcing_l O hZF hU
+    eq_eval hx hy := ⟨regular_eq_l O hZF (qval_name_l hx) (qval_name_l hy),qval_eq_l O hZF hU hx hy⟩ }
+  exact formula_eval_core_l O hZF.1 (ZF.separates_l hZF) hU rd (extension_ext_l O hZF hU) φ hφ ρ η hρ
+
 theorem forcing_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
-    (ρ : Env M n) (η : Env E n) (hρ : Env_val_d hZF ρ η) :
+    (ρ : Env M n) (η : Env E₀ n) (hρ : Env_val_d hZF ρ η) :
     (∃ p, U p ∧ Forces_d M B R z φ ρ p) ↔ Formula.satisfies η φ :=
   (formula_eval_l O hZF hU φ hφ ρ η hρ).2
 

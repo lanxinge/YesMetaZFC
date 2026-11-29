@@ -790,7 +790,7 @@ theorem Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
   have g := ((lim.model.generic_code_l I hZF.1 lim.transitive (ZF.modelsKP hL) q t q H).mp generic).2
   have hE := preserves_zf_l O hL g
   obtain ⟨r,name,_,_,Z,value,_,j,ground,forward,backward⟩ := names
-  obtain ⟨_,e,_,_,ei,ef,fixed⟩ := bg_extension_l hZF lim.model lim.transitive hL O generic
+  obtain ⟨_,e,_,_,ei,ef,fixed,_⟩ := bg_extension_l hZF lim.model lim.transitive hL O generic
   have commute a : e (j a) = a.val := fixed a (j a) (ground a)
   have lf := smem_full_l I lim.model lim.transitive
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq

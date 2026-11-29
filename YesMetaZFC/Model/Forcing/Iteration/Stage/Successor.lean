@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Support
 import YesMetaZFC.Model.Forcing.Stage.Transport
 import YesMetaZFC.Model.Forcing.TwoStep.Order
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意名称后继步的部分函数条件实现
 
@@ -12,20 +13,10 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def Row_code_d (M : SetTheory.Structure.{u}) (α t c q : M.Domain) : Prop :=
-  ∃ p s, KPair_d M c p s ∧ Row_append_d M α t p s q
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Row_code_d[M] / row_code_m (α t c q) in M :=
+  ⟪∃ p s, kpair_sat_l(c, p, s) ∧ row_append_sat_l(α, t, p, s, q)⟫
 
-def row_code_m {n} (α t c q : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (kpair_m c.weaken.weaken (.bound 1) .newest)
-    (row_append_m α.weaken.weaken t.weaken.weaken (.bound 1) .newest q.weaken.weaken)))
-derive_free_closed row_code_m
-
-theorem row_code_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n} (ρ : Env M n)
-    (α t c q : Term n) : Formula.satisfies ρ (row_code_m α t c q) ↔
-      Row_code_d M (α.eval ρ) (t.eval ρ) (c.eval ρ) (q.eval ρ) := by
-  simp only [row_code_m, Row_code_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, row_append_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 /-- 一次重编码全部二步条件，返回实际偏序、模型内双射、限制和支撑保持。 -/
 theorem two_step_rows_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)

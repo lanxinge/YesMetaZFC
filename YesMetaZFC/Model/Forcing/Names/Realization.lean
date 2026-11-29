@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Collection
 import YesMetaZFC.SetTheory.Separation
 import YesMetaZFC.Model.Forcing.External.Extension
 import YesMetaZFC.Model.SmallGraph.ZFC
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 地模型内部的名称谓词
 
@@ -32,37 +33,13 @@ theorem entry_ext_l (hE : Extensional M) {P Q}
   exact hE.eq_of_same_members P Q (fun v =>
     ⟨sub hP (fun a b => (h a b).mp) v, sub hQ (fun a b => (h a b).mpr) v⟩)
 
-def Supp_d (B S : M.Domain) : Prop :=
-  ∀ t, M.mem t S → ∀ p, M.mem p t →
-    ∃ s b, KPair_d M p s b ∧ M.mem s S ∧ M.mem b B
+set_predicate Supp_d / supp_m (B S) in M :=
+  ⟪∀ t ∈ S, ∀ p ∈ t, ∃ s b, kpair_sat_l(p, s, b) ∧ s ∈ S ∧ b ∈ B⟫
 
-def Name_d (B t : M.Domain) : Prop := ∃ S, M.mem t S ∧ Supp_d M B S
+set_predicate Name_d / name_m (B t) in M :=
+  ⟪∃ S, t ∈ S ∧ supp_sat_l(B, S)⟫
 
-def supp_m {n} (B S : Term n) : Formula 1 n :=
-  Formula.forallMem S (Formula.forallMem .newest (.existsE (.existsE
-    (.conj (kpair_m (.bound 2) (.bound 1) .newest)
-      (.conj (.mem (.bound 1) S.weaken.weaken.weaken.weaken)
-        (.mem .newest B.weaken.weaken.weaken.weaken))))))
 
-derive_free_closed supp_m
-
-def name_m {n} (B t : Term n) : Formula 1 n :=
-  .existsE (.conj (.mem t.weaken .newest) (supp_m B.weaken .newest))
-
-derive_free_closed name_m
-
-theorem supp_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B S : Term n) :
-    Formula.satisfies ρ (supp_m B S) ↔ Supp_d M (B.eval ρ) (S.eval ρ) := by
-  simp only [supp_m, Supp_d, Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, kpair_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push]
-
-theorem name_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B t : Term n) :
-    Formula.satisfies ρ (name_m B t) ↔ Name_d M (B.eval ρ) (t.eval ρ) := by
-  simp only [name_m, Name_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, supp_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 
 theorem supp_entry_l {B S s b t} (hS : Supp_d M B S) (ht : M.mem t S)
     (h : Entry_d M s b t) : M.mem s S ∧ M.mem b B := by
@@ -103,29 +80,15 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Entry_supp_d (B p S : M.Domain) : Prop :=
-  ∃ s b, KPair_d M p s b ∧ M.mem s S ∧ M.mem b B ∧ Supp_d M B S
+set_predicate Entry_supp_d / entry_supp_m (B p S) in M :=
+  ⟪∃ s b, kpair_sat_l(p, s, b) ∧ s ∈ S ∧ b ∈ B ∧ supp_sat_l(B, S)⟫
 
-def entry_supp_m {n} (B p S : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (kpair_m p.weaken.weaken (.bound 1) .newest)
-    (.conj (.mem (.bound 1) S.weaken.weaken)
-      (.conj (.mem .newest B.weaken.weaken) (supp_m B.weaken.weaken S.weaken.weaken)))))
-
-derive_free_closed entry_supp_m
 
 private def supp_schema_m : UnarySchema 1 where
   body := supp_m (.bound 1) (.bound 0)
 
 private def entry_supp_schema_m : BinarySchema 1 where
   body := entry_supp_m (.bound 2) (.bound 1) (.bound 0)
-
-theorem entry_supp_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B p S : Term n) :
-    Formula.satisfies ρ (entry_supp_m B p S) ↔
-      Entry_supp_d M (B.eval ρ) (p.eval ρ) (S.eval ρ) := by
-  simp only [entry_supp_m, Entry_supp_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, kpair_sat_l M hE, supp_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_one_push, Term.eval_bound_zero_push]
 
 /-- 递归刻画只需配对、并集及上面两个明确的模式实例。 -/
 structure Name_ops_d : Prop where

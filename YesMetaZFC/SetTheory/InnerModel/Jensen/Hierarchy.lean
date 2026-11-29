@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Operator
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Jensen 的内部 J 层级
 
@@ -12,18 +13,10 @@ universe u
 variable {M : Structure.{u}}
 
 def jh_env_l (a : M.Domain) : Env M 0 := ⟨Fin.elim0, fun _ => a⟩
-def Jh_value_d (a Y : M.Domain) : Prop := (rc_value_s jh_op_s).schema.denote (jh_env_l a) a Y
+set_predicate Jh_value_d / jh_value_m (a Y) in M :=
+  ⟪binary_pred_anchor_l[(rc_value_s jh_op_s).schema] (rowₛ[], a, Y, a)⟫
+
 def J_d (a Y : M.Domain) : Prop := M.IsOrdinal a ∧ Jh_value_d a Y
-def jh_value_m {n} (a Y : Term n) : Formula 1 n :=
-  binary_pred_m (rc_value_s jh_op_s).schema Fin.elim0 a Y
-derive_free_closed jh_value_m
-
-theorem jh_value_sat_l {n} (ρ : Env M n) (a Y : Term n) :
-    Formula.satisfies ρ (jh_value_m a Y) ↔ Jh_value_d (a.eval ρ) (Y.eval ρ) := by
-  rw [jh_value_m, binary_pred_sat_l]
-  exact Formula.closed_env_l _ (rc_value_s jh_op_s).schema.freeClosed
-    (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
-
 theorem jh_value_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ Y, Jh_value_d a Y := by
   obtain ⟨Y, hy⟩ := rc_value_exists_l hM jh_op_s (jh_env_l a) (jh_op_total_l hM _) (jh_op_unique_l hM _) a
   exact ⟨Y, (rc_value_sat_l (KPi.models_iff_l.mp hM).1.1 ..).mpr hy⟩

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Topology.Continuous
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部函数迭代及首步交换
 
@@ -10,32 +11,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def It_d (ω X F a H : M.Domain) : Prop := M.IsSetFunctionFromTo I H ω X ∧
-  (∀ z, (∀ x, ¬ M.mem x z) → M.PairMember I z a H) ∧
-  ∀ n m x y, M.SuccessorOf m n → M.PairMember I n x H → M.PairMember I m y H → M.PairMember I x y F
-def it_m {d} (ω X F a H : Term d) : Formula 1 d := .conj (Formula.isFunctionFromTo 𝒞 H ω X) (.conj
-  (.forallE (.imp (Formula.isEmpty .newest) (Formula.orderedPairMem 𝒞 .newest a.weaken H.weaken)))
-  (.forallE (.forallE (.forallE (.forallE (.imp (Formula.isSuccessor (.bound 2) (.bound 3))
-    (.imp (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) H.weaken.weaken.weaken.weaken)
-      (.imp (Formula.orderedPairMem 𝒞 (.bound 2) .newest H.weaken.weaken.weaken.weaken)
-        (Formula.orderedPairMem 𝒞 (.bound 1) .newest F.weaken.weaken.weaken.weaken)))))))))
-derive_free_closed it_m
-theorem it_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X F a H : Term d) :
-    Formula.satisfies ρ (it_m (𝒞 := 𝒞) ω X F a H) ↔ It_d I (ω.eval ρ) (X.eval ρ) (F.eval ρ) (a.eval ρ) (H.eval ρ) := by
-  simp only [it_m, It_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_isEmpty_iff,
-    Formula.satisfies_isSuccessor_iff, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate It_d / it_m (ω X F a H) in M using I :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(H, ω, X) ∧ (∀ x1, Formula.satisfies_isEmpty_iff(x1) →
+    Formula.satisfies_orderedPairMem_iff(x1, a, H)) ∧ (∀ x2 x3 x4 x5, Formula.satisfies_isSuccessor_iff(x3,
+    x2) → Formula.satisfies_orderedPairMem_iff(x2, x4, H) → Formula.satisfies_orderedPairMem_iff(x3, x5, H)
+    → Formula.satisfies_orderedPairMem_iff(x4, x5, F))⟫
 
-def Iv_d (ω X F a n b : M.Domain) : Prop := ∃ H, It_d I ω X F a H ∧ M.PairMember I n b H
-def iv_m {d} (ω X F a n b : Term d) : Formula 1 d := .existsE (.conj
-  (it_m (𝒞 := 𝒞) ω.weaken X.weaken F.weaken a.weaken .newest)
-  (Formula.orderedPairMem 𝒞 n.weaken b.weaken .newest))
-derive_free_closed iv_m
-theorem iv_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X F a n b : Term d) :
-    Formula.satisfies ρ (iv_m (𝒞 := 𝒞) ω X F a n b) ↔
-      Iv_d I (ω.eval ρ) (X.eval ρ) (F.eval ρ) (a.eval ρ) (n.eval ρ) (b.eval ρ) := by
-  simp only [iv_m, Iv_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    it_sat_l I hE, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Iv_d / iv_m (ω X F a n b) in M using I :=
+  ⟪∃ H, It_d(ω, X, F, a, H) ∧ Formula.satisfies_orderedPairMem_iff(n, b, H)⟫
 
 theorem iv_exists_l (hZF : M.Models ZF) {ω X F a n} (hω : M.IsOmega ω)
     (hf : M.IsSetFunctionFromTo I F X X) (ha : M.mem a X) (hn : M.mem n ω) : ∃ b, Iv_d I ω X F a n b := by

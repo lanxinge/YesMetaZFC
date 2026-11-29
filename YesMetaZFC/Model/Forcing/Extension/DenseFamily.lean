@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.Forcing.Proper.Master.Syntax
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 7.23 所需的地模型稠密集名称库
 
@@ -125,26 +126,20 @@ variable {M : Structure.{u}}
 def Dn_family_d (B R z A T W D : M.Domain) : Prop := ∀ s, M.mem s D ↔ M.mem s W ∧
   ∀ p, M.mem p B → p ≠ z → Forces_d M B R z dn_s.body ((ord_env_l M A T).push s) p
 
-def dn_family_m {n} (B R z A T W D : Term n) : Formula 1 n := .forallE
-  (.iff (.mem .newest D.weaken) (.conj (.mem .newest W.weaken)
-    (force_all_m dn_s.body (Fin.cases .newest (Fin.cases A.weaken (fun _ => T.weaken))) B.weaken R.weaken z.weaken)))
+set_predicate Dn_family_check_d / dn_family_m (B R z A T W D) in M satisfies dn_family_read_l :=
+  ⟪∀ s, s ∈ D ↔ s ∈ W ∧
+    force_all_anchor_sat_l[⟨dn_s.body, dn_s.freeClosed⟩] (rowₛ[s,A,T], B, R, z)⟫
 
 @[simp] theorem dn_family_closed_l {n} (B R z A T W D : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hA : A.freeSupport = []) (hT : T.freeSupport = []) (hW : W.freeSupport = []) (hD : D.freeSupport = []) :
-    (dn_family_m B R z A T W D).FreeClosed := by
-  simp only [dn_family_m,Definitional.Formula.FreeClosed]
-  refine ⟨⟨rfl,by simpa using hD⟩,⟨rfl,by simpa using hW⟩,?_⟩
-  exact force_all_closed_l _ _ _ _ _ dn_s.freeClosed
-    (Fin.cases rfl (Fin.cases (by change A.weaken.freeSupport = []; simpa using hA)
-      (fun _ => by change T.weaken.freeSupport = []; simpa using hT)))
-    (by simpa using hB) (by simpa using hR) (by simpa using hz)
+    (dn_family_m B R z A T W D).FreeClosed :=
+  dn_family_m_freeClosed B R z A T W D hB hR hz hA hT hW hD
 
 theorem dn_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z A T W D : Term n) :
     Formula.satisfies ρ (dn_family_m B R z A T W D) ↔
       Dn_family_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (A.eval ρ) (T.eval ρ) (W.eval ρ) (D.eval ρ) := by
-  simp only [dn_family_m,Dn_family_d,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_conj_iff,force_all_sat_l hE,Definitional.Term.eval_weaken]
+  simp only [dn_family_read_l hE, Dn_family_check_d, Dn_family_d]
   apply forall_congr'; intro s
   apply iff_congr Iff.rfl
   apply and_congr_right; intro _
@@ -152,8 +147,7 @@ theorem dn_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z A T W D :
   apply imp_congr_right; intro _
   apply imp_congr_right; intro _
   exact forces_env_l hE dn_s.body dn_s.freeClosed _ _
-    (Fin.cases rfl (Fin.cases (Definitional.Term.eval_weaken ρ s A)
-      (fun _ => Definitional.Term.eval_weaken ρ s T))) p
+    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p
 
 theorem Name_pool_d.dense_cover_l {B R z A T W D : M.Domain}
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) (pool : Name_pool_d M B A A W)

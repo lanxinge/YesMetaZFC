@@ -7,6 +7,7 @@ import YesMetaZFC.SetTheory.Card.FiniteSequenceSyntax
 import YesMetaZFC.Model.SetTheory.Reflection.SkolemSyntax
 import YesMetaZFC.SetTheory.FinitaryHullSyntax
 import YesMetaZFC.SetTheory.KP.Ordinal
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部公式的两个实参
 
@@ -18,23 +19,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sbin_d (X R E F n r i j f x y : M.Domain) : Prop := ∃ g h,
-  Senv_update_d I f i x g ∧ Senv_update_d I g j y h ∧ Ssat_d I X R E F n r h
+set_predicate_rule ssk_env_update := senv_update_sat_l
+set_predicate_rule ssk_sat := ssat_sat_l
 
-def sbin_m {d} (X R E F n r i j f x y : Term d) : Formula 1 d := .existsE (.existsE
-  (.conj (senv_update_m (𝒞 := 𝒞) f.weaken.weaken i.weaken.weaken x.weaken.weaken (.bound 1))
-    (.conj (senv_update_m (𝒞 := 𝒞) (.bound 1) j.weaken.weaken y.weaken.weaken .newest)
-      (ssat_m (𝒞 := 𝒞) X.weaken.weaken R.weaken.weaken E.weaken.weaken
-        F.weaken.weaken n.weaken.weaken r.weaken.weaken .newest))))
-derive_free_closed sbin_m
-
-theorem sbin_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X R E F n r i j f x y : Term d) :
-    Formula.satisfies ρ (sbin_m (𝒞 := 𝒞) X R E F n r i j f x y) ↔
-      Sbin_d I (X.eval ρ) (R.eval ρ) (E.eval ρ) (F.eval ρ) (n.eval ρ) (r.eval ρ)
-        (i.eval ρ) (j.eval ρ) (f.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  simp only [sbin_m, Sbin_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    senv_update_sat_l I hE, ssat_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Sbin_d / sbin_m (X R E F n r i j f x y) in M using I :=
+  ⟪∃ g h, ssk_env_update(f, i, x, g) ∧ ssk_env_update(g, j, y, h) ∧ ssk_sat(X, R, E, F, n, r, h)⟫
 
 theorem sbin_update_l (hE : Extensional M) {X R E F n r i j f x y g} (hu : Senv_update_d I f i x g) :
     Sbin_d I X R E F n r i j f x y ↔ ∃ h, Senv_update_d I g j y h ∧ Ssat_d I X R E F n r h := by
@@ -188,6 +177,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
+set_predicate_rule ssk_fn := fn0_sat_l
+set_predicate_rule ssk_entry := rd_entry0_sat_l
+set_predicate_rule ssk_pair := kpair0_sat_l
+set_predicate_rule ssk_eq := Formula.satisfies_extensionalEq_iff_eq
+
 def num0_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
   | 0, _, x => Formula.forallMem x .falsum
   | k+1, _, x => Formula.existsMem x (.conj (num0_m k .newest) (KP.succ0_m x.weaken .newest))
@@ -232,19 +226,12 @@ theorem sop0_sat_l (hKP : M.Models KP) (k : Nat) {n} (ρ : Env M n) (c i j : Ter
   obtain ⟨t, ht, hot⟩ := (kpair_union_l M hc o).mpr (Or.inl rfl)
   exact ⟨s, hs, a, has, t, ht, o, hot, ho, ha, hc⟩
 
-def Fb_node_d (hKP : M.Models KP) (b r c : M.Domain) : Prop :=
-  ∃ i, M.mem i b ∧ ∃ j, M.mem j b ∧
-    (Sop_d (kp_pair_l hKP) 0 c i j ∨ Sop_d (kp_pair_l hKP) 1 c i j ∨
-      (Sop_d (kp_pair_l hKP) 2 c i j ∧ M.mem i r ∧ M.mem j r) ∨
-      (Sop_d (kp_pair_l hKP) 3 c i j ∧ M.mem j r))
+set_predicate_rule ssk_op := sop0_sat_l
 
-def fb_node_m {n} (b r c : Term n) : Formula 1 n := Formula.existsMem b (Formula.existsMem b.weaken
-  (.disj (sop0_m 0 c.weaken.weaken (.bound 1) .newest)
-    (.disj (sop0_m 1 c.weaken.weaken (.bound 1) .newest)
-      (.disj (.conj (sop0_m 2 c.weaken.weaken (.bound 1) .newest)
-        (.conj (.mem (.bound 1) r.weaken.weaken) (.mem .newest r.weaken.weaken)))
-        (.conj (sop0_m 3 c.weaken.weaken (.bound 1) .newest) (.mem .newest r.weaken.weaken))))))
-derive_free_closed fb_node_m
+variable (hKP : M.Models KP) in
+set_predicate Fb_node_d / fb_node_m (b r c) in M using hKP :=
+  ⟪∃ i ∈ b, ∃ j ∈ b, ssk_op[0] (c, i, j) ∨ ssk_op[1] (c, i, j) ∨
+    (ssk_op[2] (c, i, j) ∧ i ∈ r ∧ j ∈ r) ∨ (ssk_op[3] (c, i, j) ∧ j ∈ r)⟫
 
 theorem Fb_node_d.operands_l (hKP : M.Models KP) {b r c i j : M.Domain} {k : Nat}
     (h : Fb_node_d hKP b r c) (hs : Sop_d (kp_pair_l hKP) k c i j) : M.mem i b ∧ M.mem j b := by
@@ -262,32 +249,13 @@ theorem fb_node_delta_l {n} (b r c : Term n) : (fb_node_m b r c).IsDelta0 :=
   .existsMem _ (.existsMem _ (.disj (sop0_delta_l ..) (.disj (sop0_delta_l ..)
     (.disj (.conj (sop0_delta_l ..) (.conj (.mem _ _) (.mem _ _))) (.conj (sop0_delta_l ..) (.mem _ _))))))
 
-theorem fb_node_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (b r c : Term n) :
-    Formula.satisfies ρ (fb_node_m b r c) ↔ Fb_node_d hKP (b.eval ρ) (r.eval ρ) (c.eval ρ) := by
-  simp only [fb_node_m, Fb_node_d, Formula.satisfies_existsMem_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, sop0_sat_l hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]; rfl
-
-def Fb_program_d (hKP : M.Models KP) (ω b n L F : M.Domain) : Prop :=
-  M.mem b ω ∧ M.mem n ω ∧ Fn0_d n L F ∧
-    ∀ r, M.mem r n → ∀ c, M.mem c L → Rd_entry_d r c F → Fb_node_d hKP b r c
-
-def fb_program_m {n} (ω b l L F : Term n) : Formula 1 n :=
-  .conj (.mem b ω) (.conj (.mem l ω) (.conj (fn0_m l L F)
-    (Formula.forallMem l (Formula.forallMem L.weaken
-      (.imp (rd_entry0_m (.bound 1) .newest F.weaken.weaken) (fb_node_m b.weaken.weaken (.bound 1) .newest))))))
-derive_free_closed fb_program_m
+variable (hKP : M.Models KP) in
+set_predicate Fb_program_d / fb_program_m (ω b l L F) in M using hKP, hKP.1 :=
+  ⟪b ∈ ω ∧ l ∈ ω ∧ ssk_fn(l, L, F) ∧ ∀ r ∈ l, ∀ c ∈ L, ssk_entry(r, c, F) → Fb_node_d(b, r, c)⟫
 
 theorem fb_program_delta_l {n} (ω b l L F : Term n) : (fb_program_m ω b l L F).IsDelta0 :=
   .conj (.mem _ _) (.conj (.mem _ _) (.conj (fn0_delta_l ..)
     (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (fb_node_delta_l ..))))))
-
-theorem fb_program_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (ω b l L F : Term n) :
-    Formula.satisfies ρ (fb_program_m ω b l L F) ↔
-      Fb_program_d hKP (ω.eval ρ) (b.eval ρ) (l.eval ρ) (L.eval ρ) (F.eval ρ) := by
-  simp only [fb_program_m, Fb_program_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    fn0_sat_l hKP.1, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l hKP.1, fb_node_sat_l hKP, Definitional.Term.eval_weaken]; rfl
 
 theorem fb_program_of_l (hKP : M.Models KP) {ω b n L F : M.Domain}
     (hF : Sfm_d (kp_pair_l hKP) ω n F) (hb : M.mem b ω) (bound : Sbound_d (kp_pair_l hKP) F b)
@@ -337,28 +305,13 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Se_update0_d (b A f i x g : M.Domain) : Prop := Fn0_d b A g ∧
-  ∀ j, M.mem j b → ∀ y, M.mem y A →
-    (Rd_entry_d j y g ↔ (j = i ∧ y = x) ∨ (j ≠ i ∧ Rd_entry_d j y f))
-
-def se_update0_m {n} (b A f i x g : Term n) : Formula 1 n := .conj (fn0_m b A g)
-  (Formula.forallMem b (Formula.forallMem A.weaken (.iff
-    (rd_entry0_m (.bound 1) .newest g.weaken.weaken)
-    (.disj (.conj (Formula.extensionalEq (.bound 1) i.weaken.weaken) (Formula.extensionalEq .newest x.weaken.weaken))
-      (.conj (.neg (Formula.extensionalEq (.bound 1) i.weaken.weaken)) (rd_entry0_m (.bound 1) .newest f.weaken.weaken))))))
-derive_free_closed se_update0_m
+set_predicate Se_update0_d / se_update0_m (b A f i x g) in M :=
+  ⟪ssk_fn(b, A, g) ∧ ∀ j ∈ b, ∀ y ∈ A,
+    ssk_entry(j, y, g) ↔ (ssk_eq(j, i) ∧ ssk_eq(y, x)) ∨ (¬ ssk_eq(j, i) ∧ ssk_entry(j, y, f))⟫
 
 theorem se_update0_delta_l {n} (b A f i x g : Term n) : (se_update0_m b A f i x g).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..)
     (.disj (.conj (.atom _ _ _) (.atom _ _ _)) (.conj (.neg (.atom _ _ _)) (rd_entry0_delta_l ..))))))
-
-theorem se_update0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b A f i x g : Term n) :
-    Formula.satisfies ρ (se_update0_m b A f i x g) ↔
-      Se_update0_d (b.eval ρ) (A.eval ρ) (f.eval ρ) (i.eval ρ) (x.eval ρ) (g.eval ρ) := by
-  simp only [se_update0_m, Se_update0_d, Formula.satisfies_conj_iff, fn0_sat_l hE,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, rd_entry0_sat_l hE,
-    Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_neg_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]; rfl
 
 theorem se_update0_l (hKP : M.Models KP) {b A f i x g : M.Domain}
     (hf : Fn0_d b A f) (hi : M.mem i b) (hx : M.mem x A) :
@@ -371,31 +324,12 @@ theorem se_update0_l (hKP : M.Models KP) {b A f i x g : M.Domain}
     exact (h j bound.1 y bound.2).mpr hy
   · exact ⟨fn0_of_function_l hKP (h.function_l _ (fn0_function_l hKP hf) hi hx), fun j _ y _ => h.2 j y⟩
 
-def Fv_arg_d (k : Nat) (b A R E C H f i j : M.Domain) : Prop := match k with
-  | 0 => ∃ x, M.mem x A ∧ ∃ y, M.mem y A ∧ Rd_entry_d i x f ∧ Rd_entry_d j y f ∧ Rd_entry_d x y R
-  | 1 => ∃ x, M.mem x A ∧ Rd_entry_d i x f ∧ Rd_entry_d j x f
-  | 2 => ∃ Y, M.mem Y C ∧ ∃ Z, M.mem Z C ∧ Rd_entry_d i Y H ∧ Rd_entry_d j Z H ∧ ¬ (M.mem f Y ∨ M.mem f Z)
-  | _ => ∃ Y, M.mem Y C ∧ Rd_entry_d j Y H ∧ ∃ x, M.mem x A ∧ ∃ g, M.mem g E ∧ Se_update0_d b A f i x g ∧ M.mem g Y
-
-def fv_arg_m (k : Nat) {n} (b A R E C H f i j : Term n) : Formula 1 n := match k with
-  | 0 => Formula.existsMem A (Formula.existsMem A.weaken (.conj
-      (rd_entry0_m i.weaken.weaken (.bound 1) f.weaken.weaken) (.conj
-        (rd_entry0_m j.weaken.weaken .newest f.weaken.weaken) (rd_entry0_m (.bound 1) .newest R.weaken.weaken))))
-  | 1 => Formula.existsMem A (.conj (rd_entry0_m i.weaken .newest f.weaken) (rd_entry0_m j.weaken .newest f.weaken))
-  | 2 => Formula.existsMem C (Formula.existsMem C.weaken (.conj
-      (rd_entry0_m i.weaken.weaken (.bound 1) H.weaken.weaken) (.conj
-        (rd_entry0_m j.weaken.weaken .newest H.weaken.weaken) (.neg (.disj (.mem f.weaken.weaken (.bound 1)) (.mem f.weaken.weaken .newest))))))
-  | _ => Formula.existsMem C (.conj (rd_entry0_m j.weaken .newest H.weaken)
-      (Formula.existsMem A.weaken (Formula.existsMem E.weaken.weaken (.conj
-        (se_update0_m b.weaken.weaken.weaken A.weaken.weaken.weaken f.weaken.weaken.weaken
-          i.weaken.weaken.weaken (.bound 1) .newest) (.mem .newest (.bound 2))))))
-
-@[simp] theorem fv_arg_closed_l (k : Nat) {n} (b A R E C H f i j : Term n)
-    (hb : b.freeSupport = []) (hA : A.freeSupport = []) (hR : R.freeSupport = []) (hE : E.freeSupport = [])
-    (hC : C.freeSupport = []) (hH : H.freeSupport = []) (hf : f.freeSupport = [])
-    (hi : i.freeSupport = []) (hj : j.freeSupport = []) : (fv_arg_m k b A R E C H f i j).FreeClosed := by
-  rcases k with _ | (_ | (_ | k)) <;>
-    simp -implicitDefEqProofs [fv_arg_m, Definitional.Formula.FreeClosed, hb, hA, hR, hE, hC, hH, hf, hi, hj]
+variable (hE : Extensional M) (k : Nat) in
+set_predicate Fv_arg_d / fv_arg_m (b A R E C H f i j) in M using hE, k :=
+  ⟪if (k == 0) then (∃ x ∈ A, ∃ y ∈ A, ssk_entry(i, x, f) ∧ ssk_entry(j, y, f) ∧ ssk_entry(x, y, R))
+    else if (k == 1) then (∃ x ∈ A, ssk_entry(i, x, f) ∧ ssk_entry(j, x, f))
+    else if (k == 2) then (∃ Y ∈ C, ∃ Z ∈ C, ssk_entry(i, Y, H) ∧ ssk_entry(j, Z, H) ∧ ¬ (f ∈ Y ∨ f ∈ Z))
+    else ∃ Y ∈ C, ssk_entry(j, Y, H) ∧ ∃ x ∈ A, ∃ g ∈ E, Se_update0_d(b, A, f, i, x, g) ∧ g ∈ Y⟫
 
 theorem fv_arg_delta_l (k : Nat) {n} (b A R E C H f i j : Term n) : (fv_arg_m k b A R E C H f i j).IsDelta0 := by
   rcases k with _ | (_ | (_ | k))
@@ -404,28 +338,17 @@ theorem fv_arg_delta_l (k : Nat) {n} (b A R E C H f i j : Term n) : (fv_arg_m k 
   · exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.neg (.disj (.mem _ _) (.mem _ _))))))
   · exact .existsMem _ (.conj (rd_entry0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (se_update0_delta_l ..) (.mem _ _)))))
 
-theorem fv_arg_sat_l (hE : Extensional M) (k : Nat) {n} (ρ : Env M n) (b A R E C H f i j : Term n) :
-    Formula.satisfies ρ (fv_arg_m k b A R E C H f i j) ↔
-      Fv_arg_d k (b.eval ρ) (A.eval ρ) (R.eval ρ) (E.eval ρ) (C.eval ρ) (H.eval ρ) (f.eval ρ) (i.eval ρ) (j.eval ρ) := by
-  rcases k with _ | (_ | (_ | k)) <;>
-    simp only [fv_arg_m, Fv_arg_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      rd_entry0_sat_l hE, Formula.satisfies_neg_iff, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
-      se_update0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] <;> rfl
-
 def Fv_node_d (hKP : M.Models KP) (b A R E C H c f : M.Domain) : Prop :=
   ∃ k : Fin 4, ∃ i, M.mem i b ∧ ∃ j, M.mem j b ∧
     Sop_d (kp_pair_l hKP) k.val c i j ∧ Fv_arg_d k.val b A R E C H f i j
 
-private def fv_case_m (k : Nat) {n} (b A R E C H c f : Term n) : Formula 1 n :=
-  Formula.existsMem b (Formula.existsMem b.weaken (.conj (sop0_m k c.weaken.weaken (.bound 1) .newest)
-    (fv_arg_m k b.weaken.weaken A.weaken.weaken R.weaken.weaken E.weaken.weaken C.weaken.weaken
-      H.weaken.weaken f.weaken.weaken (.bound 1) .newest)))
-derive_free_closed fv_case_m
+variable (hKP : M.Models KP) (k : Nat) in
+private set_predicate Fv_case_d / fv_case_m (b A R E C H c f) in M using hKP, hKP.1, k :=
+  ⟪∃ i ∈ b, ∃ j ∈ b, sop0_sat_l(c, i, j) ∧ fv_arg_sat_l(b, A, R, E, C, H, f, i, j)⟫
 
-def fv_node_m {n} (b A R E C H c f : Term n) : Formula 1 n :=
-  .disj (fv_case_m 0 b A R E C H c f) (.disj (fv_case_m 1 b A R E C H c f)
-    (.disj (fv_case_m 2 b A R E C H c f) (fv_case_m 3 b A R E C H c f)))
-derive_free_closed fv_node_m
+variable (hKP : M.Models KP) in
+set_predicate Fv_node_check_d / fv_node_m (b A R E C H c f) in M using hKP, hKP.1 satisfies fv_node_read_l :=
+  ⟪fv_case_sat_l[0] (b, A, R, E, C, H, c, f) ∨ fv_case_sat_l[1] (b, A, R, E, C, H, c, f) ∨ fv_case_sat_l[2] (b, A, R, E, C, H, c, f) ∨ fv_case_sat_l[3] (b, A, R, E, C, H, c, f)⟫
 
 theorem fv_node_delta_l {n} (b A R E C H c f : Term n) : (fv_node_m b A R E C H c f).IsDelta0 := by
   have h k : (fv_case_m k b A R E C H c f).IsDelta0 :=
@@ -435,65 +358,32 @@ theorem fv_node_delta_l {n} (b A R E C H c f : Term n) : (fv_node_m b A R E C H 
 theorem fv_node_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (b A R E C H c f : Term n) :
     Formula.satisfies ρ (fv_node_m b A R E C H c f) ↔
       Fv_node_d hKP (b.eval ρ) (A.eval ρ) (R.eval ρ) (E.eval ρ) (C.eval ρ) (H.eval ρ) (c.eval ρ) (f.eval ρ) := by
-  simp only [fv_node_m, Fv_node_d, Fin.exists_fin_succ, Fin.exists_fin_zero, or_false, fv_case_m,
-    Formula.satisfies_disj_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    sop0_sat_l hKP, fv_arg_sat_l hKP.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]; rfl
+  simp only [fv_node_read_l hKP, Fv_node_check_d, Fv_case_d, Fv_node_d,
+    Fin.exists_fin_succ, Fin.exists_fin_zero, or_false] <;> rfl
 
-def Fv_eval_d (hKP : M.Models KP) (b A R E n L F C H : M.Domain) : Prop := Fn0_d n C H ∧
-  ∀ r, M.mem r n → ∀ c, M.mem c L → ∀ Y, M.mem Y C → Rd_entry_d r c F → Rd_entry_d r Y H →
-    M.MemberSubset Y E ∧ ∀ f, M.mem f E → (M.mem f Y ↔ Fv_node_d hKP b A R E C H c f)
+set_predicate_rule Fv_node_d := fv_node_sat_l
 
-def fv_eval_m {d} (b A R E n L F C H : Term d) : Formula 1 d := .conj (fn0_m n C H)
-  (Formula.forallMem n (Formula.forallMem L.weaken (Formula.forallMem C.weaken.weaken (.imp
-    (rd_entry0_m (.bound 2) (.bound 1) F.weaken.weaken.weaken) (.imp
-      (rd_entry0_m (.bound 2) .newest H.weaken.weaken.weaken) (.conj (Formula.subset .newest E.weaken.weaken.weaken)
-        (Formula.forallMem E.weaken.weaken.weaken (.iff (.mem .newest (.bound 1))
-          (fv_node_m b.weaken.weaken.weaken.weaken A.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-            E.weaken.weaken.weaken.weaken C.weaken.weaken.weaken.weaken H.weaken.weaken.weaken.weaken (.bound 2) .newest)))))))))
-derive_free_closed fv_eval_m
+variable (hKP : M.Models KP) in
+set_predicate Fv_eval_d / fv_eval_m (b A R E n L F C H) in M using hKP, hKP.1 :=
+  ⟪ssk_fn(n, C, H) ∧ ∀ r ∈ n, ∀ c ∈ L, ∀ Y ∈ C, ssk_entry(r, c, F) → ssk_entry(r, Y, H) →
+    Y ⊆ E ∧ ∀ f ∈ E, f ∈ Y ↔ Fv_node_d(b, A, R, E, C, H, c, f)⟫
 
 theorem fv_eval_delta_l {d} (b A R E n L F C H : Term d) : (fv_eval_m b A R E n L F C H).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
     (.imp (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (fv_node_delta_l ..)))))))))
 
-theorem fv_eval_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (b A R E n L F C H : Term d) :
-    Formula.satisfies ρ (fv_eval_m b A R E n L F C H) ↔ Fv_eval_d hKP
-      (b.eval ρ) (A.eval ρ) (R.eval ρ) (E.eval ρ) (n.eval ρ) (L.eval ρ) (F.eval ρ) (C.eval ρ) (H.eval ρ) := by
-  simp only [fv_eval_m, Fv_eval_d, Formula.satisfies_conj_iff, fn0_sat_l hKP.1,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hKP.1,
-    Formula.satisfies_subset_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, fv_node_sat_l hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]; rfl
-
 /-- 用已有全部有限列作界，精确检查某一长度的赋值空间。 -/
-def Fv_space_d (b A J E : M.Domain) : Prop := M.MemberSubset E J ∧
-  ∀ f, M.mem f J → (M.mem f E ↔ Fn0_d b A f)
-
-def fv_space_m {n} (b A J E : Term n) : Formula 1 n := .conj (Formula.subset E J)
-  (Formula.forallMem J (.iff (.mem .newest E.weaken) (fn0_m b.weaken A.weaken .newest)))
-derive_free_closed fv_space_m
+set_predicate Fv_space_d / fv_space_m (b A J E) in M :=
+  ⟪E ⊆ J ∧ ∀ f ∈ J, f ∈ E ↔ ssk_fn(b, A, f)⟫
 
 theorem fv_space_delta_l {n} (b A J E : Term n) : (fv_space_m b A J E).IsDelta0 :=
   .conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (fn0_delta_l ..)))
 
-theorem fv_space_sat_l (hE : Extensional M) {n} (ρ : Env M n) (b A J E : Term n) :
-    Formula.satisfies ρ (fv_space_m b A J E) ↔ Fv_space_d (b.eval ρ) (A.eval ρ) (J.eval ρ) (E.eval ρ) := by
-  simp only [fv_space_m, Fv_space_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    fn0_sat_l hE, Definitional.Term.eval_weaken]; rfl
-
-def Fv_at_d (C H r f : M.Domain) : Prop := ∃ Y, M.mem Y C ∧ Rd_entry_d r Y H ∧ M.mem f Y
-
-def fv_at_m {n} (C H r f : Term n) : Formula 1 n := Formula.existsMem C
-  (.conj (rd_entry0_m r.weaken .newest H.weaken) (.mem f.weaken .newest))
-derive_free_closed fv_at_m
+set_predicate Fv_at_d / fv_at_m (C H r f) in M :=
+  ⟪∃ Y ∈ C, ssk_entry(r, Y, H) ∧ f ∈ Y⟫
 
 theorem fv_at_delta_l {n} (C H r f : Term n) : (fv_at_m C H r f).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _))
-
-theorem fv_at_sat_l (hE : Extensional M) {n} (ρ : Env M n) (C H r f : Term n) :
-    Formula.satisfies ρ (fv_at_m C H r f) ↔ Fv_at_d (C.eval ρ) (H.eval ρ) (r.eval ρ) (f.eval ρ) := by
-  simp only [fv_at_m, Fv_at_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]; rfl
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -609,30 +499,15 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Fw_env_d (b A u n s i x t : M.Domain) : Prop := Fn0_d b A t ∧
-  ∀ v, M.mem v b → ∀ y, M.mem y A → (Rd_entry_d v y t ↔
-    (v = i ∧ y = x) ∨ (v ≠ i ∧ ((M.mem v n ∧ Rd_entry_d v y s) ∨ (¬ M.mem v n ∧ y = u))))
-
-def fw_env_m {d} (b A u n s i x t : Term d) : Formula 1 d := .conj (fn0_m b A t)
-  (Formula.forallMem b (Formula.forallMem A.weaken (.iff (rd_entry0_m (.bound 1) .newest t.weaken.weaken)
-    (.disj (.conj (Formula.extensionalEq (.bound 1) i.weaken.weaken) (Formula.extensionalEq .newest x.weaken.weaken))
-      (.conj (.neg (Formula.extensionalEq (.bound 1) i.weaken.weaken))
-        (.disj (.conj (.mem (.bound 1) n.weaken.weaken) (rd_entry0_m (.bound 1) .newest s.weaken.weaken))
-          (.conj (.neg (.mem (.bound 1) n.weaken.weaken)) (Formula.extensionalEq .newest u.weaken.weaken))))))))
-derive_free_closed fw_env_m
+set_predicate Fw_env_d / fw_env_m (b A u n s i x t) in M :=
+  ⟪ssk_fn(b, A, t) ∧ ∀ v ∈ b, ∀ y ∈ A, ssk_entry(v, y, t) ↔
+    (ssk_eq(v, i) ∧ ssk_eq(y, x)) ∨
+      (¬ ssk_eq(v, i) ∧ ((v ∈ n ∧ ssk_entry(v, y, s)) ∨ (v ∉ n ∧ ssk_eq(y, u))))⟫
 
 theorem fw_env_delta_l {d} (b A u n s i x t : Term d) : (fw_env_m b A u n s i x t).IsDelta0 :=
   .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.iff (rd_entry0_delta_l ..)
     (.disj (.conj (.atom _ _ _) (.atom _ _ _)) (.conj (.neg (.atom _ _ _))
       (.disj (.conj (.mem _ _) (rd_entry0_delta_l ..)) (.conj (.neg (.mem _ _)) (.atom _ _ _))))))))
-
-theorem fw_env_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b A u n s i x t : Term d) :
-    Formula.satisfies ρ (fw_env_m b A u n s i x t) ↔ Fw_env_d
-      (b.eval ρ) (A.eval ρ) (u.eval ρ) (n.eval ρ) (s.eval ρ) (i.eval ρ) (x.eval ρ) (t.eval ρ) := by
-  simp only [fw_env_m, Fw_env_d, Formula.satisfies_conj_iff, fn0_sat_l hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_iff_iff, rd_entry0_sat_l hE, Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken]; rfl
 
 theorem fw_env_read_l (hKP : M.Models KP) {ω b A u n s i x t f g : M.Domain}
     (hb : M.MemberSubset b ω) (hf : Senv_fill_d (kp_pair_l hKP) ω u n s f)
@@ -644,15 +519,11 @@ theorem fw_env_read_l (hKP : M.Models KP) {ω b A u n s i x t f g : M.Domain}
     fun hty => (value v y hv).mpr ((h.2 v hv y (ht.bound_l hty).2).mp hty)⟩,
     fun h => ⟨ht, fun v hv y _ => (h v y hv).symm.trans (value v y hv)⟩⟩
 
-def Fw_cert_d (hKP : M.Models KP) (ω A R J u a i s x n b l L F E C H t r : M.Domain) : Prop :=
-  M.mem n ω ∧ Fn0_d n A s ∧ KPair_d M a F r ∧ M.mem r l ∧ Fb_program_d hKP ω b l L F ∧
-    Fv_space_d b A J E ∧ Fv_eval_d hKP b A R E l L F C H ∧ Fw_env_d b A u n s i x t ∧ Fv_at_d C H r t
-
-def fw_cert_m {d} (ω A R J u a i s x n b l L F E C H t r : Term d) : Formula 1 d :=
-  .conj (.mem n ω) (.conj (fn0_m n A s) (.conj (kpair0_m a F r) (.conj (.mem r l)
-    (.conj (fb_program_m ω b l L F) (.conj (fv_space_m b A J E) (.conj (fv_eval_m b A R E l L F C H)
-      (.conj (fw_env_m b A u n s i x t) (fv_at_m C H r t))))))))
-derive_free_closed fw_cert_m
+variable (hKP : M.Models KP) in
+set_predicate Fw_cert_d / fw_cert_m (ω A R J u a i s x n b l L F E C H t r) in M using hKP, hKP.1 :=
+  ⟪n ∈ ω ∧ ssk_fn(n, A, s) ∧ ssk_pair(a, F, r) ∧ r ∈ l ∧ Fb_program_d(ω, b, l, L, F) ∧
+    Fv_space_d(b, A, J, E) ∧ Fv_eval_d(b, A, R, E, l, L, F, C, H) ∧ Fw_env_d(b, A, u, n, s, i, x, t) ∧
+      Fv_at_d(C, H, r, t)⟫
 
 theorem fw_cert_delta_l {d} (ω A R J u a i s x n b l L F E C H t r : Term d) :
     (fw_cert_m ω A R J u a i s x n b l L F E C H t r).IsDelta0 :=
@@ -660,20 +531,9 @@ theorem fw_cert_delta_l {d} (ω A R J u a i s x n b l L F E C H t r : Term d) :
     (.conj (fb_program_delta_l ..) (.conj (fv_space_delta_l ..) (.conj (fv_eval_delta_l ..)
       (.conj (fw_env_delta_l ..) (fv_at_delta_l ..))))))))
 
-theorem fw_cert_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω A R J u a i s x n b l L F E C H t r : Term d) :
-    Formula.satisfies ρ (fw_cert_m ω A R J u a i s x n b l L F E C H t r) ↔ Fw_cert_d hKP
-      (ω.eval ρ) (A.eval ρ) (R.eval ρ) (J.eval ρ) (u.eval ρ) (a.eval ρ) (i.eval ρ) (s.eval ρ) (x.eval ρ)
-      (n.eval ρ) (b.eval ρ) (l.eval ρ) (L.eval ρ) (F.eval ρ) (E.eval ρ) (C.eval ρ) (H.eval ρ) (t.eval ρ) (r.eval ρ) := by
-  simp only [fw_cert_m, Fw_cert_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    fn0_sat_l hKP.1, kpair0_sat_l hKP.1, fb_program_sat_l hKP, fv_space_sat_l hKP.1,
-    fv_eval_sat_l hKP, fw_env_sat_l hKP.1, fv_at_sat_l hKP.1]
-
-def fw_witness_m {d} (ω A R J u a i s x : Term d) : Formula 1 d :=
-  let w (t : Term d) := t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (fw_cert_m (w ω) (w A) (w R) (w J) (w u) (w a) (w i) (w s) (w x)
-      (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))))))))
-derive_free_closed fw_witness_m
+variable (hKP : M.Models KP) in
+set_predicate Fw_witness_d / fw_witness_m (ω A R J u a i s x) in M using hKP :=
+  ⟪∃ n b l L F E C H t r, Fw_cert_d(ω, A, R, J, u, a, i, s, x, n, b, l, L, F, E, C, H, t, r)⟫
 
 theorem Fw_cert_d.witness_l (hZF : M.Models ZF) {ω c A R J u a i s x n b l L F E C H t r : M.Domain}
     (hω : M.IsOmega ω) (hm : Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c A R)
@@ -705,12 +565,9 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def sh_product_m {d} (P A B : Term d) : Formula 1 d :=
-  .conj (Formula.forallMem P (Formula.existsMem A.weaken (Formula.existsMem B.weaken.weaken
-    (kpair0_m (.bound 2) (.bound 1) .newest))))
-    (Formula.forallMem A (Formula.forallMem B.weaken (Formula.existsMem P.weaken.weaken
-      (kpair0_m .newest (.bound 2) (.bound 1)))))
-derive_free_closed sh_product_m
+set_predicate Sh_product_check_d / sh_product_m (P A B) in M satisfies sh_product_read_l :=
+  ⟪(∀ p ∈ P, ∃ a ∈ A, ∃ b ∈ B, ssk_pair(p, a, b)) ∧
+    ∀ a ∈ A, ∀ b ∈ B, ∃ p ∈ P, ssk_pair(p, a, b)⟫
 
 theorem sh_product_delta_l {d} (P A B : Term d) : (sh_product_m P A B).IsDelta0 :=
   .conj (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
@@ -719,8 +576,7 @@ theorem sh_product_delta_l {d} (P A B : Term d) : (sh_product_m P A B).IsDelta0 
 theorem sh_product_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (P A B : Term d) :
     Formula.satisfies ρ (sh_product_m P A B) ↔
       M.IsCartesianProduct (kp_pair_l hKP) (P.eval ρ) (A.eval ρ) (B.eval ρ) := by
-  simp only [sh_product_m, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1, Definitional.Term.eval_weaken]
+  simp only [sh_product_read_l hKP.1, Sh_product_check_d]
   refine ⟨fun h p => ⟨h.1 p, ?_⟩, fun h => ⟨fun p hp => (h p).mp hp, ?_⟩⟩
   · rintro ⟨a, ha, b, hb, hp⟩
     obtain ⟨q, hq, code⟩ := h.2 a ha b hb
@@ -729,13 +585,9 @@ theorem sh_product_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (P A B : Term d)
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total a b
     exact ⟨p, (h p).mpr ⟨a, ha, b, hb, hp⟩, hp⟩
 
-def sh_bijection_m {d} (f A B : Term d) : Formula 1 d := .conj (fn0_m A B f)
-  (.conj (Formula.forallMem A (Formula.forallMem A.weaken (Formula.forallMem B.weaken.weaken
-    (.imp (rd_entry0_m (.bound 2) .newest f.weaken.weaken.weaken)
-      (.imp (rd_entry0_m (.bound 1) .newest f.weaken.weaken.weaken)
-        (Formula.extensionalEq (.bound 2) (.bound 1)))))))
-    (Formula.forallMem B (Formula.existsMem A.weaken (rd_entry0_m .newest (.bound 1) f.weaken.weaken))))
-derive_free_closed sh_bijection_m
+set_predicate Sh_bijection_check_d / sh_bijection_m (f A B) in M satisfies sh_bijection_read_l :=
+  ⟪ssk_fn(A, B, f) ∧ (∀ a ∈ A, ∀ b ∈ A, ∀ x ∈ B, ssk_entry(a, x, f) → ssk_entry(b, x, f) → ssk_eq(a, b)) ∧
+    ∀ x ∈ B, ∃ a ∈ A, ssk_entry(a, x, f)⟫
 
 theorem sh_bijection_delta_l {d} (f A B : Term d) : (sh_bijection_m f A B).IsDelta0 :=
   .conj (fn0_delta_l ..) (.conj (.forallMem _ (.forallMem _ (.forallMem _
@@ -745,35 +597,20 @@ theorem sh_bijection_delta_l {d} (f A B : Term d) : (sh_bijection_m f A B).IsDel
 theorem sh_bijection_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (f A B : Term d) :
     Formula.satisfies ρ (sh_bijection_m f A B) ↔
       M.IsSetBijectionFromTo (kp_pair_l hKP) (f.eval ρ) (A.eval ρ) (B.eval ρ) := by
-  simp only [sh_bijection_m, Formula.satisfies_conj_iff, fn0_sat_l hKP.1, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, rd_entry0_sat_l hKP.1, Formula.satisfies_extensionalEq_iff_eq hKP.1,
-    Formula.satisfies_existsMem_iff, Definitional.Term.eval_weaken]
+  simp only [sh_bijection_read_l hKP.1, Sh_bijection_check_d]
   exact ⟨fun ⟨hf, hi, ho⟩ => ⟨⟨fn0_function_l hKP hf,
     fun a b x ha hb => hi a (hf.bound_l ha).1 b (hf.bound_l hb).1 x (hf.bound_l ha).2 ha hb⟩, ho⟩,
     fun hf => ⟨fn0_of_function_l hKP hf.1.1, fun a _ b _ x _ => hf.1.2 a b x, hf.2⟩⟩
 
-def sh_value_m {d} (ω J T D K B x : Term d) : Formula 1 d :=
-  Formula.existsMem ω (Formula.existsMem J.weaken (Formula.existsMem T.weaken.weaken
-    (Formula.existsMem D.weaken.weaken.weaken (.conj
-      (fn0_m (.bound 3) B.weaken.weaken.weaken.weaken (.bound 2)) (.conj
-      (kpair0_m .newest (.bound 1) (.bound 2))
-      (rd_entry0_m .newest x.weaken.weaken.weaken.weaken K.weaken.weaken.weaken.weaken))))))
-derive_free_closed sh_value_m
+set_predicate Sh_value_d / sh_value_m (ω J T D K B x) in M :=
+  ⟪∃ n ∈ ω, ∃ s ∈ J, ∃ t ∈ T, ∃ p ∈ D, ssk_fn(n, B, s) ∧ ssk_pair(p, t, s) ∧ ssk_entry(p, x, K)⟫
 
 theorem sh_value_delta_l {d} (ω J T D K B x : Term d) : (sh_value_m ω J T D K B x).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (fn0_delta_l ..) (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))))
 
-theorem sh_value_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω J T D K B x : Term d) :
-    Formula.satisfies ρ (sh_value_m ω J T D K B x) ↔
-      ∃ n, M.mem n (ω.eval ρ) ∧ ∃ s, M.mem s (J.eval ρ) ∧ ∃ t, M.mem t (T.eval ρ) ∧
-        ∃ p, M.mem p (D.eval ρ) ∧ Fn0_d n (B.eval ρ) s ∧ KPair_d M p t s ∧ Rd_entry_d p (x.eval ρ) (K.eval ρ) := by
-  simp only [sh_value_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    fn0_sat_l hKP.1, kpair0_sat_l hKP.1, rd_entry0_sat_l hKP.1, Definitional.Term.eval_weaken]; rfl
-
-def sh_closed_m {d} (ω A J T D K B : Term d) : Formula 1 d := Formula.forallMem A
-  (.imp (sh_value_m ω.weaken J.weaken T.weaken D.weaken K.weaken B.weaken .newest) (.mem .newest B.weaken))
-derive_free_closed sh_closed_m
+set_predicate Sh_closed_check_d / sh_closed_m (ω A J T D K B) in M satisfies sh_closed_read_l :=
+  ⟪∀ x ∈ A, Sh_value_d(ω, J, T, D, K, B, x) → x ∈ B⟫
 
 theorem sh_closed_delta_l {d} (ω A J T D K B : Term d) : (sh_closed_m ω A J T D K B).IsDelta0 :=
   .forallMem _ (.imp (sh_value_delta_l ..) (.mem _ _))
@@ -785,9 +622,7 @@ theorem sh_closed_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω A J T D K B :
     (hB : M.MemberSubset (B.eval ρ) (A.eval ρ)) :
     Formula.satisfies ρ (sh_closed_m ω A J T D K B) ↔
       Fc_closed_d (kp_pair_l hKP) (ω.eval ρ) (T.eval ρ) (K.eval ρ) (B.eval ρ) := by
-  simp only [sh_closed_m, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    sh_value_sat_l hKP, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest]
+  simp only [sh_closed_read_l hKP.1, Sh_closed_check_d, Sh_value_d]
   refine ⟨fun h x hx => ?_, fun h x _ ⟨n, hn, s, _, t, ht, p, _, hs, hp, hx⟩ =>
     h x ⟨n, s, t, p, hn, fn0_function_l hKP hs, ht, hp, hx⟩⟩
   obtain ⟨n, s, t, p, hn, hs, ht, hp, hx⟩ := hx
@@ -795,55 +630,42 @@ theorem sh_closed_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω A J T D K B :
   exact h x (hK.output_mem_of_pairMember hx)
     ⟨n, hn, s, hsJ, t, ht, p, (hD p).mpr ⟨t, ht, s, hsJ, hp⟩, fn0_of_function_l hKP hs, hp, hx⟩
 
-def sh_codes_m {d} (ω C : Term d) : Formula 1 d := .forallE (.iff (.mem .newest C.weaken)
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-    (fb_program_m ω.weaken.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3) (.bound 2) (.bound 1))
-    (.conj (.mem .newest (.bound 3)) (kpair0_m (.bound 5) (.bound 1) .newest)))))))))
-derive_free_closed sh_codes_m
+variable (hKP : M.Models KP) in
+set_predicate Sh_codes_check_d / sh_codes_m (ω C) in M using hKP, hKP.1 :=
+  ⟪∀ a, a ∈ C ↔ ∃ b n L F r, Fb_program_d(ω, b, n, L, F) ∧ r ∈ n ∧ ssk_pair(a, F, r)⟫
 
-def sh_sequences_m {d} (ω A J : Term d) : Formula 1 d := .forallE (.iff (.mem .newest J.weaken)
-  (Formula.existsMem ω.weaken (fn0_m .newest A.weaken.weaken (.bound 1))))
-derive_free_closed sh_sequences_m
+set_predicate Sh_sequences_check_d / sh_sequences_m (ω A J) in M :=
+  ⟪∀ s, s ∈ J ↔ ∃ n ∈ ω, ssk_fn(n, A, s)⟫
 
-def sh_choice_m {d} (ω A R J u a i s x : Term d) : Formula 1 d :=
-  .disj (fw_witness_m ω A R J u a i s x)
-    (.conj (Formula.forallMem A (.neg (fw_witness_m ω.weaken A.weaken R.weaken J.weaken
-      u.weaken a.weaken i.weaken s.weaken .newest))) (Formula.extensionalEq x u))
-derive_free_closed sh_choice_m
+variable (hKP : M.Models KP) in
+set_predicate Sh_choice_check_d / sh_choice_m (ω A R J u a i s x) in M using hKP :=
+  ⟪Fw_witness_d(ω, A, R, J, u, a, i, s, x) ∨
+    (∀ y ∈ A, ¬ Fw_witness_d(ω, A, R, J, u, a, i, s, y)) ∧ x = u⟫
 
-def sh_select_m {d} (ω A R u C J T D K : Term d) : Formula 1 d :=
-  let w (t : Term d) := t.weaken.weaken.weaken.weaken.weaken.weaken
-  Formula.forallMem C (Formula.forallMem ω.weaken (Formula.forallMem T.weaken.weaken
-    (Formula.forallMem J.weaken.weaken.weaken (Formula.forallMem D.weaken.weaken.weaken.weaken
-      (Formula.forallMem A.weaken.weaken.weaken.weaken.weaken
-        (.imp (kpair0_m (.bound 3) (.bound 5) (.bound 4)) (.imp (kpair0_m (.bound 1) (.bound 3) (.bound 2))
-          (.imp (rd_entry0_m (.bound 1) .newest (w K))
-            (sh_choice_m (w ω) (w A) (w R) (w J) (w u) (.bound 5) (.bound 4) (.bound 2) .newest)))))))))
-derive_free_closed sh_select_m
+variable (hKP : M.Models KP) in
+set_predicate Sh_select_check_d / sh_select_m (ω A R u C J T D K) in M using hKP, hKP.1 :=
+  ⟪∀ a ∈ C, ∀ i ∈ ω, ∀ t ∈ T, ∀ s ∈ J, ∀ p ∈ D, ∀ x ∈ A,
+    ssk_pair(t, a, i) → ssk_pair(p, t, s) → ssk_entry(p, x, K) → Sh_choice_check_d(ω, A, R, J, u, a, i, s, x)⟫
 
-def sh_skolem_m {d} (ω A R u C J T D K : Term d) : Formula 1 d :=
-  .conj (.mem u A) (.conj (sh_codes_m ω C) (.conj (sh_sequences_m ω A J)
-    (.conj (sh_product_m T C ω) (.conj (sh_product_m D T J)
-      (.conj (fn0_m D A K) (sh_select_m ω A R u C J T D K))))))
-derive_free_closed sh_skolem_m
+variable (hKP : M.Models KP) in
+set_predicate Sh_skolem_check_d / sh_skolem_m (ω A R u C J T D K) in M using hKP, hKP.1 :=
+  ⟪u ∈ A ∧ Sh_codes_check_d(ω, C) ∧ Sh_sequences_check_d(ω, A, J) ∧
+    Sh_product_check_d(T, C, ω) ∧ Sh_product_check_d(D, T, J) ∧ ssk_fn(D, A, K) ∧
+    Sh_select_check_d(ω, A, R, u, C, J, T, D, K)⟫
 
 def Sh_hull_d (hKP : M.Models KP) (Z ω A T K U N : M.Domain) : Prop :=
   M.MemberSubset U N ∧ M.MemberSubset N A ∧ Fc_closed_d (kp_pair_l hKP) ω T K N ∧
     ∀ B, M.mem B Z → M.MemberSubset U B → M.MemberSubset B A →
       Fc_closed_d (kp_pair_l hKP) ω T K B → M.MemberSubset N B
 
-def sh_hull_m {d} (ω A J T D K U N : Term d) : Formula 1 d :=
-  .conj (Formula.subset U N) (.conj (Formula.subset N A) (.conj (sh_closed_m ω A J T D K N)
-    (.forallE (.imp (Formula.subset U.weaken .newest) (.imp (Formula.subset .newest A.weaken)
-      (.imp (sh_closed_m ω.weaken A.weaken J.weaken T.weaken D.weaken K.weaken .newest)
-        (Formula.subset N.weaken .newest)))))))
-derive_free_closed sh_hull_m
+set_predicate Sh_hull_check_d / sh_hull_m (ω A J T D K U N) in M :=
+  ⟪U ⊆ N ∧ N ⊆ A ∧ Sh_closed_check_d(ω, A, J, T, D, K, N) ∧
+    ∀ B, U ⊆ B → B ⊆ A → Sh_closed_check_d(ω, A, J, T, D, K, B) → N ⊆ B⟫
 
-def sh_input_m {d} (ω A R U κ f : Term d) : Formula 1 d :=
-  .conj (KP.ord0_m κ) (.conj (Formula.subset ω κ) (.conj (Formula.subset U A)
-    (.conj (sh_bijection_m f κ U) (Formula.forallMem R
-      (Formula.existsMem A.weaken (Formula.existsMem A.weaken.weaken (kpair0_m (.bound 2) (.bound 1) .newest)))))))
-derive_free_closed sh_input_m
+variable (hKP : M.Models KP) in
+set_predicate Sh_input_check_d / sh_input_m (ω A R U κ f) in M using hKP, hKP.1 satisfies sh_input_read_l :=
+  ⟪KP.ord0_sat_l(κ) ∧ ω ⊆ κ ∧ U ⊆ A ∧ sh_bijection_sat_l(f, κ, U) ∧
+    ∀ p ∈ R, ∃ a ∈ A, ∃ b ∈ A, ssk_pair(p, a, b)⟫
 
 theorem sh_input_delta_l {d} (ω A R U κ f : Term d) : (sh_input_m ω A R U κ f).IsDelta0 :=
   .conj (KP.ord0_delta_l _) (.conj (.atom _ _ _) (.conj (.atom _ _ _)
@@ -854,9 +676,7 @@ theorem sh_input_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω A R U κ f : T
       M.IsOrdinal (κ.eval ρ) ∧ M.MemberSubset (ω.eval ρ) (κ.eval ρ) ∧ M.MemberSubset (U.eval ρ) (A.eval ρ) ∧
         M.IsSetBijectionFromTo (kp_pair_l hKP) (f.eval ρ) (κ.eval ρ) (U.eval ρ) ∧
           M.IsSetRelationOn (kp_pair_l hKP) (R.eval ρ) (A.eval ρ) := by
-  simp only [sh_input_m, Formula.satisfies_conj_iff, KP.ord0_sat_l hKP,
-    Formula.satisfies_subset_iff, sh_bijection_sat_l hKP, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1, Definitional.Term.eval_weaken]
+  simp only [sh_input_read_l hKP, Sh_input_check_d]
   apply and_congr_right; intro _; apply and_congr_right; intro _
   apply and_congr_right; intro _; apply and_congr_right; intro _
   refine ⟨fun h => ⟨fun p hp => (h p hp).elim fun a ha => ha.2.elim fun b hb => ⟨a, b, hb.2⟩, ?_⟩, ?_⟩
@@ -878,17 +698,14 @@ def Sh_source_d (hKP : M.Models KP) (ω Z : M.Domain) : Prop := ∀ c A R U κ f
     M.IsOrdinal κ → M.MemberSubset ω κ → M.MemberSubset U A →
       M.IsSetBijectionFromTo (kp_pair_l hKP) f κ U → Sh_data_d hKP Z ω c A U κ
 
-def sh_output_m {d} (ω A R U κ : Term d) : Formula 1 d :=
-  let w (t : Term d) := t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (sh_skolem_m (w ω) (w A) (w R) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2))
-      (.conj (sh_hull_m (w ω) (w A) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (w U) (.bound 1))
-        (sh_bijection_m .newest (w κ) (.bound 1)))))))))))
-derive_free_closed sh_output_m
+variable (hKP : M.Models KP) in
+set_predicate Sh_output_check_d / sh_output_m (ω A R U κ) in M using hKP, hKP.1 :=
+  ⟪∃ u C J T D K N f,
+    Sh_skolem_check_d(ω, A, R, u, C, J, T, D, K) ∧ Sh_hull_check_d(ω, A, J, T, D, K, U, N) ∧
+      sh_bijection_sat_l(f, κ, N)⟫
 
-def sh_source_m {d} (ω : Term d) : Formula 1 d := .forallE (.forallE (.forallE (.forallE (.forallE
-  (.imp (sh_input_m ω.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-    (sh_output_m ω.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3) (.bound 2) (.bound 1)))))))
-derive_free_closed sh_source_m
+variable (hKP : M.Models KP) in
+set_predicate Sh_source_check_d / sh_source_m (ω) in M using hKP :=
+  ⟪∀ A R U κ f, Sh_input_check_d(ω, A, R, U, κ, f) → Sh_output_check_d(ω, A, R, U, κ)⟫
 
 end YesMetaZFC.SetTheory.Internal

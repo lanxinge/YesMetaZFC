@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Order.GlobalDense
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 旧幂集参数下的泛型滤子公式
 
@@ -11,10 +12,8 @@ open SetTheory SetTheory.Definitional.Project
 universe u v
 variable {M : Structure.{u}}
 
-def gn_dense_m {n} (B R z D p : Term n) : Formula 1 n := set[n] ⟪
-  ∀ q, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,⌜p⌝ₛ) →
-    ∃ r, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,r,q) ∧ r ∈ ⌜D⌝ₛ⟫
-derive_free_closed gn_dense_m
+set_predicate Gn_dense_formula_d / gn_dense_m (B R z D p) in M satisfies gn_dense_formula_l :=
+  ⟪∀ q, below_sat_l(B, R, z, q, p) → ∃ r, below_sat_l(B, R, z, r, q) ∧ r ∈ D⟫
 
 theorem gn_dense_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z D p : Term n) :
     Formula.satisfies ρ (gn_dense_m B R z D p) ↔
@@ -32,18 +31,16 @@ structure Gset_d (B R z 𝒟 H : M.Domain) : Prop where
   meets : ∀ p, M.mem p H → ∀ D, M.mem D 𝒟 → Dense_d M B R z (fun q => M.mem q D) p →
     ∃ q, M.mem q H ∧ M.mem q D
 
-def gset_m {n} (B R z 𝒟 H : Term n) : Formula 1 n := set[n] ⟪
-  (∀ p ∈ ⌜H⌝ₛ, p ∈ ⌜B⌝ₛ ∧ p ≠ ⌜z⌝ₛ) ∧ (∃ p, p ∈ ⌜H⌝ₛ) ∧
-  (∀ p ∈ ⌜H⌝ₛ, ∀ q ∈ ⌜B⌝ₛ, ⌜entry_m⌝ₚ(p,q,⌜R⌝ₛ) → q ∈ ⌜H⌝ₛ) ∧
-  (∀ p ∈ ⌜H⌝ₛ, ∀ q ∈ ⌜H⌝ₛ, ∃ r, r ∈ ⌜H⌝ₛ ∧ ⌜entry_m⌝ₚ(r,p,⌜R⌝ₛ) ∧ ⌜entry_m⌝ₚ(r,q,⌜R⌝ₛ)) ∧
-  (∀ p ∈ ⌜H⌝ₛ, ∀ D ∈ ⌜𝒟⌝ₛ, ⌜gn_dense_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,D,p) → ∃ q, q ∈ ⌜H⌝ₛ ∧ q ∈ D)⟫
-derive_free_closed gset_m
+set_predicate Gset_formula_d / gset_m (B R z 𝒟 H) in M satisfies gset_formula_l :=
+  ⟪(∀ p ∈ H, p ∈ B ∧ (¬ Formula.satisfies_extensionalEq_iff_eq(p, z))) ∧ (∃ p, p ∈ H) ∧
+    (∀ p ∈ H, ∀ q ∈ B, entry_sat_l(p, q, R) → q ∈ H) ∧ (∀ p ∈ H, ∀ q ∈ H, ∃ r, r ∈ H ∧ entry_sat_l(r, p, R) ∧
+    entry_sat_l(r, q, R)) ∧ (∀ p ∈ H, ∀ D ∈ 𝒟, gn_dense_sat_l(B, R, z, D, p) → ∃ q, q ∈ H ∧ q ∈ D)⟫
 
 theorem gset_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z 𝒟 H : Term n) :
     Formula.satisfies ρ (gset_m B R z 𝒟 H) ↔
       Gset_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (𝒟.eval ρ) (H.eval ρ) := by
   simp only [gset_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,Formula.extensionalNe,
+    Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hE,Formula.satisfies_imp_iff,
     entry_sat_l M hE,gn_dense_sat_l hE,Definitional.Term.eval_weaken]
   exact ⟨fun h => ⟨h.1,h.2.1,(fun p q hp hq => h.2.2.1 p hp q hq),
@@ -56,10 +53,11 @@ variable {N : Structure.{v}} (hZF : M.Models ZF) (hN : Extensional N)
   (full : ∀ a y, N.mem y (j a) ↔ ∃ c, M.mem c a ∧ j c = y)
 include hZF hN inj full
 
-theorem image_dense_set_l {B R z D p : M.Domain} :
+omit hZF in
+theorem image_dense_set_kp_l (kp : M.Models KP) {B R z D p : M.Domain} :
     Dense_d N (j B) (j R) (j z) (fun q => N.mem q (j D)) (j p) ↔
       Dense_d M B R z (fun q => M.mem q D) p := by
-  have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hN
+  have entry := image_entry_iff_l j inj full (KP.exists_pair kp) hN
   have below a b : Below_d N (j B) (j R) (j z) (j a) (j b) ↔ Below_d M B R z a b :=
     and_congr (image_member_l j inj full) (and_congr (not_congr inj.eq_iff) (entry a b R).symm)
   constructor
@@ -71,6 +69,11 @@ theorem image_dense_set_l {B R z D p : M.Domain} :
     obtain ⟨a,_,rfl⟩ := (full B q).mp hq.1
     obtain ⟨r,hr,hD⟩ := dense a ((below a p).mp hq)
     exact ⟨j r,(below r a).mpr hr,(image_member_l j inj full).mpr hD⟩
+
+theorem image_dense_set_l {B R z D p : M.Domain} :
+    Dense_d N (j B) (j R) (j z) (fun q => N.mem q (j D)) (j p) ↔
+      Dense_d M B R z (fun q => M.mem q D) p :=
+  image_dense_set_kp_l hN j inj full (ZF.modelsKP hZF)
 
 theorem image_gset_l {B R z 𝒟 : M.Domain} {H : N.Domain} {G : M.Domain → Prop}
     (generic : Generic_d M B R z G)
@@ -98,10 +101,11 @@ theorem image_gset_l {B R z 𝒟 : M.Domain} {H : N.Domain} {G : M.Domain → Pr
     obtain ⟨q,hq,hE⟩ := generic.meets p hp E ((image_dense_set_l hZF hN j inj full).mp dense)
     exact ⟨j q,(values (j q)).mpr ⟨q,hq,rfl⟩,(image_member_l j inj full).mpr hE⟩
 
-/-- 一个旧全局稠密集的规范像仍全局稠密；不声称扩张没有新稠密集。 -/
-theorem image_global_dense_l {B R z D : M.Domain} (dense : Dense_set_d M B R z D) :
+omit hZF in
+/-- 一个旧全局稠密集的规范像仍全局稠密。 -/
+theorem image_global_dense_kp_l (kp : M.Models KP) {B R z D : M.Domain} (dense : Dense_set_d M B R z D) :
     Dense_set_d N (j B) (j R) (j z) (j D) := by
-  have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hN
+  have entry := image_entry_iff_l j inj full (KP.exists_pair kp) hN
   constructor
   · intro q hq
     obtain ⟨p,hp,rfl⟩ := (full D q).mp hq
@@ -111,6 +115,10 @@ theorem image_global_dense_l {B R z D : M.Domain} (dense : Dense_set_d M B R z D
     obtain ⟨r,rp,rD⟩ := dense.2 p hp (fun eq => nz (congrArg j eq))
     exact ⟨j r,⟨(image_member_l j inj full).mpr rp.1,fun eq => rp.2.1 (inj eq),(entry r p R).mp rp.2.2⟩,
       (image_member_l j inj full).mpr rD⟩
+
+theorem image_global_dense_l {B R z D : M.Domain} (dense : Dense_set_d M B R z D) :
+    Dense_set_d N (j B) (j R) (j z) (j D) :=
+  image_global_dense_kp_l hN j inj full (ZF.modelsKP hZF) dense
 
 theorem Gset_d.ground_l {B R z 𝒟 : M.Domain} {H : N.Domain}
     (power : M.IsPowerSetOf 𝒟 B) (h : Gset_d (j B) (j R) (j z) (j 𝒟) H) :
@@ -137,13 +145,14 @@ theorem Gset_d.ground_l {B R z 𝒟 : M.Domain} {H : N.Domain}
     obtain ⟨r,_,rfl⟩ := (full B q).mp (h.proper q hq).1
     exact ⟨r,hq,((inter r).mp ((image_member_l j inj full).mp qe)).2⟩
 
+omit hZF in
 /-- 枚举旧全局稠密集也足以生成原泛型；局部要求由不相容部分补成全局要求。 -/
-theorem Gset_d.ground_global_l {B R z 𝒟 : M.Domain} {H : N.Domain}
+theorem Gset_d.ground_global_kp_l (kp : M.Models KP) {B R z : M.Domain} {𝒟 H : N.Domain}
     (O : Cond_order_d M B R z)
-    (cover : ∀ D, Dense_set_d M B R z D → M.mem D 𝒟)
-    (h : Gset_d (j B) (j R) (j z) (j 𝒟) H) :
+    (cover : ∀ D, Dense_set_d M B R z D → N.mem (j D) 𝒟)
+    (h : Gset_d (j B) (j R) (j z) 𝒟 H) :
     Generic_d M B R z (fun p => N.mem (j p) H) := by
-  have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hN
+  have entry := image_entry_iff_l j inj full (KP.exists_pair kp) hN
   have proper p (hp : N.mem (j p) H) : M.mem p B ∧ p ≠ z :=
     ⟨(image_member_l j inj full).mp (h.proper (j p) hp).1,
       fun eq => (h.proper (j p) hp).2 (congrArg j eq)⟩
@@ -159,13 +168,21 @@ theorem Gset_d.ground_global_l {B R z 𝒟 : M.Domain} {H : N.Domain}
   · intro p q hp hq pq
     exact h.upward (j p) (j q) hp ((image_member_l j inj full).mpr hq) ((entry p q R).mp pq)
   · intro p hp D dense
-    obtain ⟨E,global,members⟩ := dense_globalize_l hZF O (proper p hp).1 dense
-    obtain ⟨q,hq,qE⟩ := h.meets (j p) hp (j E) ((image_member_l j inj full).mpr (cover E global))
-      ((image_dense_set_l hZF hN j inj full).mpr (fun r hr => global.2 r hr.1 hr.2.1))
+    obtain ⟨E,global,members⟩ := dense_globalize_kp_l kp O (proper p hp).1 dense
+    obtain ⟨q,hq,qE⟩ := h.meets (j p) hp (j E) (cover E global)
+      ((image_dense_set_kp_l hN j inj full kp).mpr (fun r hr => global.2 r hr.1 hr.2.1))
     obtain ⟨r,_,rfl⟩ := (full B q).mp (h.proper q hq).1
     have accepted := ((members r).mp ((image_member_l j inj full).mp qE)).2.2
     refine ⟨r,hq,accepted.elim (fun no => ?_) And.right⟩
     obtain ⟨s,hs,sr,sp⟩ := directed r p hq hp
     exact (no ⟨s,⟨(proper s hs).1,(proper s hs).2,sr⟩,sp⟩).elim
+
+theorem Gset_d.ground_global_l {B R z 𝒟 : M.Domain} {H : N.Domain}
+    (O : Cond_order_d M B R z)
+    (cover : ∀ D, Dense_set_d M B R z D → M.mem D 𝒟)
+    (h : Gset_d (j B) (j R) (j z) (j 𝒟) H) :
+    Generic_d M B R z (fun p => N.mem (j p) H) :=
+  Gset_d.ground_global_kp_l hN j inj full (ZF.modelsKP hZF) O
+    (fun D dense => (image_member_l j inj full).mpr (cover D dense)) h
 
 end YesMetaZFC.Model.Forcing.Internal

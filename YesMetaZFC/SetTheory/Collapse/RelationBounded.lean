@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Collapse.RelationIso
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Mostowski 同构的有界证书
 
@@ -11,15 +12,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def wc_ext_m {n} (A R : Term n) : Formula 1 n :=
-  Formula.forallMem A (Formula.forallMem A.weaken (.imp
-    (Formula.forallMem A.weaken.weaken
-      (.iff (rd_entry0_m .newest (.bound 2) R.weaken.weaken.weaken)
-        (rd_entry0_m .newest (.bound 1) R.weaken.weaken.weaken)))
-    (Formula.extensionalEq (.bound 1) .newest)))
-derive_free_closed wc_ext_m
+set_predicate wc_ext_native_d / wc_ext_m (A R) in M satisfies wc_ext_native_sat_l :=
+  ⟪∀ x2 ∈ A,  ∀ x3 ∈ A, (∀ x4 ∈ A, rd_entry0_sat_l(x4, x2, R) ↔ rd_entry0_sat_l(x4, x3, R)) →
+    Formula.satisfies_extensionalEq_iff_eq(x2, x3)⟫
 
-theorem wc_ext_delta_l {n} (A R : Term n) : (wc_ext_m A R).IsDelta0 :=
+theorem wc_ext_delta_l {n} (A R : Term n) : Formula.IsDelta0 (wc_ext_m A R) :=
   .forallMem _ (.forallMem _ (.imp (.forallMem _ (.iff (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) (.atom _ _ _)))
 
 theorem wc_ext_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A R : Term n) :
@@ -27,7 +24,6 @@ theorem wc_ext_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A R : Term n) :
   simp only [wc_ext_m, Wc_ext_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_iff_iff, rd_entry0_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 structure Wc_iso_d (A R B F : M.Domain) : Prop where
   transitive : M.TransitiveSet B
@@ -38,21 +34,14 @@ structure Wc_iso_d (A R B F : M.Domain) : Prop where
   member : ∀ a, M.mem a A → ∀ b, M.mem b A → ∀ x, M.mem x B → ∀ y, M.mem y B →
     Rd_entry_d a x F → Rd_entry_d b y F → (Rd_entry_d a b R ↔ M.mem x y)
 
-def wc_iso_m {n} (A R B F : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem B (Formula.subset .newest B.weaken))
-    (.conj (fn0_m A B F) (.conj
-      (Formula.forallMem B (Formula.existsMem A.weaken (rd_entry0_m .newest (.bound 1) F.weaken.weaken)))
-      (.conj (Formula.forallMem A (Formula.forallMem A.weaken (Formula.forallMem B.weaken.weaken
-        (.imp (rd_entry0_m (.bound 2) .newest F.weaken.weaken.weaken)
-          (.imp (rd_entry0_m (.bound 1) .newest F.weaken.weaken.weaken) (Formula.extensionalEq (.bound 2) (.bound 1)))))))
-        (Formula.forallMem A (Formula.forallMem A.weaken (Formula.forallMem B.weaken.weaken
-          (Formula.forallMem B.weaken.weaken.weaken
-            (.imp (rd_entry0_m (.bound 3) (.bound 1) F.weaken.weaken.weaken.weaken)
-              (.imp (rd_entry0_m (.bound 2) .newest F.weaken.weaken.weaken.weaken)
-                (.iff (rd_entry0_m (.bound 3) (.bound 2) R.weaken.weaken.weaken.weaken) (.mem (.bound 1) .newest)))))))))))
-derive_free_closed wc_iso_m
+set_predicate wc_iso_native_d / wc_iso_m (A R B F) in M satisfies wc_iso_native_sat_l :=
+  ⟪(∀ x4 ∈ B, x4 ⊆ B) ∧ fn0_sat_l(A, B, F) ∧ (∀ x5 ∈ B,  ∃ x6 ∈ A, rd_entry0_sat_l(x6, x5, F)) ∧ (∀ x7 ∈ A, 
+    ∀ x8 ∈ A,  ∀ x9 ∈ B, rd_entry0_sat_l(x7, x9, F) → rd_entry0_sat_l(x8, x9, F) →
+    Formula.satisfies_extensionalEq_iff_eq(x7, x8)) ∧ ∀ x10 ∈ A,  ∀ x11 ∈ A,  ∀ x12 ∈ B, 
+    ∀ x13 ∈ B, rd_entry0_sat_l(x10, x12, F) → rd_entry0_sat_l(x11, x13, F) → (rd_entry0_sat_l(x10, x11, R) ↔
+    x12 ∈ x13)⟫
 
-theorem wc_iso_delta_l {n} (A R B F : Term n) : (wc_iso_m A R B F).IsDelta0 :=
+theorem wc_iso_delta_l {n} (A R B F : Term n) : Formula.IsDelta0 (wc_iso_m A R B F) :=
   .conj (.forallMem _ (.atom _ _ _)) (.conj (fn0_delta_l ..) (.conj
     (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..)))
     (.conj (.forallMem _ (.forallMem _ (.forallMem _
@@ -70,10 +59,10 @@ theorem wc_iso_sat_l (hE : Extensional M) {n} (ρ : Env M n) (A R B F : Term n) 
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩,
     fun h => ⟨h.transitive, h.function, h.onto, h.injective, h.member⟩⟩
 
-theorem wc_iso_exists_l (hZF : M.Models ZF) {A R : M.Domain}
+theorem wc_iso_exists_l (kp : M.Models KP) (sep : Sep_schema_d M) {A R : M.Domain}
     (hw : Wf_rel_d A R) (he : Wc_ext_d A R) : ∃ B F, Wc_iso_d A R B F := by
-  obtain ⟨B, F, ht, _, hf, hm⟩ := wc_iso_l hZF hw he
-  exact ⟨B, F, ht, fn0_of_function_l (ZF.modelsKP hZF) hf.1.1, hf.2,
+  obtain ⟨B, F, ht, _, hf, hm⟩ := wc_iso_l kp sep hw he
+  exact ⟨B, F, ht, fn0_of_function_l kp hf.1.1, hf.2,
     fun a _ b _ x _ => hf.1.2 a b x, fun a _ b _ x _ y _ => hm a b x y⟩
 
 theorem Wc_iso_d.bijection_l (hKP : M.Models KP) {A R B F : M.Domain} (h : Wc_iso_d A R B F) :
@@ -141,7 +130,7 @@ theorem Wc_iso_d.unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
     intro x hx
     obtain ⟨a, ha, hax⟩ := h.onto x hx
     obtain ⟨y, hy, hay⟩ := g.function.2.1 a ha
-    exact (wc_value_unique_l hZF hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
+    exact (wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hy
   exact hZF.1.eq_of_same_members B C (fun x => ⟨sub h g x, sub g h x⟩)
 
 /-- 传递塌缩的枚举图也唯一，因而可在另一模型内还原原枚举本身。 -/
@@ -151,7 +140,7 @@ theorem Wc_iso_d.graph_unique_l (hZF : M.Models ZF) {A R B C F G : M.Domain}
   intro a ha
   obtain ⟨x, _, hax⟩ := h.function.2.1 a ha
   obtain ⟨y, _, hay⟩ := g.function.2.1 a ha
-  exact ⟨x, hax, (wc_value_unique_l hZF (h.well_founded_l (ZF.modelsKP hZF))
+  exact ⟨x, hax, (wc_value_unique_l hZF.1 (ZF.separates_l hZF) (h.well_founded_l (ZF.modelsKP hZF))
     ⟨F, h.graph_l, hax⟩ ⟨G, g.graph_l, hay⟩).symm ▸ hay⟩
 
 end YesMetaZFC.SetTheory

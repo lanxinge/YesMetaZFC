@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Distributive.Basic
 import YesMetaZFC.Model.Forcing.Extension.Choice
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # ZF 中内部可数分配力迫不增加实数
 
@@ -12,24 +13,10 @@ open SetTheory SetTheory.Definitional.Project SmallGraph
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Dec_check_d (B R z b t n p : M.Domain) : Prop := ∃ s, Check_d M b n s ∧
-  (Mem_force_d M B R z p s t ∨ Neg_d M B R z (fun q => Mem_force_d M B R z q s t) p)
+set_predicate Dec_check_d / dec_check_m (B R z b t a p) in M :=
+  ⟪∃ s, check_sat_l(b, a, s) ∧ (mem_force_sat_l(B, R, z, p, s, t) ∨ (∀ x, below_sat_l(B, R, z, x, p) →
+    ¬ mem_force_sat_l(B, R, z, x, s, t)))⟫
 
-def dec_check_m {n} (B R z b t a p : Term n) : Formula 1 n :=
-  .existsE (.conj (check_m b.weaken a.weaken .newest) (.disj
-    (mem_force_m B.weaken R.weaken z.weaken p.weaken .newest t.weaken)
-    (.forallE (.imp (below_m B.weaken.weaken R.weaken.weaken z.weaken.weaken .newest p.weaken.weaken)
-      (.neg (mem_force_m B.weaken.weaken R.weaken.weaken z.weaken.weaken .newest (.bound 1) t.weaken.weaken))))))
-derive_free_closed dec_check_m
-
-theorem dec_check_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b t a p : Term n) :
-    Formula.satisfies ρ (dec_check_m B R z b t a p) ↔
-      Dec_check_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (t.eval ρ) (a.eval ρ) (p.eval ρ) := by
-  simp only [dec_check_m, Dec_check_d, Neg_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_neg_iff, check_sat_l M hE,
-    mem_force_sat_l M hE, below_sat_l M hE, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_zero_push]
 
 variable {M} {B R z ω : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)

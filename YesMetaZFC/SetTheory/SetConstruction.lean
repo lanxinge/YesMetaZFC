@@ -123,6 +123,7 @@ def isFunctionSpace (𝒞 : OrderedPairConvention)
   .forallE <|
     .iff (.mem Term.newest space.weaken) <|
       isFunctionFromTo 𝒞 Term.newest source.weaken target.weaken
+derive_free_closed isFunctionSpace
 /-- 单元素集公式与纸面单元素集语义一致。 -/
 
 theorem satisfies_isSingleton_iff

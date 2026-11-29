@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Types.SubtypeWitness
 import YesMetaZFC.Model.SetTheory.Types.Embedding
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原子类型输入元组的实际重排传输
 
@@ -180,10 +181,9 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-def tp_perm_raw_m {d} (m A π g h : Term d) : Formula 1 d := set[d] ⟪∀ i ∈ ⌜m⌝ₛ, ∀ x ∈ ⌜A⌝ₛ,
-  ⌜Formula.orderedPairMem FlatPairing.convention⌝ₚ(i, x, ⌜h⌝ₛ) ↔
-    (∃ j ∈ ⌜m⌝ₛ, ⌜rd_entry0_m⌝ₚ(i, j, ⌜π⌝ₛ) ∧ ⌜Formula.orderedPairMem FlatPairing.convention⌝ₚ(j, x, ⌜g⌝ₛ))⟫
-derive_free_closed tp_perm_raw_m
+set_predicate Tp_perm_raw_formula_d / tp_perm_raw_m (m A π g h) in M using K, hZF.1 satisfies tp_perm_raw_formula_l :=
+  ⟪∀ i ∈ m, ∀ x ∈ A, Formula.satisfies_orderedPairMem_iff(i, x, h) ↔ (∃ j ∈ m, rd_entry0_sat_l(i, j, π) ∧
+    Formula.satisfies_orderedPairMem_iff(j, x, g))⟫
 
 theorem tp_perm_raw_sat_l {d} (ρ : Env M d) (m A π g h : Term d) :
     Formula.satisfies ρ (tp_perm_raw_m m A π g h) ↔ Tp_perm_d K
@@ -193,19 +193,20 @@ theorem tp_perm_raw_sat_l {d} (ρ : Env M d) (m A π g h : Term d) :
     rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]
   rfl
 
-def ts_at0_m : Formula 1 9 :=
-  let p : Fin 9 → Term 9 := Term.bound
-  set[9] ⟪∃ A c R r g h π,
-    ⌜v_m kpair_convention_l⌝ₚ(⌜p 8⌝ₛ, A) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, A, R) ∧
-    ⌜tt_realized_m⌝ₚ(⌜p 0⌝ₛ, c, A, R, ⌜p 4⌝ₛ, r, ⌜p 1⌝ₛ, ⌜p 5⌝ₛ, ⌜p 6⌝ₛ, ⌜p 7⌝ₛ) ∧
-    ⌜Formula.isFunctionFromTo FlatPairing.convention⌝ₚ(g, ⌜p 0⌝ₛ, A) ∧
-    ⌜Formula.isFunctionFromTo FlatPairing.convention⌝ₚ(h, ⌜p 4⌝ₛ, A) ∧
-    ⌜sx_graph_m (𝒞 := kpair_convention_l) (𝒟 := FlatPairing.convention)⌝ₚ(r, h) ∧
-    (∀ i x, i ∈ ⌜p 2⌝ₛ → (⌜rd_entry0_m⌝ₚ(i, x, ⌜p 3⌝ₛ) ↔ ⌜Formula.orderedPairMem FlatPairing.convention⌝ₚ(i, x, g))) ∧
-    ⌜Formula.isBijectionFromTo kpair_convention_l⌝ₚ(π, ⌜p 4⌝ₛ, ⌜p 4⌝ₛ) ∧ ⌜tp_perm_raw_m⌝ₚ(⌜p 4⌝ₛ, A, π, g, h)⟫
+set_predicate Ts_at0_formula_d / ts_at0_m (ω δ n s m U D w ν) bound in M
+    using hZF, hZF.1, (ZF.modelsKP hZF) :=
+  ⟪∃ A c R r g h π,
+    v_sat_l[kpair_convention_l, I] (ν, A) ∧ smem_sat_l[kpair_convention_l, I] (c, A, R) ∧
+    tt_realized_sat_l[I] (ω, c, A, R, m, r, δ, U, D, w) ∧
+    Formula.satisfies_isFunctionFromTo_iff[FlatPairing.convention, K] (g, ω, A) ∧
+    Formula.satisfies_isFunctionFromTo_iff[FlatPairing.convention, K] (h, m, A) ∧
+    sx_graph_sat_l[kpair_convention_l, FlatPairing.convention, I, K] (r, h) ∧
+    (∀ i x, i ∈ n → (rd_entry0_sat_l(i, x, s) ↔
+      Formula.satisfies_orderedPairMem_iff[FlatPairing.convention, K] (i, x, g))) ∧
+    Formula.satisfies_isBijectionFromTo_iff[kpair_convention_l, I] (π, m, m) ∧
+    tp_perm_raw_sat_l(m, A, π, g, h)⟫
 
-theorem ts_at0_closed_l : ts_at0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ts_at0_m, Definitional.Formula.FreeClosed]
+theorem ts_at0_closed_l : ts_at0_m.FreeClosed := ts_at0_m_freeClosed
 
 def ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
   ts_at0_m.bind (fun i => [ω, δ, n, s, m, U, D, w, ν].get i)
@@ -229,16 +230,11 @@ theorem ts_at_sat_l {d} (ρ : Env M d) (ω δ n s m U D w ν : Term d) :
     Formula.satisfies_isBijectionFromTo_iff I hZF.1, tp_perm_raw_sat_l hZF, Definitional.Term.eval_weaken]
   rfl
 
-def tx_exceeds0_m : Formula 1 12 :=
-  let ω := Term.bound 0; let δ := Term.bound 1; let κ := Term.bound 2; let n := Term.bound 3
-  let U := Term.bound 4; let D := Term.bound 5; let u := Term.bound 6; let τ := Term.bound 7
-  let m := Term.bound 8; let V := Term.bound 9; let W := Term.bound 10; let w := Term.bound 11
-  set[12] ⟪
-  ⌜κ⌝ₛ ∈ ⌜τ⌝ₛ ∧ ⌜n⌝ₛ ⊆ ⌜m⌝ₛ ∧ (∃ η Y c R s,
-    ⌜v_m kpair_convention_l⌝ₚ(η, Y) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) ∧
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, Y, R, ⌜n⌝ₛ, s, ⌜δ⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜u⌝ₛ) ∧
-    (∃ ν μ, ⌜Formula.isSuccessor⌝ₚ(μ, ν) ∧ μ ∈ η ∧
-      ⌜ts_at_m⌝ₚ(⌜ω⌝ₛ, ⌜δ⌝ₛ, ⌜n⌝ₛ, s, ⌜m⌝ₛ, ⌜V⌝ₛ, ⌜W⌝ₛ, ⌜w⌝ₛ, ν)))⟫
+set_predicate Tx_exceeds0_formula_d / tx_exceeds0_m (ω δ κ n U D u τ m V W w) bound in M using I, hZF, hZF.1, (ZF.modelsKP hZF) satisfies tx_exceeds0_formula_l :=
+  ⟪κ ∈ τ ∧ n ⊆ m ∧ (∃ η Y c R s, v_sat_l(η, Y) ∧ smem_sat_l(c, Y, R) ∧
+    tt_realized_sat_l(ω, c, Y, R, n, s, δ, U, D, u) ∧ (∃ ν μ, Formula.satisfies_isSuccessor_iff(μ, ν) ∧
+    μ ∈ η ∧ ts_at_sat_l(ω, δ, n, s, m, V, W, w, ν)))⟫
+
 theorem tx_exceeds0_closed_l : tx_exceeds0_m.FreeClosed := by
   simp -implicitDefEqProofs [tx_exceeds0_m, Definitional.Formula.FreeClosed]
 
@@ -258,9 +254,8 @@ theorem tx_exceeds_sat_l {d} (ρ : Env M d) (ω δ κ n U D u τ m V W w : Term 
     Formula.satisfies ρ (tx_exceeds_m ω δ κ n U D u τ m V W w) ↔ Tx_exceeds_d hZF
       (ω.eval ρ) (δ.eval ρ) (κ.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (u.eval ρ)
       (τ.eval ρ) (m.eval ρ) (V.eval ρ) (W.eval ρ) (w.eval ρ) := by
-  simp only [tx_exceeds_m, Formula.satisfies_bind, tx_exceeds0_m, Tx_exceeds_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_exists_iff, v_sat_l I hZF.1, smem_sat_l I,
-    tt_realized_sat_l I (ZF.modelsKP hZF), Formula.satisfies_isSuccessor_iff, ts_at_sat_l hZF, Definitional.Term.eval_weaken]
-  rfl
+  rw [tx_exceeds_m, Formula.satisfies_bind]
+  exact tx_exceeds0_formula_l hZF _
+
 
 end YesMetaZFC.SetTheory.Internal

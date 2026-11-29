@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Boolean.RegularGeneric
 import YesMetaZFC.Model.Forcing.Boolean.DenseExtension
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 主正则开集的实际函数图
 
@@ -12,21 +13,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
 
-def Rpr_d (B R z p A : M.Domain) : Prop := Ropen_d B R z A ∧ M.mem p A ∧
-  ∀ U, Ropen_d B R z U → M.mem p U → M.MemberSubset A U
+set_predicate Rpr_d / rpr_m (B R z p A) in M using hZF :=
+  ⟪ropen_sat_l(B, R, z, A) ∧ p ∈ A ∧ (∀ U, ropen_sat_l(B, R, z, U) → p ∈ U → A ⊆ U)⟫
 
-def rpr_m {n} (B R z p A : Term n) : Formula 1 n := set[n] ⟪
-  ⌜ropen_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜A⌝ₛ) ∧ ⌜p⌝ₛ ∈ ⌜A⌝ₛ ∧
-  (∀ U, ⌜ropen_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,U) → ⌜p⌝ₛ ∈ U → ⌜A⌝ₛ ⊆ U)⟫
-derive_free_closed rpr_m
 
 include hZF
-
-theorem rpr_sat_l {n} (ρ : Env M n) (B R z p A : Term n) :
-    Formula.satisfies ρ (rpr_m B R z p A) ↔ Rpr_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (A.eval ρ) := by
-  simp only [rpr_m,Rpr_d,Formula.satisfies_conj_iff,ropen_sat_l hZF,Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
-  rfl
 
 theorem Rpr_d.unique_l {B R z p A D : M.Domain} (h : Rpr_d B R z p A) (k : Rpr_d B R z p D) : A = D :=
   hZF.1.eq_of_same_members A D (fun q => ⟨h.2.2 D k.1 k.2.1 q,k.2.2 A h.1 h.2.1 q⟩)

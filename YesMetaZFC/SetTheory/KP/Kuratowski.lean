@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.KP.Sigma1
 import YesMetaZFC.SetTheory.Kuratowski
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # KP 中的有界配对图与笛卡尔积
 
@@ -12,12 +13,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def pair0_m {n} (p x y : Term n) : Formula 1 n :=
-  .conj (.mem x p) (.conj (.mem y p) (Formula.forallMem p
-    (.disj (Formula.extensionalEq .newest x.weaken) (Formula.extensionalEq .newest y.weaken))))
-derive_free_closed pair0_m
+set_predicate pair0_native_d / pair0_m (p x y) in M satisfies pair0_native_sat_l :=
+  ⟪x ∈ p ∧ y ∈ p ∧
+    ∀ x3 ∈ p, Formula.satisfies_extensionalEq_iff_eq(x3, x) ∨ Formula.satisfies_extensionalEq_iff_eq(x3, y)⟫
 
-theorem pair0_delta_l {n} (p x y : Term n) : (pair0_m p x y).IsDelta0 :=
+theorem pair0_delta_l {n} (p x y : Term n) : Formula.IsDelta0 (pair0_m p x y) :=
   .conj (.mem _ _) (.conj (.mem _ _) (.forallMem _ (.disj (.atom _ _ _) (.atom _ _ _))))
 
 theorem pair0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y : Term n) :
@@ -28,13 +28,10 @@ theorem pair0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y : Term n) :
   exact ⟨fun ⟨hx, hy, h⟩ t => ⟨h t, fun he => he.elim (fun he => he.symm ▸ hx) (fun he => he.symm ▸ hy)⟩,
     fun h => ⟨(h _).mpr (Or.inl rfl), (h _).mpr (Or.inr rfl), fun t => (h t).mp⟩⟩
 
-def kpair0_m {n} (p x y : Term n) : Formula 1 n :=
-  Formula.existsMem p (Formula.existsMem p.weaken
-    (.conj (pair0_m (.bound 1) x.weaken.weaken x.weaken.weaken)
-      (.conj (pair0_m .newest x.weaken.weaken y.weaken.weaken) (pair0_m p.weaken.weaken (.bound 1) .newest))))
-derive_free_closed kpair0_m
+set_predicate kpair0_native_d / kpair0_m (p x y) in M satisfies kpair0_native_sat_l :=
+  ⟪∃ x3 ∈ p,  ∃ x4 ∈ p, pair0_sat_l(x3, x, x) ∧ pair0_sat_l(x4, x, y) ∧ pair0_sat_l(p, x3, x4)⟫
 
-theorem kpair0_delta_l {n} (p x y : Term n) : (kpair0_m p x y).IsDelta0 :=
+theorem kpair0_delta_l {n} (p x y : Term n) : Formula.IsDelta0 (kpair0_m p x y) :=
   .existsMem _ (.existsMem _ (.conj (pair0_delta_l ..) (.conj (pair0_delta_l ..) (pair0_delta_l ..))))
 
 theorem kpair0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (p x y : Term n) :
@@ -62,10 +59,13 @@ theorem krow_exists_l (hKP : M.Models KP) (x Y : M.Domain) :
     (fun y _ => (I.total x y).imp (fun p hp => (hφ y p).mpr hp))
     (fun y _ p q hp hq => kpair_unique_l M hKP.1 ((hφ y p).mp hp) ((hφ y q).mp hq))
 
-private def krow_m {n} (D x Y : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem D (Formula.existsMem Y.weaken (kpair0_m (.bound 1) x.weaken.weaken .newest)))
-    (Formula.forallMem Y (Formula.existsMem D.weaken (kpair0_m .newest x.weaken.weaken (.bound 1))))
-derive_free_closed krow_m
+section
+variable (hKP : M.Models KP)
+
+private set_predicate krow_native_d / krow_m (D x Y) in M using hKP, hKP.1 satisfies krow_native_sat_l :=
+  ⟪(∀ x3 ∈ D,  ∃ x4 ∈ Y, kpair0_sat_l(x3, x, x4)) ∧ ∀ x5 ∈ Y,  ∃ x6 ∈ D, kpair0_sat_l(x6, x, x5)⟫
+
+end
 
 private theorem krow_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (D x Y : Term n) :
     Formula.satisfies ρ (krow_m D x Y) ↔

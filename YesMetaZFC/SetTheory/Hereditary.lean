@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.TransitiveClosure
 import YesMetaZFC.SetTheory.RankImage
 import YesMetaZFC.SetTheory.Card.Finite
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部遗传大小与 H(κ)
 
@@ -13,31 +14,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Hmem_d (κ x : M.Domain) : Prop := ∃ T μ,
-  Tc_d (M := M) x T ∧ M.mem μ κ ∧ M.CardinalLessOrEqual I T μ
+set_predicate Hmem_d / hmem_m (κ x) in M using I :=
+  ⟪∃ T μ, Tc_d(x, T) ∧ μ ∈ κ ∧ Formula.satisfies_cardinalLessOrEqual_iff(T, μ)⟫
 
-def hmem_m {n} (κ x : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (tc_m x.weaken.weaken (.bound 1))
-    (.conj (.mem .newest κ.weaken.weaken) (Formula.cardinalLessOrEqual 𝒞 (.bound 1) .newest))))
-derive_free_closed hmem_m
-
-theorem hmem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (κ x : Term n) :
-    Formula.satisfies ρ (hmem_m (𝒞 := 𝒞) κ x) ↔ Hmem_d I (κ.eval ρ) (x.eval ρ) := by
-  simp only [hmem_m, Hmem_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    tc_sat_l, Formula.satisfies_mem_iff, Formula.satisfies_cardinalLessOrEqual_iff I hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-def H_d (κ H : M.Domain) : Prop := ∀ x, M.mem x H ↔ Hmem_d I κ x
-
-def h_m {n} (κ H : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest H.weaken) (hmem_m (𝒞 := 𝒞) κ.weaken .newest))
-derive_free_closed h_m
-
-theorem h_sat_l (hE : Extensional M) {n} (ρ : Env M n) (κ H : Term n) :
-    Formula.satisfies ρ (h_m (𝒞 := 𝒞) κ H) ↔ H_d I (κ.eval ρ) (H.eval ρ) := by
-  simp only [h_m, H_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, hmem_sat_l I hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate H_d / h_m (κ H) in M using I :=
+  ⟪∀ x, x ∈ H ↔ Hmem_d(κ, x)⟫
 
 theorem h_unique_l (hE : Extensional M) {κ H K} (h : H_d I κ H) (k : H_d I κ K) : H = K :=
   hE.eq_of_same_members H K (fun x => (h x).trans (k x).symm)

@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.InnerModel.OD.Code
 import YesMetaZFC.SetTheory.Kuratowski
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 无参数内部 OD 类及公开接口
 
@@ -15,16 +16,11 @@ variable {M : Structure.{u}}
 
 def od_s : UnarySchema 0 := { body := od_in_m (𝒞 := kpair_convention_l) .newest }
 
-def Od_d (x : M.Domain) : Prop := od_s.denote (⟨Fin.elim0, fun _ => x⟩ : Env M 0) x
-
-def od_m {d} (x : Term d) : Formula 1 d := pred_m od_s Fin.elim0 x
-derive_free_closed od_m
+set_predicate Od_d / od_m (x) in M :=
+  ⟪pred_anchor_l[od_s] (rowₛ[], x, x)⟫
 
 theorem od_denote_l (ρ : Env M 0) (x : M.Domain) : od_s.denote ρ x ↔ Od_d x :=
   Formula.closed_env_l _ od_s.freeClosed (funext (Fin.cases rfl (fun i => Fin.elim0 i)))
-
-theorem od_sat_l {d} (ρ : Env M d) (x : Term d) : Formula.satisfies ρ (od_m x) ↔ Od_d (x.eval ρ) :=
-  (pred_sat_l M od_s ρ Fin.elim0 x).trans (od_denote_l _ _)
 
 theorem od_internal_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {x} :
     Od_d x ↔ Od_in_d I x := od_in_sat_l I hE _ _

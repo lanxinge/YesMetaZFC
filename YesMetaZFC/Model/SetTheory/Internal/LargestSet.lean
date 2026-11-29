@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 最大集合的实际内部指令
 
@@ -19,23 +20,12 @@ theorem Sr_top_d.unique_l (hE : Extensional M) {Y X Z : M.Domain} (h : Sr_top_d 
 theorem sr_top_power_l {X Y : M.Domain} (h : M.IsPowerSetOf Y X) : Sr_top_d Y X :=
   ⟨(h X).mpr (fun _ h => h), fun a ha => (h a).mp ha⟩
 
-def Sr_top_code_d (b G w : M.Domain) : Prop := ∃ i j a d e t u v,
-  M.SuccessorOf i b ∧ M.SuccessorOf j i ∧ Sr_at_d I 0 G a j i ∧ Sr_at_d I 0 G d j b ∧
-    Sr_at_d I 2 G e a a ∧ Sr_at_d I 2 G t e d ∧ Sr_at_d I 3 G u j t ∧
-      Sr_at_d I 3 G v i u ∧ Sr_at_d I 2 G w v v
+set_predicate Sr_top_code_d / sr_top_code_m (b G w) in M using I :=
+  ⟪∃ i j a d e t u v, Formula.satisfies_isSuccessor_iff(i, b) ∧ Formula.satisfies_isSuccessor_iff(j, i) ∧
+    sr_at_sat_l[0] (G, a, j, i) ∧ sr_at_sat_l[0] (G, d, j, b) ∧ sr_at_sat_l[2] (G, e, a, a) ∧
+    sr_at_sat_l[2] (G, t, e, d) ∧ sr_at_sat_l[3] (G, u, j, t) ∧ sr_at_sat_l[3] (G, v, i, u) ∧
+    sr_at_sat_l[2] (G, w, v, v)⟫
 
-def sr_top_code_m {d} (b G w : Term d) : Formula 1 d := set[d] ⟪
-  ∃ i j a d e t u v, ⌜Formula.isSuccessor⌝ₚ(i, ⌜b⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(j, i) ∧
-    ⌜sr_at_m (𝒞 := 𝒞) 0⌝ₚ(⌜G⌝ₛ, a, j, i) ∧ ⌜sr_at_m (𝒞 := 𝒞) 0⌝ₚ(⌜G⌝ₛ, d, j, ⌜b⌝ₛ) ∧
-    ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, e, a, a) ∧ ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, t, e, d) ∧
-    ⌜sr_at_m (𝒞 := 𝒞) 3⌝ₚ(⌜G⌝ₛ, u, j, t) ∧ ⌜sr_at_m (𝒞 := 𝒞) 3⌝ₚ(⌜G⌝ₛ, v, i, u) ∧
-    ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, ⌜w⌝ₛ, v, v)⟫
-derive_free_closed sr_top_code_m
-
-theorem sr_top_code_sat_l {d} (ρ : Env M d) (b G w : Term d) :
-    Formula.satisfies ρ (sr_top_code_m (𝒞 := 𝒞) b G w) ↔ Sr_top_code_d I (b.eval ρ) (G.eval ρ) (w.eval ρ) := by
-  simp only [sr_top_code_m, Sr_top_code_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isSuccessor_iff, sr_at_sat_l I, Definitional.Term.eval_weaken]; rfl
 
 theorem Sr_top_code_d.extend_l {ω m G l H z b w : M.Domain}
     (h : Sr_top_code_d I b G w) (e : Sbuild_d I ω m G l H z) : Sr_top_code_d I b H w := by

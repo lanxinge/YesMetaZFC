@@ -30,8 +30,7 @@ theorem tg_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.Tr
   let N := rt_model_l X nx
   let ε := Definitional.Env.substitute ρ (fun i => [o, l, n, κ, τ, U, D, W, u, w, b, z, r, q, h,
     σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)
-  let s : Fin 7 → Term 22 := Fin.cases (.bound 15) (Fin.cases (.bound 16) (Fin.cases (.bound 17)
-    (Fin.cases (.bound 18) (Fin.cases (.bound 19) (Fin.cases (.bound 20) (fun _ => .bound 21))))))
+  let s (i : Fin 7) : Term 22 := .bound (Fin.natAdd 15 i)
   obtain ⟨subset, v, drop, subtype, root, bound, height⟩ := valid
   obtain ⟨v', hv, project⟩ := td_project_source_exists_l hX hZF hω model theory
     (l.eval ρ).property (n.eval ρ).property (D.eval ρ).property (u.eval ρ).property
@@ -43,9 +42,7 @@ theorem tg_reply_reflect_l {ω c X R : M.Domain} (hω : M.IsOmega ω) (hX : M.Tr
     apply (rt_model_delta_l hX nx (.atom ..) ε).mpr
     apply (Formula.satisfies_subset_iff ..).mpr
     exact subset
-  simp only [tg_reply_m, Formula.satisfies_bind, tg_reply0_m,
-    Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
+  simp only [tg_reply_m, Formula.satisfies_bind, tg_reply0_m]
   refine ⟨sub, v₀, ?_, ?_, root, bound, height⟩
   · apply (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hX nx (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair ..).mpr
     simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest]

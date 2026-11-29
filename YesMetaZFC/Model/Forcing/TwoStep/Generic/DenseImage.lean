@@ -77,7 +77,7 @@ theorem two_step_image_dense_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
     {x p s a} (hx : M.mem x C) (hxp : KPair_d M x p s) (hp : U p) (hs : Qval_d M B R z U s a)
     (hd : Dense_d M C S C (fun y => M.mem y D) x) : Stage_dense_d E Q J F a := by
   have hb := hU.upward p b hp h.base ((two_step_mem_l h hxp).mp hx).2.1.2.2
-  intro v hv hva
+  rintro v ⟨hv, hva⟩
   obtain ⟨y, q, t, hy, hq, hyq, ht⟩ := (two_step_fiber_l O hZF hU h hb hA v).mp hv
   obtain ⟨r, hr, hrq, hrp⟩ := hU.directed q p hq hp
   have hr' := hU.proper r hr

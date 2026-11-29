@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Access
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Hierarchy
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原 J 层与有序微层的识别
 
@@ -87,14 +88,9 @@ theorem js_hull_access_l (hM : M.Models KPi) {U C : M.Domain} (hu : Js_rep_d U) 
     exact (dm x).mpr ⟨hc V hVC x hxV, b, V, S, hb, hv, hVC, hxV⟩
   exact fun x hx => ((dm x).mp ((rd_closure_spec_l hM h).2.2 D dc seed x hx)).2
 
-def js_rep_m {n} (C : Term n) : Formula 1 n := .existsE (.existsE
-  (.conj (KP.ord0_m (.bound 1)) (js_value_m (.bound 1) C.weaken.weaken .newest)))
-derive_free_closed js_rep_m
-theorem js_rep_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (C : Term n) :
-    Formula.satisfies ρ (js_rep_m C) ↔ Js_rep_d (C.eval ρ) := by
-  simp only [js_rep_m, Js_rep_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    KP.ord0_sat_l hKP, js_value_sat_l hKP.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+variable (hKP : M.Models KP) in
+set_predicate existing Js_rep_d / js_rep_m (C) in M using hKP, hKP.1 :=
+  ⟪∃ a R, KP.ord0_sat_l(a) ∧ js_value_sat_l(a, C, R)⟫
 
 /-- 每个原 J 层都是上述同一有序微层级的实际一层。 -/
 theorem jh_order_rep_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a)

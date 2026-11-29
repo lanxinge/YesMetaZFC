@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.Notation.Predicate
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Model.SetTheory.LevyReflection.Decode
 import YesMetaZFC.Model.Forcing.Embedding.Rank
@@ -13,28 +14,43 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 
-def fn_check0_m : Formula 1 10 := .conj (check_m (.bound 3) (.bound 4) (.bound 7))
-  (.conj (check_m (.bound 3) (.bound 5) (.bound 8))
-    (fn_name_m (.bound 0) (.bound 1) (.bound 2) (.bound 6) (.bound 7) (.bound 8) (.bound 9)))
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+set_predicate fn_check0_native_d / fn_check0_m (B R z b T w c t u f) bound in M satisfies fn_check0_shape_l :=
+  ⟪check_sat_l(b, T, t) ∧ check_sat_l(b, w, u) ∧ fn_name_sat_l(B, R, z, c, t, u, f)⟫
+
+end
 @[simp] theorem fn_check0_closed_l : fn_check0_m.FreeClosed := by
   simp -implicitDefEqProofs [fn_check0_m,Definitional.Formula.FreeClosed]
 
 def nentry0_m : Formula 1 8 := nentry_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 @[simp] theorem nentry0_closed_l : nentry0_m.FreeClosed := by simp -implicitDefEqProofs [nentry0_m]
 
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+/-- 相对化函数名矩阵的十个绑定坐标。 -/
+private abbrev fn_check_cols : Fin 10 → Term 13 :=
+  Surface.sp_cons (.bound 6) <| Surface.sp_cons (.bound 7) <| Surface.sp_cons (.bound 8) <|
+  Surface.sp_cons (.bound 4) <| Surface.sp_cons (.bound 9) <| Surface.sp_cons (.bound 10) <|
+  Surface.sp_cons (.bound 3) <| Surface.sp_cons (.bound 2) <| Surface.sp_cons (.bound 1) <|
+  Surface.sp_cons (.bound 0) <| Surface.sp_nil_m 13
+
+/-- 相对化图边矩阵的八个绑定坐标。 -/
+private abbrev fn_edge_cols : Fin 8 → Term 16 :=
+  Surface.sp_cons (.bound 9) <| Surface.sp_cons (.bound 10) <| Surface.sp_cons (.bound 11) <|
+  Surface.sp_cons (.bound 7) <| Surface.sp_cons (.bound 3) <| Surface.sp_cons (.bound 2) <|
+  Surface.sp_cons (.bound 1) <| Surface.sp_cons (.bound 0) <| Surface.sp_nil_m 16
+
 /-- 八个参数依次为原载体、条件域、顺序、排除值、函数源、目标、滤子与背景图。 -/
-def fn_code0_m : Formula 1 8 :=
-  let typed : Formula 1 13 := lr_rel_m fn_check0_m (.bound 5)
-    (fun i => .bound (([6,7,8,4,9,10,3,2,1,0] : List (Fin 13)).get i))
-  let edge : Formula 1 16 := lr_rel_m nentry0_m (.bound 8)
-    (fun i => .bound (([9,10,11,7,3,2,1,0] : List (Fin 16)).get i))
-  let rows : Formula 1 13 := .forallE (.forallE (.iff (entry_m (.bound 1) .newest (.bound 14))
-    (.conj (.mem (.bound 1) (.bound 7)) (.conj (.mem .newest (.bound 7))
-      (Formula.existsMem (.bound 7) (.conj (.mem .newest (.bound 14)) edge))))))
-  Formula.existsMem (.bound 0) (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-    (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
-      (.conj (.mem (.bound 4) (.bound 11)) (.conj (.mem (.bound 3) (.bound 11))
-        (.conj typed rows)))))))
+set_predicate fn_code0_native_d / fn_code0_m (W B R z f A D T) bound in M satisfies fn_code0_shape_l :=
+  ⟪∃ a ∈ W, ∃ b ∈ W, ∃ c ∈ W, ∃ t ∈ W, ∃ u ∈ W, a ∈ D ∧ b ∈ D ∧
+    lr_rel_anchor_sat_l[⟨fn_check0_m, fn_check0_closed_l⟩] (W, rowₛ[B, R, z, a, f, A, b, c, t, u]) ∧
+    (∀ i y, entry_sat_l(i, y, T) ↔ i ∈ W ∧ y ∈ W ∧ ∃ s ∈ W, s ∈ D ∧
+      lr_rel_anchor_sat_l[⟨nentry0_m, nentry0_closed_l⟩] (W, rowₛ[B, R, z, a, u, i, y, s]))⟫
+
+end
 
 @[simp] theorem fn_code0_closed_l : fn_code0_m.FreeClosed := by
   simp -implicitDefEqProofs [fn_code0_m,Definitional.Formula.FreeClosed]
@@ -76,7 +92,7 @@ theorem fn_bg_read_l (hN : Extensional N) (B T z D A : (N).Domain) (H x : M.Doma
     (lr_rel_decode_l I source.1 source.2 trans fn_check0_m fn_check0_closed_l
       (⟨fun i => [B,T,z,b,D,A,p,t,w,τ].get i,fun _ => τ⟩ : Env N 10)
       (((((ρ.push b.val).push p.val).push t.val).push w.val).push τ.val) (.bound 5)
-      (fun i => .bound (([6,7,8,4,9,10,3,2,1,0] : List (Fin 13)).get i)) rfl
+      fn_check_cols rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
         (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))))).trans
       (show Formula.satisfies (⟨fun i => [B,T,z,b,D,A,p,t,w,τ].get i,fun _ => τ⟩ : Env N 10) fn_check0_m ↔
@@ -86,7 +102,7 @@ theorem fn_bg_read_l (hN : Extensional N) (B T z D A : (N).Domain) (H x : M.Doma
     (lr_rel_decode_l I source.1 source.2 trans nentry0_m nentry0_closed_l
       (⟨fun i => [B,T,z,b,τ,a,d,q].get i,fun _ => τ⟩ : Env N 8)
       ((((((((ρ.push b.val).push p.val).push t.val).push w.val).push τ.val).push a.val).push d.val).push q.val)
-      (.bound 8) (fun i => .bound (([9,10,11,7,3,2,1,0] : List (Fin 16)).get i)) rfl
+      (.bound 8) fn_edge_cols rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
         (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))).trans
       (show Formula.satisfies (⟨fun i => [B,T,z,b,τ,a,d,q].get i,fun _ => τ⟩ : Env N 8) nentry0_m ↔
@@ -337,11 +353,11 @@ theorem fn_bg_image_l {X B R z D A H x : M.Domain}
   obtain ⟨b,hb,p,hp,t,ht,w,hw,τ,hτ,hbH,hpH,typed,rows⟩ := code
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
   have typed' := (delta0_image_l e inj full
-    (lr_rel_delta_l fn_check0_m (.bound 5) (fun i => .bound (([6,7,8,4,9,10,3,2,1,0] : List (Fin 13)).get i)))
+    (lr_rel_delta_l fn_check0_m (.bound 5) fn_check_cols)
       (((((ρ.push b).push p).push t).push w).push τ)).mp typed
   simp only [image_env_push_l,envEq] at typed'
   have edge a c q := delta0_image_l e inj full
-    (lr_rel_delta_l nentry0_m (.bound 8) (fun i => .bound (([9,10,11,7,3,2,1,0] : List (Fin 16)).get i)))
+    (lr_rel_delta_l nentry0_m (.bound 8) fn_edge_cols)
       ((((((((ρ.push b).push p).push t).push w).push τ).push a).push c).push q)
   simp only [image_env_push_l,envEq] at edge
   simp only [fn_code0_m,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,

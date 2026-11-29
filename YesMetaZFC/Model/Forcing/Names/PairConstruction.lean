@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Truth.Truth
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部可定义加权名称构造
 
@@ -36,15 +37,19 @@ theorem force_at_sat_l {M : SetTheory.Structure.{u}} {n m} (φ : Formula 1 n) (�
   rw [he]
   rfl
 
+section
+variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : Formula 1 n)
+
 /-- 对全部正条件的力迫规格仍是一条带有限参数的原公式。 -/
-def force_all_m {n m} (φ : Formula 1 n) (e : Fin n → Term m) (B R z : Term m) : Formula 1 m :=
-  .forallE (.imp (.mem .newest B.weaken) (.imp (.neg (Formula.extensionalEq .newest z.weaken))
-    (force_at_m φ (fun i => (e i).weaken) B.weaken R.weaken z.weaken .newest)))
+set_predicate force_all_native_d / force_all_m (e:assign[n] B R z) in M satisfies force_all_shape_l :=
+  ⟪∀ p ∈ B, ¬ Formula.satisfies_extensionalEq_iff_eq(p, z) → force_at_sat_l[φ] (e, B, R, z, p)⟫
+
+end
 
 @[simp] theorem force_all_closed_l {n m} (φ : Formula 1 n) (e : Fin n → Term m) (B R z : Term m)
     (hφ : φ.FreeClosed) (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = [])
     (hR : R.freeSupport = []) (hz : z.freeSupport = []) : (force_all_m φ e B R z).FreeClosed := by
-  simp only [force_all_m, Definitional.Formula.FreeClosed]
+  simp only [force_all_m]
   exact ⟨⟨rfl, by simpa using hB⟩,
     (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, by simpa using hz⟩,
     force_at_closed_l _ _ _ _ _ _ hφ (fun i => by simpa using he i)
@@ -54,8 +59,8 @@ theorem force_all_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n m}
     (φ : Formula 1 n) (ρ : Env M m) (e : Fin n → Term m) (B R z : Term m) :
     Formula.satisfies ρ (force_all_m φ e B R z) ↔ ∀ p, M.mem p (B.eval ρ) → p ≠ z.eval ρ →
       Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ ⟨fun i => (e i).eval ρ, ρ.free⟩ p := by
-  simp only [force_all_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
+  simp only [force_all_m, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
     force_at_sat_l, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   rfl
 
@@ -65,12 +70,15 @@ theorem args_cons_l {M : SetTheory.Structure.{u}} {n m} (ρ : Env M m) (t : Term
   rw [Env.mk.injEq]
   exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
 
+section
+variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : UnarySchema n)
+
 /-- 在同一条件上，若某个名称满足正文，则候选名称也满足正文。 -/
-def witness_m {n m} (φ : UnarySchema n) (e : Fin n → Term m) (B R z p t : Term m) : Formula 1 m :=
-  .conj (name_m B t) (.forallE (.imp
-    (.conj (name_m B.weaken .newest)
-      (force_at_m φ.body (Fin.cases .newest (fun i => (e i).weaken)) B.weaken R.weaken z.weaken p.weaken))
-    (force_at_m φ.body (Fin.cases t.weaken (fun i => (e i).weaken)) B.weaken R.weaken z.weaken p.weaken)))
+set_predicate witness_native_d / witness_m (e:assign[n] B R z p t) in M satisfies witness_shape_l :=
+  ⟪name_sat_l(B, t) ∧ (∀ x, (name_sat_l(B, x) ∧ force_at_sat_l[φ.body] (consₛ(x, e), B, R, z, p)) →
+    force_at_sat_l[φ.body] (consₛ(t, e), B, R, z, p))⟫
+
+end
 
 @[simp] theorem witness_closed_l {n m} (φ : UnarySchema n) (e : Fin n → Term m) (B R z p t : Term m)
     (he : ∀ i, (e i).freeSupport = []) (hB : B.freeSupport = []) (hR : R.freeSupport = [])
@@ -97,23 +105,16 @@ theorem witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n m}
         Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ.body
           ((⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M n).push (t.eval ρ)) (p.eval ρ) := by
   simp only [witness_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, name_sat_l M hE, force_at_sat_l, args_cons_l,
+    Formula.satisfies_imp_iff, name_sat_l M hE, force_at_sat_l, Surface.sp_cons, args_cons_l,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   exact and_congr_right fun _ => forall_congr' fun _ =>
     ⟨fun h hn hv => h ⟨hn, hv⟩, fun h ⟨hn, hv⟩ => h hn hv⟩
 
 variable (M : SetTheory.Structure.{u})
 
-def Source_d (R t s p : M.Domain) : Prop := ∃ b, Entry_d M s b t ∧ Entry_d M p b R
+set_predicate Source_d / source_m (R t s p) in M :=
+  ⟪∃ b, entry_sat_l(s, b, t) ∧ entry_sat_l(p, b, R)⟫
 
-def source_m {n} (R t s p : Term n) : Formula 1 n :=
-  .existsE (.conj (entry_m s.weaken .newest t.weaken) (entry_m p.weaken .newest R.weaken))
-derive_free_closed source_m
-
-theorem source_sat_l (hE : Extensional M) {n} (ρ : Env M n) (R t s p : Term n) :
-    Formula.satisfies ρ (source_m R t s p) ↔ Source_d M (R.eval ρ) (t.eval ρ) (s.eval ρ) (p.eval ρ) := by
-  simp only [source_m, Source_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    entry_sat_l M hE, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 
 theorem source_val_l {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Domain → Prop}
     (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)
@@ -123,15 +124,14 @@ theorem source_val_l {M : SetTheory.Structure.{u}} {B R z : M.Domain} {U : M.Dom
   have hn : Name_d M B t := qval_name_l ht
   exact (qval_mem_l O hZF hU ht).mpr ⟨s, b, hb, hU.upward p b hp (name_entry_l M hn hb).2 hpb, hs⟩
 
-/-- 精确加权分离；源集只须逐个包含内部名称，不要求它本身是闭支撑。 -/
-theorem name_comp_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
-    (B S : M.Domain) (hS : ∀ s, M.mem s S → Name_d M B s) :
-    ∃ t, Name_d M B t ∧
-      (∀ q, M.mem q t ↔ ∃ s b, M.mem s S ∧ M.mem b B ∧ KPair_d M q s b ∧ φ.denote ρ s b) ∧
+/-- 给定候选子名的集合，在其与条件集的乘积中分离实际权表。 -/
+theorem name_rows_l (kp : M.Models KP) (sep : Sep_schema_d M) {n} (φ : BinarySchema n)
+    (ρ : Env M n) (B S : M.Domain) :
+    ∃ t, (∀ q, M.mem q t ↔ ∃ s b, M.mem s S ∧ M.mem b B ∧ KPair_d M q s b ∧ φ.denote ρ s b) ∧
       ∀ s b, Entry_d M s b t ↔ M.mem s S ∧ M.mem b B ∧ φ.denote ρ s b := by
-  let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I S B
-  obtain ⟨t, ht⟩ := ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l φ) ρ P
+  let I := kpair_interpretation_l M kp.1 (KP.exists_pair kp)
+  obtain ⟨P, hP⟩ := KP.kprod_exists_l kp S B
+  obtain ⟨t, ht⟩ := sep (UnarySchema.relationMember kpair_convention_l φ) ρ P
   have hm q : M.mem q t ↔ ∃ s b, M.mem s S ∧ M.mem b B ∧ KPair_d M q s b ∧ φ.denote ρ s b := by
     rw [ht q, hP q, Formula.satisfies_relationMember_iff I φ ρ q]
     constructor
@@ -140,20 +140,26 @@ theorem name_comp_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
       exact ⟨s, b, hs, hb, hq, hφ⟩
     · rintro ⟨s, b, hs, hb, hq, hφ⟩
       exact ⟨⟨s, hs, b, hb, hq⟩, s, b, hq, hφ⟩
-  refine ⟨t, ?_, hm, ?_⟩
-  · apply (name_unfold_l M (name_ops_l M hZF) B t).mpr
-    intro q hq
-    obtain ⟨s, b, hs, hb, hq, _⟩ := (hm q).mp hq
-    exact ⟨s, b, hq, hb, hS s hs⟩
-  · intro s b
-    constructor
-    · rintro ⟨q, hq, hqt⟩
-      obtain ⟨a, c, ha, hc, hq', hφ⟩ := (hm q).mp hqt
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hq'
-      exact ⟨ha, hc, hφ⟩
-    · rintro ⟨hs, hb, hφ⟩
-      obtain ⟨q, hq⟩ := I.total s b
-      exact ⟨q, hq, (hm q).mpr ⟨s, b, hs, hb, hq, hφ⟩⟩
+  refine ⟨t, hm, fun s b => ⟨?_,?_⟩⟩
+  · rintro ⟨q, hq, hqt⟩
+    obtain ⟨a, c, ha, hc, hq', hφ⟩ := (hm q).mp hqt
+    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hq'
+    exact ⟨ha, hc, hφ⟩
+  · rintro ⟨hs, hb, hφ⟩
+    obtain ⟨q, hq⟩ := I.total s b
+    exact ⟨q, hq, (hm q).mpr ⟨s, b, hs, hb, hq, hφ⟩⟩
+
+/-- 精确加权分离；源集只须逐个包含内部名称，不要求它本身是闭支撑。 -/
+theorem name_comp_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
+    (B S : M.Domain) (hS : ∀ s, M.mem s S → Name_d M B s) :
+    ∃ t, Name_d M B t ∧
+      (∀ q, M.mem q t ↔ ∃ s b, M.mem s S ∧ M.mem b B ∧ KPair_d M q s b ∧ φ.denote ρ s b) ∧
+      ∀ s b, Entry_d M s b t ↔ M.mem s S ∧ M.mem b B ∧ φ.denote ρ s b := by
+  obtain ⟨t,hm,he⟩ := name_rows_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) φ ρ B S
+  refine ⟨t,(name_unfold_l M (name_ops_l M hZF) B t).mpr ?_,hm,he⟩
+  intro q hq
+  obtain ⟨s,b,hs,hb,hq,_⟩ := (hm q).mp hq
+  exact ⟨s,b,hq,hb,hS s hs⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -168,40 +174,17 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Npair_d (B a b t : M.Domain) : Prop :=
-  ∀ v, M.mem v t ↔ ∃ p, M.mem p B ∧ (KPair_d M v a p ∨ KPair_d M v b p)
+set_predicate Npair_d / npair_m (B a b t) in M :=
+  ⟪∀ v, v ∈ t ↔ (∃ p, p ∈ B ∧ (kpair_sat_l(v, a, p) ∨ kpair_sat_l(v, b, p)))⟫
 
-def npair_m {n} (B a b t : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest t.weaken) (.existsE (.conj (.mem .newest B.weaken.weaken)
-    (.disj (kpair_m (.bound 1) a.weaken.weaken .newest) (kpair_m (.bound 1) b.weaken.weaken .newest)))))
-derive_free_closed npair_m
 
-def Nkpair_d (B a b t : M.Domain) : Prop :=
-  ∃ s v, Npair_d M B a a s ∧ Npair_d M B a b v ∧ Npair_d M B s v t
+set_predicate Nkpair_d / nkpair_m (B a b t) in M :=
+  ⟪∃ s v, npair_sat_l(B, a, a, s) ∧ npair_sat_l(B, a, b, v) ∧ npair_sat_l(B, s, v, t)⟫
 
-def nkpair_m {n} (B a b t : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (npair_m B.weaken.weaken a.weaken.weaken a.weaken.weaken (.bound 1))
-    (.conj (npair_m B.weaken.weaken a.weaken.weaken b.weaken.weaken .newest)
-      (npair_m B.weaken.weaken (.bound 1) .newest t.weaken.weaken))))
-derive_free_closed nkpair_m
 
-theorem npair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B a b t : Term n) :
-    Formula.satisfies ρ (npair_m B a b t) ↔ Npair_d M (B.eval ρ) (a.eval ρ) (b.eval ρ) (t.eval ρ) := by
-  simp only [npair_m, Npair_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_disj_iff, kpair_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-theorem nkpair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B a b t : Term n) :
-    Formula.satisfies ρ (nkpair_m B a b t) ↔ Nkpair_d M (B.eval ρ) (a.eval ρ) (b.eval ρ) (t.eval ρ) := by
-  simp only [nkpair_m, Nkpair_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    npair_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-theorem npair_l (hZF : M.Models ZF) (B a b : M.Domain) : ∃ t, Npair_d M B a b t := by
-  let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtain ⟨D, hD⟩ := KP.exists_pair (ZF.modelsKP hZF) a b
-  obtain ⟨t, ht⟩ := ZF.exists_cartesianProduct hZF I D B
+theorem npair_weak_l (kp : M.Models KP) (B a b : M.Domain) : ∃ t, Npair_d M B a b t := by
+  obtain ⟨D,hD⟩ := KP.exists_pair kp a b
+  obtain ⟨t,ht⟩ := KP.kprod_exists_l kp D B
   refine ⟨t, fun v => (ht v).trans ?_⟩
   constructor
   · rintro ⟨s, hs, p, hp, hv⟩
@@ -209,6 +192,9 @@ theorem npair_l (hZF : M.Models ZF) (B a b : M.Domain) : ∃ t, Npair_d M B a b 
   · rintro ⟨p, hp, hv | hv⟩
     · exact ⟨a, (hD a).mpr (Or.inl rfl), p, hp, hv⟩
     · exact ⟨b, (hD b).mpr (Or.inr rfl), p, hp, hv⟩
+
+theorem npair_l (hZF : M.Models ZF) (B a b : M.Domain) : ∃ t, Npair_d M B a b t :=
+  npair_weak_l M (ZF.modelsKP hZF) B a b
 
 theorem npair_unique_l (hE : Extensional M) {B a b s t} (hs : Npair_d M B a b s)
     (ht : Npair_d M B a b t) : s = t := hE.eq_of_same_members s t (fun v => (hs v).trans (ht v).symm)
@@ -228,16 +214,20 @@ theorem nkpair_unique_l (hE : Extensional M) {B a b s t} (hs : Nkpair_d M B a b 
   subst e; subst f
   exact npair_unique_l M hE hs ht
 
-theorem npair_name_l (hZF : M.Models ZF) {B a b t} (ha : Name_d M B a) (hb : Name_d M B b)
+theorem npair_name_weak_l (kp : M.Models KP) {B a b t} (ha : Name_d M B a) (hb : Name_d M B b)
     (ht : Npair_d M B a b t) : Name_d M B t := by
-  let hP := KP.exists_pair (ZF.modelsKP hZF)
-  let hU := KP.exists_union (ZF.modelsKP hZF)
+  let hP := KP.exists_pair kp
+  let hU := KP.exists_union kp
   obtain ⟨W, haW, hbW, hW⟩ := name_support_l M hP hU ha hb
   apply name_adjoin_l M hP hU hW
   intro v hv
   obtain ⟨p, hp, hv | hv⟩ := (ht v).mp hv
   · exact ⟨a, p, hv, haW, hp⟩
   · exact ⟨b, p, hv, hbW, hp⟩
+
+theorem npair_name_l (hZF : M.Models ZF) {B a b t} (ha : Name_d M B a) (hb : Name_d M B b)
+    (ht : Npair_d M B a b t) : Name_d M B t :=
+  npair_name_weak_l M (ZF.modelsKP hZF) ha hb ht
 
 theorem nkpair_name_l (hZF : M.Models ZF) {B a b t} (ha : Name_d M B a) (hb : Name_d M B b)
     (ht : Nkpair_d M B a b t) : Name_d M B t := by

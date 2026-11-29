@@ -58,9 +58,9 @@ theorem two_step_hits_possible_l (h : Two_step_d M B R z b A T W C S) (L : Cond_
     | free _ => exact hA
     | bound i => exact Fin.cases hs (Fin.cases hF (Fin.cases hT (fun _ => hA))) i
   have hd : Stage_dense_d E Q V Y a := by
-    intro t ht _
-    have htne : t ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ ht)
-    obtain ⟨u, hu, huY⟩ := hY.2 t ht htne
+    intro t ht
+    have htne : t ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ ht.1)
+    obtain ⟨u, hu, huY⟩ := hY.2 t ht.1 htne
     exact ⟨u, hu.1, hu.2.2, huY⟩
   obtain ⟨c, hc, hforce⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr
     ((stage_dense_sat_l E (extension_ext_l O hZF hU) η _ _ _ _).mpr hd)

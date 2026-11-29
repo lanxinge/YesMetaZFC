@@ -3,6 +3,7 @@ import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
 import YesMetaZFC.Model.Forcing.Maximum.UniqueRules
 import YesMetaZFC.Model.Forcing.TwoStep.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 旧成员与关系的规范名称力迫
 
@@ -113,29 +114,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-def Check_app_d (M : SetTheory.Structure.{u}) (B R z b f τ σ : M.Domain) : Prop :=
-  ∀ p x y s t, Below_d M B R z p b → Entry_d M x y f → Check_d M b x s → Check_d M b y t →
-    Eq_force_d M B R z p τ s → Eq_force_d M B R z p σ t
+set_predicate Check_app_d[M] / check_app_m (B R z b f τ σ) in M :=
+  ⟪∀ p x y s t, below_sat_l(B, R, z, p, b) → entry_sat_l(x, y, f) → check_sat_l(b, x, s) →
+    check_sat_l(b, y, t) → eq_force_sat_l(B, R, z, p, τ, s) → eq_force_sat_l(B, R, z, p, σ, t)⟫
 
-def check_app_m {n} (B R z b f τ σ : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.forallE (.forallE
-    (.imp (below_m B.weaken.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken.weaken
-      z.weaken.weaken.weaken.weaken.weaken (.bound 4) b.weaken.weaken.weaken.weaken.weaken)
-      (.imp (entry_m (.bound 3) (.bound 2) f.weaken.weaken.weaken.weaken.weaken)
-        (.imp (check_m b.weaken.weaken.weaken.weaken.weaken (.bound 3) (.bound 1))
-          (.imp (check_m b.weaken.weaken.weaken.weaken.weaken (.bound 2) .newest)
-            (.imp (eq_force_m B.weaken.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken.weaken
-              z.weaken.weaken.weaken.weaken.weaken (.bound 4) τ.weaken.weaken.weaken.weaken.weaken (.bound 1))
-              (eq_force_m B.weaken.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken.weaken
-                z.weaken.weaken.weaken.weaken.weaken (.bound 4) σ.weaken.weaken.weaken.weaken.weaken .newest))))))))))
-derive_free_closed check_app_m
-
-theorem check_app_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b f τ σ : Term n) :
-    Formula.satisfies ρ (check_app_m B R z b f τ σ) ↔
-      Check_app_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (τ.eval ρ) (σ.eval ρ) := by
-  simp only [check_app_m, Check_app_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    below_sat_l M hE, entry_sat_l M hE, check_sat_l M hE, eq_force_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 private theorem check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b f X Y τ}
     (hb : M.mem b B)

@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.Model.SetTheory.Embedding.Relative
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 固定元数记录的原一阶公式
 
@@ -75,7 +76,7 @@ def rt_tuple_m {d} : {n : Nat} → (Fin (n+1) → Term d) → Term d → Formula
   | n+1, v, p => .existsE (.conj (kpair0_m p.weaken (v 0).weaken .newest)
       (rt_tuple_m (n := n) (fun i => (v i.succ).weaken) .newest))
 
-theorem rt_tuple_closed_l {d n} (v : Fin (n+1) → Term d) (p : Term d)
+@[simp] theorem rt_tuple_closed_l {d n} (v : Fin (n+1) → Term d) (p : Term d)
     (hv : ∀ i, (v i).freeSupport = []) (hp : p.freeSupport = []) : (rt_tuple_m v p).FreeClosed := by
   induction n generalizing d with
   | zero => exact (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨hp, hv 0⟩
@@ -324,15 +325,21 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def rt_record_in0_m {n} (φ : Formula 1 (n+1)) : Formula 1 2 :=
-  .conj (.mem (.bound 1) (.bound 0))
-    (lr_rel_m (rt_record_m (d := 1) φ .newest) (.bound 0) (fun i => .bound i.succ))
+section
+attribute [local simp] rt_record_closed_l
+variable {n : Nat} (φ : Formula 1 (n+1))
+
+set_predicate Rt_record_in0_formula_d / rt_record_in0_m (e:assign[2]) bound in M :=
+  ⟪e[1] ∈ e[0] ∧
+    lr_rel_open_sat_l[rt_record_m (d := 1) φ .newest] (selectₛ(e, fun i : Fin 1 => i.succ),e[0])⟫
+
+end
 
 def rt_record_in_m {d n} (φ : Formula 1 (n+1)) (C r : Term d) : Formula 1 d :=
   (rt_record_in0_m φ).bind (Fin.cases C (fun _ => r))
 
 def Rt_record_in_d {n} (φ : Formula 1 (n+1)) (C r : M.Domain) : Prop :=
-  Formula.satisfies (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env M 2) (rt_record_in0_m φ)
+  Rt_record_in0_formula_d φ (⟨Fin.cases C (fun _ => r), fun _ => C⟩ : Env M 2)
 
 theorem rt_record_in0_closed_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) :
     (rt_record_in0_m φ).FreeClosed :=
@@ -351,11 +358,12 @@ theorem rt_record_in_sat_l {d n} (ρ : Env M d) (φ : Formula 1 (n+1)) (C r : Te
     (closed : φ.FreeClosed) : Formula.satisfies ρ (rt_record_in_m φ C r) ↔
       Rt_record_in_d φ (C.eval ρ) (r.eval ρ) := by
   rw [rt_record_in_m, Formula.satisfies_bind]
-  exact Formula.closed_env_l _ (rt_record_in0_closed_l φ closed)
-    (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  let η : Env M 2 := ⟨Fin.cases (C.eval ρ) (fun _ => r.eval ρ), fun _ => C.eval ρ⟩
+  exact (Formula.closed_env_l _ (rt_record_in0_closed_l φ closed) (η := η)
+    (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))).trans (rt_record_in0_sat_l φ η)
 
 theorem Rt_record_in_d.member_l {n} {φ : Formula 1 (n+1)} {C r : M.Domain}
-    (h : Rt_record_in_d φ C r) : M.mem r C := ((Formula.satisfies_conj_iff ..).mp h).1
+    (h : Rt_record_in_d φ C r) : M.mem r C := h.1
 
 variable (hE : Extensional M)
 include hE
@@ -364,15 +372,18 @@ theorem rt_record_in_read_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed) 
     (trans : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C}) : Rt_record_in_d φ C r ↔
     M.mem r C ∧ ∃ v : Fin (n+1) → (rt_model_l C nc).Domain, Rt_tuple_d (fun i => (v i).val) r ∧
       Formula.satisfies (⟨v, fun _ => v 0⟩ : Env (rt_model_l C nc) (n+1)) φ := by
+  let η : Env M 2 := ⟨Fin.cases C (fun _ => r), fun _ => C⟩
+  refine (rt_record_in0_sat_l φ η).symm.trans ?_
   constructor
   · intro h
-    let a : (rt_model_l C nc).Domain := ⟨r, h.member_l⟩
+    have hr : M.mem r C := ((Formula.satisfies_conj_iff ..).mp h).1
+    let a : (rt_model_l C nc).Domain := ⟨r, hr⟩
     let ρ : Env (rt_model_l C nc) 1 := ⟨fun _ => a, fun _ => a⟩
     have valid := (sc_relative_sat_l trans nc (rt_record_m φ .newest)
       (rt_record_closed_l _ _ closed rfl) ρ _ (.bound 0) (fun i => .bound i.succ) rfl (fun _ => rfl)).mp
       ((Formula.satisfies_conj_iff ..).mp h).2
     obtain ⟨v, tuple, valid⟩ := (rt_record_sat_l (rt_model_ext_l hE trans nc) ρ φ .newest closed).mp valid
-    exact ⟨h.member_l, v, (rt_tuple_source_l hE trans nc v a).mp tuple,
+    exact ⟨hr, v, (rt_tuple_source_l hE trans nc v a).mp tuple,
       (Formula.closed_env_l φ closed (ρ := ⟨v, ρ.free⟩) (η := ⟨v, fun _ => v 0⟩) rfl).mp valid⟩
   · rintro ⟨hr, v, tuple, valid⟩
     let a : (rt_model_l C nc).Domain := ⟨r, hr⟩

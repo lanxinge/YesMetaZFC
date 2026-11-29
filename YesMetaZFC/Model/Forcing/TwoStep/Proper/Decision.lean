@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Proper.Hereditary.Atomic
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Inverse
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Density
 import YesMetaZFC.Model.Forcing.Proper.Master.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 二步成员判定集的内部初等闭包
 
@@ -14,26 +15,10 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Step_dec_d (M : SetTheory.Structure.{u}) (B R z C S F D : M.Domain) : Prop :=
-  M.MemberSubset D C ∧ ∀ x, M.mem x C → (M.mem x D ↔
-    Step_hits_d M B R z F x ∨ Neg_d M C S C (Step_hits_d M B R z F) x)
+set_predicate Step_dec_d[M] / step_dec_m (B R z C S F D) in M :=
+  ⟪D ⊆ C ∧ (∀ x ∈ C, x ∈ D ↔ step_hits_sat_l(B, R, z, F, x) ∨ (∀ y, below_sat_l(C, S, C, y, x) →
+    ¬ step_hits_sat_l(B, R, z, F, y)))⟫
 
-def step_dec_m {n} (B R z C S F D : Term n) : Formula 1 n :=
-  .conj (Formula.subset D C) (Formula.forallMem C (.iff (.mem .newest D.weaken)
-    (.disj (step_hits_m B.weaken R.weaken z.weaken F.weaken .newest)
-      (.forallE (.imp (below_m C.weaken.weaken S.weaken.weaken C.weaken.weaken .newest (.bound 1))
-        (.neg (step_hits_m B.weaken.weaken R.weaken.weaken z.weaken.weaken F.weaken.weaken .newest)))))))
-derive_free_closed step_dec_m
-
-theorem step_dec_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z C S F D : Term n) :
-    Formula.satisfies ρ (step_dec_m B R z C S F D) ↔
-      Step_dec_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (C.eval ρ) (S.eval ρ) (F.eval ρ) (D.eval ρ) := by
-  simp only [step_dec_m, Step_dec_d, Neg_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_disj_iff, step_hits_sat_l M hE, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, below_sat_l M hE, Formula.satisfies_neg_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem step_dec_exists_l (hZF : M.Models ZF) (B R z C S F : M.Domain) :
     ∃ D, Step_dec_d M B R z C S F D := by
@@ -72,13 +57,13 @@ theorem smem_step_hits_l (B R z F x : (L).Domain) (hF : Name_d M B.val F.val)
   constructor
   · rintro ⟨p, s, hx, hf⟩
     have hx' := (smem_kpair_l I hM hJ htr x p s).mp hx
-    exact ⟨p.val, s.val, hx', (smem_mem_force_l hZFC hω hχ hωχ hH hM hJ B R z p s F (hn _ _ hx') hF).mp hf⟩
+    exact ⟨p.val, s.val, hx', (smem_mem_force_l hZFC hω hχ.isLimitOrdinal hωχ hH hM hJ B R z p s F (hn _ _ hx') hF).mp hf⟩
   · rintro ⟨p, s, hx, hf⟩
     have hc := trans_kpair_l htr x.property hx
     let p' : (L).Domain := ⟨p, hc.1⟩
     let s' : (L).Domain := ⟨s, hc.2⟩
     exact ⟨p', s', (smem_kpair_l I hM hJ htr x p' s').mpr hx,
-      (smem_mem_force_l hZFC hω hχ hωχ hH hM hJ B R z p' s' F (hn _ _ hx) hF).mpr hf⟩
+      (smem_mem_force_l hZFC hω hχ.isLimitOrdinal hωχ hH hM hJ B R z p' s' F (hn _ _ hx) hF).mpr hf⟩
 
 theorem smem_step_dec_l (B R z C S F D : (L).Domain) (hF : Name_d M B.val F.val)
     (hn : ∀ x, M.mem x C.val → ∀ p s, KPair_d M x p s → Name_d M B.val s) :

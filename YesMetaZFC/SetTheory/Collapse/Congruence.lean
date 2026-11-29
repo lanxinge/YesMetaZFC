@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Collapse.Recursion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 坍塌核与成员同余
 
@@ -11,7 +12,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Mc_same_d (X a b : M.Domain) : Prop := ∀ z, M.mem z X → (M.mem z a ↔ M.mem z b)
+set_predicate Mc_same_d / mc_same_m (X a b) in M :=
+  ⟪∀ z ∈ X, z ∈ a ↔ z ∈ b⟫
 
 def Mc_congr_d (X : M.Domain) : Prop := ∀ a, M.mem a X → ∀ b, M.mem b X →
   Mc_same_d X a b → ∀ z, M.mem z X → (M.mem a z ↔ M.mem b z)
@@ -26,22 +28,11 @@ theorem mc_transitive_ext_l (hE : Extensional M) {X : M.Domain} (ht : M.Transiti
   exact hE.eq_of_same_members a b fun z =>
     ⟨fun hz => (eq z (ht a ha z hz)).mp hz, fun hz => (eq z (ht b hb z hz)).mpr hz⟩
 
-def mc_same_m {n} (X a b : Term n) : Formula 1 n :=
-  Formula.forallMem X (.iff (.mem .newest a.weaken) (.mem .newest b.weaken))
-derive_free_closed mc_same_m
-
-theorem mc_same_sat_l {n} (ρ : Env M n) (X a b : Term n) :
-    Formula.satisfies ρ (mc_same_m X a b) ↔ Mc_same_d (X.eval ρ) (a.eval ρ) (b.eval ρ) := by
-  simp only [mc_same_m,Mc_same_d,Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
-
 /-- 此句使用原语言的外延等同，不声称源的代表元具有字面唯一性。 -/
-def mc_congr_m {n} : Formula 1 n := .forallE (.forallE
-  (.imp (Formula.extensionalEq (.bound 1) .newest)
-    (.forallE (.iff (.mem (.bound 2) .newest) (.mem (.bound 1) .newest)))))
+set_predicate mc_congr_native_d / mc_congr_m () in M satisfies mc_congr_native_sat_l :=
+  ⟪∀ x0 x1, x0 = x1 → ∀ x2, x0 ∈ x2 ↔ x1 ∈ x2⟫
 
-theorem mc_congr_closed_l {n} : (mc_congr_m (n := n)).FreeClosed := by
-  simp [mc_congr_m,Definitional.Formula.FreeClosed,Formula.extensionalEq]
+theorem mc_congr_closed_l {n} : (mc_congr_m (d := n)).FreeClosed := mc_congr_m_freeClosed
 
 theorem mc_congr_sat_l {n} (ρ : Env M n) : Formula.satisfies ρ mc_congr_m ↔
     ∀ a b, (∀ x, M.mem x a ↔ M.mem x b) → ∀ z, M.mem a z ↔ M.mem b z := by

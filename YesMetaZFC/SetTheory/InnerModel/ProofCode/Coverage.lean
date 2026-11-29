@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Construction
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Model
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 构造码恰好覆盖 J 内对象
 
@@ -12,15 +13,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Pc_coded_d (x : M.Domain) : Prop := ∃ c, Pc_eval_d c x
-
-def pc_coded_m {n} (x : Term n) : Formula 1 n := .existsE (pc_eval_m .newest x.weaken)
-derive_free_closed pc_coded_m
-
-theorem pc_coded_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (x : Term n) :
-    Formula.satisfies ρ (pc_coded_m x) ↔ Pc_coded_d (x.eval ρ) := by
-  simp only [pc_coded_m, Pc_coded_d, Formula.satisfies_exists_iff, pc_eval_formula_l hKP,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+variable (hKP : M.Models KP) in
+set_predicate Pc_coded_d / pc_coded_m (x) in M using hKP :=
+  ⟪∃ c, pc_eval_formula_l(c, x)⟫
 
 theorem pc_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c x : M.Domain}
     (ha : Pc_coded_d a) (hb : Pc_coded_d b) (hc : Pc_coded_d c) (hx : Rd_fun_d k a b c x) : Pc_coded_d x := by

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Atomic.Equivalence
 import YesMetaZFC.Model.Forcing.Atomic.Truth
 import YesMetaZFC.SetTheory.MembershipInduction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部名称的泛型商
 
@@ -167,7 +168,7 @@ theorem extension_ext_l : Extensional (extension_l M hZF B R z U) where
     obtain ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU (eq_force_defined_l M hZF.1 B R z s t)).elim
       (fun h => False.elim (hn h)) id
     obtain ⟨q, hq, hbad⟩ := generic_pick_l hZF hU (bad_defined_l M hZF.1 B R z s t) hp
-      (neq_bad_dense_l M hZF hs ht hn)
+      (neq_bad_dense_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht hn)
     have no_wit (k : Bool) {d t} (hD : Name_d M B d) (hT : Name_d M B t)
         (hn : Neg_d M B R z (fun p => Wit_d M k B R z p d t) q)
         (hw : ∃ p, U p ∧ Wit_d M k B R z p d t) : False := by
@@ -254,26 +255,10 @@ theorem entry_min_l (hZF : M.Models ZF) {D : M.Domain} (hn : ∃ t, M.mem t D) :
   obtain ⟨t, ht⟩ := hn
   exact (he t).mp (hall t) ht
 
-def Min_name_d (M : SetTheory.Structure.{u}) (B R z p a t : M.Domain) : Prop :=
-  Name_d M B a ∧ Mem_force_d M B R z p a t ∧
-    ∀ s b, Entry_d M s b a → Neg_d M B R z (fun q => Mem_force_d M B R z q s t) p
+set_predicate Min_name_d[M] / min_name_m (B R z p a t) in M :=
+  ⟪name_sat_l(B, a) ∧ mem_force_sat_l(B, R, z, p, a, t) ∧ (∀ s b, entry_sat_l(s, b, a) →
+    (∀ x, below_sat_l(B, R, z, x, p) → ¬ mem_force_sat_l(B, R, z, x, s, t)))⟫
 
-def min_name_m {n} (B R z p a t : Term n) : Formula 1 n :=
-  .conj (name_m B a) (.conj (mem_force_m B R z p a t)
-    (.forallE (.forallE (.imp (entry_m (.bound 1) .newest a.weaken.weaken)
-      (.forallE (.imp (below_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-        .newest p.weaken.weaken.weaken) (.neg (mem_force_m B.weaken.weaken.weaken
-          R.weaken.weaken.weaken z.weaken.weaken.weaken .newest (.bound 2) t.weaken.weaken.weaken))))))))
-derive_free_closed min_name_m
-
-theorem min_name_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p a t : Term n) :
-    Formula.satisfies ρ (min_name_m B R z p a t) ↔
-      Min_name_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (a.eval ρ) (t.eval ρ) := by
-  simp only [min_name_m, Min_name_d, Neg_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff,
-    name_sat_l M hE, mem_force_sat_l M hE, entry_sat_l M hE, below_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push]
 
 variable {B R z : M.Domain} {U : M.Domain → Prop}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)

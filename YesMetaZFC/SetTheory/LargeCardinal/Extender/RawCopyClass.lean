@@ -191,29 +191,24 @@ structure Er_agree_d (ω X R κ z Γ Y S k : M.Domain) : Prop where
       ∀ B, M.mem B Y → (∀ y, M.mem y Y → M.PairMember I y B S → M.PairMember I y e S) →
         ∃ A, M.PairMember I A B k
 
-def er_agree_m {d} (ω X R κ z Γ Y S k : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Γ⌝ₛ ⊆ ⌜X⌝ₛ ∧
-  (∀ x y, x ∈ ⌜Γ⌝ₛ → y ∈ ⌜X⌝ₛ → ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(y, x, ⌜R⌝ₛ) → y ∈ ⌜Γ⌝ₛ) ∧
-  ⌜Formula.isInjectionFromTo kpair_convention_l⌝ₚ(⌜k⌝ₛ, ⌜Γ⌝ₛ, ⌜Y⌝ₛ) ∧
-  (∀ x y, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, y, ⌜k⌝ₛ) → ∀ v, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(v, y, ⌜S⌝ₛ) ↔
-    (∃ s, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(s, x, ⌜R⌝ₛ) ∧ ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(s, v, ⌜k⌝ₛ))) ∧
-  ⌜κ⌝ₛ ∈ ⌜Γ⌝ₛ ∧
-  (∀ n m d, n ∈ ⌜ω⌝ₛ → ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(n, m, ⌜z⌝ₛ) →
-    ⌜er_space_m⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜κ⌝ₛ, m, d) → ∃ e, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(d, e, ⌜k⌝ₛ) ∧
-      (∀ A, A ∈ ⌜X⌝ₛ → (∀ x ∈ ⌜X⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, A, ⌜R⌝ₛ) → ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, d, ⌜R⌝ₛ)) → A ∈ ⌜Γ⌝ₛ) ∧
-      (∀ B, B ∈ ⌜Y⌝ₛ → (∀ y ∈ ⌜Y⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(y, B, ⌜S⌝ₛ) → ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(y, e, ⌜S⌝ₛ)) →
-        ∃ A, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(A, B, ⌜k⌝ₛ)))⟫
-derive_free_closed er_agree_m
+set_predicate Er_agree_native_d / er_agree_m (ω X R κ z Γ Y S k) in M using I satisfies er_agree_read_l :=
+  ⟪Γ ⊆ X ∧
+    (∀ x y, x ∈ Γ → y ∈ X → esp_pair(y, x, R) → y ∈ Γ) ∧
+    Formula.satisfies_isInjectionFromTo_iff(k, Γ, Y) ∧
+    (∀ x y, esp_pair(x, y, k) → ∀ v, esp_pair(v, y, S) ↔
+    (∃ s, esp_pair(s, x, R) ∧ esp_pair(s, v, k))) ∧
+    κ ∈ Γ ∧
+    (∀ n m d, n ∈ ω → esp_pair(n, m, z) →
+    er_space_sat_l(X, R, κ, m, d) → ∃ e, esp_pair(d, e, k) ∧
+    (∀ A, A ∈ X → (∀ x ∈ X, esp_pair(x, A, R) → esp_pair(x, d, R)) → A ∈ Γ) ∧
+    (∀ B, B ∈ Y → (∀ y ∈ Y, esp_pair(y, B, S) → esp_pair(y, e, S)) →
+    ∃ A, esp_pair(A, B, k)))⟫
 
 theorem er_agree_sat_l (ext : Extensional M) {d} (ρ : Env M d) (ω X R κ z Γ Y S k : Term d) :
     Formula.satisfies ρ (er_agree_m ω X R κ z Γ Y S k) ↔
       Er_agree_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (κ.eval ρ) (z.eval ρ)
         (Γ.eval ρ) (Y.eval ρ) (S.eval ρ) (k.eval ρ) := by
-  simp only [er_agree_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_exists_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isInjectionFromTo_iff I ext,
-    er_space_sat_l I, Definitional.Term.eval_weaken]
+  rw [er_agree_read_l I ext]
   exact ⟨fun ⟨a, b, c, d, e, f⟩ => ⟨a, b, c, d, e, f⟩,
     fun h => ⟨h.domain, h.downward, h.injection, h.predecessors, h.critical, h.powers⟩⟩
 
@@ -342,60 +337,30 @@ open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-/-- 指定分量数据的原证书，保留支撑、坐标图与同一商之间的精确联系。 -/
-def Er_frame_d (ω L N T ξ F z Y S k a c n m b d u D i t y V G p C W : M.Domain) : Prop :=
-    M.mem n ω ∧ Fn0_d n L a ∧ Rd_entry_d n m z ∧ Rf_fun_d I N T m b ∧ Rc_graph_d I N T z b a ∧
-    Er_space_d I N T ξ m d ∧ Rf_val_d I N T b u F ∧
-    (∀ x, M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d T) ∧
-    Fn0_d D N i ∧ (∀ x y, Rd_entry_d x y i ↔ M.mem x D ∧ x = y) ∧
-    M.IsRestrictionOf I t k D ∧ Rd_entry_d d y k ∧
-    (∀ A, M.mem A V ↔ ∃ B, M.mem B N ∧ Rd_entry_d B u T ∧ Rt_trace_d I D i T B A) ∧
-    Rc_family_d I Y S D y t G ∧ Rp_model_d I D Y V S c G p C W
+set_predicate_rule er_frame_raw_space := er_space_sat_l
+set_predicate_rule er_frame_rf_val := rf_val_sat_l
+set_predicate_rule er_frame_restrict := Formula.satisfies_isRestriction_iff
+set_predicate_rule er_frame_trace := rt_trace_sat_l
+set_predicate_rule er_frame_family := rc_family_sat_l
 
-def Er_code_d (ω L N T ξ F z Y S k a c : M.Domain) : Prop :=
-  ∃ n m b d u D i t y V G p C W, Er_frame_d I ω L N T ξ F z Y S k a c n m b d u D i t y V G p C W
+/- 指定分量数据的原证书，保留支撑、坐标图与同一商之间的精确联系。 -/
+set_predicate Er_frame_d / er_frame_m (ω L N T ξ F z Y S k a c n m b d u D i t y V G p C W) in M using I :=
+  ⟪n ∈ ω ∧ esp_fn(n, L, a) ∧ esp_entry(n, m, z) ∧
+  sc_fun(N, T, m, b) ∧
+  sc_graph(N, T, z, b, a) ∧
+  er_frame_raw_space(N, T, ξ, m, d) ∧
+  er_frame_rf_val(N, T, b, u, F) ∧
+  (∀ x, x ∈ D ↔ x ∈ N ∧ esp_entry(x, d, T)) ∧
+  esp_fn(D, N, i) ∧ (∀ x y, esp_entry(x, y, i) ↔ x ∈ D ∧ esp_eq(x, y)) ∧
+  er_frame_restrict(t, k, D) ∧ esp_entry(d, y, k) ∧
+  (∀ A, A ∈ V ↔ (∃ B ∈ N, esp_entry(B, u, T) ∧
+    er_frame_trace(D, i, T, B, A))) ∧
+  er_frame_family(Y, S, D, y, t, G) ∧
+  ep_component_model(D, Y, V, S, c, G, p, C, W)⟫
 
-def er_frame_m {v} (ω L N T ξ F z Y S k a c n m b d u D i t y V G p C W : Term v) : Formula 1 v := set[v] ⟪
-  ⌜n⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(⌜n⌝ₛ, ⌜L⌝ₛ, ⌜a⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜n⌝ₛ, ⌜m⌝ₛ, ⌜z⌝ₛ) ∧
-  ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, ⌜m⌝ₛ, ⌜b⌝ₛ) ∧
-  ⌜rc_graph_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, ⌜z⌝ₛ, ⌜b⌝ₛ, ⌜a⌝ₛ) ∧
-  ⌜er_space_m⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜m⌝ₛ, ⌜d⌝ₛ) ∧
-  ⌜rf_val_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, ⌜b⌝ₛ, ⌜u⌝ₛ, ⌜F⌝ₛ) ∧
-  (∀ x, x ∈ ⌜D⌝ₛ ↔ x ∈ ⌜N⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(x, ⌜d⌝ₛ, ⌜T⌝ₛ)) ∧
-  ⌜fn0_m⌝ₚ(⌜D⌝ₛ, ⌜N⌝ₛ, ⌜i⌝ₛ) ∧ (∀ x y, ⌜rd_entry0_m⌝ₚ(x, y, ⌜i⌝ₛ) ↔ x ∈ ⌜D⌝ₛ ∧ x = y) ∧
-  ⌜Formula.isRestriction kpair_convention_l⌝ₚ(⌜t⌝ₛ, ⌜k⌝ₛ, ⌜D⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜d⌝ₛ, ⌜y⌝ₛ, ⌜k⌝ₛ) ∧
-  (∀ A, A ∈ ⌜V⌝ₛ ↔ (∃ B ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(B, ⌜u⌝ₛ, ⌜T⌝ₛ) ∧
-    ⌜rt_trace_m (𝒞 := kpair_convention_l)⌝ₚ(⌜D⌝ₛ, ⌜i⌝ₛ, ⌜T⌝ₛ, B, A))) ∧
-  ⌜rc_family_m⌝ₚ(⌜Y⌝ₛ, ⌜S⌝ₛ, ⌜D⌝ₛ, ⌜y⌝ₛ, ⌜t⌝ₛ, ⌜G⌝ₛ) ∧
-  ⌜rp_model_m (𝒞 := kpair_convention_l)⌝ₚ(⌜D⌝ₛ, ⌜Y⌝ₛ, ⌜V⌝ₛ, ⌜S⌝ₛ, ⌜c⌝ₛ, ⌜G⌝ₛ, ⌜p⌝ₛ, ⌜C⌝ₛ, ⌜W⌝ₛ)⟫
-
-derive_free_closed er_frame_m
-
-theorem er_frame_sat_l (hE : Extensional M) {v} (ρ : Env M v)
-    (ω L N T ξ F z Y S k a c n m b d u D i t y V G p C W : Term v) :
-    Formula.satisfies ρ (er_frame_m ω L N T ξ F z Y S k a c n m b d u D i t y V G p C W) ↔
-      Er_frame_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (F.eval ρ) (z.eval ρ)
-        (Y.eval ρ) (S.eval ρ) (k.eval ρ) (a.eval ρ) (c.eval ρ) (n.eval ρ) (m.eval ρ) (b.eval ρ) (d.eval ρ)
-        (u.eval ρ) (D.eval ρ) (i.eval ρ) (t.eval ρ) (y.eval ρ) (V.eval ρ) (G.eval ρ) (p.eval ρ) (C.eval ρ) (W.eval ρ) := by
-  simp only [er_frame_m, Er_frame_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, rd_entry0_sat_l hE, rf_fun_sat_l I, rc_graph_sat_l I hE,
-    er_space_sat_l I, rf_val_sat_l I, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_isRestriction_iff I,
-    Formula.satisfies_existsMem_iff, rt_trace_sat_l I, rc_family_sat_l I hE, rp_model_sat_l I hE,
-    Definitional.Term.eval_weaken]; rfl
-
-def er_code_m {n} (ω L N T ξ F z Y S k a c : Term n) : Formula 1 n := set[n] ⟪
-  ∃ n m b d u D i t y V G p C W, ⌜er_frame_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜F⌝ₛ,
-    ⌜z⌝ₛ, ⌜Y⌝ₛ, ⌜S⌝ₛ, ⌜k⌝ₛ, ⌜a⌝ₛ, ⌜c⌝ₛ, n, m, b, d, u, D, i, t, y, V, G, p, C, W)⟫
-
-derive_free_closed er_code_m
-
-theorem er_code_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω L N T ξ F z Y S k a c : Term n) :
-    Formula.satisfies ρ (er_code_m ω L N T ξ F z Y S k a c) ↔
-      Er_code_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (F.eval ρ) (z.eval ρ)
-        (Y.eval ρ) (S.eval ρ) (k.eval ρ) (a.eval ρ) (c.eval ρ) := by
-  simp only [er_code_m, Er_code_d, Formula.satisfies_exists_iff, er_frame_sat_l I hE,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Er_code_d / er_code_m (ω L N T ξ F z Y S k a c) in M using I :=
+  ⟪∃ n m b d u D i t y V G p C W, Er_frame_d(ω, L, N, T, ξ, F,
+    z, Y, S, k, a, c, n, m, b, d, u, D, i, t, y, V, G, p, C, W)⟫
 
 section Construction
 variable (hZF : M.Models ZF)
@@ -550,7 +515,6 @@ theorem Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
     D, i, t, y, P, V, G, p, C, W, dc, fn0_function_l (ZF.modelsKP hZF) fi, id, rt,
     fn0_of_function_l (ZF.modelsKP hZF) ft, hdy, source, target, ultra, measure, family, quotient⟩
 
-
 /-- 原分量码直接给出当前源的常值初等嵌入，所有代表仍来自原代表族。 -/
 theorem Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
     (hω : M.IsOmega ω) (ex : Rf_ext_d Kp X R) (mx : Smdl_d Kp c X R)
@@ -598,7 +562,6 @@ theorem Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
   · rintro ⟨hx, hB, g, _, hg, constant⟩
     have gp := quotient.map.member_l Kp hZF.1 ultra.base hB hg
     exact (constants x B).mpr ⟨hx, g, quotient.map.projection.input_mem_of_pairMember gp, constant, gp⟩
-
 
 /-- 全部不重复有限支撑共用规范模型表；每个条目由实际后继构造并证明唯一。 -/
 theorem It_local_d.code_table_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
@@ -667,26 +630,13 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Er_native_d (ξ L a b d e p : M.Domain) : Prop := ∃ m n r,
-  Fn0_d m L a ∧ Fn0_d n L b ∧ Fn0_d m n r ∧ Cp0_d m n L r b a ∧
-  Ep_space_d ξ m d ∧ Ep_space_d ξ n e ∧ Fn0_d e d p ∧
-  ∀ s t, Rd_entry_d s t p ↔ M.mem s e ∧ Cp0_d m n ξ r s t
-
-def er_native_m {n} (ξ L a b d e p : Term n) : Formula 1 n := set[n] ⟪∃ m n r,
-  ⌜fn0_m⌝ₚ(m, ⌜L⌝ₛ, ⌜a⌝ₛ) ∧ ⌜fn0_m⌝ₚ(n, ⌜L⌝ₛ, ⌜b⌝ₛ) ∧
-  ⌜fn0_m⌝ₚ(m, n, r) ∧ ⌜cp0_m⌝ₚ(m, n, ⌜L⌝ₛ, r, ⌜b⌝ₛ, ⌜a⌝ₛ) ∧
-  ⌜ep_space_m⌝ₚ(⌜ξ⌝ₛ, m, ⌜d⌝ₛ) ∧ ⌜ep_space_m⌝ₚ(⌜ξ⌝ₛ, n, ⌜e⌝ₛ) ∧
-  ⌜fn0_m⌝ₚ(⌜e⌝ₛ, ⌜d⌝ₛ, ⌜p⌝ₛ) ∧
-  (∀ s t, ⌜rd_entry0_m⌝ₚ(s, t, ⌜p⌝ₛ) ↔ s ∈ ⌜e⌝ₛ ∧ ⌜cp0_m⌝ₚ(m, n, ⌜ξ⌝ₛ, r, s, t))⟫
-derive_free_closed er_native_m
-
-theorem er_native_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ξ L a b d e p : Term n) :
-    Formula.satisfies ρ (er_native_m ξ L a b d e p) ↔
-      Er_native_d (ξ.eval ρ) (L.eval ρ) (a.eval ρ) (b.eval ρ) (d.eval ρ) (e.eval ρ) (p.eval ρ) := by
-  simp only [er_native_m, Er_native_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fn0_sat_l ext, cp0_sat_l ext, ep_space_sat_l ext, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, rd_entry0_sat_l ext, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Er_native_d / er_native_m (ξ L a b d e p) in M :=
+  ⟪∃ m n r,
+  esp_fn(m, L, a) ∧ esp_fn(n, L, b) ∧
+  esp_fn(m, n, r) ∧ esp_comp(m, n, L, r, b, a) ∧
+  ep_component_space(ξ, m, d) ∧ ep_component_space(ξ, n, e) ∧
+  esp_fn(e, d, p) ∧
+  (∀ s t, esp_entry(s, t, p) ↔ s ∈ e ∧ esp_comp(m, n, ξ, r, s, t))⟫
 
 variable (I : kpair_convention_l.Interpretation M)
 
@@ -750,25 +700,22 @@ def Er_coord_d (ω L N T ξ ℓ z a b D E t : M.Domain) : Prop := ∃ u v d e p,
   (∀ x, M.mem x E ↔ M.mem x N ∧ Rd_entry_d x e T) ∧ Fn0_d E D t ∧
   ∀ s q, M.mem s N → M.mem q N → (Rd_entry_d s q t ↔ Rf_val_d I N T s q p)
 
-def er_coord_m {n} (ω L N T ξ ℓ z a b D E t : Term n) : Formula 1 n := set[n] ⟪∃ u v d e p,
-  ⌜rr_finite_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜z⌝ₛ, ⌜a⌝ₛ, u) ∧
-  ⌜rr_finite_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜z⌝ₛ, ⌜b⌝ₛ, v) ∧
-  ⌜er_project_m⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜ℓ⌝ₛ, u, v, d, e, p) ∧
-  (∀ x, x ∈ ⌜D⌝ₛ ↔ x ∈ ⌜N⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(x, d, ⌜T⌝ₛ)) ∧
-  (∀ x, x ∈ ⌜E⌝ₛ ↔ x ∈ ⌜N⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(x, e, ⌜T⌝ₛ)) ∧
-  ⌜fn0_m⌝ₚ(⌜E⌝ₛ, ⌜D⌝ₛ, ⌜t⌝ₛ) ∧
-  (∀ s ∈ ⌜N⌝ₛ, ∀ q ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(s, q, ⌜t⌝ₛ) ↔
-    ⌜rf_val_m (𝒞 := kpair_convention_l)⌝ₚ(⌜N⌝ₛ, ⌜T⌝ₛ, s, q, p))⟫
-derive_free_closed er_coord_m
+set_predicate Er_coord_native_d / er_coord_m (ω L N T ξ ℓ z a b D E t) in M using I satisfies er_coord_read_l :=
+  ⟪∃ u v d e p,
+    Rr_finite_d(ω, L, N, T, z, a, u) ∧
+    Rr_finite_d(ω, L, N, T, z, b, v) ∧
+    er_project_sat_l(N, T, ξ, ℓ, u, v, d, e, p) ∧
+    (∀ x, x ∈ D ↔ x ∈ N ∧ esp_entry(x, d, T)) ∧
+    (∀ x, x ∈ E ↔ x ∈ N ∧ esp_entry(x, e, T)) ∧
+    Fn0_d(E, D, t) ∧
+    (∀ s ∈ N, ∀ q ∈ N, esp_entry(s, q, t) ↔
+    er_frame_rf_val(N, T, s, q, p))⟫
 
 theorem er_coord_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ω L N T ξ ℓ z a b D E t : Term n) :
     Formula.satisfies ρ (er_coord_m ω L N T ξ ℓ z a b D E t) ↔
       Er_coord_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (ℓ.eval ρ)
         (z.eval ρ) (a.eval ρ) (b.eval ρ) (D.eval ρ) (E.eval ρ) (t.eval ρ) := by
-  simp only [er_coord_m, Er_coord_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rr_finite_sat_l I ext, er_project_sat_l I, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, rd_entry0_sat_l ext, fn0_sat_l ext, Formula.satisfies_forallMem_iff,
-    rf_val_sat_l I, Definitional.Term.eval_weaken]
+  rw [er_coord_read_l I ext]
   exact ⟨fun ⟨u, v, d, e, p, hu, hv, hp, dc, ec, ft, gr⟩ =>
     ⟨u, v, d, e, p, hu, hv, hp, dc, ec, ft, fun s q hs hq => gr s hs q hq⟩,
     fun ⟨u, v, d, e, p, hu, hv, hp, dc, ec, ft, gr⟩ =>
@@ -899,7 +846,6 @@ theorem Er_coord_d.native_l {ω L N T w z A B D E t : M.Domain}
 
 end NativeRead
 
-
 section Laws
 variable (hZF : M.Models ZF)
 local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)
@@ -973,32 +919,17 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Er_class_d (ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B' : M.Domain) : Prop :=
-  ∃ o o' n m b d u D i t y V G p C W m' b' d' u' E i' t' y' V' H q C' W',
-    Er_frame_d I ω L N T ξ F z X R k a o n m b d u D i t y V G p C W ∧
-    Er_frame_d I ω L' N' T' ξ' F' z' Y S k' a' o' n m' b' d' u' E i' t' y' V' H q C' W' ∧
-    Smap_assign_d I n σ a a' ∧ M.mem B C ∧ M.mem B' C' ∧ Rc_class_d I X R y t Y S t' π B B'
+set_predicate_rule er_class_assign := smap_assign_sat_l
+set_predicate_rule er_class_raw_class := rc_class_sat_l
 
-def er_class_m {v} (ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B' : Term v) : Formula 1 v := set[v] ⟪
-  ∃ o o' n m b d u D i t y V G p C W m' b' d' u' E i' t' y' V' H q C' W',
-    ⌜er_frame_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜F⌝ₛ, ⌜z⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, ⌜k⌝ₛ,
-      ⌜a⌝ₛ, o, n, m, b, d, u, D, i, t, y, V, G, p, C, W) ∧
-    ⌜er_frame_m⌝ₚ(⌜ω⌝ₛ, ⌜L'⌝ₛ, ⌜N'⌝ₛ, ⌜T'⌝ₛ, ⌜ξ'⌝ₛ, ⌜F'⌝ₛ, ⌜z'⌝ₛ, ⌜Y⌝ₛ, ⌜S⌝ₛ, ⌜k'⌝ₛ,
-      ⌜a'⌝ₛ, o', n, m', b', d', u', E, i', t', y', V', H, q, C', W') ∧
-    ⌜smap_assign_m (𝒞 := kpair_convention_l)⌝ₚ(n, ⌜σ⌝ₛ, ⌜a⌝ₛ, ⌜a'⌝ₛ) ∧ ⌜B⌝ₛ ∈ C ∧ ⌜B'⌝ₛ ∈ C' ∧
-    ⌜rc_class_m⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, y, t, ⌜Y⌝ₛ, ⌜S⌝ₛ, t', ⌜π⌝ₛ, ⌜B⌝ₛ, ⌜B'⌝ₛ)⟫
-
-derive_free_closed er_class_m
-
-theorem er_class_sat_l (ext : Extensional M) {v} (ρ : Env M v)
-    (ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B' : Term v) :
-    Formula.satisfies ρ (er_class_m ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B') ↔
-      Er_class_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (F.eval ρ) (z.eval ρ)
-        (X.eval ρ) (R.eval ρ) (k.eval ρ) (L'.eval ρ) (N'.eval ρ) (T'.eval ρ) (ξ'.eval ρ) (F'.eval ρ) (z'.eval ρ)
-        (Y.eval ρ) (S.eval ρ) (k'.eval ρ) (π.eval ρ) (σ.eval ρ) (a.eval ρ) (a'.eval ρ) (B.eval ρ) (B'.eval ρ) := by
-  simp only [er_class_m, Er_class_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    er_frame_sat_l I ext, smap_assign_sat_l I, Formula.satisfies_mem_iff, rc_class_sat_l I ext,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Er_class_d / er_class_m (ω L N T ξ F z X R k L' N' T' ξ' F' z' Y S k' π σ a a' B B') in M using I :=
+  ⟪∃ o o' n m b d u D i t y V G p C W m' b' d' u' E i' t' y' V' H q C' W',
+    Er_frame_d(ω, L, N, T, ξ, F, z, X, R, k,
+      a, o, n, m, b, d, u, D, i, t, y, V, G, p, C, W) ∧
+    Er_frame_d(ω, L', N', T', ξ', F', z', Y, S, k',
+      a', o', n, m', b', d', u', E, i', t', y', V', H, q, C', W') ∧
+    er_class_assign(n, σ, a, a') ∧ B ∈ C ∧ B' ∈ C' ∧
+    er_class_raw_class(X, R, y, t, Y, S, t', π, B, B')⟫
 
 variable (hZF : M.Models ZF)
 local notation "Kp" => kp_pair_l (ZF.modelsKP hZF)

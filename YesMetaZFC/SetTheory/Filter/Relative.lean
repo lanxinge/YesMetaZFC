@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Filter.Extension
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 容许子集代数上的滤子
 
@@ -15,11 +16,8 @@ structure Base_d (D U : ℳ.Domain) : Prop where
   top : ℳ.mem D U
   meet : ∀ A B, ℳ.mem A U → ℳ.mem B U → ∃ C, ℳ.mem C U ∧ ℳ.MemberSubset C A ∧ ℳ.MemberSubset C B
 
-def base_m {n} (D U : Term n) : Formula 1 n := .conj
-  (Formula.forallMem U (Formula.subset .newest D.weaken)) (.conj (.mem D U)
-    (Formula.forallMem U (Formula.forallMem U.weaken (Formula.existsMem U.weaken.weaken
-      (.conj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1)))))))
-derive_free_closed base_m
+set_predicate base_native_d / base_m (D U) in ℳ satisfies base_native_sat_l :=
+  ⟪(∀ x2 ∈ U, x2 ⊆ D) ∧ D ∈ U ∧ ∀ x3 ∈ U,  ∀ x4 ∈ U,  ∃ x5 ∈ U, x5 ⊆ x3 ∧ x5 ⊆ x4⟫
 
 theorem base_sat_l {n} (ρ : Env ℳ n) (D U : Term n) :
     Formula.satisfies ρ (base_m D U) ↔ Base_d (D.eval ρ) (U.eval ρ) := by
@@ -38,13 +36,9 @@ structure Field_d (D B : ℳ.Domain) : Prop where
   diff : ∀ A, ℳ.mem A B → ∃ C, ℳ.mem C B ∧ ∀ x, ℳ.mem x C ↔ ℳ.mem x D ∧ ¬ ℳ.mem x A
   inter : ∀ A C, ℳ.mem A B → ℳ.mem C B → ∃ E, ℳ.mem E B ∧ ∀ x, ℳ.mem x E ↔ ℳ.mem x A ∧ ℳ.mem x C
 
-def field_m {n} (D B : Term n) : Formula 1 n := .conj
-  (Formula.forallMem B (Formula.subset .newest D.weaken)) (.conj (.mem D B) (.conj
-    (Formula.forallMem B (Formula.existsMem B.weaken (.forallE (.iff (.mem .newest (.bound 1))
-      (.conj (.mem .newest D.weaken.weaken.weaken) (.neg (.mem .newest (.bound 2))))))))
-    (Formula.forallMem B (Formula.forallMem B.weaken (Formula.existsMem B.weaken.weaken (.forallE
-      (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 3)) (.mem .newest (.bound 2))))))))))
-derive_free_closed field_m
+set_predicate field_native_d / field_m (D B) in ℳ satisfies field_native_sat_l :=
+  ⟪(∀ x2 ∈ B, x2 ⊆ D) ∧ D ∈ B ∧ (∀ x3 ∈ B,  ∃ x4 ∈ B,  ∀ x5, x5 ∈ x4 ↔ x5 ∈ D ∧ ¬ x5 ∈ x3) ∧ ∀ x6 ∈ B,  ∀ x7 ∈ B, 
+    ∃ x8 ∈ B,  ∀ x9, x9 ∈ x8 ↔ x9 ∈ x6 ∧ x9 ∈ x7⟫
 
 theorem field_sat_l {n} (ρ : Env ℳ n) (D B : Term n) :
     Formula.satisfies ρ (field_m D B) ↔ Field_d (D.eval ρ) (B.eval ρ) := by
@@ -72,13 +66,9 @@ structure Rel_ultra_d (D B U : ℳ.Domain) : Prop where
   decides : ∀ A C, ℳ.mem A B → ℳ.mem C B →
     (∀ x, ℳ.mem x C ↔ ℳ.mem x D ∧ ¬ ℳ.mem x A) → ℳ.mem A U ∨ ℳ.mem C U
 
-def rel_ultra_m {n} (D B U : Term n) : Formula 1 n := .conj (field_m D B) (.conj (base_m D U)
-  (.conj (Formula.subset U B) (.conj
-    (Formula.forallMem U (Formula.forallMem B.weaken (.imp (Formula.subset (.bound 1) .newest) (.mem .newest U.weaken.weaken))))
-    (.conj (proper_m U) (Formula.forallMem B (Formula.forallMem B.weaken (.imp
-      (.forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest D.weaken.weaken.weaken) (.neg (.mem .newest (.bound 2))))))
-      (.disj (.mem (.bound 1) U.weaken.weaken) (.mem .newest U.weaken.weaken)))))))))
-derive_free_closed rel_ultra_m
+set_predicate rel_ultra_native_d / rel_ultra_m (D B U) in ℳ satisfies rel_ultra_native_sat_l :=
+  ⟪field_sat_l(D, B) ∧ base_sat_l(D, U) ∧ U ⊆ B ∧ (∀ x3 ∈ U,  ∀ x4 ∈ B, x3 ⊆ x4 → x4 ∈ U) ∧ Proper_d(U) ∧
+    ∀ x5 ∈ B,  ∀ x6 ∈ B, (∀ x7, x7 ∈ x6 ↔ x7 ∈ D ∧ ¬ x7 ∈ x5) → x5 ∈ U ∨ x6 ∈ U⟫
 
 theorem rel_ultra_sat_l {n} (ρ : Env ℳ n) (D B U : Term n) :
     Formula.satisfies ρ (rel_ultra_m D B U) ↔ Rel_ultra_d (D.eval ρ) (B.eval ρ) (U.eval ρ) := by

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Applications.Cohen.Presentation
 import YesMetaZFC.Model.Forcing.Maximum.Normal
 import YesMetaZFC.Model.Forcing.TwoStep.Top
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 规范 Cohen 名称的原公式规格
 
@@ -26,50 +27,39 @@ def Cohen_names_d (I : kpair_convention_l.Interpretation M) (B R z κ A T t : M.
   ∀ p, M.mem p B → p ≠ z →
     Forces_d M B R z (top_m (.bound 1) (.bound 2) .newest) (top_env_l A T t) p
 
-def cohen_names_m {n} (B R z κ A T t : Term n) : Formula 1 n :=
-  .conj (.conj (name_m B A) (.conj (name_m B T) (name_m B t)))
-    (.conj (.conj (norm_name_m B R z A A) (.conj (norm_name_m B R z T T) (norm_name_m B R z t t)))
-      (.conj (force_all_m (cohen_m (.bound 2) .newest (.bound 1))
-        (fun i : Fin 3 => match i.val with | 0 => A | 1 => T | _ => κ) B R z)
-        (.conj (force_all_m (preord_m .newest (.bound 1))
-          (fun i : Fin 2 => match i.val with | 0 => A | _ => T) B R z)
-          (force_all_m (top_m (.bound 1) (.bound 2) .newest)
-            (fun i : Fin 3 => match i.val with | 0 => t | 1 => A | _ => T) B R z))))
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Cohen_names_check_d / cohen_names_m (B R z κ A T t) in M using I satisfies cohen_names_read_l :=
+  ⟪(name_sat_l(B, A) ∧ name_sat_l(B, T) ∧ name_sat_l(B, t)) ∧ (norm_name_sat_l(B, R, z, A, A) ∧
+    norm_name_sat_l(B, R, z, T, T) ∧ norm_name_sat_l(B, R, z, t, t)) ∧
+    force_all_anchor_sat_l[⟨cohen_m (.bound 2) .newest (.bound 1), cohen_m_freeClosed _ _ _ rfl rfl rfl⟩]
+      (rowₛ[A,T,κ], B, R, z) ∧
+    force_all_anchor_sat_l[⟨preord_m .newest (.bound 1), preord_m_freeClosed _ _ rfl rfl⟩]
+      (rowₛ[A,T], B, R, z) ∧
+    force_all_anchor_sat_l[⟨top_m (.bound 1) (.bound 2) .newest, top_m_freeClosed _ _ _ rfl rfl rfl⟩]
+      (rowₛ[t,A,T], B, R, z)⟫
 
 @[simp] theorem cohen_names_closed_l {n} (B R z κ A T t : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
     (hκ : κ.freeSupport = []) (hA : A.freeSupport = []) (hT : T.freeSupport = []) (ht : t.freeSupport = []) :
-    (cohen_names_m B R z κ A T t).FreeClosed := by
-  have hc : ∀ i : Fin 3, (match i.val with | 0 => A | 1 => T | _ => κ).freeSupport = [] := by
-    intro i; split <;> assumption
-  have hp : ∀ i : Fin 2, (match i.val with | 0 => A | _ => T).freeSupport = [] := by
-    intro i; split <;> assumption
-  have hm : ∀ i : Fin 3, (match i.val with | 0 => t | 1 => A | _ => T).freeSupport = [] := by
-    intro i; split <;> assumption
-  simp only [cohen_names_m, Definitional.Formula.FreeClosed]
-  exact ⟨⟨name_m_freeClosed _ _ hB hA, name_m_freeClosed _ _ hB hT, name_m_freeClosed _ _ hB ht⟩,
-    ⟨norm_name_closed_l _ _ _ _ _ hB hR hz hA hA,
-      norm_name_closed_l _ _ _ _ _ hB hR hz hT hT, norm_name_closed_l _ _ _ _ _ hB hR hz ht ht⟩,
-    force_all_closed_l _ _ _ _ _ (cohen_m_freeClosed _ _ _ rfl rfl rfl) hc hB hR hz,
-    force_all_closed_l _ _ _ _ _ (preord_m_freeClosed _ _ rfl rfl) hp hB hR hz,
-    force_all_closed_l _ _ _ _ _ (top_m_freeClosed _ _ _ rfl rfl rfl) hm hB hR hz⟩
+    (cohen_names_m B R z κ A T t).FreeClosed :=
+  cohen_names_m_freeClosed B R z κ A T t hB hR hz hκ hA hT ht
 
 theorem cohen_names_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (ρ : Env M n) (B R z κ A T t : Term n) : Formula.satisfies ρ (cohen_names_m B R z κ A T t) ↔
       Cohen_names_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) (κ.eval ρ) (A.eval ρ) (T.eval ρ) (t.eval ρ) := by
-  simp only [cohen_names_m, Formula.satisfies_conj_iff, name_sat_l M hE, norm_name_sat_l M I hE, force_all_sat_l hE]
+  simp only [cohen_names_read_l I hE, Cohen_names_check_d]
   have hc p := forces_env_l (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) hE
     (cohen_m (.bound 2) .newest (.bound 1)) (cohen_m_freeClosed _ _ _ rfl rfl rfl)
-    (⟨fun i => (match i.val with | 0 => A | 1 => T | _ => κ).eval ρ, ρ.free⟩ : Env M 3)
+    (⟨Surface.sp_cons (A.eval ρ) (Surface.sp_cons (T.eval ρ) (Surface.sp_cons (κ.eval ρ) (Fin.elim0))), fun _ => B.eval ρ⟩ : Env M 3)
     (cohen_env_l (κ.eval ρ) (A.eval ρ) (T.eval ρ))
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p
   have hp p := forces_env_l (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) hE
     (preord_m .newest (.bound 1)) (preord_m_freeClosed _ _ rfl rfl)
-    (⟨fun i => (match i.val with | 0 => A | _ => T).eval ρ, ρ.free⟩ : Env M 2)
+    (⟨Surface.sp_cons (A.eval ρ) (Surface.sp_cons (T.eval ρ) (Fin.elim0)), fun _ => B.eval ρ⟩ : Env M 2)
     (ord_env_l M (A.eval ρ) (T.eval ρ)) (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) p
   have ht p := forces_env_l (B := B.eval ρ) (R := R.eval ρ) (z := z.eval ρ) hE
     (top_m (.bound 1) (.bound 2) .newest) (top_m_freeClosed _ _ _ rfl rfl rfl)
-    (⟨fun i => (match i.val with | 0 => t | 1 => A | _ => T).eval ρ, ρ.free⟩ : Env M 3)
+    (⟨Surface.sp_cons (t.eval ρ) (Surface.sp_cons (A.eval ρ) (Surface.sp_cons (T.eval ρ) (Fin.elim0))), fun _ => B.eval ρ⟩ : Env M 3)
     (top_env_l (A.eval ρ) (T.eval ρ) (t.eval ρ))
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p
   simp only [hc, hp, ht]

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.Global
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Jensen 序及初段函数的模型内部化
 
@@ -33,8 +34,8 @@ theorem js_initial_l_absolute_l (hM : M.Models KPi) (x I : (l_model_l hM).Domain
   subst I
   exact hk
 
-def js_initial_m {n} (x I : Term n) : Formula 1 n := binary_pred_m js_initial_s.schema Fin.elim0 x I
-derive_free_closed js_initial_m
+set_predicate Js_initial_syntax_d / js_initial_m (x I) in M satisfies js_initial_anchor_read_l :=
+  ⟪binary_pred_anchor_l[js_initial_s.schema] (rowₛ[], x, I, x)⟫
 theorem js_initial_formula_l (hM : M.Models KPi) {n} (ρ : Env M n) (x I : Term n) :
     Formula.satisfies ρ (js_initial_m x I) ↔ Js_initial_d (x.eval ρ) (I.eval ρ) := by
   rw [js_initial_m, binary_pred_sat_l, js_initial_sat_l hM]

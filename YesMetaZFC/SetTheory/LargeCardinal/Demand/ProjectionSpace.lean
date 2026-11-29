@@ -12,25 +12,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Td_projection_d (ω U₁ U₂ Y F S x : M.Domain) : Prop := ∃ q a b,
-  Fn0_d ω U₁ a ∧ M.IsSetSurjectiveOnto I a ω U₁ ∧ Fn0_d ω U₂ b ∧
-    Fn0_d ω Y q ∧ Branch_d F S q ∧ Tg_join_d I ω x a b q
-
-def td_projection_m {d} (ω U₁ U₂ Y F S x : Term d) : Formula 1 d := set[d] ⟪∃ q a b,
-  ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜U₁⌝ₛ,a) ∧
-  (∀ y ∈ ⌜U₁⌝ₛ, ∃ i ∈ ⌜ω⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,y,a)) ∧
-  ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜U₂⌝ₛ,b) ∧ ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜Y⌝ₛ,q) ∧
-  ⌜branch_m⌝ₚ(⌜F⌝ₛ,⌜S⌝ₛ,q) ∧ ⌜tg_join_m⌝ₚ(⌜ω⌝ₛ,⌜x⌝ₛ,a,b,q)⟫
-derive_free_closed td_projection_m
-
-theorem td_projection_sat_l {d} (ρ : Env M d) (ω U₁ U₂ Y F S x : Term d) :
-    Formula.satisfies ρ (td_projection_m ω U₁ U₂ Y F S x) ↔
-      Td_projection_d hZF (ω.eval ρ) (U₁.eval ρ) (U₂.eval ρ) (Y.eval ρ) (F.eval ρ) (S.eval ρ) (x.eval ρ) := by
-  simp only [td_projection_m,Td_projection_d,Structure.IsSetSurjectiveOnto,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,fn0_sat_l hZF.1,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff,Formula.satisfies_orderedPairMem_iff I,branch_sat_l,
-    tg_join_sat_l I hZF.1,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Td_projection_d / td_projection_m (ω U₁ U₂ Y F S x) in M using I, hZF, hZF.1 :=
+  ⟪∃ q a b,
+    Fn0_d(ω, U₁, a) ∧
+    (∀ y ∈ U₁, ∃ i ∈ ω, esp_pair(i, y, a)) ∧
+    Fn0_d(ω, U₂, b) ∧ Fn0_d(ω, Y, q) ∧
+    Branch_d(F, S, q) ∧ Tg_join_d(ω, x, a, b, q)⟫
 
 /-- 同一无限图的共尾实际节点给出完整分支，满射性原样保留。 -/
 theorem td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b : M.Domain}

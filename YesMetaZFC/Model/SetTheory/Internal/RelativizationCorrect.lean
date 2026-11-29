@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Internal.Support
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.SetTheory.Notation
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全部内部程序的限制翻译
 
@@ -21,13 +22,11 @@ structure Sr_context_d (ω X R Y S H E D : M.Domain) : Prop where
   small : M.IsFunctionSpace I E ω X
   large : M.IsFunctionSpace I D ω Y
 
-def sr_context_m {d} (ω X R Y S H E D : Term d) : Formula 1 d := set[d] ⟪
-  ⌜X⌝ₛ ⊆ ⌜Y⌝ₛ ∧
-  (∀ x y, x ∈ ⌜X⌝ₛ → y ∈ ⌜X⌝ₛ →
-    (⌜Formula.orderedPairMem 𝒞⌝ₚ(x, y, ⌜R⌝ₛ) ↔ ⌜Formula.orderedPairMem 𝒞⌝ₚ(x, y, ⌜S⌝ₛ))) ∧
-  (∀ x, x ∈ ⌜Y⌝ₛ → (⌜Formula.orderedPairMem 𝒞⌝ₚ(x, ⌜H⌝ₛ, ⌜S⌝ₛ) ↔ x ∈ ⌜X⌝ₛ)) ∧
-  ⌜Formula.isFunctionSpace 𝒞⌝ₚ(⌜E⌝ₛ, ⌜ω⌝ₛ, ⌜X⌝ₛ) ∧
-  ⌜Formula.isFunctionSpace 𝒞⌝ₚ(⌜D⌝ₛ, ⌜ω⌝ₛ, ⌜Y⌝ₛ)⟫
+set_predicate Sr_context_formula_d / sr_context_m (ω X R Y S H E D) in M using I satisfies sr_context_formula_l :=
+  ⟪X ⊆ Y ∧ (∀ x y, x ∈ X → y ∈ X → (Formula.satisfies_orderedPairMem_iff(x, y, R) ↔
+    Formula.satisfies_orderedPairMem_iff(x, y, S))) ∧ (∀ x, x ∈ Y →
+    (Formula.satisfies_orderedPairMem_iff(x, H, S) ↔ x ∈ X)) ∧
+    Formula.satisfies_isFunctionSpace_iff(E, ω, X) ∧ Formula.satisfies_isFunctionSpace_iff(D, ω, Y)⟫
 
 @[simp] theorem sr_context_closed_l {d} (ω X R Y S H E D : Term d)
     (hω : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
@@ -54,36 +53,20 @@ theorem sr_context_l {ω c X R d Y S E D : M.Domain} (hx : Smem_d I c X R) (hy :
       fun h => ⟨hxX, hyX, ((hy.2 x y).mp h).2.2⟩⟩
   · exact (hy.2 x X).trans ⟨fun h => h.2.2, fun h => ⟨hxY, hX, h⟩⟩
 
-def Sr_row_d (b X R Y S H E D F n m G r u : M.Domain) : Prop := ∀ f g,
-  M.mem f E → M.mem g D → M.PairMember I b H g → Senv_agree_d I b f g →
-    (Ssat_d I X R E F n r f ↔ Ssat_d I Y S D G m u g)
+set_predicate Sr_row_d / sr_row_m (b X R Y S H E D F n m G r u) in M using I :=
+  ⟪∀ f g, f ∈ E → g ∈ D → Formula.satisfies_orderedPairMem_iff(b, H, g) → senv_agree_sat_l(b, f, g) →
+    (ssat_sat_l(X, R, E, F, n, r, f) ↔ ssat_sat_l(Y, S, D, G, m, u, g))⟫
 
-def sr_row_m {d} (b X R Y S H E D F n m G r u : Term d) : Formula 1 d := set[d] ⟪
-  ∀ f g, f ∈ ⌜E⌝ₛ → g ∈ ⌜D⌝ₛ → ⌜Formula.orderedPairMem 𝒞⌝ₚ(⌜b⌝ₛ, ⌜H⌝ₛ, g) →
-    ⌜senv_agree_m (𝒞 := 𝒞)⌝ₚ(⌜b⌝ₛ, f, g) →
-    (⌜ssat_m (𝒞 := 𝒞)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜E⌝ₛ, ⌜F⌝ₛ, ⌜n⌝ₛ, ⌜r⌝ₛ, f) ↔
-     ⌜ssat_m (𝒞 := 𝒞)⌝ₚ(⌜Y⌝ₛ, ⌜S⌝ₛ, ⌜D⌝ₛ, ⌜G⌝ₛ, ⌜m⌝ₛ, ⌜u⌝ₛ, g))⟫
-derive_free_closed sr_row_m
-
-theorem sr_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (b X R Y S H E D F n m G r u : Term d) :
-    Formula.satisfies ρ (sr_row_m (𝒞 := 𝒞) b X R Y S H E D F n m G r u) ↔
-      Sr_row_d I (b.eval ρ) (X.eval ρ) (R.eval ρ) (Y.eval ρ) (S.eval ρ) (H.eval ρ) (E.eval ρ) (D.eval ρ)
-        (F.eval ρ) (n.eval ρ) (m.eval ρ) (G.eval ρ) (r.eval ρ) (u.eval ρ) := by
-  simp only [sr_row_m, Sr_row_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, senv_agree_sat_l I,
-    Formula.satisfies_iff_iff, ssat_sat_l I hE, Definitional.Term.eval_weaken]; rfl
 
 structure Sr_state_d (ω b F k m G T : M.Domain) : Prop where
   program : Sfm_d I ω m G
   map : M.IsSetFunctionFromTo I T k m
   rules : ∀ r c u, M.PairMember I r c F → M.PairMember I r u T → Sr_rule_d I b T G c u
 
-def sr_state_m {d} (ω b F k m G T : Term d) : Formula 1 d := set[d] ⟪
-  ⌜sfm_m (𝒞 := 𝒞)⌝ₚ(⌜ω⌝ₛ, ⌜m⌝ₛ, ⌜G⌝ₛ) ∧
-  ⌜Formula.isFunctionFromTo 𝒞⌝ₚ(⌜T⌝ₛ, ⌜k⌝ₛ, ⌜m⌝ₛ) ∧
-  (∀ r c u, ⌜Formula.orderedPairMem 𝒞⌝ₚ(r, c, ⌜F⌝ₛ) → ⌜Formula.orderedPairMem 𝒞⌝ₚ(r, u, ⌜T⌝ₛ) →
-    ⌜sr_rule_m (𝒞 := 𝒞)⌝ₚ(⌜b⌝ₛ, ⌜T⌝ₛ, ⌜G⌝ₛ, c, u))⟫
-derive_free_closed sr_state_m
+set_predicate Sr_state_formula_d / sr_state_m (ω b F k m G T) in M using I satisfies sr_state_formula_l :=
+  ⟪sfm_sat_l(ω, m, G) ∧ Formula.satisfies_isFunctionFromTo_iff(T, k, m) ∧
+    (∀ r c u, Formula.satisfies_orderedPairMem_iff(r, c, F) → Formula.satisfies_orderedPairMem_iff(r, u, T) →
+    sr_rule_sat_l(b, T, G, c, u))⟫
 
 theorem sr_state_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω b F k m G T : Term d) :
     Formula.satisfies ρ (sr_state_m (𝒞 := 𝒞) ω b F k m G T) ↔

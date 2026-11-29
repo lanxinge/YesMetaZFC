@@ -332,7 +332,7 @@ theorem Tg_raw_request_d.first_l
   have oldTree : Rd_entry_d S₀ (ρ.bound 19).val.val q' :=
     (rootComp.2 S₀ _).mpr ⟨vs 19,name vs code,recordPoints 19⟩
   have facts := seed
-  simp only [tc_seed0_m,Formula.satisfies_conj_iff] at facts
+  simp only [tc_seed0_m] at facts
   obtain ⟨_,_,_,limitν,_,_,_,_,exceedsν,_⟩ := facts
   have limitν := (rt_limit_l fs.transitive nc hN (ν.bound 8)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp limitν)

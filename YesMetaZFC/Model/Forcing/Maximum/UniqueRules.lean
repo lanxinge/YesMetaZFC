@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Names.Realization
 import YesMetaZFC.Model.Forcing.Truth.OrderCongruence
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 输入名称的唯一最小闭名称库
 
@@ -18,11 +19,8 @@ structure Name_hull_d (B s t W : M.Domain) : Prop where
   closed : Supp_d M B W
   least : ∀ S, M.mem s S → M.mem t S → Supp_d M B S → M.MemberSubset W S
 
-def name_hull_m {n} (B s t W : Term n) : Formula 1 n :=
-  .conj (.mem s W) (.conj (.mem t W) (.conj (supp_m B W)
-    (.forallE (.imp (.mem s.weaken .newest) (.imp (.mem t.weaken .newest)
-      (.imp (supp_m B.weaken .newest) (Formula.subset W.weaken .newest)))))))
-derive_free_closed name_hull_m
+set_predicate Name_hull_formula_d / name_hull_m (B s t W) in M satisfies name_hull_formula_l :=
+  ⟪s ∈ W ∧ t ∈ W ∧ supp_sat_l(B, W) ∧ (∀ x, s ∈ x → t ∈ x → supp_sat_l(B, x) → W ⊆ x)⟫
 
 theorem name_hull_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B s t W : Term n) :
     Formula.satisfies ρ (name_hull_m B s t W) ↔
@@ -141,40 +139,13 @@ universe u
 variable (M : SetTheory.Structure.{u})
 
 /-- 名称的所有直接条目位于 S × B。 -/
-def Name_bound_d (B S t : M.Domain) : Prop :=
-  ∀ v, M.mem v t → ∃ a b, KPair_d M v a b ∧ M.mem a S ∧ M.mem b B
+set_predicate Name_bound_d / name_bound_m (B S t) in M :=
+  ⟪∀ v ∈ t, ∃ a b, kpair_sat_l(v, a, b) ∧ a ∈ S ∧ b ∈ B⟫
 
-def name_bound_m {n} (B S t : Term n) : Formula 1 n :=
-  Formula.forallMem t (.existsE (.existsE
-    (.conj (kpair_m (.bound 2) (.bound 1) .newest)
-      (.conj (.mem (.bound 1) S.weaken.weaken.weaken) (.mem .newest B.weaken.weaken.weaken)))))
-derive_free_closed name_bound_m
 
-theorem name_bound_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B S t : Term n) :
-    Formula.satisfies ρ (name_bound_m B S t) ↔
-      Name_bound_d M (B.eval ρ) (S.eval ρ) (t.eval ρ) := by
-  simp only [name_bound_m, Name_bound_d, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    kpair_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+set_predicate Name_pool_d / name_pool_m (B s t W) in M :=
+  ⟪∃ S, name_hull_sat_l(B, s, t, S) ∧ (∀ a, a ∈ W ↔ name_bound_sat_l(B, S, a))⟫
 
-def Name_pool_d (B s t W : M.Domain) : Prop :=
-  ∃ S, Name_hull_d M B s t S ∧ ∀ a, M.mem a W ↔ Name_bound_d M B S a
-
-def name_pool_m {n} (B s t W : Term n) : Formula 1 n :=
-  .existsE (.conj (name_hull_m B.weaken s.weaken t.weaken .newest)
-    (.forallE (.iff (.mem .newest W.weaken.weaken)
-      (name_bound_m B.weaken.weaken (.bound 1) .newest))))
-derive_free_closed name_pool_m
-
-theorem name_pool_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B s t W : Term n) :
-    Formula.satisfies ρ (name_pool_m B s t W) ↔
-      Name_pool_d M (B.eval ρ) (s.eval ρ) (t.eval ρ) (W.eval ρ) := by
-  simp only [name_pool_m, Name_pool_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    name_hull_sat_l M hE, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, name_bound_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem name_pool_exists_l (hZF : M.Models ZF) {B s t}
     (hs : Name_d M B s) (ht : Name_d M B t) : ∃ W, Name_pool_d M B s t W := by
@@ -353,9 +324,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-def unique_m {n} (φ : UnarySchema n) : Formula 1 n :=
-  .forallE (.forallE (.imp (pred_m φ (fun i => .bound ⟨i.val+2, by omega⟩) (.bound 1))
-    (.imp (pred_m φ (fun i => .bound ⟨i.val+2, by omega⟩) .newest) (Formula.extensionalEq (.bound 1) .newest))))
+section
+variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : UnarySchema n)
+
+set_predicate unique_native_d / unique_m (e:assign[n]) bound in M satisfies unique_shape_l :=
+  ⟪∀ x y, pred_sat_l[φ] (e, x) → pred_sat_l[φ] (e, y) → Formula.satisfies_extensionalEq_iff_eq(x, y)⟫
+
+end
 @[simp] theorem unique_closed_l {n} (φ : UnarySchema n) : (unique_m φ).FreeClosed := by
   simp -implicitDefEqProofs [unique_m, Definitional.Formula.FreeClosed]
 
@@ -363,7 +338,7 @@ theorem unique_sat_l (hE : Extensional M) {n} (φ : UnarySchema n) (ρ : Env M n
     Formula.satisfies ρ (unique_m φ) ↔ ∀ s t, φ.denote ρ s → φ.denote ρ t → s = t := by
   have he s t : (⟨fun i : Fin n => (Term.bound ⟨i.val+2, by omega⟩ : Term (n+2)).eval ((ρ.push s).push t),
       ((ρ.push s).push t).free⟩ : Env M n) = ρ := by cases ρ; rfl
-  simp only [unique_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, pred_sat_l M, he,
+  simp only [unique_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, pred_sat_l M,
     Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_newest]
   rfl
 

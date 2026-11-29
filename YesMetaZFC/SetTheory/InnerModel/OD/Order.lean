@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Minimum
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 最小序数代表导出的 OD 全局良序
 
@@ -10,18 +11,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Od_lt_d (x y : M.Domain) : Prop := ∃ q r, Od_min_d I q x ∧ Od_min_d I r y ∧ M.mem q r
-
-def od_lt_m {d} (x y : Term d) : Formula 1 d := .existsE (.existsE
-  (.conj (od_min_m (𝒞 := 𝒞) (.bound 1) x.weaken.weaken)
-    (.conj (od_min_m (𝒞 := 𝒞) .newest y.weaken.weaken) (.mem (.bound 1) .newest))))
-derive_free_closed od_lt_m
-
-theorem od_lt_sat_l (hE : Extensional M) {d} (ρ : Env M d) (x y : Term d) :
-    Formula.satisfies ρ (od_lt_m (𝒞 := 𝒞) x y) ↔ Od_lt_d I (x.eval ρ) (y.eval ρ) := by
-  simp only [od_lt_m, Od_lt_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    od_min_sat_l I hE, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Od_lt_d / od_lt_m (x y) in M using I :=
+  ⟪∃ q r, Od_min_d(q, x) ∧ Od_min_d(r, y) ∧ q ∈ r⟫
 
 theorem od_lt_irrefl_l (hZF : M.Models ZF) (x : M.Domain) : ¬ Od_lt_d I x x := by
   rintro ⟨q, r, hq, hr, hqr⟩

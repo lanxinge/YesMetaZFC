@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Filter.Source
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 在指定模型的子集上决定的滤基
 
@@ -18,12 +19,11 @@ structure Sf_ultra_d (X D U : M.Domain) : Prop where
     (∀ x, M.mem x B ↔ M.mem x D ∧ ¬ M.mem x A) → M.mem A U ∨ M.mem B U
 
 /-- 只量化源中子集的二择条件；原测度本身可以含有源外集合。 -/
-def sf_ultra_m {d} (X D U : Term d) : Formula 1 d := set[d] ⟪
-  ⌜base_m⌝ₚ(⌜D⌝ₛ, ⌜U⌝ₛ) ∧ ⌜proper_m⌝ₚ(⌜U⌝ₛ) ∧
-  (∀ A B, A ∈ ⌜U⌝ₛ → B ∈ ⌜X⌝ₛ → B ⊆ ⌜D⌝ₛ → A ⊆ B → B ∈ ⌜U⌝ₛ) ∧
-  (∀ A B, A ∈ ⌜X⌝ₛ → A ⊆ ⌜D⌝ₛ → B ∈ ⌜X⌝ₛ →
-    (∀ x, x ∈ B ↔ x ∈ ⌜D⌝ₛ ∧ x ∉ A) → A ∈ ⌜U⌝ₛ ∨ B ∈ ⌜U⌝ₛ)⟫
-derive_free_closed sf_ultra_m
+set_predicate sf_ultra_native_d / sf_ultra_m (X D U) in M satisfies sf_ultra_native_sat_l :=
+  ⟪base_sat_l(D, U) ∧ Proper_d(U) ∧
+    (∀ A B, A ∈ U → B ∈ X → B ⊆ D → A ⊆ B → B ∈ U) ∧
+    (∀ A B, A ∈ X → A ⊆ D → B ∈ X →
+    (∀ x, x ∈ B ↔ x ∈ D ∧ x ∉ A) → A ∈ U ∨ B ∈ U)⟫
 
 theorem sf_ultra_sat_l {d} (ρ : Env M d) (X D U : Term d) :
     Formula.satisfies ρ (sf_ultra_m X D U) ↔ Sf_ultra_d (X.eval ρ) (D.eval ρ) (U.eval ρ) := by

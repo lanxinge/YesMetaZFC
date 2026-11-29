@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.ReducedPower.RelationCopyPull
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实际原代表图的商类复制
 
@@ -14,18 +15,15 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 def Rc_class_d (X R d t Y S u π B C : M.Domain) : Prop :=
   ∃ f g, M.mem f B ∧ M.mem g C ∧ Rc_copy_d I X R d t Y S u π f g
 
-def rc_class_m {n} (X R d t Y S u π B C : Term n) : Formula 1 n := set[n] ⟪
-  ∃ f ∈ ⌜B⌝ₛ, ∃ g ∈ ⌜C⌝ₛ,
-    ⌜rc_copy_m⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, ⌜d⌝ₛ, ⌜t⌝ₛ, ⌜Y⌝ₛ, ⌜S⌝ₛ, ⌜u⌝ₛ, ⌜π⌝ₛ, f, g)⟫
+set_predicate Rc_class_check_d / rc_class_m (X R d t Y S u π B C) in M using I satisfies rc_class_read_l :=
+  ⟪∃ f ∈ B, ∃ g ∈ C, rc_copy_sat_l(X, R, d, t, Y, S, u, π, f, g)⟫
 
-derive_free_closed rc_class_m
 
 theorem rc_class_sat_l (ext : Extensional M) {n} (ρ : Env M n) (X R d t Y S u π B C : Term n) :
     Formula.satisfies ρ (rc_class_m X R d t Y S u π B C) ↔
       Rc_class_d I (X.eval ρ) (R.eval ρ) (d.eval ρ) (t.eval ρ) (Y.eval ρ) (S.eval ρ)
         (u.eval ρ) (π.eval ρ) (B.eval ρ) (C.eval ρ) := by
-  simp only [rc_class_m, Rc_class_d, Formula.satisfies_existsMem_iff, rc_copy_sat_l I ext,
-    Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [rc_class_read_l (M := M) (I := I), Rc_class_check_d, Rc_class_d]
   exact ⟨fun ⟨f, hf, g, hg, copy⟩ => ⟨f, g, hf, hg, copy⟩,
     fun ⟨f, g, hf, hg, copy⟩ => ⟨f, hf, g, hg, copy⟩⟩
 

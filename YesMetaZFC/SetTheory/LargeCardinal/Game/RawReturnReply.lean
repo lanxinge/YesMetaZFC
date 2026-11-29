@@ -169,7 +169,7 @@ theorem Tg_image_at_d.return_reply_l
     have it := (commute (ρ.bound 41).val (ρ.bound 41).val (v 23) y labelLow labelsFixed
       (back _ _ labelLow (request 18))).mpr iy
     exact (restrict.2 _ _).mpr ⟨(common.carrier _).mpr ⟨(ρ.bound 41).val.property,labelW⟩,it⟩
-  have seed := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have seed := ((tg_round0_sat_l ρ).mp round).1
   simp only [tg_seed0_m,tg_seed_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at seed
   have he : Pn.mem (ρ.bound 17).val ⟨wp,context.omega_mem⟩ :=
     Eq.mp (congrArg (fun a : Pn.Domain => Pn.mem (ρ.bound 17).val a) (Subtype.ext hw)) seed.2.2.1

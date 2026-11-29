@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Definition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 序数可定义的实际偏函数图
 
@@ -22,29 +23,14 @@ theorem od_unique_sat_l (hE : Extensional M) {n} (φ : BinarySchema n) (ρ : Env
     Formula.satisfies_imp_iff, binary_pred_sat_l, Formula.satisfies_extensionalEq_iff_eq hE]
   rfl
 
-def Od_graph_d (I : kpair_convention_l.Interpretation M) {n} (φ : BinarySchema n)
-    (ρ : Env M n) (V F : M.Domain) : Prop := M.IsSetRelation I F ∧ ∀ a x,
-  M.PairMember I a x F ↔ M.mem a V ∧ M.mem x V ∧ φ.denote ρ a x
-
-def od_graph_m {n d} (φ : BinarySchema n) (e : Fin n → Term d) (V F : Term d) : Formula 1 d :=
-  .conj (Formula.isRelation kpair_convention_l F) (.forallE (.forallE (.iff
-    (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest F.weaken.weaken)
-    (.conj (.mem (.bound 1) V.weaken.weaken) (.conj (.mem .newest V.weaken.weaken)
-      (binary_pred_m φ (fun i => (e i).weaken.weaken) (.bound 1) .newest))))))
+variable (I : kpair_convention_l.Interpretation M) {n : Nat} (φ : BinarySchema n) in
+set_predicate Od_graph_d / od_graph_m (e:assign[n] V F) in M using I, φ :=
+  ⟪Formula.satisfies_isRelation_iff(F) ∧
+    (∀ a x, Formula.satisfies_orderedPairMem_iff(a, x, F) ↔ a ∈ V ∧ x ∈ V ∧ binary_pred_sat_l(e, a, x))⟫
 
 @[simp] theorem od_graph_closed_l {n d} (φ : BinarySchema n) (e : Fin n → Term d) (V F : Term d)
     (he : ∀ i, (e i).freeSupport = []) (hV : V.freeSupport = []) (hF : F.freeSupport = []) :
-    (od_graph_m φ e V F).FreeClosed := by
-  simp -implicitDefEqProofs [od_graph_m, Definitional.Formula.FreeClosed, he, hV, hF]
-
-theorem od_graph_sat_l (I : kpair_convention_l.Interpretation M) {n d} (φ : BinarySchema n)
-    (ρ : Env M d) (e : Fin n → Term d) (V F : Term d) :
-    Formula.satisfies ρ (od_graph_m φ e V F) ↔
-      Od_graph_d I φ ⟨fun i => (e i).eval ρ, ρ.free⟩ (V.eval ρ) (F.eval ρ) := by
-  simp only [od_graph_m, Od_graph_d, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, binary_pred_sat_l, Definitional.Term.eval_weaken]
-  rfl
+    (od_graph_m φ e V F).FreeClosed := od_graph_m_freeClosed φ e V F he hV hF
 
 def od_graph_s {n} (φ : BinarySchema n) : UnarySchema (n+1) := {
   body := .existsE (.conj (v_m kpair_convention_l (.bound 2) .newest)

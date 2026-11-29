@@ -17,10 +17,10 @@ theorem td_issued_real_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issue
     ∃ x, Fn0_d (ρ.bound 19) (ρ.bound 6) x ∧
       ∀ i y, Rd_entry_d i y x → Tg_event_d I (ρ.bound 4) i (ρ.bound 3) (ρ.bound 20) y := by
   have aux := ((td_issued_sat_l I hE ρ).mp issued).auxiliary
-  simp only [td_issued_aux0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+  simp only [td_issued_aux0_m, td_issued_aux_m, Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     fseq_end_sat_l I hE] at aux
   obtain ⟨h,ending,aux⟩ := aux
-  simp only [td_aux_m,Formula.satisfies_bind,td_aux0_m,Formula.satisfies_exists_iff,
+  simp only [td_aux_fields_m, Formula.satisfies_bind,td_aux0_m,Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff] at aux
   obtain ⟨_,_,_,_,_,_,_,_,x,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,digits,_⟩ := aux
   simp only [tg_digits_m,Formula.satisfies_conj_iff,fn0_sat_l hE,Formula.satisfies_forall_iff,
@@ -36,7 +36,7 @@ theorem td_issued_real_unique_l (ρ : Env M 47) (issued : Formula.satisfies ρ t
     (right : Tg_event_d I (ρ.bound 4) i (ρ.bound 3) (ρ.bound 20) y) : x = y := by
   have data := (td_issued_sat_l I hE ρ).mp issued
   have control := data.control
-  simp only [td_control0_m,Formula.satisfies_conj_iff] at control
+  simp only [td_control0_m, td_control_fields_m,Formula.satisfies_conj_iff] at control
   have clock := (tg_index_sat_l I hE ..).mp control.2.2.2.2.2.2.2.2.1
   obtain ⟨a,ha,ax⟩ := left
   obtain ⟨b,hb,bv⟩ := right
@@ -64,54 +64,48 @@ def Td_real_d (I : kpair_convention_l.Interpretation M) (v : Fin 66 → M.Domain
   ∃ n y, Rd_entry_d i n (v 4) ∧ Rd_entry_d x y (v 3) ∧
     Rr_truth_d I (v 0) (v 1) td_real_event0_m (fun j => [v 23,n,v 22,v 39,y].get j)
 
-def td_real_m {d} (v : Fin 66 → Term d) (i x : Term d) : Formula 1 d :=
-  set[d] ⟪∃ n y, ⌜rd_entry0_m⌝ₚ(⌜i⌝ₛ,n,⌜v 4⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜x⌝ₛ,y,⌜v 3⌝ₛ) ∧
-    ⌜fun X R c n b h y => rr_truth_m (𝒞 := kpair_convention_l) td_real_event0_m X R
-      (fun j => [c,n,b,h,y].get j)⌝ₚ(⌜v 0⌝ₛ,⌜v 1⌝ₛ,⌜v 23⌝ₛ,n,⌜v 22⌝ₛ,⌜v 39⌝ₛ,y)⟫
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+attribute [local simp] td_real_event0_closed_l
+
+set_predicate Td_real_native_d / td_real_m (v:66 i x) in M using I, td_real_event0_m, td_real_event0_closed_l
+    satisfies td_real_read_l :=
+  ⟪∃ n y, esp_entry(i,n,v[4]) ∧ esp_entry(x,y,v[3]) ∧
+    rr_truth_sat_l(v[0] ,v[1] ,rowₛ[v[23] ,n,v[22] ,v[39] ,y])⟫
+
+end
 
 @[simp] theorem td_real_closed_l {d} (v : Fin 66 → Term d) (i x : Term d)
     (hv : ∀ j, (v j).freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) :
     (td_real_m v i x).FreeClosed := by
-  simp -implicitDefEqProofs [td_real_m,Definitional.Formula.FreeClosed,hv,hi,hx]
-  apply rr_truth_closed_l td_real_event0_m td_real_event0_closed_l <;> simp [hv,Fin.forall_fin_succ]
+  simp -implicitDefEqProofs [hv, hi, hx]
 
 theorem td_real_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (v : Fin 66 → Term d) (i x : Term d) :
     Formula.satisfies ρ (td_real_m v i x) ↔ Td_real_d I (fun j => (v j).eval ρ) (i.eval ρ) (x.eval ρ) := by
-  simp only [td_real_m,Td_real_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE,rr_truth_sat_l I _ td_real_event0_m td_real_event0_closed_l,Definitional.Term.eval_weaken]
+  rw [td_real_read_l I hE]
+  unfold Td_real_native_d Td_real_d
   apply exists_congr; intro n
   apply exists_congr; intro y
   apply and_congr_right; intro _
   apply and_congr_right; intro _
   apply iff_of_eq; congr 1
-  funext j
-  match j with
-  | ⟨0,_⟩ => simp only [List.get_eq_getElem,List.getElem_cons_zero,Definitional.Term.eval_weaken]
-  | ⟨1,_⟩ => rfl
-  | ⟨2,_⟩ => simp only [List.get_eq_getElem,List.getElem_cons_zero,List.getElem_cons_succ,Definitional.Term.eval_weaken]
-  | ⟨3,_⟩ => simp only [List.get_eq_getElem,List.getElem_cons_zero,List.getElem_cons_succ,Definitional.Term.eval_weaken]
-  | ⟨4,_⟩ => rfl
+  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
 
-def Td_real_record_d (I : kpair_convention_l.Interpretation M) (s i x : M.Domain) : Prop :=
-  ∃ v : Fin 66 → M.Domain, Rt_tuple_d v s ∧ Td_real_d I v i x
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-def td_real_record_m {d} (s i x : Term d) : Formula 1 d :=
-  let e : Term d → Term (66+d) := fun t => t.rename (Fin.natAdd 66)
-  let v : Fin 66 → Term (66+d) := fun j => .bound (j.castAdd d)
-  rb_exists_m (.conj (rt_tuple_m v (e s)) (td_real_m v (e i) (e x)))
+set_predicate Td_real_record_d / td_real_record_m (s i x) in M using I :=
+  ⟪∃ v : 66, rt_tuple_sat_l(v, s) ∧ td_real_sat_l(v, i, x)⟫
+
+end
 
 @[simp] theorem td_real_record_closed_l {d} (s i x : Term d)
     (hs : s.freeSupport = []) (hi : i.freeSupport = []) (hx : x.freeSupport = []) :
     (td_real_record_m s i x).FreeClosed := by
   simp -implicitDefEqProofs [td_real_record_m,Definitional.Formula.FreeClosed,hi,hx]
   exact rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs)
-
-theorem td_real_record_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (s i x : Term d) :
-    Formula.satisfies ρ (td_real_record_m s i x) ↔ Td_real_record_d I (s.eval ρ) (i.eval ρ) (x.eval ρ) := by
-  simp only [td_real_record_m,Td_real_record_d,rb_exists_sat_l,Formula.satisfies_conj_iff,
-    rt_tuple_sat_l hE,td_real_sat_l I hE,rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

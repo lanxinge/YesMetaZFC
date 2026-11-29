@@ -14,6 +14,7 @@ import YesMetaZFC.Model.SetTheory.Source.BinaryRelation
 import YesMetaZFC.Model.SetTheory.Source.CollectionBasis
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.Model.SetTheory.Internal.Extensionality
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 背景内部的完整 ZFC 模型证书
 
@@ -56,42 +57,29 @@ structure Zc_model_d (ω c X R : M.Domain) : Prop where
     (Formula.isFunctionSpace kpair_convention_l E ω X).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isFunctionSpace, Definitional.Formula.FreeClosed, he, hw, hx]
 
-def zc_separation_m {d} (ω X R : Term d) : Formula 1 d := set[d] ⟪
-  ∀ E F n r i f D,
-    ⌜Formula.isFunctionSpace kpair_convention_l⌝ₚ(E, ⌜ω⌝ₛ, ⌜X⌝ₛ) →
-    ⌜sfm_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, n, F) →
-    r ∈ n → i ∈ ⌜ω⌝ₛ → f ∈ E → D ∈ ⌜X⌝ₛ → ∃ A ∈ ⌜X⌝ₛ,
-      ∀ x ∈ ⌜X⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, A, ⌜R⌝ₛ) ↔
-        ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, D, ⌜R⌝ₛ) ∧ (∃ g,
-          ⌜senv_update_m (𝒞 := kpair_convention_l)⌝ₚ(f, i, x, g) ∧
-          ⌜ssat_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, E, F, n, r, g))⟫
-derive_free_closed zc_separation_m
+set_predicate Zc_separation_formula_d / zc_separation_m (ω X R) in M using I satisfies zc_separation_formula_l :=
+  ⟪∀ E F n r i f D, Formula.satisfies_isFunctionSpace_iff(E, ω, X) → sfm_sat_l(ω, n, F) → r ∈ n → i ∈ ω →
+    f ∈ E → D ∈ X → ∃ A ∈ X, ∀ x ∈ X, Formula.satisfies_orderedPairMem_iff(x, A, R) ↔
+    Formula.satisfies_orderedPairMem_iff(x, D, R) ∧ (∃ g, senv_update_sat_l(f, i, x, g) ∧
+    ssat_sat_l(X, R, E, F, n, r, g))⟫
 
-def zc_collection_m {d} (ω X R : Term d) : Formula 1 d := set[d] ⟪
-  ∀ E F n r i j f D,
-    ⌜Formula.isFunctionSpace kpair_convention_l⌝ₚ(E, ⌜ω⌝ₛ, ⌜X⌝ₛ) →
-    ⌜sfm_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, n, F) →
-    r ∈ n → i ∈ ⌜ω⌝ₛ → j ∈ ⌜ω⌝ₛ → i ≠ j → f ∈ E → D ∈ ⌜X⌝ₛ →
-    (∀ x ∈ ⌜X⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, D, ⌜R⌝ₛ) → ∃ y ∈ ⌜X⌝ₛ,
-      ⌜sbin_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, E, F, n, r, i, j, f, x, y)) →
-    ∃ C ∈ ⌜X⌝ₛ, ∀ x ∈ ⌜X⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(x, D, ⌜R⌝ₛ) →
-      ∃ y ∈ ⌜X⌝ₛ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(y, C, ⌜R⌝ₛ) ∧
-        ⌜sbin_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜R⌝ₛ, E, F, n, r, i, j, f, x, y)⟫
-derive_free_closed zc_collection_m
+set_predicate Zc_collection_formula_d / zc_collection_m (ω X R) in M using I satisfies zc_collection_formula_l :=
+  ⟪∀ E F n r i j f D, Formula.satisfies_isFunctionSpace_iff(E, ω, X) → sfm_sat_l(ω, n, F) → r ∈ n → i ∈ ω →
+    j ∈ ω → i ≠ j → f ∈ E → D ∈ X → (∀ x ∈ X, Formula.satisfies_orderedPairMem_iff(x, D, R) →
+    ∃ y ∈ X, sbin_sat_l(X, R, E, F, n, r, i, j, f, x, y)) →
+    ∃ C ∈ X, ∀ x ∈ X, Formula.satisfies_orderedPairMem_iff(x, D, R) →
+    ∃ y ∈ X, Formula.satisfies_orderedPairMem_iff(y, C, R) ∧ sbin_sat_l(X, R, E, F, n, r, i, j, f, x, y)⟫
 
-def zc_model_m {d} (ω c X R : Term d) : Formula 1 d :=
-  .conj (smdl_m (𝒞 := kpair_convention_l) c X R)
-    (.conj (rf_ext_m (𝒞 := kpair_convention_l) X R)
-      (.conj (rr_rel_m kpair_convention_l zc_base_m X R Fin.elim0)
-        (.conj (zc_separation_m ω X R) (zc_collection_m ω X R))))
+attribute [local simp] zc_base_closed_l
+
+set_predicate Zc_model_formula_d / zc_model_m (ω c X R) in M using I satisfies zc_model_read_l :=
+  ⟪smdl_sat_l(c, X, R) ∧ rf_ext_sat_l(X, R) ∧ rr_rel_anchor_sat_l[⟨zc_base_m, zc_base_closed_l⟩] (X, R, rowₛ[]) ∧
+    Zc_separation_formula_d(ω, X, R) ∧ Zc_collection_formula_d(ω, X, R)⟫
 
 @[simp] theorem zc_model_closed_l {d} (ω c X R : Term d) (hω : ω.freeSupport = [])
     (hc : c.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
-    (zc_model_m ω c X R).FreeClosed := by
-  simp only [zc_model_m, Definitional.Formula.FreeClosed]
-  exact ⟨smdl_m_freeClosed c X R hc hX hR, rf_ext_m_freeClosed X R hX hR,
-    rr_rel_closed_l _ _ zc_base_closed_l X R Fin.elim0 hX hR (fun i => Fin.elim0 i),
-    zc_separation_m_freeClosed ω X R hω hX hR, zc_collection_m_freeClosed ω X R hω hX hR⟩
+    (zc_model_m ω c X R).FreeClosed :=
+  zc_model_m_freeClosed ω c X R hω hc hX hR
 
 /-- 解码保留内部非标准程序；没有额外的模型闭包前提。 -/
 theorem zc_model_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X R : Term d) :
@@ -118,7 +106,7 @@ theorem zc_model_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω c X R : Term 
       Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_orderedPairMem_iff I,
       Formula.satisfies_isFunctionSpace_iff I hE, sfm_sat_l I hE, sbin_sat_l I hE,
-      Formula.extensionalNe, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
+      Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
       Definitional.Term.eval_weaken]; rfl
   simp only [zc_model_m, Formula.satisfies_conj_iff, smdl_sat_l I, rf_ext_sat_l I hE, sep, collect]
   constructor
@@ -148,45 +136,68 @@ local notation "I" => kp_pair_l (ZF.modelsKP hM)
 local notation "J" => kp_pair_l (ZF.modelsKP hN)
 include inj full hM hN
 
+theorem image_sc_separation_l {ω X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
+    (ne : ∃ x, M.mem x X) (h : ∀ E F n r i f D, M.IsFunctionSpace I E ω X → Sfm_d I ω n F →
+      M.mem r n → M.mem i ω → M.mem f E → M.mem D X →
+        ∃ A, M.mem A X ∧ Sr_sep_d I X R E F n r i f D A) :
+    ∀ K F n r i g D, N.IsFunctionSpace J K (e ω) (e X) → Sfm_d J (e ω) n F →
+      N.mem r n → N.mem i (e ω) → N.mem g K → N.mem D (e X) →
+        ∃ A, N.mem A (e X) ∧ Sr_sep_d J (e X) (e R) K F n r i g D A := by
+  have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
+  have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
+  obtain ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
+  intro K F n r i g D space' program' hr' hi' hg hD'
+  obtain ⟨n,F,program,rfl,rfl⟩ := image_sfm_pull_l e inj full hM hN hw hw' program'
+  obtain ⟨r,hr,rfl⟩ := (full n r).mp hr'
+  obtain ⟨i,hi,rfl⟩ := (full ω i).mp hi'
+  obtain ⟨D,hD,rfl⟩ := (full X D).mp hD'
+  obtain ⟨b,hb,bound⟩ := sbound_exists_l I hM hw program
+  obtain ⟨f,fn,agree⟩ := image_assignment_l e inj full hM hN hw hw' hb ne ((space' g).mp hg)
+  have hf := (space f).mpr fn
+  have hf' := (space' (e f)).mpr
+    (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fn)
+  obtain ⟨A,hA,sep⟩ := h E F n r i f D space program hr hi hf hD
+  refine ⟨e A,mem.mpr hA,(sr_sep_agree_l J hN program'
+    (image_sbound_l e inj full hM hN hw' program hb bound) hr' hi' space' hg hf' agree).mpr ?_⟩
+  intro x hx
+  obtain ⟨x,hx₀,rfl⟩ := (full X x).mp hx
+  exact (entry x A R).symm.trans ((sep x hx₀).trans (and_congr (entry x D R)
+    (image_unary_truth_l e inj full hM hN hw hw' program hr space space' hf hi hx₀)))
+
+/-- 目标完整赋值仅在二元公式的有限支撑上回拉，收集与统一化共享同一个真值比较。 -/
+theorem image_sc_binary_assignment_l {ω X R E F n r i j : M.Domain} {K g : N.Domain}
+    (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (ne : ∃ x, M.mem x X)
+    (space : M.IsFunctionSpace I E ω X) (space' : N.IsFunctionSpace J K (e ω) (e X))
+    (program : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hj : M.mem j ω)
+    (hg : N.mem g K) : ∃ f, M.mem f E ∧ ∀ x y, M.mem x X → M.mem y X →
+      (Sbin_d I X R E F n r i j f x y ↔ Sbin_d J (e X) (e R) K (e F) (e n) (e r) (e i) (e j) g (e x) (e y)) := by
+  have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
+  obtain ⟨b,hb,bound⟩ := sbound_exists_l I hM hw program
+  obtain ⟨f,fn,agree⟩ := image_assignment_l e inj full hM hN hw hw' hb ne ((space' g).mp hg)
+  have hf := (space f).mpr fn
+  have hf' := (space' (e f)).mpr
+    (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fn)
+  have program' := (image_sfm_l e inj full hM hN hw hw').mp program
+  refine ⟨f,hf,fun x y hx hy => ?_⟩
+  exact (image_sbin_l e inj full hM hN hw hw' program hr space space' hf hi hj hx hy).trans
+    (sbin_agree_l J hN program' (image_sbound_l e inj full hM hN hw' program hb bound)
+      (mem.mpr hr) (mem.mpr hi) (mem.mpr hj) space' hg hf' agree (mem.mpr hx) (mem.mpr hy)).symm
+
 theorem image_zc_schemas_l {ω X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (ne : ∃ x, M.mem x X) (h : Zc_schemas_d I ω X R) : Zc_schemas_d J (e ω) (e X) (e R) := by
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   obtain ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X
   constructor
-  · intro K F n r i g D space' program' hr' hi' hg hD'
-    obtain ⟨n,F,program,rfl,rfl⟩ := image_sfm_pull_l e inj full hM hN hw hw' program'
-    obtain ⟨r,hr,rfl⟩ := (full n r).mp hr'
-    obtain ⟨i,hi,rfl⟩ := (full ω i).mp hi'
-    obtain ⟨D,hD,rfl⟩ := (full X D).mp hD'
-    obtain ⟨b,hb,bound⟩ := sbound_exists_l I hM hw program
-    obtain ⟨f,fn,agree⟩ := image_assignment_l e inj full hM hN hw hw' hb ne ((space' g).mp hg)
-    have hf := (space f).mpr fn
-    have hf' := (space' (e f)).mpr
-      (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fn)
-    obtain ⟨A,hA,sep⟩ := h.separation E F n r i f D space program hr hi hf hD
-    refine ⟨e A,mem.mpr hA,(sr_sep_agree_l J hN program'
-      (image_sbound_l e inj full hM hN hw' program hb bound) hr' hi' space' hg hf' agree).mpr ?_⟩
-    intro x hx
-    obtain ⟨x,hx₀,rfl⟩ := (full X x).mp hx
-    exact (entry x A R).symm.trans ((sep x hx₀).trans (and_congr (entry x D R)
-      (image_unary_truth_l e inj full hM hN hw hw' program hr space space' hf hi hx₀)))
+  · exact image_sc_separation_l e inj full hM hN hw hw' ne h.separation
   · intro K F n r i j g D space' program' hr' hi' hj' hij hg hD' total
     obtain ⟨n,F,program,rfl,rfl⟩ := image_sfm_pull_l e inj full hM hN hw hw' program'
     obtain ⟨r,hr,rfl⟩ := (full n r).mp hr'
     obtain ⟨i,hi,rfl⟩ := (full ω i).mp hi'
     obtain ⟨j,hj,rfl⟩ := (full ω j).mp hj'
     obtain ⟨D,hD,rfl⟩ := (full X D).mp hD'
-    obtain ⟨b,hb,bound⟩ := sbound_exists_l I hM hw program
-    obtain ⟨f,fn,agree⟩ := image_assignment_l e inj full hM hN hw hw' hb ne ((space' g).mp hg)
-    have hf := (space f).mpr fn
-    have hf' := (space' (e f)).mpr
-      (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full fn)
-    have truth x y (hx : M.mem x X) (hy : M.mem y X) :
-        Sbin_d I X R E F n r i j f x y ↔ Sbin_d J (e X) (e R) K (e F) (e n) (e r) (e i) (e j) g (e x) (e y) :=
-      (image_sbin_l e inj full hM hN hw hw' program hr space space' hf hi hj hx hy).trans
-        (sbin_agree_l J hN program' (image_sbound_l e inj full hM hN hw' program hb bound)
-          hr' hi' hj' space' hg hf' agree (mem.mpr hx) (mem.mpr hy)).symm
+    obtain ⟨f,hf,truth⟩ := image_sc_binary_assignment_l (R := R) e inj full hM hN hw hw' ne space space'
+      program hr hi hj hg
     have total' x (hx : M.mem x X) (hd : M.PairMember I x D R) :
         ∃ y, M.mem y X ∧ Sbin_d I X R E F n r i j f x y := by
       obtain ⟨y,hy,ht⟩ := total (e x) (mem.mpr hx) ((entry x D R).mp hd)
@@ -452,17 +463,14 @@ def Sc_bound_d (X : M.Domain) : Prop := ∀ D R, M.mem D X →
   (∀ x, M.mem x D → ∃ y, M.mem y X ∧ Rd_entry_d x y R) →
     ∃ B, M.mem B X ∧ ∀ x, M.mem x D → ∃ y, M.mem y B ∧ Rd_entry_d x y R
 
-def sc_bound_m {d} (X : Term d) : Formula 1 d := set[d] ⟪
-  ∀ D ∈ ⌜X⌝ₛ, ∀ R,
-    (∀ x ∈ D, ∃ y ∈ ⌜X⌝ₛ, ⌜rd_entry0_m⌝ₚ(x, y, R)) →
-      ∃ B ∈ ⌜X⌝ₛ, ∀ x ∈ D, ∃ y ∈ B, ⌜rd_entry0_m⌝ₚ(x, y, R)⟫
-derive_free_closed sc_bound_m
+set_predicate Sc_bound_check_d / sc_bound_m (X) in M satisfies sc_bound_read_l :=
+  ⟪∀ D ∈ X, ∀ R, (∀ x ∈ D, ∃ y ∈ X, rd_entry0_sat_l(x, y, R)) →
+    ∃ B ∈ X, ∀ x ∈ D, ∃ y ∈ B, rd_entry0_sat_l(x, y, R)⟫
+
 
 theorem sc_bound_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X : Term d) :
     Formula.satisfies ρ (sc_bound_m X) ↔ Sc_bound_d (X.eval ρ) := by
-  simp only [sc_bound_m, Sc_bound_d, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [sc_bound_read_l (M := M), Sc_bound_check_d, Sc_bound_d]
   exact ⟨fun h D R hd => h D hd R, fun h D hd R => h D R hd⟩
 
 /-- 界来自原不可达层的遗传大小闭包，选择函数在原背景中实际构造。 -/

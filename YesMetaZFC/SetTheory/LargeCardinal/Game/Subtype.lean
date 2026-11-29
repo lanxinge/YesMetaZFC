@@ -28,14 +28,20 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_reply_compare0_m : Formula 1 54 :=
-  let p : Fin 54 → Term 54 := Term.bound
-  set[54] ⟪∀ r b h,
-    ⌜tg_reply_base_m⌝ₚ(⌜p 16⌝ₛ, ⌜p 17⌝ₛ, ⌜p 23⌝ₛ, ⌜p 24⌝ₛ, r, b, h) →
-    r ∈ ⌜p 11⌝ₛ ∧ b ∈ ⌜p 11⌝ₛ ∧ h ∈ ⌜p 11⌝ₛ⟫
+section
+variable (h₀ : M.Models KP)
+local notation "I₀" => kp_pair_l h₀
 
-@[simp] theorem tg_reply_compare0_closed_l : tg_reply_compare0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_reply_compare0_m, Definitional.Formula.FreeClosed]
+set_predicate Tg_reply_compare0_fields_d / tg_reply_compare0_fields_m (v:54) in M using h₀, h₀.1, I₀ :=
+  ⟪∀ r b h, tg_reply_base_sat_l(v[16] ,v[17] ,v[23] ,v[24] ,r,b,h) →
+    r ∈ v[11] ∧ b ∈ v[11] ∧ h ∈ v[11]⟫
+
+end
+
+def tg_reply_compare0_m : Formula 1 54 := tg_reply_compare0_fields_m Term.bound
+
+@[simp] theorem tg_reply_compare0_closed_l : tg_reply_compare0_m.FreeClosed :=
+  tg_reply_compare0_fields_m_freeClosed _ (fun _ => rfl)
 
 def tg_reply_compare_m : Formula 1 0 := Formula.forallClosure 54 (.imp tg_round0_m tg_reply_compare0_m)
 
@@ -49,14 +55,14 @@ theorem tg_reply_compare_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain
   intro p
   apply (Formula.satisfies_imp_iff ..).mpr
   intro round
-  obtain ⟨seed, data⟩ := (Formula.satisfies_conj_iff ..).mp round
-  simp only [tg_seed0_m, Formula.satisfies_rename, tg_seed_m, Formula.satisfies_conj_iff] at seed
+  obtain ⟨seed, data⟩ := (tg_round0_sat_l _).mp round
+  simp only [tg_seed0_m, tg_seed_m, Formula.satisfies_conj_iff] at seed
   have hω := (Formula.satisfies_isOmega_iff ..).mp seed.1
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, v_sigma_sat_l (ZF.modelsKP hZF), smem_sat_l I,
     tt_realized_sat_l I (ZF.modelsKP hZF), tg_reply_language_sat_l hZF] at data
   obtain ⟨_, _, _, _, rank, model, _, real, _, language, hr, hb, hh, _⟩ := data
-  simp only [tg_reply_compare0_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+  simp only [tg_reply_compare0_m, tg_reply_compare0_fields_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, tg_reply_base_sat_l I (ZF.modelsKP hZF),
     Definitional.Term.eval_weaken]
   intro r b h base
@@ -99,7 +105,7 @@ theorem tg_image_omega_l {d} (ρ : Env M d) (ω κ δ l n U D u τ Q w b z r q h
   have bound := ((Formula.satisfies_conj_iff ..).mp
     ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp pre).2).2).1
   have bound := (Formula.satisfies_mem_iff ..).mp bound
-  cases ω <;> cases κ <;> simpa [Definitional.Term.bind, fin_cases, Fin.cases, Fin.induction,
+  cases ω <;> cases κ <;> simpa [Definitional.Term.bind, Surface.sp_cons, Definitional.Term.newest, fin_cases, Fin.cases, Fin.induction,
     Fin.induction.go, Fin.succ, Definitional.Term.weaken, Definitional.Term.rename, Definitional.Term.eval, Env.push] using bound
 
 theorem tg_successor_omega_l (ρ : Env M 38) (valid : Formula.satisfies ρ tg_successor0_m) :
@@ -123,13 +129,20 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_kernel_m : Formula 1 0 := .conj tg_renewal_m
-  (.conj tc_transfer_m (.conj ee_rebuild_m (.conj tc_realize_m
-    (.conj tc_rigid_m (.conj tc_recover_m (.conj tg_reply_compare_m eo_kernel_m))))))
+attribute [local simp] tg_renewal_closed_l tc_transfer_closed_l ee_rebuild_closed_l tc_realize_closed_l
+  tc_rigid_closed_l tc_recover_closed_l tg_reply_compare_closed_l eo_kernel_closed_l
 
-theorem tg_kernel_closed_l : tg_kernel_m.FreeClosed :=
-  ⟨tg_renewal_closed_l, tc_transfer_closed_l, ee_rebuild_closed_l, tc_realize_closed_l,
-    tc_rigid_closed_l, tc_recover_closed_l, tg_reply_compare_closed_l, eo_kernel_closed_l⟩
+set_predicate Tg_kernel_native_d / tg_kernel_m () bound in M :=
+  ⟪Formula.satisfies_sentence_l[⟨tg_renewal_m,tg_renewal_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨tc_transfer_m,tc_transfer_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨ee_rebuild_m,ee_rebuild_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨tc_realize_m,tc_realize_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨tc_rigid_m,tc_rigid_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨tc_recover_m,tc_recover_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨tg_reply_compare_m,tg_reply_compare_closed_l⟩] () ∧
+    Formula.satisfies_sentence_l[⟨eo_kernel_m,eo_kernel_closed_l⟩] ()⟫
+
+theorem tg_kernel_closed_l : tg_kernel_m.FreeClosed := tg_kernel_m_freeClosed
 
 /-- 当前结构中的八条原全称规则；结构可以使用任意实际成员关系。 -/
 def Tg_kernel_d (N : Structure.{u}) : Prop :=
@@ -138,16 +151,16 @@ def Tg_kernel_d (N : Structure.{u}) : Prop :=
 /-- 已证更新规则组成同一反射核，可在给定地模型内部直接调用。 -/
 theorem tg_kernel_true_l (hZFC : M.Models ZFC) (z : M.Domain) :
     Formula.satisfies (⟨Fin.elim0, fun _ => z⟩ : Env M 0) tg_kernel_m := by
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff]
+  simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename]
   exact ⟨tg_renewal_true_l hZFC (fun _ => z), tc_transfer_true_l hZFC (fun _ => z),
     ee_rebuild_true_l hZFC (fun _ => z), tc_realize_true_l (ZFC.models_zf_l hZFC) (fun _ => z),
     tc_rigid_true_l (ZFC.models_zf_l hZFC) (fun _ => z), tc_recover_true_l (ZFC.models_zf_l hZFC) (fun _ => z),
     tg_reply_compare_true_l (ZFC.models_zf_l hZFC) (fun _ => z), eo_kernel_true_l hZFC (fun _ => z)⟩
 
-def tg_context_m : Formula 1 1 := lr_rel_m tg_kernel_m .newest (fun i => .bound i.succ)
+set_predicate Tg_context_check_d / tg_context_m (v:assign[1]) bound in M using tg_kernel_closed_l :=
+  ⟪lr_rel_anchor_sat_l[⟨tg_kernel_m,tg_kernel_closed_l⟩] (v[0] ,selectₛ(v, fun i : Fin 0 => i.succ))⟫
 
-theorem tg_context_closed_l : tg_context_m.FreeClosed :=
-  lr_rel_closed_l _ tg_kernel_closed_l _ _ rfl (fun i => Fin.elim0 i)
+theorem tg_context_closed_l : tg_context_m.FreeClosed := tg_context_m_freeClosed
 
 theorem tg_context_delta_l : tg_context_m.IsDelta0 := lr_rel_delta_l ..
 
@@ -170,32 +183,42 @@ structure Tg_context_d (I : kpair_convention_l.Interpretation M) (ω X R η C : 
   finite : Rr_truth_d (n := 1) I X R (fs_read_m (.bound 1) .newest) (Fin.cases C (fun _ => ω))
   kernel : Rr_truth_d I X R tg_context_m (fun _ => C)
 
-def tg_context_data_m {d} (ω X R η C : Term d) : Formula 1 d := .conj
-  (rr_truth_m (𝒞 := kpair_convention_l) (n := 1) (v_sigma_m (.bound 1) .newest) X R (Fin.cases C (fun _ => η))) (.conj
-  (rr_truth_m (𝒞 := kpair_convention_l) (n := 0) (Formula.isLimitOrdinal .newest) X R (fun _ => η)) (.conj
-  (rr_truth_m (𝒞 := kpair_convention_l) (n := 1) (fs_read_m (.bound 1) .newest) X R (Fin.cases C (fun _ => ω)))
-  (rr_truth_m (𝒞 := kpair_convention_l) tg_context_m X R (fun _ => C))))
+section
+variable (I : kpair_convention_l.Interpretation M)
+
+private theorem tg_rel_body_l {n d} (φ : {p : Formula 1 (n+1) // p.FreeClosed})
+    (ρ : Env M d) (X R : Term d) (v : Fin (n+1) → Term d) :
+    Formula.satisfies ρ (rr_truth_m (𝒞 := kpair_convention_l) φ.val X R v) ↔
+      Rr_truth_d I (X.eval ρ) (R.eval ρ) φ.val (fun i => (v i).eval ρ) :=
+  rr_truth_sat_l I ρ φ.val φ.property X R v
+
+private theorem tg_limit_closed_l : (Formula.isLimitOrdinal (.newest : Term 1)).FreeClosed := by
+  simp -implicitDefEqProofs
+
+private theorem tg_finite_closed_l : (fs_read_m (.bound 1) (.newest : Term 2)).FreeClosed := by
+  simp -implicitDefEqProofs
+
+attribute [local simp] tg_context_closed_l tg_limit_closed_l tg_finite_closed_l
+
+set_predicate Tg_context_native_d / tg_context_data_m (ω X R η C) in M
+    using I satisfies tg_context_data_read_l :=
+  ⟪tg_rel_body_l[⟨v_sigma_m (.bound 1) (.newest : Term 2), v_sigma_m_freeClosed _ _ rfl rfl⟩] (X,R,consₛ(C,constₛ(1,η))) ∧
+    tg_rel_body_l[⟨Formula.isLimitOrdinal (.newest : Term 1), tg_limit_closed_l⟩] (X,R,constₛ(1,η)) ∧
+    tg_rel_body_l[⟨fs_read_m (.bound 1) (.newest : Term 2), tg_finite_closed_l⟩] (X,R,consₛ(C,constₛ(1,ω))) ∧
+    tg_rel_body_l[⟨tg_context_m,tg_context_closed_l⟩] (X,R,constₛ(1,C))⟫
+
+end
 
 @[simp] theorem tg_context_data_closed_l {d} (ω X R η C : Term d)
     (hw : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = [])
     (hη : η.freeSupport = []) (hC : C.freeSupport = []) : (tg_context_data_m ω X R η C).FreeClosed := by
-  refine ⟨rr_truth_closed_l _ (by simp -implicitDefEqProofs) _ _ _ hX hR (Fin.cases hC (fun _ => hη)),
-    rr_truth_closed_l _ (by simp -implicitDefEqProofs) _ _ _ hX hR (fun _ => hη),
-    rr_truth_closed_l _ (by simp -implicitDefEqProofs) _ _ _ hX hR (Fin.cases hC (fun _ => hw)),
-    rr_truth_closed_l _ tg_context_closed_l _ _ _ hX hR (fun _ => hC)⟩
+  simp -implicitDefEqProofs [hw, hX, hR, hη, hC]
 
 theorem tg_context_data_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d) (ω X R η C : Term d) :
     Formula.satisfies ρ (tg_context_data_m ω X R η C) ↔
       Tg_context_d I (ω.eval ρ) (X.eval ρ) (R.eval ρ) (η.eval ρ) (C.eval ρ) := by
-  simp only [tg_context_data_m, Formula.satisfies_conj_iff,
-    rr_truth_sat_l I ρ (v_sigma_m (.bound 1) (.newest : Term 2)) (by simp -implicitDefEqProofs),
-    rr_truth_sat_l I ρ (Formula.isLimitOrdinal (.newest : Term 1)) (by simp -implicitDefEqProofs),
-    rr_truth_sat_l I ρ (fs_read_m (.bound 1) (.newest : Term 2)) (by simp -implicitDefEqProofs),
-    rr_truth_sat_l I ρ tg_context_m tg_context_closed_l]
-  have row (a b : Term d) : (fun i : Fin 2 => ((Fin.cases a (fun _ => b) : Fin 2 → Term d) i).eval ρ) =
-      Fin.cases (a.eval ρ) (fun _ => b.eval ρ) := funext (Fin.cases rfl (fun _ => rfl))
-  simp only [row]
-  exact ⟨fun ⟨r, l, f, k⟩ => ⟨r, l, f, k⟩, fun h => ⟨h.rank, h.limit, h.finite, h.kernel⟩⟩
+  rw [tg_context_data_read_l I]
+  exact ⟨fun ⟨r,l,f,k⟩ => ⟨r,l,f,k⟩, fun h => ⟨h.rank,h.limit,h.finite,h.kernel⟩⟩
 
 namespace Tg_context_d
 variable {I : kpair_convention_l.Interpretation M} {ω X R η C : M.Domain} (h : Tg_context_d I ω X R η C)
@@ -311,7 +334,7 @@ theorem Tg_context_d.map_l {Ω ω ω' X R c Y S d j η C : M.Domain} (h : Tg_con
 theorem Tg_kernel_d.renew_l (h : Tg_kernel_d M) (ρ : Env M 38)
     (seed : Formula.satisfies ρ tg_seed0_m) : Formula.satisfies ρ tg_successor0_m := by
   have kernel := h ⟨Fin.elim0, ρ.free⟩
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff] at kernel
+  simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename] at kernel
   exact (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp tg_seed0_m tg_successor0_m)).mp kernel.1 ρ.bound) seed
 
@@ -319,7 +342,7 @@ theorem Tg_kernel_d.renew_l (h : Tg_kernel_d M) (ρ : Env M 38)
 theorem Tg_kernel_d.continue_l (h : Tg_kernel_d M) (ρ : Env M 29)
     (seed : Formula.satisfies ρ tc_seed0_m) : Formula.satisfies ρ tc_result0_m := by
   have kernel := h ⟨Fin.elim0, ρ.free⟩
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff] at kernel
+  simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename] at kernel
   exact (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp tc_seed0_m tc_result0_m)).mp kernel.2.1 ρ.bound) seed
 
@@ -327,7 +350,7 @@ theorem Tg_kernel_d.continue_l (h : Tg_kernel_d M) (ρ : Env M 29)
 theorem Tg_kernel_d.language_l (h : Tg_kernel_d M) (ρ : Env M 10)
     (seed : Formula.satisfies ρ ee_rebuild_seed_m) : Formula.satisfies ρ ee_language0_m := by
   have kernel := h ⟨Fin.elim0, ρ.free⟩
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff] at kernel
+  simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename] at kernel
   exact (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp ee_rebuild_seed_m ee_language0_m)).mp kernel.2.2.1 ρ.bound) seed
 
@@ -335,7 +358,7 @@ theorem Tg_kernel_d.language_l (h : Tg_kernel_d M) (ρ : Env M 10)
 theorem Tg_kernel_d.realize_seed_l (h : Tg_kernel_d M) (ρ : Env M 27)
     (seed : Formula.satisfies ρ tc_realize_seed0_m) : Formula.satisfies ρ tc_realize_result0_m := by
   have kernel := h ⟨Fin.elim0, ρ.free⟩
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff] at kernel
+  simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename] at kernel
   exact (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp tc_realize_seed0_m tc_realize_result0_m)).mp kernel.2.2.2.1 ρ.bound) seed
 
@@ -343,7 +366,7 @@ theorem Tg_kernel_d.realize_seed_l (h : Tg_kernel_d M) (ρ : Env M 27)
 theorem Tg_kernel_d.rigid_seed_l (h : Tg_kernel_d M) (ρ : Env M 29)
     (seed : Formula.satisfies ρ tc_rigid_seed0_m) : M.mem (ρ.bound 25) (ρ.bound 20) := by
   have kernel := h ⟨Fin.elim0, ρ.free⟩
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff] at kernel
+  simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename] at kernel
   exact (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp tc_rigid_seed0_m (.mem (.bound 25) (.bound 20)))).mp kernel.2.2.2.2.1 ρ.bound) seed
 
@@ -351,7 +374,7 @@ theorem Tg_kernel_d.rigid_seed_l (h : Tg_kernel_d M) (ρ : Env M 29)
 theorem Tg_kernel_d.recover_seed_l (h : Tg_kernel_d M) (ρ : Env M 22)
     (seed : Formula.satisfies ρ tc_recover_seed0_m) : Formula.satisfies ρ tc_recover_result0_m := by
   have kernel := h ⟨Fin.elim0, ρ.free⟩
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff] at kernel
+  simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename] at kernel
   exact (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp tc_recover_seed0_m tc_recover_result0_m)).mp kernel.2.2.2.2.2.1 ρ.bound) seed
 
@@ -359,15 +382,13 @@ theorem Tg_kernel_d.recover_seed_l (h : Tg_kernel_d M) (ρ : Env M 22)
 theorem Tg_kernel_d.reply_queries_l (h : Tg_kernel_d M) (ρ : Env M 54)
     (seed : Formula.satisfies ρ tg_round0_m) : Formula.satisfies ρ tg_reply_compare0_m := by
   have kernel := h ⟨Fin.elim0, ρ.free⟩
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff] at kernel
+  simp only [tg_kernel_m, Formula.satisfies_conj_iff, Formula.satisfies_rename] at kernel
   exact (Formula.satisfies_imp_iff ..).mp
     ((Formula.satisfies_forallClosure_iff (ℳ := M) ρ.free (.imp tg_round0_m tg_reply_compare0_m)).mp kernel.2.2.2.2.2.2.1 ρ.bound) seed
 
 /-- 有限核中的原共同秩段构造，供所属原关系内的后继直接读取。 -/
 theorem Tg_kernel_d.owned_l (h : Tg_kernel_d M) (ρ : Env M 0) : Formula.satisfies ρ eo_kernel_m := by
-  have kernel := h ρ
-  simp only [tg_kernel_m, Formula.satisfies_conj_iff] at kernel
-  exact kernel.2.2.2.2.2.2.2
+  exact ((tg_kernel_sat_l ρ).mp (h ρ)).2.2.2.2.2.2.2 ρ
 
 /-- 任意给定参数集合进入内层；两层均由已有 ZFC 构造实际产生。 -/
 theorem tg_context_l (hZFC : M.Models ZFC) {ω : M.Domain} (hω : M.IsOmega ω) (A : M.Domain) (Φ : List Lr_formula) :
@@ -745,12 +766,22 @@ universe u
 variable {M : Structure.{u}}
 
 -- 两个新位置为完整候选 u 及元数 m，后十个位置保留原语言。
-def tg_candidate0_m : Formula 1 12 := .conj
-  (ee_language0_m.rename (fun i => i.succ.succ))
-  (tg_elastic_m (.bound 4) (.bound 1) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 0))
+variable (hZFC : M.Models ZFC) in
+set_predicate Tg_candidate_fields_d / tg_candidate0_m (v:assign[12]) bound in M
+    using (ZFC.models_zf_l hZFC).1, (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC)))
+    satisfies tg_candidate_read_l :=
+  ⟪Formula.satisfies_bind_closed_l[⟨ee_language0_m,ee_language0_closed_l⟩]
+      (v[2] ,selectₛ(v, fun i : Fin 10 => i.succ.succ)) ∧
+    tg_elastic_sat_l(v[4] ,v[1] ,v[7] ,v[8] ,v[9] ,v[10] ,v[11] ,v[0])⟫
 
-theorem tg_candidate0_closed_l : tg_candidate0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_candidate0_m, Definitional.Formula.FreeClosed]
+/-- 候选的两个前置坐标不参与十项语言证书。 -/
+theorem tg_candidate_parts_l {M : Structure} (ρ : Env M 12) :
+    Formula.satisfies ρ tg_candidate0_m ↔ Formula.satisfies (ρ.reindex (fun i : Fin 10 => i.succ.succ)) ee_language0_m ∧
+      Formula.satisfies ρ (tg_elastic_m (.bound 4) (.bound 1) (.bound 7) (.bound 8) (.bound 9) (.bound 10)
+        (.bound 11) (.bound 0)) :=
+  and_congr (Formula.satisfies_bind ..) Iff.rfl
+
+theorem tg_candidate0_closed_l : tg_candidate0_m.FreeClosed := tg_candidate0_m_freeClosed
 
 theorem tg_candidate_sat_l (hZFC : M.Models ZFC) (ρ : Env M 12) :
     Formula.satisfies ρ tg_candidate0_m ↔
@@ -758,7 +789,7 @@ theorem tg_candidate_sat_l (hZFC : M.Models ZFC) (ρ : Env M 12) :
         ⟨ρ.bound 8, ρ.bound 9, ρ.bound 10, ρ.bound 11⟩ ∧
       Tg_elastic_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (ρ.bound 4) (ρ.bound 1) (ρ.bound 7)
         ⟨ρ.bound 8, ρ.bound 9, ρ.bound 10, ρ.bound 11⟩ (ρ.bound 0) := by
-  simp only [tg_candidate0_m, Formula.satisfies_conj_iff, Formula.satisfies_rename, ee_language0_sat_l hZFC, tg_elastic_sat_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (ZFC.models_zf_l hZFC).1]
+  simp only [tg_candidate0_m, Formula.satisfies_conj_iff, Formula.satisfies_bind, ee_language0_sat_l hZFC, tg_elastic_sat_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (ZFC.models_zf_l hZFC).1]
   rfl
 
 variable (hZF : M.Models ZF)
@@ -779,9 +810,9 @@ theorem Tg_context_d.candidate_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' 
     M.mem (p 1) ω ∧ (∀ i : Fin 10, M.mem (p i.succ.succ) W) ∧
       ∃ nd : Nonempty {a // M.mem a D}, ∃ θ : Env (rt_model_l D nd) 12,
         (∀ i, (θ.bound i).val = p i) ∧ Formula.satisfies θ tg_candidate0_m := by
-  obtain ⟨language, elastic⟩ := (Formula.satisfies_conj_iff ..).mp valid
+  obtain ⟨language, elastic⟩ := (tg_candidate_parts_l ρ).mp valid
   let χ := Env.reindex ρ (fun i : Fin 10 => i.succ.succ)
-  have language : Formula.satisfies χ ee_language0_m := (Formula.satisfies_rename ..).mp language
+  have language : Formula.satisfies χ ee_language0_m := language
   obtain ⟨hn, low, nd, χ', same, moved⟩ := context.language_peer_l hZF nc χ target source next
     numbers rootExt mb mx my j k iC iD hW rank hW' rank' hL hwW hkW hWD hw language
   have fs := (context.read_l hZF source).1
@@ -804,7 +835,7 @@ theorem Tg_context_d.candidate_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' 
     funext i
     exact Subtype.ext (same i)
   have lang : Formula.satisfies θ (ee_language0_m.rename (fun i => i.succ.succ)) :=
-    (Formula.satisfies_rename ..).mpr ((Formula.closed_env_l ee_language0_m ee_language0_closed_l sameEnv).mp moved)
+    (Formula.satisfies_bind ..).mpr ((Formula.closed_env_l ee_language0_m ee_language0_closed_l sameEnv).mp moved)
   obtain ⟨c, Q, model⟩ := smdl_membership_l I hZF ⟨ω, (target.omega_l next.code)⟩
   have theory := next.rank_theory_l hZF target.member (target.rank_l (ZF.modelsKP hZF) next.transitive next.code) (target.limit_l (ZF.modelsKP hZF) next.transitive next.code) model
   obtain ⟨v', hv, project⟩ := td_project_source_exists_l ft.transitive hZF source.omega model theory

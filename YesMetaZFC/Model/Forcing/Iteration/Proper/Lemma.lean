@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.QuotientComparison
 import YesMetaZFC.Model.Forcing.Iteration.Names.QuotientTransfer
 import YesMetaZFC.Model.Forcing.Iteration.Names.DenseName
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # proper 迭代引理的内部命题与区间复合
 
@@ -13,34 +14,12 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_pil_d (I : kpair_convention_l.Interpretation M) (α B R b D V N : M.Domain) : Prop :=
-  ∀ τ p K, Row_quot_d I α B b D N K → Name_d M B τ → Mem_force_d M B R B p τ K → Mstr_d M B R B N p →
-    ∃ q, M.mem q D ∧ M.IsRestrictionOf I p q α ∧ Mstr_d M D V D N q ∧ Row_quot_lower_d I α B R b D V N τ p q
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_pil_d / row_pil_m (α B R b D V N) in M using I :=
+  ⟪∀ τ p K, row_quot_sat_l(α, B, b, D, N, K) → name_sat_l(B, τ) → mem_force_sat_l(B, R, B, p, τ, K) →
+    mstr_sat_l(B, R, B, N, p) → (∃ q, q ∈ D ∧ Formula.satisfies_isRestriction_iff(p, q, α) ∧
+    mstr_sat_l(D, V, D, N, q) ∧ row_quot_lower_sat_l(α, B, R, b, D, V, N, τ, p, q))⟫
 
-def row_pil_m {n} (α B R b D V N : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE
-    (.imp (row_quot_m α.weaken.weaken.weaken B.weaken.weaken.weaken b.weaken.weaken.weaken
-      D.weaken.weaken.weaken N.weaken.weaken.weaken .newest)
-      (.imp (name_m B.weaken.weaken.weaken (.bound 2))
-        (.imp (mem_force_m B.weaken.weaken.weaken R.weaken.weaken.weaken B.weaken.weaken.weaken (.bound 1) (.bound 2) .newest)
-          (.imp (mstr_m B.weaken.weaken.weaken R.weaken.weaken.weaken B.weaken.weaken.weaken N.weaken.weaken.weaken (.bound 1))
-            (.existsE (.conj (.mem .newest D.weaken.weaken.weaken.weaken)
-              (.conj (Formula.isRestriction kpair_convention_l (.bound 2) .newest α.weaken.weaken.weaken.weaken)
-                (.conj (mstr_m D.weaken.weaken.weaken.weaken V.weaken.weaken.weaken.weaken D.weaken.weaken.weaken.weaken
-                  N.weaken.weaken.weaken.weaken .newest)
-                  (row_quot_lower_m α.weaken.weaken.weaken.weaken B.weaken.weaken.weaken.weaken
-                    R.weaken.weaken.weaken.weaken b.weaken.weaken.weaken.weaken D.weaken.weaken.weaken.weaken
-                    V.weaken.weaken.weaken.weaken N.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) .newest)))))))))))
-derive_free_closed row_pil_m
-
-theorem row_pil_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (α B R b D V N : Term n) : Formula.satisfies ρ (row_pil_m α B R b D V N) ↔
-      Row_pil_d I (α.eval ρ) (B.eval ρ) (R.eval ρ) (b.eval ρ) (D.eval ρ) (V.eval ρ) (N.eval ρ) := by
-  simp only [row_pil_m, Row_pil_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_isRestriction_iff I, row_quot_sat_l I hE, name_sat_l M hE, mem_force_sat_l M hE,
-    mstr_sat_l M hE, row_quot_lower_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 /-- 恒等区间的真实迭代引理；没有延长条件或额外主性假设。 -/
 theorem row_pil_id_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {α B R b N}

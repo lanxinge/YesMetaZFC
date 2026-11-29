@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.CumulativeRank
 import YesMetaZFC.SetTheory.Definitional.Project.Predicate
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 可定义非空类的最早层候选集合
 
@@ -12,46 +13,30 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def V_hits_d {n} (φ : UnarySchema n) (ρ : Env M n) (α : M.Domain) : Prop :=
-  ∃ V, V_d I α V ∧ ∃ x, M.mem x V ∧ φ.denote ρ x
+section
+variable (hE : Extensional M) {k : Nat} (φ : UnarySchema k)
 
-def V_min_d {n} (φ : UnarySchema n) (ρ : Env M n) (α S : M.Domain) : Prop :=
-  ∃ V, V_d I α V ∧ (∃ x, M.mem x S) ∧ (∀ x, M.mem x S ↔ M.mem x V ∧ φ.denote ρ x) ∧
-    ∀ β, V_hits_d I φ ρ β → M.MemberSubset α β
+set_predicate V_hits_d / v_hits_m[𝒞] (e:assign[k] α) in M using I, hE, φ :=
+  ⟪∃ V, v_sat_l(α, V) ∧ ∃ x, x ∈ V ∧ pred_sat_l(e, x)⟫
 
-def v_hits_m (𝒞 : OrderedPairConvention) {k n} (φ : UnarySchema k) (e : Fin k → Term n) (α : Term n) : Formula 1 n :=
-  .existsE (.conj (v_m 𝒞 α.weaken .newest) (.existsE (.conj (.mem .newest (.bound 1))
-    (pred_m φ (fun i => (e i).weaken.weaken) .newest))))
+end
+
 @[simp] theorem v_hits_closed_l (𝒞 : OrderedPairConvention) {k n} (φ : UnarySchema k) (e : Fin k → Term n) (α : Term n)
     (he : ∀ i, (e i).freeSupport = []) (hα : α.freeSupport = []) : (v_hits_m 𝒞 φ e α).FreeClosed := by
   simp -implicitDefEqProofs [v_hits_m, Definitional.Formula.FreeClosed, he, hα]
 
-def v_min_m (𝒞 : OrderedPairConvention) {k n} (φ : UnarySchema k) (e : Fin k → Term n) (α S : Term n) : Formula 1 n :=
-  .existsE (.conj (v_m 𝒞 α.weaken .newest) (.conj (.existsE (.mem .newest S.weaken.weaken))
-    (.conj (.forallE (.iff (.mem .newest S.weaken.weaken) (.conj (.mem .newest (.bound 1))
-      (pred_m φ (fun i => (e i).weaken.weaken) .newest))))
-      (.forallE (.imp (v_hits_m 𝒞 φ (fun i => (e i).weaken.weaken) .newest) (Formula.subset α.weaken.weaken .newest))))))
+section
+variable (hE : Extensional M) {k : Nat} (φ : UnarySchema k)
+
+set_predicate V_min_d / v_min_m[𝒞] (e:assign[k] α S) in M using I, hE, φ :=
+  ⟪∃ V, v_sat_l(α, V) ∧ (∃ x, x ∈ S) ∧ (∀ x, x ∈ S ↔ x ∈ V ∧ pred_sat_l(e, x)) ∧
+    ∀ β, v_hits_sat_l(e, β) → α ⊆ β⟫
+
+end
 @[simp] theorem v_min_closed_l (𝒞 : OrderedPairConvention) {k n} (φ : UnarySchema k) (e : Fin k → Term n) (α S : Term n)
     (he : ∀ i, (e i).freeSupport = []) (hα : α.freeSupport = []) (hS : S.freeSupport = []) :
     (v_min_m 𝒞 φ e α S).FreeClosed := by
   simp -implicitDefEqProofs [v_min_m, Definitional.Formula.FreeClosed, he, hα, hS]
-
-theorem v_hits_sat_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env M n) (e : Fin k → Term n) (α : Term n) :
-    Formula.satisfies ρ (v_hits_m 𝒞 φ e α) ↔
-      V_hits_d I φ (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k) (α.eval ρ) := by
-  simp only [v_hits_m, V_hits_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    v_sat_l I hE, Formula.satisfies_mem_iff, pred_sat_l M,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-theorem v_min_sat_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env M n) (e : Fin k → Term n) (α S : Term n) :
-    Formula.satisfies ρ (v_min_m 𝒞 φ e α S) ↔
-      V_min_d I φ (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k) (α.eval ρ) (S.eval ρ) := by
-  simp only [v_min_m, V_min_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    v_sat_l I hE, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    pred_sat_l M, Formula.satisfies_imp_iff, v_hits_sat_l I hE, Formula.satisfies_subset_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem v_min_congr_l {n m} {φ : UnarySchema n} {ψ : UnarySchema m} {ρ : Env M n} {η : Env M m}
     (h : ∀ x, φ.denote ρ x ↔ ψ.denote η x) (α S) : V_min_d I φ ρ α S ↔ V_min_d I ψ η α S := by

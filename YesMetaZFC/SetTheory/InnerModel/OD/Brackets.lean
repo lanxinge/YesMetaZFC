@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 固定整个集合参数的 OD[A]
 
@@ -14,13 +15,8 @@ def ob_s : BinarySchema 0 := { body := .existsE (.conj (od_m .newest)
   (.conj (Formula.isFunction kpair_convention_l .newest)
     (Formula.orderedPairMem kpair_convention_l (.bound 2) (.bound 1) .newest))) }
 
-def Ob_d (A x : M.Domain) : Prop := ob_s.denote ⟨Fin.elim0, fun _ => A⟩ A x
-def ob_m {d} (A x : Term d) : Formula 1 d := binary_pred_m ob_s Fin.elim0 A x
-derive_free_closed ob_m
-
-theorem ob_sat_l {d} (ρ : Env M d) (A x : Term d) : Formula.satisfies ρ (ob_m A x) ↔ Ob_d (A.eval ρ) (x.eval ρ) :=
-  (binary_pred_sat_l ob_s ρ Fin.elim0 A x).trans
-    (Formula.closed_env_l _ ob_s.freeClosed (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+set_predicate Ob_d / ob_m (A x) in M :=
+  ⟪binary_pred_anchor_l[ob_s] (rowₛ[], A, x, A)⟫
 
 theorem ob_decode_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {A x} :
     Ob_d A x ↔ ∃ F, Od_d F ∧ M.IsSetFunction I F ∧ M.PairMember I A x F := by
@@ -28,22 +24,10 @@ theorem ob_decode_l (I : kpair_convention_l.Interpretation M) (hE : Extensional 
     od_sat_l, Formula.satisfies_isFunction_iff I hE, Formula.satisfies_orderedPairMem_iff I]
   rfl
 
-def Ob_eval_d (I : kpair_convention_l.Interpretation M) (q A x : M.Domain) : Prop :=
-  ∃ F, Od_eval_d I q F ∧ M.IsSetFunction I F ∧ M.PairMember I A x F
-
-def ob_eval_m {d} (q A x : Term d) : Formula 1 d := .existsE
-  (.conj (od_eval_m (𝒞 := kpair_convention_l) q.weaken .newest)
-    (.conj (Formula.isFunction kpair_convention_l .newest)
-      (Formula.orderedPairMem kpair_convention_l A.weaken x.weaken .newest)))
-derive_free_closed ob_eval_m
-
-theorem ob_eval_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (q A x : Term d) :
-    Formula.satisfies ρ (ob_eval_m q A x) ↔ Ob_eval_d I (q.eval ρ) (A.eval ρ) (x.eval ρ) := by
-  simp only [ob_eval_m, Ob_eval_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    od_eval_sat_l I hE, Formula.satisfies_isFunction_iff I hE, Formula.satisfies_orderedPairMem_iff I,
-    Definitional.Term.eval_weaken]
-  rfl
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Ob_eval_d / ob_eval_m (q A x) in M using I :=
+  ⟪∃ F, od_eval_sat_l(q, F) ∧ Formula.satisfies_isFunction_iff(F) ∧ Formula.satisfies_orderedPairMem_iff(A,
+    x, F)⟫
 
 theorem ob_eval_unique_l (I : kpair_convention_l.Interpretation M) (hZF : M.Models ZF) {q A x y}
     (h : Ob_eval_d I q A x) (g : Ob_eval_d I q A y) : x = y := by

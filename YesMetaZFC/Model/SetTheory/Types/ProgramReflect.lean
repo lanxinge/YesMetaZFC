@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Types.Minus
 import YesMetaZFC.Model.SetTheory.Internal.SmallSkolemSyntax
 import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 前驱定义域的实际内部公式
 
@@ -191,32 +192,30 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def tt_code0_m {d} (n U z p : Term d) : Formula 1 d := set[d] ⟪∃ N C b,
-  ⌜tn_names0_m⌝ₚ(⌜n⌝ₛ, ⌜U⌝ₛ, N) ∧ ⌜num0_m 0⌝ₚ(b) ∧ ⌜fn0_m⌝ₚ(b, N, C) ∧ ⌜kpair0_m⌝ₚ(⌜p⌝ₛ, ⌜z⌝ₛ, C)⟫
-derive_free_closed tt_code0_m
+variable (hKP : M.Models KP) in
+set_predicate Tt_code0_formula_d / tt_code0_m (n U z p) in M using hKP, hKP.1 satisfies tt_code0_formula_l :=
+  ⟪∃ N C b, tn_names0_sat_l(n, U, N) ∧ num0_sat_l[0] (b) ∧ fn0_sat_l(b, N, C) ∧ kpair0_sat_l(p, z, C)⟫
 
-def tt_code2_m {d} (n U z p a b : Term d) : Formula 1 d := set[d] ⟪∃ N C l,
-  ⌜tn_names0_m⌝ₚ(⌜n⌝ₛ, ⌜U⌝ₛ, N) ∧ ⌜num0_m 2⌝ₚ(l) ∧ ⌜fn0_m⌝ₚ(l, N, C) ∧ ⌜kpair0_m⌝ₚ(⌜p⌝ₛ, ⌜z⌝ₛ, C) ∧
-  (∀ i ∈ l, ⌜num0_m 0⌝ₚ(i) → ⌜rd_entry0_m⌝ₚ(i, ⌜a⌝ₛ, C)) ∧
-  (∀ i ∈ l, ⌜num0_m 1⌝ₚ(i) → ⌜rd_entry0_m⌝ₚ(i, ⌜b⌝ₛ, C))⟫
-derive_free_closed tt_code2_m
+variable (hKP : M.Models KP) in
+set_predicate Tt_code2_formula_d / tt_code2_m (n U z p a b) in M using hKP, hKP.1 satisfies tt_code2_formula_l :=
+  ⟪∃ N C l, tn_names0_sat_l(n, U, N) ∧ num0_sat_l[2] (l) ∧ fn0_sat_l(l, N, C) ∧ kpair0_sat_l(p, z, C) ∧
+    (∀ i ∈ l, num0_sat_l[0] (i) → rd_entry0_sat_l(i, a, C)) ∧ (∀ i ∈ l, num0_sat_l[1] (i) →
+    rd_entry0_sat_l(i, b, C))⟫
 
-def tg_guard_code_m {d} (n κ U l z p : Term d) : Formula 1 d := set[d] ⟪∃ b k C N,
-  ⌜KP.succ0_m⌝ₚ(b, ⌜n⌝ₛ) ∧ ⌜KP.succ0_m⌝ₚ(⌜l⌝ₛ, b) ∧ ⌜tn_names0_m⌝ₚ(⌜n⌝ₛ, ⌜U⌝ₛ, N) ∧
-  ⌜fn0_m⌝ₚ(⌜l⌝ₛ, N, C) ∧ ⌜kpair0_m⌝ₚ(k, ⌜κ⌝ₛ, ⌜κ⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜p⌝ₛ, ⌜z⌝ₛ, C) ∧
-  (∀ i ∈ b, ⌜rd_entry0_m⌝ₚ(i, i, C)) ∧ ⌜rd_entry0_m⌝ₚ(b, k, C)⟫
-derive_free_closed tg_guard_code_m
+variable (hKP : M.Models KP) in
+set_predicate Tg_guard_code_formula_d / tg_guard_code_m (n κ U l z p) in M using hKP, hKP.1 satisfies tg_guard_code_formula_l :=
+  ⟪∃ b k C N, KP.succ0_sat_l(b, n) ∧ KP.succ0_sat_l(l, b) ∧ tn_names0_sat_l(n, U, N) ∧ fn0_sat_l(l, N, C) ∧
+    kpair0_sat_l(k, κ, κ) ∧ kpair0_sat_l(p, z, C) ∧ (∀ i ∈ b, rd_entry0_sat_l(i, i, C)) ∧
+    rd_entry0_sat_l(b, k, C)⟫
 
-def tg_guard_program0_m : Formula 1 3 :=
-  let ω : Term 3 := .bound 0
-  let l : Term 3 := .bound 1
-  let z : Term 3 := .bound 2
-  set[3] ⟪⌜l⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜z⌝ₛ ∈ ⌜ω⌝ₛ ∧
-  (∀ ν μ X Y c R f, ⌜v_m kpair_convention_l⌝ₚ(ν, X) → ⌜v_m kpair_convention_l⌝ₚ(μ, Y) →
-    ⌜Formula.isSuccessor⌝ₚ(μ, ν) → ⌜ω⌝ₛ ⊆ ν → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-    ⌜Formula.isFunctionFromTo kpair_convention_l⌝ₚ(f, ⌜ω⌝ₛ, Y) →
-      (⌜sc_sat_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, c, ⌜z⌝ₛ, f) ↔
-        ∀ i y, i ∈ ⌜l⌝ₛ → ⌜rd_entry0_m⌝ₚ(i, y, f) → y ∈ X))⟫
+variable (hKP : M.Models KP) in
+set_predicate Tg_guard_program_check_d / tg_guard_program0_m (ω l z) bound in M
+    using (kp_pair_l hKP), hKP.1 satisfies tg_guard_program0_read_l :=
+  ⟪l ∈ ω ∧ z ∈ ω ∧ ∀ ν μ X Y c R f, v_sat_l(ν, X) → v_sat_l(μ, Y) →
+    Formula.satisfies_isSuccessor_iff(μ, ν) → ω ⊆ ν → smem_sat_l(c, Y, R) →
+    Formula.satisfies_isFunctionFromTo_iff(f, ω, Y) →
+      (sc_sat_formula_l(ω, c, z, f) ↔ ∀ i y, i ∈ l → rd_entry0_sat_l(i, y, f) → y ∈ X)⟫
+
 theorem tg_guard_program0_closed_l : tg_guard_program0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_guard_program0_m, Definitional.Formula.FreeClosed]
 

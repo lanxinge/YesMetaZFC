@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # rud 输出成员关系的 Δ₀ 定义
 
@@ -10,27 +11,36 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def ri_member_m {n} (k : Ri_sym) (a b t : Term n) : Formula 1 n :=
-  Formula.existsMem (ri_left_l k a b) (Formula.existsMem (ri_right_l k a b).weaken
-    (ri_value_m k a.weaken.weaken (.bound 1) .newest t.weaken.weaken))
+variable (hE : Extensional M) (k : Ri_sym) in
+set_predicate Ri_member_bounds_d / ri_member_m (a b t) in M using hE satisfies ri_member_read_l :=
+  ⟪∃ x ∈ (if (ri_left_l k true false) then a else b),
+    ∃ y ∈ (if (ri_right_l k true false) then a else b), ri_value_sat_l[k] (a, x, y, t)⟫
 @[simp] theorem ri_member_closed_l {n} (k : Ri_sym) (a b t : Term n)
     (ha : a.freeSupport = []) (hb : b.freeSupport = []) (ht : t.freeSupport = []) :
     (ri_member_m k a b t).FreeClosed := by
-  have hl : (ri_left_l k a b).freeSupport = [] := by cases k <;> assumption
-  have hr : (ri_right_l k a b).freeSupport = [] := by cases k <;> assumption
-  simp -implicitDefEqProofs [ri_member_m, ha, ht, hl, hr]
+  exact ri_member_m_freeClosed k a b t ha hb ht
 
 theorem ri_member_delta_l {n} (k : Ri_sym) (a b t : Term n) : (ri_member_m k a b t).IsDelta0 :=
   .existsMem _ (.existsMem _ (ri_value_delta_l ..))
 
 theorem ri_member_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Ri_sym) (a b t : Term n) :
     Formula.satisfies ρ (ri_member_m k a b t) ↔ Rd_mem_d (ri_symbol_l k) (a.eval ρ) (b.eval ρ) (a.eval ρ) (t.eval ρ) := by
-  have hl : (ri_left_l k a b).eval ρ = ri_left_l k (a.eval ρ) (b.eval ρ) := by cases k <;> rfl
-  have hr : (ri_right_l k a b).eval ρ = ri_right_l k (a.eval ρ) (b.eval ρ) := by cases k <;> rfl
-  simp only [ri_member_m, Formula.satisfies_existsMem_iff, ri_value_sat_l hKP.1,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, hl, hr]
+  have hl : (if ri_left_l k true false then a.eval ρ else b.eval ρ) =
+      ri_left_l k (a.eval ρ) (b.eval ρ) := by cases k <;> rfl
+  have hr : (if ri_right_l k true false then a.eval ρ else b.eval ρ) =
+      ri_right_l k (a.eval ρ) (b.eval ρ) := by cases k <;> rfl
+  simp only [ri_member_read_l hKP.1 k, Ri_member_bounds_d, hl, hr]
   obtain ⟨V, hv⟩ := rd_fun_exists_l hKP (ri_symbol_l k) (a.eval ρ) (b.eval ρ) (a.eval ρ)
   exact (((ri_image_value_l k _ _ _ V).mpr hv) (t.eval ρ)).symm.trans (hv (t.eval ρ))
+
+private set_predicate Rd_opair_bounds_d / rd_opair_member_m (a b t) in M :=
+  ⟪pair0_sat_l(t, a, a) ∨ pair0_sat_l(t, a, b)⟫
+
+private set_predicate Rd_triple_mem_bounds_d / rd_triple_member_m (a b c t) in M :=
+  ⟪pair0_sat_l(t, a, a) ∨ (∃ p ∈ t, kpair0_sat_l(p, b, c) ∧ pair0_sat_l(t, a, p))⟫
+
+private set_predicate Rd_adj_mem_bounds_d / rd_adj_member_m (a b c t) in M :=
+  ⟪Formula.satisfies_extensionalEq_iff_eq(t, a) ∨ kpair0_sat_l(t, b, c)⟫
 
 def rd_member_m {n} : Rd_sym → Term n → Term n → Term n → Term n → Formula 1 n
   | .pair, a, b, _, t => .disj (Formula.extensionalEq t a) (Formula.extensionalEq t b)
@@ -42,10 +52,9 @@ def rd_member_m {n} : Rd_sym → Term n → Term n → Term n → Term n → For
   | .range, a, b, _, t => ri_member_m .range a b t
   | .mem, a, b, _, t => ri_member_m .mem a b t
   | .fibers, a, b, _, t => ri_member_m .fibers a b t
-  | .opair, a, b, _, t => .disj (pair0_m t a a) (pair0_m t a b)
-  | .triple, a, b, c, t => .disj (pair0_m t a a)
-      (Formula.existsMem t (.conj (kpair0_m .newest b.weaken c.weaken) (pair0_m t.weaken a.weaken .newest)))
-  | .adj, a, b, c, t => .disj (Formula.extensionalEq t a) (kpair0_m t b c)
+  | .opair, a, b, _, t => rd_opair_member_m a b t
+  | .triple, a, b, c, t => rd_triple_member_m a b c t
+  | .adj, a, b, c, t => rd_adj_member_m a b c t
   | .fiber, a, b, _, t => rd_entry0_m t b a
 
 @[simp] theorem rd_member_closed_l {n} (k : Rd_sym) (a b c t : Term n)
@@ -72,8 +81,9 @@ theorem rd_member_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (a b
   cases k <;> first | exact ri_member_sat_l hKP ρ _ a b t | skip
   all_goals simp only [rd_member_m, Rd_mem_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_extensionalEq_iff_eq hKP.1, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_existsMem_iff, pair0_sat_l hKP.1, kpair0_sat_l hKP.1, rd_entry0_sat_l hKP.1,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, singleton]
+    Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1, Definitional.Term.eval_weaken,
+    rd_opair_member_sat_l hKP.1, rd_triple_member_sat_l hKP.1, rd_adj_member_sat_l hKP.1,
+    Rd_opair_bounds_d, Rd_triple_mem_bounds_d, Rd_adj_mem_bounds_d, singleton] <;> try rfl
   constructor
   · exact fun h => h.elim Or.inl (fun ⟨p, _, hp⟩ => Or.inr ⟨p, hp⟩)
   · exact fun h => h.elim Or.inl (fun ⟨p, hp, ht⟩ => Or.inr ⟨p, (ht p).mpr (Or.inr rfl), hp, ht⟩)

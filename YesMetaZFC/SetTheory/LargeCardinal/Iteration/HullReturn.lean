@@ -22,15 +22,20 @@ def It_ladder_d (ω B Q G H D f : M.Domain) : Prop := Fn0_d ω D f ∧
     ∃ a, M.mem a H ∧ ∃ g, M.mem g H ∧ ∃ z, M.mem z H ∧
       KPair_d M u i x ∧ KPair_d M v j y ∧ KPair_d M a i j ∧ Rd_entry_d a g G ∧ Rd_entry_d x z g ∧ M.mem y z
 
-def it_ladder_m {d} (ω B Q G H D f : Term d) : Formula 1 d := set[d] ⟪⌜fn0_m⌝ₚ(⌜ω⌝ₛ, ⌜D⌝ₛ, ⌜f⌝ₛ) ∧
-  (∀ u ∈ ⌜D⌝ₛ, ∃ i ∈ ⌜B⌝ₛ, ∃ x ∈ ⌜H⌝ₛ, ∃ c ∈ ⌜H⌝ₛ, ∃ X ∈ ⌜H⌝ₛ, ∃ R ∈ ⌜H⌝ₛ,
-    ⌜kpair0_m⌝ₚ(u, i, x) ∧ ⌜rd_entry0_m⌝ₚ(i, c, ⌜Q⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(c, X, R) ∧ x ∈ X) ∧
-  (∀ n ∈ ⌜ω⌝ₛ, ∀ m ∈ ⌜ω⌝ₛ, ∀ u ∈ ⌜D⌝ₛ, ∀ v ∈ ⌜D⌝ₛ,
-    ⌜KP.succ0_m⌝ₚ(m, n) → ⌜rd_entry0_m⌝ₚ(n, u, ⌜f⌝ₛ) → ⌜rd_entry0_m⌝ₚ(m, v, ⌜f⌝ₛ) →
-    ∃ i ∈ ⌜H⌝ₛ, ∃ j ∈ ⌜H⌝ₛ, ∃ x ∈ ⌜H⌝ₛ, ∃ y ∈ ⌜H⌝ₛ, ∃ a ∈ ⌜H⌝ₛ, ∃ g ∈ ⌜H⌝ₛ, ∃ z ∈ ⌜H⌝ₛ,
-      ⌜kpair0_m⌝ₚ(u, i, x) ∧ ⌜kpair0_m⌝ₚ(v, j, y) ∧ ⌜kpair0_m⌝ₚ(a, i, j) ∧
-      ⌜rd_entry0_m⌝ₚ(a, g, ⌜G⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(x, z, g) ∧ y ∈ z)⟫
-derive_free_closed it_ladder_m
+section
+variable (hKP : M.Models KP)
+
+set_predicate It_ladder_native_d / it_ladder_m (ω B Q G H D f) in M using hKP, hKP.1 satisfies it_ladder_read_l :=
+  ⟪Fn0_d(ω, D, f) ∧
+    (∀ u ∈ D, ∃ i ∈ B, ∃ x ∈ H, ∃ c ∈ H, ∃ X ∈ H, ∃ R ∈ H,
+    eb_pair(u, i, x) ∧ esp_entry(i, c, Q) ∧ eb_pair(c, X, R) ∧ x ∈ X) ∧
+    (∀ n ∈ ω, ∀ m ∈ ω, ∀ u ∈ D, ∀ v ∈ D,
+    KP.succ0_sat_l(m, n) → esp_entry(n, u, f) → esp_entry(m, v, f) →
+    ∃ i ∈ H, ∃ j ∈ H, ∃ x ∈ H, ∃ y ∈ H, ∃ a ∈ H, ∃ g ∈ H, ∃ z ∈ H,
+    eb_pair(u, i, x) ∧ eb_pair(v, j, y) ∧ eb_pair(a, i, j) ∧
+    esp_entry(a, g, G) ∧ esp_entry(x, z, g) ∧ y ∈ z)⟫
+
+end
 
 theorem it_ladder_delta_l {d} (ω B Q G H D f : Term d) : (it_ladder_m ω B Q G H D f).IsDelta0 :=
 by
@@ -43,27 +48,16 @@ by
 theorem it_ladder_sat_l (hKP : M.Models KP) {d} (η : Env M d) (ω B Q G H D f : Term d) :
     Formula.satisfies η (it_ladder_m ω B Q G H D f) ↔
       It_ladder_d (ω.eval η) (B.eval η) (Q.eval η) (G.eval η) (H.eval η) (D.eval η) (f.eval η) := by
-  simp only [it_ladder_m, It_ladder_d, Formula.satisfies_conj_iff, fn0_sat_l hKP.1,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff,
-    KP.succ0_sat_l hKP.1, kpair0_sat_l hKP.1, rd_entry0_sat_l hKP.1, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken]
+  simp (disch := first | assumption | exact hKP.1) only [it_ladder_read_l, It_ladder_native_d, It_ladder_d]
   exact ⟨fun ⟨f, nodes, steps⟩ => ⟨f, nodes, fun n m u v hn hm hu hv => steps n hn m hm u hu v hv⟩,
     fun ⟨f, nodes, steps⟩ => ⟨f, nodes, fun n hn m hm u hu v hv => steps n m u v hn hm hu hv⟩⟩
 
-theorem It_ill_branch_d.ladder_l (hZF : M.Models ZF) {ω α T Q G B : M.Domain}
-    (dc : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
+private theorem it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R f : M.Domain}
     (members : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
-    (bad : It_ill_branch_d hZF ω α T Q G B) : ∃ H D f, It_ladder_d ω B Q G H D f := by
-  classical
+    (system : It_system_d B L Q G D p A R) (ff : Fn0_d ω D f)
+    (steps : ∀ n m u v, M.SuccessorOf m n → Rd_entry_d n u f → Rd_entry_d m v f → Di_step_d p A R u v) :
+    ∃ H, It_ladder_d ω B Q G H D f := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨_, L, D, p, A, R, q, c, N, V, _, system, _, limit, _, ill⟩ := bad
-  have descent : ∃ f, Fn0_d ω D f ∧ ∀ n m u v, M.SuccessorOf m n →
-      Rd_entry_d n u f → Rd_entry_d m v f → Di_step_d p A R u v := by
-    apply Classical.byContradiction
-    intro no
-    exact ill (di_wf_of_no_step_l hZF dc system.system limit
-      (fun f hf hs => no ⟨f, hf, hs⟩))
-  obtain ⟨f, ff, steps⟩ := descent
   obtain ⟨U, us⟩ := KP.exists_pair (ZF.modelsKP hZF) Q G
   obtain ⟨W, ws⟩ := KP.exists_pair (ZF.modelsKP hZF) U D
   obtain ⟨H, trans, hWH, _⟩ := ZF.tc_exists_l I hZF W
@@ -71,7 +65,7 @@ theorem It_ill_branch_d.ladder_l (hZF : M.Models ZF) {ω α T Q G B : M.Domain}
   have hD := trans W hWH D ((ws D).mpr (Or.inr rfl))
   have hQ := trans U hUH Q ((us Q).mpr (Or.inl rfl))
   have hG := trans U hUH G ((us G).mpr (Or.inr rfl))
-  refine ⟨H, D, f, ff, ?_, ?_⟩
+  refine ⟨H, ff, ?_, ?_⟩
   · intro u hu
     obtain ⟨i, x, hi, pair, c, X, R, hc, code, hx⟩ := (system.tags.nodes u).mp hu
     have hcode := (rd_entry_transitive_l trans hQ hc).2
@@ -94,6 +88,54 @@ theorem It_ill_branch_d.ladder_l (hZF : M.Models ZF) {ω α T Q G B : M.Domain}
     have yH := (vy.mem_l M trans (trans D hD v hv)).2
     exact ⟨i, ij.1, j, ij.2, x, xz.1, y, yH, a, ag.1, g, ag.2, z, xz.2,
       ux, vy, pair, ha, hxz, ((mx.2 y z).mp hyz).2.2⟩
+
+theorem It_ill_branch_d.ladder_l (hZF : M.Models ZF) {ω α T Q G B : M.Domain}
+    (dc : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
+    (members : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
+    (bad : It_ill_branch_d hZF ω α T Q G B) : ∃ H D f, It_ladder_d ω B Q G H D f := by
+  obtain ⟨_, L, D, p, A, R, q, c, N, V, _, system, _, limit, _, ill⟩ := bad
+  have descent : ∃ f, Fn0_d ω D f ∧ ∀ n m u v, M.SuccessorOf m n →
+      Rd_entry_d n u f → Rd_entry_d m v f → Di_step_d p A R u v := by
+    apply Classical.byContradiction
+    intro no
+    exact ill (di_wf_of_no_step_l hZF dc system.system limit (fun f hf hs => no ⟨f,hf,hs⟩))
+  obtain ⟨f,ff,steps⟩ := descent
+  obtain ⟨H,ladder⟩ := it_ladder_from_tags_l hZF members system ff steps
+  exact ⟨H,D,f,ladder⟩
+
+/-- 同一下降图的标签在每个后继步严格提高。 -/
+set_predicate It_climb_d / it_climb_m (ω f) in M :=
+  ⟪∀ n ∈ ω, ∀ m ∈ ω, KP.succ0_sat_l(m,n) →
+    (∀ u v, rd_entry0_sat_l(n,u,f) → rd_entry0_sat_l(m,v,f) →
+      (∃ i j x y, kpair0_sat_l(u,i,x) ∧ kpair0_sat_l(v,j,y) ∧ i ∈ j))⟫
+
+/-- 从长度 ω 的不良基极限提取严格移到后面结点的实际下降链。 -/
+theorem It_ill_branch_d.climb_l (hZF : M.Models ZF) {ω T Q G B : M.Domain}
+    (hw : M.IsOmega ω) (tree : It_order_d ω T) (dc : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
+    (members : ∀ i c, Rd_entry_d i c Q → ∃ X R, Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
+    (bad : It_ill_branch_d hZF ω ω T Q G B) :
+    ∃ H D f, It_ladder_d ω B Q G H D f ∧ It_climb_d ω f := by
+  obtain ⟨branch,L,D,p,A,R,q,c,N,V,ls,system,_,limit,_,ill⟩ := bad
+  have later i j (hi : M.mem i B) (hj : M.mem j B) : ∃ k, Rd_entry_d i k L ∧ Rd_entry_d j k L ∧ M.mem i k := by
+    obtain ⟨l,hl,il,jl⟩ := system.system.order.directed i j hi hj
+    obtain ⟨s,hs,hsω⟩ := hw.1.2 l (branch.subset l hl)
+    obtain ⟨k,hk,sk⟩ := branch.cofinal s hsω
+    have lk : M.mem l k := by
+      rcases sk with eq | lt
+      · exact eq ▸ hs.predecessor_mem
+      · exact (tree.ordinal.mem (branch.subset k hk)).transitive s lt l hs.predecessor_mem
+    have e := (ls l k).mpr ⟨hl,hk,branch.forward_l tree hl hk (.inr lk)⟩
+    have ik := (tree.forward i l ((ls i l).mp il).2.2).elim (fun h => h.symm ▸ lk)
+      (fun lt => (tree.ordinal.mem (branch.subset k hk)).transitive l lk i lt)
+    exact ⟨k,system.system.order.trans i l k il e,system.system.order.trans j l k jl e,ik⟩
+  obtain ⟨f,ff,up⟩ := di_strict_desc_l hZF dc system.system limit later ill
+  obtain ⟨H,ladder⟩ := it_ladder_from_tags_l hZF members system ff (fun i j u v su iu jv => (up i j u v su iu jv).1)
+  refine ⟨H,D,f,ladder,?_⟩
+  intro n _ m _ su u v iu jv
+  obtain ⟨i,j,ui,vj,lt⟩ := (up n m u v su iu jv).2
+  obtain ⟨x,ux,_⟩ := system.tags.label_l ui
+  obtain ⟨y,vy,_⟩ := system.tags.label_l vj
+  exact ⟨i,j,x,y,ux,vy,lt⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

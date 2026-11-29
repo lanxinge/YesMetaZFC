@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.SetTheory.PartialFunctionCCC
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部可数链条件与有限部分函数实例
 
@@ -12,19 +13,9 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Cmp_d (B R z p q : M.Domain) : Prop :=
-  ∃ r, Below_d M B R z r p ∧ Entry_d M r q R
+set_predicate Cmp_d / cmp_m (B R z p q) in M :=
+  ⟪∃ r, below_sat_l(B, R, z, r, p) ∧ entry_sat_l(r, q, R)⟫
 
-def cmp_m {n} (B R z p q : Term n) : Formula 1 n :=
-  .existsE (.conj (below_m B.weaken R.weaken z.weaken .newest p.weaken)
-    (entry_m .newest q.weaken R.weaken))
-derive_free_closed cmp_m
-
-theorem cmp_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z p q : Term n) :
-    Formula.satisfies ρ (cmp_m B R z p q) ↔
-      Cmp_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (p.eval ρ) (q.eval ρ) := by
-  simp only [cmp_m, Cmp_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    below_sat_l M hE, entry_sat_l M hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 def Antichain_d (B R z A : M.Domain) : Prop :=
   (∀ p, M.mem p A → M.mem p B ∧ p ≠ z) ∧

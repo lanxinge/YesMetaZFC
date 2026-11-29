@@ -167,9 +167,9 @@ theorem Ic_common_d.candidate_native_l
   let P := smdl_structure_l I (R := S) my.2.1
   let U₀ : N.Domain := ⟨U,common.left_rank.2.1⟩
   let w₀ : N.Domain := ⟨w,source.member⟩
-  obtain ⟨language,elastic⟩ := (Formula.satisfies_conj_iff ..).mp valid
+  obtain ⟨language,elastic⟩ := (tg_candidate_parts_l ρ).mp valid
   let ε := Env.reindex ρ (fun i : Fin 10 => i.succ.succ)
-  have language : Formula.satisfies ε ee_language0_m := (Formula.satisfies_rename ..).mp language
+  have language : Formula.satisfies ε ee_language0_m := language
   obtain ⟨hn,low,nd,χ,images,hχ,moved⟩ := common.language_native_l hZF hΩ mb mx my hX hY
     left right ext root source target cx cy iC iD inside nc ε hw hk language
   have fs := cx.finite_l mx.2.1 hX.1
@@ -234,10 +234,10 @@ theorem tg_rigid_native_l {ω η C γ Z : M.Domain}
     (M.mem (ψ.bound 4).val (χ.bound 6).val ∧ M.mem (ψ.bound 5).val (χ.bound 6).val ∧
       M.mem (ψ.bound 6).val (χ.bound 6).val) ∧ M.mem (ψ.bound 8).val (ρ.bound 13).val := by
   have data := seed
-  simp only [tc_seed0_m, Formula.satisfies_conj_iff] at data
+  simp only [tc_seed0_m, tc_seed_fields_m, Formula.satisfies_conj_iff] at data
   obtain ⟨_, _, _, _, _, oldRank, oldConstants, _, exceeds, _⟩ := data
-  have language := ((Formula.satisfies_conj_iff ..).mp candidate).1
-  simp only [Formula.satisfies_rename, ee_language0_m, Formula.satisfies_conj_iff] at language
+  have language := ((tg_candidate_parts_l χ).mp candidate).1
+  simp only [ee_language0_m, Formula.satisfies_conj_iff] at language
   obtain ⟨_, limit, newRank, constants, _⟩ := language
   have rank₀ := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ρ (.bound 8) (.bound 10)).mp oldRank
   have rank₁ := (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc χ (.bound 3) (.bound 5)).mp newRank
@@ -378,9 +378,9 @@ theorem Ic_common_d.continue_candidate_l
   have state := (tg_issued_sat_l (rt_pair_l fs.transitive nc ground.1 fs.pair)
     (rt_model_ext_l ground.1 fs.transitive nc) ι).mp issued
   have control := state.control
-  simp only [tg_control0_m,Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m,Formula.satisfies_conj_iff] at control
   have rules := control.2.2.1
-  simp only [tg_rules_m,Formula.satisfies_conj_iff,Formula.satisfies_isEmpty_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have he : ∀ x : Nn.Domain, ¬ Nn.mem x (ι.bound 1).val := fun x hx =>
     rules.2.1 ⟨x,fs.transitive _ (ι.bound 1).property x hx⟩ hx
   have eqe : ι.bound 1 = ε₀.bound 1 := Subtype.ext (ground.1.eq_of_same_members _ _

@@ -54,23 +54,25 @@ theorem tg_exceeds_rigid_l {ω κ τ i m l n U D V P W a b δ w u v g h : M.Doma
   exact (maxQuery.2 ν A d H s δ u α hA lower type last).mpr rigid
 
 -- 旧回答的七项查询基底；旧 κ,δ,U,P,w；新 τ,l,n,V,D,W,g,h,u；新节点的 k,s,t 及五条查询。
-def tc_rigid_seed0_m : Formula 1 29 :=
-  let p : Fin 29 → Term 29 := Term.bound
-  set[29] ⟪⌜Formula.isOmega⌝ₚ(⌜p 0⌝ₛ) ∧ ⌜p 2⌝ₛ ∈ ⌜p 3⌝ₛ ∧ ⌜p 0⌝ₛ ∈ ⌜p 9⌝ₛ ∧
-    ⌜tt_pool_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 3⌝ₛ, ⌜p 9⌝ₛ, ⌜p 10⌝ₛ) ∧
-    ⌜tg_reply_base_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 2⌝ₛ, ⌜p 3⌝ₛ, ⌜p 4⌝ₛ, ⌜p 5⌝ₛ, ⌜p 6⌝ₛ) ∧
-    ⌜p 6⌝ₛ ∈ ⌜p 11⌝ₛ ∧
-    ⌜ee_domain_pack_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 12⌝ₛ, ⌜p 13⌝ₛ, ⌜p 15⌝ₛ, ⌜p 16⌝ₛ, ⌜p 18⌝ₛ, ⌜p 19⌝ₛ) ∧
-    (∃ v, ⌜td_dcp_m⌝ₚ(⌜p 13⌝ₛ, ⌜p 14⌝ₛ, ⌜p 16⌝ₛ, ⌜p 20⌝ₛ, v) ∧ ⌜p 18⌝ₛ ∈ v ∧ ⌜p 19⌝ₛ ∈ v) ∧
-    ⌜tg_query_base_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 13⌝ₛ, ⌜p 14⌝ₛ, ⌜p 21⌝ₛ, ⌜p 22⌝ₛ, ⌜p 23⌝ₛ,
-      ⌜p 24⌝ₛ, ⌜p 25⌝ₛ, ⌜p 26⌝ₛ, ⌜p 27⌝ₛ, ⌜p 28⌝ₛ) ∧
-    ⌜tt_pool_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 14⌝ₛ, ⌜p 15⌝ₛ, ⌜p 17⌝ₛ) ∧
-    ⌜p 21⌝ₛ ∈ ⌜p 15⌝ₛ ∧ ⌜p 22⌝ₛ ∈ ⌜p 15⌝ₛ ∧ ⌜p 23⌝ₛ ∈ ⌜p 15⌝ₛ ∧
-    ⌜tx_exceeds_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 8⌝ₛ, ⌜p 7⌝ₛ, ⌜p 3⌝ₛ, ⌜p 9⌝ₛ, ⌜p 10⌝ₛ, ⌜p 11⌝ₛ,
-      ⌜p 12⌝ₛ, ⌜p 14⌝ₛ, ⌜p 15⌝ₛ, ⌜p 17⌝ₛ, ⌜p 20⌝ₛ)⟫
+section
+variable (hZF₀ : M.Models ZF)
+local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
 
-theorem tc_rigid_seed0_closed_l : tc_rigid_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tc_rigid_seed0_m, Definitional.Formula.FreeClosed]
+set_predicate Tc_rigid_seed_fields_d / tc_rigid_seed_fields_m (p:29) in M using hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
+  ⟪Formula.satisfies_isOmega_iff(p[0]) ∧ p[2] ∈ p[3] ∧ p[0] ∈ p[9] ∧
+    tt_pool_sat_l(p[0] ,p[3] ,p[9] ,p[10]) ∧ tg_reply_base_sat_l(p[0] ,p[1] ,p[2] ,p[3] ,p[4] ,p[5] ,p[6]) ∧
+    p[6] ∈ p[11] ∧ ee_domain_pack_sat_l(p[0] ,p[12] ,p[13] ,p[15] ,p[16] ,p[18] ,p[19]) ∧
+    (∃ v, Td_dcp_d(p[13] ,p[14] ,p[16] ,p[20] ,v) ∧ p[18] ∈ v ∧ p[19] ∈ v) ∧
+    tg_query_base_sat_l(p[0] ,p[1] ,p[13] ,p[14] ,p[21] ,p[22] ,p[23] ,p[24] ,p[25] ,p[26] ,p[27] ,p[28]) ∧
+    tt_pool_sat_l(p[0] ,p[14] ,p[15] ,p[17]) ∧ p[21] ∈ p[15] ∧ p[22] ∈ p[15] ∧ p[23] ∈ p[15] ∧
+    tx_exceeds_sat_l(p[0] ,p[8] ,p[7] ,p[3] ,p[9] ,p[10] ,p[11] ,p[12] ,p[14] ,p[15] ,p[17] ,p[20])⟫
+
+end
+
+def tc_rigid_seed0_m : Formula 1 29 := tc_rigid_seed_fields_m Term.bound
+
+theorem tc_rigid_seed0_closed_l : tc_rigid_seed0_m.FreeClosed :=
+  tc_rigid_seed_fields_m_freeClosed _ (fun _ => rfl)
 
 def tc_rigid_m : Formula 1 0 := Formula.forallClosure 29
   (.imp tc_rigid_seed0_m (.mem (.bound 25) (.bound 20)))
@@ -84,7 +86,7 @@ theorem tc_rigid_true_l (ε : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, ε⟩ : Env M 0) tc_rigid_m := by
   apply (Formula.satisfies_forallClosure_iff ε _).mpr
   intro p
-  simp only [tc_rigid_seed0_m, Formula.satisfies_imp_iff, Formula.satisfies_conj_iff,
+  simp only [tc_rigid_seed0_m, tc_rigid_seed_fields_m, Formula.satisfies_imp_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOmega_iff, Formula.satisfies_mem_iff, tt_pool_sat_l I (ZF.modelsKP hZF),
     tg_reply_base_sat_l I (ZF.modelsKP hZF), ee_domain_pack_sat_l hZF,
     Formula.satisfies_exists_iff, td_dcp_sat_l I hZF.1, tg_query_base_sat_l I (ZF.modelsKP hZF),

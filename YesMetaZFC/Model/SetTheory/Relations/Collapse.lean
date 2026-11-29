@@ -15,7 +15,7 @@ theorem wc_smaps_l (hZF : M.Models ZF) {ω c X R : M.Domain} (hω : M.IsOmega ω
       Smem_d I d B S ∧ Smap_d I ω c d X B F ∧ M.IsSetBijectionFromTo I j B X ∧
       (∀ x y, Rd_entry_d y x j ↔ Rd_entry_d x y F) ∧ Smap_d I ω d c B X j := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨B, F, ht, hg, hf, rel⟩ := wc_iso_l hZF hw he
+  obtain ⟨B, F, ht, hg, hf, rel⟩ := wc_iso_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw he
   obtain ⟨x, hx⟩ := hm.2.1
   obtain ⟨y, hy, _⟩ := hf.1.1.2.2 x hx
   obtain ⟨d, S, hd, hs⟩ := smdl_membership_l I hZF ⟨y, hy⟩

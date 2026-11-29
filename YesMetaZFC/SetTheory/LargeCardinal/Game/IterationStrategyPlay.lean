@@ -131,9 +131,9 @@ theorem Tg_iteration_run_d.control_const_l
     obtain ⟨v,s,r,hs,ps,hr,hx⟩ := (fs i x).mp hx
     obtain ⟨w,t,l,ht,pt,hl,hy⟩ := (fs j y).mp hy
     obtain ⟨_,_,v',w',ps',pt',next⟩ := h.steps i j s t succ hs ht
-    have eq := rt_tuple_inj_l ps' ps
+    have eq : v' = v := rt_tuple_inj_l ps' ps
     subst v'
-    have eq := rt_tuple_inj_l pt' pt
+    have eq : w' = w := rt_tuple_inj_l pt' pt
     subst w'
     obtain ⟨_,_,_,_,_,k,_,_,_,edge,control,_⟩ := next
     have edge : It_map_d (U 2) (v 7) (w 7) k := by
@@ -251,9 +251,9 @@ theorem Tg_iteration_run_d.even_illfounded_l
     have vr := h.read_l hZF v hs ps
     have wr := h.read_l hZF w ht pt
     obtain ⟨_,_,v',w',ps',pt',next⟩ := h.steps i k s t succ hs ht
-    have eq := rt_tuple_inj_l ps' ps
+    have eq : v' = v := rt_tuple_inj_l ps' ps
     subst v'
-    have eq := rt_tuple_inj_l pt' pt
+    have eq : w' = w := rt_tuple_inj_l pt' pt
     subst w'
     obtain ⟨_,_,_,_,_,b,_,_,_,edge,_,strict,_⟩ := next
     obtain ⟨z,hz,ne,sub⟩ := strict
@@ -415,9 +415,9 @@ theorem Tg_iteration_run_d.late_odd_l
   obtain ⟨l,k,t,s,w,v,succ,ht,ct,hs,code,old,hyv⟩ :=
     (h.frames_l hZF).first_l hZF v₀ empty first code₀ hy outside
   obtain ⟨_,_,w',v',ct',code',next⟩ := h.steps l k t s succ ht hs
-  have eq := rt_tuple_inj_l ct' ct
+  have eq : w' = w := rt_tuple_inj_l ct' ct
   subst w'
-  have eq := rt_tuple_inj_l code' code
+  have eq : v' = v := rt_tuple_inj_l code' code
   subst v'
   obtain ⟨a,T,Q,G,E,j,mid,e₁,e₂,_,_,_,_,_,_,_,_,_,_,row,r,index,rc,parent,entries⟩ := next
   have index : row.i = w 6 := index

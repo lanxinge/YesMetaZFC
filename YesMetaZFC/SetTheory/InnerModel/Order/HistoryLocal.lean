@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Order.HistoryLimit
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全部内部序数的短历史局部性
 
@@ -50,14 +51,12 @@ theorem js_empty_in_l (hKP : M.Models KP) {C E p : M.Domain} (hC : Rd_closed_d C
     fun x hx => (he x hx).elim⟩
   exact rc_local_extend_l hKP hC hc cert hTC op
 
-def js_here_m {n} (C a p : Term n) : Formula 1 n := Formula.existsMem C
-  (.conj (Formula.isTransitive .newest) (.conj (.mem p.weaken .newest) (js_wit_m a.weaken p.weaken .newest)))
-derive_free_closed js_here_m
+set_predicate Js_here_fields_d / js_here_m (C a p) in M satisfies js_here_read_l :=
+  ⟪∃ T ∈ C, Formula.satisfies_isTransitive_iff(T) ∧ p ∈ T ∧ Js_wit_syntax_d(a, p, T)⟫
 theorem js_here_sat_l (ρ : Env M 0) {n} (η : Env M n) (C a p : Term n) :
     Formula.satisfies η (js_here_m C a p) ↔ Si_cert_d (C.eval η) (rc_value_s rw_op_s) ρ (a.eval η) (p.eval η) := by
-  simp only [js_here_m, Si_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isTransitive_iff, Formula.satisfies_mem_iff, js_wit_sat_l ρ,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [js_here_read_l, Js_here_fields_d, Si_cert_d]
+  simp only [js_wit_meaning_l ρ]
 
 def js_history_s : UnarySchema 0 where
   body := .imp (KP.ord0_m .newest) <| .forallE <| .forallE <| .forallE <| .forallE <|

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Descriptive.Borel.Universe
 import YesMetaZFC.SetTheory.Card.CountablePair
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部自然数配对
 
@@ -12,18 +13,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Npair_d (ω J : M.Domain) : Prop := ∃ W,
-  M.IsCartesianProduct I W ω ω ∧ M.IsSetBijectionFromTo I J W ω
-def npair_m {d} (ω J : Term d) : Formula 1 d := .existsE (.conj
-  (Formula.isCartesianProduct 𝒞 .newest ω.weaken ω.weaken)
-  (Formula.isBijectionFromTo 𝒞 J.weaken .newest ω.weaken))
-derive_free_closed npair_m
-
-theorem npair_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J : Term d) :
-    Formula.satisfies ρ (npair_m (𝒞 := 𝒞) ω J) ↔ Npair_d I (ω.eval ρ) (J.eval ρ) := by
-  simp only [npair_m, Npair_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isCartesianProduct_iff I, Formula.satisfies_isBijectionFromTo_iff I hE,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Npair_d / npair_m (ω J) in M using I :=
+  ⟪∃ W, Formula.satisfies_isCartesianProduct_iff(W, ω, ω) ∧ Formula.satisfies_isBijectionFromTo_iff(J, W,
+    ω)⟫
 
 theorem npair_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ J, Npair_d I ω J := by
   obtain ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I ω ω
@@ -41,14 +33,9 @@ theorem npair_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ J, Np
   obtain ⟨J, hJ⟩ := ZF.equinumerous_of_cardinalLessOrEqual hZF I hc ⟨F, hF⟩
   exact ⟨J, W, hW, hJ⟩
 
-def Np_d (J a b v : M.Domain) : Prop := ∃ p, I.Codes p a b ∧ M.PairMember I p v J
-def np_m {d} (J a b v : Term d) : Formula 1 d := .existsE (.conj
-  (𝒞.code .newest a.weaken b.weaken) (Formula.orderedPairMem 𝒞 .newest v.weaken J.weaken))
-derive_free_closed np_m
-theorem np_sat_l {d} (ρ : Env M d) (J a b v : Term d) :
-    Formula.satisfies ρ (np_m (𝒞 := 𝒞) J a b v) ↔ Np_d I (J.eval ρ) (a.eval ρ) (b.eval ρ) (v.eval ρ) := by
-  simp only [np_m, Np_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Np_d / np_m (J a b v) in M using I :=
+  ⟪∃ p, OrderedPairConvention.Interpretation.satisfies_code_iff(p, a, b) ∧
+    Formula.satisfies_orderedPairMem_iff(p, v, J)⟫
 
 theorem np_total_l {ω J a b} (hJ : Npair_d I ω J) (ha : M.mem a ω) (hb : M.mem b ω) :
     ∃ v, M.mem v ω ∧ Np_d I J a b v := by
@@ -98,20 +85,10 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Rp_d (J x y t : M.Domain) : Prop := M.IsSetRelation I t ∧ ∀ i v,
-  M.PairMember I i v t ↔ ∃ a b, M.PairMember I i a x ∧ M.PairMember I i b y ∧ Np_d I J a b v
-def rp_m {d} (J x y t : Term d) : Formula 1 d := .conj (Formula.isRelation 𝒞 t)
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest t.weaken.weaken)
-    (.existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) x.weaken.weaken.weaken.weaken)
-      (.conj (Formula.orderedPairMem 𝒞 (.bound 3) .newest y.weaken.weaken.weaken.weaken)
-        (np_m (𝒞 := 𝒞) J.weaken.weaken.weaken.weaken (.bound 1) .newest (.bound 2)))))))))
-derive_free_closed rp_m
-
-theorem rp_sat_l {d} (ρ : Env M d) (J x y t : Term d) :
-    Formula.satisfies ρ (rp_m (𝒞 := 𝒞) J x y t) ↔ Rp_d I (J.eval ρ) (x.eval ρ) (y.eval ρ) (t.eval ρ) := by
-  simp only [rp_m, Rp_d, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_exists_iff, np_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Rp_d / rp_m (J x y t) in M using I :=
+  ⟪Formula.satisfies_isRelation_iff(t) ∧ (∀ i v, Formula.satisfies_orderedPairMem_iff(i, v, t) ↔ (∃ a b,
+    Formula.satisfies_orderedPairMem_iff(i, a, x) ∧ Formula.satisfies_orderedPairMem_iff(i, b, y) ∧ Np_d(J,
+    a, b, v)))⟫
 
 theorem rp_unique_l (hE : Extensional M) {J x y t u} (h : Rp_d I J x y t) (k : Rp_d I J x y u) : t = u :=
   h.1.eq_of_pairMember_iff hE k.1 (fun i v => (h.2 i v).trans (k.2 i v).symm)
@@ -348,17 +325,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Fp_d (ω J r s t : M.Domain) : Prop := ∃ n, M.mem n ω ∧
-  M.IsSetFunctionFromTo I s n ω ∧ M.IsSetFunctionFromTo I t n ω ∧ Rp_d I J s t r
-def fp_m {d} (ω J r s t : Term d) : Formula 1 d := Formula.existsMem ω (.conj
-  (Formula.isFunctionFromTo 𝒞 s.weaken .newest ω.weaken) (.conj
-  (Formula.isFunctionFromTo 𝒞 t.weaken .newest ω.weaken) (rp_m (𝒞 := 𝒞) J.weaken s.weaken t.weaken r.weaken)))
-derive_free_closed fp_m
-theorem fp_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J r s t : Term d) :
-    Formula.satisfies ρ (fp_m (𝒞 := 𝒞) ω J r s t) ↔
-      Fp_d I (ω.eval ρ) (J.eval ρ) (r.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [fp_m, Fp_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isFunctionFromTo_iff I hE, rp_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Fp_d / fp_m (ω J r s t) in M using I :=
+  ⟪∃ n ∈ ω, Formula.satisfies_isFunctionFromTo_iff(s, n, ω) ∧ Formula.satisfies_isFunctionFromTo_iff(t, n,
+    ω) ∧ Rp_d(J, s, t, r)⟫
 
 theorem fp_unique_l (hE : Extensional M) {ω J r s t u v} (hJ : Npair_d I ω J)
     (h : Fp_d I ω J r s t) (k : Fp_d I ω J r u v) : s = u ∧ t = v := by

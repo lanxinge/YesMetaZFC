@@ -11,37 +11,16 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Fs_trace_d (ω X f H : M.Domain) : Prop := M.IsSetFunctionFromTo I H ω X ∧
-  (∀ z, (∀ x, ¬ M.mem x z) → M.PairMember I z z H) ∧
-  ∀ i j p q x, M.SuccessorOf j i → M.PairMember I i p H → M.PairMember I j q H →
-    M.PairMember I i x f → I.Codes q p x
+set_predicate Fs_trace_d / fs_trace_m (ω X f H) in M using I :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(H, ω, X) ∧ (∀ z, Formula.satisfies_isEmpty_iff(z) →
+    Formula.satisfies_orderedPairMem_iff(z, z, H)) ∧ ∀ x i j p q, Formula.satisfies_isSuccessor_iff(i, x) → Formula.satisfies_orderedPairMem_iff(x, j, H) →
+    Formula.satisfies_orderedPairMem_iff(i, p, H) → Formula.satisfies_orderedPairMem_iff(x, q, f) → OrderedPairConvention.Interpretation.satisfies_code_iff(p, j, q)⟫
 
-def fs_trace_m {d} (ω X f H : Term d) : Formula 1 d := .conj
-  (Formula.isFunctionFromTo 𝒞 H ω X) (.conj
-    (.forallE (.imp (Formula.isEmpty .newest) (Formula.orderedPairMem 𝒞 .newest .newest H.weaken)))
-    (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (Formula.isSuccessor (.bound 3) (.bound 4))
-      (.imp (Formula.orderedPairMem 𝒞 (.bound 4) (.bound 2) H.weaken.weaken.weaken.weaken.weaken)
-        (.imp (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) H.weaken.weaken.weaken.weaken.weaken)
-          (.imp (Formula.orderedPairMem 𝒞 (.bound 4) .newest f.weaken.weaken.weaken.weaken.weaken)
-            (𝒞.code (.bound 1) (.bound 2) .newest)))))))))))
-derive_free_closed fs_trace_m
-
-theorem fs_trace_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X f H : Term d) :
-    Formula.satisfies ρ (fs_trace_m (𝒞 := 𝒞) ω X f H) ↔
-      Fs_trace_d I (ω.eval ρ) (X.eval ρ) (f.eval ρ) (H.eval ρ) := by
-  simp only [fs_trace_m, Fs_trace_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_isEmpty_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff, I.satisfies_code_iff,
-    Definitional.Term.eval_weaken]; rfl
-
-private def fs_next_m {d} (f a b : Term d) : Formula 1 d :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.conj
-    (𝒞.code a.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3)) (.conj
-    (Formula.isSuccessor (.bound 2) (.bound 4)) (.conj
-    (Formula.orderedPairMem 𝒞 (.bound 4) .newest f.weaken.weaken.weaken.weaken.weaken) (.conj
-    (𝒞.code (.bound 1) (.bound 3) .newest)
-    (𝒞.code b.weaken.weaken.weaken.weaken.weaken (.bound 2) (.bound 1))))))))))
-derive_free_closed fs_next_m
+private set_predicate fs_next_native_d / fs_next_m (f a b) in M using I satisfies fs_next_native_sat_l :=
+  ⟪∃ x3 x4 x5 x6 x7, OrderedPairConvention.Interpretation.satisfies_code_iff(a, x3, x4) ∧
+    Formula.satisfies_isSuccessor_iff(x5, x3) ∧ Formula.satisfies_orderedPairMem_iff(x3, x7, f) ∧
+    OrderedPairConvention.Interpretation.satisfies_code_iff(x6, x4, x7) ∧
+    OrderedPairConvention.Interpretation.satisfies_code_iff(b, x5, x6)⟫
 
 private theorem fs_next_sat_l {d} (ρ : Env M d) (f a b : Term d) :
     Formula.satisfies ρ (fs_next_m (𝒞 := 𝒞) f a b) ↔ ∃ i p j q x,

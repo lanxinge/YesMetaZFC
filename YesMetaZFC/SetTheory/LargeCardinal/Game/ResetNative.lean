@@ -74,8 +74,7 @@ theorem Ic_common_d.reply_members_l
   have same (i : Fin 4) : ψ.bound (i.castAdd 3) = ρ.bound ([16,17,23,24].get i) :=
     Subtype.ext (Subtype.ext (ft.2 _ _ _ ((restrict.2 _ _).mp (images (i.castAdd 3))).2 (points i)))
   have compare := kernel.reply_queries_l ρ round
-  simp only [tg_reply_compare0_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at compare
+  simp only [tg_reply_compare0_m] at compare
   have members := compare (ψ.bound 4) (ψ.bound 5) (ψ.bound 6) (by
     unfold tg_reply_base_m
     apply (Formula.satisfies_bind ..).mpr
@@ -236,7 +235,7 @@ theorem Tg_context_d.reset_native_l
       (fun _ : Fin 1 => L)).mp saved.limit)
   have above : Rd_entry_d χ L.val R := limitL.1.transitive (ι.bound 24).val (eχ ▸ high)
     ⟨χ,bound.ordinal.1 0⟩ below
-  have body := ((Formula.satisfies_conj_iff ..).mp round).2
+  have body := ((tg_round0_sat_l ρ).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at body
   have growth : Nn.mem (ι.bound 24).val (ρ.bound 15).val := eχ ▸ body.1
   have lower a (lo : It_lower_d I a N R (ι.bound 24).val.val) :
@@ -523,7 +522,7 @@ theorem Tg_context_d.reset_native_l
     (newNumbers.omega_l I (ZF.modelsKP hZF) tree.omega hP.1)
     finiteN readUc.omega_mem hτL rankA constantsA poolA rankAp constantsAp poolAp pointω pointn pointτ pointD
   -- 重置标签是原空集，故在临界点以下；它、回答域和类型均落在实际新共同图上。
-  have seedFacts := (Formula.satisfies_rename ..).mp ((Formula.satisfies_conj_iff ..).mp round).1
+  have seedFacts := ((tg_round0_sat_l _).mp round).1
   simp only [tg_seed0_m,tg_seed_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at seedFacts
   have heω : Nn.mem (ρ.bound 17).val ⟨w,context.omega_mem⟩ :=
     Eq.mp (congrArg (fun x : Nn.Domain => Nn.mem (ρ.bound 17).val x)
@@ -637,7 +636,7 @@ theorem Tg_context_d.reset_native_l
   let baseEnv := Definitional.Env.substitute queriesEnv baseFields
   have baseTruth : Formula.satisfies baseEnv tg_reply_base0_m :=
     (Formula.satisfies_bind queriesEnv baseFields tg_reply_base0_m).mp
-      ((Formula.satisfies_conj_iff ..).mp ((Formula.satisfies_conj_iff ..).mp queries).1).2
+      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries).1).2
   have langFacts := language₂
   simp only [tg_reply_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at langFacts
   have omegaP := newNumbers.omega_l I (ZF.modelsKP hZF) tree.omega hP.1
@@ -736,9 +735,9 @@ theorem Tg_context_d.reset_native_l
     Eq.mpr (congrArg (fun x => Rd_entry_d x (ι₂.bound 1).val.val t) short_eq)
       (Eq.mp (congrArg (fun x => Rd_entry_d (ρ.bound 41).val.val x t) empty_image) iLabel)
   have rules := state₂.control
-  simp only [tg_control0_m,Formula.satisfies_conj_iff] at rules
+  simp only [tg_control0_m, tg_control_fields_m,Formula.satisfies_conj_iff] at rules
   have rules := rules.2.2.1
-  simp only [tg_rules_m,Formula.satisfies_conj_iff,Formula.satisfies_isEmpty_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have short_play : Tg_play_d I P R₂ C₂ (ι₂.bound 4).val.val (ι₂.bound 3).val.val
       (ι₂.bound 20).val.val (ι₂.bound 1).val.val :=
     (tg_play_native_l I mp.2.1 hP.1 Cp fp.transitive nd (rt_pair_l fp.transitive nd hP.1 fp.pair)

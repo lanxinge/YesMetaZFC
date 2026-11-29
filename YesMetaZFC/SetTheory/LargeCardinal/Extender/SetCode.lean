@@ -154,10 +154,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ep_pair_at_m {d} (κ n m l q r A t x : Term d) : Formula 1 d := Formula.existsMem A
-  (.conj (cp0_m n.weaken l.weaken κ.weaken q.weaken .newest t.weaken)
-    (cp0_m m.weaken l.weaken κ.weaken r.weaken .newest x.weaken))
-derive_free_closed ep_pair_at_m
+set_predicate Ep_pair_at_native_d / ep_pair_at_m (κ n m l q r A t x) in M satisfies ep_pair_at_read_l :=
+  ⟪∃ s ∈ A, Cp0_d(n, l, κ, q, s, t) ∧ Cp0_d(m, l, κ, r, s, x)⟫
 
 theorem ep_pair_at_delta_l {d} (κ n m l q r A t x : Term d) : (ep_pair_at_m κ n m l q r A t x).IsDelta0 :=
   .existsMem _ (.conj (cp0_delta_l ..) (cp0_delta_l ..))
@@ -166,8 +164,7 @@ theorem ep_pair_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ n m l q r A
     Formula.satisfies ρ (ep_pair_at_m κ n m l q r A t x) ↔ ∃ s, M.mem s (A.eval ρ) ∧
       Cp0_d (n.eval ρ) (l.eval ρ) (κ.eval ρ) (q.eval ρ) s (t.eval ρ) ∧
       Cp0_d (m.eval ρ) (l.eval ρ) (κ.eval ρ) (r.eval ρ) s (x.eval ρ) := by
-  simp only [ep_pair_at_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    cp0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ep_pair_at_read_l, Ep_pair_at_native_d]
 
 /-- 两段有限坐标编码集合值函数，解码只使用有界量词。 -/
 theorem ep_set_function_code_l (hZF : M.Models ZF) {ω κ K X R n m D E f : M.Domain}

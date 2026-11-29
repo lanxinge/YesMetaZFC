@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy
+import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
 
 /-! # 有限参数原公式的统一实例化
 
@@ -53,5 +54,19 @@ theorem binary_pred_sat_l {k n} (φ : BinarySchema k) (ρ : Env M n) (e : Fin k 
   rfl
 
 end
+
+/-- 一元模式自由闭合，剩余自由赋值可以取任一给定参数的常值。 -/
+theorem pred_anchor_l {M : Structure} {k n} (φ : UnarySchema k) (ρ : Env M n)
+    (e : Fin k → Term n) (a t : Term n) :
+    Formula.satisfies ρ (pred_m φ e a) ↔
+      φ.denote (⟨fun i => (e i).eval ρ, fun _ => t.eval ρ⟩ : Env M k) (a.eval ρ) :=
+  (pred_sat_l M φ ρ e a).trans (Formula.closed_env_l φ.body φ.freeClosed rfl)
+
+/-- 二元模式自由闭合，剩余自由赋值可以取任一给定参数的常值。 -/
+theorem binary_pred_anchor_l {M : Structure} {k n} (φ : BinarySchema k) (ρ : Env M n)
+    (e : Fin k → Term n) (a b t : Term n) :
+    Formula.satisfies ρ (binary_pred_m φ e a b) ↔
+      φ.denote (⟨fun i => (e i).eval ρ, fun _ => t.eval ρ⟩ : Env M k) (a.eval ρ) (b.eval ρ) :=
+  (binary_pred_sat_l φ ρ e a b).trans (Formula.closed_env_l φ.body φ.freeClosed rfl)
 
 end YesMetaZFC.SetTheory.Definitional.Project

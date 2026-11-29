@@ -120,16 +120,8 @@ structure It_realizer_d (hZF : M.Models ZF) (B Q G Y V P : M.Domain) : Prop wher
   commute : ∀ i j f u v, It_map_d G i j f → Rd_entry_d i u P → Rd_entry_d j v P →
     ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z v → Rd_entry_d x z u
 
-def It_value_d (P a y : M.Domain) : Prop := ∃ i x f, KPair_d M a i x ∧ Rd_entry_d i f P ∧ Rd_entry_d x y f
-def it_value_m {d} (P a y : Term d) : Formula 1 d := .existsE (.existsE (.existsE
-  (.conj (kpair_m a.weaken.weaken.weaken (.bound 2) (.bound 1))
-    (.conj (rd_entry_m (.bound 2) .newest P.weaken.weaken.weaken) (rd_entry_m (.bound 1) y.weaken.weaken.weaken .newest)))))
-derive_free_closed it_value_m
-
-theorem it_value_sat_l (hE : Extensional M) {d} (ρ : Env M d) (P a y : Term d) :
-    Formula.satisfies ρ (it_value_m P a y) ↔ It_value_d (P.eval ρ) (a.eval ρ) (y.eval ρ) := by
-  simp only [it_value_m, It_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate It_value_d / it_value_m (P a y) in M :=
+  ⟪∃ i x f, jf_pair(a, i, x) ∧ jf_entry(i, f, P) ∧ jf_entry(x, y, f)⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

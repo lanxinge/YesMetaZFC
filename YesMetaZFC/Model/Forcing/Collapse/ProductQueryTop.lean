@@ -824,8 +824,8 @@ theorem Rp_name_d.query_top_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     {G : M.Domain → Prop} (generic : Generic_d M P R P G)
     {x : (extension_l M hZF P R P G).Domain} (value : Qval_d M P R P G τ x)
     (real : Rp_value_d hZF ω A P R G x) :
-    G o ∧ ((∃ p, G p ∧ Qs_force_d φ true P R r ω a τ o p) ∨
-      ∃ p, G p ∧ Qs_force_d φ false P R r ω a τ o p) := by
+    G o ∧ ((∃ p, G p ∧ Qs_force_d (dq_signed_m φ true) P R r ω a τ o p) ∨
+      ∃ p, G p ∧ Qs_force_d (dq_signed_m φ false) P R r ω a τ o p) := by
   have O := product.order_l hZF
   have hE := preserves_zf_l O hZF generic
   obtain ⟨ho,top⟩ := product.empty_top_l hZF hw empty

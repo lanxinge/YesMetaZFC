@@ -148,22 +148,14 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ee_node_d (j u y : M.Domain) : Prop := ∃ a D f, KPair_d M u a D ∧ M.mem f D ∧ Ee_value_d j a f y
-def ee_node_m {d} (j u y : Term d) : Formula 1 d := .existsE (.existsE (.existsE
-  (.conj (kpair_m u.weaken.weaken.weaken (.bound 2) (.bound 1)) (.conj (.mem .newest (.bound 1))
-    (ee_value_m j.weaken.weaken.weaken (.bound 2) .newest y.weaken.weaken.weaken)))))
-derive_free_closed ee_node_m
+set_predicate Ee_node_d / ee_node_m (j u y) in M :=
+  ⟪∃ a D f, jf_pair(u, a, D) ∧ f ∈ D ∧ Ee_value_d(j, a, f, y)⟫
 
 def Ee_factor_d (hZF : M.Models ZF) (j Y q C W : M.Domain) : Prop :=
   ∃ g, M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) g C Y ∧
     (∀ E y, Rd_entry_d E y g ↔ M.mem E C ∧ ∃ u, Rd_entry_d u E q ∧ Ee_node_d j u y) ∧
     (∀ E H y z, Rd_entry_d E y g → Rd_entry_d H z g → (Rd_entry_d E H W ↔ M.mem y z)) ∧
     ∀ u a B f E y, Rd_entry_d u E q → KPair_d M u a B → M.mem f B → Rd_entry_d E y g → Ee_value_d j a f y
-
-theorem ee_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (j u y : Term d) :
-    Formula.satisfies ρ (ee_node_m j u y) ↔ Ee_node_d (j.eval ρ) (u.eval ρ) (y.eval ρ) := by
-  simp only [ee_node_m, Ee_node_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, Formula.satisfies_mem_iff, ee_value_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
 theorem ee_node_pair_l {j u a D y : M.Domain} (hu : KPair_d M u a D) :
     Ee_node_d j u y ↔ ∃ f, M.mem f D ∧ Ee_value_d j a f y := by

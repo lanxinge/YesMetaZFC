@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Boolean.QuotientProjection
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 商条件集的实际首阶段名称
 
@@ -15,19 +16,16 @@ def Qname_d (Q c L d P τ : M.Domain) : Prop := Name_d M Q τ ∧
   ∀ t q, Entry_d M t q τ ↔ M.mem q Q ∧ ∃ x a,
     M.mem x L ∧ x ≠ d ∧ Check_d M c x t ∧ Entry_d M x a P ∧ M.mem q a
 
-def qname_m {n} (Q c L d P τ : Term n) : Formula 1 n := set[n] ⟪
-  ⌜name_m⌝ₚ(⌜Q⌝ₛ,⌜τ⌝ₛ) ∧ (∀ t, ∀ q, ⌜entry_m⌝ₚ(t,q,⌜τ⌝ₛ) ↔ q ∈ ⌜Q⌝ₛ ∧
-    (∃ x ∈ ⌜L⌝ₛ, x ≠ ⌜d⌝ₛ ∧ (∃ a, ⌜check_m⌝ₚ(⌜c⌝ₛ,x,t) ∧ ⌜entry_m⌝ₚ(x,a,⌜P⌝ₛ) ∧ q ∈ a)))⟫
-derive_free_closed qname_m
+set_predicate Qname_check_d / qname_m (Q c L d P τ) in M satisfies qname_read_l :=
+  ⟪name_sat_l(Q, τ) ∧ (∀ t, ∀ q, entry_sat_l(t, q, τ) ↔ q ∈ Q ∧
+    (∃ x ∈ L, (¬ Formula.satisfies_extensionalEq_iff_eq(x, d)) ∧ (∃ a, check_sat_l(c, x, t) ∧
+    entry_sat_l(x, a, P) ∧ q ∈ a)))⟫
+
 
 theorem qname_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q c L d P τ : Term n) :
     Formula.satisfies ρ (qname_m Q c L d P τ) ↔
       Qname_d (Q.eval ρ) (c.eval ρ) (L.eval ρ) (d.eval ρ) (P.eval ρ) (τ.eval ρ) := by
-  simp only [qname_m,Qname_d,Formula.satisfies_conj_iff,name_sat_l M hE,
-    Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,entry_sat_l M hE,
-    Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
-    Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hE,
-    check_sat_l M hE,Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [qname_read_l (M := M), Qname_check_d, Qname_d]
   apply and_congr_right
   intro _
   apply forall_congr'

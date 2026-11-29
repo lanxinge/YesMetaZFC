@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Names.Quotient
 import YesMetaZFC.Model.Forcing.Iteration.Names.GenericName
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意阶段商名称的实际尾部加强
 
@@ -12,29 +13,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_quot_lower_d (I : kpair_convention_l.Interpretation M) (α B R b D V N τ p q : M.Domain) : Prop :=
-  ∀ r a v c, Row_dec_d I α B R b D N τ c r a v → Below_d M B R B c p →
-    ∀ w, Row_splice_d M α c q w → Entry_d M w r V
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_quot_lower_d / row_quot_lower_m (α B R b D V N τ p q) in M using I :=
+  ⟪∀ r a v c, row_dec_sat_l(α, B, R, b, D, N, τ, c, r, a, v) → below_sat_l(B, R, B, c, p) →
+    (∀ w, row_splice_sat_l(α, c, q, w) → entry_sat_l(w, r, V))⟫
 
-def row_quot_lower_m {n} (α B R b D V N τ p q : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.forallE
-    (.imp (row_dec_m α.weaken.weaken.weaken.weaken B.weaken.weaken.weaken.weaken
-      R.weaken.weaken.weaken.weaken b.weaken.weaken.weaken.weaken D.weaken.weaken.weaken.weaken
-      N.weaken.weaken.weaken.weaken τ.weaken.weaken.weaken.weaken .newest (.bound 3) (.bound 2) (.bound 1))
-      (.imp (below_m B.weaken.weaken.weaken.weaken R.weaken.weaken.weaken.weaken
-        B.weaken.weaken.weaken.weaken .newest p.weaken.weaken.weaken.weaken)
-        (.forallE (.imp (row_splice_m α.weaken.weaken.weaken.weaken.weaken (.bound 1)
-          q.weaken.weaken.weaken.weaken.weaken .newest)
-          (entry_m .newest (.bound 4) V.weaken.weaken.weaken.weaken.weaken))))))))
-derive_free_closed row_quot_lower_m
-
-theorem row_quot_lower_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (α B R b D V N τ p q : Term n) : Formula.satisfies ρ (row_quot_lower_m α B R b D V N τ p q) ↔
-      Row_quot_lower_d I (α.eval ρ) (B.eval ρ) (R.eval ρ) (b.eval ρ) (D.eval ρ) (V.eval ρ)
-        (N.eval ρ) (τ.eval ρ) (p.eval ρ) (q.eval ρ) := by
-  simp only [row_quot_lower_m, Row_quot_lower_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    row_dec_sat_l I hE, below_sat_l M hE, row_splice_sat_l M hE, entry_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 /-- 任意阶段的实际尾部加强迫使旧条件名称被泛型接受；无需分离性或额外融合假设。 -/
 theorem row_quot_accept_l (hZF : M.Models ZF) {α B R b D V N τ p q K γ}

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Descriptive.Perfect.Branches
 import YesMetaZFC.SetTheory.Descriptive.Analytic.Suslin
 import YesMetaZFC.SetTheory.Descriptive.Tree.Trace
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 解析集与有码 Borel 集的完美集定理
 
@@ -12,17 +13,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Perfect_d (A B P : M.Domain) : Prop := Cl_d A B P ∧ ∀ x s, M.mem x P → M.mem s A → M.MemberSubset s x →
-  ∃ y, M.mem y P ∧ M.MemberSubset s y ∧ y ≠ x
-def perfect_m {d} (A B P : Term d) : Formula 1 d := .conj (cl_m A B P) (.forallE (.forallE (.imp
-  (.mem (.bound 1) P.weaken.weaken) (.imp (.mem .newest A.weaken.weaken) (.imp (Formula.subset .newest (.bound 1))
-  (Formula.existsMem P.weaken.weaken (.conj (Formula.subset (.bound 1) .newest) (.neg (Formula.extensionalEq .newest (.bound 2))))))))))
-derive_free_closed perfect_m
-theorem perfect_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A B P : Term d) :
-    Formula.satisfies ρ (perfect_m A B P) ↔ Perfect_d (M := M) (A.eval ρ) (B.eval ρ) (P.eval ρ) := by
-  simp only [perfect_m, Perfect_d, Formula.satisfies_conj_iff, cl_sat_l, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Perfect_d / perfect_m (A B P) in M :=
+  ⟪Cl_d(A, B, P) ∧ (∀ x s, x ∈ P → s ∈ A → s ⊆ x → (∃ y ∈ P, s ⊆ y ∧ ¬
+    Formula.satisfies_extensionalEq_iff_eq(y, x)))⟫
 
 theorem pw_noisolated_l (hZF : M.Models ZF) {ω A B J U L R a x s} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (hs : Split_d I ω A J U L R) (ha : M.mem a U)
@@ -133,16 +126,8 @@ theorem an_collection_l (hZF : M.Models ZF) (ω A B J : M.Domain) : ∃ C, ∀ K
   obtain ⟨_, _, R, _, hk⟩ := h
   exact (hP K).mpr (fun x hx => ((hk x).mp hx).1)
 
-def Anrel_d (ω A B J X K : M.Domain) : Prop := ∃ L, An_d I ω A B J L ∧ Tr_d X L K
-def anrel_m {d} (ω A B J X K : Term d) : Formula 1 d := .existsE (.conj
-  (an_m (𝒞 := 𝒞) ω.weaken A.weaken B.weaken J.weaken .newest) (tr_m X.weaken .newest K.weaken))
-derive_free_closed anrel_m
-
-theorem anrel_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A B J X K : Term d) :
-    Formula.satisfies ρ (anrel_m (𝒞 := 𝒞) ω A B J X K) ↔
-      Anrel_d I (ω.eval ρ) (A.eval ρ) (B.eval ρ) (J.eval ρ) (X.eval ρ) (K.eval ρ) := by
-  simp only [anrel_m, Anrel_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    an_sat_l I hE, tr_sat_l, Definitional.Term.eval_weaken]; rfl
+set_predicate Anrel_d / anrel_m (ω A B J X K) in M using I :=
+  ⟪∃ L, An_d(ω, A, B, J, L) ∧ tr_sat_l(X, L, K)⟫
 
 theorem an_relative_l (hZF : M.Models ZF) (ω A B J X : M.Domain) :
     ∃ C, ∀ K, M.mem K C ↔ Anrel_d I ω A B J X K := by

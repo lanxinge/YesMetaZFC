@@ -31,7 +31,7 @@ theorem Nr_link_d.sound_l {c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg
       ∀ i z, Entry_d M i z C → ∃ z', Rd_entry_d z z' π ∧ Rd_entry_d z' z j := by
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   obtain ⟨x,h',t',z',q,u',v',w',e,f,cols',fx,fq,fu,fv,fw,_,_,branch,qe,qf,run⟩ := link.tree.decode_l hZF hw fq' branch'
-  obtain ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants⟩ :=
+  obtain ⟨N,cN,RN,H,t,z,s,p,v,w,e₀,g,f₀,hull,count,fe,_,ff,cols,se,_,pg,gf,_,accepted,constants,_⟩ :=
     jt_model_l hZF hw source trans native P V O sh gn joint params fq branch
   obtain ⟨qe₀,qf₀⟩ := link.projections.compatible_l hZF cols se pg gf
   have eqe := qe₀.unique_l I hZF.1 qe

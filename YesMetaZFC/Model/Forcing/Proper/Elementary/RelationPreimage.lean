@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.FirstPreimage
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 关系原像在内部初等模型中的闭包
 
@@ -11,20 +12,9 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Rel_pull_d (M : SetTheory.Structure.{u}) (C F D E : M.Domain) : Prop := M.MemberSubset E C ∧
-  ∀ p, M.mem p C → (M.mem p E ↔ ∃ q, Entry_d M p q F ∧ M.mem q D)
+set_predicate Rel_pull_d[M] / rel_pull_m (C F D E) in M :=
+  ⟪E ⊆ C ∧ (∀ p ∈ C, p ∈ E ↔ (∃ q, entry_sat_l(p, q, F) ∧ q ∈ D))⟫
 
-def rel_pull_m {n} (C F D E : Term n) : Formula 1 n := .conj (Formula.subset E C)
-  (Formula.forallMem C (.iff (.mem .newest E.weaken) (.existsE
-    (.conj (entry_m (.bound 1) .newest F.weaken.weaken) (.mem .newest D.weaken.weaken)))))
-derive_free_closed rel_pull_m
-
-theorem rel_pull_sat_l (hE : Extensional M) {n} (ρ : Env M n) (C F D E : Term n) :
-    Formula.satisfies ρ (rel_pull_m C F D E) ↔ Rel_pull_d M (C.eval ρ) (F.eval ρ) (D.eval ρ) (E.eval ρ) := by
-  simp only [rel_pull_m, Rel_pull_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, entry_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem rel_pull_exists_l (hZF : M.Models ZF) (C F D : M.Domain) : ∃ E, Rel_pull_d M C F D E := by
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push D

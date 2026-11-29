@@ -50,7 +50,7 @@ theorem wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satisfie
     exact (Formula.satisfies_isOmega_iff _ .newest).mp
       ((smem_formula_l I model nx (Formula.isOmega .newest) ρ).mp
         ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l trans nx hZF.1 w (ew.symm ▸ hw))))
-  obtain ⟨_,f,_,_,fi,ff,fixed⟩ := bg_extension_l hZF model trans hN (product.order_l hN) generic
+  obtain ⟨_,f,_,_,fi,ff,fixed,_⟩ := bg_extension_l hZF model trans hN (product.order_l hN) generic
   have fw : f (k w) = Ω := (fixed w (k w) (ground w)).trans ew
   -- 规范名字的实际背景像是原测试实数族，随后的种子相等也是真实集合相等。
   have realSet : f Z = y 2 := hZF.1.eq_of_same_members _ _ (fun r =>

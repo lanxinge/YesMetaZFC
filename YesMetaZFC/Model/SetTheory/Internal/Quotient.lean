@@ -1,6 +1,8 @@
 import YesMetaZFC.SetTheory.Ord.Natural
 import YesMetaZFC.SetTheory.FunctionConstruction
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+import YesMetaZFC.SetTheory.KP.Sigma1Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部语法标签的有限序数码
 
@@ -99,23 +101,12 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Smdl_d (c X R : M.Domain) : Prop :=
-  I.Codes c X R ∧ (∃ x, M.mem x X) ∧ M.IsSetRelationOn I R X
+set_predicate_rule sq_code := OrderedPairConvention.Interpretation.satisfies_code_iff
+set_predicate_rule sq_rel := Formula.satisfies_isRelation_iff
+set_predicate_rule sq_entry := Formula.satisfies_orderedPairMem_iff
 
-def smdl_m {n} (c X R : Term n) : Formula 1 n :=
-  .conj (𝒞.code c X R) (.conj (.existsE (.mem .newest X.weaken))
-    (.conj (Formula.isRelation 𝒞 R) (.forallE (.forallE
-      (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest R.weaken.weaken)
-        (.conj (.mem (.bound 1) X.weaken.weaken) (.mem .newest X.weaken.weaken)))))))
-derive_free_closed smdl_m
-
-theorem smdl_sat_l {n} (ρ : Env M n) (c X R : Term n) :
-    Formula.satisfies ρ (smdl_m (𝒞 := 𝒞) c X R) ↔ Smdl_d I (c.eval ρ) (X.eval ρ) (R.eval ρ) := by
-  simp only [smdl_m, Smdl_d, Formula.satisfies_conj_iff, I.satisfies_code_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_mem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_isRelation_iff I, Formula.satisfies_orderedPairMem_iff I,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Smdl_d / smdl_m (c X R) in M using I :=
+  ⟪sq_code(c, X, R) ∧ (∃ x, x ∈ X) ∧ sq_rel(R) ∧ ∀ x y, sq_entry(x, y, R) → x ∈ X ∧ y ∈ X⟫
 
 /-- 编码结构的外部解码与地模型同层，不从非空性消去出 Type 数据。 -/
 def smdl_structure_l {X R : M.Domain} (hX : ∃ x, M.mem x X) : Structure.{u} where
@@ -147,7 +138,7 @@ end YesMetaZFC.SetTheory.Internal
 
 /-! ## 集合关系的规范商及下降映射
 
-等价类由分离形成，全部类由替换收集。泛性质直接构造唯一的内部函数图，
+等价类由有界分离形成，全部类由有界函数图收集。泛性质直接构造唯一的内部函数图，
 不选择代表元，也不引入对象层选择公理。
 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -160,41 +151,67 @@ structure Qt_equiv_d (A E : M.Domain) : Prop where
   symm : ∀ x y, Rd_entry_d x y E → Rd_entry_d y x E
   trans : ∀ x y z, Rd_entry_d x y E → Rd_entry_d y z E → Rd_entry_d x z E
 
-def Qt_class_d (A E x B : M.Domain) : Prop := ∀ y, M.mem y B ↔ M.mem y A ∧ Rd_entry_d x y E
+set_predicate_rule sq_rd_entry := rd_entry_sat_l
 
-def qt_class_m {d} (A E x B : Term d) : Formula 1 d := .forallE (.iff (.mem .newest B.weaken)
-  (.conj (.mem .newest A.weaken) (rd_entry_m x.weaken .newest E.weaken)))
-derive_free_closed qt_class_m
-
-theorem qt_class_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A E x B : Term d) :
-    Formula.satisfies ρ (qt_class_m A E x B) ↔ Qt_class_d (A.eval ρ) (E.eval ρ) (x.eval ρ) (B.eval ρ) := by
-  simp only [qt_class_m, Qt_class_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Qt_class_d / qt_class_m (A E x B) in M :=
+  ⟪∀ y, y ∈ B ↔ y ∈ A ∧ sq_rd_entry(x, y, E)⟫
 
 structure Qt_map_d (A E q C : M.Domain) : Prop where
   function : Fn0_d A C q
   range : ∀ B, M.mem B C ↔ ∃ x, Rd_entry_d x B q
   classes : ∀ x B, Rd_entry_d x B q ↔ M.mem x A ∧ Qt_class_d A E x B
 
-theorem qt_map_exists_l (hZF : M.Models ZF) (A E : M.Domain) : ∃ q C, Qt_map_d A E q C := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  let ρ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push E
-  let φ : BinarySchema 2 := { body := qt_class_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat x B : φ.denote ρ x B ↔ Qt_class_d A E x B := qt_class_sat_l hZF.1 _ _ _ _ _
-  obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF A
-  obtain ⟨q, hq, hq'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := P)
-    (by
-      intro x _
-      let ψ : UnarySchema 2 := { body := rd_entry_m (.bound 1) .newest (.bound 2) }
-      obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF ψ ⟨Fin.cases x (fun _ => E), fun _ => A⟩ A
-      exact ⟨B, (sat x B).mpr fun y => (hB y).trans (and_congr_right fun _ => rd_entry_sat_l hZF.1 _ _ _ _)⟩)
-    (fun x _ B C hB hC => hZF.1.eq_of_same_members B C fun y => ((sat x B).mp hB y).trans ((sat x C).mp hC y).symm)
-    (fun x B _ hB => (hP B).mpr fun y hy => (((sat x B).mp hB y).mp hy).1)
-  obtain ⟨C, hC⟩ := ZF.exists_range_of_setFunction hZF I hq.1 hq.2.1
-  have fn : M.IsSetFunctionFromTo I q A C := ⟨hq.1, hq.2.1,
-    fun x hx => (hq.2.2 x hx).imp fun B hB => ⟨(hC B).mpr ⟨x, hB.2⟩, hB.2⟩⟩
-  exact ⟨q, C, fn0_of_function_l (ZF.modelsKP hZF) fn, hC,
-    fun x B => (hq' x B).trans (and_congr_right fun _ => sat x B)⟩
+/-- 规范商只收集实际等价类。先以子集条件界定候选类，再在原载体上逐点检查。 -/
+theorem qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_map_d A E q C := by
+  let I := kp_pair_l K
+  let ρ : Env M 2 := ⟨Fin.cases A (fun _ => E),fun _ => A⟩
+  let φ : Delta0BinarySchema 2 := {
+    body := .conj (Formula.subset .newest (.bound 2)) (Formula.forallMem (.bound 2)
+      (.iff (.mem .newest (.bound 1)) (rd_entry0_m (.bound 2) .newest (.bound 4))))
+    delta0 := .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (rd_entry0_delta_l ..))) }
+  let ψ := S1_binary.of_delta0 φ
+  have bounded x B : φ.toBinarySchema.denote ρ x B ↔
+      M.MemberSubset B A ∧ ∀ y, M.mem y A → (M.mem y B ↔ Rd_entry_d x y E) := by
+    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
+      Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l K.1]
+    rfl
+  have sat x B : ψ.schema.denote ρ x B ↔ Qt_class_d A E x B :=
+    (S1_binary.of_delta0_sat_l φ ρ x B).trans ((bounded x B).trans ⟨fun ⟨sub,read⟩ y =>
+      ⟨fun hy => ⟨sub y hy,(read y (sub y hy)).mp hy⟩,fun ⟨hy,xy⟩ => (read y hy).mpr xy⟩,
+      fun h => ⟨fun y hy => ((h y).mp hy).1,fun y hy => (h y).trans (and_iff_right hy)⟩⟩)
+  have total x (_ : M.mem x A) : ∃ B, ψ.schema.denote ρ x B := by
+    let θ : Delta0UnarySchema 2 := {body := rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := rd_entry0_delta_l ..}
+    let η : Env M 2 := ⟨Fin.cases x (fun _ => E),fun _ => A⟩
+    obtain ⟨B,read⟩ := KP.separation_exists_d K θ η A
+    exact ⟨B,(sat x B).mpr fun y => (read y).trans (and_congr_right fun _ => rd_entry0_sat_l K.1 ..)⟩
+  have unique x B C (hb : Qt_class_d A E x B) (hc : Qt_class_d A E x C) : B = C :=
+    K.1.eq_of_same_members B C fun y => (hb y).trans (hc y).symm
+  obtain ⟨q,hq⟩ := KP.s1_graph_l K ψ ρ A total
+    (fun x _ B C hB hC => unique x B C ((sat x B).mp hB) ((sat x C).mp hC))
+  have read x B : Rd_entry_d x B q ↔ M.mem x A ∧ Qt_class_d A E x B := by
+    constructor
+    · rintro ⟨p,tag,pq⟩
+      obtain ⟨y,hy,C,hc,tag'⟩ := (hq p).mp pq
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
+      exact ⟨hy,(sat _ _).mp hc⟩
+    · rintro ⟨hx,hB⟩
+      obtain ⟨p,tag⟩ := I.total x B
+      exact ⟨p,tag,(hq p).mpr ⟨x,hx,B,(sat x B).mpr hB,tag⟩⟩
+  obtain ⟨C,hC⟩ := rd_fun_exists_l K .range q q q
+  have fn : M.IsSetFunctionFromTo I q A C := by
+    refine ⟨⟨fun p hp => ?_,fun x b c xb xc => unique x b c ((read x b).mp xb).2 ((read x c).mp xc).2⟩,
+      fun x => ⟨fun hx => (total x hx).imp fun b hb => (read x b).mpr ⟨hx,(sat x b).mp hb⟩,
+        fun ⟨b,xb⟩ => ((read x b).mp xb).1⟩,?_⟩
+    · obtain ⟨x,_,b,_,tag⟩ := (hq p).mp hp
+      exact ⟨x,b,tag⟩
+    · intro x hx
+      obtain ⟨b,hb⟩ := total x hx
+      have xb := (read x b).mpr ⟨hx,(sat x b).mp hb⟩
+      exact ⟨b,(hC b).mpr ⟨x,xb⟩,xb⟩
+  exact ⟨q,C,fn0_of_function_l K fn,hC,read⟩
+
+theorem qt_map_exists_l (hZF : M.Models ZF) (A E : M.Domain) : ∃ q C, Qt_map_d A E q C :=
+  qt_map_exists_kp_l (ZF.modelsKP hZF) A E
 
 theorem Qt_map_d.kernel_l (hE : Extensional M) {A E q C x y B D : M.Domain}
     (h : Qt_map_d A E q C) (he : Qt_equiv_d A E) (hx : Rd_entry_d x B q) (hy : Rd_entry_d y D q) :

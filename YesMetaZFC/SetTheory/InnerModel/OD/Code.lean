@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.OD.Source
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 单序数 OD 定义码
 
@@ -11,21 +12,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Od_eval_d (q x : M.Domain) : Prop := ∃ θ z p t,
-  Oc_pair_d I θ z t ∧ Oc_pair_d I t p q ∧ Od_code_d I θ z p x
-
-def od_eval_m {d} (q x : Term d) : Formula 1 d :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (oc_pair_m (𝒞 := 𝒞) (.bound 3) (.bound 2) .newest)
-    (.conj (oc_pair_m (𝒞 := 𝒞) .newest (.bound 1) q.weaken.weaken.weaken.weaken)
-      (od_code_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) x.weaken.weaken.weaken.weaken))))))
-derive_free_closed od_eval_m
-
-theorem od_eval_sat_l (hE : Extensional M) {d} (ρ : Env M d) (q x : Term d) :
-    Formula.satisfies ρ (od_eval_m (𝒞 := 𝒞) q x) ↔ Od_eval_d I (q.eval ρ) (x.eval ρ) := by
-  simp only [od_eval_m, Od_eval_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    oc_pair_sat_l I hE, od_code_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Od_eval_d / od_eval_m (q x) in M using I :=
+  ⟪∃ θ z p t, oc_pair_sat_l(θ, z, t) ∧ oc_pair_sat_l(t, p, q) ∧ od_code_sat_l(θ, z, p, x)⟫
 
 theorem od_eval_ordinal_l (hZF : M.Models ZF) {q x} (h : Od_eval_d I q x) : M.IsOrdinal q := by
   obtain ⟨_, _, _, _, _, h, _⟩ := h

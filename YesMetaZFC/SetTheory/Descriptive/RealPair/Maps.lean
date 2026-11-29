@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Descriptive.Game.Closed
 import YesMetaZFC.SetTheory.Descriptive.Topology.Continuous
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 实数配对的重括号
 
@@ -11,26 +12,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Ac_d (ω J D p q : M.Domain) : Prop := ∃ x y w u v,
-  M.IsSetFunctionFromTo I x D ω ∧ M.IsSetFunctionFromTo I y D ω ∧ M.IsSetFunctionFromTo I w D ω ∧
-  M.IsSetFunctionFromTo I u D ω ∧ M.IsSetFunctionFromTo I v D ω ∧
-  Rp_d I J y w u ∧ Rp_d I J x u p ∧ Rp_d I J x y v ∧ Rp_d I J v w q
-def ac_m {d} (ω J D p q : Term d) : Formula 1 d := .existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (Formula.isFunctionFromTo 𝒞 (.bound 4) D.weaken.weaken.weaken.weaken.weaken ω.weaken.weaken.weaken.weaken.weaken) (.conj
-  (Formula.isFunctionFromTo 𝒞 (.bound 3) D.weaken.weaken.weaken.weaken.weaken ω.weaken.weaken.weaken.weaken.weaken) (.conj
-  (Formula.isFunctionFromTo 𝒞 (.bound 2) D.weaken.weaken.weaken.weaken.weaken ω.weaken.weaken.weaken.weaken.weaken) (.conj
-  (Formula.isFunctionFromTo 𝒞 (.bound 1) D.weaken.weaken.weaken.weaken.weaken ω.weaken.weaken.weaken.weaken.weaken) (.conj
-  (Formula.isFunctionFromTo 𝒞 .newest D.weaken.weaken.weaken.weaken.weaken ω.weaken.weaken.weaken.weaken.weaken) (.conj
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) (.bound 1)) (.conj
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 1) p.weaken.weaken.weaken.weaken.weaken) (.conj
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3) .newest)
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken.weaken.weaken.weaken .newest (.bound 2) q.weaken.weaken.weaken.weaken.weaken)))))))))))))
-derive_free_closed ac_m
-theorem ac_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω J D p q : Term d) :
-    Formula.satisfies ρ (ac_m (𝒞 := 𝒞) ω J D p q) ↔
-      Ac_d I (ω.eval ρ) (J.eval ρ) (D.eval ρ) (p.eval ρ) (q.eval ρ) := by
-  simp only [ac_m, Ac_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isFunctionFromTo_iff I hE, rp_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Ac_d / ac_m (ω J D p q) in M using I :=
+  ⟪∃ x y w u v, Formula.satisfies_isFunctionFromTo_iff(x, D, ω) ∧ Formula.satisfies_isFunctionFromTo_iff(y,
+    D, ω) ∧ Formula.satisfies_isFunctionFromTo_iff(w, D, ω) ∧ Formula.satisfies_isFunctionFromTo_iff(u, D,
+    ω) ∧ Formula.satisfies_isFunctionFromTo_iff(v, D, ω) ∧ Rp_d(J, y, w, u) ∧ Rp_d(J, x, u, p) ∧ Rp_d(J, x,
+    y, v) ∧ Rp_d(J, v, w, q)⟫
 
 theorem ac_exists_l (hZF : M.Models ZF) {ω J D p} (hJ : Npair_d I ω J) (hp : M.IsSetFunctionFromTo I p D ω) :
     ∃ q, M.IsSetFunctionFromTo I q D ω ∧ Ac_d I ω J D p q := by

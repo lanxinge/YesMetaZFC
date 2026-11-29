@@ -13,31 +13,16 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Tg_return_row_d (ω H π P i r : M.Domain) : Prop := ∃ m n S s t g,
-  Tg_return_node_d ω H π P m i n S s t g ∧ Rt_tuple_d (Fin.cases n (Fin.cases S (Fin.cases s (Fin.cases t (fun _ : Fin 1 => g))))) r
+attribute [local simp] tg_return_node_m Fin.forall_fin_succ
 
-def tg_return_row_m {d} (ω H π P i r : Term d) : Formula 1 d := set[d] ⟪∃ m n S s t g,
-  ⌜tg_return_node_m⌝ₚ(⌜ω⌝ₛ, ⌜H⌝ₛ, ⌜π⌝ₛ, ⌜P⌝ₛ, m, ⌜i⌝ₛ, n, S, s, t, g) ∧
-  ⌜fun n S s t g r => rt_tuple_m (Fin.cases n (Fin.cases S (Fin.cases s (Fin.cases t (fun _ : Fin 1 => g))))) r⌝ₚ(n, S, s, t, g, ⌜r⌝ₛ)⟫
+set_predicate Tg_return_row_d / tg_return_row_m (ω H π P i r) in M :=
+  ⟪∃ m n S s t g, tg_return_node_sat_l(ω, H, π, P, m, i, n, S, s, t, g) ∧ rt_tuple_sat_l(rowₛ[n,S,s,t,g] , r)⟫
 
 @[simp] theorem tg_return_row_closed_l {d} (ω H π P i r : Term d)
     (hw : ω.freeSupport = []) (hH : H.freeSupport = []) (hπ : π.freeSupport = [])
     (hP : P.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) :
     (tg_return_row_m ω H π P i r).FreeClosed := by
-  unfold tg_return_row_m
-  constructor
-  · unfold tg_return_node_m
-    apply tg_return_node_closed_l
-    simp -implicitDefEqProofs [Fin.forall_fin_succ, hw, hH, hπ, hP, hi]
-  · exact rt_tuple_closed_l _ _ (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
-      (by simpa using hr)
-
-theorem tg_return_row_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω H π P i r : Term d) :
-    Formula.satisfies ρ (tg_return_row_m ω H π P i r) ↔
-      Tg_return_row_d (ω.eval ρ) (H.eval ρ) (π.eval ρ) (P.eval ρ) (i.eval ρ) (r.eval ρ) := by
-  simp only [tg_return_row_m, Tg_return_row_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    tg_return_node_sat_l hE, rt_tuple_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+  simp -implicitDefEqProofs [hw, hH, hπ, hP, hi, hr]
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

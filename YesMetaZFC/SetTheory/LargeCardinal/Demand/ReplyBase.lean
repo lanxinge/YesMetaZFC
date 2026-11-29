@@ -11,26 +11,17 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Td_reply_base_d (ω A e k q n m pp pb ph : M.Domain) : Prop := ∃ U D,
-  (∀ x, M.mem x U ↔ x = ω ∨ x = A ∨ x = k ∨ x = k) ∧ Tt_pool_d I ω m U D ∧
-    Td_pending_query_d I ω A e m q U D k pp ∧
-    Tg_bound_query_d I ω e n m U D pb ∧ Tg_height_query_d I ω n m U D ph
+section
+variable (hKP : M.Models KP)
 
-def td_reply_base_m {d} (ω A e k q n m pp pb ph : Term d) : Formula 1 d := set[d] ⟪∃ U D,
-  ⌜tq_basis_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜k⌝ₛ,⌜k⌝ₛ,U) ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ,⌜m⌝ₛ,U,D) ∧
-  ⌜td_pending_query_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜e⌝ₛ,⌜m⌝ₛ,⌜q⌝ₛ,U,D,⌜k⌝ₛ,⌜pp⌝ₛ) ∧
-  ⌜tg_bound_query_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,⌜n⌝ₛ,⌜m⌝ₛ,U,D,⌜pb⌝ₛ) ∧
-  ⌜tg_height_query_m⌝ₚ(⌜ω⌝ₛ,⌜n⌝ₛ,⌜m⌝ₛ,U,D,⌜ph⌝ₛ)⟫
-derive_free_closed td_reply_base_m
+set_predicate Td_reply_base_d / td_reply_base_m (ω A e k q n m pp pb ph) in M using hKP, hKP.1, I :=
+  ⟪∃ U D,
+    tq_basis_sat_l(ω, A, k, k, U) ∧ tt_pool_sat_l(ω, m, U, D) ∧
+    td_pending_query_sat_l(ω, A, e, m, q, U, D, k, pp) ∧
+    tg_bound_query_sat_l(ω, e, n, m, U, D, pb) ∧
+    tg_height_query_sat_l(ω, n, m, U, D, ph)⟫
 
-theorem td_reply_base_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω A e k q n m pp pb ph : Term d) :
-    Formula.satisfies ρ (td_reply_base_m ω A e k q n m pp pb ph) ↔
-      Td_reply_base_d I (ω.eval ρ) (A.eval ρ) (e.eval ρ) (k.eval ρ) (q.eval ρ) (n.eval ρ)
-        (m.eval ρ) (pp.eval ρ) (pb.eval ρ) (ph.eval ρ) := by
-  simp only [td_reply_base_m,Td_reply_base_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    tq_basis_sat_l hKP.1,tt_pool_sat_l I hKP,td_pending_query_sat_l I hKP,
-    tg_bound_query_sat_l I hKP,tg_height_query_sat_l I hKP,Definitional.Term.eval_weaken]
-  rfl
+end
 
 theorem Td_reply_base_d.scope_l (hKP : M.Models KP) {ω A e k q n m pp pb ph V W : M.Domain}
     (base : Td_reply_base_d I ω A e k q n m pp pb ph) (pool : Tt_pool_d I ω m V W)

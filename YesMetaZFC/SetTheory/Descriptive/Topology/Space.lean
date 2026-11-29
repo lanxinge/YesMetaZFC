@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Card.FiniteSequenceCountable
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Noncommutative
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 模型内部的 Baire 与 Cantor 空间
 
@@ -13,42 +14,23 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 /-- Baire 空间由全部内部自然数值序列组成。 -/
-def Baire_d (ω B : M.Domain) : Prop := M.IsOmega ω ∧ M.IsFunctionSpace I B ω ω
+set_predicate Baire_d / baire_m (ω B) in M using I :=
+  ⟪Formula.satisfies_isOmega_iff(ω) ∧ Formula.satisfies_isFunctionSpace_iff(B, ω, ω)⟫
 
 /-- Cantor 空间的字母表是内部序数二，故不依赖另选的两个标签。 -/
-def Cantor_d (ω C : M.Domain) : Prop :=
-  M.IsOmega ω ∧ ∃ D, M.IsOrdinalTwo D ∧ M.IsFunctionSpace I C ω D
+set_predicate Cantor_d / cantor_m (ω C) in M using I :=
+  ⟪Formula.satisfies_isOmega_iff(ω) ∧ (∃ x1, (∃ x2, Formula.satisfies_isOrdinalOne_iff(x2) ∧
+    Formula.satisfies_isSuccessor_iff(x1, x2)) ∧ Formula.satisfies_isFunctionSpace_iff(C, ω, x1))⟫
 
-def baire_m {d} (ω B : Term d) : Formula 1 d :=
-  .conj (Formula.isOmega ω) (Formula.isFunctionSpace 𝒞 B ω ω)
 @[simp] theorem baire_free_l {d} (ω B : Term d)
     (hω : ω.freeSupport = []) (hB : B.freeSupport = []) :
     (baire_m (𝒞 := 𝒞) ω B).FreeClosed := by
   simp -implicitDefEqProofs [baire_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hB]
 
-def cantor_m {d} (ω C : Term d) : Formula 1 d := .conj (Formula.isOmega ω)
-  (.existsE (.conj (.existsE (.conj (Formula.isOrdinalOne .newest)
-    (Formula.isSuccessor (.bound 1) .newest)))
-    (Formula.isFunctionSpace 𝒞 C.weaken ω.weaken .newest)))
 @[simp] theorem cantor_free_l {d} (ω C : Term d)
     (hω : ω.freeSupport = []) (hC : C.freeSupport = []) :
     (cantor_m (𝒞 := 𝒞) ω C).FreeClosed := by
   simp -implicitDefEqProofs [cantor_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hC]
-
-
-theorem baire_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω B : Term d) :
-    Formula.satisfies ρ (baire_m (𝒞 := 𝒞) ω B) ↔ Baire_d I (ω.eval ρ) (B.eval ρ) := by
-  simp only [baire_m, Baire_d, Formula.satisfies_conj_iff, Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isFunctionSpace_iff I hE]
-
-
-theorem cantor_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω C : Term d) :
-    Formula.satisfies ρ (cantor_m (𝒞 := 𝒞) ω C) ↔ Cantor_d I (ω.eval ρ) (C.eval ρ) := by
-  simp only [cantor_m, Cantor_d, Structure.IsOrdinalTwo, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOmega_iff, Formula.satisfies_exists_iff, Formula.satisfies_isOrdinalOne_iff,
-    Formula.satisfies_isSuccessor_iff, Formula.satisfies_isFunctionSpace_iff I hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 /-- 固定定义域和字母表的内部函数空间唯一。 -/
 theorem ds_space_unique_l (hE : Extensional M) {D X B C : M.Domain}

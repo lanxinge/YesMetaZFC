@@ -14,41 +14,10 @@ variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 def Tg_saved_trace_d (Y R ω V q B T C c e a n h : M.Domain) : Prop :=
   ∃ v : Fin 54 → M.Domain, Tg_saved_code_d Y R ω V q v ∧ Tg_trace_d I B T ω C c e a n h (v 41) (v 15) (v 11)
 
-def tg_saved_trace0_m : Formula 1 13 := rt_exists_m 54 (.conj
-  (tg_saved_code_m (.bound 54) (.bound 55) (.bound 56) (.bound 57) (.bound 58)
-    (fun i : Fin 54 => .bound (i.castAdd 13)))
-  (tg_trace_m (.bound 59) (.bound 60) (.bound 56) (.bound 61) (.bound 62) (.bound 63) (.bound 64)
-    (.bound 65) (.bound 66) (.bound 41) (.bound 15) (.bound 11)))
+set_predicate existing Tg_saved_trace_d / tg_saved_trace0_m (Y R ω V q B T C c e a n h) bound in M using I :=
+  ⟪∃ v : 54, tg_saved_code_sat_l(Y, R, ω, V, q, v) ∧ tg_trace_sat_l(B, T, ω, C, c, e, a, n, h, v[41] , v[15] , v[11])⟫
 
-theorem tg_saved_trace0_closed_l : tg_saved_trace0_m.FreeClosed := by
-  apply (rt_exists_closed_l _).mpr
-  refine ⟨tg_saved_code_closed_l _ _ _ _ _ _ rfl rfl rfl rfl rfl (fun _ => rfl), ?_⟩
-  apply tg_trace_closed_l <;> rfl
-
-theorem tg_saved_trace0_sat_l (ρ : Env M 13) : Formula.satisfies ρ tg_saved_trace0_m ↔
-    Tg_saved_trace_d I (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5)
-      (ρ.bound 6) (ρ.bound 7) (ρ.bound 8) (ρ.bound 9) (ρ.bound 10) (ρ.bound 11) (ρ.bound 12) := by
-  rw [tg_saved_trace0_m, rt_exists_sat_l]
-  apply exists_congr
-  intro v
-  simp only [Formula.satisfies_conj_iff, tg_saved_code_sat_l, tg_trace_sat_l I, Term.eval_bound]
-  have tuple : (fun i : Fin 54 => (rt_push_d ρ 54 v).bound (i.castAdd 13)) = v := funext (rt_push_new_l ρ v)
-  rw [tuple]
-  rw [
-    show (rt_push_d ρ 54 v).bound 54 = ρ.bound 0 from rt_push_old_l ρ v 0,
-    show (rt_push_d ρ 54 v).bound 55 = ρ.bound 1 from rt_push_old_l ρ v 1,
-    show (rt_push_d ρ 54 v).bound 56 = ρ.bound 2 from rt_push_old_l ρ v 2,
-    show (rt_push_d ρ 54 v).bound 57 = ρ.bound 3 from rt_push_old_l ρ v 3,
-    show (rt_push_d ρ 54 v).bound 58 = ρ.bound 4 from rt_push_old_l ρ v 4,
-    show (rt_push_d ρ 54 v).bound 59 = ρ.bound 5 from rt_push_old_l ρ v 5,
-    show (rt_push_d ρ 54 v).bound 60 = ρ.bound 6 from rt_push_old_l ρ v 6,
-    show (rt_push_d ρ 54 v).bound 61 = ρ.bound 7 from rt_push_old_l ρ v 7,
-    show (rt_push_d ρ 54 v).bound 62 = ρ.bound 8 from rt_push_old_l ρ v 8,
-    show (rt_push_d ρ 54 v).bound 63 = ρ.bound 9 from rt_push_old_l ρ v 9,
-    show (rt_push_d ρ 54 v).bound 64 = ρ.bound 10 from rt_push_old_l ρ v 10,
-    show (rt_push_d ρ 54 v).bound 65 = ρ.bound 11 from rt_push_old_l ρ v 11,
-    show (rt_push_d ρ 54 v).bound 66 = ρ.bound 12 from rt_push_old_l ρ v 12]
-  rfl
+theorem tg_saved_trace0_closed_l : tg_saved_trace0_m.FreeClosed := tg_saved_trace0_m_freeClosed
 
 def tg_saved_trace_m {d} (Y R ω V q B T C c e a n h : Term d) : Formula 1 d :=
   tg_saved_trace0_m.bind (fun i => [Y,R,ω,V,q,B,T,C,c,e,a,n,h].get i)
@@ -70,20 +39,9 @@ theorem tg_saved_trace_sat_l {d} (ρ : Env M d) (Y R ω V q B T C c e a n h : Te
   rw [tg_saved_trace_m, Formula.satisfies_bind, tg_saved_trace0_sat_l I]
   rfl
 
-def Tg_past_events_d (ω H B T C c e a h : M.Domain) : Prop := ∀ m i Y R μ K η D L V q,
-  Tg_past_at_d H m i Y R μ K η D L V q → Tg_saved_trace_d I Y R ω V q B T C c e a m h
-
-def tg_past_events_m {d} (ω H B T C c e a h : Term d) : Formula 1 d := set[d] ⟪
-  ∀ m i Y R μ K η D L V q, ⌜tg_past_at_m⌝ₚ(⌜H⌝ₛ, m, i, Y, R, μ, K, η, D, L, V, q) →
-    ⌜tg_saved_trace_m⌝ₚ(Y,R,⌜ω⌝ₛ,V,q,⌜B⌝ₛ,⌜T⌝ₛ,⌜C⌝ₛ,⌜c⌝ₛ,⌜e⌝ₛ,⌜a⌝ₛ,m,⌜h⌝ₛ)⟫
-derive_free_closed tg_past_events_m
-
-theorem tg_past_events_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω H B T C c e a h : Term d) :
-    Formula.satisfies ρ (tg_past_events_m ω H B T C c e a h) ↔
-      Tg_past_events_d I (ω.eval ρ) (H.eval ρ) (B.eval ρ) (T.eval ρ) (C.eval ρ)
-        (c.eval ρ) (e.eval ρ) (a.eval ρ) (h.eval ρ) := by
-  simp only [tg_past_events_m, Tg_past_events_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    tg_past_at_sat_l hE, tg_saved_trace_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_past_events_d / tg_past_events_m (ω H B T C c e a h) in M using I :=
+  ⟪∀ m i Y R μ K η D L V q, Tg_past_at_d(H, m, i, Y, R, μ, K, η, D, L, V, q) →
+    tg_saved_trace_sat_l(Y, R, ω, V, q, B, T, C, c, e, a, m, h)⟫
 
 theorem tg_past_events_empty_l {ω H B T C c e a h : M.Domain} (empty : ∀ x, ¬ M.mem x H) :
     Tg_past_events_d I ω H B T C c e a h :=

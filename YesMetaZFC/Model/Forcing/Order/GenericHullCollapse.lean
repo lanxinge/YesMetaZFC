@@ -7,6 +7,7 @@ import YesMetaZFC.Model.SetTheory.Internal.Collapse
 import YesMetaZFC.Model.SetTheory.Reflection.ZfcTransfer
 import YesMetaZFC.Model.SetTheory.Embedding.PredicateTrace
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 对原司寇伦图及给定泛型的见证同时闭合的可数壳
 
@@ -19,18 +20,9 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-def Gh_step_d (Q T H p a q : M.Domain) : Prop := M.mem q H ∧ Entry_d M q p T ∧
-  (M.mem a H → Entry_d M q a T) ∧ (Dense_set_d M Q T Q a → M.mem q a)
+set_predicate Gh_step_d / gh_step_m (Q T H p a q) in M :=
+  ⟪q ∈ H ∧ entry_sat_l(q, p, T) ∧ (a ∈ H → entry_sat_l(q, a, T)) ∧ (dense_set_sat_l(Q, T, Q, a) → q ∈ a)⟫
 
-def gh_step_m {n} (Q T H p a q : Term n) : Formula 1 n := .conj (.mem q H)
-  (.conj (entry_m q p T) (.conj (.imp (.mem a H) (entry_m q a T)) (.imp (dense_set_m Q T Q a) (.mem q a))))
-derive_free_closed gh_step_m
-
-theorem gh_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q T H p a q : Term n) :
-    Formula.satisfies ρ (gh_step_m Q T H p a q) ↔
-      Gh_step_d (Q.eval ρ) (T.eval ρ) (H.eval ρ) (p.eval ρ) (a.eval ρ) (q.eval ρ) := by
-  simp only [gh_step_m,Gh_step_d,Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff,entry_sat_l M hE,dense_set_sat_l M hE]
 
 def Gh_closed_d (Q T H N : M.Domain) : Prop := ∀ p a, M.mem p N → M.mem a N → M.mem p H →
   ∃ q, M.mem q N ∧ Gh_step_d Q T H p a q

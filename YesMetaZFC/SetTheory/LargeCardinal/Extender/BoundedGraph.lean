@@ -103,16 +103,8 @@ theorem Eb_pool_d.relation_l {ω κ K X R₀ L B J P G A F R : M.Domain}
   exact ⟨V, Q, hV, hQ, range, ⟨graph, fun u v h => ⟨((spec u v).mp h).1, ((spec u v).mp h).2.1⟩⟩,
     fun u v => (spec u v).trans (and_congr_right fun _ => and_congr_right fun _ => eb_link_sat_l hZF.1 ..)⟩
 
-def Eb_value_d (q u E : M.Domain) : Prop := ∃ a f, KPair_d M u a f ∧ Ep_repr_d q a f E
-
-def eb_value_m {d} (q u E : Term d) : Formula 1 d := .existsE (.existsE
-  (.conj (kpair0_m u.weaken.weaken (.bound 1) .newest) (ep_repr_m q.weaken.weaken (.bound 1) .newest E.weaken.weaken)))
-derive_free_closed eb_value_m
-
-theorem eb_value_sat_l (hE : Extensional M) {d} (ρ : Env M d) (q u E : Term d) :
-    Formula.satisfies ρ (eb_value_m q u E) ↔ Eb_value_d (q.eval ρ) (u.eval ρ) (E.eval ρ) := by
-  simp only [eb_value_m, Eb_value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, ep_repr_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Eb_value_d / eb_value_m (q u E) in M :=
+  ⟪∃ a f, eb_pair(u, a, f) ∧ Ep_repr_d(q, a, f, E)⟫
 
 theorem eb_projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B D : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R₀) (family : Em_source_d ω κ L X F)

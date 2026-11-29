@@ -14,14 +14,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Es_strength_d (X L Y : M.Domain) : Prop :=
-  (∀ α, M.mem α L → ∀ x, M.mem x X → M.MemberSubset x α → M.mem x Y) ∧
-    ∃ x, M.mem x X ∧ M.MemberSubset x L ∧ ¬ M.mem x Y
+set_predicate Es_strength_d / es_strength0_m (X L Y) in M :=
+  ⟪(∀ α ∈ L, ∀ x ∈ X, x ⊆ α → x ∈ Y) ∧
+    ∃ x ∈ X, x ⊆ L ∧ x ∉ Y⟫
 
-def es_strength_m {d} (L Y : Term d) : Formula 1 d := .conj
-  (Formula.forallMem L (.forallE (.imp (Formula.subset .newest (.bound 1)) (.mem .newest Y.weaken.weaken))))
-  (.existsE (.conj (Formula.subset .newest L.weaken) (.neg (.mem .newest Y.weaken))))
-derive_free_closed es_strength_m
+set_predicate Es_strength_inner_d / es_strength_m (L Y) in M :=
+  ⟪(∀ α ∈ L, ∀ x, x ⊆ α → x ∈ Y) ∧ ∃ x, x ⊆ L ∧ x ∉ Y⟫
 
 theorem es_strength_relative_l {X : M.Domain} (hX : M.TransitiveSet X)
     (nx : Nonempty {x // M.mem x X}) {d} (ρ : Env (rt_model_l X nx) d) (L Y : Term d) :
@@ -63,20 +61,9 @@ def Ex_strength_d (I : kpair_convention_l.Interpretation M) (ω κ L X F : M.Dom
       Fseq_space_d I ω κ K ∧ FilterZF.Source_d X κ P ∧
       Eb_collapse_d ω κ L K X P F A Q Y e ∧ Es_strength_d X L Y
 
-def es_strength0_m {d} (X L Y : Term d) : Formula 1 d := set[d] ⟪
-  (∀ α ∈ ⌜L⌝ₛ, ∀ x ∈ ⌜X⌝ₛ, x ⊆ α → x ∈ ⌜Y⌝ₛ) ∧
-  (∃ x ∈ ⌜X⌝ₛ, x ⊆ ⌜L⌝ₛ ∧ x ∉ ⌜Y⌝ₛ)⟫
-derive_free_closed es_strength0_m
-
-theorem es_strength0_delta_l {d} (X L Y : Term d) : (es_strength0_m X L Y).IsDelta0 :=
+theorem es_strength0_delta_l {d} (X L Y : Term d) : Formula.IsDelta0 (es_strength0_m X L Y) :=
   .conj (.forallMem _ (.forallMem _ (.imp (.atom ..) (.mem ..))))
     (.existsMem _ (.conj (.atom ..) (.neg (.mem ..))))
-
-theorem es_strength0_sat_l {d} (ρ : Env M d) (X L Y : Term d) :
-    Formula.satisfies ρ (es_strength0_m X L Y) ↔ Es_strength_d (X.eval ρ) (L.eval ρ) (Y.eval ρ) := by
-  simp only [es_strength0_m, Es_strength_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]; rfl
 
 /-- 传输实际有界超幂、求值图以及相对最大强度，保留目标扩展器的全部证据。 -/
 theorem Ex_strength_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ κ' L L' F F' : M.Domain}
@@ -180,49 +167,21 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-/-- 原对象的全部成员经同一坐标图实现为目标对象的全部成员。 -/
-def Er_rep_d (N R C W t x E : M.Domain) : Prop :=
-  M.mem x N ∧ M.mem E C ∧ ∀ P, Rd_entry_d P E W ↔
-    ∃ a, M.mem a N ∧ Rd_entry_d a x R ∧ Rd_entry_d a P t
+/- 原对象的全部成员经同一坐标图实现为目标对象的全部成员。 -/
+set_predicate Er_rep_d / er_rep_m (N R C W t x E) in M :=
+  ⟪x ∈ N ∧ E ∈ C ∧
+  (∀ P, esp_entry(P, E, W) ↔
+    ∃ a ∈ N, esp_entry(a, x, R) ∧ esp_entry(a, P, t))⟫
 
-def er_rep_m {d} (N R C W t x E : Term d) : Formula 1 d := set[d] ⟪
-  ⌜x⌝ₛ ∈ ⌜N⌝ₛ ∧ ⌜E⌝ₛ ∈ ⌜C⌝ₛ ∧
-  (∀ P, ⌜rd_entry0_m⌝ₚ(P, ⌜E⌝ₛ, ⌜W⌝ₛ) ↔
-    ∃ a ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(a, ⌜x⌝ₛ, ⌜R⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(a, P, ⌜t⌝ₛ))⟫
-derive_free_closed er_rep_m
-
-theorem er_rep_sat_l (hE : Extensional M) {d} (ρ : Env M d) (N R C W t x E : Term d) :
-    Formula.satisfies ρ (er_rep_m N R C W t x E) ↔
-      Er_rep_d (N.eval ρ) (R.eval ρ) (C.eval ρ) (W.eval ρ) (t.eval ρ) (x.eval ρ) (E.eval ρ) := by
-  simp only [er_rep_m, Er_rep_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_existsMem_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
-
-/-- 覆盖原模型在支撑以下的全部子集，并在支撑处给出全目标范围的缺失见证。 -/
-def Er_exact_d (N R C W L t : M.Domain) : Prop := M.mem L N ∧
-  (∀ α, M.mem α N → Rd_entry_d α L R → ∀ x, M.mem x N →
-    (∀ a, M.mem a N → Rd_entry_d a x R → Rd_entry_d a α R) →
-      ∃ E, Er_rep_d N R C W t x E) ∧
-  ∃ x, M.mem x N ∧ (∀ a, M.mem a N → Rd_entry_d a x R → Rd_entry_d a L R) ∧
-    ∀ E, ¬ Er_rep_d N R C W t x E
-
-def er_exact_m {d} (N R C W L t : Term d) : Formula 1 d := set[d] ⟪
-  ⌜L⌝ₛ ∈ ⌜N⌝ₛ ∧
-  (∀ α ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(α, ⌜L⌝ₛ, ⌜R⌝ₛ) → ∀ x ∈ ⌜N⌝ₛ,
-    (∀ a ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(a, x, ⌜R⌝ₛ) → ⌜rd_entry0_m⌝ₚ(a, α, ⌜R⌝ₛ)) →
-      ∃ E, ⌜er_rep_m⌝ₚ(⌜N⌝ₛ, ⌜R⌝ₛ, ⌜C⌝ₛ, ⌜W⌝ₛ, ⌜t⌝ₛ, x, E)) ∧
-  (∃ x ∈ ⌜N⌝ₛ,
-    (∀ a ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(a, x, ⌜R⌝ₛ) → ⌜rd_entry0_m⌝ₚ(a, ⌜L⌝ₛ, ⌜R⌝ₛ)) ∧
-    (∀ E, ¬ ⌜er_rep_m⌝ₚ(⌜N⌝ₛ, ⌜R⌝ₛ, ⌜C⌝ₛ, ⌜W⌝ₛ, ⌜t⌝ₛ, x, E)))⟫
-derive_free_closed er_exact_m
-
-theorem er_exact_sat_l (hE : Extensional M) {d} (ρ : Env M d) (N R C W L t : Term d) :
-    Formula.satisfies ρ (er_exact_m N R C W L t) ↔
-      Er_exact_d (N.eval ρ) (R.eval ρ) (C.eval ρ) (W.eval ρ) (L.eval ρ) (t.eval ρ) := by
-  simp only [er_exact_m, Er_exact_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff, Formula.satisfies_neg_iff,
-    rd_entry0_sat_l hE, er_rep_sat_l hE, Definitional.Term.eval_weaken]; rfl
+/- 覆盖原模型在支撑以下的全部子集，并在支撑处给出全目标范围的缺失见证。 -/
+set_predicate Er_exact_d / er_exact_m (N R C W L t) in M :=
+  ⟪L ∈ N ∧
+  (∀ α ∈ N, esp_entry(α, L, R) → ∀ x ∈ N,
+    (∀ a ∈ N, esp_entry(a, x, R) → esp_entry(a, α, R)) →
+      ∃ E, Er_rep_d(N, R, C, W, t, x, E)) ∧
+  (∃ x ∈ N,
+    (∀ a ∈ N, esp_entry(a, x, R) → esp_entry(a, L, R)) ∧
+    (∀ E, ¬ Er_rep_d(N, R, C, W, t, x, E)))⟫
 
 variable (hKP : M.Models KP)
 local notation "I" => kp_pair_l hKP

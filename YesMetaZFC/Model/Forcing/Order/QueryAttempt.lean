@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.Notation.Predicate
 import YesMetaZFC.Model.Forcing.Ground.RealCodeImage
 import YesMetaZFC.Model.SetTheory.LevyReflection.Arguments
 import YesMetaZFC.Model.SetTheory.Embedding.AttemptRelative
@@ -16,10 +17,13 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 
-def nr_base0_m : Formula 1 6 := set[6] ⟪∃ t,
-  ⌜check_m⌝ₚ(⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ,t) ∧
-  ⌜fn_name_m⌝ₚ(⌜(.bound 0 : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ,⌜(.bound 0 : Term 6)⌝ₛ,
-    ⌜(.bound 5 : Term 6)⌝ₛ,t,t,⌜(.bound 4 : Term 6)⌝ₛ)⟫
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+set_predicate nr_base0_native_d / nr_base0_m (Q T ω b τ p) bound in M satisfies nr_base0_shape_l :=
+  ⟪∃ t, check_sat_l(b, ω, t) ∧ fn_name_sat_l(Q, T, Q, p, t, t, τ)⟫
+
+end
 
 @[simp] theorem nr_base0_closed_l : nr_base0_m.FreeClosed := by
   simp -implicitDefEqProofs [nr_base0_m,Definitional.Formula.FreeClosed]
@@ -30,11 +34,21 @@ theorem nr_base_native_l {N : Structure.{u}} (hN : Extensional N) (ρ : Env N 6)
   simp only [nr_base0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,check_sat_l N hN,fn_name_sat_l hN]
   rfl
 
-def nr_base_m {n} (X Q T ω b τ p : Term n) : Formula 1 n :=
-  lr_rel_m nr_base0_m X (fun i => [Q,T,ω,b,τ,p].get i)
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
 
-def nr_edge_m {n} (X Q T b τ i y p : Term n) : Formula 1 n :=
-  lr_rel_m nentry0_m X (fun j => [Q,T,Q,b,τ,i,y,p].get j)
+set_predicate nr_base_native_d / nr_base_m (X Q T ω b τ p) in M satisfies nr_base_shape_l :=
+  ⟪lr_rel_anchor_sat_l[⟨nr_base0_m, nr_base0_closed_l⟩] (X, rowₛ[Q, T, ω, b, τ, p])⟫
+
+end
+
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+set_predicate nr_edge_native_d / nr_edge_m (X Q T b τ i y p) in M satisfies nr_edge_shape_l :=
+  ⟪lr_rel_anchor_sat_l[⟨nentry0_m, nentry0_closed_l⟩] (X, rowₛ[Q, T, Q, b, τ, i, y, p])⟫
+
+end
 
 theorem nr_base_delta_l {n} (X Q T ω b τ p : Term n) : (nr_base_m X Q T ω b τ p).IsDelta0 := lr_rel_delta_l ..
 theorem nr_edge_delta_l {n} (X Q T b τ i y p : Term n) : (nr_edge_m X Q T b τ i y p).IsDelta0 := lr_rel_delta_l ..
@@ -128,21 +142,25 @@ structure Nr_at_d (ω X Q T n e f x u v w : M.Domain) : Prop where
     Rd_entry_d i y x → Rd_entry_d i k u → Rd_entry_d k p f → Rd_entry_d i a v → Rd_entry_d i b w →
     Rd_entry_d a h e → Rd_entry_d b τ e → Nr_edge_d X Q T h τ i y p
 
-def nr_at_m {d} (ω X Q T n e f x u v w : Term d) : Formula 1 d :=
-  .conj (set[d] ⟪∀ i j a b, i ∈ ⌜n⌝ₛ → j ∈ ⌜n⌝ₛ →
-    ⌜rd_entry0_m⌝ₚ(i,a,⌜v⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j,b,⌜v⌝ₛ) → a = b⟫)
-  (.conj (set[d] ⟪∀ i j a b, i ∈ ⌜n⌝ₛ → j ∈ ⌜n⌝ₛ →
-    ⌜rd_entry0_m⌝ₚ(i,a,⌜w⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j,b,⌜w⌝ₛ) → a = b⟫)
-  (.conj (set[d] ⟪∀ o a b p h τ, o ∈ ⌜n⌝ₛ → a ∈ ⌜n⌝ₛ → b ∈ ⌜n⌝ₛ → ⌜Formula.isEmpty⌝ₚ(o) →
-    ⌜rd_entry0_m⌝ₚ(o,a,⌜v⌝ₛ) → ⌜rd_entry0_m⌝ₚ(o,b,⌜w⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(a,h,⌜e⌝ₛ) → ⌜rd_entry0_m⌝ₚ(b,τ,⌜e⌝ₛ) → ⌜rd_entry0_m⌝ₚ(o,p,⌜f⌝ₛ) →
-      h ∈ ⌜Q⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(p,h,⌜T⌝ₛ) ∧ ⌜nr_base_m⌝ₚ(⌜X⌝ₛ,⌜Q⌝ₛ,⌜T⌝ₛ,⌜ω⌝ₛ,h,τ,p)⟫)
-  (set[d] ⟪∀ i k a b y p h τ, i ∈ ⌜n⌝ₛ → k ∈ ⌜n⌝ₛ → a ∈ ⌜n⌝ₛ → b ∈ ⌜n⌝ₛ →
-    ⌜rd_entry0_m⌝ₚ(i,y,⌜x⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i,k,⌜u⌝ₛ) → ⌜rd_entry0_m⌝ₚ(k,p,⌜f⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(i,a,⌜v⌝ₛ) → ⌜rd_entry0_m⌝ₚ(i,b,⌜w⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(a,h,⌜e⌝ₛ) → ⌜rd_entry0_m⌝ₚ(b,τ,⌜e⌝ₛ) →
-      ⌜nr_edge_m⌝ₚ(⌜X⌝ₛ,⌜Q⌝ₛ,⌜T⌝ₛ,h,τ,i,y,p)⟫)))
-derive_free_closed nr_at_m
+section
+variable {M : YesMetaZFC.SetTheory.Structure}
+
+set_predicate nr_at_native_d / nr_at_m (ω X Q T n e f x u v w) in M satisfies nr_at_shape_l :=
+  ⟪(∀ i j a b, i ∈ n → j ∈ n →
+    rd_entry0_sat_l(i, a, v) → rd_entry0_sat_l(j, b, v) → Formula.satisfies_extensionalEq_iff_eq(a, b)) ∧
+    (∀ i j a b, i ∈ n → j ∈ n →
+    rd_entry0_sat_l(i, a, w) → rd_entry0_sat_l(j, b, w) → Formula.satisfies_extensionalEq_iff_eq(a, b)) ∧
+    (∀ o a b p h τ, o ∈ n → a ∈ n → b ∈ n → Formula.satisfies_isEmpty_iff(o) →
+    rd_entry0_sat_l(o, a, v) → rd_entry0_sat_l(o, b, w) →
+    rd_entry0_sat_l(a, h, e) → rd_entry0_sat_l(b, τ, e) → rd_entry0_sat_l(o, p, f) →
+      h ∈ Q ∧ rd_entry0_sat_l(p, h, T) ∧ nr_base_sat_l(X, Q, T, ω, h, τ, p)) ∧
+    (∀ i k a b y p h τ, i ∈ n → k ∈ n → a ∈ n → b ∈ n →
+    rd_entry0_sat_l(i, y, x) → rd_entry0_sat_l(i, k, u) → rd_entry0_sat_l(k, p, f) →
+    rd_entry0_sat_l(i, a, v) → rd_entry0_sat_l(i, b, w) →
+    rd_entry0_sat_l(a, h, e) → rd_entry0_sat_l(b, τ, e) →
+      nr_edge_sat_l(X, Q, T, h, τ, i, y, p))⟫
+
+end
 
 theorem nr_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X Q T n e f x u v w : Term d) :
     Formula.satisfies ρ (nr_at_m ω X Q T n e f x u v w) ↔
@@ -217,24 +235,27 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Inn
 universe u
 variable {M : Structure.{u}}
 
-def Qs_force_d (φ : Formula 1 4) (sign : Bool) (Q T r ω a τ b p : M.Domain) : Prop := ∃ s t,
+def Qs_force_d (φ : Formula 1 4) (Q T r ω a τ b p : M.Domain) : Prop := ∃ s t,
   Check_d M b ω s ∧ Check_d M b a t ∧
-    Forces_d M Q T Q (dq_signed_m φ sign) (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) p
+    Forces_d M Q T Q φ (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) p
 
-def qs_force_m {n} (φ : Formula 1 4) (sign : Bool) (Q T r ω a τ b p : Term n) : Formula 1 n := .existsE (.existsE
-  (.conj (check_m b.weaken.weaken ω.weaken.weaken (.bound 1))
-    (.conj (check_m b.weaken.weaken a.weaken.weaken .newest)
-      (force_at_m (dq_signed_m φ sign) (fun i => [r.weaken.weaken,.bound 1,.newest,τ.weaken.weaken].get i)
-        Q.weaken.weaken T.weaken.weaken Q.weaken.weaken p.weaken.weaken))))
+section
+variable {M : YesMetaZFC.SetTheory.Structure} (φ : Formula 1 4) (hc : φ.FreeClosed)
 
-theorem qs_force_closed_l {n} {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool) (Q T r ω a τ b p : Term n)
+set_predicate qs_force_native_d / qs_force_m (Q T r ω a τ b p) in M using φ, hc satisfies qs_force_shape_l :=
+  ⟪∃ s t, check_sat_l(b, ω, s) ∧ check_sat_l(b, a, t) ∧
+    force_at_anchor_sat_l(rowₛ[r, s, t, τ], Q, T, Q, p, r)⟫
+
+end
+
+theorem qs_force_closed_l {n} {φ : Formula 1 4} (hc : φ.FreeClosed) (Q T r ω a τ b p : Term n)
     (hQ : Q.freeSupport = []) (hT : T.freeSupport = []) (hr : r.freeSupport = []) (hw : ω.freeSupport = [])
     (ha : a.freeSupport = []) (hτ : τ.freeSupport = []) (hb : b.freeSupport = []) (hp : p.freeSupport = []) :
-    (qs_force_m φ sign Q T r ω a τ b p).FreeClosed := by
+    (qs_force_m φ Q T r ω a τ b p).FreeClosed := by
   simp only [qs_force_m,Definitional.Formula.FreeClosed]
   refine ⟨check_m_freeClosed _ _ _ (by simpa using hb) (by simpa using hw) rfl,
     check_m_freeClosed _ _ _ (by simpa using hb) (by simpa using ha) rfl,
-    force_at_closed_l _ _ _ _ _ _ (dq_signed_closed_l hc sign) ?_
+    force_at_closed_l _ _ _ _ _ _ hc ?_
       (by simpa using hQ) (by simpa using hT) (by simpa using hQ) (by simpa using hp)⟩
   intro i
   refine Fin.cases ?_ (Fin.cases rfl (Fin.cases rfl (Fin.cases ?_ (fun i => Fin.elim0 i)))) i
@@ -243,17 +264,17 @@ theorem qs_force_closed_l {n} {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bo
   · change (τ.weaken.weaken).freeSupport = []
     simpa using hτ
 
-theorem qs_force_sat_l (hE : Extensional M) {n} {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool)
+theorem qs_force_sat_l (hE : Extensional M) {n} {φ : Formula 1 4} (hc : φ.FreeClosed) 
     (ρ : Env M n) (Q T r ω a τ b p : Term n) :
-    Formula.satisfies ρ (qs_force_m φ sign Q T r ω a τ b p) ↔
-      Qs_force_d φ sign (Q.eval ρ) (T.eval ρ) (r.eval ρ) (ω.eval ρ) (a.eval ρ) (τ.eval ρ) (b.eval ρ) (p.eval ρ) := by
+    Formula.satisfies ρ (qs_force_m φ Q T r ω a τ b p) ↔
+      Qs_force_d φ (Q.eval ρ) (T.eval ρ) (r.eval ρ) (ω.eval ρ) (a.eval ρ) (τ.eval ρ) (b.eval ρ) (p.eval ρ) := by
   simp only [qs_force_m,Qs_force_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     check_sat_l M hE,force_at_sat_l,Definitional.Term.eval_weaken]
   apply exists_congr; intro s
   apply exists_congr; intro t
   apply and_congr_right; intro _
   apply and_congr_right; intro _
-  apply forces_env_l hE _ (dq_signed_closed_l hc sign)
+  apply forces_env_l hE _ (hc)
   intro i
   refine Fin.cases ?_ (Fin.cases rfl (Fin.cases rfl (Fin.cases ?_ (fun i => Fin.elim0 i)))) i
   · change (r.weaken.weaken).eval ((ρ.push s).push t) = r.eval ρ
@@ -268,46 +289,44 @@ omit hZF O in
 /-- 源模型同构沿同一参数搬运正负力迫；查询名字和被接受条件均不重选。 -/
 theorem Qs_force_d.image_l {N : Structure} (hM : Extensional M) (hN : Extensional N)
     (e : M.Domain → N.Domain) (elem : Pe_d e) {φ : Formula 1 4} (hc : φ.FreeClosed)
-    {sign : Bool} {Q T r ω a τ b p : M.Domain} (force : Qs_force_d φ sign Q T r ω a τ b p) :
-    Qs_force_d φ sign (e Q) (e T) (e r) (e ω) (e a) (e τ) (e b) (e p) := by
+    {Q T r ω a τ b p : M.Domain} (force : Qs_force_d φ Q T r ω a τ b p) :
+    Qs_force_d φ (e Q) (e T) (e r) (e ω) (e a) (e τ) (e b) (e p) := by
   obtain ⟨s,t,cs,ct,forced⟩ := force
   refine ⟨e s,e t,(em_check_l hM hN e elem).mp cs,(em_check_l hM hN e elem).mp ct,?_⟩
-  have moved := (em_forces_l e elem _ (dq_signed_closed_l hc sign)
+  have moved := (em_forces_l e elem _ (hc)
     (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) Q T Q p).mp forced
-  exact (forces_env_l hN _ (dq_signed_closed_l hc sign) _ _
+  exact (forces_env_l hN _ hc _ _
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))) _).mp moved
 
-theorem Qs_force_d.strengthen_l {φ : Formula 1 4} (hc : φ.FreeClosed) {sign : Bool} {r ω a τ b p q : M.Domain}
-    (h : Qs_force_d φ sign Q T r ω a τ b p) (hb : M.mem b Q) (hr : Name_d M Q r) (hτ : Name_d M Q τ)
-    (hp : M.mem p Q) (below : Below_d M Q T Q q p) : Qs_force_d φ sign Q T r ω a τ b q := by
+theorem Qs_force_d.strengthen_l {φ : Formula 1 4} (hc : φ.FreeClosed) {r ω a τ b p q : M.Domain}
+    (h : Qs_force_d φ Q T r ω a τ b p) (hb : M.mem b Q) (hr : Name_d M Q r) (hτ : Name_d M Q τ)
+    (hp : M.mem p Q) (below : Below_d M Q T Q q p) : Qs_force_d φ Q T r ω a τ b q := by
   obtain ⟨s,t,cs,ct,force⟩ := h
   let ρ : Env M 4 := ⟨fun i => [r,s,t,τ].get i,fun _ => r⟩
   have names : ∀ i, Name_d M Q (ρ.bound i) := Fin.cases hr
     (Fin.cases (check_name_l M (check_range_l M hZF) hb cs)
       (Fin.cases (check_name_l M (check_range_l M hZF) hb ct) (Fin.cases hτ (fun i => Fin.elim0 i))))
-  exact ⟨s,t,cs,ct,(forces_closed_regular_l O hZF _ (dq_signed_closed_l hc sign) ρ names).1 p q hp below force⟩
+  exact ⟨s,t,cs,ct,(forces_closed_regular_l O hZF _ hc ρ names).1 p q hp below force⟩
 
 variable {G : M.Domain → Prop} (generic : Generic_d M Q T Q G)
 include generic
 local notation "E" => extension_l M hZF Q T Q G
 
-theorem qs_truth_l {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool) {r ω a τ b : M.Domain} (hb : G b)
+theorem qs_truth_l {φ : Formula 1 4} (hc : φ.FreeClosed) {r ω a τ b : M.Domain} (hb : G b)
     (j : M.Domain → (E).Domain) (ground : ∀ z, Gval_d M Q T Q G z (j z))
     {Z x : (E).Domain} (value : Qval_d M Q T Q G r Z) (query : Qval_d M Q T Q G τ x) :
-    (∃ p, G p ∧ Qs_force_d φ sign Q T r ω a τ b p) ↔
-      Dq_signed_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O hZF generic))) φ sign Z (j ω) (j a) x := by
-  have hE := preserves_zf_l O hZF generic
+    (∃ p, G p ∧ Qs_force_d φ Q T r ω a τ b p) ↔
+      Formula.satisfies (⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩ : Env E 4) φ := by
   obtain ⟨j₀,checks,_,_⟩ := check_map_l O hZF generic hb
   have eq : j₀ = j := funext fun z => (gval_check_map_l O hZF generic hb j₀ checks z (j z)).mp (ground z)
   subst j₀
   have read s t (cs : Check_d M b ω s) (ct : Check_d M b a t) :
-      (∃ p, G p ∧ Forces_d M Q T Q (dq_signed_m φ sign) (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) p) ↔
-        Dq_signed_d (kp_pair_l (ZF.modelsKP hE)) φ sign Z (j ω) (j a) x := by
+      (∃ p, G p ∧ Forces_d M Q T Q φ (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) p) ↔
+        Formula.satisfies (⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩ : Env E 4) φ := by
     let ρ : Env M 4 := ⟨fun i => [r,s,t,τ].get i,fun _ => r⟩
     let η : Env E 4 := ⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩
-    exact (forcing_closed_truth_l hZF O generic _ (dq_signed_closed_l hc sign) ρ η
-      (Fin.cases value (Fin.cases (checks ω s cs) (Fin.cases (checks a t ct) (Fin.cases query (fun i => Fin.elim0 i)))))).trans
-        (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc sign η)
+    exact forcing_closed_truth_l hZF O generic _ hc ρ η
+      (Fin.cases value (Fin.cases (checks ω s cs) (Fin.cases (checks a t ct) (Fin.cases query (fun i => Fin.elim0 i)))))
   constructor
   · rintro ⟨p,hp,s,t,cs,ct,force⟩
     exact (read s t cs ct).mp ⟨p,hp,force⟩
@@ -323,10 +342,13 @@ theorem qs_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {r ω a τ b : M.Doma
     {Z x c : (E).Domain} (value : Qval_d M Q T Q G r Z) (query : Qval_d M Q T Q G τ x)
     (hw : (E).IsOmega (j ω)) (binary : Descriptive.Bc_binary_d (j ω) (j a))
     (least : Dm_min_d (preserves_zf_l O hZF generic) φ Z (j a) c) (hx : (E).mem x Z) :
-    (∃ p, G p ∧ Qs_force_d φ true Q T r ω a τ b p) ∨ ∃ p, G p ∧ Qs_force_d φ false Q T r ω a τ b p := by
-  exact (least.signed_queries_l (preserves_zf_l O hZF generic) hc hw binary x hx).imp
-    ((qs_truth_l hZF O generic hc true hb j ground value query).mpr)
-    ((qs_truth_l hZF O generic hc false hb j ground value query).mpr)
+    (∃ p, G p ∧ Qs_force_d (dq_signed_m φ true) Q T r ω a τ b p) ∨ ∃ p, G p ∧ Qs_force_d (dq_signed_m φ false) Q T r ω a τ b p := by
+  let hE := preserves_zf_l O hZF generic
+  let η : Env E 4 := ⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩
+  have accept s := (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc s η).mpr
+  have read s := (qs_truth_l hZF O generic (φ := dq_signed_m φ s) (dq_signed_closed_l hc s) (ω := ω) (a := a) hb j ground value query).mpr
+  exact (least.signed_queries_l hE hc hw binary x hx).imp (fun h => read true (accept true h))
+    (fun h => read false (accept false h))
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -339,50 +361,63 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 
-def qs_force0_m (φ : Formula 1 4) (sign : Bool) : Formula 1 8 :=
-  qs_force_m φ sign (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+def qs_force0_m (φ : Formula 1 4) : Formula 1 8 :=
+  qs_force_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
 
-theorem qs_force0_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool) : (qs_force0_m φ sign).FreeClosed :=
-  qs_force_closed_l hc sign _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
+theorem qs_force0_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_force0_m φ).FreeClosed :=
+  qs_force_closed_l hc _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl
 
-def qs_check_m {n} (φ : Formula 1 4) (sign : Bool) (X Q T r ω a b τ p : Term n) : Formula 1 n :=
-  lr_rel_m (qs_force0_m φ sign) X (fun i => [Q,T,r,ω,a,τ,b,p].get i)
+/-- 符号查询的语法可用于任意正文；自由闭合性只用于它的模型读法。 -/
+private theorem qs_signed_rel_l {M : Structure.{u}} {d} (φ : Formula 1 4) 
+    (hc : φ.FreeClosed) (ρ : Env M d) (X : Term d) (v : Fin 8 → Term d) :
+    Formula.satisfies ρ (lr_rel_m (qs_force0_m φ) X v) ↔
+      Lr_env_d (X.eval ρ) (fun _ => X.eval ρ) (qs_force0_m φ) (fun i => (v i).eval ρ) :=
+  lr_rel_anchor_sat_l ⟨qs_force0_m φ, qs_force0_closed_l hc⟩ ρ X v
 
-theorem qs_check_delta_l {n} (φ : Formula 1 4) (sign : Bool) (X Q T r ω a b τ p : Term n) :
-    (qs_check_m φ sign X Q T r ω a b τ p).IsDelta0 := lr_rel_delta_l ..
+section
+variable {M : Structure.{u}} (φ : Formula 1 4) (hc : φ.FreeClosed)
+attribute [local simp] qs_force0_closed_l
 
-@[simp] theorem qs_check_closed_l {n} {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool) (X Q T r ω a b τ p : Term n)
+set_predicate qs_check_native_d / qs_check_m (X Q T r ω a b τ p) in M using φ, hc satisfies qs_check_shape_l :=
+  ⟪qs_signed_rel_l(X, rowₛ[Q, T, r, ω, a, τ, b, p])⟫
+
+end
+
+theorem qs_check_delta_l {n} (φ : Formula 1 4) (X Q T r ω a b τ p : Term n) :
+    (qs_check_m φ X Q T r ω a b τ p).IsDelta0 := lr_rel_delta_l ..
+
+@[simp] theorem qs_check_closed_l {n} {φ : Formula 1 4} (hc : φ.FreeClosed) (X Q T r ω a b τ p : Term n)
     (hX : X.freeSupport = []) (hQ : Q.freeSupport = []) (hT : T.freeSupport = []) (hr : r.freeSupport = [])
     (hw : ω.freeSupport = []) (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hτ : τ.freeSupport = []) (hp : p.freeSupport = []) :
-    (qs_check_m φ sign X Q T r ω a b τ p).FreeClosed :=
-  lr_rel_closed_l _ (qs_force0_closed_l hc sign) _ _ hX
+    (qs_check_m φ X Q T r ω a b τ p).FreeClosed :=
+  lr_rel_closed_l _ (qs_force0_closed_l hc) _ _ hX
     (Fin.cases hQ (Fin.cases hT (Fin.cases hr (Fin.cases hw (Fin.cases ha
       (Fin.cases hτ (Fin.cases hb (Fin.cases hp (fun i => Fin.elim0 i)))))))))
 
-def Qs_check_d {M : Structure.{u}} (φ : Formula 1 4) (sign : Bool) (X Q T r ω a b τ p : M.Domain) : Prop :=
+def Qs_check_d {M : Structure.{u}} (φ : Formula 1 4) (X Q T r ω a b τ p : M.Domain) : Prop :=
   Formula.satisfies (⟨fun i => [X,Q,T,r,ω,a,b,τ,p].get i,fun _ => X⟩ : Env M 9)
-    (qs_check_m φ sign (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8))
+    (qs_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8))
 
-theorem qs_check_sat_l {M : Structure.{u}} {n} {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool)
+theorem qs_check_sat_l {M : Structure.{u}} {n} {φ : Formula 1 4} (hc : φ.FreeClosed) 
     (ρ : Env M n) (X Q T r ω a b τ p : Term n) :
-    Formula.satisfies ρ (qs_check_m φ sign X Q T r ω a b τ p) ↔
-      Qs_check_d φ sign (X.eval ρ) (Q.eval ρ) (T.eval ρ) (r.eval ρ) (ω.eval ρ) (a.eval ρ) (b.eval ρ) (τ.eval ρ) (p.eval ρ) :=
-  lr_rel_arguments_l _ (qs_force0_closed_l hc sign) _ _ _ _ _ _ rfl
+    Formula.satisfies ρ (qs_check_m φ X Q T r ω a b τ p) ↔
+      Qs_check_d φ (X.eval ρ) (Q.eval ρ) (T.eval ρ) (r.eval ρ) (ω.eval ρ) (a.eval ρ) (b.eval ρ) (τ.eval ρ) (p.eval ρ) :=
+  lr_rel_arguments_l _ (qs_force0_closed_l hc) _ _ _ _ _ _ rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))
 
 theorem qs_check_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) {c X R : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
     (hN : Extensional (smdl_structure_l I (R := R) source.1.2.1))
-    {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool)
+    {φ : Formula 1 4} (hc : φ.FreeClosed) 
     (Q T r ω a b τ p : (smdl_structure_l I (R := R) source.1.2.1).Domain) :
-    Qs_check_d φ sign X Q.val T.val r.val ω.val a.val b.val τ.val p.val ↔ Qs_force_d φ sign Q T r ω a τ b p := by
+    Qs_check_d φ X Q.val T.val r.val ω.val a.val b.val τ.val p.val ↔ Qs_force_d φ Q T r ω a τ b p := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let ρ : Env N 8 := ⟨fun i => [Q,T,r,ω,a,τ,b,p].get i,fun _ => Q⟩
-  exact (lr_rel_decode_l I source.1 source.2 trans _ (qs_force0_closed_l hc sign) ρ _ _ _ rfl
+  exact (lr_rel_decode_l I source.1 source.2 trans _ (qs_force0_closed_l hc) ρ _ _ _ rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))).trans
-      (qs_force_sat_l hN hc sign ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
+      (qs_force_sat_l hN hc ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -392,49 +427,54 @@ open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Int
 universe u
 variable {M : Structure.{u}}
 
-def Qs_at_d (φ : Formula 1 4) (sign : Bool) (X Q T r ω a n e f v w : M.Domain) : Prop :=
+def Qs_at_d (φ : Formula 1 4) (X Q T r ω a n e f v w : M.Domain) : Prop :=
   ∀ o i j p b τ, M.mem o n → M.mem i n → M.mem j n → (∀ y, ¬ M.mem y o) →
     Rd_entry_d o i v → Rd_entry_d o j w → Rd_entry_d i b e → Rd_entry_d j τ e → Rd_entry_d o p f →
-      Qs_check_d φ sign X Q T r ω a b τ p
+      Qs_check_d φ X Q T r ω a b τ p
 
-def qs_at_m {d} (φ : Formula 1 4) (sign : Bool) (X Q T r ω a n e f v w : Term d) : Formula 1 d :=
-  set[d] ⟪∀ o i j p b τ, o ∈ ⌜n⌝ₛ → i ∈ ⌜n⌝ₛ → j ∈ ⌜n⌝ₛ → ⌜Formula.isEmpty⌝ₚ(o) →
-    ⌜rd_entry0_m⌝ₚ(o,i,⌜v⌝ₛ) → ⌜rd_entry0_m⌝ₚ(o,j,⌜w⌝ₛ) →
-    ⌜rd_entry0_m⌝ₚ(i,b,⌜e⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j,τ,⌜e⌝ₛ) → ⌜rd_entry0_m⌝ₚ(o,p,⌜f⌝ₛ) →
-      ⌜qs_check_m φ sign⌝ₚ(⌜X⌝ₛ,⌜Q⌝ₛ,⌜T⌝ₛ,⌜r⌝ₛ,⌜ω⌝ₛ,⌜a⌝ₛ,b,τ,p)⟫
+section
+variable {M : YesMetaZFC.SetTheory.Structure} (φ : Formula 1 4) (hc : φ.FreeClosed)
 
-@[simp] theorem qs_at_closed_l {d} {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool) (X Q T r ω a n e f v w : Term d)
+set_predicate qs_at_native_d / qs_at_m (X Q T r ω a n e f v w) in M using φ, hc satisfies qs_at_shape_l :=
+  ⟪∀ o i j p b τ, o ∈ n → i ∈ n → j ∈ n → Formula.satisfies_isEmpty_iff(o) →
+    rd_entry0_sat_l(o, i, v) → rd_entry0_sat_l(o, j, w) →
+    rd_entry0_sat_l(i, b, e) → rd_entry0_sat_l(j, τ, e) → rd_entry0_sat_l(o, p, f) →
+      qs_check_sat_l(X, Q, T, r, ω, a, b, τ, p)⟫
+
+end
+
+@[simp] theorem qs_at_closed_l {d} {φ : Formula 1 4} (hc : φ.FreeClosed) (X Q T r ω a n e f v w : Term d)
     (hX : X.freeSupport = []) (hQ : Q.freeSupport = []) (hT : T.freeSupport = []) (hr : r.freeSupport = [])
     (hw : ω.freeSupport = []) (ha : a.freeSupport = []) (hn : n.freeSupport = []) (he : e.freeSupport = [])
     (hf : f.freeSupport = []) (hv : v.freeSupport = []) (hx : w.freeSupport = []) :
-    (qs_at_m φ sign X Q T r ω a n e f v w).FreeClosed := by
+    (qs_at_m φ X Q T r ω a n e f v w).FreeClosed := by
   simp -implicitDefEqProofs [qs_at_m,Definitional.Formula.FreeClosed,hX,hQ,hT,hr,hw,ha,hn,he,hf,hv,hx,hc]
 
-theorem qs_at_sat_l (hE : Extensional M) {d} {φ : Formula 1 4} (hc : φ.FreeClosed) (sign : Bool)
+theorem qs_at_sat_l (hE : Extensional M) {d} {φ : Formula 1 4} (hc : φ.FreeClosed) 
     (ρ : Env M d) (X Q T r ω a n e f v w : Term d) :
-    Formula.satisfies ρ (qs_at_m φ sign X Q T r ω a n e f v w) ↔
-      Qs_at_d φ sign (X.eval ρ) (Q.eval ρ) (T.eval ρ) (r.eval ρ) (ω.eval ρ) (a.eval ρ)
+    Formula.satisfies ρ (qs_at_m φ X Q T r ω a n e f v w) ↔
+      Qs_at_d φ (X.eval ρ) (Q.eval ρ) (T.eval ρ) (r.eval ρ) (ω.eval ρ) (a.eval ρ)
         (n.eval ρ) (e.eval ρ) (f.eval ρ) (v.eval ρ) (w.eval ρ) := by
   simp only [qs_at_m,Qs_at_d,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     Formula.satisfies_mem_iff,Formula.satisfies_isEmpty_iff,rd_entry0_sat_l hE,qs_check_sat_l hc,Definitional.Term.eval_weaken]
   rfl
 
-theorem Qs_at_d.prefix_l {φ : Formula 1 4} {sign : Bool} {X Q T r ω a n m e f v w e' f' v' w' : M.Domain}
-    (h : Qs_at_d φ sign X Q T r ω a m e f v w) (sub : M.MemberSubset n m)
+theorem Qs_at_d.prefix_l {φ : Formula 1 4} {X Q T r ω a n m e f v w e' f' v' w' : M.Domain}
+    (h : Qs_at_d φ X Q T r ω a m e f v w) (sub : M.MemberSubset n m)
     (ee : M.MemberSubset e' e) (ff : M.MemberSubset f' f) (vv : M.MemberSubset v' v) (ww : M.MemberSubset w' w) :
-    Qs_at_d φ sign X Q T r ω a n e' f' v' w' := by
+    Qs_at_d φ X Q T r ω a n e' f' v' w' := by
   have move {A B i y : M.Domain} (sub : M.MemberSubset A B) (iy : Rd_entry_d i y A) : Rd_entry_d i y B :=
     iy.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩
   exact fun o i j p b τ ho hi hj empty oi oj ib jτ op => h o i j p b τ
     (sub o ho) (sub i hi) (sub j hj) empty (move vv oi) (move ww oj) (move ee ib) (move ee jτ) (move ff op)
 
 /-- 根所需的三个位置具有同一内部自然数上界，故有限检查恢复整枝的根断言。 -/
-theorem qs_branch_l (hZF : M.Models ZF) {φ : Formula 1 4} {sign : Bool} {X Q T r ω a e f v w : M.Domain}
+theorem qs_branch_l (hZF : M.Models ZF) {φ : Formula 1 4} {X Q T r ω a e f v w : M.Domain}
     (hw : M.IsOmega ω)
-    (prefixes : ∀ n, M.mem n ω → ∃ e' f' v' w', Qs_at_d φ sign X Q T r ω a n e' f' v' w' ∧
+    (prefixes : ∀ n, M.mem n ω → ∃ e' f' v' w', Qs_at_d φ X Q T r ω a n e' f' v' w' ∧
       M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) e' e n ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) f' f n ∧
       M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) v' v n ∧ M.IsRestrictionOf (kp_pair_l (ZF.modelsKP hZF)) w' w n) :
-    Qs_at_d φ sign X Q T r ω a ω e f v w := by
+    Qs_at_d φ X Q T r ω a ω e f v w := by
   intro o i j p b τ ho hi hj empty oi oj ib jτ op
   obtain ⟨k,hk,ok,ik⟩ := at_upper_l hZF hw ho hi
   obtain ⟨n,hn,kn,jn⟩ := at_upper_l hZF hw hk hj

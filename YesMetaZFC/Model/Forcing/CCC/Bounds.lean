@@ -1,5 +1,8 @@
 import YesMetaZFC.Model.Forcing.CCC.Basic
 import YesMetaZFC.Model.Forcing.Extension.Choice
+import YesMetaZFC.Model.Forcing.Check.SupportBound
+import YesMetaZFC.SetTheory.KP.Kuratowski
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 可数链条件的基数界反射
 
@@ -9,48 +12,18 @@ import YesMetaZFC.Model.Forcing.Extension.Choice
 -/
 
 namespace YesMetaZFC.Model.Forcing.Internal
-open SetTheory SetTheory.Definitional.Project
+open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Value_d (B R z b f p x y : M.Domain) : Prop :=
-  ∃ a s, KPair_d M a x y ∧ Check_d M b a s ∧ Mem_force_d M B R z p s f
+set_predicate Value_d / value_m (B R z b f p x y) in M :=
+  ⟪∃ a s, kpair_sat_l(a, x, y) ∧ check_sat_l(b, a, s) ∧ mem_force_sat_l(B, R, z, p, s, f)⟫
 
-def value_m {n} (B R z b f p x y : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (kpair_m (.bound 1) x.weaken.weaken y.weaken.weaken)
-    (.conj (check_m b.weaken.weaken (.bound 1) .newest)
-      (mem_force_m B.weaken.weaken R.weaken.weaken z.weaken.weaken p.weaken.weaken .newest f.weaken.weaken))))
-derive_free_closed value_m
 
-theorem value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b f p x y : Term n) :
-    Formula.satisfies ρ (value_m B R z b f p x y) ↔
-      Value_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (p.eval ρ) (x.eval ρ) (y.eval ρ) := by
-  simp only [value_m, Value_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, check_sat_l M hE, mem_force_sat_l M hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_one_push, Term.eval_bound_zero_push]
+set_predicate Collision_d / collision_m (B R z b f X Y p) in M :=
+  ⟪∃ x y v, x ∈ X ∧ y ∈ Y ∧ v ∈ Y ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(y, v) ∧
+    value_sat_l(B, R, z, b, f, p, y, x) ∧ value_sat_l(B, R, z, b, f, p, v, x)⟫
 
-def Collision_d (B R z b f X Y p : M.Domain) : Prop :=
-  ∃ x y v, M.mem x X ∧ M.mem y Y ∧ M.mem v Y ∧ y ≠ v ∧
-    Value_d M B R z b f p y x ∧ Value_d M B R z b f p v x
-
-def collision_m {n} (B R z b f X Y p : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.conj (.mem (.bound 2) X.weaken.weaken.weaken)
-    (.conj (.mem (.bound 1) Y.weaken.weaken.weaken) (.conj (.mem .newest Y.weaken.weaken.weaken)
-      (.conj (.neg (Formula.extensionalEq (.bound 1) .newest))
-        (.conj (value_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-          b.weaken.weaken.weaken f.weaken.weaken.weaken p.weaken.weaken.weaken (.bound 1) (.bound 2))
-          (value_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-            b.weaken.weaken.weaken f.weaken.weaken.weaken p.weaken.weaken.weaken .newest (.bound 2)))))))))
-derive_free_closed collision_m
-
-theorem collision_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b f X Y p : Term n) :
-    Formula.satisfies ρ (collision_m B R z b f X Y p) ↔
-      Collision_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (X.eval ρ) (Y.eval ρ) (p.eval ρ) := by
-  simp only [collision_m, Collision_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    value_sat_l M hE, Definitional.Term.eval_newest, Definitional.Term.eval_weaken,
-    Term.eval_bound_two_push, Term.eval_bound_one_push, Term.eval_bound_zero_push]
 
 variable {M} {B R z : M.Domain} (O : Cond_order_d M B R z)
 include O
@@ -76,6 +49,33 @@ theorem value_truth_l (hZF : M.Models ZF) {U : M.Domain → Prop} (hU : Generic_
     obtain ⟨s, hs, _, _⟩ := zf_check_l M hZF (hU.proper b hb).1 a
     obtain ⟨p, hp, hmem⟩ := (qval_mem_forcing_l O hZF hU (hv a s hs) hf).mpr (hve ▸ hvF)
     exact ⟨p, hp, a, s, ha, hs, hmem⟩
+
+/-- 在实际良基弱源上，从规范有序对名直接读取真实求值图的条目。 -/
+theorem value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    (wf : _root_.WellFounded M.mem)
+    {U : M.Domain → Prop} (g : Generic_d M B R z U) {b t : M.Domain} (gb : U b)
+    {A : SmallGraph.SG_set.{u}} (val : Val_d M B U t A) (x y : M.Domain) :
+    (∃ p, U p ∧ Value_d M B R z b t p x y) ↔
+      Entry_d SmallGraph.sg_structure (ground_map_l M wf x) (ground_map_l M wf y) A := by
+  let i := ground_map_l M wf
+  have full a s : SmallGraph.sg_structure.mem s (i a) ↔ ∃ d, M.mem d a ∧ i d = s :=
+    ground_map_full_l M wf a s
+  have ind : Mem_ind_d M := by
+    intro n φ ρ h a
+    exact wf.induction a h
+  have eval {a s} (check : Check_d M b a s) : Val_d M B U s (i a) :=
+    check_ground_val_l M kp sep wf (g.proper b gb).1 gb check
+  constructor
+  · rintro ⟨p,hp,a,s,c,check,forces⟩
+    exact ⟨i a,image_kpair_l (N := SmallGraph.sg_structure) i full c,
+      (val_mem_forcing_l O kp sep g (eval check) val).mp ⟨p,hp,forces⟩⟩
+  · rintro ⟨a,c,h⟩
+    obtain ⟨d,dc⟩ := (kp_pair_l kp).total x y
+    have eq := kpair_unique_l SmallGraph.sg_structure SmallGraph.sg_extensional c
+      (image_kpair_l (N := SmallGraph.sg_structure) i full dc)
+    obtain ⟨s,check,_,_⟩ := check_weak_l M kp sep ind (g.proper b gb).1 d
+    obtain ⟨p,hp,hp'⟩ := (val_mem_forcing_l O kp sep g (eval check) val).mpr (eq ▸ h)
+    exact ⟨p,hp,d,s,dc,check,hp'⟩
 
 /-- 排除碰撞的一个条件下，每个旧值的可能原像集合在地模型内可数。 -/
 theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}

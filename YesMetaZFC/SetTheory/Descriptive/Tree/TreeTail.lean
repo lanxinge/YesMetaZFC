@@ -4,6 +4,7 @@ import YesMetaZFC.SetTheory.CountableChain
 import YesMetaZFC.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.Collapse.RelationSyntax
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Graph
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部逐项延拓的分支
 
@@ -16,15 +17,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Step_d (ω s t : M.Domain) : Prop := ∃ a, Fseq_end_d I ω t s a
-def step_m {d} (ω s t : Term d) : Formula 1 d :=
-  .existsE (fseq_end_m (𝒞 := 𝒞) ω.weaken t.weaken s.weaken .newest)
-derive_free_closed step_m
-
-theorem step_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω s t : Term d) :
-    Formula.satisfies ρ (step_m (𝒞 := 𝒞) ω s t) ↔ Step_d I (ω.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [step_m, Step_d, Formula.satisfies_exists_iff, fseq_end_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Step_d / step_m (ω s t) in M using I :=
+  ⟪∃ a, fseq_end_sat_l(ω, t, s, a)⟫
 
 theorem ds_empty_fun_l {e X : M.Domain} (he : ∀ x, ¬ M.mem x e) : M.IsSetFunctionFromTo I e e X :=
   ⟨⟨fun p hp => (he p hp).elim, fun _ _ _ h => (h.elim fun p hp => he p hp.2).elim⟩,
@@ -210,36 +204,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Tree_d (S T : M.Domain) : Prop := M.MemberSubset T S ∧
-  ∀ s, M.mem s T → ∀ t, M.mem t S → M.MemberSubset t s → M.mem t T
-def tree_m {d} (S T : Term d) : Formula 1 d := .conj (Formula.subset T S)
-  (Formula.forallMem T (Formula.forallMem S.weaken
-    (.imp (Formula.subset .newest (.bound 1)) (.mem .newest T.weaken.weaken))))
-derive_free_closed tree_m
+set_predicate Tree_d / tree_m (S T) in M :=
+  ⟪T ⊆ S ∧ (∀ s ∈ T, ∀ t ∈ S, t ⊆ s → t ∈ T)⟫
 
-theorem tree_sat_l {d} (ρ : Env M d) (S T : Term d) :
-    Formula.satisfies ρ (tree_m S T) ↔ Tree_d (M := M) (S.eval ρ) (T.eval ρ) := by
-  simp only [tree_m, Tree_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Branch_d / branch_m (S T f) in M :=
+  ⟪∀ s ∈ S, s ⊆ f → s ∈ T⟫
 
-def Branch_d (S T f : M.Domain) : Prop := ∀ s, M.mem s S → M.MemberSubset s f → M.mem s T
-def branch_m {d} (S T f : Term d) : Formula 1 d := Formula.forallMem S
-  (.imp (Formula.subset .newest f.weaken) (.mem .newest T.weaken))
-derive_free_closed branch_m
-theorem branch_sat_l {d} (ρ : Env M d) (S T f : Term d) :
-    Formula.satisfies ρ (branch_m S T f) ↔ Branch_d (M := M) (S.eval ρ) (T.eval ρ) (f.eval ρ) := by
-  simp only [branch_m, Branch_d, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]; rfl
-
-def Body_d (S B T K : M.Domain) : Prop := ∀ f, M.mem f K ↔ M.mem f B ∧ Branch_d S T f
-def body_m {d} (S B T K : Term d) : Formula 1 d := .forallE (.iff (.mem .newest K.weaken)
-  (.conj (.mem .newest B.weaken) (branch_m S.weaken T.weaken .newest)))
-derive_free_closed body_m
-theorem body_sat_l {d} (ρ : Env M d) (S B T K : Term d) :
-    Formula.satisfies ρ (body_m S B T K) ↔ Body_d (M := M) (S.eval ρ) (B.eval ρ) (T.eval ρ) (K.eval ρ) := by
-  simp only [body_m, Body_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, branch_sat_l, Definitional.Term.eval_weaken]; rfl
+set_predicate Body_d / body_m (S B T K) in M :=
+  ⟪∀ f, f ∈ K ↔ f ∈ B ∧ Branch_d(S, T, f)⟫
 
 /-- 按全部前缀定义的分支，等价于每个内部长度都有树内前缀。 -/
 theorem tree_branch_l (hZF : M.Models ZF) {ω X S T f} (hω : M.IsOmega ω)
@@ -280,17 +252,8 @@ theorem tree_body_closed_l (hKP : M.Models KP) {S B T K : M.Domain} (hK : Body_d
   obtain ⟨s, hs, hsf, hst⟩ := bad
   exact ⟨s, hs, hsf, fun g hg hsg => (hU g).mpr ⟨hg, fun hgK => hst (((hK g).mp hgK).2 s hs hsg)⟩⟩
 
-def Ktree_d (S K T : M.Domain) : Prop := ∀ s,
-  M.mem s T ↔ M.mem s S ∧ ∃ f, M.mem f K ∧ M.MemberSubset s f
-def ktree_m {d} (S K T : Term d) : Formula 1 d := .forallE (.iff (.mem .newest T.weaken)
-  (.conj (.mem .newest S.weaken) (Formula.existsMem K.weaken (Formula.subset (.bound 1) .newest))))
-derive_free_closed ktree_m
-
-theorem ktree_sat_l {d} (ρ : Env M d) (S K T : Term d) :
-    Formula.satisfies ρ (ktree_m S K T) ↔ Ktree_d (M := M) (S.eval ρ) (K.eval ρ) (T.eval ρ) := by
-  simp only [ktree_m, Ktree_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Ktree_d / ktree_m (S K T) in M :=
+  ⟪∀ s, s ∈ T ↔ s ∈ S ∧ (∃ f ∈ K, s ⊆ f)⟫
 
 theorem ktree_exists_l (hKP : M.Models KP) (S K : M.Domain) : ∃ T, Ktree_d S K T := by
   let ρ : Env M 1 := ⟨fun _ => K, fun _ => K⟩
@@ -321,20 +284,9 @@ theorem tree_of_closed_l (hKP : M.Models KP) {S B K U : M.Domain} (hKB : M.Membe
     obtain ⟨_, g, hg, hsg⟩ := (hT s).mp (hb s hs hsf)
     exact ((hU g).mp (hu g (hKB g hg) hsg)).2 hg
 
-def Edge_d (ω T R : M.Domain) : Prop :=
-  (∀ p, M.mem p R → ∃ a b, KPair_d M p a b) ∧ ∀ s t,
-    Rd_entry_d t s R ↔ M.mem s T ∧ M.mem t T ∧ Step_d I ω s t
-def edge_m {d} (ω T R : Term d) : Formula 1 d := .conj (Formula.isRelation kpair_convention_l R) (.forallE (.forallE
-  (.iff (rd_entry_m .newest (.bound 1) R.weaken.weaken) (.conj (.mem (.bound 1) T.weaken.weaken)
-    (.conj (.mem .newest T.weaken.weaken) (step_m (𝒞 := 𝒞) ω.weaken.weaken (.bound 1) .newest))))))
-derive_free_closed edge_m
-theorem edge_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω T R : Term d) :
-    Formula.satisfies ρ (edge_m (𝒞 := 𝒞) ω T R) ↔ Edge_d I (ω.eval ρ) (T.eval ρ) (R.eval ρ) := by
-  simp only [edge_m, Edge_d, Formula.isRelation, kpair_convention_l,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff, kpair_sat_l M hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    rd_entry_sat_l hE, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    step_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Edge_d / edge_m (ω T R) in M using I :=
+  ⟪(∀ p ∈ R, ∃ a b, kpair_sat_l(p, a, b)) ∧
+    (∀ s t, rd_entry_sat_l(t, s, R) ↔ s ∈ T ∧ t ∈ T ∧ Step_d(ω, s, t))⟫
 
 /-- 子节点指向父节点，固定为既有内部良基接口使用的 Kuratowski 关系码。 -/
 theorem tree_edges_l (hZF : M.Models ZF) (ω T : M.Domain) : ∃ R, Edge_d I ω T R := by
@@ -371,21 +323,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Cons_d (z a s t : M.Domain) : Prop := M.IsSetRelation I t ∧ ∀ j x,
-  M.PairMember I j x t ↔ (j = z ∧ x = a) ∨ ∃ i, M.PairMember I i x s ∧ M.SuccessorOf j i
-def cons_m {d} (z a s t : Term d) : Formula 1 d := .conj (Formula.isRelation 𝒞 t)
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest t.weaken.weaken)
-    (.disj (.conj (Formula.extensionalEq (.bound 1) z.weaken.weaken) (Formula.extensionalEq .newest a.weaken.weaken))
-      (.existsE (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 1) s.weaken.weaken.weaken)
-        (Formula.isSuccessor (.bound 2) .newest)))))))
-derive_free_closed cons_m
-theorem cons_sat_l (hE : Extensional M) {d} (ρ : Env M d) (z a s t : Term d) :
-    Formula.satisfies ρ (cons_m (𝒞 := 𝒞) z a s t) ↔
-      Cons_d I (z.eval ρ) (a.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [cons_m, Cons_d, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_exists_iff,
-    Formula.satisfies_isSuccessor_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Cons_d / cons_m (z a s t) in M using I :=
+  ⟪Formula.satisfies_isRelation_iff(t) ∧ (∀ j x, Formula.satisfies_orderedPairMem_iff(j, x, t) ↔
+    Formula.satisfies_extensionalEq_iff_eq(j, z) ∧ Formula.satisfies_extensionalEq_iff_eq(x, a) ∨ (∃ i,
+    Formula.satisfies_orderedPairMem_iff(i, x, s) ∧ Formula.satisfies_isSuccessor_iff(j, i)))⟫
 
 omit I in
 theorem tree_successor_le_l (hZF : M.Models ZF) {ω n i j : M.Domain} (hω : M.IsOmega ω)
@@ -615,10 +556,8 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def tr_first_bound_m {d} (ω A F one T W : Term d) : Formula 1 d := set[d] ⟪
-  ⌜W⌝ₛ ⊆ ⌜F⌝ₛ ∧ (∀ s ∈ ⌜F⌝ₛ, s ∈ ⌜W⌝ₛ ↔
-    (s ∈ ⌜T⌝ₛ ∨ (∃ n ∈ ⌜ω⌝ₛ, ⌜fn0_m⌝ₚ(n,⌜A⌝ₛ,s) ∧ n ⊆ ⌜one⌝ₛ)))⟫
-derive_free_closed tr_first_bound_m
+set_predicate Tr_first_bounds_d / tr_first_bound_m (ω A F one T W) in M satisfies tr_first_bound_read_l :=
+  ⟪W ⊆ F ∧ (∀ s ∈ F, s ∈ W ↔ s ∈ T ∨ (∃ n ∈ ω, Fn0_d(n, A, s) ∧ n ⊆ one))⟫
 
 theorem tr_first_bound_delta_l {d} (ω A F one T W : Term d) :
     (tr_first_bound_m ω A F one T W).IsDelta0 := by
@@ -633,9 +572,7 @@ theorem tr_first_bound_sat_l {d} (ρ : Env M d) (ω A F one T W : Term d)
     (space : Fseq_space_d I (ω.eval ρ) (A.eval ρ) (F.eval ρ)) :
     Formula.satisfies ρ (tr_first_bound_m ω A F one T W) ↔
       Tr_first_d hZF (F.eval ρ) (one.eval ρ) (T.eval ρ) (W.eval ρ) := by
-  simp only [tr_first_bound_m,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_disj_iff,
-    Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,fn0_sat_l hZF.1,Definitional.Term.eval_weaken]
+  rw [tr_first_bound_read_l hZF.1, Tr_first_bounds_d]
   have short s (hs : M.mem s (F.eval ρ)) :
       (∃ n, M.mem n (ω.eval ρ) ∧ Fn0_d n (A.eval ρ) s ∧ M.MemberSubset n (one.eval ρ)) ↔
       ∃ n, M.IsDomainOf I n s ∧ M.MemberSubset n (one.eval ρ) := by

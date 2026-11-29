@@ -92,7 +92,7 @@ theorem row_iteration_step_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {
     M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) A F δ ∧
     M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) C H δ ∧
     Row_iteration_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω e φ ρ δ A C ∧
-    Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ δ A C e B R := by
+    Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ A C e B R := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain ⟨S, hh, hS⟩ := h.2.2
   obtain ⟨c, hδc, hbr⟩ := (row_history_entry_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hS.1 hh δ B R).mp ⟨hB, hR⟩

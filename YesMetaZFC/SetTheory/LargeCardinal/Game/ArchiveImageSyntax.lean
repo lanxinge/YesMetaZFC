@@ -11,36 +11,26 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_archive_image_m {d} (D P m i : Term d) (v : Fin 5 → Term d) : Formula 1 d :=
-  let e : Term d → Term (69+d) := fun t => t.rename (Fin.natAdd 69)
-  let s : Fin 13 → Term (69+d) := fun k => .bound ((k.castAdd 56).castAdd d)
-  let w : Fin 54 → Term (69+d) := fun k => .bound ((Fin.natAdd 13 (k.castAdd 2)).castAdd d)
-  let r : Term (69+d) := .bound ((67 : Fin 69).castAdd d)
-  let j : Term (69+d) := .bound ((68 : Fin 69).castAdd d)
-  rb_exists_m (n := 69) (.conj (rd_entry0_m (e m) r (e D))
-    (.conj (rt_tuple_m s r) (.conj (Formula.extensionalEq (s 0) (e i))
-      (.conj (tg_saved_code_m (s 2) (s 3) (s 4) (s 8) (s 9) w)
-        (.conj (rd_entry0_m (e i) j (e P))
-          (rb_conj_m (fun a : Fin 5 => rd_entry0_m (w ([22,19,40,41,42].get a)) (e (v a)) j)))))))
+set_predicate Tg_archive_image_native_d / tg_archive_image_m (D P m i v:5) in M satisfies tg_archive_image_read_l :=
+  ⟪∃ q : 69, esp_entry(m, q[67] , D) ∧ rt_tuple_sat_l(selectₛ(q, fun (i : Fin 13) => i.castAdd 56) , q[67]) ∧ esp_eq(q[0] , i) ∧
+    tg_saved_code_sat_l(q[2] , q[3] , q[4] , q[8] , q[9] , selectₛ(q, fun (i : Fin 54) => Fin.natAdd 13 (i.castAdd 2))) ∧ esp_entry(i, q[68] , P) ∧
+    ⋀ᶠ a : 5, esp_entry(q[⌜Fin.natAdd 13 (([22,19,40,41,42].get a : Fin 54).castAdd 2)⌝ₛ] , v[a] , q[68])⟫
 
 @[simp] theorem tg_archive_image_closed_l {d} (D P m i : Term d) (v : Fin 5 → Term d)
     (hD : D.freeSupport = []) (hP : P.freeSupport = []) (hm : m.freeSupport = [])
     (hi : i.freeSupport = []) (hv : ∀ a, (v a).freeSupport = []) : (tg_archive_image_m D P m i v).FreeClosed := by
-  simp -implicitDefEqProofs [tg_archive_image_m,Definitional.Formula.FreeClosed,hD,hP,hm,hi,hv]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) rfl
+  simp -implicitDefEqProofs [hD, hP, hm, hi, hv]
 
 theorem tg_archive_image_sat_l (hE : Extensional M) {d} (ρ : Env M d)
     (D P m i : Term d) (v : Fin 5 → Term d) :
     Formula.satisfies ρ (tg_archive_image_m D P m i v) ↔
       Tg_archive_image_d (D.eval ρ) (P.eval ρ) (m.eval ρ) (i.eval ρ) (fun a => (v a).eval ρ) := by
-  simp only [tg_archive_image_m,rb_exists_sat_l,Formula.satisfies_conj_iff,rd_entry0_sat_l hE,
-    rt_tuple_sat_l hE,Formula.satisfies_extensionalEq_iff_eq hE,tg_saved_code_sat_l,rb_conj_sat_l,
-    rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
+  rw [tg_archive_image_read_l hE]
   constructor
   · rintro ⟨u,entry,pack,index,code,leg,images⟩
     refine ⟨u 67,Tg_archive_row_d.from_values_d (fun k => u (k.castAdd 56)),entry,?_,index,
       (fun k => u (Fin.natAdd 13 (k.castAdd 2))),code,u 68,leg,images⟩
-    simpa only [Tg_archive_row_d.values_from_l] using pack
+    exact Eq.mpr (congrArg (fun w => Rt_tuple_d (M := M) w (u 67)) (Tg_archive_row_d.values_from_l _)) pack
   · rintro ⟨r,row,entry,pack,index,w,code,j,leg,images⟩
     let tail : Fin 56 → M.Domain := Fin.addCases (m := 54) (n := 2) (motive := fun _ => M.Domain)
       w (fun k : Fin 2 => [r,j].get k)
@@ -53,31 +43,16 @@ theorem tg_archive_image_sat_l (hE : Extensional M) {d} (ρ : Env M d)
       simp only [u,tail,Fin.addCases_right,Fin.addCases_left]
     refine ⟨u,entry,?_,index,?_,leg,?_⟩
     · exact Eq.mpr (congrArg (fun v => Rt_tuple_d v r) rs) pack
-    · rw [ws]
-      exact code
+    · exact Eq.mpr (congrArg (fun w => Tg_saved_code_d (u 2) (u 3) (u 4) (u 8) (u 9) w) ws) code
     · exact Eq.mpr (congrArg (fun w => ∀ a : Fin 5,
         Rd_entry_d (w ([22,19,40,41,42].get a)) ((v a).eval ρ) j) ws) images
 
-def Tg_archive_row_image_d (D P i r : M.Domain) : Prop := ∃ m, ∃ v : Fin 5 → M.Domain,
-  Tg_archive_image_d D P m i v ∧ Rt_tuple_d v r
-
-def tg_archive_row_image_m {d} (D P i r : Term d) : Formula 1 d := .existsE (
-  let e : Term (d+1) → Term (5+(d+1)) := fun t => t.rename (Fin.natAdd 5)
-  let v : Fin 5 → Term (5+(d+1)) := fun k => .bound (k.castAdd (d+1))
-  rb_exists_m (n := 5) (.conj (tg_archive_image_m (e D.weaken) (e P.weaken) (e .newest) (e i.weaken) v)
-    (rt_tuple_m v (e r.weaken))))
+set_predicate Tg_archive_row_image_d / tg_archive_row_image_m (D P i r) in M :=
+  ⟪∃ m, ∃ v : 5, tg_archive_image_sat_l(D, P, m, i, v) ∧ rt_tuple_sat_l(v, r)⟫
 
 @[simp] theorem tg_archive_row_image_closed_l {d} (D P i r : Term d)
     (hD : D.freeSupport = []) (hP : P.freeSupport = []) (hi : i.freeSupport = []) (hr : r.freeSupport = []) :
     (tg_archive_row_image_m D P i r).FreeClosed := by
-  simp -implicitDefEqProofs [tg_archive_row_image_m,Definitional.Formula.FreeClosed,hD,hP,hi]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hr)
-
-theorem tg_archive_row_image_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D P i r : Term d) :
-    Formula.satisfies ρ (tg_archive_row_image_m D P i r) ↔
-      Tg_archive_row_image_d (D.eval ρ) (P.eval ρ) (i.eval ρ) (r.eval ρ) := by
-  simp only [tg_archive_row_image_m,Tg_archive_row_image_d,Formula.satisfies_exists_iff,
-    rb_exists_sat_l,Formula.satisfies_conj_iff,tg_archive_image_sat_l hE,rt_tuple_sat_l hE,
-    rb_old_eval_l,Definitional.Term.eval_weaken,Definitional.Term.eval_newest,Term.eval_bound,Fin.addCases_left]
+  simp -implicitDefEqProofs [hD, hP, hi, hr]
 
 end YesMetaZFC.SetTheory.LargeCardinal

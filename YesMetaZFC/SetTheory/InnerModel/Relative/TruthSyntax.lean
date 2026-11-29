@@ -8,6 +8,7 @@ import YesMetaZFC.SetTheory.Descriptive.Topology.Space
 import YesMetaZFC.SetTheory.TransitiveClosure
 import YesMetaZFC.Model.SetTheory.Internal.RealTrace
 import YesMetaZFC.Model.SetTheory.Truth.SetTruthReals
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 相对 J 并类、统一层界与有界分离 -/
 namespace YesMetaZFC.SetTheory.InnerModel.Relative
@@ -16,15 +17,13 @@ universe u
 variable {M : Structure.{u}} (S : M.Domain)
 
 def La_d (x : M.Domain) : Prop := ∃ a Y, Ja_d S a Y ∧ M.mem x Y
-def la_m {d} (S x : Term d) : Formula 1 d := .existsE (.existsE
-  (.conj (KP.ord0_m (.bound 1)) (.conj (ja_value_m S.weaken.weaken (.bound 1) .newest)
-    (.mem x.weaken.weaken .newest))))
-derive_free_closed la_m
+set_predicate La_fields_d / la_m (S x) in M satisfies la_read_l :=
+  ⟪∃ a Y, KP.ord0_sat_l(a) ∧ ja_value_sat_l(S, a, Y) ∧ x ∈ Y⟫
 
 theorem la_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (S x : Term d) :
     Formula.satisfies ρ (la_m S x) ↔ La_d (S.eval ρ) (x.eval ρ) := by
-  simp only [la_m, La_d, Ja_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    KP.ord0_sat_l hKP, ja_value_sat_l, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
+  rw [la_read_l hKP, La_fields_d, La_d]
+  simp only [Ja_d]
   exact exists_congr fun _ => exists_congr fun _ => and_assoc.symm
 
 theorem la_transitive_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {x y}
@@ -54,11 +53,9 @@ theorem ja_index_sat_l (hKP : M.Models KP) (ρ : Env M 1) (x a : M.Domain) :
     Formula.satisfies_exists_iff, KP.ord0_sat_l hKP, ja_value_sat_l, Formula.satisfies_mem_iff]
   exact ⟨fun ⟨ha, Y, hy, hx⟩ => ⟨Y, ⟨ha, hy⟩, hx⟩, fun ⟨Y, ha, hx⟩ => ⟨ha.1, Y, ha.2, hx⟩⟩
 
-def la0_m {d} (S T x : Term d) : Formula 1 d :=
-  Formula.existsMem T (Formula.existsMem T.weaken (.conj (KP.ord0_m (.bound 1))
-    (.conj (.mem x.weaken.weaken .newest)
-      ((rc_value_s ja_op_s).matrix_m (fun _ => S.weaken.weaken) (.bound 1) .newest T.weaken.weaken))))
-derive_free_closed la0_m
+variable (hKP : M.Models KP) in
+set_predicate La0_fields_d / la0_m (S T x) in M using hKP, hKP.1 satisfies la0_read_l :=
+  ⟪∃ a ∈ T, ∃ Y ∈ T, KP.ord0_sat_l(a) ∧ x ∈ Y ∧ rc_matrix_anchor_sat_l[ja_op_s] (rowₛ[S], a, Y, T, S)⟫
 
 theorem la0_delta_l {d} (S T x : Term d) : (la0_m S T x).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (KP.ord0_delta_l _)
@@ -69,15 +66,10 @@ def La0_d (T x : M.Domain) : Prop := ∃ a Y, M.mem a T ∧ M.mem Y T ∧ M.IsOr
 
 theorem la0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (S T x : Term d) :
     Formula.satisfies ρ (la0_m S T x) ↔ La0_d (S.eval ρ) (T.eval ρ) (x.eval ρ) := by
-  have hc (η : Env M 1) a Y W : (rc_value_s ja_op_s).matrix_binary.toBinarySchema.denote
-      (η.push a) Y W ↔ ∃ A F, Rc_cert_d ja_op_s (ja_env_l (η.bound 0)) A F W ∧
-        M.mem a A ∧ Rd_entry_d a Y F := by
-    apply Iff.trans ?_ (rc_matrix_sat_l hKP.1 ja_op_s (ja_env_l (η.bound 0)) a Y W)
-    exact Formula.closed_env_l _ (rc_value_s ja_op_s).matrix.freeClosed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
-  simp only [la0_m, La0_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    KP.ord0_sat_l hKP, Formula.satisfies_mem_iff, S1_binary.matrix_sat_l, hc,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [la0_read_l hKP, La0_fields_d, La0_d]
+  have row (s : M.Domain) : Surface.sp_cons s Fin.elim0 = (fun _ : Fin 1 => s) :=
+    funext (Fin.cases rfl (fun i => i.elim0))
+  simp only [row, ja_env_l]
   exact ⟨fun ⟨a, ha, Y, hY, ho, hx, h⟩ => ⟨a, Y, ha, hY, ho, hx, h⟩,
     fun ⟨a, Y, ha, hY, ho, hx, h⟩ => ⟨a, ha, Y, hY, ho, hx, h⟩⟩
 
@@ -683,16 +675,12 @@ theorem lr_subset_in_seed_l {ω B S A D : M.Domain}
   intro x hx
   exact sub x.val hx
 
-def lr_m {d} (x : Term d) : Formula 1 d := .existsE (.existsE (.existsE
-  (.conj (baire_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
-    (.conj (tc_m (.bound 1) .newest) (la_m .newest x.weaken.weaken.weaken)))))
-derive_free_closed lr_m
+set_predicate Lr_fields_d / lr_m (x) in M using (kp_pair_l (ZF.modelsKP hZF)), hZF.1, (ZF.modelsKP hZF) satisfies lr_read_l :=
+  ⟪∃ ω B S, Baire_d(ω, B) ∧ tc_sat_l(B, S) ∧ la_sat_l(S, x)⟫
 
 theorem lr_sat_l {d} (ρ : Env M d) (x : Term d) :
     Formula.satisfies ρ (lr_m x) ↔ Lr_d hZF (x.eval ρ) := by
-  simp only [lr_m, Lr_d, Lr_seed_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    baire_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1, tc_sat_l, la_sat_l (ZF.modelsKP hZF),
-    Definitional.Term.eval_weaken]
+  simp only [lr_read_l hZF, Lr_fields_d, Lr_d, Lr_seed_d]
   exact exists_congr fun ω => exists_congr fun B => exists_congr fun S => and_assoc.symm
 
 def lr_model_l : Structure.{u} where
@@ -902,12 +890,10 @@ theorem rf_seed_exists_l (hM : M.Models KP) (D B : M.Domain) :
 def Rf_seed0_d (D B S : M.Domain) : Prop := ∀ x, M.mem x S ↔ x = B ∨ M.mem x B ∨
   (∃ r, M.mem r B ∧ M.mem x r) ∨ (∃ r, M.mem r B ∧ ∃ p, M.mem p r ∧ M.mem x p) ∨ M.mem x D
 
-def rf_seed0_m {d} (D B S : Term d) : Formula 1 d := set[d] ⟪
-  ⌜B⌝ₛ ∈ ⌜S⌝ₛ ∧ ⌜B⌝ₛ ⊆ ⌜S⌝ₛ ∧
-  (∀ r ∈ ⌜B⌝ₛ, r ⊆ ⌜S⌝ₛ ∧ (∀ p ∈ r, p ⊆ ⌜S⌝ₛ)) ∧ ⌜D⌝ₛ ⊆ ⌜S⌝ₛ ∧
-  (∀ x ∈ ⌜S⌝ₛ, x = ⌜B⌝ₛ ∨ x ∈ ⌜B⌝ₛ ∨ (∃ r ∈ ⌜B⌝ₛ, x ∈ r) ∨
-    (∃ r ∈ ⌜B⌝ₛ, ∃ p ∈ r, x ∈ p) ∨ x ∈ ⌜D⌝ₛ)⟫
-derive_free_closed rf_seed0_m
+set_predicate Rf_seed0_bounds_d / rf_seed0_m (D B S) in M satisfies rf_seed0_read_l :=
+  ⟪B ∈ S ∧ B ⊆ S ∧ (∀ r ∈ B, r ⊆ S ∧ (∀ p ∈ r, p ⊆ S)) ∧ D ⊆ S ∧
+    (∀ x ∈ S, Formula.satisfies_extensionalEq_iff_eq(x, B) ∨ x ∈ B ∨ (∃ r ∈ B, x ∈ r) ∨
+      (∃ r ∈ B, ∃ p ∈ r, x ∈ p) ∨ x ∈ D)⟫
 
 theorem rf_seed0_delta_l {d} (D B S : Term d) : (rf_seed0_m D B S).IsDelta0 :=
   .conj (.mem _ _) (.conj (.atom _ _ _) (.conj
@@ -917,9 +903,7 @@ theorem rf_seed0_delta_l {d} (D B S : Term d) : (rf_seed0_m D B S).IsDelta0 :=
 
 theorem rf_seed0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D B S : Term d) :
     Formula.satisfies ρ (rf_seed0_m D B S) ↔ Rf_seed0_d (D.eval ρ) (B.eval ρ) (S.eval ρ) := by
-  simp only [rf_seed0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_subset_iff,
-    Formula.satisfies_forallMem_iff,Formula.satisfies_disj_iff,Formula.satisfies_existsMem_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
+  rw [rf_seed0_read_l hE, Rf_seed0_bounds_d]
   constructor
   · rintro ⟨base,bs,rs,ds,small⟩ x
     refine ⟨small x,fun hx => ?_⟩
@@ -1037,25 +1021,19 @@ variable {M : Structure.{u}}
 def Dr_truth_d {n} (B : M.Domain) (φ : Formula 1 n) (x : Fin n → M.Domain) : Prop :=
   (∀ i, M.mem (x i) B) ∧ ∃ S, Tc_d B S ∧ ∃ Q, La_d S Q ∧ M.MemberSubset B Q ∧ St_d Q φ x
 
-def dr_m {n d} (φ : Formula 1 n) (B : Term d) (x : Fin n → Term d) : Formula 1 d :=
-  .conj (st_params_m B x) (.existsE (.conj (tc_m B.weaken .newest) (.existsE
-    (.conj (la_m (.bound 1) .newest) (.conj (Formula.subset B.weaken.weaken .newest)
-      (st_m φ .newest (fun i => (x i).weaken.weaken)))))))
+variable (hKP : M.Models KP) {n : Nat} (φ : Formula 1 n) (hc : φ.FreeClosed) in
+set_predicate Dr_truth_fields_d / dr_m (B x:n) in M using hKP, φ, hc satisfies dr_read_l :=
+  ⟪st_params_sat_l(B, x) ∧ ∃ S, tc_sat_l(B, S) ∧ ∃ Q, la_sat_l(S, Q) ∧ B ⊆ Q ∧ st_sat_l(Q, x)⟫
 
 @[simp] theorem dr_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
     (B : Term d) (x : Fin n → Term d) (hb : B.freeSupport = []) (hx : ∀ i, (x i).freeSupport = []) :
-    (dr_m φ B x).FreeClosed := by
-  simp only [dr_m,Definitional.Formula.FreeClosed]
-  exact ⟨st_params_closed_l B x hb hx,tc_m_freeClosed _ _ (by simpa using hb) rfl,
-    la_m_freeClosed _ _ rfl rfl,by simpa using hb,st_closed_l φ hc _ _ rfl (fun i => by simpa using hx i)⟩
+    (dr_m φ B x).FreeClosed :=
+  dr_m_freeClosed φ B x hc hb hx
 
 theorem dr_sat_l (hM : M.Models KP) {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
     (ρ : Env M d) (B : Term d) (x : Fin n → Term d) :
-    Formula.satisfies ρ (dr_m φ B x) ↔ Dr_truth_d (B.eval ρ) φ (fun i => (x i).eval ρ) := by
-  simp only [dr_m,Dr_truth_d,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,
-    st_params_sat_l,tc_sat_l,la_sat_l hM,Formula.satisfies_subset_iff,st_sat_l φ hc,
-    Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
-  rfl
+    Formula.satisfies ρ (dr_m φ B x) ↔ Dr_truth_d (B.eval ρ) φ (fun i => (x i).eval ρ) :=
+  dr_read_l hM φ hc ρ B x
 
 /-- 固定实际种子后，原公式与真实派生模型中的见证断言精确对应。 -/
 theorem dr_model_l (hM : M.Models KPi) {B S : M.Domain} (tc : Tc_d B S)

@@ -272,20 +272,10 @@ open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Er_arrow_d (ω L N T ξ ℓ z Y a b B C : M.Domain) : Prop := ∃ D E t f g,
-  Er_coord_d I ω L N T ξ ℓ z a b D E t ∧ Fn0_d D Y f ∧ M.mem f B ∧ M.mem g C ∧ Cp0_d E D Y t f g
-
-def er_arrow_m {n} (ω L N T ξ ℓ z Y a b B C : Term n) : Formula 1 n := set[n] ⟪∃ D E t f g,
-  ⌜er_coord_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜ℓ⌝ₛ, ⌜z⌝ₛ, ⌜a⌝ₛ, ⌜b⌝ₛ, D, E, t) ∧
-  ⌜fn0_m⌝ₚ(D, ⌜Y⌝ₛ, f) ∧ f ∈ ⌜B⌝ₛ ∧ g ∈ ⌜C⌝ₛ ∧ ⌜cp0_m⌝ₚ(E, D, ⌜Y⌝ₛ, t, f, g)⟫
-derive_free_closed er_arrow_m
-
-theorem er_arrow_sat_l (ext : Extensional M) {n} (ρ : Env M n) (ω L N T ξ ℓ z Y a b B C : Term n) :
-    Formula.satisfies ρ (er_arrow_m ω L N T ξ ℓ z Y a b B C) ↔
-      Er_arrow_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (ℓ.eval ρ)
-        (z.eval ρ) (Y.eval ρ) (a.eval ρ) (b.eval ρ) (B.eval ρ) (C.eval ρ) := by
-  simp only [er_arrow_m, Er_arrow_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    er_coord_sat_l I ext, fn0_sat_l ext, Formula.satisfies_mem_iff, cp0_sat_l ext, Definitional.Term.eval_weaken]; rfl
+set_predicate Er_arrow_d / er_arrow_m (ω L N T ξ ℓ z Y a b B C) in M using I :=
+  ⟪∃ D E t f g,
+    er_coord_sat_l(ω, L, N, T, ξ, ℓ, z, a, b, D, E, t) ∧
+    Fn0_d(D, Y, f) ∧ f ∈ B ∧ g ∈ C ∧ Cp0_d(E, D, Y, t, f, g)⟫
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -373,7 +363,6 @@ theorem It_local_d.code_map_l {ω c X R c' Y S q Γ H k N T z L a b o₀ o₁ r 
     have hp := quotient₁.map.member_l Kp hZF.1 ultra₁.base hC hh
     exact lift g h B C ((graphK g h).mpr
       ⟨quotient₀.map.projection.input_mem_of_pairMember gp, quotient₁.map.projection.input_mem_of_pairMember hp, comp⟩) gp hp
-
 
 section Reflexivity
 variable (hZ : M.Models ZF)
@@ -815,31 +804,30 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def er_graph_m {d} (ω L N T ξ ℓ F z Y S k J O Z A p V W : Term d) : Formula 1 d := set[d] ⟪
-  ⌜di_order_m⌝ₚ(⌜J⌝ₛ, ⌜O⌝ₛ) ∧
-  (∀ a b, ⌜rd_entry0_m⌝ₚ(a, b, ⌜O⌝ₛ) ↔ a ∈ ⌜J⌝ₛ ∧ b ∈ ⌜J⌝ₛ ∧
-    (∃ r, ⌜ei_map_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, a, b, r))) ∧
-  (∀ a, a ∈ ⌜J⌝ₛ ↔ ⌜ei_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, a)) ∧
-  (∃ Q, ⌜fn0_m⌝ₚ(⌜J⌝ₛ, Q, ⌜Z⌝ₛ)) ∧
-  (∀ a o, ⌜rd_entry0_m⌝ₚ(a, o, ⌜Z⌝ₛ) →
-    ⌜er_code_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜F⌝ₛ, ⌜z⌝ₛ, ⌜Y⌝ₛ, ⌜S⌝ₛ, ⌜k⌝ₛ, a, o)) ∧
-  ⌜fn0_m⌝ₚ(⌜A⌝ₛ, ⌜J⌝ₛ, ⌜p⌝ₛ) ∧
-  (∀ u, u ∈ ⌜A⌝ₛ ↔ ∃ a B, ⌜kpair0_m⌝ₚ(u, a, B) ∧ ⌜ep_at_m⌝ₚ(⌜Z⌝ₛ, a, B)) ∧
-  (∀ u a B, ⌜kpair0_m⌝ₚ(u, a, B) → (⌜rd_entry0_m⌝ₚ(u, a, ⌜p⌝ₛ) ↔ u ∈ ⌜A⌝ₛ)) ∧
-  (∀ u v, ⌜rd_entry0_m⌝ₚ(u, v, ⌜V⌝ₛ) ↔ u ∈ ⌜A⌝ₛ ∧ v ∈ ⌜A⌝ₛ ∧
-    (∃ a b B C, ⌜kpair0_m⌝ₚ(u, a, B) ∧ ⌜kpair0_m⌝ₚ(v, b, C) ∧ ⌜rd_entry0_m⌝ₚ(a, b, ⌜O⌝ₛ) ∧
-      ⌜er_arrow_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜ℓ⌝ₛ, ⌜z⌝ₛ, ⌜Y⌝ₛ, a, b, B, C))) ∧
-  (∀ u v, ⌜rd_entry0_m⌝ₚ(u, v, ⌜W⌝ₛ) ↔ u ∈ ⌜A⌝ₛ ∧ v ∈ ⌜A⌝ₛ ∧
-    (∃ a B C, ⌜kpair0_m⌝ₚ(u, a, B) ∧ ⌜kpair0_m⌝ₚ(v, a, C) ∧ ⌜ep_rel_m⌝ₚ(⌜Z⌝ₛ, a, B, C))) ∧
-  (∀ a b, ⌜rd_entry0_m⌝ₚ(a, b, ⌜O⌝ₛ) → ∃ j o₀ C₀ W₀ o₁ C₁ W₁,
-    ⌜rd_entry0_m⌝ₚ(a, o₀, ⌜Z⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(b, o₁, ⌜Z⌝ₛ) ∧
-    ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(o₀, C₀, W₀) ∧ ⌜smdl_m (𝒞 := kpair_convention_l)⌝ₚ(o₁, C₁, W₁) ∧
-    ⌜smap_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, o₀, o₁, C₀, C₁, j) ∧
-    (∀ B C, ⌜rd_entry0_m⌝ₚ(B, C, j) ↔ B ∈ C₀ ∧ C ∈ C₁ ∧
-      ⌜er_arrow_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜ℓ⌝ₛ, ⌜z⌝ₛ, ⌜Y⌝ₛ, a, b, B, C)) ∧
-    (∃ D E t, ⌜er_coord_m⌝ₚ(⌜ω⌝ₛ, ⌜L⌝ₛ, ⌜N⌝ₛ, ⌜T⌝ₛ, ⌜ξ⌝ₛ, ⌜ℓ⌝ₛ, ⌜z⌝ₛ, a, b, D, E, t) ∧
-      (∀ B C, ⌜rd_entry0_m⌝ₚ(B, C, j) → ∀ g ∈ B, ∃ h ∈ C, ⌜cp0_m⌝ₚ(E, D, ⌜Y⌝ₛ, t, g, h))))⟫
-derive_free_closed er_graph_m
+set_predicate Er_graph_native_d / er_graph_m (ω L N T ξ ℓ F z Y S k J O Z A p V W) in M using I satisfies er_graph_read_l :=
+  ⟪di_order_sat_l(J, O) ∧
+    (∀ a b, esp_entry(a, b, O) ↔ a ∈ J ∧ b ∈ J ∧
+    (∃ r, ei_map_sat_l(ω, L, a, b, r))) ∧
+    (∀ a, a ∈ J ↔ ei_sat_l(ω, L, a)) ∧
+    (∃ Q, Fn0_d(J, Q, Z)) ∧
+    (∀ a o, esp_entry(a, o, Z) →
+    Er_code_d(ω, L, N, T, ξ, F, z, Y, S, k, a, o)) ∧
+    Fn0_d(A, J, p) ∧
+    (∀ u, u ∈ A ↔ ∃ a B, eb_pair(u, a, B) ∧ Ep_at_d(Z, a, B)) ∧
+    (∀ u a B, eb_pair(u, a, B) → (esp_entry(u, a, p) ↔ u ∈ A)) ∧
+    (∀ u v, esp_entry(u, v, V) ↔ u ∈ A ∧ v ∈ A ∧
+    (∃ a b B C, eb_pair(u, a, B) ∧ eb_pair(v, b, C) ∧ esp_entry(a, b, O) ∧
+    Er_arrow_d(ω, L, N, T, ξ, ℓ, z, Y, a, b, B, C))) ∧
+    (∀ u v, esp_entry(u, v, W) ↔ u ∈ A ∧ v ∈ A ∧
+    (∃ a B C, eb_pair(u, a, B) ∧ eb_pair(v, a, C) ∧ Ep_rel_d(Z, a, B, C))) ∧
+    (∀ a b, esp_entry(a, b, O) → ∃ j o₀ C₀ W₀ o₁ C₁ W₁,
+    esp_entry(a, o₀, Z) ∧ esp_entry(b, o₁, Z) ∧
+    Smdl_d(o₀, C₀, W₀) ∧ Smdl_d(o₁, C₁, W₁) ∧
+    smap_sat_l(ω, o₀, o₁, C₀, C₁, j) ∧
+    (∀ B C, esp_entry(B, C, j) ↔ B ∈ C₀ ∧ C ∈ C₁ ∧
+    Er_arrow_d(ω, L, N, T, ξ, ℓ, z, Y, a, b, B, C)) ∧
+    (∃ D E t, er_coord_sat_l(ω, L, N, T, ξ, ℓ, z, a, b, D, E, t) ∧
+    (∀ B C, esp_entry(B, C, j) → ∀ g ∈ B, ∃ h ∈ C, Cp0_d(E, D, Y, t, g, h))))⟫
 
 theorem er_graph_sat_l (ext : Extensional M) {d} (ρ : Env M d)
     (ω L N T ξ ℓ F z Y S k J O Z A p V W : Term d) :
@@ -847,13 +835,7 @@ theorem er_graph_sat_l (ext : Extensional M) {d} (ρ : Env M d)
       Er_graph_d I (ω.eval ρ) (L.eval ρ) (N.eval ρ) (T.eval ρ) (ξ.eval ρ) (ℓ.eval ρ)
         (F.eval ρ) (z.eval ρ) (Y.eval ρ) (S.eval ρ) (k.eval ρ) (J.eval ρ) (O.eval ρ)
         (Z.eval ρ) (A.eval ρ) (p.eval ρ) (V.eval ρ) (W.eval ρ) := by
-  simp only [er_graph_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_imp_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_mem_iff,
-    di_order_sat_l ext, rd_entry0_sat_l ext, ei_map_sat_l ext, ei_sat_l ext, fn0_sat_l ext,
-    kpair0_sat_l ext, er_code_sat_l I ext, ep_at_sat_l ext, er_arrow_sat_l I ext,
-    ep_rel_sat_l ext, smdl_sat_l I, smap_sat_l I ext, er_coord_sat_l I ext,
-    cp0_sat_l ext, Definitional.Term.eval_weaken]
+  rw [er_graph_read_l I ext]
   exact ⟨fun ⟨a, b, c, d, e, f, g, h, i, j, k⟩ => ⟨a, b, c, d, e, f, g, h, i, j, k⟩,
     fun h => ⟨h.order, h.order_spec, h.indices, h.codes, h.components, h.projection,
       h.nodes, h.index, h.arrows, h.relations, h.transition⟩⟩

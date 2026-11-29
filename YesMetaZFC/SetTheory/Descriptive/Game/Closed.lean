@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.Trace
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 闭集的规范前缀树表示 -/
 namespace YesMetaZFC.SetTheory.Descriptive
@@ -6,15 +7,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Cl_d (A B K : M.Domain) : Prop := M.MemberSubset K B ∧ ∃ U, Cm_d B K U ∧ Open_d A B U
-def cl_m {d} (A B K : Term d) : Formula 1 d := .conj (Formula.subset K B)
-  (.existsE (.conj (cm_m B.weaken K.weaken .newest) (open_m A.weaken B.weaken .newest)))
-derive_free_closed cl_m
-
-theorem cl_sat_l {d} (ρ : Env M d) (A B K : Term d) :
-    Formula.satisfies ρ (cl_m A B K) ↔ Cl_d (M := M) (A.eval ρ) (B.eval ρ) (K.eval ρ) := by
-  simp only [cl_m, Cl_d, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_exists_iff, cm_sat_l, open_sat_l, Definitional.Term.eval_weaken]; rfl
+set_predicate Cl_d / cl_m (A B K) in M :=
+  ⟪K ⊆ B ∧ (∃ U, cm_sat_l(B, K, U) ∧ open_sat_l(A, B, U))⟫
 
 omit I in
 theorem closed_tree_l (hKP : M.Models KP) {A B K : M.Domain} :

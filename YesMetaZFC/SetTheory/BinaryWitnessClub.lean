@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.FinitaryClub
 import YesMetaZFC.SetTheory.Card.FiniteSequenceEnd
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 任意二参数原公式的内部见证闭 club
 
@@ -12,39 +13,14 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Bw_wit_d {n} (φ : UnarySchema (n+2)) (ρ : Env M n) (ω F x : M.Domain) : Prop :=
-  ∃ s t a b, Fseq_end_d I ω F s b ∧ Fseq_end_d I ω s t a ∧ φ.denote ((ρ.push a).push b) x
+section
+variable (hE : Extensional M) {n : Nat} (φ : UnarySchema (n+2))
 
-def bw_wit_m {n d} (φ : UnarySchema (n+2)) (e : Fin n → Term d) (ω F x : Term d) : Formula 1 d :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (fseq_end_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken F.weaken.weaken.weaken.weaken (.bound 3) .newest)
-      (.conj (fseq_end_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) (.bound 1))
-        (pred_m φ (Fin.cases .newest (Fin.cases (.bound 1) (fun i => (e i).weaken.weaken.weaken.weaken)))
-          x.weaken.weaken.weaken.weaken))))))
+set_predicate Bw_wit_d / bw_wit_m (e:assign[n] ω F x) in M using I, hE, φ :=
+  ⟪∃ s t a b, fseq_end_sat_l(ω, F, s, b) ∧ fseq_end_sat_l(ω, s, t, a) ∧
+    pred_sat_l(consₛ(b, consₛ(a, e)), x)⟫
 
-@[simp] theorem bw_wit_closed_l {n d} (φ : UnarySchema (n+2)) (e : Fin n → Term d) (ω F x : Term d)
-    (he : ∀ i, (e i).freeSupport = []) (hω : ω.freeSupport = []) (hF : F.freeSupport = [])
-    (hx : x.freeSupport = []) : (bw_wit_m (𝒞 := 𝒞) φ e ω F x).FreeClosed := by
-  have h : ∀ i, (Fin.cases .newest (Fin.cases (.bound 1)
-      (fun i => (e i).weaken.weaken.weaken.weaken)) i : Term (d+4)).freeSupport = [] :=
-    Fin.cases rfl (Fin.cases rfl (fun i => by simpa using he i))
-  simp -implicitDefEqProofs [bw_wit_m, Definitional.Formula.FreeClosed, h, hω, hF, hx]
-
-theorem bw_wit_sat_l (hE : Extensional M) {n d} (φ : UnarySchema (n+2)) (ρ : Env M d)
-    (e : Fin n → Term d) (ω F x : Term d) :
-    Formula.satisfies ρ (bw_wit_m (𝒞 := 𝒞) φ e ω F x) ↔
-      Bw_wit_d I φ ⟨fun i => (e i).eval ρ, ρ.free⟩ (ω.eval ρ) (F.eval ρ) (x.eval ρ) := by
-  have h s t a b : (⟨fun i => (Fin.cases .newest (Fin.cases (.bound 1)
-      (fun i => (e i).weaken.weaken.weaken.weaken)) i : Term (d+4)).eval ((((ρ.push s).push t).push a).push b),
-      ((((ρ.push s).push t).push a).push b).free⟩ : Env M (n+2)) =
-      ((⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M n).push a).push b := by
-    rw [Env.mk.injEq]
-    refine ⟨funext (Fin.cases rfl (Fin.cases rfl (fun i => ?_))), rfl⟩
-    change (e i).weaken.weaken.weaken.weaken.eval ((((ρ.push s).push t).push a).push b) = (e i).eval ρ
-    simp only [Definitional.Term.eval_weaken]
-  simp only [bw_wit_m, Bw_wit_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fseq_end_sat_l I hE, pred_sat_l M, Definitional.Term.eval_weaken, h]
-  rfl
+end
 
 /-- 细化任意内部 club，使每个成员都承接指定二参数公式在环境 X 中的见证。 -/
 theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
@@ -94,12 +70,16 @@ theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
     have hxN := ((hv N).mp hN).2 x ⟨v, F, o, k, hvω, hF, hoω, hko, hkx⟩
     obtain ⟨l', F', hk', hx⟩ := (hψ k x).mp (hk k x hkx)
     obtain ⟨rfl, rfl⟩ := I.injective hko hk'
+    have env_eq : (⟨Surface.sp_cons b (Surface.sp_cons a ρ.bound), ρ.free⟩ : Env M (n+2)) =
+        (ρ.push a).push b := by
+      rw [Env.mk.injEq]
+      exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
     rcases hx with ⟨s', t', a', b', hFb', hsa', hx⟩ | hx
     · obtain ⟨rfl, rfl⟩ := fseq_end_unique_l I hZF.1 hFb hFb'
       obtain ⟨_, rfl⟩ := fseq_end_unique_l I hZF.1 hsa hsa'
-      exact ⟨x, hxN, hx⟩
+      exact ⟨x, hxN, env_eq ▸ hx⟩
     · obtain ⟨y, hy, hφ⟩ := hex
-      exact (hx.1 ⟨y, hy, s, o, a, b, hFb, hsa, hφ⟩).elim
+      exact (hx.1 ⟨y, hy, s, o, a, b, hFb, hsa, env_eq.symm ▸ hφ⟩).elim
   · exact ⟨C, hC, fun N hN => ⟨hN, fun a _ ha _ _ => (hX ⟨a, (hC.members N hN).1 a ha⟩).elim⟩⟩
 
 end YesMetaZFC.SetTheory

@@ -625,7 +625,7 @@ theorem collapse_hb_recover_l (hZF : M.Models ZF) (hZN : N.Models ZF) {A C R T F
     (hx : ∃ a, Rd_entry_d a x F) : ∃ y, Hb_d A y ∧ e y = x := by
   have hwN := wf_of_collapse_l hZN fn hg
   have hw := image_wf_reflect_l e he hwN
-  obtain ⟨S, G, hf, hG, range, trans⟩ := wc_collapse_l hZF hw
+  obtain ⟨S, G, hf, hG, range, trans⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
   have hGI := image_collapse_graph_l e hi he (KP.exists_pair (ZF.modelsKP hZF)) hZN.1 hG
   have values a y (hay : Rd_entry_d a y G) : Ob_d A y := by
     let ρ : Env M 3 := ((⟨fun _ => C, fun _ => C⟩ : Env M 1).push R).push a
@@ -633,12 +633,12 @@ theorem collapse_hb_recover_l (hZF : M.Models ZF) (hZN : N.Models ZF) {A C R T F
     have hy : Wc_value_d C R a y := ⟨G, hG, hay⟩
     exact ob_closed_l hZF A φ ρ (Fin.cases (hc a (hf.bound_l hay).1) (Fin.cases hR (fun _ => hC)))
       (fun z => (wc_value_sat_l hZF.1 (ρ.push z) _ _ _ _).trans
-        ⟨fun hz => wc_value_unique_l hZF hw hz hy, fun he => he.symm ▸ hy⟩)
+        ⟨fun hz => wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw hz hy, fun he => he.symm ▸ hy⟩)
   obtain ⟨a, hax⟩ := hx
   obtain ⟨b, hb, hba⟩ := (he C a).mp (fn.bound_l hax).1
   obtain ⟨y, hy, hby⟩ := hf.2.1 b hb
   have hiy := (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hZF)) hZN.1 b y G).mp hby
-  have eq := wc_value_unique_l hZN hwN ⟨e G, hGI, hba ▸ hiy⟩ ⟨F, hg, hax⟩
+  have eq := wc_value_unique_l hZN.1 (ZF.separates_l hZN) hwN ⟨e G, hGI, hba ▸ hiy⟩ ⟨F, hg, hax⟩
   exact ⟨y, ⟨S, trans, hy, fun z hz =>
     (range z).mp hz |>.elim fun a haz => oa_bracket_l.mpr (values a z haz)⟩, eq⟩
 

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Proper.Elementary.Restriction
 import YesMetaZFC.Model.Forcing.Check.Order
 import YesMetaZFC.Model.Forcing.Iteration.Names.Quotient
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 旧条件名称的前缀投影
 
@@ -13,23 +14,11 @@ open SetTheory SetTheory.Definitional.Project SetTheory.Internal
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_proj_d (I : kpair_convention_l.Interpretation M) (β D E f : M.Domain) : Prop :=
-  M.IsSetFunctionFromTo I f D E ∧ ∀ r a, Entry_d M r a f ↔ M.mem r D ∧ M.IsRestrictionOf I a r β
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_proj_d / row_proj_m (β D E f) in M using I :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(f, D, E) ∧ (∀ r a, entry_sat_l(r, a, f) ↔ r ∈ D ∧
+    Formula.satisfies_isRestriction_iff(a, r, β))⟫
 
-def row_proj_m {n} (β D E f : Term n) : Formula 1 n :=
-  .conj (Formula.isFunctionFromTo kpair_convention_l f D E)
-    (.forallE (.forallE (.iff (entry_m (.bound 1) .newest f.weaken.weaken)
-      (.conj (.mem (.bound 1) D.weaken.weaken)
-        (Formula.isRestriction kpair_convention_l .newest (.bound 1) β.weaken.weaken)))))
-derive_free_closed row_proj_m
-
-theorem row_proj_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (β D E f : Term n) : Formula.satisfies ρ (row_proj_m β D E f) ↔
-      Row_proj_d I (β.eval ρ) (D.eval ρ) (E.eval ρ) (f.eval ρ) := by
-  simp only [row_proj_m, Row_proj_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, entry_sat_l M hE, Formula.satisfies_mem_iff,
-    Formula.satisfies_isRestriction_iff I, Definitional.Term.eval_weaken]
-  rfl
 
 theorem row_proj_exists_l (hZF : M.Models ZF) {β E S D V}
     (k : Row_link_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β E S D V) :

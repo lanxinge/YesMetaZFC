@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.Notation.Predicate
 import YesMetaZFC.Model.Forcing.Atomic.Recursion
 import YesMetaZFC.Model.Forcing.Boolean.Internal
 import YesMetaZFC.SetTheory.Foundation
@@ -108,21 +109,27 @@ theorem subset_below_l (hZF : M.Models ZF) {B R p q : M.Domain}
   ⟨hq, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hq), (hR q p).mpr ⟨hq, hp, h⟩⟩
 
 /-- 等号力迫在加强条件下保持；证明消费已构造的递归方程。 -/
-theorem eq_force_lower_l (hZF : M.Models ZF) {s t}
+theorem eq_force_lower_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {s t}
     (hs : Name_d M B s) (ht : Name_d M B t) :
     Lower_d M B R z (fun p => Eq_force_d M B R z p s t) := by
   intro p q hp hq h
-  obtain ⟨_, hl, hr⟩ := (eq_force_unfold_l M hZF hs ht).mp h
-  apply (eq_force_unfold_l M hZF hs ht).mpr
+  obtain ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs ht).mp h
+  apply (eq_force_unfold_weak_l M kp sep hs ht).mpr
   exact ⟨hq.1, fun a b hab r hr' hrb => hl a b hab r (below_trans_l O hp hr' hq) hrb,
     fun a b hab r hr' hrb => hr a b hab r (below_trans_l O hp hr' hq) hrb⟩
 
-/-- 等号力迫为正则真值：在 p 下稠密成立即在 p 成立。 -/
-theorem eq_force_dense_l (hZF : M.Models ZF) {s t p}
+theorem eq_force_lower_l (hZF : M.Models ZF) {s t}
+    (hs : Name_d M B s) (ht : Name_d M B t) : Lower_d M B R z (fun p => Eq_force_d M B R z p s t) :=
+  eq_force_lower_weak_l O (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht
+
+/-- 等号力迫在稠密成立处成立，只用有界双模拟的递归方程。 -/
+theorem eq_force_dense_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
+    {s t p}
     (hs : Name_d M B s) (ht : Name_d M B t) (hp : M.mem p B)
     (h : Dense_d M B R z (fun q => Eq_force_d M B R z q s t) p) :
     Eq_force_d M B R z p s t := by
-  apply (eq_force_unfold_l M hZF hs ht).mpr
+  apply (eq_force_unfold_weak_l M kp sep hs ht).mpr
   have hm (k : Bool) {s t} (hs : Name_d M B s)
       (h : ∀ q, Below_d M B R z q p → ∃ r, Below_d M B R z r q ∧ Eq_match_d M k B R z r s t) :
       Eq_match_d M k B R z p s t := by
@@ -136,11 +143,17 @@ theorem eq_force_dense_l (hZF : M.Models ZF) {s t p}
   · apply hm false hs
     intro q hq
     obtain ⟨r, hr, he⟩ := h q hq
-    exact ⟨r, hr, ((eq_force_unfold_l M hZF hs ht).mp he).2.1⟩
+    exact ⟨r, hr, ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.1⟩
   · apply hm true ht
     intro q hq
     obtain ⟨r, hr, he⟩ := h q hq
-    exact ⟨r, hr, ((eq_force_unfold_l M hZF hs ht).mp he).2.2⟩
+    exact ⟨r, hr, ((eq_force_unfold_weak_l M kp sep hs ht).mp he).2.2⟩
+
+theorem eq_force_dense_l (hZF : M.Models ZF) {s t p}
+    (hs : Name_d M B s) (ht : Name_d M B t) (hp : M.mem p B)
+    (h : Dense_d M B R z (fun q => Eq_force_d M B R z q s t) p) :
+    Eq_force_d M B R z p s t :=
+  eq_force_dense_weak_l O (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht hp h
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -158,15 +171,13 @@ variable (M : SetTheory.Structure.{u})
 def Defined_d (P : M.Domain → Prop) : Prop :=
   ∃ n, ∃ φ : UnarySchema n, ∃ ρ : Env M n, ∀ p, φ.denote ρ p ↔ P p
 
-def neg_pred_m {k n} (φ : UnarySchema k) (e : Fin k → Term n) (B R z p : Term n) : Formula 1 n :=
-  .forallE (.imp (below_m B.weaken R.weaken z.weaken .newest p.weaken)
-    (.neg (pred_m φ (fun i => (e i).weaken) .newest)))
+section
+variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : UnarySchema n)
 
-@[simp] theorem neg_pred_m_freeClosed {k n} (φ : UnarySchema k) (e : Fin k → Term n)
-    (B R z p : Term n) (he : ∀ i, (e i).freeSupport = [])
-    (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
-    (hp : p.freeSupport = []) : (neg_pred_m φ e B R z p).FreeClosed := by
-  simp -implicitDefEqProofs [neg_pred_m, Definitional.Formula.FreeClosed, *]
+set_predicate neg_pred_native_d / neg_pred_m (e:assign[n] B R z p) in M satisfies neg_pred_shape_l :=
+  ⟪∀ q, below_sat_l(B, R, z, q, p) → ¬ pred_sat_l[φ] (e, q)⟫
+
+end
 
 theorem neg_pred_sat_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env M n)
     (e : Fin k → Term n) (B R z p : Term n) :
@@ -178,11 +189,15 @@ theorem neg_pred_sat_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
   rfl
 
-theorem defined_set_l (hZF : M.Models ZF) {P : M.Domain → Prop} (h : Defined_d M P) (B : M.Domain) :
+theorem defined_set_sep_l (sep : Sep_schema_d M) {P : M.Domain → Prop} (h : Defined_d M P) (B : M.Domain) :
     ∃ D, ∀ p, M.mem p D ↔ M.mem p B ∧ P p := by
   obtain ⟨n, φ, ρ, hφ⟩ := h
-  obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ B
+  obtain ⟨D, hD⟩ := sep φ ρ B
   exact ⟨D, fun p => (hD p).trans (and_congr_right fun _ => hφ p)⟩
+
+theorem defined_set_l (hZF : M.Models ZF) {P : M.Domain → Prop} (h : Defined_d M P) (B : M.Domain) :
+    ∃ D, ∀ p, M.mem p D ↔ M.mem p B ∧ P p :=
+  defined_set_sep_l M (ZF.separates_l hZF) h B
 
 /-- 判定集使用同一正文与其加强否定，三项条件参数显式加入原参数环境。 -/
 theorem defined_decide_l (hE : Extensional M) {P : M.Domain → Prop}
@@ -221,21 +236,26 @@ theorem mem_force_defined_l (hE : Extensional M) (B R z s t : M.Domain) :
 
 variable {M} {B R z : M.Domain} {U : M.Domain → Prop}
 
-theorem generic_pick_l (hZF : M.Models ZF) (hU : Generic_d M B R z U)
+theorem generic_pick_sep_l (sep : Sep_schema_d M) (hU : Generic_d M B R z U)
     {P : M.Domain → Prop} (hP : Defined_d M P) {p} (hp : U p)
     (hd : Dense_d M B R z P p) : ∃ q, U q ∧ P q := by
-  obtain ⟨D, hD⟩ := defined_set_l M hZF hP B
+  obtain ⟨D, hD⟩ := defined_set_sep_l M sep hP B
   obtain ⟨q, hq, hqD⟩ := hU.meets p hp D (fun q hq => by
     obtain ⟨r, hr, hP⟩ := hd q hq
     exact ⟨r, hr, (hD r).mpr ⟨hr.1, hP⟩⟩)
   exact ⟨q, hq, ((hD q).mp hqD).2⟩
 
-theorem generic_decide_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theorem generic_pick_l (hZF : M.Models ZF) (hU : Generic_d M B R z U)
+    {P : M.Domain → Prop} (hP : Defined_d M P) {p} (hp : U p)
+    (hd : Dense_d M B R z P p) : ∃ q, U q ∧ P q :=
+  generic_pick_sep_l (ZF.separates_l hZF) hU hP hp hd
+
+theorem generic_decide_sep_l (O : Cond_order_d M B R z) (hE : Extensional M) (sep : Sep_schema_d M)
     (hU : Generic_d M B R z U) {P : M.Domain → Prop} (hP : Defined_d M P) :
     (∃ p, U p ∧ P p) ∨ (∃ p, U p ∧ Neg_d M B R z P p) := by
   classical
   obtain ⟨p, hp⟩ := hU.inhabited
-  obtain ⟨q, hq, hd⟩ := generic_pick_l hZF hU (defined_decide_l M hZF.1 hP B R z) hp (by
+  obtain ⟨q, hq, hd⟩ := generic_pick_sep_l sep hU (defined_decide_l M hE hP B R z) hp (by
     intro q hq
     by_cases h : ∃ r, Below_d M B R z r q ∧ P r
     · obtain ⟨r, hr, hP⟩ := h
@@ -243,7 +263,12 @@ theorem generic_decide_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     · exact ⟨q, below_refl_l O hq.1 hq.2.1, Or.inr (fun r hr hP => h ⟨r, hr, hP⟩)⟩)
   exact hd.elim (fun h => Or.inl ⟨q, hq, h⟩) (fun h => Or.inr ⟨q, hq, h⟩)
 
-theorem generic_neg_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+theorem generic_decide_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+    (hU : Generic_d M B R z U) {P : M.Domain → Prop} (hP : Defined_d M P) :
+    (∃ p, U p ∧ P p) ∨ (∃ p, U p ∧ Neg_d M B R z P p) :=
+  generic_decide_sep_l O hZF.1 (ZF.separates_l hZF) hU hP
+
+theorem generic_neg_sep_l (O : Cond_order_d M B R z) (hE : Extensional M) (sep : Sep_schema_d M)
     (hU : Generic_d M B R z U) {P : M.Domain → Prop}
     (hP : Defined_d M P) (hl : Lower_d M B R z P) :
     (∃ p, U p ∧ Neg_d M B R z P p) ↔ ¬ ∃ p, U p ∧ P p := by
@@ -253,6 +278,11 @@ theorem generic_neg_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     have hr' := hU.proper r hr
     exact hn r ⟨hr'.1, hr'.2, hrp⟩ (hl q r (hU.proper q hq).1 ⟨hr'.1, hr'.2, hrq⟩ hP)
   · intro h
-    exact (generic_decide_l O hZF hU hP).elim (fun k => False.elim (h k)) id
+    exact (generic_decide_sep_l O hE sep hU hP).elim (fun k => False.elim (h k)) id
+
+theorem generic_neg_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
+    (hU : Generic_d M B R z U) {P : M.Domain → Prop} (hP : Defined_d M P) (hl : Lower_d M B R z P) :
+    (∃ p, U p ∧ Neg_d M B R z P p) ↔ ¬ ∃ p, U p ∧ P p :=
+  generic_neg_sep_l O hZF.1 (ZF.separates_l hZF) hU hP hl
 
 end YesMetaZFC.Model.Forcing.Internal

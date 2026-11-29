@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.JointFiber
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 从测度族构造扩展器算子
 
@@ -10,20 +11,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ex_value_d (F S A B : M.Domain) : Prop := ∀ a, M.mem a B ↔ M.mem a S ∧
-  ∃ U D, Rd_entry_d a U F ∧ M.mem D U ∧ M.MemberSubset D A
-
-def ex_value_m {d} (F S A B : Term d) : Formula 1 d := .forallE (.iff (.mem .newest B.weaken)
-  (.conj (.mem .newest S.weaken) (.existsE (.existsE (.conj
-    (rd_entry_m (.bound 2) (.bound 1) F.weaken.weaken.weaken) (.conj (.mem .newest (.bound 1))
-      (Formula.subset .newest A.weaken.weaken.weaken)))))))
-derive_free_closed ex_value_m
-
-theorem ex_value_sat_l (hE : Extensional M) {d} (ρ : Env M d) (F S A B : Term d) :
-    Formula.satisfies ρ (ex_value_m F S A B) ↔ Ex_value_d (F.eval ρ) (S.eval ρ) (A.eval ρ) (B.eval ρ) := by
-  simp only [ex_value_m, Ex_value_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    rd_entry_sat_l hE, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Ex_value_d / ex_value_m (F S A B) in M :=
+  ⟪∀ a, a ∈ B ↔ a ∈ S ∧ ∃ U D, jf_entry(a, U, F) ∧ D ∈ U ∧ D ⊆ A⟫
 
 def Ex_operator_d (K S F E : M.Domain) : Prop := ∃ P Q, M.IsPowerSetOf P K ∧ M.IsPowerSetOf Q S ∧
   Fn0_d P Q E ∧ ∀ A B, Rd_entry_d A B E ↔ M.mem A P ∧ Ex_value_d F S A B
@@ -176,17 +165,14 @@ variable {M : Structure.{u}}
 def Ex_product_d (κ m n l q r A B C : M.Domain) : Prop := ∀ s, M.mem s C ↔ Fn0_d l κ s ∧
   ∃ a b, M.mem a A ∧ M.mem b B ∧ Cp0_d m l κ q s a ∧ Cp0_d n l κ r s b
 
-def ex_product_at_m {d} (κ m n l q r A B s : Term d) : Formula 1 d :=
-  Formula.existsMem A (Formula.existsMem B.weaken (.conj
-    (cp0_m m.weaken.weaken l.weaken.weaken κ.weaken.weaken q.weaken.weaken s.weaken.weaken (.bound 1))
-    (cp0_m n.weaken.weaken l.weaken.weaken κ.weaken.weaken r.weaken.weaken s.weaken.weaken .newest)))
-derive_free_closed ex_product_at_m
+set_predicate Ex_product_at_d / ex_product_at_m (κ m n l q r A B s) in M satisfies ex_product_at_read_l :=
+  ⟪∃ a ∈ A, ∃ b ∈ B, Cp0_d(m, l, κ, q, s, a) ∧ Cp0_d(n, l, κ, r, s, b)⟫
+
 theorem ex_product_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ m n l q r A B s : Term d) :
     Formula.satisfies ρ (ex_product_at_m κ m n l q r A B s) ↔ ∃ a b, M.mem a (A.eval ρ) ∧ M.mem b (B.eval ρ) ∧
       Cp0_d (m.eval ρ) (l.eval ρ) (κ.eval ρ) (q.eval ρ) (s.eval ρ) a ∧
       Cp0_d (n.eval ρ) (l.eval ρ) (κ.eval ρ) (r.eval ρ) (s.eval ρ) b := by
-  simp only [ex_product_at_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    cp0_sat_l hE, Definitional.Term.eval_weaken]
+  rw [ex_product_at_read_l hE, Ex_product_at_d]
   exact exists_congr fun a => ⟨fun ⟨ha, b, hb, hq, hr⟩ => ⟨b, ha, hb, hq, hr⟩,
     fun ⟨b, ha, hb, hq, hr⟩ => ⟨ha, b, hb, hq, hr⟩⟩
 

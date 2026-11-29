@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.ReducedPower.SourceModel
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.SetTheory.DependentChoice
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 赋值族在超滤意义下的真值
 
@@ -12,39 +13,16 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Rp_holds_d (U V Z : M.Domain) : Prop := ∃ A, M.mem A U ∧ ∀ d, M.mem d A →
-  ∃ v, M.PairMember I d v V ∧ M.mem v Z
+set_predicate Rp_holds_d / rp_holds_m (U V Z) in M using I :=
+  ⟪∃ A ∈ U, ∀ d ∈ A, ∃ v, Formula.satisfies_orderedPairMem_iff(d, v, V) ∧ v ∈ Z⟫
 
-def rp_holds_m {d} (U V Z : Term d) : Formula 1 d := Formula.existsMem U (Formula.forallMem .newest
-  (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest V.weaken.weaken.weaken)
-    (.mem .newest Z.weaken.weaken.weaken))))
-derive_free_closed rp_holds_m
-
-theorem rp_holds_sat_l {d} (ρ : Env M d) (U V Z : Term d) :
-    Formula.satisfies ρ (rp_holds_m (𝒞 := 𝒞) U V Z) ↔ Rp_holds_d I (U.eval ρ) (V.eval ρ) (Z.eval ρ) := by
-  simp only [rp_holds_m, Rp_holds_d, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
-  rfl
 
 theorem Rp_holds_d.mono_l {U V Z T} (h : Rp_holds_d I U V Z) (hs : M.MemberSubset Z T) : Rp_holds_d I U V T :=
   h.imp fun _ ha => ⟨ha.1, fun d hd => (ha.2 d hd).imp fun v hv => ⟨hv.1, hs v hv.2⟩⟩
 
-def Rp_trace_d (D V Z A : M.Domain) : Prop := ∀ d, M.mem d A ↔
-  M.mem d D ∧ ∃ v, M.PairMember I d v V ∧ M.mem v Z
+set_predicate Rp_trace_d / rp_trace_m (D V Z A) in M using I :=
+  ⟪∀ d, d ∈ A ↔ d ∈ D ∧ (∃ v, Formula.satisfies_orderedPairMem_iff(d, v, V) ∧ v ∈ Z)⟫
 
-def rp_trace_m {n} (D V Z A : Term n) : Formula 1 n := .forallE (.iff (.mem .newest A.weaken)
-  (.conj (.mem .newest D.weaken) (.existsE (.conj
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest V.weaken.weaken) (.mem .newest Z.weaken.weaken)))))
-derive_free_closed rp_trace_m
-
-theorem rp_trace_sat_l {n} (ρ : Env M n) (D V Z A : Term n) :
-    Formula.satisfies ρ (rp_trace_m (𝒞 := 𝒞) D V Z A) ↔
-      Rp_trace_d I (D.eval ρ) (V.eval ρ) (Z.eval ρ) (A.eval ρ) := by
-  simp only [rp_trace_m, Rp_trace_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
 
 theorem rp_trace_exists_l (hZF : M.Models ZF) (D V Z : M.Domain) : ∃ A, Rp_trace_d I D V Z A := by
   let ρ : Env M 2 := ⟨Fin.cases Z (fun _ => V), fun _ => V⟩
@@ -124,25 +102,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Rp_update_d (D E V i f W : M.Domain) : Prop := M.IsSetFunctionFromTo I W D E ∧ ∀ d w,
-  M.PairMember I d w W ↔ M.mem d D ∧ ∃ v x, M.PairMember I d v V ∧ Rd_entry_d d x f ∧ Senv_update_d I v i x w
+set_predicate Rp_update_d / rp_update_m (D E V i f W) in M using I :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(W, D, E) ∧ (∀ d w, Formula.satisfies_orderedPairMem_iff(d, w, W) ↔
+    d ∈ D ∧ (∃ v x, Formula.satisfies_orderedPairMem_iff(d, v, V) ∧ rd_entry0_sat_l(d, x, f) ∧
+    senv_update_sat_l(v, i, x, w)))⟫
 
-def rp_update_m {n} (D E V i f W : Term n) : Formula 1 n := .conj (Formula.isFunctionFromTo 𝒞 W D E)
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest W.weaken.weaken)
-    (.conj (.mem (.bound 1) D.weaken.weaken) (.existsE (.existsE (.conj
-      (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) V.weaken.weaken.weaken.weaken) (.conj
-        (rd_entry0_m (.bound 3) .newest f.weaken.weaken.weaken.weaken)
-        (senv_update_m (𝒞 := 𝒞) (.bound 1) i.weaken.weaken.weaken.weaken .newest (.bound 2))))))))))
-derive_free_closed rp_update_m
-
-theorem rp_update_sat_l (hE : Extensional M) {n} (ρ : Env M n) (D E V i f W : Term n) :
-    Formula.satisfies ρ (rp_update_m (𝒞 := 𝒞) D E V i f W) ↔
-      Rp_update_d I (D.eval ρ) (E.eval ρ) (V.eval ρ) (i.eval ρ) (f.eval ρ) (W.eval ρ) := by
-  simp only [rp_update_m, Rp_update_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, rd_entry0_sat_l hE,
-    senv_update_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem rp_update_exists_l (hZF : M.Models ZF) {ω D Q E V i f} (hE : M.IsFunctionSpace I E ω Q)
     (hV : M.IsSetFunctionFromTo I V D E) (hi : M.mem i ω) (hf : Fn0_d D Q f) : ∃ W, Rp_update_d I D E V i f W := by
@@ -171,21 +135,9 @@ theorem rp_update_exists_l (hZF : M.Models ZF) {ω D Q E V i f} (hE : M.IsFuncti
       exact (hE w).mpr (hw.function_l I ((hE v).mp (hV.output_mem_of_pairMember hv)) hi (hf.bound_l hx).2))
   exact ⟨W, hW, fun d w => (spec d w).trans (and_congr_right fun _ => sat d w)⟩
 
-def Rp_ex_d (Q E i Z B : M.Domain) : Prop := ∀ v, M.mem v B ↔ M.mem v E ∧
-  ∃ x, M.mem x Q ∧ ∃ w, M.mem w Z ∧ Senv_update_d I v i x w
+set_predicate Rp_ex_d / rp_ex_m (Q E i Z B) in M using I :=
+  ⟪∀ v, v ∈ B ↔ v ∈ E ∧ (∃ x ∈ Q, ∃ w ∈ Z, senv_update_sat_l(v, i, x, w))⟫
 
-def rp_ex_m {n} (Q E i Z B : Term n) : Formula 1 n := .forallE (.iff (.mem .newest B.weaken)
-  (.conj (.mem .newest E.weaken) (Formula.existsMem Q.weaken (Formula.existsMem Z.weaken.weaken
-    (senv_update_m (𝒞 := 𝒞) (.bound 2) i.weaken.weaken.weaken (.bound 1) .newest)))))
-derive_free_closed rp_ex_m
-
-theorem rp_ex_sat_l (hE : Extensional M) {n} (ρ : Env M n) (Q E i Z B : Term n) :
-    Formula.satisfies ρ (rp_ex_m (𝒞 := 𝒞) Q E i Z B) ↔
-      Rp_ex_d I (Q.eval ρ) (E.eval ρ) (i.eval ρ) (Z.eval ρ) (B.eval ρ) := by
-  simp only [rp_ex_m, Rp_ex_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_existsMem_iff,
-    senv_update_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem rp_ex_exists_l (hZF : M.Models ZF) (Q E i Z : M.Domain) : ∃ B, Rp_ex_d I Q E i Z B := by
   let ρ : Env M 3 := ⟨Fin.cases Z (Fin.cases i (fun _ => Q)), fun _ => Q⟩
@@ -218,22 +170,10 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Rp_column_d (D V i f : M.Domain) : Prop := ∀ d, M.mem d D → ∀ v, M.PairMember I d v V →
-  ∀ x, Rd_entry_d d x f ↔ M.PairMember I i x v
+set_predicate Rp_column_d / rp_column_m (D V i f) in M using I :=
+  ⟪∀ d ∈ D, ∀ v, Formula.satisfies_orderedPairMem_iff(d, v, V) → (∀ x, rd_entry0_sat_l(d, x, f) ↔
+    Formula.satisfies_orderedPairMem_iff(i, x, v))⟫
 
-def rp_column_m {n} (D V i f : Term n) : Formula 1 n := Formula.forallMem D (.forallE
-  (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest V.weaken.weaken) (.forallE
-    (.iff (rd_entry0_m (.bound 2) .newest f.weaken.weaken.weaken)
-      (Formula.orderedPairMem 𝒞 i.weaken.weaken.weaken .newest (.bound 1))))))
-derive_free_closed rp_column_m
-
-theorem rp_column_sat_l (hE : Extensional M) {n} (ρ : Env M n) (D V i f : Term n) :
-    Formula.satisfies ρ (rp_column_m (𝒞 := 𝒞) D V i f) ↔
-      Rp_column_d I (D.eval ρ) (V.eval ρ) (i.eval ρ) (f.eval ρ) := by
-  simp only [rp_column_m, Rp_column_d, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_iff_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem rp_column_exists_l (hZF : M.Models ZF) {ω D Q E V i} (hE : M.IsFunctionSpace I E ω Q)
     (hV : M.IsSetFunctionFromTo I V D E) (hi : M.mem i ω) : ∃ f, Fn0_d D Q f ∧ Rp_column_d I D V i f := by
@@ -267,21 +207,10 @@ theorem rp_column_unique_l (hE : Extensional M) {D Q E V i f g} (hV : M.IsSetFun
   obtain ⟨x, _, hx⟩ := hf.2.1 d hd
   exact ⟨x, hx, (hG d hd v hv x).mpr ((hF d hd v hv x).mp hx)⟩
 
-def Rp_eval_d (ω D p V e : M.Domain) : Prop := ∀ i, M.mem i ω → ∃ f B,
-  M.PairMember I f B p ∧ M.PairMember I i B e ∧ Rp_column_d I D V i f
+set_predicate Rp_eval_d / rp_eval_m (ω D p V e) in M using I :=
+  ⟪∀ i ∈ ω, ∃ f B, Formula.satisfies_orderedPairMem_iff(f, B, p) ∧
+    Formula.satisfies_orderedPairMem_iff(i, B, e) ∧ rp_column_sat_l(D, V, i, f)⟫
 
-def rp_eval_m {n} (ω D p V e : Term n) : Formula 1 n := Formula.forallMem ω (.existsE (.existsE (.conj
-  (Formula.orderedPairMem 𝒞 (.bound 1) .newest p.weaken.weaken.weaken) (.conj
-    (Formula.orderedPairMem 𝒞 (.bound 2) .newest e.weaken.weaken.weaken)
-    (rp_column_m (𝒞 := 𝒞) D.weaken.weaken.weaken V.weaken.weaken.weaken (.bound 2) (.bound 1))))))
-derive_free_closed rp_eval_m
-
-theorem rp_eval_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω D p V e : Term n) :
-    Formula.satisfies ρ (rp_eval_m (𝒞 := 𝒞) ω D p V e) ↔
-      Rp_eval_d I (ω.eval ρ) (D.eval ρ) (p.eval ρ) (V.eval ρ) (e.eval ρ) := by
-  simp only [rp_eval_m, Rp_eval_d, Formula.satisfies_forallMem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I, rp_column_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem rp_eval_exists_l (hZF : M.Models ZF) {ω D Q E U G p C V} (hp : Rp_map_d I D Q U G p C)
     (hG : ∀ f, Fn0_d D Q f → M.mem f G) (hE : M.IsFunctionSpace I E ω Q) (hV : M.IsSetFunctionFromTo I V D E) :
@@ -388,28 +317,11 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Rp_los_d (ω D U p E H C T K F n r : M.Domain) : Prop := ∀ V e Z,
-  M.IsSetFunctionFromTo I V D E → M.mem e K → M.PairMember I r Z H → Rp_eval_d I ω D p V e →
-    (Rp_holds_d I U V Z ↔ Ssat_d I C T K F n r e)
+set_predicate Rp_los_d / rp_los_m (ω D U p E H C T K F n r) in M using I :=
+  ⟪∀ V e Z, Formula.satisfies_isFunctionFromTo_iff(V, D, E) → e ∈ K →
+    Formula.satisfies_orderedPairMem_iff(r, Z, H) → rp_eval_sat_l(ω, D, p, V, e) → (rp_holds_sat_l(U, V, Z) ↔
+    ssat_sat_l(C, T, K, F, n, r, e))⟫
 
-def rp_los_m {d} (ω D U p E H C T K F n r : Term d) : Formula 1 d := .forallE (.forallE (.forallE
-  (.imp (Formula.isFunctionFromTo 𝒞 (.bound 2) D.weaken.weaken.weaken E.weaken.weaken.weaken)
-    (.imp (.mem (.bound 1) K.weaken.weaken.weaken)
-      (.imp (Formula.orderedPairMem 𝒞 r.weaken.weaken.weaken .newest H.weaken.weaken.weaken)
-        (.imp (rp_eval_m (𝒞 := 𝒞) ω.weaken.weaken.weaken D.weaken.weaken.weaken p.weaken.weaken.weaken (.bound 2) (.bound 1))
-          (.iff (rp_holds_m (𝒞 := 𝒞) U.weaken.weaken.weaken (.bound 2) .newest)
-            (ssat_m (𝒞 := 𝒞) C.weaken.weaken.weaken T.weaken.weaken.weaken K.weaken.weaken.weaken
-              F.weaken.weaken.weaken n.weaken.weaken.weaken r.weaken.weaken.weaken (.bound 1)))))))))
-derive_free_closed rp_los_m
-
-theorem rp_los_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D U p E H C T K F n r : Term d) :
-    Formula.satisfies ρ (rp_los_m (𝒞 := 𝒞) ω D U p E H C T K F n r) ↔
-      Rp_los_d I (ω.eval ρ) (D.eval ρ) (U.eval ρ) (p.eval ρ) (E.eval ρ) (H.eval ρ)
-        (C.eval ρ) (T.eval ρ) (K.eval ρ) (F.eval ρ) (n.eval ρ) (r.eval ρ) := by
-  simp only [rp_los_m, Rp_los_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isFunctionFromTo_iff I hE, Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I,
-    rp_eval_sat_l I hE, Formula.satisfies_iff_iff, rp_holds_sat_l I, ssat_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 end YesMetaZFC.SetTheory.Internal
 

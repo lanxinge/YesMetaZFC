@@ -1,82 +1,83 @@
-# 证明边界与构建入口
+# 证明边界、可信依赖与全源构建核验
 
-本页说明对象理论、Lean 元层证明和构建结果之间的区别。具体定理与数学前提见
-[TROPHIES.md](TROPHIES.md)，模块使用方式见 [ENGINEERING.md](ENGINEERING.md)。
+本文档阐明项目中**“Lean 元层证明”、“一阶对象理论推导”与“模型内部相对化语义”**三者之间的精确边界，并说明全源构建与持续集成（CI）的核验标准。
 
-## 全源构建
+- 具体形式化定理与数学前提速查见 [TROPHIES.md](TROPHIES.md)；
+- 公共证明接口与自动化策略见 [ENGINEERING.md](ENGINEERING.md)。
 
-```text
+---
+
+## 1. 全源构建与核验命令
+
+```bash
+# 1. 构建默认公共入口（任何 warning 均会导致构建失败）
 lake --wfail build
+
+# 2. 全源构建：直接扫描并编译仓库中全部 Lean 源文件（含未被默认入口导入的独立模块）
 python scripts/lean_cache.py build
+
+# 3. 完整原生构建（CI 标准门禁）：在全源构建基础上，同时编译全部原生对象、静态库与共享库
 python scripts/lean_cache.py build --native
 ```
 
-第一条构建公共入口；第二条直接枚举当前全部 Lean 源文件，包含未被公共入口导入的独立模块；
-第三条同时构建全部原生对象、静态库和共享库。CI 使用第三条命令。
-模块移动、合并及新增不需要维护另一份注册表。
+- **动态源文件枚举**：构建脚本直接扫描工作区中的 `.lean` 源文件，模块的重命名、合并或新增无需维护额外的静态模块注册表。
+- **核验准则**：构建通过代表当前工作区源码完整通过了 Lean 4 类型检查与内核核验。公开定理的数学前提强度与定义准确性以源码中的实际声明为准。
 
-构建成功表示相应源码经过 Lean 编译和内核检查。公开接口的前提强度、数学定义与目标的对应，
-仍以源码中的实际声明和证明为准。旧模块数量、固定端点清单和历史运行结果不作为当前提交的门禁。
+---
 
 ## 当前 Lean 公理边界
 
-区分以下三个层次：
+阅读与调用本项目中的定理时，请严格区分以下三个语义层次：
 
-| 层次 | 含义 |
+| 层次 | 数学含义与表现形式 |
 | --- | --- |
-| Lean 元层 | 证明项及其对 `propext`、`Quot.sound`、`Classical.choice` 等声明的依赖 |
-| 对象理论 | 原一阶语言中的 KP、ZF、ZFC 等理论；定理由实际模型前提或 `Derives` 前提约束 |
-| 内模型 | 固定结构中的相对载体及其满足关系，如规范 L(ℝ) 和泛型扩张 |
+| **1. Lean 元层（Host Metatheory）** | Lean 4 宿主环境中的类型、证明项及其对内核基础公理（`propext`、`Quot.sound`、`Classical.choice`）的依赖。 |
+| **2. 一阶对象理论层（Object Theory）** | 对象语言中的 $\mathrm{Q}$、$\mathrm{PA}$、$\mathrm{Z}_2$、$\mathrm{KP}$、$\mathrm{KPi}$、$\mathrm{ZF}$、$\mathrm{ZFC}$ 等形式公理系统；定理受显式的模型满足前提（`M.Models Γ`）或一阶语法推导（`Derives Γ φ`）约束。 |
+| **3. 模型内部相对层（Internal / Relative Models）** | 固定背景模型 $\mathcal{M}$ 内部通过公式或集合编码构造的相对结构及其满足关系，如可构造宇宙 $L$、规范内模型 $L(\mathbb{R})$、$\mathrm{HOD}$、力迫泛型商 $\mathcal{M}[U]$ 以及模型内部的集合结构码 $(X, R)$。 |
 
-宿主证明在 `Prop` 内使用经典推理，不等于假设对象模型满足选择公理。
-另一方面，命题中的存在证明也不能直接当作已经给出的 `Type` 层对象或选择函数。
-数据、解释映射与模型构造的实例必须由代码实际实现。
+### 1.1 元层经典推理与对象理论选择公理的区分
+- **宿主 `Prop` 经典推理 $\neq$ 对象模型选择公理（AC）**：在 Lean 元层证明一个对象模型满足某性质时，在宿主 `Prop` 命题层使用经典排中律（因而在 `#print axioms` 中出现 `Classical.choice`），**绝不等于**假设所研究的对象模型 $\mathcal{M}$ 满足集合论选择公理 $\mathrm{AC}$。对象模型是否假定 $\mathrm{AC}$，完全由定理参数是 `hZF : M.Models ZF` 还是 `hZFC : M.Models ZFC` 决定。
+- **宿主 `Prop` 存在性 $\neq$ 宿主 `Type` 数据选择**：反过来，证明了宿主命题 `∃ x, P x` 也不自动成为 `Type` 层可引用的函数或模型载体数据。本库严格控制 `noncomputable` 的使用：在通用模型底座、算术子库等模块中，配对、商与同构逆均通过显式关系图或携带逆映射的数据结构实现，不借用 `Classical.choose` 构造全局不可计算的模型载体。
 
-项目不通过新增公理或虚空参数填补数学缺口；缺口只能显式使用 `sorry`。
-`lake --wfail build` 会拒绝带有相应警告的构建。不得通过加强前提或改变定义来掩盖未完成的证明。
+### 1.2 零自定义公理与零隐藏缺口
+- 全库生产代码**不引入任何自定义 `axiom`**，也不通过虚空假设或伪造实例掩盖未完成的证明；开发过程中的未完成分支只允许用显式 `sorry` 标记（而 `lake --wfail build` 会直接拒绝任何含 `sorry` 警告的构建）。
+- 如需单独审查某个终端定理的元层公理依赖，可在本地临时文件中使用 `#print axioms <定理名>` 结合其类型签名核对（临时探针文件不提交进正式源码树）。
 
-`sentence!` 的透明闭合性输入优先走内核计算，opaque 输入仍有 `native_decide` 后备分支。
-一个具体声明的依赖不能仅由宏名推断。需要核对指定端点时，可在临时文件中使用
-`#print axioms`，并结合声明类型和定义体阅读；不将临时探针纳入生产导入图。
+---
 
-## 数学接口导航
+## 2. 句法推导（`Derives`）、模型满足（`Models`）与非标准模型
 
-| 领域 | 入口与边界 |
-| --- | --- |
-| 原语法、推导与模型语义 | [Logic](../YesMetaZFC/Logic.lean)、[Model](../YesMetaZFC/Model/README.md)；使用普通 `Derives` 与明确的满足关系 |
-| 对象编码与自指 | [自然数证书与对象表示](NAT_DECODING.md)；保留完整 AST、参数及原检查器 |
-| 裸 ZFC 的元数学结果 | [成果表](TROPHIES.md)；Rosser、Löb、哥二、固定点与 Tarski 分别保留其准确前提 |
-| 相对模型语义 | [模型层](../YesMetaZFC/Model/README.md)；相对模型性不自动升级为外部模型性 |
-| 内部关系源、超幂与反射 | [内部模型](../YesMetaZFC/Model/SetTheory/Internal/README.md)；内部自然数允许非标准，原关系与背景成员关系分别保存 |
-| J、L、OD 与 HOD | [内模型](../YesMetaZFC/SetTheory/InnerModel/README.md)；区分 KP、KPi、ZF 及显式选择前提 |
-| L(ℝ) 的 AD | [证明路线](LR_AD.md)；当前终点为 ZFC＋真类 Woodin，不包含较弱前提版本的自动推广 |
-| 力迫与支撑迭代 | [功能目录](../YesMetaZFC/Model/Forcing/INDEX.md)；原名称、泛型商、真值和保持结论共用实际构造 |
-| 算术理论 | [算术接口](ARITHMETIC_STATUS.md)；图区分、可执行求值、模型正确性与对象可推导性分别提供 |
+1. **`Derives` 与 `Models` 的边界**：
+   - `Derives Γ C φ` 是一阶 Hilbert 推导核中的纯句法推导结论；
+   - `M.Models Γ` 是结构 `M` 在指定语义下满足理论 `Γ` 的模型论结论。
+   - 模型语义定理不会自动转化成指定算术编码下的对象内部证明树；从相对模型性导出外部模型性，或从模型真值经完备性导出 `Derives`，都必须调用显式形式化的传输或完备性定理。
+2. **外部非良基与非标准内部 $\omega$**：
+   - 任意满足 $\mathrm{KP}$ / $\mathrm{ZF}$ / $\mathrm{ZFC}$ 的一阶模型 $\mathcal{M}$，其内部自然数集 $\omega^{\mathcal{M}}$ 不假定与宿主 `Nat` 同构，其隶属关系 $\in^{\mathcal{M}}$ 也不假定在宿主层良基。
+   - 因此，模型内部的超限归纳或自然数归纳**只能作用于可由对象语言公式表达（因而可分离）的性质**，不能将宿主层的任意外部谓词直接代入对象理论的归纳或分离模式。
+3. **局部测试壳与完整 ZF 模型的区分**：
+   - 在大基数、力迫与凝聚证明中，由有限公式反射或可数 Skolem 闭包构造的局部传递壳（如 $N \prec H(\chi)$ 或吸收测试壳 $P$）仅携带已显式证明的有限反射、有界分离或统一化证书，不会在未被证明的情况下被当作满足完整 $\mathrm{ZF}$ 的模型使用。
 
-## 模型、公理与推导
+---
 
-`M.Models Γ` 是指定语义下的模型性，`Derives Γ φ` 是原推导核中的句法结论。
-模型语义证明不会自动产生某个指定编码的对象证明；从相对模型得到外部模型也需要实际传输定理。
-模型载体、变量排序、解释与自由参数环境应在各接口中保持明确。
+## 3. 各领域核心接口与边界导航
 
-内部 ω 不要求在外部标准或良基。内部归纳必须作用于已能由原对象语言表达的性质，
-不能把背景中的任意额外谓词直接交给纯分离或归纳模式。
+| 研究领域 | 导航文档与源码入口 | 核心边界提醒 |
+| --- | --- | --- |
+| **一阶语法、推导与通用模型语义** | [YesMetaZFC/Logic.lean](../YesMetaZFC/Logic.lean)、[Model/README.md](../YesMetaZFC/Model/README.md) | 统一使用普通 `Derives` 推导核与显式结构满足关系；相对模型性不自动反射为外部模型性。 |
+| **自然数证明证书与 AST 自指编码** | [NAT_DECODING.md](NAT_DECODING.md) | 保留全部 11 种公式构造子的 `IntrinsicQuotation`；纯公式自身编码由 `PureQuotation` 独立提供。 |
+| **定义消元与 110 个支撑符号规格** | [ELIMINATION.md](ELIMINATION.md) | 119 条有限公理基与原支撑理论推导等价；闭句与开放公式均可双向传回纯隶属语言 ZFC。 |
+| **ZFC 元数学、一致性与独立性定理** | [TROPHIES.md](TROPHIES.md) | Rosser、Löb、哥德尔第二不完备、带参数不动点、Tarski 真不可定义性及 CH 独立性的精确前提。 |
+| **模型内部满足关系、超幂与反射** | [Model/SetTheory/Internal/README.md](../YesMetaZFC/Model/SetTheory/Internal/README.md) | 内部公式码允许非标准长度；源模型内部关系与背景隶属关系严格区分。 |
+| **内模型 $J/L$、$L(\mathbb{R})$ 与 $\mathrm{OD}/\mathrm{HOD}$** | [InnerModel/README.md](../YesMetaZFC/SetTheory/InnerModel/README.md) | 明确区分基础 $\mathrm{KP}$、带完整公式隶属归纳的 $\mathrm{KPi}$、$\mathrm{ZF}$ 与 $\mathrm{ZFC}$ 前提。 |
+| **Woodin 基数与 $L(\mathbb{R}) \models \mathrm{AD}$** | [LargeCardinal/README.md](../YesMetaZFC/SetTheory/LargeCardinal/README.md)、[LR_AD.md](LR_AD.md) | 当前主定理前提为 $\mathrm{ZFC}$ + 真类个 Woodin 基数；“$\omega$ 个 Woodin + 上方可测”版本仍待单独扩展。 |
+| **力迫法、Proper 力迫与超限支撑迭代** | [Forcing/README.md](../YesMetaZFC/Model/Forcing/README.md)、[INDEX.md](../YesMetaZFC/Model/Forcing/INDEX.md) | 泛型商与地模型同处一个 Type universe；支持任意外部非良基地模型。 |
+| **算术理论 $\mathrm{Q}$ / $\mathrm{PA}$ / $\mathrm{Z}_2$ 与原始递归** | [ARITHMETIC_STATUS.md](ARITHMETIC_STATUS.md) | 严格区分宿主可执行求值、标准模型表示、任意模型内部总性与对象理论可推导性四层结论。 |
 
-用于大基数终点的源模型、扩展器、返回图、泛型与策略都由原数学前提实际构造。
-弱测试壳只承担有限反射及有界证书，不被额外赋予完整 ZF。
+---
 
-## 连续集成与缓存
+## 4. 持续集成（CI）与构建缓存验证
 
-五个平台执行相同的全源与原生构建。成功编译后立即保存增量缓存，再生成并实际恢复
-Lean 与完整原生归档。全部平台通过后，主分支发布同一提交的完整缓存集合。
-流程及下载方法见 [CACHE.md](CACHE.md)。
-
-缓存工具的 Python 测试检查归档、恢复和发布行为，不枚举数学样本，也不另造证明前提。
-已移除静态模块清单、公理依赖白名单、配套守卫测试及旧审计快照。
-构建源码由实际文件枚举，数学边界由实际声明表达。
-
-## 维护
-
-失败时先区分工具链启动、Lean 编译、原生链接、缓存打包、恢复或发布步骤。
-修复针对实际失败日志，不通过关闭真实构建、跳过独立模块或伪造成功状态完成。
-发生源码改变后运行受影响模块及必要的全源构建；历史计数和旧日志不替代当前结果。
+GitHub Actions 工作流（`.github/workflows/lean_action_ci.yml`）在 **Linux x86-64、Linux ARM64、Windows x86-64、macOS Intel、macOS Apple Silicon** 五个平台上执行统一的全源与原生构建：
+1. 编译全部独立 Lean 模块及原生静态/动态库（`--wfail` 零警告门禁）；
+2. 生成 `lean` 与 `full` 两类预编译缓存归档，并在干净环境中实际执行解包恢复与 `lake --no-build` 校验；
+3. 主分支五个平台全部通过后，自动发布与当前提交 SHA 严格绑定的 `cache-<commit>` Release（详见 [CACHE.md](CACHE.md)）。

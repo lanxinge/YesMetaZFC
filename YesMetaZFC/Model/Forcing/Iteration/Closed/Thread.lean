@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Iteration.Closed.Interval
 import YesMetaZFC.Model.Forcing.Iteration.Stage.System
 import YesMetaZFC.Model.SetTheory.ClassChoice
 import YesMetaZFC.SetTheory.Card.Cofinality.Composition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 极限下降链的实际下界前缀序列
 
@@ -14,23 +15,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}}
 
-def Row_cl_at_d (I : kpair_convention_l.Interpretation M) (F G f A i q : M.Domain) : Prop :=
-  ∃ α B R, Entry_d M i α A ∧ Entry_d M α B F ∧ Entry_d M α R G ∧ M.mem q B ∧ Row_chain_lower_d I α R f q
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Row_cl_at_d / row_cl_at_m (F G f A i q) in M using I :=
+  ⟪∃ α B R, entry_sat_l(i, α, A) ∧ entry_sat_l(α, B, F) ∧ entry_sat_l(α, R, G) ∧ q ∈ B ∧
+    row_chain_lower_sat_l(α, R, f, q)⟫
 
-def row_cl_at_m {n} (F G f A i q : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.conj (entry_m i.weaken.weaken.weaken (.bound 2) A.weaken.weaken.weaken)
-    (.conj (entry_m (.bound 2) (.bound 1) F.weaken.weaken.weaken)
-      (.conj (entry_m (.bound 2) .newest G.weaken.weaken.weaken)
-        (.conj (.mem q.weaken.weaken.weaken (.bound 1))
-          (row_chain_lower_m (.bound 2) .newest f.weaken.weaken.weaken q.weaken.weaken.weaken)))))))
-derive_free_closed row_cl_at_m
-
-theorem row_cl_at_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (F G f A i q : Term n) : Formula.satisfies ρ (row_cl_at_m F G f A i q) ↔
-      Row_cl_at_d I (F.eval ρ) (G.eval ρ) (f.eval ρ) (A.eval ρ) (i.eval ρ) (q.eval ρ) := by
-  simp only [row_cl_at_m, Row_cl_at_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    entry_sat_l M hE, Formula.satisfies_mem_iff, row_chain_lower_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC

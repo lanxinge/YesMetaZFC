@@ -12,28 +12,23 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def wi_request_tree_m {d} (ω a A S o s₀ r u : Term d) : Formula 1 d := set[d] ⟪
-  ∃ α H t B s,
-    ⌜rd_triple0_m⌝ₚ(⌜r⌝ₛ, α, H, t) ∧
-    ⌜kpair0_m⌝ₚ(⌜u⌝ₛ, B, s) ∧
-    ⌜wi_answer_tree_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜o⌝ₛ, ⌜s₀⌝ₛ, α, H, t, B, s)⟫
-derive_free_closed wi_request_tree_m
+set_predicate Wi_request_tree_native_d / wi_request_tree_m (ω a A S o s₀ r u) in M using hZF, hZF.1 satisfies wi_request_tree_read_l :=
+  ⟪∃ α H t B s,
+    sb_triple(r, α, H, t) ∧
+    eb_pair(u, B, s) ∧
+    wi_answer_tree_sat_l(ω, a, A, S, o, s₀, α, H, t, B, s)⟫
 
 theorem wi_request_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ r u : Term d) :
     Formula.satisfies η (wi_request_tree_m ω a A S o s₀ r u) ↔
       Wi_request_tree_d hZF
         (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η)
         (r.eval η) (u.eval η) := by
-  simp only [wi_request_tree_m, Wi_request_tree_d, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, rd_triple0_sat_l hZF.1, kpair0_sat_l hZF.1,
-    wi_answer_tree_sat_l hZF, Definitional.Term.eval_weaken]
-  rfl
+  exact wi_request_tree_read_l hZF η ω a A S o s₀ r u
 
-def wi_select_tree_m {d} (ω a A S o s₀ Z u₀ r u : Term d) : Formula 1 d := set[d] ⟪
-  ⌜wi_request_tree_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜o⌝ₛ, ⌜s₀⌝ₛ, ⌜r⌝ₛ, ⌜u⌝ₛ) ∨
-  (⌜u⌝ₛ = ⌜u₀⌝ₛ ∧ ¬ (∃ v ∈ ⌜Z⌝ₛ,
-    ⌜wi_request_tree_m⌝ₚ(⌜ω⌝ₛ, ⌜a⌝ₛ, ⌜A⌝ₛ, ⌜S⌝ₛ, ⌜o⌝ₛ, ⌜s₀⌝ₛ, ⌜r⌝ₛ, v)))⟫
-derive_free_closed wi_select_tree_m
+set_predicate Wi_select_tree_native_d / wi_select_tree_m (ω a A S o s₀ Z u₀ r u) in M using hZF, hZF.1 satisfies wi_select_tree_read_l :=
+  ⟪wi_request_tree_sat_l(ω, a, A, S, o, s₀, r, u) ∨
+    (esp_eq(u, u₀) ∧ ¬ (∃ v ∈ Z,
+    wi_request_tree_sat_l(ω, a, A, S, o, s₀, r, v)))⟫
 
 theorem wi_select_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ Z u₀ r u : Term d) :
     Formula.satisfies η (wi_select_tree_m ω a A S o s₀ Z u₀ r u) ↔
@@ -44,11 +39,7 @@ theorem wi_select_tree_sat_l {d} (η : Env M d) (ω a A S o s₀ Z u₀ r u : Te
         Wi_request_tree_d hZF
           (ω.eval η) (a.eval η) (A.eval η) (S.eval η) (o.eval η) (s₀.eval η)
           (r.eval η) v) := by
-  simp only [wi_select_tree_m, Formula.satisfies_disj_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
-    wi_request_tree_sat_l hZF, Definitional.Term.eval_weaken]
-  rfl
+  exact wi_select_tree_read_l hZF η ω a A S o s₀ Z u₀ r u
 
 /-! 强选择器的具体 ZFC 出口。 -/
 theorem wi_selector_tree_exists_l (hZFC : M.Models ZFC)
@@ -142,7 +133,6 @@ theorem wi_run_exists_tree_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ F
     exact exists_congr fun J => and_congr_right fun _ => sat J s
   exact ⟨H, (convert H).mp run, fun K hk => unique K ((convert K).mpr hk)⟩
 
-
 end YesMetaZFC.SetTheory.LargeCardinal
 
 /-! 强选择器驱动的公开策略构造。-/
@@ -190,7 +180,6 @@ theorem wi_strategy_tree_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀
       exact (pair.mem_l M zt (select.function.bound_l edge).2).1)
   exact ⟨D, Γ, domain, fn0_of_function_l (ZF.modelsKP hZF) fn,
     fun F B => (gs F B).trans (and_congr_right fun _ => sat F B)⟩
-
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -374,6 +363,5 @@ theorem it_nice_weakly_iterable_tree_l {ω c X R K θ a A S π : M.Domain}
       (rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) moves) (hb.transitive α hα))
     obtain ⟨B, _, chosen⟩ := strategy.2.1.2.1 F' ((strategy.1 F').mpr ⟨α, ξ, sub α hα, succ, fn⟩)
     exact ⟨B, chosen, strategy.play_tree_l hZF (fn0_function_l (ZF.modelsKP hZF) select.function).1 ho moves run replies hα succ rf chosen⟩
-
 
 end YesMetaZFC.SetTheory.LargeCardinal

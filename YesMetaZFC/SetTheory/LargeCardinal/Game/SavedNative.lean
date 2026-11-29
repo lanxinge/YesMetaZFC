@@ -44,7 +44,7 @@ theorem Tg_context_d.save_round_native_l {w N R η C : M.Domain}
     ((rr_truth_native_l I nx (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
       (fun _ : Fin 1 => η₀)).mp context.limit)
   have regular := (tg_round_control_l hK rankC limitC fs nc ρ valid).2
-  have data := ((Formula.satisfies_conj_iff ..).mp valid).2
+  have data := ((tg_round0_sat_l ρ).mp valid).2
   simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at data
   obtain ⟨above, _, _, _, _, _, language, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
   let s : Fin 7 → Term 54 := Fin.cases (.bound 47) (Fin.cases (.bound 48) (Fin.cases (.bound 49)

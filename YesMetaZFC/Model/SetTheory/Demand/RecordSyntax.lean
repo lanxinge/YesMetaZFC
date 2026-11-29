@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Demand.NodeScope
 import YesMetaZFC.Model.SetTheory.Demand.Reply
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 完整双图回合记录的一阶表示
 
@@ -11,16 +12,14 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def td_record_m {l} (ω e k X S a b p α d q h m r : Term l) : Formula 1 l := set[l] ⟪
-  ⌜(Formula.isOrdinalAddition kpair_convention_l)⌝ₚ(⌜d⌝ₛ,⌜k⌝ₛ,⌜k⌝ₛ) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜q⌝ₛ,⌜d⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜h⌝ₛ,⌜q⌝ₛ) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜m⌝ₛ,⌜h⌝ₛ) ∧ ⌜m⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(⌜m⌝ₛ,⌜X⌝ₛ,⌜r⌝ₛ) ∧
-  ⌜e⌝ₛ ∈ ⌜q⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ,⌜S⌝ₛ,⌜r⌝ₛ) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜q⌝ₛ,⌜p⌝ₛ,⌜r⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜h⌝ₛ,⌜α⌝ₛ,⌜r⌝ₛ) ∧
-  ⌜td_groups_m⌝ₚ(⌜ω⌝ₛ,⌜e⌝ₛ,⌜q⌝ₛ,⌜r⌝ₛ,⌜a⌝ₛ,⌜b⌝ₛ) ∧
-  (∀ v, (v ∈ ⌜a⌝ₛ ∨ v ∈ ⌜b⌝ₛ ∨ v = ⌜p⌝ₛ) ↔
-    ∃ i, i ∈ ⌜h⌝ₛ ∧ ¬ (i = ⌜e⌝ₛ) ∧ ⌜(Formula.orderedPairMem kpair_convention_l)⌝ₚ(i,v,⌜r⌝ₛ))⟫
-derive_free_closed td_record_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Td_record_formula_d / td_record_m (ω e k X S a b p α d q h m r) in M using I satisfies td_record_formula_l :=
+  ⟪Formula.satisfies_isOrdinalAddition_iff(d, k, k) ∧ Formula.satisfies_isSuccessor_iff(q, d) ∧
+    Formula.satisfies_isSuccessor_iff(h, q) ∧ Formula.satisfies_isSuccessor_iff(m, h) ∧ m ∈ ω ∧
+    fn0_sat_l(m, X, r) ∧ e ∈ q ∧ rd_entry0_sat_l(e, S, r) ∧ rd_entry0_sat_l(q, p, r) ∧
+    rd_entry0_sat_l(h, α, r) ∧ td_groups_sat_l(ω, e, q, r, a, b) ∧ (∀ v, (v ∈ a ∨ v ∈ b ∨
+    Formula.satisfies_extensionalEq_iff_eq(v, p)) ↔ ∃ i, i ∈ h ∧
+    ¬ (Formula.satisfies_extensionalEq_iff_eq(i, e)) ∧ Formula.satisfies_orderedPairMem_iff(i, v, r))⟫
 
 theorem td_record_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {l} (ρ : Env M l) (ω e k X S a b p α d q h m r : Term l) :

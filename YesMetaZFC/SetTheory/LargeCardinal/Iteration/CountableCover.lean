@@ -21,7 +21,7 @@ theorem it_countable_cover_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
     (tree : It_tree_d hZF ω c₀ ω T Q G E) (mx : Smdl_d I c₀ X₀ R₀) (cx : M.CardinalLessOrEqual I X₀ ω) :
     ∃ Z ι, M.IsSetInjectionFromTo I ι Z ω ∧
       ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z := by
-  have count := it_countable_l hZF tree mx cx
+  have count := it_countable_l hZF tree (fun _ h => h) mx cx
   obtain ⟨D, fq⟩ := tree.diagram.family_l hZF
   let φ : BinarySchema 1 := { body := .existsE (.existsE (.conj
     (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair_m (.bound 1) (.bound 2) .newest))) }

@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Proper.Generic.Evaluation
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.Model.Forcing.Ground.Collapse
 import YesMetaZFC.Model.Forcing.Functions.ValueIsomorphism
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部函数图的逐坐标名称装配
 
@@ -14,39 +15,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Nseq_pair_d (B b f i q : M.Domain) : Prop :=
-  ∃ s c, Entry_d M i s f ∧ Check_d M b i c ∧ Nkpair_d M B c s q
+set_predicate Nseq_pair_d / nseq_pair_m (B b f i q) in M :=
+  ⟪∃ s c, entry_sat_l(i, s, f) ∧ check_sat_l(b, i, c) ∧ nkpair_sat_l(B, c, s, q)⟫
 
-def nseq_pair_m {n} (B b f i q : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (entry_m i.weaken.weaken (.bound 1) f.weaken.weaken)
-    (.conj (check_m b.weaken.weaken i.weaken.weaken .newest)
-      (nkpair_m B.weaken.weaken .newest (.bound 1) q.weaken.weaken))))
-derive_free_closed nseq_pair_m
 
-theorem nseq_pair_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B b f i q : Term n) :
-    Formula.satisfies ρ (nseq_pair_m B b f i q) ↔
-      Nseq_pair_d M (B.eval ρ) (b.eval ρ) (f.eval ρ) (i.eval ρ) (q.eval ρ) := by
-  simp only [nseq_pair_m, Nseq_pair_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    entry_sat_l M hE, check_sat_l M hE, nkpair_sat_l M hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Nseq_d / nseq_m (B b f t) in M :=
+  ⟪name_sat_l(B, t) ∧ (∀ q p, entry_sat_l(q, p, t) ↔ p ∈ B ∧ (∃ i, nseq_pair_sat_l(B, b, f, i, q)))⟫
 
-def Nseq_d (B b f t : M.Domain) : Prop := Name_d M B t ∧
-  ∀ q p, Entry_d M q p t ↔ M.mem p B ∧ ∃ i, Nseq_pair_d M B b f i q
-
-def nseq_m {n} (B b f t : Term n) : Formula 1 n :=
-  .conj (name_m B t) (.forallE (.forallE (.iff (entry_m (.bound 1) .newest t.weaken.weaken)
-    (.conj (.mem .newest B.weaken.weaken) (.existsE
-      (nseq_pair_m B.weaken.weaken.weaken b.weaken.weaken.weaken f.weaken.weaken.weaken .newest (.bound 2)))))))
-derive_free_closed nseq_m
-
-theorem nseq_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B b f t : Term n) :
-    Formula.satisfies ρ (nseq_m B b f t) ↔
-      Nseq_d M (B.eval ρ) (b.eval ρ) (f.eval ρ) (t.eval ρ) := by
-  simp only [nseq_m, Nseq_d, Formula.satisfies_conj_iff, name_sat_l M hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, entry_sat_l M hE,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, nseq_pair_sat_l M hE,
-    Definitional.Term.eval_weaken]
-  rfl
 
 /-- 任意实际函数图的名称值可逐项装配；不要求其定义域在外部有限。 -/
 theorem nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Check.Order
 import YesMetaZFC.Model.Forcing.Reflection.Criterion
 import YesMetaZFC.SetTheory.Card.Omega
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 名称在旧集合中的覆盖证书
 
@@ -12,8 +13,10 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def cover_body_m : Formula 1 3 := .forallE (.imp (.mem .newest (.bound 3))
-  (.imp (.mem .newest (.bound 2)) (.mem .newest (.bound 1))))
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Cover_body_formula_d / cover_body_m (x0 x1 x2) bound in M satisfies cover_body_formula_l :=
+  ⟪∀ x, x ∈ x2 → x ∈ x1 → x ∈ x0⟫
+
 @[simp] theorem cover_body_closed_l : cover_body_m.FreeClosed := by
   simp [cover_body_m, Definitional.Formula.FreeClosed]
 
@@ -34,26 +37,11 @@ theorem cover_force_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
   (force_at_sat_l _ _ _ _ _ _ _).trans (forces_env_l hE _ cover_body_closed_l _ _
     (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) _)
 
-def Old_cover_d {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
-    (ω B R z b X t u p : M.Domain) : Prop := ∃ A s,
-  M.MemberSubset A X ∧ M.CardinalLessOrEqual I A ω ∧ Check_d M b A s ∧
-    Forces_d M B R z cover_body_m (cover_env_l t u s) p
+variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M) in
+set_predicate Old_cover_d / old_cover_m (ω B R z b X t u p) in M using I :=
+  ⟪∃ A s, A ⊆ X ∧ Formula.satisfies_cardinalLessOrEqual_iff(A, ω) ∧ check_sat_l(b, A, s) ∧
+    cover_force_sat_l(B, R, z, p, t, u, s)⟫
 
-def old_cover_m {n} (ω B R z b X t u p : Term n) : Formula 1 n :=
-  .existsE (.existsE (.conj (Formula.subset (.bound 1) X.weaken.weaken)
-    (.conj (Formula.cardinalLessOrEqual kpair_convention_l (.bound 1) ω.weaken.weaken)
-    (.conj (check_m b.weaken.weaken (.bound 1) .newest)
-      (cover_force_m B.weaken.weaken R.weaken.weaken z.weaken.weaken p.weaken.weaken t.weaken.weaken u.weaken.weaken .newest)))))
-derive_free_closed old_cover_m
-
-theorem old_cover_sat_l {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M)
-    (hE : Extensional M) {n} (ρ : Env M n) (ω B R z b X t u p : Term n) :
-    Formula.satisfies ρ (old_cover_m ω B R z b X t u p) ↔
-      Old_cover_d I (ω.eval ρ) (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (X.eval ρ) (t.eval ρ) (u.eval ρ) (p.eval ρ) := by
-  simp only [old_cover_m, Old_cover_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_cardinalLessOrEqual_iff I hE,
-    check_sat_l M hE, cover_force_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain} (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 include O hZF

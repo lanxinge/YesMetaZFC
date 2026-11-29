@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Filter.Internal
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 集合编码偏序的内部 MacNeille 切割
 
@@ -11,41 +12,22 @@ open Definitional.Project FilterZF
 universe u
 variable {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention}
 
-def Bound_d (𝕀 : 𝒞.Interpretation ℳ) (B R S a : ℳ.Domain) : Prop :=
-  ∀ b, ℳ.mem b B → (∀ c, ℳ.mem c S → ℳ.PairMember 𝕀 c b R) → ℳ.PairMember 𝕀 a b R
+section
+variable (𝕀 : 𝒞.Interpretation ℳ)
 
-def Cut_d (𝕀 : 𝒞.Interpretation ℳ) (B R I : ℳ.Domain) : Prop :=
-  Subset_d (ℳ := ℳ) I B ∧ ∀ a, ℳ.mem a B → Bound_d 𝕀 B R I a → ℳ.mem a I
+set_predicate Bound_d / bound_m[𝒞] (B R S a) in ℳ using 𝕀 satisfies bound_sat_d :=
+  ⟪∀ b, b ∈ B → (∀ c, c ∈ S → Formula.satisfies_orderedPairMem_iff(c, b, R)) →
+    Formula.satisfies_orderedPairMem_iff(a, b, R)⟫
 
-def bound_m (𝒞 : OrderedPairConvention) {n : Nat} (B R S a : Term n) : Formula 1 n :=
-  .forallE (.imp (.mem .newest B.weaken) (.imp
-    (.forallE (.imp (.mem .newest S.weaken.weaken)
-      (Formula.orderedPairMem 𝒞 .newest (.bound 1) R.weaken.weaken)))
-    (Formula.orderedPairMem 𝒞 a.weaken .newest R.weaken)))
+end
 
-derive_free_closed bound_m
+section
+variable (𝕀 : 𝒞.Interpretation ℳ)
 
-def cut_m (𝒞 : OrderedPairConvention) {n : Nat} (B R I : Term n) : Formula 1 n :=
-  .conj (Formula.subset I B) (.forallE (.imp (.mem .newest B.weaken)
-    (.imp (bound_m 𝒞 B.weaken R.weaken I.weaken .newest) (.mem .newest I.weaken))))
+set_predicate Cut_d / cut_m[𝒞] (B R I) in ℳ using 𝕀 satisfies cut_sat_d :=
+  ⟪I ⊆ B ∧ ∀ a, a ∈ B → Bound_d(B, R, I, a) → a ∈ I⟫
 
-derive_free_closed cut_m
-
-theorem bound_sat_d (𝕀 : 𝒞.Interpretation ℳ) {n : Nat} (e : Env ℳ n)
-    (B R S a : Term n) : Formula.satisfies e (bound_m 𝒞 B R S a) ↔
-      Bound_d 𝕀 (B.eval e) (R.eval e) (S.eval e) (a.eval e) := by
-  simp only [bound_m, Bound_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff 𝕀,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken, Term.eval_bound_one_push,
-    Term.eval_bound_zero_push]
-
-theorem cut_sat_d (𝕀 : 𝒞.Interpretation ℳ) {n : Nat} (e : Env ℳ n)
-    (B R I : Term n) : Formula.satisfies e (cut_m 𝒞 B R I) ↔
-      Cut_d 𝕀 (B.eval e) (R.eval e) (I.eval e) := by
-  simp only [cut_m, Cut_d, Subset_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff, bound_sat_d 𝕀,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+end
 
 def closure_m (𝒞 : OrderedPairConvention) : UnarySchema 3 where
   body := bound_m 𝒞 (.bound 3) (.bound 2) (.bound 1) (.bound 0)

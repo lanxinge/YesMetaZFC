@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Continuum
 import YesMetaZFC.SetTheory.Card.Aleph.Basic
 import YesMetaZFC.SetTheory.Card.Cofinality.OrderType
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原对象语言的广义连续统假设
 
@@ -11,28 +12,17 @@ namespace YesMetaZFC.SetTheory
 open Definitional.Project
 universe u
 
-def GCH_d {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) : Prop :=
-  ∀ ω κ P θ, M.IsOmega ω → M.IsInfiniteCardinal I ω κ → M.IsPowerSetOf P κ →
-    M.IsHartogsNumber I θ κ → M.Equinumerous I P θ
+section
+variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def gch_m (𝒞 : OrderedPairConvention) : Formula 1 0 :=
-  .forallE (.forallE (.forallE (.forallE
-    (.imp (Formula.isOmega (.bound 3)) (.imp (Formula.isInfiniteCardinal 𝒞 (.bound 3) (.bound 2))
-      (.imp (Formula.isPowerSet (.bound 1) (.bound 2)) (.imp (hartogs_m 𝒞 .newest (.bound 2))
-        (Formula.equinumerous 𝒞 (.bound 1) .newest))))))))
-derive_free_closed gch_m
+set_predicate GCH_d / gch_m[𝒞] () bound in M using I :=
+  ⟪∀ ω κ P θ, Formula.satisfies_isOmega_iff(ω) → Formula.satisfies_isInfiniteCardinal_iff(ω, κ) →
+    Formula.satisfies_isPowerSet_iff(P, κ) → Hartogs_d(θ, κ) → Formula.satisfies_equinumerous_iff(P, θ)⟫
+
+end
 
 def gch_sentence_l (𝒞 : OrderedPairConvention) : Sentence := ⟨gch_m 𝒞, gch_m_freeClosed 𝒞⟩
 def ZFC_GCH (𝒞 : OrderedPairConvention) : Theory := fun s => ZFC s ∨ s = gch_sentence_l 𝒞
-
-theorem gch_sat_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (hE : Extensional M) (ρ : Env M 0) : Formula.satisfies ρ (gch_m 𝒞) ↔ GCH_d I := by
-  simp only [gch_m, GCH_d, hartogs_m, Structure.IsHartogsNumber, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_conj_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_isOmega_iff, Formula.satisfies_isInfiniteCardinal_iff I hE,
-    Formula.satisfies_isPowerSet_iff, Formula.satisfies_isOrdinal_iff,
-    Formula.satisfies_cardinalLessOrEqual_iff I hE, Formula.satisfies_equinumerous_iff I hE]
-  rfl
 
 /-- 幂集可嵌入源集的 Hartogs 数时，二者等势；无须选择公理。 -/
 theorem ZF.hartogs_power_eq_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)

@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.TwoStep.Generic.Projection
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 后继阶段的顶名称
 
@@ -10,17 +11,10 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def top_m {n} (A T t : Term n) : Formula 1 n :=
-  .conj (.mem t A) (.forallE (.imp (.mem .newest A.weaken)
-    (rel_at_m .newest t.weaken T.weaken)))
-derive_free_closed top_m
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Top_d / top_m (A T t) in M :=
+  ⟪t ∈ A ∧ (∀ s, s ∈ A → rel_at_sat_l(s, t, T))⟫
 
-theorem top_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
-    (ρ : Env M n) (A T t : Term n) : Formula.satisfies ρ (top_m A T t) ↔
-      M.mem (t.eval ρ) (A.eval ρ) ∧ ∀ s, M.mem s (A.eval ρ) → Entry_d M s (t.eval ρ) (T.eval ρ) := by
-  simp only [top_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rel_at_sat_l hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
 
 variable {M : SetTheory.Structure.{u}} {B R z b A T W C S : M.Domain}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)

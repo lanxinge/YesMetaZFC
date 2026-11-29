@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Descriptive.Coding.FunctionCode
 import YesMetaZFC.SetTheory.Descriptive.Analytic.Code
 import YesMetaZFC.SetTheory.Descriptive.Topology.Completion
 import YesMetaZFC.SetTheory.Descriptive.Game.Closed
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # Borel 求值的闭证书语法
 
@@ -13,90 +14,28 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Ns_d (T R E a v : M.Domain) : Prop := ∃ b j,
-  M.mem b T ∧ Rd_entry_d b a R ∧ M.PairMember I b j E ∧ M.SuccessorOf v j
-def ns_m {d} (T R E a v : Term d) : Formula 1 d := .existsE (.existsE (.conj (.mem (.bound 1) T.weaken.weaken)
-  (.conj (rd_entry_m (.bound 1) a.weaken.weaken R.weaken.weaken)
-    (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest E.weaken.weaken) (Formula.isSuccessor v.weaken.weaken .newest)))))
-derive_free_closed ns_m
-theorem ns_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T R E a v : Term d) :
-    Formula.satisfies ρ (ns_m (𝒞 := 𝒞) T R E a v) ↔
-      Ns_d I (T.eval ρ) (R.eval ρ) (E.eval ρ) (a.eval ρ) (v.eval ρ) := by
-  simp only [ns_m, Ns_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, rd_entry_sat_l hE, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_isSuccessor_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Ns_d / ns_m (T R E a v) in M using I :=
+  ⟪∃ b j, b ∈ T ∧ Rd_entry_d(b, a, R) ∧ Formula.satisfies_orderedPairMem_iff(b, j, E) ∧
+    Formula.satisfies_isSuccessor_iff(v, j)⟫
 
-def Nl_d (F E z x w : M.Domain) : Prop := ∃ a s v, M.PairMember I a s F ∧ Nv_d I E w a v ∧
-  ((v = z ∧ M.MemberSubset s x) ∨ (v ≠ z ∧ ∃ j, Diff_d I s x j))
-def nl_m {d} (F E z x w : Term d) : Formula 1 d := .existsE (.existsE (.existsE (.conj
-  (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) F.weaken.weaken.weaken) (.conj
-  (nv_m (𝒞 := 𝒞) E.weaken.weaken.weaken w.weaken.weaken.weaken (.bound 2) .newest)
-  (.disj (.conj (Formula.extensionalEq .newest z.weaken.weaken.weaken) (Formula.subset (.bound 1) x.weaken.weaken.weaken))
-    (.conj (.neg (Formula.extensionalEq .newest z.weaken.weaken.weaken))
-      (.existsE (diff_m (𝒞 := 𝒞) (.bound 2) x.weaken.weaken.weaken.weaken .newest))))))))
-derive_free_closed nl_m
-theorem nl_sat_l (hE : Extensional M) {d} (ρ : Env M d) (F E z x w : Term d) :
-    Formula.satisfies ρ (nl_m (𝒞 := 𝒞) F E z x w) ↔
-      Nl_d I (F.eval ρ) (E.eval ρ) (z.eval ρ) (x.eval ρ) (w.eval ρ) := by
-  simp only [nl_m, Nl_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_orderedPairMem_iff I, nv_sat_l I, Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_subset_iff, Formula.satisfies_neg_iff,
-    diff_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Nl_d / nl_m (F E z x w) in M using I :=
+  ⟪∃ a s v, Formula.satisfies_orderedPairMem_iff(a, s, F) ∧ Nv_d(E, w, a, v) ∧
+    (Formula.satisfies_extensionalEq_iff_eq(v, z) ∧ s ⊆ x ∨ ¬ Formula.satisfies_extensionalEq_iff_eq(v, z)
+    ∧ (∃ j, diff_sat_l(s, x, j)))⟫
 
-def Nn_d (R N E z w : M.Domain) : Prop := ∃ a b v u, M.mem a N ∧ Rd_entry_d b a R ∧
-  Nv_d I E w a v ∧ Nv_d I E w b u ∧ (v = z ↔ u = z)
-def nn_m {d} (R N E z w : Term d) : Formula 1 d := .existsE (.existsE (.existsE (.existsE (.conj
-  (.mem (.bound 3) N.weaken.weaken.weaken.weaken) (.conj
-  (rd_entry_m (.bound 2) (.bound 3) R.weaken.weaken.weaken.weaken) (.conj
-  (nv_m (𝒞 := 𝒞) E.weaken.weaken.weaken.weaken w.weaken.weaken.weaken.weaken (.bound 3) (.bound 1)) (.conj
-  (nv_m (𝒞 := 𝒞) E.weaken.weaken.weaken.weaken w.weaken.weaken.weaken.weaken (.bound 2) .newest)
-  (.iff (Formula.extensionalEq (.bound 1) z.weaken.weaken.weaken.weaken)
-    (Formula.extensionalEq .newest z.weaken.weaken.weaken.weaken)))))))))
-derive_free_closed nn_m
-theorem nn_sat_l (hE : Extensional M) {d} (ρ : Env M d) (R N E z w : Term d) :
-    Formula.satisfies ρ (nn_m (𝒞 := 𝒞) R N E z w) ↔
-      Nn_d I (R.eval ρ) (N.eval ρ) (E.eval ρ) (z.eval ρ) (w.eval ρ) := by
-  simp only [nn_m, Nn_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, rd_entry_sat_l hE, nv_sat_l I, Formula.satisfies_iff_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Nn_d / nn_m (R N E z w) in M using I :=
+  ⟪∃ a b v u, a ∈ N ∧ Rd_entry_d(b, a, R) ∧ Nv_d(E, w, a, v) ∧ Nv_d(E, w, b, u) ∧
+    (Formula.satisfies_extensionalEq_iff_eq(v, z) ↔ Formula.satisfies_extensionalEq_iff_eq(u, z))⟫
 
-def Nu_d (T R E z a v w : M.Domain) : Prop :=
-  (v = z ∧ ∃ b u, M.mem b T ∧ Rd_entry_d b a R ∧ Nv_d I E w b u ∧ u ≠ z) ∨
-  (v ≠ z ∧ ¬ Ns_d I T R E a v) ∨
-  ∃ b j, M.mem b T ∧ Rd_entry_d b a R ∧ M.PairMember I b j E ∧ M.SuccessorOf v j ∧ Nv_d I E w b z
-def nu_m {d} (T R E z a v w : Term d) : Formula 1 d := .disj
-  (.conj (Formula.extensionalEq v z) (.existsE (.existsE (.conj (.mem (.bound 1) T.weaken.weaken)
-    (.conj (rd_entry_m (.bound 1) a.weaken.weaken R.weaken.weaken) (.conj
-      (nv_m (𝒞 := 𝒞) E.weaken.weaken w.weaken.weaken (.bound 1) .newest)
-      (.neg (Formula.extensionalEq .newest z.weaken.weaken)))))))) (.disj
-  (.conj (.neg (Formula.extensionalEq v z)) (.neg (ns_m (𝒞 := 𝒞) T R E a v)))
-  (.existsE (.existsE (.conj (.mem (.bound 1) T.weaken.weaken) (.conj
-    (rd_entry_m (.bound 1) a.weaken.weaken R.weaken.weaken) (.conj
-    (Formula.orderedPairMem 𝒞 (.bound 1) .newest E.weaken.weaken) (.conj
-    (Formula.isSuccessor v.weaken.weaken .newest)
-    (nv_m (𝒞 := 𝒞) E.weaken.weaken w.weaken.weaken (.bound 1) z.weaken.weaken))))))))
-derive_free_closed nu_m
-theorem nu_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T R E z a v w : Term d) :
-    Formula.satisfies ρ (nu_m (𝒞 := 𝒞) T R E z a v w) ↔
-      Nu_d I (T.eval ρ) (R.eval ρ) (E.eval ρ) (z.eval ρ) (a.eval ρ) (v.eval ρ) (w.eval ρ) := by
-  simp only [nu_m, Nu_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_exists_iff, Formula.satisfies_mem_iff,
-    rd_entry_sat_l hE, nv_sat_l I, Formula.satisfies_neg_iff, ns_sat_l I hE,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Nu_d / nu_m (T R E z a v w) in M using I :=
+  ⟪Formula.satisfies_extensionalEq_iff_eq(v, z) ∧ (∃ b u, b ∈ T ∧ Rd_entry_d(b, a, R) ∧ Nv_d(E, w, b, u) ∧
+    ¬ Formula.satisfies_extensionalEq_iff_eq(u, z)) ∨ ¬ Formula.satisfies_extensionalEq_iff_eq(v, z) ∧ ¬
+    Ns_d(T, R, E, a, v) ∨ (∃ b j, b ∈ T ∧ Rd_entry_d(b, a, R) ∧ Formula.satisfies_orderedPairMem_iff(b, j,
+    E) ∧ Formula.satisfies_isSuccessor_iff(v, j) ∧ Nv_d(E, w, b, z))⟫
 
-def Nb_d (T R N F E z x w : M.Domain) : Prop := Nv_d I E w z z ∨ Nl_d I F E z x w ∨
-  Nn_d I R N E z w ∨ ∃ a v, Buni_d I N F a ∧ Nv_d I E w a v ∧ Nu_d I T R E z a v w
-def nb_m {d} (T R N F E z x w : Term d) : Formula 1 d := .disj (nv_m (𝒞 := 𝒞) E w z z) (.disj
-  (nl_m (𝒞 := 𝒞) F E z x w) (.disj (nn_m (𝒞 := 𝒞) R N E z w)
-    (.existsE (.existsE (.conj (buni_m (𝒞 := 𝒞) N.weaken.weaken F.weaken.weaken (.bound 1))
-      (.conj (nv_m (𝒞 := 𝒞) E.weaken.weaken w.weaken.weaken (.bound 1) .newest)
-        (nu_m (𝒞 := 𝒞) T.weaken.weaken R.weaken.weaken E.weaken.weaken z.weaken.weaken (.bound 1) .newest w.weaken.weaken)))))))
-derive_free_closed nb_m
-theorem nb_sat_l (hE : Extensional M) {d} (ρ : Env M d) (T R N F E z x w : Term d) :
-    Formula.satisfies ρ (nb_m (𝒞 := 𝒞) T R N F E z x w) ↔
-      Nb_d I (T.eval ρ) (R.eval ρ) (N.eval ρ) (F.eval ρ) (E.eval ρ) (z.eval ρ) (x.eval ρ) (w.eval ρ) := by
-  simp only [nb_m, Nb_d, Formula.satisfies_disj_iff, nv_sat_l I, nl_sat_l I hE, nn_sat_l I hE,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, buni_sat_l I, nu_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Nb_d / nb_m (T R N F E z x w) in M using I :=
+  ⟪Nv_d(E, w, z, z) ∨ Nl_d(F, E, z, x, w) ∨ Nn_d(R, N, E, z, w) ∨ (∃ a v, Buni_d(N, F, a) ∧ Nv_d(E, w, a,
+    v) ∧ Nu_d(T, R, E, z, a, v, w))⟫
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -193,24 +132,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Ch_d (R E V a j : M.Domain) : Prop := ∃ b, M.mem b V ∧ Rd_entry_d b a R ∧ M.PairMember I b j E
-def ch_m {d} (R E V a j : Term d) : Formula 1 d := Formula.existsMem V (.conj
-  (rd_entry_m .newest a.weaken R.weaken) (Formula.orderedPairMem 𝒞 .newest j.weaken E.weaken))
-derive_free_closed ch_m
-theorem ch_sat_l (hE : Extensional M) {d} (ρ : Env M d) (R E V a j : Term d) :
-    Formula.satisfies ρ (ch_m (𝒞 := 𝒞) R E V a j) ↔
-      Ch_d I (R.eval ρ) (E.eval ρ) (V.eval ρ) (a.eval ρ) (j.eval ρ) := by
-  simp only [ch_m, Ch_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    rd_entry_sat_l hE, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
-def Nj_d (R E V a j : M.Domain) : Prop := Ch_d I R E V a j ∧ ∀ k, Ch_d I R E V a k → ¬ M.mem k j
-def nj_m {d} (R E V a j : Term d) : Formula 1 d := .conj (ch_m (𝒞 := 𝒞) R E V a j)
-  (.forallE (.imp (ch_m (𝒞 := 𝒞) R.weaken E.weaken V.weaken a.weaken .newest) (.neg (.mem .newest j.weaken))))
-derive_free_closed nj_m
-theorem nj_sat_l (hE : Extensional M) {d} (ρ : Env M d) (R E V a j : Term d) :
-    Formula.satisfies ρ (nj_m (𝒞 := 𝒞) R E V a j) ↔
-      Nj_d I (R.eval ρ) (E.eval ρ) (V.eval ρ) (a.eval ρ) (j.eval ρ) := by
-  simp only [nj_m, Nj_d, Formula.satisfies_conj_iff, ch_sat_l I hE, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Ch_d / ch_m (R E V a j) in M using I :=
+  ⟪∃ b ∈ V, Rd_entry_d(b, a, R) ∧ Formula.satisfies_orderedPairMem_iff(b, j, E)⟫
+
+set_predicate Nj_d / nj_m (R E V a j) in M using I :=
+  ⟪Ch_d(R, E, V, a, j) ∧ (∀ k, Ch_d(R, E, V, a, k) → k ∉ j)⟫
 
 theorem nj_exists_l (hZF : M.Models ZF) {ω T R E V a} (he : M.IsSetFunctionFromTo I E T ω)
     (h : ∃ b, M.mem b T ∧ Rd_entry_d b a R ∧ M.mem b V) : ∃ j, Nj_d I R E V a j := by
@@ -233,21 +159,10 @@ theorem nj_unique_l (hE : Extensional M) {ω T R E V a i j} (hω : M.IsOrdinal �
   · exact (k.2 i h.1 hij).elim
   · exact (h.2 j k.1 hji).elim
 
-def Nw_d (R N F E V z o a v : M.Domain) : Prop :=
-  (¬ M.mem a V ∧ v = z) ∨ (M.mem a V ∧ ((¬ Buni_d I N F a ∧ v = o) ∨
-    (Buni_d I N F a ∧ ∃ j, Nj_d I R E V a j ∧ M.SuccessorOf v j)))
-def nw_m {d} (R N F E V z o a v : Term d) : Formula 1 d := .disj
-  (.conj (.neg (.mem a V)) (Formula.extensionalEq v z)) (.conj (.mem a V) (.disj
-  (.conj (.neg (buni_m (𝒞 := 𝒞) N F a)) (Formula.extensionalEq v o))
-  (.conj (buni_m (𝒞 := 𝒞) N F a) (.existsE (.conj
-    (nj_m (𝒞 := 𝒞) R.weaken E.weaken V.weaken a.weaken .newest) (Formula.isSuccessor v.weaken .newest))))))
-derive_free_closed nw_m
-theorem nw_sat_l (hE : Extensional M) {d} (ρ : Env M d) (R N F E V z o a v : Term d) :
-    Formula.satisfies ρ (nw_m (𝒞 := 𝒞) R N F E V z o a v) ↔
-      Nw_d I (R.eval ρ) (N.eval ρ) (F.eval ρ) (E.eval ρ) (V.eval ρ) (z.eval ρ) (o.eval ρ) (a.eval ρ) (v.eval ρ) := by
-  simp only [nw_m, Nw_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hE, buni_sat_l I,
-    Formula.satisfies_exists_iff, nj_sat_l I hE, Formula.satisfies_isSuccessor_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Nw_d / nw_m (R N F E V z o a v) in M using I :=
+  ⟪a ∉ V ∧ Formula.satisfies_extensionalEq_iff_eq(v, z) ∨ a ∈ V ∧ (¬ Buni_d(N, F, a) ∧
+    Formula.satisfies_extensionalEq_iff_eq(v, o) ∨ Buni_d(N, F, a) ∧ (∃ j, Nj_d(R, E, V, a, j) ∧
+    Formula.satisfies_isSuccessor_iff(v, j)))⟫
 
 theorem nw_real_l (hZF : M.Models ZF) {ω T R N F E V z x} (hω : M.IsOmega ω)
     (he : M.IsSetInjectionFromTo I E T ω) (hz : ∀ p, ¬ M.mem p z) (hzω : M.mem z ω)
@@ -454,18 +369,8 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Nc_d (B J T R N F E z p : M.Domain) : Prop := ∃ x w,
-  M.mem x B ∧ M.mem w B ∧ Rp_d I J x w p ∧ ¬ Nb_d I T R N F E z x w
-def nc_m {d} (B J T R N F E z p : Term d) : Formula 1 d := .existsE (.existsE (.conj
-  (.mem (.bound 1) B.weaken.weaken) (.conj (.mem .newest B.weaken.weaken) (.conj
-  (rp_m (𝒞 := 𝒞) J.weaken.weaken (.bound 1) .newest p.weaken.weaken)
-  (.neg (nb_m (𝒞 := 𝒞) T.weaken.weaken R.weaken.weaken N.weaken.weaken F.weaken.weaken E.weaken.weaken z.weaken.weaken (.bound 1) .newest))))))
-derive_free_closed nc_m
-theorem nc_sat_l (hE : Extensional M) {d} (ρ : Env M d) (B J T R N F E z p : Term d) :
-    Formula.satisfies ρ (nc_m (𝒞 := 𝒞) B J T R N F E z p) ↔
-      Nc_d I (B.eval ρ) (J.eval ρ) (T.eval ρ) (R.eval ρ) (N.eval ρ) (F.eval ρ) (E.eval ρ) (z.eval ρ) (p.eval ρ) := by
-  simp only [nc_m, Nc_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, rp_sat_l I, Formula.satisfies_neg_iff, nb_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Nc_d / nc_m (B J T R N F E z p) in M using I :=
+  ⟪∃ x w, x ∈ B ∧ w ∈ B ∧ rp_sat_l(J, x, w, p) ∧ ¬ Nb_d(T, R, N, F, E, z, x, w)⟫
 
 theorem nc_closed_l (hZF : M.Models ZF) {ω A B J T R N F} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (hc : Btree_d I ω A A T R N F) (E z : M.Domain) :

@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Card.Omega
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 模型内部的有限集合与删除归纳
 
@@ -10,28 +11,20 @@ namespace YesMetaZFC.SetTheory
 open Definitional.Project
 universe u
 
-def Finite_d {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (ω X : M.Domain) : Prop := ∃ n, M.mem n ω ∧ M.CardinalLessOrEqual I X n
+section
+variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def finite_m (𝒞 : OrderedPairConvention) {n} (ω X : Term n) : Formula 1 n :=
-  .existsE (.conj (.mem .newest ω.weaken) (Formula.cardinalLessOrEqual 𝒞 X.weaken .newest))
-derive_free_closed finite_m
+set_predicate Finite_d / finite_m[𝒞] (ω X) in M using I :=
+  ⟪∃ n, n ∈ ω ∧ Formula.satisfies_cardinalLessOrEqual_iff(X, n)⟫
 
-theorem finite_sat_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
-    (hE : Extensional M) {n} (ρ : Env M n) (ω X : Term n) :
-    Formula.satisfies ρ (finite_m 𝒞 ω X) ↔ Finite_d I (ω.eval ρ) (X.eval ρ) := by
-  simp only [finite_m, Finite_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_cardinalLessOrEqual_iff I hE,
-    Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
+end
 
 namespace ZF
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
 
-def erase_m {n} (a X Y : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest Y.weaken) (.conj (.mem .newest X.weaken)
-    (.neg (Formula.extensionalEq .newest a.weaken))))
-derive_free_closed erase_m
+set_predicate erase_native_d / erase_m (a X Y) in M satisfies erase_native_sat_l :=
+  ⟪∀ x3, x3 ∈ Y ↔ x3 ∈ X ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(x3, a)⟫
 
 theorem erase_sat_l {n} (ρ : Env M n) (a X Y : Term n) :
     Formula.satisfies ρ (erase_m a X Y) ↔

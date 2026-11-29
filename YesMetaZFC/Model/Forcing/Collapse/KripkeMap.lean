@@ -9,6 +9,7 @@ import YesMetaZFC.SetTheory.FunctionRetraction
 import YesMetaZFC.SetTheory.Descriptive.Tree.RetractionFixed
 import YesMetaZFC.SetTheory.Descriptive.Topology.Topology
 import YesMetaZFC.Model.Forcing.Boolean.DenseMap
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 坍缩名字的内部判值反链
 
@@ -20,25 +21,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Ac_decide_d (B R z b f p X i A : M.Domain) : Prop := Antichain_d M B R z A ∧
-  (∀ a, M.mem a A → Below_d M B R z a p ∧ ∃ x, M.mem x X ∧ Old_value_d M B R z b f a i x) ∧
-  ∀ q, Below_d M B R z q p → ∃ a, M.mem a A ∧ Cmp_d M B R z q a
+set_predicate Ac_decide_d / ac_decide_m (B R z b f p X i A) in M :=
+  ⟪antichain_sat_l(B, R, z, A) ∧ (∀ a ∈ A, below_sat_l(B, R, z, a, p) ∧
+    (∃ x ∈ X, old_value_sat_l(B, R, z, b, f, a, i, x))) ∧ (∀ q, below_sat_l(B, R, z, q, p) →
+    ∃ a ∈ A, cmp_sat_l(B, R, z, q, a))⟫
 
-def ac_decide_m {n} (B R z b f p X i A : Term n) : Formula 1 n := set[n] ⟪
-  ⌜antichain_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜A⌝ₛ) ∧
-  (∀ a ∈ ⌜A⌝ₛ, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,a,⌜p⌝ₛ) ∧
-    (∃ x ∈ ⌜X⌝ₛ, ⌜old_value_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜b⌝ₛ,⌜f⌝ₛ,a,⌜i⌝ₛ,x))) ∧
-  (∀ q, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,⌜p⌝ₛ) →
-    ∃ a ∈ ⌜A⌝ₛ, ⌜cmp_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,a))⟫
-derive_free_closed ac_decide_m
-
-theorem ac_decide_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z b f p X i A : Term n) :
-    Formula.satisfies ρ (ac_decide_m B R z b f p X i A) ↔
-      Ac_decide_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (p.eval ρ) (X.eval ρ) (i.eval ρ) (A.eval ρ) := by
-  simp only [ac_decide_m,Ac_decide_d,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    antichain_sat_l M hE,below_sat_l M hE,cmp_sat_l M hE,old_value_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZFC : M.Models ZFC) {B R z a b T w f D X : M.Domain} (O : Cond_order_d M B R z)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -326,21 +313,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Kr_decide_d (B R z b f E n c : M.Domain) : Prop := ∃ α q,
-  Entry_d M α q E ∧ Old_value_d M B R z b f c n α ∧ (Entry_d M c q R ∨ ¬ Cmp_d M B R z c q)
+set_predicate Kr_decide_d / kr_decide_m (B R z b f E n c) in M :=
+  ⟪∃ α, ∃ q, entry_sat_l(α, q, E) ∧ old_value_sat_l(B, R, z, b, f, c, n, α) ∧ (entry_sat_l(c, q, R) ∨
+    ¬ cmp_sat_l(B, R, z, c, q))⟫
 
-def kr_decide_m {d} (B R z b f E n c : Term d) : Formula 1 d := set[d] ⟪∃ α, ∃ q,
-  ⌜entry_m⌝ₚ(α,q,⌜E⌝ₛ) ∧ ⌜old_value_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜b⌝ₛ,⌜f⌝ₛ,⌜c⌝ₛ,⌜n⌝ₛ,α) ∧
-    (⌜entry_m⌝ₚ(⌜c⌝ₛ,q,⌜R⌝ₛ) ∨ ¬ ⌜cmp_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜c⌝ₛ,q))⟫
-derive_free_closed kr_decide_m
-
-theorem kr_decide_sat_l (hE : Extensional M) {d} (ρ : Env M d) (B R z b f E n c : Term d) :
-    Formula.satisfies ρ (kr_decide_m B R z b f E n c) ↔
-      Kr_decide_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (E.eval ρ) (n.eval ρ) (c.eval ρ) := by
-  simp only [kr_decide_m,Kr_decide_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,entry_sat_l M hE,old_value_sat_l hE,
-    cmp_sat_l M hE,Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZFC : M.Models ZFC) {B R z a b T w f ω κ E : M.Domain} (O : Cond_order_d M B R z)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -391,13 +367,11 @@ structure Kr_branch_d (B R z b f E κ n p F : M.Domain) : Prop where
   separate : ∀ α β q r, Entry_d M α q F → Entry_d M β r F → Cmp_d M B R z q r → α = β
   maximal : ∀ r, Below_d M B R z r p → ∃ α q, Entry_d M α q F ∧ Cmp_d M B R z r q
 
-def kr_branch_m {d} (B R z b f E κ n p F : Term d) : Formula 1 d := set[d] ⟪
-  ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(⌜F⌝ₛ,⌜κ⌝ₛ,⌜B⌝ₛ) ∧
-  (∀ α q, ⌜entry_m⌝ₚ(α,q,⌜F⌝ₛ) → ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,⌜p⌝ₛ) ∧
-    ⌜kr_decide_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,⌜b⌝ₛ,⌜f⌝ₛ,⌜E⌝ₛ,⌜n⌝ₛ,q)) ∧
-  (∀ α β q r, ⌜entry_m⌝ₚ(α,q,⌜F⌝ₛ) → ⌜entry_m⌝ₚ(β,r,⌜F⌝ₛ) → ⌜cmp_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,r) → α = β) ∧
-  (∀ r, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,r,⌜p⌝ₛ) → ∃ α q, ⌜entry_m⌝ₚ(α,q,⌜F⌝ₛ) ∧ ⌜cmp_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,r,q))⟫
-derive_free_closed kr_branch_m
+set_predicate Kr_branch_formula_d / kr_branch_m (B R z b f E κ n p F) in M using I, hZF.1 satisfies kr_branch_formula_l :=
+  ⟪Formula.satisfies_isFunctionFromTo_iff(F, κ, B) ∧ (∀ α q, entry_sat_l(α, q, F) → below_sat_l(B, R, z, q, p) ∧
+    kr_decide_sat_l(B, R, z, b, f, E, n, q)) ∧ (∀ α β q r, entry_sat_l(α, q, F) → entry_sat_l(β, r, F) →
+    cmp_sat_l(B, R, z, q, r) → Formula.satisfies_extensionalEq_iff_eq(α, β)) ∧
+    (∀ r, below_sat_l(B, R, z, r, p) → ∃ α q, entry_sat_l(α, q, F) ∧ cmp_sat_l(B, R, z, r, q))⟫
 
 theorem kr_branch_sat_l {d} (ρ : Env M d) (B R z b f E κ n p F : Term d) :
     Formula.satisfies ρ (kr_branch_m B R z b f E κ n p F) ↔
@@ -471,19 +445,10 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Kr_next_d (H s α t : M.Domain) : Prop := ∃ n p m F q,
-  KPair_d M s n p ∧ M.SuccessorOf m n ∧ Entry_d M s F H ∧ Entry_d M α q F ∧ KPair_d M t m q
+set_predicate Kr_next_d / kr_next_m (H s α t) in M :=
+  ⟪∃ n p m F q, kpair_sat_l(s, n, p) ∧ Formula.satisfies_isSuccessor_iff(m, n) ∧ entry_sat_l(s, F, H) ∧
+    entry_sat_l(α, q, F) ∧ kpair_sat_l(t, m, q)⟫
 
-def kr_next_m {d} (H s α t : Term d) : Formula 1 d := set[d] ⟪∃ n p m F q,
-  ⌜kpair_m⌝ₚ(⌜s⌝ₛ,n,p) ∧ ⌜Formula.isSuccessor⌝ₚ(m,n) ∧
-  ⌜entry_m⌝ₚ(⌜s⌝ₛ,F,⌜H⌝ₛ) ∧ ⌜entry_m⌝ₚ(⌜α⌝ₛ,q,F) ∧ ⌜kpair_m⌝ₚ(⌜t⌝ₛ,m,q)⟫
-derive_free_closed kr_next_m
-
-theorem kr_next_sat_l (hE : Extensional M) {d} (ρ : Env M d) (H s α t : Term d) :
-    Formula.satisfies ρ (kr_next_m H s α t) ↔ Kr_next_d (H.eval ρ) (s.eval ρ) (α.eval ρ) (t.eval ρ) := by
-  simp only [kr_next_m,Kr_next_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    kpair_sat_l M hE,Formula.satisfies_isSuccessor_iff,entry_sat_l M hE,Definitional.Term.eval_weaken]
-  rfl
 
 variable (hZF : M.Models ZF) {B R z a b f E ω κ C S P H : M.Domain}
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))
@@ -571,7 +536,7 @@ local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (Z
 theorem kr_run_index_l {ω S H D K o r f G : M.Domain} (hω : M.IsOmega ω)
     (empty : ∀ x, ¬ M.mem x o) {a : M.Domain} (initial : (I).Codes r o a)
     (edges : ∀ v t, Entry_d M v t K ↔ M.mem v D ∧ ∃ s α, (I).Codes v s α ∧ Kr_next_d H s α t)
-    (run : Hr_run_d hZF ω S K r f G) : ∀ n, M.mem n ω → ∀ t, Entry_d M n t G → ∃ q, (I).Codes t n q := by
+    (run : Hr_run_d ω S K r f G) : ∀ n, M.mem n ω → ∀ t, Entry_d M n t G → ∃ q, (I).Codes t n q := by
   let ρ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
   let φ : UnarySchema 1 := { body := set[2] ⟪∀ t,
     ⌜entry_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,t,⌜(.bound 1 : Term 2)⌝ₛ) →

@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.DependentChoice
 import YesMetaZFC.SetTheory.Descriptive.Game.GameStrategyProjection
 import YesMetaZFC.SetTheory.Descriptive.Game.ClosedDeterminacy
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全部输入字母驱动的内部历史递归
 
@@ -18,24 +19,13 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Hr_run_d (ω X K r f H : M.Domain) : Prop := Fn0_d ω X H ∧
-  (∀ o, (∀ z, ¬ M.mem z o) → Rd_entry_d o r H) ∧
-  ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H →
-    ∃ x p, Rd_entry_d i x f ∧ (I).Codes p s x ∧ Rd_entry_d p t K
-def hr_run_m {d} (ω X K r f H : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜X⌝ₛ,⌜H⌝ₛ) ∧ (∀ o, (∀ z, ¬ z ∈ o) → ⌜rd_entry0_m⌝ₚ(o,⌜r⌝ₛ,⌜H⌝ₛ)) ∧
-  (∀ i j s t, ⌜KP.succ0_m⌝ₚ(j,i) → ⌜rd_entry0_m⌝ₚ(i,s,⌜H⌝ₛ) → ⌜rd_entry0_m⌝ₚ(j,t,⌜H⌝ₛ) →
-    ∃ x p, ⌜rd_entry0_m⌝ₚ(i,x,⌜f⌝ₛ) ∧ ⌜kpair_m⌝ₚ(p,s,x) ∧ ⌜rd_entry0_m⌝ₚ(p,t,⌜K⌝ₛ))⟫
-derive_free_closed hr_run_m
-theorem hr_run_sat_l {d} (ρ : Env M d) (ω X K r f H : Term d) : Formula.satisfies ρ (hr_run_m ω X K r f H) ↔
-    Hr_run_d hZF (ω.eval ρ) (X.eval ρ) (K.eval ρ) (r.eval ρ) (f.eval ρ) (H.eval ρ) := by
-  simp only [hr_run_m,Hr_run_d,Formula.satisfies_conj_iff,fn0_sat_l hZF.1,Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l hZF.1,
-    KP.succ0_sat_l hZF.1,Formula.satisfies_exists_iff,kpair_sat_l M hZF.1,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Hr_run_d / hr_run_m (ω X K r f H) in M using hZF, hZF.1 :=
+  ⟪Fn0_d(ω, X, H) ∧ (∀ o, (∀ z, ¬ z ∈ o) → rd_entry0_sat_l(o, r, H)) ∧ (∀ i j s t, KP.succ0_sat_l(j, i) →
+    rd_entry0_sat_l(i, s, H) → rd_entry0_sat_l(j, t, H) → ∃ x p, rd_entry0_sat_l(i, x, f) ∧ kpair_sat_l(p,
+    s, x) ∧ rd_entry0_sat_l(p, t, K))⟫
 
 theorem hr_run_exists_l {ω A X D K r f : M.Domain} (hw : M.IsOmega ω)
-    (prod : M.IsCartesianProduct I D X A) (fn : Fn0_d D X K) (hr : M.mem r X) (ff : Fn0_d ω A f) : ∃ H, Hr_run_d hZF ω X K r f H := by
+    (prod : M.IsCartesianProduct I D X A) (fn : Fn0_d D X K) (hr : M.mem r X) (ff : Fn0_d ω A f) : ∃ H, Hr_run_d ω X K r f H := by
   obtain ⟨E,ep⟩ := ZF.exists_cartesianProduct hZF I ω X
   let ρ : Env M 2 := ⟨fun i => [f,K].get i,fun _ => f⟩
   let φ : BinarySchema 2 := { body := set[4] ⟪∃ i s x p,
@@ -72,8 +62,8 @@ theorem hr_run_exists_l {ω A X D K r f : M.Domain} (hw : M.IsOmega ω)
   exact ⟨x,p,inp,px,pt⟩
 
 theorem Hr_run_d.agree_l {ω X K r f g H G n : M.Domain} (hw : M.IsOmega ω)
-    (kf : M.IsSetFunction I K) (ff : M.IsSetFunction I f) (h : Hr_run_d hZF ω X K r f H)
-    (g' : Hr_run_d hZF ω X K r g G) (hn : M.mem n ω)
+    (kf : M.IsSetFunction I K) (ff : M.IsSetFunction I f) (h : Hr_run_d ω X K r f H)
+    (g' : Hr_run_d ω X K r g G) (hn : M.mem n ω)
     (same : ∀ i, M.mem i n → ∀ x, Rd_entry_d i x f ↔ Rd_entry_d i x g) :
     ∀ s t, Rd_entry_d n s H → Rd_entry_d n t G → s = t := by
   let ρ : Env M 3 := ⟨fun i => [n,H,G].get i,fun _ => n⟩
@@ -105,8 +95,8 @@ theorem Hr_run_d.agree_l {ω X K r f g H G n : M.Domain} (hw : M.IsOmega ω)
   exact all n hn (Or.inr rfl)
 
 theorem Hr_run_d.prefix_l {ω X K r f g H G n : M.Domain} (hw : M.IsOmega ω)
-    (kf : M.IsSetFunction I K) (ff : M.IsSetFunction I f) (h : Hr_run_d hZF ω X K r f H)
-    (g' : Hr_run_d hZF ω X K r g G) (hn : M.mem n ω) (cut : M.IsRestrictionOf I g f n) :
+    (kf : M.IsSetFunction I K) (ff : M.IsSetFunction I f) (h : Hr_run_d ω X K r f H)
+    (g' : Hr_run_d ω X K r g G) (hn : M.mem n ω) (cut : M.IsRestrictionOf I g f n) :
     ∀ s t, Rd_entry_d n s H → Rd_entry_d n t G → s = t := by
   apply h.agree_l hZF hw kf ff g' hn
   intro i hi x
@@ -126,23 +116,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Hr_eval_d (ω A Q K r s t : M.Domain) : Prop := ∃ n f H,
-  M.mem n ω ∧ Fn0_d ω A f ∧ M.IsRestrictionOf I s f n ∧
-    Hr_run_d hZF ω Q K r f H ∧ Rd_entry_d n t H
-
-def hr_eval_m {d} (ω A Q K r s t : Term d) : Formula 1 d := set[d] ⟪∃ n f H,
-  n ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,f) ∧
-  ⌜Formula.isRestriction kpair_convention_l⌝ₚ(⌜s⌝ₛ,f,n) ∧
-  ⌜hr_run_m⌝ₚ(⌜ω⌝ₛ,⌜Q⌝ₛ,⌜K⌝ₛ,⌜r⌝ₛ,f,H) ∧ ⌜rd_entry0_m⌝ₚ(n,⌜t⌝ₛ,H)⟫
-derive_free_closed hr_eval_m
-
-theorem hr_eval_sat_l {d} (ρ : Env M d) (ω A Q K r s t : Term d) :
-    Formula.satisfies ρ (hr_eval_m ω A Q K r s t) ↔
-      Hr_eval_d hZF (ω.eval ρ) (A.eval ρ) (Q.eval ρ) (K.eval ρ) (r.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [hr_eval_m,Hr_eval_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff,fn0_sat_l hZF.1,Formula.satisfies_isRestriction_iff I,
-    hr_run_sat_l hZF,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Hr_eval_d / hr_eval_m (ω A Q K r s t) in M using hZF, I, hZF.1 :=
+  ⟪∃ n f H, n ∈ ω ∧ Fn0_d(ω, A, f) ∧ Formula.satisfies_isRestriction_iff(s, f, n) ∧ Hr_run_d(ω, Q, K, r, f,
+    H) ∧ rd_entry0_sat_l(n, t, H)⟫
 
 variable {ω A Q K r s t : M.Domain}
 
@@ -182,7 +158,7 @@ theorem hr_eval_table_l {F D a : M.Domain} (hw : M.IsOmega ω) (space : Fseq_spa
 
 /-- 已知某次完整运行时，有限求值就是其在该长度的状态。 -/
 theorem Hr_eval_d.read_l {f H n : M.Domain} (hw : M.IsOmega ω) (fk : M.IsSetFunction I K)
-    (ff : Fn0_d ω A f) (run : Hr_run_d hZF ω Q K r f H) (hn : M.mem n ω)
+    (ff : Fn0_d ω A f) (run : Hr_run_d ω Q K r f H) (hn : M.mem n ω)
     (cut : M.IsRestrictionOf I s f n) (h : Hr_eval_d hZF ω A Q K r s t) : Rd_entry_d n t H := by
   obtain ⟨u,_,nu⟩ := run.1.2.1 n hn
   exact (Hr_eval_d.unique_l hZF hw fk ⟨n,f,H,hn,ff,cut,run,nu⟩ h) ▸ nu
@@ -378,7 +354,7 @@ theorem tree_retraction_l {ω A F R e : M.Domain} (hw : M.IsOmega ω) (space : F
   obtain ⟨_,_,last⟩ := end'
   have ha := ft.output_mem_of_pairMember last.last_value
   obtain ⟨π,ff,values⟩ := hr_eval_table_l hZF hw space prod fn root ha
-  have path {f H} (run : Hr_run_d hZF ω R K e f H) :
+  have path {f H} (run : Hr_run_d ω R K e f H) :
       ∀ i j s t, M.SuccessorOf j i → Rd_entry_d i s H → Rd_entry_d j t H → Step_d I ω s t := by
     intro i j s t succ hs ht
     obtain ⟨x,p,_,pair,pt⟩ := run.2.2 i j s t succ hs ht
@@ -546,41 +522,15 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Rs_match_d (b : Bool) (ω π σ s a t : M.Domain) : Prop := ∃ n c r u,
-  M.IsDomainOf I n s ∧ Gm_turn_d I b ω n ∧ Rd_entry_d s c σ ∧ Fseq_end_d I ω t s c ∧
-    Rd_entry_d s r π ∧ Rd_entry_d t u π ∧ Fseq_end_d I ω u r a
+variable (b : Bool) in
+set_predicate Rs_match_d / rs_match_m (ω π σ s a t) in M using hZF, I, hZF.1 :=
+  ⟪∃ n c r u, Formula.satisfies_isDomain_iff(n, s) ∧ gm_turn_sat_l[b] (ω, n) ∧ rd_entry0_sat_l(s, c, σ) ∧
+    fseq_end_sat_l(ω, t, s, c) ∧ rd_entry0_sat_l(s, r, π) ∧ rd_entry0_sat_l(t, u, π) ∧ fseq_end_sat_l(ω, u,
+    r, a)⟫
 
-def rs_match_m (b : Bool) {d} (ω π σ s a t : Term d) : Formula 1 d := set[d] ⟪∃ n c r u,
-  ⌜(Formula.isDomain kpair_convention_l)⌝ₚ(n,⌜s⌝ₛ) ∧ ⌜(gm_turn_m (𝒞 := kpair_convention_l) b)⌝ₚ(⌜ω⌝ₛ,n) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜s⌝ₛ,c,⌜σ⌝ₛ) ∧ ⌜(fseq_end_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,⌜t⌝ₛ,⌜s⌝ₛ,c) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜s⌝ₛ,r,⌜π⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜t⌝ₛ,u,⌜π⌝ₛ) ∧
-  ⌜(fseq_end_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,u,r,⌜a⌝ₛ)⟫
-derive_free_closed rs_match_m
-
-theorem rs_match_sat_l (b : Bool) {d} (ρ : Env M d) (ω π σ s a t : Term d) :
-    Formula.satisfies ρ (rs_match_m b ω π σ s a t) ↔
-      Rs_match_d hZF b (ω.eval ρ) (π.eval ρ) (σ.eval ρ) (s.eval ρ) (a.eval ρ) (t.eval ρ) := by
-  simp only [rs_match_m,Rs_match_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    Formula.satisfies_isDomain_iff I,gm_turn_sat_l I hZF.1 b,rd_entry0_sat_l hZF.1,
-    fseq_end_sat_l I hZF.1,Definitional.Term.eval_weaken]
-  rfl
-
-def Rs_step_d (b : Bool) (ω π σ s a t : M.Domain) : Prop := Rs_match_d hZF b ω π σ s a t ∨
-  (¬ ∃ u, Rs_match_d hZF b ω π σ s a u) ∧ Fseq_end_d I ω t s a
-
-def rs_step_m (b : Bool) {d} (ω π σ s a t : Term d) : Formula 1 d :=
-  .disj (rs_match_m b ω π σ s a t) (.conj
-    (.neg (.existsE (rs_match_m b ω.weaken π.weaken σ.weaken s.weaken a.weaken .newest)))
-    (fseq_end_m (𝒞 := kpair_convention_l) ω t s a))
-derive_free_closed rs_step_m
-
-theorem rs_step_sat_l (b : Bool) {d} (ρ : Env M d) (ω π σ s a t : Term d) :
-    Formula.satisfies ρ (rs_step_m b ω π σ s a t) ↔
-      Rs_step_d hZF b (ω.eval ρ) (π.eval ρ) (σ.eval ρ) (s.eval ρ) (a.eval ρ) (t.eval ρ) := by
-  simp only [rs_step_m,Rs_step_d,Formula.satisfies_disj_iff,rs_match_sat_l hZF b,
-    Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,
-    fseq_end_sat_l I hZF.1,Definitional.Term.eval_weaken]
-  rfl
+variable (b : Bool) in
+set_predicate Rs_step_d / rs_step_m (ω π σ s a t) in M using hZF, I, hZF.1 :=
+  ⟪Rs_match_d[b] (ω, π, σ, s, a, t) ∨ ¬ (∃ u, Rs_match_d[b] (ω, π, σ, s, a, u)) ∧ fseq_end_sat_l(ω, t, s, a)⟫
 
 variable {b : Bool} {ω A F R π σ s a t : M.Domain}
 
@@ -706,7 +656,7 @@ theorem rs_simulation_l {b : Bool} {ω A F R π σ e a : M.Domain} (hw : M.IsOme
 theorem Rs_sim_d.path_l {b : Bool} {ω A F R π σ e D K H f G : M.Domain}
     (sim : Rs_sim_d hZF b ω A F R π σ e D K H) (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω A F) (empty : ∀ x, ¬ M.mem x e)
-    (run : Hr_run_d hZF ω F K e f G) : ∃ x, Fn0_d ω A x ∧
+    (run : Hr_run_d ω F K e f G) : ∃ x, Fn0_d ω A x ∧
       ∀ n s, Rd_entry_d n s G → Fn0_d n A s ∧ M.IsRestrictionOf I s x n := by
   obtain ⟨x,fx,actual⟩ := ds_path_run_l I hZF hw (fun s hs => (space s).mp hs)
     (fn0_function_l (ZF.modelsKP hZF) run.1) empty run.2.1 (by
@@ -726,22 +676,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Rs_answer_d (ω π σ H r b : M.Domain) : Prop := ∃ s a q t,
-  Rd_entry_d r s H ∧ Rd_entry_d s a σ ∧ Fseq_end_d I ω q s a ∧
-    Rd_entry_d q t π ∧ Fseq_end_d I ω t r b
-
-def rs_answer_m {d} (ω π σ H r b : Term d) : Formula 1 d := set[d] ⟪∃ s a q t,
-  ⌜rd_entry0_m⌝ₚ(⌜r⌝ₛ,s,⌜H⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(s,a,⌜σ⌝ₛ) ∧
-  ⌜(fseq_end_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,q,s,a) ∧
-  ⌜rd_entry0_m⌝ₚ(q,t,⌜π⌝ₛ) ∧ ⌜(fseq_end_m (𝒞 := kpair_convention_l))⌝ₚ(⌜ω⌝ₛ,t,⌜r⌝ₛ,⌜b⌝ₛ)⟫
-derive_free_closed rs_answer_m
-
-theorem rs_answer_sat_l {d} (ρ : Env M d) (ω π σ H r b : Term d) :
-    Formula.satisfies ρ (rs_answer_m ω π σ H r b) ↔
-      Rs_answer_d hZF (ω.eval ρ) (π.eval ρ) (σ.eval ρ) (H.eval ρ) (r.eval ρ) (b.eval ρ) := by
-  simp only [rs_answer_m,Rs_answer_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hZF.1,fseq_end_sat_l I hZF.1,Definitional.Term.eval_weaken]
-  rfl
+set_predicate Rs_answer_d / rs_answer_m (ω π σ H r b) in M using hZF, I, hZF.1 :=
+  ⟪∃ s a q t, rd_entry0_sat_l(r, s, H) ∧ rd_entry0_sat_l(s, a, σ) ∧ fseq_end_sat_l(ω, q, s, a) ∧
+    rd_entry0_sat_l(q, t, π) ∧ fseq_end_sat_l(ω, t, r, b)⟫
 
 theorem Rs_sim_d.strategy_l {b : Bool} {ω A F R π σ e D K H : M.Domain}
     (sim : Rs_sim_d hZF b ω A F R π σ e D K H) (hw : M.IsOmega ω)
@@ -809,7 +746,7 @@ theorem Rs_sim_d.follows_l {b : Bool} {ω A F R π σ e D K H τ f G : M.Domain}
     (strategy : Fn0_d F A σ)
     (values : ∀ r a, Rd_entry_d r a τ → Rs_answer_d hZF ω π σ H r a)
     (input : Fn0_d ω A f) (branch : Branch_d F R f) (follows : Gm_follows_d I b ω τ f)
-    (run : Hr_run_d hZF ω F K e f G) :
+    (run : Hr_run_d ω F K e f G) :
     ∃ x, Fn0_d ω A x ∧ Gm_follows_d I b ω σ x ∧ Tr_path_d hZF ω π x f := by
   obtain ⟨x,fx,actual⟩ := sim.path_l hZF hw space empty run
   have fk := (fn0_function_l (ZF.modelsKP hZF) sim.response).1

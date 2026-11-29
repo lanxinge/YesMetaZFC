@@ -138,7 +138,7 @@ theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g
       (hx : Td_real_record_d I s i x) (hy : Td_real_record_d I s i y) : x = y := by
     obtain ⟨v,cv,rx⟩ := hx
     obtain ⟨w,cw,ry⟩ := hy
-    have eq := rt_tuple_inj_l cw cv
+    have eq : w = v := rt_tuple_inj_l cw cv
     subst w
     exact (run.read_l hZF hs cv).real_unique_l hZF root.model rx ry
   have unique i x y (hx : ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x)

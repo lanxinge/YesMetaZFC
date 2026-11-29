@@ -69,8 +69,8 @@ theorem quotient_generic_l {Q T w K S e u A L V d J P c τ : M.Domain}
       | free _ => exact value
       | bound i => exact Fin.cases (checks x t check) (Fin.cases vσ (Fin.cases (checks V ν relation) (fun _ => value))) i
     have hd : Stage_dense_d E D (j V) F (j x) := by
-      intro y hy yx
-      obtain ⟨z,hz,zF⟩ := dense y ⟨hy,positive hy,yx⟩
+      intro y hy
+      obtain ⟨z,hz,zF⟩ := dense y ⟨hy.1, positive hy.1, hy.2⟩
       exact ⟨z,hz.1,hz.2.2,zF⟩
     obtain ⟨p,hp,force⟩ := (forcing_truth_l O hZF small φ closed ρ η values).mpr
       ((stage_dense_sat_l E hE.1 η _ _ _ _).mpr hd)

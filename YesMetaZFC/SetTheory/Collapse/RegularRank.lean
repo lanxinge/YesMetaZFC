@@ -19,11 +19,10 @@ structure Rr_d (A R η F : M.Domain) : Prop where
   regular : ∀ a κ, Rd_entry_d a κ F → M.IsRegularCardinal I κ ∧ M.mem η κ
   decrease : ∀ a b κ ζ, Rd_entry_d a b R → Rd_entry_d a κ F → Rd_entry_d b ζ F → M.mem κ ζ
 
-def rr_m {d} (A R η F : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜F⌝ₛ) ∧ ⌜Formula.isDomain kpair_convention_l⌝ₚ(⌜A⌝ₛ, ⌜F⌝ₛ) ∧
-    (∀ a κ, ⌜rd_entry0_m⌝ₚ(a, κ, ⌜F⌝ₛ) → ⌜Formula.isRegularCardinal kpair_convention_l⌝ₚ(κ) ∧ ⌜η⌝ₛ ∈ κ) ∧
-    (∀ a b κ ζ, ⌜rd_entry0_m⌝ₚ(a, b, ⌜R⌝ₛ) → ⌜rd_entry0_m⌝ₚ(a, κ, ⌜F⌝ₛ) → ⌜rd_entry0_m⌝ₚ(b, ζ, ⌜F⌝ₛ) → κ ∈ ζ)⟫
-derive_free_closed rr_m
+set_predicate rr_native_d / rr_m (A R η F) in M using I satisfies rr_native_sat_l :=
+  ⟪Formula.satisfies_isFunction_iff(F) ∧ Formula.satisfies_isDomain_iff(A, F) ∧
+    (∀ a κ, rd_entry0_sat_l(a, κ, F) → Formula.satisfies_isRegularCardinal_iff(κ) ∧ η ∈ κ) ∧
+    (∀ a b κ ζ, rd_entry0_sat_l(a, b, R) → rd_entry0_sat_l(a, κ, F) → rd_entry0_sat_l(b, ζ, F) → κ ∈ ζ)⟫
 
 theorem rr_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A R η F : Term d) :
     Formula.satisfies ρ (rr_m A R η F) ↔ Rr_d I (A.eval ρ) (R.eval ρ) (η.eval ρ) (F.eval ρ) := by
@@ -33,9 +32,8 @@ theorem rr_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A R η F : Term d) :
     Definitional.Term.eval_weaken]
   exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun h => ⟨h.function, h.domain, h.regular, h.decrease⟩⟩
 
-private def rr_hartogs_m {d} (κ X : Term d) : Formula 1 d := set[d] ⟪
-  Ord(⌜κ⌝ₛ) ∧ (∀ α, Ord(α) → (α ∈ ⌜κ⌝ₛ ↔ ∃ f, ⌜Formula.isInjectionFromTo kpair_convention_l⌝ₚ(f, α, ⌜X⌝ₛ)))⟫
-derive_free_closed rr_hartogs_m
+private set_predicate rr_hartogs_native_d / rr_hartogs_m (κ X) in M using I satisfies rr_hartogs_native_sat_l :=
+  ⟪Formula.satisfies_isOrdinal_iff(κ) ∧ (∀ α, Formula.satisfies_isOrdinal_iff(α) → (α ∈ κ ↔ ∃ f, Formula.satisfies_isInjectionFromTo_iff(f, α, X)))⟫
 
 private theorem rr_hartogs_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ X : Term d) :
     Formula.satisfies ρ (rr_hartogs_m κ X) ↔ M.IsHartogsNumber I (κ.eval ρ) (X.eval ρ) := by

@@ -23,21 +23,24 @@ open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Mo
 universe u
 variable {M : Structure.{u}}
 
-def qs_source_m (φ : Formula 1 4) : Formula 1 12 :=
-  let ω := Term.bound 0; let A := Term.bound 1; let P := Term.bound 2; let V := Term.bound 3
-  let W := Term.bound 4; let σ := Term.bound 5; let a := Term.bound 6; let o := Term.bound 7
-  let κ := Term.bound 8; let q := Term.bound 9; let sa := Term.bound 10; let sq := Term.bound 11
-  .conj (set[12] ⟪
-    ⌜Formula.isFunctionFromTo kpair_convention_l⌝ₚ(⌜A⌝ₛ,⌜ω⌝ₛ,⌜W⌝ₛ) ∧
-    ⌜fp_product_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜P⌝ₛ,⌜V⌝ₛ) ∧ ⌜rp_name_m⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ,⌜P⌝ₛ,⌜σ⌝ₛ) ∧
-    ⌜bc_binary_m⌝ₚ(⌜ω⌝ₛ,⌜a⌝ₛ) ∧ ⌜Formula.isEmpty⌝ₚ(⌜o⌝ₛ) ∧ ⌜entry_m⌝ₚ(⌜o⌝ₛ,⌜κ⌝ₛ,⌜A⌝ₛ) ∧
-    ⌜check_m⌝ₚ(⌜o⌝ₛ,⌜a⌝ₛ,⌜sa⌝ₛ) ∧ ⌜check_m⌝ₚ(⌜o⌝ₛ,⌜q⌝ₛ,⌜sq⌝ₛ)⟫)
-    (force_at_m (dm_min_m φ) (fun i => [σ,sa,sq].get i) P V P o)
+section
+variable (hZF : M.Models ZF) (φ : Formula 1 4)
+
+attribute [local simp] dm_min_closed_l
+
+private set_predicate Qs_source_native_d[φ] / qs_source_fields_m[φ] (v:assign[12]) in M
+    using hZF, hZF.1, (kp_pair_l (ZF.modelsKP hZF)) :=
+  ⟪(Formula.satisfies_isFunctionFromTo_iff(v[1] ,v[0] ,v[4]) ∧ fp_product_sat_l(v[0] ,v[1] ,v[2] ,v[3]) ∧
+    rp_name_sat_l(v[0] ,v[1] ,v[2] ,v[5]) ∧ bc_binary_sat_l(v[0] ,v[6]) ∧ Formula.satisfies_isEmpty_iff(v[7]) ∧
+    entry_sat_l(v[7] ,v[8] ,v[1]) ∧ check_sat_l(v[7] ,v[6] ,v[10]) ∧ check_sat_l(v[7] ,v[9] ,v[11])) ∧
+    force_at_sat_l[(dm_min_m φ)] (rowₛ[v[5] ,v[10] ,v[11]] ,v[2] ,v[3] ,v[2] ,v[7])⟫
+
+end
+
+def qs_source_m (φ : Formula 1 4) : Formula 1 12 := qs_source_fields_m φ Term.bound
 
 theorem qs_source_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_source_m φ).FreeClosed := by
-  simp -implicitDefEqProofs [qs_source_m,Definitional.Formula.FreeClosed]
-  exact force_at_closed_l _ _ _ _ _ _ (dm_min_closed_l hc)
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) rfl rfl rfl rfl
+  simp -implicitDefEqProofs [qs_source_m, qs_source_fields_m, Definitional.Formula.FreeClosed, dm_min_closed_l hc]
 
 structure Qs_source_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 12) : Prop where
   function : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) (ρ.bound 1) (ρ.bound 0) (ρ.bound 4)
@@ -53,9 +56,10 @@ structure Qs_source_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 12) : P
 
 theorem qs_source_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClosed) (ρ : Env M 12) :
     Formula.satisfies ρ (qs_source_m φ) ↔ Qs_source_d hZF φ ρ := by
-  simp only [qs_source_m,Formula.satisfies_conj_iff,Formula.satisfies_isFunctionFromTo_iff (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
-    fp_product_sat_l hZF,rp_name_sat_l hZF,bc_binary_sat_l hZF.1,Formula.satisfies_isEmpty_iff,
-    entry_sat_l M hZF.1,check_sat_l M hZF.1,force_at_sat_l]
+  simp only [qs_source_m, qs_source_fields_m, Formula.satisfies_conj_iff,
+    Formula.satisfies_isFunctionFromTo_iff (kp_pair_l (ZF.modelsKP hZF)) hZF.1, fp_product_sat_l hZF,
+    rp_name_sat_l hZF, bc_binary_sat_l hZF.1, Formula.satisfies_isEmpty_iff,
+    entry_sat_l M hZF.1, check_sat_l M hZF.1, force_at_sat_l]
   constructor
   · rintro ⟨⟨f,p,n,b,e,a,ca,cq⟩,force⟩
     refine ⟨f,p,n,b,e,a,ca,cq,?_⟩
@@ -69,22 +73,17 @@ theorem qs_source_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClos
 def qs_source_parameters_m : Fin 12 → Term 80 := fun i =>
   .bound (([0,5,6,7,8,9,10,11,12,13,14,15] : List (Fin 80)).get i)
 
-def qs_inside_m : Formula 1 80 :=
-  .conj (.mem (qs_source_parameters_m 0) (.bound 2)) (.conj (.mem (qs_source_parameters_m 1) (.bound 2))
-    (.conj (.mem (qs_source_parameters_m 2) (.bound 2)) (.conj (.mem (qs_source_parameters_m 3) (.bound 2))
-    (.conj (.mem (qs_source_parameters_m 4) (.bound 2)) (.conj (.mem (qs_source_parameters_m 5) (.bound 2))
-    (.conj (.mem (qs_source_parameters_m 6) (.bound 2)) (.conj (.mem (qs_source_parameters_m 7) (.bound 2))
-    (.conj (.mem (qs_source_parameters_m 8) (.bound 2)) (.conj (.mem (qs_source_parameters_m 9) (.bound 2))
-    (.conj (.mem (qs_source_parameters_m 10) (.bound 2)) (.mem (qs_source_parameters_m 11) (.bound 2))))))))))))
+private set_predicate Qs_inside_fields_d / qs_members_m (X v:12) in M :=
+  ⟪⋀ᶠ i : 12, v[i] ∈ X⟫
 
-theorem qs_inside_closed_l : qs_inside_m.FreeClosed := by
-  simp -implicitDefEqProofs [qs_inside_m,qs_source_parameters_m,Definitional.Formula.FreeClosed]
+def qs_inside_m : Formula 1 80 := qs_members_m (.bound 2) qs_source_parameters_m
+
+theorem qs_inside_closed_l : qs_inside_m.FreeClosed :=
+  qs_members_m_freeClosed (.bound 2) qs_source_parameters_m rfl (fun _ => rfl)
 
 theorem qs_inside_sat_l (ρ : Env M 80) :
     Formula.satisfies ρ qs_inside_m ↔ ∀ i, M.mem ((qs_source_parameters_m i).eval ρ) (ρ.bound 2) := by
-  simp only [qs_inside_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-    Fin.forall_fin_succ,Fin.forall_fin_zero,and_true]
-  rfl
+  exact qs_members_sat_l ρ (.bound 2) qs_source_parameters_m
 
 def qs_source_env_l (hZF : M.Models ZF) (ρ : Env M 80)
     (source : Smem_d (kp_pair_l (ZF.modelsKP hZF)) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3))
@@ -122,38 +121,55 @@ def qs_cover_parameters_m : Fin 8 → Term 80 := fun i =>
 
 def qs_cover_names_m : Fin 8 → Term 80 := fun i => .bound ⟨i.val + 72,by omega⟩
 
-def qs_input_m (φ : Formula 1 4) : Formula 1 80 :=
-  let a : Fin 80 → Term 80 := Term.bound
-  .conj (Formula.isOmega (a 0)) (
-    .conj (smem_m (𝒞 := kpair_convention_l) (a 1) (a 2) (a 3)) (
-    .conj (Formula.isTransitive (a 2)) (
-    .conj (v_m kpair_convention_l (a 4) (a 2)) (
-    .conj (zc_model_m (a 0) (a 1) (a 2) (a 3)) (
-    .conj (qs_inside_m) (
-    .conj (lr_rel_m (qs_source_m φ) (a 2) qs_source_parameters_m) (
-    .conj (Formula.isUncountableCardinal kpair_convention_l (a 0) (a 12)) (
-    .conj (fseq_space_m (𝒞 := kpair_convention_l) (a 0) (a 16) (a 17)) (
-    .conj (Formula.subset (a 16) (a 12)) (
-    .conj (td_order_m (a 17) (a 18)) (
-    .conj (.mem (a 19) (a 17)) (
-    .conj (Formula.extensionalNe (a 19) (a 17)) (
-    .conj (sh_tree_m (a 0) (a 1) (a 2) (a 3) (a 20) (a 21) (a 22) (a 23) (a 24) (a 25) (a 26) (a 27) (a 28) (a 29) (a 30) (a 31) (a 32) (a 33)) (
-    .conj (gn_tree_m (a 0) (a 2) (a 6) (a 7) (a 34) (a 35) (a 36) (a 37) (a 38) (a 39) (a 40) (a 41)) (
-    .conj (jt_tree_m (a 0) (a 2) (a 6) (a 42) (a 29) (a 35) (a 34) (a 32) (a 33) (a 40) (a 41) (a 30) (a 36) (a 37) (a 38) (a 43) (a 44) (a 45) (a 46) (a 47) (a 48) (a 49) (a 50) (a 51) (a 52) (a 53)) (
-    .conj (nr_tree_m (a 0) (a 2) (a 6) (a 7) (a 45) (a 52) (a 53) (a 54) (a 55) (a 56) (a 57) (a 58) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 65) (a 66) (a 67) (a 68) (a 69)) (
-    .conj (jt_projection_m (a 46) (a 48) (a 49) (a 30) (a 37) (a 38) (a 54) (a 55)) (
-    .conj (qs_tree_m φ true (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 70)) (
-    .conj (qs_tree_m φ false (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 71)) (
-    .conj (jt_params_m (a 0) (a 2) (a 6) (a 7) (a 42)) (
-    td_checks_m (a 19) qs_cover_parameters_m qs_cover_names_m)))))))))))))))))))))
+section
+variable (hZF : M.Models ZF) (φ : Formula 1 4) (hc : φ.FreeClosed)
+local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+
+include hc in
+/-- 闭性用于解释相对真值，源公式只取决于收益公式本身。 -/
+private theorem qs_source_rel_l {d} (ρ : Env M d) (X : Term d) (v : Fin 12 → Term d) :
+    Formula.satisfies ρ (lr_rel_m (qs_source_m φ) X v) ↔
+      Lr_env_d (X.eval ρ) (fun _ => X.eval ρ) (qs_source_m φ) (fun i => (v i).eval ρ) :=
+  lr_rel_anchor_sat_l ⟨qs_source_m φ, qs_source_closed_l hc⟩ ρ X v
+
+include hc in
+private theorem qs_input_tree_l (s : Bool) {d} (ρ : Env M d)
+    (X Q T σ ω a₀ Y de df a b c D l r dx dh F S S' : Term d) :
+    Formula.satisfies ρ (qs_tree_m (dq_signed_m φ s) X Q T σ ω a₀ Y de df a b c D l r dx dh F S S') ↔
+      qs_tree_native_d (dq_signed_m φ s) hZF (X.eval ρ) (Q.eval ρ) (T.eval ρ) (σ.eval ρ)
+        (ω.eval ρ) (a₀.eval ρ) (Y.eval ρ) (de.eval ρ) (df.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ)
+        (D.eval ρ) (l.eval ρ) (r.eval ρ) (dx.eval ρ) (dh.eval ρ) (F.eval ρ) (S.eval ρ) (S'.eval ρ) :=
+  @qs_tree_shape_l M (dq_signed_m φ s) (dq_signed_closed_l hc s) hZF d ρ
+    X Q T σ ω a₀ Y de df a b c D l r dx dh F S S'
+
+attribute [local simp] qs_source_closed_l dq_signed_closed_l Formula.isUncountableCardinal
+
+private set_predicate Qs_input_fields_d[φ] / qs_input_fields_m[φ] (a:80) in M
+    using hZF, hZF.1, I, φ, hc :=
+  ⟪Formula.satisfies_isOmega_iff(a[0]) ∧ Smem_d(a[1] ,a[2] ,a[3]) ∧ Formula.satisfies_isTransitive_iff(a[2]) ∧
+    v_sat_l(a[4] ,a[2]) ∧ zc_model_sat_l(a[0] ,a[1] ,a[2] ,a[3]) ∧
+    Qs_inside_fields_d(a[2] ,selectₛ(a,(fun i : Fin 12 => ([0,5,6,7,8,9,10,11,12,13,14,15] : List (Fin 80)).get i))) ∧
+    qs_source_rel_l(a[2] ,selectₛ(a,(fun i : Fin 12 => ([0,5,6,7,8,9,10,11,12,13,14,15] : List (Fin 80)).get i))) ∧
+    Formula.satisfies_isUncountableCardinal_iff(a[0] ,a[12]) ∧ Fseq_space_d(a[0] ,a[16] ,a[17]) ∧
+    a[16] ⊆ a[12] ∧ co_subset_sat_l(a[17] ,a[18]) ∧ a[19] ∈ a[17] ∧ ¬ esp_eq(a[19] ,a[17]) ∧
+    sh_tree_sat_l(a[0] ,a[1] ,a[2] ,a[3] ,a[20] ,a[21] ,a[22] ,a[23] ,a[24] ,a[25] ,a[26] ,a[27] ,a[28] ,a[29] ,a[30] ,a[31] ,a[32] ,a[33]) ∧
+    gn_tree_sat_l(a[0] ,a[2] ,a[6] ,a[7] ,a[34] ,a[35] ,a[36] ,a[37] ,a[38] ,a[39] ,a[40] ,a[41]) ∧
+    jt_tree_sat_l(a[0] ,a[2] ,a[6] ,a[42] ,a[29] ,a[35] ,a[34] ,a[32] ,a[33] ,a[40] ,a[41] ,a[30] ,a[36] ,a[37] ,a[38] ,
+      a[43] ,a[44] ,a[45] ,a[46] ,a[47] ,a[48] ,a[49] ,a[50] ,a[51] ,a[52] ,a[53]) ∧
+    nr_tree_sat_l(a[0] ,a[2] ,a[6] ,a[7] ,a[45] ,a[52] ,a[53] ,a[54] ,a[55] ,a[56] ,a[57] ,a[58] ,
+      a[59] ,a[60] ,a[61] ,a[62] ,a[63] ,a[64] ,a[65] ,a[66] ,a[67] ,a[68] ,a[69]) ∧
+    jt_projection_sat_l(a[46] ,a[48] ,a[49] ,a[30] ,a[37] ,a[38] ,a[54] ,a[55]) ∧
+    qs_input_tree_l[true] (a[2] ,a[6] ,a[7] ,a[9] ,a[0] ,a[10] ,a[65] ,a[54] ,a[55] ,a[59] ,a[60] ,a[61] ,a[62] ,a[63] ,a[64] ,a[66] ,a[67] ,a[68] ,a[69] ,a[70]) ∧
+    qs_input_tree_l[false] (a[2] ,a[6] ,a[7] ,a[9] ,a[0] ,a[10] ,a[65] ,a[54] ,a[55] ,a[59] ,a[60] ,a[61] ,a[62] ,a[63] ,a[64] ,a[66] ,a[67] ,a[68] ,a[69] ,a[71]) ∧
+    jt_params_sat_l(a[0] ,a[2] ,a[6] ,a[7] ,a[42]) ∧
+    td_checks_sat_l(a[19] ,selectₛ(a,(fun i : Fin 8 => ([0,0,65,68,70,65,68,71] : List (Fin 80)).get i)),selectₛ(a, fun i : Fin 8 => (⟨i.val + 72, by omega⟩ : Fin 80)))⟫
+
+end
+
+def qs_input_m (φ : Formula 1 4) : Formula 1 80 := qs_input_fields_m φ Term.bound
 
 theorem qs_input_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (qs_input_m φ).FreeClosed := by
-  have native := lr_rel_closed_l (qs_source_m φ) (qs_source_closed_l hc)
-    (.bound 2 : Term 80) qs_source_parameters_m rfl (fun _ => rfl)
-  have checks := td_checks_closed_l (.bound 19 : Term 80) qs_cover_parameters_m qs_cover_names_m
-    rfl (fun _ => rfl) (fun _ => rfl)
-  simp -implicitDefEqProofs [qs_input_m,Definitional.Formula.FreeClosed,Formula.isUncountableCardinal,
-    qs_inside_closed_l,native,checks,hc]
+  apply qs_input_fields_m_freeClosed <;> first | exact hc | exact fun _ => rfl
 
 structure Qs_cover_data_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 80) : Prop where
   omega : M.IsOmega (ρ.bound 0)
@@ -173,8 +189,8 @@ structure Qs_cover_data_d (hZF : M.Models ZF) (φ : Formula 1 4) (ρ : Env M 80)
   gn : Gn_tree_d hZF (ρ.bound 0) (ρ.bound 2) (ρ.bound 6) (ρ.bound 7) (ρ.bound 34) (ρ.bound 35) (ρ.bound 36) (ρ.bound 37) (ρ.bound 38) (ρ.bound 39) (ρ.bound 40) (ρ.bound 41)
   joint : Jt_tree_d hZF (ρ.bound 0) (ρ.bound 2) (ρ.bound 6) (ρ.bound 42) (ρ.bound 29) (ρ.bound 35) (ρ.bound 34) (ρ.bound 32) (ρ.bound 33) (ρ.bound 40) (ρ.bound 41) (ρ.bound 30) (ρ.bound 36) (ρ.bound 37) (ρ.bound 38) (ρ.bound 43) (ρ.bound 44) (ρ.bound 45) (ρ.bound 46) (ρ.bound 47) (ρ.bound 48) (ρ.bound 49) (ρ.bound 50) (ρ.bound 51) (ρ.bound 52) (ρ.bound 53)
   link : Nr_link_d hZF joint (ρ.bound 7) (ρ.bound 54) (ρ.bound 55) (ρ.bound 56) (ρ.bound 57) (ρ.bound 58) (ρ.bound 59) (ρ.bound 60) (ρ.bound 61) (ρ.bound 62) (ρ.bound 63) (ρ.bound 64) (ρ.bound 65) (ρ.bound 66) (ρ.bound 67) (ρ.bound 68) (ρ.bound 69)
-  pos : Qs_tree_d hZF φ true link.tree (ρ.bound 9) (ρ.bound 10) (ρ.bound 70)
-  neg : Qs_tree_d hZF φ false link.tree (ρ.bound 9) (ρ.bound 10) (ρ.bound 71)
+  pos : Qs_tree_d hZF (dq_signed_m φ true) link.tree (ρ.bound 9) (ρ.bound 10) (ρ.bound 70)
+  neg : Qs_tree_d hZF (dq_signed_m φ false) link.tree (ρ.bound 9) (ρ.bound 10) (ρ.bound 71)
   params : Jt_params_d (ρ.bound 0) (ρ.bound 2) (ρ.bound 6) (ρ.bound 7) (ρ.bound 42)
   checks : ∀ i, Check_d M (ρ.bound 19) ((qs_cover_parameters_m i).eval ρ) ((qs_cover_names_m i).eval ρ)
 
@@ -182,23 +198,23 @@ theorem qs_input_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClose
     Formula.satisfies ρ (qs_input_m φ) ↔ Qs_cover_data_d hZF φ ρ := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let a : Fin 80 → Term 80 := Term.bound
-  simp only [qs_input_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,smem_sat_l I,
-    Formula.satisfies_isTransitive_iff,v_sat_l I hZF.1,zc_model_sat_l I hZF.1,qs_inside_sat_l,
+  simp only [qs_input_m, qs_input_fields_m, qs_members_sat_l, Qs_inside_fields_d, Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,smem_sat_l I,
+    Formula.satisfies_isTransitive_iff,v_sat_l I hZF.1,zc_model_sat_l I hZF.1,
     Formula.satisfies_isUncountableCardinal_iff I hZF.1,fseq_space_sat_l I hZF.1,Formula.satisfies_subset_iff,
-    td_order_sat_l hZF.1,Formula.satisfies_mem_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
+    co_subset_sat_l hZF.1,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,
     Formula.satisfies_extensionalEq_iff_eq hZF.1,sh_tree_sat_l hZF,gn_tree_sat_l hZF,jt_tree_sat_l hZF,
     nr_tree_sat_l hZF,jt_projection_sat_l hZF,jt_params_sat_l hZF.1,td_checks_sat_l hZF.1]
   constructor
   · rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
     let link : Nr_link_d hZF h15 (ρ.bound 7) (ρ.bound 54) (ρ.bound 55) (ρ.bound 56) (ρ.bound 57) (ρ.bound 58) (ρ.bound 59) (ρ.bound 60) (ρ.bound 61) (ρ.bound 62) (ρ.bound 63) (ρ.bound 64) (ρ.bound 65) (ρ.bound 66) (ρ.bound 67) (ρ.bound 68) (ρ.bound 69) := ⟨h16,h17⟩
     refine ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,link,?_,?_,h20,h21⟩
-    · exact (qs_tree_sat_l hZF hc true ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 70) link.tree).mp h18
-    · exact (qs_tree_sat_l hZF hc false ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 71) link.tree).mp h19
+    · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc true) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 70) link.tree).mp h18
+    · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc false) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 71) link.tree).mp h19
   · intro h
     refine ⟨h.omega,h.model,h.transitive,h.rank,h.theory,h.inside,h.source_truth,h.large,h.collapse,h.bound,
       h.order,h.positive,h.nonzero,h.sh,h.gn,h.joint,h.link.tree,h.link.projections,?_,?_,h.params,h.checks⟩
-    · exact (qs_tree_sat_l hZF hc true ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 70) h.link.tree).mpr h.pos
-    · exact (qs_tree_sat_l hZF hc false ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 71) h.link.tree).mpr h.neg
+    · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc true) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 70) h.link.tree).mpr h.pos
+    · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc false) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 71) h.link.tree).mpr h.neg
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -323,8 +339,8 @@ theorem qs_cover_context_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (pos : Qs_tree_d hZF φ true link.tree σ.val a₀.val positive)
-    (neg : Qs_tree_d hZF φ false link.tree σ.val a₀.val negative)
+    (pos : Qs_tree_d hZF (dq_signed_m φ true) link.tree σ.val a₀.val positive)
+    (neg : Qs_tree_d hZF (dq_signed_m φ false) link.tree σ.val a₀.val negative)
     (params : Jt_params_d ω.val X P.val V.val C)
     {α Q U p : M.Domain} (collapse : Fseq_space_d I ω.val α Q) (bound : M.MemberSubset α κ.val)
     (order : ∀ r s, Entry_d M r s U ↔ M.mem r Q ∧ M.mem s Q ∧ M.MemberSubset s r)
@@ -431,8 +447,8 @@ theorem qs_force_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.D
     (gn : Gn_tree_d hZF ω.val X P.val V.val Zg Yg dg hg lg rg Fg Ag)
     (joint : Jt_tree_d hZF ω.val X P.val C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c' d' l r F A)
     (link : Nr_link_d hZF joint V.val de df Zn Wn Hn an bn cn dn ln rn Yn dx dh Fn An)
-    (pos : Qs_tree_d hZF φ true link.tree σ.val a₀.val positive)
-    (neg : Qs_tree_d hZF φ false link.tree σ.val a₀.val negative)
+    (pos : Qs_tree_d hZF (dq_signed_m φ true) link.tree σ.val a₀.val positive)
+    (neg : Qs_tree_d hZF (dq_signed_m φ false) link.tree σ.val a₀.val negative)
     (params : Jt_params_d ω.val X P.val V.val C)
     {α Q U p : M.Domain} (collapse : Fseq_space_d I ω.val α Q) (bound : M.MemberSubset α κ.val)
     (order : ∀ r s, Entry_d M r s U ↔ M.mem r Q ∧ M.mem s Q ∧ M.MemberSubset s r)
@@ -739,7 +755,7 @@ end YesMetaZFC.SetTheory.LargeCardinal
 投影博弈的策略和反方树秩。无需另设正负互斥或见证正确性假设。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
-open Definitional.Project InnerModel Internal Descriptive Model.Forcing.Internal
+open Definitional.Project InnerModel InnerModel.Relative Internal Descriptive Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
@@ -770,7 +786,7 @@ theorem Qs_cover_data_d.determinacy_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have seed := (qs_source_decode_l hZF hc ρ data.model data.transitive data.inside native).mp data.source_truth
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have ba := (bc_binary_image_l Subtype.val ni (smem_full_l I data.model data.transitive) native.1 hZF.1).mp seed.binary
-  have sound (sign : Bool) (T : M.Domain) (tree : Qs_tree_d hZF φ sign data.link.tree (ρ.bound 9) (ρ.bound 10) T)
+  have sound (sign : Bool) (T : M.Domain) (tree : Qs_tree_d hZF (dq_signed_m φ sign) data.link.tree (ρ.bound 9) (ρ.bound 10) T)
       (x : M.Domain) (projected : Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) T x) :
       Relative.Lq_signed_d hZF φ sign (ρ.bound 0) (ρ.bound 10) x :=
     qs_tree_truth_l hZFC hc data.model data.transitive data.rank
@@ -905,7 +921,7 @@ theorem qs_no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R θ : M.Do
   obtain ⟨base,fb,_⟩ := ZF.exists_constantFunction hZF I (source := ω.val) ω.property
   obtain ⟨C,params,AC,σC,aC,_,Z,W,Y,a,b,c',d',l,r,F,A,joint,
       de,df,Zn,Wn,Hn,an,bn,cn,dn,ln,rn,Yn,dx,dh,Fn,An,link,positive,negative,pos,neg⟩ :=
-    qs_context_l hZF hc hw sh gn P.property V.property A₀.property σ.property a₀.property
+    qs_context_l hZF (dq_signed_closed_l hc) hw sh gn P.property V.property A₀.property σ.property a₀.property
       (fn0_of_function_l (ZF.modelsKP hZF) fb)
   obtain ⟨Q,U,collapse,order,_⟩ := td_collapse_order_l hZFC (δ := α) hw
   obtain ⟨p,emptyP,hpω⟩ := hw.1.1

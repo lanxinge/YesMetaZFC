@@ -704,16 +704,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ic_extend_d (s t : M.Domain) : Prop := ∃ H S Q G H' S' Q' G', Rd_quad_d s H S Q G ∧ Rd_quad_d t H' S' Q' G' ∧
-  M.MemberSubset H H' ∧ M.MemberSubset Q Q' ∧ M.MemberSubset G G'
-def ic_extend_m {d} (s t : Term d) : Formula 1 d := set[d] ⟪
-  ∃ H S Q G H' S' Q' G', ⌜rd_quad_m⌝ₚ(⌜s⌝ₛ, H, S, Q, G) ∧ ⌜rd_quad_m⌝ₚ(⌜t⌝ₛ, H', S', Q', G') ∧
+set_predicate Ic_extend_d / ic_extend_m (s t) in M :=
+  ⟪∃ H S Q G H' S' Q' G', Rd_quad_d(s, H, S, Q, G) ∧ Rd_quad_d(t, H', S', Q', G') ∧
     H ⊆ H' ∧ Q ⊆ Q' ∧ G ⊆ G'⟫
-derive_free_closed ic_extend_m
-theorem ic_extend_sat_l (hE : Extensional M) {d} (η : Env M d) (s t : Term d) :
-    Formula.satisfies η (ic_extend_m s t) ↔ Ic_extend_d (s.eval η) (t.eval η) := by
-  simp only [ic_extend_m, Ic_extend_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_subset_iff, rd_quad_sat_l hE, Definitional.Term.eval_weaken]; rfl
 
 theorem Ic_extend_d.read_l {s t H S Q G H' S' Q' G' : M.Domain} (h : Ic_extend_d s t)
     (hs : Rd_quad_d s H S Q G) (ht : Rd_quad_d t H' S' Q' G') :
@@ -731,22 +724,13 @@ theorem Ic_extend_d.trans_l {s t u : M.Domain} (h : Ic_extend_d s t) (g : Ic_ext
   exact ⟨H, S, Q, G, H'', S'', Q'', G'', hs, hu,
     fun x hx => hh' x (hh x hx), fun x hx => hq' x (hq x hx), fun x hx => hg' x (hg x hx)⟩
 
-private def ic_pick {A : Type u} (H Q G : A) : Fin 3 → A := Fin.cases H (Fin.cases Q (fun _ => G))
-private def Ic_union_d (a : Fin 3) (f x : M.Domain) : Prop := ∃ i s H S Q G,
-  Rd_entry_d i s f ∧ Rd_quad_d s H S Q G ∧ M.mem x (ic_pick H Q G a)
-private def ic_union_m (a : Fin 3) {d} (f x : Term d) : Formula 1 d := set[d] ⟪
-  ∃ i s H S Q G, ⌜rd_entry0_m⌝ₚ(i, s, ⌜f⌝ₛ) ∧ ⌜rd_quad_m⌝ₚ(s, H, S, Q, G) ∧
-    ⌜(fun H Q G x => (Definitional.Formula.mem x (ic_pick H Q G a) : Formula 1 _))⌝ₚ(H, Q, G, ⌜x⌝ₛ)⟫
-@[simp] private theorem ic_union_closed_l (a : Fin 3) {d} (f x : Term d)
-    (hf : f.freeSupport = []) (hx : x.freeSupport = []) : (ic_union_m a f x).FreeClosed := by
-  refine Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)) a <;>
-    simp -implicitDefEqProofs [ic_union_m, ic_pick, Definitional.Formula.FreeClosed, hf, hx] <;> rfl
-private theorem ic_union_sat_l (hE : Extensional M) (a : Fin 3) {d} (η : Env M d) (f x : Term d) :
-    Formula.satisfies η (ic_union_m a f x) ↔ Ic_union_d a (f.eval η) (x.eval η) := by
-  refine Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)) a <;>
-    simp only [ic_union_m, Ic_union_d, ic_pick, Fin.cases_zero, Fin.cases_succ,
-      Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-      rd_entry0_sat_l hE, rd_quad_sat_l hE, Definitional.Term.eval_weaken] <;> rfl
+private def ic_pick {A : Type u} (H Q G : A) (a : Fin 3) : A :=
+  if a == 0 then H else if a == 1 then Q else G
+
+variable (hE : Extensional M) (a : Fin 3) in
+private set_predicate Ic_union_d / ic_union_m (f x) in M using hE :=
+  ⟪∃ i s H S Q G, Rd_entry_d(i, s, f) ∧ Rd_quad_d(s, H, S, Q, G) ∧
+    x ∈ (if (a == 0) then H else (if (a == 1) then Q else G))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -989,17 +973,9 @@ section
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Ic_state_d (ω T Q G E L i s : M.Domain) : Prop := ∃ m H S Q' G',
-  M.SuccessorOf m i ∧ Rd_quad_d s H S Q' G' ∧ Ic_history_d hZF ω T Q G E L m H S Q' G'
-def ic_state_m {d} (ω T Q G E L i s : Term d) : Formula 1 d := set[d] ⟪
-  ∃ m H S Q' G', ⌜KP.succ0_m⌝ₚ(m, ⌜i⌝ₛ) ∧ ⌜rd_quad_m⌝ₚ(⌜s⌝ₛ, H, S, Q', G') ∧
-    ⌜ic_history_m⌝ₚ(⌜ω⌝ₛ, ⌜T⌝ₛ, ⌜Q⌝ₛ, ⌜G⌝ₛ, ⌜E⌝ₛ, ⌜L⌝ₛ, m, H, S, Q', G')⟫
-derive_free_closed ic_state_m
-theorem ic_state_sat_l {d} (η : Env M d) (ω T Q G E L i s : Term d) :
-    Formula.satisfies η (ic_state_m ω T Q G E L i s) ↔ Ic_state_d hZF
-      (ω.eval η) (T.eval η) (Q.eval η) (G.eval η) (E.eval η) (L.eval η) (i.eval η) (s.eval η) := by
-  simp only [ic_state_m, Ic_state_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    KP.succ0_sat_l hZF.1, rd_quad_sat_l hZF.1, ic_history_sat_l hZF, Definitional.Term.eval_weaken]; rfl
+set_predicate Ic_state_d / ic_state_m (ω T Q G E L i s) in M using hZF, hZF.1 :=
+  ⟪∃ m H S Q' G', KP.succ0_sat_l(m, i) ∧ Rd_quad_d(s, H, S, Q', G') ∧
+    ic_history_sat_l(ω, T, Q, G, E, L, m, H, S, Q', G')⟫
 
 end
 

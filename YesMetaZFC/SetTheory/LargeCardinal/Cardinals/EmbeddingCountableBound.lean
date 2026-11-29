@@ -11,11 +11,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ec_count_value_m {n} (σ ι κ i y : Term n) : Formula 1 n :=
-  Formula.existsMem σ (Formula.existsMem κ.weaken
-    (.conj (kpair0_m (.bound 1) .newest y.weaken.weaken)
-      (rd_entry0_m (.bound 1) i.weaken.weaken ι.weaken.weaken)))
-derive_free_closed ec_count_value_m
+set_predicate Ec_count_value_native_d / ec_count_value_m (σ ι κ i y) in M satisfies ec_count_value_read_l :=
+  ⟪∃ p ∈ σ,  ∃ a ∈ κ, eb_pair(p, a, y) ∧ esp_entry(p, i, ι)⟫
 
 theorem ec_count_value_delta_l {n} (σ ι κ i y : Term n) : (ec_count_value_m σ ι κ i y).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))
@@ -23,8 +20,7 @@ theorem ec_count_value_delta_l {n} (σ ι κ i y : Term n) : (ec_count_value_m �
 theorem ec_count_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (σ ι κ i y : Term n) :
     Formula.satisfies ρ (ec_count_value_m σ ι κ i y) ↔ ∃ p, M.mem p (σ.eval ρ) ∧
       ∃ a, M.mem a (κ.eval ρ) ∧ KPair_d M p a (y.eval ρ) ∧ Rd_entry_d p (i.eval ρ) (ι.eval ρ) := by
-  simp only [ec_count_value_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ec_count_value_read_l, Ec_count_value_native_d]
 
 theorem smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι κ : M.Domain}
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω φ K Z S) (hU : M.TransitiveSet U)

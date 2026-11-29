@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Card.CountableUnion
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部可数子集上的闭无界集
 
@@ -10,50 +11,23 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Cc_union_d (f N : M.Domain) : Prop :=
-  ∀ x, M.mem x N ↔ ∃ i A, M.PairMember I i A f ∧ M.mem x A
+set_predicate Cc_union_d / cc_union_m[𝒞] (f N) in M using I :=
+  ⟪∀ x, x ∈ N ↔ ∃ i A, Formula.satisfies_orderedPairMem_iff(i, A, f) ∧ x ∈ A⟫
 
-def cc_union_m (𝒞 : OrderedPairConvention) {n} (f N : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest N.weaken) (.existsE (.existsE
-    (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest f.weaken.weaken.weaken) (.mem (.bound 2) .newest)))))
-derive_free_closed cc_union_m
-
-def Cc_increasing_d (f : M.Domain) : Prop := ∀ i j A B,
-  M.mem i j → M.PairMember I i A f → M.PairMember I j B f → M.MemberSubset A B
-
-def cc_increasing_m (𝒞 : OrderedPairConvention) {n} (f : Term n) : Formula 1 n :=
-  .forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound 2))
-    (.imp (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) f.weaken.weaken.weaken.weaken)
-      (.imp (Formula.orderedPairMem 𝒞 (.bound 2) .newest f.weaken.weaken.weaken.weaken)
-        (Formula.subset (.bound 1) .newest)))))))
-derive_free_closed cc_increasing_m
+set_predicate Cc_increasing_d / cc_increasing_m[𝒞] (f) in M using I :=
+  ⟪∀ i j A B, i ∈ j → Formula.satisfies_orderedPairMem_iff(i, A, f) →
+    Formula.satisfies_orderedPairMem_iff(j, B, f) → A ⊆ B⟫
 
 structure Cc_club_d (ω X C : M.Domain) : Prop where
   members : ∀ N, M.mem N C → M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω
   unbounded : ∀ A, M.MemberSubset A X → M.CardinalLessOrEqual I A ω → ∃ N, M.mem N C ∧ M.MemberSubset A N
   closed : ∀ f N, M.IsSetFunctionFromTo I f ω C → Cc_increasing_d I f → Cc_union_d I f N → M.mem N C
 
-def cc_club_m (𝒞 : OrderedPairConvention) {n} (ω X C : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem C (.conj (Formula.subset .newest X.weaken) (Formula.cardinalLessOrEqual 𝒞 .newest ω.weaken)))
-    (.conj (.forallE (.imp (Formula.subset .newest X.weaken)
-      (.imp (Formula.cardinalLessOrEqual 𝒞 .newest ω.weaken) (.existsE (.conj (.mem .newest C.weaken.weaken)
-        (Formula.subset (.bound 1) .newest))))))
-      (.forallE (.forallE (.imp (Formula.isFunctionFromTo 𝒞 (.bound 1) ω.weaken.weaken C.weaken.weaken)
-        (.imp (cc_increasing_m 𝒞 (.bound 1)) (.imp (cc_union_m 𝒞 (.bound 1) .newest) (.mem .newest C.weaken.weaken)))))))
-derive_free_closed cc_club_m
-
-theorem cc_union_sat_l {n} (ρ : Env M n) (f N : Term n) :
-    Formula.satisfies ρ (cc_union_m 𝒞 f N) ↔ Cc_union_d I (f.eval ρ) (N.eval ρ) := by
-  simp only [cc_union_m, Cc_union_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
-
-theorem cc_increasing_sat_l {n} (ρ : Env M n) (f : Term n) :
-    Formula.satisfies ρ (cc_increasing_m 𝒞 f) ↔ Cc_increasing_d I (f.eval ρ) := by
-  simp only [cc_increasing_m, Cc_increasing_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate cc_club_native_d / cc_club_m[𝒞] (ω X C) in M using I satisfies cc_club_native_sat_l :=
+  ⟪(∀ x3 ∈ C, x3 ⊆ X ∧ Formula.satisfies_cardinalLessOrEqual_iff(x3, ω)) ∧ (∀ x4, x4 ⊆ X →
+    Formula.satisfies_cardinalLessOrEqual_iff(x4, ω) → ∃ x5, x5 ∈ C ∧ x4 ⊆ x5) ∧
+    ∀ x6 x7, Formula.satisfies_isFunctionFromTo_iff(x6, ω, C) → Cc_increasing_d(x6) →
+    Cc_union_d(x6, x7) → x7 ∈ C⟫
 
 theorem cc_club_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω X C : Term n) :
     Formula.satisfies ρ (cc_club_m 𝒞 ω X C) ↔ Cc_club_d I (ω.eval ρ) (X.eval ρ) (C.eval ρ) := by

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Iteration.Stage.SystemSuccessor
 import YesMetaZFC.Model.Forcing.Iteration.Stage.SystemSyntax
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 读取整个内部历史的后继规则
 
@@ -15,6 +16,12 @@ variable {M : SetTheory.Structure.{u}}
 def row_rule_env_l {n} (ρ : Env M n) (δ F H e : M.Domain) : Env M (n+4) :=
   (((ρ.push δ).push F).push H).push e
 
+theorem row_rule_env_cons_l {n} (ρ : Env M n) (δ F H e : M.Domain) :
+    (⟨Surface.sp_cons e (Surface.sp_cons H (Surface.sp_cons F (Surface.sp_cons δ ρ.bound))),
+      ρ.free⟩ : Env M (n+4)) = row_rule_env_l ρ δ F H e := by
+  rw [row_rule_env_l, Env.mk.injEq]
+  exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))), rfl⟩
+
 def Row_extend_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω δ F H e D V : M.Domain) : Prop :=
   Row_stage_d M δ D V e ∧
   (∀ α B R, Entry_d M α B F → Entry_d M α R H → Row_link_d I α B R D V) ∧
@@ -27,30 +34,14 @@ def Row_rule_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω : M.Doma
     ∃ D V, φ.denote (row_rule_env_l ρ δ F H e) D V ∧ Row_extend_d I k ω δ F H e D V ∧
       ∀ D' V', φ.denote (row_rule_env_l ρ δ F H e) D' V' → D' = D ∧ V' = V
 
-def Cohen_rule_d (I : kpair_convention_l.Interpretation M) (κ δ F H e D V : M.Domain) : Prop :=
-  ∃ α B R t, M.SuccessorOf δ α ∧ Entry_d M α B F ∧ Entry_d M α R H ∧
-    Check_d M e κ t ∧ Row_cohen_d I α B R e t D V
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Cohen_rule_d / cohen_rule_m (κ δ F H e D V) in M using I :=
+  ⟪∃ α B R t, Formula.satisfies_isSuccessor_iff(δ, α) ∧ entry_sat_l(α, B, F) ∧ entry_sat_l(α, R, H) ∧
+    check_sat_l(e, κ, t) ∧ row_cohen_sat_l(α, B, R, e, t, D, V)⟫
 
-def cohen_rule_m {n} (κ δ F H e D V : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (Formula.isSuccessor δ.weaken.weaken.weaken.weaken (.bound 3))
-      (.conj (entry_m (.bound 3) (.bound 2) F.weaken.weaken.weaken.weaken)
-        (.conj (entry_m (.bound 3) (.bound 1) H.weaken.weaken.weaken.weaken)
-          (.conj (check_m e.weaken.weaken.weaken.weaken κ.weaken.weaken.weaken.weaken .newest)
-            (row_cohen_m (.bound 3) (.bound 2) (.bound 1) e.weaken.weaken.weaken.weaken .newest
-              D.weaken.weaken.weaken.weaken V.weaken.weaken.weaken.weaken))))))))
-derive_free_closed cohen_rule_m
 
 def cohen_rule_s : BinarySchema 5 := {
   body := cohen_rule_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-
-theorem cohen_rule_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
-    (ρ : Env M n) (κ δ F H e D V : Term n) : Formula.satisfies ρ (cohen_rule_m κ δ F H e D V) ↔
-      Cohen_rule_d I (κ.eval ρ) (δ.eval ρ) (F.eval ρ) (H.eval ρ) (e.eval ρ) (D.eval ρ) (V.eval ρ) := by
-  simp only [cohen_rule_m, Cohen_rule_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isSuccessor_iff, entry_sat_l M hE, check_sat_l M hE, row_cohen_sat_l I hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 theorem cohen_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     (ρ : Env M 1) (δ F H e D V) : cohen_rule_s.denote (row_rule_env_l ρ δ F H e) D V ↔

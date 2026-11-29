@@ -40,78 +40,30 @@ structure Wd_crit_d (X j κ k : M.Domain) : Prop where
   moved : κ ≠ k
   fixed : ∀ a, M.mem a κ → M.PairMember I a a j
 
-def wd_crit_m {d} (X j κ k : Term d) : Formula 1 d :=
-  .conj (Formula.isOrdinal κ) (.conj (.mem κ X) (.conj (Formula.isOrdinal k)
-    (.conj (Formula.orderedPairMem 𝒞 κ k j) (.conj (.neg (Formula.extensionalEq κ k))
-      (Formula.forallMem κ (Formula.orderedPairMem 𝒞 .newest .newest j.weaken))))))
-derive_free_closed wd_crit_m
+set_predicate Wd_crit_native_d / wd_crit_m (X j κ k) in M using I satisfies wd_crit_read_l :=
+  ⟪Formula.satisfies_isOrdinal_iff(κ) ∧ κ ∈ X ∧ Formula.satisfies_isOrdinal_iff(k) ∧ Formula.satisfies_orderedPairMem_iff(κ, k, j) ∧
+    ¬ Formula.satisfies_extensionalEq_iff_eq(κ, k) ∧ ∀ a ∈ κ, Formula.satisfies_orderedPairMem_iff(a, a, j)⟫
 
 theorem wd_crit_sat_l (hE : Extensional M) {d} (ρ : Env M d) (X j κ k : Term d) :
     Formula.satisfies ρ (wd_crit_m (𝒞 := 𝒞) X j κ k) ↔
       Wd_crit_d I (X.eval ρ) (j.eval ρ) (κ.eval ρ) (k.eval ρ) := by
-  simp only [wd_crit_m, Formula.satisfies_conj_iff, Formula.satisfies_isOrdinal_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_forallMem_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [wd_crit_read_l I hE]
   exact ⟨fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩,
     fun h => ⟨h.ordinal, h.source, h.ordinal_image, h.image, h.moved, h.fixed⟩⟩
 
 /-- 一个 ν-A-strong 见证；N 是 Vδ 中的内模型载体，B 是其谓词解释。 -/
-def Wd_witness_d (ω δ X A κ ν N B j W k : M.Domain) : Prop :=
-  M.TransitiveSet N ∧ M.MemberSubset N X ∧ M.MemberSubset δ N ∧
-  V_d I ν W ∧ M.MemberSubset W N ∧ Spred_emb_d I ω X A N B j ∧
-  Wd_crit_d I X j κ k ∧ M.mem ν k ∧ ∀ x, M.mem x W → (M.mem x A ↔ M.mem x B)
+set_predicate Wd_witness_d / wd_witness_m (ω δ X A κ ν N B j W k) in M using I :=
+  ⟪Formula.satisfies_isTransitive_iff(N) ∧ N ⊆ X ∧ δ ⊆ N ∧ v_sat_l(ν, W) ∧ W ⊆ N ∧
+    spred_emb_sat_l(ω, X, A, N, B, j) ∧ wd_crit_sat_l(X, j, κ, k) ∧ ν ∈ k ∧ ∀ x ∈ W, x ∈ A ↔ x ∈ B⟫
 
-def wd_witness_m {d} (ω δ X A κ ν N B j W k : Term d) : Formula 1 d :=
-  .conj (Formula.isTransitive N) (.conj (Formula.subset N X) (.conj (Formula.subset δ N)
-    (.conj (v_m 𝒞 ν W) (.conj (Formula.subset W N)
-      (.conj (spred_emb_m (𝒞 := 𝒞) ω X A N B j) (.conj (wd_crit_m (𝒞 := 𝒞) X j κ k)
-        (.conj (.mem ν k) (Formula.forallMem W (.iff (.mem .newest A.weaken) (.mem .newest B.weaken))))))))))
-derive_free_closed wd_witness_m
+set_predicate Wd_strong_d / wd_strong_m (ω δ X A κ) in M using I :=
+  ⟪∀ ν ∈ δ,  ∃ N B j W k, Wd_witness_d(ω, δ, X, A, κ, ν, N, B, j, W, k)⟫
 
-theorem wd_witness_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω δ X A κ ν N B j W k : Term d) :
-    Formula.satisfies ρ (wd_witness_m (𝒞 := 𝒞) ω δ X A κ ν N B j W k) ↔
-      Wd_witness_d I (ω.eval ρ) (δ.eval ρ) (X.eval ρ) (A.eval ρ) (κ.eval ρ) (ν.eval ρ)
-        (N.eval ρ) (B.eval ρ) (j.eval ρ) (W.eval ρ) (k.eval ρ) := by
-  simp only [wd_witness_m, Wd_witness_d, Formula.satisfies_conj_iff, Formula.satisfies_isTransitive_iff,
-    Formula.satisfies_subset_iff, v_sat_l I hE, spred_emb_sat_l I hE, wd_crit_sat_l I hE,
-    Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
+set_predicate Woodin_d / woodin0_m[𝒞] (δ) bound in M using I satisfies woodin0_read_l :=
+  ⟪∃ ω X, shd_omega(ω) ∧ ω ∈ δ ∧ shd_regular(δ) ∧ Formula.satisfies_isStrongLimitCardinal_iff(δ) ∧
+    v_sat_l(δ, X) ∧ ∀ A, A ⊆ X → ∃ κ ∈ δ, Wd_strong_d(ω, δ, X, A, κ)⟫
 
-def Wd_strong_d (ω δ X A κ : M.Domain) : Prop := ∀ ν, M.mem ν δ →
-  ∃ N B j W k, Wd_witness_d I ω δ X A κ ν N B j W k
-
-def wd_strong_m {d} (ω δ X A κ : Term d) : Formula 1 d :=
-  Formula.forallMem δ (.existsE (.existsE (.existsE (.existsE (.existsE
-    (wd_witness_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken.weaken
-      δ.weaken.weaken.weaken.weaken.weaken.weaken X.weaken.weaken.weaken.weaken.weaken.weaken
-      A.weaken.weaken.weaken.weaken.weaken.weaken κ.weaken.weaken.weaken.weaken.weaken.weaken
-      (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))))
-derive_free_closed wd_strong_m
-
-theorem wd_strong_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω δ X A κ : Term d) :
-    Formula.satisfies ρ (wd_strong_m (𝒞 := 𝒞) ω δ X A κ) ↔
-      Wd_strong_d I (ω.eval ρ) (δ.eval ρ) (X.eval ρ) (A.eval ρ) (κ.eval ρ) := by
-  simp only [wd_strong_m, Wd_strong_d, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_exists_iff, wd_witness_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
-
-def Woodin_d (δ : M.Domain) : Prop := ∃ ω X, M.IsOmega ω ∧ M.mem ω δ ∧
-  M.IsRegularCardinal I δ ∧ M.IsStrongLimitCardinal I δ ∧ V_d I δ X ∧
-    ∀ A, M.MemberSubset A X → ∃ κ, M.mem κ δ ∧ Wd_strong_d I ω δ X A κ
-
-def woodin0_m (𝒞 : OrderedPairConvention) : Formula 1 1 :=
-  let δ : Term 1 := .bound 0
-  .existsE (.existsE (.conj (Formula.isOmega (.bound 1)) (.conj (.mem (.bound 1) δ.weaken.weaken)
-    (.conj (Formula.isRegularCardinal 𝒞 δ.weaken.weaken) (.conj (Formula.isStrongLimitCardinal 𝒞 δ.weaken.weaken)
-      (.conj (v_m 𝒞 δ.weaken.weaken .newest) (.forallE (.imp (Formula.subset .newest (.bound 1))
-        (Formula.existsMem δ.weaken.weaken.weaken
-          (wd_strong_m (𝒞 := 𝒞) (.bound 3) δ.weaken.weaken.weaken.weaken (.bound 2) (.bound 1) .newest))))))))))
-
-@[simp] theorem woodin0_closed_l : (woodin0_m 𝒞).FreeClosed := by
-  simp -implicitDefEqProofs [woodin0_m, Formula.isStrongLimitCardinal,
-    Formula.cardinalLess, Definitional.Formula.FreeClosed]
+@[simp] theorem woodin0_closed_l : (woodin0_m 𝒞).FreeClosed := woodin0_m_freeClosed 𝒞
 
 def woodin_m {d} (δ : Term d) : Formula 1 d :=
   (woodin0_m 𝒞).bind (fun _ => δ)
@@ -122,29 +74,15 @@ def woodin_m {d} (δ : Term d) : Formula 1 d :=
 
 theorem woodin_sat_l (hE : Extensional M) {d} (ρ : Env M d) (δ : Term d) :
     Formula.satisfies ρ (woodin_m (𝒞 := 𝒞) δ) ↔ Woodin_d I (δ.eval ρ) := by
-  simp only [woodin_m, Formula.satisfies_bind, woodin0_m, Woodin_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOmega_iff, Formula.satisfies_mem_iff, Formula.satisfies_isRegularCardinal_iff I hE,
-    Formula.satisfies_isStrongLimitCardinal_iff I hE, v_sat_l I hE, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Formula.satisfies_existsMem_iff,
-    wd_strong_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+  rw [woodin_m, Formula.satisfies_bind]
+  exact woodin0_read_l I hE _
 
 /-- 真类个表示在全部内部序数中无界，不使用宿主 Type 的基数或外部序数。 -/
-def Wd_proper_d : Prop := ∀ α, M.IsOrdinal α → ∃ δ, M.mem α δ ∧ Woodin_d I δ
-
-def wd_proper_m (𝒞 : OrderedPairConvention) : Formula 1 0 :=
-  .forallE (.imp (Formula.isOrdinal .newest) (.existsE
-    (.conj (.mem (.bound 1) .newest) (woodin_m (𝒞 := 𝒞) .newest))))
+set_predicate Wd_proper_d / wd_proper_m[𝒞] () bound in M using I :=
+  ⟪∀ α, Formula.satisfies_isOrdinal_iff(α) → ∃ δ, α ∈ δ ∧ woodin_sat_l(δ)⟫
 
 theorem wd_proper_closed_l : (wd_proper_m 𝒞).FreeClosed := by
   simp -implicitDefEqProofs [wd_proper_m, Definitional.Formula.FreeClosed]
-
-theorem wd_proper_sat_l (hE : Extensional M) (ρ : Env M 0) :
-    Formula.satisfies ρ (wd_proper_m 𝒞) ↔ Wd_proper_d I := by
-  simp only [wd_proper_m, Wd_proper_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isOrdinal_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, woodin_sat_l I hE]
-  rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -183,18 +121,15 @@ structure Wd_sequence_d (ω A : M.Domain) : Prop where
   woodin : ∀ i δ, M.PairMember I i δ A → Woodin_d I δ
   increasing : ∀ i j δ ε, M.mem i j → M.PairMember I i δ A → M.PairMember I j ε A → M.mem δ ε
 
-def wd_sequence_m {d} (ω A : Term d) : Formula 1 d := set[d] ⟪
-  ⌜Formula.isFunction kpair_convention_l⌝ₚ(⌜A⌝ₛ) ∧ ⌜Formula.isDomain kpair_convention_l⌝ₚ(⌜ω⌝ₛ,⌜A⌝ₛ) ∧
-  (∀ i δ, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,δ,⌜A⌝ₛ) → ⌜woodin_m (𝒞 := kpair_convention_l)⌝ₚ(δ)) ∧
-  (∀ i j δ ε, i ∈ j → ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,δ,⌜A⌝ₛ) →
-    ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(j,ε,⌜A⌝ₛ) → δ ∈ ε)⟫
-derive_free_closed wd_sequence_m
+set_predicate Wd_sequence_native_d / wd_sequence_m (ω A) in M using I satisfies wd_sequence_read_l :=
+  ⟪Formula.satisfies_isFunction_iff(A) ∧ Formula.satisfies_isDomain_iff(ω, A) ∧
+    (∀ i δ, Formula.satisfies_orderedPairMem_iff(i, δ, A) → woodin_sat_l(δ)) ∧
+    (∀ i j δ ε, i ∈ j → Formula.satisfies_orderedPairMem_iff(i, δ, A) →
+    Formula.satisfies_orderedPairMem_iff(j, ε, A) → δ ∈ ε)⟫
 
 theorem wd_sequence_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω A : Term d) :
     Formula.satisfies ρ (wd_sequence_m ω A) ↔ Wd_sequence_d I (ω.eval ρ) (A.eval ρ) := by
-  simp only [wd_sequence_m,Formula.satisfies_conj_iff,Formula.satisfies_isFunction_iff I hE,
-    Formula.satisfies_isDomain_iff I,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    Formula.satisfies_orderedPairMem_iff I,woodin_sat_l I hE,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
+  rw [wd_sequence_read_l I hE]
   exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨h.function,h.domain,h.woodin,h.increasing⟩⟩
 
 theorem wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α : M.Domain} (hw : M.IsOmega ω)

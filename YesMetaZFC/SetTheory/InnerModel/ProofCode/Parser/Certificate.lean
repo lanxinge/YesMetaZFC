@@ -38,7 +38,7 @@ theorem ps_leaf_rank_l (hM : M.Models KPi) {h T c a : M.Domain} (hh : KP.N0_d h)
     (Or.inl ⟨a, hU a (by simp), po_leaf_mono_l (hu T (hU T (by simp))) hc, ha⟩)
 
 theorem ps_node_rank_l (hM : M.Models KPi) {h T c a b d : M.Domain} {k} (hh : KP.N0_d h)
-    (hc : Pc_node_d T k c a b d) (ha : ∃ i, M.mem i h ∧ Ps_rank_d i a)
+    (hc : Pc_node_d k T c a b d) (ha : ∃ i, M.mem i h ∧ Ps_rank_d i a)
     (hb : ∃ j, M.mem j h ∧ Ps_rank_d j b) (hd : ∃ l, M.mem l h ∧ Ps_rank_d l d) : Ps_rank_d h c := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain ⟨i, hi, A, F, hf, ha⟩ := ha

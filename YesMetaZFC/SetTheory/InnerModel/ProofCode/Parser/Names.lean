@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Parser.Correctness
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 在实际候选集合上判定码名合法性
 
@@ -11,14 +12,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Pg_wit_d (T n Y W : M.Domain) : Prop :=
-  (rc_value_s pg_op_s).matrix_binary.toBinarySchema.denote ((rd_seed_env_l T).push n) Y W
-def pg_wit_m {n} (T h Y W : Term n) : Formula 1 n := (rc_value_s pg_op_s).matrix_m (fun _ => T) h Y W
-derive_free_closed pg_wit_m
-theorem pg_wit_sat_l {n} (ρ : Env M n) (T h Y W : Term n) :
-    Formula.satisfies ρ (pg_wit_m T h Y W) ↔ Pg_wit_d (T.eval ρ) (h.eval ρ) (Y.eval ρ) (W.eval ρ) := by
-  rw [pg_wit_m, S1_binary.matrix_sat_l]
-  exact Formula.closed_env_l _ (rc_value_s pg_op_s).matrix.freeClosed rfl
+set_predicate Pg_wit_d / pg_wit_m (T h Y W) in M :=
+  ⟪S1_binary.matrix_anchor_l[(rc_value_s pg_op_s)] (constₛ(1,T), h, Y, W, T)⟫
+
 theorem pg_wit_value_l (hE : Extensional M) (T n Y : M.Domain) : (∃ W, Pg_wit_d T n Y W) ↔ Pg_level_d T n Y :=
   ((rc_value_s pg_op_s).sat_l (rd_seed_env_l T) n Y).symm.trans (rc_value_sat_l hE pg_op_s (rd_seed_env_l T) n Y)
 

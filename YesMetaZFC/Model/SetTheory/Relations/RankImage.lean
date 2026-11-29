@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Relations.Hierarchy
 import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 import YesMetaZFC.Model.SetTheory.Embedding.Theory
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 原关系秩证书的编码与实际表示读取 -/
 namespace YesMetaZFC.SetTheory.Internal
@@ -21,22 +22,23 @@ theorem rr_rank_truth_l {X R a V : M.Domain} : Rr_rank_d I X R a V ↔
     exact (Formula.closed_env_l (v_sigma_m (.bound 1) .newest) (by simp -implicitDefEqProofs)
       (funext (Fin.cases (Subtype.ext rfl) (fun _ => Subtype.ext rfl)))).mp valid
 
-def rr_rank_m {d} (X R a V : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := kpair_convention_l) (v_sigma_m (.bound 1) .newest) X R (Fin.cases V (fun _ : Fin 1 => a))
+set_predicate Rr_rank_formula_d / rr_rank_m (X R a V) in M
+    using I, (v_sigma_m (.bound 1 : Term 2) .newest), (v_sigma_m_freeClosed (.bound 1 : Term 2) .newest rfl rfl)
+    satisfies rr_rank_read_l :=
+  ⟪rr_truth_sat_l(X, R, rowₛ[V,a])⟫
 
 @[simp] theorem rr_rank_closed_l {d} (X R a V : Term d)
     (hx : X.freeSupport = []) (hr : R.freeSupport = []) (ha : a.freeSupport = []) (hv : V.freeSupport = []) :
     (rr_rank_m X R a V).FreeClosed :=
-  rr_truth_closed_l _ (by simp -implicitDefEqProofs) X R _ hx hr (Fin.cases hv (fun _ => ha))
+  rr_rank_m_freeClosed X R a V hx hr ha hv
 
 theorem rr_rank_sat_l {d} (ρ : Env M d) (X R a V : Term d) :
     Formula.satisfies ρ (rr_rank_m X R a V) ↔ Rr_rank_d I (X.eval ρ) (R.eval ρ) (a.eval ρ) (V.eval ρ) := by
-  let v : Fin 2 → Term d := Fin.cases V (fun _ => a)
-  have read := rr_truth_sat_l I ρ (v_sigma_m (.bound 1) .newest) (by simp -implicitDefEqProofs) X R v
-  have eq : (fun i => (v i).eval ρ) =
-      Fin.cases (V.eval ρ) (fun _ : Fin 1 => a.eval ρ) := funext (Fin.cases rfl (fun _ => rfl))
-  rw [eq] at read
-  exact read.trans (rr_rank_truth_l I).symm
+  have row : Surface.sp_cons (V.eval ρ) (Surface.sp_cons (a.eval ρ) Fin.elim0) =
+      Fin.cases (V.eval ρ) (fun _ : Fin 1 => a.eval ρ) :=
+    funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+  rw [rr_rank_read_l I, Rr_rank_formula_d, row]
+  exact (rr_rank_truth_l I).symm
 
 theorem rr_rank_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
     (hN : (smdl_structure_l I (R := R) nx).Models KP)

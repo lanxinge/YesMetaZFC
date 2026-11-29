@@ -6,6 +6,7 @@ import YesMetaZFC.Model.SetTheory.Types.Embedding
 import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
 import YesMetaZFC.Model.SetTheory.Relations.OmegaCut
 import YesMetaZFC.Model.SetTheory.Types.SubtypeUp
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 同一树中两组辅助字母的最小载体
 
@@ -21,22 +22,15 @@ def Td_letter_d (side : Bool) (S z : M.Domain) : Prop :=
   ∃ q i p x a b t, M.mem q S ∧ Rd_entry_d i p q ∧
     KPair_d M p x t ∧ KPair_d M t a b ∧ z = (if side then b else a)
 
-def td_letter_m {d} (side : Bool) (S z : Term d) : Formula 1 d := set[d] ⟪
-  ∃ q ∈ ⌜S⌝ₛ, ∃ i p x a b t,
-    ⌜rd_entry0_m⌝ₚ(i,p,q) ∧ ⌜kpair0_m⌝ₚ(p,x,t) ∧ ⌜kpair0_m⌝ₚ(t,a,b) ∧
-    ⌜fun a b z => Formula.extensionalEq z (if side then b else a)⌝ₚ(a,b,⌜z⌝ₛ)⟫
-
-@[simp] theorem td_letter_closed_l {d} (side : Bool) (S z : Term d)
-    (hS : S.freeSupport = []) (hz : z.freeSupport = []) : (td_letter_m side S z).FreeClosed := by
-  cases side <;> simp -implicitDefEqProofs [td_letter_m,Definitional.Formula.FreeClosed,hS,hz]
+variable (side : Bool) in
+set_predicate Td_letter_check_d / td_letter_m (S z) in M using side satisfies td_letter_read_l :=
+  ⟪∃ q ∈ S, ∃ i p x a b t, rd_entry0_sat_l(i, p, q) ∧ kpair0_sat_l(p, x, t) ∧
+    kpair0_sat_l(t, a, b) ∧ Formula.satisfies_extensionalEq_iff_eq(z, (if side then b else a))⟫
 
 theorem td_letter_sat_l (hE : Extensional M) {d} (ρ : Env M d) (side : Bool) (S z : Term d) :
     Formula.satisfies ρ (td_letter_m side S z) ↔ Td_letter_d side (S.eval ρ) (z.eval ρ) := by
-  cases side <;> simp only [td_letter_m,Td_letter_d,Formula.satisfies_existsMem_iff,
-    Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hE,kpair0_sat_l hE,
-    Formula.satisfies_extensionalEq_iff_eq hE,Definitional.Term.eval_weaken]
-  all_goals
-    exact ⟨fun ⟨q,hq,i,p,x,a,b,t,hi,hp,ht,eq⟩ => ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩,
+  simp (disch := assumption) only [td_letter_read_l (side := side), Td_letter_check_d, Td_letter_d]
+  exact ⟨fun ⟨q,hq,i,p,x,a,b,t,hi,hp,ht,eq⟩ => ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩,
       fun ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩ => ⟨q,hq,i,p,x,a,b,t,hi,hp,ht,eq⟩⟩
 
 theorem Td_letter_d.mem_l {side : Bool} {S z X : M.Domain}
@@ -83,8 +77,8 @@ theorem td_letter_source_l {X : M.Domain} (trans : M.TransitiveSet X)
       exact ⟨⟨q,hqX⟩,hq,⟨i,bounds.1⟩,⟨p,bounds.2⟩,⟨x,pBounds.1⟩,
         ⟨a,tBounds.1⟩,⟨b,tBounds.2⟩,⟨t,pBounds.2⟩,hi,hp,ht,Subtype.ext eq⟩
 
-def Td_alphabet_d (S A B : M.Domain) : Prop :=
-  (∀ z, M.mem z A ↔ Td_letter_d false S z) ∧ (∀ z, M.mem z B ↔ Td_letter_d true S z)
+set_predicate Td_alphabet_d / td_alphabet_m (S A B) in M :=
+  ⟪(∀ z, z ∈ A ↔ td_letter_sat_l[false] (S, z)) ∧ (∀ z, z ∈ B ↔ td_letter_sat_l[true] (S, z))⟫
 
 /-! 同一树上的最小字母域由外延性唯一确定。 -/
 theorem Td_alphabet_d.ext_l (hE : Extensional M)
@@ -228,18 +222,6 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def td_alphabet_m {d} (S A B : Term d) : Formula 1 d := set[d] ⟪
-  (∀ z, z ∈ ⌜A⌝ₛ ↔ ⌜(td_letter_m false)⌝ₚ(⌜S⌝ₛ,z)) ∧
-  (∀ z, z ∈ ⌜B⌝ₛ ↔ ⌜(td_letter_m true)⌝ₚ(⌜S⌝ₛ,z))⟫
-derive_free_closed td_alphabet_m
-
-theorem td_alphabet_sat_l (hE : Extensional M) {d} (ρ : Env M d) (S A B : Term d) :
-    Formula.satisfies ρ (td_alphabet_m S A B) ↔
-      Td_alphabet_d (S.eval ρ) (A.eval ρ) (B.eval ρ) := by
-  simp only [td_alphabet_m,Td_alphabet_d,Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
-    td_letter_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -258,12 +240,12 @@ structure Td_tree_d (I : kpair_convention_l.Interpretation M) (ω A S : M.Domain
     ∀ i p, M.PairMember I i p q → ∃ x a b t, M.mem x A ∧ I.Codes p x t ∧ I.Codes t a b
   restriction : ∀ q t n, M.mem q S → M.mem n ω → Tg_graph_d I n t → M.MemberSubset t q → M.mem t S
 
-def td_tree_m {d} (ω A S : Term d) : Formula 1 d := set[d] ⟪
-  (∀ q ∈ ⌜S⌝ₛ, ∃ n ∈ ⌜ω⌝ₛ, ⌜tg_graph_m⌝ₚ(n,q) ∧
-    (∀ i p, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(i,p,q) →
-      ∃ x a b t, x ∈ ⌜A⌝ₛ ∧ ⌜kpair_convention_l.code⌝ₚ(p,x,t) ∧ ⌜kpair_convention_l.code⌝ₚ(t,a,b))) ∧
-  (∀ q ∈ ⌜S⌝ₛ, ∀ t n, n ∈ ⌜ω⌝ₛ → ⌜tg_graph_m⌝ₚ(n,t) → t ⊆ q → t ∈ ⌜S⌝ₛ)⟫
-derive_free_closed td_tree_m
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Td_tree_formula_d / td_tree_m (ω A S) in M using I satisfies td_tree_formula_l :=
+  ⟪(∀ q ∈ S, ∃ n ∈ ω, tg_graph_sat_l(n, q) ∧ (∀ i p, Formula.satisfies_orderedPairMem_iff(i, p, q) →
+    ∃ x a b t, x ∈ A ∧ OrderedPairConvention.Interpretation.satisfies_code_iff(p, x, t) ∧
+    OrderedPairConvention.Interpretation.satisfies_code_iff(t, a, b))) ∧ (∀ q ∈ S, ∀ t n, n ∈ ω →
+    tg_graph_sat_l(n, t) → t ⊆ q → t ∈ S)⟫
 
 theorem td_tree_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {d} (ρ : Env M d) (ω A S : Term d) :
@@ -375,25 +357,16 @@ open Definitional.Project InnerModel Descriptive
 universe u
 variable {M : Structure.{u}}
 
-def Td_pending_d (I : kpair_convention_l.Interpretation M) (ω A k S p : M.Domain) : Prop :=
-  Td_tree_d I ω A S ∧ ∃ z, KPair_d M p k z ∧ Td_letter_d false S z
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Td_pending_d / td_pending_m (ω A k S p) in M using I :=
+  ⟪td_tree_sat_l(ω, A, S) ∧ (∃ z, kpair0_sat_l(p, k, z) ∧ td_letter_sat_l[false] (S, z))⟫
 
-def td_pending_m {d} (ω A k S p : Term d) : Formula 1 d :=
-  .conj (td_tree_m ω A S) (.existsE (.conj (kpair0_m p.weaken k.weaken .newest)
-    (td_letter_m false S.weaken .newest)))
-derive_free_closed td_pending_m
 
-theorem td_pending_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω A k S p : Term d) :
-    Formula.satisfies ρ (td_pending_m ω A k S p) ↔ Td_pending_d I (ω.eval ρ) (A.eval ρ) (k.eval ρ) (S.eval ρ) (p.eval ρ) := by
-  simp only [td_pending_m,Td_pending_d,Formula.satisfies_conj_iff,td_tree_sat_l I hE,
-    Formula.satisfies_exists_iff,kpair0_sat_l hE,td_letter_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
-
-def Td_pending_query_d (I : kpair_convention_l.Interpretation M) (ω A e n j U D k q : M.Domain) : Prop :=
-  M.mem q D ∧ ∀ ν X c R r δ T S p, V_d I ν X → Smem_d I c X R →
-    Tt_realized_d I ω c X R n r δ U D T → Rd_entry_d e S r → Rd_entry_d j p r →
-      (M.mem q T ↔ Td_pending_d I ω A k S p)
+variable (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP) in
+set_predicate Td_pending_query_d / td_pending_query0_m (ω A e n j U D k q) bound in M using hKP.1, I, hKP satisfies td_pending_query0_formula_l :=
+  ⟪q ∈ D ∧ (∀ ν X c R r δ T S p, v_sat_l(ν, X) → smem_sat_l(c, X, R) →
+    tt_realized_sat_l(ω, c, X, R, n, r, δ, U, D, T) → rd_entry0_sat_l(e, S, r) → rd_entry0_sat_l(j, p, r) →
+    (q ∈ T ↔ td_pending_sat_l(ω, A, k, S, p)))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -512,17 +485,6 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def td_pending_query0_m : Formula 1 9 :=
-  let ω := Term.bound 0; let A := Term.bound 1; let e := Term.bound 2
-  let n := Term.bound 3; let j := Term.bound 4; let U := Term.bound 5
-  let D := Term.bound 6; let k := Term.bound 7; let q := Term.bound 8
-  set[9] ⟪
-  ⌜q⌝ₛ ∈ ⌜D⌝ₛ ∧ (∀ ν X c R r δ T S p,
-    ⌜(v_m kpair_convention_l)⌝ₚ(ν, X) →
-    ⌜(smem_m (𝒞 := kpair_convention_l))⌝ₚ(c, X, R) →
-    ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, X, R, ⌜n⌝ₛ, r, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, T) →
-    ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ, S, r) → ⌜rd_entry0_m⌝ₚ(⌜j⌝ₛ, p, r) →
-    (⌜q⌝ₛ ∈ T ↔ ⌜td_pending_m⌝ₚ(⌜ω⌝ₛ, ⌜A⌝ₛ, ⌜k⌝ₛ, S, p)))⟫
 theorem td_pending_query0_closed_l : td_pending_query0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_pending_query0_m,Definitional.Formula.FreeClosed]
 
@@ -543,12 +505,8 @@ theorem td_pending_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
     Formula.satisfies ρ (td_pending_query_m ω A e n j U D k q) ↔
       Td_pending_query_d I (ω.eval ρ) (A.eval ρ) (e.eval ρ) (n.eval ρ)
         (j.eval ρ) (U.eval ρ) (D.eval ρ) (k.eval ρ) (q.eval ρ) := by
-  simp only [td_pending_query_m,Formula.satisfies_bind,td_pending_query0_m, Td_pending_query_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_iff_iff, v_sat_l I hKP.1, smem_sat_l I,
-    tt_realized_sat_l I hKP, rd_entry0_sat_l hKP.1, td_pending_sat_l I hKP.1,
-    Definitional.Term.eval_weaken]
-  rfl
+  rw [td_pending_query_m, Formula.satisfies_bind]
+  exact td_pending_query0_formula_l I hKP _
 
 end YesMetaZFC.SetTheory.Internal
 

@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.Forcing.Functions.Surjection
 import YesMetaZFC.Model.Forcing.Distributive.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 可数分配力迫同时判定整个内部函数图
 
@@ -12,26 +13,11 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {B R z : M.Domain}
 
-def Old_fn_d (I : kpair_convention_l.Interpretation M) (B R z b f D X p : M.Domain) : Prop :=
-  ∃ F, M.IsSetFunctionFromTo I F D X ∧
-    ∀ i x, M.PairMember I i x F → Old_value_d M B R z b f p i x
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Old_fn_d / old_fn_m (B R z b f D X p) in M using I :=
+  ⟪∃ F, Formula.satisfies_isFunctionFromTo_iff(F, D, X) ∧ (∀ i x, entry_sat_l(i, x, F) →
+    old_value_sat_l(B, R, z, b, f, p, i, x))⟫
 
-def old_fn_m {n} (B R z b f D X p : Term n) : Formula 1 n :=
-  .existsE (.conj (Formula.isFunctionFromTo kpair_convention_l .newest D.weaken X.weaken)
-    (.forallE (.forallE (.imp (entry_m (.bound 1) .newest (.bound 2))
-      (old_value_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken
-        b.weaken.weaken.weaken f.weaken.weaken.weaken p.weaken.weaken.weaken (.bound 1) .newest)))))
-derive_free_closed old_fn_m
-
-theorem old_fn_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {n} (ρ : Env M n) (B R z b f D X p : Term n) :
-    Formula.satisfies ρ (old_fn_m B R z b f D X p) ↔
-      Old_fn_d I (B.eval ρ) (R.eval ρ) (z.eval ρ) (b.eval ρ) (f.eval ρ) (D.eval ρ) (X.eval ρ) (p.eval ρ) := by
-  simp only [old_fn_m, Old_fn_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_orderedPairMem_iff I, old_value_sat_l hE, entry_m,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
 
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
 local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.modelsKP hZF))

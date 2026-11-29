@@ -69,6 +69,35 @@ theorem Vr_d.ordinal_subset_l {Z α V : M.Domain} (hZ : M.TransitiveSet Z) (hV :
   obtain ⟨W, hW, hβW⟩ := hf.2.1 β hβ
   exact ((cert β (domain β hβ)).2.2.2).mpr ⟨β, hβ, W, hW, hβW, all β hβ W hβW⟩
 
+/-- 传递载体计算的累积层包含于背景的同序数累积层。
+    内部幂集可能只读到部分子集，向上的包含仍逐层成立。 -/
+theorem Vr_d.subset_l {Z α U V : M.Domain} (tr : M.TransitiveSet Z) (uZ : M.mem U Z)
+    (rel : Vr_d Z α U) (rank : V_d I α V) : M.MemberSubset U V := by
+  obtain ⟨B,F,bZ,_,cert⟩ := rel
+  have fn := (cert U uZ).2.1
+  have ord := v_ordinal_l I rank
+  let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F),fun _ => α⟩
+  let φ : UnarySchema 2 := { body := .imp (.mem .newest (.bound 1)) (.forallE (.forallE
+    (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 4)) (.imp
+      (v_m kpair_convention_l (.bound 2) .newest) (Formula.subset (.bound 1) .newest))))) }
+  have sat β : φ.denote ρ β ↔ M.mem β α → ∀ A W, Rd_entry_d β A F → V_d I β W → M.MemberSubset A W := by
+    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,Formula.satisfies_forall_iff,
+      rd_entry0_sat_l hZF.1,v_sat_l I hZF.1,Formula.satisfies_subset_iff]
+    rfl
+  have step {β A W} (br : V_d I β W) (aZ : M.mem A Z)
+      (eqn : ∀ t, M.mem t Z → Vc_step_d β B F A t)
+      (ih : ∀ γ, M.mem γ β → ∀ H L, Rd_entry_d γ H F → V_d I γ L → M.MemberSubset H L) :
+      M.MemberSubset A W := by
+    intro t ht
+    obtain ⟨γ,hγ,H,_,edge,inH⟩ := (eqn t (tr A aZ t ht)).mp ht
+    obtain ⟨L,low⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I br).mem hγ)
+    exact (ZF.v_unfold_l I hZF br t).mpr ⟨γ,L,hγ,low,fun a ha => ih γ hγ H L edge low a (inH a ha)⟩
+  have all β : φ.denote ρ β := ZF.mem_ind_l M hZF I φ ρ (fun β ih => (sat β).mpr fun hβ A W edge low =>
+    have aB := (fn.bound_l edge).2
+    step low (tr B bZ A aB) (fun t ht => (cert t ht).2.2.1 β hβ A aB edge)
+      (fun γ hγ => (sat γ).mp (ih γ hγ) (ord.transitive β hβ γ hγ))) β
+  exact step rank uZ (fun t ht => (cert t ht).2.2.2) (fun γ hγ => (sat γ).mp (all γ) hγ)
+
 /-- 两份递归的前段已经相同，则当前幂集并也相同；历史本身不必属于比较载体。 -/
 theorem vc_step_eq_l {Z α β δ B C F G U U' : M.Domain} (hZ : M.TransitiveSet Z)
     (hf : Fn0_d α B F) (hg : Fn0_d β C G) (sub : M.MemberSubset δ α) (sm : M.MemberSubset δ β)

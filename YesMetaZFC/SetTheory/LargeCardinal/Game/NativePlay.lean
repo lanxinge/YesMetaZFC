@@ -42,8 +42,8 @@ theorem tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
           B, U, D, r, b, q].get i, ρ.free⟩ : Env M 11) tg_reply_language0_m := by
   have state := (tg_issued_sat_l I hE ρ).mp valid
   have original := state.auxiliary
-  simp only [tg_issued_aux0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fseq_end_sat_l I hE, tg_aux_m, Formula.satisfies_bind, tg_aux0_m, tg_aux_data_sat_l hE,
+  simp only [tg_issued_aux0_m, tg_issued_aux_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    fseq_end_sat_l I hE, tg_aux_fields_m, Formula.satisfies_bind, tg_aux0_m, tg_aux_data_sat_l hE,
     Formula.satisfies_mem_iff, fn0_sat_l hE, Formula.satisfies_isSuccessor_iff,
     Formula.satisfies_isRestriction_iff I, tg_query_data_sat_l hE, Formula.satisfies_subset_iff,
     tg_ee_data_sat_l hE, tg_elastic_sat_l I hE, Definitional.Term.eval_weaken] at original
@@ -63,7 +63,7 @@ theorem tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
   subst N
   -- 同一表项的读取保留原节点常量；不会重新选择一份不同的查询。
   have control := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have tables := control.1
   simp only [tg_tables_m, Formula.satisfies_conj_iff] at tables
   have query := tables.1.2.2.2
@@ -85,7 +85,7 @@ theorem tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
   simp only [tg_query_request0_m, Formula.satisfies_conj_iff, Formula.satisfies_isLimitOrdinal_iff,
     Formula.satisfies_mem_iff] at facts
   have rules := control.2.2.1
-  simp only [tg_rules_m, Formula.satisfies_conj_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have omega := (Formula.satisfies_isOmega_iff ..).mp rules.1
   obtain ⟨l, succ, hl⟩ := omega.1.2 (ρ.bound 26) facts.2.1
   have eq : l = ρ.bound 27 := succ.eq hE state.first
@@ -106,8 +106,8 @@ theorem tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_issue
     rd_entry0_sat_l hE, tg_event_sat_l I hE, Definitional.Term.eval_weaken] at digits
   refine ⟨h, x, s, B, U, D, r, m, b, q, f, endt, digits, rest, row, sub, node, ?_, growth, ?_,
     facts.2.1, finite, finiteN, ?_⟩
-  · apply (Formula.satisfies_conj_iff ..).mpr
-    refine ⟨?_, (Formula.satisfies_conj_iff ..).mpr ⟨state.first, state.last⟩⟩
+  · apply (tg_query_row_iff_l _).mpr
+    refine ⟨?_, state.first, state.last⟩
     apply (Formula.closed_env_l tg_query_base0_m tg_query_base0_closed_l (ρ := _) (η := _) ?_).mp base
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
@@ -163,7 +163,7 @@ include hE in
 theorem tg_control_event_unique_l (ρ : Env M 19) (valid : Formula.satisfies ρ tg_control0_m)
     {n r h v w m X : M.Domain} (fn : Fn0_d m X h)
     (left : Tg_event_d I (ρ.bound 4) n r h v) (right : Tg_event_d I (ρ.bound 4) n r h w) : v = w := by
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at valid
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at valid
   have clock := (tg_index_sat_l I hE ..).mp valid.2.2.2.2.2.2.2.2.2
   obtain ⟨i, hi, vi⟩ := left
   obtain ⟨j, hj, wj⟩ := right
@@ -192,10 +192,10 @@ theorem tg_issued_growth_l (ρ θ : Env M 46)
     exact old.event.mono_l I sub
   rcases growth with ⟨zero, _⟩ | ⟨j, a, l, t, κ, u, sj, past, move, below⟩
   · have control := new.control
-    simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+    simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
     have rules := control.2.2.1
-    simp only [tg_rules_m, Formula.satisfies_conj_iff] at rules
-    have empty : ∀ x, ¬ M.mem x (θ.bound 1) := (Formula.satisfies_isEmpty_iff ..).mp rules.2.1
+    simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
+    have empty : ∀ x, ¬ M.mem x (θ.bound 1) := rules.2.1
     exact (empty (ρ.bound 19) (zero ▸ succ.predecessor_mem)).elim
   · have eq : ρ.bound 19 = j := Structure.SuccessorOf.predecessor_eq hE old.clock.1 succ sj
     subst j
@@ -204,27 +204,15 @@ theorem tg_issued_growth_l (ρ θ : Env M 46)
     exact bound ▸ below
 
 /-- 一轮的标签、辅助走法与完整回答都在同一原历史中出现。 -/
-def Tg_round_event_d (c e a n h t z : M.Domain) : Prop :=
-  (∃ v l κ u, Tg_event_d I c n e h v ∧ Tg_aux_data_d v l t κ u) ∧ Tg_event_d I c n a h z
-
-def tg_round_event_m {d} (c e a n h t z : Term d) : Formula 1 d := set[d] ⟪
-  (∃ v l κ u, ⌜tg_event_m⌝ₚ(⌜c⌝ₛ, ⌜n⌝ₛ, ⌜e⌝ₛ, ⌜h⌝ₛ, v) ∧ ⌜tg_aux_data_m⌝ₚ(v, l, ⌜t⌝ₛ, κ, u)) ∧
-  ⌜tg_event_m⌝ₚ(⌜c⌝ₛ, ⌜n⌝ₛ, ⌜a⌝ₛ, ⌜h⌝ₛ, ⌜z⌝ₛ)⟫
-derive_free_closed tg_round_event_m
+set_predicate Tg_round_event_d / tg_round_event_m (c e a n h t z) in M using I :=
+  ⟪(∃ v l κ u, Tg_event_d(c, n, e, h, v) ∧ Tg_aux_data_d(v, l, t, κ, u)) ∧
+    Tg_event_d(c, n, a, h, z)⟫
 
 def tg_round_event0_m : Formula 1 7 :=
   tg_round_event_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
 
 theorem tg_round_event0_closed_l : tg_round_event0_m.FreeClosed := by
   simp -implicitDefEqProofs [tg_round_event0_m]
-
-include hE in
-theorem tg_round_event_sat_l {d} (ρ : Env M d) (c e a n h t z : Term d) :
-    Formula.satisfies ρ (tg_round_event_m c e a n h t z) ↔
-      Tg_round_event_d I (c.eval ρ) (e.eval ρ) (a.eval ρ) (n.eval ρ) (h.eval ρ) (t.eval ρ) (z.eval ρ) := by
-  simp only [tg_round_event_m, Tg_round_event_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    tg_event_sat_l I hE, tg_aux_data_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem Tg_round_event_d.mono_l {c e a n h h' t z : M.Domain}
     (event : Tg_round_event_d I c e a n h t z) (sub : M.MemberSubset h h') :
@@ -327,9 +315,9 @@ theorem tg_issued_query_scope_l {ω C γ Z : M.Domain} (hω : M.IsOmega ω)
     obtain ⟨i, hi, v, hv, pair⟩ := ft.1 p hp
     exact ⟨i, hω.transitive hKP _ (hw ▸ hk) i hi, v, hw ▸ hv, pair⟩)
   have control := state.control
-  simp only [tg_control0_m, Formula.satisfies_conj_iff] at control
+  simp only [tg_control0_m, tg_control_fields_m, Formula.satisfies_conj_iff] at control
   have rules := control.2.2.1
-  simp only [tg_rules_m, Formula.satisfies_conj_iff, Formula.satisfies_isEmpty_iff] at rules
+  simp only [tg_rules_fields_m, Formula.satisfies_conj_iff] at rules
   have he : ∀ a, ¬ M.mem a (ρ.bound 1).val := fun a ha =>
     rules.2.1 ⟨a, fs.transitive _ (ρ.bound 1).property a ha⟩ ha
   have heω := num_mem_l hKP.1 hω (show Num_d 0 (ρ.bound 1).val from he)
@@ -340,7 +328,7 @@ theorem tg_issued_query_scope_l {ω C γ Z : M.Domain} (hω : M.IsOmega ω)
       (Fin.cases (natural _ hn) (Fin.cases (natural _ hk) (Fin.cases hs
         (Fin.cases ht (fun i => Fin.elim0 i)))))))
   refine ⟨ψ, χ, query, ?_, node,
-    tg_query_base_scope_l hKP hω fs nc ψ rank limit hw (hw ▸ hn) low ((Formula.satisfies_conj_iff ..).mp query).1,
+    tg_query_base_scope_l hKP hω fs nc ψ rank limit hw (hw ▸ hn) low ((tg_query_row_iff_l _).mp query).1,
     play, candidate, ?_⟩
   · exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (fun i => Fin.elim0 i))))))
@@ -389,28 +377,22 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_event_in0_m : Formula 1 8 := lr_rel_m tg_round_event0_m .newest (fun i => .bound i.succ)
+attribute [local simp] tg_round_event0_closed_l
 
-theorem tg_event_in0_closed_l : tg_event_in0_m.FreeClosed :=
-  lr_rel_closed_l _ tg_round_event0_closed_l _ _ rfl (fun _ => rfl)
+set_predicate Tg_event_in_fields_d / tg_event_in0_m (v:assign[8]) bound in M using tg_round_event0_closed_l :=
+  ⟪lr_rel_anchor_sat_l[⟨tg_round_event0_m,tg_round_event0_closed_l⟩] (v[0] ,selectₛ(v, fun i : Fin 7 => i.succ))⟫
+
+theorem tg_event_in0_closed_l : tg_event_in0_m.FreeClosed := tg_event_in0_m_freeClosed
 
 theorem tg_event_in0_delta_l : tg_event_in0_m.IsDelta0 := lr_rel_delta_l ..
 
--- 十个坐标依次为 ω、反射层、三阶段时钟、零、一、轮号、当前历史、旧标签、旧域、旧类型。
-def tg_trace0_m : Formula 1 10 :=
-  let v : Fin 10 → Term 10 := Term.bound
-  .conj (.mem (v 5) (v 1)) (.conj (.mem (v 7) (v 1))
-    (Formula.existsMem (v 0) (Formula.existsMem (v 1).weaken
-      (.conj (fn0_m (.bound 1) (.bound 2) (.bound 9))
-        (.conj (kpair0_m .newest (.bound 10) (.bound 11))
-          (tg_event_in0_m.bind
-            (fun i => [.bound 3, .bound 4, .bound 5, .bound 6, .bound 7, .bound 8, .bound 9, .newest].get i)))))))
+attribute [local simp] tg_event_in0_closed_l
 
-theorem tg_trace0_closed_l : tg_trace0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_trace0_m, Definitional.Formula.FreeClosed]
-  apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_event_in0_closed_l
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
+set_predicate Tg_trace_check_d / tg_trace0_m (ω C c e a n h t τ w) bound in M using tg_event_in0_closed_l :=
+  ⟪n ∈ C ∧ t ∈ C ∧ (∃ k ∈ ω, ∃ z ∈ C,
+    Fn0_d(k,ω,t) ∧ kpair0_sat_l(z,τ,w) ∧ Formula.satisfies_bind_closed_l[⟨tg_event_in0_m,tg_event_in0_closed_l⟩] (ω,rowₛ[C,c,e,a,n,h,t,z]))⟫
+
+theorem tg_trace0_closed_l : tg_trace0_m.FreeClosed := tg_trace0_m_freeClosed
 
 theorem tg_trace0_delta_l : tg_trace0_m.IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (.existsMem _ (.existsMem _
@@ -421,30 +403,26 @@ variable (I : kpair_convention_l.Interpretation M)
 def Tg_trace_d (X R ω C c e a n h t τ w : M.Domain) : Prop :=
   Rr_truth_d I X R tg_trace0_m (fun i => [ω,C,c,e,a,n,h,t,τ,w].get i)
 
-def tg_trace_m {d} (X R ω C c e a n h t τ w : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := kpair_convention_l) tg_trace0_m X R (fun i => [ω,C,c,e,a,n,h,t,τ,w].get i)
+set_predicate Tg_trace_native_d / tg_trace_m (X R ω C c e a n h t τ w) in M
+    using I, tg_trace0_m, tg_trace0_closed_l satisfies tg_trace_read_l :=
+  ⟪rr_truth_sat_l(X,R,rowₛ[ω,C,c,e,a,n,h,t,τ,w])⟫
 
 @[simp] theorem tg_trace_closed_l {d} (X R ω C c e a n h t τ w : Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hw : ω.freeSupport = [])
     (hC : C.freeSupport = []) (hc : c.freeSupport = []) (he : e.freeSupport = [])
     (ha : a.freeSupport = []) (hn : n.freeSupport = []) (hh : h.freeSupport = [])
     (ht : t.freeSupport = []) (hτ : τ.freeSupport = []) (hw' : w.freeSupport = []) :
-    (tg_trace_m X R ω C c e a n h t τ w).FreeClosed :=
-  rr_truth_closed_l _ tg_trace0_closed_l _ _ _ hX hR
-    (Fin.cases hw (Fin.cases hC (Fin.cases hc (Fin.cases he (Fin.cases ha
-      (Fin.cases hn (Fin.cases hh (Fin.cases ht (Fin.cases hτ (Fin.cases hw' (fun i => Fin.elim0 i)))))))))))
+    (tg_trace_m X R ω C c e a n h t τ w).FreeClosed := by
+  simp -implicitDefEqProofs [hX, hR, hw, hC, hc, he, ha, hn, hh, ht, hτ, hw']
 
 theorem tg_trace_sat_l {d} (ρ : Env M d) (X R ω C c e a n h t τ w : Term d) :
     Formula.satisfies ρ (tg_trace_m X R ω C c e a n h t τ w) ↔
       Tg_trace_d I (X.eval ρ) (R.eval ρ) (ω.eval ρ) (C.eval ρ) (c.eval ρ) (e.eval ρ) (a.eval ρ) (n.eval ρ)
         (h.eval ρ) (t.eval ρ) (τ.eval ρ) (w.eval ρ) := by
-  rw [tg_trace_m, rr_truth_sat_l I _ _ tg_trace0_closed_l]
-  have row : (fun i : Fin 10 => ([ω,C,c,e,a,n,h,t,τ,w].get i).eval ρ) =
-      (fun i => [ω.eval ρ,C.eval ρ,c.eval ρ,e.eval ρ,a.eval ρ,n.eval ρ,h.eval ρ,t.eval ρ,τ.eval ρ,w.eval ρ].get i) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
-  exact row ▸ Iff.rfl
+  rw [tg_trace_read_l I]
+  unfold Tg_trace_native_d Tg_trace_d
+  apply iff_of_eq; congr 1
+  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))))
 
 /-- 原结构内部的事件见证，构造与读取共用同一公式。 -/
 theorem tg_trace0_build_l (hE : Extensional M) {ω C k τ w : M.Domain}
@@ -603,17 +581,18 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tg_play_body0_m : Formula 1 4 := .forallE (.forallE
-  (.imp (rd_entry0_m (.bound 1) .newest (.bound 5))
-    (tg_event_m (.bound 2) (.bound 1) (.bound 3) (.bound 4) .newest)))
+variable (J : kpair_convention_l.Interpretation M) in
+set_predicate Tg_play_body_d / tg_play_body0_m (c b h s) bound in M using J :=
+  ⟪∀ i x, esp_entry(i,x,s) → Tg_event_d(c,i,b,h,x)⟫
 
-theorem tg_play_body0_closed_l : tg_play_body0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tg_play_body0_m, Definitional.Formula.FreeClosed]
+theorem tg_play_body0_closed_l : tg_play_body0_m.FreeClosed := tg_play_body0_m_freeClosed
 
-def tg_play0_m : Formula 1 5 := .conj (.mem (.bound 4) (.bound 0))
-  (lr_rel_m tg_play_body0_m (.bound 0) (fun i => .bound i.succ))
-theorem tg_play0_closed_l : tg_play0_m.FreeClosed :=
-  ⟨⟨rfl, rfl⟩, lr_rel_closed_l _ tg_play_body0_closed_l _ _ rfl (fun _ => rfl)⟩
+set_predicate Tg_play_check_d / tg_play0_m (v:assign[5]) bound in M :=
+  ⟪v[4] ∈ v[0] ∧ lr_rel_anchor_sat_l[⟨tg_play_body0_m,tg_play_body0_closed_l⟩]
+    (v[0] ,selectₛ(v, fun i : Fin 4 => i.succ))⟫
+
+theorem tg_play0_closed_l : tg_play0_m.FreeClosed := tg_play0_m_freeClosed
+
 theorem tg_play0_delta_l : tg_play0_m.IsDelta0 := .conj (.mem ..) (lr_rel_delta_l ..)
 
 variable (I : kpair_convention_l.Interpretation M)
@@ -621,24 +600,23 @@ variable (I : kpair_convention_l.Interpretation M)
 def Tg_play_d (X R C c b h s : M.Domain) : Prop :=
   Rr_truth_d I X R tg_play0_m (fun i => [C,c,b,h,s].get i)
 
-def tg_play_m {d} (X R C c b h s : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := kpair_convention_l) tg_play0_m X R (fun i => [C,c,b,h,s].get i)
+set_predicate Tg_play_native_d / tg_play_m (X R C c b h s) in M
+    using I, tg_play0_m, tg_play0_closed_l satisfies tg_play_fields_read_l :=
+  ⟪rr_truth_sat_l(X,R,rowₛ[C,c,b,h,s])⟫
 
 @[simp] theorem tg_play_closed_l {d} (X R C c b h s : Term d)
     (hX : X.freeSupport = []) (hR : R.freeSupport = []) (hC : C.freeSupport = [])
     (hc : c.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) (hs : s.freeSupport = []) :
-    (tg_play_m X R C c b h s).FreeClosed :=
-  rr_truth_closed_l _ tg_play0_closed_l _ _ _ hX hR
-    (Fin.cases hC (Fin.cases hc (Fin.cases hb (Fin.cases hh (Fin.cases hs (fun i => Fin.elim0 i))))))
+    (tg_play_m X R C c b h s).FreeClosed := by
+  simp -implicitDefEqProofs [hX, hR, hC, hc, hb, hh, hs]
 
 theorem tg_play_sat_l {d} (ρ : Env M d) (X R C c b h s : Term d) :
     Formula.satisfies ρ (tg_play_m X R C c b h s) ↔
       Tg_play_d I (X.eval ρ) (R.eval ρ) (C.eval ρ) (c.eval ρ) (b.eval ρ) (h.eval ρ) (s.eval ρ) := by
-  rw [tg_play_m, rr_truth_sat_l I _ _ tg_play0_closed_l]
-  have row : (fun i : Fin 5 => ([C,c,b,h,s].get i).eval ρ) =
-      (fun i => [C.eval ρ,c.eval ρ,b.eval ρ,h.eval ρ,s.eval ρ].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
-  exact row ▸ Iff.rfl
+  rw [tg_play_fields_read_l I]
+  unfold Tg_play_native_d Tg_play_d
+  apply iff_of_eq; congr 1
+  exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
 
 theorem Tg_play_d.member_l {X R C c b h s : M.Domain} (p : Tg_play_d I X R C c b h s) : M.PairMember I s C R :=
   p.elim fun _ valid => ((Formula.satisfies_conj_iff ..).mp valid).1

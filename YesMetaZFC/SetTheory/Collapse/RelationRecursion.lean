@@ -9,8 +9,8 @@ import YesMetaZFC.SetTheory.Collapse.RelationSyntax
 namespace YesMetaZFC.SetTheory
 open Definitional.Project InnerModel
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF) {X R : M.Domain} (hw : Wf_rel_d X R)
-include hZF hw
+variable {M : Structure.{u}} (hE : Extensional M) (sep : Sep_schema_d M) {X R : M.Domain} (hw : Wf_rel_d X R)
+include hE sep hw
 
 theorem wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R a y) : x = y := by
   let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push R
@@ -21,9 +21,9 @@ theorem wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R
       (Formula.extensionalEq (.bound 1) .newest))) }
   have hφ a : φ.denote ρ a ↔ ∀ x y, Wc_value_d X R a x ∧ Wc_value_d X R a y → x = y := by
     simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-      Formula.satisfies_conj_iff, wc_value_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]
+      Formula.satisfies_conj_iff, wc_value_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE]
     rfl
-  have hall := wf_rel_ind_l hZF hw φ ρ (fun a _ ih => (hφ a).mpr (by
+  have hall := wf_rel_ind_sep_l sep hw φ ρ (fun a _ ih => (hφ a).mpr (by
     rintro x y ⟨⟨F, hF, hax⟩, ⟨G, hG, hay⟩⟩
     have sub {F G x y} (hF : Wc_graph_d X R F) (hG : Wc_graph_d X R G)
         (hax : Rd_entry_d a x F) (hay : Rd_entry_d a y G) : M.MemberSubset x y := by
@@ -32,7 +32,7 @@ theorem wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R
       obtain ⟨t, hbt⟩ := (hG.2 a y hay).2.1 b hb hba
       have he := (hφ b).mp (ih b hb hba) z t ⟨⟨F, hF, hbz⟩, ⟨G, hG, hbt⟩⟩
       exact he.symm ▸ ((hG.2 a y hay).2.2 t).mpr ⟨b, hb, hba, hbt⟩
-    exact hZF.1.eq_of_same_members x y (fun z => ⟨sub hF hG hax hay z, sub hG hF hay hax z⟩)))
+    exact hE.eq_of_same_members x y (fun z => ⟨sub hF hG hax hay z, sub hG hF hay hax z⟩)))
   have ha := hx.elim fun F h => (h.1.2 a x h.2).1
   exact (hφ a).mp (hall a ha) x y ⟨hx, hy⟩
 
@@ -45,10 +45,10 @@ theorem wc_value_equation_l {a x} (hx : Wc_value_d X R a x) (y) :
     exact ⟨b, hb, hba, F, hF, hby⟩
   · rintro ⟨b, hb, hba, hy⟩
     obtain ⟨z, hbz⟩ := (hF.2 a x hax).2.1 b hb hba
-    exact wc_value_unique_l hZF hw ⟨F, hF, hbz⟩ hy ▸
+    exact wc_value_unique_l hE sep hw ⟨F, hF, hbz⟩ hy ▸
       ((hF.2 a x hax).2.2 z).mpr ⟨b, hb, hba, hbz⟩
 
-omit hZF hw in
+omit hE sep hw in
 theorem wc_union_entry_l {C F : M.Domain} (hF : M.IsUnionOf F C) (a x) :
     Rd_entry_d a x F ↔ ∃ G, M.mem G C ∧ Rd_entry_d a x G :=
   ⟨fun ⟨p, hp, hpF⟩ => ((hF p).mp hpF).elim fun G h => ⟨G, h.1, p, hp, h.2⟩,
@@ -72,13 +72,14 @@ theorem wc_union_l {C F} (hC : ∀ G, M.mem G C → Wc_graph_d X R G) (hF : M.Is
     · rintro ⟨b, hb, hba, hby⟩
       obtain ⟨H, hH, hby⟩ := (wc_union_entry_l hF b y).mp hby
       obtain ⟨z, hbz⟩ := step.1 b hb hba
-      exact wc_value_unique_l hZF hw ⟨G, hg, hbz⟩ ⟨H, hC H hH, hby⟩ ▸
+      exact wc_value_unique_l hE sep hw ⟨G, hg, hbz⟩ ⟨H, hC H hH, hby⟩ ▸
         (step.2 z).mpr ⟨b, hb, hba, hbz⟩
 
-theorem wc_adjoin_l {F a x} (hF : Wc_graph_d X R F) (ha : M.mem a X)
+omit hE in
+theorem wc_adjoin_l (kp : M.Models KP) {F a x} (hF : Wc_graph_d X R F) (ha : M.mem a X)
     (hx : Wc_step_d X R F a x) : Wc_value_d X R a x := by
-  obtain ⟨p, hp⟩ := (kp_pair_l (ZF.modelsKP hZF)).total a x
-  obtain ⟨G, hG⟩ := KP.exists_insert (ZF.modelsKP hZF) F p
+  obtain ⟨p, hp⟩ := (kp_pair_l kp).total a x
+  obtain ⟨G, hG⟩ := KP.exists_insert kp F p
   have hg b y : Rd_entry_d b y G ↔ Rd_entry_d b y F ∨ (b = a ∧ y = x) := by
     constructor
     · rintro ⟨q, hq, hqG⟩
@@ -90,8 +91,8 @@ theorem wc_adjoin_l {F a x} (hF : Wc_graph_d X R F) (ha : M.mem a X)
       · exact ⟨p, hp, (hG p).mpr (Or.inr rfl)⟩
   have agree {b y z} (hy : Rd_entry_d b y G) (hz : Rd_entry_d b z F) : y = z := by
     rcases (hg b y).mp hy with hy | ⟨rfl, rfl⟩
-    · exact wc_value_unique_l hZF hw ⟨F, hF, hy⟩ ⟨F, hF, hz⟩
-    · exact hZF.1.eq_of_same_members y z (fun t => (hx.2 t).trans ((hF.2 b z hz).2.2 t).symm)
+    · exact wc_value_unique_l kp.1 sep hw ⟨F, hF, hy⟩ ⟨F, hF, hz⟩
+    · exact kp.1.eq_of_same_members y z (fun t => (hx.2 t).trans ((hF.2 b z hz).2.2 t).symm)
   have step {b y} (hy : Wc_step_d X R F b y) : Wc_step_d X R G b y := by
     refine ⟨fun c hc hcb => ?_, fun t => ?_⟩
     · obtain ⟨z, hcz⟩ := hy.1 c hc hcb

@@ -318,20 +318,9 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-def Tg_iteration_edge_d (ω c x s t : M.Domain) : Prop := ∃ v w : Fin 75 → M.Domain,
-  Rt_tuple_d v s ∧ Rt_tuple_d w t ∧ Tg_iteration_next_d hZF ω c x
-    (fun i => v (i.castAdd 46)) (fun i => w (i.castAdd 46))
-    (fun i => v (Fin.natAdd 29 i)) (fun i => w (Fin.natAdd 29 i))
-
-def tg_iteration_edge_m {d} (ω c x s t : Term d) : Formula 1 d :=
-  let e : Term d → Term (75+d) := fun z => z.rename (Fin.natAdd 75)
-  let f : Term (75+d) → Term (75+(75+d)) := fun z => z.rename (Fin.natAdd 75)
-  let v : Fin 75 → Term (75+(75+d)) := fun i => f (.bound (i.castAdd d))
-  let w : Fin 75 → Term (75+(75+d)) := fun i => .bound (i.castAdd (75+d))
-  rb_exists_m (n := 75) (rb_exists_m (n := 75) (.conj (rt_tuple_m v (f (e s)))
-    (.conj (rt_tuple_m w (f (e t))) (tg_iteration_next_m (f (e ω)) (f (e c)) (f (e x))
-      (fun i => v (i.castAdd 46)) (fun i => w (i.castAdd 46))
-      (fun i => v (Fin.natAdd 29 i)) (fun i => w (Fin.natAdd 29 i))))))
+set_predicate Tg_iteration_edge_d / tg_iteration_edge_m (ω c x s t) in M using hZF, hZF.1 :=
+  ⟪∃ v : 75, ∃ w : 75, rt_tuple_sat_l(v, s) ∧ rt_tuple_sat_l(w, t) ∧
+    tg_iteration_next_sat_l(ω, c, x, selectₛ(v, fun (i : Fin 29) => i.castAdd 46) , selectₛ(w, fun (i : Fin 29) => i.castAdd 46) , selectₛ(v, fun (i : Fin 46) => Fin.natAdd 29 i) , selectₛ(w, fun (i : Fin 46) => Fin.natAdd 29 i))⟫
 
 @[simp] theorem tg_iteration_edge_closed_l {d} (ω c x s t : Term d)
     (hω : ω.freeSupport = []) (hc : c.freeSupport = []) (hx : x.freeSupport = [])
@@ -339,13 +328,6 @@ def tg_iteration_edge_m {d} (ω c x s t : Term d) : Formula 1 d :=
   simp -implicitDefEqProofs [tg_iteration_edge_m,Definitional.Formula.FreeClosed,hω,hc,hx]
   exact ⟨rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using hs),
     rt_tuple_closed_l _ _ (fun _ => rfl) (by simpa using ht)⟩
-
-theorem tg_iteration_edge_sat_l {d} (ρ : Env M d) (ω c x s t : Term d) :
-    Formula.satisfies ρ (tg_iteration_edge_m ω c x s t) ↔
-      Tg_iteration_edge_d hZF (ω.eval ρ) (c.eval ρ) (x.eval ρ) (s.eval ρ) (t.eval ρ) := by
-  simp only [tg_iteration_edge_m,Tg_iteration_edge_d,rb_exists_sat_l,Formula.satisfies_conj_iff,
-    rt_tuple_sat_l hZF.1,tg_iteration_next_sat_l hZF,Definitional.Term.eval_rename,
-    Env.reindex,Function.comp_def,Term.eval_bound,Fin.addCases_left,Fin.addCases_right]
 
 theorem Tg_iteration_edge_d.read_l {ω c x s t : M.Domain} {v w : Fin 75 → M.Domain}
     (h : Tg_iteration_edge_d hZF ω c x s t) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
@@ -576,23 +558,12 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def Tg_iteration_response_d (ω X K r a s y : M.Domain) : Prop := ∃ n H u p t q,
-  M.IsDomainOf I n s ∧ Gi_d hZF true ω X K r a s H ∧ Rd_entry_d n u H ∧
-    (I).Codes p u a ∧ Rd_entry_d p t K ∧ Rt_coord_d (28 : Fin 75) t q ∧ Rd_entry_d n y q
-
-def tg_iteration_response_m {d} (ω X K r a s y : Term d) : Formula 1 d := set[d] ⟪∃ n H u p t q,
-  ⌜Formula.isDomain kpair_convention_l⌝ₚ(n,⌜s⌝ₛ) ∧
-  ⌜(gi_m true)⌝ₚ(⌜ω⌝ₛ,⌜X⌝ₛ,⌜K⌝ₛ,⌜r⌝ₛ,⌜a⌝ₛ,⌜s⌝ₛ,H) ∧
-  ⌜rd_entry0_m⌝ₚ(n,u,H) ∧ ⌜kpair_m⌝ₚ(p,u,⌜a⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(p,t,⌜K⌝ₛ) ∧
-  ⌜(rt_coord_m (28 : Fin 75))⌝ₚ(t,q) ∧ ⌜rd_entry0_m⌝ₚ(n,⌜y⌝ₛ,q)⟫
-derive_free_closed tg_iteration_response_m
-
-theorem tg_iteration_response_sat_l {d} (ρ : Env M d) (ω X K r a s y : Term d) :
-    Formula.satisfies ρ (tg_iteration_response_m ω X K r a s y) ↔
-      Tg_iteration_response_d hZF (ω.eval ρ) (X.eval ρ) (K.eval ρ) (r.eval ρ) (a.eval ρ) (s.eval ρ) (y.eval ρ) := by
-  simp only [tg_iteration_response_m,Tg_iteration_response_d,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,Formula.satisfies_isDomain_iff I,gi_sat_l hZF true,
-    rd_entry0_sat_l hZF.1,kpair_sat_l M hZF.1,rt_coord_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
+set_predicate Tg_iteration_response_d / tg_iteration_response_m (ω X K r a s y) in M using I, hZF, hZF.1, (ZF.modelsKP hZF) :=
+  ⟪∃ n H u p t q,
+    esp_domain(n, s) ∧
+    Gi_d[true] (ω, X, K, r, a, s, H) ∧
+    esp_entry(n, u, H) ∧ KPair_d(p, u, a) ∧ esp_entry(p, t, K) ∧
+    rt_coord_sat_l[(74 : Nat), (28 : Fin 75)] (t, q) ∧ esp_entry(n, y, q)⟫
 
 theorem Tg_iteration_choice_d.response_l {ω c o C₀ S₀ γ Bγ A r X D K a s n : M.Domain}
     (h : Tg_iteration_choice_d hZF ω c o C₀ S₀ γ Bγ A r X D K)
@@ -852,7 +823,7 @@ theorem Tg_iteration_run_d.archive_stage_l
   obtain ⟨j,succ,hj⟩ := u.tree.omega.1.2 m hm
   obtain ⟨t,_,ht⟩ := h.recursion.1.2.1 j hj
   obtain ⟨_,_,v',w,ps,pt,next⟩ := h.steps m j s t succ hs ht
-  have eq := rt_tuple_inj_l ps code
+  have eq : v' = v := rt_tuple_inj_l ps code
   subst v'
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,new,q,index,pack,_,entries⟩ := next
   have added : Rd_entry_d (v 27) q (w 13) := (entries (v 27) q).mpr (Or.inr ⟨rfl,rfl⟩)
@@ -965,28 +936,14 @@ theorem Tg_iteration_run_d.original_history_l
   exact state.history.original_prefix_l hZF state.successor order
     (fun _ _ _ hi => keep 1 hi) maps moves levels
 
-private def Tg_copy_record_d (H n t : M.Domain) : Prop := ∃ v : Fin 75 → M.Domain, ∃ s,
-  Rd_entry_d n s H ∧ Rt_tuple_d v s ∧ Rd_quad_d t (v 20) (v 21) (v 22) (v 23)
-
-private def tg_copy_record_m {d} (H n t : Term d) : Formula 1 d :=
-  let e : Term d → Term (75+d) := fun x => x.rename (Fin.natAdd 75)
-  let v : Fin 75 → Term (75+d) := fun i => .bound (i.castAdd d)
-  rb_exists_m (n := 75) (.existsE (.conj (rd_entry0_m (e n).weaken .newest (e H).weaken)
-    (.conj (rt_tuple_m (fun i => (v i).weaken) .newest)
-      (rd_quad_m (e t).weaken (v 20).weaken (v 21).weaken (v 22).weaken (v 23).weaken))))
+private set_predicate Tg_copy_record_d / tg_copy_record_m (H n t) in M :=
+  ⟪∃ s : 75,  ∃ x4, rd_entry0_sat_l(n, x4, H) ∧ rt_tuple_sat_l(s, x4) ∧
+    Rd_quad_d(t, s[20] , s[21] , s[22] , s[23])⟫
 
 @[simp] private theorem tg_copy_record_closed_l {d} (H n t : Term d)
     (hH : H.freeSupport = []) (hn : n.freeSupport = []) (ht : t.freeSupport = []) :
     (tg_copy_record_m H n t).FreeClosed := by
   simp -implicitDefEqProofs [tg_copy_record_m,Definitional.Formula.FreeClosed,hH,hn,ht]
-  exact rt_tuple_closed_l _ _ (fun _ => rfl) rfl
-
-private theorem tg_copy_record_sat_l (hE : Extensional M) {d} (ρ : Env M d) (H n t : Term d) :
-    Formula.satisfies ρ (tg_copy_record_m H n t) ↔ Tg_copy_record_d (H.eval ρ) (n.eval ρ) (t.eval ρ) := by
-  simp only [tg_copy_record_m,Tg_copy_record_d,rb_exists_sat_l,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,rd_entry0_sat_l hE,rt_tuple_sat_l hE,rd_quad_sat_l hE,
-    Definitional.Term.eval_weaken,rb_old_eval_l,Term.eval_bound,Fin.addCases_left]
-  rfl
 
 /-- 沿原运行合并整份复制历史；每个阶段的全部三张工作图都保留。 -/
 theorem Tg_iteration_run_d.copy_history_l
@@ -1008,7 +965,7 @@ theorem Tg_iteration_run_d.copy_history_l
     obtain ⟨w,s',hs',code',quad'⟩ := (sat n t').mp ht'
     have eq := (fn0_function_l (ZF.modelsKP hZF) h.recursion.1).1.2 n s' s hs' hs
     subst s'
-    have eq := rt_tuple_inj_l code' code
+    have eq : w = v := rt_tuple_inj_l code' code
     subst w
     obtain ⟨p,hp,q,hq,pack⟩ := quad
     obtain ⟨p',hp',q',hq',pack'⟩ := quad'
@@ -1033,9 +990,9 @@ theorem Tg_iteration_run_d.copy_history_l
     obtain ⟨_,v,p,hp,ps,sq⟩ := (entries i s).mp hs
     obtain ⟨_,w,q,hq,pt,tq⟩ := (entries j t).mp ht
     obtain ⟨_,_,v',w',ps',pt',step⟩ := h.steps i j p q succ hp hq
-    have eq := rt_tuple_inj_l ps' ps
+    have eq : v' = v := rt_tuple_inj_l ps' ps
     subst v'
-    have eq := rt_tuple_inj_l pt' pt
+    have eq : w' = w := rt_tuple_inj_l pt' pt
     subst w'
     obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,hh,hq,hg,_⟩ := step
     exact ⟨v 20,v 21,v 22,v 23,w 20,w 21,w 22,w 23,sq,tq,hh,hq,hg⟩

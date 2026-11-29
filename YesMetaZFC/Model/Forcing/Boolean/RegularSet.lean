@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Boolean.NameValue
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 地模型内部的正则开集合与任意并的正则化
 
@@ -13,23 +14,20 @@ variable {M : Structure.{u}}
 def Ropen_d (B R z V : M.Domain) : Prop :=
   (∀ p, M.mem p V → M.mem p B ∧ p ≠ z) ∧ Regular_d M B R z (fun p => M.mem p V)
 
-def ropen_m {d} (B R z V : Term d) : Formula 1 d := set[d] ⟪
-  (∀ p ∈ ⌜V⌝ₛ, p ∈ ⌜B⌝ₛ ∧ p ≠ ⌜z⌝ₛ) ∧
-  (∀ p ∈ ⌜V⌝ₛ, ∀ q ∈ ⌜B⌝ₛ, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,p) → q ∈ ⌜V⌝ₛ) ∧
-  (∀ p ∈ ⌜B⌝ₛ, p ≠ ⌜z⌝ₛ →
-    (∀ q ∈ ⌜B⌝ₛ, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,q,p) →
-      (∃ r ∈ ⌜B⌝ₛ, ⌜below_m⌝ₚ(⌜B⌝ₛ,⌜R⌝ₛ,⌜z⌝ₛ,r,q) ∧ r ∈ ⌜V⌝ₛ)) → p ∈ ⌜V⌝ₛ)⟫
-derive_free_closed ropen_m
+set_predicate Ropen_check_d / ropen_m (B R z V) in M satisfies ropen_read_l :=
+  ⟪(∀ p ∈ V, p ∈ B ∧ (¬ Formula.satisfies_extensionalEq_iff_eq(p, z))) ∧
+    (∀ p ∈ V, ∀ q ∈ B, below_sat_l(B, R, z, q, p) → q ∈ V) ∧
+    (∀ p ∈ B, (¬ Formula.satisfies_extensionalEq_iff_eq(p, z)) → (∀ q ∈ B, below_sat_l(B, R, z, q, p) →
+    (∃ r ∈ B, below_sat_l(B, R, z, r, q) ∧ r ∈ V)) → p ∈ V)⟫
+
 
 variable (hZF : M.Models ZF)
 include hZF
 
 theorem ropen_sat_l {d} (ρ : Env M d) (B R z V : Term d) :
     Formula.satisfies ρ (ropen_m B R z V) ↔ Ropen_d (B.eval ρ) (R.eval ρ) (z.eval ρ) (V.eval ρ) := by
-  simp only [ropen_m,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
-    Formula.satisfies_mem_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
-    Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_imp_iff,
-    Formula.satisfies_existsMem_iff,below_sat_l M hZF.1,Definitional.Term.eval_weaken]
+  have : Extensional M := hZF.1
+  simp (disch := assumption) only [ropen_read_l (M := M), Ropen_check_d]
   constructor
   · rintro ⟨bound,lower,closed⟩
     exact ⟨bound,⟨fun p q _ hq hp => lower p hp q hq.1 hq,

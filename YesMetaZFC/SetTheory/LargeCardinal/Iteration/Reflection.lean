@@ -34,32 +34,34 @@ structure Pn_model_d (hZF : M.Models ZF) (ω κ K X R : M.Domain) : Prop where
   small : Sh_source_d (ZF.modelsKP hZF) ω X
   inaccessible : Sc_inaccessible_closure_d (kp_pair_l (ZF.modelsKP hZF)) ω X
 
-def pn_branch_m {d} (ω X : Term d) : Formula 1 d := set[d] ⟪
-  ∀ A ∈ ⌜X⌝ₛ, ∀ R ∈ ⌜X⌝ₛ, (∃ f, ⌜sb_chain_m⌝ₚ(⌜ω⌝ₛ, A, R, f)) →
-    ∃ f ∈ ⌜X⌝ₛ, ⌜sb_chain_m⌝ₚ(⌜ω⌝ₛ, A, R, f)⟫
-derive_free_closed pn_branch_m
+set_predicate Pn_branch_d / pn_branch_m (ω X) in M satisfies pn_branch_read_l :=
+  ⟪∀ A ∈ X, ∀ R ∈ X, (∃ f, sb_chain_sat_l(ω, A, R, f)) → ∃ f ∈ X, sb_chain_sat_l(ω, A, R, f)⟫
 
 private theorem pn_branch_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X : Term d) :
     Formula.satisfies ρ (pn_branch_m ω X) ↔ Sc_branch_d (ω.eval ρ) (X.eval ρ) := by
-  simp only [pn_branch_m, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff, sb_chain_sat_l hE, Definitional.Term.eval_weaken]
+  rw [pn_branch_read_l hE]
   exact ⟨fun h A R ha hr => h A ha R hr, fun h A ha R hr => h A R ha hr⟩
 
-private def pn_base_m : Formula 1 0 := .conj sc_hierarchy_m (.conj sc_power_m sc_cover_m)
-private theorem pn_base_closed_l : pn_base_m.FreeClosed := by
-  simp -implicitDefEqProofs [pn_base_m, sc_hierarchy_m, Definitional.Formula.FreeClosed]
+private set_predicate Pn_base_d / pn_base_m () bound in M :=
+  ⟪Formula.satisfies_sentence_l[⟨sc_hierarchy_m,sc_hierarchy_m_freeClosed⟩] () ∧
+    Formula.satisfies_sentence_l[⟨sc_power_m,sc_power_m_freeClosed⟩] () ∧
+    Formula.satisfies_sentence_l[⟨sc_cover_m,sc_cover_m_freeClosed⟩] ()⟫
 
-def pn_structure_m {d} (X : Term d) : Formula 1 d := lr_rel_m pn_base_m X Fin.elim0
+private theorem pn_base_closed_l : pn_base_m.FreeClosed := pn_base_m_freeClosed
+
+set_predicate Pn_structure_native_d / pn_structure_m (X) in M :=
+  ⟪lr_rel_anchor_sat_l[⟨pn_base_m,pn_base_closed_l⟩] (X, rowₛ[])⟫
+
 @[simp] theorem pn_structure_closed_l {d} (X : Term d) (hx : X.freeSupport = []) : (pn_structure_m X).FreeClosed :=
-  lr_rel_closed_l _ pn_base_closed_l X Fin.elim0 hx (fun i => Fin.elim0 i)
+  pn_structure_m_freeClosed X hx
 
-def pn_closure_m {d} (ω X : Term d) : Formula 1 d :=
-  lr_rel_m (n := 1) (.conj (sh_source_m .newest) (sc_inaccessible_closure_m .newest)) X (fun _ => ω)
-derive_free_closed pn_closure_m
+set_predicate Pn_closure_native_d / pn_closure_m (ω X) in M :=
+  ⟪lr_rel_anchor_sat_l[⟨(.conj (sh_source_m .newest) (sc_inaccessible_closure_m .newest) : Formula 1 1),
+    by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩] (X,constₛ(1,ω))⟫
 
-def pn_model_m {d} (ω κ K X R : Term d) : Formula 1 d := .conj (ep_source_m ω κ K X R)
-  (.conj (pn_branch_m ω X) (.conj (pn_structure_m X) (pn_closure_m ω X)))
-derive_free_closed pn_model_m
+variable (hKP : M.Models KP) in
+set_predicate Pn_model_native_d / pn_model_m (ω κ K X R) in M using hKP, hKP.1 satisfies pn_model_native_read_l :=
+  ⟪ep_source_sat_l(ω,κ,K,X,R) ∧ Pn_branch_d(ω,X) ∧ Pn_structure_native_d(X) ∧ Pn_closure_native_d(ω,X)⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -77,7 +79,7 @@ theorem pn_model_sat_l {d} (ρ : Env M d) (ω κ K X R : Term d) :
     have closure := sc_relative_sat_l source.transitive nx
       (.conj (sh_source_m .newest) (sc_inaccessible_closure_m .newest)) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
       θ ρ X (fun _ => ω) rfl (fun _ => rfl)
-    simp only [pn_base_m, Formula.satisfies_conj_iff, sc_hierarchy_sat_l (ZF.modelsKP hZF) source.transitive nx,
+    simp only [pn_base_m, Formula.satisfies_conj_iff, Formula.satisfies_rename, sc_hierarchy_sat_l (ZF.modelsKP hZF) source.transitive nx,
       sc_power_sat_l source.transitive nx, sc_cover_sat_l source.transitive nx] at base
     rw [Formula.satisfies_conj_iff, source.skolem_source_sat_l hZF nx θ rfl,
       sc_inaccessible_closure_sat_l (ZF.modelsKP hZF) source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair nx θ .newest] at closure
@@ -117,25 +119,25 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
+variable (I₀ : kpair_convention_l.Interpretation M) (hKP : M.Models KP) in
 /-- 秩层、幂集、小覆盖及不可达闭包组成同一有限全称核。 -/
-def ic_core0_m : Formula 1 1 :=
-  .conj ((.conj sc_hierarchy_m (.conj sc_power_m sc_cover_m) : Formula 1 0).rename Fin.elim0)
-    (sc_inaccessible_closure_m .newest)
+set_predicate Ic_core0_d / ic_core0_m (ω) bound in M using I₀, hKP, hKP.1 :=
+  ⟪Formula.satisfies_sentence_l[⟨pn_base_m,pn_base_closed_l⟩] () ∧ sc_inaccessible_closure_read_l(ω)⟫
 
-theorem ic_core0_closed_l : ic_core0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ic_core0_m, sc_hierarchy_m, Definitional.Formula.FreeClosed]
+theorem ic_core0_closed_l : ic_core0_m.FreeClosed := ic_core0_m_freeClosed
 
-def ic_core_m {d} (ω X R : Term d) : Formula 1 d :=
-  rr_truth_m (𝒞 := kpair_convention_l) ic_core0_m X R (fun _ : Fin 1 => ω)
+variable (I : kpair_convention_l.Interpretation M) in
+set_predicate Ic_core_d / ic_core_m (ω X R) in M using I, ic_core0_closed_l satisfies ic_core_read_l :=
+  ⟪rr_truth_sat_l(X, R, constₛ(1, ω))⟫
 
 @[simp] theorem ic_core_closed_l {d} (ω X R : Term d)
     (hw : ω.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
-    (ic_core_m ω X R).FreeClosed := rr_truth_closed_l _ ic_core0_closed_l _ _ _ hX hR (fun _ => hw)
+    (ic_core_m ω X R).FreeClosed := ic_core_m_freeClosed ω X R hw hX hR
 
 theorem ic_core_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d) (ω X R : Term d) :
     Formula.satisfies ρ (ic_core_m ω X R) ↔
-      Rr_truth_d I (X.eval ρ) (R.eval ρ) ic_core0_m (fun _ : Fin 1 => ω.eval ρ) := by
-  rw [ic_core_m, rr_truth_sat_l I _ _ ic_core0_closed_l]
+      Rr_truth_d I (X.eval ρ) (R.eval ρ) ic_core0_m (fun _ : Fin 1 => ω.eval ρ) :=
+  ic_core_read_l I ρ ω X R
 
 /-- 字面读取只使用实际隶属码、传递性、ω 所属及配对闭包。 -/
 theorem ic_core_mem_l (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
@@ -149,7 +151,7 @@ theorem ic_core_mem_l (I : kpair_convention_l.Interpretation M) (hKP : M.Models 
     ⟨fun ⟨_,h⟩ => (smem_formula_l I model nx ic_core0_m ρ).mpr h,
       fun h => ⟨fun _ => hw,(smem_formula_l I model nx ic_core0_m ρ).mp h⟩⟩
   rw [read, ic_core0_m, Formula.satisfies_conj_iff, Formula.satisfies_rename]
-  simp only [Formula.satisfies_conj_iff, sc_hierarchy_sat_l hKP xt nx,
+  simp only [pn_base_m, Formula.satisfies_conj_iff, Formula.satisfies_rename, sc_hierarchy_sat_l hKP xt nx,
     sc_power_sat_l xt nx, sc_cover_sat_l xt nx, sc_inaccessible_closure_sat_l hKP xt pair nx]
   exact and_assoc.trans (and_congr_right fun _ => and_assoc)
 
@@ -158,18 +160,17 @@ structure Ic_model_d (hZF : M.Models ZF) (ω κ K X R : M.Domain) : Prop where
   closed : Sc_omega_closed_d (kp_pair_l (ZF.modelsKP hZF)) ω X R
   core : Rr_truth_d (kp_pair_l (ZF.modelsKP hZF)) X R ic_core0_m (fun _ : Fin 1 => ω)
 
-def ic_model_m {d} (ω κ K X R : Term d) : Formula 1 d := .conj (ep_source_m ω κ K X R)
-  (.conj (sc_omega_closed_m ω X R) (ic_core_m ω X R))
-derive_free_closed ic_model_m
-
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+
+set_predicate Ic_model_native_d / ic_model_m (ω κ K X R) in M
+    using (ZF.modelsKP hZF), hZF.1, I satisfies ic_model_read_l :=
+  ⟪ep_source_sat_l(ω, κ, K, X, R) ∧ Sc_omega_closed_d(ω, X, R) ∧ ic_core_sat_l(ω, X, R)⟫
 
 theorem ic_model_sat_l {d} (ρ : Env M d) (ω κ K X R : Term d) :
     Formula.satisfies ρ (ic_model_m ω κ K X R) ↔
       Ic_model_d hZF (ω.eval ρ) (κ.eval ρ) (K.eval ρ) (X.eval ρ) (R.eval ρ) := by
-  simp only [ic_model_m, Formula.satisfies_conj_iff, ep_source_sat_l (ZF.modelsKP hZF),
-    sc_omega_closed_sat_l I hZF.1, ic_core_sat_l I]
+  rw [ic_model_read_l hZF]
   exact ⟨fun ⟨s,c,k⟩ => ⟨s,c,k⟩, fun h => ⟨h.source,h.closed,h.core⟩⟩
 
 /-- 现有隶属源的实际消费者从同一原关系核读取四项结构条件。 -/

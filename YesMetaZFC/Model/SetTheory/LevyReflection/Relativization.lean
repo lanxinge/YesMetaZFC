@@ -37,6 +37,48 @@ def lr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) →
   | _, _, .existsE φ, X, e => Formula.existsMem X (lr_rel_m φ X.weaken (Fin.cases .newest (fun i => (e i).weaken)))
   | _, _, .forallE φ, X, e => Formula.forallMem X (lr_rel_m φ X.weaken (Fin.cases .newest (fun i => (e i).weaken)))
 
+/-- 限定量词的模型真值。赋值直接取模型元素，两个核心原子沿用背景模型的解释。 -/
+def Lr_env_d (X : M.Domain) (free : Nat → M.Domain) : {n : Nat} → Formula 1 n → (Fin n → M.Domain) → Prop
+  | _, .falsum, _ => False
+  | _, .truth, _ => True
+  | _, .mem s t, v => M.mem (s.eval ⟨v, free⟩) (t.eval ⟨v, free⟩)
+  | _, .atom r h ts, v => Formula.satisfies ⟨v, free⟩ (.atom r h ts)
+  | _, .neg φ, v => ¬ Lr_env_d X free φ v
+  | _, .conj φ ψ, v => Lr_env_d X free φ v ∧ Lr_env_d X free ψ v
+  | _, .disj φ ψ, v => Lr_env_d X free φ v ∨ Lr_env_d X free ψ v
+  | _, .imp φ ψ, v => Lr_env_d X free φ v → Lr_env_d X free ψ v
+  | _, .iff φ ψ, v => Lr_env_d X free φ v ↔ Lr_env_d X free ψ v
+  | _, .existsE φ, v => ∃ x, M.mem x X ∧ Lr_env_d X free φ (Fin.cases x v)
+  | _, .forallE φ, v => ∀ x, M.mem x X → Lr_env_d X free φ (Fin.cases x v)
+
+/-- 有自由变量的公式沿用当前赋值；只把量词限制在 X 中。 -/
+theorem lr_rel_open_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (e : Fin n → Term d) (X : Term d) :
+    Formula.satisfies ρ (lr_rel_m φ X e) ↔ Lr_env_d (X.eval ρ) ρ.free φ (fun i => (e i).eval ρ) := by
+  have term {n d} (ρ : Env M d) (e : Fin n → Term d) (t : Term n) :
+      (t.bind e).eval ρ = t.eval ⟨fun i => (e i).eval ρ, ρ.free⟩ := by
+    cases t <;> rfl
+  induction φ generalizing d with
+  | falsum | truth => simp only [lr_rel_m, Lr_env_d, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
+  | mem s t => simp only [lr_rel_m, Lr_env_d, Formula.satisfies_mem_iff, term ρ e s, term ρ e t]
+  | atom r h ts =>
+    cases r <;> simp only [lr_rel_m, Lr_env_d, Formula.satisfies_atom_extensionalEq_iff,
+      Formula.satisfies_atom_subset_iff, Definitional.TermVector.get_bind, term ρ e (ts 0),
+      term ρ e (ts 1)]
+  | neg φ ih => exact not_congr (ih ρ e X)
+  | conj φ ψ ih jh => exact and_congr (ih ρ e X) (jh ρ e X)
+  | disj φ ψ ih jh => exact or_congr (ih ρ e X) (jh ρ e X)
+  | imp φ ψ ih jh => exact imp_congr (ih ρ e X) (jh ρ e X)
+  | iff φ ψ ih jh => exact iff_congr (ih ρ e X) (jh ρ e X)
+  | existsE φ ih | forallE φ ih =>
+    let f : Fin (_+1) → Term (d+1) := Fin.cases .newest (fun i => (e i).weaken)
+    have row x : (fun i => (f i).eval (ρ.push x)) = Fin.cases x (fun i => (e i).eval ρ) :=
+      funext (Fin.cases rfl (fun i => by simp only [f, Fin.cases_succ, Definitional.Term.eval_weaken]))
+    have body x := ih (ρ.push x) f X.weaken
+    simp only [Definitional.Term.eval_weaken, row] at body
+    first
+    | exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun x => and_congr_right fun _ => body x)
+    | exact (Formula.satisfies_forallMem_iff ..).trans (forall_congr' fun x => imp_congr_right fun _ => body x)
+
 theorem lr_rel_delta_l {n d} (φ : Formula 1 n) (U : Term d) (e : Fin n → Term d) :
     (lr_rel_m φ U e).IsDelta0 := by
   induction φ generalizing d with

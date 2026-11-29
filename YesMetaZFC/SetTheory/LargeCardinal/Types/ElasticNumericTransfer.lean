@@ -37,9 +37,8 @@ def Ee_elastic_d (q : Ee_queries_d M) (t : M.Domain) : Prop :=
 def Ee_minus_d (I : kpair_convention_l.Interpretation M) (ω D : M.Domain) (q : Ee_queries_d M)
     (t v : M.Domain) : Prop := Ee_defined_d q t ∧ Tm_minus_d I ω D t v
 
-def ee_elastic_m {d} (g h i e t : Term d) : Formula 1 d :=
-  .conj (.conj (.mem g t) (.mem h t)) (.conj (.mem i t) (.mem e t))
-derive_free_closed ee_elastic_m
+set_predicate Ee_elastic_native_d / ee_elastic_m (g h i e t) in M satisfies ee_elastic_read_l :=
+  ⟪(g ∈ t ∧ h ∈ t) ∧ i ∈ t ∧ e ∈ t⟫
 
 theorem ee_elastic_delta_l {d} (g h i e t : Term d) : (ee_elastic_m g h i e t).IsDelta0 :=
   .conj (.conj (.mem ..) (.mem ..)) (.conj (.mem ..) (.mem ..))
@@ -47,7 +46,7 @@ theorem ee_elastic_delta_l {d} (g h i e t : Term d) : (ee_elastic_m g h i e t).I
 theorem ee_elastic_sat_l {d} (ρ : Env M d) (g h i e t : Term d) :
     Formula.satisfies ρ (ee_elastic_m g h i e t) ↔
       Ee_elastic_d ⟨g.eval ρ, h.eval ρ, i.eval ρ, e.eval ρ⟩ (t.eval ρ) := by
-  simp only [ee_elastic_m, Ee_elastic_d, Ee_defined_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
+  simp only [ee_elastic_read_l, Ee_elastic_native_d, Ee_elastic_d, Ee_defined_d]
 
 /-- 固定的原查询在传递模型中绝对；这里没有实现、超幂或集合论理论假设。 -/
 theorem ee_elastic_absolute_l {X : M.Domain} (hX : M.TransitiveSet X) (nx : Nonempty {x // M.mem x X})
@@ -195,29 +194,24 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
-def et_stretch_raw_m {d} (ω κ L F X R t D v : Term d) : Formula 1 d := set[d] ⟪∃ b c Y S j w,
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(b, ⌜X⌝ₛ, ⌜R⌝ₛ) ∧
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, S) ∧
-  ⌜it_ultra_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜F⌝ₛ, b, c, j) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜t⌝ₛ, w, j) ∧ (∀ p, p ∈ ⌜v⌝ₛ ↔ p ∈ ⌜D⌝ₛ ∧ p ∈ w)⟫
-derive_free_closed et_stretch_raw_m
+set_predicate Et_stretch_raw_native_d / et_stretch_raw_m (ω κ L F X R t D v) in M using I, hZF, hZF.1 satisfies et_stretch_raw_read_l :=
+  ⟪∃ b c Y S j w,
+    Smem_d(b, X, R) ∧
+    Smem_d(c, Y, S) ∧
+    it_ultra_sat_l(ω, κ, L, F, b, c, j) ∧
+    esp_entry(t, w, j) ∧ (∀ p, p ∈ v ↔ p ∈ D ∧ p ∈ w)⟫
 
 theorem et_stretch_raw_sat_l {d} (ρ : Env M d) (ω κ L F X R t D v : Term d) :
     Formula.satisfies ρ (et_stretch_raw_m ω κ L F X R t D v) ↔
       Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) (R.eval ρ)
         (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
-  simp only [et_stretch_raw_m, Et_stretch_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    smem_sat_l I, it_ultra_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1, rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]
-  rfl
+  exact et_stretch_raw_read_l hZF ρ ω κ L F X R t D v
 
-def ee_step0_m {d} (ω κ δ n s c X R t τ : Term d) : Formula 1 d := set[d] ⟪∃ L F B U D v,
-  L ∈ ⌜δ⌝ₛ ∧ ⌜κ⌝ₛ ∈ L ∧ ⌜τ⌝ₛ ∈ L ∧ ⌜v_m kpair_convention_l⌝ₚ(⌜τ⌝ₛ, B) ∧
-  ⌜tt_constants0_m⌝ₚ(⌜τ⌝ₛ, B, U) ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, U, D) ∧
-  ⌜tt_truth_m⌝ₚ(⌜ω⌝ₛ, ⌜c⌝ₛ, ⌜n⌝ₛ, ⌜s⌝ₛ, ⌜δ⌝ₛ, D, v) ∧
-  ⌜ex_quality_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, L, ⌜X⌝ₛ, F) ∧
-  ⌜et_stretch_raw_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, L, F, ⌜X⌝ₛ, ⌜R⌝ₛ, ⌜t⌝ₛ, D, v)⟫
-derive_free_closed ee_step0_m
+set_predicate Ee_step_native_d / ee_step0_m (ω κ δ n s c X R t τ) in M
+    using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies ee_step0_fields_read_l :=
+  ⟪∃ L F B U D v, L ∈ δ ∧ κ ∈ L ∧ τ ∈ L ∧ v_sat_l(τ,B) ∧
+    tt_constants0_sat_l(τ,B,U) ∧ tt_pool_sat_l(ω,n,U,D) ∧ Tt_truth_d(ω,c,n,s,δ,D,v) ∧
+    Ex_quality_fields_d(ω,κ,L,X,F) ∧ et_stretch_raw_sat_l(ω,κ,L,F,X,R,t,D,v)⟫
 
 theorem ee_step0_sat_l {d K} (ρ : Env M d) (ω κ δ n s c X R t τ : Term d)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ) (κ.eval ρ) K (X.eval ρ) (R.eval ρ)) :
@@ -236,11 +230,11 @@ theorem ee_step0_sat_l {d K} (ρ : Env M d) (ω κ δ n s c X R t τ : Term d)
   rfl
 
 /-- 全高度实现的背景公式，供低自然数程序的统一正确性句子使用。 -/
-def ee_realized0_m {d} (ω κ δ n s c X R : Term d) : Formula 1 d := set[d] ⟪∃ B U D t,
-  ⌜v_m kpair_convention_l⌝ₚ(⌜κ⌝ₛ, B) ∧ ⌜tt_constants0_m⌝ₚ(⌜κ⌝ₛ, B, U) ∧
-  ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, U, D) ∧ ⌜tt_truth_m⌝ₚ(⌜ω⌝ₛ, ⌜c⌝ₛ, ⌜n⌝ₛ, ⌜s⌝ₛ, ⌜δ⌝ₛ, D, t) ∧
-  (∀ τ ∈ ⌜δ⌝ₛ, ⌜ee_step0_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜δ⌝ₛ, ⌜n⌝ₛ, ⌜s⌝ₛ, ⌜c⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ, t, τ))⟫
-derive_free_closed ee_realized0_m
+set_predicate Ee_realized_native_d / ee_realized0_m (ω κ δ n s c X R) in M
+    using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies ee_realized0_fields_read_l :=
+  ⟪∃ B U D t, v_sat_l(κ,B) ∧ tt_constants0_sat_l(κ,B,U) ∧
+    tt_pool_sat_l(ω,n,U,D) ∧ Tt_truth_d(ω,c,n,s,δ,D,t) ∧
+    (∀ τ ∈ δ, Ee_step_native_d(ω,κ,δ,n,s,c,X,R,t,τ))⟫
 
 theorem ee_realized0_sat_l {d K} (ρ : Env M d) (ω κ δ n s c X R : Term d)
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) (ω.eval ρ) (κ.eval ρ) K (X.eval ρ) (R.eval ρ)) :
@@ -277,17 +271,16 @@ def Ee_read_d (ω κ n U D : M.Domain) (q : Ee_queries_d M) : Prop :=
     (Ee_elastic_d q t ↔ Sc_inaccessible_d ω Y δ ∧ ∃ b Q w, Smem_d I b A Q ∧ Tm_minus_d I ω D t w ∧
       Tt_realized_d I ω b A Q n s δ U D w ∧ ∀ τ, M.mem τ δ → Ee_step_d hZF ω κ δ n s b X S w τ)
 
-def ee_read_m {d} (ω κ n U D g h i e : Term d) : Formula 1 d := set[d] ⟪∀ ν μ A Y X c R δ K S s t,
-  ⌜v_m kpair_convention_l⌝ₚ(ν, A) → ⌜v_m kpair_convention_l⌝ₚ(μ, Y) →
-  ⌜Formula.isSuccessor⌝ₚ(μ, ν) → ⌜v_m kpair_convention_l⌝ₚ(δ, X) → ⌜Formula.isLimitOrdinal⌝ₚ(δ) →
-  ⌜ω⌝ₛ ∈ δ → ⌜κ⌝ₛ ∈ δ → ⌜ep_source_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, K, X, S) →
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-  ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, Y, R, ⌜n⌝ₛ, s, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, t) →
-  (⌜ee_elastic_m⌝ₚ(⌜g⌝ₛ, ⌜h⌝ₛ, ⌜i⌝ₛ, ⌜e⌝ₛ, t) ↔ ⌜sc_inaccessible_raw_m⌝ₚ(⌜ω⌝ₛ, Y, δ) ∧
-    (∃ b Q w, ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(b, A, Q) ∧ ⌜tm_minus_m⌝ₚ(⌜ω⌝ₛ, ⌜D⌝ₛ, t, w) ∧
-      ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, b, A, Q, ⌜n⌝ₛ, s, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, w) ∧
-      (∀ τ ∈ δ, ⌜ee_step0_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, δ, ⌜n⌝ₛ, s, b, X, S, w, τ))))⟫
-derive_free_closed ee_read_m
+set_predicate Ee_read_native_d / ee_read_m (ω κ n U D g h i e) in M
+    using hZF, hZF.1, (ZF.modelsKP hZF), I satisfies ee_read_fields_read_l :=
+  ⟪∀ ν μ A Y X c R δ K S s t, v_sat_l(ν,A) → v_sat_l(μ,Y) →
+    Formula.satisfies_isSuccessor_iff(μ,ν) → v_sat_l(δ,X) → Formula.satisfies_isLimitOrdinal_iff(δ) →
+    ω ∈ δ → κ ∈ δ → ep_source_sat_l(ω,κ,K,X,S) → Smem_d(c,Y,R) →
+    tt_realized_sat_l(ω,c,Y,R,n,s,δ,U,D,t) →
+    (ee_elastic_sat_l(g,h,i,e,t) ↔ sc_inaccessible_raw_sat_l(ω,Y,δ) ∧
+      (∃ b Q w, Smem_d(b,A,Q) ∧ tm_minus_sat_l(ω,D,t,w) ∧
+        tt_realized_sat_l(ω,b,A,Q,n,s,δ,U,D,w) ∧
+        (∀ τ ∈ δ, Ee_step_native_d(ω,κ,δ,n,s,b,X,S,w,τ))))⟫
 
 theorem ee_read_sat_l {d} (ρ : Env M d) (ω κ n U D g h i e : Term d) :
     Formula.satisfies ρ (ee_read_m ω κ n U D g h i e) ↔
@@ -328,16 +321,15 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ee_largest_program0_m : Formula 1 2 :=
-  let ω : Term 2 := .bound 0
-  let z : Term 2 := .bound 1
-  set[2] ⟪⌜z⌝ₛ ∈ ⌜ω⌝ₛ ∧
-  (∀ n U D p, ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ, n, U, D) → ⌜tt_code0_m⌝ₚ(n, U, ⌜z⌝ₛ, p) → p ∈ D ∧
-    (∀ μ Y c R s δ t, ⌜v_m kpair_convention_l⌝ₚ(μ, Y) → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-      ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, Y, R, n, s, δ, U, D, t) →
-        (p ∈ t ↔ ∃ ν, ⌜Formula.isSuccessor⌝ₚ(μ, ν))))⟫
-theorem ee_largest_program0_closed_l : ee_largest_program0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ee_largest_program0_m, Definitional.Formula.FreeClosed]
+variable (hKP : M.Models KP) in
+set_predicate Ee_largest_program0_d / ee_largest_program0_m (ω z) bound in M using hKP, hKP.1, (kp_pair_l hKP) satisfies ee_largest_program0_read_l :=
+  ⟪z ∈ ω ∧
+    (∀ n U D p, tt_pool_sat_l(ω, n, U, D) → tt_code0_sat_l(n, U, z, p) → p ∈ D ∧
+    (∀ μ Y c R s δ t, v_sat_l(μ, Y) → Smem_d(c, Y, R) →
+    tt_realized_sat_l(ω, c, Y, R, n, s, δ, U, D, t) →
+    (p ∈ t ↔ ∃ ν, ee_test_succ(μ, ν))))⟫
+
+theorem ee_largest_program0_closed_l : ee_largest_program0_m.FreeClosed := ee_largest_program0_m_freeClosed
 
 def ee_largest_program_m {d} (ω z : Term d) : Formula 1 d :=
   ee_largest_program0_m.bind (Fin.cases ω (fun _ => z))
@@ -346,17 +338,15 @@ def ee_largest_program_m {d} (ω z : Term d) : Formula 1 d :=
     (hw : ω.freeSupport = []) (hz : z.freeSupport = []) : (ee_largest_program_m ω z).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hw (fun _ => hz)) _).mpr ee_largest_program0_closed_l
 
-def ee_inacc_program0_m : Formula 1 2 :=
-  let ω : Term 2 := .bound 0
-  let z : Term 2 := .bound 1
-  set[2] ⟪⌜z⌝ₛ ∈ ⌜ω⌝ₛ ∧
-  (∀ n U D kw p, ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ, n, U, D) → ⌜ω⌝ₛ ∈ U → ⌜kpair0_m⌝ₚ(kw, ⌜ω⌝ₛ, ⌜ω⌝ₛ) →
-    ⌜tt_code2_m⌝ₚ(n, U, ⌜z⌝ₛ, p, n, kw) → p ∈ D ∧
-    (∀ c Y R s δ t, ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-      ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, Y, R, n, s, δ, U, D, t) →
-        (p ∈ t ↔ ⌜sc_inaccessible_raw_m⌝ₚ(⌜ω⌝ₛ, Y, δ))))⟫
-theorem ee_inacc_program0_closed_l : ee_inacc_program0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ee_inacc_program0_m, Definitional.Formula.FreeClosed]
+variable (hKP : M.Models KP) in
+set_predicate Ee_inacc_program0_d / ee_inacc_program0_m (ω z) bound in M
+    using hKP, hKP.1, (kp_pair_l hKP) :=
+  ⟪z ∈ ω ∧ (∀ n U D kw p, Tt_pool_d(ω, n, U, D) → ω ∈ U → kpair0_sat_l(kw, ω, ω) →
+    tt_code2_sat_l(n, U, z, p, n, kw) → p ∈ D ∧
+    (∀ c Y R s δ t, Smem_d(c, Y, R) → tt_realized_sat_l(ω, c, Y, R, n, s, δ, U, D, t) →
+      (p ∈ t ↔ sc_inaccessible_raw_sat_l(ω, Y, δ))))⟫
+
+theorem ee_inacc_program0_closed_l : ee_inacc_program0_m.FreeClosed := ee_inacc_program0_m_freeClosed
 
 def ee_inacc_program_m {d} (ω z : Term d) : Formula 1 d :=
   ee_inacc_program0_m.bind (Fin.cases ω (fun _ => z))
@@ -365,83 +355,31 @@ def ee_inacc_program_m {d} (ω z : Term d) : Formula 1 d :=
     (hw : ω.freeSupport = []) (hz : z.freeSupport = []) : (ee_inacc_program_m ω z).FreeClosed :=
   (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases hw (fun _ => hz)) _).mpr ee_inacc_program0_closed_l
 
-def ee_stretch_code_m {d} (ω n κ v d₀ e z p : Term d) : Formula 1 d := set[d] ⟪∃ C kw kn kk,
-  ⌜kpair0_m⌝ₚ(⌜p⌝ₛ, ⌜z⌝ₛ, C) ∧ ⌜kpair0_m⌝ₚ(kw, ⌜ω⌝ₛ, ⌜ω⌝ₛ) ∧
-  ⌜kpair0_m⌝ₚ(kn, ⌜n⌝ₛ, ⌜n⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(kk, ⌜κ⌝ₛ, ⌜κ⌝ₛ) ∧
-  (∀ i ∈ ⌜n⌝ₛ, ⌜rd_entry0_m⌝ₚ(i, i, C)) ∧ ⌜rd_entry0_m⌝ₚ(⌜n⌝ₛ, kw, C) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜v⌝ₛ, kn, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜d₀⌝ₛ, ⌜n⌝ₛ, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ, kk, C)⟫
-derive_free_closed ee_stretch_code_m
+set_predicate Ee_stretch_code_native_d / ee_stretch_code_m (ω n κ v d₀ e z p) in M satisfies ee_stretch_code_read_l :=
+  ⟪∃ C kw kn kk,
+    eb_pair(p, z, C) ∧ eb_pair(kw, ω, ω) ∧
+    eb_pair(kn, n, n) ∧ eb_pair(kk, κ, κ) ∧
+    (∀ i ∈ n, esp_entry(i, i, C)) ∧ esp_entry(n, kw, C) ∧
+    esp_entry(v, kn, C) ∧ esp_entry(d₀, n, C) ∧ esp_entry(e, kk, C)⟫
 
-def ee_stretch_read_m {d} (ω n v d₀ e z : Term d) : Formula 1 d := set[d] ⟪∀ ν μ X Y Z c R c' R' κ δ K S s f,
-  ⌜v_m kpair_convention_l⌝ₚ(ν, X) → ⌜v_m kpair_convention_l⌝ₚ(μ, Y) → ⌜Formula.isSuccessor⌝ₚ(μ, ν) →
-  ⌜v_m kpair_convention_l⌝ₚ(δ, Z) → ⌜Formula.isLimitOrdinal⌝ₚ(δ) → ⌜ω⌝ₛ ∈ δ → κ ∈ δ →
-  ⌜ep_source_m⌝ₚ(⌜ω⌝ₛ, κ, K, Z, S) → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, X, R) →
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c', Y, R') → ⌜fn0_m⌝ₚ(⌜n⌝ₛ, X, s) → δ ∈ X →
-  ⌜Formula.isFunctionFromTo kpair_convention_l⌝ₚ(f, ⌜ω⌝ₛ, Y) →
-  (∀ i x, i ∈ ⌜n⌝ₛ → (⌜rd_entry0_m⌝ₚ(i, x, s) ↔ ⌜rd_entry0_m⌝ₚ(i, x, f))) →
-  ⌜rd_entry0_m⌝ₚ(⌜n⌝ₛ, ⌜ω⌝ₛ, f) → ⌜rd_entry0_m⌝ₚ(⌜v⌝ₛ, ⌜n⌝ₛ, f) →
-  ⌜rd_entry0_m⌝ₚ(⌜d₀⌝ₛ, δ, f) → ⌜rd_entry0_m⌝ₚ(⌜e⌝ₛ, κ, f) →
-    (⌜sc_sat_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, c', ⌜z⌝ₛ, f) ↔
-      ⌜ee_realized0_m⌝ₚ(⌜ω⌝ₛ, κ, δ, ⌜n⌝ₛ, s, c, Z, S))⟫
-derive_free_closed ee_stretch_read_m
-
-def ee_stretch_program0_m : Formula 1 6 :=
-  let ω : Term 6 := .bound 0
-  let n : Term 6 := .bound 1
-  let v : Term 6 := .bound 2
-  let d₀ : Term 6 := .bound 3
-  let e : Term 6 := .bound 4
-  let z : Term 6 := .bound 5
-  set[6] ⟪
-  ⌜n⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜v⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜d₀⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜e⌝ₛ ∈ ⌜ω⌝ₛ ∧ ⌜z⌝ₛ ∈ ⌜ω⌝ₛ ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜v⌝ₛ, ⌜n⌝ₛ) ∧ ⌜Formula.isSuccessor⌝ₚ(⌜d₀⌝ₛ, ⌜v⌝ₛ) ∧
-  ⌜Formula.isSuccessor⌝ₚ(⌜e⌝ₛ, ⌜d₀⌝ₛ) ∧ ⌜ee_stretch_read_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, ⌜v⌝ₛ, ⌜d₀⌝ₛ, ⌜e⌝ₛ, ⌜z⌝ₛ)⟫
-theorem ee_stretch_program0_closed_l : ee_stretch_program0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ee_stretch_program0_m, Definitional.Formula.FreeClosed]
-
-def ee_stretch_program_m {d} (ω n v d₀ e z : Term d) : Formula 1 d :=
-  ee_stretch_program0_m.bind (Fin.cases ω (Fin.cases n (Fin.cases v (Fin.cases d₀ (Fin.cases e (fun _ => z))))))
-
-@[simp] theorem ee_stretch_program_closed_l {d} (ω n v d₀ e z : Term d)
-    (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hv : v.freeSupport = [])
-    (hd : d₀.freeSupport = []) (he : e.freeSupport = []) (hz : z.freeSupport = []) :
-    (ee_stretch_program_m ω n v d₀ e z).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _
-    (Fin.cases hw (Fin.cases hn (Fin.cases hv (Fin.cases hd (Fin.cases he (fun _ => hz)))))) _).mpr ee_stretch_program0_closed_l
-
-def ee_numeric0_m : Formula 1 8 :=
-  let p : Fin 8 → Term 8 := Term.bound
-  set[8] ⟪∃ l v d e zg zh zi ze kw,
-    ⌜ee_largest_program_m⌝ₚ(⌜p 0⌝ₛ, zg) ∧ ⌜tt_code0_m⌝ₚ(⌜p 2⌝ₛ, ⌜p 3⌝ₛ, zg, ⌜p 4⌝ₛ) ∧
-    ⌜tg_guard_program_m⌝ₚ(⌜p 0⌝ₛ, l, zh) ∧ ⌜tg_guard_code_m⌝ₚ(⌜p 2⌝ₛ, ⌜p 1⌝ₛ, ⌜p 3⌝ₛ, l, zh, ⌜p 5⌝ₛ) ∧
-    ⌜ee_inacc_program_m⌝ₚ(⌜p 0⌝ₛ, zi) ∧ ⌜kpair0_m⌝ₚ(kw, ⌜p 0⌝ₛ, ⌜p 0⌝ₛ) ∧
-    ⌜tt_code2_m⌝ₚ(⌜p 2⌝ₛ, ⌜p 3⌝ₛ, zi, ⌜p 6⌝ₛ, ⌜p 2⌝ₛ, kw) ∧
-    ⌜ee_stretch_program_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 2⌝ₛ, v, d, e, ze) ∧
-    ⌜ee_stretch_code_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 2⌝ₛ, ⌜p 1⌝ₛ, v, d, e, ze, ⌜p 7⌝ₛ)⟫
-
-theorem ee_numeric0_closed_l : ee_numeric0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ee_numeric0_m, Definitional.Formula.FreeClosed]
-
-def ee_numeric_m {d} (ω κ n U g h i j : Term d) : Formula 1 d := ee_numeric0_m.bind
-  (Fin.cases ω (Fin.cases κ (Fin.cases n (Fin.cases U (Fin.cases g (Fin.cases h (Fin.cases i (fun _ => j))))))))
-
-@[simp] theorem ee_numeric_closed_l {d} (ω κ n U g h i j : Term d)
-    (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hn : n.freeSupport = []) (hU : U.freeSupport = [])
-    (hg : g.freeSupport = []) (hh : h.freeSupport = []) (hi : i.freeSupport = []) (hj : j.freeSupport = []) :
-    (ee_numeric_m ω κ n U g h i j).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _
-    (Fin.cases hw (Fin.cases hk (Fin.cases hn (Fin.cases hU (Fin.cases hg (Fin.cases hh (Fin.cases hi (fun _ => hj)))))))) _).mpr
-      ee_numeric0_closed_l
+variable (hZF : M.Models ZF) in
+set_predicate Ee_stretch_read_native_d / ee_stretch_read_m (ω n v d₀ e z) in M
+    using hZF, hZF.1, (ZF.modelsKP hZF), (kp_pair_l (ZF.modelsKP hZF)) satisfies ee_stretch_read_fields_read_l :=
+  ⟪∀ ν μ X Y Z c R c' R' κ δ K S s f,
+    v_sat_l(ν,X) → v_sat_l(μ,Y) → Formula.satisfies_isSuccessor_iff(μ,ν) →
+    v_sat_l(δ,Z) → Formula.satisfies_isLimitOrdinal_iff(δ) → ω ∈ δ → κ ∈ δ →
+    ep_source_sat_l(ω,κ,K,Z,S) → Smem_d(c,X,R) → Smem_d(c',Y,R') → Fn0_d(n,X,s) → δ ∈ X →
+    Formula.satisfies_isFunctionFromTo_iff(f,ω,Y) →
+    (∀ i x, i ∈ n → (esp_entry(i,x,s) ↔ esp_entry(i,x,f))) →
+    esp_entry(n,ω,f) → esp_entry(v,n,f) → esp_entry(d₀,δ,f) → esp_entry(e,κ,f) →
+    (sc_sat_formula_l(ω,c',z,f) ↔ Ee_realized_native_d(ω,κ,δ,n,s,c,Z,S))⟫
 
 variable (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem ee_largest_program_sat_l {d} (ρ : Env M d) (ω z : Term d) :
     Formula.satisfies ρ (ee_largest_program_m ω z) ↔ Ee_largest_program_d hZF (ω.eval ρ) (z.eval ρ) := by
-  simp only [ee_largest_program_m, Formula.satisfies_bind, ee_largest_program0_m, Ee_largest_program_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, tt_pool_sat_l I (ZF.modelsKP hZF), tt_code0_sat_l (ZF.modelsKP hZF),
-    v_sat_l I hZF.1, smem_sat_l I, tt_realized_sat_l I (ZF.modelsKP hZF), Formula.satisfies_iff_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_isSuccessor_iff, Definitional.Term.eval_weaken]
+  rw [ee_largest_program_m, Formula.satisfies_bind, ee_largest_program0_read_l (ZF.modelsKP hZF)]
   rfl
 
 theorem ee_inacc_program_sat_l {d} (ρ : Env M d) (ω z : Term d) :
@@ -455,9 +393,7 @@ theorem ee_inacc_program_sat_l {d} (ρ : Env M d) (ω z : Term d) :
 theorem ee_stretch_code_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n κ v d₀ e z p : Term d) :
     Formula.satisfies ρ (ee_stretch_code_m ω n κ v d₀ e z p) ↔
       Ee_stretch_code_d (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (v.eval ρ) (d₀.eval ρ) (e.eval ρ) (z.eval ρ) (p.eval ρ) := by
-  simp only [ee_stretch_code_m, Ee_stretch_code_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l hE, Formula.satisfies_forallMem_iff, rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
+  simp (disch := assumption) only [ee_stretch_code_read_l, Ee_stretch_code_native_d, Ee_stretch_code_d]
 
 theorem ee_stretch_read_sat_l {d} (ρ : Env M d) (ω n v d₀ e z : Term d) :
     Formula.satisfies ρ (ee_stretch_read_m ω n v d₀ e z) ↔
@@ -487,6 +423,23 @@ theorem ee_stretch_read_sat_l {d} (ρ : Env M d) (ω n v d₀ e z : Term d) :
     (by simpa only [θ, w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using source)
   simpa only [θ, w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using read
 
+set_predicate Ee_stretch_program0_d / ee_stretch_program0_m (ω n v d₀ e z) bound in M using hZF :=
+  ⟪n ∈ ω ∧ v ∈ ω ∧ d₀ ∈ ω ∧ e ∈ ω ∧ z ∈ ω ∧
+    Formula.satisfies_isSuccessor_iff(v, n) ∧ Formula.satisfies_isSuccessor_iff(d₀, v) ∧
+    Formula.satisfies_isSuccessor_iff(e, d₀) ∧ ee_stretch_read_sat_l(ω, n, v, d₀, e, z)⟫
+
+theorem ee_stretch_program0_closed_l : ee_stretch_program0_m.FreeClosed := ee_stretch_program0_m_freeClosed
+
+def ee_stretch_program_m {d} (ω n v d₀ e z : Term d) : Formula 1 d :=
+  ee_stretch_program0_m.bind (Fin.cases ω (Fin.cases n (Fin.cases v (Fin.cases d₀ (Fin.cases e (fun _ => z))))))
+
+@[simp] theorem ee_stretch_program_closed_l {d} (ω n v d₀ e z : Term d)
+    (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hv : v.freeSupport = [])
+    (hd : d₀.freeSupport = []) (he : e.freeSupport = []) (hz : z.freeSupport = []) :
+    (ee_stretch_program_m ω n v d₀ e z).FreeClosed :=
+  (Definitional.Formula.freeClosed_bind_iff_of_closed _
+    (Fin.cases hw (Fin.cases hn (Fin.cases hv (Fin.cases hd (Fin.cases he (fun _ => hz)))))) _).mpr ee_stretch_program0_closed_l
+
 theorem ee_stretch_program_sat_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (ω n v d₀ e z : Term d) :
     Formula.satisfies ρ (ee_stretch_program_m ω n v d₀ e z) ↔
       Ee_stretch_program_d (ω.eval ρ) (n.eval ρ) (v.eval ρ) (d₀.eval ρ) (e.eval ρ) (z.eval ρ) := by
@@ -494,6 +447,29 @@ theorem ee_stretch_program_sat_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (ω n 
     Formula.satisfies_isSuccessor_iff, ee_stretch_read_sat_l (ZFC.models_zf_l hZFC)]
   exact ⟨fun ⟨hn, hv, hd, he, hz, sn, sv, sd, read⟩ => ⟨hn, hv, hd, he, hz, sn, sv, sd, fun _ => read⟩,
     fun p => ⟨p.finite, p.next_finite, p.point_finite, p.critical_finite, p.natural, p.next, p.point, p.critical, p.read hZFC⟩⟩
+
+variable (hZFC : M.Models ZFC) in
+set_predicate Ee_numeric0_d / ee_numeric0_m (ω κ n U g h i j) bound in M
+    using hZFC, (ZFC.models_zf_l hZFC), (ZF.modelsKP (ZFC.models_zf_l hZFC)), (ZFC.models_zf_l hZFC).1 :=
+  ⟪∃ l v d e zg zh zi ze kw,
+    ee_largest_program_sat_l(ω, zg) ∧ tt_code0_sat_l(n, U, zg, g) ∧
+    tg_guard_program_sat_l(ω, l, zh) ∧ tg_guard_code_sat_l(n, κ, U, l, zh, h) ∧
+    ee_inacc_program_sat_l(ω, zi) ∧ kpair0_sat_l(kw, ω, ω) ∧
+    tt_code2_sat_l(n, U, zi, i, n, kw) ∧
+    ee_stretch_program_sat_l(ω, n, v, d, e, ze) ∧ ee_stretch_code_sat_l(ω, n, κ, v, d, e, ze, j)⟫
+
+theorem ee_numeric0_closed_l : ee_numeric0_m.FreeClosed := ee_numeric0_m_freeClosed
+
+def ee_numeric_m {d} (ω κ n U g h i j : Term d) : Formula 1 d := ee_numeric0_m.bind
+  (Fin.cases ω (Fin.cases κ (Fin.cases n (Fin.cases U (Fin.cases g (Fin.cases h (Fin.cases i (fun _ => j))))))))
+
+@[simp] theorem ee_numeric_closed_l {d} (ω κ n U g h i j : Term d)
+    (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hn : n.freeSupport = []) (hU : U.freeSupport = [])
+    (hg : g.freeSupport = []) (hh : h.freeSupport = []) (hi : i.freeSupport = []) (hj : j.freeSupport = []) :
+    (ee_numeric_m ω κ n U g h i j).FreeClosed :=
+  (Definitional.Formula.freeClosed_bind_iff_of_closed _
+    (Fin.cases hw (Fin.cases hk (Fin.cases hn (Fin.cases hU (Fin.cases hg (Fin.cases hh (Fin.cases hi (fun _ => hj)))))))) _).mpr
+      ee_numeric0_closed_l
 
 theorem ee_numeric_sat_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (ω κ n U g h i j : Term d) :
     Formula.satisfies ρ (ee_numeric_m ω κ n U g h i j) ↔
@@ -565,35 +541,31 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ee_successor_m {d} (ω n U D g : Term d) : Formula 1 d := set[d] ⟪∀ μ Y c R s δ t,
-  ⌜v_m kpair_convention_l⌝ₚ(μ, Y) → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-  ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, Y, R, ⌜n⌝ₛ, s, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, t) →
-    (⌜g⌝ₛ ∈ t ↔ ∃ ν, ⌜Formula.isSuccessor⌝ₚ(μ, ν))⟫
-derive_free_closed ee_successor_m
+section
+variable (hKP : M.Models KP)
+local notation "J" => kp_pair_l hKP
 
-def ee_domain_m {d} (ω κ n U D h : Term d) : Formula 1 d := set[d] ⟪∀ ν μ A Y c R s δ t,
-  ⌜v_m kpair_convention_l⌝ₚ(ν, A) → ⌜v_m kpair_convention_l⌝ₚ(μ, Y) → ⌜Formula.isSuccessor⌝ₚ(μ, ν) →
-  ⌜ω⌝ₛ ⊆ ν → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-  ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, Y, R, ⌜n⌝ₛ, s, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, t) →
-    (⌜h⌝ₛ ∈ t ↔ ⌜fn0_m⌝ₚ(⌜n⌝ₛ, A, s) ∧ δ ∈ A ∧ ⌜κ⌝ₛ ∈ A)⟫
-derive_free_closed ee_domain_m
+set_predicate Ee_successor_d / ee_successor_m (ω n U D g) in M using J, hKP.1, hKP :=
+  ⟪∀ μ Y c R s δ t,
+    v_sat_l(μ, Y) → Smem_d(c, Y, R) → tt_realized_sat_l(ω, c, Y, R, n, s, δ, U, D, t) →
+      (g ∈ t ↔ ∃ ν, Formula.satisfies_isSuccessor_iff(μ, ν))⟫
 
-def ee_inacc_m {d} (ω n U D i : Term d) : Formula 1 d := set[d] ⟪∀ c Y R s δ t,
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-  ⌜tt_realized_m⌝ₚ(⌜ω⌝ₛ, c, Y, R, ⌜n⌝ₛ, s, δ, ⌜U⌝ₛ, ⌜D⌝ₛ, t) →
-    (⌜i⌝ₛ ∈ t ↔ ⌜sc_inaccessible_raw_m⌝ₚ(⌜ω⌝ₛ, Y, δ))⟫
-derive_free_closed ee_inacc_m
+set_predicate Ee_domain_read_d / ee_domain_m (ω κ n U D h) in M using J, hKP.1, hKP :=
+  ⟪∀ ν μ A Y c R s δ t,
+    v_sat_l(ν, A) → v_sat_l(μ, Y) → Formula.satisfies_isSuccessor_iff(μ, ν) →
+    ω ⊆ ν → Smem_d(c, Y, R) → tt_realized_sat_l(ω, c, Y, R, n, s, δ, U, D, t) →
+      (h ∈ t ↔ fn0_sat_l(n, A, s) ∧ δ ∈ A ∧ κ ∈ A)⟫
 
-def ee_domain_pack0_m : Formula 1 7 :=
-  let ω := Term.bound 0; let κ := Term.bound 1; let n := Term.bound 2
-  let U := Term.bound 3; let D := Term.bound 4; let g := Term.bound 5; let h := Term.bound 6
-  set[7] ⟪
-  ⌜ω⌝ₛ ∈ ⌜U⌝ₛ ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ) ∧
-  ⌜ee_successor_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜g⌝ₛ) ∧
-  ⌜ee_domain_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜n⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜h⌝ₛ)⟫
+set_predicate Ee_inacc_d / ee_inacc_m (ω n U D i) in M using J, hKP :=
+  ⟪∀ c Y R s δ t, Smem_d(c, Y, R) → tt_realized_sat_l(ω, c, Y, R, n, s, δ, U, D, t) →
+    (i ∈ t ↔ sc_inaccessible_raw_sat_l(ω, Y, δ))⟫
 
-theorem ee_domain_pack0_closed_l : ee_domain_pack0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ee_domain_pack0_m, Definitional.Formula.FreeClosed]
+set_predicate Ee_domain_pack0_d / ee_domain_pack0_m (ω κ n U D g h) bound in M using hKP, J :=
+  ⟪ω ∈ U ∧ Tt_pool_d(ω, n, U, D) ∧ Ee_successor_d(ω, n, U, D, g) ∧ Ee_domain_read_d(ω, κ, n, U, D, h)⟫
+
+end
+
+theorem ee_domain_pack0_closed_l : ee_domain_pack0_m.FreeClosed := ee_domain_pack0_m_freeClosed
 
 def ee_domain_pack_m {d} (ω κ n U D g h : Term d) : Formula 1 d :=
   ee_domain_pack0_m.bind (fun i => [ω, κ, n, U, D, g, h].get i)
@@ -617,20 +589,16 @@ theorem ee_domain_pack_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω κ n U D
     Formula.satisfies_subset_iff, fn0_sat_l hZF.1, Definitional.Term.eval_weaken]
   exact ⟨fun ⟨a, b, c, d⟩ => ⟨a, b, c, d⟩, fun p => ⟨p.omega_mem, p.pool, p.successor, p.domain⟩⟩
 
-def ee_language0_m : Formula 1 10 :=
-  let ω := Term.bound 0; let κ := Term.bound 1; let n := Term.bound 2
-  let B := Term.bound 3; let U := Term.bound 4; let D := Term.bound 5
-  let g := Term.bound 6; let h := Term.bound 7; let i := Term.bound 8; let e := Term.bound 9
-  set[10] ⟪
-  ⌜ee_domain_pack_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜n⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜g⌝ₛ, ⌜h⌝ₛ) ∧
-  ⌜Formula.isLimitOrdinal⌝ₚ(⌜κ⌝ₛ) ∧ ⌜v_sigma_m⌝ₚ(⌜κ⌝ₛ, ⌜B⌝ₛ) ∧
-  ⌜tt_constants0_m⌝ₚ(⌜κ⌝ₛ, ⌜B⌝ₛ, ⌜U⌝ₛ) ∧
-  ⌜g⌝ₛ ∈ ⌜D⌝ₛ ∧ ⌜h⌝ₛ ∈ ⌜D⌝ₛ ∧ ⌜i⌝ₛ ∈ ⌜D⌝ₛ ∧ ⌜e⌝ₛ ∈ ⌜D⌝ₛ ∧
-  ⌜ee_inacc_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜i⌝ₛ) ∧
-  ⌜ee_read_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜n⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜g⌝ₛ, ⌜h⌝ₛ, ⌜i⌝ₛ, ⌜e⌝ₛ) ∧
-  ⌜ee_numeric_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜n⌝ₛ, ⌜U⌝ₛ, ⌜g⌝ₛ, ⌜h⌝ₛ, ⌜i⌝ₛ, ⌜e⌝ₛ)⟫
-@[simp] theorem ee_language0_closed_l : ee_language0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ee_language0_m, Definitional.Formula.FreeClosed]
+variable (hZFC : M.Models ZFC) in
+set_predicate Ee_language0_d / ee_language0_m (ω κ n B U D g h i e) bound in M
+    using hZFC, (ZFC.models_zf_l hZFC), (ZF.modelsKP (ZFC.models_zf_l hZFC)),
+      (ZFC.models_zf_l hZFC).1, (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) satisfies ee_language0_fields_read_l :=
+  ⟪ee_domain_pack_sat_l(ω, κ, n, U, D, g, h) ∧ Formula.satisfies_isLimitOrdinal_iff(κ) ∧
+    v_sigma_sat_l(κ, B) ∧ tt_constants0_sat_l(κ, B, U) ∧
+    g ∈ D ∧ h ∈ D ∧ i ∈ D ∧ e ∈ D ∧ Ee_inacc_d(ω, n, U, D, i) ∧
+    ee_read_sat_l(ω, κ, n, U, D, g, h, i, e) ∧ ee_numeric_sat_l(ω, κ, n, U, g, h, i, e)⟫
+
+@[simp] theorem ee_language0_closed_l : ee_language0_m.FreeClosed := ee_language0_m_freeClosed
 
 def ee_language_m {d} (ω κ n B U D g h i e : Term d) : Formula 1 d :=
   ee_language0_m.bind (fun j => [ω, κ, n, B, U, D, g, h, i, e].get j)
@@ -670,15 +638,21 @@ theorem ee_language_sat_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (ω κ n B U 
   simp only [ee_language_m, Formula.satisfies_bind, ee_language0_sat_l hZFC]
   rfl
 
-def ee_rebuild_seed_m : Formula 1 10 :=
-  let p : Fin 10 → Term 10 := Term.bound
-  set[10] ⟪⌜Formula.isOmega⌝ₚ(⌜p 0⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜p 1⌝ₛ) ∧
-    ⌜v_sigma_m⌝ₚ(⌜p 1⌝ₛ, ⌜p 3⌝ₛ) ∧ ⌜tt_constants0_m⌝ₚ(⌜p 1⌝ₛ, ⌜p 3⌝ₛ, ⌜p 4⌝ₛ) ∧
-    ⌜tt_pool_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 2⌝ₛ, ⌜p 4⌝ₛ, ⌜p 5⌝ₛ) ∧ ⌜p 9⌝ₛ ∈ ⌜p 5⌝ₛ ∧
-    ⌜ee_numeric_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 2⌝ₛ, ⌜p 4⌝ₛ, ⌜p 6⌝ₛ, ⌜p 7⌝ₛ, ⌜p 8⌝ₛ, ⌜p 9⌝ₛ)⟫
+section
+variable (hZFC : M.Models ZFC)
+local notation "hZF" => ZFC.models_zf_l hZFC
+local notation "hKP" => ZF.modelsKP hZF
+local notation "I" => kp_pair_l hKP
 
-@[simp] theorem ee_rebuild_seed_closed_l : ee_rebuild_seed_m.FreeClosed := by
-  simp -implicitDefEqProofs [ee_rebuild_seed_m, Definitional.Formula.FreeClosed]
+set_predicate Ee_rebuild_seed_d / ee_rebuild_seed_m (ω κ n B U D g h i e) bound in M
+    using hZFC, hZF, hKP, hZF.1, I :=
+  ⟪Formula.satisfies_isOmega_iff(ω) ∧ Formula.satisfies_isLimitOrdinal_iff(κ) ∧
+    v_sigma_sat_l(κ,B) ∧ tt_constants0_sat_l(κ,B,U) ∧ tt_pool_sat_l(ω,n,U,D) ∧ e ∈ D ∧
+    ee_numeric_sat_l(ω,κ,n,U,g,h,i,e)⟫
+
+end
+
+@[simp] theorem ee_rebuild_seed_closed_l : ee_rebuild_seed_m.FreeClosed := ee_rebuild_seed_m_freeClosed
 
 def ee_rebuild_m : Formula 1 0 := Formula.forallClosure 10 (.imp ee_rebuild_seed_m ee_language0_m)
 
@@ -711,21 +685,24 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
+section
+variable (hZFC : M.Models ZFC)
+
 def Ee_packet_d (hZF : M.Models ZF) (ω κ n r : M.Domain) : Prop :=
   ∃ B U D g h i e p, Rd_quad_d r B U D p ∧ Rd_quad_d p g h i e ∧
     Ee_language_d hZF ω κ n B U D ⟨g, h, i, e⟩
 
-def ee_packet_m {d} (ω κ n r : Term d) : Formula 1 d := set[d] ⟪∃ B U D g h i e p,
-  ⌜rd_quad_m⌝ₚ(⌜r⌝ₛ, B, U, D, p) ∧ ⌜rd_quad_m⌝ₚ(p, g, h, i, e) ∧
-  ⌜ee_language_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜n⌝ₛ, B, U, D, g, h, i, e)⟫
-derive_free_closed ee_packet_m
+set_predicate Ee_packet_native_d / ee_packet_m (ω κ n r) in M using hZFC, hZFC.1 satisfies ee_packet_read_l :=
+  ⟪∃ B U D g h i e p,
+    Rd_quad_d(r, B, U, D, p) ∧ Rd_quad_d(p, g, h, i, e) ∧
+    ee_language_sat_l(ω, κ, n, B, U, D, g, h, i, e)⟫
 
-theorem ee_packet_sat_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (ω κ n r : Term d) :
+theorem ee_packet_sat_l {d} (ρ : Env M d) (ω κ n r : Term d) :
     Formula.satisfies ρ (ee_packet_m ω κ n r) ↔
-      Ee_packet_d (ZFC.models_zf_l hZFC) (ω.eval ρ) (κ.eval ρ) (n.eval ρ) (r.eval ρ) := by
-  simp only [ee_packet_m, Ee_packet_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_quad_sat_l hZFC.1, ee_language_sat_l hZFC, Definitional.Term.eval_weaken]
-  rfl
+      Ee_packet_d (ZFC.models_zf_l hZFC) (ω.eval ρ) (κ.eval ρ) (n.eval ρ) (r.eval ρ) :=
+  ee_packet_read_l hZFC ρ ω κ n r
+
+end
 
 theorem sc_quad_l {X a b c d : M.Domain} (h : Sc_algebra_d X)
     (ha : M.mem a X) (hb : M.mem b X) (hc : M.mem c X) (hd : M.mem d X) :

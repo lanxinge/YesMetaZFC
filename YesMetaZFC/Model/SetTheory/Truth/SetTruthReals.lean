@@ -5,6 +5,7 @@ import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 import YesMetaZFC.Model.SetTheory.Internal.NaturalBasis
 import YesMetaZFC.SetTheory.Collapse.FunctionSupport
 import YesMetaZFC.Model.SetTheory.Internal.BinaryDecode
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 集合结构的完整真值及原 Σ₁(ℝ) 见证
 
@@ -461,14 +462,9 @@ universe u
 variable {M : Structure.{u}}
 
 /-- 用原有界函数图定义源中的实数族，不依赖源的配对构造实例。 -/
-def sr_space_m {d} (ω B : Term d) : Formula 1 d :=
-  .forallE (.iff (.mem .newest B.weaken) (fn0_m ω.weaken ω.weaken .newest))
-derive_free_closed sr_space_m
+set_predicate Sr_space_d / sr_space_m (ω B) in M :=
+  ⟪∀ r, r ∈ B ↔ fn0_sat_l(ω, ω, r)⟫
 
-theorem sr_space_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω B : Term d) :
-    Formula.satisfies ρ (sr_space_m ω B) ↔ ∀ r, M.mem r (B.eval ρ) ↔ Fn0_d (ω.eval ρ) (ω.eval ρ) r := by
-  simp only [sr_space_m,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,fn0_sat_l hE,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]
 
 /-- 完整实数覆盖使源内函数空间断言精确恢复背景函数空间。 -/
 theorem rt_reals_iff_l {Q : M.Domain} (ht : M.TransitiveSet Q) (hn : Nonempty {x // M.mem x Q})

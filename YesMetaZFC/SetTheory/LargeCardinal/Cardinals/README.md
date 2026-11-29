@@ -16,6 +16,16 @@
 | [RelativeRankEnumeration](RelativeRankEnumeration.lean) | 支撑以下的子集一致性恢复同一实际秩段；共同极限秩段在新源中的实际枚举 |
 | [RelativeRankSegment](RelativeRankSegment.lean) | 序数上的内部限制恢复整个小传递域上的限制；不可达秩段上的实际限制图；可沿迭代传输的相对秩层枚举 |
 | [SourceProjection](SourceProjection.lean) | 临界点派生测度的非主性；临界点严格超过内部 ω；任意派生测度的短交封闭；武丁基数以下的实际可测基数 |
+| [NormalMeasure](NormalMeasure.lean) | 临界点派生测度的正规性；同一测度的非主性、完备性与正规性；真实 Woodin 实例 |
+| [LargeMeasureOrder](LargeMeasureOrder.lean) | 非主 κ 完备测度的大集具有实际 κ 长递增双射，且严格无界；不额外假设正规性 |
+| [MeasureNormalization](MeasureNormalization.lean) | ZF＋DC 中正规化原有可测见证；实际最小非恒值代表、推前图、完备性及正规性 |
+| [DiagonalMeasure](DiagonalMeasure.lean) | 正规测度的实际对角交；任意实际二元关系的测度一齐性集 |
+| [IncreasingTuple](IncreasingTuple.lean) | 全部内部有限递增列的实际拆首与前插，恢复指定后继长度及首尾序关系 |
+| [FiniteHomogeneity](FiniteHomogeneity.lean) | ZF 中全着色表的唯一规范后继；内部 n 元到 n＋1 元齐化，无见证选择 |
+| [HomogeneityIteration](HomogeneityIteration.lean) | 实际内部 ω 齐化表及其逐层正确性；内部一阶公式归纳，覆盖非标准有限长度 |
+| [FiniteRamsey](FiniteRamsey.lean) | 任意内部有限元数的实际二色齐化；原 Measurable_d 的正规化实例 |
+| [SmallIntersection](SmallIntersection.lean) | 任意小指标集的实际重新编号与精确测度交，无选择 |
+| [SimultaneousHomogeneity](SimultaneousHomogeneity.lean) | 任意小族、不同内部有限元数的实际着色同时齐化 |
 | [SubtypeStretch](SubtypeStretch.lean) | 子类型从前驱伸展提升到原类型伸展 |
 | [TreeProjectionTransfer](TreeProjectionTransfer.lean) | 二坐标树的历史筛选；解析正规形到类型投影的第一段重编码；旧实数的投影成员关系回传 |
 | [WoodinExtender](WoodinExtender.lean) | 完备测度的源分量内部良基；武丁强嵌入同时产生全部有限支撑测度与分量商结构；武丁基数产生的实际良基分量族；武丁基数产生标准短扩展器 |

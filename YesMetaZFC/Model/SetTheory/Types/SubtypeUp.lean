@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.Types.SubtypeWitness
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Source.InaccessibleSyntax
 import YesMetaZFC.Model.SetTheory.Embedding.Relative
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 先于具体常量固定的内部查询程序
 
@@ -322,34 +323,35 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-def ts_values_m {d} (Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d) : Formula 1 d :=
-  sr_rel_m ts_template_m Y (Fin.cases p (Fin.cases v₀ (Fin.cases v₁ (Fin.cases v₂
-    (Fin.cases v₃ (Fin.cases v₄ (Fin.cases v₅ (fun _ => v₆))))))))
+attribute [local simp] ts_template_closed_l
+
+set_predicate Ts_values_formula_d / ts_values_m (Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆) in M
+    satisfies ts_values_read_l :=
+  ⟪sr_rel_anchor_sat_l[⟨ts_template_m, ts_template_closed_l⟩] (Y, rowₛ[p,v₀,v₁,v₂,v₃,v₄,v₅,v₆])⟫
+
 @[simp] theorem ts_values_closed_l {d} (Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d)
     (hY : Y.freeSupport = []) (hp : p.freeSupport = []) (h₀ : v₀.freeSupport = [])
     (h₁ : v₁.freeSupport = []) (h₂ : v₂.freeSupport = []) (h₃ : v₃.freeSupport = [])
     (h₄ : v₄.freeSupport = []) (h₅ : v₅.freeSupport = []) (h₆ : v₆.freeSupport = []) :
     (ts_values_m Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆).FreeClosed :=
-  sr_rel_closed_l ts_template_m ts_template_closed_l Y _ hY (Fin.cases hp (Fin.cases h₀
-    (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃ (Fin.cases h₄ (Fin.cases h₅ (fun _ => h₆))))))))
+  ts_values_m_freeClosed Y p v₀ v₁ v₂ v₃ v₄ v₅ v₆ hY hp h₀ h₁ h₂ h₃ h₄ h₅ h₆
 
-def ts_compile_m {d} (ω n a : Term d) (σ : Fin 7 → Term d) : Formula 1 d := set[d] ⟪∀ η Y c R f g v₀ v₁ v₂ v₃ v₄ v₅ v₆,
-  ⌜v_m kpair_convention_l⌝ₚ(η, Y) → ⌜ω⌝ₛ ∈ Y → ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(c, Y, R) →
-  ⌜Formula.isFunctionFromTo kpair_convention_l⌝ₚ(f, ⌜ω⌝ₛ, Y) →
-  ⌜Formula.isFunctionFromTo FlatPairing.convention⌝ₚ(g, ⌜ω⌝ₛ, Y) →
-  ⌜sx_graph_m (𝒞 := kpair_convention_l) (𝒟 := FlatPairing.convention)⌝ₚ(f, g) →
-  ⌜rd_entry0_m⌝ₚ(⌜σ 6⌝ₛ, ⌜ω⌝ₛ, f) →
-  ⌜rd_entry0_m⌝ₚ(⌜σ 0⌝ₛ, v₀, f) → ⌜rd_entry0_m⌝ₚ(⌜σ 1⌝ₛ, v₁, f) →
-  ⌜rd_entry0_m⌝ₚ(⌜σ 2⌝ₛ, v₂, f) → ⌜rd_entry0_m⌝ₚ(⌜σ 3⌝ₛ, v₃, f) →
-  ⌜rd_entry0_m⌝ₚ(⌜σ 4⌝ₛ, v₄, f) → ⌜rd_entry0_m⌝ₚ(⌜σ 5⌝ₛ, v₅, f) → ⌜rd_entry0_m⌝ₚ(⌜σ 6⌝ₛ, v₆, f) →
-    (⌜satisfies_m (𝒞 := kpair_convention_l)⌝ₚ(⌜ω⌝ₛ, c, ⌜a⌝ₛ, f) ↔ ∃ p ∈ Y,
-      ⌜fs_code_m (𝒞 := FlatPairing.convention)⌝ₚ(⌜ω⌝ₛ, Y, g, ⌜n⌝ₛ, p) ∧
-      ⌜ts_values_m⌝ₚ(Y, p, v₀, v₁, v₂, v₃, v₄, v₅, v₆))⟫
+set_predicate Ts_compile_formula_d / ts_compile_m (ω n a σ:7) in M using hZF.1 satisfies ts_compile_read_l :=
+  ⟪∀ η Y c R f g v₀ v₁ v₂ v₃ v₄ v₅ v₆,
+    v_sat_l[kpair_convention_l, I] (η, Y) → ω ∈ Y → smem_sat_l[kpair_convention_l, I] (c, Y, R) →
+    Formula.satisfies_isFunctionFromTo_iff[kpair_convention_l, I] (f, ω, Y) →
+    Formula.satisfies_isFunctionFromTo_iff[FlatPairing.convention, K] (g, ω, Y) →
+    sx_graph_sat_l[kpair_convention_l, FlatPairing.convention, I, K] (f, g) →
+    rd_entry0_sat_l(σ[6], ω, f) → rd_entry0_sat_l(σ[0], v₀, f) → rd_entry0_sat_l(σ[1], v₁, f) →
+    rd_entry0_sat_l(σ[2], v₂, f) → rd_entry0_sat_l(σ[3], v₃, f) → rd_entry0_sat_l(σ[4], v₄, f) →
+    rd_entry0_sat_l(σ[5], v₅, f) → rd_entry0_sat_l(σ[6], v₆, f) →
+    (satisfies_sat_l[kpair_convention_l, I] (ω, c, a, f) ↔ ∃ p ∈ Y,
+      fs_code_sat_l[FlatPairing.convention, K] (ω, Y, g, n, p) ∧ Ts_values_formula_d(Y, p, v₀, v₁, v₂, v₃, v₄, v₅, v₆))⟫
 
 @[simp] theorem ts_compile_closed_l {d} (ω n a : Term d) (σ : Fin 7 → Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (ha : a.freeSupport = [])
-    (hσ : ∀ j, (σ j).freeSupport = []) : (ts_compile_m ω n a σ).FreeClosed := by
-  simp -implicitDefEqProofs [ts_compile_m, Definitional.Formula.FreeClosed, hw, hn, ha, hσ]
+    (hσ : ∀ j, (σ j).freeSupport = []) : (ts_compile_m ω n a σ).FreeClosed :=
+  ts_compile_m_freeClosed ω n a σ hw hn ha hσ
 
 def Ts_compile_d (ω n a : M.Domain) (σ : Fin 7 → M.Domain) : Prop :=
   ∀ η Y c R f g (model : Smem_d I c Y R) (ρ : Env (smdl_structure_l I (R := R) model.1.2.1) 7),
@@ -363,8 +365,10 @@ private theorem ts_values_sat_l {Y : M.Domain} (ny : Nonempty {x // M.mem x Y}) 
     (x : (rt_model_l Y ny).Domain) (hY : T.eval θ = Y) (hp : p.eval θ = x.val)
     (hv : ∀ j, ((Fin.cases v₀ (Fin.cases v₁ (Fin.cases v₂ (Fin.cases v₃
       (Fin.cases v₄ (Fin.cases v₅ (fun _ => v₆)))))) : Fin 7 → Term d) j).eval θ = (ρ.bound j).val) :
-    Formula.satisfies θ (ts_values_m T p v₀ v₁ v₂ v₃ v₄ v₅ v₆) ↔ Formula.satisfies (ρ.push x) ts_template_m :=
-  sr_rel_sat_l ny ts_template_m ts_template_closed_l (ρ.push x) θ T _ hY (Fin.cases hp hv)
+    Formula.satisfies θ (ts_values_m T p v₀ v₁ v₂ v₃ v₄ v₅ v₆) ↔ Formula.satisfies (ρ.push x) ts_template_m := by
+  apply sr_rel_sat_l ny ts_template_m ts_template_closed_l (ρ.push x) θ T _ hY
+  exact Fin.cases hp (Fin.cases (hv 0) (Fin.cases (hv 1) (Fin.cases (hv 2)
+    (Fin.cases (hv 3) (Fin.cases (hv 4) (Fin.cases (hv 5) (Fin.cases (hv 6) (fun j => Fin.elim0 j))))))))
 
 theorem ts_compile_sat_l {d} (θ : Env M d) (ω n a : Term d) (σ : Fin 7 → Term d) :
     Formula.satisfies θ (ts_compile_m ω n a σ) ↔
@@ -432,13 +436,12 @@ theorem tt_eval_cases_l {d k} (ρ : Env M d) (a : Term d) (b : Fin k → Term d)
   funext j
   exact Fin.cases rfl (fun _ => rfl) j
 
-def ts_columns_m {d} (n b : Term d) (σ : Fin 7 → Term d) : Formula 1 d := set[d] ⟪∀ U N v₀ v₁ v₂ v₃ v₄ v₅ v₆,
-  ⌜tn_names0_m⌝ₚ(⌜n⌝ₛ, U, N) → v₀ ∈ N → v₁ ∈ N → v₂ ∈ N → v₃ ∈ N → v₄ ∈ N → v₅ ∈ N → v₆ ∈ N →
-    ∃ C, ⌜Formula.isFunctionFromTo kpair_convention_l⌝ₚ(C, ⌜b⌝ₛ, N) ∧
-    (∀ i ∈ ⌜n⌝ₛ, ⌜rd_entry0_m⌝ₚ(i, i, C)) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜σ 0⌝ₛ, v₀, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 1⌝ₛ, v₁, C) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜σ 2⌝ₛ, v₂, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 3⌝ₛ, v₃, C) ∧
-    ⌜rd_entry0_m⌝ₚ(⌜σ 4⌝ₛ, v₄, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 5⌝ₛ, v₅, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 6⌝ₛ, v₆, C)⟫
+set_predicate Ts_columns_formula_d / ts_columns_m (n b σ:7) in M using I, hZF.1, (ZF.modelsKP hZF) satisfies ts_columns_formula_l :=
+  ⟪∀ U N v₀ v₁ v₂ v₃ v₄ v₅ v₆, tn_names0_sat_l(n, U, N) → v₀ ∈ N → v₁ ∈ N → v₂ ∈ N → v₃ ∈ N → v₄ ∈ N → v₅ ∈ N →
+    v₆ ∈ N → ∃ C, Formula.satisfies_isFunctionFromTo_iff(C, b, N) ∧ (∀ i ∈ n, rd_entry0_sat_l(i, i, C)) ∧
+    rd_entry0_sat_l(σ[0], v₀, C) ∧ rd_entry0_sat_l(σ[1], v₁, C) ∧ rd_entry0_sat_l(σ[2], v₂, C) ∧
+    rd_entry0_sat_l(σ[3], v₃, C) ∧ rd_entry0_sat_l(σ[4], v₄, C) ∧ rd_entry0_sat_l(σ[5], v₅, C) ∧
+    rd_entry0_sat_l(σ[6], v₆, C)⟫
 
 @[simp] theorem ts_columns_closed_l {d} (n b : Term d) (σ : Fin 7 → Term d)
     (hn : n.freeSupport = []) (hb : b.freeSupport = []) (hσ : ∀ j, (σ j).freeSupport = []) :
@@ -466,25 +469,18 @@ theorem ts_columns_sat_l {d} (ρ : Env M d) (n b : Term d) (σ : Fin 7 → Term 
       (Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃ (Fin.cases h₄ (Fin.cases h₅ (fun _ => h₆)))))))
     exact ⟨C, fn, old, values 0, values 1, values 2, values 3, values 4, values 5, values 6⟩
 
-def ts_program0_m : Formula 1 12 :=
-  let p : Fin 12 → Term 12 := Term.bound
-  let σ : Fin 7 → Term 12 := fun i => [p 5, p 6, p 7, p 8, p 9, p 10, p 11].get i
-  set[12] ⟪⌜p 1⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 2⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 4⌝ₛ ∈ ⌜p 0⌝ₛ ∧ ⌜p 1⌝ₛ ⊆ ⌜p 2⌝ₛ ∧
-    ⌜p 5⌝ₛ ∈ ⌜p 2⌝ₛ ∧ ⌜p 6⌝ₛ ∈ ⌜p 2⌝ₛ ∧ ⌜p 7⌝ₛ ∈ ⌜p 2⌝ₛ ∧ ⌜p 8⌝ₛ ∈ ⌜p 2⌝ₛ ∧
-    ⌜p 9⌝ₛ ∈ ⌜p 2⌝ₛ ∧ ⌜p 10⌝ₛ ∈ ⌜p 2⌝ₛ ∧ ⌜p 11⌝ₛ ∈ ⌜p 2⌝ₛ ∧
-    (∀ j ∈ ⌜p 2⌝ₛ, j ∈ ⌜p 1⌝ₛ ∨ j = ⌜p 5⌝ₛ ∨ j = ⌜p 6⌝ₛ ∨ j = ⌜p 7⌝ₛ ∨ j = ⌜p 8⌝ₛ ∨
-      j = ⌜p 9⌝ₛ ∨ j = ⌜p 10⌝ₛ ∨ j = ⌜p 11⌝ₛ) ∧
-    ⌜ts_columns_m⌝ₚ(⌜p 1⌝ₛ, ⌜p 2⌝ₛ, ⌜σ⌝ₛ) ∧ ⌜sc_num_m (𝒞 := kpair_convention_l)⌝ₚ(⌜p 0⌝ₛ, ⌜p 3⌝ₛ, ⌜p 4⌝ₛ) ∧
-    ⌜ts_compile_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 3⌝ₛ, ⌜σ⌝ₛ)⟫
+set_predicate Ts_program0_check_d / ts_program0_m (ω n b a z s₀ s₁ s₂ s₃ s₄ s₅ s₆) bound in M
+    using hZF, hZF.1, I :=
+  ⟪n ∈ ω ∧ b ∈ ω ∧ z ∈ ω ∧ n ⊆ b ∧
+    s₀ ∈ b ∧ s₁ ∈ b ∧ s₂ ∈ b ∧ s₃ ∈ b ∧ s₄ ∈ b ∧ s₅ ∈ b ∧ s₆ ∈ b ∧
+    (∀ j ∈ b, j ∈ n ∨ Formula.satisfies_extensionalEq_iff_eq(j, s₀) ∨
+      Formula.satisfies_extensionalEq_iff_eq(j, s₁) ∨ Formula.satisfies_extensionalEq_iff_eq(j, s₂) ∨
+      Formula.satisfies_extensionalEq_iff_eq(j, s₃) ∨ Formula.satisfies_extensionalEq_iff_eq(j, s₄) ∨
+      Formula.satisfies_extensionalEq_iff_eq(j, s₅) ∨ Formula.satisfies_extensionalEq_iff_eq(j, s₆)) ∧
+    ts_columns_sat_l(n, b, rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆]) ∧
+    sc_num_sat_l(ω, a, z) ∧ ts_compile_sat_l(ω, n, a, rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆])⟫
 
-theorem ts_program0_closed_l : ts_program0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ts_program0_m, Definitional.Formula.FreeClosed]
-  have hs : ∀ i : Fin 7, ([Term.bound 5, Term.bound 6, Term.bound 7, Term.bound 8,
-      Term.bound 9, Term.bound 10, Term.bound 11].get i : Term 12).freeSupport = [] := by
-    intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  exact ⟨ts_columns_closed_l _ _ _ rfl rfl hs, ts_compile_closed_l _ _ _ _ rfl rfl rfl hs⟩
+theorem ts_program0_closed_l : ts_program0_m.FreeClosed := ts_program0_m_freeClosed
 
 def ts_program_m {d} (ω n b a z : Term d) (σ : Fin 7 → Term d) : Formula 1 d :=
   ts_program0_m.bind (fun i => [ω, n, b, a, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)
@@ -500,16 +496,22 @@ def ts_program_m {d} (ω n b a z : Term d) (σ : Fin 7 → Term d) : Formula 1 d
 theorem ts_program_sat_l {d} (ρ : Env M d) (ω n b a z : Term d) (σ : Fin 7 → Term d) :
     Formula.satisfies ρ (ts_program_m ω n b a z σ) ↔
       Ts_program_d hZF (ω.eval ρ) (n.eval ρ) (b.eval ρ) (fun j => (σ j).eval ρ) (a.eval ρ) (z.eval ρ) := by
-  have eta (j : Fin 7) :
-      ([Term.bound 5, Term.bound 6, Term.bound 7, Term.bound 8, Term.bound 9, Term.bound 10, Term.bound 11].get j : Term 12).eval
-        (Definitional.Env.substitute ρ (fun i => [ω, n, b, a, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)) =
-      (σ j).eval ρ := by
+  have eta : (fun j : Fin 7 =>
+      (Surface.sp_cons (Definitional.Term.bound ⟨5, by decide⟩) (Surface.sp_cons (Definitional.Term.bound ⟨6, by decide⟩)
+        (Surface.sp_cons (Definitional.Term.bound ⟨7, by decide⟩) (Surface.sp_cons (Definitional.Term.bound ⟨8, by decide⟩)
+          (Surface.sp_cons (Definitional.Term.bound ⟨9, by decide⟩) (Surface.sp_cons (Definitional.Term.bound ⟨10, by decide⟩)
+            (Surface.sp_cons (Definitional.Term.bound ⟨11, by decide⟩) (Surface.sp_nil_m 12))))))) j).eval
+        (Definitional.Env.substitute ρ (fun i => [ω, n, b, a, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i))) =
+      (fun j => (σ j).eval ρ) := by
+    funext j
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))) j
   simp only [ts_program_m, Formula.satisfies_bind, ts_program0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff,
     Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
     ts_columns_sat_l hZF, sc_num_sat_l I hZF.1, ts_compile_sat_l hZF,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, eta]
+    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  rw [eta]
+  simp only [congrFun eta]
   constructor
   · rintro ⟨hn, hb, hz, nb, h₀, h₁, h₂, h₃, h₄, h₅, h₆, cover, columns, code, compile⟩
     refine ⟨hn, hb, hz, nb, Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃ (Fin.cases h₄
@@ -526,30 +528,25 @@ theorem ts_program_sat_l {d} (ρ : Env M d) (ω n b a z : Term d) (σ : Fin 7 �
     exact h
 
 /-- 程序文本由原自然数码约束；向外只暴露 ω 及十个自然数参数。 -/
-def ts_numeric0_m : Formula 1 11 := .existsE (ts_program_m
-  (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4)
-  (fun i => [Term.bound 5, Term.bound 6, Term.bound 7, Term.bound 8, Term.bound 9, Term.bound 10, Term.bound 11].get i))
+set_predicate Ts_numeric0_formula_d / ts_numeric0_m (ω n b z s₀ s₁ s₂ s₃ s₄ s₅ s₆) bound in M
+    using hZF satisfies ts_numeric0_read_l :=
+  ⟪∃ a, ts_program_sat_l(ω,n,b,a,z,rowₛ[s₀,s₁,s₂,s₃,s₄,s₅,s₆])⟫
 
-theorem ts_numeric0_closed_l : ts_numeric0_m.FreeClosed := by
-  simp -implicitDefEqProofs [ts_numeric0_m, Definitional.Formula.FreeClosed]
-  apply ts_program_closed_l <;> try rfl
-  intro i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+theorem ts_numeric0_closed_l : ts_numeric0_m.FreeClosed := ts_numeric0_m_freeClosed
 
 theorem ts_numeric0_sat_l (ρ : Env M 11) : Formula.satisfies ρ ts_numeric0_m ↔
     ∃ a, Ts_program_d hZF (ρ.bound 0) (ρ.bound 1) (ρ.bound 2)
       (fun i => [ρ.bound 4, ρ.bound 5, ρ.bound 6, ρ.bound 7, ρ.bound 8, ρ.bound 9, ρ.bound 10].get i) a (ρ.bound 3) := by
-  simp only [ts_numeric0_m, Formula.satisfies_exists_iff, ts_program_sat_l hZF]
+  rw [ts_numeric0_read_l hZF]
+  unfold Ts_numeric0_formula_d
   refine exists_congr fun a => ?_
-  have eq : (fun i : Fin 7 =>
-      ([Term.bound 5, Term.bound 6, Term.bound 7, Term.bound 8, Term.bound 9, Term.bound 10, Term.bound 11].get i : Term 12).eval (ρ.push a)) =
-      (fun i => [ρ.bound 4, ρ.bound 5, ρ.bound 6, ρ.bound 7, ρ.bound 8, ρ.bound 9, ρ.bound 10].get i) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  rw [eq]
-  rfl
+  have row : (Surface.sp_cons (ρ.bound 4) (Surface.sp_cons (ρ.bound 5) (Surface.sp_cons (ρ.bound 6)
+      (Surface.sp_cons (ρ.bound 7) (Surface.sp_cons (ρ.bound 8) (Surface.sp_cons (ρ.bound 9)
+        (Surface.sp_cons (ρ.bound 10) (Fin.elim0 : Fin 0 → M.Domain)))))))) =
+      (fun i => [ρ.bound 4, ρ.bound 5, ρ.bound 6, ρ.bound 7, ρ.bound 8, ρ.bound 9, ρ.bound 10].get i) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+      (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))))
+  exact Iff.of_eq (congrArg (fun σ => Ts_program_d hZF (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) σ a (ρ.bound 3)) row)
 
 def ts_numeric_m {d} (ω n b z : Term d) (σ : Fin 7 → Term d) : Formula 1 d :=
   ts_numeric0_m.bind (fun i => [ω, n, b, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i)
@@ -644,45 +641,34 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def ts_names_m {d} (ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d) : Formula 1 d := set[d] ⟪
-  ⌜kpair0_m⌝ₚ(⌜v₀⌝ₛ, ⌜w⌝ₛ, ⌜w⌝ₛ) ∧ ⌜v₁⌝ₛ = ⌜n⌝ₛ ∧ ⌜kpair0_m⌝ₚ(⌜v₂⌝ₛ, ⌜m⌝ₛ, ⌜m⌝ₛ) ∧
-  ⌜kpair0_m⌝ₚ(⌜v₃⌝ₛ, ⌜n⌝ₛ, ⌜n⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜v₄⌝ₛ, ⌜τ⌝ₛ, ⌜τ⌝ₛ) ∧
-  ⌜kpair0_m⌝ₚ(⌜v₅⌝ₛ, ⌜κ⌝ₛ, ⌜κ⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜v₆⌝ₛ, ⌜ω⌝ₛ, ⌜ω⌝ₛ)⟫
-derive_free_closed ts_names_m
+set_predicate Ts_names_check_d / ts_names_m (ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆) in M
+    satisfies ts_names_read_l :=
+  ⟪kpair0_sat_l(v₀, w, w) ∧ Formula.satisfies_extensionalEq_iff_eq(v₁, n) ∧ kpair0_sat_l(v₂, m, m) ∧
+    kpair0_sat_l(v₃, n, n) ∧ kpair0_sat_l(v₄, τ, τ) ∧ kpair0_sat_l(v₅, κ, κ) ∧ kpair0_sat_l(v₆, ω, ω)⟫
 
 theorem ts_names_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆ : Term d) :
     Formula.satisfies ρ (ts_names_m ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆) ↔
       Ts_names_d (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (w.eval ρ)
         (Fin.cases (v₀.eval ρ) (Fin.cases (v₁.eval ρ) (Fin.cases (v₂.eval ρ) (Fin.cases (v₃.eval ρ)
           (Fin.cases (v₄.eval ρ) (Fin.cases (v₅.eval ρ) (fun _ => v₆.eval ρ))))))) := by
-  simp only [ts_names_m, Ts_names_d, Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, kpair0_sat_l hE]
-  rfl
+  exact ts_names_read_l hE ρ ω n κ τ m w v₀ v₁ v₂ v₃ v₄ v₅ v₆
 
-def ts_query_m {d} (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d) : Formula 1 d := set[d] ⟪
-  (⌜w⌝ₛ ∈ ⌜U⌝ₛ ∧ ⌜m⌝ₛ ∈ ⌜U⌝ₛ ∧ ⌜n⌝ₛ ∈ ⌜U⌝ₛ ∧ ⌜τ⌝ₛ ∈ ⌜U⌝ₛ ∧ ⌜κ⌝ₛ ∈ ⌜U⌝ₛ ∧ ⌜ω⌝ₛ ∈ ⌜U⌝ₛ) ∧
-  (∃ N C v₀ v₁ v₂ v₃ v₄ v₅ v₆, ⌜tn_names0_m⌝ₚ(⌜n⌝ₛ, ⌜U⌝ₛ, N) ∧ ⌜fn0_m⌝ₚ(⌜b⌝ₛ, N, C) ∧
-    (∀ i ∈ ⌜n⌝ₛ, ⌜rd_entry0_m⌝ₚ(i, i, C)) ∧
-    (⌜rd_entry0_m⌝ₚ(⌜σ 0⌝ₛ, v₀, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 1⌝ₛ, v₁, C) ∧
-      ⌜rd_entry0_m⌝ₚ(⌜σ 2⌝ₛ, v₂, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 3⌝ₛ, v₃, C) ∧
-      ⌜rd_entry0_m⌝ₚ(⌜σ 4⌝ₛ, v₄, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 5⌝ₛ, v₅, C) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 6⌝ₛ, v₆, C)) ∧
-    ⌜ts_names_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, ⌜κ⌝ₛ, ⌜τ⌝ₛ, ⌜m⌝ₛ, ⌜w⌝ₛ, v₀, v₁, v₂, v₃, v₄, v₅, v₆) ∧
-    ⌜kpair0_m⌝ₚ(⌜q⌝ₛ, ⌜z⌝ₛ, C))⟫
-
-@[simp] theorem ts_query_closed_l {d} (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d)
-    (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hk : κ.freeSupport = []) (ht : τ.freeSupport = [])
-    (hm : m.freeSupport = []) (hU : U.freeSupport = []) (hW : w.freeSupport = []) (hb : b.freeSupport = [])
-    (hz : z.freeSupport = []) (hq : q.freeSupport = []) (hσ : ∀ j, (σ j).freeSupport = []) :
-    (ts_query_m ω n κ τ m U w b z q σ).FreeClosed := by
-  simp -implicitDefEqProofs [ts_query_m, Definitional.Formula.FreeClosed, hw, hn, hk, ht, hm, hU, hW, hb, hz, hq, hσ]
+variable (hKP : M.Models KP) in
+set_predicate Ts_query_check_d / ts_query_m (ω n κ τ m U w b z q σ:7) in M using hKP, hKP.1
+    satisfies ts_query_read_l :=
+  ⟪(w ∈ U ∧ m ∈ U ∧ n ∈ U ∧ τ ∈ U ∧ κ ∈ U ∧ ω ∈ U) ∧
+    ∃ N C v₀ v₁ v₂ v₃ v₄ v₅ v₆, tn_names0_sat_l(n, U, N) ∧ fn0_sat_l(b, N, C) ∧
+      (∀ i ∈ n, rd_entry0_sat_l(i, i, C)) ∧
+      (rd_entry0_sat_l(σ[0], v₀, C) ∧ rd_entry0_sat_l(σ[1], v₁, C) ∧ rd_entry0_sat_l(σ[2], v₂, C) ∧
+        rd_entry0_sat_l(σ[3], v₃, C) ∧ rd_entry0_sat_l(σ[4], v₄, C) ∧ rd_entry0_sat_l(σ[5], v₅, C) ∧
+        rd_entry0_sat_l(σ[6], v₆, C)) ∧
+      ts_names_sat_l(ω, n, κ, τ, m, w, v₀, v₁, v₂, v₃, v₄, v₅, v₆) ∧ kpair0_sat_l(q, z, C)⟫
 
 theorem ts_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω n κ τ m U w b z q : Term d) (σ : Fin 7 → Term d) :
     Formula.satisfies ρ (ts_query_m ω n κ τ m U w b z q σ) ↔ Ts_query_d
       (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (U.eval ρ) (w.eval ρ) (b.eval ρ)
       (fun j => (σ j).eval ρ) (z.eval ρ) (q.eval ρ) := by
-  simp only [ts_query_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_forallMem_iff, tn_names0_sat_l hKP, fn0_sat_l hKP.1, rd_entry0_sat_l hKP.1,
-    ts_names_sat_l hKP.1, kpair0_sat_l hKP.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+  simp only [ts_query_read_l hKP, Ts_query_check_d]
   constructor
   · rintro ⟨constants, N, C, v₀, v₁, v₂, v₃, v₄, v₅, v₆, names, fn, old, slots, values, pair⟩
     obtain ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆⟩ := slots
@@ -694,25 +680,16 @@ theorem ts_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω n κ τ m U w 
       ⟨slots 0, slots 1, slots 2, slots 3, slots 4, slots 5, slots 6⟩, ?_, pair⟩
     exact values
 
-def ts_subtype_m {d} (ω n κ τ m U w b z u : Term d) (σ : Fin 7 → Term d) : Formula 1 d :=
-  .conj (.mem τ κ) (.conj (Formula.subset n m) (.existsE (.conj
-    (ts_query_m ω.weaken n.weaken κ.weaken τ.weaken m.weaken U.weaken w.weaken b.weaken z.weaken .newest
-      (fun j => (σ j).weaken)) (.mem .newest u.weaken))))
-
-@[simp] theorem ts_subtype_closed_l {d} (ω n κ τ m U w b z u : Term d) (σ : Fin 7 → Term d)
-    (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hk : κ.freeSupport = []) (ht : τ.freeSupport = [])
-    (hm : m.freeSupport = []) (hU : U.freeSupport = []) (hW : w.freeSupport = []) (hb : b.freeSupport = [])
-    (hz : z.freeSupport = []) (hu : u.freeSupport = []) (hσ : ∀ j, (σ j).freeSupport = []) :
-    (ts_subtype_m ω n κ τ m U w b z u σ).FreeClosed := by
-  simp -implicitDefEqProofs [ts_subtype_m, Definitional.Formula.FreeClosed, hw, hn, hk, ht, hm, hU, hW, hb, hz, hu, hσ]
+variable (hKP : M.Models KP) in
+set_predicate Ts_subtype_check_d / ts_subtype_m (ω n κ τ m U w b z u σ:7) in M using hKP
+    satisfies ts_subtype_read_l :=
+  ⟪τ ∈ κ ∧ n ⊆ m ∧ ∃ q, ts_query_sat_l(ω, n, κ, τ, m, U, w, b, z, q, σ) ∧ q ∈ u⟫
 
 theorem ts_subtype_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω n κ τ m U w b z u : Term d) (σ : Fin 7 → Term d) :
     Formula.satisfies ρ (ts_subtype_m ω n κ τ m U w b z u σ) ↔ Ts_subtype_d
       (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (U.eval ρ) (w.eval ρ) (b.eval ρ)
       (fun j => (σ j).eval ρ) (z.eval ρ) (u.eval ρ) := by
-  simp only [ts_subtype_m, Ts_subtype_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_exists_iff, ts_query_sat_l hKP, Definitional.Term.eval_weaken]
-  rfl
+  exact ts_subtype_read_l hKP ρ ω n κ τ m U w b z u σ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -730,13 +707,12 @@ def Ts_column_d (ω n κ τ m N w b : M.Domain) (σ : Fin 7 → M.Domain) (C : M
   Fn0_d b N C ∧ (∀ i, M.mem i n → Rd_entry_d i i C) ∧ ∃ v : Fin 7 → M.Domain,
     (∀ i, M.mem (v i) N) ∧ (∀ i, Rd_entry_d (σ i) (v i) C) ∧ Ts_names_d ω n κ τ m w v
 
-def ts_column_m {d} (ω n κ τ m N w b C : Term d) (σ : Fin 7 → Term d) : Formula 1 d := set[d] ⟪
-  ⌜fn0_m⌝ₚ(⌜b⌝ₛ, ⌜N⌝ₛ, ⌜C⌝ₛ) ∧ (∀ i ∈ ⌜n⌝ₛ, ⌜rd_entry0_m⌝ₚ(i, i, ⌜C⌝ₛ)) ∧
-  (∃ v₀ ∈ ⌜N⌝ₛ, ∃ v₁ ∈ ⌜N⌝ₛ, ∃ v₂ ∈ ⌜N⌝ₛ, ∃ v₃ ∈ ⌜N⌝ₛ, ∃ v₄ ∈ ⌜N⌝ₛ, ∃ v₅ ∈ ⌜N⌝ₛ, ∃ v₆ ∈ ⌜N⌝ₛ,
-    (⌜rd_entry0_m⌝ₚ(⌜σ 0⌝ₛ, v₀, ⌜C⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 1⌝ₛ, v₁, ⌜C⌝ₛ) ∧
-      ⌜rd_entry0_m⌝ₚ(⌜σ 2⌝ₛ, v₂, ⌜C⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 3⌝ₛ, v₃, ⌜C⌝ₛ) ∧
-      ⌜rd_entry0_m⌝ₚ(⌜σ 4⌝ₛ, v₄, ⌜C⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 5⌝ₛ, v₅, ⌜C⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜σ 6⌝ₛ, v₆, ⌜C⌝ₛ)) ∧
-    ⌜ts_names_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, ⌜κ⌝ₛ, ⌜τ⌝ₛ, ⌜m⌝ₛ, ⌜w⌝ₛ, v₀, v₁, v₂, v₃, v₄, v₅, v₆))⟫
+set_predicate Ts_column_check_d / ts_column_m (ω n κ τ m N w b C σ:7) in M satisfies ts_column_read_l :=
+  ⟪fn0_sat_l(b, N, C) ∧ (∀ i ∈ n, rd_entry0_sat_l(i, i, C)) ∧
+    (∃ v₀ ∈ N, ∃ v₁ ∈ N, ∃ v₂ ∈ N, ∃ v₃ ∈ N, ∃ v₄ ∈ N, ∃ v₅ ∈ N, ∃ v₆ ∈ N, (rd_entry0_sat_l(σ[0], v₀, C) ∧
+    rd_entry0_sat_l(σ[1], v₁, C) ∧ rd_entry0_sat_l(σ[2], v₂, C) ∧ rd_entry0_sat_l(σ[3], v₃, C) ∧
+    rd_entry0_sat_l(σ[4], v₄, C) ∧ rd_entry0_sat_l(σ[5], v₅, C) ∧ rd_entry0_sat_l(σ[6], v₆, C)) ∧
+    ts_names_sat_l(ω, n, κ, τ, m, w, v₀, v₁, v₂, v₃, v₄, v₅, v₆))⟫
 
 @[simp] theorem ts_column_closed_l {d} (ω n κ τ m N w b C : Term d) (σ : Fin 7 → Term d)
     (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hk : κ.freeSupport = []) (ht : τ.freeSupport = [])
@@ -762,8 +738,7 @@ theorem ts_column_sat_l (hE : Extensional M) {d} (ρ : Env M d)
     Formula.satisfies ρ (ts_column_m ω n κ τ m N w b C σ) ↔ Ts_column_d
       (ω.eval ρ) (n.eval ρ) (κ.eval ρ) (τ.eval ρ) (m.eval ρ) (N.eval ρ) (w.eval ρ) (b.eval ρ)
       (fun i => (σ i).eval ρ) (C.eval ρ) := by
-  simp only [ts_column_m, Formula.satisfies_conj_iff, fn0_sat_l hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE, ts_names_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [ts_column_read_l (M := M), Ts_column_check_d]
   constructor
   · rintro ⟨fn, orig, v₀, h₀, v₁, h₁, v₂, h₂, v₃, h₃, v₄, h₄, v₅, h₅, v₆, h₆, ⟨s₀, s₁, s₂, s₃, s₄, s₅, s₆⟩, vals⟩
     exact ⟨fn, orig, _, Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃ (Fin.cases h₄ (Fin.cases h₅

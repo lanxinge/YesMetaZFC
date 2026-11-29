@@ -578,14 +578,18 @@ theorem er_common_start_l {ω c N T c' N' T' σ : M.Domain}
       (map.relation_l I hZF hω mx my hxa hU).mpr ((carrier' a).mp ha).2⟩
     exact (first.2 x a).mpr ⟨x, (id x x).mpr ⟨hx, rfl⟩, hxa⟩
 
-private def er_present_base_m {d} (U w ξ β X K δ : Term d) : Formula 1 d := set[d] ⟪
-  ⌜fs_read_m⌝ₚ(⌜w⌝ₛ, ⌜U⌝ₛ) ∧
-  (∀ m D, m ∈ ⌜w⌝ₛ → ⌜ep_space_m⌝ₚ(⌜ξ⌝ₛ, m, D) →
-    ∃ P ∈ ⌜U⌝ₛ, ⌜Formula.isCartesianProduct kpair_convention_l⌝ₚ(P, D, ⌜β⌝ₛ)) ∧
-  ⌜fseq_space_m (𝒞 := kpair_convention_l)⌝ₚ(⌜w⌝ₛ, ⌜ξ⌝ₛ, ⌜K⌝ₛ) ∧ ⌜K⌝ₛ ∈ ⌜X⌝ₛ ∧
-  ⌜v_sigma_m⌝ₚ(⌜δ⌝ₛ, ⌜X⌝ₛ) ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜δ⌝ₛ) ∧ ⌜β⌝ₛ ∈ ⌜X⌝ₛ ∧
-  ⌜Formula.isTransitive⌝ₚ(⌜β⌝ₛ) ∧ ⌜ξ⌝ₛ ∈ ⌜U⌝ₛ⟫
-derive_free_closed er_present_base_m
+section
+variable (hKP : M.Models KP)
+
+private set_predicate Er_present_base_native_d / er_present_base_m (U w ξ β X K δ) in M using hKP, hKP.1, (kp_pair_l hKP) satisfies er_present_base_read_l :=
+  ⟪fs_read_sat_l(w, U) ∧
+    (∀ m D, m ∈ w → Ep_space_d(ξ, m, D) →
+    ∃ P ∈ U, Formula.satisfies_isCartesianProduct_iff(P, D, β)) ∧
+    fseq_space_sat_l(w, ξ, K) ∧ K ∈ X ∧
+    v_sigma_sat_l(δ, X) ∧ Formula.satisfies_isLimitOrdinal_iff(δ) ∧ β ∈ X ∧
+    sb_transitive(β) ∧ ξ ∈ U⟫
+
+end
 
 private theorem er_present_base_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (U w ξ β X K δ : Term d) :
     Formula.satisfies ρ (er_present_base_m U w ξ β X K δ) ↔
@@ -595,11 +599,7 @@ private theorem er_present_base_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (U 
       Fseq_space_d (kp_pair_l hKP) (w.eval ρ) (ξ.eval ρ) (K.eval ρ) ∧ M.mem (K.eval ρ) (X.eval ρ) ∧
       V_d (kp_pair_l hKP) (δ.eval ρ) (X.eval ρ) ∧ M.IsLimitOrdinal (δ.eval ρ) ∧
       M.mem (β.eval ρ) (X.eval ρ) ∧ M.TransitiveSet (β.eval ρ) ∧ M.mem (ξ.eval ρ) (U.eval ρ) := by
-  simp only [er_present_base_m, Formula.satisfies_conj_iff, fs_read_sat_l hKP.1,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    ep_space_sat_l hKP.1, Formula.satisfies_existsMem_iff, Formula.satisfies_isCartesianProduct_iff (kp_pair_l hKP),
-    fseq_space_sat_l (kp_pair_l hKP) hKP.1, v_sigma_sat_l hKP, Formula.satisfies_isLimitOrdinal_iff,
-    Formula.satisfies_isTransitive_iff, Definitional.Term.eval_weaken]; rfl
+  simp (disch := first | assumption | exact hKP.1) only [er_present_base_read_l, Er_present_base_native_d]
 
 /-- 同一原池的目标实现自动构造，旧方块下降为 τ∘t=t'∘σ。 -/
 theorem er_present_copy_l

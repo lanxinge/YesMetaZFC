@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Iteration.Condition.Operations
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 有限支撑与可数支撑的共同封闭接口
 
@@ -11,29 +12,14 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Supp_size_d (k : Bool) (ω D : M.Domain) : Prop := if k then M.CardinalLessOrEqual I D ω else Finite_d I ω D
+variable (hE : Extensional M) (k : Bool) in
+set_predicate Supp_size_d / supp_size_m[𝒞] (ω D) in M using k, I, hE :=
+  ⟪if k then Formula.satisfies_cardinalLessOrEqual_iff(D, ω) else finite_sat_l(ω, D)⟫
 
-def Row_supp_d (k : Bool) (ω p : M.Domain) : Prop := ∃ D, Coord_d M p D ∧ Supp_size_d I k ω D
+variable (hE : Extensional M) (k : Bool) in
+set_predicate Row_supp_d / row_supp_m[𝒞] (ω p) in M using k, I, hE :=
+  ⟪∃ D, coord_sat_l(p, D) ∧ supp_size_sat_l(ω, D)⟫
 
-def supp_size_m (𝒞 : OrderedPairConvention) (k : Bool) {n} (ω D : Term n) : Formula 1 n :=
-  if k then Formula.cardinalLessOrEqual 𝒞 D ω else finite_m 𝒞 ω D
-@[simp] theorem supp_size_m_freeClosed (𝒞 : OrderedPairConvention) (k : Bool) {n} (ω D : Term n)
-    (hω : ω.freeSupport = []) (hD : D.freeSupport = []) : (supp_size_m 𝒞 k ω D).FreeClosed := by
-  cases k <;> simp -implicitDefEqProofs [supp_size_m, hω, hD]
-
-def row_supp_m (𝒞 : OrderedPairConvention) (k : Bool) {n} (ω p : Term n) : Formula 1 n :=
-  .existsE (.conj (coord_m p.weaken .newest) (supp_size_m 𝒞 k ω.weaken .newest))
-derive_free_closed row_supp_m
-
-theorem supp_size_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n) (ω D : Term n) :
-    Formula.satisfies ρ (supp_size_m 𝒞 k ω D) ↔ Supp_size_d I k (ω.eval ρ) (D.eval ρ) := by
-  cases k <;> simp only [supp_size_m, Supp_size_d, Bool.false_eq_true, ↓reduceIte,
-    Formula.satisfies_cardinalLessOrEqual_iff I hE, finite_sat_l I hE]
-
-theorem row_supp_sat_l (hE : Extensional M) (k : Bool) {n} (ρ : Env M n) (ω p : Term n) :
-    Formula.satisfies ρ (row_supp_m 𝒞 k ω p) ↔ Row_supp_d I k (ω.eval ρ) (p.eval ρ) := by
-  simp only [row_supp_m, Row_supp_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    coord_sat_l M hE, supp_size_sat_l I hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
 
 theorem supp_size_subset_l (hZF : M.Models ZF) {k ω D E} (hD : Supp_size_d I k ω D)
     (hED : M.MemberSubset E D) : Supp_size_d I k ω E := by

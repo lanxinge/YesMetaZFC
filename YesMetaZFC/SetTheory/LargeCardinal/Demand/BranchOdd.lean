@@ -17,7 +17,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 private theorem td_issued_position_l {X R : M.Domain} {v : Fin 47 → M.Domain}
     (h : Rr_truth_d I X R td_issued0_m v) : Rd_entry_d (v 20) (v 18) R := by
   obtain ⟨bounds,valid⟩ := h
-  simp only [td_issued0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at valid
+  simp only [td_issued0_m, td_issued_fields_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at valid
   exact valid.2.1.2.2.2.1
 
 /-- 只对秩证书使用绝对性；控制和策略公式仍在真实目标模型中解释。 -/
@@ -29,7 +29,7 @@ private theorem td_issued_mem_rank_l {c X R : M.Domain} (model : Smem_d I c X R)
   have valid : Formula.satisfies ρ td_issued0_m :=
     (rr_truth_native_l I model.1.2.1 td_issued0_m td_issued0_closed_l ρ.bound).mp h
   have control := (Formula.satisfies_conj_iff ..).mp valid |>.1
-  simp only [Formula.satisfies_rename,td_control0_m,Formula.satisfies_conj_iff] at control
+  simp only [Formula.satisfies_bind,td_control0_m, td_control_fields_m, td_control_fields_m,Formula.satisfies_conj_iff] at control
   have rank := control.2.2.2.2.2.2.2.1
   simp only [cg_rank_m,Formula.satisfies_exists_iff] at rank
   obtain ⟨α,F,rank⟩ := rank

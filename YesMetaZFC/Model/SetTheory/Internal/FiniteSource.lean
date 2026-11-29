@@ -393,30 +393,15 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sg_any_d (ω e b n m G u : M.Domain) : Prop := ∀ X R E f x,
-  M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I b x f →
-    (Ssat_d I X R E G m u f ↔ ∃ i, M.mem i n ∧ i ≠ e ∧ M.PairMember I i x f)
+set_predicate_rule sfs_space := Formula.satisfies_isFunctionSpace_iff
+set_predicate_rule sfs_entry := Formula.satisfies_orderedPairMem_iff
+set_predicate_rule sfs_sat := ssat_sat_l
+set_predicate_rule sfs_eq := Formula.satisfies_extensionalEq_iff_eq
+set_predicate_rule sfs_op := sop_sat_l
 
-def sg_any_m {d} (ω e b n m G u : Term d) : Formula 1 d := set[d] ⟪∀ X R E f x,
-  ⌜Formula.isFunctionSpace 𝒞⌝ₚ(E, ⌜ω⌝ₛ, X) → f ∈ E → ⌜Formula.orderedPairMem 𝒞⌝ₚ(⌜b⌝ₛ, x, f) →
-    (⌜ssat_m (𝒞 := 𝒞)⌝ₚ(X, R, E, ⌜G⌝ₛ, ⌜m⌝ₛ, ⌜u⌝ₛ, f) ↔
-      (∃ i ∈ ⌜n⌝ₛ, ¬ (i = ⌜e⌝ₛ) ∧ ⌜Formula.orderedPairMem 𝒞⌝ₚ(i, x, f)))⟫
-
-@[simp] theorem sg_any_closed_l {d} (ω e b n m G u : Term d)
-    (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hb : b.freeSupport = [])
-    (hn : n.freeSupport = []) (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
-    (sg_any_m (𝒞 := 𝒞) ω e b n m G u).FreeClosed := by
-  simp -implicitDefEqProofs [sg_any_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hw, he, hb, hn, hm, hG, hu]
-
-theorem sg_any_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω e b n m G u : Term d) :
-    Formula.satisfies ρ (sg_any_m (𝒞 := 𝒞) ω e b n m G u) ↔
-      Sg_any_d I (ω.eval ρ) (e.eval ρ) (b.eval ρ) (n.eval ρ) (m.eval ρ) (G.eval ρ) (u.eval ρ) := by
-  simp only [sg_any_m, Sg_any_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isFunctionSpace_iff I hE, Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_iff_iff, ssat_sat_l I hE, Formula.satisfies_existsMem_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
-    Definitional.Term.eval_weaken]
-  rfl
+set_predicate Sg_any_d / sg_any_m (ω e b n m G u) in M using I :=
+  ⟪∀ X R E f x, sfs_space(E, ω, X) → f ∈ E → sfs_entry(b, x, f) →
+    (sfs_sat(X, R, E, G, m, u, f) ↔ ∃ i ∈ n, ¬ sfs_eq(i, e) ∧ sfs_entry(i, x, f))⟫
 
 theorem sg_any_build_l (hZF : M.Models ZF) {ω e b n : M.Domain}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) :
@@ -473,40 +458,18 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sr_at_d (k : Nat) (G r i j : M.Domain) : Prop := ∃ c, M.PairMember I r c G ∧ Sop_d I k c i j
-def sr_at_m (k : Nat) {d} (G r i j : Term d) : Formula 1 d := .existsE (.conj
-  (Formula.orderedPairMem 𝒞 r.weaken .newest G.weaken) (sop_m (𝒞 := 𝒞) k .newest i.weaken j.weaken))
-derive_free_closed sr_at_m
+variable (k : Nat) in
+set_predicate Sr_at_d / sr_at_m (G r i j) in M using I, k :=
+  ⟪∃ c, sfs_entry(r, c, G) ∧ sfs_op(c, i, j)⟫
 
-theorem sr_at_sat_l (k : Nat) {d} (ρ : Env M d) (G r i j : Term d) :
-    Formula.satisfies ρ (sr_at_m (𝒞 := 𝒞) k G r i j) ↔ Sr_at_d I k (G.eval ρ) (r.eval ρ) (i.eval ρ) (j.eval ρ) := by
-  simp only [sr_at_m, Sr_at_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_orderedPairMem_iff I, sop_sat_l I, Definitional.Term.eval_weaken]; rfl
-
-def Sr_rule_d (b T G c u : M.Domain) : Prop :=
-  (∃ i j, Sop_d I 0 c i j ∧ Sr_at_d I 0 G u i j) ∨
-  (∃ i j, Sop_d I 1 c i j ∧ Sr_at_d I 1 G u i j) ∨
-  (∃ i j v w, Sop_d I 2 c i j ∧ M.PairMember I i v T ∧ M.PairMember I j w T ∧ Sr_at_d I 2 G u v w) ∨
-  ∃ i j v a p q t, Sop_d I 3 c i j ∧ M.PairMember I j v T ∧ Sr_at_d I 0 G a i b ∧
-    Sr_at_d I 2 G p a a ∧ Sr_at_d I 2 G q v v ∧ Sr_at_d I 2 G t p q ∧ Sr_at_d I 3 G u i t
-
-def sr_rule_m {d} (b T G c u : Term d) : Formula 1 d := set[d] ⟪
-  (∃ i j, ⌜sop_m (𝒞 := 𝒞) 0⌝ₚ(⌜c⌝ₛ, i, j) ∧ ⌜sr_at_m (𝒞 := 𝒞) 0⌝ₚ(⌜G⌝ₛ, ⌜u⌝ₛ, i, j)) ∨
-  (∃ i j, ⌜sop_m (𝒞 := 𝒞) 1⌝ₚ(⌜c⌝ₛ, i, j) ∧ ⌜sr_at_m (𝒞 := 𝒞) 1⌝ₚ(⌜G⌝ₛ, ⌜u⌝ₛ, i, j)) ∨
-  (∃ i j v w, ⌜sop_m (𝒞 := 𝒞) 2⌝ₚ(⌜c⌝ₛ, i, j) ∧ ⌜Formula.orderedPairMem 𝒞⌝ₚ(i, v, ⌜T⌝ₛ) ∧
-    ⌜Formula.orderedPairMem 𝒞⌝ₚ(j, w, ⌜T⌝ₛ) ∧ ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, ⌜u⌝ₛ, v, w)) ∨
-  (∃ i j v a p q t, ⌜sop_m (𝒞 := 𝒞) 3⌝ₚ(⌜c⌝ₛ, i, j) ∧ ⌜Formula.orderedPairMem 𝒞⌝ₚ(j, v, ⌜T⌝ₛ) ∧
-    ⌜sr_at_m (𝒞 := 𝒞) 0⌝ₚ(⌜G⌝ₛ, a, i, ⌜b⌝ₛ) ∧ ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, p, a, a) ∧
-    ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, q, v, v) ∧ ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, t, p, q) ∧
-    ⌜sr_at_m (𝒞 := 𝒞) 3⌝ₚ(⌜G⌝ₛ, ⌜u⌝ₛ, i, t))⟫
-derive_free_closed sr_rule_m
-
-theorem sr_rule_sat_l {d} (ρ : Env M d) (b T G c u : Term d) :
-    Formula.satisfies ρ (sr_rule_m (𝒞 := 𝒞) b T G c u) ↔
-      Sr_rule_d I (b.eval ρ) (T.eval ρ) (G.eval ρ) (c.eval ρ) (u.eval ρ) := by
-  simp only [sr_rule_m, Sr_rule_d, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, sop_sat_l I, sr_at_sat_l I,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]; rfl
+set_predicate Sr_rule_d / sr_rule_m (b T G c u) in M using I :=
+  ⟪(∃ i j, sfs_op[0] (c, i, j) ∧ Sr_at_d[0] (G, u, i, j)) ∨
+    (∃ i j, sfs_op[1] (c, i, j) ∧ Sr_at_d[1] (G, u, i, j)) ∨
+    (∃ i j v w, sfs_op[2] (c, i, j) ∧ sfs_entry(i, v, T) ∧
+      sfs_entry(j, w, T) ∧ Sr_at_d[2] (G, u, v, w)) ∨
+    (∃ i j v a p q t, sfs_op[3] (c, i, j) ∧ sfs_entry(j, v, T) ∧
+      Sr_at_d[0] (G, a, i, b) ∧ Sr_at_d[2] (G, p, a, a) ∧ Sr_at_d[2] (G, q, v, v) ∧
+      Sr_at_d[2] (G, t, p, q) ∧ Sr_at_d[3] (G, u, i, t))⟫
 
 theorem Sr_at_d.extend_l {ω m G l H z r i j : M.Domain} {a : Nat}
     (h : Sr_at_d I a G r i j) (e : Sbuild_d I ω m G l H z) : Sr_at_d I a H r i j := by
@@ -557,18 +520,8 @@ theorem sr_ex_add_l (hZF : M.Models ZF) {ω m G i j} (hω : M.IsOmega ω)
   obtain ⟨l, H, h, row⟩ := sfm_node_build_l I hZF hω hG (Or.inr (Or.inr (Or.inr ⟨i, j, hc, hi, hj⟩)))
   exact ⟨l, H, h, c, row, hc⟩
 
-def Sr_and_d (G t u v : M.Domain) : Prop := ∃ a b,
-  Sr_at_d I 2 G a u u ∧ Sr_at_d I 2 G b v v ∧ Sr_at_d I 2 G t a b
-
-def sr_and_m {d} (G t u v : Term d) : Formula 1 d := set[d] ⟪∃ a b,
-  ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, a, ⌜u⌝ₛ, ⌜u⌝ₛ) ∧
-  ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, b, ⌜v⌝ₛ, ⌜v⌝ₛ) ∧ ⌜sr_at_m (𝒞 := 𝒞) 2⌝ₚ(⌜G⌝ₛ, ⌜t⌝ₛ, a, b)⟫
-derive_free_closed sr_and_m
-
-theorem sr_and_sat_l {d} (ρ : Env M d) (G t u v : Term d) :
-    Formula.satisfies ρ (sr_and_m (𝒞 := 𝒞) G t u v) ↔ Sr_and_d I (G.eval ρ) (t.eval ρ) (u.eval ρ) (v.eval ρ) := by
-  simp only [sr_and_m, Sr_and_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    sr_at_sat_l I, Definitional.Term.eval_weaken]; rfl
+set_predicate Sr_and_d / sr_and_m (G t u v) in M using I :=
+  ⟪∃ a b, Sr_at_d[2] (G, a, u, u) ∧ Sr_at_d[2] (G, b, v, v) ∧ Sr_at_d[2] (G, t, a, b)⟫
 
 theorem Sr_and_d.extend_l {ω m G l H z t u v : M.Domain} (h : Sr_and_d I G t u v)
     (e : Sbuild_d I ω m G l H z) : Sr_and_d I H t u v := by
@@ -607,27 +560,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sg_all_d (ω b n m G u : M.Domain) : Prop := ∀ X R E f x,
-  M.IsFunctionSpace I E ω X → M.mem f E → M.PairMember I b x f →
-    (Ssat_d I X R E G m u f ↔ ∀ i y, M.mem i n → M.PairMember I i y f → M.PairMember I y x R)
-
-def sg_all_m {d} (ω b n m G u : Term d) : Formula 1 d := set[d] ⟪∀ X R E f x,
-  ⌜Formula.isFunctionSpace 𝒞⌝ₚ(E, ⌜ω⌝ₛ, X) → f ∈ E → ⌜Formula.orderedPairMem 𝒞⌝ₚ(⌜b⌝ₛ, x, f) →
-  (⌜ssat_m (𝒞 := 𝒞)⌝ₚ(X, R, E, ⌜G⌝ₛ, ⌜m⌝ₛ, ⌜u⌝ₛ, f) ↔
-    (∀ i y, i ∈ ⌜n⌝ₛ → ⌜Formula.orderedPairMem 𝒞⌝ₚ(i, y, f) → ⌜Formula.orderedPairMem 𝒞⌝ₚ(y, x, R)))⟫
-
-@[simp] theorem sg_all_closed_l {d} (ω b n m G u : Term d)
-    (hω : ω.freeSupport = []) (hb : b.freeSupport = []) (hn : n.freeSupport = [])
-    (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
-    (sg_all_m (𝒞 := 𝒞) ω b n m G u).FreeClosed := by
-  simp -implicitDefEqProofs [sg_all_m, Formula.isFunctionSpace, Definitional.Formula.FreeClosed, hω, hb, hn, hm, hG, hu]
-
-theorem sg_all_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω b n m G u : Term d) :
-    Formula.satisfies ρ (sg_all_m (𝒞 := 𝒞) ω b n m G u) ↔
-      Sg_all_d I (ω.eval ρ) (b.eval ρ) (n.eval ρ) (m.eval ρ) (G.eval ρ) (u.eval ρ) := by
-  simp only [sg_all_m, Sg_all_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_isFunctionSpace_iff I hE, Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_iff_iff, ssat_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Sg_all_d / sg_all_m (ω b n m G u) in M using I :=
+  ⟪∀ X R E f x, sfs_space(E, ω, X) → f ∈ E → sfs_entry(b, x, f) →
+    (sfs_sat(X, R, E, G, m, u, f) ↔ ∀ i y, i ∈ n → sfs_entry(i, y, f) → sfs_entry(y, x, R))⟫
 
 /-- 自动编译所有 i<n 的关系断言 R(vᵢ,v_b)，允许内部非标准的 n。 -/
 theorem sg_all_build_l (hZF : M.Models ZF) {ω b n : M.Domain}

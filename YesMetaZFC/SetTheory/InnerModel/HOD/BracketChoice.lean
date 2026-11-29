@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.HOD.Models
 import YesMetaZFC.SetTheory.Ord.DefinableMinimum
 import YesMetaZFC.SetTheory.Axioms.ZFC
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # HOD[A] 的选择公理与完整 ZFC 模型
 
@@ -12,19 +13,8 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Hb_pick_d (A X x : M.Domain) : Prop := M.mem x X ∧ ∃ q, Ob_eval_d I q A x ∧
-  ∀ r, M.mem r q → ∀ y, M.mem y X → ¬ Ob_eval_d I r A y
-def hb_pick_m {d} (A X x : Term d) : Formula 1 d := .conj (.mem x X) (.existsE
-  (.conj (ob_eval_m .newest A.weaken x.weaken) (Formula.forallMem .newest
-    (Formula.forallMem X.weaken.weaken (.neg (ob_eval_m (.bound 1) A.weaken.weaken.weaken .newest))))))
-derive_free_closed hb_pick_m
-
-theorem hb_pick_sat_l (hE : Extensional M) {d} (ρ : Env M d) (A X x : Term d) :
-    Formula.satisfies ρ (hb_pick_m A X x) ↔ Hb_pick_d I (A.eval ρ) (X.eval ρ) (x.eval ρ) := by
-  simp only [hb_pick_m, Hb_pick_d, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, ob_eval_sat_l I hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Hb_pick_d / hb_pick_m (A X x) in M using I :=
+  ⟪x ∈ X ∧ (∃ q, ob_eval_sat_l(q, A, x) ∧ (∀ r ∈ q, ∀ y ∈ X, ¬ ob_eval_sat_l(r, A, y)))⟫
 
 theorem hb_pick_exists_l (hZF : M.Models ZF) {A X : M.Domain} (hn : ∃ x, M.mem x X ∧ Ob_d A x) :
     ∃ x, Hb_pick_d I A X x := by

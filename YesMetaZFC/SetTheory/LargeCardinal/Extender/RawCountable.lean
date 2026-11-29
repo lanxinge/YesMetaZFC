@@ -16,41 +16,19 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Er_count_repr_d (N T Y S k r v E : M.Domain) : Prop :=
-  ∃ a d u f b e o D i t y V G p C W g B s,
-    KPair_d M v a b ∧ KPair_d M b d e ∧ KPair_d M e u f ∧
-    (∀ x, M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d T) ∧
-    Fn0_d D N i ∧ (∀ x z, Rd_entry_d x z i ↔ M.mem x D ∧ x = z) ∧
-    M.IsRestrictionOf I t k D ∧ Fn0_d D Y t ∧ Rd_entry_d d y k ∧
-    (∀ A, M.mem A V ↔ ∃ B, M.mem B N ∧ Rd_entry_d B u T ∧ Rt_trace_d I D i T B A) ∧
-    Rc_family_d I Y S D y t G ∧ Rp_model_d I D Y V S o G p C W ∧
-    M.mem g G ∧ Rf_fun_d I Y S y f ∧ Rc_graph_d I Y S t f g ∧
-    Rd_entry_d g B p ∧ KPair_d M s a B ∧ Rd_entry_d s E r
-
-def er_count_repr_m {n} (N T Y S k r v E : Term n) : Formula 1 n := set[n] ⟪
-  ∃ a d u f b e o D i t y V G p C W g B s,
-    ⌜kpair0_m⌝ₚ(⌜v⌝ₛ, a, b) ∧ ⌜kpair0_m⌝ₚ(b, d, e) ∧ ⌜kpair0_m⌝ₚ(e, u, f) ∧
-    (∀ x, x ∈ D ↔ x ∈ ⌜N⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(x, d, ⌜T⌝ₛ)) ∧
-    ⌜fn0_m⌝ₚ(D, ⌜N⌝ₛ, i) ∧ (∀ x z, ⌜rd_entry0_m⌝ₚ(x, z, i) ↔ x ∈ D ∧ x = z) ∧
-    ⌜Formula.isRestriction kpair_convention_l⌝ₚ(t, ⌜k⌝ₛ, D) ∧ ⌜fn0_m⌝ₚ(D, ⌜Y⌝ₛ, t) ∧ ⌜rd_entry0_m⌝ₚ(d, y, ⌜k⌝ₛ) ∧
-    (∀ A, A ∈ V ↔ (∃ B ∈ ⌜N⌝ₛ, ⌜rd_entry0_m⌝ₚ(B, u, ⌜T⌝ₛ) ∧
-      ⌜rt_trace_m (𝒞 := kpair_convention_l)⌝ₚ(D, i, ⌜T⌝ₛ, B, A))) ∧
-    ⌜rc_family_m⌝ₚ(⌜Y⌝ₛ, ⌜S⌝ₛ, D, y, t, G) ∧
-    ⌜rp_model_m (𝒞 := kpair_convention_l)⌝ₚ(D, ⌜Y⌝ₛ, V, ⌜S⌝ₛ, o, G, p, C, W) ∧
-    g ∈ G ∧ ⌜rf_fun_m (𝒞 := kpair_convention_l)⌝ₚ(⌜Y⌝ₛ, ⌜S⌝ₛ, y, f) ∧
-    ⌜rc_graph_m (𝒞 := kpair_convention_l)⌝ₚ(⌜Y⌝ₛ, ⌜S⌝ₛ, t, f, g) ∧ ⌜rd_entry0_m⌝ₚ(g, B, p) ∧
-    ⌜kpair0_m⌝ₚ(s, a, B) ∧ ⌜rd_entry0_m⌝ₚ(s, ⌜E⌝ₛ, ⌜r⌝ₛ)⟫
-derive_free_closed er_count_repr_m
-
-theorem er_count_repr_sat_l (ext : Extensional M) {n} (ρ : Env M n) (N T Y S k r v E : Term n) :
-    Formula.satisfies ρ (er_count_repr_m N T Y S k r v E) ↔
-      Er_count_repr_d I (N.eval ρ) (T.eval ρ) (Y.eval ρ) (S.eval ρ) (k.eval ρ) (r.eval ρ) (v.eval ρ) (E.eval ρ) := by
-  simp only [er_count_repr_m, Er_count_repr_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair0_sat_l ext, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    rd_entry0_sat_l ext, fn0_sat_l ext, Formula.satisfies_extensionalEq_iff_eq ext,
-    Formula.satisfies_isRestriction_iff I, Formula.satisfies_existsMem_iff, rt_trace_sat_l I,
-    rc_family_sat_l I ext, rp_model_sat_l I ext, rf_fun_sat_l I, rc_graph_sat_l I ext, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Er_count_repr_d / er_count_repr_m (N T Y S k r v E) in M using I :=
+  ⟪∃ a d u f b e o D i t y V G p C W g B s,
+    eb_pair(v, a, b) ∧ eb_pair(b, d, e) ∧ eb_pair(e, u, f) ∧
+    (∀ x, x ∈ D ↔ x ∈ N ∧ esp_entry(x, d, T)) ∧
+    Fn0_d(D, N, i) ∧ (∀ x z, esp_entry(x, z, i) ↔ x ∈ D ∧ esp_eq(x, z)) ∧
+    er_frame_restrict(t, k, D) ∧ Fn0_d(D, Y, t) ∧ esp_entry(d, y, k) ∧
+    (∀ A, A ∈ V ↔ (∃ B ∈ N, esp_entry(B, u, T) ∧
+    Rt_trace_d(D, i, T, B, A))) ∧
+    Rc_family_d(Y, S, D, y, t, G) ∧
+    ep_component_model(D, Y, V, S, o, G, p, C, W) ∧
+    g ∈ G ∧ spw_fun(Y, S, y, f) ∧
+    Rc_graph_d(Y, S, t, f, g) ∧ esp_entry(g, B, p) ∧
+    eb_pair(s, a, B) ∧ esp_entry(s, E, r)⟫
 
 section Unique
 variable (ext : Extensional M)

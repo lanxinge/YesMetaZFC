@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Internal.TarskiVaughtSyntax
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部子结构与完整初等性
 
@@ -17,12 +18,9 @@ structure Ssub_d (c d X R N S : M.Domain) : Prop where
   subset : M.MemberSubset N X
   relation : ∀ x y, M.PairMember I x y S ↔ M.mem x N ∧ M.mem y N ∧ M.PairMember I x y R
 
-def ssub_m {n} (c d X R N S : Term n) : Formula 1 n :=
-  .conj (smdl_m (𝒞 := 𝒞) c X R) (.conj (smdl_m (𝒞 := 𝒞) d N S) (.conj (Formula.subset N X)
-    (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest S.weaken.weaken)
-      (.conj (.mem (.bound 1) N.weaken.weaken) (.conj (.mem .newest N.weaken.weaken)
-        (Formula.orderedPairMem 𝒞 (.bound 1) .newest R.weaken.weaken))))))))
-derive_free_closed ssub_m
+set_predicate Ssub_formula_d / ssub_m (c d X R N S) in M using I satisfies ssub_formula_l :=
+  ⟪smdl_sat_l(c, X, R) ∧ smdl_sat_l(d, N, S) ∧ N ⊆ X ∧ (∀ x y, Formula.satisfies_orderedPairMem_iff(x, y, S) ↔
+    x ∈ N ∧ y ∈ N ∧ Formula.satisfies_orderedPairMem_iff(x, y, R))⟫
 
 theorem ssub_sat_l {n} (ρ : Env M n) (c d X R N S : Term n) :
     Formula.satisfies ρ (ssub_m (𝒞 := 𝒞) c d X R N S) ↔
@@ -45,25 +43,15 @@ def Selem_d (ω c d : M.Domain) : Prop := ∃ X R N S C,
   Ssub_d I c d X R N S ∧ Scode_d I ω C ∧ ∀ a f, M.mem a C → M.IsSetFunctionFromTo I f ω N →
     (Satisfies_d I ω c a f ↔ Satisfies_d I ω d a f)
 
-def selem_m {n} (ω c d : Term n) : Formula 1 n :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.conj
-    (ssub_m (𝒞 := 𝒞) c.weaken.weaken.weaken.weaken.weaken d.weaken.weaken.weaken.weaken.weaken
-      (.bound 4) (.bound 3) (.bound 2) (.bound 1)) (.conj
-    (scode_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken .newest)
-    (Formula.forallMem .newest (.forallE (.imp
-      (Formula.isFunctionFromTo 𝒞 .newest ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 4))
-      (.iff (satisfies_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken
-        c.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 1) .newest)
-        (satisfies_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken.weaken.weaken
-          d.weaken.weaken.weaken.weaken.weaken.weaken.weaken (.bound 1) .newest)))))))))))
-derive_free_closed selem_m
+set_predicate Selem_check_d / selem_m (ω c d) in M using I satisfies selem_read_l :=
+  ⟪∃ X R N S C, ssub_sat_l(c, d, X, R, N, S) ∧ scode_sat_l(ω, C) ∧
+    (∀ a ∈ C, ∀ f, Formula.satisfies_isFunctionFromTo_iff(f, ω, N) → (satisfies_sat_l(ω, c, a, f) ↔
+    satisfies_sat_l(ω, d, a, f)))⟫
+
 
 theorem selem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω c d : Term n) :
     Formula.satisfies ρ (selem_m (𝒞 := 𝒞) ω c d) ↔ Selem_d I (ω.eval ρ) (c.eval ρ) (d.eval ρ) := by
-  simp only [selem_m, Selem_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    ssub_sat_l I, scode_sat_l I hE, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_iff_iff, satisfies_sat_l I hE, Definitional.Term.eval_weaken]
+  rw [selem_read_l I hE]
   exact exists_congr fun X => exists_congr fun R => exists_congr fun N => exists_congr fun S =>
     exists_congr fun C => and_congr Iff.rfl (and_congr Iff.rfl
       ⟨fun h a f ha hf => h a ha f hf, fun h a ha f hf => h a f ha hf⟩)

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.KP.Natural
 import YesMetaZFC.SetTheory.KP.OrdinalCore
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 序数的 Δ₀ 刻画与内部序数界 -/
 
@@ -9,13 +10,16 @@ universe u
 variable {M : Structure.{u}}
 
 namespace KP
-/-- 非零极限性的有界刻画，可随任意传递成员模型的初等映射运输。 -/
-def limit0_m {n} (a : Term n) : Formula 1 n := .conj (ord0_m a)
-  (.conj (Formula.existsMem a (.neg .falsum))
-    (Formula.forallMem a (Formula.existsMem a.weaken (.mem (.bound 1) .newest))))
-derive_free_closed limit0_m
+section
+variable (hKP : M.Models KP)
 
-theorem limit0_delta_l {n} (a : Term n) : (limit0_m a).IsDelta0 :=
+/-- 非零极限性的有界刻画，可随任意传递成员模型的初等映射运输。 -/
+set_predicate limit0_native_d / limit0_m (a) in M using hKP satisfies limit0_native_sat_l :=
+  ⟪ord0_sat_l(a) ∧ (∃ x1 ∈ a, ¬ ⊥) ∧ ∀ x2 ∈ a,  ∃ x3 ∈ a, x2 ∈ x3⟫
+
+end
+
+theorem limit0_delta_l {n} (a : Term n) : Formula.IsDelta0 (limit0_m a) :=
   .conj (ord0_delta_l ..) (.conj (.existsMem _ (.neg .falsum)) (.forallMem _ (.existsMem _ (.mem ..))))
 
 theorem limit0_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (a : Term n) :

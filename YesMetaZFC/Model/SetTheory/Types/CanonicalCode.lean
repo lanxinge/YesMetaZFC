@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.SetTheory.Ord.Code.Sequence
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 现有内部指令的规范自然数编码
 
@@ -11,21 +12,16 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sc_node_d (c z : M.Domain) : Prop := ∃ k p i j t,
-  I.Codes c k p ∧ I.Codes p i j ∧ Oc_pair_d I i j t ∧ Oc_pair_d I k t z
+set_predicate_rule scc_code := OrderedPairConvention.Interpretation.satisfies_code_iff
+set_predicate_rule scc_entry := Formula.satisfies_orderedPairMem_iff
+set_predicate_rule scc_fn := Formula.satisfies_isFunctionFromTo_iff
+set_predicate_rule scc_ord_pair := oc_pair_sat_l
+set_predicate_rule scc_ord_seq := oc_seq_sat_l
+set_predicate_rule scc_formula := sformula_sat_l
 
-def sc_node_m {d} (c z : Term d) : Formula 1 d := .existsE (.existsE (.existsE (.existsE (.existsE
-  (.conj (𝒞.code c.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3))
-    (.conj (𝒞.code (.bound 3) (.bound 2) (.bound 1))
-      (.conj (oc_pair_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)
-        (oc_pair_m (𝒞 := 𝒞) (.bound 4) .newest z.weaken.weaken.weaken.weaken.weaken))))))))
-derive_free_closed sc_node_m
-
-theorem sc_node_sat_l (hE : Extensional M) {d} (ρ : Env M d) (c z : Term d) :
-    Formula.satisfies ρ (sc_node_m (𝒞 := 𝒞) c z) ↔ Sc_node_d I (c.eval ρ) (z.eval ρ) := by
-  simp only [sc_node_m, Sc_node_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, oc_pair_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Sc_node_d / sc_node_m (c z) in M using I :=
+  ⟪∃ k p i j t, scc_code(c, k, p) ∧ scc_code(p, i, j) ∧
+    scc_ord_pair(i, j, t) ∧ scc_ord_pair(k, t, z)⟫
 
 theorem sc_node_unique_l (hZF : M.Models ZF) {c z w} (h : Sc_node_d I c z) (g : Sc_node_d I c w) : z = w := by
   obtain ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
@@ -53,22 +49,9 @@ theorem sc_node_exists_l (hZF : M.Models ZF) {ω P Q c} (hω : M.IsOmega ω)
   exact ⟨z, oc_pair_natural_l I hZF hω hk (oc_pair_natural_l I hZF hω hi hj ht) hz,
     k, p, i, j, t, hc, hp, ht, hz⟩
 
-def Sc_rows_d (ω n F G : M.Domain) : Prop := M.IsSetFunctionFromTo I G n ω ∧
-  ∀ i z, M.PairMember I i z G ↔ M.mem i n ∧ ∃ c, M.PairMember I i c F ∧ Sc_node_d I c z
-
-def sc_rows_m {d} (ω n F G : Term d) : Formula 1 d := .conj (Formula.isFunctionFromTo 𝒞 G n ω)
-  (.forallE (.forallE (.iff (Formula.orderedPairMem 𝒞 (.bound 1) .newest G.weaken.weaken)
-    (.conj (.mem (.bound 1) n.weaken.weaken) (.existsE
-      (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest F.weaken.weaken.weaken)
-        (sc_node_m (𝒞 := 𝒞) .newest (.bound 1))))))))
-derive_free_closed sc_rows_m
-
-theorem sc_rows_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω n F G : Term d) :
-    Formula.satisfies ρ (sc_rows_m (𝒞 := 𝒞) ω n F G) ↔ Sc_rows_d I (ω.eval ρ) (n.eval ρ) (F.eval ρ) (G.eval ρ) := by
-  simp only [sc_rows_m, Sc_rows_d, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, sc_node_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Sc_rows_d / sc_rows_m (ω n F G) in M using I :=
+  ⟪scc_fn(G, n, ω) ∧ ∀ i z, scc_entry(i, z, G) ↔
+    i ∈ n ∧ ∃ c, scc_entry(i, c, F) ∧ Sc_node_d(c, z)⟫
 
 theorem sc_rows_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hf : Sfm_d I ω n F) :
     ∃ G, Sc_rows_d I ω n F G := by
@@ -130,22 +113,9 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Sc_num_d (ω a z : M.Domain) : Prop := ∃ n F k G c, Sformula_d I ω a n F k ∧
-  Sc_rows_d I ω n F G ∧ Oc_seq_d I ω G c ∧ Oc_pair_d I c k z
-
-def sc_num_m {d} (ω a z : Term d) : Formula 1 d := .existsE (.existsE (.existsE (.existsE (.existsE
-  (.conj (sformula_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken a.weaken.weaken.weaken.weaken.weaken
-      (.bound 4) (.bound 3) (.bound 2))
-    (.conj (sc_rows_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken (.bound 4) (.bound 3) (.bound 1))
-      (.conj (oc_seq_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken.weaken (.bound 1) .newest)
-        (oc_pair_m (𝒞 := 𝒞) .newest (.bound 2) z.weaken.weaken.weaken.weaken.weaken))))))))
-derive_free_closed sc_num_m
-
-theorem sc_num_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω a z : Term d) :
-    Formula.satisfies ρ (sc_num_m (𝒞 := 𝒞) ω a z) ↔ Sc_num_d I (ω.eval ρ) (a.eval ρ) (z.eval ρ) := by
-  simp only [sc_num_m, Sc_num_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    sformula_sat_l I hE, sc_rows_sat_l I hE, oc_seq_sat_l I hE, oc_pair_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Sc_num_d / sc_num_m (ω a z) in M using I :=
+  ⟪∃ n F k G c, scc_formula(ω, a, n, F, k) ∧
+    Sc_rows_d(ω, n, F, G) ∧ scc_ord_seq(ω, G, c) ∧ scc_ord_pair(c, k, z)⟫
 
 theorem sc_num_exists_l (hZF : M.Models ZF) {ω a n F k} (hω : M.IsOmega ω)
     (h : Sformula_d I ω a n F k) : ∃ z, Sc_num_d I ω a z := by

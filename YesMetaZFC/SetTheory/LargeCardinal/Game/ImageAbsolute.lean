@@ -53,13 +53,6 @@ theorem tg_image_absolute_l {ω η C : M.Domain}
   have reply := tg_reply_source_l (ZF.modelsKP hZF) fs.transitive nc fs.pair
     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ reply
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest, hw] at reply
-  have eta (f : Fin 7 → Term (s + 14)) :
-      (Fin.cases (f 0) (Fin.cases (f 1) (Fin.cases (f 2) (Fin.cases (f 3)
-        (Fin.cases (f 4) (Fin.cases (f 5) (fun _ => f 6))))))) = f := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))) i
-  simp only [eta (fun i => a (σ i)), a, Definitional.Term.eval_weaken] at reply
   exact ⟨L.val, W.val, L.property, W.property,
     X.val, K₀, R₀.val, F.val, c.val, d.val, Y.val, T.val, j.val, κ'.val, U'.val, D'.val, u'.val,
     rank, source, hLδ, hκL, hτL, fullW, hQW, loc, card, strong, mx, my, ultra,

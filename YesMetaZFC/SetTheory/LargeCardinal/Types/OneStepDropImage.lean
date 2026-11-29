@@ -77,14 +77,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def tc_image_m {s} (ω κ δ n U D u τ m w b z χ : Term s) (σ : Fin 7 → Term s) : Formula 1 s := set[s] ⟪
-  ∃ X K R L F c d Y T j κ' U' D' u',
-    ⌜ti_image_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜δ⌝ₛ, ⌜τ⌝ₛ, ⌜U⌝ₛ, ⌜D⌝ₛ, ⌜u⌝ₛ, X, K, R, L, F, c, d, Y, T, j, κ', U', D', u') ∧
-    ⌜χ⌝ₛ ∈ L ∧ ⌜tt_pool_m⌝ₚ(⌜ω⌝ₛ, ⌜n⌝ₛ, U', D') ∧
-    ⌜fun ω n κ τ m U w b z u s₀ s₁ s₂ s₃ s₄ s₅ s₆ => ts_subtype_m ω n κ τ m U w b z u
-      (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-      (⌜ω⌝ₛ, ⌜n⌝ₛ, κ', ⌜τ⌝ₛ, ⌜m⌝ₛ, U', ⌜w⌝ₛ, ⌜b⌝ₛ, ⌜z⌝ₛ, u',
-        ⌜σ 0⌝ₛ, ⌜σ 1⌝ₛ, ⌜σ 2⌝ₛ, ⌜σ 3⌝ₛ, ⌜σ 4⌝ₛ, ⌜σ 5⌝ₛ, ⌜σ 6⌝ₛ)⟫
+variable (hKP : M.Models KP) in
+set_predicate Tc_image_d / tc_image_m (ω κ δ n U D u τ m w b z χ σ:7) in M
+    using hKP, (kp_pair_l hKP) satisfies tc_image_read_l :=
+  ⟪∃ X K R L F c d Y T j κ' U' D' u',
+    ti_image_sat_l(ω, κ, δ, τ, U, D, u, X, K, R, L, F, c, d, Y, T, j, κ', U', D', u') ∧
+    χ ∈ L ∧ Tt_pool_d(ω, n, U', D') ∧ ts_subtype_sat_l(ω, n, κ', τ, m, U', w, b, z, u', σ)⟫
 
 /-- 一次读取完整继续证书，后续原生实例不展开其具体程序。 -/
 theorem tc_image_sat_l (hKP : M.Models KP) {s} (ρ : Env M s)
@@ -101,47 +99,42 @@ theorem tc_image_sat_l (hKP : M.Models KP) {s} (ρ : Env M s)
         Rd_entry_d (v U) U' j ∧ Rd_entry_d (v D) D' j ∧ Rd_entry_d (v u) u' j) ∧
       M.mem (v χ) L ∧ Tt_pool_d I (v ω) (v n) U' D' ∧
       Ts_subtype_d (v ω) (v n) κ' (v τ) (v m) U' (v w) (v b) (fun i => v (σ i)) (v z) u' := by
-  intro I v
-  have eta (f : Fin 7 → M.Domain) :
-      (Fin.cases (f 0) (Fin.cases (f 1) (Fin.cases (f 2) (Fin.cases (f 3)
-        (Fin.cases (f 4) (Fin.cases (f 5) (fun _ => f 6))))))) = f := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
-  simp only [tc_image_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, ti_image_sat_l hKP, tt_pool_sat_l I hKP, ts_subtype_sat_l hKP,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest, tt_eval_cases_l]
-  rw [eta (fun i => (σ i).eval ρ)]
+  exact tc_image_read_l hKP ρ ω κ δ n U D u τ m w b z χ σ
 
 -- 原二十八个输入保持位置，末项新增当前模型内的实际历史界 χ。
-def tc_seed0_m : Formula 1 29 :=
-  let p : Fin 29 → Term 29 := Term.bound
-  set[29] ⟪
-  ⌜Formula.isOmega⌝ₚ(⌜p 0⌝ₛ) ∧
-  ⌜fun ω n b a z s₀ s₁ s₂ s₃ s₄ s₅ s₆ => ts_program_m ω n b a z
-    (Fin.cases s₀ (Fin.cases s₁ (Fin.cases s₂ (Fin.cases s₃ (Fin.cases s₄ (Fin.cases s₅ (fun _ => s₆)))))))⌝ₚ
-    (⌜p 0⌝ₛ, ⌜p 3⌝ₛ, ⌜p 14⌝ₛ, ⌜p 15⌝ₛ, ⌜p 16⌝ₛ, ⌜p 21⌝ₛ, ⌜p 22⌝ₛ, ⌜p 23⌝ₛ, ⌜p 24⌝ₛ, ⌜p 25⌝ₛ, ⌜p 26⌝ₛ, ⌜p 27⌝ₛ) ∧
-  ⌜ee_language_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 1⌝ₛ, ⌜p 3⌝ₛ, ⌜p 4⌝ₛ, ⌜p 5⌝ₛ, ⌜p 6⌝ₛ, ⌜p 17⌝ₛ, ⌜p 18⌝ₛ, ⌜p 19⌝ₛ, ⌜p 20⌝ₛ) ∧
-  ⌜Formula.isLimitOrdinal⌝ₚ(⌜p 8⌝ₛ) ∧ ⌜p 8⌝ₛ ∈ ⌜p 2⌝ₛ ∧ ⌜v_sigma_m⌝ₚ(⌜p 8⌝ₛ, ⌜p 10⌝ₛ) ∧
-  ⌜tt_constants0_m⌝ₚ(⌜p 8⌝ₛ, ⌜p 10⌝ₛ, ⌜p 11⌝ₛ) ∧ ⌜ee_elastic_m⌝ₚ(⌜p 17⌝ₛ, ⌜p 18⌝ₛ, ⌜p 19⌝ₛ, ⌜p 20⌝ₛ, ⌜p 7⌝ₛ) ∧
-  ⌜tx_exceeds_m⌝ₚ(⌜p 0⌝ₛ, ⌜p 2⌝ₛ, ⌜p 1⌝ₛ, ⌜p 3⌝ₛ, ⌜p 5⌝ₛ, ⌜p 6⌝ₛ, ⌜p 7⌝ₛ, ⌜p 8⌝ₛ, ⌜p 9⌝ₛ, ⌜p 11⌝ₛ, ⌜p 12⌝ₛ, ⌜p 13⌝ₛ) ∧
-  ⌜p 28⌝ₛ ∈ ⌜p 2⌝ₛ⟫
+section
+variable (hZFC₀ : M.Models ZFC)
+local notation "hZF₀" => ZFC.models_zf_l hZFC₀
+local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
 
-def tc_result0_m : Formula 1 29 := .conj (tc_image_m
-  (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-  (.bound 13) (.bound 14) (.bound 16) (.bound 28)
-  (Fin.cases (.bound 21) (Fin.cases (.bound 22) (Fin.cases (.bound 23) (Fin.cases (.bound 24)
-    (Fin.cases (.bound 25) (Fin.cases (.bound 26) (fun _ => .bound 27))))))))
-  (.conj (.mem (.bound 9) (.bound 0)) (tt_pool_m (.bound 0) (.bound 9) (.bound 11) (.bound 12)))
+set_predicate Tc_seed_fields_d / tc_seed_fields_m (p:29) in M using hZFC₀, hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
+  ⟪Formula.satisfies_isOmega_iff(p[0]) ∧
+    ts_program_sat_l(p[0] ,p[3] ,p[14] ,p[15] ,p[16] ,consₛ(p[21] ,consₛ(p[22] ,consₛ(p[23] ,consₛ(p[24] ,consₛ(p[25] ,consₛ(p[26] ,constₛ(1,p[27])))))))) ∧
+    ee_language_sat_l(p[0] ,p[1] ,p[3] ,p[4] ,p[5] ,p[6] ,p[17] ,p[18] ,p[19] ,p[20]) ∧
+    Formula.satisfies_isLimitOrdinal_iff(p[8]) ∧ p[8] ∈ p[2] ∧ v_sigma_sat_l(p[8] ,p[10]) ∧
+    tt_constants0_sat_l(p[8] ,p[10] ,p[11]) ∧ ee_elastic_sat_l(p[17] ,p[18] ,p[19] ,p[20] ,p[7]) ∧
+    tx_exceeds_sat_l(p[0] ,p[2] ,p[1] ,p[3] ,p[5] ,p[6] ,p[7] ,p[8] ,p[9] ,p[11] ,p[12] ,p[13]) ∧ p[28] ∈ p[2]⟫
 
-@[simp] theorem tc_seed0_closed_l : tc_seed0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tc_seed0_m, Definitional.Formula.FreeClosed, Fin.forall_fin_succ]
-@[simp] theorem tc_result0_closed_l : tc_result0_m.FreeClosed := by
-  simp -implicitDefEqProofs [tc_result0_m, tc_image_m, Definitional.Formula.FreeClosed]
-  apply ts_subtype_closed_l <;> try rfl
-  intro i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+end
+
+def tc_seed0_m : Formula 1 29 := tc_seed_fields_m Term.bound
+
+section
+variable (hZF₀ : M.Models ZF)
+local notation "Ik" => kp_pair_l (ZF.modelsKP hZF₀)
+
+set_predicate Tc_result_fields_d / tc_result_fields_m (p:29) in M using hZF₀, hZF₀.1, (ZF.modelsKP hZF₀), Ik :=
+  ⟪Tc_image_d(p[0] ,p[1] ,p[2] ,p[3] ,p[5] ,p[6] ,p[7] ,p[8] ,p[9] ,p[13] ,p[14] ,p[16] ,p[28] ,consₛ(p[21] ,consₛ(p[22] ,consₛ(p[23] ,consₛ(p[24] ,consₛ(p[25] ,consₛ(p[26] ,constₛ(1,p[27])))))))) ∧
+    p[9] ∈ p[0] ∧ tt_pool_sat_l(p[0] ,p[9] ,p[11] ,p[12])⟫
+
+end
+
+def tc_result0_m : Formula 1 29 := tc_result_fields_m Term.bound
+
+@[simp] theorem tc_seed0_closed_l : tc_seed0_m.FreeClosed :=
+  tc_seed_fields_m_freeClosed _ (fun _ => rfl)
+@[simp] theorem tc_result0_closed_l : tc_result0_m.FreeClosed :=
+  tc_result_fields_m_freeClosed _ (fun _ => rfl)
 
 def tc_transfer_m : Formula 1 0 := Formula.forallClosure 29 (.imp tc_seed0_m tc_result0_m)
 
@@ -155,12 +148,8 @@ theorem tc_transfer_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
   let I := kp_pair_l (ZF.modelsKP hZF)
   apply (Formula.satisfies_forallClosure_iff ε _).mpr
   intro p
-  simp only [tc_seed0_m, tc_result0_m, tc_image_m, Formula.satisfies_imp_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isOmega_iff, ts_program_sat_l hZF, ee_language_sat_l hZFC,
-    Formula.satisfies_isLimitOrdinal_iff, Formula.satisfies_mem_iff, v_sigma_sat_l (ZF.modelsKP hZF),
-    tt_constants0_sat_l hZF.1, ee_elastic_sat_l, tx_exceeds_sat_l hZF, Formula.satisfies_exists_iff,
-    ti_image_sat_l (ZF.modelsKP hZF), tt_pool_sat_l I (ZF.modelsKP hZF), ts_subtype_sat_l (ZF.modelsKP hZF),
-    Definitional.Term.eval_weaken, tt_eval_cases_l]
+  simp only [Formula.satisfies_imp_iff, tc_seed0_m, tc_result0_m, tc_seed_fields_sat_l hZFC,
+    tc_result_fields_sat_l hZF, Tc_seed_fields_d, Tc_result_fields_d, Tc_image_d]
   rintro ⟨hω, prog, language, hτ, hτδ, rank, constants, elastic, exceeds, hχ⟩
   have step := ee_one_step_l hZFC hω prog language hτ hτδ rank constants elastic exceeds
   obtain ⟨_, _, η, A, c₀, R₀, r, hA, model, type, _, _, _, _, witness⟩ := exceeds

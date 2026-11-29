@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Extension.Choice
 import YesMetaZFC.Model.Forcing.Check.SupportBound
 import YesMetaZFC.Model.Forcing.Stage.NameMap.Construction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 以规范检查名字为直接子名字的实际子集名字库
 
@@ -12,30 +13,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def Ck_bound_d (B b D t : M.Domain) : Prop := ∀ v, M.mem v t →
-  ∃ s p d, KPair_d M v s p ∧ M.mem p B ∧ M.mem d D ∧ Check_d M b d s
+set_predicate Ck_bound_d / ck_bound_m (B b D t) in M :=
+  ⟪∀ v ∈ t, ∃ s p d, kpair_sat_l(v, s, p) ∧ p ∈ B ∧ d ∈ D ∧ check_sat_l(b, d, s)⟫
 
-def Ck_pool_d (B b D W : M.Domain) : Prop := ∀ t, M.mem t W ↔ Ck_bound_d B b D t
+set_predicate Ck_pool_d / ck_pool_m (B b D W) in M :=
+  ⟪∀ t, t ∈ W ↔ ck_bound_sat_l(B, b, D, t)⟫
 
-def ck_bound_m {n} (B b D t : Term n) : Formula 1 n := set[n] ⟪
-  ∀ v ∈ ⌜t⌝ₛ, ∃ s p d, ⌜kpair_m⌝ₚ(v,s,p) ∧ p ∈ ⌜B⌝ₛ ∧ d ∈ ⌜D⌝ₛ ∧ ⌜check_m⌝ₚ(⌜b⌝ₛ,d,s)⟫
-derive_free_closed ck_bound_m
 
-def ck_pool_m {n} (B b D W : Term n) : Formula 1 n := .forallE
-  (.iff (.mem .newest W.weaken) (ck_bound_m B.weaken b.weaken D.weaken .newest))
-derive_free_closed ck_pool_m
-
-theorem ck_bound_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B b D t : Term n) :
-    Formula.satisfies ρ (ck_bound_m B b D t) ↔ Ck_bound_d (B.eval ρ) (b.eval ρ) (D.eval ρ) (t.eval ρ) := by
-  simp only [ck_bound_m,Ck_bound_d,Formula.satisfies_forallMem_iff,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,kpair_sat_l M hE,check_sat_l M hE,Definitional.Term.eval_weaken]
-  rfl
-
-theorem ck_pool_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B b D W : Term n) :
-    Formula.satisfies ρ (ck_pool_m B b D W) ↔ Ck_pool_d (B.eval ρ) (b.eval ρ) (D.eval ρ) (W.eval ρ) := by
-  simp only [ck_pool_m,Ck_pool_d,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff,ck_bound_sat_l hE,Definitional.Term.eval_weaken]
-  rfl
 
 theorem ck_pool_exists_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) (D : M.Domain) :
     ∃ W, Ck_pool_d B b D W := by

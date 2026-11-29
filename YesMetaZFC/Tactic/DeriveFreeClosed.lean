@@ -14,6 +14,12 @@ open SetTheory Definitional
 
 private def closedPremise? (arg : Expr) : MetaM (Option Expr) := do
   let type ← whnf (← inferType arg)
+  if type.isForall && !type.bindingBody!.hasLooseBVars then
+    return ← withLocalDeclD `i type.bindingDomain! fun i => do
+      let t := mkApp arg i
+      unless (← whnf (← inferType t)).isAppOf ``Definitional.Term do return none
+      let h ← mkEq (← mkAppM ``Definitional.Term.freeSupport #[t]) (← mkListLit (mkConst ``FreeVarId) [])
+      return some (← mkForallFVars #[i] h)
   if type.isAppOf ``Definitional.Term then
     return some (← mkEq (← mkAppM ``Definitional.Term.freeSupport #[arg])
       (← mkListLit (mkConst ``FreeVarId) []))

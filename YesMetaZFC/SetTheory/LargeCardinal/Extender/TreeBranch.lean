@@ -26,37 +26,28 @@ structure Em_source_d (ω κ L X F : M.Domain) : Prop where
     Ep_space_d κ n D ∧ Sf_ultra_d X D U
 
 /-- 原测度族的相对公式，保留全部有限支撑而只要求源中的子集二择。 -/
-def em_source_m {d} (ω κ L X F : Term d) : Formula 1 d := set[d] ⟪
-  (∀ n a, n ∈ ⌜ω⌝ₛ → ⌜fn0_m⌝ₚ(n, ⌜L⌝ₛ, a) → ∃ U, ⌜rd_entry0_m⌝ₚ(a, U, ⌜F⌝ₛ)) ∧
-  (∀ a U V, ⌜rd_entry0_m⌝ₚ(a, U, ⌜F⌝ₛ) → ⌜rd_entry0_m⌝ₚ(a, V, ⌜F⌝ₛ) → U = V) ∧
-  (∀ a U, ⌜rd_entry0_m⌝ₚ(a, U, ⌜F⌝ₛ) → ∃ n D, n ∈ ⌜ω⌝ₛ ∧ ⌜fn0_m⌝ₚ(n, ⌜L⌝ₛ, a) ∧
-    ⌜ep_space_m⌝ₚ(⌜κ⌝ₛ, n, D) ∧ ⌜sf_ultra_m⌝ₚ(⌜X⌝ₛ, D, U))⟫
-derive_free_closed em_source_m
+set_predicate Em_source_native_d / em_source_m (ω κ L X F) in M satisfies em_source_read_l :=
+  ⟪(∀ n a, n ∈ ω → Fn0_d(n, L, a) → ∃ U, esp_entry(a, U, F)) ∧
+    (∀ a U V, esp_entry(a, U, F) → esp_entry(a, V, F) → esp_eq(U, V)) ∧
+    (∀ a U, esp_entry(a, U, F) → ∃ n D, n ∈ ω ∧ Fn0_d(n, L, a) ∧
+    Ep_space_d(κ, n, D) ∧ sf_ultra_sat_l(X, D, U))⟫
 
 theorem em_source_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L X F : Term d) :
     Formula.satisfies ρ (em_source_m ω κ L X F) ↔
       Em_source_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) := by
-  simp only [em_source_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, fn0_sat_l hE, rd_entry0_sat_l hE,
-    ep_space_sat_l hE, sf_ultra_sat_l, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [em_source_read_l, Em_source_native_d]
   exact ⟨fun ⟨t, f, m⟩ => ⟨t, f, m⟩, fun h => ⟨h.total, h.function, h.measure⟩⟩
 
-def Ec_source_d (I : kpair_convention_l.Interpretation M) (ω κ L X F : M.Domain) : Prop :=
-  ∀ m n q a b U V A, M.mem m ω → M.mem n ω → M.mem A X → Es_reindex_d I κ L F m n q a b U V A
+set_predicate_rule ec_source_reindex := es_reindex_sat_l
 
-def ec_source_m {d} (ω κ L X F : Term d) : Formula 1 d := set[d] ⟪
-  ∀ m n q a b U V A, m ∈ ⌜ω⌝ₛ → n ∈ ⌜ω⌝ₛ → A ∈ ⌜X⌝ₛ →
-    ⌜es_reindex_m (𝒞 := kpair_convention_l)⌝ₚ(⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜F⌝ₛ, m, n, q, a, b, U, V, A)⟫
-derive_free_closed ec_source_m
+section
+variable (I : kpair_convention_l.Interpretation M)
 
-theorem ec_source_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
-    {d} (ρ : Env M d) (ω κ L X F : Term d) :
-    Formula.satisfies ρ (ec_source_m ω κ L X F) ↔
-      Ec_source_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (F.eval ρ) := by
-  simp only [ec_source_m, Ec_source_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, es_reindex_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
+set_predicate Ec_source_d / ec_source_m (ω κ L X F) in M using I :=
+  ⟪∀ m n q a b U V A, m ∈ ω → n ∈ ω → A ∈ X →
+    ec_source_reindex(κ, L, F, m, n, q, a, b, U, V, A)⟫
+
+end
 
 /-- 精确的施加条件：所有内部有限 κ 幂上的源子集一致。 -/
 def Ea_agree_d (ω κ X Y : M.Domain) : Prop := ∀ n D A, M.mem n ω → Ep_space_d κ n D →
@@ -136,27 +127,12 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
-def Ep_component_d (ω κ L X R F a c : M.Domain) : Prop := ∃ n D U G p C T,
-  M.mem n ω ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧ Rd_entry_d a U F ∧
-  (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D X f) ∧ Rp_model_d I D X U R c G p C T
+set_predicate_rule ep_component_space := ep_space_sat_l
+set_predicate_rule ep_component_model := rp_model_sat_l
 
-def ep_component_m {d} (ω κ L X R F a c : Term d) : Formula 1 d :=
-  let w (x : Term d) : Term (d+7) := x.weaken.weaken.weaken.weaken.weaken.weaken.weaken
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (.mem (.bound 6) (w ω)) (.conj (fn0_m (.bound 6) (w L) (w a))
-      (.conj (ep_space_m (w κ) (.bound 6) (.bound 5)) (.conj (rd_entry_m (w a) (.bound 4) (w F))
-        (.conj (.forallE (.iff (.mem .newest (.bound 4)) (.conj (.mem .newest (w X).weaken)
-          (fn0_m (.bound 6) (w X).weaken .newest))))
-          (rp_model_m (𝒞 := kpair_convention_l) (.bound 5) (w X) (.bound 4) (w R) (w c)
-            (.bound 3) (.bound 2) (.bound 1) .newest))))))))))))
-derive_free_closed ep_component_m
-
-theorem ep_component_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L X R F a c : Term d) :
-    Formula.satisfies ρ (ep_component_m ω κ L X R F a c) ↔
-      Ep_component_d I (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (R.eval ρ) (F.eval ρ) (a.eval ρ) (c.eval ρ) := by
-  simp only [ep_component_m, Ep_component_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, ep_space_sat_l hE, rd_entry_sat_l hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, rp_model_sat_l I hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ep_component_d / ep_component_m (ω κ L X R F a c) in M using I :=
+  ⟪∃ n D U G p C T, n ∈ ω ∧ esp_fn(n, L, a) ∧ ep_component_space(κ, n, D) ∧ jf_entry(a, U, F) ∧
+    (∀ f, f ∈ G ↔ f ∈ X ∧ esp_fn(D, X, f)) ∧ ep_component_model(D, X, U, R, c, G, p, C, T)⟫
 
 theorem ep_component_pair_l (hE : Extensional M) {ω κ L X R S F a c d : M.Domain}
     (hF : Em_source_d ω κ L X F) (hc : Ep_component_d I ω κ L X R F a c)
@@ -224,24 +200,11 @@ open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-def Ep_arrow_d (ω κ L X a b B C : M.Domain) : Prop := ∃ m n q f g,
-  M.mem m ω ∧ M.mem n ω ∧ Fn0_d m n q ∧ Fn0_d n L b ∧ Cp0_d m n L q b a ∧
-  M.mem f B ∧ M.mem g C ∧ Ep_pull_d κ X m n q f g
+set_predicate_rule ep_arrow_pull := ep_pull_sat_l
 
-def ep_arrow_m {d} (ω κ L X a b B C : Term d) : Formula 1 d :=
-  let w (x : Term d) : Term (d+5) := x.weaken.weaken.weaken.weaken.weaken
-  .existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 4) (w ω))
-    (.conj (.mem (.bound 3) (w ω)) (.conj (fn0_m (.bound 4) (.bound 3) (.bound 2))
-      (.conj (fn0_m (.bound 3) (w L) (w b)) (.conj (cp0_m (.bound 4) (.bound 3) (w L) (.bound 2) (w b) (w a))
-        (.conj (.mem (.bound 1) (w B)) (.conj (.mem .newest (w C))
-          (ep_pull_m (w κ) (w X) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))))))))))
-derive_free_closed ep_arrow_m
-
-theorem ep_arrow_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω κ L X a b B C : Term d) :
-    Formula.satisfies ρ (ep_arrow_m ω κ L X a b B C) ↔
-      Ep_arrow_d (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (X.eval ρ) (a.eval ρ) (b.eval ρ) (B.eval ρ) (C.eval ρ) := by
-  simp only [ep_arrow_m, Ep_arrow_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_mem_iff, fn0_sat_l hE, cp0_sat_l hE, ep_pull_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ep_arrow_d / ep_arrow_m (ω κ L X a b B C) in M :=
+  ⟪∃ m n q f g, m ∈ ω ∧ n ∈ ω ∧ esp_fn(m, n, q) ∧ esp_fn(n, L, b) ∧ esp_comp(m, n, L, q, b, a) ∧
+    f ∈ B ∧ g ∈ C ∧ ep_arrow_pull(κ, X, m, n, q, f, g)⟫
 
 theorem ep_map_l (hZF : M.Models ZF) {ω κ K L X R F a b c d m n q : M.Domain}
     (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hF : Em_source_d ω κ L X F)
@@ -366,12 +329,8 @@ theorem ep_two_values_l {κ n z o a b : M.Domain} (hne : z ≠ o)
     (spec z a).mpr ⟨hz, (sat z a).mpr (Or.inl ⟨rfl, rfl⟩)⟩,
     (spec o b).mpr ⟨ho, (sat o b).mpr (Or.inr ⟨Ne.symm hne, rfl⟩)⟩⟩
 
-def ep_binary_pair_m {d} (κ z o s p : Term d) : Formula 1 d :=
-  Formula.existsMem κ (Formula.existsMem κ.weaken
-    (.conj (rd_entry0_m z.weaken.weaken (.bound 1) s.weaken.weaken)
-      (.conj (rd_entry0_m o.weaken.weaken .newest s.weaken.weaken)
-        (kpair0_m p.weaken.weaken (.bound 1) .newest))))
-derive_free_closed ep_binary_pair_m
+set_predicate Ep_binary_pair_native_d / ep_binary_pair_m (κ z o s p) in M satisfies ep_binary_pair_read_l :=
+  ⟪∃ a ∈ κ,  ∃ b ∈ κ, esp_entry(z, a, s) ∧ esp_entry(o, b, s) ∧ eb_pair(p, a, b)⟫
 
 theorem ep_binary_pair_delta_l {d} (κ z o s p : Term d) : (ep_binary_pair_m κ z o s p).IsDelta0 :=
   .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))))
@@ -380,8 +339,7 @@ theorem ep_binary_pair_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ z o s p
     Formula.satisfies ρ (ep_binary_pair_m κ z o s p) ↔
       ∃ a, M.mem a (κ.eval ρ) ∧ ∃ b, M.mem b (κ.eval ρ) ∧
         Rd_entry_d (z.eval ρ) a (s.eval ρ) ∧ Rd_entry_d (o.eval ρ) b (s.eval ρ) ∧ KPair_d M (p.eval ρ) a b := by
-  simp only [ep_binary_pair_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-    rd_entry0_sat_l hE, kpair0_sat_l hE, Definitional.Term.eval_weaken]; rfl
+  simp (disch := assumption) only [ep_binary_pair_read_l, Ep_binary_pair_native_d]
 
 /-- 源内基本配对给出任意两个已知对象的 Kuratowski 对。 -/
 theorem Ep_source_d.kpair_l {ω κ K X R a b : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
@@ -847,13 +805,12 @@ variable {M : Structure.{u}}
 
 def Ec_class_d (π B C : M.Domain) : Prop := ∃ f g, M.mem f B ∧ M.mem g C ∧ Rd_entry_d f g π
 
-def ec_class_m {d} (π B C : Term d) : Formula 1 d := Formula.existsMem B (Formula.existsMem C.weaken
-  (rd_entry_m (.bound 1) .newest π.weaken.weaken))
-derive_free_closed ec_class_m
+set_predicate Ec_class_native_d / ec_class_m (π B C) in M satisfies ec_class_read_l :=
+  ⟪∃ f ∈ B,  ∃ g ∈ C, jf_entry(f, g, π)⟫
 
 theorem ec_class_sat_l (hE : Extensional M) {d} (ρ : Env M d) (π B C : Term d) :
     Formula.satisfies ρ (ec_class_m π B C) ↔ Ec_class_d (π.eval ρ) (B.eval ρ) (C.eval ρ) := by
-  simp only [ec_class_m, Ec_class_d, Formula.satisfies_existsMem_iff, rd_entry_sat_l hE, Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [ec_class_read_l, Ec_class_native_d, Ec_class_d]
   exact ⟨fun ⟨f, hf, g, hg, h⟩ => ⟨f, g, hf, hg, h⟩, fun ⟨f, g, hf, hg, h⟩ => ⟨f, hf, g, hg, h⟩⟩
 
 theorem ec_component_l (hZF : M.Models ZF)

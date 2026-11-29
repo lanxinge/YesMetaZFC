@@ -13,15 +13,10 @@ variable {M : Structure.{u}}
 def Fp_tag_d (b : Bool) (ω x y : M.Domain) : Prop := ∀ z,
   M.mem z y ↔ (b = true ∧ ∀ a, ¬ M.mem a z) ∨ ∃ a, M.mem a x ∧ Fp_shift_d ω a z
 
-def fp_tag0_m {d} (b : Bool) (ω x y : Term d) : Formula 1 d := .conj
-  (Formula.forallMem y (.disj (if b then Formula.forallMem .newest .falsum else .falsum)
-    (Formula.existsMem x.weaken (fp_shift0_m ω.weaken.weaken .newest (.bound 1)))))
-  (.conj (Formula.forallMem x (Formula.existsMem y.weaken (fp_shift0_m ω.weaken.weaken (.bound 1) .newest)))
-    (if b then Formula.existsMem y (Formula.forallMem .newest .falsum) else .truth))
-@[simp] theorem fp_tag0_m_freeClosed {d} (b : Bool) (ω x y : Term d)
-    (hω : ω.freeSupport = []) (hx : x.freeSupport = []) (hy : y.freeSupport = []) :
-    (fp_tag0_m b ω x y).FreeClosed := by
-  cases b <;> simp -implicitDefEqProofs [fp_tag0_m, Definitional.Formula.FreeClosed, hω, hx, hy]
+variable (b : Bool) in
+set_predicate Fp_bounded_tag_d / fp_tag0_m (ω x y) in M using b satisfies fp_tag_shape_l :=
+  ⟪(∀ z ∈ y, (if b then (∀ a ∈ z, ⊥) else ⊥) ∨ ∃ a ∈ x, Fp_shift_d(ω, a, z)) ∧
+    (∀ a ∈ x, ∃ z ∈ y, Fp_shift_d(ω, a, z)) ∧ (if b then (∃ e ∈ y, ∀ a ∈ e, ⊥) else ⊤)⟫
 
 theorem fp_tag0_delta_l {d} (b : Bool) (ω x y : Term d) : (fp_tag0_m b ω x y).IsDelta0 := by
   cases b

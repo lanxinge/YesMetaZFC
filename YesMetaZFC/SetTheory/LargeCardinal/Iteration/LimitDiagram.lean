@@ -1,5 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Branch
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
+import YesMetaZFC.SetTheory.LargeCardinal.Iteration.MapBounded
+import YesMetaZFC.SetTheory.KP.Sigma1Graph
 
 /-! # 在极限长度上沿共尾树枝添入新顶点 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
@@ -94,31 +96,26 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def It_finish_d (α G P e i j f : M.Domain) : Prop := It_map_d G i j f ∨
-  j = α ∧ ((i = α ∧ f = e) ∨ Rd_entry_d i f P)
-def it_finish_m {d} (α G P e i j f : Term d) : Formula 1 d := .disj (it_map_m G i j f)
-  (.conj (Formula.extensionalEq j α) (.disj (.conj (Formula.extensionalEq i α) (Formula.extensionalEq f e))
-    (rd_entry_m i f P)))
-derive_free_closed it_finish_m
+set_predicate It_finish_d / it_finish_m (α G P e i j f) in M :=
+  ⟪It_map_d(G, i, j, f) ∨ esp_eq(j, α) ∧ (esp_eq(i, α) ∧ esp_eq(f, e) ∨ jf_entry(i, f, P))⟫
 
-theorem it_finish_sat_l (hE : Extensional M) {d} (ρ : Env M d) (α G P e i j f : Term d) :
-    Formula.satisfies ρ (it_finish_m α G P e i j f) ↔
-      It_finish_d (α.eval ρ) (G.eval ρ) (P.eval ρ) (e.eval ρ) (i.eval ρ) (j.eval ρ) (f.eval ρ) := by
-  simp only [it_finish_m, It_finish_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, it_map_sat_l hE, rd_entry_sat_l hE]
+variable (K : M.Models KP)
+local notation "I" => kp_pair_l K
 
-variable (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
-
-theorem it_finish_unique_l {ω α T Q G B d N W P e i j f g : M.Domain}
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α) (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P)
+theorem it_finish_unique_kp_l {α T G B P e i j f g : M.Domain}
+    (h : It_order_d α T) (gf : M.IsSetFunction I G) (gd : M.IsDomainOf I T G)
+    (inside : M.MemberSubset B α) (pf : M.IsSetFunction I P) (pd : M.IsDomainOf I B P)
     (hf : It_finish_d α G P e i j f) (hg : It_finish_d α G P e i j g) : f = g := by
-  have no : ¬ M.mem α α := fun ha => h.order.ordinal.wellOrder.linear.irrefl α ha ha
-  have right {k f} (hf : It_map_d G k α f) : False := no (h.order.bound k α (h.map_bound_l hZF hf)).2
-  have tip {f} (hf : Rd_entry_d α f P) : False := no (inside α ((cone.domain α).mpr ⟨f, hf⟩))
+  have no : ¬ M.mem α α := fun ha => h.ordinal.wellOrder.linear.irrefl α ha ha
+  have right {k f} (hf : It_map_d G k α f) : False := by
+    obtain ⟨r,tag,rf⟩ := hf
+    exact no (h.bound k α ⟨r,tag,(gd r).mpr ⟨f,rf⟩⟩).2
+  have tip {f} (hf : Rd_entry_d α f P) : False := no (inside α ((pd α).mpr ⟨f, hf⟩))
   rcases hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | hf⟩
   · rcases hg with hg | ⟨rfl, _⟩
-    · exact h.map_unique_l hZF hf hg
+    · obtain ⟨r,hr,rf⟩ := hf
+      obtain ⟨s,hs,sg⟩ := hg
+      exact gf.2 r f g rf (kpair_unique_l M K.1 hs hr ▸ sg)
     · exact (right hf).elim
   · rcases hg with hg | ⟨_, ⟨_, eq⟩ | hg⟩
     · exact (right hg).elim
@@ -127,39 +124,79 @@ theorem it_finish_unique_l {ω α T Q G B d N W P e i j f g : M.Domain}
   · rcases hg with hg | ⟨_, ⟨rfl, _⟩ | hg⟩
     · exact (right hg).elim
     · exact (tip hf).elim
-    · exact cone.function.2 i f g hf hg
+    · exact pf.2 i f g hf hg
 
-theorem it_finish_maps_l {ω α T Q G B d N W P e U : M.Domain}
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α) (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P)
+theorem it_finish_unique_l (Z : M.Models ZF) {α T G B P e i j f g : M.Domain}
+    (h : It_order_d α T) (gf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) G)
+    (gd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) T G)
+    (inside : M.MemberSubset B α) (pf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) P)
+    (pd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) B P)
+    (hf : It_finish_d α G P e i j f) (hg : It_finish_d α G P e i j g) : f = g :=
+  it_finish_unique_kp_l (ZF.modelsKP Z) h gf gd inside pf pd hf hg
+
+/-- 追加入腿只需 KP 的有界图收集。两个坐标被新树序的二重并界定。 -/
+theorem it_finish_maps_kp_l {α T G B P e U : M.Domain}
+    (h : It_order_d α T) (gf : M.IsSetFunction I G) (gd : M.IsDomainOf I T G)
+    (inside : M.MemberSubset B α) (pf : M.IsSetFunction I P) (pd : M.IsDomainOf I B P)
     (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B))
     (rel : M.IsSetRelation I U) : ∃ H, M.IsSetFunction I H ∧ M.IsDomainOf I U H ∧
       ∀ i j f, It_map_d H i j f ↔ It_finish_d α G P e i j f := by
-  let ρ : Env M 4 := ⟨Fin.cases α (Fin.cases G (Fin.cases P (fun _ => e))), fun _ => α⟩
-  let φ : BinarySchema 4 := {
-    body := .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
-      (it_finish_m (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest (.bound 2)))) }
-  have sat r f : φ.denote ρ r f ↔ ∃ i j, KPair_d M r i j ∧ It_finish_d α G P e i j f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      kpair_sat_l M hZF.1, it_finish_sat_l hZF.1]; rfl
-  have total r (hr : M.mem r U) : ∃ f, φ.denote ρ r f := by
+  obtain ⟨U₁,un₁⟩ := KP.exists_union K U
+  obtain ⟨V,un₂⟩ := KP.exists_union K U₁
+  have coord {r i j} (hr : M.mem r U) (hp : KPair_d M r i j) (x : M.Domain) (hx : x = i ∨ x = j) : M.mem x V := by
+    obtain ⟨p,rp,px⟩ := (kpair_union_l M hp x).mpr hx
+    exact (un₂ x).mpr ⟨p,(un₁ p).mpr ⟨r,hr,rp⟩,px⟩
+  let ρ : Env M 5 := ⟨fun i => [α,G,P,e,V].get i,fun _ => α⟩
+  let φ : Delta0BinarySchema 5 := {
+    body := Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <|
+      .conj (kpair0_m (.bound 3) (.bound 1) .newest) <|
+        .disj (it_map0_m (.bound 5) (.bound 1) .newest (.bound 2)) <|
+          .conj (Formula.extensionalEq .newest (.bound 4)) <|
+            .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 4)) (Formula.extensionalEq (.bound 2) (.bound 7)))
+              (rd_entry0_m (.bound 1) (.bound 2) (.bound 6))
+    delta0 := .existsMem _ <| .existsMem _ <| .conj (kpair0_delta_l ..) <|
+      .disj (it_map0_delta_l ..) <| .conj (.atom ..) <| .disj (.conj (.atom ..) (.atom ..)) (rd_entry0_delta_l ..) }
+  let ψ := S1_binary.of_delta0 φ
+  have sat r f : ψ.schema.denote ρ r f ↔ ∃ i, M.mem i V ∧ ∃ j, M.mem j V ∧
+      KPair_d M r i j ∧ It_finish_d α G P e i j f := by
+    rw [S1_binary.of_delta0_sat_l]
+    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+      Formula.satisfies_disj_iff,kpair0_sat_l K.1,Formula.satisfies_extensionalEq_iff_eq K.1,
+      it_map0_sat_l K.1,it_map0_iff_l,rd_entry0_sat_l K.1,It_finish_d]
+    rfl
+  have code {r i j f} (hr : M.mem r U) (hp : KPair_d M r i j) (hf : It_finish_d α G P e i j f) : ψ.schema.denote ρ r f :=
+    (sat r f).mpr ⟨i,coord hr hp i (.inl rfl),j,coord hr hp j (.inr rfl),hp,hf⟩
+  have total r (hr : M.mem r U) : ∃ f, ψ.schema.denote ρ r f := by
     obtain ⟨i, j, hp⟩ := rel r hr
     rcases (us i j).mp ⟨r, hp, hr⟩ with hij | ⟨rfl, rfl | hi⟩
-    · obtain ⟨f, hf⟩ := h.map_l hZF hij
-      exact ⟨f, (sat r f).mpr ⟨i, j, hp, Or.inl hf⟩⟩
-    · exact ⟨e, (sat r e).mpr ⟨_, _, hp, Or.inr ⟨rfl, Or.inl ⟨rfl, rfl⟩⟩⟩⟩
-    · obtain ⟨f, hf⟩ := (cone.domain i).mp hi
-      exact ⟨f, (sat r f).mpr ⟨_, _, hp, Or.inr ⟨rfl, Or.inr hf⟩⟩⟩
-  have unique r f g (hf : φ.denote ρ r f) (hg : φ.denote ρ r g) : f = g := by
-    obtain ⟨i, j, hp, hf⟩ := (sat r f).mp hf
-    obtain ⟨i', j', hp', hg⟩ := (sat r g).mp hg
+    · obtain ⟨s,hs,st⟩ := hij
+      obtain ⟨f,sf⟩ := (gd s).mp st
+      exact ⟨f,code hr hp (.inl ⟨s,hs,sf⟩)⟩
+    · exact ⟨e,code hr hp (.inr ⟨rfl,.inl ⟨rfl,rfl⟩⟩)⟩
+    · obtain ⟨f, hf⟩ := (pd i).mp hi
+      exact ⟨f,code hr hp (.inr ⟨rfl,.inr hf⟩)⟩
+  have unique r f g (hf : ψ.schema.denote ρ r f) (hg : ψ.schema.denote ρ r g) : f = g := by
+    obtain ⟨i,_,j,_,hp,hf⟩ := (sat r f).mp hf
+    obtain ⟨i',_,j',_,hp',hg⟩ := (sat r g).mp hg
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
-    exact it_finish_unique_l hZF h inside cone hf hg
-  obtain ⟨D, hd⟩ := ZF.exists_functionalImage hZF φ ρ U total unique
-  obtain ⟨H, hh, hs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun r _ => unique r)
-    (fun r f hr hf => (hd f).mpr ⟨r, hr, hf⟩)
-  refine ⟨H, hh.1, hh.2.1, fun i j f => ⟨?_, ?_⟩⟩
+    exact it_finish_unique_kp_l K h gf gd inside pf pd hf hg
+  obtain ⟨H,read⟩ := KP.s1_graph_l K ψ ρ U total (fun r _ => unique r)
+  have hs r f : Rd_entry_d r f H ↔ M.mem r U ∧ ψ.schema.denote ρ r f := by
+    constructor
+    · rintro ⟨p,hp,pH⟩
+      obtain ⟨s,sU,g,sg,tag⟩ := (read p).mp pH
+      obtain ⟨rfl,rfl⟩ := kpair_injective_l M hp tag
+      exact ⟨sU,sg⟩
+    · rintro ⟨rU,rf⟩
+      obtain ⟨p,hp⟩ := (I).total r f
+      exact ⟨p,hp,(read p).mpr ⟨r,rU,f,rf,hp⟩⟩
+  have hh : M.IsSetFunction I H := ⟨fun p pH => by
+    obtain ⟨r,_,f,_,hp⟩ := (read p).mp pH
+    exact ⟨r,f,hp⟩,fun r f g rf rg => unique r f g ((hs r f).mp rf).2 ((hs r g).mp rg).2⟩
+  refine ⟨H,hh,fun r => ⟨fun rU => (total r rU).imp fun f rf => (hs r f).mpr ⟨rU,rf⟩,
+    fun ⟨f,rf⟩ => ((hs r f).mp rf).1⟩,fun i j f => ⟨?_,?_⟩⟩
   · rintro ⟨r, hp, hrf⟩
-    obtain ⟨i', j', hp', hf⟩ := (sat r f).mp ((hs r f).mp hrf).2
+    obtain ⟨i',_,j',_,hp',hf⟩ := (sat r f).mp ((hs r f).mp hrf).2
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     exact hf
   · intro hf
@@ -167,45 +204,66 @@ theorem it_finish_maps_l {ω α T Q G B d N W P e U : M.Domain}
     have hij : Rd_entry_d i j U := by
       apply (us i j).mpr
       rcases hf with hf | ⟨rfl, ⟨rfl, _⟩ | hf⟩
-      · exact Or.inl (h.map_bound_l hZF hf)
+      · obtain ⟨s,hs,sf⟩ := hf
+        exact Or.inl ⟨s,hs,(gd s).mpr ⟨f,sf⟩⟩
       · exact Or.inr ⟨rfl, Or.inl rfl⟩
-      · exact Or.inr ⟨rfl, Or.inr ((cone.domain i).mpr ⟨f, hf⟩)⟩
+      · exact Or.inr ⟨rfl, Or.inr ((pd i).mpr ⟨f, hf⟩)⟩
     obtain ⟨t, ht, htU⟩ := hij
-    exact ⟨r, hp, (hs r f).mpr ⟨kpair_unique_l M hZF.1 ht hp ▸ htU, (sat r f).mpr ⟨i, j, hp, hf⟩⟩⟩
+    have hr := kpair_unique_l M K.1 ht hp ▸ htU
+    exact ⟨r,hp,(hs r f).mpr ⟨hr,code hr hp hf⟩⟩
+
+omit K in
+theorem it_finish_maps_l (Z : M.Models ZF) {α T G B P e U : M.Domain}
+    (h : It_order_d α T) (gf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) G)
+    (gd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) T G)
+    (inside : M.MemberSubset B α) (pf : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) P)
+    (pd : M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) B P)
+    (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B))
+    (rel : M.IsSetRelation (kp_pair_l (ZF.modelsKP Z)) U) :
+    ∃ H, M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) H ∧ M.IsDomainOf (kp_pair_l (ZF.modelsKP Z)) U H ∧
+      ∀ i j f, It_map_d H i j f ↔ It_finish_d α G P e i j f :=
+  it_finish_maps_kp_l (ZF.modelsKP Z) h gf gd inside pf pd us rel
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
-/-! ## 极限添枝后的完整初等图与交换律 -/
+/-! ## 添入目标后的完整初等图与交换律 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
 universe u
-variable {M : Structure.{u}} (hZF : M.Models ZF)
-local notation "I" => kp_pair_l (ZF.modelsKP hZF)
+variable {M : Structure.{u}} (K : M.Models KP)
+local notation "I" => kp_pair_l K
 
-theorem it_limit_diagram_l {ω α T Q G B d N W P : M.Domain}
-    (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (hl : M.IsLimitOrdinal α)
-    (b : It_branch_d α T B) (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) :
-    ∃ β U Q' G' e, M.SuccessorOf β α ∧ It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' ∧
-      (∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) ∧
+/-- 给定完整公式码和一组实际初等入腿，KP 即可延长原图。 -/
+theorem it_finish_diagram_kp_l {ω α T Q G B d N W P β U C : M.Domain}
+    (codes : Scode_d I ω C) (h : It_diagram_d I ω α T Q G)
+    (inside : M.MemberSubset B α) (cone : It_embedding_d I ω B Q G d N W P)
+    (hβ : M.SuccessorOf β α) (order : It_order_d β U)
+    (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) :
+    ∃ Q' G' e, It_diagram_d I ω β U Q' G' ∧
       (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
-      ∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f := by
+      (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) ∧
+      (∀ x y, Rd_entry_d x y e ↔ M.mem x N ∧ x = y) := by
   have no : ¬ M.mem α α := fun ha => h.order.ordinal.wellOrder.linear.irrefl α ha ha
-  obtain ⟨β, U, hβ, order, us⟩ := it_limit_order_l (ZF.modelsKP hZF) h.order hl b
-  obtain ⟨Q', qf, qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) (ZF.modelsKP hZF) I
+  obtain ⟨Q', qf, qs⟩ := Structure.IsSequenceOfLength.exists_append (value := d) K I
     ⟨h.order.ordinal, h.model_function, h.model_domain⟩ order.ordinal hβ
   have qold i c (hi : M.mem i α) : Rd_entry_d i c Q' ↔ Rd_entry_d i c Q := (qs i c).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hi)).elim), Or.inl⟩
   have qtip c : Rd_entry_d α c Q' ↔ c = d := (qs α c).trans
     ⟨fun hh => hh.elim (fun hh => (no ((h.model_domain α).mpr ⟨c, hh⟩)).elim) And.right,
       fun hh => Or.inr ⟨rfl, hh⟩⟩
-  obtain ⟨e, he, es⟩ := smap_identity_l I hZF (c := d) (X := N) hω
-  obtain ⟨G', gf, gd, gs⟩ := it_finish_maps_l hZF h b.subset cone (e := e) us order.relation
+  obtain ⟨e,ef,es⟩ := fn0_identity_l K N
+  have he : Smap_d I ω d d N N e := smap_identity_of_graph_l I K.1 codes (fn0_function_l K ef) es
+  obtain ⟨G', gf, gd, gs⟩ := it_finish_maps_kp_l K h.order h.map_function h.map_domain inside
+    cone.function cone.domain (e := e) us order.relation
+  have bound {i j f} (hf : It_map_d G i j f) : Rd_entry_d i j T := by
+    obtain ⟨r,tag,rf⟩ := hf
+    exact ⟨r,tag,(h.map_domain r).mpr ⟨f,rf⟩⟩
   have gold i j f (hj : M.mem j α) : It_map_d G' i j f ↔ It_map_d G i j f := (gs i j f).trans
     ⟨fun hh => hh.elim id (fun hh => (no (hh.1 ▸ hj)).elim), Or.inl⟩
   have typed i j f c X R c' Y S (hf : It_map_d G' i j f) (hc : Rd_entry_d i c Q') (hc' : Rd_entry_d j c' Q')
       (mx : Smdl_d I c X R) (my : Smdl_d I c' Y S) : Smap_d I ω c c' X Y f := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | hf⟩
-    · have hij := h.order.bound i j (h.map_bound_l hZF hf)
+    · have hij := h.order.bound i j (bound hf)
       exact h.elementary i j f c X R c' Y S hf ((qold i c hij.1).mp hc) ((qold j c' hij.2).mp hc') mx my
     · have eq := (qtip c).mp hc
       have eq' := (qtip c').mp hc'
@@ -216,28 +274,55 @@ theorem it_limit_diagram_l {ω α T Q G B d N W P : M.Domain}
     · have eq := (qtip c').mp hc'
       subst c'
       obtain ⟨rfl, rfl⟩ := smdl_unique_l I my cone.model
-      exact cone.elementary i f c X R hf ((qold i c (b.subset i ((cone.domain i).mpr ⟨f, hf⟩))).mp hc) mx
+      exact cone.elementary i f c X R hf ((qold i c (inside i ((cone.domain i).mpr ⟨f, hf⟩))).mp hc) mx
   have ident i f (hf : It_map_d G' i i f) x y (hxy : Rd_entry_d x y f) : x = y := by
     rcases (gs i i f).mp hf with hf | ⟨rfl, ⟨_, rfl⟩ | hf⟩
     · exact h.identity i f hf x y hxy
     · exact ((es x y).mp hxy).2
-    · exact (no (b.subset _ ((cone.domain _).mpr ⟨f, hf⟩))).elim
+    · exact (no (inside _ ((cone.domain _).mpr ⟨f, hf⟩))).elim
   have commute i j k f g v (hf : It_map_d G' i j f) (hg : It_map_d G' j k g) (hv : It_map_d G' i k v)
       x y z (hxy : Rd_entry_d x y f) (hyz : Rd_entry_d y z g) : Rd_entry_d x z v := by
     rcases (gs j k g).mp hg with hg | ⟨rfl, ⟨rfl, rfl⟩ | hg⟩
-    · obtain ⟨hj, hk⟩ := h.order.bound j k (h.map_bound_l hZF hg)
+    · obtain ⟨hj, hk⟩ := h.order.bound j k (bound hg)
       exact h.comp i j k f g v ((gold i j f hj).mp hf) hg ((gold i k v hk).mp hv) x y z hxy hyz
-    · have eq := it_finish_unique_l hZF h b.subset cone ((gs i _ f).mp hf) ((gs i _ v).mp hv)
+    · have eq := it_finish_unique_kp_l K h.order h.map_function h.map_domain inside cone.function cone.domain
+        ((gs i _ f).mp hf) ((gs i _ v).mp hv)
       exact eq ▸ ((es y z).mp hyz).2 ▸ hxy
-    · have hf₀ := (gold i j f (b.subset j ((cone.domain j).mpr ⟨g, hg⟩))).mp hf
+    · have hf₀ := (gold i j f (inside j ((cone.domain j).mpr ⟨g, hg⟩))).mp hf
       rcases (gs i _ v).mp hv with hv | ⟨_, ⟨rfl, _⟩ | hv⟩
-      · exact (no (h.order.bound i _ (h.map_bound_l hZF hv)).2).elim
-      · exact (no (h.order.bound _ j (h.map_bound_l hZF hf₀)).1).elim
+      · exact (no (h.order.bound i _ (bound hv)).2).elim
+      · exact (no (h.order.bound _ j (bound hf₀)).1).elim
       · exact cone.commute i j f v g hf₀ hv hg x y z hxy hyz
-  exact ⟨β, U, Q', G', e, hβ, ⟨order, qf.2.1, qf.2.2, fun i c hc => by
+  exact ⟨Q', G', e, ⟨order, qf.2.1, qf.2.2, fun i c hc => by
       rcases (qs i c).mp hc with hc | ⟨_, rfl⟩
       · exact h.models i c hc
       · exact ⟨N, W, cone.model⟩,
-    gf, gd, typed, ident, commute⟩, us, qs, gs⟩
+    gf, gd, typed, ident, commute⟩, qs, gs, es⟩
+
+variable (hZF : M.Models ZF)
+local notation "J" => kp_pair_l (ZF.modelsKP hZF)
+
+theorem it_finish_diagram_l {ω α T Q G B d N W P β U : M.Domain}
+    (hω : M.IsOmega ω) (h : It_diagram_d J ω α T Q G)
+    (inside : M.MemberSubset B α) (cone : It_embedding_d J ω B Q G d N W P)
+    (hβ : M.SuccessorOf β α) (order : It_order_d β U)
+    (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) :
+    ∃ Q' G' e, It_diagram_d J ω β U Q' G' ∧
+      (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
+      (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) ∧
+      (∀ x y, Rd_entry_d x y e ↔ M.mem x N ∧ x = y) := by
+  obtain ⟨_,codes⟩ := scode_exists_l J hZF hω
+  exact it_finish_diagram_kp_l (ZF.modelsKP hZF) codes h inside cone hβ order us
+
+theorem it_limit_diagram_l {ω α T Q G B d N W P : M.Domain}
+    (hω : M.IsOmega ω) (h : It_diagram_d J ω α T Q G) (hl : M.IsLimitOrdinal α)
+    (b : It_branch_d α T B) (cone : It_cone_d J ω B Q G d N W P) :
+    ∃ β U Q' G' e, M.SuccessorOf β α ∧ It_diagram_d J ω β U Q' G' ∧
+      (∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B)) ∧
+      (∀ i c, Rd_entry_d i c Q' ↔ Rd_entry_d i c Q ∨ i = α ∧ c = d) ∧
+      ∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f := by
+  obtain ⟨β,U,hβ,order,read⟩ := it_limit_order_l (ZF.modelsKP hZF) h.order hl b
+  obtain ⟨Q',G',e,next,qs,gs,_⟩ := it_finish_diagram_l hZF hω h b.subset cone.toIt_embedding_d hβ order read
+  exact ⟨β,U,Q',G',e,hβ,next,read,qs,gs⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

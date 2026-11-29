@@ -11,15 +11,15 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def ti_image_m {s} (ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s) : Formula 1 s := set[s] ⟪
-  ⌜v_sigma_m⌝ₚ(⌜δ⌝ₛ, ⌜X⌝ₛ) ∧ ⌜ep_source_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜K⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ) ∧
-  ⌜L⌝ₛ ∈ ⌜δ⌝ₛ ∧ ⌜κ⌝ₛ ∈ ⌜L⌝ₛ ∧ ⌜τ⌝ₛ ∈ ⌜L⌝ₛ ∧ ⌜ex_quality_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜X⌝ₛ, ⌜F⌝ₛ) ∧
-  ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜c⌝ₛ, ⌜X⌝ₛ, ⌜R⌝ₛ) ∧ ⌜smem_m (𝒞 := kpair_convention_l)⌝ₚ(⌜d⌝ₛ, ⌜Y⌝ₛ, ⌜T⌝ₛ) ∧
-  ⌜it_ultra_m⌝ₚ(⌜ω⌝ₛ, ⌜κ⌝ₛ, ⌜L⌝ₛ, ⌜F⌝ₛ, ⌜c⌝ₛ, ⌜d⌝ₛ, ⌜j⌝ₛ) ∧
-  ⌜wd_crit_m (𝒞 := kpair_convention_l)⌝ₚ(⌜X⌝ₛ, ⌜j⌝ₛ, ⌜κ⌝ₛ, ⌜κ'⌝ₛ) ∧
-  ⌜L⌝ₛ ⊆ ⌜κ'⌝ₛ ∧ ⌜Formula.isLimitOrdinal⌝ₚ(⌜κ'⌝ₛ) ∧
-  ⌜rd_entry0_m⌝ₚ(⌜U⌝ₛ, ⌜U'⌝ₛ, ⌜j⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜D⌝ₛ, ⌜D'⌝ₛ, ⌜j⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜u⌝ₛ, ⌜u'⌝ₛ, ⌜j⌝ₛ)⟫
-derive_free_closed ti_image_m
+variable (hKP : M.Models KP) in
+set_predicate Ti_image_native_d / ti_image_m (ω κ δ τ U D u X K R L F c d Y T j κ' U' D' u') in M
+    using hKP, hKP.1, (kp_pair_l hKP) satisfies ti_image_fields_read_l :=
+  ⟪v_sigma_sat_l(δ, X) ∧ ep_source_sat_l(ω, κ, K, X, R) ∧
+    L ∈ δ ∧ κ ∈ L ∧ τ ∈ L ∧ Ex_quality_fields_d(ω, κ, L, X, F) ∧
+    Smem_d(c, X, R) ∧ Smem_d(d, Y, T) ∧
+    it_ultra_sat_l(ω, κ, L, F, c, d, j) ∧ wd_crit_sat_l(X, j, κ, κ') ∧
+    L ⊆ κ' ∧ Formula.satisfies_isLimitOrdinal_iff(κ') ∧
+    esp_entry(U, U', j) ∧ esp_entry(D, D', j) ∧ esp_entry(u, u', j)⟫
 
 variable (hKP : M.Models KP)
 local notation "I" => kp_pair_l hKP
@@ -37,14 +37,15 @@ theorem ti_image_sat_l {s} (ρ : Env M s) (ω κ δ τ U D u X K R L F c d Y T j
     M.MemberSubset (L.eval ρ) (κ'.eval ρ) ∧ M.IsLimitOrdinal (κ'.eval ρ) ∧
     Rd_entry_d (U.eval ρ) (U'.eval ρ) (j.eval ρ) ∧ Rd_entry_d (D.eval ρ) (D'.eval ρ) (j.eval ρ) ∧
     Rd_entry_d (u.eval ρ) (u'.eval ρ) (j.eval ρ) := by
-  simp only [ti_image_m, Formula.satisfies_conj_iff, v_sigma_sat_l hKP, ep_source_sat_l hKP,
-    Formula.satisfies_mem_iff, smem_sat_l I, it_ultra_sat_l (kp_pair_l hKP) hKP.1, wd_crit_sat_l I hKP.1,
-    Formula.satisfies_subset_iff, Formula.satisfies_isLimitOrdinal_iff, rd_entry0_sat_l hKP.1]
+  rw [ti_image_fields_read_l hKP]
+  unfold Ti_image_native_d
   constructor
   · rintro ⟨rank, source, hL, hk, ht, quality, rest⟩
-    obtain ⟨loc, card, strong⟩ := (ex_quality_sat_l hKP _ _ _ _ _ _ source).mp quality
+    obtain ⟨loc, card, strong⟩ := ((ex_quality_read_l hKP hKP.1 ρ ω κ L X F).symm.trans
+      (ex_quality_sat_l hKP ρ ω κ L X F source)).mp quality
     exact ⟨rank, source, hL, hk, ht, loc, card, strong, rest⟩
   · rintro ⟨rank, source, hL, hk, ht, loc, card, strong, rest⟩
-    exact ⟨rank, source, hL, hk, ht, (ex_quality_sat_l hKP _ _ _ _ _ _ source).mpr ⟨loc, card, strong⟩, rest⟩
+    exact ⟨rank, source, hL, hk, ht, ((ex_quality_read_l hKP hKP.1 ρ ω κ L X F).symm.trans
+      (ex_quality_sat_l hKP ρ ω κ L X F source)).mpr ⟨loc, card, strong⟩, rest⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

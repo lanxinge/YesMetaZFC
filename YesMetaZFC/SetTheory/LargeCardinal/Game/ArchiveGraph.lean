@@ -57,7 +57,7 @@ theorem Tg_iteration_d.archive_low_l
   obtain ⟨α',z',height',below⟩ := lower
   have eq := (height'.unique_l (ZF.modelsKP hZF) height saved.ext).1
   subst α'
-  have answer := ((Formula.satisfies_conj_iff ..).mp round).2
+  have answer := ((tg_round0_sat_l _).mp round).2
   simp only [tg_witness0_m,tg_round_m,Formula.satisfies_conj_iff] at answer
   obtain ⟨_,_,_,_,_,_,language,_⟩ := answer
   simp only [ee_language_m,Formula.satisfies_bind,ee_language0_m,Formula.satisfies_conj_iff] at language

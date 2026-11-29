@@ -80,25 +80,11 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ep_at_d (Z a B : M.Domain) : Prop := ∃ c C S, Rd_entry_d a c Z ∧ KPair_d M c C S ∧ M.mem B C
-def ep_at_m {d} (Z a B : Term d) : Formula 1 d := .existsE (.existsE (.existsE
-  (.conj (rd_entry_m a.weaken.weaken.weaken (.bound 2) Z.weaken.weaken.weaken)
-    (.conj (kpair_m (.bound 2) (.bound 1) .newest) (.mem B.weaken.weaken.weaken (.bound 1))))))
-derive_free_closed ep_at_m
-theorem ep_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Z a B : Term d) :
-    Formula.satisfies ρ (ep_at_m Z a B) ↔ Ep_at_d (Z.eval ρ) (a.eval ρ) (B.eval ρ) := by
-  simp only [ep_at_m, Ep_at_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry_sat_l hE, kpair_sat_l M hE, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Ep_at_d / ep_at_m (Z a B) in M :=
+  ⟪∃ c C S, jf_entry(a, c, Z) ∧ jf_pair(c, C, S) ∧ B ∈ C⟫
 
-def Ep_rel_d (Z a B D : M.Domain) : Prop := ∃ c C S, Rd_entry_d a c Z ∧ KPair_d M c C S ∧ Rd_entry_d B D S
-def ep_rel_m {d} (Z a B D : Term d) : Formula 1 d := .existsE (.existsE (.existsE
-  (.conj (rd_entry_m a.weaken.weaken.weaken (.bound 2) Z.weaken.weaken.weaken)
-    (.conj (kpair_m (.bound 2) (.bound 1) .newest) (rd_entry_m B.weaken.weaken.weaken D.weaken.weaken.weaken .newest)))))
-derive_free_closed ep_rel_m
-theorem ep_rel_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Z a B D : Term d) :
-    Formula.satisfies ρ (ep_rel_m Z a B D) ↔ Ep_rel_d (Z.eval ρ) (a.eval ρ) (B.eval ρ) (D.eval ρ) := by
-  simp only [ep_rel_m, Ep_rel_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    rd_entry_sat_l hE, kpair_sat_l M hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ep_rel_d / ep_rel_m (Z a B D) in M :=
+  ⟪∃ c C S, jf_entry(a, c, Z) ∧ jf_pair(c, C, S) ∧ jf_entry(B, D, S)⟫
 
 theorem ep_at_read_l {J Q Z a c C S B : M.Domain} (hz : Fn0_d J Q Z)
     (hac : Rd_entry_d a c Z) (hc : KPair_d M c C S) : Ep_at_d Z a B ↔ M.mem B C := by
@@ -458,18 +444,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ep_repr_d (q a f E : M.Domain) : Prop :=
-  ∃ u B, KPair_d M u a B ∧ M.mem f B ∧ Rd_entry_d u E q
-
-def ep_repr_m {d} (q a f E : Term d) : Formula 1 d := .existsE (.existsE
-  (.conj (kpair_m (.bound 1) a.weaken.weaken .newest)
-    (.conj (.mem f.weaken.weaken .newest) (rd_entry_m (.bound 1) E.weaken.weaken q.weaken.weaken))))
-derive_free_closed ep_repr_m
-
-theorem ep_repr_sat_l (hE : Extensional M) {d} (ρ : Env M d) (q a f E : Term d) :
-    Formula.satisfies ρ (ep_repr_m q a f E) ↔ Ep_repr_d (q.eval ρ) (a.eval ρ) (f.eval ρ) (E.eval ρ) := by
-  simp only [ep_repr_m, Ep_repr_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    kpair_sat_l M hE, Formula.satisfies_mem_iff, rd_entry_sat_l hE, Definitional.Term.eval_weaken]; rfl
+set_predicate Ep_repr_d / ep_repr_m (q a f E) in M :=
+  ⟪∃ u B, jf_pair(u, a, B) ∧ f ∈ B ∧ jf_entry(u, E, q)⟫
 
 variable (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C W : M.Domain}
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)

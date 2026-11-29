@@ -31,6 +31,23 @@ def tf_lower_type_m {d} (ω C τ n A h δ t : Term d) : Formula 1 d :=
   pred_m_freeClosed tf_lower_type_s _ _ (Fin.cases hd (Fin.cases hh (Fin.cases ha
     (Fin.cases hn (Fin.cases ht (Fin.cases hc (fun _ => hw))))))) hu
 
+/-- 低层类型的实际原式只读已给的有限坐标。 -/
+theorem tf_lower_type_read_l {d} (ρ : Env M d) (ω C τ n A h δ t : Term d) :
+    Formula.satisfies ρ (tf_lower_type_m ω C τ n A h δ t) ↔
+      tf_lower_type_s.denote
+        ⟨Fin.cases (δ.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (A.eval ρ)
+          (Fin.cases (n.eval ρ) (Fin.cases (τ.eval ρ) (Fin.cases (C.eval ρ) (fun _ => ω.eval ρ)))))),
+          fun _ => δ.eval ρ⟩ (t.eval ρ) := by
+  refine (pred_anchor_l tf_lower_type_s ρ _ t δ).trans ?_
+  have row :
+      (fun i : Fin 7 => (Fin.cases δ (Fin.cases h (Fin.cases A (Fin.cases n
+        (Fin.cases τ (Fin.cases C (fun _ => ω)))))) i : Term d).eval ρ) =
+      Fin.cases (δ.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (A.eval ρ)
+        (Fin.cases (n.eval ρ) (Fin.cases (τ.eval ρ) (Fin.cases (C.eval ρ) (fun _ => ω.eval ρ)))))) :=
+    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
+      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))))
+  rw [row]
+
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
   (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y) (hωY : M.mem ω Y)
 local notation "Q" => kp_pair_l (ZF.modelsKP hZF)

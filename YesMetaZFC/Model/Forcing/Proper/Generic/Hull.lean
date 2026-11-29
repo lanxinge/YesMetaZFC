@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.Names.PairConstruction
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 内部集合中名称的泛型像 N[G]
 
@@ -11,32 +12,13 @@ open SetTheory SetTheory.Definitional.Project
 universe u
 variable (M : SetTheory.Structure.{u})
 
-def Ng_source_d (B N S : M.Domain) : Prop := ∀ s, M.mem s S ↔ M.mem s N ∧ Name_d M B s
+set_predicate Ng_source_d / ng_source_m (B N S) in M :=
+  ⟪∀ s, s ∈ S ↔ s ∈ N ∧ name_sat_l(B, s)⟫
 
-def ng_source_m {n} (B N S : Term n) : Formula 1 n :=
-  .forallE (.iff (.mem .newest S.weaken) (.conj (.mem .newest N.weaken) (name_m B.weaken .newest)))
-derive_free_closed ng_source_m
 
-theorem ng_source_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B N S : Term n) :
-    Formula.satisfies ρ (ng_source_m B N S) ↔ Ng_source_d M (B.eval ρ) (N.eval ρ) (S.eval ρ) := by
-  simp only [ng_source_m, Ng_source_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, name_sat_l M hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
+set_predicate Ng_name_d / ng_name_m (B N t) in M :=
+  ⟪name_sat_l(B, t) ∧ (∀ s p, entry_sat_l(s, p, t) ↔ s ∈ N ∧ name_sat_l(B, s) ∧ p ∈ B)⟫
 
-def Ng_name_d (B N t : M.Domain) : Prop := Name_d M B t ∧
-  ∀ s p, Entry_d M s p t ↔ M.mem s N ∧ Name_d M B s ∧ M.mem p B
-
-def ng_name_m {n} (B N t : Term n) : Formula 1 n :=
-  .conj (name_m B t) (.forallE (.forallE (.iff (entry_m (.bound 1) .newest t.weaken.weaken)
-    (.conj (.mem (.bound 1) N.weaken.weaken) (.conj (name_m B.weaken.weaken (.bound 1)) (.mem .newest B.weaken.weaken))))))
-derive_free_closed ng_name_m
-
-theorem ng_name_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B N t : Term n) :
-    Formula.satisfies ρ (ng_name_m B N t) ↔ Ng_name_d M (B.eval ρ) (N.eval ρ) (t.eval ρ) := by
-  simp only [ng_name_m, Ng_name_d, Formula.satisfies_conj_iff, name_sat_l M hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, entry_sat_l M hE,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
-  rfl
 
 theorem ng_source_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ S, Ng_source_d M B N S := by
   let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩

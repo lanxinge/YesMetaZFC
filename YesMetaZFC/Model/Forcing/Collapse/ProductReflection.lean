@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Collapse.ProductCoordinates
 import YesMetaZFC.Model.Forcing.Boolean.DensePush
 import YesMetaZFC.Model.Forcing.Ground.ProductProjection
 import YesMetaZFC.Model.SetTheory.Reflection.ReflectedSeed
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 全乘积任务的实际滤子列及逐坐标进度
 
@@ -16,17 +17,15 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 def Fp_ready_d (n H d : M.Domain) : Prop := ∀ i p, M.mem i n → M.PairMember I i p d →
   ∃ K, M.PairMember I i K H ∧ M.mem p K
 
-def fp_ready_m {k} (n H d : Term k) : Formula 1 k := set[k] ⟪
-  ∀ i ∈ ⌜n⌝ₛ, ∀ p, ⌜Formula.orderedPairMem 𝒞⌝ₚ(i,p,⌜d⌝ₛ) →
-    ∃ K, ⌜Formula.orderedPairMem 𝒞⌝ₚ(i,K,⌜H⌝ₛ) ∧ p ∈ K⟫
-derive_free_closed fp_ready_m
+set_predicate Fp_ready_check_d / fp_ready_m (n H d) in M using I satisfies fp_ready_read_l :=
+  ⟪∀ i ∈ n, ∀ p, Formula.satisfies_orderedPairMem_iff(i, p, d) →
+    ∃ K, Formula.satisfies_orderedPairMem_iff(i, K, H) ∧ p ∈ K⟫
+
 
 theorem fp_ready_sat_l {k} (ρ : Env M k) (n H d : Term k) :
     Formula.satisfies ρ (fp_ready_m (𝒞 := 𝒞) n H d) ↔
       Fp_ready_d I (n.eval ρ) (H.eval ρ) (d.eval ρ) := by
-  simp only [fp_ready_m,Fp_ready_d,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff,Formula.satisfies_orderedPairMem_iff I,Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
+  simp (disch := assumption) only [fp_ready_read_l (M := M) (I := I), Fp_ready_check_d, Fp_ready_d]
   exact ⟨fun h i p hi => h i hi p,fun h i hi p => h i p hi⟩
 
 /-- 实际追加的滤子列接受新坐标块，当且仅当旧块已接受且末条件属于新滤子。 -/

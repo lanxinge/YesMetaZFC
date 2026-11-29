@@ -12,19 +12,8 @@ open Definitional.Project InnerModel Internal FilterZF
 universe u
 variable {M : Structure.{u}}
 
-def Ep_coord_d (κ D i f : M.Domain) : Prop := Fn0_d D κ f ∧
-  ∀ s x, Rd_entry_d s x f ↔ M.mem s D ∧ Rd_entry_d i x s
-
-def ep_coord_m {d} (κ D i f : Term d) : Formula 1 d := .conj (fn0_m D κ f)
-  (.forallE (.forallE (.iff (rd_entry_m (.bound 1) .newest f.weaken.weaken)
-    (.conj (.mem (.bound 1) D.weaken.weaken) (rd_entry_m i.weaken.weaken .newest (.bound 1))))))
-derive_free_closed ep_coord_m
-
-theorem ep_coord_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ D i f : Term d) :
-    Formula.satisfies ρ (ep_coord_m κ D i f) ↔ Ep_coord_d (κ.eval ρ) (D.eval ρ) (i.eval ρ) (f.eval ρ) := by
-  simp only [ep_coord_m, Ep_coord_d, Formula.satisfies_conj_iff, fn0_sat_l hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, rd_entry_sat_l hE,
-    Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]; rfl
+set_predicate Ep_coord_d / ep_coord_m (κ D i f) in M :=
+  ⟪esp_fn(D, κ, f) ∧ ∀ s x, jf_entry(s, x, f) ↔ s ∈ D ∧ jf_entry(i, x, s)⟫
 
 theorem Ep_source_d.coordinate_l (hZF : M.Models ZF) {ω κ K X R n D i : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) (hD : Ep_space_d κ n D) (hi : M.mem i n) :
@@ -116,25 +105,8 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}}
 
-def Ep_seed_d (κ L q α E : M.Domain) : Prop := ∃ n a i D f,
-  Fn0_d n L a ∧ Rd_entry_d i α a ∧ Ep_space_d κ n D ∧ Ep_coord_d κ D i f ∧ Ep_repr_d q a f E
-
-def ep_seed_m {d} (κ L q α E : Term d) : Formula 1 d :=
-  let w (t : Term d) := t.weaken.weaken.weaken.weaken.weaken
-  .existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (fn0_m (.bound 4) (w L) (.bound 3))
-      (.conj (rd_entry_m (.bound 2) (w α) (.bound 3))
-        (.conj (ep_space_m (w κ) (.bound 4) (.bound 1))
-          (.conj (ep_coord_m (w κ) (.bound 1) (.bound 2) .newest)
-            (ep_repr_m (w q) (.bound 3) .newest (w E))))))))))
-derive_free_closed ep_seed_m
-
-theorem ep_seed_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ L q α E : Term d) :
-    Formula.satisfies ρ (ep_seed_m κ L q α E) ↔
-      Ep_seed_d (κ.eval ρ) (L.eval ρ) (q.eval ρ) (α.eval ρ) (E.eval ρ) := by
-  simp only [ep_seed_m, Ep_seed_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    fn0_sat_l hE, rd_entry_sat_l hE, ep_space_sat_l hE, ep_coord_sat_l hE, ep_repr_sat_l hE,
-    Definitional.Term.eval_weaken]; rfl
+set_predicate Ep_seed_d / ep_seed_m (κ L q α E) in M :=
+  ⟪∃ n a i D f, esp_fn(n, L, a) ∧ jf_entry(i, α, a) ∧ ep_component_space(κ, n, D) ∧ Ep_coord_d(κ, D, i, f) ∧ Ep_repr_d(q, a, f, E)⟫
 
 variable (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S q C W : M.Domain}
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -417,7 +389,7 @@ theorem ep_seed_collapse_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S q 
     intro α E seed
     have hEα := (read E α).mpr seed
     obtain ⟨β, _, hEβ⟩ := fs.2.2 E (map.function.bound_l hEα).1
-    have eq := wc_value_unique_l hZF (map.well_founded_l (ZF.modelsKP hZF))
+    have eq := wc_value_unique_l hZF.1 (ZF.separates_l hZF) (map.well_founded_l (ZF.modelsKP hZF))
       ⟨s, graph, hEβ⟩ ⟨r, map.graph_l, hEα⟩
     exact eq ▸ ((restriction.2 E β).mp hEβ).2
   exact ⟨fun α hα => by

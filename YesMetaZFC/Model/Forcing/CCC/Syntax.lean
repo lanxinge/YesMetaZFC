@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.Forcing.CCC.Basic
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 可数链条件的原公式
 
@@ -9,24 +10,19 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project
 universe u
 
-def antichain_m {n} (B R z A : Term n) : Formula 1 n :=
-  .conj (Formula.forallMem A (.conj (.mem .newest B.weaken)
-    (.neg (Formula.extensionalEq .newest z.weaken))))
-    (Formula.forallMem A (Formula.forallMem A.weaken
-      (.imp (cmp_m B.weaken.weaken R.weaken.weaken z.weaken.weaken (.bound 1) .newest)
-        (Formula.extensionalEq (.bound 1) .newest))))
-derive_free_closed antichain_m
+variable {M : SetTheory.Structure.{u}} in
+set_predicate Antichain_formula_d / antichain_m (B R z A) in M satisfies antichain_formula_l :=
+  ⟪(∀ x ∈ A, x ∈ B ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(x, z)) ∧
+    (∀ x ∈ A, ∀ y ∈ A, cmp_sat_l(B, R, z, x, y) → Formula.satisfies_extensionalEq_iff_eq(x, y))⟫
 
-def ccc_m (𝒞 : OrderedPairConvention) {n} (ω B R z : Term n) : Formula 1 n :=
-  .forallE (.imp (antichain_m B.weaken R.weaken z.weaken .newest)
-    (Formula.cardinalLessOrEqual 𝒞 .newest ω.weaken))
-derive_free_closed ccc_m
+variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) in
+set_predicate Ccc_formula_d / ccc_m[𝒞] (ω B R z) in M using I satisfies ccc_formula_l :=
+  ⟪∀ x, antichain_formula_l(B, R, z, x) → Formula.satisfies_cardinalLessOrEqual_iff(x, ω)⟫
 
+variable {M : SetTheory.Structure.{u}} (I : kpair_convention_l.Interpretation M) in
 /-- 不暴露 ω 名称选择的 CCC 原公式，零条件取条件集本身。 -/
-def ccc_exists_m {n} (B R : Term n) : Formula 1 n :=
-  .existsE (.conj (Formula.isOmega .newest)
-    (ccc_m kpair_convention_l .newest B.weaken R.weaken B.weaken))
-derive_free_closed ccc_exists_m
+set_predicate Ccc_exists_formula_d / ccc_exists_m (B R) in M using I satisfies ccc_exists_formula_l :=
+  ⟪∃ x, Formula.satisfies_isOmega_iff(x) ∧ ccc_formula_l(x, B, R, B)⟫
 
 theorem antichain_sat_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n}
     (ρ : Env M n) (B R z A : Term n) : Formula.satisfies ρ (antichain_m B R z A) ↔
@@ -34,7 +30,7 @@ theorem antichain_sat_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n}
   simp only [antichain_m, Antichain_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE,
     Formula.satisfies_imp_iff, cmp_sat_l M hE, Definitional.Term.eval_weaken,
-    Definitional.Term.eval_newest, Term.eval_bound_one_push]
+    Definitional.Term.eval_newest]
   exact ⟨fun h => ⟨h.1, fun p q hp hq => h.2 p hp q hq⟩,
     fun h => ⟨h.1, fun p hp q hq => h.2 p q hp hq⟩⟩
 

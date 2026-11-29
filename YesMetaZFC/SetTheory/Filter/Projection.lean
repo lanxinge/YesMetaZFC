@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Filter.Relative
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 容许集合代数之间的测度投影
 
@@ -11,36 +12,11 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-def Pull_d (E t A B : M.Domain) : Prop := ∀ v, M.mem v B ↔
-  M.mem v E ∧ ∃ w, M.mem w A ∧ Rd_entry_d v w t
+set_predicate Pull_d / pull_m (E t A B) in M :=
+  ⟪∀ v, v ∈ B ↔ v ∈ E ∧ ∃ w ∈ A, rd_entry0_sat_l(v, w, t)⟫
 
-def pull_m {d} (E t A B : Term d) : Formula 1 d := .forallE (.iff (.mem .newest B.weaken)
-  (.conj (.mem .newest E.weaken) (Formula.existsMem A.weaken (rd_entry0_m (.bound 1) .newest t.weaken.weaken))))
-derive_free_closed pull_m
-
-theorem pull_sat_l (hE : Extensional M) {d} (ρ : Env M d) (E t A B : Term d) :
-    Formula.satisfies ρ (pull_m E t A B) ↔ Pull_d (E.eval ρ) (t.eval ρ) (A.eval ρ) (B.eval ρ) := by
-  simp only [pull_m, Pull_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_existsMem_iff,
-    rd_entry0_sat_l hE, Definitional.Term.eval_weaken]
-  rfl
-
-def Push_d (D E P Q U V t : M.Domain) : Prop := Fn0_d E D t ∧ ∀ A, M.mem A P →
-  ∃ B, M.mem B Q ∧ Pull_d E t A B ∧ (M.mem B V ↔ M.mem A U)
-
-def push_m {d} (D E P Q U V t : Term d) : Formula 1 d := .conj (fn0_m E D t)
-  (Formula.forallMem P (Formula.existsMem Q.weaken (.conj
-    (pull_m E.weaken.weaken t.weaken.weaken (.bound 1) .newest)
-    (.iff (.mem .newest V.weaken.weaken) (.mem (.bound 1) U.weaken.weaken)))))
-derive_free_closed push_m
-
-theorem push_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D E P Q U V t : Term d) :
-    Formula.satisfies ρ (push_m D E P Q U V t) ↔
-      Push_d (D.eval ρ) (E.eval ρ) (P.eval ρ) (Q.eval ρ) (U.eval ρ) (V.eval ρ) (t.eval ρ) := by
-  simp only [push_m, Push_d, Formula.satisfies_conj_iff, fn0_sat_l hE, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_existsMem_iff, pull_sat_l hE, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_weaken]
-  rfl
+set_predicate Push_d / push_m (D E P Q U V t) in M :=
+  ⟪fn0_sat_l(E, D, t) ∧ ∀ A ∈ P,  ∃ B ∈ Q, Pull_d(E, t, A, B) ∧ (B ∈ V ↔ A ∈ U)⟫
 
 theorem Push_d.member_l (hE : Extensional M) {D E P Q U V t A B : M.Domain}
     (h : Push_d D E P Q U V t) (hA : M.mem A P) (hB : Pull_d E t A B) : M.mem B V ↔ M.mem A U := by

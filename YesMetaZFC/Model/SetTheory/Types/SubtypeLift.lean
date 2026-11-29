@@ -2,6 +2,7 @@ import YesMetaZFC.Model.SetTheory.Types.Minus
 import YesMetaZFC.Model.SetTheory.Embedding.RankFixed
 import YesMetaZFC.Model.SetTheory.Types.SubtypeUp
 import YesMetaZFC.Model.SetTheory.Types.Embedding
+import YesMetaZFC.SetTheory.Notation.Predicate
 
 /-! # 前驱算子的自然数矩阵
 
@@ -26,10 +27,8 @@ theorem tm_table_exists_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega �
   have zw := h.natural_l I hZF hω
   exact ⟨zw.1, zw.2, (read z w).mpr h⟩
 
-def tm_link0_m {d} (ω B p q : Term d) : Formula 1 d := set[d] ⟪
-  ∃ z ∈ ⌜ω⌝ₛ, ∃ w ∈ ⌜ω⌝ₛ, ∃ a ∈ ⌜p⌝ₛ, ∃ e ∈ a,
-    ⌜kpair0_m⌝ₚ(⌜p⌝ₛ, z, e) ∧ ⌜kpair0_m⌝ₚ(⌜q⌝ₛ, w, e) ∧ ⌜rd_entry0_m⌝ₚ(z, w, ⌜B⌝ₛ)⟫
-derive_free_closed tm_link0_m
+set_predicate Tm_link0_formula_d / tm_link0_m (ω B p q) in M satisfies tm_link0_formula_l :=
+  ⟪∃ z ∈ ω, ∃ w ∈ ω, ∃ a ∈ p, ∃ e ∈ a, kpair0_sat_l(p, z, e) ∧ kpair0_sat_l(q, w, e) ∧ rd_entry0_sat_l(z, w, B)⟫
 
 theorem tm_link0_delta_l {d} (ω B p q : Term d) : (tm_link0_m ω B p q).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
@@ -49,10 +48,9 @@ theorem tm_link0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω B p q : Term d
     obtain ⟨a, ha, he⟩ := (kpair_union_l M cp e).mpr (Or.inr rfl)
     exact ⟨z, zw.1, w, zw.2, a, ha, e, he, cp, cq, entry⟩
 
-def tm_cut0_m {d} (ω B D t u : Term d) : Formula 1 d := set[d] ⟪
-  ⌜u⌝ₛ ⊆ ⌜D⌝ₛ ∧ (∀ p ∈ ⌜D⌝ₛ,
-    p ∈ ⌜u⌝ₛ ↔ (∃ q ∈ ⌜t⌝ₛ, ⌜tm_link0_m⌝ₚ(⌜ω⌝ₛ, ⌜B⌝ₛ, p, q)))⟫
-derive_free_closed tm_cut0_m
+variable (hKP : M.Models KP) in
+set_predicate Tm_cut0_formula_d / tm_cut0_m (ω B D t u) in M using hKP satisfies tm_cut0_formula_l :=
+  ⟪u ⊆ D ∧ (∀ p ∈ D, p ∈ u ↔ (∃ q ∈ t, Tm_link0_formula_d(ω, B, p, q)))⟫
 
 theorem tm_cut0_delta_l {d} (ω B D t u : Term d) : (tm_cut0_m ω B D t u).IsDelta0 :=
   .conj (.atom _ _ _) (.forallMem _ (.iff (.mem _ _) (.existsMem _ (tm_link0_delta_l ..))))
@@ -135,12 +133,10 @@ def Ts_up_d (I : kpair_convention_l.Interpretation M) (ω b v z N E D u : M.Doma
     (∃ e, M.mem e N ∧ KPair_d M e ω ω ∧ Rd_entry_d v e C) →
     ∀ p, M.mem p D → ∀ r, M.mem r D → KPair_d M p z C → Tm_query_d I ω p r → M.mem r u → M.mem p u
 
-def ts_up0_m {d} (ω b v z B N E D u : Term d) : Formula 1 d := set[d] ⟪
-  ∀ C ∈ ⌜E⌝ₛ, ⌜fn0_m⌝ₚ(⌜b⌝ₛ, ⌜N⌝ₛ, C) →
-    (∃ e ∈ ⌜N⌝ₛ, ⌜kpair0_m⌝ₚ(e, ⌜ω⌝ₛ, ⌜ω⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜v⌝ₛ, e, C)) →
-    ∀ p ∈ ⌜D⌝ₛ, ∀ r ∈ ⌜D⌝ₛ, ⌜kpair0_m⌝ₚ(p, ⌜z⌝ₛ, C) →
-      ⌜tm_link0_m⌝ₚ(⌜ω⌝ₛ, ⌜B⌝ₛ, p, r) → r ∈ ⌜u⌝ₛ → p ∈ ⌜u⌝ₛ⟫
-derive_free_closed ts_up0_m
+variable (hKP : M.Models KP) in
+set_predicate Ts_up0_formula_d / ts_up0_m (ω b v z B N E D u) in M using hKP, hKP.1 satisfies ts_up0_formula_l :=
+  ⟪∀ C ∈ E, fn0_sat_l(b, N, C) → (∃ e ∈ N, kpair0_sat_l(e, ω, ω) ∧ rd_entry0_sat_l(v, e, C)) →
+    ∀ p ∈ D, ∀ r ∈ D, kpair0_sat_l(p, z, C) → Tm_link0_formula_d(ω, B, p, r) → r ∈ u → p ∈ u⟫
 
 theorem ts_up0_delta_l {d} (ω b v z B N E D u : Term d) : (ts_up0_m ω b v z B N E D u).IsDelta0 :=
   .forallMem _ (.imp (fn0_delta_l ..) (.imp (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))
