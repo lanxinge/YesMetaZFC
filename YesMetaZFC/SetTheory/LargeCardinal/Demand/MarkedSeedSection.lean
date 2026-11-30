@@ -56,8 +56,8 @@ theorem Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l : M.Domai
   have ol := (hw.isOrdinal kp).mem lw
   have lW := ZF.v_ordinal_mem_l I Z rank (lim.1.transitive ω wη l lw)
   let ρ : Env M 3 := ⟨fun i => [s,J,μ.Y].get i,fun _ => s⟩
-  let φ : BinarySchema 3 := {body := td_seed_domain_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat n B : φ.denote ρ n B ↔ Td_seed_domain_d μ.Y J s n B := td_seed_domain_sat_l Z ..
+  let φ : BinarySchema 3 := {code := closedₛ td_seed_domain_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat n B : φ.denote ρ n B ↔ Td_seed_domain_d μ.Y J s n B := readₛ td_seed_domain_sat_l Z ..
   obtain ⟨K,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := l) (target := C)
     (fun n hn => by
       obtain ⟨k,ns,kw⟩ := hw.1.2 n (hw.transitive kp l lw n hn)
@@ -92,9 +92,9 @@ theorem Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l : M.Domai
     obtain ⟨n,B,nb⟩ := fn.1.1 x hx
     exact (px x).mpr ⟨n,fn.input_mem_of_pairMember ⟨x,nb,hx⟩,B,fn.output_mem_of_pairMember ⟨x,nb,hx⟩,nb⟩)
   let ξ : Env M 5 := ⟨fun i => [γ,K,C,Y,l].get i,fun _ => γ⟩
-  let χ : UnarySchema 5 := {body := (td_seed_test_m (.bound 5) (.bound 4) (.bound 3)
+  let χ : UnarySchema 5 := {code := closedₛ (td_seed_test_m (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest)}
-  have read a : χ.denote ξ a ↔ Td_seed_test_d l Y C K γ a := td_seed_test_sat_l Z ..
+  have read a : χ.denote ξ a ↔ Td_seed_test_d l Y C K γ a := readₛ td_seed_test_sat_l Z ..
   obtain ⟨T,sep⟩ := ZF.separation_exists_d Z χ ξ H
   have tW := v_subset_mem_l I rank letters.words_mem (fun x hx => ((sep x).mp hx).1)
   refine ⟨C,K,T,pc,cW,kW,tW,fn,fun n B => (rows n B).trans (and_congr_right fun _ => sat n B),?_⟩
@@ -116,10 +116,10 @@ theorem Td_seed_section_d.image_l
   let ρ : Env M 6 := ⟨fun i => [T,γ,K,C,U,l].get i,fun _ => l⟩
   let ξ : Env M 6 := ⟨fun i => [T',γ',K',C',U',l'].get i,fun _ => l'⟩
   have sat a : Formula.satisfies (ρ.push a) φ ↔ (M.mem a T ↔ Td_seed_test_d l U C K γ a) := by
-    simp only [φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,td_seed_test_sat_l Z]
+    simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,td_seed_test_sat_l Z]
     rfl
   have sat' a : Formula.satisfies (ξ.push a) φ ↔ (M.mem a T' ↔ Td_seed_test_d l' U' C' K' γ' a) := by
-    simp only [φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,td_seed_test_sat_l Z]
+    simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,td_seed_test_sat_l Z]
     rfl
   have cl : φ.FreeClosed :=
     ⟨⟨rfl,rfl⟩,td_seed_test_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩

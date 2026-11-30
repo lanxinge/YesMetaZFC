@@ -36,11 +36,11 @@ theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
   have wL := (image_member_l e ei ef).mpr above
   have hwE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
     (fun x => KP.difference_exists_d (ZF.modelsKP ZE) x (e ω))
-  let φ : UnarySchema 1 := {body := name_m (.bound 1) .newest}
+  let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
   let ξ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
   obtain ⟨K,ks⟩ := ZF.separation_exists_d Z φ ξ X
   have km t : M.mem t K ↔ M.mem t X ∧ Name_d M B t :=
-    (ks t).trans (and_congr_right fun _ => name_sat_l M Z.1 ..)
+    (ks t).trans (and_congr_right fun _ => readₛ name_sat_l M Z.1 ..)
   have kS : Supp_d M B K := by
     intro t ht p hp
     obtain ⟨S,tS,sS⟩ := ((km t).mp ht).2
@@ -56,10 +56,10 @@ theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
     exact ⟨s,γ,((rf s γ).mp sg).1,((rf s γ).mp sg).2,st,ga⟩
   let ρ : Env E 2 := ⟨Fin.cases D (fun _ => e F),fun _ => D⟩
   let θ : BinarySchema 2 := {
-    body := .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 3))
+    code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 3))
       (rd_entry0_m .newest (.bound 1) (.bound 4))) }
   have tr x a : θ.denote ρ x a ↔ ∃ t, Entry_d E t x D ∧ Entry_d E t a (e F) := by
-    simp only [BinarySchema.denote,θ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1]
+    simp only [schema_eval,θ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1]
     rfl
   have repr {x a : E.Domain} (h : θ.denote ρ x a) :
       ∃ t γ, M.mem t K ∧ Rk_d I t γ ∧ Qval_d M B R z G t x ∧ e γ = a := by
@@ -76,12 +76,12 @@ theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
     obtain ⟨t,γ,tk,rγ,_,rfl⟩ := repr h
     exact (image_member_l e ei ef).mpr ((ZF.rk_mem_l I Z rγ ground).mp ((km t).mp tk).1)
   let ψ : BinarySchema 2 := {
-    body := .conj θ.body (.forallE (.imp
+    code := closedₛ .conj θ.code.erase (.forallE (.imp
       (.existsE (.conj (rd_entry0_m .newest (.bound 3) (.bound 4))
         (rd_entry0_m .newest (.bound 1) (.bound 5)))) (Formula.subset (.bound 1) .newest))) }
   have least x a : ψ.denote ρ x a ↔ θ.denote ρ x a ∧
       ∀ c, θ.denote ρ x c → E.MemberSubset a c := by
-    simp only [BinarySchema.denote,ψ,θ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,ψ,θ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,rd_entry0_sat_l ZE.1]
     rfl
   have step (x : E.Domain) (xY : E.mem x Y)
@@ -91,7 +91,7 @@ theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
       obtain ⟨t,tk,ty⟩ := ih y hy
       obtain ⟨γ,rγ⟩ := ZF.rk_exists_l I Z t
       have pos := choose tk rγ ty
-      let ξ : UnarySchema 3 := {body := θ.body}
+      let ξ : UnarySchema 3 := {code := θ.code}
       obtain ⟨C,cs⟩ := ZF.separation_exists_d ZE ξ (ρ.push y) (e δ)
       have mem a : E.mem a C ↔ E.mem a (e δ) ∧ θ.denote ρ y a := cs a
       obtain ⟨a,ha,first⟩ := rL.isCardinal.1.wellOrder.least C (fun c hc => ((mem c).mp hc).1)
@@ -142,11 +142,11 @@ theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
       obtain ⟨t,tl,d',_,pair''⟩ := (ts p').mp hp'
       exact (products p).mpr ⟨a,(kpair_injective_l M pair' pair'').1.symm ▸ ((ls t).mp tl).2,c,hc,pair⟩)
     exact ⟨q,(km q).mpr ⟨qX,U,qu,su⟩,qx⟩
-  let α : UnarySchema 2 := {body := .neg (.existsE (rd_entry0_m .newest (.bound 1) (.bound 2)))}
+  let α : UnarySchema 2 := {code := closedₛ .neg (.existsE (rd_entry0_m .newest (.bound 1) (.bound 2)))}
   obtain ⟨U,us⟩ := ZF.separation_exists_d ZE α ρ Y
   have missing x : E.mem x U ↔ E.mem x Y ∧ ¬ ∃ t, Entry_d E t x D := by
     rw [us x]
-    simp only [α,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,rd_entry0_sat_l ZE.1]
+    simp only [schema_read, α,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,rd_entry0_sat_l ZE.1]
     rfl
   intro x hx
   apply Classical.byContradiction

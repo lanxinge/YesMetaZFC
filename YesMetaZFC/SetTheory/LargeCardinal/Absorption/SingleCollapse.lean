@@ -66,11 +66,11 @@ theorem Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
   obtain ⟨D,dense,g,iso⟩ := fseq_product_extension_l r.native r.frame.omega nw ninf nsub ps qs rp rq prod O L gU
   -- 在背景按同一张实际稠密图取滤子的逆像。
   let ξ₀ : Env M 2 := ⟨Fin.cases D.val (fun _ => F),fun _ => F⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∃ q ∈ ⌜(.bound 2 : Term 3)⌝ₛ,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ q ∈ ⌜(.bound 2 : Term 3)⌝ₛ,
     ⌜entry_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,q,⌜(.bound 1 : Term 3)⌝ₛ)⟫ }
   obtain ⟨H',hH⟩ := ZF.separation_exists_d Z φ ξ₀ (r.w 3).val
   have sat₀ a : φ.denote ξ₀ a ↔ ∃ q, M.mem q F ∧ Entry_d M a q D.val := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,entry_sat_l M Z.1,Definitional.Term.eval_weaken]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,entry_sat_l M Z.1,Definitional.Term.eval_weaken]
     rfl
   have pull q : M.mem q H' ↔ M.mem q (r.w 3).val ∧ ∃ t, M.mem t F ∧ Entry_d M q t D.val :=
     (hH q).trans (and_congr_right fun _ => sat₀ q)

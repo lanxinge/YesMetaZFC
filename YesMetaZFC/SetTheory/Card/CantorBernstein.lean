@@ -75,23 +75,23 @@ end Formula
 namespace UnarySchema
 /-- 从源集分离出最小 Cantor--Bernstein 闭集的模式。 -/
 def cantorBernsteinClosure (𝒞 : OrderedPairConvention) : UnarySchema 4 where
-  body := .forallE <|
+  code := closedₛ .forallE <|
     .imp (Formula.isCantorBernsteinClosed 𝒞 (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 0)) (.mem (.bound 1) (.bound 0))
 end UnarySchema
 namespace BinarySchema
 /-- 生成 Cantor--Bernstein 分片函数图成员的模式。 -/
 def cantorBernsteinGraph (𝒞 : OrderedPairConvention) : BinarySchema 3 where
-  body := .existsE <| .conj (.disj (.conj (.mem (.bound 2) (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3))) (.conj
+  code := closedₛ .existsE <| .conj (.disj (.conj (.mem (.bound 2) (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3))) (.conj
         (.neg (.mem (.bound 2) (.bound 5))) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 4)))) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 end BinarySchema
 namespace Formula
 theorem satisfies_cantorBernsteinClosure_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 4) (value : ℳ.Domain) :
-    satisfies (env.push value) (UnarySchema.cantorBernsteinClosure 𝒞).body ↔
+    (UnarySchema.cantorBernsteinClosure 𝒞).denote env value ↔
       ∀ closed,
         ℳ.IsCantorBernsteinClosed 𝕀 (env.bound 0) (env.bound 1) (env.bound 2) (env.bound 3) closed →
         ℳ.mem value closed := by
-  simp only [UnarySchema.cantorBernsteinClosure,
+  simp only [schema_eval, UnarySchema.cantorBernsteinClosure,
     satisfies_forall_iff, satisfies_imp_iff, satisfies_mem_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push]
   have hSemantic (closed : ℳ.Domain) :
@@ -114,7 +114,7 @@ theorem denote_cantorBernsteinGraph_iff
           input output ∧
         𝕀.Codes pair input output := by
   simp only [BinarySchema.cantorBernsteinGraph,
-    BinarySchema.denote, Structure.IsCantorBernsteinValue,
+    schema_eval, Structure.IsCantorBernsteinValue,
     satisfies_exists_iff, satisfies_conj_iff, satisfies_disj_iff,
     satisfies_mem_iff, satisfies_neg_iff,
     satisfies_orderedPairMem_iff 𝕀, 𝕀.satisfies_code_iff,

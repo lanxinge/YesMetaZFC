@@ -26,11 +26,11 @@ theorem fs_label_l (hZF : M.Models ZF) {ω Y S F : M.Domain} (hω : M.IsOmega ω
   obtain ⟨f, hf, _⟩ := ZF.exists_constantFunction hZF I (source := T) ho
   have count : M.CardinalLessOrEqual I T ω := ⟨f, hf, fun x y _ hx hy =>
     ((ht x).mp (hf.input_mem_of_pairMember hx)).trans ((ht y).mp (hf.input_mem_of_pairMember hy)).symm⟩
-  let φ : BinarySchema 1 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (𝒞.code (.bound 3) (.bound 1) .newest) (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 4)))) }
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => Y⟩
   have sat p x : φ.denote ρ p x ↔ ∃ t s, I.Codes p t s ∧ M.PairMember I s x F := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I]
     rfl
   obtain ⟨K, hk, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := Y)
@@ -111,23 +111,23 @@ theorem ft_rules_l (hZFC : M.Models ZFC) {ω Y S T D K A X V u : M.Domain} (hω 
   let hZF := ZFC.models_zf_l hZFC
   obtain ⟨E, he⟩ := ZF.exists_functionSpace hZF I ω X
   let φ : BinarySchema 6 := {
-    body := ft_enum_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ ft_enum_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 6 := ⟨Fin.cases X (Fin.cases A (Fin.cases K
     (Fin.cases T (Fin.cases Y (fun _ => ω))))), fun _ => X⟩
-  have sat s e : φ.denote ρ s e ↔ Ft_enum_d I ω Y T K A X s e := ft_enum_sat_l I hZF.1 ..
+  have sat s e : φ.denote ρ s e ↔ Ft_enum_d I ω Y T K A X s e := readₛ ft_enum_sat_l I hZF.1 ..
   obtain ⟨L, hl, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := V) (Y := E) (by
     intro s hs
     obtain ⟨n, hn, hs⟩ := (hV s).mp hs
     obtain ⟨e, ht⟩ := ft_enum_exists_l I hZFC hω hS hD hK hT hAY hA hXY huA huX hn hs
     exact ⟨e, (he e).mpr ht.1, (sat s e).mpr ht⟩)
   obtain ⟨Q, hQ⟩ := ZF.exists_cartesianProduct hZF I ω V
-  let ψ : BinarySchema 1 := { body := .existsE (.existsE (.existsE (.conj
+  let ψ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (𝒞.code (.bound 4) (.bound 2) (.bound 1)) (.conj
       (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 5))
       (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 3) .newest))))) }
   let η : Env M 1 := ⟨fun _ => L, fun _ => X⟩
   have value p x : ψ.denote η p x ↔ ∃ i s e, I.Codes p i s ∧ M.PairMember I s e L ∧ M.PairMember I i x e := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I]
     rfl
   obtain ⟨G, hg, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := Q) (target := X)

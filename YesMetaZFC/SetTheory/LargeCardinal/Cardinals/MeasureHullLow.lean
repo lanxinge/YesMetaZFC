@@ -25,12 +25,12 @@ theorem mh_cut_exists_l (hZF : M.Models ZF) {κ H A f a : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 3 := ⟨Fin.cases a (Fin.cases f (fun _ => A)), fun _ => a⟩
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (.mem .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
+    code := closedₛ .disj (.conj (.mem .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
       (.conj (.neg (Formula.existsMem (.bound 4) (rd_entry0_m (.bound 2) .newest (.bound 4))))
         (Formula.extensionalEq .newest (.bound 2))) }
   have read ξ y : φ.denote ρ ξ y ↔ (M.mem y A ∧ Rd_entry_d ξ y f) ∨
       (¬∃ z, M.mem z A ∧ Rd_entry_d ξ z f) ∧ y = a := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
@@ -70,9 +70,10 @@ theorem mh_cut_mem_l {ω χ c d H R X S κ A f a : M.Domain}
     (Fin.cases ⟨A, sub.subset A hA⟩ (fun _ => ⟨κ, sub.subset κ hκ⟩))), fun _ => ⟨a, sub.subset a hax⟩⟩
   let η : Env N 4 := ⟨Fin.cases ⟨a, hax⟩ (Fin.cases ⟨f, hfx⟩
     (Fin.cases ⟨A, hA⟩ (fun _ => ⟨κ, hκ⟩))), fun _ => ⟨a, hax⟩⟩
-  let φ : UnarySchema 4 := { body := mh_cut_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read (b : L.Domain) : φ.denote ρ b ↔ Mh_cut_d κ A f a b.val :=
-    (smem_delta_image_l I model ht (mh_cut_delta_l ..) (ρ.push b)).trans (mh_cut_sat_l hZF.1 ..)
+  let φ : UnarySchema 4 := { code := closedₛ mh_cut_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have read (b : L.Domain) : φ.denote ρ b ↔ Mh_cut_d κ A f a b.val := by
+    apply (UnarySchema.read_open _ _ ρ b).trans
+    exact (smem_delta_image_l I model ht (mh_cut_delta_l ..) (ρ.push b)).trans (mh_cut_sat_l hZF.1 ..)
   obtain ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ ρ η
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) ⟨⟨g, hgH⟩, (read ⟨g, hgH⟩).mpr hg⟩
   exact ⟨b.val, b.property, (read ⟨b.val, sub.subset b.val b.property⟩).mp hb⟩
@@ -98,9 +99,10 @@ theorem mh_eval_low_l {ω χ c d H R X S κ U A α Y J C : M.Domain}
     let N := smdl_structure_l I (R := S) sub.target.2.1
     let ρ : Env L 1 := ⟨fun _ => ⟨A, sub.subset A hA⟩, fun _ => ⟨A, sub.subset A hA⟩⟩
     let η : Env N 1 := ⟨fun _ => ⟨A, hA⟩, fun _ => ⟨A, hA⟩⟩
-    let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
-    have read (a : L.Domain) : φ.denote ρ a ↔ M.mem a.val A :=
-      (smem_delta_image_l I model ht (.mem ..) (ρ.push a)).trans (Formula.satisfies_mem_iff ..)
+    let φ : UnarySchema 1 := { code := .mem 0 1 }
+    have read (a : L.Domain) : φ.denote ρ a ↔ M.mem a.val A := by
+      apply (UnarySchema.denote_iff φ ρ a).trans
+      exact (smem_delta_image_l I model ht (.mem ..) (ρ.push a)).trans (Formula.satisfies_mem_iff ..)
     obtain ⟨a, ha⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
       ⟨⟨y, (hf.bound_l hfy).2⟩, (read ⟨y, (hf.bound_l hfy).2⟩).mpr hyA⟩
     obtain ⟨g, hgX, hg⟩ := mh_cut_mem_l hZFC hω hχ hωχ hH model sub elem hκ hA hfx a.property hf

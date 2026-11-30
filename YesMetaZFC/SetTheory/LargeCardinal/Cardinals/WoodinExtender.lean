@@ -55,10 +55,10 @@ theorem rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ := ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push V).push R
   let φ : BinarySchema 3 := {
-    body := rp_rel_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ rp_rel_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨P, _, hp⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ G
   have hP f g : Rd_entry_d f g P ↔ M.mem f G ∧ M.mem g G ∧ Rp_rel_d I X V R f g :=
-    (hp f g).trans (and_congr_right fun _ => and_congr_right fun _ => rp_rel_sat_l I hZF.1 _ _ _ _ _ _)
+    (hp f g).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rp_rel_sat_l I hZF.1 _ _ _ _ _ _)
   have fnq := fn0_of_function_l (ZF.modelsKP hZF) h.map.projection
   apply (wf_quotient_l hZF fnq (fun B hB => (h.map.range B).mp hB)
     (fun f g B E hf hg => (h.relation f g B E hf hg).trans
@@ -67,15 +67,15 @@ theorem rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S : M.Domain}
   apply wf_of_no_desc_l hZF hDC
   intro a ha hd
   let η := ((⟨fun _ => D, fun _ => D⟩ : Env M 1).push R).push a
-  let ψ : BinarySchema 3 := { body := .forallE (.iff (.mem .newest (.bound 1))
+  let ψ : BinarySchema 3 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
     (.conj (.mem .newest (.bound 5)) (ew_down_m (.bound 4) (.bound 3) (.bound 2) .newest))) }
   have sat n B : ψ.denote η n B ↔ ∀ v, M.mem v B ↔ M.mem v D ∧ Ew_down_d R a n v := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, ew_down_sat_l hZF.1]; rfl
   have trace n : ∃ B, ψ.denote η n B := by
-    let χ : UnarySchema 3 := { body := ew_down_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let χ : UnarySchema 3 := { code := closedₛ ew_down_m (.bound 3) (.bound 2) (.bound 1) .newest }
     obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases n (Fin.cases a (fun _ => R)), fun _ => D⟩ D
-    exact ⟨B, (sat n B).mpr fun v => (hB v).trans (and_congr_right fun _ => ew_down_sat_l hZF.1 _ _ _ _ _)⟩
+    exact ⟨B, (sat n B).mpr fun v => (hB v).trans (and_congr_right fun _ => readₛ ew_down_sat_l hZF.1 _ _ _ _ _)⟩
   have member n B (hn : M.mem n ω) (hB : ψ.denote η n B) : M.mem B U := by
     obtain ⟨m, hm, hmω⟩ := hω.1.2 n hn
     obtain ⟨f, _, hnf⟩ := ha.2.1 n hn
@@ -94,10 +94,10 @@ theorem rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S : M.Domain}
     obtain ⟨B, _, hnB⟩ := hH.2.2 n hn
     exact ((sat n B).mp ((spec n B).mp hnB).2 v |>.mp (meet n B hn hnB)).2
   let δ : Env M 2 := (⟨fun _ => a, fun _ => a⟩ : Env M 1).push v
-  let χ : BinarySchema 2 := { body := .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 4))
+  let χ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 4))
     (rd_entry_m (.bound 3) (.bound 1) .newest)) }
   have val n x : χ.denote δ n x ↔ ∃ f, Rd_entry_d n f a ∧ Rd_entry_d v x f := by
-    simp only [χ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1]; rfl
   obtain ⟨b, hb, hb'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := ω) (target := X)
     (fun n hn => by

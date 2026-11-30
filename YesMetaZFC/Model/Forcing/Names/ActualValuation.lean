@@ -34,10 +34,10 @@ private theorem nv_wf_l (z : M.Models ZF) {H S R : M.Domain} (edges : Nv_edges_d
   obtain ⟨t,ht⟩ := h
   obtain ⟨b,V,rV,tV⟩ := ZF.v_cover_l I z t
   let ρ : Env M 1 := ⟨fun _ => Y,fun _ => S⟩
-  let φ : UnarySchema 1 := { body := .existsE (.conj (v_m kpair_convention_l (.bound 1) .newest)
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 1) .newest)
     (Formula.existsMem (.bound 2) (.mem .newest (.bound 1)))) }
   have test a : φ.denote ρ a ↔ ∃ V, V_d I a V ∧ ∃ x, M.mem x Y ∧ M.mem x V := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       v_sat_l I z.1,Formula.satisfies_existsMem_iff,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨a,_,ha,min⟩ := ZF.ordinal_min_l z φ ρ (v_ordinal_l I rV) ((test b).mpr ⟨V,rV,t,ht,tV⟩)
@@ -56,11 +56,11 @@ theorem nv_eval_exists_l (z : M.Models ZF) (H S : M.Domain) :
     ∃ R X F, Nv_edges_d (M := M) H S R ∧ Wc_map_d S R X F := by
   let I := kp_pair_l (ZF.modelsKP z)
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => S⟩
-  let φ : BinarySchema 1 := { body := Formula.existsMem (.bound 2) (rd_entry0_m (.bound 2) .newest (.bound 1)) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 2) .newest (.bound 1)) }
   obtain ⟨R,rel,hr⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ S
   have edges : Nv_edges_d (M := M) H S R := ⟨rel.1,fun s t => (hr s t).trans (and_congr_right fun _ =>
     and_congr_right fun _ => by
-      simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l z.1]
+      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l z.1]
       rfl)⟩
   obtain ⟨X,F,ev⟩ := wc_map_exists_l z (nv_wf_l z edges)
   exact ⟨R,X,F,edges,ev⟩

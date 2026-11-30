@@ -33,8 +33,8 @@ theorem pf_map_exists_l {ω B F f : M.Domain} (hB : Baire_d I ω B) (hF : Fseq_s
   let kp := ZF.modelsKP z
   let hw := hB.1
   let ρ : Env M 3 := ⟨fun i => [ω,B,f].get i,fun _ => B⟩
-  let φ : BinarySchema 3 := {body := pf_link_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  have sat s t : φ.denote ρ s t ↔ Pf_link_d ω B f s t := pf_link_sat_l z.1 ..
+  let φ : BinarySchema 3 := {code := closedₛ pf_link_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  have sat s t : φ.denote ρ s t ↔ Pf_link_d ω B f s t := readₛ pf_link_sat_l z.1 ..
   have result {n s t x y : M.Domain} (nw : M.mem n ω) (fs : Fn0_d n ω s) (ft : Fn0_d n ω t)
       (xy : Rd_entry_d x y f) (sx : M.MemberSubset s x) (ty : M.MemberSubset t y) :
       φ.denote ρ s t := (sat s t).mpr ⟨n,nw,fs,ft,x,f₀.input_mem_of_pairMember xy,
@@ -120,8 +120,8 @@ theorem Pf_map_d.eval_exists_l {ω F g x : M.Domain} (h : Pf_map_d I ω F g) (hw
   let o := hw.isOrdinal kp
   let X := fn0_function_l kp fx
   let ρ : Env M 3 := ⟨fun i => [F,g,x].get i,fun _ => x⟩
-  let φ : BinarySchema 3 := {body := pf_value_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  have sat i v : φ.denote ρ i v ↔ Pf_value_row_d F g x i v := pf_value_row_sat_l z.1 ..
+  let φ : BinarySchema 3 := {code := closedₛ pf_value_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  have sat i v : φ.denote ρ i v ↔ Pf_value_row_d F g x i v := readₛ pf_value_row_sat_l z.1 ..
   have cut {n s t : M.Domain} (nw : M.mem n ω) (fs : M.IsSetFunctionFromTo I s n ω)
       (st : Rd_entry_d s t g) := h.length s t n st nw (fn0_of_function_l kp fs)
   have comp {s s' n n' : M.Domain} (fs : M.IsSetFunctionFromTo I s n ω)

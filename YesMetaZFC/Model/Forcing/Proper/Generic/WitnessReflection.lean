@@ -25,21 +25,25 @@ theorem ng_witness_reflect_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} 
   have hd : ∀ i, M.mem (δ.bound i) N := Fin.cases hz (Fin.cases hR (Fin.cases hB hρ))
   let θ : Env L (n+3) := ⟨fun i => ⟨δ.bound i, hS.subset _ (hd i)⟩, fun _ => ⟨B, hS.subset _ hB⟩⟩
   let η : Env K (n+3) := ⟨fun i => ⟨δ.bound i, hd i⟩, fun _ => ⟨B, hB⟩⟩
-  let ψ : UnarySchema (n+3) := { body := .existsE (ng_data_m φ) }
-  let χ : UnarySchema (n+4) := { body := ng_data_m φ }
+  let χ : UnarySchema (n+4) := { code := closedₛ ng_data_m φ }
+  let ψ : UnarySchema (n+3) := ⟨.existsE χ.code⟩
   obtain ⟨A, D, ha⟩ := ng_witness_data_l (B := B) (R := R) (z := z) hZF φ ρ
   have hex : Formula.satisfies δ (ng_exists_m φ) :=
-    (Formula.satisfies_exists_iff δ ψ.body).mpr ⟨A,
-      (Formula.satisfies_exists_iff (δ.push A) χ.body).mpr ⟨D, (ng_data_sat_l hZF.1 φ ρ B R z A D).mpr ha⟩⟩
+    (Formula.satisfies_exists_iff δ _).mpr ⟨A,
+      (Formula.satisfies_exists_iff (δ.push A) (ng_data_m φ)).mpr ⟨D, (ng_data_sat_l hZF.1 φ ρ B R z A D).mpr ha⟩⟩
   have hl := (lr_model_l I hS.source hT hX (ng_exists_m φ) (ng_exists_closed_l φ) hExists δ θ (fun _ => rfl)).mp hex
-  obtain ⟨a, ha⟩ := selem_witness_l I hZF hω hS hN ψ θ η (fun _ => rfl)
-    ((Formula.satisfies_exists_iff θ ψ.body).mp hl)
+  have hex' : ∃ a, ψ.denote θ a := by
+    obtain ⟨a, ha⟩ := (Formula.satisfies_exists_iff θ _).mp hl
+    refine ⟨a, (UnarySchema.denote_iff ψ θ a).mpr ?_⟩
+    simpa only [ψ, χ, schema_read, Definitional.ClosedFormula.erase] using ha
+  obtain ⟨a, ha⟩ := selem_witness_l I hZF hω hS hN ψ θ η (fun _ => rfl) hex'
   let a' : L.Domain := ⟨a.val, hS.subset a.val a.property⟩
   obtain ⟨b, hb⟩ := selem_witness_l I hZF hω hS hN χ (θ.push a') (η.push a)
-    (Fin.cases rfl (fun _ => rfl)) ((Formula.satisfies_exists_iff (θ.push a') χ.body).mp ha)
+    (Fin.cases rfl (fun _ => rfl)) ha
   let b' : L.Domain := ⟨b.val, hS.subset b.val b.property⟩
   have hbody := (lr_model_l I hS.source hT hX (ng_data_m φ) (ng_data_closed_l φ) hData
-    ((δ.push a.val).push b.val) ((θ.push a').push b') (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).mpr hb
+    ((δ.push a.val).push b.val) ((θ.push a').push b') (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).mpr
+      ((UnarySchema.read_open _ _ (θ.push a') b').mp hb)
   exact ⟨a.val, b.val, a.property, b.property, (ng_data_sat_l hZF.1 φ ρ B R z a.val b.val).mp hbody⟩
 
 end YesMetaZFC.Model.Forcing.Internal

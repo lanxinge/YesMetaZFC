@@ -28,8 +28,8 @@ structure Kq_num_domain_d (ω : M.Domain) (n : Nat) where
 private theorem kq_fixed_digit_l {ω N t : M.Domain} (digits : Npair_d I ω N) (tw : M.mem t ω) :
     ∃ g, M.IsSetInjectionFromTo I g ω ω ∧ ∀ a b, Rd_entry_d a b g ↔ Np_d I N t a b := by
   let ρ : Env M 2 := ⟨fun i => [t,N].get i,fun _ => t⟩
-  let φ : BinarySchema 2 := {body := np_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat a b : φ.denote ρ a b ↔ Np_d I N t a b := np_sat_l I ..
+  let φ : BinarySchema 2 := {code := closedₛ np_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat a b : φ.denote ρ a b ↔ Np_d I N t a b := readₛ np_sat_l I ..
   obtain ⟨g,fg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := ω)
     (fun a aw => by
       obtain ⟨b,_,h⟩ := np_total_l I digits tw aw

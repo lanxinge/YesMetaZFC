@@ -16,10 +16,10 @@ private theorem mh_collapse_agree_l (Z : M.Models ZF) {X Y A B f g : M.Domain}
     (down : ∀ a, M.mem a X → ∀ z, M.mem z a → M.mem z Y → M.mem z X)
     (incl : M.MemberSubset X Y) : ∀ a u, Rd_entry_d a u f → Rd_entry_d a u g := by
   let ρ : Env M 2 := ⟨Fin.cases f (fun _ => g),fun _ => f⟩
-  let φ : UnarySchema 2 := {body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+  let φ : UnarySchema 2 := {code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
     (rd_entry0_m (.bound 1) .newest (.bound 3)))}
   have sat a : φ.denote ρ a ↔ ∀ u, Rd_entry_d a u f → Rd_entry_d a u g := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1]
     rfl
   intro a
   apply (sat a).mp (ZF.mem_ind_l M Z (kp_pair_l (ZF.modelsKP Z)) φ ρ ?_ a)

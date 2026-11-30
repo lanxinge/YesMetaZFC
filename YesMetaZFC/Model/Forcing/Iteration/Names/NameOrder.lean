@@ -30,7 +30,7 @@ theorem row_select_below_l (hZF : M.Models ZF) {α B R b A T t W C S D V N τ p 
   obtain ⟨r, c, _, hr, _, hc, hcr, _⟩ := hv
   have hvN : Name_d M B v := ⟨W, (row_repr_decode_l hZF h hStep k hr hc hcr).1, hStep.closed⟩
   let ρ := ord_env_l M s T
-  let φ : UnarySchema 2 := { body := rel_at_m (.bound 1) .newest (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rel_at_m (.bound 1) .newest (.bound 2) }
   have hf := (forces_name_congr_l h.order hZF φ ρ (Fin.cases hs (fun _ => hT)) hu hvN hap.1 hap.2.1 he).mp
     ((force_rel_at_l M hZF.1 (ρ.push u) a (.bound 1) .newest (.bound 2)).mpr
       ((rel_force_regular_l h.order hZF hT hs hu).1 p a hp hap hle))

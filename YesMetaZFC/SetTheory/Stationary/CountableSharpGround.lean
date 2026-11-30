@@ -54,15 +54,14 @@ theorem cr_sharp_decision_l {ω η δ B T σ J : M.Domain} (hw : M.IsOmega ω)
   let φ := cr_sharp_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   let es : Fin 4 → Term 8 := fun i => [Term.bound 2,.bound 3,.bound 4,.newest].get i
   let ψ : UnarySchema 6 := {
-    body := .existsE (.conj (check_m (.bound 7) (.bound 1) .newest)
-      (force_at_m φ es (.bound 5) (.bound 6) (.bound 5) (.bound 7)))
-    freeClosed := ⟨check_m_freeClosed _ _ _ rfl rfl rfl,
+    code := closedₛ[⟨check_m_freeClosed _ _ _ rfl rfl rfl,
       force_at_closed_l _ _ _ _ _ _ (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))) rfl rfl rfl rfl⟩ }
+        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))) rfl rfl rfl rfl⟩] .existsE (.conj (check_m (.bound 7) (.bound 1) .newest)
+      (force_at_m φ es (.bound 5) (.bound 6) (.bound 5) (.bound 7))) }
   let ξ : Env M 6 := ⟨fun i => [s,σ,t,B,T,o].get i,fun _ => σ⟩
   obtain ⟨C,spec⟩ := ZF.separation_exists_d Z ψ ξ J
   refine ⟨C,o,s,t,empty,hs,ht,fun r => (spec r).trans (and_congr_right fun _ => ?_)⟩
-  simp only [ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+  simp only [schema_read, ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     check_sat_l M Z.1,force_at_sat_l]
   apply exists_congr
   intro u

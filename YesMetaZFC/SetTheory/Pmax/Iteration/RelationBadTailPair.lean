@@ -168,10 +168,10 @@ theorem il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀ R�
     (Formula.satisfies_forallMem_iff ..).mp (transport.mp old) ⟨y,yY⟩ yv
   let σ : Env M 3 := ⟨fun k => [Y,d,f].get k,fun _ => d⟩
   let ψ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 2) <|
+    code := closedₛ Formula.existsMem (.bound 2) <|
       .conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5)) }
   have spec n x : ψ.denote σ n x ↔ ∃ y, M.mem y Y ∧ Rd_entry_d n y d ∧ Rd_entry_d x y f := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨g,gg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ σ (source := ω) (target := X)
     (fun n nw => by

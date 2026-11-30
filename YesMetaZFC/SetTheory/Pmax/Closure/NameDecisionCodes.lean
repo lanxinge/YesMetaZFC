@@ -81,11 +81,12 @@ theorem co_name_real_set_image_l (ext : Extensional M) {N : Structure} (W₀ : N
       Co_name_real_d (e H) (e ω) (e z) (e o) (e t) (e f) (e g) (e V) (e W) (e R) b := by
   let ρ : Env N 10 := ⟨fun i => [R,W,V,g,f,t,o,z,ω,H].get i,fun _ => H⟩
   let φ : UnarySchema 10 := {
-    body := co_name_real_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    code := closedₛ co_name_real_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat b : φ.denote ρ b ↔
-      Co_name_real_d (e H) (e ω) (e z) (e o) (e t) (e f) (e g) (e V) (e W) (e R) (e b) :=
-    (delta0_image_l e ei ef (co_name_real_delta_l ..) (ρ.push b)).trans
+      Co_name_real_d (e H) (e ω) (e z) (e o) (e t) (e f) (e g) (e V) (e W) (e R) (e b) := by
+    apply (UnarySchema.read_open _ _ ρ b).trans
+    exact (delta0_image_l e ei ef (co_name_real_delta_l ..) (ρ.push b)).trans
       (co_name_real_sat_l ext (image_env_l e (ρ.push b)) ..)
   obtain ⟨A,read⟩ := ZF.separation_exists_d W₀ φ ρ ℝ
   refine ⟨A,fun b => ⟨?_,?_⟩⟩

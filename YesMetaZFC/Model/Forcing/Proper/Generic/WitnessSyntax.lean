@@ -20,8 +20,8 @@ section
 variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : UnarySchema n)
 
 set_predicate ng_witness_native_d / ng_witness_m (e:assign[n] B R z A D) in M satisfies ng_witness_shape_l :=
-  ⟪name_sat_l(B, A) ∧ (∀ x p, entry_sat_l(x, p, A) → force_at_sat_l[φ.body] (consₛ(x, e), B, R, z, p)) ∧
-    (∀ p x, p ∈ B → name_sat_l(B, x) → force_at_sat_l[φ.body] (consₛ(x, e), B, R, z, p) → ∃ u, entry_sat_l(u, p, A)) ∧
+  ⟪name_sat_l(B, A) ∧ (∀ x p, entry_sat_l(x, p, A) → force_at_sat_l[φ.code.erase] (consₛ(x, e), B, R, z, p)) ∧
+    (∀ p x, p ∈ B → name_sat_l(B, x) → force_at_sat_l[φ.code.erase] (consₛ(x, e), B, R, z, p) → ∃ u, entry_sat_l(u, p, A)) ∧
     Ng_decide_formula_d(B, R, z, A, D)⟫
 
 end
@@ -33,7 +33,7 @@ end
   have hs (t : Term (d+2)) (ht : t.freeSupport = []) :
       ∀ i, (Fin.cases t (fun i => (e i).weaken.weaken) i : Term (d+2)).freeSupport = [] :=
     Fin.cases ht (fun i => by simpa using he i)
-  simp -implicitDefEqProofs [ng_witness_m, Definitional.Formula.FreeClosed, φ.freeClosed, *]
+  simp -implicitDefEqProofs [ng_witness_m, Definitional.Formula.FreeClosed, φ.code.closed, *]
 
 theorem ng_witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d}
     (φ : UnarySchema n) (ρ : Env M d) (e : Fin n → Term d) (B R z A D : Term d) :

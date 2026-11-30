@@ -51,9 +51,9 @@ theorem mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U : M
       ∀ u Y, Rd_entry_d u Y D → Mh_next_d Z ω μ P Q c H R C X₀ G u Y := by
   obtain ⟨A,prod⟩ := ZF.exists_cartesianProduct Z I τ U
   let ρ : Env M 10 := ⟨fun i => [G,X₀,C,R,H,c,Q,P,μ,ω].get i,fun _ => X₀⟩
-  let φ : BinarySchema 10 := {body := (mh_next_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
+  let φ : BinarySchema 10 := {code := closedₛ (mh_next_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
     (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat u Y : φ.denote ρ u Y ↔ Mh_next_d Z ω μ P Q c H R C X₀ G u Y := mh_next_sat_l Z ..
+  have sat u Y : φ.denote ρ u Y ↔ Mh_next_d Z ω μ P Q c H R C X₀ G u Y := readₛ mh_next_sat_l Z ..
   have inside {X} (h : Mh_hull_d Z ω μ c H R C X₀ X) : M.mem X U := by
     obtain ⟨_,d,S,sub,_,_,_⟩ := h
     exact (power X).mpr sub.subset

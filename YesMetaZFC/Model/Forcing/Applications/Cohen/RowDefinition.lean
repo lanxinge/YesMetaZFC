@@ -28,7 +28,7 @@ theorem cr_unique_row_l (O : Cond_order_d M B R B)
     (params : ∀ k, (∃ a, Check_d M o a (ρ.bound k)) ∨
       ∃ i ∈ L, Cr_name_d M B o ω l i (ρ.bound k))
     {i s p : M.Domain} (hi : M.mem i ω) (hs : Cr_name_d M B o ω l i s) (hp : M.mem p B)
-    (h : Forces_d M B R B (od_unique_s φ).body ((ρ.push A).push s) p) : i ∈ L := by
+    (h : Forces_d M B R B (od_unique_s φ).code.erase ((ρ.push A).push s) p) : i ∈ L := by
   classical
   apply Classical.byContradiction
   intro ni
@@ -62,7 +62,7 @@ theorem cr_unique_row_l (O : Cond_order_d M B R B)
   have hmap : ∀ k, Nmap_d M F (((ρ.push A).push s).bound k) (((ρ.push A).push t).bound k) :=
     fin_cases st (fin_cases aA fix)
   have hnames : ∀ k, Name_d M B (((ρ.push A).push s).bound k) := fin_cases hs.1 (fin_cases nA name)
-  have hq' := (aut_forces_closed_l ZZ hF ψ.body ψ.freeClosed _ _ hnames hmap pq).mp h
+  have hq' := (aut_forces_closed_l ZZ hF ψ.code.erase ψ.code.closed _ _ hnames hmap pq).mp h
   let E := extension_l M ZZ B R B V
   obtain ⟨u, hu⟩ := name_value_l (R := R) (z := B) (U := V) nA
   obtain ⟨x, hx⟩ := name_value_l (R := R) (z := B) (U := V) hs.1
@@ -70,13 +70,13 @@ theorem cr_unique_row_l (O : Cond_order_d M B R B)
   obtain ⟨v, hv⟩ := Classical.axiomOfChoice (fun k => name_value_l (R := R) (z := B) (U := V) (name k))
   let η : Env E n := ⟨v, fun _ => x⟩
   have sat_x : ψ.denote η u x :=
-    (forcing_closed_truth_l ZZ O hV ψ.body ψ.freeClosed ((ρ.push A).push s)
+    (BinarySchema.denote_iff ψ η u x).mpr ((forcing_closed_truth_l ZZ O hV ψ.code.erase ψ.code.closed ((ρ.push A).push s)
       ((η.push u).push x) (fin_cases hx (fin_cases hu hv))).mp
-        ⟨p, hV.upward r p vr hp rp, h⟩
+        ⟨p, hV.upward r p vr hp rp, h⟩)
   have sat_y : ψ.denote η u y :=
-    (forcing_closed_truth_l ZZ O hV ψ.body ψ.freeClosed ((ρ.push A).push t)
+    (BinarySchema.denote_iff ψ η u y).mpr ((forcing_closed_truth_l ZZ O hV ψ.code.erase ψ.code.closed ((ρ.push A).push t)
       ((η.push u).push y) (fin_cases hy (fin_cases hu hv))).mp
-        ⟨q, hV.upward r q vr hq rq, hq'⟩
+        ⟨q, hV.upward r q vr hq rq, hq'⟩)
   have ext := (preserves_zf_l O ZZ hV).1
   have eq := ((od_unique_sat_l ext φ η u x).mp sat_x).2 y ((od_unique_sat_l ext φ η u y).mp sat_y).1
   exact cr_name_ne_l Z O hV hω vo hX hY ol hB hR hi hj ij hs ht hx hy eq.symm

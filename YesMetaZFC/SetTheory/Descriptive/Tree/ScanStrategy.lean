@@ -81,12 +81,12 @@ theorem cg_scan_table_l {ω e A X F L J σ g : M.Domain} (hw : M.IsOmega ω) (he
   obtain ⟨K, fk, least⟩ := cg_selector_l hZF (F := F) (L := L) (g := g) hw he
   obtain ⟨D, prod⟩ := ZF.exists_cartesianProduct hZF I F A
   let ρ : Env M 7 := ⟨fun i => [ω, X, F, J, σ, g, K].get i, fun _ => ω⟩
-  let φ : BinarySchema 7 := { body := set[9] ⟪∃ h x, ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, h, x) ∧
+  let φ : BinarySchema 7 := { code := closedₛ set[9] ⟪∃ h x, ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, h, x) ∧
     ⌜cg_scan_step_m⌝ₚ(⌜(.bound 2 : Term 9)⌝ₛ, ⌜(.bound 3 : Term 9)⌝ₛ, ⌜(.bound 4 : Term 9)⌝ₛ,
       ⌜(.bound 5 : Term 9)⌝ₛ, ⌜(.bound 6 : Term 9)⌝ₛ, ⌜(.bound 7 : Term 9)⌝ₛ, ⌜(.bound 8 : Term 9)⌝ₛ,
       h, x, ⌜(.newest : Term 9)⌝ₛ)⟫ }
   have sat p t : φ.denote ρ p t ↔ ∃ h x, (I).Codes p h x ∧ Cg_scan_step_d hZF ω X F J σ g K h x t := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, cg_scan_step_sat_l hZF, Definitional.Term.eval_weaken]; rfl
   obtain ⟨T, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := F) (by
     intro p hp
@@ -164,8 +164,8 @@ theorem Cg_scanner_d.strategy_l {ω A X F L J σ g K D T e a S : M.Domain}
     (ha : M.mem a A) (space : Fseq_space_d I ω A S) : ∃ τ, Fn0_d S A τ ∧
       ∀ s y, Rd_entry_d s y τ ↔ M.mem s S ∧ Cg_scan_answer_d hZF ω A F T e a s y := by
   let ρ : Env M 6 := ⟨fun i => [ω, A, F, T, e, a].get i, fun _ => ω⟩
-  let φ : BinarySchema 6 := { body := cg_scan_answer_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
-  have sat s y : φ.denote ρ s y ↔ Cg_scan_answer_d hZF ω A F T e a s y := cg_scan_answer_sat_l hZF ..
+  let φ : BinarySchema 6 := { code := closedₛ cg_scan_answer_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
+  have sat s y : φ.denote ρ s y ↔ Cg_scan_answer_d hZF ω A F T e a s y := readₛ cg_scan_answer_sat_l hZF ..
   obtain ⟨τ, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := A) (by
     intro s hs
     obtain ⟨n, hn, fs⟩ := (space s).mp hs
@@ -200,7 +200,7 @@ theorem Cg_scanner_d.history_mono_l {b : Bool} {ω A X F L O σ g K D T r a f H 
     (c : Cg_scanner_d hZF ω A X F L O σ g K D T) (hw : M.IsOmega ω)
     (run : Gi_d hZF b ω F T r a f H) :
     ∀ n m h t, (M.mem n m ∨ n = m) → Rd_entry_d n h H → Rd_entry_d m t H → M.MemberSubset h t := by
-  let φ : BinarySchema 0 := { body := .subset (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.subset (.bound 1) .newest }
   have fn := fn0_function_l (ZF.modelsKP hZF) run.1
   have chain := ZF.rel_chain_l I hZF φ ⟨Fin.elim0, fun _ => H⟩ hw fn
     (fun _ _ _ _ _ _ xy yz z hz => yz z (xy z hz)) (by

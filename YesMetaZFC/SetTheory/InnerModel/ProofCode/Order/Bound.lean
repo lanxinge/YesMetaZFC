@@ -17,9 +17,9 @@ theorem ps_cert_hull_l (hM : M.Models KPi) {F T a C n c : M.Domain} (hf : Ps_cer
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   obtain ⟨closed, inc, _⟩ := rd_closure_spec_l hM hC
   let ρ := ((jh_env_l F).push F).push C
-  let φ : UnarySchema 2 := { body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
   have hφ h : φ.denote ρ h ↔ ∀ c, Rd_entry_d h c F → M.mem c C := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hKP.1, Formula.satisfies_mem_iff]; rfl
   apply (hφ n).mp (hi φ ρ ?_ n) c hc
   intro h ih

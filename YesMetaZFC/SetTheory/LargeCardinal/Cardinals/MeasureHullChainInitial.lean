@@ -22,11 +22,11 @@ theorem mh_finitary_bound_l (hZFC : M.Models ZFC) {ω μ H S T D K A N : M.Domai
   let hZF := ZFC.models_zf_l hZFC
   have hAH : M.MemberSubset A H := fun x hx => hN.2.1 x (hN.1 x hx)
   obtain ⟨P, Q, L, power, hQ, zero, step, union, hull⟩ := ZF.fc_hull_chain_l I hZF hω hK hAH
-  let φ : UnarySchema 2 := { body := .forallE (.imp
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3)) (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 2))) }
   let ρ : Env M 2 := ⟨Fin.cases μ (fun _ => Q), fun _ => μ⟩
   have sat i : φ.denote ρ i ↔ ∀ B, M.PairMember I i B Q → M.CardinalLessOrEqual I B μ := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
     rfl
   have bound : ∀ i, M.mem i ω → ∀ B, M.PairMember I i B Q → M.CardinalLessOrEqual I B μ := by

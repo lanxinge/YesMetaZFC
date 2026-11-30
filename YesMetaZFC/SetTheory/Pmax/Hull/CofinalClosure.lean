@@ -20,9 +20,9 @@ private theorem mh_cofinal_union_l {ω θ cf μ A U : M.Domain} (hw : M.IsOmega 
   obtain ⟨_,cof⟩ := hc.hasCofinalSequence
   have lim := cof.isLimitOrdinal
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => θ⟩
-  let φ : BinarySchema 0 := {body := Formula.cardinalLessOrEqual kpair_convention_l (.bound 1) .newest}
+  let φ : BinarySchema 0 := {code := closedₛ Formula.cardinalLessOrEqual kpair_convention_l (.bound 1) .newest}
   have read T ξ : φ.denote ρ T ξ ↔ M.CardinalLessOrEqual I T ξ :=
-    Formula.satisfies_cardinalLessOrEqual_iff I Z.1 ..
+    readₛ Formula.satisfies_cardinalLessOrEqual_iff I Z.1 ..
   obtain ⟨f,fn,graph⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := θ)
     (fun T h => (rows T h).imp fun _ h => ⟨h.1,(read ..).mpr h.2⟩)
   obtain ⟨R,rg⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
@@ -52,8 +52,8 @@ theorem mh_cofinal_hmem_l {ω θ cf μ K A : M.Domain} (hw : M.IsOmega ω)
     (hc : M.IsCofinality I cf θ) (wθ : M.mem ω θ) (μθ : M.mem μ θ) (μc : M.mem μ cf)
     (hK : H_d I θ K) (sub : M.MemberSubset A K) (size : M.CardinalLessOrEqual I A μ) : M.mem A K := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => A⟩
-  let φ : BinarySchema 0 := {body := tc_m (.bound 1) .newest}
-  have read a T : φ.denote ρ a T ↔ Tc_d a T := tc_sat_l ..
+  let φ : BinarySchema 0 := {code := closedₛ tc_m (.bound 1) .newest}
+  have read a T : φ.denote ρ a T ↔ Tc_d a T := readₛ tc_sat_l ..
   have row a : ∃ T, φ.denote ρ a T := (ZF.tc_exists_l I Z a).imp fun _ h => (read ..).mpr h
   have uniq a T U (t : φ.denote ρ a T) (u : φ.denote ρ a U) : T = U :=
     tc_unique_l Z.1 ((read ..).mp t) ((read ..).mp u)

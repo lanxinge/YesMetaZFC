@@ -10,8 +10,7 @@ universe u
 variable {M : Structure.{u}}
 
 def co_bad_catalog_s : UnarySchema 4 where
-  body := co_bad_catalog_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-  freeClosed := co_bad_catalog_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
+  code := closedₛ[co_bad_catalog_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] co_bad_catalog_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
 
 /-- 检查坐标、整份壳层名称、初段行名称。 -/
 def co_bad_catalog_env_l (w k H A : M.Domain) : Env M 4 :=
@@ -44,11 +43,11 @@ theorem co_bad_recipe_exists_l {B R z w k μ A : M.Domain} (nμ : Name_d M B μ)
   let vs : Fin 5 → Term 9 :=
     Fin.cases (.bound 5) (Fin.cases (.bound 6) (Fin.cases (.bound 7) (Fin.cases (.bound 8) (fun _ => .bound 1))))
   let φ : BinarySchema 7 := {
-    body := force_at_m co_bad_test_m vs (.bound 2) (.bound 3) (.bound 4) .newest
-    freeClosed := force_at_closed_l _ _ _ _ _ _ co_bad_test_closed_l
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) rfl rfl rfl rfl }
+    code := closedₛ[force_at_closed_l _ _ _ _ _ _ co_bad_test_closed_l
+      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))) rfl rfl rfl rfl] force_at_m co_bad_test_m vs (.bound 2) (.bound 3) (.bound 4) .newest }
   have read a p : φ.denote ρ a p ↔
       Forces_d M B R z co_bad_test_m (co_bad_test_env_l w k μ A a) p := by
+    apply (BinarySchema.read_open _ _ ρ a p).trans
     exact (force_at_sat_l co_bad_test_m ((ρ.push a).push p) vs (.bound 2) (.bound 3) (.bound 4) .newest).trans
       (forces_env_l (B := B) (R := R) (z := z) Z.1 co_bad_test_m co_bad_test_closed_l
         ⟨fun i => (vs i).eval ((ρ.push a).push p),fun _ => μ⟩
@@ -120,7 +119,7 @@ theorem co_bad_recipe_force_l {B R z w k μ A D V p : M.Domain} (O : Cond_order_
     (nμ : Ng_name_d M B V μ) (recipe : Co_bad_recipe_d B R z w k μ A D)
     (names : ∀ i, Name_d M B (((co_bad_catalog_env_l w k μ A).push D).bound i))
     (pB : M.mem p B) (pn : p ≠ z) :
-    Forces_d M B R z co_bad_catalog_s.body ((co_bad_catalog_env_l w k μ A).push D) p := by
+    Forces_d M B R z co_bad_catalog_s.code.erase ((co_bad_catalog_env_l w k μ A).push D) p := by
   let ρ := (co_bad_catalog_env_l w k μ A).push D
   let tail : Fin 5 → M.Domain := fun i => [B,R,z,p,V].get i
   let σ : Env M 10 := ⟨Fin.addCases (motive := fun _ => M.Domain) ρ.bound tail,ρ.free⟩
@@ -132,7 +131,7 @@ theorem co_bad_recipe_force_l {B R z w k μ A D V p : M.Domain} (O : Cond_order_
     ⟨nμ,recipe⟩
   have n i : Name_d M B ((t i).eval σ) := by
     simpa only [t,σ,Term.eval_bound,Fin.addCases_left] using names i
-  have p' := forces_of_countable_generics_l (Γ := ZF) co_bad_catalog_s.body co_bad_catalog_s.freeClosed φ
+  have p' := forces_of_countable_generics_l (Γ := ZF) co_bad_catalog_s.code.erase co_bad_catalog_s.code.closed φ
     (co_bad_recipe_data_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl)
     t (.bound 5) (.bound 6) (.bound 7) (.bound 8) (fun _ => rfl) rfl rfl rfl rfl
     (fun N ZN _ _ η ord _ _ _ data U g _ ξ v => by
@@ -140,10 +139,11 @@ theorem co_bad_recipe_force_l {B R z w k μ A D V p : M.Domain} (O : Cond_order_
         (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 9)).mp data
       let ZE := preserves_zf_l ord ZN g
       have cat := co_bad_recipe_value_l ZN ord g nμ' d (v 1) (v 2) (v 3) (v 4) (v 0)
+      simp only [co_bad_catalog_s, schema_read]
       exact (co_bad_catalog_sat_l (kp_pair_l (ZF.modelsKP ZE)) ZE.1 ξ
         (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).mpr cat)
     Z Z σ O n pB pn input
-  exact (forces_env_l (B := B) (R := R) (z := z) Z.1 co_bad_catalog_s.body co_bad_catalog_s.freeClosed _ ρ
+  exact (forces_env_l (B := B) (R := R) (z := z) Z.1 co_bad_catalog_s.code.erase co_bad_catalog_s.code.closed _ ρ
     (fun i => by simp only [t,σ,Term.eval_bound,Fin.addCases_left]) p).mp p'
 
 end YesMetaZFC.SetTheory.Pmax

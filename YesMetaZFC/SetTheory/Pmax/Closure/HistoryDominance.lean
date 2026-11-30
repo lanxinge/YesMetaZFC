@@ -33,7 +33,7 @@ theorem cl_history_club_dominance_l
       ∃ x y, Rd_entry_d i x h ∧ Rd_entry_d i y g ∧ M.mem x y := by
   obtain ⟨F,t,tl,inc,read,value⟩ := cl_history_value_l Z hw zero root a hα.predecessor_mem lim
     lb last trW zj κl hW hf
-  let φ : Delta0UnarySchema 1 := {body := .mem (.bound 1) .newest,delta0 := .mem ..}
+  let φ : Delta0UnarySchema 1 := {code := .mem 1 0,delta0 := .mem ..}
   let ρ : Env M 1 := ⟨fun _ => t,fun _ => t⟩
   obtain ⟨C',c'E,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ (fun _ => trE l lE t tl) cE
   have spec i : M.mem i C' ↔ M.mem i C ∧ M.mem t i := cut i

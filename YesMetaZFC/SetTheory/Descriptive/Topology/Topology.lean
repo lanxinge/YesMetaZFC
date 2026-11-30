@@ -17,10 +17,10 @@ set_predicate Cyl_d / cyl_m (B s U) in M :=
   ⟪∀ f, f ∈ U ↔ f ∈ B ∧ s ⊆ f⟫
 
 theorem cyl_exists_l (hKP : M.Models KP) (B s : M.Domain) : ∃ U, Cyl_d B s U := by
-  let φ : Delta0UnarySchema 1 := { body := Formula.subset (.bound 1) .newest, delta0 := .atom _ _ _ }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset (.bound 1) .newest, delta0 := deltaₛ .atom _ _ _ }
   obtain ⟨U, hU⟩ := KP.separation_exists_d hKP φ ⟨fun _ => s, fun _ => s⟩ B
   exact ⟨U, fun f => (hU f).trans (and_congr_right fun _ =>
-    Formula.satisfies_subset_iff _ _ _)⟩
+    readₛ Formula.satisfies_subset_iff _ _ _)⟩
 
 theorem cyl_unique_l (hE : Extensional M) {B s U V : M.Domain}
     (hU : Cyl_d B s U) (hV : Cyl_d B s V) : U = V :=
@@ -201,10 +201,10 @@ theorem ds_topology_l (hZF : M.Models ZF) {ω X B S}
     ∃ τ, Top_d B τ ∧ ∀ U, M.mem U τ ↔ Open_d S B U := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 2 := (⟨fun _ => S, fun _ => S⟩ : Env M 1).push B
-  let φ : UnarySchema 2 := { body := open_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ open_m (.bound 2) (.bound 1) .newest }
   obtain ⟨τ, hτ⟩ := ZF.separation_exists_d hZF φ ρ P
   have ht U : M.mem U τ ↔ Open_d S B U := by
-    have h := (hτ U).trans (and_congr_right fun _ => open_sat_l (ρ.push U) _ _ _)
+    have h := (hτ U).trans (and_congr_right fun _ => readₛ open_sat_l (ρ.push U) _ _ _)
     exact h.trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩
   refine ⟨τ, ⟨fun U hU => ((ht U).mp hU).1, (ht B).mpr (ds_open_whole_l I hZF hω hB hS), ?_, ?_, ?_⟩, ht⟩
   · obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
@@ -247,8 +247,8 @@ theorem ds_no_isolated_l (hZF : M.Models ZF) {ω X B S U f a b}
 theorem ds_basis_l (hZF : M.Models ZF) {B S P : M.Domain} (hP : M.IsPowerSetOf P B) :
     ∃ F, M.IsSetFunctionFromTo I F S P ∧ ∀ s U, M.PairMember I s U F ↔ M.mem s S ∧ Cyl_d B s U := by
   let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  let φ : BinarySchema 1 := { body := cyl_m (.bound 2) (.bound 1) .newest }
-  have hp s U : φ.denote ρ s U ↔ Cyl_d B s U := cyl_sat_l _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ cyl_m (.bound 2) (.bound 1) .newest }
+  have hp s U : φ.denote ρ s U ↔ Cyl_d B s U := readₛ cyl_sat_l _ _ _ _
   obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := P)
     (fun s _ => (cyl_exists_l (ZF.modelsKP hZF) B s).imp fun U hU => (hp s U).mpr hU)
     (fun s _ U V hU hV => cyl_unique_l hZF.1 ((hp s U).mp hU) ((hp s V).mp hV))

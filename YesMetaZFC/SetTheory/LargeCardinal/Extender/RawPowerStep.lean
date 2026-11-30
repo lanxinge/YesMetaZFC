@@ -150,16 +150,16 @@ theorem Er_graph_d.power_count_l
     exact (seq a).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fn⟩)
   obtain ⟨s,hs⟩ := countF
   have countJ := ZF.exists_compositionInjection hZF I hi hs
-  let χ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let χ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨K,hK⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases P' (fun _ => R),fun _ => C⟩ C
   have members x : M.mem x K ↔ M.mem x C ∧ Rd_entry_d x P' R :=
-    (hK x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (hK x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   let ρ : Env M 2 := ⟨Fin.cases p (fun _ => r),fun _ => C⟩
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 3))
+    code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 3))
       (rd_entry0_m .newest (.bound 1) (.bound 4))) }
   have sat a E : φ.denote ρ a E ↔ ∃ u, Rd_entry_d u a p ∧ Rd_entry_d u E r := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1]
     rfl
   refine ⟨K,members,ZFC.countable_cover_l I hZFC hΩ φ ρ countJ ?_ ?_⟩

@@ -24,12 +24,12 @@ theorem Il_real_rank0_d.wf_l (kp : M.Models KP) {D R β F : M.Domain}
   intro A sub ne
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => F),fun _ => A⟩
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-    delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   obtain ⟨U,sep⟩ := KP.separation_exists_d kp φ ρ β
   have read a : M.mem a U ↔ M.mem a β ∧ ∃ x, M.mem x A ∧ Rd_entry_d x a F := by
     refine (sep a).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l kp.1]
+    simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l kp.1]
     rfl
   obtain ⟨x,xA⟩ := ne
   obtain ⟨r,rβ,xr⟩ := h.1.2.1 x (sub x xA)
@@ -79,10 +79,10 @@ theorem il_real_rank_exists_l {D R ν V f : M.Domain} (rank : V_d I ν V)
     (rel : ∀ x y a b, Rd_entry_d x y R → Rd_entry_d x a f → Rd_entry_d y b f → M.mem a b) :
     ∃ F, Il_real_rank0_d D R ν F := by
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  let φ : BinarySchema 1 := {body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 1 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (rk_m (𝒞 := kpair_convention_l) .newest (.bound 1)))}
   have spec x a : φ.denote ρ x a ↔ ∃ v, Rd_entry_d x v f ∧ Rk_d I v a := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,rk_sat_l I Z.1]
     rfl
   obtain ⟨F,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := ν)

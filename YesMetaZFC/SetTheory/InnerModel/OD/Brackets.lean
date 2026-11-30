@@ -11,7 +11,7 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def ob_s : BinarySchema 0 := { body := .existsE (.conj (od_m .newest)
+def ob_s : BinarySchema 0 := { code := closedₛ .existsE (.conj (od_m .newest)
   (.conj (Formula.isFunction kpair_convention_l .newest)
     (Formula.orderedPairMem kpair_convention_l (.bound 2) (.bound 1) .newest))) }
 
@@ -20,7 +20,7 @@ set_predicate Ob_d / ob_m (A x) in M :=
 
 theorem ob_decode_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {A x} :
     Ob_d A x ↔ ∃ F, Od_d F ∧ M.IsSetFunction I F ∧ M.PairMember I A x F := by
-  simp only [Ob_d, ob_s, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [Ob_d, ob_s, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     od_sat_l, Formula.satisfies_isFunction_iff I hE, Formula.satisfies_orderedPairMem_iff I]
   rfl
 
@@ -56,21 +56,24 @@ theorem ob_iff_external_l (hZF : M.Models ZF) {A x : M.Domain} : Ob_d A x ↔ Ob
   · intro h
     let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
     obtain ⟨q, hq⟩ := (ob_code_l I hZF).mp h
-    let φ : BinarySchema 1 := { body := ob_eval_m (.bound 2) (.bound 1) .newest }
+    let φ : BinarySchema 1 := { code := closedₛ ob_eval_m (.bound 2) (.bound 1) .newest }
     let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
     have ho : M.IsOrdinal q := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
-    exact ⟨1, φ, ρ, fun _ => ho, fun y => (ob_eval_sat_l I hZF.1 _ _ _ _).trans
+    have read y : φ.denote ρ A y ↔ Ob_eval_d I q A y := by
+      simp only [schema_read, φ]
+      exact ob_eval_sat_l I hZF.1 _ _ _ _
+    exact ⟨1, φ, ρ, fun _ => ho, fun y => (read y).trans
       ⟨fun hy => ob_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩⟩
   · exact fun ⟨_, φ, ρ, hρ, h⟩ => ob_source_l hZF φ ρ hρ h
 
 theorem ob_parameter_l (hZF : M.Models ZF) (A : M.Domain) : Ob_d A A := by
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   exact ob_source_l hZF φ ⟨Fin.elim0, fun _ => A⟩ (fun i => Fin.elim0 i)
-    (fun _ => Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
+    (fun _ => readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
 
 theorem ob_ordinal_l (hZF : M.Models ZF) (A : M.Domain) {x} (hx : M.IsOrdinal x) : Ob_d A x := by
-  let φ : BinarySchema 1 := { body := Formula.extensionalEq .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 2) }
   exact ob_source_l hZF φ ⟨fun _ => x, fun _ => x⟩ (fun _ => hx)
-    (fun _ => Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
+    (fun _ => readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
 
 end YesMetaZFC.SetTheory.InnerModel

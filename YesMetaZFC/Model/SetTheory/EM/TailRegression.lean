@@ -63,10 +63,10 @@ theorem st_separated_values_l (z : M.Models ZF) {ω κ U H c X R : M.Domain}
   obtain ⟨o,ho⟩ := num_exists_l k 0
   obtain ⟨F,func⟩ := ZF.exists_functionSpace z I N H
   let σ : Env M 1 := ⟨fun _ => N,fun _ => N⟩
-  let ψ : UnarySchema 1 := { body := Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
+  let ψ : UnarySchema 1 := { code := closedₛ Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
   obtain ⟨S,sep⟩ := ZF.separation_exists_d z ψ σ F
   have typed s : M.mem s S ↔ M.IsSetFunctionFromTo I s N H ∧ M.IsIncreasingOrdinalSequence I s N :=
-    (sep s).trans (and_congr (func s) (Formula.satisfies_isIncreasingOrdinalSequence_iff I z.1 ..))
+    (sep s).trans (and_congr (func s) (readₛ Formula.satisfies_isIncreasingOrdinalSequence_iff I z.1 ..))
   obtain ⟨V,table⟩ := st_tuple_table_l z (S := S) src tr sub φ cl p hp
   have total x (hx : M.mem x H) : ∃ s y, M.mem s S ∧ Rd_entry_d o x s ∧ Rd_entry_d s y V ∧ M.mem y x := by
     obtain ⟨a,ax,ha,inc⟩ := em_tail_exists_l (fun j hj => ord.mem (HK j hj))

@@ -17,13 +17,13 @@ universe u
 variable {M : Structure.{u}} {B R z A T : M.Domain}
 
 def dn_s : UnarySchema 2 := {
-  body := dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest }
+  code := closedₛ dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest }
 
 /-- 条件域本身是稠密集；排除值取域本身，由基础公理保证它不是条件。 -/
 theorem dense_full_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (hA : Name_d M B A) (hT : Name_d M B T) {p} (hp : M.mem p B) (hz : p ≠ z)
     (pre : Forces_d M B R z (preord_m .newest (.bound 1)) (ord_env_l M A T) p) :
-    Forces_d M B R z dn_s.body ((ord_env_l M A T).push A) p := by
+    Forces_d M B R z dn_s.code.erase ((ord_env_l M A T).push A) p := by
   let φ : Formula 1 2 := preord_m .newest (.bound 1)
   let e : Fin 2 → Term 3 := Fin.cases (.bound 1) (fun _ => .bound 2)
   let ψ := φ.bind e
@@ -42,9 +42,9 @@ theorem dense_full_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   have hcα : α.FreeClosed := ⟨hc, by simp -implicitDefEqProofs⟩
   have hα : Forces_d M B R z α ρ p := (forces_conj_l _ _ _ _).mpr
     ⟨forced, (code_eq_l M hZF.1 B R z .newest (.bound 1) ρ p).mpr (eq_force_refl_l O hZF hp hA)⟩
-  have rule := forces_zf_valid_l O hZF (.imp α dn_s.body) ⟨hcα, dn_s.freeClosed⟩
+  have rule := forces_zf_valid_l O hZF (.imp α dn_s.code.erase) ⟨hcα, dn_s.code.closed⟩
     (fun N hN η => by
-      simp only [Formula.satisfies_imp_iff, α, Formula.satisfies_conj_iff, ψ, Formula.satisfies_bind,
+      simp only [schema_read, Formula.satisfies_imp_iff, α, Formula.satisfies_conj_iff, ψ, Formula.satisfies_bind,
         φ, preord_sat_l hN.1, Formula.satisfies_extensionalEq_iff_eq hN.1, dn_s, dense_set_sat_l N hN.1]
       intro ⟨h, eq⟩
       rw [eq]
@@ -52,7 +52,7 @@ theorem dense_full_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
         fun q hq hz => ⟨q, ⟨hq, hz, h.1 q hq⟩, hq⟩⟩)
     ρ (fun i => names (.bound i)) hp hz
   exact forces_mp_l hZF.1 (forces_regular_l O hZF α ρ names).1
-    (forces_regular_l O hZF dn_s.body ρ names) hp hz rule hα
+    (forces_regular_l O hZF dn_s.code.erase ρ names) hp hz rule hα
 
 /-- 一次在地模型中装配名称库，并证明它覆盖任意实际泛型扩张中的全部稠密集。 -/
 theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
@@ -61,7 +61,7 @@ theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       Forces_d M B R z (preord_m .newest (.bound 1)) (ord_env_l M A T) p) :
     ∃ W D, Name_pool_d M B A A W ∧
       (∀ s, M.mem s D ↔ M.mem s W ∧ ∀ p, M.mem p B → p ≠ z →
-        Forces_d M B R z dn_s.body ((ord_env_l M A T).push s) p) ∧
+        Forces_d M B R z dn_s.code.erase ((ord_env_l M A T).push s) p) ∧
       ∀ U, Generic_d M B R z U → ∀ C S K : (extension_l M hZF B R z U).Domain,
         Qval_d M B R z U A C → Qval_d M B R z U T S →
         Dense_set_d (extension_l M hZF B R z U) C S C K →
@@ -72,16 +72,15 @@ theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   let δ := ((ρ.push B).push R).push z
   let e : Fin 3 → Term 6 := Fin.cases .newest (Fin.cases (.bound 4) (fun _ => .bound 5))
   let χ : UnarySchema 5 := {
-    body := force_all_m dn_s.body e (.bound 3) (.bound 2) (.bound 1)
-    freeClosed := force_all_closed_l _ _ _ _ _ dn_s.freeClosed
-      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl }
+    code := closedₛ[force_all_closed_l _ _ _ _ _ dn_s.code.closed
+      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl] force_all_m dn_s.code.erase e (.bound 3) (.bound 2) (.bound 1) }
   have spec s : χ.denote δ s ↔ ∀ p, M.mem p B → p ≠ z →
-      Forces_d M B R z dn_s.body (ρ.push s) p := by
-    rw [UnarySchema.denote, force_all_sat_l hZF.1]
+      Forces_d M B R z dn_s.code.erase (ρ.push s) p := by
+    rw [UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, force_all_sat_l hZF.1]
     apply forall_congr'; intro p
     apply imp_congr_right; intro _
     apply imp_congr_right; intro _
-    exact forces_env_l hZF.1 dn_s.body dn_s.freeClosed _ _
+    exact forces_env_l hZF.1 dn_s.code.erase dn_s.code.closed _ _
       (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) p
   obtain ⟨D, hd⟩ := ZF.separation_exists_d hZF χ δ W
   have hd' s := (hd s).trans (and_congr_right fun _ => spec s)
@@ -102,9 +101,10 @@ theorem dense_names_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     cases a with
     | free _ => exact valueT
     | bound i => exact Fin.cases valueq (Fin.cases valueA (fun _ => valueT)) i
-  have truth : Formula.satisfies η dn_s.body :=
-    (dense_set_sat_l E (extension_ext_l O hZF generic) η _ _ _ _).mpr dense
-  obtain ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic dn_s.body dn_s.freeClosed (ρ.push q) η values).mpr truth
+  have truth : Formula.satisfies η dn_s.code.erase := by
+    simp only [schema_read, dn_s]
+    exact (dense_set_sat_l E (extension_ext_l O hZF generic) η _ _ _ _).mpr dense
+  obtain ⟨p, hp, forced⟩ := (forcing_truth_l O hZF generic dn_s.code.erase dn_s.code.closed (ρ.push q) η values).mpr truth
   obtain ⟨a, ha, all, eq⟩ := name_pool_patch_l O hZF dn_s ρ (Fin.cases hA (fun _ => hT))
     pool hq pool.left fallback
   obtain ⟨V, hv⟩ := name_value_l (R := R) (z := z) (U := U) (show Name_d M B a from ⟨W, ha, pool.closed⟩)
@@ -124,11 +124,11 @@ universe u
 variable {M : Structure.{u}}
 
 def Dn_family_d (B R z A T W D : M.Domain) : Prop := ∀ s, M.mem s D ↔ M.mem s W ∧
-  ∀ p, M.mem p B → p ≠ z → Forces_d M B R z dn_s.body ((ord_env_l M A T).push s) p
+  ∀ p, M.mem p B → p ≠ z → Forces_d M B R z dn_s.code.erase ((ord_env_l M A T).push s) p
 
 set_predicate Dn_family_check_d / dn_family_m (B R z A T W D) in M satisfies dn_family_read_l :=
   ⟪∀ s, s ∈ D ↔ s ∈ W ∧
-    force_all_anchor_sat_l[⟨dn_s.body, dn_s.freeClosed⟩] (rowₛ[s,A,T], B, R, z)⟫
+    force_all_anchor_sat_l[⟨dn_s.code.erase,dn_s.code.closed⟩] (rowₛ[s,A,T], B, R, z)⟫
 
 @[simp] theorem dn_family_closed_l {n} (B R z A T W D : Term n)
     (hB : B.freeSupport = []) (hR : R.freeSupport = []) (hz : z.freeSupport = [])
@@ -146,7 +146,7 @@ theorem dn_family_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z A T W D :
   apply forall_congr'; intro p
   apply imp_congr_right; intro _
   apply imp_congr_right; intro _
-  exact forces_env_l hE dn_s.body dn_s.freeClosed _ _
+  exact forces_env_l hE dn_s.code.erase dn_s.code.closed _ _
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p
 
 theorem Name_pool_d.dense_cover_l {B R z A T W D : M.Domain}

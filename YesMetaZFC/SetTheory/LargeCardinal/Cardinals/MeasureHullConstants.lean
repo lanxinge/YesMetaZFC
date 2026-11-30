@@ -57,9 +57,10 @@ theorem mh_value_mem_l (hZF : M.Models ZF) {ω c d H R X S κ U V f a : M.Domain
   let ρ : Env L 3 := ⟨Fin.cases ⟨f, sub.subset f hfx⟩
     (Fin.cases ⟨U, sub.subset U hU⟩ (fun _ => ⟨κ, sub.subset κ hκ⟩)), fun _ => ⟨κ, sub.subset κ hκ⟩⟩
   let η : Env N 3 := ⟨Fin.cases ⟨f, hfx⟩ (Fin.cases ⟨U, hU⟩ (fun _ => ⟨κ, hκ⟩)), fun _ => ⟨κ, hκ⟩⟩
-  let φ : UnarySchema 3 := { body := mh_value0_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read (x : L.Domain) : φ.denote ρ x ↔ Mf_value_d κ U f x.val :=
-    (smem_delta_image_l I model hH (mh_value0_delta_l ..) (ρ.push x)).trans (mh_value0_sat_l hZF.1 ..)
+  let φ : UnarySchema 3 := { code := closedₛ mh_value0_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have read (x : L.Domain) : φ.denote ρ x ↔ Mf_value_d κ U f x.val := by
+    apply (UnarySchema.read_open _ _ ρ x).trans
+    exact (smem_delta_image_l I model hH (mh_value0_delta_l ..) (ρ.push x)).trans (mh_value0_sat_l hZF.1 ..)
   obtain ⟨b, hb⟩ := selem_witness_l I hZF hω sub elem φ ρ η (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
     ⟨⟨a, haH⟩, (read ⟨a, haH⟩).mpr value⟩
   have hbval := (read ⟨b.val, sub.subset b.val b.property⟩).mp hb

@@ -34,9 +34,9 @@ theorem co_bad_budget_select_l {η F₀ F₂ : M.Domain}
     ∃ F₃, M.IsSetFunctionFromTo I F₃ η η ∧
       ∀ δ ζ, M.PairMember I δ ζ F₃ → Co_bad_budget_d I F₀ F₂ δ ζ := by
   let ρ : Env M 2 := ⟨Fin.cases F₀ (fun _ => F₂),fun _ => F₀⟩
-  let φ : BinarySchema 2 := {body := co_bad_budget_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ co_bad_budget_m (.bound 2) (.bound 3) (.bound 1) .newest}
   have read δ ζ : φ.denote ρ δ ζ ↔ Co_bad_budget_d I F₀ F₂ δ ζ :=
-    co_bad_budget_sat_l I Z.1 ((ρ.push δ).push ζ) (.bound 2) (.bound 3) (.bound 1) .newest
+    readₛ co_bad_budget_sat_l I Z.1 ((ρ.push δ).push ζ) (.bound 2) (.bound 3) (.bound 1) .newest
   obtain ⟨F₃,fn,spec⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := η) (Y := η) (fun δ hδ => by
     obtain ⟨θ,δθ,θη,rθ,sθ⟩ := above δ hδ
     obtain ⟨γ,θγ,γη,rγ,sγ⟩ := above θ θη
@@ -57,7 +57,7 @@ def Co_bad_budget_hits_d (I₀ : kpair_convention_l.Interpretation M)
       Ng_name_d M B Vθ μ ∧ Name_d M B s ∧ M.mem μ Vγ ∧ M.mem s Vγ ∧
       Co_bad_recipe_d B R B w k μ α s ∧ Name_d M C ν ∧
       M.mem σ Vγ ∧ Lcoll_nice_sub_d M b κ C σ ∧ Below_d M C S C r p ∧
-      Forces_d M B R B co_bad_catalog_s.body ((co_bad_catalog_env_l w k μ α).push s) b ∧
+      Forces_d M B R B co_bad_catalog_s.code.erase ((co_bad_catalog_env_l w k μ α).push s) b ∧
       Forces_d M C S C co_bad_proj_m (co_bad_proj_env_l k μ s ν σ) r ∧
       M.mem β y ∧ M.PairMember I₀ β τ W ∧ M.mem τ Vt ∧ Lcoll_nice_sub_d M b κ L τ ∧
       Below_d M L Q L q r ∧
@@ -127,7 +127,7 @@ private theorem co_lcoll_bad_budget_hit_l {ω κ δ θ γ y t ζ η Vθ Vγ Vt B
   refine ⟨μ,s,ν,σ,r,q,β,τ,nμ,ns,μV,sV,recipe,nν,σV,nice,rp,?_,?_,βy,βτ,τV,τL,⟨qL,qn,qrL⟩,hitL⟩
   · let ρd : Env M 5 := ⟨Surface.sp_cons s (Surface.sp_cons w (Surface.sp_cons c
       (Surface.sp_cons μ (fun _ => α)))),fun _ => μ⟩
-    exact (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_catalog_s.body co_bad_catalog_s.freeClosed
+    exact (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_catalog_s.code.erase co_bad_catalog_s.code.closed
       ((co_bad_catalog_env_l w c μ α).push s) ρd (fun i => Fin.cases rfl (fun _ => rfl) i) b).mpr forceD
   · let ρp : Env M 5 := ⟨Surface.sp_cons c (Surface.sp_cons μ (Surface.sp_cons s
       (Surface.sp_cons ν (fun _ => σ)))),fun _ => c⟩

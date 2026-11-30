@@ -168,10 +168,10 @@ theorem fp_product_l {ω A U : M.Domain} (hw : M.IsOmega ω) (fa : M.IsSetFuncti
       exact ⟨x,(union x).mpr ⟨κ,fa.output_mem_of_pairMember ia,hx⟩,jx⟩⟩
     exact ⟨s,(rows s).mpr ⟨m,hm,fs'⟩,is⟩
   let ρ : Env M 2 := ⟨fun i => [ω,A].get i,fun _ => A⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 2))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
     (fp_at_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) .newest (.bound 1))) }
   have sat p : φ.denote ρ p ↔ ∃ n, M.mem n ω ∧ Fp_at_d I ω A n p := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,fp_at_sat_l I hZF.1]
     rfl
   obtain ⟨P,members⟩ := ZF.separation_exists_d hZF φ ρ W
@@ -179,10 +179,10 @@ theorem fp_product_l {ω A U : M.Domain} (hw : M.IsOmega ω) (fa : M.IsSetFuncti
     (members p).trans ⟨fun h => (sat p).mp h.2,
       fun ⟨n,hn,h⟩ => ⟨(blocks p).mpr ⟨n,hn,bounded h⟩,(sat p).mpr ⟨n,hn,h⟩⟩⟩
   let η : Env M 0 := ⟨Fin.elim0,fun _ => A⟩
-  let ψ : BinarySchema 0 := { body := fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let ψ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨R,_,relation⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η P
   exact ⟨P,R,space,fun p q => (relation p q).trans
-    (and_congr_right fun _ => and_congr_right fun _ => fp_le_sat_l I ..)⟩
+    (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
 
 theorem Fp_at_d.restrict_l {ω A n k p : M.Domain} (h : Fp_at_d I ω A n p)
     (sub : M.MemberSubset k n) : ∃ q, M.IsRestrictionOf I q p k ∧ Fp_at_d I ω A k q := by
@@ -200,16 +200,16 @@ theorem Fp_at_d.restrict_l {ω A n k p : M.Domain} (h : Fp_at_d I ω A n p)
 theorem Fp_product_d.prefix_l {ω A P R n : M.Domain} (h : Fp_product_d hZF ω A P R)
     (hn : M.mem n ω) : ∃ C S, Fp_prefix_d hZF ω A n C S := by
   let ρ : Env M 3 := ⟨fun i => [ω,A,n].get i,fun _ => n⟩
-  let φ : UnarySchema 3 := { body := fp_at_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ fp_at_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
   obtain ⟨C,members⟩ := ZF.separation_exists_d hZF φ ρ P
-  have space q : M.mem q C ↔ Fp_at_d I ω A n q :=
-    (members q).trans ⟨fun h => (fp_at_sat_l I hZF.1 ..).mp h.2,
-      fun hq => ⟨(h.conditions q).mpr ⟨n,hn,hq⟩,(fp_at_sat_l I hZF.1 ..).mpr hq⟩⟩
+  have space q : M.mem q C ↔ Fp_at_d I ω A n q := by
+    have read : φ.denote ρ q ↔ Fp_at_d I ω A n q := readₛ fp_at_sat_l I hZF.1 ..
+    exact (members q).trans ⟨fun h => read.mp h.2, fun hq => ⟨(h.conditions q).mpr ⟨n,hn,hq⟩,read.mpr hq⟩⟩
   let η : Env M 0 := ⟨Fin.elim0,fun _ => n⟩
-  let ψ : BinarySchema 0 := { body := fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let ψ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨S,_,relation⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η C
   exact ⟨C,S,space,fun p q => (relation p q).trans
-    (and_congr_right fun _ => and_congr_right fun _ => fp_le_sat_l I ..)⟩
+    (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -361,13 +361,13 @@ theorem Fp_at_d.splice_l {ω A n m p q : M.Domain} (fp : Fp_at_d I ω A m p)
     ∃ r, Fp_at_d I ω A m r ∧ M.IsRestrictionOf I q r n ∧ Fp_le_d I r q ∧
       ∀ i s, Entry_d M i s r ↔ Entry_d M i s q ∨ (¬ M.mem i n ∧ Entry_d M i s p) := by
   let ρ : Env M 3 := ⟨fun k => [n,p,q].get k,fun _ => p⟩
-  let φ : BinarySchema 3 := { body := set[5] ⟪
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪
     (⌜(.bound 1 : Term 5)⌝ₛ ∈ ⌜(.bound 2 : Term 5)⌝ₛ ∧
       ⌜entry_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 0 : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ)) ∨
     (⌜(.bound 1 : Term 5)⌝ₛ ∉ ⌜(.bound 2 : Term 5)⌝ₛ ∧
       ⌜entry_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 0 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ))⟫ }
   have read i s : φ.denote ρ i s ↔ (M.mem i n ∧ Entry_d M i s q) ∨ (¬ M.mem i n ∧ Entry_d M i s p) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,entry_sat_l M hZF.1]
     rfl
   have total i (hi : M.mem i m) : ∃ s, φ.denote ρ i s := by
@@ -451,11 +451,11 @@ private theorem fp_project_generic_l {ω A n C S D V : M.Domain} {G : M.Domain �
     exact ⟨b,(cut.2 i b).mpr ⟨(fq.domain i).mpr ⟨a,ia⟩,ib⟩,ab⟩
   have liftD (B : M.Domain) : ∃ E, ∀ p, M.mem p E ↔ M.mem p D ∧ ∃ q, M.mem q B ∧ M.mem q C ∧ Fp_le_d J p q := by
     let ρ : Env M 2 := ⟨fun k => [B,C].get k,fun _ => B⟩
-    let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 2))
+    let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
       (.conj (.mem .newest (.bound 3)) (fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest))) }
     obtain ⟨E,sep⟩ := ZF.separation_exists_d hZF φ ρ D
     refine ⟨E,fun p => (sep p).trans (and_congr_right fun _ => ?_)⟩
-    simp only [φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,fp_le_sat_l J]
+    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,fp_le_sat_l J]
     rfl
   refine ⟨fun q hq => ⟨hq.1,positive hq.1⟩,?_,?_,?_,?_⟩
   · obtain ⟨p,hp⟩ := generic.inhabited
@@ -597,14 +597,14 @@ private theorem fp_join_l {ω A n m p q : M.Domain} (hw : M.IsOmega ω)
     (agree : ∀ i a b, Entry_d M i a p → Entry_d M i b q → Agree_d I a b) :
     ∃ r, Fp_at_d I ω A m r ∧ Fp_le_d I r p ∧ Fp_le_d I r q := by
   let ρ : Env M 2 := ⟨fun k => [p,q].get k,fun _ => p⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪
     (⌜entry_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ) ∨
       ⌜entry_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 3 : Term 4)⌝ₛ)) ∧
     (∀ a, (⌜entry_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,a,⌜(.bound 2 : Term 4)⌝ₛ) ∨
       ⌜entry_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,a,⌜(.bound 3 : Term 4)⌝ₛ)) → a ⊆ ⌜(.bound 0 : Term 4)⌝ₛ)⟫ }
   have sat i a : φ.denote ρ i a ↔ (Entry_d M i a p ∨ Entry_d M i a q) ∧
       ∀ b, (Entry_d M i b p ∨ Entry_d M i b q) → M.MemberSubset b a := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_disj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_disj_iff,
       Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
     rfl
   have total i (hi : M.mem i m) : ∃ a, φ.denote ρ i a := by
@@ -757,11 +757,11 @@ theorem Fp_product_d.task_l {ω A P R n C S D κ : M.Domain} (h : Fp_product_d h
     ∃ m d q, M.mem m ω ∧ M.mem n m ∧ M.mem d D ∧ Fp_at_d I ω A m d ∧
       M.IsRestrictionOf I q d n ∧ H q := by
   let ρ : Env M 2 := ⟨fun i => [D,n].get i,fun _ => n⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 2))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
     (.conj (Formula.isRestriction kpair_convention_l (.bound 1) .newest (.bound 3))
       (.existsE (entry_m (.bound 4) .newest (.bound 1))))) }
   have sat q : φ.denote ρ q ↔ ∃ d, M.mem d D ∧ M.IsRestrictionOf I q d n ∧ ∃ s, Entry_d M n s d := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_isRestriction_iff I,entry_sat_l M hZF.1]
     rfl
   obtain ⟨E,members⟩ := ZF.separation_exists_d hZF φ ρ C

@@ -67,14 +67,14 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
     · rintro q ⟨hqQ, p, y, hpG, hpy, hyq⟩ D hd
       let ρ : Env M 6 := ((((⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push w).push z).push F).push D |>.push S
       let φ : UnarySchema 6 := {
-        body := .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+        code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
           (.existsE (.existsE (.conj (entry_m (.bound 2) (.bound 1) (.bound 5))
             (.conj (.mem .newest (.bound 4)) (.conj (.mem .newest (.bound 8))
               (.conj (.neg (Formula.extensionalEq .newest (.bound 7)))
                 (entry_m (.bound 1) .newest (.bound 3)))))))) }
       have hφ a : φ.denote ρ a ↔ a ≠ z ∧
           ∃ b c, Entry_d M a b F ∧ M.mem c D ∧ M.mem c Q ∧ c ≠ w ∧ Entry_d M b c S := by
-        simp only [UnarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+        simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
           Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
           entry_sat_l M hZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest]
         rfl
@@ -129,12 +129,12 @@ theorem dense_pull_push_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     let ρ : Env M 5 := ((((⟨fun _ => P, fun _ => P⟩ : Env M 1).push z).push F).push Q).push S
     let η : Env M 6 := ρ.push q
     let ψ : UnarySchema 6 := {
-      body := .existsE (.conj (.mem .newest (.bound 7))
+      code := closedₛ .existsE (.conj (.mem .newest (.bound 7))
         (.conj (.neg (Formula.extensionalEq .newest (.bound 6)))
           (.conj (entry_m .newest (.bound 1) (.bound 5))
             (entry_m (.bound 1) (.bound 2) (.bound 3))))) }
     have hψ y : ψ.denote η y ↔ ∃ p, M.mem p P ∧ p ≠ z ∧ Entry_d M p y F ∧ Entry_d M y q S := by
-      simp only [UnarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, entry_sat_l M hZF.1,
         Definitional.Term.eval_newest]
@@ -161,7 +161,7 @@ theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   -- 直接构造带两个参数 `S` 与 `Q` 的稠密回拉关系图 K ⊆ Q × P
   let ρK' : Env M 6 := (((((⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push S).push w).push P).push z).push F
   let φK' : BinarySchema 6 := {
-    body := .conj (.mem (.bound 1) (.bound 7))
+    code := closedₛ .conj (.mem (.bound 1) (.bound 7))
       (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 5)))
         (.conj (.mem .newest (.bound 4))
           (.conj (.neg (Formula.extensionalEq .newest (.bound 3)))
@@ -170,7 +170,7 @@ theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   have hφK b p : φK'.denote ρK' b p ↔
       M.mem b Q ∧ b ≠ w ∧ M.mem p P ∧ p ≠ z ∧
       ∃ y, Entry_d M p y F ∧ Below_d M Q S w y b := by
-    simp only [BinarySchema.denote, φK', Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φK', Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff, entry_sat_l M hZF.1, below_sat_l M hZF.1,
       Definitional.Term.eval_newest]
@@ -191,14 +191,14 @@ theorem dense_name_pull_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     (KP.exists_union (ZF.modelsKP hZF)) ht huN
   let ρG : Env M 3 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push F |>.push K
   let φG : BinarySchema 4 := {
-    body := .conj (name_m (.bound 5) .newest)
+    code := closedₛ .conj (name_m (.bound 5) .newest)
       (.existsE (.conj (nmap_m (.bound 4) (.bound 1) .newest)
         (nmap_m (.bound 5) .newest (.bound 2)))) }
   obtain ⟨G, hG⟩ := rel_separation_l hZF φG ρG Q X
   have specG q u' t' : Rel_d M G q u' t' ↔
       M.mem q Q ∧ M.mem u' X ∧ M.mem t' X ∧ Name_d M Q t' ∧
       ∃ s', Nmap_d M K t' s' ∧ Nmap_d M F s' u' := by
-    simpa only [BinarySchema.denote, φG, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
+    simpa only [schema_eval, φG, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       name_sat_l M hZF.1, nmap_sat_l M hZF.1] using! hG q u' t'
   have hBisim : Bisim_d M Q S w G := by
     intro q u' t' hRel
@@ -251,12 +251,12 @@ theorem nmap_check_l (hZF : M.Models ZF) {F bG bV a t u}
   have hbV0 : M.mem bV B₁ := (hB₁ bV).mpr (Or.inl rfl)
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push bG).push bV
   let φ : UnarySchema 3 := {
-    body := .forallE (.forallE (.imp
+    code := closedₛ .forallE (.forallE (.imp
       (check_m (.bound 4) (.bound 2) (.bound 1))
       (.imp (check_m (.bound 3) (.bound 2) .newest)
         (nmap_m (.bound 5) (.bound 1) .newest)))) }
   have hφ x : φ.denote ρ x ↔ ∀ s v, Check_d M bG x s → Check_d M bV x v → Nmap_d M F s v := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       check_sat_l M hZF.1, nmap_sat_l M hZF.1, Definitional.Term.eval_newest]
     rfl
   have hall := hI φ ρ (fun x ih => (hφ x).mpr (by
@@ -351,14 +351,14 @@ private theorem dense_suborder_proper_aux_l
   obtain ⟨PowB, hPowB⟩ := ZF.exists_powerSet hZF B
   let ρΦ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push z).push F).push R
   let φΦ : BinarySchema 4 := {
-    body := .forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
       (.conj (.mem .newest (.bound 6)) (.conj (.neg (Formula.extensionalEq .newest (.bound 5)))
         (.existsE (.existsE (.conj (.mem (.bound 1) (.bound 4))
           (.conj (entry_m (.bound 1) .newest (.bound 6))
             (entry_m (.bound 2) .newest (.bound 5))))))))) }
   have hφΦ D D' : φΦ.denote ρΦ D D' ↔
       ∀ s, M.mem s D' ↔ M.mem s B ∧ s ≠ z ∧ ∃ d y, M.mem d D ∧ Entry_d M d y F ∧ Entry_d M s y R := by
-    simp only [BinarySchema.denote, φΦ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [schema_eval, φΦ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
       entry_sat_l M hZF.1, Definitional.Term.eval_newest]
@@ -367,13 +367,13 @@ private theorem dense_suborder_proper_aux_l
     (source := PowP) (target := PowB)
     (fun D _ => by
       let ψ : UnarySchema 5 := {
-        body := .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+        code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
           (.existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
             (.conj (entry_m (.bound 1) .newest (.bound 5))
               (entry_m (.bound 2) .newest (.bound 4)))))) }
       obtain ⟨D', hD'⟩ := ZF.separation_exists_d hZF ψ (ρΦ.push D) B
       exact ⟨D', (hφΦ D D').mpr fun s => (hD' s).trans (and_congr_right fun _ => by
-        simp only [ψ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+        simp only [schema_read, ψ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
           Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
           Formula.satisfies_mem_iff, entry_sat_l M hZF.1, Definitional.Term.eval_newest]
         rfl)⟩)
@@ -481,11 +481,11 @@ private theorem dense_suborder_proper_aux_l
       Env (smdl_structure_l I (R := S') hSubN.target.2.1) 1).push
       ⟨R, hRN⟩).push ⟨D, hDN⟩).push ⟨s, hsN⟩
   let φW : BinarySchema 4 := {
-    body := .conj (.mem (.bound 1) (.bound 3))
+    code := closedₛ .conj (.mem (.bound 1) (.bound 3))
       (.conj (entry_m (.bound 1) .newest (.bound 5)) (entry_m (.bound 2) .newest (.bound 4))) }
   have hφW (d' y' : (smdl_structure_l I (R := T) hSubN.source.2.1).Domain) : φW.denote ρW d' y' ↔
       M.mem d'.val D ∧ Entry_d M d'.val y'.val F ∧ Entry_d M s y'.val R := by
-    simp only [BinarySchema.denote, φW, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φW, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       entry_sat_l _ hMSrcExt]
     exact and_congr (smem_member_l I hSubN.source hMem d' ⟨D, hSubN.subset D hDN⟩)
       (and_congr (smem_entry_l I hSubN.source hMem hHtr d' y' ⟨F, hSubN.subset F hFN⟩)
@@ -526,22 +526,22 @@ theorem dense_suborder_l (hZF : M.Models ZF) (O : Cond_order_d M B R z) {P : M.D
   have hKP := ZF.modelsKP hZF
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair hKP)
   let ρR : Env M 1 := ⟨fun _ => R, fun _ => R⟩
-  let φR : BinarySchema 1 := { body := entry_m (.bound 1) .newest (.bound 2) }
+  let φR : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
   obtain ⟨R₀, hGraph, hR₀'⟩ := ZF.exists_setRelationOn_of_denote hZF I φR ρR P
   have hR₀ p q : Entry_d M p q R₀ ↔ M.mem p P ∧ M.mem q P ∧ Entry_d M p q R := by
     refine (hR₀' p q).trans ?_
-    simp only [BinarySchema.denote, φR, entry_sat_l M hZF.1]
+    simp only [schema_eval, φR, entry_sat_l M hZF.1]
     rfl
   let O₀ : Cond_order_d M P R₀ P := ⟨fun p hp => (hR₀ p p).mpr ⟨hp, hp, O.refl (hSub p hp |> fun _ => p) (hSub p hp)⟩,
     fun p q r hp hq hr hpq hqr => (hR₀ p r).mpr ⟨hp, hr, O.trans p q r (hSub p hp) (hSub q hq) (hSub r hr)
       ((hR₀ p q).mp hpq).2.2 ((hR₀ q r).mp hqr).2.2⟩,
     fun p hp hpp => False.elim (KP.mem_irrefl_d hKP P ((hR₀ p P).mp hpp).2.1)⟩
   let ρF : Env M 0 := ⟨Fin.elim0, fun _ => P⟩
-  let φF : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
+  let φF : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   obtain ⟨F, hGraphF, hF'⟩ := ZF.exists_setRelationOn_of_denote hZF I φF ρF P
   have hF p q : Entry_d M p q F ↔ M.mem p P ∧ q = p := by
     refine (hF' p q).trans ?_
-    have heq : φF.denote ρF p q ↔ q = p := Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
+    have heq : φF.denote ρF p q ↔ q = p := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
     rw [heq]
     exact ⟨fun ⟨hp, _, rfl⟩ => ⟨hp, rfl⟩, fun ⟨hp, rfl⟩ => ⟨hp, hp, rfl⟩⟩
   have hnz {p} (hp : M.mem p P) : p ≠ z := fun he => hzP (he ▸ hp)
@@ -607,8 +607,8 @@ theorem dense_ccc_pull_l (hZF : M.Models ZF) {P R z Q S w F μ}
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro A hA
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { body := entry_m (.bound 1) .newest (.bound 2) }
-  have hφ p y : φ.denote ρ p y ↔ Entry_d M p y F := entry_sat_l M hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
+  have hφ p y : φ.denote ρ p y ↔ Entry_d M p y F := readₛ entry_sat_l M hZF.1 _ _ _ _
   obtain ⟨D, hD⟩ := ZF.exists_functionalImage hZF φ ρ A
     (fun p hp => let ⟨y, hy⟩ := h.total p (hA.1 p hp).1 (hA.1 p hp).2; ⟨y, (hφ p y).mpr hy⟩)
     (fun p y₁ y₂ h₁ h₂ => h.functional p y₁ y₂ ((hφ p y₁).mp h₁) ((hφ p y₂).mp h₂))

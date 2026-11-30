@@ -21,7 +21,7 @@ theorem nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F : M.Doma
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
   let φ : BinarySchema 3 := {
-    body := .disj
+    code := closedₛ .disj
       (.existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 5))
         (rd_entry0_m .newest (.bound 1) (.bound 3))))
       (.conj (.neg (.existsE (rd_entry0_m .newest (.bound 2) (.bound 5))))
@@ -30,7 +30,7 @@ theorem nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F : M.Doma
   have sat ξ A : φ.denote ρ ξ A ↔
       (∃ a, Rd_entry_d a ξ e ∧ Rd_entry_d a A F) ∨
         ((¬ ∃ a, Rd_entry_d a ξ e) ∧ A = κ) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl

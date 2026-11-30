@@ -50,9 +50,9 @@ theorem ee_component_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F a c :
   have represent E (hE : M.mem E C) f (hf : M.mem f E) := model.map.member_l I hZF.1 ultra.1.base_l hE hf
   let ρ := (⟨fun _ => j, fun _ => j⟩ : Env M 1).push a
   let φ : BinarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (ee_value_m (.bound 4) (.bound 3) .newest (.bound 1)) }
+    code := closedₛ Formula.existsMem (.bound 1) (ee_value_m (.bound 4) (.bound 3) .newest (.bound 1)) }
   have sat E y : φ.denote ρ E y ↔ ∃ f, M.mem f E ∧ Ee_value_d j a f y := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, ee_value_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, ee_value_sat_l hZF.1]; rfl
   have any E y (hE : M.mem E C) (hy : φ.denote ρ E y) f (hf : M.mem f E) : Ee_value_d j a f y := by
     obtain ⟨g, hg, hgy⟩ := (sat E y).mp hy
     have hgp := represent E hE g hg
@@ -130,7 +130,7 @@ theorem ee_pull_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L m n q a b f g 
     ⟨Fin.cases g (Fin.cases f (Fin.cases t (Fin.cases C (Fin.cases D (fun _ => E))))), fun _ => E⟩
     ⟨Fin.cases g' (Fin.cases f' (Fin.cases t' (Fin.cases C' (Fin.cases D' (fun _ => E'))))), fun _ => E'⟩
     (Fin.cases hjg (Fin.cases hjf (Fin.cases hjt (Fin.cases hjC (Fin.cases hjD (fun _ => hjE))))))
-  simp only [φ, cp0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, cp0_sat_l hZF.1] at tr
   have comp' := tr.mp (comp.retarget_l hFC)
   have ht' := (spred_function_l I hZF source.omega h source.transitive hY hjE hjD hjt).mp ht
   have hf' := (spred_function_l I hZF source.omega h source.transitive hY hjD hjC hjf).mp hFC
@@ -190,8 +190,8 @@ theorem ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I code code'
     exact ⟨c, C, W, e, hac, code', hE, he, es, any, rel⟩
   let ρ : Env M 1 := ⟨fun _ => j, fun _ => j⟩
-  let φ : BinarySchema 1 := { body := ee_node_m (.bound 2) (.bound 1) .newest }
-  have sat u y : φ.denote ρ u y ↔ Ee_node_d j u y := ee_node_sat_l hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ ee_node_m (.bound 2) (.bound 1) .newest }
+  have sat u y : φ.denote ρ u y ↔ Ee_node_d j u y := readₛ ee_node_sat_l hZF.1 ..
   obtain ⟨e, he, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := Y)
     (fun u hu => by
       obtain ⟨a, E, hp, hat⟩ := (system.nodes u).mp hu
@@ -287,8 +287,8 @@ theorem ee_coordinate_l (hZF : M.Models ZF) {ω δ X A Y B j κ k L n D a i α :
   have hDX := ZF.v_function_space_mem_l I hZF hV hδ hc.source (hc.ordinal.transitive n hnκ)
     (fun s => (hD s).trans ⟨fn0_function_l (ZF.modelsKP hZF), fn0_of_function_l (ZF.modelsKP hZF)⟩)
   let ρ : Env M 1 := ⟨fun _ => i, fun _ => i⟩
-  let φ : BinarySchema 1 := { body := rd_entry0_m (.bound 2) .newest (.bound 1) }
-  have sat s x : φ.denote ρ s x ↔ Rd_entry_d i x s := rd_entry0_sat_l hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 2) .newest (.bound 1) }
+  have sat s x : φ.denote ρ s x ↔ Rd_entry_d i x s := readₛ rd_entry0_sat_l hZF.1 ..
   obtain ⟨f, hf, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := κ)
     (fun s hs => (((hD s).mp hs).2.1 i (ha.bound_l hi).1).imp fun x hx => (sat s x).mpr hx.2)
     (fun s hs x y hx hy => (fn0_function_l (ZF.modelsKP hZF) ((hD s).mp hs)).1.2 i x y

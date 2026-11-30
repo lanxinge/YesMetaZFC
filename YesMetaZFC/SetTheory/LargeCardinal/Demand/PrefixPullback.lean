@@ -24,10 +24,10 @@ theorem tp_prefix_pull_l {ω P Q F K g T : M.Domain}
     ∃ R, Tree_d F R ∧ Tp_prefix_pull_d ω P Q F g T R := by
   let kp := ZF.modelsKP z
   let ρ : Env M 5 := ⟨fun i => [ω,P,Q,g,T].get i,fun _ => T⟩
-  let φ : UnarySchema 5 := {body := tp_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest}
+  let φ : UnarySchema 5 := {code := closedₛ tp_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest}
   obtain ⟨R,sep⟩ := ZF.separation_exists_d z φ ρ F
   have out : Tp_prefix_pull_d ω P Q F g T R := fun b => (sep b).trans
-    (and_congr_right fun _ => tp_pull_node_sat_l z.1 (ρ.push b) ..)
+    (and_congr_right fun _ => readₛ tp_pull_node_sat_l z.1 (ρ.push b) ..)
   refine ⟨R,⟨fun b h => ((out b).mp h).1,?_⟩,out⟩
   intro b hb a ha ab
   obtain ⟨bF,n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,zip,zip'⟩ := (out b).mp hb

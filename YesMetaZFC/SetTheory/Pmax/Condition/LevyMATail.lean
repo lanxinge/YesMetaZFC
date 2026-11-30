@@ -26,17 +26,16 @@ private def ma_tail_top_slots_l : Fin 3 → Term 5 :=
 
 /-- 最大值原理在同一个名称上装配 MA 呈示、预序、c.c.c. 与检查空集顶条件。 -/
 def co_ma_tail_s : UnarySchema 4 where
-  body := .conj (ma_prep_rel_m (.bound 1) (.bound 2) (.bound 3) .newest)
-    (.conj ((preord_m .newest (.bound 1)).bind ma_tail_ord_slots_l)
-      (.conj ((ccc_exists_m .newest (.bound 1)).bind ma_tail_ord_slots_l)
-        ((top_m (.bound 1) (.bound 2) .newest).bind ma_tail_top_slots_l)))
-  freeClosed := by
+  code := closedₛ[by
     have ord : ∀ i, (ma_tail_ord_slots_l i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
     have top : ∀ i, (ma_tail_top_slots_l i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
     exact ⟨ma_prep_rel_closed_l _ _ _ _ rfl rfl rfl rfl,
       (Definitional.Formula.freeClosed_bind_iff_of_closed _ ord _).mpr (preord_m_freeClosed _ _ rfl rfl),
       (Definitional.Formula.freeClosed_bind_iff_of_closed _ ord _).mpr (ccc_exists_m_freeClosed _ _ rfl rfl),
-      (Definitional.Formula.freeClosed_bind_iff_of_closed _ top _).mpr (top_m_freeClosed _ _ _ rfl rfl rfl)⟩
+      (Definitional.Formula.freeClosed_bind_iff_of_closed _ top _).mpr (top_m_freeClosed _ _ _ rfl rfl rfl)⟩] .conj (ma_prep_rel_m (.bound 1) (.bound 2) (.bound 3) .newest)
+    (.conj ((preord_m .newest (.bound 1)).bind ma_tail_ord_slots_l)
+      (.conj ((ccc_exists_m .newest (.bound 1)).bind ma_tail_ord_slots_l)
+        ((top_m (.bound 1) (.bound 2) .newest).bind ma_tail_top_slots_l)))
 
 /-- 检查名环境依次记录 ω、ω₁、η 与地面空集。 -/
 def co_ma_tail_env_l (w k a t : M.Domain) : Env M 4 :=
@@ -55,7 +54,7 @@ theorem co_levy_ma_tail_name_l {ω κ η V B R b : M.Domain} (hw : M.IsOmega ω)
     (O : Cond_order_d M B R B) (bB : M.mem b B) (empty : ∀ x, ¬ M.mem x b) :
     ∃ w k a t T, Check_d M b ω w ∧ Check_d M b κ k ∧ Check_d M b η a ∧ Check_d M b b t ∧
       Name_d M B a ∧ Name_d M B t ∧ Name_d M B T ∧
-      Forces_d M B R B co_ma_tail_s.body ((co_ma_tail_env_l w k a t).push T) b := by
+      Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b := by
   obtain ⟨w,cw,nw,_⟩ := zf_check_l M Z bB ω
   obtain ⟨k,ck,nk,_⟩ := zf_check_l M Z bB κ
   obtain ⟨a,ca,na,_⟩ := zf_check_l M Z bB η
@@ -63,7 +62,7 @@ theorem co_levy_ma_tail_name_l {ω κ η V B R b : M.Domain} (hw : M.IsOmega ω)
   let ρ : Env M 11 := ⟨fun i => [ω,κ,η,V,B,R,b,w,k,a,t].get i,fun _ => t⟩
   let u : Fin 11 → Term 11 := .bound
   let α := co_levy_data_m u
-  let φ : Formula 1 4 := .existsE co_ma_tail_s.body
+  let φ : Formula 1 4 := .existsE co_ma_tail_s.code.erase
   let names : Fin 4 → Term 11 := Fin.cases (.bound 7) (Fin.cases (.bound 8)
     (Fin.cases (.bound 9) (fun _ => .bound 10)))
   have free : ∀ i, (names i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
@@ -100,6 +99,7 @@ theorem co_levy_ma_tail_name_l {ω κ η V B R b : M.Domain} (hw : M.IsOmega ω)
         obtain ⟨q,qe,_,pq⟩ := top p hp
         exact (CE.1.eq_of_same_members q (e (σ.bound 6)) (fun x => iff_of_false (qe x) (eb x))) ▸ pq⟩
     refine (Formula.satisfies_exists_iff ξ _).mpr ⟨T,?_⟩
+    simp only [co_ma_tail_s, schema_read]
     apply (Formula.satisfies_conj_iff ..).mpr
     refine ⟨?_,(Formula.satisfies_conj_iff ..).mpr ⟨?_,(Formula.satisfies_conj_iff ..).mpr ⟨?_,?_⟩⟩⟩
     · apply (ma_prep_rel_sat_l IE CE.1 (ξ.push T) _ _ _ _).mpr
@@ -129,20 +129,21 @@ theorem co_levy_ma_tail_name_l {ω κ η V B R b : M.Domain} (hw : M.IsOmega ω)
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))),rfl⟩
   have ns (i) : Name_d M B ((names i).eval ρ) :=
     congrArg (fun (η : Env M 4) => Name_d M B (η.bound i)) env_eq ▸ nn i
-  have ex := forces_of_countable_generics_l (Γ := ZFC) φ co_ma_tail_s.freeClosed α
+  have ex := forces_of_countable_generics_l (Γ := ZFC) φ co_ma_tail_s.code.closed α
     (co_levy_data_m_freeClosed u (fun _ => rfl)) names (.bound 4) (.bound 5) (.bound 4) (.bound 6)
     free rfl rfl rfl rfl (fun N ZN CN _ σ O _ _ _ data G g bg ξ vx => valid N CN ZN σ O data g bg ξ vx)
     Z CM ρ O ns bB bz input
-  have ex' : Forces_d M B R B (.existsE co_ma_tail_s.body) ζ b := env_eq ▸ ex
+  have ex' : Forces_d M B R B (.existsE co_ma_tail_s.code.erase) ζ b := env_eq ▸ ex
   obtain ⟨T,nT,_,spec⟩ := maximum_l O CM co_ma_tail_s ζ nn
   exact ⟨w,k,a,t,T,cw,ck,ca,ct,na,nt,nT,(spec b bB bz).mp ex'⟩
 
 /-- 同一个尾项的预序、链条件及顶条件，取二步构造直接使用的参数顺序。 -/
 theorem co_ma_tail_structure_l {B R b w k a t T : M.Domain} (hE : Extensional M)
-    (h : Forces_d M B R B co_ma_tail_s.body ((co_ma_tail_env_l w k a t).push T) b) :
+    (h : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b) :
     Forces_d M B R B (preord_m .newest (.bound 1)) (ord_env_l M a T) b ∧
     Forces_d M B R B (ccc_exists_m .newest (.bound 1)) (ord_env_l M a T) b ∧
     Forces_d M B R B (top_m (.bound 1) (.bound 2) .newest) (top_env_l a T t) b := by
+  simp only [co_ma_tail_s, schema_read] at h
   have hs := (forces_conj_l _ _ _ b).mp h
   have hp := (forces_conj_l _ _ _ b).mp hs.2
   have ht := (forces_conj_l _ _ _ b).mp hp.2

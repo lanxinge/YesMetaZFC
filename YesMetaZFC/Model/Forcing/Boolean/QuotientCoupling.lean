@@ -57,8 +57,8 @@ theorem Qc_d.conditions_l (h : Qc_d hZF Q T w u A S e L V d J P N) (c : M.Domain
     ∃ C R F, Qcp_d hZF Q T w c L V d J P N C R F := by
   let ρ : Env M 6 := ⟨fun i => [Q,T,w,c,d,P].get i,fun _ => Q⟩
   let φ : BinarySchema 6 := {
-    body := qc_cond_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
-  have sat q x : φ.denote ρ q x ↔ Qc_cond_d Q T w c d P q x := qc_cond_sat_l hZF ..
+    code := closedₛ qc_cond_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
+  have sat q x : φ.denote ρ q x ↔ Qc_cond_d Q T w c d P q x := readₛ qc_cond_sat_l hZF ..
   obtain ⟨U,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) Q L
   obtain ⟨C,clean,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ U
   have conditions q x : Entry_d M q x C ↔ Qc_cond_d Q T w c d P q x := by
@@ -68,23 +68,23 @@ theorem Qc_d.conditions_l (h : Qc_d hZF Q T w u A S e L V d J P N) (c : M.Domain
     obtain ⟨a,xa,_⟩ := hh.2.2
     exact ⟨(union q).mpr (Or.inl hh.1.1),(union x).mpr (Or.inr (h.projection.input_mem_of_pairMember xa)),hh⟩
   let η : Env M 2 := ⟨Fin.cases T (fun _ => V),fun _ => T⟩
-  let ψ : BinarySchema 2 := { body := set[4] ⟪ ∃ q, ∃ x, ∃ q', ∃ x',
+  let ψ : BinarySchema 2 := { code := closedₛ set[4] ⟪ ∃ q, ∃ x, ∃ q', ∃ x',
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,q,x) ∧ ⌜kpair_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,q',x') ∧
     ⌜entry_m⌝ₚ(q,q',⌜(.bound 2 : Term 4)⌝ₛ) ∧ ⌜entry_m⌝ₚ(x,x',⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
   have satOrder v v' : ψ.denote η v v' ↔ ∃ q x q' x', KPair_d M v q x ∧ KPair_d M v' q' x' ∧
       Entry_d M q q' T ∧ Entry_d M x x' V := by
-    simp only [BinarySchema.denote,ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨R,_,edges⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η C
   let δ : Env M 4 := ⟨fun i => [N,J,L,V].get i,fun _ => N⟩
-  let χ : BinarySchema 4 := { body := set[6] ⟪ ∃ q, ∃ x, ∃ a, ∃ y,
+  let χ : BinarySchema 4 := { code := closedₛ set[6] ⟪ ∃ q, ∃ x, ∃ a, ∃ y,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,q,x) ∧ ⌜entry_m⌝ₚ(q,a,⌜(.bound 2 : Term 6)⌝ₛ) ∧
     ⌜entry_m⌝ₚ(a,y,⌜(.bound 3 : Term 6)⌝ₛ) ∧
     ⌜(BooleanZF.meet_m kpair_convention_l)⌝ₚ(⌜(.bound 4 : Term 6)⌝ₛ,⌜(.bound 5 : Term 6)⌝ₛ,x,y,⌜(.newest : Term 6)⌝ₛ)⟫ }
   have satMap v b : χ.denote δ v b ↔ ∃ q x a y, KPair_d M v q x ∧ Entry_d M q a N ∧
       Entry_d M a y J ∧ BooleanZF.Meet_d I L V x y b := by
-    simp only [BinarySchema.denote,χ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,χ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,entry_sat_l M hZF.1,BooleanZF.meet_sat_d I,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := C) (target := L) (fun v hv => by

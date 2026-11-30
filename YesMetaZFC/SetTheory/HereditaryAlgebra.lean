@@ -63,9 +63,9 @@ theorem h_product_l {A B P} (ha : M.mem A H) (hb : M.mem B H)
 
 theorem h_fibers_l {R B T} (hR : M.mem R H) (hB : M.mem B H)
     (hT : InnerModel.Rd_fun_d .fibers R B R T) : M.mem T H := by
-  let φ : BinarySchema 1 := { body := InnerModel.rd_fiber_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ InnerModel.rd_fiber_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
-  have sat b t : φ.denote ρ b t ↔ InnerModel.Rd_fiber_d R b t := InnerModel.rd_fiber_sat_l hZF.1 ..
+  have sat b t : φ.denote ρ b t ↔ InnerModel.Rd_fiber_d R b t := readₛ InnerModel.rd_fiber_sat_l hZF.1 ..
   obtain ⟨F, hf, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := T)
     (fun b _ => (InnerModel.rd_fiber_exists_l (ZF.modelsKP hZF) R b).imp fun t ht => (sat b t).mpr ht)
     (fun b _ t u ht hu => hZF.1.eq_of_same_members t u fun x => ((sat b t).mp ht x).trans ((sat b u).mp hu x).symm)

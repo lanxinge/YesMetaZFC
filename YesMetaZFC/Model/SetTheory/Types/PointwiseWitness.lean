@@ -114,13 +114,13 @@ theorem pe_value_exists_l (hZF : M.Models ZF) {ω b D X R E a p}
   have hz := hp
   let ρ : Env M 6 := ⟨Fin.cases b (Fin.cases p (Fin.cases a (Fin.cases z (Fin.cases X (fun _ => R))))), fun _ => z⟩
   let φ : BinarySchema 6 := {
-    body := .disj
+    code := closedₛ .disj
       (.conj (.mem (.bound 1) (.bound 2)) (.existsE (.conj
         (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 5)) (rf_val_m (𝒞 := 𝒞) (.bound 7) (.bound 8) (.bound 4) (.bound 1) .newest))))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 5))) }
   have sat i x : φ.denote ρ i x ↔
       (M.mem i b ∧ ∃ g, M.PairMember I i g a ∧ Rf_val_d I X R p x g) ∨ (¬ M.mem i b ∧ x = z) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I,
       rf_val_sat_l I, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
@@ -268,17 +268,19 @@ theorem sc_diagonal_l {ω c X R D A B C} (hω : M.IsOmega ω)
   obtain ⟨z, hz⟩ := hm.1.2.1
   let ρ : Env M 4 := ⟨Fin.cases A (Fin.cases B (Fin.cases C (fun _ => z))), fun _ => z⟩
   let φ : BinarySchema 4 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.existsMem (.bound 4)
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.existsMem (.bound 4)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 2) (.bound 1) .newest))))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 5))) }
   have sat p x : φ.denote ρ p x ↔ (M.mem p A ∧ ∃ g, M.mem g C ∧ Rd_entry_d p g B ∧ Rd_entry_d p x g) ∨
       (¬ M.mem p A ∧ x = z) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
-  have hd : φ.body.IsDelta0 := .disj (.conj (.mem _ _) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
-    (.conj (.neg (.mem _ _)) (.atom _ _ _))
+  have hd : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+    simp only [schema_read, φ]
+    exact .disj (.conj (.mem _ _) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
+      (.conj (.neg (.mem _ _)) (.atom _ _ _))
   obtain ⟨U, hUX, hu⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).union C hC
   obtain ⟨V, hVX, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hUX
   obtain ⟨L, hL, hl⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).insert_l hVX hz
@@ -541,11 +543,11 @@ theorem pe_compile_bound_l {ω F n b t}
   have ir := KP.mem_irrefl_d (ZF.modelsKP hZF)
   let ρ : Env M 5 := ⟨Fin.cases t (Fin.cases n (Fin.cases F (Fin.cases b (fun _ => ω)))), fun _ => ω⟩
   let φ : UnarySchema 5 := {
-    body := .imp (Formula.subset .newest (.bound 2)) (.existsE (.existsE (.existsE
+    code := closedₛ .imp (Formula.subset .newest (.bound 2)) (.existsE (.existsE (.existsE
       (pe_state_m (𝒞 := kpair_convention_l) (.bound 8) (.bound 7) (.bound 4)
         (.bound 6) (.bound 5) (.bound 3) (.bound 2) (.bound 1) .newest)))) }
   have hφ k : φ.denote ρ k ↔ (M.MemberSubset k n → ∃ m G T, Pe_state_d I ω b t F n k m G T) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_exists_iff, pe_state_sat_l I hZF.1]; rfl
   have build : ∀ k, M.mem k ω → M.MemberSubset k n → ∃ m G T, Pe_state_d I ω b t F n k m G T := by
     apply hω.induction (fun k => M.MemberSubset k n → ∃ m G T, Pe_state_d I ω b t F n k m G T)

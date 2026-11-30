@@ -64,11 +64,11 @@ theorem oc_pair_left_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
     (hw : M.IsOmega ω) (ha : M.mem a ω) (hb : M.mem b ω) (pair : Oc_pair_d I a b c) :
     M.MemberSubset a c := by
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := { body := set[2] ⟪∀ b ∈ ⌜(.bound 1 : Term 2)⌝ₛ, ∀ c,
+  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ b ∈ ⌜(.bound 1 : Term 2)⌝ₛ, ∀ c,
     ⌜(oc_pair_m (𝒞 := 𝒞))⌝ₚ(⌜(Term.newest : Term 2)⌝ₛ,b,c) →
       ⌜Formula.subset⌝ₚ(⌜(Term.newest : Term 2)⌝ₛ,c)⟫ }
   have sat x : φ.denote ρ x ↔ ∀ y, M.mem y ω → ∀ z, Oc_pair_d I x y z → M.MemberSubset x z := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff,oc_pair_sat_l I hZF.1,Formula.satisfies_subset_iff,
       Definitional.Term.eval_weaken]
     rfl

@@ -38,7 +38,7 @@ namespace BinarySchema
 def ordinalIterationOperator (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (function : BinarySchema parameterCount) :
     BinarySchema parameterCount where
-  body :=
+  code := closedₛ
     .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1)) (Formula.isEmpty (.bound 0))) <|
       .disj (.existsE <| .conj (Formula.isSuccessorLengthSequenceWithLast 𝒞 (.bound 2) Term.newest) <|
           .disj (.conj (Formula.isOrdinal Term.newest) <|
@@ -76,7 +76,7 @@ end Formula
 namespace UnarySchema
 /-- 给定 `ω` 后，分离其中的序数幂不动点。 -/
 def epsilonNumber (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body :=
+  code := closedₛ
     Formula.isEpsilonNumber 𝒞 (.bound 1) (.bound 0)
 end UnarySchema
 namespace BinarySchema
@@ -86,7 +86,7 @@ theorem denote_ordinalIterationOperator_iff (𝕀 : 𝒞.Interpretation ℳ) (hE
     (function.ordinalIterationOperator 𝒞).denote
         env sequence output ↔
       ℳ.IsOrdinalIterationStep 𝕀 (function.denote env) sequence output := by
-  simp only [ordinalIterationOperator, denote,
+  simp only [schema_read, ordinalIterationOperator,
     Structure.IsOrdinalIterationStep,
     Structure.IsZeroSuccessorLimitStep,
     Structure.IsOrdinalTotalization,

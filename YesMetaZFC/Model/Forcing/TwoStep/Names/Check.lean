@@ -29,10 +29,10 @@ theorem curry_check_l (h : Two_step_d M B R z b A T W C S)
   obtain ⟨X,hX⟩ := ZF.tc_exists_l I hZF x
   let ρ : Env M 3 := ⟨fun i => [B,C,c].get i,fun _ => B⟩
   let φ : BinarySchema 3 := {
-    body := .existsE (.conj (check_m (.bound 5) (.bound 2) .newest)
+    code := closedₛ .existsE (.conj (check_m (.bound 5) (.bound 2) .newest)
       (curry_m (.bound 3) (.bound 4) .newest (.bound 1))) }
   have sat y v : φ.denote ρ y v ↔ ∃ t, Check_d M c y t ∧ Curry_d M B C t v := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       check_sat_l M hZF.1,curry_sat_l M hZF.1]
     rfl
   have total y (_ : M.mem y X) : ∃ v, φ.denote ρ y v := by

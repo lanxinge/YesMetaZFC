@@ -205,19 +205,19 @@ theorem eg_graphs_l (hZF : M.Models ZF) {ω κ L X J O Z Q : M.Domain}
     have hCQ := (h₂ C).mpr ⟨s, (h₁ s).mpr ⟨c, (hz.bound_l hac).2, (pair s).mpr (Or.inl rfl)⟩, (hs C).mpr rfl⟩
     exact ⟨(hz.bound_l hac).1, (hP B).mpr ⟨C, hCQ, hB⟩⟩
   obtain ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I J P
-  let φ : UnarySchema 1 := { body := .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
     (ep_at_m (.bound 3) (.bound 1) .newest))) }
   obtain ⟨A, ha⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => Z, fun _ => Z⟩ W
   have node u : M.mem u A ↔ ∃ a B, KPair_d M u a B ∧ Ep_at_d Z a B := by
     have sat : φ.denote ⟨fun _ => Z, fun _ => Z⟩ u ↔ ∃ a B, KPair_d M u a B ∧ Ep_at_d Z a B := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, ep_at_sat_l hZF.1]; rfl
     refine (ha u).trans ((and_congr_right fun _ => sat).trans ⟨And.right, fun ⟨a, B, hu, hat⟩ => ?_⟩)
     exact ⟨(hW u).mpr ⟨a, (bound a B hat).1, B, (bound a B hat).2, hu⟩, a, B, hu, hat⟩
-  let ψ : BinarySchema 0 := { body := .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
+  let ψ : BinarySchema 0 := { code := closedₛ .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Z⟩
   have sat u a : ψ.denote ρ u a ↔ ∃ B, KPair_d M u a B := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
   obtain ⟨p, hp, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := A) (target := J)
     (fun u hu => by
       obtain ⟨a, B, hu, _⟩ := (node u).mp hu
@@ -233,21 +233,21 @@ theorem eg_graphs_l (hZF : M.Models ZF) {ω κ L X J O Z Q : M.Domain}
   have index u a B (hu : KPair_d M u a B) : Rd_entry_d u a p ↔ M.mem u A :=
     ⟨hp.input_mem_of_pairMember, fun huA => (ps u a).mpr ⟨huA, (sat u a).mpr ⟨B, hu⟩⟩⟩
   let η := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push L).push X
-  let transition : BinarySchema 4 := { body := .existsE (.existsE (.existsE (.existsE (.conj
+  let transition : BinarySchema 4 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
     (kpair_m (.bound 5) (.bound 3) (.bound 1)) (.conj (kpair_m (.bound 4) (.bound 2) .newest)
       (ep_arrow_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 3) (.bound 2) (.bound 1) .newest)))))) }
   obtain ⟨T, _, ts⟩ := ZF.exists_setRelationOn_of_denote hZF I transition η A
   have arrows u v : Rd_entry_d u v T ↔ M.mem u A ∧ M.mem v A ∧
       ∃ a b B C, KPair_d M u a B ∧ KPair_d M v b C ∧ Ep_arrow_d ω κ L X a b B C := by
-    simpa only [transition, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [transition, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, ep_arrow_sat_l hZF.1] using! ts u v
-  let relation : BinarySchema 1 := { body := .existsE (.existsE (.existsE (.conj
+  let relation : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (kpair_m (.bound 4) (.bound 2) (.bound 1)) (.conj (kpair_m (.bound 3) (.bound 2) .newest)
       (ep_rel_m (.bound 5) (.bound 2) (.bound 1) .newest))))) }
   obtain ⟨S, _, ss⟩ := ZF.exists_setRelationOn_of_denote hZF I relation ⟨fun _ => Z, fun _ => Z⟩ A
   have relations u v : Rd_entry_d u v S ↔ M.mem u A ∧ M.mem v A ∧
       ∃ a B C, KPair_d M u a B ∧ KPair_d M v a C ∧ Ep_rel_d Z a B C := by
-    simpa only [relation, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [relation, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, ep_rel_sat_l hZF.1] using! ss u v
   exact ⟨A, p, T, S, ho, os, fn0_of_function_l (ZF.modelsKP hZF) hp, hj, ⟨Q, hz⟩, node, index, arrows, relations⟩
 
@@ -611,11 +611,11 @@ theorem ep_inclusion_l {ω κ L X R Y S F c d
     have right := ep_repr_atoms_l hZF family' h' limit' haU fe' gh'
     exact ⟨left.1.trans (eq.trans right.1.symm), left.2.trans (rel.trans right.2.symm)⟩
   let ρ : Env M 1 := ⟨fun _ => q', fun _ => q'⟩
-  let φ : BinarySchema 1 := { body := .existsE (.existsE (.existsE
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE
     (.conj (kpair_m (.bound 4) (.bound 2) (.bound 1))
       (.conj (.mem .newest (.bound 1)) (ep_repr_m (.bound 5) (.bound 2) .newest (.bound 3)))))) }
   have sat u E : φ.denote ρ u E ↔ ∃ a B f, KPair_d M u a B ∧ M.mem f B ∧ Ep_repr_d q' a f E := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_mem_iff, ep_repr_sat_l hZF.1]; rfl
   have unique u (hu : M.mem u A) E H (he : φ.denote ρ u E) (hh : φ.denote ρ u H) : E = H := by
     obtain ⟨a, B, f, pair, hf, fe⟩ := (sat u E).mp he
@@ -705,9 +705,9 @@ theorem ep_tag_l (hZF : M.Models ZF) {ω J Z A p S a c C V d Y W : M.Domain}
       ∀ B x, Rd_entry_d B x u ↔ M.mem x Y ∧ KPair_d M x a B := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨Q, hz⟩ := codes
-  let φ : BinarySchema 1 := { body := kpair_m (.bound 1) (.bound 2) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ kpair_m (.bound 1) (.bound 2) .newest }
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
-  have sat x B : φ.denote ρ x B ↔ KPair_d M x a B := kpair_sat_l M hZF.1 _ _ _ _
+  have sat x B : φ.denote ρ x B ↔ KPair_d M x a B := readₛ kpair_sat_l M hZF.1 _ _ _ _
   obtain ⟨e, he, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := C)
     (fun x hx => by
       obtain ⟨B, hp, _⟩ := label (((stage.2.1 x).mp hx).2)

@@ -9,11 +9,10 @@ variable {M : Structure.{u}}
 
 def cs_classify_s {n} (b : Bool) (p : Cs_code (n + 2)) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ[by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj ((cs_graph_s p).matrix_m (fun i => .bound ⟨i.val + 4, by omega⟩) (.bound 3) (.bound 1) .newest)
         (if b then Formula.existsMem (.bound 1) .truth else Formula.forallMem (.bound 1) .falsum)))
-    freeClosed := by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.conj ((cs_graph_s p).matrix.delta0.bind_l _)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj ((cs_graph_s p).matrix.delta0.bind_l _)
       (by cases b; exact .forallMem _ .falsum; exact .existsMem _ .truth))) }
 
 theorem cs_classify_sat_l (hKP : M.Models KP) {n} (b : Bool) (p : Cs_code (n + 2)) (ρ : Env M n) (x y : M.Domain) :
@@ -25,7 +24,7 @@ theorem cs_classify_sat_l (hKP : M.Models KP) {n} (b : Bool) (p : Cs_code (n + 2
     cases b <;> simp only [Bool.false_eq_true, if_false, if_true, Formula.satisfies_existsMem_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_truth_iff, Formula.satisfies_falsum_iff, and_true]
   rw [S1_binary.sat_l]
-  simp only [cs_classify_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, S1_binary.matrix_sat_l, htest]
+  simp only [schema_read, cs_classify_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, S1_binary.matrix_sat_l, htest]
   change (∃ T v, M.mem v T ∧ ∃ w, M.mem w T ∧
     (cs_graph_s p).matrix_binary.toBinarySchema.denote ((ρ.push x).push y) v w ∧
     (if b then ∃ t, M.mem t v else ∀ t, ¬ M.mem t v)) ↔ _

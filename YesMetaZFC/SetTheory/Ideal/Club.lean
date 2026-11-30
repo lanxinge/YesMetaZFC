@@ -138,7 +138,7 @@ theorem oc_stationary_self_l {κ : M.Domain} (hκ : M.IsLimitOrdinal κ) : Oc_st
 theorem oc_tail_club_l (hKP : M.Models KP) {κ γ : M.Domain}
     (hκ : M.IsLimitOrdinal κ) (hγ : M.mem γ κ) :
     ∃ C, Oc_club_d κ C ∧ ∀ α, M.mem α C ↔ M.mem α κ ∧ M.mem γ α := by
-  let φ : Delta0UnarySchema 1 := { body := .mem (.bound 1) .newest, delta0 := .mem _ _ }
+  let φ : Delta0UnarySchema 1 := { code := .mem 1 0, delta0 := .mem _ _ }
   obtain ⟨C, hC⟩ := KP.separation_exists_d hKP φ ⟨fun _ => γ, fun _ => γ⟩ κ
   have spec α : M.mem α C ↔ M.mem α κ ∧ M.mem γ α := by
     refine (hC α).trans (and_congr_right fun _ => ?_)

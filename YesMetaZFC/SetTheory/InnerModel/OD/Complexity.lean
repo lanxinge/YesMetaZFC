@@ -26,12 +26,12 @@ theorem od_rank_delta_l {d} (X q x : Term d) : (od_rank_m X q x).IsDelta0 :=
 theorem od_rank_sound_l (hZF : M.Models ZF) {a X q x : M.Domain}
     (hX : V_d (kp_pair_l (ZF.modelsKP hZF)) a X) (h : Od_rank_d X q x) : Od_d x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : UnarySchema 2 := { body := .existsE (.conj
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
     (v_m kpair_convention_l (.bound 3) .newest) (.conj (.mem (.bound 1) .newest)
       (lr_truth_m (od_eval_s kpair_convention_l) .newest (.bound 2) (.bound 1)))) }
   let ρ : Env M 2 := ⟨Fin.cases q (fun _ => a), fun _ => a⟩
   have sat y : φ.denote ρ y ↔ ∃ Y, V_d I a Y ∧ M.mem y Y ∧ Lr_truth_d (od_eval_s kpair_convention_l) Y q y := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       v_sat_l I hZF.1, Formula.satisfies_mem_iff, lr_truth_sat_l]
     rfl
   refine od_of_unique_l hZF φ ρ (Fin.cases h.1 (fun _ => v_ordinal_l I hX)) (fun y => (sat y).trans ?_)
@@ -45,14 +45,14 @@ theorem od_rank_complete_l (hZF : M.Models ZF) {x : M.Domain} (h : Od_d x) :
   obtain ⟨q, hq⟩ := (od_code_range_l I hZF).mp h
   obtain ⟨A, hA⟩ := KP.exists_pair (ZF.modelsKP hZF) q x
   let φ := od_eval_s kpair_convention_l
-  obtain ⟨a, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.body φ.freeClosed A
+  obtain ⟨a, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.code.erase φ.code.closed A
   have ht := v_transitive_l I hX
   have hqX := ht A hAX q ((hA q).mpr (Or.inl rfl))
   have hxX := ht A hAX x ((hA x).mpr (Or.inr rfl))
   obtain ⟨c, R, hM, hR⟩ := smdl_membership_l I hZF ⟨x, hxX⟩
   refine ⟨a, X, q, hX, od_eval_ordinal_l I hZF hq, hqX, hxX, fun y hy => ?_⟩
   exact (lr_truth_reflect_l I hM hR ht φ hr hqX hy).trans
-    ((od_eval_sat_l I hZF.1 _ _ _).trans
+    ((od_eval_denote_l I hZF.1 ⟨fun _ => q, fun _ => q⟩ y).trans
       ⟨fun hy => od_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩)
 
 variable (hKP : M.Models KP) in

@@ -44,11 +44,11 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
       ∀ x β, Rd_entry_d x β J ↔ M.mem x D ∧ M.mem β γ ∧
         ∃ f, M.mem f G ∧ Cl_canonical_d β p f ∧ Rd_entry_d f x P := by
   have gf := model.map.functions g (model.map.projection.input_mem_of_pairMember gb)
-  let ψ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   let η : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => T⟩
   obtain ⟨D,cut⟩ := ZF.separation_exists_d Z ψ η C
   have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
-    (cut x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   have γsub : M.MemberSubset γ X := by
     obtain ⟨B,_,_,sub,inside,tr,_,_,_⟩ := cover [γ] (by simpa using γX)
     exact fun a ha => sub a (tr γ (inside γ (by simp)) a ha)
@@ -89,11 +89,11 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
       exact (cl_rp_asymm_l Z base proper Rmem ff ff fh fh).elim
     · exact ad
     · exact (cl_rp_asymm_l Z base proper Rmem ff hf fh (forward da dγ aγ hf ff ch cf)).elim
-  let φ : BinarySchema 4 := {body := .conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 3)
+  let φ : BinarySchema 4 := {code := closedₛ .conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 3)
     (.conj (cl_canonical_m (.bound 1) (.bound 5) .newest) (rd_entry0_m .newest (.bound 2) (.bound 6))))}
   let ρ : Env M 4 := ⟨fun i => [γ,G,p,P].get i,fun _ => P⟩
   have read x a : φ.denote ρ x a ↔ M.mem a γ ∧ ∃ f, M.mem f G ∧ Cl_canonical_d a p f ∧ Rd_entry_d f x P := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_mem_iff,cl_canonical_sat_l K,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨J,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := γ)

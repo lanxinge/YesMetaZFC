@@ -74,9 +74,9 @@ theorem co_cone_shared_fixed_l
     have em := q.elementary i k g d U L e V W qg id ke m n
     exact ⟨b,bx,(em.1.1.1.2 a b c (agree a b ab) ac).symm ▸ cy⟩
   let ρ : Env M 3 := ⟨fun i => [D,C,B].get i,fun _ => B⟩
-  let φ : UnarySchema 3 := {body := co_cone_fixed_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 3 := {code := closedₛ co_cone_fixed_m (.bound 3) (.bound 2) (.bound 1) .newest}
   have sat x : φ.denote ρ x ↔ ∀ y, Co_cone_shared_d B C D x y → x = y :=
-    co_cone_fixed_sat_l Z Z (ρ.push x) ..
+    readₛ co_cone_fixed_sat_l Z Z (ρ.push x) ..
   have fixed x : ∀ y, Co_cone_shared_d B C D x y → x = y := by
     apply (sat x).mp (ZF.mem_ind_l M Z I φ ρ ?_ x)
     intro x ih

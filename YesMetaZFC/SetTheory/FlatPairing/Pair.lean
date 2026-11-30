@@ -41,9 +41,9 @@ theorem Fp_pair_d.unique_l (hE : Extensional M) {ω x y p q : M.Domain}
 theorem fp_pair_exists_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsInductive ω) (x y : M.Domain) :
     ∃ p, Fp_pair_d ω x y p := by
   have image (b : Bool) (X : M.Domain) : ∃ Y, ∀ z, M.mem z Y ↔ ∃ a, M.mem a X ∧ Fp_tag_d b ω a z := by
-    let φ : Delta0BinarySchema 1 := { body := fp_tag0_m b (.bound 2) (.bound 1) .newest, delta0 := fp_tag0_delta_l .. }
+    let φ : Delta0BinarySchema 1 := { code := closedₛ fp_tag0_m b (.bound 2) (.bound 1) .newest, delta0 := deltaₛ fp_tag0_delta_l .. }
     let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-    have sat a z : φ.toBinarySchema.denote ρ a z ↔ Fp_tag_d b ω a z := fp_tag0_sat_l hKP.1 _ _ _ _ _ hω
+    have sat a z : φ.toBinarySchema.denote ρ a z ↔ Fp_tag_d b ω a z := readₛ fp_tag0_sat_l hKP.1 _ _ _ _ _ hω
     obtain ⟨Y, spec⟩ := KP.d0_image_l hKP φ ρ X
       (fun a _ => (fp_tag_exists_l hKP hω b a).imp fun z hz => (sat a z).mpr hz)
       (fun _ _ z w hz hw => ((sat _ z).mp hz).unique_l hKP.1 ((sat _ w).mp hw))

@@ -30,7 +30,7 @@ theorem co_woodin_bad_selected_l
     (ξ : Env (rt_model_l N ny) 5) (names : ∀ j, Name_d (rt_model_l N ny) C (ξ.bound j))
     (carrier : Ng_name_d (rt_model_l N ny) C H' (ξ.bound 3))
     (shell : Ng_name_d (rt_model_l N ny) C X' h)
-    (cat : Forces_d (rt_model_l N ny) C U C co_bad_catalog_s.body ξ t)
+    (cat : Forces_d (rt_model_l N ny) C U C co_bad_catalog_s.code.erase ξ t)
     (hit : Mem_force_d (rt_model_l N ny) C U C q h (ξ.bound 0))
     (top : Entry_d (rt_model_l N ny) q t U)
     (cw : Check_d (rt_model_l N ny) t w (ξ.bound 1))

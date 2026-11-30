@@ -107,10 +107,10 @@ theorem Wc_iso_d.well_founded_l (hKP : M.Models KP) {A R B F : M.Domain} (h : Wc
   intro Y hs ⟨a, ha⟩
   let ρ : Env M 2 := ⟨Fin.cases Y (fun _ => F), fun _ => Y⟩
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-    delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   have sat x : φ.toUnarySchema.denote ρ x ↔ ∃ a, M.mem a Y ∧ Rd_entry_d a x F := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]; rfl
   obtain ⟨Z, spec⟩ := KP.separation_exists_d hKP φ ρ B
   have read x : M.mem x Z ↔ M.mem x B ∧ ∃ a, M.mem a Y ∧ Rd_entry_d a x F :=
     (spec x).trans (and_congr_right fun _ => sat x)

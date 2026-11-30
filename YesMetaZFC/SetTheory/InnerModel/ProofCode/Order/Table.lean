@@ -13,15 +13,14 @@ universe u
 variable {M : Structure.{u}}
 
 def pn_pair_s (φ : S1_binary 0) : Delta0BinarySchema 1 where
-  body := Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 2) <|
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 2) <|
     .conj (kpair0_m (.bound 4) (.bound 2) (.bound 1)) (φ.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest)
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.matrix.delta0.bind_l _))))
+  delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.matrix.delta0.bind_l _))))
 
 theorem pn_pair_sat_l (hKP : M.Models KP) (φ : S1_binary 0) (ρ : Env M 1) (p : M.Domain) :
     (∃ T, (pn_pair_s φ).toBinarySchema.denote ρ p T) ↔
       ∃ v, M.mem v (ρ.bound 0) ∧ ∃ w, M.mem w (ρ.bound 0) ∧ KPair_d M p v w ∧ φ.schema.denote (jh_env_l p) v w := by
-  simp only [BinarySchema.denote, pn_pair_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, pn_pair_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     kpair0_sat_l hKP.1, po_matrix_env_l φ (jh_env_l p)]
   change (∃ T v, M.mem v (ρ.bound 0) ∧ ∃ w, M.mem w (ρ.bound 0) ∧ ∃ W, M.mem W T ∧
     KPair_d M p v w ∧ φ.matrix_binary.toBinarySchema.denote ((jh_env_l p).push v) w W) ↔ _
@@ -112,12 +111,12 @@ theorem pn_initial_in_l (hM : M.Models KPi) {X w : M.Domain}
   obtain ⟨R, hr⟩ := pn_table_exists_l hM (X := U)
     (fun v hv => ((hu v).mp hv).elim (hx v) (fun he => he.symm ▸ hw))
   let ρ := ((jh_env_l R).push w).push R
-  let φ : Delta0UnarySchema 2 := { body := rd_entry0_m .newest (.bound 2) (.bound 1), delta0 := rd_entry0_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 2) (.bound 1), delta0 := deltaₛ rd_entry0_delta_l .. }
   obtain ⟨I, hi⟩ := KP.separation_exists_d hKP φ ρ X
   refine ⟨I, fun v => (hi v).trans ?_⟩
   apply and_congr_right
   intro hv
-  have sat : Formula.satisfies (ρ.push v) φ.body ↔ Rd_entry_d v w R := rd_entry0_sat_l hKP.1 _ _ _ _
+  have sat : φ.denote ρ v ↔ Rd_entry_d v w R := readₛ rd_entry0_sat_l hKP.1 _ _ _ _
   rw [sat, hr.entry_l hKP]
   exact ⟨fun h => h.2.2, fun h => ⟨(hu v).mpr (Or.inl hv), (hu w).mpr (Or.inr rfl), h⟩⟩
 

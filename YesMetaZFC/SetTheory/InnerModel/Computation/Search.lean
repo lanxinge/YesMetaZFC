@@ -23,14 +23,13 @@ def Cs_eval_d {n} (p : Cs_code n) (ρ : Env M n) (y : M.Domain) : Prop :=
 
 def cs_scan_s {n} (p : Cp_code (n + 2)) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (KP.ord0_m (.bound 2)) (.conj (Formula.forallMem (.bound 1) .falsum)
         (.conj ((cs_stage_s p).matrix_m (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 2) (.bound 4) .newest)
           (.conj (Formula.existsMem (.bound 4) .truth)
             (Formula.forallMem (.bound 2) (Formula.existsMem (.bound 4)
               ((cs_stage_s p).matrix_m (fun i => .bound ⟨i.val + 7, by omega⟩) (.bound 1) (.bound 3) .newest)))))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (KP.ord0_delta_l _)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (KP.ord0_delta_l _)
       (.conj (.forallMem _ .falsum) (.conj ((cs_stage_s p).matrix.delta0.bind_l _)
         (.conj (.existsMem _ .truth) (.forallMem _ (.existsMem _ ((cs_stage_s p).matrix.delta0.bind_l _))))))))) }
 
@@ -39,7 +38,7 @@ theorem cs_scan_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 2)) (ρ : Env M 
   let φ := cs_stage_s p
   let η := ρ.push x
   rw [S1_binary.sat_l]
-  simp only [cs_scan_s, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
+  simp only [schema_read, cs_scan_s, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff,
     KP.ord0_sat_l hKP, S1_binary.matrix_sat_l, and_true]
   change (∃ T a, M.mem a T ∧ ∃ e, M.mem e T ∧ ∃ w, M.mem w T ∧ M.IsOrdinal a ∧
@@ -54,12 +53,11 @@ theorem cs_scan_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 2)) (ρ : Env M 
   · rintro ⟨a, e, ha, he, hy, hn, hb⟩
     obtain ⟨w, hw⟩ := (φ.sat_l η a y).mp ((cs_stage_sat_l hKP ..).mpr hy)
     let δ : Delta0BinarySchema (n + 2) := {
-      body := φ.matrix_m (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 1) (.bound 2) .newest
-      freeClosed := by simp -implicitDefEqProofs
-      delta0 := φ.matrix.delta0.bind_l _ }
+      code := closedₛ[by simp -implicitDefEqProofs] φ.matrix_m (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 1) (.bound 2) .newest
+      delta0 := deltaₛ φ.matrix.delta0.bind_l _ }
     have hδ b v : δ.toBinarySchema.denote (η.push e) b v ↔
         φ.matrix_binary.toBinarySchema.denote (η.push b) e v := by
-      rw [BinarySchema.denote, S1_binary.matrix_sat_l]; rfl
+      rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, S1_binary.matrix_sat_l]; rfl
     obtain ⟨B, hB⟩ := KP.collection_exists_d hKP δ (η.push e) a (fun b h =>
       ((φ.sat_l η b e).mp ((cs_stage_sat_l hKP ..).mpr (hb b h))).imp (fun v hv => (hδ b v).mpr hv))
     obtain ⟨T, ht⟩ := kp_finite_cover_l hKP [a, e, w, B]
@@ -69,14 +67,14 @@ theorem cs_scan_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 2)) (ρ : Env M 
     exact ⟨v, (ht B (by simp)).1 v hv, (hδ b v).mp hδv⟩
 
 def cs_graph_s {n} (p : Cs_code (n + 1)) : S1_binary n := (cs_scan_s p.step).comp (S1_binary.of_delta0 {
-  body := rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest
-  delta0 := rd_graph_delta_l .. })
+  code := closedₛ rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest
+  delta0 := deltaₛ rd_graph_delta_l .. })
 
 theorem cs_graph_sat_l (hKP : M.Models KP) {n} (p : Cs_code (n + 1)) (ρ : Env M n) (x y : M.Domain) :
     (cs_graph_s p).schema.denote ρ x y ↔ Cs_eval_d p (ρ.push x) y := by
   rw [cs_graph_s, S1_binary.comp_sat_l hKP]
   simp only [cs_scan_sat_l hKP, S1_binary.of_delta0_sat_l]
-  simp only [BinarySchema.denote, rd_graph_sat_l hKP]
+  simp only [schema_eval, rd_graph_sat_l hKP]
   rfl
 
 theorem cs_scan_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : Env M n} {y z : M.Domain}

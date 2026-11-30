@@ -45,13 +45,15 @@ theorem cl_history_critical_inside_l
   have entry := image_entry_iff_l incl (fun _ _ h => Subtype.ext h) (smem_full_l I srcE trE) (KP.exists_pair K) Z.1
   have mem (x y : N.Domain) := smem_member_l I srcE.1 srcE.2 x y
   let φ : Delta0BinarySchema 4 := {
-    body := cl_critical_read_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-    delta0 := cl_critical_read_delta_l .. }
+    code := closedₛ cl_critical_read_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    delta0 := deltaₛ cl_critical_read_delta_l .. }
   let ρ : Env N 4 := ⟨fun i => [A₀,G₀,z₀,κ₀].get i,fun _ => l₀⟩
   have sat (i δ : N.Domain) :
       φ.toBinarySchema.denote ρ i δ ↔ ∃ f, It_map_d G z i.val f ∧ Rd_entry_d κ δ.val f := by
-    refine (smem_delta_image_l I srcE trE φ.delta0 ((ρ.push i).push δ)).trans
-      ((cl_critical_read_sat_l Z.1 ..).trans ?_)
+    apply (BinarySchema.denote_iff φ.toBinarySchema ρ i δ).trans
+    apply (smem_delta_image_l I srcE trE φ.delta0 ((ρ.push i).push δ)).trans
+    simp only [schema_read, φ]
+    refine (cl_critical_read_sat_l Z.1 ..).trans ?_
     exact ⟨fun ⟨f,_,fi,h⟩ => ⟨f,it_map0_iff_l.mp fi,h⟩,
       fun ⟨f,⟨t,tag,tf⟩,h⟩ => ⟨f,(hA f).mpr ⟨t,tf⟩,it_map0_iff_l.mpr ⟨t,tag,tf⟩,h⟩⟩
   have toF {i δ} (il : M.mem i l) (v : ∃ f, It_map_d G z i f ∧ Rd_entry_d κ δ f) :

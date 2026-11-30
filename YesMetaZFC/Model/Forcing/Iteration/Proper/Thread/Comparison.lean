@@ -53,7 +53,7 @@ theorem row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ 
   let ρ : Env M 13 := ⟨Fin.cases F (Fin.cases G (Fin.cases b (Fin.cases D (Fin.cases N (Fin.cases A
     (Fin.cases Q (Fin.cases α (Fin.cases B (Fin.cases R (Fin.cases τ (Fin.cases p (fun _ => j)))))))))))), fun _ => b⟩
   let φ : UnarySchema 13 := {
-    body := .imp (.disj (.mem (.bound 13) .newest) (Formula.extensionalEq (.bound 13) .newest))
+    code := closedₛ .imp (.disj (.mem (.bound 13) .newest) (Formula.extensionalEq (.bound 13) .newest))
       (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE
         (.imp (entry_m (.bound 6) (.bound 5) (.bound 13))
           (.imp (entry_m (.bound 6) (.bound 4) (.bound 12))
@@ -65,7 +65,7 @@ theorem row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ₀ 
   have hφ k : φ.denote ρ k ↔ (M.mem j k ∨ j = k) → ∀ y γ C T q σ,
       Entry_d M k y Q → Entry_d M k γ A → Entry_d M γ C F → Entry_d M γ T G → KPair_d M y q σ →
         Row_cut_lower_d I α B R b D N τ p γ T q := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, Formula.satisfies_disj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_disj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_forall_iff,
       entry_sat_l M hZF.1, kpair_sat_l M hZF.1, row_cut_lower_sat_l I hZF.1]
     rfl

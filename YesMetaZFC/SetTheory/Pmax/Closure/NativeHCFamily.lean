@@ -50,9 +50,9 @@ theorem cl_native_hc_family_l {ω κ A D p : M.Domain}
   by_cases ne : ∃ a, M.mem a A
   · obtain ⟨a,aA⟩ := ne
     obtain ⟨E,ef,er⟩ := co_stage_enum_kp_l K count aA
-    let φ : BinarySchema 2 := {body := cl_hc_cover_choice_m (.bound 2) (.bound 3) (.bound 1) .newest}
+    let φ : BinarySchema 2 := {code := closedₛ cl_hc_cover_choice_m (.bound 2) (.bound 3) (.bound 1) .newest}
     let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => E),fun _ => E⟩
-    have read i T : φ.denote ρ i T ↔ Cl_hc_cover_choice_d ω E i T := cl_hc_cover_choice_sat_l K.1 ..
+    have read i T : φ.denote ρ i T ↔ Cl_hc_cover_choice_d ω E i T := readₛ cl_hc_cover_choice_sat_l K.1 ..
     obtain ⟨F,R,fn,valid⟩ := uniform φ ρ ω (fun _ h => h) (by
       intro i iw
       obtain ⟨x,xA,ix⟩ := ef.2.1 i iw
@@ -100,11 +100,13 @@ theorem cl_native_graph_count_l {ω A C : M.Domain} (ow : M.IsOrdinal ω)
     (count : M.CardinalLessOrEqual I A ω)
     (fn : M.IsSetFunction I C) (dom : M.IsDomainOf I A C) : M.CardinalLessOrEqual I C ω := by
   let φ : Delta0BinarySchema 1 := {
-    body := .conj (.mem .newest (.bound 2)) (cl_native_graph_pair_m (.bound 1) .newest)
-    delta0 := .conj (.mem ..) (.existsMem _ (.existsMem _ (kpair0_delta_l ..))) }
+    code := closedₛ .conj (.mem .newest (.bound 2)) (cl_native_graph_pair_m (.bound 1) .newest)
+    delta0 := deltaₛ .conj (.mem ..) (.existsMem _ (.existsMem _ (kpair0_delta_l ..))) }
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  have sat i r : φ.toBinarySchema.denote ρ i r ↔ M.mem r C ∧ Cl_native_graph_pair_d i r :=
-    and_congr Iff.rfl (cl_native_graph_pair_sat_l K.1 ..)
+  have sat i r : φ.toBinarySchema.denote ρ i r ↔ M.mem r C ∧ Cl_native_graph_pair_d i r := by
+    apply (BinarySchema.read_open _ _ ρ i r).trans
+    apply (Formula.satisfies_conj_iff ..).trans
+    exact and_congr Iff.rfl (cl_native_graph_pair_sat_l K.1 ..)
   have to {i r x} (tag : KPair_d M r i x) (rc : M.mem r C) : φ.toBinarySchema.denote ρ i r := by
     obtain ⟨w,wr,xw⟩ := (kpair_union_l M tag x).mpr (.inr rfl)
     exact (sat i r).mpr ⟨rc,w,wr,x,xw,tag⟩

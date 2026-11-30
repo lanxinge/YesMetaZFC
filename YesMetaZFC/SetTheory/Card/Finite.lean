@@ -35,10 +35,10 @@ theorem erase_sat_l {n} (ρ : Env M n) (a X Y : Term n) :
 
 theorem erase_set_l (a X : M.Domain) : ∃ Y, ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a := by
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
-  let φ : UnarySchema 1 := { body := .neg (Formula.extensionalEq .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ .neg (Formula.extensionalEq .newest (.bound 1)) }
   obtain ⟨Y, hY⟩ := separation_exists_d hZF φ ρ X
   refine ⟨Y, fun x => (hY x).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
+  simp only [schema_read, φ, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
   rfl
 
 /-- 族中每个成员都含 a 时，删除 a 的像保留该族基数。 -/
@@ -46,9 +46,9 @@ theorem erase_family_l {A a} (ha : ∀ X, M.mem X A → M.mem a X) : ∃ E,
     (∀ Y, M.mem Y E ↔ ∃ X, M.mem X A ∧ ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a) ∧
       M.CardinalLessOrEqual I A E := by
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
-  let φ : BinarySchema 1 := { body := erase_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ erase_m (.bound 2) (.bound 1) .newest }
   have hφ X Y : φ.denote ρ X Y ↔ ∀ x, M.mem x Y ↔ M.mem x X ∧ x ≠ a :=
-    erase_sat_l hZF ((ρ.push X).push Y) (.bound 2) (.bound 1) .newest
+    readₛ erase_sat_l hZF ((ρ.push X).push Y) (.bound 2) (.bound 1) .newest
   have ht X (_ : M.mem X A) : ∃ Y, φ.denote ρ X Y := by
     obtain ⟨Y, hY⟩ := erase_set_l hZF a X
     exact ⟨Y, (hφ X Y).mpr hY⟩
@@ -75,12 +75,12 @@ theorem delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
   obtain ⟨k, hk, hak⟩ := hF.1.2.2 a ha
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push n).push k
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 4))
+    code := closedₛ .disj (.conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 4))
       (Formula.extensionalEq .newest (.bound 2))) (.conj
         (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4))
         (.neg (Formula.extensionalEq .newest (.bound 3)))) }
   have hφ x y : φ.denote ρ x y ↔ (M.PairMember I x n F ∧ y = k) ∨ (M.PairMember I x y F ∧ y ≠ n) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_neg_iff]
     rfl
@@ -120,12 +120,12 @@ theorem insert_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
   obtain ⟨F, hF⟩ := hX
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push a).push n
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
+    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
       (Formula.extensionalEq .newest (.bound 2))) (.conj
         (.neg (Formula.extensionalEq (.bound 1) (.bound 3)))
         (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4))) }
   have hφ x y : φ.denote ρ x y ↔ (x = a ∧ y = n) ∨ (x ≠ a ∧ M.PairMember I x y F) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
@@ -181,13 +181,13 @@ theorem finite_ind_l {ω} (hω : M.IsOmega ω) {k} (φ : UnarySchema k) (ρ : En
       (∀ x, M.mem x Y ↔ M.mem x X ∨ x = a) → φ.denote ρ Y) :
     ∀ X, Finite_d I ω X → φ.denote ρ X := by
   let ψ : UnarySchema k := {
-    body := .forallE (.imp (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1))
-      (φ.body.rename BoundEmbedding.unaryUnderOne)) }
+    code := closedₛ .forallE (.imp (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1))
+      (φ.code.erase.rename BoundEmbedding.unaryUnderOne)) }
   have hψ n : ψ.denote ρ n ↔ ∀ X, M.CardinalLessOrEqual I X n → φ.denote ρ X := by
     have henv X : ((ρ.push n).push X).reindex BoundEmbedding.unaryUnderOne = ρ.push X := by
       rw [Env.mk.injEq]
       exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_cardinalLessOrEqual_iff I hZF.1, Formula.satisfies_rename, henv]
     rfl
   have hall : ∀ n, M.mem n ω → ∀ X, M.CardinalLessOrEqual I X n → φ.denote ρ X := by
@@ -217,11 +217,11 @@ theorem finite_union_l {ω X Y Z} (hω : M.IsOmega ω) (hX : Finite_d I ω X) (h
     (hZ : M.IsUnionOfTwo Z X Y) : Finite_d I ω Z := by
   let ρ : Env M 2 := (⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push ω
   let φ : UnarySchema 2 := {
-    body := .forallE (.imp (.forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ .forallE (.imp (.forallE (.iff (.mem .newest (.bound 1))
       (.disj (.mem .newest (.bound 2)) (.mem .newest (.bound 4)))))
       (finite_m 𝒞 (.bound 2) .newest)) }
   have hφ A : φ.denote ρ A ↔ ∀ Z, M.IsUnionOfTwo Z A Y → Finite_d I ω Z := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, finite_sat_l I hZF.1]
     rfl
   apply (hφ X).mp (finite_ind_l I hZF hω φ ρ ?_ ?_ X hX) Z hZ

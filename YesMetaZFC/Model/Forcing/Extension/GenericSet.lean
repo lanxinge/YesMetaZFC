@@ -16,8 +16,8 @@ theorem generic_name_l (hZF : M.Models ZF) {B b : M.Domain} (hb : M.mem b B) :
     ∃ τ, Name_d M B τ ∧ ∀ s p, Entry_d M s p τ ↔ M.mem p B ∧ Check_d M b p s := by
   obtain ⟨S,members,names⟩ := check_image_l hZF hb B
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := { body := check_m (.bound 2) .newest (.bound 1) }
-  have read s p : φ.denote ρ s p ↔ Check_d M b p s := check_sat_l M hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) .newest (.bound 1) }
+  have read s p : φ.denote ρ s p ↔ Check_d M b p s := readₛ check_sat_l M hZF.1 ..
   obtain ⟨τ,name,_,entries⟩ := name_comp_l M hZF φ ρ B S names
   refine ⟨τ,name,fun s p => (entries s p).trans ?_⟩
   exact ⟨fun h => ⟨h.2.1,(read s p).mp h.2.2⟩,

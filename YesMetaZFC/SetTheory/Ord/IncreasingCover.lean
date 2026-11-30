@@ -20,12 +20,12 @@ theorem increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s : M.Domain}
     ∃ n, M.mem n ω ∧ ∃ Y, Rd_entry_d n Y F ∧
       ∀ i x, M.mem i k → Rd_entry_d i x s → M.mem x Y := by
   let ρ : Env M 3 := ⟨fun i => [ω,F,s].get i,fun _ => ω⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪∃ m ∈ ⌜(.bound 1 : Term 4)⌝ₛ, ∃ Y,
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∃ m ∈ ⌜(.bound 1 : Term 4)⌝ₛ, ∃ Y,
     ⌜rd_entry0_m⌝ₚ(m,Y,⌜(.bound 2 : Term 4)⌝ₛ) ∧ (∀ i ∈ ⌜(.newest : Term 4)⌝ₛ, ∀ x,
       ⌜rd_entry0_m⌝ₚ(i,x,⌜(.bound 3 : Term 4)⌝ₛ) → x ∈ Y)⟫ }
   have sat n : φ.denote ρ n ↔ ∃ m, M.mem m ω ∧ ∃ Y, Rd_entry_d m Y F ∧
       ∀ i x, M.mem i n → Rd_entry_d i x s → M.mem x Y := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff,rd_entry0_sat_l hZF.1,Formula.satisfies_forallMem_iff,
       Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       Definitional.Term.eval_weaken]

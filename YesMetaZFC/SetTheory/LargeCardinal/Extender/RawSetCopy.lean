@@ -255,13 +255,13 @@ theorem Er_graph_d.copy_limit_l
     [ω, L, N, T, ξ.val, f.val, z, X, R, k, L', N', T', ξ'.val, f'.val, z', Y, S, k', π, σ, q'].get i,
     fun _ => ω⟩
   let φ : BinarySchema 22 := {
-    body := er_node_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    code := closedₛ er_node_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14)
       (.bound 15) (.bound 16) (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22)
       (.bound 23) (.bound 1) .newest }
   have sat u E : φ.denote ρ u E ↔
       Er_node_d I ω L N T ξ.val f.val z X R k L' N' T' ξ'.val f'.val z' Y S k' π σ q' u E := by
-    simp only [φ, BinarySchema.denote, er_node_sat_l I hZF.1]; rfl
+    simp only [φ, schema_eval, er_node_sat_l I hZF.1]; rfl
   obtain ⟨Q, fQ, qs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := C')
     (fun u hu => by
       obtain ⟨_, B, _, _, t, _, hB, ht, ts⟩ := atMap u hu
@@ -531,10 +531,10 @@ theorem er_common_start_l {ω c N T c' N' T' σ : M.Domain}
         (∀ y, Rd_entry_d y U.val T ↔ ∃ x, M.mem x Γ ∧ Rd_entry_d x y k) ∧
         ∀ x y, Rd_entry_d x y k → ∀ v, Rd_entry_d v y T ↔ ∃ a, Rd_entry_d a x T ∧ Rd_entry_d a v k := by
     let ρ : Env M 2 := ⟨Fin.cases U.val (fun _ => T), fun _ => N⟩
-    let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+    let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
     obtain ⟨Γ, sep⟩ := ZF.separation_exists_d hZF φ ρ N
     have carrier x : M.mem x Γ ↔ M.mem x N ∧ Rd_entry_d x U.val T :=
-      (sep x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+      (sep x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
     obtain ⟨k, fk, id⟩ := fn0_identity_l (ZF.modelsKP hZF) Γ
     have fn := fn0_function_l (ZF.modelsKP hZF) (fk.mono_target_l (fun x hx => ((carrier x).mp hx).1))
     refine ⟨Γ, k, carrier, ⟨fn, fun x y z hx hy => ((id x z).mp hx).2.trans ((id y z).mp hy).2.symm⟩,

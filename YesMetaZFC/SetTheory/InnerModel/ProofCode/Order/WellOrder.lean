@@ -70,14 +70,14 @@ private theorem node_min_l (hM : M.Models KPi) {T X p : M.Domain} {k}
 theorem po_height_min_l (hM : M.Models KPi) {h X : M.Domain} (hh : KP.N0_d h)
     (hx : ∀ c, M.mem c X → Ps_height_d h c) (hn : ∃ c, M.mem c X) : Po_min_d Po_lt_d X := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let φ : UnarySchema 0 := { body := .imp (KP.n0_m .newest) (.forallE
+  let φ : UnarySchema 0 := { code := closedₛ .imp (KP.n0_m .newest) (.forallE
     (.imp (Formula.forallMem .newest (ps_height_m (.bound 2) .newest))
       (.imp (Formula.existsMem .newest .truth)
         (Formula.existsMem .newest (Formula.forallMem (.bound 1)
           (.disj (Formula.extensionalEq (.bound 1) .newest) (po_lt_m (.bound 1) .newest))))))) }
   have hφ n : φ.denote (jh_env_l h) n ↔ KP.N0_d n → ∀ X, (∀ c, M.mem c X → Ps_height_d n c) →
       (∃ c, M.mem c X) → Po_min_d Po_lt_d X := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1,
       Formula.satisfies_forall_iff, Formula.satisfies_forallMem_iff, ps_height_sat_l hKP,
       Formula.satisfies_existsMem_iff, Formula.satisfies_truth_iff, and_true,
       Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hKP.1, po_lt_formula_l hKP]; rfl

@@ -284,9 +284,9 @@ end Image
 theorem rr_layer_mem_l (hZF : M.Models ZF) {c Y S Γ : M.Domain} (model : Smem_d I c Y S)
     (hY : M.TransitiveSet Y) (hΓ : M.mem Γ Y) (trans : M.TransitiveSet Γ) :
     ∃ k, Rr_layer_d I Γ Y S Γ k ∧ ∀ x y, M.PairMember I x y k ↔ M.mem x Γ ∧ x = y := by
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Γ⟩
-  have read x y : φ.denote ρ x y ↔ x = y := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  have read x y : φ.denote ρ x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   obtain ⟨k, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := Γ) (target := Y) (fun x _ => ⟨x, (read x x).mpr rfl⟩)
     (fun x _ y z hy hz => ((read x y).mp hy).symm.trans ((read x z).mp hz))
@@ -419,13 +419,13 @@ theorem rf_full_overlap_l {X R D E N S f g : M.Domain}
     ∀ x y z, Rd_entry_d x y f → Rd_entry_d x z g → y = z := by
   classical
   let ρ : Env M 3 := ⟨fun i => [N,f,g].get i,fun _ => X⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪
     ∃ y ∈ ⌜(.bound 1 : Term 4)⌝ₛ, ∃ z ∈ ⌜(.bound 1 : Term 4)⌝ₛ,
       ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,y,⌜(.bound 2 : Term 4)⌝ₛ) ∧
       ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,z,⌜(.bound 3 : Term 4)⌝ₛ) ∧ ¬ y = z⟫ }
   have read x : φ.denote ρ x ↔ ∃ y z, M.mem y N ∧ M.mem z N ∧
       Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ y ≠ z := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
     change (∃ y, M.mem y N ∧ ∃ z, M.mem z N ∧ Rd_entry_d x y f ∧ Rd_entry_d x z g ∧ y ≠ z) ↔ _
@@ -479,13 +479,13 @@ theorem Rr_layer_d.unique_l {Γ X R H V k t : M.Domain}
     H = V ∧ k = t := by
   let ρ : Env M 3 := ⟨Fin.cases k (Fin.cases t (fun _ => X)), fun _ => Γ⟩
   let φ : Delta0UnarySchema 3 := {
-    body := Formula.forallMem (.bound 3) (Formula.forallMem (.bound 4) (.imp
+    code := closedₛ Formula.forallMem (.bound 3) (Formula.forallMem (.bound 4) (.imp
       (rd_entry0_m (.bound 2) (.bound 1) (.bound 3)) (.imp
         (rd_entry0_m (.bound 2) .newest (.bound 4)) (Formula.extensionalEq (.bound 1) .newest))))
-    delta0 := .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
+    delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
   have read x : φ.toUnarySchema.denote ρ x ↔ ∀ y, M.mem y X → ∀ z, M.mem z X →
       Rd_entry_d x y k → Rd_entry_d x z t → y = z := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hKP.1, Formula.satisfies_extensionalEq_iff_eq hKP.1]; rfl
   have all := KP.transitive_induction_l hKP a.transitive φ ρ (by
     intro x hx ih
@@ -524,11 +524,11 @@ theorem Rr_layer_d.mem_l {Γ c X R H k : M.Domain} (a : Rr_layer_d I Γ X R H k)
     H = Γ ∧ ∀ x y, Rd_entry_d x y k ↔ M.mem x Γ ∧ y = x := by
   let ρ : Env M 2 := ⟨Fin.cases k (fun _ => X), fun _ => Γ⟩
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.forallMem (.bound 2) (.imp
+    code := closedₛ Formula.forallMem (.bound 2) (.imp
       (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 1)))
-    delta0 := .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
+    delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
   have read x : φ.toUnarySchema.denote ρ x ↔ ∀ y, M.mem y X → Rd_entry_d x y k → y = x := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hKP.1, Formula.satisfies_extensionalEq_iff_eq hKP.1]; rfl
   have all := KP.transitive_induction_l hKP a.transitive φ ρ (by
     intro x hx ih
@@ -619,15 +619,15 @@ theorem Rr_layer_d.omega_l (hKP : M.Models KP) {ω Y R w z : M.Domain} (hω : M.
   -- 坐标的值都在 Y 中；归纳性质因此只需 KP 的有界分离。
   let ρ : Env M 4 := ⟨Fin.cases z (Fin.cases R (Fin.cases A.val (fun _ => Y))), fun _ => w⟩
   let φ : Delta0UnarySchema 4 := {
-    body := Formula.forallMem (.bound 4) (.imp
+    code := closedₛ Formula.forallMem (.bound 4) (.imp
       (rd_entry0_m (.bound 1) .newest (.bound 2)) (rd_entry0_m .newest (.bound 4) (.bound 3)))
-    delta0 := .forallMem _ (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
+    delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   have entry {d} (η : Env M d) (x y r : Term d) :
       Formula.satisfies η (rd_entry0_m x y r) ↔ M.PairMember I (x.eval η) (y.eval η) (r.eval η) :=
     (rd_entry0_sat_l hKP.1 η x y r).trans ((rd_entry_sat_l hKP.1 η x y r).symm.trans
       (Formula.satisfies_orderedPairMem_iff I η x y r))
   have read n : φ.toUnarySchema.denote ρ n ↔ ∀ a, M.mem a Y → M.PairMember I n a z → M.PairMember I a A.val R := by
-    simp only [φ, UnarySchema.denote,
+    simp only [φ, schema_eval,
       Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, entry]; rfl
   have all : ∀ n, M.mem n ω → φ.toUnarySchema.denote ρ n := by
     apply hω.induction (fun n => φ.toUnarySchema.denote ρ n) (KP.separation_exists_d hKP φ ρ ω)
@@ -692,15 +692,15 @@ theorem Rr_layer_d.omega_pull_l (hZF : M.Models ZF) {Ω c X R d Y S q w v t : M.
       ⟨fun _ => ⟨w, hw⟩, fun _ => ⟨w, hw⟩⟩ ⟨fun _ => ⟨v, hv⟩, fun _ => ⟨v, hv⟩⟩ (fun _ => image)).mpr
         ((Formula.satisfies_isOmega_iff ..).mpr (numbers.omega_l I (ZF.modelsKP hZF) hΩ ey)))
   let ρ : Env M 4 := ⟨Fin.cases q (Fin.cases t (Fin.cases X (fun _ => Y))), fun _ => Ω⟩
-  let φ : BinarySchema 4 := { body := Formula.existsMem (.bound 5) (.conj
+  let φ : BinarySchema 4 := { code := closedₛ Formula.existsMem (.bound 5) (.conj
     (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3))) }
-  let ψ : UnarySchema 4 := { body := Formula.existsMem (.bound 3) φ.body }
+  let ψ : UnarySchema 4 := { code := closedₛ Formula.existsMem (.bound 3) φ.code.erase }
   have entry {k} (η : Env M k) (a b r : Term k) :
       Formula.satisfies η (rd_entry0_m a b r) ↔ M.PairMember I (a.eval η) (b.eval η) (r.eval η) :=
     (rd_entry0_sat_l hZF.1 η a b r).trans ((rd_entry_sat_l hZF.1 η a b r).symm.trans
       (Formula.satisfies_orderedPairMem_iff I η a b r))
   have read n x : φ.denote ρ n x ↔ ∃ y, M.mem y Y ∧ M.PairMember I n y t ∧ M.PairMember I x y q := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, entry]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, entry]; rfl
   have all n (hn : M.mem n Ω) : ψ.denote ρ n := by
     apply hΩ.induction (fun n => ψ.denote ρ n) (ZF.separation_exists_d hZF ψ ρ Ω) ?_ ?_ n hn
     · intro e he
@@ -789,15 +789,15 @@ theorem Rr_layer_d.omega_mem_l (hKP : M.Models KP) {Ω c X R w z : M.Domain}
   have ext := smem_ext_l I model.1 model.2 trans hKP.1
   let ρ : Env M 2 := ⟨Fin.cases z (fun _ => X), fun _ => Ω⟩
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.forallMem (.bound 2) (.imp
+    code := closedₛ Formula.forallMem (.bound 2) (.imp
       (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 1)))
-    delta0 := .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
+    delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.atom ..)) }
   have entry {d} (η : Env M d) (a b f : Term d) :
       Formula.satisfies η (rd_entry0_m a b f) ↔ M.PairMember I (a.eval η) (b.eval η) (f.eval η) :=
     (rd_entry0_sat_l hKP.1 η a b f).trans ((rd_entry_sat_l hKP.1 η a b f).symm.trans
       (Formula.satisfies_orderedPairMem_iff I η a b f))
   have read n : φ.toUnarySchema.denote ρ n ↔ ∀ x, M.mem x X → M.PairMember I n x z → x = n := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       entry, Formula.satisfies_extensionalEq_iff_eq hKP.1]; rfl
   have all : ∀ n, M.mem n Ω → φ.toUnarySchema.denote ρ n := by
     apply hΩ.induction (fun n => φ.toUnarySchema.denote ρ n) (KP.separation_exists_d hKP φ ρ Ω)
@@ -843,17 +843,17 @@ theorem Rr_layer_d.omega_unique_l (hKP : M.Models KP) {ω X R w v z t : M.Domain
   have en := ext.native_l I ⟨w, a.member⟩
   let ρ : Env M 3 := ⟨Fin.cases z (Fin.cases t (fun _ => X)), fun _ => ω⟩
   let φ : Delta0UnarySchema 3 := {
-    body := Formula.forallMem (.bound 3) (Formula.forallMem (.bound 4) (.imp
+    code := closedₛ Formula.forallMem (.bound 3) (Formula.forallMem (.bound 4) (.imp
       (rd_entry0_m (.bound 2) (.bound 1) (.bound 3)) (.imp
         (rd_entry0_m (.bound 2) .newest (.bound 4)) (Formula.extensionalEq (.bound 1) .newest))))
-    delta0 := .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
+    delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
   have entry {d} (η : Env M d) (x y r : Term d) :
       Formula.satisfies η (rd_entry0_m x y r) ↔ M.PairMember I (x.eval η) (y.eval η) (r.eval η) :=
     (rd_entry0_sat_l hKP.1 η x y r).trans ((rd_entry_sat_l hKP.1 η x y r).symm.trans
       (Formula.satisfies_orderedPairMem_iff I η x y r))
   have read n : φ.toUnarySchema.denote ρ n ↔ ∀ x, M.mem x X → ∀ y, M.mem y X →
       M.PairMember I n x z → M.PairMember I n y t → x = y := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       entry, Formula.satisfies_extensionalEq_iff_eq hKP.1]; rfl
   have all : ∀ n, M.mem n ω → φ.toUnarySchema.denote ρ n := by
     apply hω.induction (fun n => φ.toUnarySchema.denote ρ n) (KP.separation_exists_d hKP φ ρ ω)
@@ -988,20 +988,19 @@ theorem Rr_layer_d.even_l {Ω X R w z m : M.Domain}
   have closed : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ]
   let ρ : Env M 5 := ⟨fun i => [Ω,X,R,w,z].get i,fun _ => w⟩
   let φ : UnarySchema 5 := {
-    body := Formula.forallMem (.bound 2)
+    code := closedₛ[by
+      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
+      exact rr_truth_closed_l ψ closed _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl))] Formula.forallMem (.bound 2)
       (.imp (rd_entry0_m (.bound 1) .newest (.bound 6))
         (.iff (gm_even_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
           (rr_truth_m (𝒞 := kpair_convention_l) ψ (.bound 3) (.bound 4)
-            (Fin.cases (.bound 5) (fun _ => .newest)))))
-    freeClosed := by
-      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-      exact rr_truth_closed_l ψ closed _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl)) }
+            (Fin.cases (.bound 5) (fun _ => .newest))))) }
   have read (k : M.Domain) : φ.denote ρ k ↔ ∀ a, M.mem a X → M.PairMember I k a z →
       (Gm_even_d I Ω k ↔ Rr_truth_d I X R ψ (Fin.cases w (fun _ => a))) := by
     have row {d} (ζ : Env M d) (a b : Term d) :
         (fun i : Fin 2 => ((Fin.cases a (fun _ => b) : Fin 2 → Term d) i).eval ζ) =
           Fin.cases (a.eval ζ) (fun _ => b.eval ζ) := funext (Fin.cases rfl (fun _ => rfl))
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,Formula.satisfies_iff_iff,gm_even_sat_l I hZF.1,
       rr_truth_sat_l I _ ψ closed,row]
     rfl

@@ -48,9 +48,9 @@ theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
   let ρ : Env M 10 := ⟨Fin.cases j (Fin.cases n (Fin.cases F (Fin.cases K (Fin.cases S
     (Fin.cases Y (Fin.cases E (Fin.cases R (Fin.cases X (fun _ => ω))))))))), fun _ => ω⟩
   let φ : UnarySchema 10 := {
-    body := smap_row_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    code := closedₛ smap_row_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat s : φ.denote ρ s ↔ Smap_row_d I ω X R E Y S K F n j s := smap_row_sat_l I hZF.1 ..
+  have sat s : φ.denote ρ s ↔ Smap_row_d I ω X R E Y S K F n j s := readₛ smap_row_sat_l I hZF.1 ..
   apply (sat r).mp (sfm_induction_l I hZF hF φ ρ ?_ hr)
   intro r hr ih
   apply (sat r).mpr

@@ -103,11 +103,11 @@ theorem cl_relative_stage_below_l {ω Ω z c X R κ J P α T Q G H i γ x S η D
   obtain ⟨tr,small,cD,d,R',src,nZ⟩ := cl_relative_source_l CM hw code xS trS smallS oη smallη lev native
   obtain ⟨δ,_,δγ,lt⟩ := cl_history_height_model_below_l CM wf hw zero root iter tr src nZ small cD height hist iα lim iγ
     (fun j hj => .inr (γΩ j hj))
-  let φ : Delta0UnarySchema 0 := {body := KP.ord0_m .newest,delta0 := KP.ord0_delta_l _}
+  let φ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => Y⟩
   obtain ⟨β,r⟩ := KP.separation_exists_d K φ ρ Y
   have cut y : M.mem y β ↔ M.mem y Y ∧ M.IsOrdinal y := (r y).trans
-    (and_congr_right fun _ => KP.ord0_sat_l K _ .newest)
+    (and_congr_right fun _ => readₛ KP.ord0_sat_l K _ .newest)
   have oβ : M.IsOrdinal β := KP.ordinal_of_transitive_l K
     (fun x hx y hy => (cut y).mpr ⟨trY x ((cut x).mp hx).1 y hy,((cut x).mp hx).2.mem hy⟩)
     (fun y hy => ((cut y).mp hy).2)

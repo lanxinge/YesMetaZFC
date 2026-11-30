@@ -259,9 +259,9 @@ theorem fn_name_index_l {b c T w f μ p s} (h : Fn_name_d M B R z b T w f)
   have hfc' : Rel_force_d M B R z f q s v :=
     (force_entry_l hZF.1 ((ρ.push s).push v) q (.bound 1) .newest (.bound 2)).mp hfc
   have hfr := (rel_force_regular_l O hZF h.2.2.1 hs hv).1 q r hqp.1 hrq hfc'
-  let φ : UnarySchema 2 := { body := entry_m (.bound 1) .newest (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
   -- 先转成原 entry 公式，再沿名称相等运输。
-  have hφ : Forces_d M B R z φ.body ((ord_env_l M s f).push v) r :=
+  have hφ : Forces_d M B R z φ.code.erase ((ord_env_l M s f).push v) r :=
     (force_entry_l hZF.1 ((ord_env_l M s f).push v) r (.bound 1) .newest (.bound 2)).mpr hfr
   have hφ' := (forces_name_congr_l O hZF φ (ord_env_l M s f)
     (Fin.cases hs (fun _ => h.2.2.1)) hv ha hrq.1 hrq.2.1 hca).mp hφ
@@ -412,11 +412,10 @@ theorem rn_exists_l {B R b ω : M.Domain} (hb : M.mem b B) : ∃ r, Rn_d J B R b
   obtain ⟨W,pool⟩ := ck_pool_exists_l hZF hb D
   let ρ : Env M 3 := ⟨fun i => [B,R,t].get i,fun _ => t⟩
   let φ : BinarySchema 3 := {
-    body := fn_name_m (.bound 2) (.bound 3) (.bound 2) .newest (.bound 4) (.bound 4) (.bound 1)
-    freeClosed := fn_name_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl }
+    code := closedₛ[fn_name_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl] fn_name_m (.bound 2) (.bound 3) (.bound 2) .newest (.bound 4) (.bound 4) (.bound 1) }
   obtain ⟨r,nr,_,entries⟩ := name_comp_l M hZF φ ρ B W (fun s hs => pool.name_l hZF hb hs)
   exact ⟨r,D,t,W,product,check,pool,nr,fun s p => (entries s p).trans
-    (and_congr_right fun _ => and_congr_right fun _ => fn_name_sat_l hZF.1 ((ρ.push s).push p) ..)⟩
+    (and_congr_right fun _ => and_congr_right fun _ => readₛ fn_name_sat_l hZF.1 ((ρ.push s).push p) ..)⟩
 
 theorem Rn_data_d.value_l {B R b ω D t W r : M.Domain} (h : Rn_data_d J B R b ω D t W r)
     (O : Cond_order_d M B R B) {G : M.Domain → Prop} (g : Generic_d M B R B G) (hb : G b) :

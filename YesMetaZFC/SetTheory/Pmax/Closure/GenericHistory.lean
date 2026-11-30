@@ -136,12 +136,15 @@ theorem co_generic_history_union_l
         by simpa only [pc,pk,pU,pa] using av)).imp fun _ h => h.1
   let ρ : Env E 2 := ⟨fun i => [j p,j R].get i,fun _ => j p⟩
   let φ : UnarySchema 2 := {
-    body := .conj (rd_entry0_m .newest (.bound 1) (.bound 2))
+    code := closedₛ .conj (rd_entry0_m .newest (.bound 1) (.bound 2))
       (.neg (Formula.extensionalEq .newest (.bound 1))) }
   obtain ⟨A,read⟩ := ZF.separation_exists_d ZE φ ρ X
   have aRead n : E.mem n A ↔ E.mem n X ∧ Rd_entry_d n (j p) (j R) ∧ n ≠ j p :=
-    (read n).trans (and_congr_right fun _ =>
-      and_congr (rd_entry0_sat_l ZE.1 ..) (not_congr (Formula.satisfies_extensionalEq_iff_eq ZE.1 ..)))
+    (read n).trans (and_congr_right fun _ => by
+      apply (UnarySchema.read_open _ _ ρ n).trans
+      apply (Formula.satisfies_conj_iff ..).trans
+      exact and_congr (rd_entry0_sat_l ZE.1 ..)
+        ((Formula.satisfies_neg_iff ..).trans (not_congr (Formula.satisfies_extensionalEq_iff_eq ZE.1 ..))))
   have decode n (hn : E.mem n A) :
       ∃ q, j q = n ∧ G q ∧ ∃ Q : Co_pmax_condition_d W ω Ω z q, Co_pmax_lt_d W P Q := by
     obtain ⟨hx,rp,ne⟩ := (aRead n).mp hn

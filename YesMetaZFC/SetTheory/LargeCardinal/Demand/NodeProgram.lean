@@ -35,18 +35,18 @@ theorem td_node_program_l {ω e l b : M.Domain} (hw : M.IsOmega ω)
     (σ : Fin 2 → M.Domain) (hs : ∀ i, M.mem (σ i) b) :
     ∃ z, Td_node_program_d I ω e l (σ 0) (σ 1) z := by
   let ρ : Env M 2 := ⟨Fin.cases e (fun _ => ω),fun _ => ω⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ⌜(Descriptive.gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  let ψ : UnarySchema 2 := { body := set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
+  let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ¬ ⌜(Descriptive.gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
   obtain ⟨O,hO⟩ := ZF.separation_exists_d hZF ψ ρ l
   obtain ⟨E,hE⟩ := ZF.separation_exists_d hZF φ ρ l
   have od x : ψ.denote ρ x ↔ x ≠ e ∧ ¬ Descriptive.Gm_even_d I ω x := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Descriptive.gm_even_sat_l I hZF.1]
     rfl
   have ev x : φ.denote ρ x ↔ x ≠ e ∧ Descriptive.Gm_even_d I ω x := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Descriptive.gm_even_sat_l I hZF.1]
     rfl
   have odd x := (hO x).trans (and_congr_right fun _ => od x)

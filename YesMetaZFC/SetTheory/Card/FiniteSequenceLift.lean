@@ -18,7 +18,7 @@ theorem fseq_lift_l (hZF : M.Models ZF) {ω X Y F n s} (hω : M.IsOmega ω)
     ∃ t, M.IsSetFunctionFromTo I t n X ∧ ∀ i x y,
       M.PairMember I i x t → M.PairMember I i y s → M.PairMember I x y F := by
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push X).push Y
-  let φ : UnarySchema 3 := { body := .forallE (.imp
+  let φ : UnarySchema 3 := { code := closedₛ .forallE (.imp
     (Formula.isFunctionFromTo 𝒞 .newest (.bound 1) (.bound 2)) (.existsE (.conj
       (Formula.isFunctionFromTo 𝒞 .newest (.bound 2) (.bound 4))
       (.forallE (.forallE (.forallE (.imp
@@ -28,7 +28,7 @@ theorem fseq_lift_l (hZF : M.Models ZF) {ω X Y F n s} (hω : M.IsOmega ω)
   have hφ n : φ.denote ρ n ↔ ∀ s, M.IsSetFunctionFromTo I s n Y →
       ∃ t, M.IsSetFunctionFromTo I t n X ∧ ∀ i x y,
         M.PairMember I i x t → M.PairMember I i y s → M.PairMember I x y F := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isFunctionFromTo_iff I hZF.1, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl

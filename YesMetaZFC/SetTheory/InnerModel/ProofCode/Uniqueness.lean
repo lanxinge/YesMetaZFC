@@ -14,11 +14,11 @@ variable {M : Structure.{u}}
 theorem pc_rank_unique_l (hM : M.Models KPi) {h c x y : M.Domain}
     (hx : Pc_rank_d h c x) (hy : Pc_eval_d c y) : x = y := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let ψ : UnarySchema 0 := { body := .forallE (.forallE (.forallE (.imp
+  let ψ : UnarySchema 0 := { code := closedₛ .forallE (.forallE (.forallE (.imp
     (.conj (pc_rank_m (.bound 3) (.bound 2) (.bound 1)) (pc_eval_m (.bound 2) .newest))
       (Formula.extensionalEq (.bound 1) .newest)))) }
   have hψ n : ψ.denote (jh_env_l h) n ↔ ∀ c x y, Pc_rank_d n c x → Pc_eval_d c y → x = y := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, pc_rank_formula_l hKP, pc_eval_formula_l hKP,
       Formula.satisfies_extensionalEq_iff_eq hKP.1]
     exact ⟨fun h c x y hx hy => h c x y ⟨hx, hy⟩, fun h c x y ⟨hx, hy⟩ => h c x y hx hy⟩

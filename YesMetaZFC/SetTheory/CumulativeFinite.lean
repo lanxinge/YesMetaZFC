@@ -18,10 +18,10 @@ theorem v_finite_function_of_mem_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
     ∃ C, M.mem C Y ∧ M.IsSetFunctionFromTo Q F n C ∧ M.mem F Y := by
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => Y), fun _ => F⟩
   let φ : BinarySchema 2 := {
-    body := Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 3)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (rk_m (𝒞 := kpair_convention_l) .newest (.bound 1))) }
   have sat i α : φ.denote ρ i α ↔ ∃ x, M.mem x Y ∧ Rd_entry_d i x F ∧ Rk_d Q x α := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rk_sat_l Q hZF.1]
     rfl
   obtain ⟨G, hg, graph⟩ := exists_setFunctionFromTo_of_denote hZF Q φ ρ (source := n) (target := η)

@@ -64,11 +64,11 @@ theorem cq_append_l (hZF : M.Models ZF) {ω d X Y F E : M.Domain}
   obtain ⟨hd,P,prod,fn⟩ := old
   obtain ⟨d',succ,hd'⟩ := hω.1.2 d hd
   obtain ⟨P',prod'⟩ := ZF.exists_cartesianProduct hZF I d' ω
-  let φ : BinarySchema 4 := { body := cq_entry_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+  let φ : BinarySchema 4 := { code := closedₛ cq_entry_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   let ρ : Env M 4 := ⟨fun i => [ω,d,F,E].get i,fun _ => d⟩
   have read p y : φ.denote ρ p y ↔ ∃ i j, I.Codes p i j ∧ M.mem j ω ∧
       ((M.mem i d ∧ M.PairMember I p y F) ∨ (i = d ∧ M.PairMember I j y E)) :=
-    cq_entry_sat_l I hZF.1 ..
+    readₛ cq_entry_sat_l I hZF.1 ..
   have total p (hp : M.mem p P') : ∃ y, φ.denote ρ p y := by
     obtain ⟨i,hi,j,hj,pair⟩ := (prod' p).mp hp
     rcases (succ i).mp hi with hi | eq

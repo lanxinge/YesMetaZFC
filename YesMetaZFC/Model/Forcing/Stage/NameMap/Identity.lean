@@ -17,11 +17,11 @@ theorem nmap_identity_l (hZF : M.Models ZF)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain ⟨S, hx, hS⟩ := hx
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   obtain ⟨H, hH, hH'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ S
   have he s t : Entry_d M s t H ↔ M.mem s S ∧ t = s := by
     refine (hH' s t).trans ?_
-    have hφ : φ.denote ρ s t ↔ t = s := Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
+    have hφ : φ.denote ρ s t ↔ t = s := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
     rw [hφ]
     exact ⟨fun h => ⟨h.1, h.2.2⟩, fun ⟨hs, ht⟩ => ⟨hs, ht.symm ▸ hs, ht⟩⟩
   refine ⟨H, ⟨hH.1, fun s t hst => ?_⟩, (he x x).mpr ⟨hx, rfl⟩⟩
@@ -52,10 +52,10 @@ theorem nmap_refine_below_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b₀
   obtain ⟨S, hxS, htS, hS⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) hx htN
   let ρ : Env M 3 := ⟨fun i => [F,R,b₀].get i,fun _ => F⟩
   let φ : BinarySchema 4 := {
-    body := .conj (entry_m (.bound 2) (.bound 5) (.bound 4)) (nmap_m (.bound 3) (.bound 1) .newest) }
+    code := closedₛ .conj (entry_m (.bound 2) (.bound 5) (.bound 4)) (nmap_m (.bound 3) (.bound 1) .newest) }
   obtain ⟨K, hK⟩ := rel_separation_l hZF φ ρ B S
   have hk q s u : Rel_d M K q s u ↔ M.mem q B ∧ M.mem s S ∧ M.mem u S ∧ Entry_d M q b₀ R ∧ Nmap_d M F s u := by
-    simpa only [BinarySchema.denote,φ,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,nmap_sat_l M hZF.1] using! hK q s u
+    simpa only [schema_eval,φ,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,nmap_sat_l M hZF.1] using! hK q s u
   refine ⟨hp, K, ?_, (hk p x t).mpr ⟨hp, hxS, htS, pb, ht⟩⟩
   intro q s u h
   obtain ⟨hq, hs, hu, qb, hm⟩ := (hk q s u).mp h

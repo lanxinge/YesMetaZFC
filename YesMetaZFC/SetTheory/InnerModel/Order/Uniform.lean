@@ -17,26 +17,25 @@ def Js_lt_d (x y : M.Domain) : Prop := ∃ a U R,
 def Js_lt_cert_d (ρ : Env M 0) (T x y : M.Domain) : Prop :=
   ∃ a, M.mem a T ∧ ∃ p, M.mem p T ∧ ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧
     M.IsOrdinal a ∧ KPair_d M p U R ∧
-    Formula.satisfies (((ρ.push a).push p).push T) (rc_value_s rw_op_s).matrix.body ∧
+    (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T ∧
     M.mem x U ∧ M.mem y U ∧ Rd_entry_d x y R
 
 /-- 无参数的同一 Σ₁ 二元公式，用于背景和每个非空 J 层。 -/
 def js_less_s : S1_binary 0 where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
         (.conj (KP.ord0_m (.bound 3)) (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
           (.conj (js_wit_m (.bound 3) (.bound 2) (.bound 4))
             (.conj (.mem (.bound 6) (.bound 1)) (.conj (.mem (.bound 5) (.bound 1))
               (rd_entry0_m (.bound 6) (.bound 5) .newest)))))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (KP.ord0_delta_l _) (.conj (kpair0_delta_l ..) (.conj (js_wit_delta_l ..)
         (.conj (.mem _ _) (.conj (.mem _ _) (rd_entry0_delta_l ..))))))))) }
 
 theorem js_less_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (x y T : M.Domain) :
-    Formula.satisfies (((ρ.push x).push y).push T) js_less_s.matrix.body ↔ Js_lt_cert_d ρ T x y := by
-  simp only [js_less_s, Js_lt_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    js_less_s.matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔ Js_lt_cert_d ρ T x y := by
+  simp only [schema_read, js_less_s, Js_lt_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     KP.ord0_sat_l hKP, kpair0_sat_l hKP.1, js_wit_sat_l ρ, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1]; rfl
 
 theorem Js_lt_cert_d.sound_l {ρ : Env M 0} {T x y : M.Domain} (h : Js_lt_cert_d ρ T x y) : Js_lt_d x y := by
@@ -45,7 +44,7 @@ theorem Js_lt_cert_d.sound_l {ρ : Env M 0} {T x y : M.Domain} (h : Js_lt_cert_d
 
 theorem js_less_witness_l (hKP : M.Models KP) {ρ : Env M 0} {a p U R x y T : M.Domain}
     (ha : M.IsOrdinal a) (hp : KPair_d M p U R) (hx : M.mem x U) (hy : M.mem y U) (hxy : Rd_entry_d x y R)
-    (h : Formula.satisfies (((ρ.push a).push p).push T) (rc_value_s rw_op_s).matrix.body) : Js_lt_cert_d ρ T x y := by
+    (h : (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T) : Js_lt_cert_d ρ T x y := by
   obtain ⟨A, F, hf, haA, hap⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp h
   have hpT := (hf.function.bound_l hap).2
   have bounds := po_pair_bound_l hf.trans hpT hp
@@ -83,10 +82,13 @@ theorem js_less_local_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C) 
   let hKP := (KPi.models_iff_l.mp hM).1
   let η := image_env_l Subtype.val ρ
   have matrix (T : (rt_model_l C hn).Domain) :
-      Formula.satisfies (((ρ.push x).push y).push T) js_less_s.matrix.body ↔ Js_lt_cert_d η T.val x.val y.val := by
+      js_less_s.matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔ Js_lt_cert_d η T.val x.val y.val := by
+    rw [UnarySchema.denote_iff]
     apply (rt_model_delta_l hc hn js_less_s.matrix.delta0 _).trans
-    apply Iff.trans ?_ (js_less_matrix_l hKP η x.val y.val T.val)
-    exact Formula.closed_env_l _ js_less_s.matrix.freeClosed
+    have read := js_less_matrix_l hKP η x.val y.val T.val
+    rw [UnarySchema.denote_iff] at read
+    apply Iff.trans ?_ read
+    exact Formula.closed_env_l _ js_less_s.matrix.code.closed
       (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
   rw [S1_binary.sat_l]; simp only [matrix]
   constructor

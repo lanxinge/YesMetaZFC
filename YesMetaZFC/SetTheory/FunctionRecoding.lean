@@ -13,10 +13,11 @@ variable {M : Structure.{u}} {𝒞 𝒟 : OrderedPairConvention}
 theorem fn_recode_l (hZF : M.Models ZF) {A B F : M.Domain}
     (h : M.IsSetFunctionFromTo I F A B) : ∃ G, M.IsSetFunctionFromTo J G A B ∧
       ∀ x y, M.PairMember J x y G ↔ M.PairMember I x y F := by
-  let φ : BinarySchema 1 := { body := Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  have read x y : φ.denote ρ x y ↔ M.PairMember I x y F :=
-    Formula.satisfies_orderedPairMem_iff I ..
+  have read x y : φ.denote ρ x y ↔ M.PairMember I x y F := by
+    simp only [schema_eval, φ]
+    exact Formula.satisfies_orderedPairMem_iff I ..
   obtain ⟨G, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF J φ ρ
     (fun x hx => (h.2.2 x hx).imp fun y hy => (read x y).mpr hy.2)
     (fun x _ y z hy hz => h.1.2 x y z ((read x y).mp hy) ((read x z).mp hz))

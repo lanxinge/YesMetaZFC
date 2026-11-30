@@ -23,22 +23,22 @@ theorem sc_finite_function_l {ω X A n f : M.Domain} (hω : M.IsOmega ω)
   -- 收集原图的全部有限限制；归纳量词随后都限定于这一实际集合。
   let η : Env M 2 := ⟨Fin.cases A (fun _ => f), fun _ => f⟩
   let ψ : Delta0BinarySchema 2 := {
-    body := res0_m .newest (.bound 3) (.bound 1) (.bound 2)
-    delta0 := res0_delta_l .. }
+    code := closedₛ res0_m .newest (.bound 3) (.bound 1) (.bound 2)
+    delta0 := deltaₛ res0_delta_l .. }
   have read k g : ψ.toBinarySchema.denote η k g ↔ Res0_d g f k A := by
-    simp only [ψ, BinarySchema.denote, res0_sat_l hKP.1]; rfl
+    simp only [ψ, schema_eval, res0_sat_l hKP.1]; rfl
   obtain ⟨G, collected⟩ := KP.collection_exists_d hKP ψ η ω (fun k _ =>
     (res0_exists_l hKP f k A).imp (fun g hg => (read k g).mpr hg))
   have restrict k (hk : M.mem k ω) : ∃ g, M.mem g G ∧ Res0_d g f k A :=
     (collected k hk).imp (fun g hg => ⟨hg.1, (read k g).mp hg.2⟩)
   let ρ : Env M 5 := ⟨Fin.cases X (Fin.cases G (Fin.cases f (Fin.cases A (fun _ => n)))), fun _ => f⟩
   let φ : Delta0UnarySchema 5 := {
-    body := .imp (Formula.subset .newest (.bound 5)) (Formula.forallMem (.bound 2)
+    code := closedₛ .imp (Formula.subset .newest (.bound 5)) (Formula.forallMem (.bound 2)
       (.imp (res0_m .newest (.bound 4) (.bound 1) (.bound 5)) (.mem .newest (.bound 2))))
-    delta0 := .imp (.atom ..) (.forallMem _ (.imp (res0_delta_l ..) (.mem ..))) }
+    delta0 := deltaₛ .imp (.atom ..) (.forallMem _ (.imp (res0_delta_l ..) (.mem ..))) }
   have sat k : φ.toUnarySchema.denote ρ k ↔
       (M.MemberSubset k n → ∀ g, M.mem g G → Res0_d g f k A → M.mem g X) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_forallMem_iff, res0_sat_l hKP.1, Formula.satisfies_mem_iff]; rfl
   have all : ∀ k, M.mem k ω → φ.toUnarySchema.denote ρ k := by
     apply hω.induction (fun k => φ.toUnarySchema.denote ρ k) (KP.separation_exists_d hKP φ ρ ω)
@@ -126,10 +126,10 @@ theorem sc_finite_partial_l {ω c X R D n f : M.Domain} (hω : M.IsOmega ω)
     (hf : Fn0_d D X f) : M.mem f X := by
   let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases f (fun _ => ω)), fun _ => ω⟩
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 4))) }
   have read a b : φ.denote ρ a b ↔ (M.mem a D ∧ Rd_entry_d a b f) ∨ (¬ M.mem a D ∧ b = ω) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨g, fg, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := X)
@@ -151,11 +151,13 @@ theorem sc_finite_partial_l {ω c X R D n f : M.Domain} (hω : M.IsOmega ω)
   obtain ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hg
   let η : Env M 2 := ⟨Fin.cases D (fun _ => C), fun _ => D⟩
   let ψ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
   have ps p : ψ.denote η p ↔ ∃ a, M.mem a D ∧ ∃ b, M.mem b C ∧ KPair_d M p a b := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   obtain ⟨q, hq, qs⟩ := sc_separate_source_l I hZF hω hX hm theory ψ
-    (.existsMem _ (.existsMem _ (kpair0_delta_l ..))) η (Fin.cases hD (fun _ => hC)) hg
+    (by
+      simp only [schema_read, ψ]
+      exact .existsMem _ (.existsMem _ (kpair0_delta_l ..))) η (Fin.cases hD (fun _ => hC)) hg
   have eq : q = f := hZF.1.eq_of_same_members q f fun p => by
     constructor
     · intro hp

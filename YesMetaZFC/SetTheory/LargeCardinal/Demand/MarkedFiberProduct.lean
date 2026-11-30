@@ -64,9 +64,9 @@ theorem Td_sync_tree_d.fiber_product_l
   let kp := ZF.modelsKP Z
   obtain ⟨m,fm,slot⟩ := sync.mark_map_l Z
   let ρ : Env M 7 := ⟨fun i => [m,G,T,Y,V,P,ω].get i,fun _ => m⟩
-  let φ : UnarySchema 7 := {body := (td_product_node_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+  let φ : UnarySchema 7 := {code := closedₛ (td_product_node_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
     (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat b : φ.denote ρ b ↔ Td_product_node_d Z ω P V Y T G m b := td_product_node_sat_l Z .. 
+  have sat b : φ.denote ρ b ↔ Td_product_node_d Z ω P V Y T G m b := readₛ td_product_node_sat_l Z .. 
   obtain ⟨T',sep⟩ := ZF.separation_exists_d Z φ ρ H'
   have read b : M.mem b T' ↔ Td_product_node_d Z ω P V Y T G m b := by
     refine (sep b).trans ⟨fun h => (sat b).mp h.2,?_⟩

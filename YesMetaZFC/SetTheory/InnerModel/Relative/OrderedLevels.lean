@@ -13,22 +13,22 @@ def Ja_order_access_d (s C x a : M.Domain) : Prop :=
 
 private def ja_order_access_s : S1_binary 2 where
   matrix := {
-    body := .conj (KP.ord0_m (.bound 1)) <|
+    code := closedₛ .conj (KP.ord0_m (.bound 1)) <|
       Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| .conj (.mem (.bound 3) (.bound 7)) <|
       .conj (.mem (.bound 6) (.bound 3)) <| .conj (kpair0_m (.bound 1) (.bound 3) (.bound 2))
         ((rc_value_s ja_order_op_s).matrix_m (fun _ => .bound 8) (.bound 5) (.bound 1) .newest)
-    delta0 := .conj (KP.ord0_delta_l _) <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
+    delta0 := deltaₛ .conj (KP.ord0_delta_l _) <| .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
       .conj (.mem ..) <| .conj (.mem ..) <| .conj (kpair0_delta_l ..) ((rc_value_s ja_order_op_s).matrix.delta0.bind_l _) }
 
 private theorem ja_order_access_sat_l (K : M.Models KP) {s C x a : M.Domain} :
     ja_order_access_s.schema.denote ⟨Fin.cases C (fun _ => s),fun _ => s⟩ x a ↔ Ja_order_access_d s C x a := by
   let ρ : Env M 2 := ⟨Fin.cases C (fun _ => s),fun _ => s⟩
-  have mat B : Formula.satisfies (((ρ.push x).push a).push B) ja_order_access_s.matrix.body ↔
+  have mat B : ja_order_access_s.matrix.toUnarySchema.denote ((ρ.push x).push a) B ↔
       M.IsOrdinal a ∧ ∃ U, M.mem U B ∧ ∃ R, M.mem R B ∧ ∃ p, M.mem p B ∧ ∃ w, M.mem w B ∧
         M.mem U C ∧ M.mem x U ∧ KPair_d M p U R ∧
-          Formula.satisfies ((((ja_env_l s).push a).push p).push w) (rc_value_s ja_order_op_s).matrix.body := by
-    simp only [ja_order_access_s,Formula.satisfies_conj_iff,KP.ord0_sat_l K,
+          (rc_value_s ja_order_op_s).matrix.toUnarySchema.denote (((ja_env_l s).push a).push p) w := by
+    simp only [ja_order_access_s,schema_read,Formula.satisfies_conj_iff,KP.ord0_sat_l K,
       Formula.satisfies_existsMem_iff,Formula.satisfies_mem_iff,kpair0_sat_l K.1,S1_binary.matrix_sat_l]
     rfl
   rw [S1_binary.sat_l]
@@ -61,11 +61,11 @@ private theorem ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep 
     have h : Ja_order_access_d s C x a := (ja_order_access_sat_l kp).mp ((S1_binary.sat_l ..).mpr ⟨w,cert⟩)
     exact ⟨a,upper B ((ha B).mpr (.inl rfl)) a aB h.1,h⟩
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (.existsE (ja_order_value_m (.bound 4) (.bound 2) (.bound 1) .newest)) }
+    code := closedₛ Formula.existsMem (.bound 1) (.existsE (ja_order_value_m (.bound 4) (.bound 2) (.bound 1) .newest)) }
   obtain ⟨D,hd⟩ := sep φ ρ θ
   have cut a : M.mem a D ↔ M.mem a θ ∧ ∃ U R, M.mem U C ∧ Ja_order_value_d s a U R := by
     have sat : φ.denote ρ a ↔ ∃ U R, M.mem U C ∧ Ja_order_value_d s a U R := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,ja_order_value_sat_l kp.1]
+      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,ja_order_value_sat_l kp.1]
       exact ⟨fun ⟨U,uC,R,h⟩ => ⟨U,R,uC,h⟩,fun ⟨U,R,uC,h⟩ => ⟨U,uC,R,h⟩⟩
     exact (hd a).trans (and_congr_right fun _ => sat)
   have td : M.TransitiveSet D := by
@@ -110,7 +110,7 @@ private theorem ja_order_hull_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep
   have old := ja_order_coherence_l K wf seed tr wo kind a oa u
   have closed := (jh_step_spec_l K step).1
   have trC := jh_step_transitive_l K old.1 step
-  let φ : UnarySchema 2 := {body := .existsE (ja_order_access_s.schema.body)}
+  let φ : UnarySchema 2 := {code := .existsE ja_order_access_s.schema.code}
   let ρ : Env M 2 := ⟨Fin.cases C (fun _ => s),fun _ => s⟩
   obtain ⟨D,hd⟩ := sep φ ρ C
   have test x : M.mem x D ↔ M.mem x C ∧ ∃ b, Ja_order_access_d s C x b := by

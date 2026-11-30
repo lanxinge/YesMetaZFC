@@ -24,22 +24,27 @@ theorem S1_sub_d.target_nonempty_l {X U : M.Domain} (h : S1_sub_d X U) : Nonempt
 
 theorem S1_sub_d.refl_l {U : M.Domain} (hn : Nonempty {x : M.Domain // M.mem x U}) : S1_sub_d U U := by
   refine ⟨fun _ h => h, hn, fun _ _ _ φ ρ η he => ?_⟩
-  exact exists_congr fun x => Formula.closed_env_l _ φ.freeClosed
-    (funext (Fin.cases rfl (fun i => Subtype.ext (he i))))
+  apply exists_congr
+  intro x
+  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote φ.code)
+    (funext (Fin.cases rfl (fun i => Subtype.ext (he i)))))
 
 theorem S1_sub_d.extensional_l (hE : Extensional M) {X U : M.Domain} (h : S1_sub_d X U)
     (hu : M.TransitiveSet U) : Mc_ext_d X := by
   intro a ha b hb same
   let N := rt_model_l X h.nonempty
   let V := rt_model_l U h.target_nonempty_l
-  let φ : Delta0UnarySchema 2 := { body := Formula.extensionalEq (.bound 1) (.bound 2), delta0 := .atom _ _ _ }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ Formula.extensionalEq (.bound 1) (.bound 2), delta0 := deltaₛ .atom _ _ _ }
   let ρ : Env N 2 := ⟨Fin.cases ⟨a, ha⟩ (fun _ => ⟨b, hb⟩), fun _ => ⟨a, ha⟩⟩
   let η : Env V 2 := ⟨Fin.cases ⟨a, h.subset a ha⟩ (fun _ => ⟨b, h.subset b hb⟩), fun _ => ⟨a, h.subset a ha⟩⟩
   have left : ∃ x, φ.toUnarySchema.denote ρ x := by
-    refine ⟨⟨a, ha⟩, (Formula.satisfies_extensionalEq_iff _ _ _).mpr ?_⟩
+    refine ⟨⟨a, ha⟩, ?_⟩
+    simp only [schema_read, φ, Formula.satisfies_extensionalEq_iff]
     exact fun z => same z.val z.property
   obtain ⟨x, hx⟩ := (h.witness _ _ φ ρ η (fun i => by cases i using Fin.cases <;> rfl)).mp left
-  have eq := (Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l hE hu h.target_nonempty_l) _ _ _).mp hx
+  have eq : η.bound 0 = η.bound 1 := by
+    simp only [schema_read, φ, Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l hE hu h.target_nonempty_l)] at hx
+    exact hx
   exact congrArg Subtype.val eq
 
 /-- Σ₁ 存在见证的全域性沿初等子结构与实际坍塌图传输。 -/
@@ -52,9 +57,9 @@ theorem Mc_map_d.total_pull_l {X U B F : M.Domain} (s : S1_sub_d X U) (h : Mc_ma
     ⟨fun i => ⟨(ρ.bound i).val, s.subset _ (ρ.bound i).property⟩,
       fun i => ⟨(ρ.free i).val, s.subset _ (ρ.free i).property⟩⟩
   have ex := (s.witness s.nonempty s.target_nonempty_l φ ρ ζ (fun _ => rfl)).mpr (ht ζ)
-  exact (Formula.satisfies_exists_iff η φ.body).mp
-    ((h.formula_l s.nonempty hB (.existsE φ.body)
-      (by simpa only [Definitional.Formula.FreeClosed] using φ.freeClosed) ρ η he).mp
-        ((Formula.satisfies_exists_iff ρ φ.body).mpr ex))
+  let p : Definitional.ClosedFormula coreSignature 1 n := .existsE φ.code
+  exact (Definitional.ClosedFormula.denote_iff p η).mpr
+    ((h.formula_l s.nonempty hB p.erase p.closed ρ η he).mp
+      ((Definitional.ClosedFormula.denote_iff p ρ).mp ex))
 
 end YesMetaZFC.SetTheory

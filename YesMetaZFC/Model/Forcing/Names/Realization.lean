@@ -85,10 +85,10 @@ set_predicate Entry_supp_d / entry_supp_m (B p S) in M :=
 
 
 private def supp_schema_m : UnarySchema 1 where
-  body := supp_m (.bound 1) (.bound 0)
+  code := closedₛ supp_m (.bound 1) (.bound 0)
 
 private def entry_supp_schema_m : BinarySchema 1 where
-  body := entry_supp_m (.bound 2) (.bound 1) (.bound 0)
+  code := closedₛ entry_supp_m (.bound 2) (.bound 1) (.bound 0)
 
 /-- 递归刻画只需配对、并集及上面两个明确的模式实例。 -/
 structure Name_ops_d : Prop where

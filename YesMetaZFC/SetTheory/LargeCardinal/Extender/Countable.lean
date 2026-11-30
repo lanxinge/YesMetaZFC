@@ -55,10 +55,10 @@ theorem ep_countable_l {ω κ L X R F J O Z A p T S q C W : M.Domain}
   have ch := ZF.countable_product_l I hZF hω cj cx hh
   obtain ⟨D, hz⟩ := h.codes
   have models := h.components
-  let φ : BinarySchema 7 := { body := (ec_project_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+  let φ : BinarySchema 7 := { code := closedₛ (ec_project_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
     (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest) }
   let ρ : Env M 7 := ⟨Fin.cases ω (Fin.cases κ (Fin.cases L (Fin.cases X (Fin.cases R (Fin.cases F (fun _ => Z)))))), fun _ => ω⟩
-  have sat a r : φ.denote ρ a r ↔ Ec_project_d hZF ω κ L X R F Z a r := ec_project_sat_l hZF ..
+  have sat a r : φ.denote ρ a r ↔ Ec_project_d hZF ω κ L X R F Z a r := readₛ ec_project_sat_l hZF ..
   have total a (ha : M.mem a J) : ∃ r, φ.denote ρ a r := by
     obtain ⟨c, _, hc⟩ := hz.2.1 a ha
     obtain ⟨n, D, U, G, r, C, V, hn, ha, hd, hu, hg, mp⟩ := models a c hc
@@ -69,15 +69,14 @@ theorem ep_countable_l {ω κ L X R F J O Z A p T S q C W : M.Domain}
   obtain ⟨P, pf, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total (fun a _ => unique a)
     (fun a r ha hr => (vs r).mpr ⟨a, ha, hr⟩)
   have proj a r (hr : Rd_entry_d a r P) := (sat a r).mp ((ps a r).mp hr).2
-  let ψ : BinarySchema 2 := { body := ec_count_image_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let ψ : BinarySchema 2 := { code := closedₛ ec_count_image_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let η : Env M 2 := ⟨Fin.cases P (fun _ => q), fun _ => q⟩
   have read v E : ψ.denote η v E ↔ ∃ a f r B u, KPair_d M v a f ∧ Rd_entry_d a r P ∧
       Rd_entry_d f B r ∧ KPair_d M u a B ∧ Rd_entry_d u E q := by
-    exact ec_count_image_sat_l hZF.1 ..
-  let θ : UnarySchema 2 := { body := .existsE ψ.body, freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, ψ.freeClosed] }
+    exact readₛ ec_count_image_sat_l hZF.1 ..
+  let θ : UnarySchema 2 := { code := .existsE ψ.code }
   obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF θ η H
-  have legal v : M.mem v B ↔ M.mem v H ∧ ∃ E, ψ.denote η v E := by
-    simpa only [θ, UnarySchema.denote, Formula.satisfies_exists_iff] using! bs v
+  have legal v : M.mem v B ↔ M.mem v H ∧ ∃ E, ψ.denote η v E := bs v
   obtain ⟨f, fs, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := B) (target := C)
     (fun v hv => ((legal v).mp hv).2) (by
       intro v _ E D he hd

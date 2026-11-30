@@ -38,7 +38,7 @@ theorem l_witness_l (hE : Extensional M) (x : M.Domain) : L_d x ↔ ∃ T, L0_d 
     exact ⟨a, Y, ⟨ho, (rc_value_sat_l hE ..).mpr ⟨T, A, F, hf, hA, hF⟩⟩, hx⟩
 
 def l_s : S1_binary 0 where
-  matrix := { body := l0_m .newest (.bound 2), delta0 := l0_delta_l .. }
+  matrix := { code := closedₛ l0_m .newest (.bound 2), delta0 := deltaₛ l0_delta_l .. }
 set_predicate L_cert_d / l_m (x) in M satisfies l_read_l :=
   ⟪∃ T, l0_sat_l(T, x)⟫
 
@@ -47,12 +47,15 @@ theorem l_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (x : Term n) :
   rw [l_read_l hKP, L_cert_d]
   exact (l_witness_l hKP.1 _).symm
 
+private theorem l_s_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (x y T : M.Domain) :
+    l_s.matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔ L0_d T x := by
+  simp only [schema_read, l_s, l0_sat_l hKP]
+  rfl
+
 theorem l_s_sat_l (hKP : M.Models KP) (ρ : Env M 0) (x y : M.Domain) :
     l_s.schema.denote ρ x y ↔ L_d x := by
   rw [S1_binary.sat_l]
-  change (∃ T, Formula.satisfies (((ρ.push x).push y).push T) (l0_m .newest (.bound 2))) ↔ _
-  simpa only [l0_sat_l hKP, Definitional.Term.eval_newest, Term.eval_bound_two_push,
-    Term.eval_bound_one_push, Term.eval_bound_zero_push] using (l_witness_l hKP.1 x).symm
+  exact (exists_congr (l_s_matrix_l hKP ρ x y)).trans (l_witness_l hKP.1 x).symm
 
 theorem l_transitive_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : M.mem y x) : L_d y := by
   obtain ⟨a, Y, ha, hx⟩ := hx
@@ -80,6 +83,6 @@ theorem l_bound_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem x X → 
   obtain ⟨a, Y, ha, hb⟩ := l_bound_witness_l hM B
   refine ⟨a, Y, ha, fun x hx => ?_⟩
   obtain ⟨_, _, T, hT, hw⟩ := hB x hx
-  exact hb T hT x ((l0_sat_l hKP _ _ _).mp hw)
+  exact hb T hT x ((l_s_matrix_l hKP (jh_env_l X) x _ T).mp hw)
 
 end YesMetaZFC.SetTheory.InnerModel

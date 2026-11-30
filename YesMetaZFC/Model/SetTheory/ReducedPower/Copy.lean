@@ -37,7 +37,7 @@ theorem rc_copy_equalizer_l {ω c a X R Y S π d e f f' g g' : M.Domain}
   let G : N.Domain := ⟨g, map.1.1.input_mem_of_pairMember hg⟩
   let F' : P.Domain := ⟨f', map.1.1.output_mem_of_pairMember hf⟩
   let G' : P.Domain := ⟨g', map.1.1.output_mem_of_pairMember hg⟩
-  let ψ : UnarySchema 2 := { body := .existsE (.conj
+  let ψ : UnarySchema 2 := { code := closedₛ .existsE (.conj
     (rd_entry0_m (.bound 1) .newest (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3))) }
   let ρ : Env N 2 := ⟨Fin.cases F (fun _ => G), fun _ => D⟩
   -- 原源先分离等值集合；随后只搬运这个实际集合码。
@@ -54,8 +54,8 @@ theorem rc_copy_equalizer_l {ω c a X R Y S π d e f f' g g' : M.Domain}
   have moved := smap_source_l I hZF hω mx my map φ
     (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) η θ
     (Fin.cases hg (Fin.cases hf (Fin.cases hAA (fun _ => hd))))
-  simp only [ψ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l ex] at sep
-  simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
+  simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l ex] at sep
+  simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_exists_iff, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at moved
   have next := moved.mp sep
   have read {Z W : M.Domain} (nz : ∃ z, M.mem z Z)
@@ -168,10 +168,10 @@ theorem rc_code_map_l {X R D d t G : M.Domain} (nx : ∃ x, M.mem x X)
       M.mem g G ∧ Rf_fun_d I X R d f ∧ Rc_graph_d I X R t f g := by
   let ρ : Env M 4 := ⟨Fin.cases X (Fin.cases R (Fin.cases d (fun _ => t))), fun _ => X⟩
   let φ : BinarySchema 4 := {
-    body := .conj (rf_fun_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) .newest)
+    code := closedₛ .conj (rf_fun_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) .newest)
       (rc_graph_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 5) .newest (.bound 1)) }
   have read g f : φ.denote ρ g f ↔ Rf_fun_d I X R d f ∧ Rc_graph_d I X R t f g := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, rf_fun_sat_l I, rc_graph_sat_l I hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, rf_fun_sat_l I, rc_graph_sat_l I hZF.1]; rfl
   obtain ⟨L, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := G) (target := X)
     (fun g hg => by
       obtain ⟨_, f, ff, code⟩ := (family g).mp hg
@@ -344,7 +344,7 @@ theorem rs_copy_embedding_l {ω c d X R Y S π D D' P Q U V o₀ o₁ G H p₀ p
         obtain ⟨_,rfl⟩ := (ts s x).mp hsx
         exact ((mz.2 s A).mp hx).2.2
     · rintro ⟨B,hB,tr⟩
-      let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+      let φ : UnarySchema 1 := { code := .mem 0 1 }
       let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
       obtain ⟨C,hC,cs⟩ := sc_separate_source_l I hZF hω tz mz theory φ (.mem _ _) ρ (fun _ => hB) hD
       have eq : A = C := hZF.1.eq_of_same_members A C (fun s => (trace_read tz mz ts hB tr s).trans

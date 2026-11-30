@@ -586,19 +586,19 @@ theorem It_local_d.code_table_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
       (∀ a b, Rd_entry_d a b O ↔ M.mem a J ∧ M.mem b J ∧ ∃ r, Ei_map_d ω L a b r) ∧
       Fn0_d J Q Z ∧ ∀ a o, Rd_entry_d a o Z ↔ M.mem a J ∧ Er_code_d Kp ω L N T ξ.val f.val z Y S k a o := by
   let η₀ : Env M 2 := ⟨Fin.cases ℓ.val (fun _ => T), fun _ => N⟩
-  let ψ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let ψ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨L, ls⟩ := ZF.separation_exists_d hZF ψ η₀ N
   have length x : M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ.val T :=
-    (ls x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (ls x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨J, O, indices, order, os⟩ := ei_order_l (L := L) hZF hω
   let N₀ := smdl_structure_l Kp (R := T) nx
   have actual := loc.read_l Kp _ (kp_pair_l hN) hN.1 w ξ ℓ f
   let η : Env M 10 := ⟨Fin.cases k (Fin.cases S (Fin.cases Y (Fin.cases z (Fin.cases f.val
     (Fin.cases ξ.val (Fin.cases T (Fin.cases N (Fin.cases L (fun _ => ω))))))))), fun _ => ω⟩
   let φ : BinarySchema 10 := {
-    body := er_code_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
+    code := closedₛ er_code_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
       (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat a o : φ.denote η a o ↔ Er_code_d Kp ω L N T ξ.val f.val z Y S k a o := er_code_sat_l Kp hZF.1 ..
+  have sat a o : φ.denote η a o ↔ Er_code_d Kp ω L N T ξ.val f.val z Y S k a o := readₛ er_code_sat_l Kp hZF.1 ..
   have total a (ha : M.mem a J) : ∃ o, φ.denote η a o := by
     obtain ⟨n, hn, fa, _⟩ := (indices a).mp ha
     obtain ⟨m, b, d, u, hnm, fn, graph, _, space, _, hbu,

@@ -36,9 +36,9 @@ theorem li_unbounded_l {ω e γ U D : M.Domain} (hω : M.IsOmega ω) (hU : V_d I
     ∃ t, ∀ β, M.IsOrdinal β → ∃ ν, M.IsOrdinal ν ∧ M.mem γ ν ∧ M.mem β ν ∧
       Li_type_d I ω e U D ν t := by
   obtain ⟨P, power⟩ := ZF.exists_powerSet hZF D
-  let φ : BinarySchema 4 := { body := li_type_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 4 := { code := closedₛ li_type_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases U (Fin.cases e (fun _ => ω))), fun _ => ω⟩
-  have read ν t : φ.denote ρ ν t ↔ Li_type_d I ω e U D ν t := li_type_sat_l I (ZF.modelsKP hZF) ..
+  have read ν t : φ.denote ρ ν t ↔ Li_type_d I ω e U D ν t := readₛ li_type_sat_l I (ZF.modelsKP hZF) ..
   obtain ⟨t, _, all⟩ := ZF.ordinal_unbounded_fiber_l hZF φ ρ (v_ordinal_l I hU) (P := P) (by
     intro ν hν hγν
     obtain ⟨t, h⟩ := li_type_exists_l I hZF hω hU hν hγν
@@ -119,18 +119,18 @@ include hZF
 theorem li_least_l {ω e U D δ ν μ : M.Domain} (hδν : M.mem δ ν) (h : Li_pair_d I ω e U D ν μ) :
     ∃ a b, Li_least_d I ω e U D δ a b := by
   let φ : BinarySchema 5 := {
-    body := .conj (.mem (.bound 6) .newest)
+    code := closedₛ .conj (.mem (.bound 6) .newest)
       (li_pair_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)) }
   let ρ : Env M 5 := ⟨Fin.cases D (Fin.cases U (Fin.cases e (Fin.cases ω (fun _ => δ)))), fun _ => ω⟩
   have read b a : φ.denote ρ b a ↔ M.mem δ a ∧ Li_pair_d I ω e U D a b := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       li_pair_sat_l I (ZF.modelsKP hZF)]
     rfl
-  let ψ : UnarySchema 5 := { body := .existsE φ.body }
-  have domain b : ψ.denote ρ b ↔ ∃ a, φ.denote ρ b a := Formula.satisfies_exists_iff ..
+  let ψ : UnarySchema 5 := { code := .existsE φ.code }
+  have domain b : ψ.denote ρ b ↔ ∃ a, φ.denote ρ b a := Iff.rfl
   obtain ⟨b, _, hb, first⟩ := ZF.ordinal_min_l hZF ψ ρ h.2.1 ((domain μ).mpr ⟨ν, (read μ ν).mpr ⟨hδν, h⟩⟩)
   obtain ⟨a, hab⟩ := (domain b).mp hb
-  let χ : UnarySchema 6 := { body := φ.body }
+  let χ : UnarySchema 6 := { code := φ.code }
   obtain ⟨a', _, ha', second⟩ := ZF.ordinal_min_l hZF χ (ρ.push b) ((read b a).mp hab).2.1 hab
   have chosen := (read b a').mp ha'
   refine ⟨a', b, chosen.1, chosen.2, fun x y hx hxy => ⟨?_, ?_⟩⟩

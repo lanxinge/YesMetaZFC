@@ -30,7 +30,7 @@ set_predicate existing Rw_end_d / rw_end_m (U R V S) in M :=
   ⟪U ⊆ V ∧ (∀ a b, b ∈ U → (rd_entry0_sat_l(a, b, S) ↔ a ∈ U ∧ rd_entry0_sat_l(a, b, R)))⟫
 
 def js_coherence_s : UnarySchema 0 where
-  body := .imp (KP.ord0_m .newest) (.forallE (.forallE
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .imp (KP.ord0_m .newest) (.forallE (.forallE
     (.imp (js_value_m (.bound 2) (.bound 1) .newest)
       (.conj (Formula.isTransitive (.bound 1))
         (.conj (Formula.isSetCodedWellOrder kpair_convention_l .newest (.bound 1))
@@ -38,13 +38,12 @@ def js_coherence_s : UnarySchema 0 where
             (.imp (js_value_m (.bound 4) (.bound 3) (.bound 2))
               (.imp (rw_successor_m (.bound 3) (.bound 2) (.bound 1) .newest)
                 (rw_end_m (.bound 1) .newest (.bound 6) (.bound 5))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
 
 theorem js_coherence_sat_l (hKP : M.Models KP) (ρ : Env M 0) (a : M.Domain) :
     js_coherence_s.denote ρ a ↔ (M.IsOrdinal a → ∀ U R, Js_value_d a U R → M.TransitiveSet U ∧
       M.IsSetCodedWellOrder (kp_pair_l hKP) R U ∧ ∀ b, M.mem b a → ∀ A S V T,
         Js_value_d b A S → Rw_successor_d A S V T → Rw_end_d V T U R) := by
-  simp only [UnarySchema.denote, js_coherence_s, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
+  simp only [schema_eval, js_coherence_s, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
     Formula.satisfies_forall_iff, js_value_sat_l hKP.1, Formula.satisfies_conj_iff,
     Formula.satisfies_isTransitive_iff, Formula.satisfies_isSetCodedWellOrder_iff (kp_pair_l hKP),
     Formula.satisfies_forallMem_iff, rw_successor_formula_l hKP, rw_end_sat_l hKP.1]; rfl

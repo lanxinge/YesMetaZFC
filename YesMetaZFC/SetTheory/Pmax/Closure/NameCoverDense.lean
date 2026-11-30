@@ -87,11 +87,10 @@ theorem co_pmax_name_cover_dense_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
         exact check
   let ρ : Env N 5 := ⟨fun j => [w,z₀,B,V,U].get j,fun _ => B⟩
   let φ : UnarySchema 5 := {
-    body := cl_name_pick0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    freeClosed := cl_name_pick0_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl }
+    code := closedₛ[cl_name_pick0_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl] cl_name_pick0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
   obtain ⟨D,read⟩ := ZF.separation_exists_d W φ ρ B
   have cut q : (N).mem q D ↔ (N).mem q B ∧ Cl_name_pick0_d w z₀ B V U q :=
-    (read q).trans (and_congr_right fun _ => cl_name_pick0_sat_l L (ρ.push q) ..)
+    (read q).trans (and_congr_right fun _ => readₛ cl_name_pick0_sat_l L (ρ.push q) ..)
   refine ⟨V,U,D,tables,cut,fun p _ q qp => ?_⟩
   obtain ⟨r,rq,cert⟩ := extend q qp.1
   exact ⟨r,rq,(cut r).mpr ⟨rq.1,cert⟩⟩

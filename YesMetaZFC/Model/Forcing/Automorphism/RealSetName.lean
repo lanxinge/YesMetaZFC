@@ -73,7 +73,7 @@ theorem aut_sat_l (hE : Extensional M) {n} (ρ : Env M n) (B R z F : Term n) :
     simp only [Formula.isRelation, kpair_convention_l, Formula.satisfies_forallMem_iff,
       Formula.satisfies_exists_iff, kpair_sat_l M hE]
     rfl
-  simp only [aut_m, Formula.isBijectionFromTo, Formula.isInjectionFromTo,
+  simp only [schema_read, aut_m, Formula.isBijectionFromTo, Formula.isInjectionFromTo,
     Formula.isFunctionFromTo, Formula.isFunction, Formula.isDomain, Formula.isInjective,
     Formula.isSurjectiveOnto, graph, entry,
     Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
@@ -118,8 +118,8 @@ theorem aut_id_l (hZF : M.Models ZF)
       ∀ p q, Entry_d M p q F ↔ M.mem p B ∧ q = p := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
-  have hφ p q : φ.denote ρ p q ↔ q = p := Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
+  have hφ p q : φ.denote ρ p q ↔ q = p := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
   obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun p _ => ⟨p, (hφ p p).mpr rfl⟩)
     (fun p _ q r hq hr => ((hφ p q).mp hq).trans ((hφ p r).mp hr).symm)
@@ -152,10 +152,10 @@ theorem aut_comp_l (hZF : M.Models ZF) (h : Aut_d M B R z F) (k : Aut_d M B R z 
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push G
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (entry_m (.bound 2) .newest (.bound 4))
+    code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 4))
       (entry_m .newest (.bound 1) (.bound 3))) }
   have hφ p r : φ.denote ρ p r ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q r G := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, entry_sat_l M hZF.1]
     rfl
   obtain ⟨H, hH, hh⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (fun p hp => by
@@ -292,10 +292,10 @@ theorem aut_eq_push_l (hZF : M.Models ZF) (h : Aut_d M B R z F)
   obtain ⟨W, hsW, htW, hW⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) (name hs) (name ht)
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F
   let φ : BinarySchema 5 := {
-    body := aut_eq_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ aut_eq_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨K, hK⟩ := rel_separation_l hZF φ ρ B W
   have hk v a b : Rel_d M K v a b ↔ M.mem v B ∧ M.mem a W ∧ M.mem b W ∧ Aut_eq_d B R z F v a b := by
-    simpa only [BinarySchema.denote, φ, aut_eq_sat_l hZF.1] using! hK v a b
+    simpa only [schema_eval, φ, aut_eq_sat_l hZF.1] using! hK v a b
   have symm {v a b} (hab : Rel_d M K v a b) : Rel_d M K v b a := by
     obtain ⟨hv, ha, hb, p, x, y, hpv, hx, hy, hxa, hyb, he⟩ := (hk v a b).mp hab
     exact (hk v b a).mpr ⟨hv, hb, ha, p, y, x, hpv, hy, hx, hyb, hxa, eq_force_symm_l hZF hx hy he⟩

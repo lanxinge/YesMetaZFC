@@ -22,23 +22,23 @@ theorem uniformize_l (hZFC : M.Models ZFC) {X Y R : M.Domain}
   obtain ⟨C, hC⟩ := selector_l hZFC I Y
   let ρ : Env M 3 := ((⟨fun _ => R, fun _ => R⟩ : Env M 1).push Y).push C
   let φ : BinarySchema 3 := {
-    body := .existsE (.conj (.forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ .existsE (.conj (.forallE (.iff (.mem .newest (.bound 1))
       (.conj (.mem .newest (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 6)))))
       (.conj (.mem (.bound 1) .newest) (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3)))) }
   have hφ x y : φ.denote ρ x y ↔ ∃ T,
       (∀ z, M.mem z T ↔ M.mem z Y ∧ M.PairMember I x z R) ∧
         M.mem y T ∧ M.PairMember I T y C := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
   have htotal x (hx : M.mem x X) : ∃ y, φ.denote ρ x y := by
-    let ψ : UnarySchema 2 := { body := Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
+    let ψ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
     obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF ψ
       ((⟨fun _ => R, fun _ => R⟩ : Env M 1).push x) Y
     have hT z : M.mem z T ↔ M.mem z Y ∧ M.PairMember I x z R := by
       rw [hT z]
-      simp only [ψ, Formula.satisfies_orderedPairMem_iff I]
+      simp only [schema_read, ψ, Formula.satisfies_orderedPairMem_iff I]
       rfl
     obtain ⟨y, hy, hc, _⟩ := hC T (fun z hz => ((hT z).mp hz).1)
       ((ht x hx).elim fun y hy => ⟨y, (hT y).mpr hy⟩)
@@ -78,7 +78,7 @@ set_predicate Next_d / next_m[𝒞] (F a x y) in M using I :=
     ((¬ ∃ z, Formula.satisfies_orderedPairMem_iff(x, z, F)) ∧ Formula.satisfies_extensionalEq_iff_eq(y, a))⟫
 
 def iter_m (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1))
+  code := closedₛ .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1))
     (Formula.extensionalEq .newest (.bound 2))) (.disj (.existsE
       (.conj (Formula.isSuccessorLengthSequenceWithLast 𝒞 (.bound 2) .newest)
         (next_m 𝒞 (.bound 4) (.bound 3) .newest (.bound 1))))
@@ -87,7 +87,7 @@ def iter_m (𝒞 : OrderedPairConvention) : BinarySchema 2 where
 theorem iter_sat_l (hE : Extensional M) (ρ : Env M 2) (s x : M.Domain) :
     (iter_m 𝒞).denote ρ s x ↔ M.IsZeroSuccessorLimitStep I
       (fun x => x = ρ.bound 0) (Next_d I (ρ.bound 1) (ρ.bound 0)) s x := by
-  simp only [iter_m, BinarySchema.denote, Structure.IsZeroSuccessorLimitStep, next_m, Next_d,
+  simp only [iter_m, schema_eval, Structure.IsZeroSuccessorLimitStep, next_m, Next_d,
     Formula.satisfies_disj_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_isZeroLengthSequence_iff I hE,
     Formula.satisfies_isSuccessorLengthSequenceWithLast_iff I hE,
@@ -144,13 +144,13 @@ theorem iterate_l (hZF : M.Models ZF) {ω X F a : M.Domain} (hω : M.IsOmega ω)
   have htarget : ∀ i, M.mem i ω → ∀ x, M.PairMember I i x g → M.mem x X := by
     apply hω.induction (fun i => ∀ x, M.PairMember I i x g → M.mem x X)
     · let φ : UnarySchema 2 := {
-        body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
+        code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
           (.mem .newest (.bound 3))) }
       obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ
         ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push g) ω
       refine ⟨T, fun i => ?_⟩
       rw [hT i]
-      simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
       rfl
     · intro e he x hx
@@ -185,10 +185,10 @@ theorem dependent_choice_l (hZFC : M.Models ZFC) {ω X R a : M.Domain}
 /-- 内部满射的纤维选择给出反向基数不等式。 -/
 theorem surjection_bound_l (hZFC : M.Models ZFC) {F X Y}
     (hf : M.IsSetFunctionFromTo I F X Y) (hs : M.IsSetSurjectiveOnto I F X Y) : M.CardinalLessOrEqual I Y X := by
-  let φ : BinarySchema 1 := { body := Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   have hφ y x : φ.denote ρ y x ↔ M.PairMember I x y F :=
-    Formula.satisfies_orderedPairMem_iff I ((ρ.push y).push x) .newest (.bound 1) (.bound 2)
+    readₛ Formula.satisfies_orderedPairMem_iff I ((ρ.push y).push x) .newest (.bound 1) (.bound 2)
   obtain ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := Y) (Y := X) (by
     intro y hy
     obtain ⟨x, hx, hxy⟩ := hs y hy

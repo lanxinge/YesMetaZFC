@@ -29,9 +29,9 @@ theorem selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
     let ρ : Env L 2 := (⟨fun _ => ⟨β, hSub.subset β hβN⟩,
       fun _ => ⟨β, hSub.subset β hβN⟩⟩ : Env L 1).push ⟨x, hSub.subset x hxN⟩
     let η : Env Q 2 := (⟨fun _ => ⟨β, hβN⟩, fun _ => ⟨β, hβN⟩⟩ : Env Q 1).push ⟨x, hxN⟩
-    let φ : UnarySchema 2 := { body := .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
+    let φ : UnarySchema 2 := { code := closedₛ .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
     have hφ (y : L.Domain) : φ.denote ρ y ↔ M.mem y.val β ∧ M.mem x y.val := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
+      simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
       exact and_congr (smem_member_l I hSub.source hT y _) (smem_member_l I hSub.source hT _ y)
     obtain ⟨y, hy, hxy⟩ := hβ.2.2 x hxβ
     obtain ⟨z, hz⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (Fin.cases rfl (fun _ => rfl))

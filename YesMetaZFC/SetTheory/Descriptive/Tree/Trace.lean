@@ -34,9 +34,9 @@ set_predicate Pr_d / pr_m (B J R K) in M using I :=
 
 theorem pr_exists_l (hZF : M.Models ZF) (B J R : M.Domain) : ∃ K, Pr_d I B J R K := by
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push J).push R
-  let φ : UnarySchema 3 := { body := prv_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ prv_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨K, hK⟩ := ZF.separation_exists_d hZF φ ρ B
-  exact ⟨K, fun x => (hK x).trans (and_congr_right fun _ => prv_sat_l I _ _ _ _ _)⟩
+  exact ⟨K, fun x => (hK x).trans (and_congr_right fun _ => readₛ prv_sat_l I _ _ _ _ _)⟩
 
 theorem pr_unique_l (hE : Extensional M) {B J R K L} (h : Pr_d I B J R K) (k : Pr_d I B J R L) : K = L :=
   hE.eq_of_same_members K L (fun x => (h x).trans (k x).symm)
@@ -90,8 +90,8 @@ set_predicate Rclass_d / rclass_m (X C K) in M :=
 
 theorem rclass_collection_l (hZF : M.Models ZF) (X C : M.Domain) : ∃ D, ∀ K, M.mem K D ↔ Rclass_d X C K := by
   let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
-  let φ : BinarySchema 1 := { body := tr_m (.bound 2) (.bound 1) .newest }
-  have hp K L : φ.denote ρ K L ↔ Tr_d X K L := tr_sat_l _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ tr_m (.bound 2) (.bound 1) .newest }
+  have hp K L : φ.denote ρ K L ↔ Tr_d X K L := readₛ tr_sat_l _ _ _ _
   obtain ⟨D, hD⟩ := ZF.exists_functionalImageOn hZF φ ρ C
     (fun K _ => (tr_exists_l (ZF.modelsKP hZF) X K).imp fun L h => (hp K L).mpr h)
     (fun K _ L U h k => tr_unique_l hZF.1 ((hp K L).mp h) ((hp K U).mp k))

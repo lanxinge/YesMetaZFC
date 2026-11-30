@@ -176,7 +176,7 @@ theorem Rf_hull_d.fseq_image_l (hω : M.mem ω P) {A A' K K' : M.Domain}
     (.iff (.mem ..) (.existsMem _ (fn0_delta_l ..)))
     ⟨Fin.cases K (Fin.cases A (fun _ => ω)),fun _ => ω⟩
     ⟨Fin.cases K' (Fin.cases A' (fun _ => ω)),fun _ => ω⟩ (Fin.cases kk (Fin.cases aa (fun _ => fixed)))
-  simp only [φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,
+  simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,
     fn0_sat_l hZF.1] at tr
   have read := tr.mp (fun f _ => (space f).trans (exists_congr fun b => and_congr_right fun _ =>
     ⟨fn0_of_function_l (ZF.modelsKP hZF),fn0_function_l (ZF.modelsKP hZF)⟩))
@@ -214,13 +214,13 @@ theorem Rf_hull_d.finite_space_l (hω : M.mem ω P) {b A A' : M.Domain}
   let η : Env M 3 := ⟨Fin.cases b (Fin.cases A' (fun _ => K')),fun _ => K'⟩
   have tr := h.map.exists_delta_l hZF hw h.transitive vt h.model h.target φ
     (by simp -implicitDefEqProofs [φ]) (fv_space_delta_l ..) ρ η (Fin.cases bb (Fin.cases aa (fun _ => kk)))
-  simp only [φ,fv_space_sat_l hZF.1] at tr
+  simp only [schema_read, φ,fv_space_sat_l hZF.1] at tr
   obtain ⟨E,he,fe⟩ := tr.mpr ⟨D,hd,bound⟩
   obtain ⟨E',_,ee⟩ := h.map.1.1.2.2 E he
   have copied := smap_delta_l I hZF hw h.transitive vt h.model h.target h.map φ
     (by simp -implicitDefEqProofs [φ]) (fv_space_delta_l ..) (ρ.push E) (η.push E')
     (Fin.cases ee (Fin.cases bb (Fin.cases aa (fun _ => kk))))
-  simp only [φ,fv_space_sat_l hZF.1] at copied
+  simp only [schema_read, φ,fv_space_sat_l hZF.1] at copied
   exact ⟨E,E',he,ee,(fv_space_l (ZF.modelsKP hZF) hb space).mp fe,
     (fv_space_l (ZF.modelsKP hZF) hb space').mp (copied.mp fe)⟩
 
@@ -490,10 +490,10 @@ theorem oh_cut_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (Y θ : Term n) :
 /-- 传递集合的实际序数高度由有界分离给出，只需背景 KP。 -/
 theorem oh_cut_exists_l (hKP : M.Models KP) {P : M.Domain} (pt : M.TransitiveSet P) :
     ∃ β, M.IsOrdinal β ∧ ∀ α, M.mem α β ↔ M.mem α P ∧ M.IsOrdinal α := by
-  let φ : Delta0UnarySchema 0 := { body := KP.ord0_m .newest, delta0 := KP.ord0_delta_l _ }
+  let φ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   obtain ⟨β,sep⟩ := KP.separation_exists_d hKP φ ⟨Fin.elim0,fun _ => P⟩ P
   have cut α : M.mem α β ↔ M.mem α P ∧ M.IsOrdinal α :=
-    (sep α).trans (and_congr_right fun _ => KP.ord0_sat_l hKP _ _)
+    (sep α).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have bt : M.TransitiveSet β := fun α hα γ hγ =>
     (cut γ).mpr ⟨pt α ((cut α).mp hα).1 γ hγ,((cut α).mp hα).2.mem hγ⟩
   exact ⟨β,KP.ordinal_of_transitive_l hKP bt (fun α hα => ((cut α).mp hα).2),cut⟩
@@ -573,7 +573,7 @@ theorem Rf_hull_d.real_image_l {B : M.Domain} (hB : M.mem B P) (reals : Rb_reals
   have tr := h.map.forall_delta_l hZF hw h.transitive vt h.model h.target φ
     (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) (.iff (.mem ..) (fn0_delta_l ..))
     ⟨Fin.cases B (fun _ => ω),fun _ => ω⟩ ⟨Fin.cases C (fun _ => ω),fun _ => ω⟩ (Fin.cases bc (fun _ => fixed))
-  simp only [φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l hZF.1] at tr
+  simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l hZF.1] at tr
   have read := tr.mp (fun x hx => (reals x).trans (and_iff_right hx))
   refine ⟨C,bc,hw,fun x => ⟨?_,?_⟩⟩
   · intro hx
@@ -620,7 +620,7 @@ theorem Rf_hull_d.reals_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_form
   let φ : Formula 1 1 := .existsE (.forallE
     (.iff (.mem .newest (.bound 1)) (fn0_m (.bound 2) (.bound 2) .newest)))
   have target : Formula.satisfies η φ := by
-    simp only [φ,Formula.satisfies_exists_iff,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
+    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff,fn0_sat_l (smem_ext_l I h.target.1 h.target.2 vt hZF.1)]
     refine ⟨(⟨B,hb⟩ : L.Domain),fun f => ?_⟩
     exact (smem_member_l I h.target.1 h.target.2 f ⟨B,hb⟩).trans
@@ -630,7 +630,7 @@ theorem Rf_hull_d.reals_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_form
   have source := (smap_source_l I hZF hw h.model.1 h.target.1 h.map φ
     (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) ρ η (fun _ => fixed)).mpr target
   have existsB : ∃ B : N.Domain, ∀ x, N.mem x B ↔ Fn0_d Ω Ω x := by
-    simpa only [φ,Formula.satisfies_exists_iff,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
+    simpa only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff,fn0_sat_l (smem_ext_l I h.model.1 h.model.2 h.transitive hZF.1)] using! source
   obtain ⟨B,read⟩ := existsB
   refine ⟨B.val,B.property,fun x => ⟨?_,?_⟩⟩
@@ -740,7 +740,7 @@ theorem Rf_hull_d.real_seed_l {ω T α V d S P c R π : M.Domain} {Φ : List Lr_
     (hw : M.IsOmega ω) (hω : M.mem ω P) :
     ∃ B Z, M.mem B P ∧ M.mem Z P ∧ Rb_reals_d P ω B ∧ Tc_d B Z := by
   obtain ⟨B,hB,reals⟩ := h.reals_l hZF hw hω
-  let φ : Delta0BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest, delta0 := .atom .. }
+  let φ : Delta0BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest, delta0 := deltaₛ .atom .. }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   obtain ⟨f,hf,relation,entries⟩ := h.graph_l hZF hw φ ρ ω hω (fun i => Fin.elim0 i)
   have graph a b : Rd_entry_d a b f ↔ M.mem a ω ∧ M.mem b ω ∧ a = b :=

@@ -50,11 +50,11 @@ theorem ac_closed_l (hZF : M.Models ZF) {ω A B J C} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) (hC : Cl_d A B C) : ∃ D,
       Cl_d A B D ∧ ∀ p, M.mem p D ↔ M.mem p B ∧ ∃ q, M.mem q B ∧ Ac_d I ω J ω p q ∧ M.mem q C := by
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push B).push J).push C
-  let φ : UnarySchema 4 := { body := Formula.existsMem (.bound 3) (.conj
+  let φ : UnarySchema 4 := { code := closedₛ Formula.existsMem (.bound 3) (.conj
     (ac_m (𝒞 := 𝒞) (.bound 5) (.bound 3) (.bound 5) (.bound 1) .newest) (.mem .newest (.bound 2))) }
   obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF φ ρ B
   have hD p : M.mem p D ↔ M.mem p B ∧ ∃ q, M.mem q B ∧ Ac_d I ω J ω p q ∧ M.mem q C := by
-    simpa only [φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simpa only [schema_read, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       ac_sat_l I hZF.1, Formula.satisfies_mem_iff] using! hD' p
   obtain ⟨_, U, hU, ho⟩ := hC
   obtain ⟨V, hV⟩ := cm_exists_l (ZF.modelsKP hZF) B D
@@ -107,8 +107,8 @@ theorem ai_graph_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) : ∃ f, Cont_d I A B f ∧
       ∀ q p, M.PairMember I q p f ↔ M.mem q B ∧ Ac_d I ω J ω p q := by
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J
-  let φ : BinarySchema 2 := { body := ac_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 3) .newest (.bound 1) }
-  have hp q p : φ.denote ρ q p ↔ Ac_d I ω J ω p q := ac_sat_l I hZF.1 _ _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ ac_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 3) .newest (.bound 1) }
+  have hp q p : φ.denote ρ q p ↔ Ac_d I ω J ω p q := readₛ ac_sat_l I hZF.1 _ _ _ _ _ _
   obtain ⟨f, hf, ef⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := B)
     (fun q hq => (ai_exists_l I hZF hJ ((hB.2 q).mp hq)).imp fun p h => (hp q p).mpr h.2)
     (fun _ _ _ _ h k => ai_unique_l I hZF.1 hJ ((hp _ _).mp h) ((hp _ _).mp k)) (by
@@ -132,8 +132,8 @@ theorem dg_graph_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) : ∃ f, Cont_d I A B f ∧
       ∀ x y, M.PairMember I x y f ↔ M.mem x B ∧ Rp_d I J x x y := by
   let ρ : Env M 1 := ⟨fun _ => J, fun _ => J⟩
-  let φ : BinarySchema 1 := { body := rp_m (𝒞 := 𝒞) (.bound 2) (.bound 1) (.bound 1) .newest }
-  have hp x y : φ.denote ρ x y ↔ Rp_d I J x x y := rp_sat_l I _ _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ rp_m (𝒞 := 𝒞) (.bound 2) (.bound 1) (.bound 1) .newest }
+  have hp x y : φ.denote ρ x y ↔ Rp_d I J x x y := readₛ rp_sat_l I _ _ _ _ _
   obtain ⟨f, hf, ef⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := B)
     (fun x hx => (rp_exists_l I hZF hJ ((hB.2 x).mp hx) ((hB.2 x).mp hx)).imp fun y h => (hp x y).mpr h.2)
     (fun _ _ _ _ h k => rp_unique_l I hZF.1 ((hp _ _).mp h) ((hp _ _).mp k))
@@ -156,10 +156,10 @@ theorem fst_graph_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
       ∀ p x, M.PairMember I p x f ↔ M.mem p B ∧ M.mem x B ∧ ∃ y, M.mem y B ∧ Rp_d I J x y p := by
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push J
   let φ : BinarySchema 2 := {
-    body := .conj (.mem .newest (.bound 3))
+    code := closedₛ .conj (.mem .newest (.bound 3))
       (Formula.existsMem (.bound 3) (rp_m (𝒞 := 𝒞) (.bound 3) (.bound 1) .newest (.bound 2))) }
   have hp p x : φ.denote ρ p x ↔ M.mem x B ∧ ∃ y, M.mem y B ∧ Rp_d I J x y p := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff, rp_sat_l I]; rfl
   obtain ⟨f, hf, ef⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := B) (by
     intro p hpB

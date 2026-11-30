@@ -21,8 +21,8 @@ private theorem td_sync_numbering_l {ω F H h k : M.Domain} (letters : M.IsCarte
     ∃ D J, Td_sync_numbering_d Z ω h k D J := by
   obtain ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I ω ω
   let ρ : Env M 2 := ⟨Fin.cases h (fun _ => k),fun _ => h⟩
-  let φ : BinarySchema 2 := { body := td_sync_number_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat n v : φ.denote ρ n v ↔ Td_sync_number_d h k n v := td_sync_number_sat_l Z ..
+  let φ : BinarySchema 2 := { code := closedₛ td_sync_number_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat n v : φ.denote ρ n v ↔ Td_sync_number_d h k n v := readₛ td_sync_number_sat_l Z ..
   obtain ⟨J,fJ,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := D)
     (fun n nw => by
       obtain ⟨u,uH,nu⟩ := fh.2.2 n nw

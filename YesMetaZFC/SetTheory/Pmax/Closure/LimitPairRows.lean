@@ -36,9 +36,9 @@ theorem cl_limit_pair_rows_l {ω α T N G N' G' J : M.Domain}
       (∀ t c X R, Rd_entry_d t c N → Smdl_d I c X R → Rd_entry_d t X A) ∧
       ∀ t X f x y, Rd_entry_d t X A → Rd_entry_d t f F →
         (Rd_entry_d x y f ↔ M.mem x X ∧ y = x) := by
-  let φ : BinarySchema 1 := {body := cl_stage_marker_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ cl_stage_marker_m (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => N,fun _ => N⟩
-  have sat t X : φ.denote ρ t X ↔ Cl_stage_marker_d N t X := cl_stage_marker_sat_l Z.1 ..
+  have sat t X : φ.denote ρ t X ↔ Cl_stage_marker_d N t X := readₛ cl_stage_marker_sat_l Z.1 ..
   obtain ⟨_,A,af,ac⟩ := ZFC.collect_choice_l I CM φ ρ α (fun t ht => by
     obtain ⟨c,X,R,tc,src⟩ := small.model_l Z ht
     exact ⟨X,(sat t X).mpr ⟨c,R,tc,src.1⟩⟩)
@@ -50,9 +50,9 @@ theorem cl_limit_pair_rows_l {ω α T N G N' G' J : M.Domain}
   have mark t c X R (tc : Rd_entry_d t c N) (src : Smdl_d I c X R) : Rd_entry_d t X A := by
     obtain ⟨Y,_,ty⟩ := af.2.2 t ((small.model_domain t).mpr ⟨c,tc⟩)
     exact exactMark ty tc src ▸ ty
-  let ψ : BinarySchema 1 := {body := cl_stage_include_m (.bound 2) (.bound 1) .newest}
+  let ψ : BinarySchema 1 := {code := closedₛ cl_stage_include_m (.bound 2) (.bound 1) .newest}
   let η : Env M 1 := ⟨fun _ => A,fun _ => A⟩
-  have sat' t f : ψ.denote η t f ↔ Cl_stage_include_d A t f := cl_stage_include_sat_l Z.1 ..
+  have sat' t f : ψ.denote η t f ↔ Cl_stage_include_d A t f := readₛ cl_stage_include_sat_l Z.1 ..
   obtain ⟨_,F,ff,fc⟩ := ZFC.collect_choice_l I CM ψ η α (fun t ht => by
     obtain ⟨X,_,tx⟩ := af.2.2 t ht
     obtain ⟨c,_,_,_,_⟩ := small.model_l Z ht

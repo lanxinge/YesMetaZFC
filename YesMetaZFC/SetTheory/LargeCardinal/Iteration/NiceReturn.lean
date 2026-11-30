@@ -120,7 +120,7 @@ theorem Smap_d.partial_column_l {ω B R b U S u π C V f g : M.Domain}
     (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     ⟨Fin.cases f (Fin.cases C (fun _ => ω)), fun _ => ω⟩
     ⟨Fin.cases g (Fin.cases V (fun _ => ω)), fun _ => ω⟩ (Fin.cases hfg (Fin.cases hCV (fun _ => hw)))
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
   have shape := tr.mpr (fun p hp => by
     obtain ⟨i, x, pair⟩ := gf.1 p hp
     have hx := rd_entry_transitive_l vt ((hj.member_l I hZF hω mb mu hfg hCV).mp hf) ⟨p, pair, hp⟩
@@ -782,9 +782,9 @@ theorem Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ 
   let ρ : Env M 7 := ⟨Fin.cases F (Fin.cases o (Fin.cases U (Fin.cases G
     (Fin.cases T (Fin.cases G' (fun _ => H)))))), fun _ => F⟩
   let φ : BinarySchema 7 := {
-    body := jr_value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5)
+    code := closedₛ jr_value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read i δ : φ.denote ρ i δ ↔ Jr_value_d I H G' T G U o F i δ := jr_value_sat_l I hZF.1 ..
+  have read i δ : φ.denote ρ i δ ↔ Jr_value_d I H G' T G U o F i δ := readₛ jr_value_sat_l I hZF.1 ..
   obtain ⟨V, vs⟩ := ZF.exists_functionalImage hZF φ ρ ω
     (fun i hi => (total i hi).imp fun δ hd => (read i δ).mpr hd)
     (fun i δ ε hd he => unique i δ ε ((read i δ).mp hd) ((read i ε).mp he))
@@ -916,8 +916,8 @@ theorem Ic_history_d.rank_cut_l {ω c T Q G E L H Q' G' U o X₀ A₀ π₀ z₀
     subst V₁
     exact (smem_unique_l J hZF.1 ma mb).1
   let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases H (fun _ => ω)), fun _ => ω⟩
-  let φ : BinarySchema 3 := { body := jr_cut_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read i a : φ.denote ρ i a ↔ Jr_cut_d J ω H D i a := jr_cut_sat_l J (ZF.modelsKP hZF) ..
+  let φ : BinarySchema 3 := { code := closedₛ jr_cut_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have read i a : φ.denote ρ i a ↔ Jr_cut_d J ω H D i a := readₛ jr_cut_sat_l J (ZF.modelsKP hZF) ..
   obtain ⟨V, vs⟩ := ZF.exists_functionalImage hZF φ ρ ω
     (fun i hi => (total i hi).imp fun a ha => (read i a).mpr ha)
     (fun i a b ha hb => unique i a b ((read i a).mp ha) ((read i b).mp hb))

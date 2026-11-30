@@ -24,9 +24,9 @@ theorem co_generic_parameter_union_l (Z : E.Models ZF)
     ∃ A, ∀ x, E.mem x A ↔ ∃ q, G q ∧ ∃ Q : Co_pmax_condition_d W ω Ω z q, E.mem x (j Q.a.val) := by
   obtain ⟨b,_⟩ := KP.exists_empty (ZF.modelsKP Z)
   let ρ : Env E 0 := ⟨Fin.elim0,fun _ => b⟩
-  let φ : BinarySchema 0 := {body := co_generic_arg_m (.bound 1) .newest}
+  let φ : BinarySchema 0 := {code := closedₛ co_generic_arg_m (.bound 1) .newest}
   have sat q a : φ.denote ρ q a ↔ Co_generic_arg_d q a :=
-    co_generic_arg_sat_l Z ((ρ.push q).push a) ..
+    readₛ co_generic_arg_sat_l Z ((ρ.push q).push a) ..
   have code {q} (Q : Co_pmax_condition_d W ω Ω z q) : φ.denote ρ (j q) (j Q.a.val) := by
     have tag := (cl_tuple_image_l Z.1 W.1 j ji jf).mp Q.code
     have eq : (fun i : Fin 3 => j ([Q.D,Q.J.val,Q.a.val].get i)) =

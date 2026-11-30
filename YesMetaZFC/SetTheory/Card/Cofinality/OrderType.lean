@@ -36,7 +36,7 @@ theorem exists_membershipWellOrderType_of_subsetOrdinal
           ℳ.mem right carrier ∧
             ℳ.mem left right := by
     simpa [Definitional.Project.RelationSchema.membership,
-      Definitional.Project.BinarySchema.denote,
+      schema_eval,
       Definitional.Project.Formula.satisfies_mem_iff]
       using! hRelationPairs left right
   have hOrder :

@@ -205,8 +205,8 @@ theorem gm_shift_l {ω A F z a σ : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, �
     ∃ τ, M.IsSetFunctionFromTo I τ F A ∧ ∀ s v, M.PairMember I s v τ ↔
       M.mem s F ∧ ∃ t, Cons_d I z a s t ∧ M.PairMember I t v σ := by
   let ρ : Env M 2 := ⟨fun i => [z, a].get i, fun _ => z⟩
-  let φ : BinarySchema 2 := { body := cons_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat s t : φ.denote ρ s t ↔ Cons_d I z a s t := cons_sat_l I hZF.1 ..
+  let φ : BinarySchema 2 := { code := closedₛ cons_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat s t : φ.denote ρ s t ↔ Cons_d I z a s t := readₛ cons_sat_l I hZF.1 ..
   obtain ⟨C, fc, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := F) (by
     intro s hs
     obtain ⟨n, hn, fs⟩ := (space s).mp hs

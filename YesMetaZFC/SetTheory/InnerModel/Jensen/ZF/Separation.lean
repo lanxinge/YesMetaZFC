@@ -23,17 +23,19 @@ theorem l_model_full_separation_l (hZF : M.Models ZF) {n} (φ : UnarySchema n)
   obtain ⟨b, S, hb, hS⟩ := l_finite_bound_l hM (fun i => ((ρ.push X).bound i).val)
     (fun i => ((ρ.push X).bound i).property)
   let A : N.Domain := ⟨S, l_layer_l hM hb⟩
-  obtain ⟨a, U, ha, hAU, hc⟩ := jl_closed_layer_l hZF (lr_queries_l φ.body φ.freeClosed) A
+  obtain ⟨a, U, ha, hAU, hc⟩ := jl_closed_layer_l hZF (lr_queries_l φ.code.erase φ.code.closed) A
   have ht : N.TransitiveSet U := fun x hx y hy => jh_value_transitive_l hM ha.2 x.val hx y.val hy
   have hX : N.mem X U := jh_value_transitive_l hM ha.2 S hAU X.val (hS 0)
   have hρ i : N.mem (ρ.bound i) U := jh_value_transitive_l hM ha.2 S hAU _ (hS i.succ)
   let e : Fin (n + 1) → Term (n + 2) := Fin.cases .newest (fun i => .bound ⟨i.val + 2, by omega⟩)
   let ψ : Delta0UnarySchema (n + 1) := {
-    body := lr_rel_m φ.body (.bound 1) e
-    freeClosed := lr_rel_closed_l _ φ.freeClosed _ _ rfl (Fin.cases rfl (fun _ => rfl))
-    delta0 := lr_rel_delta_l .. }
-  have tr x (hx : N.mem x X) : φ.denote ρ x ↔ ψ.toUnarySchema.denote (ρ.push U) x :=
-    lr_reflect_core_l φ.body φ.freeClosed hc (ρ.push x) ((ρ.push U).push x) (.bound 1) e
+    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] lr_rel_m φ.code.erase (.bound 1) e
+    delta0 := deltaₛ lr_rel_delta_l .. }
+  have tr x (hx : N.mem x X) : φ.denote ρ x ↔ ψ.toUnarySchema.denote (ρ.push U) x := by
+    apply (UnarySchema.denote_iff φ ρ x).trans
+    apply Iff.trans _ (UnarySchema.denote_iff ψ.toUnarySchema (ρ.push U) x).symm
+    simp only [schema_read, ψ]
+    exact lr_reflect_core_l φ.code.erase φ.code.closed hc (ρ.push x) ((ρ.push U).push x) (.bound 1) e
       rfl (Fin.cases rfl (fun _ => rfl)) (Fin.cases (ht X hX x hx) hρ)
   obtain ⟨Y, hy⟩ := l_model_separation_l hM ψ (ρ.push U) X
   exact ⟨Y, fun x => (hy x).trans (and_congr_right fun hx => (tr x hx).symm)⟩

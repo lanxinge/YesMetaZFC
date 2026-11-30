@@ -44,12 +44,12 @@ theorem la_seed_l (hM : M.Models KPi) : La_d S S := by
   exact Eq.mp (congrArg (La_d S) hY) h
 
 def ja_index_s : BinarySchema 1 := {
-  body := .conj (KP.ord0_m .newest) (.existsE (.conj (ja_value_m (.bound 3) (.bound 1) .newest)
+  code := closedₛ .conj (KP.ord0_m .newest) (.existsE (.conj (ja_value_m (.bound 3) (.bound 1) .newest)
     (.mem (.bound 2) .newest))) }
 
 theorem ja_index_sat_l (hKP : M.Models KP) (ρ : Env M 1) (x a : M.Domain) :
     ja_index_s.denote ρ x a ↔ ∃ Y, Ja_d (ρ.bound 0) a Y ∧ M.mem x Y := by
-  simp only [ja_index_s, BinarySchema.denote, Ja_d, Formula.satisfies_conj_iff,
+  simp only [ja_index_s, schema_eval, Ja_d, Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff, KP.ord0_sat_l hKP, ja_value_sat_l, Formula.satisfies_mem_iff]
   exact ⟨fun ⟨ha, Y, hy, hx⟩ => ⟨Y, ⟨ha, hy⟩, hx⟩, fun ⟨Y, ha, hx⟩ => ⟨ha.1, Y, ha.2, hx⟩⟩
 
@@ -74,7 +74,7 @@ theorem la0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (S T x : Term d) :
     fun ⟨a, Y, ha, hY, ho, hx, h⟩ => ⟨a, ha, Y, hY, ho, hx, h⟩⟩
 
 def la_s : S1_binary 1 where
-  matrix := { body := la0_m (.bound 3) .newest (.bound 2), delta0 := la0_delta_l .. }
+  matrix := { code := closedₛ la0_m (.bound 3) .newest (.bound 2), delta0 := deltaₛ la0_delta_l .. }
 
 theorem la_witness_l (hE : Extensional M) (x : M.Domain) : La_d S x ↔ ∃ T, La0_d S T x := by
   constructor
@@ -88,15 +88,18 @@ theorem la_witness_l (hE : Extensional M) (x : M.Domain) : La_d S x ↔ ∃ T, L
 theorem la_bound_l (hM : M.Models KPi) {X} (hx : ∀ x, M.mem x X → La_d S x) :
     ∃ a Y, Ja_d S a Y ∧ M.MemberSubset X Y := by
   let hKP := (KPi.models_iff_l.mp hM).1
+  have read x w T : la_s.matrix.toUnarySchema.denote (((ja_env_l S).push x).push w) T ↔ La0_d S T x := by
+    simp only [la_s, schema_read]
+    exact la0_sat_l hKP _ (.bound 3) .newest (.bound 2)
   obtain ⟨B, hB⟩ := KP.s1_collection_l hKP la_s (ja_env_l S) X (by
     intro x hxX
     obtain ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp (hx x hxX)
-    exact ⟨x, (S1_binary.sat_l la_s _ x x).mpr ⟨T, (la0_sat_l hKP _ _ _ _).mpr ht⟩⟩)
+    exact ⟨x, (S1_binary.sat_l la_s _ x x).mpr ⟨T, (read x x T).mpr ht⟩⟩)
   obtain ⟨a, ha, hb⟩ := KPi.ordinal_bound_l hM B
   obtain ⟨Y, hy⟩ := ja_value_exists_l S hM a
   refine ⟨a, Y, ⟨ha, hy⟩, fun x hx => ?_⟩
-  obtain ⟨_, _, T, hT, ht⟩ := hB x hx
-  obtain ⟨b, U, hbT, _, ho, hxU, A, F, hf, hA, hF⟩ := (la0_sat_l hKP _ _ _ _).mp ht
+  obtain ⟨w, _, T, hT, ht⟩ := hB x hx
+  obtain ⟨b, U, hbT, _, ho, hxU, A, F, hf, hA, hF⟩ := (read x w T).mp ht
   have hU : Ja_value_d S b U := (rc_value_sat_l hKP.1 ..).mpr ⟨T, A, F, hf, hA, hF⟩
   exact ja_mono_l S hM (ha.transitive b (hb T hT b hbT ho)) hU hy x hxU
 
@@ -129,18 +132,18 @@ theorem la_separation_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {n} (φ : D
 
 theorem la_ordinal_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {a} (ha : M.IsOrdinal a) : La_d S a := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  let φ : UnarySchema 1 := { body := .imp (KP.ord0_m .newest) (la_m (.bound 1) .newest) }
+  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.ord0_m .newest) (la_m (.bound 1) .newest) }
   have hφ b : φ.denote (ja_env_l S) b ↔ (M.IsOrdinal b → La_d S b) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP, la_sat_l hKP]; rfl
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP, la_sat_l hKP]; rfl
   apply (hφ a).mp ((KPi.models_iff_l.mp hM).2 φ (ja_env_l S) ?_ a) ha
   intro b ih
   apply (hφ b).mpr
   intro hb
   obtain ⟨c, U, hc, hU⟩ := la_bound_l S hM (fun x hx => (hφ x).mp (ih x hx) (hb.mem hx))
-  let ψ : Delta0UnarySchema 0 := { body := KP.ord0_m .newest, delta0 := KP.ord0_delta_l _ }
+  let ψ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   obtain ⟨D, hd, hD'⟩ := la_separation_l S hM hS ψ (jh_env_l a) (fun i => Fin.elim0 i) (la_layer_l S hM hc)
   have hD x : M.mem x D ↔ M.mem x U ∧ M.IsOrdinal x :=
-    (hD' x).trans (and_congr_right fun _ => KP.ord0_sat_l hKP _ _)
+    (hD' x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have ht : M.TransitiveSet D := fun x hx y hy => (hD y).mpr
     ⟨ja_transitive_l S hM hS hc.2 x ((hD x).mp hx).1 y hy, ((hD x).mp hx).2.mem hy⟩
   have ho := KP.ordinal_of_transitive_l hKP ht (fun x hx => ((hD x).mp hx).2)
@@ -195,7 +198,8 @@ theorem la_model_separation_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {n} (
   refine ⟨⟨Y, hy⟩, fun x => (hY x.val).trans (and_congr_right fun _ => ?_)⟩
   have h := la_model_delta_l S hM hS φ.delta0 (ρ.push x)
   rw [image_env_push_l (M := la_model_l S hM) (N := M) Subtype.val ρ x] at h
-  exact h.symm
+  exact (UnarySchema.denote_iff φ.toUnarySchema _ x.val).trans
+    (h.symm.trans (UnarySchema.denote_iff φ.toUnarySchema ρ x).symm)
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
@@ -292,19 +296,19 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} (S : M.Domain)
 
-def ja_succ_s : UnarySchema 1 := { body := KP.succ0_m .newest (.bound 1) }
-def ja_stage_s : UnarySchema 2 := { body := ja_value_m (.bound 2) (.bound 1) .newest }
-def ja_index_query_s : UnarySchema 2 := { body := ja_index_s.body, freeClosed := ja_index_s.freeClosed }
+def ja_succ_s : UnarySchema 1 := { code := closedₛ KP.succ0_m .newest (.bound 1) }
+def ja_stage_s : UnarySchema 2 := { code := closedₛ ja_value_m (.bound 2) (.bound 1) .newest }
+def ja_index_query_s : UnarySchema 2 := { code := ja_index_s.code }
 def ja_cut_queries_l : Lr_family := [⟨1, ja_succ_s⟩, ⟨2, ja_stage_s⟩, ⟨2, ja_index_query_s⟩]
 
 theorem ja_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V) (hSV : M.mem S V)
     (he : ∃ e, (∀ x, ¬ M.mem x e) ∧ M.mem e V) (hc : Lr_step_d ja_cut_queries_l V V) :
     ∃ a U, Ja_d S a U ∧ ∀ x, M.mem x U ↔ M.mem x V ∧ La_d S x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  let φ : Delta0UnarySchema 0 := { body := KP.ord0_m .newest, delta0 := KP.ord0_delta_l _ }
+  let φ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   obtain ⟨a, ha'⟩ := KP.separation_exists_d hKP φ (jh_env_l V) V
   have ha b : M.mem b a ↔ M.mem b V ∧ M.IsOrdinal b :=
-    (ha' b).trans (and_congr_right fun _ => KP.ord0_sat_l hKP _ _)
+    (ha' b).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have hta : M.TransitiveSet a := fun b hb c hcb =>
     (ha c).mpr ⟨ht b ((ha b).mp hb).1 c hcb, ((ha b).mp hb).2.mem hcb⟩
   have hoa := KP.ordinal_of_transitive_l hKP hta (fun b hb => ((ha b).mp hb).2)
@@ -322,9 +326,12 @@ theorem ja_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V) (hSV : M.mem S
   have stage b (hb : M.mem b V) : ∃ Y, M.mem Y V ∧ Ja_value_d S b Y := by
     obtain ⟨Y, hy⟩ := ja_value_exists_l S hM b
     let ρ := (ja_env_l S).push b
+    have read U : ja_stage_s.denote ρ U ↔ Ja_value_d S b U := by
+      simp only [ja_stage_s, schema_read]
+      exact ja_value_sat_l (ρ.push U) (.bound 2) (.bound 1) .newest
     obtain ⟨Z, hz, hp⟩ := hc ⟨2, ja_stage_s⟩ (by simp [ja_cut_queries_l]) ρ
-      (Fin.cases hb (fun _ => hSV)) ⟨Y, (ja_value_sat_l (ρ.push Y) (.bound 2) (.bound 1) .newest).mpr hy⟩
-    exact ⟨Z, hz, (ja_value_sat_l (ρ.push Z) (.bound 2) (.bound 1) .newest).mp hp⟩
+      (Fin.cases hb (fun _ => hSV)) ⟨Y, (read Y).mpr hy⟩
+    exact ⟨Z, hz, (read Z).mp hp⟩
   obtain ⟨U, hu⟩ := ja_value_exists_l S hM a
   refine ⟨a, U, ⟨hoa, hu⟩, fun x => ?_⟩
   constructor
@@ -341,12 +348,11 @@ theorem ja_cut_l (hM : M.Models KPi) {V} (ht : M.TransitiveSet V) (hSV : M.mem S
     exact (ja_limit_l S hM hl hu x).mpr ⟨c, (ha c).mpr ⟨hcV, hz.1⟩, Z, hz.2, hx⟩
 
 def ja_query_s {n} (φ : UnarySchema n) : UnarySchema (n+1) := {
-  body := .conj (la_m (.bound 1) .newest)
-    (la_rel_m φ.body (.bound 1) (Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)))
-  freeClosed := by
+  code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
     exact ⟨la_m_freeClosed _ _ rfl rfl,
-      la_rel_closed_l _ φ.freeClosed _ _ rfl (Fin.cases rfl (fun _ => rfl))⟩ }
+      la_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))⟩] .conj (la_m (.bound 1) .newest)
+    (la_rel_m φ.code.erase (.bound 1) (Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩))) }
 def ja_queries_l (Φ : Lr_family) : Lr_family := Φ.map (fun q => ⟨q.1+1, ja_query_s q.2⟩)
 
 theorem ja_query_sat_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {n} (φ : UnarySchema n)
@@ -354,10 +360,10 @@ theorem ja_query_sat_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {n} (φ : Un
     (ja_query_s φ).denote ((image_env_l (N := M) Subtype.val ρ).push S) x.val ↔ φ.denote ρ x := by
   let η := (image_env_l (N := M) Subtype.val ρ).push S
   let e : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
-  have tr := la_rel_sat_l hM S hS φ.body φ.freeClosed (ρ.push x) (η.push x.val) (.bound 1) e
+  have tr := la_rel_sat_l hM S hS φ.code.erase φ.code.closed (ρ.push x) (η.push x.val) (.bound 1) e
     rfl (Fin.cases rfl (fun _ => rfl))
-  rw [ja_query_s, UnarySchema.denote, Formula.satisfies_conj_iff, la_sat_l (KPi.models_iff_l.mp hM).1]
-  exact (and_iff_right x.property).trans tr
+  rw [ja_query_s, UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, Formula.satisfies_conj_iff, la_sat_l (KPi.models_iff_l.mp hM).1]
+  exact (and_iff_right x.property).trans (tr.trans (UnarySchema.denote_iff φ ρ x).symm)
 
 theorem ja_closed_layer_l (hZF : M.Models ZF) (hS : M.TransitiveSet S) (Φ : Lr_family)
     (A : (la_model_l S (ZF.models_kpi_l hZF)).Domain) :
@@ -385,7 +391,8 @@ theorem ja_closed_layer_l (hZF : M.Models ZF) (hS : M.TransitiveSet S) (Φ : Lr_
     (Fin.cases hSV (fun i => ((hcut _).mp (hρ i)).1))
     ⟨x.val, (ja_query_sat_l S hM hS q.2 ρ x).mpr hx⟩
   have hyL : La_d S y := by
-    have h := (Formula.satisfies_conj_iff _ _ _).mp hy
+    have h := hy
+    simp only [ja_query_s, schema_read, Formula.satisfies_conj_iff] at h
     exact (la_sat_l hKP (η.push y) (.bound 1) .newest).mp h.1
   exact ⟨⟨y, hyL⟩, (hcut y).mpr ⟨hyV, hyL⟩, (ja_query_sat_l S hM hS q.2 ρ ⟨y, hyL⟩).mp hy⟩
 
@@ -406,26 +413,27 @@ theorem la_full_separation_l {n} (φ : UnarySchema n) (ρ : Env Nₛ n) (X : (N�
   obtain ⟨b, T, hb, hT⟩ := la_finite_bound_l S (ZF.models_kpi_l hZF) (fun i => ((ρ.push X).bound i).val)
     (fun i => ((ρ.push X).bound i).property)
   let A : (Nₛ).Domain := ⟨T, la_layer_l S hM hb⟩
-  obtain ⟨a, U, ha, hAU, hc⟩ := ja_closed_layer_l S hZF hS (lr_queries_l φ.body φ.freeClosed) A
+  obtain ⟨a, U, ha, hAU, hc⟩ := ja_closed_layer_l S hZF hS (lr_queries_l φ.code.erase φ.code.closed) A
   have ht : (Nₛ).TransitiveSet U := fun x hx y hy => ja_transitive_l S hM hS ha.2 x.val hx y.val hy
   have hX : (Nₛ).mem X U := ja_transitive_l S hM hS ha.2 T hAU X.val (hT 0)
   have hρ i : (Nₛ).mem (ρ.bound i) U := ja_transitive_l S hM hS ha.2 T hAU _ (hT i.succ)
   let e : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
   let ψ : Delta0UnarySchema (n+1) := {
-    body := lr_rel_m φ.body (.bound 1) e
-    freeClosed := lr_rel_closed_l _ φ.freeClosed _ _ rfl (Fin.cases rfl (fun _ => rfl))
-    delta0 := lr_rel_delta_l .. }
-  have tr x (hx : (Nₛ).mem x X) : φ.denote ρ x ↔ ψ.toUnarySchema.denote (ρ.push U) x :=
-    lr_reflect_core_l φ.body φ.freeClosed hc (ρ.push x) ((ρ.push U).push x) (.bound 1) e
+    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] lr_rel_m φ.code.erase (.bound 1) e
+    delta0 := deltaₛ lr_rel_delta_l .. }
+  have tr x (hx : (Nₛ).mem x X) : φ.denote ρ x ↔ ψ.toUnarySchema.denote (ρ.push U) x := by
+    simp only [schema_read, ψ]
+    apply (UnarySchema.denote_iff φ ρ x).trans
+    exact lr_reflect_core_l φ.code.erase φ.code.closed hc (ρ.push x) ((ρ.push U).push x) (.bound 1) e
       rfl (Fin.cases rfl (fun _ => rfl)) (Fin.cases (ht X hX x hx) hρ)
   obtain ⟨Y, hy⟩ := la_model_separation_l S (ZF.models_kpi_l hZF) hS ψ (ρ.push U) X
   exact ⟨Y, fun x => (hy x).trans (and_congr_right fun hx => (tr x hx).symm)⟩
 
 omit hS in
 theorem la_trace_l (B : M.Domain) : ∃ D, ∀ x, M.mem x D ↔ M.mem x B ∧ La_d S x := by
-  let φ : UnarySchema 1 := { body := la_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ la_m (.bound 1) .newest }
   obtain ⟨D, hd⟩ := ZF.separation_exists_d hZF φ (ja_env_l S) B
-  exact ⟨D, fun x => (hd x).trans (and_congr_right fun _ => la_sat_l (ZF.modelsKP hZF) _ _ _)⟩
+  exact ⟨D, fun x => (hd x).trans (and_congr_right fun _ => readₛ la_sat_l (ZF.modelsKP hZF) _ _ _)⟩
 
 theorem la_full_collection_l {n} (φ : BinarySchema n) (ρ : Env Nₛ n) (X : (Nₛ).Domain)
     (ht : ∀ x, (Nₛ).mem x X → ∃ y, φ.denote ρ x y) :
@@ -434,18 +442,17 @@ theorem la_full_collection_l {n} (φ : BinarySchema n) (ρ : Env Nₛ n) (X : (N
   let η := (image_env_l (M := Nₛ) (N := M) Subtype.val ρ).push S
   let e : Fin (n+2) → Term (n+3) := Fin.cases .newest (Fin.cases (.bound 1) (fun i => .bound ⟨i.val+3, by omega⟩))
   let ψ : BinarySchema (n+1) := {
-    body := .conj (la_m (.bound 2) .newest) (la_rel_m φ.body (.bound 2) e)
-    freeClosed := by
+    code := closedₛ[by
       simp only [Definitional.Formula.FreeClosed]
       exact ⟨la_m_freeClosed _ _ rfl rfl,
-        la_rel_closed_l _ φ.freeClosed _ _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩ }
+        la_rel_closed_l _ φ.code.closed _ _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩] .conj (la_m (.bound 2) .newest) (la_rel_m φ.code.erase (.bound 2) e) }
   have sat x y : ψ.denote η x y ↔ La_d S y ∧
-      Formula.satisfies ((η.push x).push y) (la_rel_m φ.body (.bound 2) e) := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff, la_sat_l (ZF.modelsKP hZF)]; rfl
+      Formula.satisfies ((η.push x).push y) (la_rel_m φ.code.erase (.bound 2) e) := by
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff, la_sat_l (ZF.modelsKP hZF)]; rfl
   have tr (x y : (Nₛ).Domain) : Formula.satisfies ((η.push x.val).push y.val)
-      (la_rel_m φ.body (.bound 2) e) ↔ φ.denote ρ x y :=
-    la_rel_sat_l (ZF.models_kpi_l hZF) S hS φ.body φ.freeClosed ((ρ.push x).push y) ((η.push x.val).push y.val)
-      (.bound 2) e rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+      (la_rel_m φ.code.erase (.bound 2) e) ↔ φ.denote ρ x y :=
+    (la_rel_sat_l (ZF.models_kpi_l hZF) S hS φ.code.erase φ.code.closed ((ρ.push x).push y) ((η.push x.val).push y.val)
+      (.bound 2) e rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans (BinarySchema.denote_iff φ ρ x y).symm
   obtain ⟨B, hB⟩ := ZF.collection_exists_d hZF ψ η X.val (fun x hx => by
     let z : (Nₛ).Domain := ⟨x, la_transitive_l S (ZF.models_kpi_l hZF) hS X.property hx⟩
     obtain ⟨y, hy⟩ := ht z hx
@@ -466,10 +473,10 @@ theorem la_model_power_l (X : (Nₛ).Domain) : ∃ P : (Nₛ).Domain, (Nₛ).IsP
   obtain ⟨D, hd⟩ := la_trace_l S hZF P
   obtain ⟨a, U, ha, hu⟩ := la_bound_l S (ZF.models_kpi_l hZF) (fun x hx => ((hd x).mp hx).2)
   let W : (Nₛ).Domain := ⟨U, la_layer_l S (ZF.models_kpi_l hZF) ha⟩
-  let φ : Delta0UnarySchema 1 := { body := Formula.subset .newest (.bound 1), delta0 := .atom _ _ _ }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom _ _ _ }
   obtain ⟨Q, hq⟩ := la_model_separation_l S (ZF.models_kpi_l hZF) hS φ (rd_seed_env_l (M := Nₛ) X) W
   have hq' (x : (Nₛ).Domain) : (Nₛ).mem x Q ↔ (Nₛ).mem x W ∧ (Nₛ).MemberSubset x X :=
-    (hq x).trans (and_congr_right fun _ => Formula.satisfies_subset_iff _ _ _)
+    (hq x).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff _ _ _)
   exact ⟨Q, fun x => (hq' x).trans ⟨And.right,
     fun hx => ⟨hu x.val ((hd x.val).mpr ⟨(hp x.val).mpr ((sub x).mp hx), x.property⟩), hx⟩⟩⟩
 
@@ -737,8 +744,9 @@ private theorem s1_image_l (e : M.Domain → N.Domain) (inj : Function.Injective
     φ.schema.denote (image_env_l e ρ) (e α) (e Y) := by
   obtain ⟨W,hw⟩ := (φ.sat_l ρ α Y).mp h
   apply (φ.sat_l (image_env_l e ρ) (e α) (e Y)).mpr
-  refine ⟨e W,?_⟩
-  have transferred := (delta0_image_l e inj full φ.matrix.delta0 (((ρ.push α).push Y).push W)).mp hw
+  refine ⟨e W,(UnarySchema.denote_iff φ.matrix.toUnarySchema _ _).mpr ?_⟩
+  have hw' := (UnarySchema.denote_iff φ.matrix.toUnarySchema _ W).mp hw
+  have transferred := (delta0_image_l e inj full φ.matrix.delta0 (((ρ.push α).push Y).push W)).mp hw'
   have env : image_env_l e (((ρ.push α).push Y).push W) =
       (((image_env_l e ρ).push (e α)).push (e Y)).push (e W) := by
     rw [image_env_push_l,image_env_push_l,image_env_push_l]
@@ -778,7 +786,7 @@ theorem lr_layer_upload_l {ω B S α : (smdl_structure_l I (R := R) model.1.2.1)
       ∀ {n} (φ : Delta0UnarySchema n) (ρ : Env (lr_model_l native) n),
         (∃ y, M.mem y Z.val ∧ φ.toUnarySchema.denote
           (image_env_l (M := lr_model_l native) (N := M) (fun a => a.val.val) ρ) y) →
-        Formula.satisfies ρ (.existsE φ.body) := by
+        Formula.satisfies ρ (.existsE φ.code.erase) := by
   let N := smdl_structure_l I (R := R) model.1.2.1
   let L := lr_model_l native
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -802,10 +810,10 @@ theorem lr_layer_upload_l {ω B S α : (smdl_structure_l I (R := R) model.1.2.1)
   obtain ⟨y₀,hy₀,rfl⟩ := (full Z y).mp hy
   have belongs : Lr_d native y₀ := (lr_iff_l native seed y₀).mpr ⟨α,Z,⟨ordinal,hZ⟩,hy₀⟩
   let y₁ : L.Domain := ⟨y₀,belongs⟩
-  apply (Formula.satisfies_exists_iff ρ φ.body).mpr
+  apply (Formula.satisfies_exists_iff ρ φ.code.erase).mpr
   refine ⟨y₁,(delta0_image_l (M := L) (N := M) e ei ef φ.delta0 (ρ.push y₁)).mpr ?_⟩
   rw [image_env_push_l]
-  exact matrix
+  exact (UnarySchema.denote_iff φ.toUnarySchema _ y₀.val).mp matrix
 
 /-- 原测试模型的实数基集及其全部相对层，连同对象语言的存在见证上传。 -/
 def Lr_upload_d (ω B : (smdl_structure_l I (R := R) model.1.2.1).Domain) : Prop :=
@@ -817,7 +825,7 @@ def Lr_upload_d (ω B : (smdl_structure_l I (R := R) model.1.2.1).Domain) : Prop
         ∀ {n} (φ : Delta0UnarySchema n) (ρ : Env (lr_model_l native) n),
           (∃ y, M.mem y Z.val ∧ φ.toUnarySchema.denote
             (image_env_l (M := lr_model_l native) (N := M) (fun a => a.val.val) ρ) y) →
-          Formula.satisfies ρ (.existsE φ.body)
+          Formula.satisfies ρ (.existsE φ.code.erase)
 
 theorem lr_upload_l {ω B : (smdl_structure_l I (R := R) model.1.2.1).Domain}
     (space : Descriptive.Baire_d (kp_pair_l (ZF.modelsKP native)) ω B) :

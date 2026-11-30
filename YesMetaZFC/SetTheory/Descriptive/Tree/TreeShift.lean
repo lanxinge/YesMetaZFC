@@ -18,11 +18,11 @@ set_predicate Tr_shift_d / tr_shift_m (z F T S) in M using I :=
 theorem tr_shift_exists_l (hZF : M.Models ZF) (z F T : M.Domain) : ∃ S, Tr_shift_d I z F T S := by
   let ρ : Env M 2 := ⟨fun i => [z, T].get i, fun _ => z⟩
   let φ : UnarySchema 2 := {
-    body := .disj (Formula.extensionalEq .newest (.bound 1))
+    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1))
       (.existsE (.existsE (.conj (.mem .newest (.bound 4)) (cons_m (𝒞 := 𝒞) (.bound 3) (.bound 1) .newest (.bound 2))))) }
   obtain ⟨S, hs⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨S, fun t => (hs t).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
+  simp only [schema_read, φ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cons_sat_l I hZF.1]; rfl
 
 variable (hZF : M.Models ZF)

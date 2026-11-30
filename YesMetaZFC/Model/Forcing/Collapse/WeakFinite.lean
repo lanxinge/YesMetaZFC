@@ -19,11 +19,11 @@ theorem wfc_omega_cases_l {ω : M.Domain} (hw : M.IsOmega ω) :
     ∀ n, M.mem n ω → (∀ x, ¬ M.mem x n) ∨ ∃ j, M.mem j ω ∧ M.SuccessorOf n j := by
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   let φ : Delta0UnarySchema 1 := {
-    body := .disj (Formula.forallMem .newest .falsum)
+    code := closedₛ .disj (Formula.forallMem .newest .falsum)
       (Formula.existsMem (.bound 1) (KP.succ0_m (.bound 1) .newest))
-    delta0 := .disj (.forallMem _ .falsum) (.existsMem _ (KP.succ0_delta_l ..)) }
+    delta0 := deltaₛ .disj (.forallMem _ .falsum) (.existsMem _ (KP.succ0_delta_l ..)) }
   have sat n : φ.toUnarySchema.denote ρ n ↔ (∀ x, ¬ M.mem x n) ∨ ∃ j, M.mem j ω ∧ M.SuccessorOf n j := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_forallMem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_falsum_iff,Formula.satisfies_existsMem_iff,KP.succ0_sat_l kp.1]
     rfl
   have all := hw.induction (fun n => φ.toUnarySchema.denote ρ n)
@@ -37,12 +37,12 @@ theorem wfc_order_l {ω X : M.Domain}
     ∃ B R, Fseq_space_d I ω X B ∧ Cond_order_d M B R B ∧
       ∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p := by
   obtain ⟨B,space⟩ := KP.fseq_space_exists_l kp power hw X
-  let ψ : Delta0BinarySchema 0 := {body := Formula.subset .newest (.bound 1),delta0 := .atom ..}
+  let ψ : Delta0BinarySchema 0 := {code := closedₛ Formula.subset .newest (.bound 1),delta0 := deltaₛ .atom ..}
   let η : Env M 0 := ⟨Fin.elim0,fun _ => B⟩
   obtain ⟨R,hR⟩ := rw_rel_exists_l kp ψ η B
   have order p q : Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p :=
     (hR.entry_l kp).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      Formula.satisfies_subset_iff ((η.push p).push q) .newest (.bound 1))
+      readₛ Formula.satisfies_subset_iff ((η.push p).push q) .newest (.bound 1))
   exact ⟨B,R,space,⟨fun p hp => (order p p).mpr ⟨hp,hp,fun _ h => h⟩,
     fun p q r hp _ hr pq qr => (order p r).mpr ⟨hp,hr,fun x hx =>
       ((order p q).mp pq).2.2 x (((order q r).mp qr).2.2 x hx)⟩,
@@ -55,13 +55,13 @@ theorem wfc_fill_l {n m X p x : M.Domain} (fn : Fn0_d n X p)
       ∀ i, M.mem i m → ¬ M.mem i n → Rd_entry_d i x q := by
   let ρ : Env M 3 := ⟨fun i => [n,p,x].get i,fun _ => x⟩
   let φ : Delta0BinarySchema 3 := {
-    body := .disj (rd_entry0_m (.bound 1) .newest (.bound 3))
+    code := closedₛ .disj (rd_entry0_m (.bound 1) .newest (.bound 3))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 4)))
-    delta0 := .disj (rd_entry0_delta_l ..) (.conj (.neg (.mem ..)) (.atom ..)) }
+    delta0 := deltaₛ .disj (rd_entry0_delta_l ..) (.conj (.neg (.mem ..)) (.atom ..)) }
   have read i y : (S1_binary.of_delta0 φ).schema.denote ρ i y ↔
       Rd_entry_d i y p ∨ (¬ M.mem i n ∧ y = x) := by
     rw [S1_binary.of_delta0_sat_l]
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,rd_entry0_sat_l kp.1,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,rd_entry0_sat_l kp.1,
       Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq kp.1]
     rfl
@@ -127,17 +127,17 @@ theorem wfc_generic_total_l (sep : Sep_schema_d M) (g : Generic_d M B R B G) (in
   obtain ⟨p,hp⟩ := g.inhabited
   constructor
   · intro i hi
-    let φ : UnarySchema 1 := {body := .existsE (rd_entry0_m (.bound 2) .newest (.bound 1))}
+    let φ : UnarySchema 1 := {code := closedₛ .existsE (rd_entry0_m (.bound 2) .newest (.bound 1))}
     let ρ : Env M 1 := ⟨fun _ => i,fun _ => i⟩
     have sat q : φ.denote ρ q ↔ ∃ x, Rd_entry_d i x q := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,rd_entry0_sat_l kp.1]; rfl
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,rd_entry0_sat_l kp.1]; rfl
     exact generic_pick_sep_l sep g ⟨1,φ,ρ,sat⟩ hp (fun q hq =>
       wfc_extend_input_l kp hw space order inh hi hq.1)
   · intro x hx
-    let φ : UnarySchema 1 := {body := .existsE (rd_entry0_m .newest (.bound 2) (.bound 1))}
+    let φ : UnarySchema 1 := {code := closedₛ .existsE (rd_entry0_m .newest (.bound 2) (.bound 1))}
     let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
     have sat q : φ.denote ρ q ↔ ∃ i, Rd_entry_d i x q := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,rd_entry0_sat_l kp.1]; rfl
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,rd_entry0_sat_l kp.1]; rfl
     exact generic_pick_sep_l sep g ⟨1,φ,ρ,sat⟩ hp (fun q hq =>
       wfc_extend_output_l kp hw space order hx hq.1)
 

@@ -42,9 +42,9 @@ theorem ee_column_l {ω n v d e κ U N : M.Domain} (hω : M.IsOmega ω) (hn : M.
   obtain ⟨kw, hw⟩ := (I).total ω ω
   obtain ⟨kn, hnn⟩ := (I).total n n
   obtain ⟨kk, hk⟩ := (I).total κ κ
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-  have sat i x : φ.denote ρ i x ↔ x = i := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  have sat i x : φ.denote ρ i x ↔ x = i := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   obtain ⟨f, base, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := N)
     (fun i _ => ⟨i, (sat i i).mpr rfl⟩)
     (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)
@@ -409,8 +409,7 @@ set_predicate Ee_step_schema_d / ee_step_schema_m (τ t X h n δ κ ω) bound in
 end
 
 def ee_step_s : UnarySchema 7 where
-  body := ee_step_schema_m
-  freeClosed := ee_step_schema_m_freeClosed
+  code := closedₛ[ee_step_schema_m_freeClosed] ee_step_schema_m
 
 def ee_step_m {d} (ω κ δ n h X t τ : Term d) : Formula 1 d :=
   pred_m ee_step_s (Fin.cases t (Fin.cases X (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω))))))) τ
@@ -470,8 +469,7 @@ private theorem ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀ U�
     et_quality_source_l hZFC trans _ (η L F B U D v) (.bound 13) (.bound 12) (.bound 5) (.bound 8)
       (.bound 4) (.bound 7) (.bound 1) .newest source hZ hδ hk hn hB₀ constants₀ pool₀ sub
   dsimp only [η, ρ] at const pools types quality
-  dsimp only [UnarySchema.denote]
-  simp only [ee_step_s, ee_step_schema_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+  simp only [schema_read, ee_step_s, ee_step_schema_m, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     v_sat_l J (rt_model_ext_l hZF.1 trans _)]
   constructor
   · rintro ⟨L, hl, F, _, B, _, U, hu, D, _, v, _, hk, ht, hb, hc, hp, hv, he⟩
@@ -510,14 +508,17 @@ theorem ee_step_source_l {d} (ρ : Env N₀ d) (w κ δ n h Z t τ : Term d) (hw
       Ee_step_d hZF ω (κ.eval ρ).val (δ.eval ρ).val (n.eval ρ).val s c (Z.eval ρ).val R (t.eval ρ).val (τ.eval ρ).val := by
   have read := ee_step_values_l hZFC hω hA hY hs hωY (κ.eval ρ) (δ.eval ρ) (n.eval ρ) (h.eval ρ)
     (Z.eval ρ) (t.eval ρ) (τ.eval ρ) source hZ hδ hωδ hτδ hB constants pool sub hm hn tuple point agree
-  have env : (Definitional.Env.substitute ρ (Fin.cases τ (Fin.cases t (Fin.cases Z (Fin.cases h
-      (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => w))))))))).bound =
+  let e : Fin 7 → Term d := Fin.cases t (Fin.cases Z (Fin.cases h
+    (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => w))))))
+  let σ : Env N₀ 7 := ⟨fun i => (e i).eval ρ, ρ.free⟩
+  have env : (σ.push (τ.eval ρ)).bound =
       ((⟨Fin.cases (t.eval ρ) (Fin.cases (Z.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ)
         (Fin.cases (δ.eval ρ) (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩)))))), fun _ => h.eval ρ⟩ : Env N₀ 7).push (τ.eval ρ)).bound := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun _ => hw))))))) i
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l ee_step_s.body ee_step_s.freeClosed env).trans read)
+  apply (pred_sat_l N₀ ee_step_s ρ e τ).trans
+  exact (Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := N₀) ee_step_s.code) env)).trans read
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -544,8 +545,7 @@ set_predicate Ee_realized_schema_d / ee_realized_schema_m (h n δ κ ω) bound i
       consₛ(t,consₛ(Z,consₛ(h,consₛ(n,consₛ(δ,consₛ(κ,constₛ(1,ω))))))),τ,ω)))⟫
 
 def ee_realized_s : UnarySchema 4 where
-  body := ee_realized_schema_m
-  freeClosed := ee_realized_schema_m_freeClosed
+  code := closedₛ[ee_realized_schema_m_freeClosed] ee_realized_schema_m
 
 def ee_realized_m {d} (ω κ δ n h : Term d) : Formula 1 d :=
   pred_m ee_realized_s (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => ω)))) h
@@ -594,8 +594,7 @@ private theorem ee_realized_values_l (κ δ n h : (N₀).Domain) {K X R c S s : 
     exact ⟨fun h τ ht => eq ▸ (read ⟨τ, trans δ.val δ.property τ ht⟩ ht).mp (h ⟨τ, trans δ.val δ.property τ ht⟩ ht),
       fun h τ ht => (read τ ht).mpr (eq.symm ▸ h τ.val ht)⟩
   dsimp only [ρ] at types all
-  dsimp only [UnarySchema.denote]
-  simp only [ee_realized_s, ee_realized_schema_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, ee_realized_s, ee_realized_schema_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     v_sat_l J (rt_model_ext_l hZF.1 trans _), Formula.satisfies_existsMem_iff]
   constructor
   · rintro ⟨Z, hz, t, _, truth, steps⟩
@@ -627,12 +626,15 @@ theorem ee_realized_source_l {d} (ρ : Env N₀ d) (w κ δ n h : Term d) (hw : 
       Ee_realized_d hZF ω (κ.eval ρ).val (δ.eval ρ).val (n.eval ρ).val s c X R := by
   have read := ee_realized_values_l hZFC hω hA hY hs hωY (κ.eval ρ) (δ.eval ρ) (n.eval ρ) (h.eval ρ)
     source hX hδ hωδ hκδ hm hn tuple point agree
-  have env : (Definitional.Env.substitute ρ (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => w)))))).bound =
+  let e : Fin 4 → Term d := Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => w)))
+  let σ : Env N₀ 4 := ⟨fun i => (e i).eval ρ, ρ.free⟩
+  have env : (σ.push (h.eval ρ)).bound =
       ((⟨Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ) (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩))),
         fun _ => h.eval ρ⟩ : Env N₀ 4).push (h.eval ρ)).bound := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))) i
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l ee_realized_s.body ee_realized_s.freeClosed env).trans read)
+  apply (pred_sat_l N₀ ee_realized_s ρ e h).trans
+  exact (Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := N₀) ee_realized_s.code) env)).trans read
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

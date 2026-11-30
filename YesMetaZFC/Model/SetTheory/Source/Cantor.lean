@@ -20,16 +20,17 @@ theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
   let closed (C : M.Domain) := M.IsCantorBernsteinClosed I f g A B C
   let ρ : Env M 4 := ⟨Fin.cases g (Fin.cases f (Fin.cases B (fun _ => A))), fun _ => A⟩
   let φ : UnarySchema 4 := {
-    body := .conj (Formula.forallMem (.bound 4) (.imp
+    code := closedₛ .conj (Formula.forallMem (.bound 4) (.imp
       (.neg (Formula.existsMem (.bound 4) (rd_entry0_m .newest (.bound 1) (.bound 3)))) (.mem .newest (.bound 1))))
       (Formula.forallMem .newest (Formula.forallMem (.bound 4) (Formula.forallMem (.bound 6)
         (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 5))
           (.imp (rd_entry0_m (.bound 1) .newest (.bound 4)) (.mem .newest (.bound 3))))))) }
-  have delta : φ.body.IsDelta0 := .conj
-    (.forallMem _ (.imp (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.mem ..)))
-    (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.mem ..))))))
+  have delta : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+    simp only [schema_read, φ]
+    exact .conj (.forallMem _ (.imp (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.mem ..)))
+      (.forallMem _ (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.mem ..))))))
   have cs D : φ.denote ρ D ↔ closed D := by
-    simp only [φ, UnarySchema.denote, closed, Structure.IsCantorBernsteinClosed, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, closed, Structure.IsCantorBernsteinClosed, Formula.satisfies_conj_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1]
     exact ⟨fun h => ⟨h.1, fun a b x ha hab hbx => h.2 a ha b (hf.1.output_mem_of_pairMember hab)
@@ -41,13 +42,12 @@ theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
   let η : Env N 4 := ⟨fun i => ⟨ρ.bound i, params i⟩, fun _ => ⟨A, hA⟩⟩
   let e : Fin 5 → Fin 6 := Fin.cases 0 (fun i => i.succ.succ)
   let ψ : UnarySchema 4 := {
-    body := .forallE (.imp (φ.body.rename e) (.mem (.bound 1) .newest))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
-  have point (a D : N.Domain) : Formula.satisfies ((η.push a).push D) (φ.body.rename e) ↔ closed D.val :=
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .forallE (.imp (φ.code.erase.rename e) (.mem (.bound 1) .newest)) }
+  have point (a D : N.Domain) : Formula.satisfies ((η.push a).push D) (φ.code.erase.rename e) ↔ closed D.val :=
     (Formula.satisfies_rename ..).trans ((rt_model_delta_l hX ne delta _).trans
-      ((Formula.closed_env_l φ.body φ.freeClosed (funext (Fin.cases rfl (fun _ => rfl)))).trans (cs D.val)))
+      ((Formula.closed_env_l φ.code.erase φ.code.closed (funext (Fin.cases rfl (fun _ => rfl)))).trans ((UnarySchema.denote_iff φ ρ D.val).symm.trans (cs D.val))))
   have read (a : N.Domain) : ψ.denote η a ↔ ∀ D, M.mem D X → closed D → M.mem a.val D := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, point, Formula.satisfies_mem_iff]
+    simp only [ψ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, point, Formula.satisfies_mem_iff]
     exact ⟨fun h D hd => h ⟨D, hd⟩, fun h D => h D.val D.property⟩
   obtain ⟨C, hC, ca, spec⟩ := sc_separate_relative_l I hZF hω hX hm theory ne ψ η hA
   have members a : M.mem a C ↔ M.mem a A ∧ ∀ D, M.mem D X → closed D → M.mem a D := by
@@ -63,16 +63,18 @@ theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
       fun D hd closed => closed.2 a b x (((members a).mp ha).2 D hd closed) hab hbx⟩
   -- 最小闭集还满足 C = 无反向原像的点 ∪ (g ∘ f)''C；只需源内这个具体候选集。
   let θ : UnarySchema 4 := {
-    body := .disj (.neg (Formula.existsMem (.bound 3) (rd_entry0_m .newest (.bound 1) (.bound 2))))
+    code := closedₛ .disj (.neg (Formula.existsMem (.bound 3) (rd_entry0_m .newest (.bound 1) (.bound 2))))
       (Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
         (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m .newest (.bound 2) (.bound 3))))) }
   let ξ : Env M 4 := ⟨Fin.cases g (Fin.cases f (Fin.cases B (fun _ => C))), fun _ => A⟩
   have ts x : θ.denote ξ x ↔ (¬ ∃ b, M.mem b B ∧ Rd_entry_d b x g) ∨
       ∃ a, M.mem a C ∧ ∃ b, M.mem b B ∧ Rd_entry_d a b f ∧ Rd_entry_d b x g := by
-    simp only [θ, UnarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_neg_iff,
+    simp only [θ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨D, hD, ds⟩ := sc_separate_source_l I hZF hω hX hm theory θ
-    (.disj (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
+    (by
+      simp only [schema_read, θ]
+      exact .disj (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
     ξ (Fin.cases hgX (Fin.cases hfX (Fin.cases hB (fun _ => hC)))) hA
   have dc x (hx : M.mem x D) : M.mem x C := by
     obtain ⟨ha, h⟩ := (ds x).mp hx
@@ -90,15 +92,17 @@ theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
     · exact (hc hc').elim
     · exact hg.2 b d a hb hd
   let χ : BinarySchema 3 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
   let ζ : Env M 3 := ⟨Fin.cases C (Fin.cases f (fun _ => g)), fun _ => C⟩
   have vs a b : χ.denote ζ a b ↔ value a b := by
-    simp only [χ, BinarySchema.denote, value, Structure.IsCantorBernsteinValue,
+    simp only [χ, schema_eval, value, Structure.IsCantorBernsteinValue,
       Formula.satisfies_disj_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_neg_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨k, hk, fn, select⟩ := sc_uniform_source_l hZF hω hX hm theory χ
-    (.disj (.conj (.mem ..) (rd_entry0_delta_l ..)) (.conj (.neg (.mem ..)) (rd_entry0_delta_l ..)))
+    (by
+      simp only [schema_read, χ]
+      exact .disj (.conj (.mem ..) (rd_entry0_delta_l ..)) (.conj (.neg (.mem ..)) (rd_entry0_delta_l ..)))
     ζ (Fin.cases hC (Fin.cases hfX (fun _ => hgX))) hA hB (fun a ha => by
       classical
       by_cases hc : M.mem a C

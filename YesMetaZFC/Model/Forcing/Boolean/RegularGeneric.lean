@@ -16,10 +16,10 @@ theorem ropen_condition_refine_l {B R z p U X t : M.Domain} (O : Cond_order_d M 
     (regular : Ropen_d B R z X) (sub : M.MemberSubset X U) (ht : M.mem t X) :
     ∃ s, Below_d M B R z s p ∧ M.mem s X := by
   let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => B⟩
-  let φ : UnarySchema 4 := { body := below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
+  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
   obtain ⟨D,mem⟩ := ZF.separation_exists_d hZF φ ρ B
   have read q : M.mem q D ↔ Below_d M B R z q p :=
-    ((mem q).trans (and_congr_right fun _ => below_sat_l M hZF.1 ..)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
+    ((mem q).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
   obtain ⟨V,hV,values⟩ := ropen_closure_l hZF O D
   have pV := (values p).mpr ⟨hp,hz,fun q hq => ⟨q,below_refl_l O hq.1 hq.2.1,(read q).mpr hq⟩⟩
   have ht' := regular.1 t ht

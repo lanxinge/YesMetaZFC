@@ -13,10 +13,10 @@ private theorem co_catalog_truth_l {V : Structure.{u}} (ZV : V.Models ZF)
     {B R z : V.Domain} (O : Cond_order_d V B R z) {G : V.Domain → Prop}
     (g : Generic_d V B R z G) (ρ : Env V 5) (ξ : Env (extension_l V ZV B R z G) 5)
     (vals : ∀ i, Qval_d V B R z G (ρ.bound i) (ξ.bound i)) :
-    (∃ p, G p ∧ Forces_d V B R z co_bad_catalog_s.body ρ p) ↔
+    (∃ p, G p ∧ Forces_d V B R z co_bad_catalog_s.code.erase ρ p) ↔
       Co_bad_catalog_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O ZV g)))
         (ξ.bound 1) (ξ.bound 2) (ξ.bound 3) (ξ.bound 4) (ξ.bound 0) :=
-  (forcing_closed_truth_l ZV O g _ co_bad_catalog_s.freeClosed ρ ξ vals).trans
+  (forcing_closed_truth_l ZV O g _ co_bad_catalog_s.code.closed ρ ξ vals).trans
     (co_bad_catalog_sat_l _ (preserves_zf_l O ZV g).1 ξ (.bound 1) (.bound 2)
       (.bound 3) (.bound 4) (.bound 0))
 
@@ -31,12 +31,12 @@ theorem co_bad_rank_force_l {ω χ W : M.Domain} (hw : M.IsOmega ω)
     (ρ : Env (rt_model_l W nn) 5)
     (names : ∀ i, Name_d M B.val (ρ.bound i).val)
     (cw : Check_d M b.val ω (ρ.bound 1).val)
-    (force : Forces_d M B.val R.val z.val co_bad_catalog_s.body
+    (force : Forces_d M B.val R.val z.val co_bad_catalog_s.code.erase
       ⟨fun i => (ρ.bound i).val,fun _ => b.val⟩ b.val) :
-    Forces_d (rt_model_l W nn) B R z co_bad_catalog_s.body ρ b := by
+    Forces_d (rt_model_l W nn) B R z co_bad_catalog_s.code.erase ρ b := by
   let L := rt_model_l W nn
-  let φ := co_bad_catalog_s.body
-  have fc := co_bad_catalog_s.freeClosed
+  let φ := co_bad_catalog_s.code.erase
+  have fc := co_bad_catalog_s.code.closed
   have nc : (Definitional.Formula.neg φ).FreeClosed := fc
   have trW := v_transitive_l I rank
   let OL := rt_cond_order_l trW nn (B := B) (R := R) (z := z) O

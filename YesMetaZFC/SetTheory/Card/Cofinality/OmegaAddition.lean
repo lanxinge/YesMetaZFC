@@ -18,11 +18,11 @@ include hZF
 
 theorem oa_finite_bound_l {ω δ τ n x : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (hτ : M.mem τ δ) (hn : M.mem n ω) (hx : M.IsOrdinalAddition I x τ n) : M.mem x δ := by
-  let φ : UnarySchema 2 := { body := .forallE (.imp (Formula.isOrdinalAddition 𝒞 .newest (.bound 2) (.bound 1))
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (Formula.isOrdinalAddition 𝒞 .newest (.bound 2) (.bound 1))
     (.mem .newest (.bound 3))) }
   let ρ : Env M 2 := ⟨Fin.cases τ (fun _ => δ), fun _ => τ⟩
   have sat k : φ.denote ρ k ↔ ∀ y, M.IsOrdinalAddition I y τ k → M.mem y δ := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isOrdinalAddition_iff I hZF.1, Formula.satisfies_mem_iff]
     rfl
   have all : ∀ k, M.mem k ω → φ.denote ρ k := by
@@ -50,9 +50,9 @@ theorem oa_omega_bound_l {ω δ χ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.
   obtain ⟨e, he, heω⟩ := hω.1.1
   have hτℓ := (ordinalAddition_mem_iff hZF I (hω.isOrdinal (ZF.modelsKP hZF)) sum).mpr
     (Or.inr ⟨e, heω, (ordinalAddition_zero_iff hZF I he).mpr rfl⟩)
-  let φ : BinarySchema 1 := { body := Formula.isOrdinalAddition 𝒞 .newest (.bound 2) (.bound 1) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.isOrdinalAddition 𝒞 .newest (.bound 2) (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => τ, fun _ => τ⟩
-  have sat i x : φ.denote ρ i x ↔ M.IsOrdinalAddition I x τ i := Formula.satisfies_isOrdinalAddition_iff I hZF.1 ..
+  have sat i x : φ.denote ρ i x ↔ M.IsOrdinalAddition I x τ i := readₛ Formula.satisfies_isOrdinalAddition_iff I hZF.1 ..
   obtain ⟨f, ff, graph⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := δ)
     (fun i hi => (ordinalAddition_existsUnique hZF I τ (hω.members_areOrdinals (ZF.modelsKP hZF) i hi)).imp fun x hx => (sat i x).mpr hx.1)
     (fun i hi x y hx hy => by
@@ -78,10 +78,10 @@ theorem oa_omega_size_l {ω τ ℓ ν : M.Domain} (hw : M.IsOmega ω)
     (inf : M.IsInfiniteCardinal I ω ν) (size : M.CardinalLessOrEqual I τ ν) (sum : M.IsOrdinalAddition I ℓ τ ω) :
     M.CardinalLessOrEqual I ℓ ν := by
   let kp := ZF.modelsKP hZF
-  let φ : BinarySchema 1 := {body := Formula.isOrdinalAddition 𝒞 .newest (.bound 2) (.bound 1)}
+  let φ : BinarySchema 1 := {code := closedₛ Formula.isOrdinalAddition 𝒞 .newest (.bound 2) (.bound 1)}
   let ρ : Env M 1 := ⟨fun _ => τ,fun _ => τ⟩
   have sat i a : φ.denote ρ i a ↔ M.IsOrdinalAddition I a τ i :=
-    Formula.satisfies_isOrdinalAddition_iff I hZF.1 ..
+    readₛ Formula.satisfies_isOrdinalAddition_iff I hZF.1 ..
   have ow := hw.isOrdinal kp
   obtain ⟨f,ff,read⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ℓ)
     (fun i hi => (ordinalAddition_existsUnique hZF I τ (ow.mem hi)).imp fun a h => (sat i a).mpr h.1)

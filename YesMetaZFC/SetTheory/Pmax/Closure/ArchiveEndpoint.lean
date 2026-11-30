@@ -37,12 +37,11 @@ theorem Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ 
   have closed : t.FreeClosed := rd_entry0_m_freeClosed _ _ _ rfl rfl rfl
   let vs : Fin 3 → Term 9 := fun j => [.newest,.bound 1,.bound 7].get j
   let φ : BinarySchema 6 := {
-    body := .conj (.mem .newest (.bound 7)) (Formula.existsMem (.bound 2)
-      (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
-        (rr_rel_m kpair_convention_l t (.bound 5) (.bound 6) vs)))
-    freeClosed := ⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,⟨rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,
+    code := closedₛ[⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,⟨rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,
       rr_rel_closed_l kpair_convention_l t closed _ _ _ rfl rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))⟩⟩⟩ }
+        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))⟩⟩⟩] .conj (.mem .newest (.bound 7)) (Formula.existsMem (.bound 2)
+      (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
+        (rr_rel_m kpair_convention_l t (.bound 5) (.bound 6) vs))) }
   let ρ : Env M 6 := ⟨fun j => [D,e,W,R,f.val,C].get j,fun _ => D⟩
   have read x y : φ.denote ρ x y ↔ ∃ hy : M.mem y C,
       ∃ a : N.Domain, Rd_entry_d a.val x e ∧ Rd_entry_d a ⟨y,((carrier y).mp hy).1⟩ f := by
@@ -54,7 +53,7 @@ theorem Cl_prefix_scope_d.terminal_leg_l {W R B D V e A C : M.Domain} {ne : ∃ 
       exact (rr_rel_sat_l I ne t closed η (((ρ.push x).push y).push a.val) (.bound 5) (.bound 6) vs
         rfl rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))).trans
           (rd_entry0_sat_l kp.1 η (.bound 0) (.bound 1) (.bound 2))
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     change (M.mem y C ∧ ∃ a, M.mem a D ∧ Rd_entry_d a x e ∧ Formula.satisfies
       (((ρ.push x).push y).push a) (rr_rel_m kpair_convention_l t (.bound 5) (.bound 6) vs)) ↔ _

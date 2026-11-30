@@ -61,13 +61,13 @@ end Formula
 namespace UnarySchema
 /-- 从统一编码空间中分离全部 Hartogs 良序编码。 -/
 def hartogsWellOrderCodeMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := Formula.isHartogsWellOrderCode 𝒞
+  code := closedₛ Formula.isHartogsWellOrderCode 𝒞
     Term.newest (.bound 1)
 end UnarySchema
 namespace BinarySchema
 /-- 把 Hartogs 良序编码映到其规范序型的后继。 -/
 def hartogsSuccessorValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := .existsE <| .existsE <| .existsE <| .conj (𝒞.code (.bound 4) (.bound 2) (.bound 1)) <| .conj (Formula.subset (.bound 2) (.bound 5)) <| .conj
+  code := closedₛ .existsE <| .existsE <| .existsE <| .conj (𝒞.code (.bound 4) (.bound 2) (.bound 1)) <| .conj (Formula.subset (.bound 2) (.bound 5)) <| .conj
     (Formula.isSetCodedWellOrder 𝒞 (.bound 1) (.bound 2)) <| .conj (Formula.isWellOrderType 𝒞 (.bound 1) (.bound 2) (.bound 0))
     (Formula.isSuccessor (.bound 3) (.bound 0))
 end BinarySchema
@@ -80,7 +80,7 @@ theorem denote_hartogsSuccessorValue_iff
       ℳ.IsHartogsSuccessorValue 𝕀
         code (env.bound 0) successor := by
   simp only [BinarySchema.hartogsSuccessorValue,
-    BinarySchema.denote, Structure.IsHartogsSuccessorValue,
+    schema_eval, Structure.IsHartogsSuccessorValue,
     satisfies_exists_iff, satisfies_conj_iff,
     𝕀.satisfies_code_iff,
     satisfies_subset_iff,
@@ -122,12 +122,9 @@ theorem exists_hartogsNumber
         ℳ.mem code codeSpace ∧
           ℳ.IsHartogsWellOrderCode 𝕀 code source := by
     rw [hWellOrderCodes code]
-    change (ℳ.mem code codeSpace ∧
-        Definitional.Project.Formula.satisfies (sourceEnv.push code) (Definitional.Project.Formula.isHartogsWellOrderCode 𝒞
-            Definitional.Project.Term.newest (Definitional.Project.Term.bound 1))) ↔ _
-    rw [Definitional.Project.Formula.satisfies_isHartogsWellOrderCode_iff
-      𝕀]
-    simp only [Definitional.Project.Term.eval_bound_one_push]
+    simp only [schema_read, Definitional.Project.UnarySchema.hartogsWellOrderCodeMembership,
+      Definitional.Project.Formula.satisfies_isHartogsWellOrderCode_iff 𝕀,
+      Definitional.Project.Term.eval_bound_one_push]
     rfl
   have hSuccessorTotal :
       ∀ code, ℳ.mem code wellOrderCodes →

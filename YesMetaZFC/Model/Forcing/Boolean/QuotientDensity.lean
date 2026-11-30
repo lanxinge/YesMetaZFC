@@ -50,19 +50,19 @@ theorem Qname_d.dense_witness_l {Q T w c L d P τ V ν σ x t x₀ t₀ q : M.Do
   have na := check_name_l M (check_range_l M hZF) hc checkY
   let η : Env M 3 := ⟨Fin.cases ν (Fin.cases t (fun _ => σ)),fun _ => ν⟩
   let φ : UnarySchema 3 := {
-    body := .conj (rel_at_m .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3)) }
+    code := closedₛ .conj (rel_at_m .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3)) }
   have named : ∀ i, Name_d M Q (η.bound i) := Fin.cases nv (Fin.cases nt (fun _ => hσ))
-  have body' : Forces_d M Q T w φ.body (η.push s) r := by
-    rw [forces_conj_l,force_rel_at_l M hZF.1,forces_mem_l hZF.1]
+  have body' : Forces_d M Q T w φ.code.erase (η.push s) r := by
+    simp only [schema_read, φ, forces_conj_l, force_rel_at_l M hZF.1, forces_mem_l hZF.1]
     exact parts.2
-  have lowered := (forces_regular_l O hZF φ.body (η.push s) (by
+  have lowered := (forces_regular_l O hZF φ.code.erase (η.push s) (by
     intro a
     cases a with
     | free _ => exact nv
     | bound i => exact Fin.cases ns named i)).1 r v hr.1 hv body'
   have transferred := (forces_name_congr_l O hZF φ η named ns na hv.1 hv.2.1 eq).mp lowered
   have final : Rel_force_d M Q T w ν v a t ∧ Mem_force_d M Q T w v a σ := by
-    simpa only [φ,forces_conj_l,force_rel_at_l M hZF.1,forces_mem_l hZF.1] using! transferred
+    simpa only [schema_read, φ, forces_conj_l, force_rel_at_l M hZF.1, forces_mem_l hZF.1] using! transferred
   have vq := below_trans_l O hq.1 hv hr
   exact ⟨v,y,a,vq,hy,yz,checkY,mem_force_entry_l O hZF hv.1 na hb ab vb,
     check_rel_reflect_l O hZF hc relation checkY check (below_trans_l O hc vq hq) final.1,final.2⟩

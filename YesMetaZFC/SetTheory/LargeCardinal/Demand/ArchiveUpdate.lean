@@ -129,10 +129,10 @@ theorem td_power_enum_l {Ω X R B : M.Domain} (nx : ∃ x, M.mem x X)
     (chosen : (smdl_structure_l I (R := R) nx).mem z U) :
     ∃ A E, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R) ∧
       M.CardinalLessOrEqual I A Ω ∧ Td_enum_d Ω X R U.val E := by
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨A,hA⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases U.val (fun _ => R),fun _ => X⟩ X
   have letters x : M.mem x A ↔ M.mem x X ∧ Rd_entry_d x U.val R :=
-    (hA x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (hA x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨j,hj⟩ := rr_cardinal_bound_l hZF nx hN U P letters carrier code
   obtain ⟨k,hk⟩ := count
   have small := ZF.exists_compositionInjection hZF I hj hk

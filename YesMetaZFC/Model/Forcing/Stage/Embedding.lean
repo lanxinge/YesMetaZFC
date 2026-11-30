@@ -62,13 +62,13 @@ theorem reg_embed_max_l (hZF : M.Models ZF) (L : Cond_order_d M Q S w)
     (h : Reg_embed_d M P R z Q S w F) {D} (hD : Max_antichain_d M P R z D) :
     ∃ E, (∀ x, M.mem x E ↔ ∃ p, M.mem p D ∧ Entry_d M p x F) ∧ Max_antichain_d M Q S w E := by
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push D
-  let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 2))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
     (entry_m .newest (.bound 1) (.bound 3))) }
   obtain ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ Q
   have image x : M.mem x E ↔ ∃ p, M.mem p D ∧ Entry_d M p x F := by
     rw [hE x]
     have he : φ.denote ρ x ↔ ∃ p, M.mem p D ∧ Entry_d M p x F := by
-      simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff,
+      simp only [schema_eval, φ, Formula.satisfies_exists_iff,
         Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, entry_sat_l M hZF.1]
       rfl
     change (M.mem x Q ∧ φ.denote ρ x) ↔ _

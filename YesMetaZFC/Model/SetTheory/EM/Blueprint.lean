@@ -30,9 +30,9 @@ theorem bp_exists_l (hZF : M.Models ZF) (ω c X B u H J : M.Domain) :
   let ρ : Env M 6 := ⟨Fin.cases H (Fin.cases u (Fin.cases B (Fin.cases X
     (Fin.cases c (fun _ => ω))))), fun _ => ω⟩
   let φ : UnarySchema 6 := {
-    body := bp_truth_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ bp_truth_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ J
-  exact ⟨D, fun j => (hD j).trans (and_congr_right fun _ => bp_truth_sat_l I hZF.1 ..)⟩
+  exact ⟨D, fun j => (hD j).trans (and_congr_right fun _ => readₛ bp_truth_sat_l I hZF.1 ..)⟩
 
 theorem Bp_set_d.unique_l (hE : Extensional M) {ω c X B u H J D E : M.Domain}
     (h : Bp_set_d I ω c X B u H J D) (g : Bp_set_d I ω c X B u H J E) : D = E :=

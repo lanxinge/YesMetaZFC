@@ -54,10 +54,9 @@ local notation "K" => ZF.modelsKP Z
 local notation "I" => kp_pair_l K
 
 private def ab_projection_m (right : Bool) : BinarySchema 3 where
-  body := Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
+  code := closedₛ[by cases right <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,kpair0_m]] Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
       (if right then kpair0_m (.bound 1) .newest (.bound 2) else kpair0_m (.bound 1) (.bound 2) .newest)))
-  freeClosed := by cases right <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,kpair0_m]
 
 include Z in
 private theorem ab_projection_l {ω L U Q : M.Domain} (q : Fn0_d ω U Q)
@@ -69,7 +68,7 @@ private theorem ab_projection_l {ω L U Q : M.Domain} (q : Fn0_d ω U Q)
   have sat i b : (ab_projection_m right).denote ρ i b ↔
       ∃ u, M.mem u U ∧ ∃ c, M.mem c L ∧ Rd_entry_d i u Q ∧
         (if right then KPair_d M u c b else KPair_d M u b c) := by
-    cases right <;> simp [ab_projection_m,BinarySchema.denote,Formula.satisfies_existsMem_iff,
+    cases right <;> simp [ab_projection_m,schema_eval,Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]
     all_goals rfl
   obtain ⟨H,h,edge⟩ := ZF.exists_setFunctionFromTo_of_denote Z I (ab_projection_m right) ρ
@@ -105,22 +104,22 @@ theorem ab_rank_exists_l {ω L P J one B : M.Domain} (hw : M.IsOmega ω) (dc : D
           ∃ k, Ab_address0_d P J a b k ∧ Rd_entry_d k one f)) :
     ∃ U δ F, Ab_rank_d ω L P J one B U δ F ∧ M.CardinalLessOrEqual I δ ω := by
   let φ : Delta0UnarySchema 6 := {
-    body := ab_node0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := ab_node0_delta_l .. }
+    code := closedₛ ab_node0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+    delta0 := deltaₛ ab_node0_delta_l .. }
   let ρ : Env M 6 := ⟨fun i => [ω,L,P,J,one,B].get i,fun _ => L⟩
   obtain ⟨V,box⟩ := KP.kprod_exists_l K L L
   obtain ⟨U,cut⟩ := KP.separation_exists_d K φ ρ V
   have node u : M.mem u U ↔ Ab_node0_d ω L P J one B u := by
-    refine ((cut u).trans (and_congr_right fun _ => ab_node0_sat_l (hE := Z.1) ..)).trans ⟨And.right,?_⟩
+    refine ((cut u).trans (and_congr_right fun _ => readₛ ab_node0_sat_l (hE := Z.1) ..)).trans ⟨And.right,?_⟩
     rintro ⟨s,sL,t,tL,tag,h⟩
     exact ⟨(box u).mpr ⟨s,sL,t,tL,tag⟩,s,sL,t,tL,tag,h⟩
   let ψ : Delta0BinarySchema 2 := {
-    body := ab_step0_m (.bound 2) (.bound 3) .newest (.bound 1)
-    delta0 := ab_step0_delta_l .. }
+    code := closedₛ ab_step0_m (.bound 2) (.bound 3) .newest (.bound 1)
+    delta0 := deltaₛ ab_step0_delta_l .. }
   let σ : Env M 2 := ⟨Fin.cases ω (fun _ => L),fun _ => L⟩
   obtain ⟨R,edge⟩ := rw_rel_exists_l K ψ σ U
   have rel v u : Rd_entry_d v u R ↔ M.mem v U ∧ M.mem u U ∧ Ab_step0_d ω L u v :=
-    (edge.entry_l K).trans (and_congr_right fun _ => and_congr_right fun _ => ab_step0_sat_l (hE := Z.1) ..)
+    (edge.entry_l K).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ ab_step0_sat_l (hE := Z.1) ..)
   have wf : Wf_rel_d U R := wf_of_no_desc_l Z dc (fun Q q desc => by
     have own u (uU : M.mem u U) : ∃ s, M.mem s L ∧ ∃ t, M.mem t L ∧ KPair_d M u s t := by
       obtain ⟨s,sL,t,tL,tag,_⟩ := (node u).mp uU

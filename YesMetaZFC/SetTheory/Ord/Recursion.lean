@@ -598,7 +598,7 @@ theorem satisfies_isRecursiveSequence_iff
     satisfies env (isRecursiveSequence 𝒞 operator parameters
           sequence length) ↔
       ℳ.IsRecursiveSequence 𝕀 (operator.denote (parameters.evalEnv env)) (sequence.eval env) (length.eval env) := by
-  simp only [isRecursiveSequence, Structure.IsRecursiveSequence,
+  simp only [schema_read, isRecursiveSequence, Structure.IsRecursiveSequence,
     satisfies_conj_iff, satisfies_isSequenceOfLength_iff 𝕀 hExt,
     satisfies_obeysRecursion_iff 𝕀]
 /-- 固定目标集值递归序列公式与纸面语义一致。 -/
@@ -609,7 +609,7 @@ theorem satisfies_isRecursiveSequenceIn_iff
     satisfies env (isRecursiveSequenceIn 𝒞 operator parameters
           sequence length target) ↔
       ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote (parameters.evalEnv env)) (sequence.eval env) (length.eval env) (target.eval env) := by
-  simp only [isRecursiveSequenceIn, Structure.IsRecursiveSequenceIn,
+  simp only [schema_read, isRecursiveSequenceIn, Structure.IsRecursiveSequenceIn,
     satisfies_conj_iff, satisfies_isSequenceIn_iff 𝕀 hExt,
     satisfies_obeysRecursion_iff 𝕀]
 /-- 固定目标集内递归值公式与纸面语义一致。 -/
@@ -620,7 +620,7 @@ theorem satisfies_isRecursionValueIn_iff
     satisfies env (isRecursionValueIn 𝒞 operator parameters
           α value target) ↔
       ℳ.IsRecursionValueIn 𝕀 (operator.denote (parameters.evalEnv env)) (α.eval env) (value.eval env) (target.eval env) := by
-  simp only [isRecursionValueIn, Structure.IsRecursionValueIn,
+  simp only [schema_read, isRecursionValueIn, Structure.IsRecursionValueIn,
     satisfies_exists_iff, satisfies_conj_iff, satisfies_mem_iff,
     satisfies_isRecursiveSequenceIn_iff 𝕀 hExt,
     satisfies_related_iff, Definitional.Term.eval_newest,
@@ -632,7 +632,7 @@ theorem satisfies_isRecursionValue_iff
     (α value : Term depth) :
     satisfies env (isRecursionValue 𝒞 operator parameters α value) ↔
       ℳ.IsRecursionValue 𝕀 (operator.denote (parameters.evalEnv env)) (α.eval env) (value.eval env) := by
-  simp only [isRecursionValue, Structure.IsRecursionValue,
+  simp only [schema_read, isRecursionValue, Structure.IsRecursionValue,
     satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isRecursiveSequence_iff 𝕀 hExt,
     satisfies_related_iff, Definitional.Term.eval_newest,
@@ -652,10 +652,10 @@ theorem satisfies_recursion_read_l {M : Structure.{u}} {𝒞 : OrderedPairConven
 theorem satisfies_recursiveSequenceInExistence_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (target α : ℳ.Domain) :
-    satisfies ((env.push target).push α) (operator.recursiveSequenceInExistence 𝒞).body ↔
+    (operator.recursiveSequenceInExistence 𝒞).denote (env.push target) α ↔
       ∃ sequence,
         ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) sequence α target := by
-  simp only [BinarySchema.recursiveSequenceInExistence,
+  simp only [schema_read, BinarySchema.recursiveSequenceInExistence,
     satisfies_exists_iff,
     satisfies_isRecursiveSequenceIn_iff 𝕀 hExt,
     TermVector.evalEnv_boundParameters_three,
@@ -665,12 +665,12 @@ theorem satisfies_recursiveSequenceInExistence_iff
 theorem satisfies_recursiveSequenceInUniqueness_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (target α : ℳ.Domain) :
-    satisfies ((env.push target).push α) (operator.recursiveSequenceInUniqueness 𝒞).body ↔
+    (operator.recursiveSequenceInUniqueness 𝒞).denote (env.push target) α ↔
       ∀ left right,
         ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) left α target →
           ℳ.IsRecursiveSequenceIn 𝕀 (operator.denote env) right α target →
           left = right := by
-  simp only [BinarySchema.recursiveSequenceInUniqueness,
+  simp only [schema_read, BinarySchema.recursiveSequenceInUniqueness,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_isRecursiveSequenceIn_iff 𝕀 hExt,
     satisfies_extensionalEq_iff_eq hExt,
@@ -687,7 +687,7 @@ theorem denote_recursionGraphPairIn_iff
         ℳ.IsRecursionValueIn 𝕀 (operator.denote env) α value target ∧
           𝕀.Codes pair α value := by
   simp only [BinarySchema.recursionGraphPairIn,
-    BinarySchema.denote, satisfies_exists_iff, satisfies_conj_iff,
+    schema_eval, satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isRecursionValueIn_iff 𝕀 hExt,
     𝕀.satisfies_code_iff,
     TermVector.evalEnv_boundParameters_four,
@@ -698,10 +698,10 @@ theorem denote_recursionGraphPairIn_iff
 theorem satisfies_recursiveSequenceExistence_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α : ℳ.Domain) :
-    satisfies (env.push α) (operator.recursiveSequenceExistence 𝒞).body ↔
+    (operator.recursiveSequenceExistence 𝒞).denote env α ↔
       ∃ sequence,
         ℳ.IsRecursiveSequence 𝕀 (operator.denote env) sequence α := by
-  simp only [BinarySchema.recursiveSequenceExistence,
+  simp only [schema_read, BinarySchema.recursiveSequenceExistence,
     satisfies_exists_iff,
     satisfies_isRecursiveSequence_iff 𝕀 hExt,
     TermVector.evalEnv_boundParameters_two,
@@ -711,12 +711,12 @@ theorem satisfies_recursiveSequenceExistence_iff
 theorem satisfies_recursiveSequenceUniqueness_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (operator : BinarySchema parameterCount) (α : ℳ.Domain) :
-    satisfies (env.push α) (operator.recursiveSequenceUniqueness 𝒞).body ↔
+    (operator.recursiveSequenceUniqueness 𝒞).denote env α ↔
       ∀ left right,
         ℳ.IsRecursiveSequence 𝕀 (operator.denote env) left α →
           ℳ.IsRecursiveSequence 𝕀 (operator.denote env) right α →
           left = right := by
-  simp only [BinarySchema.recursiveSequenceUniqueness,
+  simp only [schema_read, BinarySchema.recursiveSequenceUniqueness,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_isRecursiveSequence_iff 𝕀 hExt,
     satisfies_extensionalEq_iff_eq hExt,
@@ -732,7 +732,7 @@ theorem denote_recursionGraphPair_iff
         ℳ.IsRecursionValue 𝕀 (operator.denote env) α value ∧
           𝕀.Codes pair α value := by
   simp only [BinarySchema.recursionGraphPair,
-    BinarySchema.denote, satisfies_exists_iff, satisfies_conj_iff,
+    schema_eval, satisfies_exists_iff, satisfies_conj_iff,
     satisfies_isRecursionValue_iff 𝕀 hExt,
     𝕀.satisfies_code_iff,
     TermVector.evalEnv_boundParameters_three,
@@ -746,7 +746,7 @@ theorem denote_transfiniteRecursion_iff
         env α value ↔
       ℳ.IsRecursionValue 𝕀 (operator.denote env) α value := by
   simp only [BinarySchema.transfiniteRecursion,
-    BinarySchema.denote,
+    schema_eval,
     satisfies_isRecursionValue_iff 𝕀 hExt,
     TermVector.evalEnv_boundParameters_two,
     Term.eval_bound_zero_push, Term.eval_bound_one_push]
@@ -758,7 +758,7 @@ theorem satisfies_isClassFunctionOnSequencesInBelow_iff
     satisfies env (isClassFunctionOnSequencesInBelow 𝒞 operator
           parameters bound target) ↔
       ℳ.IsClassFunctionOnSequencesInBelow 𝕀 (operator.denote (parameters.evalEnv env)) (bound.eval env) (target.eval env) := by
-  simp only [isClassFunctionOnSequencesInBelow,
+  simp only [schema_read, isClassFunctionOnSequencesInBelow,
     Structure.IsClassFunctionOnSequencesInBelow,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_exists_iff, satisfies_conj_iff,
@@ -789,7 +789,7 @@ theorem satisfies_mapsSequencesInBelowInto_iff
     satisfies env (mapsSequencesInBelowInto 𝒞 operator
           parameters bound target) ↔
       ℳ.MapsSequencesInBelowInto 𝕀 (operator.denote (parameters.evalEnv env)) (bound.eval env) (target.eval env) := by
-  simp only [mapsSequencesInBelowInto,
+  simp only [schema_read, mapsSequencesInBelowInto,
     Structure.MapsSequencesInBelowInto,
     satisfies_forall_iff, satisfies_imp_iff, satisfies_conj_iff,
     satisfies_mem_iff,
@@ -826,8 +826,7 @@ theorem recursiveSequenceIn_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTh
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun value => ?_⟩
       rw [hCounterexamples value]
-      simp [property, Definitional.Project.UnarySchema.neg,
-        Definitional.Project.Formula.satisfies_neg_iff,
+      simp [property, Definitional.Project.UnarySchema.denote_neg,
         Definitional.Project.Formula.satisfies_recursiveSequenceInUniqueness_iff
           𝕀 hZF.1 env operator target value]
     · intro current hCurrent hCurrentWithin hPrevious
@@ -897,8 +896,7 @@ theorem recursiveSequence_unique {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheo
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun value => ?_⟩
       rw [hCounterexamples value]
-      simp [property, Definitional.Project.UnarySchema.neg,
-        Definitional.Project.Formula.satisfies_neg_iff,
+      simp [property, Definitional.Project.UnarySchema.denote_neg,
         Definitional.Project.Formula.satisfies_recursiveSequenceUniqueness_iff
           𝕀 hZF.1 env operator value]
     · intro current _ hPrevious
@@ -1123,8 +1121,7 @@ theorem recursiveSequenceIn_exists {ℳ : Structure.{u}} (hZF : ℳ.Models SetTh
       ⟨counterexamples, hCounterexamples⟩
     refine ⟨counterexamples, fun value => ?_⟩
     rw [hCounterexamples value]
-    simp [property, Definitional.Project.UnarySchema.neg,
-      Definitional.Project.Formula.satisfies_neg_iff,
+    simp [property, Definitional.Project.UnarySchema.denote_neg,
       Definitional.Project.Formula.satisfies_recursiveSequenceInExistence_iff
         𝕀 hZF.1 env operator target value]
   · intro current hCurrent hCurrentWithin hPrevious
@@ -1319,8 +1316,7 @@ theorem recursiveSequence_exists {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheo
       ⟨counterexamples, hCounterexamples⟩
     refine ⟨counterexamples, fun value => ?_⟩
     rw [hCounterexamples value]
-    simp [property, Definitional.Project.UnarySchema.neg,
-      Definitional.Project.Formula.satisfies_neg_iff,
+    simp [property, Definitional.Project.UnarySchema.denote_neg,
       Definitional.Project.Formula.satisfies_recursiveSequenceExistence_iff
         𝕀 hZF.1 env operator value]
   · intro current hCurrent hPrevious

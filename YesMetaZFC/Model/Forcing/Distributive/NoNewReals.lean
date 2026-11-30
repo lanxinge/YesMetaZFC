@@ -32,9 +32,9 @@ theorem no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
   have hbB := (hU.proper b hb).1
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push t
   let φ : BinarySchema 5 := {
-    body := dec_check_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ dec_check_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ n p : φ.denote ρ n p ↔ Dec_check_d M B R z b t n p :=
-    dec_check_sat_l M hZF.1 ((ρ.push n).push p) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    readₛ dec_check_sat_l M hZF.1 ((ρ.push n).push p) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   have hd n (_ : M.mem n ω) p (_ : M.mem p B) (_ : p ≠ z) : Dense_d M B R z (φ.denote ρ n) p := by
     obtain ⟨s, hs, _, _⟩ := zf_check_l M hZF hbB n
     intro q hq
@@ -50,10 +50,10 @@ theorem no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
       (fun hm => Or.inl ((regular_mem_l O s t).1 p q hp hq hm))
       (fun hm => Or.inr (neg_lower_l O _ p q hp hq hm))⟩
   let ψ : UnarySchema 6 := {
-    body := .forallE (.imp (.mem .newest (.bound 2))
+    code := closedₛ .forallE (.imp (.mem .newest (.bound 2))
       (dec_check_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1))) }
   have hψ p : ψ.denote (ρ.push ω) p ↔ ∀ n, M.mem n ω → Dec_check_d M B R z b t n p := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, dec_check_sat_l M hZF.1]
     rfl
   obtain ⟨p₀, hp₀⟩ := hU.inhabited
@@ -62,12 +62,12 @@ theorem no_new_reals_l (hD : Distributive_d (M := M) B R z ω)
     obtain ⟨r, hr, hd⟩ := distributive_intersection_l hZF hD φ ρ (fun i hi => hd i hi q hq.1 hq.2.1) hl hq.1 hq.2.1
     exact ⟨r, hr, fun n hn => (hφ n r).mp (hd n hn)⟩)
   let χ : UnarySchema 6 := {
-    body := .existsE (.conj (check_m (.bound 4) (.bound 1) .newest)
+    code := closedₛ .existsE (.conj (check_m (.bound 4) (.bound 1) .newest)
       (mem_force_m (.bound 7) (.bound 6) (.bound 5) (.bound 2) .newest (.bound 3))) }
   obtain ⟨a, ha⟩ := ZF.separation_exists_d hZF χ (ρ.push p) ω
   have ha n : M.mem n a ↔ M.mem n ω ∧ ∃ s, Check_d M b n s ∧ Mem_force_d M B R z p s t := by
     rw [ha n]
-    simp only [χ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, χ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       check_sat_l M hZF.1, mem_force_sat_l M hZF.1]
     rfl
   obtain ⟨s, hsa, hsn, _⟩ := zf_check_l M hZF hbB a

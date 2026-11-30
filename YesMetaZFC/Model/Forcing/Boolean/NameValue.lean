@@ -23,13 +23,13 @@ include hZF
 
 theorem bv_mem_exists_l (B R z b τ q : M.Domain) : ∃ V, Bv_mem_d B R z b τ q V := by
   let ρ : Env M 6 := ⟨fun i => [B,R,z,b,τ,q].get i,fun _ => B⟩
-  let φ : UnarySchema 6 := { body := set[7] ⟪⌜(.newest : Term 7)⌝ₛ ≠ ⌜(.bound 3 : Term 7)⌝ₛ ∧
+  let φ : UnarySchema 6 := { code := closedₛ set[7] ⟪⌜(.newest : Term 7)⌝ₛ ≠ ⌜(.bound 3 : Term 7)⌝ₛ ∧
     (∃ a, ⌜check_m⌝ₚ(⌜(.bound 4 : Term 7)⌝ₛ,⌜(.bound 6 : Term 7)⌝ₛ,a) ∧
       ⌜mem_force_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ,⌜(.bound 2 : Term 7)⌝ₛ,⌜(.bound 3 : Term 7)⌝ₛ,
         ⌜(.newest : Term 7)⌝ₛ,a,⌜(.bound 5 : Term 7)⌝ₛ))⟫ }
   obtain ⟨V,values⟩ := ZF.separation_exists_d hZF φ ρ B
   refine ⟨V,fun p => (values p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ,Formula.extensionalNe,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
+  simp only [schema_read, φ,Formula.extensionalNe,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
     Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_exists_iff,
     check_sat_l M hZF.1,mem_force_sat_l M hZF.1,Definitional.Term.eval_weaken]
   rfl
@@ -66,8 +66,8 @@ theorem bv_mem_graph_l (B R z b τ Q : M.Domain) : ∃ P F, M.IsPowerSetOf P B �
     ∀ q V, Entry_d M q V F ↔ M.mem q Q ∧ Bv_mem_d B R z b τ q V := by
   obtain ⟨P,power⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 5 := ⟨fun i => [B,R,z,b,τ].get i,fun _ => B⟩
-  let φ : BinarySchema 5 := { body := bv_mem_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
-  have sat q V : φ.denote ρ q V ↔ Bv_mem_d B R z b τ q V := bv_mem_sat_l hZF ..
+  let φ : BinarySchema 5 := { code := closedₛ bv_mem_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+  have sat q V : φ.denote ρ q V ↔ Bv_mem_d B R z b τ q V := readₛ bv_mem_sat_l hZF ..
   obtain ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Q) (target := P)
     (fun q _ => (bv_mem_exists_l hZF B R z b τ q).imp fun V hv => (sat q V).mpr hv)
     (fun q _ V W hv hw => hZF.1.eq_of_same_members V W (fun p => ((sat q V).mp hv p).trans ((sat q W).mp hw p).symm))

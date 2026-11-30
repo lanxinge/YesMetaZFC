@@ -44,8 +44,8 @@ theorem rq_reindex_charts_l (CN : N.Models ZFC)
     obtain ⟨p,hp,s,hs,hc⟩ := code
     exact ⟨e p,image_kpair_l e ef hp,e s,image_kpair_l e ef hs,image_kpair_l e ef hc⟩
   let ρ : Env N 3 := ⟨fun i => [π,F,e L].get i,fun _ => π⟩
-  let φ : BinarySchema 3 := {body := (rq_reindexed_chart_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat V d : φ.denote ρ V d ↔ Rq_reindexed_chart_d (e L) F π V d := rq_reindexed_chart_sat_l ZN.1 ..
+  let φ : BinarySchema 3 := {code := closedₛ (rq_reindexed_chart_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  have sat V d : φ.denote ρ V d ↔ Rq_reindexed_chart_d (e L) F π V d := readₛ rq_reindexed_chart_sat_l ZN.1 ..
   obtain ⟨D,K,kf,law⟩ := ZFC.collect_choice_l J CN φ ρ V_t (fun V v_t => by
     obtain ⟨U,_,uv⟩ := bij.2 V v_t
     obtain ⟨c,A',δ',r,uc,new⟩ := (graph U V).mp uv

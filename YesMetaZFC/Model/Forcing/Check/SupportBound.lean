@@ -33,9 +33,9 @@ end
 theorem check_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (b x : M.Domain) :
     ∀ s t, Check_d M b x s → Check_d M b x t → s = t := by
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  let φ : UnarySchema 1 := { body := ck_unique_m (.bound 1) (.bound 0) }
+  let φ : UnarySchema 1 := { code := closedₛ ck_unique_m (.bound 1) (.bound 0) }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Check_d M b x s → Check_d M b x t → s = t := by
-    simp only [UnarySchema.denote, φ, ck_unique_m, Formula.satisfies_forall_iff,
+    simp only [schema_eval, φ, ck_unique_m, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_conj_iff, check_sat_l M hE,
       Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_newest,
       Definitional.Term.eval_weaken, Term.eval_bound_zero_push, Term.eval_bound_one_push]
@@ -140,9 +140,9 @@ theorem check_adjoin_l (hE : Extensional M) (hI : Mem_ind_d M)
 theorem check_exists_l (hE : Extensional M) (hI : Mem_ind_d M)
     (O : Check_ops_d M) (b x : M.Domain) : ∃ t, Check_d M b x t := by
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  let φ : UnarySchema 1 := { body := .existsE (check_m (.bound 2) (.bound 1) .newest) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (check_m (.bound 2) (.bound 1) .newest) }
   have hφ x : φ.denote ρ x ↔ ∃ t, Check_d M b x t := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, check_sat_l M hE,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, check_sat_l M hE,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push,
       Term.eval_bound_one_push, Term.eval_bound_two_push]
     rfl
@@ -199,9 +199,9 @@ theorem check_injective_l (hE : Extensional M) (hI : Mem_ind_d M)
     (hP : ∀ a b, ∃ p, Pair_d M p a b) (b x : M.Domain) :
     ∀ y t, Check_d M b x t → Check_d M b y t → x = y := by
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  let φ : UnarySchema 1 := { body := injective_m (.bound 1) (.bound 0) }
+  let φ : UnarySchema 1 := { code := closedₛ injective_m (.bound 1) (.bound 0) }
   have hφ x : φ.denote ρ x ↔ ∀ y t, Check_d M b x t → Check_d M b y t → x = y := by
-    simp only [UnarySchema.denote, φ, injective_m, Formula.satisfies_forall_iff,
+    simp only [schema_eval, φ, injective_m, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_conj_iff, check_sat_l M hE,
       Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_newest,
       Definitional.Term.eval_weaken, Term.eval_bound_zero_push, Term.eval_bound_one_push]
@@ -300,10 +300,10 @@ theorem check_range_sep_l (kp : M.Models KP) (sep : Sep_schema_d M) (F : M.Domai
   obtain ⟨A, hA⟩ := KP.exists_union kp F
   obtain ⟨D, hD⟩ := KP.exists_union kp A
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : UnarySchema 1 := { body := .existsE (entry_m .newest (.bound 1) (.bound 2)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 1) (.bound 2)) }
   obtain ⟨S, hS⟩ := sep φ ρ D
   have hφ t : φ.denote ρ t ↔ ∃ x, Entry_d M x t F := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, entry_sat_l M kp.1,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, entry_sat_l M kp.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_zero_push]
     rfl
@@ -377,13 +377,13 @@ theorem check_force_bases_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       (check_name_l M (check_range_l M hZF) hc ht)
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push c
   let φ : BinarySchema 6 := {
-    body := .existsE (.conj (check_m (.bound 5) .newest (.bound 2))
+    code := closedₛ .existsE (.conj (check_m (.bound 5) .newest (.bound 2))
       (.conj (check_m (.bound 4) .newest (.bound 1))
         (.conj (entry_m (.bound 3) (.bound 5) (.bound 7)) (entry_m (.bound 3) (.bound 4) (.bound 7))))) }
   obtain ⟨F, hF⟩ := rel_separation_l hZF φ ρ B S
   have he p s t : Rel_d M F p s t ↔ M.mem p B ∧ M.mem s S ∧ M.mem t S ∧
       ∃ x, Check_d M b x s ∧ Check_d M c x t ∧ Entry_d M p b R ∧ Entry_d M p c R := by
-    simpa only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       check_sat_l M hZF.1, entry_sat_l M hZF.1] using! hF p s t
   refine ⟨hp, F, ?_, (he p s t).mpr ⟨hp, hsS, htS, x, hs, ht, hpb, hpc⟩⟩
   intro p s t hf
@@ -415,7 +415,7 @@ theorem check_force_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (hp : Below_d M B R z p b) (he : Eq_force_d M B R z p s t) : x = y := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b
   let φ : UnarySchema 4 := {
-    body := .forallE (.forallE (.forallE (.forallE (.imp
+    code := closedₛ .forallE (.forallE (.forallE (.forallE (.imp
       (.conj (check_m (.bound 5) (.bound 4) (.bound 2))
         (.conj (check_m (.bound 5) (.bound 3) (.bound 1))
           (.conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 5))
@@ -423,7 +423,7 @@ theorem check_force_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       (Formula.extensionalEq (.bound 4) (.bound 3)))))) }
   have hφ a : φ.denote ρ a ↔ ∀ c s t p,
       Check_d M b a s ∧ Check_d M b c t ∧ Below_d M B R z p b ∧ Eq_force_d M B R z p s t → a = c := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, check_sat_l M hZF.1, below_sat_l M hZF.1, eq_force_sat_l M hZF.1,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
@@ -564,8 +564,8 @@ theorem Name_hull_d.check_bound_l {B b x a C S δ : M.Domain}
     (trans : M.TransitiveSet C) (hx : M.mem x C) (hδ : M.IsOrdinal δ)
     (small : M.CardinalLessOrEqual I C δ) : M.CardinalLessOrEqual I S δ := by
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := { body := check_m (.bound 2) (.bound 1) .newest }
-  have sat y t : φ.denote ρ y t ↔ Check_d M b y t := check_sat_l M hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) (.bound 1) .newest }
+  have sat y t : φ.denote ρ y t ↔ Check_d M b y t := readₛ check_sat_l M hZF.1 ..
   have total y (_ : M.mem y C) : ∃ t, φ.denote ρ y t := by
     obtain ⟨t,ht,_,_⟩ := zf_check_l M hZF hb y
     exact ⟨t,(sat y t).mpr ht⟩

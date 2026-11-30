@@ -35,10 +35,10 @@ theorem cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r : M.Domain}
     ((mem x).mp hx).elim (fun h => (dense.1 x h).1) (fun e => e.symm ▸ (g.proper b hb).1)
   have nz {x X} (hx : M.mem x X) : x ≠ X := fun e => KP.mem_irrefl_d (ZF.modelsKP Z) X (e ▸ hx)
   let ν : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  let φ : BinarySchema 1 := {body := entry_m (.bound 1) .newest (.bound 2)}
+  let φ : BinarySchema 1 := {code := closedₛ entry_m (.bound 1) .newest (.bound 2)}
   obtain ⟨T₀,_,graph⟩ := ZF.exists_setRelationOn_of_denote Z I φ ν Q₀
   have read x y : Entry_d M x y T₀ ↔ M.mem x Q₀ ∧ M.mem y Q₀ ∧ Entry_d M x y T :=
-    (graph x y).trans (and_congr_right fun _ => and_congr_right fun _ => entry_sat_l M Z.1 ..)
+    (graph x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ entry_sat_l M Z.1 ..)
   have O₀ : Cond_order_d M Q₀ T₀ Q₀ :=
     ⟨fun x hx => (read x x).mpr ⟨hx,hx,O.refl x (sub hx)⟩,
       fun x y z hx hy hz xy yz => (read x z).mpr ⟨hx,hz,

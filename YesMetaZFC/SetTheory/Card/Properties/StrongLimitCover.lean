@@ -24,8 +24,8 @@ theorem strong_limit_cover_l (CM : M.Models ZFC) {a σ : M.Domain}
     ob.wellOrder.linear.irrefl b h h
   obtain ⟨P,pow⟩ := ZF.exists_powerSet Z a
   let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
-  let φ : BinarySchema 1 := { body := sl_step_m 𝒞 (.bound 2) (.bound 1) .newest }
-  have sat f d : φ.denote ρ f d ↔ Sl_step_d I P f d := sl_step_sat_l I Z.1 ((ρ.push f).push d) ..
+  let φ : BinarySchema 1 := { code := closedₛ sl_step_m 𝒞 (.bound 2) (.bound 1) .newest }
+  have sat f d : φ.denote ρ f d ↔ Sl_step_d I P f d := readₛ sl_step_sat_l I Z.1 ((ρ.push f).push d) ..
   have total : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro f ⟨i,ff⟩
     obtain ⟨U,u⟩ := ZF.v_step_exists_l I Z ff.2.1 ff.2.2

@@ -96,10 +96,10 @@ theorem cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     obtain ⟨t,r,rt,_,fn,eq⟩ := cr_rank_rep_l hZFC h above reg strong is sub ps
     exact ⟨⟨r.condition,r.support,r.union,r.graph,r.function,r.domain,⟨(cover _).mpr ⟨t,rt⟩,r.generic⟩⟩,fn,eq⟩
   let σ : Env E 4 := ⟨fun i => [q'.val,q,j,f].get i,fun _ => q⟩
-  let φ : BinarySchema 4 := { body := cr_slice_value_m (.bound 1) .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5) }
+  let φ : BinarySchema 4 := { code := closedₛ cr_slice_value_m (.bound 1) .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5) }
   have sat c x : φ.denote σ c x ↔ ∃ u v t, Rd_entry_d u c q'.val ∧ Rd_entry_d u v q ∧
       Rd_entry_d t v j ∧ Rd_entry_d t x f := by
-    simp only [φ,cr_slice_value_m,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,cr_slice_value_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l zE.1,Definitional.Term.eval_weaken]; rfl
   have decode {c x} (cx : φ.denote σ c x) :
       ∃ r : Ft_rep_m I (fun p => M.mem p Q ∧ G p), ∃ p : (N).Domain,

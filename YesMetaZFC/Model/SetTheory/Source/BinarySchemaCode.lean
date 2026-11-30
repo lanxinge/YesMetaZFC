@@ -32,13 +32,12 @@ theorem sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f : M.Domai
       · rw [if_neg ej,if_pos ei]; rfl
       · rw [if_neg ej,if_neg ei]; rfl
   let ψ : BinarySchema m := {
-    body := φ.bind s
-    freeClosed := (Definitional.Formula.freeClosed_bind_iff_of_closed s cs φ).mpr closed }
+    code := closedₛ[(Definitional.Formula.freeClosed_bind_iff_of_closed s cs φ).mpr closed] φ.bind s }
   refine ⟨m,ψ,ρ,fun x y => ?_⟩
   obtain ⟨g,u,fg⟩ := senv_update_exists_l I Z fn hi x.property
   obtain ⟨h,w,fh⟩ := senv_update_exists_l I Z fg hj y.property
   refine (sbin_value_l I Z.1 u w).trans ?_
-  change Ssat_d I X R E F n r h ↔ Formula.satisfies ((ρ.push x).push y) (φ.bind s)
+  simp only [schema_read, ψ]
   rw [Formula.satisfies_bind]
   apply read X R E c h src ext space ((space h).mpr fh)
   intro k
@@ -58,7 +57,7 @@ theorem sbin_compile_l {ω c X R E : M.Domain} (hw : M.IsOmega ω)
     ∃ F n r i j f, Sfm_d I ω n F ∧ M.mem r n ∧ M.mem i ω ∧ M.mem j ω ∧ M.mem f E ∧
       ∀ x y, Sbin_d I X R E F n r i j f x.val y.val ↔ ψ.denote ρ x y := by
   let L := smdl_structure_l I (R := R) src.2.1
-  obtain ⟨_,n,F,r,v,program,num,read⟩ := source_compile_l I Z hw ψ.body ψ.freeClosed
+  obtain ⟨_,n,F,r,v,program,num,read⟩ := source_compile_l I Z hw ψ.code.erase ψ.code.closed
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l K (num i) (eq.symm ▸ num j))
   have vw k := num_mem_l Z.1 hw (num k)
   let i := v 1
@@ -71,7 +70,9 @@ theorem sbin_compile_l {ω c X R E : M.Domain} (hw : M.IsOmega ω)
   refine ⟨F,n,r,i,j,f,program.2.1,program.2.2,vw 1,vw 0,ff,fun x y => ?_⟩
   obtain ⟨g,u,fg⟩ := senv_update_exists_l I Z ((space f).mp ff) (vw 1) x.property
   obtain ⟨h,w,fh⟩ := senv_update_exists_l I Z fg (vw 0) y.property
-  refine (sbin_value_l I Z.1 u w).trans (read X R src.2.1 E space h ((space h).mpr fh) ((ρ.push x).push y) ?_)
+  apply (sbin_value_l I Z.1 u w).trans
+  apply Iff.trans _ (BinarySchema.denote_iff ψ ρ x y).symm
+  apply read X R src.2.1 E space h ((space h).mpr fh) ((ρ.push x).push y)
   intro k
   refine Fin.cases ?_ (fun l => Fin.cases ?_ (fun t => ?_) l) k
   · exact (w.2 _ _).mpr (.inl ⟨rfl,rfl⟩)

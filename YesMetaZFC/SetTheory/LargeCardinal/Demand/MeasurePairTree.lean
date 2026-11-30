@@ -36,11 +36,11 @@ theorem rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H : M.Domain}
       ∀ f, M.IsSetFunctionFromTo I f ω Y → ¬ Branch_d H R f := by
   let kp := ZF.modelsKP Z
   let ξ : Env M 6 := ⟨fun i => [F,K₀,K,U_t,P,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 6 := {body := (rq_pair_node_m (.bound 6) (.bound 5) (.bound 4)
+  let φ : UnarySchema 6 := {code := closedₛ (rq_pair_node_m (.bound 6) (.bound 5) (.bound 4)
     (.bound 3) (.bound 2) (.bound 1) .newest)}
   obtain ⟨R,sep⟩ := ZF.separation_exists_d Z φ ξ H
   have val b : M.mem b R ↔ M.mem b H ∧ Rq_pair_node_d ω P U_t K K₀ F b :=
-    (sep b).trans (and_congr_right fun _ => rq_pair_node_sat_l Z.1 (ξ.push b) ..)
+    (sep b).trans (and_congr_right fun _ => readₛ rq_pair_node_sat_l Z.1 (ξ.push b) ..)
   refine ⟨R,⟨fun b hb => ((val b).mp hb).1,?_⟩,val,?_⟩
   · intro b bR d dH db
     obtain ⟨bh,n,nw,t,tk,v,ft,fv,zip,hit⟩ := (val b).mp bR

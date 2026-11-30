@@ -52,12 +52,12 @@ theorem sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF : 
     · exact op hs hi (hω.transitive (ZF.modelsKP hZF) r hr j hj)
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F
   let φ : UnarySchema 2 := {
-    body := .existsE (.conj (.mem .newest (.bound 3)) (.forallE (.forallE (.forallE
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 3)) (.forallE (.forallE (.forallE
       (.imp (.mem (.bound 2) (.bound 4)) (.imp (scoord_m (𝒞 := 𝒞) (.bound 5) (.bound 2) (.bound 1) .newest)
         (.conj (.mem (.bound 1) (.bound 3)) (.mem .newest (.bound 3))))))))) }
   have hφ m : φ.denote ρ m ↔ ∃ b, M.mem b ω ∧
       ∀ r i j, M.mem r m → Scoord_d I F r i j → M.mem i b ∧ M.mem j b := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, scoord_sat_l I]
     rfl
   have bound : ∀ m, M.mem m ω → ∃ b, M.mem b ω ∧
@@ -113,13 +113,13 @@ theorem ssat_agree_l (hZF : M.Models ZF) {ω X R E F n b r f g}
   obtain ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
   let ρ : Env M 6 := (((((⟨fun _ => X, fun _ => X⟩ : Env M 1).push R).push E).push F).push n).push b
   let φ : UnarySchema 6 := {
-    body := Formula.forallMem (.bound 4) (Formula.forallMem (.bound 5)
+    code := closedₛ Formula.forallMem (.bound 4) (Formula.forallMem (.bound 5)
       (.imp (senv_agree_m (𝒞 := 𝒞) (.bound 3) (.bound 1) .newest)
         (.iff (ssat_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) (.bound 1))
           (ssat_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest)))) }
   have hφ k : φ.denote ρ k ↔ ∀ f, M.mem f E → ∀ g, M.mem g E → Senv_agree_d I b f g →
       (Ssat_d I X R E F n k f ↔ Ssat_d I X R E F n k g) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff, senv_agree_sat_l I, ssat_sat_l I hZF.1]
     rfl
   suffices hh : φ.denote ρ r from (hφ r).mp hh f hf g hg ha

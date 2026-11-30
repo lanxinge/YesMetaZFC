@@ -41,9 +41,9 @@ theorem cohen_family_l {ω κ P Y o l b} (hω : M.IsOmega ω) (hP : M.IsCartesia
     (hf (e a) (e v)).mpr ⟨p, hp, a, v, h, rfl, rfl⟩
   let δ : Env E 2 := (⟨fun _ => F, fun _ => F⟩ : Env E 1).push (e l)
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (kpair_m .newest (.bound 2) (.bound 1)) (entry_m .newest (.bound 3) (.bound 4))) }
+    code := closedₛ .existsE (.conj (kpair_m .newest (.bound 2) (.bound 1)) (entry_m .newest (.bound 3) (.bound 4))) }
   have hφ x n : φ.denote δ x n ↔ ∃ a, KPair_d E a x n ∧ Entry_d E a (e l) F := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l E hE.1, entry_sat_l E hE.1]
     rfl
   obtain ⟨A, hA, H, hH, hrow⟩ := ZF.fiber_function_l J hEZF φ δ (e κ) (e ω)

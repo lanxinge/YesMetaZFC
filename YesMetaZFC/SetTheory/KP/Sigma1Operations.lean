@@ -14,19 +14,18 @@ variable {M : Structure.{u}}
 /-- 对同一输入的两个 Σ₁ 输出作实际 Kuratowski 配对。 -/
 def S1_binary.pair {n} (φ ψ : S1_binary n) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (Formula.existsMem (.bound 3) (.conj
         (φ.matrix_m (fun i => .bound ⟨i.val + 7, by omega⟩) (.bound 6) (.bound 3) (.bound 1))
         (.conj (ψ.matrix_m (fun i => .bound ⟨i.val + 7, by omega⟩) (.bound 6) (.bound 2) .newest)
           (kpair0_m (.bound 5) (.bound 3) (.bound 2)))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (φ.matrix.delta0.bind_l _) (.conj (ψ.matrix.delta0.bind_l _) (kpair0_delta_l ..)))))) }
 
 theorem S1_binary.pair_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ : Env M n) (x p : M.Domain) :
     (φ.pair ψ).schema.denote ρ x p ↔ ∃ a b, φ.schema.denote ρ x a ∧ ψ.schema.denote ρ x b ∧ KPair_d M p a b := by
   rw [S1_binary.sat_l]
-  simp only [S1_binary.pair, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [UnarySchema.denote_iff, ClosedFormula.erase_of_open, S1_binary.pair, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     S1_binary.matrix_sat_l, kpair0_sat_l hKP.1]
   change (∃ T a, M.mem a T ∧ ∃ b, M.mem b T ∧ ∃ w, M.mem w T ∧ ∃ v, M.mem v T ∧
     φ.matrix_binary.toBinarySchema.denote (ρ.push x) a w ∧
@@ -43,17 +42,16 @@ theorem S1_binary.pair_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ :
 
 def S1_binary.comp {n} (φ ψ : S1_binary n) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (φ.matrix_m (fun i => .bound ⟨i.val + 6, by omega⟩) (.bound 5) (.bound 2) (.bound 1))
         (ψ.matrix_m (fun i => .bound ⟨i.val + 6, by omega⟩) (.bound 2) (.bound 4) .newest))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _
       (.conj (φ.matrix.delta0.bind_l _) (ψ.matrix.delta0.bind_l _)))) }
 
 theorem S1_binary.comp_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
     (φ.comp ψ).schema.denote ρ x y ↔ ∃ z, φ.schema.denote ρ x z ∧ ψ.schema.denote ρ z y := by
   rw [S1_binary.sat_l]
-  simp only [S1_binary.comp, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, S1_binary.matrix_sat_l]
+  simp only [UnarySchema.denote_iff, ClosedFormula.erase_of_open, S1_binary.comp, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, S1_binary.matrix_sat_l]
   change (∃ T z, M.mem z T ∧ ∃ w, M.mem w T ∧ ∃ v, M.mem v T ∧
     φ.matrix_binary.toBinarySchema.denote (ρ.push x) z w ∧ ψ.matrix_binary.toBinarySchema.denote (ρ.push z) y v) ↔ _
   constructor
@@ -69,13 +67,12 @@ theorem S1_binary.comp_sat_l (hKP : M.Models KP) {n} (φ ψ : S1_binary n) (ρ :
 
 def S1_binary.image {n} (φ : S1_binary n) : S1_binary n where
   matrix := {
-    body := .conj
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj
       (Formula.forallMem (.bound 2) (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2)
         (φ.matrix_m (fun i => .bound ⟨i.val + 6, by omega⟩) (.bound 2) (.bound 1) .newest))))
       (Formula.forallMem (.bound 1) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 2)
         (φ.matrix_m (fun i => .bound ⟨i.val + 6, by omega⟩) (.bound 1) (.bound 2) .newest))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .conj (.forallMem _ (.existsMem _ (.existsMem _ (φ.matrix.delta0.bind_l _))))
+    delta0 := deltaₛ .conj (.forallMem _ (.existsMem _ (.existsMem _ (φ.matrix.delta0.bind_l _))))
       (.forallMem _ (.existsMem _ (.existsMem _ (φ.matrix.delta0.bind_l _)))) }
 
 theorem S1_binary.image_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X Y : M.Domain)
@@ -83,7 +80,7 @@ theorem S1_binary.image_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : E
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z) :
     φ.image.schema.denote ρ X Y ↔ ∀ y, M.mem y Y ↔ ∃ x, M.mem x X ∧ φ.schema.denote ρ x y := by
   rw [S1_binary.sat_l]
-  simp only [S1_binary.image, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
+  simp only [UnarySchema.denote_iff, ClosedFormula.erase_of_open, S1_binary.image, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, S1_binary.matrix_sat_l]
   change (∃ T, (∀ x, M.mem x X → ∃ y, M.mem y Y ∧ ∃ w, M.mem w T ∧
     φ.matrix_binary.toBinarySchema.denote (ρ.push x) y w) ∧
@@ -112,13 +109,12 @@ theorem S1_binary.image_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : E
 /-- 互补 Σ₁ 条件的精确分离图；单个证书同时界住所有成员的正反见证。 -/
 def S1_binary.separate {n} (φ ψ : Delta0BinarySchema n) : S1_binary n where
   matrix := {
-    body := .conj (Formula.subset (.bound 1) (.bound 2)) (Formula.forallMem (.bound 2)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj (Formula.subset (.bound 1) (.bound 2)) (Formula.forallMem (.bound 2)
       (.disj (.conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 1)
         (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) .newest)))
         (.conj (.neg (.mem .newest (.bound 2))) (Formula.existsMem (.bound 1)
           (binary_pred_m ψ.toBinarySchema (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) .newest)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .conj (.atom _ _ _) (.forallMem _ (.disj
+    delta0 := deltaₛ .conj (.atom _ _ _) (.forallMem _ (.disj
       (.conj (.mem _ _) (.existsMem _ (φ.delta0.bind_l _)))
       (.conj (.neg (.mem _ _)) (.existsMem _ (ψ.delta0.bind_l _))))) }
 
@@ -127,7 +123,7 @@ theorem S1_binary.separate_sat_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySc
     (S1_binary.separate φ ψ).schema.denote ρ X Y ↔
       ∀ x, M.mem x Y ↔ M.mem x X ∧ ∃ w, φ.toBinarySchema.denote ρ x w := by
   rw [S1_binary.sat_l]
-  simp only [S1_binary.separate, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
+  simp only [UnarySchema.denote_iff, ClosedFormula.erase_of_open, S1_binary.separate, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
     Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff, binary_pred_sat_l]
   change (∃ T, M.MemberSubset Y X ∧ ∀ x, M.mem x X →
@@ -142,11 +138,10 @@ theorem S1_binary.separate_sat_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySc
       exact ((h x hx).elim And.left (fun h => ((hc x hx).mp ⟨w, hw⟩ (h.2.imp (fun _ h => h.2))).elim))
   · intro hy
     let θ : Delta0BinarySchema n := {
-      body := .disj φ.body ψ.body
-      freeClosed := by simpa only [Definitional.Formula.FreeClosed] using And.intro φ.freeClosed ψ.freeClosed
+      code := .disj φ.code ψ.code
       delta0 := .disj φ.delta0 ψ.delta0 }
     have hθ x w : θ.toBinarySchema.denote ρ x w ↔ φ.toBinarySchema.denote ρ x w ∨ ψ.toBinarySchema.denote ρ x w :=
-      Formula.satisfies_disj_iff _ _ _
+      Iff.rfl
     obtain ⟨T, ht⟩ := KP.collection_exists_d hKP θ ρ X (by
       intro x hx
       classical

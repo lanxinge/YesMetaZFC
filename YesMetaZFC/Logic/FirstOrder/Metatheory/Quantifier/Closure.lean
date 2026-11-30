@@ -3,9 +3,8 @@ import YesMetaZFC.Logic.FirstOrder.Metatheory.Quantifier
 /-!
 # 内在类型自由上下文的全称闭包
 
-自由上下文已经完整记录公式可使用的自由变量及其排序，因此全称闭包只需从上下文
-顶部逐层抽象。返回类型直接是 `Sentence`；旧实现中的变量编号、覆盖性、去重、
-freshness 与 admissibility 证明义务全部由类型消去。
+将自由上下文的全部坐标同时改作绑定坐标，再按原顺序包上量词。
+逐变量概括的证明使用 `forall_close_cons`。
 -/
 
 namespace YesMetaZFC
@@ -17,25 +16,53 @@ universe u v w
 
 namespace Formula
 
-/-- 按自由上下文的规范顺序关闭全部自由变量。 -/
-def forall_close {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (body : OpenFormula σ free) : Sentence σ :=
-  match free, body with
-  | List.nil, body => body
-  | List.cons sort _, body => forall_close (body.forallFreeTop sort)
+variable {σ : Signature.{u,v,w}}
 
-@[simp]
-theorem forall_close_nil {σ : Signature.{u, v, w}}
-    (body : Sentence σ) :
-    forall_close body = body :=
-  rfl
+/-- 把参数坐标嵌入量词体，尾部上下文保留原排序。 -/
+private def block_index {α : Type u} {Γ Δ : List α} {s : α} :
+    Variable Γ s → Variable (Γ ++ Δ) s
+  | .here => .here
+  | .there i => .there (block_index i)
 
-@[simp]
-theorem forall_close_cons {σ : Signature.{u, v, w}}
-    {free : SortContext σ} (sort : σ.SortSymbol)
+/-- 第一个自由坐标成为最内层量词。 -/
+private def block_forall (Γ : SortContext σ) {b f : SortContext σ}
+    (p : Formula σ (Γ ++ b) f) : Formula σ b f :=
+  match Γ with
+  | [] => p
+  | s :: Γ => block_forall Γ (.forallE s p)
+
+private def block_close {Γ : SortContext σ} (p : OpenFormula σ Γ) : Sentence σ :=
+  block_forall Γ (p.substituteMapped VariableSubstitution.empty (fun i => .bvar (block_index i)))
+
+/-- 将自由坐标一次搬入绑定上下文，然后由内而外量化。 -/
+def forall_close : {Γ : SortContext σ} → OpenFormula σ Γ → Sentence σ
+  | .nil, p => p
+  | .cons _ _, p => block_close p
+
+@[simp] theorem forall_close_nil (p : Sentence σ) : forall_close p = p := rfl
+
+private theorem block_close_eq {Γ : SortContext σ} (p : OpenFormula σ Γ) :
+    block_close p = forall_close p := by
+  cases Γ with
+  | nil =>
+    calc
+      _ = p.substituteMapped VariableSubstitution.boundId VariableSubstitution.freeId := by
+        apply FirstOrder.Formula.substituteMapped_congr <;> intro _ i <;> cases i
+      _ = p := FirstOrder.Formula.substituteMapped_id p
+  | cons => rfl
+
+@[simp] theorem forall_close_cons {free : SortContext σ} (sort : σ.SortSymbol)
     (body : OpenFormula σ (sort :: free)) :
-    forall_close body = forall_close (body.forallFreeTop sort) :=
-  rfl
+    forall_close body = forall_close (body.forallFreeTop sort) := by
+  refine Eq.trans ?_ (block_close_eq (body.forallFreeTop sort))
+  apply congrArg (block_forall free)
+  change FirstOrder.Formula.forallE sort _ = FirstOrder.Formula.forallE sort _
+  apply congrArg (FirstOrder.Formula.forallE sort)
+  simp only [FirstOrder.Formula.abstractFreeTop, Substitution.abstractFreeTop, FirstOrder.Formula.substitute]
+  rw [FirstOrder.Formula.substituteMapped_comp]
+  apply FirstOrder.Formula.substituteMapped_congr
+  · intro _ i; cases i
+  · intro _ i; cases i <;> rfl
 
 end Formula
 
@@ -49,9 +76,9 @@ theorem forall_close_of_derives {σ : Signature.{u, v, w}}
     Derives T ([] : Context σ []) (Formula.forall_close body) := by
   induction free with
   | nil =>
-      simpa [Formula.forall_close] using hBody
+      exact hBody
   | cons sort free ih =>
-      simpa [Formula.forall_close] using
+      simpa only [Formula.forall_close_cons] using
         ih (FirstOrder.Derives.forall_intro hBody)
 
 /-- 纯逻辑中的开放定理闭包后，可嵌入任意理论、自由上下文与局部上下文。 -/
@@ -93,13 +120,13 @@ theorem forall_close_open {σ : Signature.{u, v, w}}
     Derives T ([] : Context σ free) body := by
   induction free with
   | nil =>
-      simpa [Formula.forall_close, Formula.fromSentence,
+      simpa [Formula.forall_close_nil, Formula.fromSentence,
         Renaming.emptyFree] using hClosed
   | cons sort free ih =>
       have hUniversal : Derives T ([] : Context σ free)
           (body.forallFreeTop sort) := by
         apply ih (body := body.forallFreeTop sort)
-        simpa [Formula.forall_close] using hClosed
+        simpa only [Formula.forall_close_cons] using hClosed
       have hBody := FirstOrder.Derives.forall_elim_newest hUniversal
       simpa [FreshVariable.extendContext] using hBody
 

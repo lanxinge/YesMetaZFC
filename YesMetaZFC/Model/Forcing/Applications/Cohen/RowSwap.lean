@@ -83,9 +83,9 @@ private theorem cs_move_exists_l (hX : M.IsCartesianProduct I X κ ω)
     (hi : M.mem i κ) (hj : M.mem j κ) (hp : Fn_d I ω X Y p) :
     ∃ q, Cs_move_d i j p q ∧ Cs_move_d i j q p ∧ Fn_d I ω X Y q := by
   let ρ : Env M 2 := (⟨fun _ => i, fun _ => i⟩ : Env M 1).push j
-  let φ : BinarySchema 2 := { body := cs_pair_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ cs_pair_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ v w : φ.denote ρ v w ↔ Cs_pair_d i j v w :=
-    cs_pair_sat_l hZF.1 _ _ _ _ _
+    readₛ cs_pair_sat_l hZF.1 _ _ _ _ _
   have total {v} (hv : M.mem v p) : ∃ w, Cs_pair_d i j v w := by
     obtain ⟨a, c, hv'⟩ := hp.1.1.1 v hv
     obtain ⟨b, _, ab⟩ := cs_cell_total_l hZF hX hi hj (hp.1.2 a c ⟨v, hv', hv⟩).1
@@ -126,9 +126,9 @@ private theorem cs_move_exists_l (hX : M.IsCartesianProduct I X κ ω)
       exact ⟨(ab'.unique_l hZF.1 ab) ▸ hb, (hp.1.2 a c ac).2⟩
   let η := ρ.push p
   let ψ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 2)) (cs_pair_m (.bound 4) (.bound 3) (.bound 1) .newest) }
+    code := closedₛ .conj (.mem .newest (.bound 2)) (cs_pair_m (.bound 4) (.bound 3) (.bound 1) .newest) }
   have hψ w v : ψ.denote η w v ↔ M.mem v p ∧ Cs_pair_d i j w v := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       cs_pair_sat_l hZF.1]
     rfl
   obtain ⟨J, hJ⟩ := ZF.exists_setInjectionFromTo_of_denote hZF I ψ η (source := q) (target := p)
@@ -147,8 +147,8 @@ theorem cohen_row_swap_l {B R} (hX : M.IsCartesianProduct I X κ ω)
     (hi : M.mem i κ) (hj : M.mem j κ) :
     ∃ F, Aut_d M B R B F ∧ ∀ p q, Entry_d M p q F ↔ M.mem p B ∧ Cs_move_d i j p q := by
   let ρ : Env M 2 := (⟨fun _ => i, fun _ => i⟩ : Env M 1).push j
-  let φ : BinarySchema 2 := { body := cs_move_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ p q : φ.denote ρ p q ↔ Cs_move_d i j p q := cs_move_sat_l hZF.1 _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ cs_move_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ p q : φ.denote ρ p q ↔ Cs_move_d i j p q := readₛ cs_move_sat_l hZF.1 _ _ _ _ _
   have unique {p q r} (f : Cs_move_d i j p q) (g : Cs_move_d i j p r) : q = r :=
     hZF.1.eq_of_same_members _ _ (fun v => (f v).trans (g v).symm)
   have total p (hp : M.mem p B) :
@@ -219,8 +219,8 @@ theorem cs_fresh_l (hZFC : M.Models ZFC) {p : M.Domain} (hω : M.IsOmega ω)
         exact ⟨w, (hT w).mpr (Or.inl hw), hwj⟩
   obtain ⟨S, hS, hpS, hL⟩ := cover
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
-  let φ : BinarySchema 0 := { body := cs_used_m (.bound 1) .newest }
-  have hφ i v : φ.denote ρ i v ↔ Cs_used_d M i v := cs_used_sat_l hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ cs_used_m (.bound 1) .newest }
+  have hφ i v : φ.denote ρ i v ↔ Cs_used_d M i v := readₛ cs_used_sat_l hZF.1 _ _ _
   obtain ⟨j, hj, hS'⟩ := ZFC.finite_avoid_l J hZFC hω hS φ ρ (by
     intro i j v _ _ _ hi hj
     obtain ⟨a, n, c, hv, ha⟩ := (hφ i v).mp hi

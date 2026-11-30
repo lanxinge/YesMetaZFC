@@ -25,16 +25,16 @@ theorem fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
       ∀ i D, M.PairMember I i D f ↔ M.mem i A ∧
         ∀ x, M.mem x D ↔ M.mem x X ∧ φ.denote ρ i x := by
   let ψ : BinarySchema (n + 1) := {
-    body := fiber_m φ (Definitional.TermVector.boundParameters n 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ fiber_m φ (Definitional.TermVector.boundParameters n 3) (.bound 2) (.bound 1) .newest }
   have hψ i D : ψ.denote (ρ.push X) i D ↔
       ∀ x, M.mem x D ↔ M.mem x X ∧ φ.denote ρ i x := by
-    simp only [BinarySchema.denote, ψ, fiber_sat_l, Fiber_d, Definitional.TermVector.evalEnv_boundParameters_three]
+    simp only [schema_eval, ψ, fiber_sat_l, Fiber_d, Definitional.TermVector.evalEnv_boundParameters_three]
     rfl
   obtain ⟨P, hP⟩ := exists_powerSet hZF X
   obtain ⟨f, hf, he⟩ := exists_setFunctionFromTo_of_denote hZF I ψ (ρ.push X)
     (source := A) (target := P) (by
       intro i _
-      obtain ⟨D, hD⟩ := separation_exists_d hZF (⟨φ.body, φ.freeClosed⟩ : UnarySchema (n+1)) (ρ.push i) X
+      obtain ⟨D, hD⟩ := separation_exists_d hZF (⟨φ.code⟩ : UnarySchema (n+1)) (ρ.push i) X
       exact ⟨D, (hψ i D).mpr hD⟩) (by
       intro i _ D E hD hE
       exact hZF.1.eq_of_same_members D E (fun x => ((hψ i D).mp hD x).trans ((hψ i E).mp hE x).symm)) (by

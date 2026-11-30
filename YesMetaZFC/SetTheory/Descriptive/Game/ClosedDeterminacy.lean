@@ -32,22 +32,22 @@ theorem cg_payoff_l (hZF : M.Models ZF) (ω A S L J B : M.Domain) :
     ∃ W O, Cg_payoff_d ω A S L J B W ∧
       (∀ f, M.mem f O ↔ M.mem f B ∧ ¬ M.mem f W) ∧ Open_d S B O := by
   let ρ : Env M 5 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push S).push L).push J)
-  let φ : UnarySchema 5 := { body := set[6] ⟪∃ i ∈ ⌜(.bound 1 : Term 6)⌝ₛ,
+  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∃ i ∈ ⌜(.bound 1 : Term 6)⌝ₛ,
     ⌜cg_first_m⌝ₚ(⌜(.bound 5 : Term 6)⌝ₛ, ⌜(.bound 4 : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ,
       ⌜(.bound 2 : Term 6)⌝ₛ, i, ⌜(.newest : Term 6)⌝ₛ)⟫ }
   obtain ⟨D, sep⟩ := ZF.separation_exists_d hZF φ ρ S
   have bad : Cg_bad_d ω A S L J D := by
     intro p
     refine (sep p).trans (and_congr Iff.rfl ?_)
-    simp only [φ, Formula.satisfies_existsMem_iff, cg_first_sat_l hZF.1, Definitional.Term.eval_weaken]
+    simp only [schema_read, φ, Formula.satisfies_existsMem_iff, cg_first_sat_l hZF.1, Definitional.Term.eval_weaken]
     rfl
   let η : Env M 1 := ⟨fun _ => D, fun _ => D⟩
-  let ψ : UnarySchema 1 := { body := set[2] ⟪∀ q ∈ ⌜(.bound 1 : Term 2)⌝ₛ, ¬ (q ⊆ ⌜(.newest : Term 2)⌝ₛ)⟫ }
+  let ψ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ q ∈ ⌜(.bound 1 : Term 2)⌝ₛ, ¬ (q ⊆ ⌜(.newest : Term 2)⌝ₛ)⟫ }
   obtain ⟨T, cut⟩ := ZF.separation_exists_d hZF ψ η S
   have safe : Cg_safe_d S D T := by
     intro p
     refine (cut p).trans (and_congr Iff.rfl ?_)
-    simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff,
+    simp only [schema_read, ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
     rfl
   obtain ⟨W, body⟩ := tree_body_exists_l (ZF.modelsKP hZF) S B T
@@ -160,13 +160,13 @@ set_predicate Cg_legal_d / cg_legal_m (F L G) in M :=
 theorem cg_legal_l (hKP : M.Models KP) (F L : M.Domain) : ∃ G, Cg_legal_d (M := M) F L G ∧ Tree_d F G := by
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push L
   let φ : Delta0UnarySchema 2 := {
-    body := set[3] ⟪∀ q ∈ ⌜(.bound 2 : Term 3)⌝ₛ, q ⊆ ⌜(.newest : Term 3)⌝ₛ → q ∈ ⌜(.bound 1 : Term 3)⌝ₛ⟫
-    delta0 := .forallMem _ (.imp (.atom _ _ _) (.mem _ _)) }
+    code := closedₛ set[3] ⟪∀ q ∈ ⌜(.bound 2 : Term 3)⌝ₛ, q ⊆ ⌜(.newest : Term 3)⌝ₛ → q ∈ ⌜(.bound 1 : Term 3)⌝ₛ⟫
+    delta0 := deltaₛ .forallMem _ (.imp (.atom _ _ _) (.mem _ _)) }
   obtain ⟨G, sep⟩ := KP.separation_exists_d hKP φ ρ F
   have legal : Cg_legal_d F L G := by
     intro h
     refine (sep h).trans (and_congr Iff.rfl ?_)
-    simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
+    simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
     rfl
   exact ⟨G, legal, fun h hh => ((legal h).mp hh).1, fun h hh q hq sub =>
@@ -218,11 +218,11 @@ theorem cg_scan_exists_l {ω L g h : M.Domain} (hw : M.IsOmega ω)
     (hit : ∃ i a, M.mem i ω ∧ Rd_entry_d i a g ∧ Cg_admit_d hZF ω L h a) :
     ∃ i, Cg_scan_d hZF ω L g h i := by
   let ρ : Env M 4 := ⟨fun i => [ω, L, g, h].get i, fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := set[5] ⟪⌜(.newest : Term 5)⌝ₛ ∈ ⌜(.bound 1 : Term 5)⌝ₛ ∧
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪⌜(.newest : Term 5)⌝ₛ ∈ ⌜(.bound 1 : Term 5)⌝ₛ ∧
     (∃ a, ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ, a, ⌜(.bound 3 : Term 5)⌝ₛ) ∧
       ⌜cg_admit_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, ⌜(.bound 2 : Term 5)⌝ₛ, ⌜(.bound 4 : Term 5)⌝ₛ, a))⟫ }
   have sat i : φ.denote ρ i ↔ M.mem i ω ∧ ∃ a, Rd_entry_d i a g ∧ Cg_admit_d hZF ω L h a := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1, cg_admit_sat_l hZF, Definitional.Term.eval_weaken]; rfl
   obtain ⟨i, a, hi, ia, legal⟩ := hit
   obtain ⟨j, _, hj, least⟩ := ZF.ordinal_min_l hZF φ ρ (hw.members_areOrdinals (ZF.modelsKP hZF) i hi)
@@ -237,7 +237,7 @@ theorem cg_selector_l {ω e F L g : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, �
       (∃ j a, M.mem j ω ∧ Rd_entry_d j a g ∧ Cg_admit_d hZF ω L h a) → Cg_scan_d hZF ω L g h i := by
   classical
   let ρ : Env M 4 := ⟨fun i => [ω, e, L, g].get i, fun _ => ω⟩
-  let φ : BinarySchema 4 := { body := set[6] ⟪
+  let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪
     ⌜cg_scan_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ, ⌜(.bound 4 : Term 6)⌝ₛ, ⌜(.bound 5 : Term 6)⌝ₛ,
       ⌜(.bound 1 : Term 6)⌝ₛ, ⌜(.bound 0 : Term 6)⌝ₛ) ∨
     (⌜(.bound 0 : Term 6)⌝ₛ = ⌜(.bound 3 : Term 6)⌝ₛ ∧ ¬ (∃ i a, i ∈ ⌜(.bound 2 : Term 6)⌝ₛ ∧
@@ -245,7 +245,7 @@ theorem cg_selector_l {ω e F L g : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, �
       ⌜cg_admit_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ, ⌜(.bound 4 : Term 6)⌝ₛ, ⌜(.bound 1 : Term 6)⌝ₛ, a)))⟫ }
   let hit h := ∃ j a, M.mem j ω ∧ Rd_entry_d j a g ∧ Cg_admit_d hZF ω L h a
   have sat h i : φ.denote ρ h i ↔ Cg_scan_d hZF ω L g h i ∨ i = e ∧ ¬ hit h := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, cg_scan_sat_l hZF,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, cg_scan_sat_l hZF,
       Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1,
       cg_admit_sat_l hZF, Definitional.Term.eval_weaken]; rfl
@@ -406,11 +406,11 @@ def Cg_ii_d (ω X F J B W Q : M.Domain) : Prop := ∀ s,
 
 theorem cg_ii_l (hZF : M.Models ZF) (ω X F J B W : M.Domain) : ∃ Q, Cg_ii_d I ω X F J B W Q := by
   let ρ : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push F).push J).push B).push W
-  let φ : UnarySchema 6 := { body := .existsE (cg_tail_win_m false
+  let φ : UnarySchema 6 := { code := closedₛ .existsE (cg_tail_win_m false
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   obtain ⟨Q, sep⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨Q, fun s => (sep s).trans (and_congr Iff.rfl ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, cg_tail_win_sat_l I hZF.1]
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, cg_tail_win_sat_l I hZF.1]
   rfl
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -438,18 +438,17 @@ theorem cg_tail_play_l {ι : Bool} {ω X F J σ n s a : M.Domain} (hω : M.IsOme
     cases ι <;> simp only [opp, Bool.false_eq_true, ↓reduceIte, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
   let ρ : Env M 7 := ⟨fun i => [a, σ, J, s, n, X, ω].get i, fun _ => ω⟩
   let φ : BinarySchema 7 := {
-    body := set[9] ⟪∃ i ∈ ⌜(.bound 8 : Term 9)⌝ₛ,
+    code := closedₛ[by cases ι <;> simp -implicitDefEqProofs [opp, Definitional.Formula.FreeClosed]] set[9] ⟪∃ i ∈ ⌜(.bound 8 : Term 9)⌝ₛ,
     ⌜fn0_m⌝ₚ(i, ⌜(.bound 7 : Term 9)⌝ₛ, ⌜(.bound 1 : Term 9)⌝ₛ) ∧
     ((i ∈ ⌜(.bound 6 : Term 9)⌝ₛ ∧ ⌜rd_entry0_m⌝ₚ(i, ⌜(.newest : Term 9)⌝ₛ, ⌜(.bound 5 : Term 9)⌝ₛ)) ∨
       (¬ (i ∈ ⌜(.bound 6 : Term 9)⌝ₛ) ∧
         ((¬ (⌜opp⌝ₚ(i, ⌜(.bound 4 : Term 9)⌝ₛ)) ∧
           ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, ⌜(.newest : Term 9)⌝ₛ, ⌜(.bound 3 : Term 9)⌝ₛ)) ∨
-          (⌜opp⌝ₚ(i, ⌜(.bound 4 : Term 9)⌝ₛ) ∧ ⌜(.newest : Term 9)⌝ₛ = ⌜(.bound 2 : Term 9)⌝ₛ))))⟫
-    freeClosed := by cases ι <;> simp -implicitDefEqProofs [opp, Definitional.Formula.FreeClosed] }
+          (⌜opp⌝ₚ(i, ⌜(.bound 4 : Term 9)⌝ₛ) ∧ ⌜(.newest : Term 9)⌝ₛ = ⌜(.bound 2 : Term 9)⌝ₛ))))⟫ }
   have sat g v : φ.denote ρ g v ↔ ∃ i, M.mem i ω ∧ Fn0_d i X g ∧
       ((M.mem i n ∧ Rd_entry_d i v s) ∨
         (¬ M.mem i n ∧ ((¬ P i ∧ Rd_entry_d g v σ) ∨ (P i ∧ v = a)))) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       fn0_sat_l hZF.1, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1, oppSat, Definitional.Term.eval_weaken]
     rfl
@@ -540,7 +539,7 @@ theorem cg_battle_l {ω X F J σ τ : M.Domain} (hw : M.IsOmega ω)
   classical
   let ρ : Env M 5 := ⟨fun i => [τ, σ, J, X, ω].get i, fun _ => ω⟩
   let φ : BinarySchema 5 := {
-    body := set[7] ⟪∃ i ∈ ⌜(.bound 6 : Term 7)⌝ₛ,
+    code := closedₛ set[7] ⟪∃ i ∈ ⌜(.bound 6 : Term 7)⌝ₛ,
       ⌜fn0_m⌝ₚ(i, ⌜(.bound 5 : Term 7)⌝ₛ, ⌜(.bound 1 : Term 7)⌝ₛ) ∧
       ((i ∈ ⌜(.bound 4 : Term 7)⌝ₛ ∧
         ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ, ⌜(.newest : Term 7)⌝ₛ, ⌜(.bound 3 : Term 7)⌝ₛ)) ∨
@@ -548,7 +547,7 @@ theorem cg_battle_l {ω X F J σ τ : M.Domain} (hw : M.IsOmega ω)
         ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ, ⌜(.newest : Term 7)⌝ₛ, ⌜(.bound 2 : Term 7)⌝ₛ)))⟫ }
   have sat g v : φ.denote ρ g v ↔ ∃ i, M.mem i ω ∧ Fn0_d i X g ∧
       ((M.mem i J ∧ Rd_entry_d g v σ) ∨ (¬ M.mem i J ∧ Rd_entry_d g v τ)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       fn0_sat_l hZF.1, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_neg_iff, rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
   have function : M.IsClassFunctionOnSequencesInBelow I (φ.denote ρ) ω X := by
@@ -641,8 +640,8 @@ theorem cg_splice_l {ω X F Z n a K : M.Domain} (space : Fseq_space_d I ω X F)
       ∀ h v, Rd_entry_d h v σ ↔ M.mem h F ∧ Cg_splice_d n a K h v := by
   classical
   let ρ : Env M 3 := ((⟨fun _ => n, fun _ => n⟩ : Env M 1).push a).push K
-  let φ : BinarySchema 3 := { body := cg_splice_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat h v : φ.denote ρ h v ↔ Cg_splice_d n a K h v := cg_splice_sat_l hZF.1 _ _ _ _ _ _
+  let φ : BinarySchema 3 := { code := closedₛ cg_splice_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat h v : φ.denote ρ h v ↔ Cg_splice_d n a K h v := readₛ cg_splice_sat_l hZF.1 _ _ _ _ _ _
   have total h (hh : M.mem h F) : ∃ v, Cg_splice_d n a K h v := by
     by_cases read : ∃ x, Rd_entry_d n x h
     · obtain ⟨x, hx⟩ := read
@@ -743,11 +742,11 @@ theorem cg_ii_all_l {ω X F J B W Z Q s n a : M.Domain} (hω : M.IsOmega ω)
     (hn : M.mem n ω) (hs : M.IsSetFunctionFromTo I s n X) (ha : M.mem a X)
     (all : ∀ x, M.mem x X → ∀ t, Fseq_end_d I ω t s x → M.mem t Q) : M.mem s Q := by
   let ρ : Env M 7 := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push F).push J).push B).push W).push s
-  let φ : BinarySchema 7 := { body := .existsE (.conj
+  let φ : BinarySchema 7 := { code := closedₛ .existsE (.conj
       (fseq_end_m (𝒞 := kpair_convention_l) (.bound 9) .newest (.bound 3) (.bound 2))
       (cg_tail_win_m false (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))) }
   have sat x τ : φ.denote ρ x τ ↔ ∃ t, Fseq_end_d I ω t s x ∧ Cg_tail_win_d I false ω X F J B W t τ := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       fseq_end_sat_l I hZF.1, cg_tail_win_sat_l I hZF.1]
     rfl
   obtain ⟨K, table, read⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := Z) (by
@@ -815,8 +814,8 @@ theorem cg_avoid_l {ω X F J B W Z Q a : M.Domain} (hω : M.IsOmega ω)
     ∃ σ, Fn0_d F X σ ∧ ∀ s x, Rd_entry_d s x σ → Cg_avoid_d K ω X J Q s x := by
   classical
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push J).push Q
-  let φ : BinarySchema 4 := { body := cg_avoid_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat s x : φ.denote ρ s x ↔ Cg_avoid_d K ω X J Q s x := cg_avoid_sat_l K hZF.1 _ _ _ _ _ _ _
+  let φ : BinarySchema 4 := { code := closedₛ cg_avoid_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat s x : φ.denote ρ s x ↔ Cg_avoid_d K ω X J Q s x := readₛ cg_avoid_sat_l K hZF.1 _ _ _ _ _ _ _
   obtain ⟨σ, fn, read⟩ := ZFC.uniformize_formula_l K hZFC φ ρ (X := F) (Y := X) (by
     intro s hsF
     obtain ⟨n, hn, hs⟩ := (space s).mp hsF
@@ -861,11 +860,11 @@ theorem cg_avoid_run_l {ω X F J B W Z Q e σ f : M.Domain} (hω : M.IsOmega ω)
   classical
   have ff := (runs f).mp hf
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Q).push f
-  let φ : UnarySchema 4 := { body := set[5] ⟪⌜(.newest : Term 5)⌝ₛ ∈ ⌜(.bound 4 : Term 5)⌝ₛ ∧
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪⌜(.newest : Term 5)⌝ₛ ∈ ⌜(.bound 4 : Term 5)⌝ₛ ∧
     (∃ t ∈ ⌜(.bound 2 : Term 5)⌝ₛ, ⌜fn0_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ, t) ∧
       t ⊆ ⌜(.bound 1 : Term 5)⌝ₛ)⟫ }
   have sat n : φ.denote ρ n ↔ M.mem n ω ∧ ∃ t, M.mem t Q ∧ Fn0_d n X t ∧ M.MemberSubset t f := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1, Formula.satisfies_subset_iff, Definitional.Term.eval_weaken]
     rfl
   intro s hs sf hit

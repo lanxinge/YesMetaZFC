@@ -36,14 +36,14 @@ theorem ZFC.bw_club_l (hZFC : M.Models ZFC) {ω X C} (hω : M.IsOmega ω)
     obtain ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I ω S
     let η := ((ρ.push ω).push X).push u
     let ψ : BinarySchema (n+3) := {
-      body := .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
+      code := closedₛ .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
         (.disj (bw_wit_m (𝒞 := 𝒞) φ (fun i => .bound ⟨i.val+7, by omega⟩) (.bound 6) .newest (.bound 2))
           (.conj (.neg (.existsE (.conj (.mem .newest (.bound 6))
             (bw_wit_m (𝒞 := 𝒞) φ (fun i => .bound ⟨i.val+8, by omega⟩) (.bound 7) (.bound 1) .newest))))
             (Formula.extensionalEq (.bound 2) (.bound 4)))))) }
     have hψ k x : ψ.denote η k x ↔ ∃ l F, I.Codes k l F ∧
         (Bw_wit_d I φ ρ ω F x ∨ ((¬ ∃ y, M.mem y X ∧ Bw_wit_d I φ ρ ω F y) ∧ x = u)) := by
-      simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         I.realizes, Formula.satisfies_disj_iff, bw_wit_sat_l I hZF.1, Formula.satisfies_neg_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
       rfl

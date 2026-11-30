@@ -160,7 +160,7 @@ universe u
 variable {M : Structure.{u}}
 
 def sc_lower_s : UnarySchema 4 where
-  body := .conj (.mem (.bound 1) (.bound 4)) (set[5] ⟪
+  code := closedₛ .conj (.mem (.bound 1) (.bound 4)) (set[5] ⟪
     ∃ G ∈ ⌜(.bound 3 : Term 5)⌝ₛ, ∃ n ∈ ⌜(.bound 3 : Term 5)⌝ₛ, ∃ r ∈ ⌜(.bound 3 : Term 5)⌝ₛ,
       ⌜sc_flat_local_m⌝ₚ(⌜(.bound 3 : Term 5)⌝ₛ, ⌜(.bound 4 : Term 5)⌝ₛ, ⌜(.bound 1 : Term 5)⌝ₛ, G, n, r) ∧
       ⌜ft_lower_m⌝ₚ(⌜(.bound 2 : Term 5)⌝ₛ, ⌜(.bound 4 : Term 5)⌝ₛ, G, n, r, ⌜(.newest : Term 5)⌝ₛ)⟫)
@@ -187,7 +187,7 @@ private theorem sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f : M.Domain
     (hm : Smem_d Q c A.val R) (hf : M.IsSetFunctionFromTo Q f ω A.val)
     (hg : M.IsSetFunctionFromTo K g.val ω A.val) (agree : Sx_graph_d Q K f g.val) :
     Formula.satisfies (⟨Fin.cases g (Fin.cases z (Fin.cases A (Fin.cases C (fun _ => ⟨ω, hωY⟩)))),
-      fun _ => g⟩ : Env N 5) sc_lower_s.body ↔ Sc_sat_d Q ω c z.val f := by
+      fun _ => g⟩ : Env N 5) sc_lower_s.code.erase ↔ Sc_sat_d Q ω c z.val f := by
   let ρ : Env N 5 := ⟨Fin.cases g (Fin.cases z (Fin.cases A (Fin.cases C (fun _ => ⟨ω, hωY⟩)))), fun _ => g⟩
   have ht := v_transitive_l Q hY
   have ct := v_transitive_l Q hC
@@ -202,7 +202,7 @@ private theorem sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f : M.Domain
   have read (G n r : (N).Domain) {a : M.Domain} (form : Sformula_d K ω a n.val G.val r.val) :=
     ft_lower_source_l hZF hY ny (((ρ.push G).push n).push r)
       (.bound 5) (.bound 7) (.bound 2) (.bound 1) .newest (.bound 3) hω hA hων model form hg
-  simp only [sc_lower_s, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff]
+  simp only [schema_read, sc_lower_s, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff]
   constructor
   · rintro ⟨_, G, hG, n, hn, r, hr, code, truth⟩
     obtain ⟨a, F, num, form, recode⟩ := (decode G n r hG hn hr).mp code
@@ -236,7 +236,7 @@ theorem sc_lower_source_l {d} (ρ : Env N d) (w C A z g : Term d) (hw : w.eval �
         (Fin.cases (C.eval ρ) (fun _ => ⟨ω, hωY⟩)))), fun _ => g.eval ρ⟩ : Env N 5).bound := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))) i
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l sc_lower_s.body sc_lower_s.freeClosed env).trans
+  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l sc_lower_s.code.erase sc_lower_s.code.closed env).trans
     (sc_lower_values_l hZF hω hY hωY (C.eval ρ) (A.eval ρ) (z.eval ρ) (g.eval ρ) hC hξ hωξ hA hων hz hm hf hg agree))
 
 end YesMetaZFC.SetTheory.Internal
@@ -274,7 +274,7 @@ theorem tf_dom_unique_l (hE : Extensional M) {ω Z b k e : M.Domain}
     exact (read i).symm
 
 def tf_query_s : UnarySchema 6 where
-  body := set[7] ⟪∃ z ∈ ⌜(.bound 6 : Term 7)⌝ₛ, ∃ b ∈ ⌜(.bound 6 : Term 7)⌝ₛ, ∃ e ∈ ⌜(.bound 4 : Term 7)⌝ₛ,
+  code := closedₛ set[7] ⟪∃ z ∈ ⌜(.bound 6 : Term 7)⌝ₛ, ∃ b ∈ ⌜(.bound 6 : Term 7)⌝ₛ, ∃ e ∈ ⌜(.bound 4 : Term 7)⌝ₛ,
     ⌜kpair0_m⌝ₚ(⌜(.newest : Term 7)⌝ₛ, z, e) ∧
     ⌜tf_dom0_m⌝ₚ(⌜(.bound 6 : Term 7)⌝ₛ, ⌜(.bound 4 : Term 7)⌝ₛ, b, e) ∧
     (∃ g, ⌜Formula.isFunctionFromTo FlatPairing.convention⌝ₚ(g, ⌜(.bound 6 : Term 7)⌝ₛ, ⌜(.bound 5 : Term 7)⌝ₛ) ∧
@@ -339,8 +339,7 @@ private theorem tf_query_values_l (A B n h δ p : (N).Domain) {ν ξ : M.Domain}
         (sc_lower_m (.bound 10) (.bound 8) (.bound 9) (.bound 3) .newest) ↔ Sc_sat_d Q ω c z.val f₀ :=
     sc_lower_source_l hZF hω hW hωY ((((ρ.push z).push b).push e).push g)
       (.bound 10) (.bound 8) (.bound 9) (.bound 3) .newest rfl hZ hξ hωξ hV hων hz hm ff hg fg
-  dsimp only [UnarySchema.denote]
-  simp only [tf_query_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, tf_query_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_isFunctionFromTo_iff J (rt_model_ext_l hZF.1 T nz),
     Definitional.Term.eval_weaken]
   constructor
@@ -380,17 +379,19 @@ theorem tf_query_source_l {d} (ρ : Env N d) (w A B n h δ p : Term d) (hw : w.e
     (hp : M.mem (p.eval ρ).val D) (hpZ : M.mem (p.eval ρ).val (B.eval ρ).val)
     (agree : Sx_graph_d Q K s (h.eval ρ).val) : Formula.satisfies ρ (tf_query_m w A B n h δ p) ↔
       Tt_query_d Q ω c (n.eval ρ).val s (δ.eval ρ).val (p.eval ρ).val := by
+  let η : Env N 6 := ⟨Fin.cases (δ.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (B.eval ρ)
+        (Fin.cases (A.eval ρ) (fun _ => ⟨ω, hωY⟩))))), fun _ => h.eval ρ⟩
   have env : (Definitional.Env.substitute ρ (Fin.cases p (Fin.cases δ (Fin.cases h (Fin.cases n
       (Fin.cases B (Fin.cases A (fun _ => w)))))))).bound =
-      ((⟨Fin.cases (δ.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (B.eval ρ)
-        (Fin.cases (A.eval ρ) (fun _ => ⟨ω, hωY⟩))))), fun _ => h.eval ρ⟩ : Env N 6).push (p.eval ρ)).bound := by
+      (η.push (p.eval ρ)).bound := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))))) i
-  exact (Formula.satisfies_bind _ _ _).trans
-    ((Formula.closed_env_l tf_query_s.body tf_query_s.freeClosed env).trans
-      (tf_query_values_l hZF hω hW hωY (A.eval ρ) (B.eval ρ) (n.eval ρ) (h.eval ρ) (δ.eval ρ) (p.eval ρ)
-        hV hων hZ hξ hωξ hm hn tuple point constants pool hp hpZ agree))
+  apply (Formula.satisfies_bind _ _ _).trans
+  apply (Formula.closed_env_l tf_query_s.code.erase tf_query_s.code.closed (η := η.push (p.eval ρ)) env).trans
+  apply (UnarySchema.denote_iff tf_query_s η (p.eval ρ)).symm.trans
+  exact tf_query_values_l hZF hω hW hωY (A.eval ρ) (B.eval ρ) (n.eval ρ) (h.eval ρ) (δ.eval ρ) (p.eval ρ)
+        hV hων hZ hξ hωξ hm hn tuple point constants pool hp hpZ agree
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -405,7 +406,7 @@ universe u
 variable {M : Structure.{u}}
 
 def tf_prev_s : UnarySchema 4 where
-  body := set[5] ⟪∃ ν X Z, ⌜sv_max_m⌝ₚ(ν) ∧ ⌜v_m FlatPairing.convention⌝ₚ(ν, X) ∧
+  code := closedₛ set[5] ⟪∃ ν X Z, ⌜sv_max_m⌝ₚ(ν) ∧ ⌜v_m FlatPairing.convention⌝ₚ(ν, X) ∧
     ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 3 : Term 5)⌝ₛ, Z) ∧
     ⌜tf_query_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, X, Z, ⌜(.bound 2 : Term 5)⌝ₛ,
       ⌜(.bound 1 : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ, ⌜(.newest : Term 5)⌝ₛ)⟫
@@ -452,8 +453,7 @@ private theorem tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D : M.Domain
   have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point
   have hων : M.MemberSubset ω ν := fun i hi =>
     (v_ordinal_l Q hV).transitive δ.val hδν i (hδ.1.transitive ω hωδ i hi)
-  dsimp only [UnarySchema.denote]
-  simp only [tf_prev_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, sv_max_sat_l,
+  simp only [schema_read, tf_prev_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, sv_max_sat_l,
     v_sat_l J (rt_model_ext_l hZF.1 T nz)]
   constructor
   · rintro ⟨η, A, B, greatest, layer, decode, truth⟩
@@ -486,15 +486,17 @@ theorem tf_prev_source_l {d} (ρ : Env N d) (w δ n h p : Term d) (hw : w.eval �
     (pool : Tt_pool_d Q ω (n.eval ρ).val U D) (hp : M.mem (p.eval ρ).val D) (hpZ : M.mem (p.eval ρ).val Z)
     (agree : Sx_graph_d Q K s (h.eval ρ).val) : Formula.satisfies ρ (tf_prev_m w δ n h p) ↔
       Tt_query_d Q ω c (n.eval ρ).val s (δ.eval ρ).val (p.eval ρ).val := by
+  let η : Env N 4 := ⟨Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ) (fun _ => ⟨ω, hωY⟩))),
+        fun _ => h.eval ρ⟩
   have env : (Definitional.Env.substitute ρ (Fin.cases p (Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => w)))))).bound =
-      ((⟨Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ) (fun _ => ⟨ω, hωY⟩))),
-        fun _ => h.eval ρ⟩ : Env N 4).push (p.eval ρ)).bound := by
+      (η.push (p.eval ρ)).bound := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))) i
-  exact (Formula.satisfies_bind _ _ _).trans
-    ((Formula.closed_env_l tf_prev_s.body tf_prev_s.freeClosed env).trans
-      (tf_prev_values_l hZF hω hV hW hs hωY (n.eval ρ) (h.eval ρ) (δ.eval ρ) (p.eval ρ)
-        hZ hδ hωδ hm hn tuple point constants pool hp hpZ agree))
+  apply (Formula.satisfies_bind _ _ _).trans
+  apply (Formula.closed_env_l tf_prev_s.code.erase tf_prev_s.code.closed (η := η.push (p.eval ρ)) env).trans
+  apply (UnarySchema.denote_iff tf_prev_s η (p.eval ρ)).symm.trans
+  exact tf_prev_values_l hZF hω hV hW hs hωY (n.eval ρ) (h.eval ρ) (δ.eval ρ) (p.eval ρ)
+        hZ hδ hωδ hm hn tuple point constants pool hp hpZ agree
 
 set_predicate Tf_type_formula_d / tf_type_m (ω δ n h D t) in M :=
   ⟪t ⊆ D ∧ (∀ p ∈ D, p ∈ t ↔ tf_prev_read_l(ω, δ, n, h, p))⟫

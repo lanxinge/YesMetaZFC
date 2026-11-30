@@ -56,13 +56,13 @@ theorem rd_image_exists_l (hKP : M.Models KP) (k : Rd_sym) (U : M.Domain) :
   obtain ⟨P, hP⟩ := rd_triples_exists_l hKP U U U
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
   let φ : Delta0BinarySchema 1 := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
       (.conj (rd_triple0_m (.bound 4) (.bound 2) (.bound 1) .newest)
         (rd_graph_m k (.bound 2) (.bound 1) .newest (.bound 3)))))
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..) (rd_graph_delta_l ..)))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..) (rd_graph_delta_l ..)))) }
   have hφ p t : φ.toBinarySchema.denote ρ p t ↔ ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧
       Rd_triple_d p a b c ∧ Rd_fun_d k a b c t := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_triple0_sat_l hKP.1, rd_graph_sat_l hKP]
     rfl
   obtain ⟨V, hV⟩ := KP.d0_image_l hKP φ ρ P (by

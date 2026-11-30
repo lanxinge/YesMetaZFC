@@ -50,15 +50,14 @@ theorem row_part_exists_l (hZF : M.Models ZF) {S}
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let P w v := ∃ i c a b, KPair_d M w i c ∧ KPair_d M c a b ∧ KPair_d M v i (if k then b else a)
   let φ : BinarySchema 0 := {
-    body := .existsE (.existsE (.existsE (.existsE (.conj (kpair_m (.bound 5) (.bound 3) (.bound 2))
-      (.conj (kpair_m (.bound 2) (.bound 1) .newest) (kpair_m (.bound 4) (.bound 3) (if k then .newest else .bound 1)))))))
-    freeClosed := by
+    code := closedₛ[by
       cases k <;> simp [Definitional.Formula.FreeClosed]
       all_goals exact ⟨kpair_m_freeClosed _ _ _ rfl rfl rfl,
-        kpair_m_freeClosed _ _ _ rfl rfl rfl, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩ }
+        kpair_m_freeClosed _ _ _ rfl rfl rfl, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩] .existsE (.existsE (.existsE (.existsE (.conj (kpair_m (.bound 5) (.bound 3) (.bound 2))
+      (.conj (kpair_m (.bound 2) (.bound 1) .newest) (kpair_m (.bound 4) (.bound 3) (if k then .newest else .bound 1))))))) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => S⟩
   have hφ w v : φ.denote ρ w v ↔ P w v := by
-    cases k <;> simp only [φ, P, BinarySchema.denote, Formula.satisfies_exists_iff,
+    cases k <;> simp only [φ, P, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, kpair_sat_l M hZF.1, Bool.false_eq_true, ↓reduceIte] <;> rfl
   obtain ⟨F, hF⟩ := ZF.exists_functionalImageOn hZF φ ρ S (fun w hw => by
     obtain ⟨i, c, hwc⟩ := hS w hw

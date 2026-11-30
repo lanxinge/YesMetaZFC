@@ -179,9 +179,9 @@ theorem sc_v_collection_l (hZFC : M.Models ZFC) {δ V : M.Domain}
   let ρ : Env M 9 := ⟨Fin.cases f (Fin.cases j (Fin.cases i (Fin.cases r (Fin.cases n
     (Fin.cases F (Fin.cases E (Fin.cases R (fun _ => V)))))))), fun _ => V⟩
   let φ : BinarySchema 9 := {
-    body := sbin_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat x y : φ.denote ρ x y ↔ Sbin_d I V R E F n r i j f x y := sbin_sat_l I hZF.1 ..
+  have sat x y : φ.denote ρ x y ↔ Sbin_d I V R E F n r i j f x y := readₛ sbin_sat_l I hZF.1 ..
   obtain ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := A) (Y := V)
     (fun x hx => (total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
   obtain ⟨C, hC, hf, hqV⟩ := ZF.v_small_function_l hZF hδ
@@ -387,7 +387,7 @@ theorem Smap_d.sequences_l {ω c d X R Y S j A A' K K' : M.Domain}
     (.iff (.mem ..) (.existsMem _ (fn0_delta_l ..)))
     ⟨Fin.cases K (Fin.cases A (fun _ => ω)), fun _ => ω⟩
     ⟨Fin.cases K' (Fin.cases A' (fun _ => ω)), fun _ => ω⟩ (Fin.cases hK (Fin.cases hA (fun _ => hωj)))
-  simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1] at tr
   have read := tr.mp (fun f _ => (space f).trans (exists_congr fun n => and_congr_right fun _ =>
     ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩))
   intro f

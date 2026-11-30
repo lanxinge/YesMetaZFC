@@ -33,16 +33,16 @@ theorem two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   have mem {p x} (hp : Below_d M B R z p b) (hx : KPair_d M x p t) : M.mem x C :=
     (two_step_mem_l h hx).mpr ⟨ht, hp, (top hp).1⟩
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b
-  let φ : UnarySchema 4 := { body := below_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1) }
+  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1) }
   obtain ⟨P, hP'⟩ := ZF.separation_exists_d hZF φ ρ B
   have hP p : M.mem p P ↔ Below_d M B R z p b := by
     refine (hP' p).trans ?_
-    rw [below_sat_l M hZF.1]
+    simp only [schema_read, φ, below_sat_l M hZF.1]
     exact ⟨And.right, fun hp => ⟨hp.1, hp⟩⟩
   let η : Env M 1 := ⟨fun _ => t, fun _ => t⟩
-  let ψ : BinarySchema 1 := { body := kpair_m .newest (.bound 1) (.bound 2) }
+  let ψ : BinarySchema 1 := { code := closedₛ kpair_m .newest (.bound 1) (.bound 2) }
   have hψ p x : ψ.denote η p x ↔ KPair_d M x p t :=
-    kpair_sat_l M hZF.1 ((η.push p).push x) _ _ _
+    readₛ kpair_sat_l M hZF.1 ((η.push p).push x) _ _ _
   obtain ⟨F, hFunction, hF'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
     (source := P) (target := C) (fun p _ => by
       obtain ⟨x, hx⟩ := I.total p t

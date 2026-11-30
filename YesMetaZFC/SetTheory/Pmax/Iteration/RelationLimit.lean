@@ -248,9 +248,9 @@ theorem il_pair_cones_l {ω α T B Q G Q' G' A F c X R P d Y S P' : M.Domain}
   obtain ⟨y,i₀,hy⟩ := paired x hx
   obtain ⟨D,e,V,sub,cut⟩ := il_cut_exists_l Z c₂ ⟨y,(cover y).mpr ⟨x,i₀,hy⟩⟩
   let ρ : Env M 3 := ⟨fun i => [P,P',F].get i,fun _ => P⟩
-  let φ : BinarySchema 3 := {body := .existsE (il_limit_row_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2) (.bound 1))}
+  let φ : BinarySchema 3 := {code := closedₛ .existsE (il_limit_row_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2) (.bound 1))}
   have spec x y : φ.denote ρ x y ↔ ∃ i, Il_limit_row_d P P' F i x y := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,il_limit_row_sat_l Z.1]; rfl
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,il_limit_row_sat_l Z.1]; rfl
   obtain ⟨f,ff,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := D)
     (fun x hx => by obtain ⟨y,i,h⟩ := paired x hx; exact ⟨y,(spec x y).mpr ⟨i,h⟩⟩)
     (fun x _ y z a b => by

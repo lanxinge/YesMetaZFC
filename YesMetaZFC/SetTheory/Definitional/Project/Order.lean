@@ -12,7 +12,7 @@ namespace BinarySchema
 /-- 用左右项和参数向量实例化一个二元关系 schema。 -/
 def instantiate {parameterCount depth : Nat} (schema : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
     (left right : Term depth) : Formula 1 depth :=
-  schema.body.bind <| Fin.cases right <| Fin.cases left parameters
+  schema.code.erase.bind <| Fin.cases right <| Fin.cases left parameters
 @[simp] theorem instantiate_freeClosed {parameterCount depth : Nat} (schema : BinarySchema parameterCount) (parameters : TermVector parameterCount depth)
     (left right : Term depth)
     (h_parameters : parameters.FreeClosed)
@@ -20,20 +20,17 @@ def instantiate {parameterCount depth : Nat} (schema : BinarySchema parameterCou
     (h_right : right.freeSupport = [])
     : (instantiate schema parameters left right).FreeClosed := by
   unfold instantiate
-  apply (Formula.freeClosed_bind_iff_of_closed _ ?_ schema.body).2 schema.freeClosed
+  apply (Formula.freeClosed_bind_iff_of_closed _ ?_ schema.code.erase).2 schema.code.closed
   intro entry
   exact Fin.cases h_right (Fin.cases h_left h_parameters) entry
 end BinarySchema
 namespace RelationSchema
 /-- 原始隶属关系。 -/
 def membership : BinarySchema 0 where
-  body := by
-    letI : NeZero (0 + 2) := ⟨by intro h; cases h⟩
-    exact .mem (.bound 1) (.bound 0)
-  freeClosed := by exact ⟨rfl, rfl⟩
+  code := .mem 1 0
 /-- 由有序对集合编码的二元关系；唯一参数是关系集合。 -/
 def setCoded (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body :=
+  code := closedₛ
     Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)
 end RelationSchema
 namespace Formula

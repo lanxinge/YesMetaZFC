@@ -30,11 +30,11 @@ private theorem row_cl_coherent_l {ω δ F G b β f A X Q}
       ∀ j, M.mem j ω → ∀ γ q, Entry_d M j γ A → Entry_d M j q Q → M.mem i j → M.IsRestrictionOf I p q α := by
     let ρ : Env M 5 := ((((⟨fun _ => i, fun _ => i⟩ : Env M 1).push α).push p).push A).push Q
     let φ : UnarySchema 5 := {
-      body := .forallE (.forallE (.imp (entry_m (.bound 2) (.bound 1) (.bound 4))
+      code := closedₛ .forallE (.forallE (.imp (entry_m (.bound 2) (.bound 1) (.bound 4))
         (.imp (entry_m (.bound 2) .newest (.bound 3)) (.imp (.mem (.bound 7) (.bound 2))
           (Formula.isRestriction kpair_convention_l (.bound 5) .newest (.bound 6)))))) }
     have hφ j : φ.denote ρ j ↔ ∀ γ q, Entry_d M j γ A → Entry_d M j q Q → M.mem i j → M.IsRestrictionOf I p q α := by
-      simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         entry_sat_l M hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_isRestriction_iff I]
       rfl
     apply hω.induction (fun j => ∀ γ q, Entry_d M j γ A → Entry_d M j q Q → M.mem i j → M.IsRestrictionOf I p q α)
@@ -101,9 +101,9 @@ theorem row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q}
   have hcof := hA.range_isCofinalSubset hZFC.1 hJ
   let ρ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push Q
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (entry_m .newest (.bound 2) (.bound 4)) (entry_m .newest (.bound 1) (.bound 3))) }
+    code := closedₛ .existsE (.conj (entry_m .newest (.bound 2) (.bound 4)) (entry_m .newest (.bound 1) (.bound 3))) }
   have hφ ξ p : φ.denote ρ ξ p ↔ ∃ i, Entry_d M i ξ A ∧ Entry_d M i p Q := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, entry_sat_l M hZFC.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, entry_sat_l M hZFC.1]
     rfl
   obtain ⟨W, hW, hw⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I₀ φ ρ (source := J) (target := X) (by
     intro ξ hξ

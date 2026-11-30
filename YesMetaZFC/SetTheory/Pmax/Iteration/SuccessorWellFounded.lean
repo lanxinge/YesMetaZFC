@@ -50,7 +50,7 @@ theorem Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β : M
   have spec f : N.mem f C ↔ Fn0_d d η f := by
     refine (hC f).trans ⟨And.right,fun h => ⟨(hV f).mpr ?_,h⟩⟩
     exact fun t ht => (hP t).mpr (h.1 t ht)
-  let φ : Delta0BinarySchema 0 := {body := .mem (.bound 1) .newest,delta0 := Formula.IsDelta0.mem ..}
+  let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := Formula.IsDelta0.mem ..}
   obtain ⟨S,hS⟩ := rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => η⟩ η
   have well : Wf_rel_d η S := by
     classical

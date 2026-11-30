@@ -17,8 +17,8 @@ theorem row_link_embed_l (hZF : M.Models ZF) {α B R D V}
       (∀ p q, Entry_d M p q G ↔ M.mem p B ∧ q = p) ∧ Reg_embed_d M B R B D V D G := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
-  have hφ p q : φ.denote ρ p q ↔ q = p := Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
+  have hφ p q : φ.denote ρ p q ↔ q = p := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
   obtain ⟨G, hGraph, hG'⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ B
   have hG p q : Entry_d M p q G ↔ M.mem p B ∧ q = p := by
     refine (hG' p q).trans ?_

@@ -112,12 +112,12 @@ theorem It_ordinal_cut_d.progress_l {ω T Q G B q O V W D : M.Domain}
       exact (KP.mem_irrefl_d (ZF.modelsKP Z) x yt).elim
     · exact ⟨j,lt,hj,x,y,g,t,ix,jy,hg,xt,yt⟩
   let ρ : Env M 3 := ⟨fun i => [F,G,B].get i,fun _ => B⟩
-  let φ : BinarySchema 3 := {body := it_od_next_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat i j : φ.denote ρ i j ↔ It_od_next_d B G F i j := it_od_next_sat_l Z ((ρ.push i).push j) ..
+  let φ : BinarySchema 3 := {code := closedₛ it_od_next_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat i j : φ.denote ρ i j ↔ It_od_next_d B G F i j := readₛ it_od_next_sat_l Z ((ρ.push i).push j) ..
   have total i (hi : M.mem i B) : ∃ j, φ.denote ρ i j := by
     obtain ⟨j,hj⟩ := future i hi
-    let ψ : UnarySchema 4 := {body := it_od_drop_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-    have read j : ψ.denote (ρ.push i) j ↔ It_od_drop_d B G F i j := it_od_drop_sat_l Z ((ρ.push i).push j) ..
+    let ψ : UnarySchema 4 := {code := closedₛ it_od_drop_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+    have read j : ψ.denote (ρ.push i) j ↔ It_od_drop_d B G F i j := readₛ it_od_drop_sat_l Z ((ρ.push i).push j) ..
     obtain ⟨k,_,hk,least⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (d.order.ordinal.mem (br.subset j hj.2.1)) ((read j).mpr hj)
     exact ⟨k,(sat i k).mpr ⟨(read k).mp hk,fun l lk ld => least l lk ((read l).mpr ld)⟩⟩
   have unique i j k (hj : φ.denote ρ i j) (hk : φ.denote ρ i k) : j = k := by

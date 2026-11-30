@@ -778,21 +778,20 @@ end ForceTransferDown
 section PredenseAtClosedInacc
 
 private def bp_dense_hit_s : UnarySchema 6 where
-  body :=
-    let φInter : Formula 1 3 := ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2)
-    let eInter : Fin 3 → Term 9 := bp_term3 (.bound 7) (.bound 8) .newest
-    .existsE (.existsE
-      (.conj (.mem (.bound 1) (.bound 3))
-      (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 4))
-        (force_at_m φInter eInter (.bound 5) (.bound 6) (.bound 5) (.bound 2)))))
-  freeClosed := by
+  code := closedₛ[by
     have hI : (ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3).FreeClosed :=
       ns_inter_stat_closed_l _ _ _ rfl rfl rfl
     have he : ∀ i, (bp_term3 (.bound 7 : Term 9) (.bound 8) .newest i).freeSupport = [] :=
       bp_term3_closed_l rfl rfl rfl
     exact ⟨⟨rfl, rfl⟩,
       Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
-      force_at_closed_l _ _ _ _ _ _ hI he rfl rfl rfl rfl⟩
+      force_at_closed_l _ _ _ _ _ _ hI he rfl rfl rfl rfl⟩] (
+    let φInter : Formula 1 3 := ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2)
+    let eInter : Fin 3 → Term 9 := bp_term3 (.bound 7) (.bound 8) .newest
+    .existsE (.existsE
+      (.conj (.mem (.bound 1) (.bound 3))
+      (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 4))
+        (force_at_m φInter eInter (.bound 5) (.bound 6) (.bound 5) (.bound 2))))))
 
 private theorem bp_dense_hit_sat_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     {δ F_n B_δ R_δ c_κ σ r : M.Domain} :
@@ -806,7 +805,7 @@ private theorem bp_dense_hit_sat_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))
   let φInter : Formula 1 3 := ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2)
   have hI : φInter.FreeClosed := ns_inter_stat_closed_l _ _ _ rfl rfl rfl
-  simp only [UnarySchema.denote, bp_dense_hit_s, Formula.satisfies_exists_iff,
+  simp only [schema_eval, bp_dense_hit_s, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I,
     force_at_sat_l, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
     Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,

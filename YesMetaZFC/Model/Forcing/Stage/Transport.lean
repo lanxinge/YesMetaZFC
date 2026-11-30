@@ -23,10 +23,10 @@ theorem order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
   have qn {q} (hq : M.mem q Q) : q ≠ Q := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (he ▸ hq)
   let ρ : Env M 2 := (⟨fun _ => R, fun _ => R⟩ : Env M 1).push F
   let φ : BinarySchema 2 := {
-    body := .existsE (.existsE (.conj (entry_m (.bound 1) (.bound 3) (.bound 4))
+    code := closedₛ .existsE (.existsE (.conj (entry_m (.bound 1) (.bound 3) (.bound 4))
       (.conj (entry_m .newest (.bound 2) (.bound 4)) (entry_m (.bound 1) .newest (.bound 5))))) }
   have hφ x y : φ.denote ρ x y ↔ ∃ p q, Entry_d M p x F ∧ Entry_d M q y F ∧ Entry_d M p q R := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, entry_sat_l M hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, entry_sat_l M hZF.1]
     rfl
   obtain ⟨S, hGraph, hS⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ Q
   have hs x y : Entry_d M x y S ↔ ∃ p q, Entry_d M p x F ∧ Entry_d M q y F ∧ Entry_d M p q R := by

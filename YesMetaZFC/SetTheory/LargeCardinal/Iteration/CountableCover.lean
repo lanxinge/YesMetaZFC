@@ -23,11 +23,11 @@ theorem it_countable_cover_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
       ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z := by
   have count := it_countable_l hZF tree (fun _ h => h) mx cx
   obtain ⟨D, fq⟩ := tree.diagram.family_l hZF
-  let φ : BinarySchema 1 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair_m (.bound 1) (.bound 2) .newest))) }
   let ρ : Env M 1 := ⟨fun _ => Q, fun _ => Q⟩
   have sat i X : φ.denote ρ i X ↔ ∃ c R, Rd_entry_d i c Q ∧ KPair_d M c X R := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair_sat_l M hZF.1]; rfl
   obtain ⟨U, us⟩ := ZF.exists_functionalImage hZF φ ρ ω (fun i hi => by
     obtain ⟨c, X, R, hc, mx⟩ := tree.diagram.model_l hZF hi
@@ -38,8 +38,8 @@ theorem it_countable_cover_l {ω c₀ T Q G E X₀ R₀ : M.Domain}
   obtain ⟨Z, hz⟩ := KP.exists_union (ZF.modelsKP hZF) U
   have sub i c X R (hc : Rd_entry_d i c Q) (hp : KPair_d M c X R) : M.MemberSubset X Z :=
     fun x hx => (hz x).mpr ⟨X, (us X).mpr ⟨i, (tree.diagram.model_domain i).mpr ⟨c, hc⟩, (sat i X).mpr ⟨c, R, hc, hp⟩⟩, hx⟩
-  let ψ : BinarySchema 1 := { body := ep_at_m (.bound 2) (.bound 1) .newest }
-  have psat i x : ψ.denote ρ i x ↔ Ep_at_d Q i x := ep_at_sat_l hZF.1 ..
+  let ψ : BinarySchema 1 := { code := closedₛ ep_at_m (.bound 2) (.bound 1) .newest }
+  have psat i x : ψ.denote ρ i x ↔ Ep_at_d Q i x := readₛ ep_at_sat_l hZF.1 ..
   obtain ⟨id, hid⟩ := ZF.exists_identityBijection hZF I ω
   obtain ⟨ι, hι⟩ := ZFC.countable_cover_l I hZFC tree.omega ψ ρ ⟨id, hid.1⟩ (X := Z) (by
     intro i hi B bs

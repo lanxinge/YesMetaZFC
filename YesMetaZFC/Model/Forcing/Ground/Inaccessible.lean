@@ -31,8 +31,8 @@ theorem small_check_power_l {B R z b β : M.Domain} (O : Cond_order_d M B R z)
   have bp := (g.proper b gb).1
   obtain ⟨t,ct,⟨S,ts,supp⟩,_⟩ := zf_check_l M Z bp β
   let σ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := {body := check_m (.bound 2) (.bound 1) .newest}
-  have sat x a : φ.denote σ x a ↔ Check_d M b x a := check_sat_l M Z.1 ..
+  let φ : BinarySchema 1 := {code := closedₛ check_m (.bound 2) (.bound 1) .newest}
+  have sat x a : φ.denote σ x a ↔ Check_d M b x a := readₛ check_sat_l M Z.1 ..
   have total x (_ : M.mem x β) : ∃ a, φ.denote σ x a := by
     obtain ⟨a,ca,_,_⟩ := zf_check_l M Z bp x
     exact ⟨a,(sat x a).mpr ca⟩
@@ -86,9 +86,9 @@ theorem small_check_power_l {B R z b β : M.Domain} (O : Cond_order_d M B R z)
       obtain ⟨c,xct,_⟩ := sub x d ⟨p,code,hp⟩
       exact (prod p).mpr ⟨x,child xct,d,hd,code⟩)
     exact ⟨q,qK,qx⟩
-  let ψ : BinarySchema 1 := {body := rd_entry0_m (.bound 1) .newest (.bound 2)}
+  let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)}
   let ν : Env E 1 := ⟨fun _ => F,fun _ => F⟩
-  have edge a x : ψ.denote ν a x ↔ Entry_d E a x F := rd_entry0_sat_l ZE.1 ..
+  have edge a x : ψ.denote ν a x ↔ Entry_d E a x F := readₛ rd_entry0_sat_l ZE.1 ..
   have reads {a : M.Domain} (ha : M.mem a K) {x : E.Domain} :
       ψ.denote ν (e a) x ↔ Qval_d M B R z G a x := by
     refine (edge _ _).trans ((values _ _).trans ⟨?_,fun h => ⟨a,inL a ha,rfl,h⟩⟩)

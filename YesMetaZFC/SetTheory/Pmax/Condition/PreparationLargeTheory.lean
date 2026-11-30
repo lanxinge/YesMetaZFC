@@ -32,8 +32,12 @@ theorem co_large_native_theory_l (E : Structure.{u}) (CE : E.Models ZFC) {w θ Y
   · intro n φ η A
     obtain ⟨D,hD⟩ := mh_h_separation_l CE lim layer p φ ⟨η.bound,η.free⟩ A
     refine ⟨D,fun x => ?_⟩
-    exact (smem_member_l I p.1 p.2 x D).symm.trans ((hD x).trans
-      (and_congr (smem_member_l I p.1 p.2 x A) (smem_formula_l I p ny φ.body (η.push x)).symm))
+    have sat : φ.denote η x ↔ φ.denote (⟨η.bound,η.free⟩ : Env S n) x :=
+      (UnarySchema.denote_iff φ η x).trans
+        ((smem_formula_l I p ny φ.code.erase (η.push x)).trans
+          (UnarySchema.denote_iff φ (⟨η.bound,η.free⟩ : Env S n) x).symm)
+    exact (smem_member_l I p.1 p.2 x D).symm.trans
+      ((hD x).trans (and_congr (smem_member_l I p.1 p.2 x A) sat.symm))
   · refine (Structure.satisfiesSentence_iff L co_large_power_s).mpr fun f => (sc_power_sat_l tr ny ⟨Fin.elim0,f⟩).mpr ?_
     intro A aY
     obtain ⟨P,pow⟩ := ZF.exists_powerSet Z A

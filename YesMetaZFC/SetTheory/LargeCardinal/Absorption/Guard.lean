@@ -22,12 +22,12 @@ theorem ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
   obtain ⟨A,prod⟩ := ZF.exists_cartesianProduct hZF I P D
   obtain ⟨B,pairs⟩ := ZF.exists_cartesianProduct hZF I Q A
   let ρ : Env M 3 := ⟨fun i => [Q,T,b].get i,fun _ => Q⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪∃ q p d z,
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∃ q p d z,
     ⌜kpair_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,q,z) ∧ ⌜kpair_m⌝ₚ(z,p,d) ∧
       ⌜ag_demand_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ,⌜(.bound 3 : Term 4)⌝ₛ,q,p,d)⟫ }
   have sat a : φ.denote ρ a ↔ ∃ q p d z,
       KPair_d M a q z ∧ KPair_d M z p d ∧ Ag_demand_d Q T b q p d := by
-    simp only [UnarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,ag_demand_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨Γ,read⟩ := ZF.separation_exists_d hZF φ ρ B

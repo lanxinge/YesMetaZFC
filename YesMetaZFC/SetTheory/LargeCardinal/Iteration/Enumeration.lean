@@ -25,9 +25,9 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
     (cover : ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.MemberSubset X Z) :
     ∃ E, Ja_enum_d I ν α Q E := by
   obtain ⟨D, hd⟩ := ZF.exists_cartesianProduct hZF I α ν
-  let φ : BinarySchema 2 := { body := ja_pick_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ ja_pick_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => ι), fun _ => ι⟩
-  have sat p n : φ.denote ρ p n ↔ Ja_pick_d Q ι p n := ja_pick_sat_l hZF.1 ..
+  have sat p n : φ.denote ρ p n ↔ Ja_pick_d Q ι p n := readₛ ja_pick_sat_l hZF.1 ..
   obtain ⟨u, fu, us⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) ord (by
     intro p hp
     obtain ⟨i, hi, k, _, hp⟩ := (hd p).mp hp
@@ -42,11 +42,11 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
     intro p n _ hn
     obtain ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp hn
     exact inj.1.output_mem_of_pairMember hxn)
-  let ψ : BinarySchema 2 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (rd_entry0_m (.bound 1) .newest (.bound 4))) }
   let η : Env M 2 := ⟨Fin.cases u (fun _ => ι), fun _ => ι⟩
   have psat p x : ψ.denote η p x ↔ ∃ n, Rd_entry_d p n u ∧ Rd_entry_d x n ι := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨r, fr, rs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := D) (target := Z) (by
     intro p hp
     obtain ⟨n, _, hpn⟩ := fu.2.1 p hp
@@ -86,11 +86,11 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
     exact (rs p x).mpr ⟨hpD, (psat p x).mpr ⟨n, hpn, (pick x hx hxk).symm ▸ hxk⟩⟩
   have row i c X R (hc : Rd_entry_d i c Q) (mx : Smdl_d I c X R) :
       ∃ e, Fn0_d ν X e ∧ It_project_d r i e ∧ ∀ x, M.mem x X → ∃ n, M.mem n ν ∧ Rd_entry_d n x e := by
-    let χ : BinarySchema 2 := { body := .existsE (.conj (kpair_m .newest (.bound 3) (.bound 2))
+    let χ : BinarySchema 2 := { code := closedₛ .existsE (.conj (kpair_m .newest (.bound 3) (.bound 2))
       (rd_entry0_m .newest (.bound 1) (.bound 4))) }
     let δ : Env M 2 := ⟨Fin.cases i (fun _ => r), fun _ => r⟩
     have cs n x : χ.denote δ n x ↔ ∃ p, KPair_d M p i n ∧ Rd_entry_d p x r := by
-      simp only [χ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1]; rfl
     obtain ⟨e, fe, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ δ (source := ν) (target := X) (by
       intro n hn
@@ -137,7 +137,7 @@ theorem It_cone_d.enumeration_l {ω ν α T Q G B d N W P E : M.Domain}
         Rd_entry_d i e E ∧ Rd_entry_d n x e ∧
         Rd_entry_d i g P ∧ Rd_entry_d x y g := by
   obtain ⟨D, product⟩ := ZF.exists_cartesianProduct hZF I B ν
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ i n e g x,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ i n e g x,
     ⌜kpair_m⌝ₚ(⌜(Term.bound 1 : Term 4)⌝ₛ,i,n) ∧
     ⌜rd_entry0_m⌝ₚ(i,e,⌜(Term.bound 2 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(n,x,e) ∧
@@ -147,7 +147,7 @@ theorem It_cone_d.enumeration_l {ω ν α T Q G B d N W P E : M.Domain}
   have sat p y : φ.denote ρ p y ↔ ∃ i n e g x,
       KPair_d M p i n ∧ Rd_entry_d i e E ∧ Rd_entry_d n x e ∧
         Rd_entry_d i g P ∧ Rd_entry_d x y g := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1,
       Definitional.Term.eval_weaken]; rfl
   have coordinates {p i n} (hp : M.mem p D) (pair : KPair_d M p i n) :

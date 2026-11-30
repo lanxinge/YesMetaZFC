@@ -42,11 +42,11 @@ theorem vr_cross_l (hZF : M.Models ZF) {X Y L U V : M.Domain}
       have sub' : M.MemberSubset x P := (prev γ hγ P Q hp hq).symm ▸ sub
       exact (left x (subsets P (member γ P hp) x hxy sub')).mpr ⟨γ, hγ, P, hP, hp, sub'⟩
   let ρ : Env M 3 := ⟨Fin.cases L (Fin.cases F (fun _ => G)), fun _ => L⟩
-  let φ : UnarySchema 3 := { body := .imp (.mem .newest (.bound 1)) (.forallE (.forallE
+  let φ : UnarySchema 3 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE (.forallE
     (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 4)) (.imp
       (rd_entry0_m (.bound 2) .newest (.bound 5)) (Formula.extensionalEq (.bound 1) .newest))))) }
   have sat δ : φ.denote ρ δ ↔ M.mem δ L → ∀ A D, Rd_entry_d δ A F → Rd_entry_d δ D G → A = D := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   have all δ (hδ : M.mem δ L) : ∀ A D, Rd_entry_d δ A F → Rd_entry_d δ D G → A = D := by
     apply (sat δ).mp (ZF.mem_ind_l M hZF I φ ρ ?_ δ) hδ

@@ -26,12 +26,12 @@ set_predicate Rp_trace_d / rp_trace_m (D V Z A) in M using I :=
 
 theorem rp_trace_exists_l (hZF : M.Models ZF) (D V Z : M.Domain) : ∃ A, Rp_trace_d I D V Z A := by
   let ρ : Env M 2 := ⟨Fin.cases Z (fun _ => V), fun _ => V⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
     (.mem .newest (.bound 2))) }
   obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ D
   refine ⟨A, fun d => ?_⟩
   rw [hA d]
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
   rfl
 
@@ -111,11 +111,11 @@ set_predicate Rp_update_d / rp_update_m (D E V i f W) in M using I :=
 theorem rp_update_exists_l (hZF : M.Models ZF) {ω D Q E V i f} (hE : M.IsFunctionSpace I E ω Q)
     (hV : M.IsSetFunctionFromTo I V D E) (hi : M.mem i ω) (hf : Fn0_d D Q f) : ∃ W, Rp_update_d I D E V i f W := by
   let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases i (fun _ => V)), fun _ => V⟩
-  let φ : BinarySchema 3 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 6)) (.conj
       (rd_entry0_m (.bound 3) .newest (.bound 4)) (senv_update_m (𝒞 := 𝒞) (.bound 1) (.bound 5) .newest (.bound 2))))) }
   have sat d w : φ.denote ρ d w ↔ ∃ v x, M.PairMember I d v V ∧ Rd_entry_d d x f ∧ Senv_update_d I v i x w := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, rd_entry0_sat_l hZF.1, senv_update_sat_l I hZF.1]
     rfl
   obtain ⟨W, hW, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := E)
@@ -141,11 +141,11 @@ set_predicate Rp_ex_d / rp_ex_m (Q E i Z B) in M using I :=
 
 theorem rp_ex_exists_l (hZF : M.Models ZF) (Q E i Z : M.Domain) : ∃ B, Rp_ex_d I Q E i Z B := by
   let ρ : Env M 3 := ⟨Fin.cases Z (Fin.cases i (fun _ => Q)), fun _ => Q⟩
-  let φ : UnarySchema 3 := { body := Formula.existsMem (.bound 3) (Formula.existsMem (.bound 2)
+  let φ : UnarySchema 3 := { code := closedₛ Formula.existsMem (.bound 3) (Formula.existsMem (.bound 2)
     (senv_update_m (𝒞 := 𝒞) (.bound 2) (.bound 4) (.bound 1) .newest)) }
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ρ E
   refine ⟨B, fun v => (hB v).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_existsMem_iff, senv_update_sat_l I hZF.1]
+  simp only [schema_read, φ, Formula.satisfies_existsMem_iff, senv_update_sat_l I hZF.1]
   rfl
 
 /-- 从一个实际见证函数向逐点存在量词传输，不需要选择或滤子公理。 -/
@@ -178,10 +178,10 @@ set_predicate Rp_column_d / rp_column_m (D V i f) in M using I :=
 theorem rp_column_exists_l (hZF : M.Models ZF) {ω D Q E V i} (hE : M.IsFunctionSpace I E ω Q)
     (hV : M.IsSetFunctionFromTo I V D E) (hi : M.mem i ω) : ∃ f, Fn0_d D Q f ∧ Rp_column_d I D V i f := by
   let ρ : Env M 2 := ⟨Fin.cases i (fun _ => V), fun _ => V⟩
-  let φ : BinarySchema 2 := { body := .existsE (.conj
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) .newest)) }
   have sat d x : φ.denote ρ d x ↔ ∃ v, M.PairMember I d v V ∧ M.PairMember I i x v := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I]
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
   obtain ⟨f, hf, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ
     (source := D) (target := Q) (fun d hd => by
@@ -216,10 +216,10 @@ theorem rp_eval_exists_l (hZF : M.Models ZF) {ω D Q E U G p C V} (hp : Rp_map_d
     (hG : ∀ f, Fn0_d D Q f → M.mem f G) (hE : M.IsFunctionSpace I E ω Q) (hV : M.IsSetFunctionFromTo I V D E) :
     ∃ e, M.IsSetFunctionFromTo I e ω C ∧ Rp_eval_d I ω D p V e := by
   let ρ : Env M 4 := ⟨Fin.cases V (Fin.cases D (Fin.cases p (fun _ => G))), fun _ => D⟩
-  let φ : BinarySchema 4 := { body := Formula.existsMem (.bound 5) (.conj
+  let φ : BinarySchema 4 := { code := closedₛ Formula.existsMem (.bound 5) (.conj
     (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 5)) (rp_column_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) .newest)) }
   have sat i B : φ.denote ρ i B ↔ ∃ f, M.mem f G ∧ M.PairMember I f B p ∧ Rp_column_d I D V i f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, rp_column_sat_l I hZF.1]
     rfl
   obtain ⟨e, he, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := C)
@@ -346,14 +346,14 @@ theorem rp_exists_l (hZFC : M.Models ZFC) {ω D Q E U V i Z B}
     obtain ⟨z, hz⟩ := hQ
     let ρ : Env M 5 := ⟨Fin.cases z (Fin.cases Z (Fin.cases i (Fin.cases V (fun _ => A)))), fun _ => Q⟩
     let φ : BinarySchema 5 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (.mem (.bound 1) (.bound 6)) (.existsE (Formula.existsMem (.bound 4) (.conj
           (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 7))
           (senv_update_m (𝒞 := 𝒞) (.bound 1) (.bound 6) (.bound 2) .newest)))))
         (.conj (.neg (.mem (.bound 1) (.bound 6))) (Formula.extensionalEq .newest (.bound 2))) }
     have sat d x : φ.denote ρ d x ↔
         (M.mem d A ∧ ∃ v w, M.mem w Z ∧ M.PairMember I d v V ∧ Senv_update_d I v i x w) ∨ (¬ M.mem d A ∧ x = z) := by
-      simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff,
         Formula.satisfies_orderedPairMem_iff I, senv_update_sat_l I hZF.1, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1]
@@ -435,9 +435,9 @@ theorem rp_los_l (hZFC : M.Models ZFC) {ω D Q U R c G p C T E K F n H r}
   let ρ : Env M 11 := ⟨Fin.cases n (Fin.cases F (Fin.cases K (Fin.cases T (Fin.cases C (Fin.cases H
     (Fin.cases E (Fin.cases p (Fin.cases U (Fin.cases D (fun _ => ω)))))))))), fun _ => ω⟩
   let φ : UnarySchema 11 := {
-    body := rp_los_m (𝒞 := 𝒞) (.bound 11) (.bound 10) (.bound 9) (.bound 8)
+    code := closedₛ rp_los_m (𝒞 := 𝒞) (.bound 11) (.bound 10) (.bound 9) (.bound 8)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat s : φ.denote ρ s ↔ Rp_los_d I ω D U p E H C T K F n s := rp_los_sat_l I hZF.1 ..
+  have sat s : φ.denote ρ s ↔ Rp_los_d I ω D U p E H C T K F n s := readₛ rp_los_sat_l I hZF.1 ..
   suffices h : φ.denote ρ r from (sat r).mp h
   apply sfm_induction_l I hZF hF φ ρ ?_ hr
   intro r hr ih

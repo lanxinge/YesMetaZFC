@@ -34,12 +34,12 @@ theorem selem_wit_pick_l {d N S B R z p s t} (hS : Ssub_d I c d H T N S) (he : S
   let η : Env K 6 := (((((⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩ : Env K 1).push ⟨R, hR⟩).push
     ⟨z, hz⟩).push ⟨s, hsN⟩).push ⟨t, htN⟩).push ⟨p, hp⟩
   let θ : BinarySchema 6 := {
-    body := .conj (entry_m (.bound 1) .newest (.bound 3))
+    code := closedₛ .conj (entry_m (.bound 1) .newest (.bound 3))
       (.conj (entry_m (.bound 2) .newest (.bound 6))
         (eq_force_m (.bound 7) (.bound 6) (.bound 5) (.bound 2) (.bound 4) (.bound 1))) }
   have hθ (a b : A.Domain) : θ.denote ρ a b ↔ Entry_d M a.val b.val t ∧
       Entry_d M p b.val R ∧ Eq_force_d M B R z p s a.val := by
-    simp only [BinarySchema.denote, θ, Formula.satisfies_conj_iff,
+    simp only [schema_eval, θ, Formula.satisfies_conj_iff,
       entry_sat_l A (smem_ext_l I hS.source hT htr hZF.1), eq_force_sat_l A (smem_ext_l I hS.source hT htr hZF.1)]
     change (Entry_d A a b (ρ.bound 1) ∧ Entry_d A (ρ.bound 0) b (ρ.bound 4) ∧
       Eq_force_d A (ρ.bound 5) (ρ.bound 4) (ρ.bound 3) (ρ.bound 0) (ρ.bound 2) a) ↔ _

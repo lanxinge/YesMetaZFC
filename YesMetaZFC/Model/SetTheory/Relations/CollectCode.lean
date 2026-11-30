@@ -183,17 +183,18 @@ theorem smdl_function_l {X R D t : M.Domain} (nx : ∃ x, M.mem x X)
   have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
   let ρ : Env M 4 := ⟨Fin.cases f.val (Fin.cases t (Fin.cases R (fun _ => X))), fun _ => X⟩
   let ψ : BinarySchema 4 := {
-    body := .conj (.mem .newest (.bound 5)) (Formula.existsMem (.bound 5)
-      (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
-        (rr_rel_m kpair_convention_l φ (.bound 6) (.bound 5) (Fin.cases (.bound 1) (Fin.cases .newest (fun _ => .bound 3))))))
-    freeClosed := by
+    code := closedₛ[by
       simp only [Formula.existsMem, Definitional.Formula.FreeClosed]
       exact ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩, ⟨by simp -implicitDefEqProofs,
-        rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩⟩⟩ }
-  have bound s y (h : ψ.denote ρ s y) : M.mem y X := (Formula.satisfies_conj_iff ..).mp h |>.1
+        rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩⟩⟩] .conj (.mem .newest (.bound 5)) (Formula.existsMem (.bound 5)
+      (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
+        (rr_rel_m kpair_convention_l φ (.bound 6) (.bound 5) (Fin.cases (.bound 1) (Fin.cases .newest (fun _ => .bound 3)))))) }
+  have bound s y (h : ψ.denote ρ s y) : M.mem y X := by
+    simp only [schema_read, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at h
+    exact h.1
   have sat s (y : N.Domain) : ψ.denote ρ s y.val ↔
       ∃ x : N.Domain, Rd_entry_d s x.val t ∧ Rd_entry_d x y f := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]
     have decode (x : N.Domain) := (rr_rel_sat_l I nx φ closed
       ⟨Fin.cases y (Fin.cases x (fun _ => f)), fun _ => f⟩ (((ρ.push s).push y.val).push x.val)
@@ -279,10 +280,10 @@ theorem rr_power_function_count_l {X R Ω B : M.Domain} (nx : ∃ x, M.mem x X)
       (smdl_structure_l I (R := R) nx).IsFunctionSpace (kp_pair_l (ZF.modelsKP native)) F d P ∧
       (∀ x, M.mem x C ↔ M.mem x X ∧ Rd_entry_d x F.val R) ∧ M.CardinalLessOrEqual I C Ω := by
   obtain ⟨F,space⟩ := ZF.exists_functionSpace native (kp_pair_l (ZF.modelsKP native)) d P
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨C,hC⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases F.val (fun _ => R),fun _ => X⟩ X
   have source x : M.mem x C ↔ M.mem x X ∧ Rd_entry_d x F.val R :=
-    (hC x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (hC x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨j,hj⟩ := rr_cardinal_bound_l hZF nx (ZF.modelsKP native) F P source carrier
     (ZF.power_function_bound_l (kp_pair_l (ZF.modelsKP native)) native hω hδ small power space)
   obtain ⟨k,hk⟩ := count
@@ -528,16 +529,16 @@ theorem smdl_graph_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
       (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x a.val R) ∧ Fn0_d D A g ∧
       ∀ x y : (smdl_structure_l I (R := R) nx).Domain, Rd_entry_d x.val y.val g ↔ Rd_entry_d x y f := by
   let N := smdl_structure_l I (R := R) nx
-  let χ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let χ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   have carrier (a : N.Domain) : ∃ A, ∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x a.val R := by
     obtain ⟨A, spec⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases a.val (fun _ => R), fun _ => X⟩ X
-    exact ⟨A, fun x => (spec x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)⟩
+    exact ⟨A, fun x => (spec x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)⟩
   obtain ⟨D, cd⟩ := carrier d
   obtain ⟨A, ca⟩ := carrier a
   let ρ : Env M 3 := ⟨Fin.cases f.val (Fin.cases R (fun _ => X)), fun _ => X⟩
   let φ : BinarySchema 3 := {
-    body := rf_val_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1) .newest (.bound 2) }
-  have sat x y : φ.denote ρ x y ↔ Rf_val_d I X R x y f.val := rf_val_sat_l I ..
+    code := closedₛ rf_val_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1) .newest (.bound 2) }
+  have sat x y : φ.denote ρ x y ↔ Rf_val_d I X R x y f.val := readₛ rf_val_sat_l I ..
   have read (x y : N.Domain) : φ.denote ρ x.val y.val ↔ Rd_entry_d x y f :=
     (sat x.val y.val).trans (rf_val_native_l I nx ext x y f)
   obtain ⟨g, fg, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := A)
@@ -767,7 +768,7 @@ theorem rr_finite_max_l {ω c d X R Y S j D : M.Domain} (hω : M.IsOmega ω)
         ((my.2 b' a').mpr ⟨map.1.1.output_mem_of_pairMember bb, map.1.1.output_mem_of_pairMember aa, gt⟩)))
   let ρ : Env M 2 := ⟨Fin.cases R (fun _ => X), fun _ => X⟩
   let φ : UnarySchema 2 := {
-    body := .imp (Formula.forallMem .newest (rr_ord_m (.bound 3) (.bound 2) .newest))
+    code := closedₛ .imp (Formula.forallMem .newest (rr_ord_m (.bound 3) (.bound 2) .newest))
       (.disj (.forallE (.neg (.mem .newest (.bound 1))))
         (.existsE (.conj (.mem .newest (.bound 1))
           (Formula.forallMem (.bound 1) (.disj (rd_entry0_m .newest (.bound 1) (.bound 3))
@@ -775,7 +776,7 @@ theorem rr_finite_max_l {ω c d X R Y S j D : M.Domain} (hω : M.IsOmega ω)
   have sat A : φ.denote ρ A ↔
       (∀ x, M.mem x A → Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => x)) →
       (∀ x, ¬ M.mem x A) ∨ ∃ b, M.mem b A ∧ ∀ x, M.mem x A → Rd_entry_d x b R ∨ x = b := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_forallMem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_forallMem_iff,
       rr_ord_sat_l I, Formula.satisfies_disj_iff, Formula.satisfies_forall_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl

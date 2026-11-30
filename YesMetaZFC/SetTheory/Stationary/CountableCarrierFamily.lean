@@ -28,10 +28,10 @@ theorem ct_family_exists_l (hZF : M.Models ZF) {ω η L ρ K : M.Domain}
     ∃ B F, M.IsPowerSetOf B K ∧ M.IsSetFunctionFromTo I F ω B ∧
       ∀ i Q, M.PairMember I i Q F ↔ ∃ δ V, M.PairMember I i δ η ∧ V_d I δ V ∧ Ct_carrier_d I ω V Q := by
   obtain ⟨B,power⟩ := ZF.exists_powerSet hZF K
-  let φ : BinarySchema 2 := { body := ct_family_entry_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ ct_family_entry_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ₀ : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
   have read i Q : φ.denote ρ₀ i Q ↔ ∃ δ V, M.PairMember I i δ η ∧ V_d I δ V ∧ Ct_carrier_d I ω V Q :=
-    ct_family_entry_sat_l I hZF.1 ..
+    readₛ ct_family_entry_sat_l I hZF.1 ..
   obtain ⟨F,table,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ₀ (source := ω) (target := B) (by
     intro i hi
     obtain ⟨δ,_,edge⟩ := fn.2.2 i hi

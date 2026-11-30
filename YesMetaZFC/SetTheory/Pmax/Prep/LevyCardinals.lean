@@ -92,10 +92,10 @@ theorem lcoll_small_sub_v_eta_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hVη' : V_d I η V_η := ⟨F_V, hFV, hStepV⟩
   let ρV : Env M 1 := ⟨fun _ => F_V, fun _ => F_V⟩
   let φV : BinarySchema 1 := {
-    body := .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 3))
+    code := closedₛ .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 3))
       (.mem (.bound 2) .newest)) }
   have hφV x α : φV.denote ρV x α ↔ ∃ W, M.PairMember I α W F_V ∧ M.mem x W := by
-    simp only [BinarySchema.denote, φV, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φV, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound]
     rfl
   obtain ⟨H_rk, hHrk, readH⟩ := zf_least_in_ordinal_l hZF φV ρV hRegη.isCardinal.1 (fun x hx => by
@@ -163,14 +163,14 @@ theorem lcoll_eta_bounded_map_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨f, _, hFval⟩ := value_name_l F
   let ρBad : Env M 7 := ((((((⟨fun _ => B_η, fun _ => B_η⟩ : Env M 1).push R_η).push B_η).push b).push f).push μ).push η
   let φBad : UnarySchema 7 := {
-    body := .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
+    code := closedₛ .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
       (.conj (.mem (.bound 1) (.bound 4)) (.conj (.mem .newest (.bound 4))
         (.conj (.neg (Formula.extensionalEq (.bound 1) .newest))
           (.conj (value_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 3) (.bound 2) (.bound 1))
             (value_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 3) (.bound 2) .newest)))))))) }
   have hφBad p : φBad.denote ρBad p ↔ ∃ x α₁ α₂, M.mem x μ ∧ M.mem α₁ η ∧ M.mem α₂ η ∧ α₁ ≠ α₂ ∧
       Value_d M B_η R_η B_η b f p x α₁ ∧ Value_d M B_η R_η B_η b f p x α₂ := by
-    simp only [UnarySchema.denote, φBad, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φBad, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       value_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
     rfl
@@ -186,34 +186,34 @@ theorem lcoll_eta_bounded_map_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨p₀, hp₀G, hp₀Neg⟩ := (generic_decide_l O hZF hG hνBad).elim (fun h => False.elim (hNoBad h)) id
   let ρD : Env M 6 := (((((⟨fun _ => B_η, fun _ => B_η⟩ : Env M 1).push R_η).push B_η).push b).push f).push p₀
   let φD : BinarySchema 6 := {
-    body := .existsE (.conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
+    code := closedₛ .existsE (.conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
       (value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2) (.bound 1))) }
   have hφD x α : φD.denote ρD x α ↔ ∃ q, Below_d M B_η R_η B_η q p₀ ∧ Value_d M B_η R_η B_η b f q x α := by
-    simp only [BinarySchema.denote, φD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       below_sat_l M hZF.1, value_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
     rfl
   let φB : BinarySchema 7 := {
-    body := .forallE (.imp (.mem .newest (.bound 3))
+    code := closedₛ .forallE (.imp (.mem .newest (.bound 3))
       (.imp (.existsE (.conj (below_m (.bound 10) (.bound 9) (.bound 8) .newest (.bound 5))
           (value_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3) (.bound 1))))
         (.mem .newest (.bound 1)))) }
   have hφB x β : φB.denote (ρD.push η) x β ↔
       ∀ α, M.mem α η → (∃ q, Below_d M B_η R_η B_η q p₀ ∧ Value_d M B_η R_η B_η b f q x α) → M.mem α β := by
-    simp only [BinarySchema.denote, φB, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φB, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       below_sat_l M hZF.1, value_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
     rfl
   obtain ⟨H_bnd, hHbnd, readH⟩ := zf_least_in_ordinal_l hZF φB (ρD.push η) hRegη.isCardinal.1 (fun x hx => by
-    let φDx : UnarySchema 7 := { body := φD.body }
+    let φDx : UnarySchema 7 := { code := φD.code }
     obtain ⟨Dx, hDx'⟩ := ZF.separation_exists_d hZF φDx (ρD.push x) η
     have hDx α : M.mem α Dx ↔ M.mem α η ∧ φD.denote ρD x α :=
       (hDx' α).trans (and_congr_right fun _ => Iff.rfl)
     let φU : BinarySchema 7 := {
-      body := .conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
+      code := closedₛ .conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
         (value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2) (.bound 1)) }
     have hφU α q : φU.denote (ρD.push x) α q ↔
         Below_d M B_η R_η B_η q p₀ ∧ Value_d M B_η R_η B_η b f q x α := by
-      simp only [BinarySchema.denote, φU, Formula.satisfies_conj_iff, below_sat_l M hZF.1,
+      simp only [schema_eval, φU, Formula.satisfies_conj_iff, below_sat_l M hZF.1,
         value_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
       rfl
     obtain ⟨g_x, hgx_fn, hgx_spec⟩ := ZFC.uniformize_formula_l I hZFC φU (ρD.push x) (X := Dx) (Y := B_η)
@@ -430,11 +430,11 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hPow_le_η : E.CardinalLessOrEqual J Pow_κ (e η) := by
       obtain ⟨P_B, hPB⟩ := ZF.exists_powerSet hZF B_η
       let ρU : Env M 2 := (⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push P_B
-      let φU : UnarySchema 2 := { body := Formula.isFunctionFromTo kpair_convention_l .newest (.bound 2) (.bound 1) }
+      let φU : UnarySchema 2 := { code := closedₛ Formula.isFunctionFromTo kpair_convention_l .newest (.bound 2) (.bound 1) }
       obtain ⟨U_nice, hU'⟩ := ZF.separation_exists_d hZF φU ρU V_η
       have hU f : M.mem f U_nice ↔ M.mem f V_η ∧ M.IsSetFunctionFromTo I f κ P_B := by
         refine (hU' f).trans (and_congr_right fun _ => ?_)
-        simp only [φU, ρU, Formula.satisfies_isFunctionFromTo_iff I hZF.1,
+        simp only [schema_read, φU, ρU, Formula.satisfies_isFunctionFromTo_iff I hZF.1,
           Definitional.Term.eval_newest, Term.eval_bound]
         rfl
       obtain ⟨g_Vη, hg_Vη⟩ := ZFC.inaccessible_enumeration_l I hZFC hω hωη hRegη hStrη hVη
@@ -450,13 +450,13 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain ⟨G_set, hGset, _⟩ := hG.value_set_l hZF O e hGnd
       let ρEval : Env E 2 := (⟨fun _ => e κ, fun _ => e κ⟩ : Env E 1).push G_set
       let φEval : BinarySchema 2 := {
-        body := .forallE (.iff (.mem .newest (.bound 1))
+        code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
           (.conj (.mem .newest (.bound 4)) (.existsE (.existsE (.conj
             (Formula.orderedPairMem kpair_convention_l (.bound 2) (.bound 1) (.bound 4))
             (.conj (.mem .newest (.bound 1)) (.mem .newest (.bound 5)))))))) }
       have hφEval f' X' : φEval.denote ρEval f' X' ↔ ∀ γ', E.mem γ' X' ↔
           E.mem γ' (e κ) ∧ ∃ A' p', E.PairMember J γ' A' f' ∧ E.mem p' A' ∧ E.mem p' G_set := by
-        simp only [BinarySchema.denote, φEval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+        simp only [schema_eval, φEval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
           Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
           Formula.satisfies_orderedPairMem_iff J, Definitional.Term.eval_newest, Term.eval_bound]
         rfl
@@ -464,13 +464,13 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         (source := e U_nice) (target := Pow_κ)
         (fun f' _ => by
           let φS : UnarySchema 3 := {
-            body := .existsE (.existsE (.conj
+            code := closedₛ .existsE (.existsE (.conj
               (Formula.orderedPairMem kpair_convention_l (.bound 2) (.bound 1) (.bound 3))
               (.conj (.mem .newest (.bound 1)) (.mem .newest (.bound 4))))) }
           let ρS : Env E 3 := ((⟨fun _ => e κ, fun _ => e κ⟩ : Env E 1).push G_set).push f'
           obtain ⟨X', hX'⟩ := ZF.separation_exists_d hEZF φS ρS (e κ)
           refine ⟨X', (hφEval f' X').mpr fun γ' => (hX' γ').trans (and_congr_right fun _ => ?_)⟩
-          simp only [φS, ρS, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+          simp only [schema_read, φS, ρS, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
             Formula.satisfies_orderedPairMem_iff J, Formula.satisfies_mem_iff,
             Definitional.Term.eval_newest, Term.eval_bound]
           rfl)
@@ -482,7 +482,7 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         obtain ⟨τ_X, _, hτ_X⟩ := value_name_l X
         let ρA : Env M 5 := ((((⟨fun _ => B_η, fun _ => B_η⟩ : Env M 1).push R_η).push B_η).push b).push τ_X
         let φA : BinarySchema 5 := {
-          body := .conj (antichain_m (.bound 6) (.bound 5) (.bound 4) .newest)
+          code := closedₛ .conj (antichain_m (.bound 6) (.bound 5) (.bound 4) .newest)
             (.conj (.forallE (.imp (.mem .newest (.bound 1))
                 (.conj (.mem .newest (.bound 7)) (.conj (.neg (Formula.extensionalEq .newest (.bound 5)))
                   (.existsE (.conj (check_m (.bound 5) (.bound 3) .newest)
@@ -498,7 +498,7 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             (∀ q, M.mem q B_η → q ≠ B_η →
               (∃ s, Check_d M b γ s ∧ Mem_force_d M B_η R_η B_η q s τ_X) →
               ∃ a, M.mem a A ∧ Cmp_d M B_η R_η B_η q a) := by
-          simp only [BinarySchema.denote, φA, Formula.satisfies_conj_iff, antichain_sat_l M hZF.1,
+          simp only [schema_eval, φA, Formula.satisfies_conj_iff, antichain_sat_l M hZF.1,
             Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
             Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
             Formula.satisfies_exists_iff, check_sat_l M hZF.1, mem_force_sat_l M hZF.1, cmp_sat_l M hZF.1,
@@ -506,14 +506,14 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           rfl
         obtain ⟨f_X, hfX_fn, hfX_spec⟩ := ZFC.uniformize_formula_l I hZFC φA ρA (X := κ) (Y := V_η) (fun γ _ => by
           let φD : UnarySchema 6 := {
-            body := .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+            code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
               (.existsE (.conj (check_m (.bound 4) (.bound 2) .newest)
                 (mem_force_m (.bound 7) (.bound 6) (.bound 5) (.bound 1) .newest (.bound 3)))) }
           obtain ⟨D_γ, hD_γ'⟩ := ZF.separation_exists_d hZF φD (ρA.push γ) B_η
           have hD_γ p : M.mem p D_γ ↔ M.mem p B_η ∧ p ≠ B_η ∧
               ∃ s, Check_d M b γ s ∧ Mem_force_d M B_η R_η B_η p s τ_X := by
             refine (hD_γ' p).trans (and_congr_right fun _ => ?_)
-            simp only [φD, ρA, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+            simp only [schema_read, φD, ρA, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
               Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
               check_sat_l M hZF.1, mem_force_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
             rfl
@@ -534,11 +534,11 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             ((lc_kpair_iff_l hZF.1 I w γ A).mp hγA)
         have hfX_le_κ : M.CardinalLessOrEqual I f_X κ := by
           let φK : BinarySchema 1 := {
-            body := .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 3))
+            code := closedₛ .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 3))
               (kpair_m (.bound 1) (.bound 2) .newest)) }
           have hφK γ w : φK.denote ⟨fun _ => f_X, fun _ => f_X⟩ γ w ↔
               ∃ A, M.PairMember I γ A f_X ∧ KPair_d M w γ A := by
-            simp only [BinarySchema.denote, φK, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+            simp only [schema_eval, φK, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
               Formula.satisfies_orderedPairMem_iff I, kpair_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
             rfl
           obtain ⟨Fk, hFkFn, hFkSpec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φK ⟨fun _ => f_X, fun _ => f_X⟩
@@ -594,12 +594,12 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             obtain ⟨r, hrG, hrF⟩ := (qval_mem_forcing_l O hZF hG (hv γ s hs) hτ_X).mpr hγX
             obtain ⟨A, _, hγA⟩ := hfX_fn.2.2 γ hγκ
             let φM : UnarySchema 4 := {
-              body := .existsE (.conj (.mem .newest (.bound 2)) (below_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest)) }
+              code := closedₛ .existsE (.conj (.mem .newest (.bound 2)) (below_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest)) }
             let ρM : Env M 4 := (((⟨fun _ => B_η, fun _ => B_η⟩ : Env M 1).push R_η).push B_η).push A
             obtain ⟨D_m, hDm⟩ := ZF.separation_exists_d hZF φM ρM B_η
             have hDm_spec p : M.mem p D_m ↔ M.mem p B_η ∧ ∃ a, M.mem a A ∧ Below_d M B_η R_η B_η p a := by
               refine (hDm p).trans (and_congr_right fun _ => ?_)
-              simp only [φM, ρM, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+              simp only [schema_read, φM, ρM, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
                 Formula.satisfies_mem_iff, below_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
               rfl
             have hd_r : Dense_d M B_η R_η B_η (fun p => M.mem p D_m) r := by

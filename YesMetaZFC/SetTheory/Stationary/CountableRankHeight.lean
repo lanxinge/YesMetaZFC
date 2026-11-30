@@ -13,11 +13,11 @@ private theorem cr_ord_le_l (z : E.Models ZF) {A B F : E.Domain}
     (inc : ∀ i j x y, E.mem i j → Rd_entry_d i x F → Rd_entry_d j y F → E.mem x y) :
     E.MemberSubset A B := by
   let s : Env E 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : UnarySchema 1 := { body := .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 1))) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 1))) }
   obtain ⟨D,hD⟩ := ZF.separation_exists_d z φ s A
   have read i : E.mem i D ↔ E.mem i A ∧ ∃ x, Rd_entry_d i x F ∧ E.mem x i := by
     apply (hD i).trans
-    simp only [φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l z.1,Formula.satisfies_mem_iff]
     rfl
   have no i (hi : E.mem i D) : False := by
@@ -82,10 +82,10 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   have hm : E.IsOrdinal (e m) := (KP.ord0_sat_l u (image_env_l e σ) .newest).mp
     ((delta0_image_l e inj full (KP.ord0_delta_l .newest) σ).mp
       ((KP.ord0_sat_l (ZF.modelsKP Z) σ .newest).mpr meas.1.1))
-  obtain ⟨O,hO⟩ := ZF.separation_exists_d hE ({ body := KP.ord0_m .newest } : UnarySchema 0)
+  obtain ⟨O,hO⟩ := ZF.separation_exists_d hE ({ code := closedₛ KP.ord0_m .newest } : UnarySchema 0)
     ⟨Fin.elim0,fun _ => D⟩ D
   have ord x : E.mem x O ↔ E.mem x D ∧ E.IsOrdinal x :=
-    (hO x).trans (and_congr_right fun _ => KP.ord0_sat_l u ..)
+    (hO x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l u ..)
   have ho : E.IsOrdinal O := (KP.ord0_iff_l u).mp
     ⟨fun x hx y hy => (ord y).mpr ⟨lo.transitive x ((ord x).mp hx).1 y hy,((ord x).mp hx).2.mem hy⟩,
       fun x hx => ((ord x).mp hx).2.transitive,fun x hx y hy =>
@@ -123,20 +123,21 @@ theorem cr_rank_height_l (hE : E.Models ZF)
   have topBound {x y} (hx : E.mem x O) (xy : Rd_entry_d x y I₁) : E.mem y (e m) := by
     obtain ⟨p,px⟩ := (rel.right x).mp ((ord x).mp hx).1
     exact (height y).mp ⟨(comp₁.1.bound_l xy).2,(topOrd px xy).mp ((ord x).mp hx).2⟩
-  obtain ⟨F₁,fn₁,read₁⟩ := ZF.exists_setFunctionFromTo_of_denote hE J
-    ({ body := rd_entry0_m (.bound 1) .newest (.bound 2) } : BinarySchema 1) ⟨fun _ => I₁,fun _ => I₁⟩
+  let ψ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let ρ : Env E 1 := ⟨fun _ => I₁,fun _ => I₁⟩
+  have entry x y : ψ.denote ρ x y ↔ Rd_entry_d x y I₁ := readₛ rd_entry0_sat_l hE.1 ..
+  obtain ⟨F₁,fn₁,read₁⟩ := ZF.exists_setFunctionFromTo_of_denote hE J ψ ρ
     (source := O) (target := e m)
-    (fun x hx => (comp₁.1.2.1 x ((ord x).mp hx).1).imp fun _ h => (rd_entry0_sat_l hE.1 ..).mpr h.2)
-    (fun x _ y z xy xz => (fn0_function_l u comp₁.1).1.2 x y z
-      ((rd_entry0_sat_l hE.1 ..).mp xy) ((rd_entry0_sat_l hE.1 ..).mp xz))
-    (fun x y hx xy => topBound hx ((rd_entry0_sat_l hE.1 ..).mp xy))
+    (fun x hx => (comp₁.1.2.1 x ((ord x).mp hx).1).imp fun y h => (entry x y).mpr h.2)
+    (fun x _ y z xy xz => (fn0_function_l u comp₁.1).1.2 x y z ((entry x y).mp xy) ((entry x z).mp xz))
+    (fun x y hx xy => topBound hx ((entry x y).mp xy))
   have sub := cr_ord_le_l hE ho hm (fn0_of_function_l u fn₁) (fun x y s t xy xs yt => by
     have hx := ((ord x).mp ((fn0_of_function_l u fn₁).bound_l xs).1).1
     have hy := ((ord y).mp ((fn0_of_function_l u fn₁).bound_l yt).1).1
     obtain ⟨p,px⟩ := (rel.right x).mp hx
     obtain ⟨r,ry⟩ := (rel.right y).mp hy
-    have xs' := (rd_entry0_sat_l hE.1 ..).mp ((read₁ x s).mp xs).2
-    have yt' := (rd_entry0_sat_l hE.1 ..).mp ((read₁ y t).mp yt).2
+    have xs' := (entry x s).mp ((read₁ x s).mp xs).2
+    have yt' := (entry y t).mp ((read₁ y t).mp yt).2
     exact ((readTop px).mp xs').member_l Z h.order h.generic quot iso ((readTop ry).mp yt') |>.mp
       ((cr_to_high_member_l Z h.order h.generic ω η p r).mpr ((rel.compare p r x y px ry).2.mpr xy)))
   suffices eq : O = e m by exact fun x => (ord x).symm.trans (eq ▸ Iff.rfl)

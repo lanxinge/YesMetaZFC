@@ -25,11 +25,11 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
     ∃ D, M.mem D U ∧ ∀ ξ, M.mem ξ D ↔ M.mem ξ κ ∧ Ed_all_d ξ U F ξ := by
   classical
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : UnarySchema 2 := { body := ed_all_m .newest (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ ed_all_m .newest (.bound 2) (.bound 1) .newest }
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ
     ⟨Fin.cases F (fun _ => U), fun _ => κ⟩ κ
   have diagonal ξ : M.mem ξ D ↔ M.mem ξ κ ∧ Ed_all_d ξ U F ξ :=
-    (hD ξ).trans (and_congr_right fun _ => ed_all_sat_l hZF.1 ..)
+    (hD ξ).trans (and_congr_right fun _ => readₛ ed_all_sat_l hZF.1 ..)
   refine ⟨D, ?_, diagonal⟩
   obtain ⟨B, hB⟩ := KP.difference_exists_d (ZF.modelsKP hZF) D κ
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
@@ -45,11 +45,11 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
           (fun hξA => h ⟨α, hα, A, hAU, hαA, hξA⟩)⟩)
     have least ξ (hξ : M.mem ξ B) : ∃ α, Dm_bad_d U F ξ α ∧
         ∀ β, M.mem β α → ¬ Dm_bad_d U F ξ β := by
-      let ψ : UnarySchema 3 := { body := dm_bad_m (.bound 3) (.bound 2) (.bound 1) .newest }
+      let ψ : UnarySchema 3 := { code := closedₛ dm_bad_m (.bound 3) (.bound 2) (.bound 1) .newest }
       obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF ψ
         ⟨Fin.cases ξ (Fin.cases F (fun _ => U)), fun _ => κ⟩ ξ
       have spec α : M.mem α A ↔ M.mem α ξ ∧ Dm_bad_d U F ξ α :=
-        (hA α).trans (and_congr_right fun _ => dm_bad_sat_l hZF.1 ..)
+        (hA α).trans (and_congr_right fun _ => readₛ dm_bad_sat_l hZF.1 ..)
       obtain ⟨α, ha⟩ := failure ξ hξ
       obtain ⟨α, hα, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
         ⟨α, (spec α).mpr ⟨ha.1, ha⟩⟩
@@ -66,7 +66,7 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
       · exact (mina β gt hb).elim
     -- 补集外采用恒等值，将回归图扩为 κ→κ；不需要额外指定默认元素。
     let ψ : BinarySchema 3 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (.mem (.bound 1) (.bound 4)) (.conj
           (dm_bad_m (.bound 3) (.bound 2) (.bound 1) .newest)
           (Formula.forallMem .newest (.neg (dm_bad_m (.bound 4) (.bound 3) (.bound 2) .newest)))))
@@ -75,7 +75,7 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
     have sat ξ α : ψ.denote ρ ξ α ↔
         (M.mem ξ B ∧ Dm_bad_d U F ξ α ∧ ∀ β, M.mem β α → ¬ Dm_bad_d U F ξ β) ∨
           (¬ M.mem ξ B ∧ ξ = α) := by
-      simp only [ψ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [ψ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, dm_bad_sat_l hZF.1, Formula.satisfies_forallMem_iff,
         Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
       rfl
@@ -126,14 +126,14 @@ theorem nm_pair_homogeneous_l (hZF : M.Models ZF) {κ U : M.Domain} (hκ : M.IsO
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   have row α : ∃ B, Dm_row_d κ R α B := by
-    let φ : UnarySchema 2 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
+    let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
     obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ
       ⟨Fin.cases α (fun _ => R), fun _ => κ⟩ κ
-    exact ⟨B, fun β => (hB β).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)⟩
+    exact ⟨B, fun β => (hB β).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)⟩
   have row_unique {α B C} (hb : Dm_row_d κ R α B) (hc : Dm_row_d κ R α C) : B = C :=
     hZF.1.eq_of_same_members B C (fun β => (hb β).trans (hc β).symm)
   -- 每一行有唯一的实际截面；按原 U 的判定，取截面或其精确补集。
-  let φ : BinarySchema 3 := { body := .existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj
     (dm_row_m (.bound 5) (.bound 3) (.bound 2) .newest) (.disj
       (.conj (.mem .newest (.bound 4)) (Formula.extensionalEq (.bound 1) .newest))
       (.conj (.neg (.mem .newest (.bound 4))) (.forallE (.iff (.mem .newest (.bound 2))
@@ -142,7 +142,7 @@ theorem nm_pair_homogeneous_l (hZF : M.Models ZF) {κ U : M.Domain} (hκ : M.IsO
   have sat α A : φ.denote ρ α A ↔ ∃ B, Dm_row_d κ R α B ∧
       ((M.mem B U ∧ A = B) ∨
         (¬ M.mem B U ∧ ∀ β, M.mem β A ↔ M.mem β κ ∧ ¬ M.mem β B)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       dm_row_sat_l hZF.1, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_iff_iff]
@@ -174,10 +174,10 @@ theorem nm_pair_homogeneous_l (hZF : M.Models ZF) {κ U : M.Domain} (hκ : M.IsO
   obtain ⟨D, hDU, diagonal⟩ := nm_diagonal_l hZF hκ hU normal hF
   -- 正色行本身形成内部集合 Z；同一个超滤决定最后保留哪种颜色。
   let ψ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 2) (dm_row_m (.bound 4) (.bound 2) (.bound 1) .newest) }
+    code := closedₛ Formula.existsMem (.bound 2) (dm_row_m (.bound 4) (.bound 2) (.bound 1) .newest) }
   obtain ⟨Z, hZ⟩ := ZF.separation_exists_d hZF ψ ρ κ
   have positive α : M.mem α Z ↔ M.mem α κ ∧ ∃ B, M.mem B U ∧ Dm_row_d κ R α B := by
-    simpa only [ψ, Formula.satisfies_existsMem_iff, dm_row_sat_l hZF.1] using! hZ α
+    simpa only [schema_read, ψ, Formula.satisfies_existsMem_iff, dm_row_sat_l hZF.1] using! hZ α
   have color α β A (hαA : Rd_entry_d α A F) (hβA : M.mem β A) :
       M.mem α Z ↔ Rd_entry_d α β R := by
     obtain ⟨B, hb, ha⟩ := (sat α A).mp ((read α A).mp hαA).2

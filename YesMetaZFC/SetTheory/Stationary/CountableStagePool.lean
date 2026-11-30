@@ -38,10 +38,10 @@ private theorem ct_pool_sat_l (z : Extensional E) {n} (σ : Env E n) (w C T F B 
 private theorem ct_pool_choose_l (z : E.Models ZF) (w C T F B H : E.Domain) :
     ∃ Y, ∀ x, E.mem x Y ↔ Ct_pool_d w C T F B H x := by
   obtain ⟨X,pow⟩ := ZF.exists_powerSet z B
-  let φ : UnarySchema 6 := { body := ct_pool_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
+  let φ : UnarySchema 6 := { code := closedₛ ct_pool_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
   let σ : Env E 6 := ⟨fun i => [w,C,T,F,B,H].get i,fun _ => B⟩
   obtain ⟨Y,law⟩ := ZF.separation_exists_d z φ σ X
-  have sat x : φ.denote σ x ↔ Ct_pool_d w C T F B H x := ct_pool_sat_l z.1 ..
+  have sat x : φ.denote σ x ↔ Ct_pool_d w C T F B H x := readₛ ct_pool_sat_l z.1 ..
   exact ⟨Y,fun x => (law x).trans ⟨fun h => (sat x).mp h.2,fun h => ⟨(pow x).mpr h.1,(sat x).mpr h⟩⟩⟩
 variable (hZFC : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l hZFC
@@ -184,10 +184,10 @@ theorem cr_subset_pool_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       let Q₀ : S.Domain := ⟨Q,tr (e C) c.property Q Qc⟩
       let D₀ : S.Domain := ⟨D,tr (e F) f.property D Df⟩
       let φ : UnarySchema 3 := {
-        body := Formula.existsMem (.bound 1) (.conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4))) }
+        code := closedₛ Formula.existsMem (.bound 1) (.conj (.mem .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4))) }
       let σ : Env S 3 := ⟨fun i => [H₀,Q₀,D₀].get i,fun _ => H₀⟩
       have sat d : φ.denote σ d ↔ ∃ p, S.mem p H₀ ∧ S.mem p Q₀ ∧ Rd_entry_d d p D₀ := by
-        simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+        simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff,rd_entry0_sat_l zV.1]
         rfl
       obtain ⟨x₀,sep⟩ := ZF.separation_exists_d zV φ σ b

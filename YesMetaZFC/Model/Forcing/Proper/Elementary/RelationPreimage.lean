@@ -19,11 +19,11 @@ set_predicate Rel_pull_d[M] / rel_pull_m (C F D E) in M :=
 theorem rel_pull_exists_l (hZF : M.Models ZF) (C F D : M.Domain) : ∃ E, Rel_pull_d M C F D E := by
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push D
   let φ : UnarySchema 2 := {
-    body := .existsE (.conj (entry_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
+    code := closedₛ .existsE (.conj (entry_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
   obtain ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ C
   refine ⟨E, fun p hp => ((hE p).mp hp).1, fun p hp => ?_⟩
   rw [hE p, and_iff_right hp]
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, entry_sat_l M hZF.1, Formula.satisfies_mem_iff]
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, entry_sat_l M hZF.1, Formula.satisfies_mem_iff]
   rfl
 
 theorem smem_rel_pull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H T}
@@ -63,10 +63,11 @@ theorem selem_rel_pull_l (hZF : M.Models ZF) {ω χ H c T d N S C F D}
   let ρ₀ : Env L 1 := ⟨fun _ => ⟨C, hS.subset C hC⟩, fun _ => ⟨C, hS.subset C hC⟩⟩
   let ρ : Env L 3 := (ρ₀.push ⟨F, hS.subset F hF⟩).push ⟨D, hS.subset D hD⟩
   let η : Env Q 3 := ((⟨fun _ => ⟨C, hC⟩, fun _ => ⟨C, hC⟩⟩ : Env Q 1).push ⟨F, hF⟩).push ⟨D, hD⟩
-  let φ : UnarySchema 3 := { body := rel_pull_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ rel_pull_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have htr := ZF.h_transitive_l I hZF hH
-  have hφ (E : L.Domain) : φ.denote ρ E ↔ Rel_pull_d M C F D E.val :=
-    (rel_pull_sat_l (smem_ext_l I hS.source hT htr hZF.1) _ _ _ _ _).trans (smem_rel_pull_l I hS.source hT htr _ _ _ E)
+  have hφ (E : L.Domain) : φ.denote ρ E ↔ Rel_pull_d M C F D E.val := by
+    apply (UnarySchema.read_open _ _ ρ E).trans
+    exact (rel_pull_sat_l (smem_ext_l I hS.source hT htr hZF.1) _ _ _ _ _).trans (smem_rel_pull_l I hS.source hT htr _ _ _ E)
   obtain ⟨E, hE⟩ := rel_pull_exists_l hZF C F D
   have hEH := ZF.h_subsets_l I hZF hχ hH (hS.subset C hC) E hE.1
   obtain ⟨E', hE'⟩ := selem_witness_l I hZF hω hS he φ ρ η (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))

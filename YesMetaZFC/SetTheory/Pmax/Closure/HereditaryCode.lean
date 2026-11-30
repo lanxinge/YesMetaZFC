@@ -58,9 +58,9 @@ private theorem cl_hindex_l {ω κ z V : M.Domain} (hw : M.IsOmega ω) (hκ : M.
     (zero : ∀ x, ¬ M.mem x z) (size : M.CardinalLessOrEqual I V κ) :
     ∃ D F, M.MemberSubset D κ ∧ ¬ M.mem z D ∧ M.IsSetBijectionFromTo I F D V := by
   have lim := co_hartogs_omega_limit_l K hw hκ
-  let φ : BinarySchema 0 := {body := KP.succ0_m .newest (.bound 1)}
+  let φ : BinarySchema 0 := {code := closedₛ KP.succ0_m .newest (.bound 1)}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  have sat a b : φ.denote ρ a b ↔ M.SuccessorOf b a := KP.succ0_sat_l Z.1 ..
+  have sat a b : φ.denote ρ a b ↔ M.SuccessorOf b a := readₛ KP.succ0_sat_l Z.1 ..
   have fits a b (aκ : M.mem a κ) (ab : M.SuccessorOf b a) : M.mem b κ := by
     obtain ⟨t,tκ,at'⟩ := lim.2.2 a aκ
     have sub : M.MemberSubset b t := fun i ib => ((ab i).mp ib).elim
@@ -122,11 +122,11 @@ theorem cl_hsmall_encode_l {ω κ z x : M.Domain} (hw : M.IsOmega ω) (hκ : M.I
   obtain ⟨D,f,sub,no,bij⟩ := cl_hindex_l Z hw hκ zero size
   obtain ⟨r,rD,rx⟩ := bij.2 x tc.2.1
   let φ : Delta0BinarySchema 2 := {
-    body := cl_hedge0_m (.bound 2) (.bound 3) (.bound 1) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
+    code := closedₛ cl_hedge0_m (.bound 2) (.bound 3) (.bound 1) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
   let ρ : Env M 2 := ⟨Fin.cases V (fun _ => f),fun _ => V⟩
   obtain ⟨R,read⟩ := rw_rel_exists_l K φ ρ D
-  have val i j : φ.toBinarySchema.denote ρ i j ↔ Cl_hedge0_d V f i j := cl_hedge0_sat_l (hE := Z.1) ..
+  have val i j : φ.toBinarySchema.denote ρ i j ↔ Cl_hedge0_d V f i j := readₛ cl_hedge0_sat_l (hE := Z.1) ..
   have edge i j : Rd_entry_d i j R ↔ M.mem i D ∧ M.mem j D ∧ Cl_hedge0_d V f i j :=
     (read.entry_l K).trans (and_congr_right fun _ => and_congr_right fun _ => val i j)
   have iso : Wc_iso_d D R V f := by
@@ -140,11 +140,11 @@ theorem cl_hsmall_encode_l {ω κ z x : M.Domain} (hw : M.IsOmega ω) (hκ : M.I
   have zκ := hκ.1.empty_mem_of_nonempty K (co_hartogs_omega_limit_l K hw hκ).2.1 zero
   have rκ := sub r rD
   let ψ : UnarySchema 6 := {
-    body := cl_hbit0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
+    code := closedₛ cl_hbit0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
   let σ : Env M 6 := ⟨fun i => [L,F,D,R,z,r].get i,fun _ => z⟩
   obtain ⟨B,sep⟩ := ZF.separation_exists_d Z ψ σ κ
   have bits n : M.mem n B ↔ M.mem n κ ∧ Cl_hbit0_d L F D R z r n :=
-    (sep n).trans (and_congr_right fun _ => cl_hbit0_sat_l (hE := Z.1) ..)
+    (sep n).trans (and_congr_right fun _ => readₛ cl_hbit0_sat_l (hE := Z.1) ..)
   have mark {i j p} (pL : M.mem p L) (pij : KPair_d M p i j) :
       Cl_hmark0_d L F B i j ↔ M.mem p R ∨ (i = j ∧ M.mem i D) ∨ (i = z ∧ j = r) := by
     constructor

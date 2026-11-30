@@ -53,12 +53,12 @@ theorem mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x : M.Domain}
   have all : ∀ a, M.mem a ω → Mh_prefix_program_d I ω n F r b i x a := by
     apply hω.induction (fun a => Mh_prefix_program_d I ω n F r b i x a)
     · let φ : UnarySchema 7 := {
-        body := mh_prefix_program_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+        code := closedₛ mh_prefix_program_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
           (.bound 3) (.bound 2) (.bound 1) .newest }
       let ρ : Env M 7 := ⟨Fin.cases x (Fin.cases i (Fin.cases b (Fin.cases r
         (Fin.cases F (Fin.cases n (fun _ => ω)))))), fun _ => ω⟩
       obtain ⟨A, ha⟩ := ZF.separation_exists_d hZF φ ρ ω
-      exact ⟨A, fun a => (ha a).trans (and_congr_right fun _ => mh_prefix_program_sat_l I hZF.1 ..)⟩
+      exact ⟨A, fun a => (ha a).trans (and_congr_right fun _ => readₛ mh_prefix_program_sat_l I hZF.1 ..)⟩
     · intro z hz
       have self : Sbuild_d I ω n F n F r := ⟨hF, ⟨hF.2.1.2.1.1,
         fun v t => ⟨fun h => ⟨(hF.2.1.2.2 v).mpr ⟨t, h⟩, h⟩, And.right⟩⟩, fun _ h => h, hr⟩

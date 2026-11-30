@@ -18,11 +18,11 @@ private theorem cl_aligned_slice_type_l {ω i β p d Y S b W V f : M.Domain}
     (align : ∀ y, M.mem y β →
       ((∃ x, M.mem x i ∧ Rd_entry_d x y p) ↔ ∃ x, Rd_entry_d x y f)) :
     ∃ θ, (∀ x, M.mem x θ ↔ M.mem x Y ∧ M.IsOrdinal x) ∧ Cl_otp_d i β p θ := by
-  let φ : Delta0UnarySchema 0 := {body := KP.ord0_m .newest,delta0 := KP.ord0_delta_l _}
+  let φ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => Y⟩
   obtain ⟨θ,cut⟩ := KP.separation_exists_d K φ ρ Y
   have height x : M.mem x θ ↔ M.mem x Y ∧ M.IsOrdinal x :=
-    (cut x).trans (and_congr_right fun _ => KP.ord0_sat_l K ..)
+    (cut x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l K ..)
   have trans : M.TransitiveSet θ := fun x xθ y yx =>
     (height y).mpr ⟨trY x ((height x).mp xθ).1 y yx,((height x).mp xθ).2.mem yx⟩
   obtain ⟨A,R,γ,g,slice⟩ := cl_slice_exists_l K (ZF.separates_l Z) (i := i) (p := p) oβ
@@ -32,10 +32,10 @@ private theorem cl_aligned_slice_type_l {ω i β p d Y S b W V f : M.Domain}
       ⟨fun _ => x,fun _ => x⟩ ⟨fun _ => y,fun _ => y⟩ (fun _ => xy)
     exact (KP.ord0_sat_l K ..).symm.trans (q.trans (KP.ord0_sat_l K ..))
   let ψ : Delta0BinarySchema 1 := {
-    body := rd_entry0_m .newest (.bound 1) (.bound 2)
-    delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    delta0 := deltaₛ rd_entry0_delta_l .. }
   let η : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  have sat y x : ψ.toBinarySchema.denote η y x ↔ Rd_entry_d x y f := rd_entry0_sat_l Z.1 ..
+  have sat y x : ψ.toBinarySchema.denote η y x ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l Z.1 ..
   obtain ⟨r,rf,read⟩ := co_bounded_graph_l K ψ η (A := A) (B := θ) (fun y yA => by
     obtain ⟨yβ,v⟩ := slice.carrier_l.mp yA
     obtain ⟨x,xy⟩ := (align y yβ).mp v

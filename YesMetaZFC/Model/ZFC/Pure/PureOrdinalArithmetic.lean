@@ -42,14 +42,14 @@ theorem denote_correct (hℳ : Theory.Models ℳ theory) (operation : Operation)
   · exact Project.BinarySchema.denote_ordinalExponentiation_iff (PureKuratowskiProject.interpretation hℳ) (project_models hℳ).1 _ _ _
 
 def ordinalGraph (operation : Operation) : Formula ℒ [] [setSort,setSort,setSort] :=
-  applyTemplate (PureProjectTemplate.toPure (schema operation).body (schema operation).freeClosed)
+  applyTemplate (PureProjectTemplate.toPure (schema operation).code.erase (schema operation).code.closed)
     (.cons (.fvar .here) (.cons (.fvar (.there (.there .here))) (.cons (.fvar (.there .here)) .nil)))
 
 theorem ordinal_correct (hℳ : Theory.Models ℳ theory) (operation : Operation) (output left right : Carrier ℳ) :
     (ordinalGraph operation).satisfies (templateEnv (.cons output (.cons left (.cons right .nil)))) ↔
       OrdinalValue hℳ operation output left right := by
   rw [ordinalGraph, applyTemplate_satisfies]
-  apply (PureProjectTemplate.correct hℳ (schema operation).body (schema operation).freeClosed
+  apply (PureProjectTemplate.correct hℳ (schema operation).code.erase (schema operation).code.closed
     (.cons output (.cons right (.cons left .nil))) output).trans
   have hEnv : PureProjectTemplate.parameterEnv (count := 3)
       (.cons output (.cons right (.cons left .nil))) output = ((env left output).push right).push output := by
@@ -60,7 +60,8 @@ theorem ordinal_correct (hℳ : Theory.Models ℳ theory) (operation : Operation
         (fun entry => Fin.cases rfl (fun impossible => Fin.elim0 impossible) entry) entry) entry
     · rfl
   rw [hEnv]
-  exact denote_correct hℳ operation left right output output
+  exact (Project.BinarySchema.denote_iff (schema operation) (env left output) right output).symm.trans
+    (denote_correct hℳ operation left right output output)
 
 def naturalGuard : Formula ℒ [] [setSort,setSort,setSort] :=
   .existsE setSort <| .conj (applyTemplate PureOmegaAndReverse.omegaGraph (.cons (.bvar .here) .nil)) <|

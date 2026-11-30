@@ -357,12 +357,12 @@ theorem Ep_source_d.space_l (hZF : M.Models ZF) {ω κ K X R n : M.Domain}
     (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) : ∃ D, M.mem D X ∧ Ep_space_d κ n D := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨c, hm⟩ := h.code
-  let φ : Delta0UnarySchema 2 := { body := fn0_m (.bound 2) (.bound 1) .newest, delta0 := fn0_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ fn0_m (.bound 2) (.bound 1) .newest, delta0 := deltaₛ fn0_delta_l .. }
   let ρ : Env M 2 := (⟨fun _ => n, fun _ => n⟩ : Env M 1).push κ
   obtain ⟨D, hDX, hd⟩ := sc_separate_source_l I hZF h.omega h.transitive hm h.theory
     φ.toUnarySchema φ.delta0 ρ (Fin.cases h.cardinal_mem (fun _ => h.transitive ω h.omega_mem n hn)) h.finite.mem_l
   refine ⟨D, hDX, fun s => (hd s).trans ?_⟩
-  have sat : φ.toUnarySchema.denote ρ s ↔ Fn0_d n κ s := fn0_sat_l hZF.1 _ _ _ _
+  have sat : φ.toUnarySchema.denote ρ s ↔ Fn0_d n κ s := readₛ fn0_sat_l hZF.1 _ _ _ _
   exact (and_congr_right fun _ => sat).trans ⟨And.right, fun hs =>
     ⟨((h.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) hs⟩, hs⟩⟩
 
@@ -510,11 +510,13 @@ theorem ep_indices_mem_l {ω κ K X R L J : M.Domain} (source : Ep_source_d (kp_
   obtain ⟨S, hS, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L hL
   obtain ⟨c, code⟩ := source.code
   let ρ : Env M 2 := ⟨Fin.cases L (fun _ => ω), fun _ => L⟩
-  let φ : UnarySchema 2 := { body := ei_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ ei_m (.bound 2) (.bound 1) .newest }
   obtain ⟨J', hJ', spec⟩ := sc_separate_source_l I hZF source.omega source.transitive code source.theory φ
-    (ei_delta_l ..) ρ (Fin.cases hL (fun _ => source.omega_mem)) hS
+    (by
+      simp only [schema_read, φ]
+      exact ei_delta_l ..) ρ (Fin.cases hL (fun _ => source.omega_mem)) hS
   have eq : J' = J := hZF.1.eq_of_same_members J' J (fun a => by
-    have read : φ.denote ρ a ↔ Ei_d ω L a := ei_sat_l hZF.1 ..
+    have read : φ.denote ρ a ↔ Ei_d ω L a := readₛ ei_sat_l hZF.1 ..
     rw [spec a, read, indices a]
     exact ⟨And.right, fun h => ⟨(seq a).mpr (h.elim fun n hn =>
       ⟨n, hn.1, fn0_function_l (ZF.modelsKP hZF) hn.2.1⟩), h⟩⟩)
@@ -532,13 +534,15 @@ theorem eb_pool_l {ω κ K X R L J B : M.Domain} (source : Ep_source_d (kp_pair_
   let ρ : Env M 8 := ⟨Fin.cases P (Fin.cases G (Fin.cases J (Fin.cases B
     (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω))))))), fun _ => ω⟩
   let φ : UnarySchema 8 := {
-    body := eb_node_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨A, hA, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive code source.theory φ (eb_node_delta_l ..) ρ
+    code := closedₛ eb_node_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  obtain ⟨A, hA, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive code source.theory φ (by
+    simp only [schema_read, φ]
+    exact eb_node_delta_l ..) ρ
     (Fin.cases hP (Fin.cases hG (Fin.cases hJ (Fin.cases hB (Fin.cases source.finite.mem_l
       (Fin.cases hL (Fin.cases source.cardinal_mem (fun _ => source.omega_mem)))))))) hV
   refine ⟨P, G, A, hJ, hP, hG, hA, subsets, fun f => (graphs f).trans
     (and_congr_right fun _ => ⟨fun h p hp => (product p).mp (h p hp), fun h p hp => (product p).mpr (h p hp)⟩), fun u => ?_⟩
-  exact (spec u).trans ((and_congr_right fun _ => eb_node_sat_l hZF.1 ..).trans
+  exact (spec u).trans ((and_congr_right fun _ => readₛ eb_node_sat_l hZF.1 ..).trans
     ⟨And.right, fun h => ⟨h.elim (fun a ha => ha.2.elim (fun f hf => (pair u).mpr ⟨a, ha.1, f, hf.1, hf.2.1⟩)), h⟩⟩)
 
 theorem Eb_pool_d.read_l (hKP : M.Models KP) {ω κ K X L B J P G A u : M.Domain}
@@ -678,11 +682,11 @@ theorem eb_trace_l {ω κ K L X R F J m D E a f : M.Domain}
   have pb x (hx : M.mem x P) : M.mem x B := (union x).mpr ⟨P, (pair P).mpr (Or.inl rfl), hx⟩
   have kb x (hx : M.mem x K) : M.mem x B := (union x).mpr ⟨K, (pair K).mpr (Or.inr rfl), hx⟩
   have fb : Fn0_d D B f := ff.retarget_l (fun s x hsx => pb x (coords s x hsx).2)
-  let membership : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let membership : BinarySchema 0 := { code := .mem 1 0 }
   obtain ⟨R₀, hR₀, shape, rel⟩ := sc_relation_source_l hZF source.omega source.transitive code source.theory membership (.mem ..)
     ⟨Fin.elim0, fun _ => B⟩ (fun i => Fin.elim0 i) hB hB
   have relation x y : Rd_entry_d x y R₀ ↔ M.mem x B ∧ M.mem y B ∧ M.mem x y :=
-    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Formula.satisfies_mem_iff ..)
+    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Iff.rfl)
   have membership₀ : Rd_fun_d .mem B B B R₀ := by
     intro p
     refine ⟨fun hp => ?_, ?_⟩
@@ -693,23 +697,28 @@ theorem eb_trace_l {ω κ K L X R F J m D E a f : M.Domain}
       obtain ⟨q, qp, hq⟩ := (relation x y).mpr ⟨hx, hy, hxy⟩
       exact kpair_unique_l M hZF.1 qp pair ▸ hq
   obtain ⟨U, hU, range⟩ := sc_range_source_l hZF source.omega source.transitive code source.theory hF
-  let equal : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
+  let equal : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   let ε : Env M 0 := ⟨Fin.elim0, fun _ => E⟩
-  have eqs u x : equal.denote ε u x ↔ x = u := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  have eqs u x : equal.denote ε u x ↔ x = u := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   have hEX := source.space_mem_l hZF hm hE
-  obtain ⟨ι, hι, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory equal (.atom ..) ε
+  obtain ⟨ι, hι, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory equal (by
+    simp only [schema_read, equal]
+    exact .atom ..) ε
     (fun i => Fin.elim0 i) hEX hEX (fun u hu => ⟨u, hu, (eqs u u).mpr rfl⟩)
   obtain ⟨T, hT, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L hL
   let ρ : Env M 13 := ⟨Fin.cases m (Fin.cases f (Fin.cases a (Fin.cases ι (Fin.cases F (Fin.cases R₀ (Fin.cases U
     (Fin.cases K (Fin.cases J (Fin.cases B (Fin.cases L (Fin.cases κ (fun _ => ω)))))))))))), fun _ => ω⟩
   let φ : UnarySchema 13 := {
-    body := .conj (fn0_m (.bound 1) (.bound 11) .newest)
+    code := closedₛ .conj (fn0_m (.bound 1) (.bound 11) .newest)
       (eb_edge_m (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
         (.bound 6) (.bound 5) .newest (.bound 4) (.bound 3) (.bound 2)) }
-  have sat t : φ.denote ρ t ↔ Fn0_d m L t ∧ Eb_edge_d ω κ L B J K U R₀ F t ι a f :=
-    (Formula.satisfies_conj_iff ..).trans (and_congr (fn0_sat_l hZF.1 ..) (eb_edge_sat_l hZF.1 ..))
+  have sat t : φ.denote ρ t ↔ Fn0_d m L t ∧ Eb_edge_d ω κ L B J K U R₀ F t ι a f := by
+    simp only [schema_read, φ, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, eb_edge_sat_l hZF.1]
+    rfl
   obtain ⟨Z, hZ, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive code source.theory φ
-    (.conj (fn0_delta_l ..) (eb_edge_delta_l ..)) ρ
+    (by
+      simp only [schema_read, φ]
+      exact .conj (fn0_delta_l ..) (eb_edge_delta_l ..)) ρ
     (Fin.cases (source.transitive ω source.omega_mem m hm) (Fin.cases hfX (Fin.cases haX (Fin.cases hι (Fin.cases hF
       (Fin.cases hR₀ (Fin.cases hU (Fin.cases source.finite.mem_l (Fin.cases hJ (Fin.cases hB (Fin.cases hL
         (Fin.cases source.cardinal_mem (fun _ => source.omega_mem))))))))))))) hT

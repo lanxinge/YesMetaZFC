@@ -18,10 +18,10 @@ theorem entry_domain_l (hZF : M.Models ZF) (x : M.Domain) :
   obtain ⟨U, hU⟩ := KP.exists_union (ZF.modelsKP hZF) x
   obtain ⟨V, hV⟩ := KP.exists_union (ZF.modelsKP hZF) U
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  let φ : UnarySchema 1 := { body := .existsE (entry_m (.bound 1) .newest (.bound 2)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 1) .newest (.bound 2)) }
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ V
   have hφ s : φ.denote ρ s ↔ ∃ b, Entry_d M s b x := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
     rfl
   refine ⟨D, fun s => (hD s).trans ?_⟩
   change (M.mem s V ∧ φ.denote ρ s) ↔ _
@@ -38,10 +38,10 @@ private theorem nmap_image_l (hZF : M.Models ZF) (K H x : M.Domain) : ∃ t, ∀
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I A C
   let ρ : Env M 3 := ((⟨fun _ => K, fun _ => K⟩ : Env M 1).push H).push x
   let φ : BinarySchema 3 := {
-    body := .existsE (.existsE (.conj (entry_m (.bound 1) .newest (.bound 4))
+    code := closedₛ .existsE (.existsE (.conj (entry_m (.bound 1) .newest (.bound 4))
       (.conj (entry_m (.bound 1) (.bound 3) (.bound 5)) (entry_m .newest (.bound 2) (.bound 6))))) }
   have hφ a c : φ.denote ρ a c ↔ ∃ s b, Entry_d M s b x ∧ Entry_d M s a H ∧ Entry_d M b c K := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, entry_sat_l M hZF.1]
     rfl
   obtain ⟨t, ht⟩ := ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l φ) ρ P
@@ -62,19 +62,19 @@ private theorem nmap_collect_l (hZF : M.Models ZF) (K x : M.Domain)
   obtain ⟨D, hD⟩ := entry_domain_l M hZF x
   let ρ : Env M 1 := ⟨fun _ => K, fun _ => K⟩
   let φ : BinarySchema 1 := {
-    body := .conj (nmap_graph_m (.bound 2) .newest) (.existsE (entry_m (.bound 2) .newest (.bound 1))) }
+    code := closedₛ .conj (nmap_graph_m (.bound 2) .newest) (.existsE (entry_m (.bound 2) .newest (.bound 1))) }
   have hφ s H : φ.denote ρ s H ↔ Nmap_graph_d M K H ∧ ∃ t, Entry_d M s t H := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       nmap_graph_sat_l M hZF.1, entry_sat_l M hZF.1]
     rfl
   obtain ⟨C₀, hc⟩ := ZF.collection_exists_d hZF φ ρ D (fun s hs => by
     obtain ⟨b, hs⟩ := (hD s).mp hs
     obtain ⟨t, H, hH, ht⟩ := h s b hs
     exact ⟨H, (hφ s H).mpr ⟨hH, t, ht⟩⟩)
-  let ψ : UnarySchema 1 := { body := nmap_graph_m (.bound 1) .newest }
+  let ψ : UnarySchema 1 := { code := closedₛ nmap_graph_m (.bound 1) .newest }
   obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF ψ ρ C₀
   have hC H : M.mem H C ↔ M.mem H C₀ ∧ Nmap_graph_d M K H :=
-    (hC' H).trans (and_congr_right fun _ => nmap_graph_sat_l M hZF.1 (ρ.push H) _ _)
+    (hC' H).trans (and_congr_right fun _ => readₛ nmap_graph_sat_l M hZF.1 (ρ.push H) _ _)
   refine ⟨C, fun H hH => ((hC H).mp hH).2, fun s b hs => ?_⟩
   obtain ⟨H, hH, hφH⟩ := hc s ((hD s).mpr ⟨b, hs⟩)
   obtain ⟨hH', t, ht⟩ := (hφ s H).mp hφH
@@ -83,9 +83,9 @@ private theorem nmap_collect_l (hZF : M.Models ZF) (K x : M.Domain)
 /-- 只消费原 ZF，一次构造任意标签关系的内部递归搬运图。 -/
 theorem nmap_exists_l (hZF : M.Models ZF) (K x : M.Domain) : ∃ t, Nmap_d M K x t := by
   let ρ : Env M 1 := ⟨fun _ => K, fun _ => K⟩
-  let φ : UnarySchema 1 := { body := .existsE (nmap_m (.bound 2) (.bound 1) .newest) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (nmap_m (.bound 2) (.bound 1) .newest) }
   have hφ x : φ.denote ρ x ↔ ∃ t, Nmap_d M K x t := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, nmap_sat_l M hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, nmap_sat_l M hZF.1]
     rfl
   apply (hφ x).mp
   apply entry_ind_l (check_ind_l M hZF) φ ρ

@@ -97,15 +97,15 @@ theorem rr_cross_measure_l {ω c X R c' Y S q N T Γ H k : M.Domain}
       ∀ A, M.mem A V ↔ ∃ B, M.mem B N ∧ Rd_entry_d B u.val T ∧ Rt_trace_d I D t₀ T B A := by
   let N₀ := smdl_structure_l I (R := T) nx
   let ρ : Env M 2 := ⟨Fin.cases d.val (fun _ => T), fun _ => N⟩
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨D, ds⟩ := ZF.separation_exists_d hZF φ ρ N
   have dc x : M.mem x D ↔ M.mem x N ∧ Rd_entry_d x d.val T :=
-    (ds x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have inside x (hx : M.mem x D) : M.mem x Γ :=
     (carrier x).mpr ⟨((dc x).mp hx).1, trans d hdU ⟨x, ((dc x).mp hx).1⟩ ((dc x).mp hx).2⟩
-  let ψ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+  let ψ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let η : Env M 0 := ⟨Fin.elim0, fun _ => N⟩
-  have identity x y : ψ.denote η x y ↔ x = y := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  have identity x y : ψ.denote η x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   obtain ⟨t₀, ft₀, ts₀⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η
     (source := D) (target := N) (fun x _ => ⟨x, (identity x x).mpr rfl⟩)
     (fun x _ y z hy hz => ((identity x y).mp hy).symm.trans ((identity x z).mp hz))

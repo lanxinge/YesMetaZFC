@@ -79,14 +79,14 @@ theorem ed_critical_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k U : M.Dom
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   have hPX := hX P (v_power_mem_l I hV hδ hc.source hP)
   let ψ : Delta0UnarySchema 3 := {
-    body := .conj (.mem .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 2))
-    delta0 := .conj (.mem _ _) (rd_entry0_delta_l ..) }
+    code := closedₛ .conj (.mem .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 2))
+    delta0 := deltaₛ .conj (.mem _ _) (rd_entry0_delta_l ..) }
   -- 分离实际纤维 A∩f⁻¹{β}，并用种子在像纤维中的成员关系证明它仍属于原 U。
   obtain ⟨B, _, spec, large⟩ := ed_separate_delta_l I hZF hω h hX hY hP hPX hc.image hκk hU ψ
     ⟨Fin.cases β (Fin.cases f (fun _ => A)), fun _ => κ⟩
     ⟨Fin.cases β (Fin.cases f' (fun _ => A')), fun _ => κ⟩
     (Fin.cases (hc.fixed β hβκ) (Fin.cases hjf (fun _ => hjA)))
-  simp only [ψ, UnarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+  simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     rd_entry0_sat_l hZF.1] at spec large
   exact ⟨β, B, hβκ, large.mpr ⟨hκA, hκβ⟩,
     fun x => (spec x).trans ⟨And.right, fun hx => ⟨hAκ x hx.1, hx⟩⟩⟩

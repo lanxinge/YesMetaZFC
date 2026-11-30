@@ -37,9 +37,8 @@ theorem pc_apply_delta_l {n} (T F h c x : Term n) (k : Rd_sym) : (pc_apply_m k T
 
 /-- 六个局部槽依次装入三个子码和三个子值，外层参数为码、高度、历史、集合界。 -/
 def pc_apply_s (k : Rd_sym) : Delta0UnarySchema 4 where
-  body := pc_apply_m k (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-  freeClosed := pc_apply_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl
-  delta0 := pc_apply_delta_l ..
+  code := closedₛ[pc_apply_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl] pc_apply_m k (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+  delta0 := deltaₛ pc_apply_delta_l ..
 
 def Pc_step_d (T F h c x : M.Domain) : Prop := Pc_base_d T c x ∨ ∃ k, Pc_apply_d k T F h c x
 

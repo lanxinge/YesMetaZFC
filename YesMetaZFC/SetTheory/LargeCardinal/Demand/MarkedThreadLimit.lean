@@ -47,7 +47,7 @@ theorem td_thread_rank_false_l
   have sat (X : Env M 5) (x : M.Domain) :
       Formula.satisfies (X.push x) φ ↔
       (Td_thread_node_d (X.bound 4) (X.bound 3) (X.bound 2) (X.bound 1) x → M.mem x (X.bound 0)) := by
-    simp only [φ,Formula.satisfies_imp_iff,td_thread_node_sat_l Z,Formula.satisfies_mem_iff]
+    simp only [schema_read, φ,Formula.satisfies_imp_iff,td_thread_node_sat_l Z,Formula.satisfies_mem_iff]
     rfl
   have move := map.forall_delta_l Z hw tr nt src dst φ (by decide)
     (.imp (td_thread_node_delta_l ..) (.mem ..)) ρ ξ
@@ -227,9 +227,9 @@ theorem Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       exact ⟨l,s,w,D₀,f₀,u,p₀,i₀,k₀,nl,fs,sh,sw,wf,nu,ui,ik₀,
         cone.commute i₀ i g₀ k₀ k ig ik₀ ik f₀ x y fx (ey ▸ xy)⟩
   let ξ : Env M 5 := ⟨fun k => [Y',K,h,J,μ.Y].get k,fun _ => Y'⟩
-  let φ : BinarySchema 5 := {body := (td_limit_seed_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
+  let φ : BinarySchema 5 := {code := closedₛ (td_limit_seed_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest)}
-  have sat n b : φ.denote ξ n b ↔ Td_limit_seed_d μ.Y J h K Y' n b := td_limit_seed_sat_l Z Z ..
+  have sat n b : φ.denote ξ n b ↔ Td_limit_seed_d μ.Y J h K Y' n b := readₛ td_limit_seed_sat_l Z Z ..
   have value {n x y} (a : Td_limit_seed_d μ.Y J h K Y' n x) (b : Td_limit_seed_d μ.Y J h K Y' n y) :
       x = y :=
     a.1.ext_l Z.1 b.1 (fun k kn => by

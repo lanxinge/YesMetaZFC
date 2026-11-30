@@ -40,11 +40,11 @@ private theorem successor_inj_l (hE : Extensional M) {ω j₁ j₂ k : M.Domain}
 private theorem omega_zero_or_succ_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) :
     ∀ k, M.mem k ω → (∀ z, ¬ M.mem z k) ∨ ∃ m, M.mem m ω ∧ M.SuccessorOf k m := by
   let φ : UnarySchema 1 := {
-    body := .disj (.forallE (.neg (.mem .newest (.bound 1))))
+    code := closedₛ .disj (.forallE (.neg (.mem .newest (.bound 1))))
       (.existsE (.conj (.mem .newest (.bound 2)) (Formula.isSuccessor (.bound 1) .newest))) }
   let ρ : Env M 1 := (⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω
   have hφ k : φ.denote ρ k ↔ (∀ z, ¬ M.mem z k) ∨ ∃ m, M.mem m ω ∧ M.SuccessorOf k m := by
-    simp only [UnarySchema.denote, φ, ρ, Formula.satisfies_disj_iff, Formula.satisfies_forall_iff,
+    simp only [schema_eval, φ, ρ, Formula.satisfies_disj_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_isSuccessor_iff,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push]
@@ -136,10 +136,10 @@ theorem nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J : M.Domain}
   intro S F hSeq
   let ρ : Env M 2 := ((⟨Fin.elim0, fun _ => F⟩ : Env M 0).push F).push U
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
+    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
       (.conj (.mem (.bound 1) .newest) (.mem (.bound 1) (.bound 3)))) }
   have hφ n A : φ.denote ρ n A ↔ ∃ W, Rd_entry_d n W F ∧ M.mem A W ∧ M.mem A U := by
-    simp only [BinarySchema.denote, φ, ρ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, ρ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
       Term.eval_bound_four_push]
@@ -266,14 +266,14 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
   obtain ⟨Prod_ωU, hProd_ωU⟩ := ZF.exists_cartesianProduct hZF I ω U_W
   obtain ⟨Prod_T, hProd_T⟩ := ZF.exists_cartesianProduct hZF I D Prod_ωU
   let φDom : UnarySchema 1 := {
-    body := .existsE (.existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 2) (.bound 1))
+    code := closedₛ .existsE (.existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 2) (.bound 1))
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (.mem (.bound 1) .newest))))) }
   let ρDom : Env M 1 := (⟨Fin.elim0, fun _ => F⟩ : Env M 0).push F
   obtain ⟨Dom_G, hDom_G⟩ := ZF.separation_exists_d hZF φDom ρDom Prod_ωU
   have specDom p : M.mem p Dom_G ↔ ∃ n A Wn,
       M.mem n ω ∧ Rd_entry_d n Wn F ∧ M.mem A Wn ∧ KPair_d M p n A := by
     refine (hDom_G p).trans ?_
-    simp only [φDom, ρDom, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φDom, ρDom, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push]
@@ -287,7 +287,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       have hAUW : M.mem A U_W := (hUW A).mpr ⟨Wn, hWnran, hAWn⟩
       exact ⟨(hProd_ωU p).mpr ⟨n, hn, A, hAUW, hkp⟩, n, A, Wn, hkp, hnWn, hAWn⟩
   let φT : UnarySchema 1 := {
-    body := .existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
+    code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
       (.conj (kpair_m (.bound 4) (.bound 3) (.bound 2))
         (.conj (kpair_m (.bound 2) (.bound 1) .newest) (.mem (.bound 3) .newest))))))) }
   let ρT : Env M 1 := (⟨Fin.elim0, fun _ => Dom_G⟩ : Env M 0).push Dom_G
@@ -296,7 +296,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       M.mem x D ∧ M.mem n ω ∧ Rd_entry_d n Wn F ∧ M.mem A Wn ∧
         M.mem x A ∧ KPair_d M p n A ∧ KPair_d M t x p := by
     refine (hT t).trans ?_
-    simp only [φT, ρT, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φT, ρT, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, kpair_sat_l M hZF.1, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
       Term.eval_bound_four_push, Term.eval_bound_five_push]
@@ -314,7 +314,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       exact ⟨(hProd_T t).mpr ⟨x, hxD, p, hpProd, hkp_t⟩, x, p, n, A,
         (specDom p).mpr ⟨n, A, Wn, hn, hnWn, hAWn, hkp_p⟩, hkp_t, hkp_p, hxA⟩
   let φRT : BinarySchema 0 := {
-    body := .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
+    code := closedₛ .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
       (.conj (kpair_m (.bound 8) (.bound 6) (.bound 5))
         (.conj (kpair_m (.bound 7) (.bound 6) (.bound 4))
           (.conj (kpair_m (.bound 5) (.bound 3) (.bound 1))
@@ -325,7 +325,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
   have hφRT u v : φRT.denote ρRT u v ↔ ∃ x p₁ p₂ m n B A,
       KPair_d M u x p₁ ∧ KPair_d M v x p₂ ∧ KPair_d M p₁ m B ∧ KPair_d M p₂ n A ∧
         M.SuccessorOf m n ∧ M.MemberSubset B A := by
-    simp only [BinarySchema.denote, φRT, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φRT, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_isSuccessor_iff, Formula.satisfies_subset_iff,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
@@ -344,7 +344,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
     have hFωT_fn f : M.mem f F_ωT ↔ Fn0_d ω T f :=
       (hF_ωT f).trans ⟨fn0_of_function_l hKP, fn0_function_l hKP⟩
     let φSω : UnarySchema 4 := {
-      body := .existsE (.conj (.mem .newest (.bound 4)) (.conj (wf_desc_ω_m (.bound 5) (.bound 3) .newest)
+      code := closedₛ .existsE (.conj (.mem .newest (.bound 4)) (.conj (wf_desc_ω_m (.bound 5) (.bound 3) .newest)
         (.existsE (.existsE (.existsE (.existsE (.conj (rd_entry0_m (.bound 6) (.bound 3) (.bound 4))
           (.conj (kpair_m .newest (.bound 5) (.bound 1))
             (kpair_m (.bound 3) (.bound 2) .newest))))))))) }
@@ -354,7 +354,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
     have specSω n : M.mem n S_ω ↔ M.mem n ω ∧ ∃ d', Fn0_d ω T d' ∧ Wf_desc_d R_T d' ∧
         ∃ u x A p, Rd_entry_d o u d' ∧ KPair_d M p n A ∧ KPair_d M u x p := by
       refine (hS_ω n).trans (and_congr_right fun _ => ?_)
-      simp only [φSω, ρSω, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_read, φSω, ρSω, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, wf_desc_ω_sat_l hZF.1, rd_entry0_sat_l hZF.1,
         kpair_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound_one_push,
         Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
@@ -381,13 +381,13 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
     · have hn₀o : n₀ = o := hZF.1.eq_of_same_members n₀ o fun z => iff_of_false (hn₀_empty z) (ho z)
       subst n₀
       let φInd : UnarySchema 2 := {
-        body := .existsE (.existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 2) (.bound 5))
+        code := closedₛ .existsE (.existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 2) (.bound 5))
           (.conj (kpair_m .newest (.bound 3) (.bound 1))
             (kpair_m (.bound 2) (.bound 4) .newest))))) }
       let ρInd : Env M 2 := ((⟨Fin.elim0, fun _ => d'⟩ : Env M 0).push d').push x₀
       have hφInd k : φInd.denote ρInd k ↔
           ∃ u A p, Rd_entry_d k u d' ∧ KPair_d M p k A ∧ KPair_d M u x₀ p := by
-        simp only [UnarySchema.denote, φInd, ρInd, Formula.satisfies_exists_iff,
+        simp only [schema_eval, φInd, ρInd, Formula.satisfies_exists_iff,
           Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, kpair_sat_l M hZF.1,
           Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
           Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push]
@@ -412,12 +412,12 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
           subst m
           exact (hφInd k').mpr ⟨u', B, p₁, hk'u', hkp_p₁, hkp_u'⟩
       let φB : BinarySchema 2 := {
-        body := .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 5))
+        code := closedₛ .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 5))
           (.conj (kpair_m .newest (.bound 3) (.bound 2))
             (kpair_m (.bound 1) (.bound 4) .newest)))) }
       have hφB k A : φB.denote ρInd k A ↔
           ∃ u p, Rd_entry_d k u d' ∧ KPair_d M p k A ∧ KPair_d M u x₀ p := by
-        simp only [BinarySchema.denote, φB, ρInd, Formula.satisfies_exists_iff,
+        simp only [schema_eval, φB, ρInd, Formula.satisfies_exists_iff,
           Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, kpair_sat_l M hZF.1,
           Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
           Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push]
@@ -486,7 +486,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
           hkp_u₀, hkp_uprev, hkp_p₀, hkp_pprev, hn₀m, hA₀Aprev⟩
       let ρShift : Env M 3 := (((⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω).push u_prev).push d'
       let φShift : BinarySchema 3 := {
-        body := .disj (.conj (.forallE (.neg (.mem .newest (.bound 2))))
+        code := closedₛ .disj (.conj (.forallE (.neg (.mem .newest (.bound 2))))
             (Formula.extensionalEq .newest (.bound 3)))
           (.existsE (.conj (.mem .newest (.bound 5))
             (.conj (Formula.isSuccessor (.bound 2) .newest)
@@ -494,7 +494,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       have hφShift k u : φShift.denote ρShift k u ↔
           ((∀ z, ¬ M.mem z k) ∧ u = u_prev) ∨
             (∃ j, M.mem j ω ∧ M.SuccessorOf k j ∧ Rd_entry_d j u d') := by
-        simp only [BinarySchema.denote, φShift, ρShift, Formula.satisfies_disj_iff,
+        simp only [schema_eval, φShift, ρShift, Formula.satisfies_disj_iff,
           Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_neg_iff,
           Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
           Formula.satisfies_exists_iff, Formula.satisfies_isSuccessor_iff, rd_entry0_sat_l hZF.1,
@@ -560,7 +560,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
   let ρG : Env M 4 :=
     (((⟨Fin.elim0, fun _ => rk⟩ : Env M 0).push rk).push α).push D |>.push F_Dθ
   let φG : BinarySchema 4 := {
-    body := .conj (.mem .newest (.bound 2)) (.existsE (.existsE (.conj
+    code := closedₛ .conj (.mem .newest (.bound 2)) (.existsE (.existsE (.conj
       (kpair_m (.bound 3) (.bound 1) .newest)
       (.forallE (.forallE (.iff (rd_entry0_m (.bound 1) .newest (.bound 4))
         (g_val_cond_m (.bound 9) (.bound 8) (.bound 7) (.bound 3) (.bound 2)
@@ -569,7 +569,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       ∀ x y, Rd_entry_d x y g ↔ M.mem x D ∧
         ((M.mem x A ∧ ∃ p t, KPair_d M p n A ∧ KPair_d M t x p ∧ Rd_entry_d t y rk) ∨
           (¬ M.mem x A ∧ y = α)) := by
-    simp only [BinarySchema.denote, φG, ρG, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φG, ρG, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, kpair_sat_l M hZF.1, Formula.satisfies_forall_iff,
       Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1, g_val_cond_sat_l hZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
@@ -581,14 +581,14 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
     (fun q hq => by
       obtain ⟨n, A, Wn, hnω, hnWn, hAWn, hkp_q⟩ := (specDom q).mp hq
       let φg : BinarySchema 5 := {
-        body := g_val_cond_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
+        code := closedₛ g_val_cond_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
           (.bound 1) .newest }
       let ρg : Env M 5 :=
         ((((⟨Fin.elim0, fun _ => rk⟩ : Env M 0).push rk).push α).push D).push n |>.push A
       have hφg x y : φg.denote ρg x y ↔ M.mem x D ∧
           ((M.mem x A ∧ ∃ p t, KPair_d M p n A ∧ KPair_d M t x p ∧ Rd_entry_d t y rk) ∨
             (¬ M.mem x A ∧ y = α)) := by
-        simp only [BinarySchema.denote, φg, ρg, g_val_cond_sat_l hZF.1,
+        simp only [schema_eval, φg, ρg, g_val_cond_sat_l hZF.1,
           Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
           Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
           Term.eval_bound_six_push]

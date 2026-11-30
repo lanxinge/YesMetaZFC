@@ -13,16 +13,15 @@ variable {M : Structure.{u}}
 
 def cp_negative_s {n} (p : Cp_code (n + 1)) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest
       (.conj (cp_cert_m p (fun i => .bound ⟨i.val + 3, by omega⟩) .newest (.bound 1))
         (.neg (Formula.extensionalEq .newest (.bound 2))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.conj (cp_cert_delta_l ..) (.neg (.atom _ _ _))) }
+    delta0 := deltaₛ .existsMem _ (.conj (cp_cert_delta_l ..) (.neg (.atom _ _ _))) }
 
 theorem cp_negative_matrix_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T : M.Domain) :
-    Formula.satisfies (((ρ.push x).push y).push T) (cp_negative_s p).matrix.body ↔
+    (cp_negative_s p).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔
       ∃ z, M.mem z T ∧ Cp_cert_d p (ρ.push x) z T ∧ z ≠ y := by
-  simp only [cp_negative_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, cp_negative_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     cp_cert_sat_l hKP, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hKP.1]
   rfl
 
@@ -61,16 +60,15 @@ theorem cp_verifier_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M
 /-- 槽位依次是见证、输出、输入、参数；一个集合同时界住见证与计算证书。 -/
 def cp_witness_s {n} (p : Cp_code (n + 3)) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (cp_cert_m p (Fin.cases (.bound 1) (fun i => .bound ⟨i.val + 3, by omega⟩)) .newest (.bound 2))
         (Formula.existsMem .newest .truth)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.conj (cp_cert_delta_l ..) (.existsMem _ .truth))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (cp_cert_delta_l ..) (.existsMem _ .truth))) }
 
 theorem cp_witness_matrix_l (hKP : M.Models KP) {n} (p : Cp_code (n + 3)) (ρ : Env M n) (x y T : M.Domain) :
-    Formula.satisfies (((ρ.push x).push y).push T) (cp_witness_s p).matrix.body ↔
+    (cp_witness_s p).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔
       ∃ w, M.mem w T ∧ ∃ v, M.mem v T ∧ Cp_cert_d p (((ρ.push x).push y).push w) v T ∧ ∃ t, M.mem t v := by
-  simp only [cp_witness_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, cp_witness_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_truth_iff, cp_cert_sat_l hKP, cp_env_cons_l, and_true]
   rfl
 

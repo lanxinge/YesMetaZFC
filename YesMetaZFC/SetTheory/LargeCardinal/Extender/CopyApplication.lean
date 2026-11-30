@@ -50,7 +50,7 @@ theorem ep_pull_image_l {ω κ κ' K K' X R Y S c d π m n q f f' g g' : M.Domai
         Cp0_d (ρ.bound 8).val (ρ.bound 7).val (ρ.bound 6).val (ρ.bound 5).val (ρ.bound 2).val (ρ.bound 1).val →
         (Rd_entry_d (ρ.bound 1).val (ρ.bound 0).val (ρ.bound 4).val ↔ Rd_entry_d (ρ.bound 2).val (ρ.bound 0).val (ρ.bound 3).val)) := by
     apply (rt_model_delta_l hZ hz delta ρ).trans
-    simp only [φ, Formula.satisfies_imp_iff, fn0_sat_l hZF.1, cp0_sat_l hZF.1,
+    simp only [schema_read, φ, Formula.satisfies_imp_iff, fn0_sat_l hZF.1, cp0_sat_l hZF.1,
       Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1]; rfl
   let ρ : Env M 6 := ⟨Fin.cases g (Fin.cases f (Fin.cases q (Fin.cases κ (Fin.cases n (fun _ => m))))), fun _ => ω⟩
   let η : Env M 6 := ⟨Fin.cases g' (Fin.cases f' (Fin.cases q (Fin.cases κ' (Fin.cases n (fun _ => m))))), fun _ => ω⟩
@@ -170,8 +170,8 @@ theorem ep_copy_l
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I ma₀ ma
     exact ⟨a, B, o, A₀, k, hup, hBA, hk, fun E => (spec u B E hup).trans ⟨And.right, fun h => ⟨hBA, h⟩⟩⟩
   let ρ := ((⟨fun _ => q', fun _ => q'⟩ : Env M 1).push σ).push π
-  let φ : BinarySchema 3 := { body := ec_node_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat u E : φ.denote ρ u E ↔ Ec_node_d π σ q' u E := ec_node_sat_l hZF.1 ..
+  let φ : BinarySchema 3 := { code := closedₛ ec_node_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have sat u E : φ.denote ρ u E ↔ Ec_node_d π σ q' u E := readₛ ec_node_sat_l hZF.1 ..
   obtain ⟨f, hf, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := C')
     (fun u hu => by
       obtain ⟨_, B, _, _, _, _, hb, hk, spec⟩ := atMap u hu

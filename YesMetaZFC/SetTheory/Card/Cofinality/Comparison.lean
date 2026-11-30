@@ -12,22 +12,22 @@ namespace Project
 namespace UnarySchema
 /-- 从序数源集中筛出固定函数值的全部原像。 -/
 def functionPreimageMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := Formula.orderedPairMem 𝒞
+  code := closedₛ Formula.orderedPairMem 𝒞
     Term.newest (.bound 1) (.bound 2)
 /-- 从序列长度中筛出其值严格超过固定序数的全部索引。 -/
 def sequenceIndexAboveMember (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 3)) (.mem (.bound 2) (.bound 0))
+  code := closedₛ .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 3)) (.mem (.bound 2) (.bound 0))
 end UnarySchema
 namespace BinarySchema
 /-- 以序数良序选择固定函数值的最小原像。 -/
 def leastPreimageValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .conj (.mem (.bound 0) (.bound 2)) <| .conj (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 3)) <|
+  code := closedₛ .conj (.mem (.bound 0) (.bound 2)) <| .conj (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 3)) <|
     Formula.forallMem (.bound 0) <| .neg <|
       Formula.orderedPairMem 𝒞
         Term.newest (.bound 2) (.bound 4)
 /-- 选择共尾序列中首个严格超过输入序数的索引。 -/
 def firstIndexAboveValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .conj (.mem (.bound 0) (.bound 2)) <| .conj (.existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4))
+  code := closedₛ .conj (.mem (.bound 0) (.bound 2)) <| .conj (.existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4))
       (.mem (.bound 2) (.bound 0))) <|
     Formula.forallMem (.bound 0) <| .neg <| .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 5)) (.mem (.bound 3) (.bound 0))
 end BinarySchema
@@ -35,19 +35,19 @@ namespace Formula
 /-- 函数原像成员模式的纸面语义。 -/
 theorem satisfies_functionPreimageMember_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (index : ℳ.Domain) :
-    satisfies (env.push index) (UnarySchema.functionPreimageMember 𝒞).body ↔
+    (UnarySchema.functionPreimageMember 𝒞).denote env index ↔
       ℳ.PairMember 𝕀 index (env.bound 0) (env.bound 1) := by
-  simp only [UnarySchema.functionPreimageMember,
+  simp only [schema_read, UnarySchema.functionPreimageMember,
     satisfies_orderedPairMem_iff 𝕀]
   rfl
 /-- 序列越过索引模式的纸面语义。 -/
 theorem satisfies_sequenceIndexAboveMember_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (index : ℳ.Domain) :
-    satisfies (env.push index) (UnarySchema.sequenceIndexAboveMember 𝒞).body ↔
+    (UnarySchema.sequenceIndexAboveMember 𝒞).denote env index ↔
       ∃ value,
         ℳ.PairMember 𝕀 index value (env.bound 1) ∧
           ℳ.mem (env.bound 0) value := by
-  simp only [UnarySchema.sequenceIndexAboveMember,
+  simp only [schema_read, UnarySchema.sequenceIndexAboveMember,
     satisfies_exists_iff, satisfies_conj_iff,
     satisfies_orderedPairMem_iff 𝕀, satisfies_mem_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -63,7 +63,7 @@ theorem denote_leastPreimageValue_iff
           ∀ earlier, ℳ.mem earlier output →
             ¬ ℳ.PairMember 𝕀 earlier input (env.bound 1) := by
   simp only [BinarySchema.leastPreimageValue,
-    BinarySchema.denote, satisfies_conj_iff,
+    schema_eval, satisfies_conj_iff,
     satisfies_mem_iff, satisfies_orderedPairMem_iff 𝕀,
     satisfies_forallMem_iff, satisfies_neg_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -83,7 +83,7 @@ theorem denote_firstIndexAboveValue_iff
               ℳ.PairMember 𝕀 earlier value (env.bound 1) ∧
                 ℳ.mem input value := by
   simp only [BinarySchema.firstIndexAboveValue,
-    BinarySchema.denote, satisfies_conj_iff,
+    schema_eval, satisfies_conj_iff,
     satisfies_exists_iff, satisfies_mem_iff,
     satisfies_orderedPairMem_iff 𝕀,
     satisfies_forallMem_iff, satisfies_neg_iff,

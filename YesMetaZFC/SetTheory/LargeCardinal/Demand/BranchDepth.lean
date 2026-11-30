@@ -238,10 +238,10 @@ theorem Td_state_code_d.choice_l {g : Fin 10 → M.Domain} {wr zr A r : M.Domain
     (initial : Td_state_code_d hZ g r) : ∃ X D K, Td_choice_d hZ g A r X D K := by
   have hw : M.IsOmega (g 0) := initial.elim fun _ h => h.2.tree.omega
   let ρ : Env M 10 := ⟨g,fun _ => g 0⟩
-  let V : UnarySchema 10 := { body := td_state_code_m (fun i => .bound i.succ) .newest }
-  let φ : UnarySchema 12 := { body := td_edge_m (fun i => .bound ⟨i.val+3,by omega⟩) (.bound 1) (.bound 2) .newest }
-  have valid s : V.denote ρ s ↔ Td_state_code_d hZ g s := td_state_code_sat_l hZ ..
-  have action s x t : φ.denote ((ρ.push s).push x) t ↔ Td_edge_d hZ g x s t := td_edge_sat_l hZ ..
+  let V : UnarySchema 10 := { code := closedₛ td_state_code_m (fun i => .bound i.succ) .newest }
+  let φ : UnarySchema 12 := { code := closedₛ td_edge_m (fun i => .bound ⟨i.val+3,by omega⟩) (.bound 1) (.bound 2) .newest }
+  have valid s : V.denote ρ s ↔ Td_state_code_d hZ g s := readₛ td_state_code_sat_l hZ ..
+  have action s x t : φ.denote ((ρ.push s).push x) t ↔ Td_edge_d hZ g x s t := readₛ td_edge_sat_l hZ ..
   obtain ⟨X,D,K,member,product,function,steps⟩ := ZFC.class_response_l I hZFC V φ ρ (a := r) hw (by
     intro s x hs hx
     obtain ⟨t,next,edge⟩ := ((valid s).mp hs).advance_l hZFC root numbers ((letters x).mp hx)
@@ -276,11 +276,11 @@ theorem Td_choice_d.validate_l {g : Fin 10 → M.Domain} {A r X D K a f H : M.Do
   have hw : M.IsOmega (g 0) := choice.initial.elim fun _ h => h.2.tree.omega
   let ρ : Env M 11 := ⟨Fin.cases H g,fun _ => H⟩
   let φ : UnarySchema 11 := {
-    body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+    code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
       (.conj (td_state_code_m (fun i => .bound ⟨i.val+3,by omega⟩) .newest)
         (rt_coord_m (12 : Fin 66) .newest (.bound 1)))) }
   have sat n : φ.denote ρ n ↔ ∀ s, Rd_entry_d n s H → Td_state_code_d hZF g s ∧ Rt_coord_d (12 : Fin 66) s n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,Formula.satisfies_conj_iff,td_state_code_sat_l hZF,rt_coord_sat_l hZF.1]
     rfl
   have all : ∀ n, M.mem n (g 0) → ∀ s, Rd_entry_d n s H →
@@ -401,11 +401,11 @@ theorem Td_run_d.span_l (run : Td_run_d hZF g X K r a f H)
     {i s m : M.Domain} (hs : Rd_entry_d i s H) (coord : Rt_coord_d (6 : Fin 66) s m) : M.mem i m := by
   have hw := run.omega_l hZF
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
-  let φ : UnarySchema 1 := { body := set[2] ⟪∀ s m,
+  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ s m,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,s,⌜(.bound 1 : Term 2)⌝ₛ) →
     ⌜(rt_coord_m (6 : Fin 66))⌝ₚ(s,m) → ⌜(.newest : Term 2)⌝ₛ ∈ m⟫ }
   have sat n : φ.denote ρ n ↔ ∀ s m, Rd_entry_d n s H → Rt_coord_d (6 : Fin 66) s m → M.mem n m := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
     rfl
   have all : ∀ n, M.mem n (g 0) → ∀ s m, Rd_entry_d n s H → Rt_coord_d (6 : Fin 66) s m → M.mem n m := by
@@ -494,8 +494,8 @@ theorem Td_run_d.mono_l (run : Td_run_d hZF g X K r a f H) {i j s t : M.Domain}
     (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) :
     Tg_tree_keep_d (fun k => v (td_frame_idx_d k)) (fun k => w (td_frame_idx_d k)) := by
   let η : Env M 0 := ⟨Fin.elim0,fun _ => H⟩
-  let φ : BinarySchema 0 := { body := tg_run_keep_m td_frame_idx_d (.bound 1) .newest }
-  have sat s t : φ.denote η s t ↔ Tg_run_keep_d td_frame_idx_d s t := tg_run_keep_sat_l hZF.1 ..
+  let φ : BinarySchema 0 := { code := closedₛ tg_run_keep_m td_frame_idx_d (.bound 1) .newest }
+  have sat s t : φ.denote η s t ↔ Tg_run_keep_d td_frame_idx_d s t := readₛ tg_run_keep_sat_l hZF.1 ..
   have chain := ZF.rel_chain_l I hZF φ η (run.omega_l hZF) (fn0_function_l (ZF.modelsKP hZF) run.recursion.1)
     (fun _ _ _ _ _ _ a b => (sat _ _).mpr (((sat _ _).mp a).trans_l ((sat _ _).mp b))) (by
       intro i j s t succ hs ht
@@ -774,8 +774,8 @@ theorem Td_run_d.control_const_l (run : Td_run_d hZF g X K r a f H) (u : Td_unio
     exact elem.1.1.1.2 _ x y hx (cone.commute (v 5) (w 5) k r l edge hr hl _ _ y control hy)
   -- 归纳施于可分离的图像等式，包含模型内部全部自然数。
   let η : Env M 0 := ⟨Fin.elim0,fun _ => F⟩
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
-  have eqv x y : φ.denote η x y ↔ x = y := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
+  have eqv x y : φ.denote η x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   have all := ZF.rel_chain_l I hZF φ η u.tree.omega (fn0_function_l (ZF.modelsKP hZF) ff)
     (fun _ _ _ _ _ _ hx hy => (eqv _ _).mpr (((eqv _ _).mp hx).trans ((eqv _ _).mp hy)))
     (fun i j x y succ hx hy => (eqv _ _).mpr (step i j x y succ hx hy))
@@ -922,11 +922,11 @@ theorem Td_run_d.branch_rows_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_
     · exact outside (eq.symm ▸ hk)
     · exact outside ((hw.members_areOrdinals (ZF.modelsKP hZF) _ finite).transitive k hk base.i lt)
   let ρ : Env M 2 := ⟨fun i => [U 5,J].get i,fun _ => J⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ k,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ k,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,k,⌜(.bound 3 : Term 4)⌝ₛ) ∧
     ⌜td_node_row_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,k,⌜(.newest : Term 4)⌝ₛ)⟫ }
   have sat i r : φ.denote ρ i r ↔ ∃ k, Rd_entry_d i k J ∧ Td_node_row_d (U 5) k r := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,td_node_row_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   have total i (hi : M.mem i (g 0)) : ∃ r, φ.denote ρ i r := by
@@ -1019,12 +1019,12 @@ theorem Td_run_d.branch_depth_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     exact run.archive_decode_l hZF u entry
   obtain ⟨o,empty,ho⟩ := hw.1.1
   let ρ : Env M 2 := ⟨fun i => [F,base.depth].get i,fun _ => F⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪
     (⌜(.bound 2 : Term 3)⌝ₛ = ⌜(.newest : Term 3)⌝ₛ ∨ ⌜(.bound 2 : Term 3)⌝ₛ ∈ ⌜(.newest : Term 3)⌝ₛ) →
     ∃ i s, ⌜rd_entry0_m⌝ₚ(i,s,⌜(.bound 1 : Term 3)⌝ₛ) ∧ ⌜(rt_coord_m (70 : Fin 73))⌝ₚ(s,⌜(.newest : Term 3)⌝ₛ)⟫ }
   have sat d : φ.denote ρ d ↔ (base.depth = d ∨ M.mem base.depth d) →
       ∃ i s, Rd_entry_d i s F ∧ Rt_coord_d (70 : Fin 73) s d := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_disj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff,rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl

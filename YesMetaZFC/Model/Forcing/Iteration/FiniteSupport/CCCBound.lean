@@ -28,9 +28,9 @@ theorem row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 6 := (((((⟨fun _ => δ, fun _ => δ⟩ : Env M 1).push F).push H).push P).push V).push ω
   let φ : UnarySchema 6 := {
-    body := row_bounded_ccc_m (.bound 6) (.bound 5) (.bound 4)
+    code := closedₛ row_bounded_ccc_m (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ n : φ.denote ρ n ↔ Row_bounded_ccc_d I δ F H P V ω n := row_bounded_ccc_sat_l I hZF.1 _ _ _ _ _ _ _ _
+  have hφ n : φ.denote ρ n ↔ Row_bounded_ccc_d I δ F H P V ω n := readₛ row_bounded_ccc_sat_l I hZF.1 _ _ _ _ _ _ _ _
   apply hω.induction (fun n => Row_bounded_ccc_d I δ F H P V ω n)
   · obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ ω
     exact ⟨D, fun n => (hD n).trans (and_congr_right fun _ => hφ n)⟩
@@ -58,8 +58,8 @@ theorem row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
   · intro n _ ih s hs α B R A hα hB hR ha hb
     have link := h.links α δ B R P V hB hR hP hV (hδ.1.transitive.memberSubset hα)
     let η : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-    let ψ : BinarySchema 1 := { body := Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
-    have hψ p a : ψ.denote η p a ↔ M.IsRestrictionOf I a p α := Formula.satisfies_isRestriction_iff I _ _ _ _
+    let ψ : BinarySchema 1 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
+    have hψ p a : ψ.denote η p a ↔ M.IsRestrictionOf I a p α := readₛ Formula.satisfies_isRestriction_iff I _ _ _ _
     obtain ⟨K, hK, hk⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := A) (target := B)
       (fun p hp => by
         obtain ⟨a, _, hap⟩ := link.restrict p (ha.1 p hp).1
@@ -75,10 +75,10 @@ theorem row_bounded_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
       exact ⟨D, hD, ZF.finite_countable_l I hZF hω hd⟩)
     obtain ⟨Y, hY⟩ := KP.difference_exists_d (ZF.modelsKP hZF) J A
     let χ : BinarySchema 1 := {
-      body := .conj (.existsE (entry_m (.bound 2) .newest (.bound 1)))
+      code := closedₛ .conj (.existsE (entry_m (.bound 2) .newest (.bound 1)))
         (.neg (.mem (.bound 1) (.bound 2))) }
     have hχ i q : χ.denote η i q ↔ (∃ t, Entry_d M i t q) ∧ ¬ M.mem i α := by
-      simp only [BinarySchema.denote, χ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
+      simp only [schema_eval, χ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
         entry_sat_l M hZF.1, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
       rfl
     have hyω : M.CardinalLessOrEqual I Y ω := by

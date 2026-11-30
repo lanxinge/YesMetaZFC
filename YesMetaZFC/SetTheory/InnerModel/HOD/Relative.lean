@@ -55,9 +55,9 @@ theorem ha_of_members_l (hZF : M.Models ZF) {k A x} (hx : Oa_d (M := M) k A x)
   obtain ⟨a, V, hv, hxm⟩ := ZF.v_cover_l (kp_pair_l (ZF.modelsKP hZF)) hZF x
   have ht := v_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hv
   let ρ : Env M 2 := ⟨Fin.cases x (fun _ => A), fun _ => x⟩
-  let φ : UnarySchema 2 := { body := .disj (Formula.extensionalEq .newest (.bound 1)) (ha_m k (.bound 2) .newest) }
+  let φ : UnarySchema 2 := { code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1)) (ha_m k (.bound 2) .newest) }
   have sat y : φ.denote ρ y ↔ y = x ∨ Ha_d k A y := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_disj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, ha_sat_l hZF.1]
     rfl
   obtain ⟨T, hT'⟩ := ZF.separation_exists_d hZF φ ρ V
@@ -69,20 +69,20 @@ theorem ha_of_members_l (hZF : M.Models ZF) {k A x} (hx : Oa_d (M := M) k A x)
   exact (hT z).mpr ⟨ht y hyV z hz, Or.inr (hy.elim (fun he => hm z (he ▸ hz)) (fun h => ha_trans_l h hz))⟩
 
 def ha_cut_s (k : Bool) : UnarySchema 2 := {
-  body := .existsE (.conj (v_m kpair_convention_l (.bound 2) .newest) (.forallE (.iff (.mem .newest (.bound 2))
+  code := closedₛ .existsE (.conj (v_m kpair_convention_l (.bound 2) .newest) (.forallE (.iff (.mem .newest (.bound 2))
     (.conj (.mem .newest (.bound 1)) (ha_m k (.bound 4) .newest))))) }
 
 theorem ha_cut_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {a V}
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) a V) :
     ∃ S, Ha_d k A S ∧ ∀ y, M.mem y S ↔ M.mem y V ∧ Ha_d k A y := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : UnarySchema 1 := { body := ha_m k (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ ha_m k (.bound 1) .newest }
   obtain ⟨S, hS'⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => A, fun _ => A⟩ V
   have hS y : M.mem y S ↔ M.mem y V ∧ Ha_d k A y :=
-    (hS' y).trans (and_congr_right fun _ => ha_sat_l hZF.1 _ _ _ _)
+    (hS' y).trans (and_congr_right fun _ => readₛ ha_sat_l hZF.1 _ _ _ _)
   let ρ : Env M 2 := ⟨Fin.cases a (fun _ => A), fun _ => A⟩
   have sat Y : (ha_cut_s k).denote ρ Y ↔ ∃ W, V_d I a W ∧ ∀ y, M.mem y Y ↔ M.mem y W ∧ Ha_d k A y := by
-    simp only [ha_cut_s, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [ha_cut_s, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       v_sat_l I hZF.1, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, ha_sat_l hZF.1]
     rfl
   have hs : Oa_d k A S := by

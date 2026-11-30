@@ -141,11 +141,11 @@ theorem cl_successor_ordinal_quotient_l {ω c X R κ J H a Y S j ζ F : M.Domain
       exact ⟨z,tr κ kX z zκ,κ,kX,iz,constant i ik,(src.2 z κ).mpr ⟨tr κ kX z zκ,kX,zκ⟩⟩
     exact ⟨x,v,fx,xv,(calcRel fx cr xv rζ).mpr lt⟩
   -- 比较图的两段均来自规范商投影及其原目标换码。
-  let ψ : BinarySchema 4 := {body := .conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 3)
+  let ψ : BinarySchema 4 := {code := closedₛ .conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 3)
     (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (rd_entry0_m .newest (.bound 1) (.bound 6))))}
   let η : Env M 4 := ⟨fun i => [ζ,C,p,ν].get i,fun _ => ν⟩
   have reads f v : ψ.denote η f v ↔ M.mem v ζ ∧ ∃ x, M.mem x C ∧ Rd_entry_d f x p ∧ Rd_entry_d x v ν := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨V,vf,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := F) (target := ζ)

@@ -54,10 +54,10 @@ theorem il_weak_extension_range_l (kp : M.Models KP) (kn : N.Models KP) (sep : S
   let aeval := ext_iff_l M wf (ground_setlike_l M) B (empty kp B) (G ∘ j)
   let xeval := ext_iff_l N wn (ground_setlike_l N) (j B) (empty kn (j B)) G
   let ρ : Env N 1 := ⟨fun _ => j B,fun _ => j B⟩
-  let φ : UnarySchema 1 := {body := name_m (.bound 1) .newest}
+  let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
   obtain ⟨S,spec⟩ := sep φ ρ C
   have read t : N.mem t S ↔ N.mem t C ∧ Name_d N (j B) t :=
-    (spec t).trans (and_congr_right fun _ => name_sat_l N kn.1 (ρ.push t) (.bound 1) .newest)
+    (spec t).trans (and_congr_right fun _ => readₛ name_sat_l N kn.1 (ρ.push t) (.bound 1) .newest)
   have sup : Supp_d N (j B) S := by
     intro s sS p ps
     obtain ⟨sC,n⟩ := (read s).mp sS

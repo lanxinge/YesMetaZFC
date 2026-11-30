@@ -51,13 +51,13 @@ theorem wi_selector_tree_exists_l (hZFC : M.Models ZFC)
   let I := kp_pair_l (ZF.modelsKP hZF)
   let η : Env M 8 :=
     (((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push a).push A).push S).push o).push s₀).push Z).push u₀
-  let φ : BinarySchema 8 := { body :=
+  let φ : BinarySchema 8 := { code := closedₛ
     (wi_select_tree_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   have sat r u : φ.denote η r u ↔
       Wi_request_tree_d hZF ω a A S o s₀ r u ∨
         (u = u₀ ∧ ¬ ∃ v, M.mem v Z ∧ Wi_request_tree_d hZF ω a A S o s₀ r v) := by
-    simp only [φ, BinarySchema.denote, wi_select_tree_m,
+    simp only [φ, schema_eval, wi_select_tree_m,
       Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_existsMem_iff, wi_request_tree_sat_l hZF,
@@ -149,11 +149,11 @@ theorem wi_strategy_tree_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have zt := ZF.h_transitive_l I hZF hZ
-  let φ : UnarySchema 2 := { body := wi_position_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ wi_position_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 2 := (⟨fun _ => Ω, fun _ => Ω⟩ : Env M 1).push Z
   obtain ⟨D, ds⟩ := ZF.separation_exists_d hZF φ ρ Z
   have domain F : M.mem F D ↔ Wi_position_d Ω Z F := by
-    have sat : φ.denote ρ F ↔ Wi_position_d Ω Z F := wi_position_sat_l hZF.1 ..
+    have sat : φ.denote ρ F ↔ Wi_position_d Ω Z F := readₛ wi_position_sat_l hZF.1 ..
     refine (ds F).trans ⟨fun hh => sat.mp hh.2, fun hh => ⟨?_, sat.mpr hh⟩⟩
     obtain ⟨α, _, hα, _, ff⟩ := hh
     exact ZFC.h_function_l hZFC hω hχ hωχ hZ (zt Ω hΩZ α hα) (fn0_function_l (ZF.modelsKP hZF) ff)
@@ -169,9 +169,9 @@ theorem wi_strategy_tree_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀
     obtain ⟨u, _, edge⟩ := select.function.2.1 r hr
     obtain ⟨B, s, pair⟩ := select.values r u edge
     exact ⟨B, α, ξ, H, t, r, u, s, succ, ff, run, move, ⟨p, pp, pr⟩, edge, pair⟩
-  let ψ : BinarySchema 3 := { body := wi_public_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let ψ : BinarySchema 3 := { code := closedₛ wi_public_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let η : Env M 3 := ((⟨fun _ => o, fun _ => o⟩ : Env M 1).push Ψ).push Z
-  have sat F B : ψ.denote η F B ↔ Wi_public_d hZF o Ψ Z F B := wi_public_sat_l hZF ..
+  have sat F B : ψ.denote η F B ↔ Wi_public_d hZF o Ψ Z F B := readₛ wi_public_sat_l hZF ..
   obtain ⟨Γ, fn, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := D) (target := Z)
     (fun F hf => (total F hf).imp fun B hb => (sat F B).mpr hb)
     (fun F _ B C hb hc => ((sat F B).mp hb).unique_l hZF (fn0_function_l (ZF.modelsKP hZF) select.function).1 ((sat F C).mp hc))
@@ -280,16 +280,16 @@ theorem wi_run_wins_tree_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G�
       select.answer_l hZF' request pair edge ⟨w, hw, i, H, t, C, v, request, pw, av⟩⟩
   -- 归纳谓词是原一阶历史公式；合法 nice 条件只作为归纳步的已知事实使用。
   let η : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push a).push A).push S).push Z).push R
-  let φ : UnarySchema 6 := { body := .forallE (.imp
+  let φ : UnarySchema 6 := { code := closedₛ .forallE (.imp
     (Formula.isRestriction kpair_convention_l .newest (.bound 2) (.bound 1))
     (wi_history_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) (.bound 3) .newest)) }
   have sat α : φ.denote η α ↔ ∀ H, M.IsRestrictionOf I' H R α → Wi_history_d hZF' ω a A S α Z H := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isRestriction_iff I', wi_history_sat_l hZF']; rfl
   have all : φ.denote η Ω := by
     apply hΩ.inductionWithin (fun α => φ.denote η α)
     · obtain ⟨C, hc⟩ := ZF.separation_exists_d hZF' φ.neg η Ω
-      exact ⟨C, fun i => (hc i).trans (and_congr_right fun _ => Formula.satisfies_neg_iff ..)⟩
+      exact ⟨C, hc⟩
     · intro α hα within ih
       apply (sat α).mpr
       intro H rh

@@ -22,10 +22,12 @@ theorem cl_work_omega_tail_l {ω δ X U d W T J Q : M.Domain}
   let k : L.Domain := ⟨δ,work.kappa_mem⟩
   let j : L.Domain := ⟨J,work.ideal_mem⟩
   have mem := smem_member_l I work.model.1 work.model.2
-  let φ : BinarySchema 1 := {body := Formula.extensionalEq .newest (.bound 1)}
+  let φ : BinarySchema 1 := {code := closedₛ Formula.extensionalEq .newest (.bound 1)}
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  have read x y : φ.denote ρ x y ↔ y = x := Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain ⟨f,fW,ff,hf⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (.atom ..)
+  have read x y : φ.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
+  obtain ⟨f,fW,ff,hf⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
+    simp only [schema_read, φ]
+    exact .atom ..)
     ρ (fun _ => ωW) ωW ωW (fun x hx => ⟨x,hx,(read x x).mpr rfl⟩)
   have fi : M.IsSetInjectionFromTo I f ω ω := ⟨fn0_function_l K ff,fun x y n xn yn =>
     ((read x n).mp (hf x n xn)).symm.trans ((read y n).mp (hf y n yn))⟩
@@ -63,11 +65,11 @@ theorem cl_constant_predecessor_l {ω δ X U R a e f g : M.Domain}
   obtain ⟨W,c,T,J,Q,sub,own,work⟩ := cover [ω,a,e,f,D]
     (by simpa using ⟨ωX,aX,eX,fX,inSource D dU⟩)
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 2)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 5))) }
   let ρ : Env M 3 := ⟨fun l => [a,f,e].get l,fun _ => a⟩
   have sat i n : φ.denote ρ i n ↔ ∃ y, M.mem y a ∧ Rd_entry_d i y f ∧ Rd_entry_d y n e := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
   have get i (id : M.mem i D) : ∃ y, M.mem y a ∧ Rd_entry_d i y f := by
     have iδ := base.bounds D dU i id
@@ -75,7 +77,9 @@ theorem cl_constant_predecessor_l {ω δ X U R a e f g : M.Domain}
     have eq := (fn0_function_l K gf).1.2 i x a ix (gc i iδ)
     exact ⟨y,eq ▸ ((cl_mem_graph_l K rel).mp yx).2.2,iy⟩
   obtain ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
-    (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ
     (Fin.cases (own a (by simp)) (Fin.cases (own f (by simp)) (Fin.cases (own e (by simp)) (fun i => i.elim0))))
     (own D (by simp)) (own ω (by simp)) (fun i id => by
       obtain ⟨y,ya,iy⟩ := get i id
@@ -106,11 +110,11 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
     ∃ D F, (∀ x, M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T) ∧ Wc_iso_d D T a F ∧
       ∀ x y, Rd_entry_d x y F ↔ M.mem x D ∧ M.mem y a ∧
         ∃ f, Rd_entry_d f x P ∧ ∀ i, M.mem i δ → Rd_entry_d i y f := by
-  let ψ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   let η : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => T⟩
   obtain ⟨D,cut⟩ := ZF.separation_exists_d Z ψ η C
   have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
-    (cut x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   have fn {f x} (fx : Rd_entry_d f x P) := model.map.functions f (model.map.projection.input_mem_of_pairMember fx)
   have ca i (hi : M.mem i δ) := (gc i a).mpr ⟨hi,rfl⟩
   have hit {f h x z y v} (fx : Rd_entry_d f x P) (hz : Rd_entry_d h z P)
@@ -134,11 +138,11 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
     obtain ⟨f,x,_,_,fx,h⟩ := cl_common_constant_class_l Z hw cover aX δX ya pool model.map
     have cf i (id : M.mem i δ) := (h i y).mpr ⟨id,rfl⟩
     exact ⟨f,x,(below x).mpr ⟨model.map.projection.output_mem_of_pairMember fx,(hit fx gb cf ca).mpr ya⟩,fx,cf⟩
-  let φ : BinarySchema 2 := {body := .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
+  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
     (Formula.forallMem (.bound 3) (rd_entry0_m .newest (.bound 2) (.bound 1))))}
   let ρ : Env M 2 := ⟨Fin.cases δ (fun _ => P),fun _ => P⟩
   have sat x y : φ.denote ρ x y ↔ ∃ f, Rd_entry_d f x P ∧ ∀ i, M.mem i δ → Rd_entry_d i y f := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_forallMem_iff,rd_entry0_sat_l Z.1]
     rfl
   have same {x z y v} (hx : φ.denote ρ x y) (hy : φ.denote ρ z v) :

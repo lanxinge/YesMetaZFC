@@ -19,7 +19,7 @@ theorem ce_prefix_l {ω B e m x : M.Domain} (hw : M.IsOmega ω) (hm : M.mem m ω
       ∀ y, M.mem y B → ∃ i, M.mem i ω ∧ ¬ M.mem i m ∧ M.PairMember I i y f := by
   let codes i := ∃ a, M.mem a ω ∧ ∃ b, M.mem b ω ∧ Oc_pair_d I a b i
   let ρ : Env M 4 := ⟨fun k => [ω,m,e,x].get k,fun _ => x⟩
-  let φ : BinarySchema 4 := { body := set[6] ⟪
+  let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪
     ((⌜(.bound 1 : Term 6)⌝ₛ ∈ ⌜(.bound 3 : Term 6)⌝ₛ ∨
       ¬ (∃ a ∈ ⌜(.bound 2 : Term 6)⌝ₛ, ∃ b ∈ ⌜(.bound 2 : Term 6)⌝ₛ,
         ⌜(oc_pair_m (𝒞 := kpair_convention_l))⌝ₚ(a,b,⌜(.bound 1 : Term 6)⌝ₛ))) →
@@ -30,7 +30,7 @@ theorem ce_prefix_l {ω B e m x : M.Domain} (hw : M.IsOmega ω) (hm : M.mem m ω
       ⌜(Formula.orderedPairMem kpair_convention_l)⌝ₚ(b,⌜(.newest : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ))⟫ }
   have read i y : φ.denote ρ i y ↔ (M.mem i m ∨ ¬ codes i → y = x) ∧
       ∀ a, M.mem a ω → ∀ b, M.mem b ω → ¬ M.mem i m → Oc_pair_d I a b i → M.PairMember I b y e := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_forallMem_iff,Formula.satisfies_mem_iff,oc_pair_sat_l I hZF.1,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_orderedPairMem_iff I,Definitional.Term.eval_weaken]

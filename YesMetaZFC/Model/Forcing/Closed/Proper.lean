@@ -23,9 +23,9 @@ theorem closed_proper_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) : Proper
   obtain ⟨C₀, hC₀, _⟩ := ZFC.cc_all_l I hZFC hω X
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let φ : UnarySchema 5 := {
-    body := .conj (below_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1)) (.mem .newest (.bound 2)) }
+    code := closedₛ .conj (below_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1)) (.mem .newest (.bound 2)) }
   have hφ D p q : φ.denote ((ρ.push D).push p) q ↔ Below_d M B R z q p ∧ M.mem q D := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_conj_iff, below_sat_l M hZFC.1,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZFC.1,
       Formula.satisfies_mem_iff]
     rfl
   obtain ⟨C, hC, hcl⟩ := ZFC.bw_club_l I hZFC hω hC₀ φ ρ

@@ -18,11 +18,11 @@ theorem image_down_set_l (hZF : M.Models ZF) (F Q S D : M.Domain) : ∃ E, ∀ x
     M.mem x E ↔ M.mem x Q ∧ ∃ p y, M.mem p D ∧ Entry_d M p y F ∧ Entry_d M x y S := by
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push S).push D
   let φ : UnarySchema 3 := {
-    body := .existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
+    code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
       (.conj (entry_m (.bound 1) .newest (.bound 5)) (entry_m (.bound 2) .newest (.bound 4))))) }
   obtain ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ Q
   refine ⟨E, fun x => (hE x).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, entry_sat_l M hZF.1]
   rfl
 
@@ -75,12 +75,12 @@ theorem reg_generic_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
     obtain ⟨u, hu, hux, huy⟩ := hV.directed x y hx hy
     let ρ : Env M 5 := ((((⟨fun _ => P, fun _ => P⟩ : Env M 1).push R).push z).push p).push q
     let φ : UnarySchema 5 := {
-      body := .conj (below_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 2))
+      code := closedₛ .conj (below_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 2))
         (entry_m .newest (.bound 1) (.bound 4)) }
     obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF φ ρ P
     have hD r : M.mem r D ↔ Below_d M P R z r p ∧ Entry_d M r q R := by
       refine (hD' r).trans ?_
-      simp only [φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, entry_sat_l M hZF.1]
+      simp only [schema_read, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, entry_sat_l M hZF.1]
       exact ⟨fun h => h.2, fun h => ⟨h.1.1, h⟩⟩
     obtain ⟨E, hE⟩ := image_down_set_l hZF F Q S D
     obtain ⟨r, hr, hrD⟩ := accept hu hE (by

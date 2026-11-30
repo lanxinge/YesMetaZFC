@@ -22,8 +22,8 @@ theorem nr_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
       (Rd_entry_d c x V ↔ Rd_entry_d i x f) := by
   let ρ : Env M 5 := ⟨fun i => [ω,E,C,k,V].get i,fun _ => V⟩
   let φ : Delta0UnarySchema 5 := {
-    body := nr_pack_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    code := closedₛ nr_pack_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
   obtain ⟨T,hT⟩ := sep φ ρ P
   have row p : M.mem p T ↔ Nr_pack_pair_d ω E C k V p := by
@@ -63,8 +63,8 @@ theorem nr_unpack_l (ext : Extensional M) (sep : Sep0_schema_d M)
       (Rd_entry_d c x V ↔ Rd_entry_d i x f) := by
   let ρ : Env M 5 := ⟨fun i => [ω,E,C,k,f].get i,fun _ => f⟩
   let φ : Delta0UnarySchema 5 := {
-    body := nr_unpack_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    code := closedₛ nr_unpack_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
   obtain ⟨V,hV⟩ := sep φ ρ P
   have row p : M.mem p V ↔ Nr_unpack_pair_d ω E C k f p := by

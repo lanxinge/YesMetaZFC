@@ -46,11 +46,12 @@ theorem rp_proj_sat_l (hE : Extensional M) {n} (ρ : Env M n) (i : Bool) (p x : 
     exact ⟨s, hs, y, hy, h⟩
 
 def rp_proj_s (i : Bool) : Delta0BinarySchema 0 where
-  body := rp_proj_m i (.bound 1) .newest
-  freeClosed := by simp -implicitDefEqProofs
-  delta0 := rp_proj_delta_l ..
+  code := closedₛ[by simp -implicitDefEqProofs] rp_proj_m i (.bound 1) .newest
+  delta0 := deltaₛ rp_proj_delta_l ..
 theorem rp_proj_schema_l (hE : Extensional M) (ρ : Env M 0) (i : Bool) (p x : M.Domain) :
-    (rp_proj_s i).toBinarySchema.denote ρ p x ↔ Rp_proj_d i p x := rp_proj_sat_l hE _ _ _ _
+    (rp_proj_s i).toBinarySchema.denote ρ p x ↔ Rp_proj_d i p x := by
+  simp only [schema_read, rp_proj_s]
+  exact rp_proj_sat_l hE _ _ _ _
 
 theorem rp_proj_total_l (hKP : M.Models KP) (i : Bool) (p : M.Domain) : ∃ x, Rp_proj_d i p x := by
   classical

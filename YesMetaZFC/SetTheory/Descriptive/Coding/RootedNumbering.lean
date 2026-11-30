@@ -28,8 +28,8 @@ theorem rc_delayed_number_l (z : M.Models ZF) {ω V o s : M.Domain} (hw : M.IsOm
   let ord := hw.isOrdinal kp
   obtain ⟨f,inj⟩ := small
   let ρ : Env M 4 := ⟨fun i => [ω,o,s,f].get i,fun _ => o⟩
-  let φ : BinarySchema 4 := {body := rc_number_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
-  have sat a y : φ.denote ρ a y ↔ Rc_number_d I ω o s f a y := rc_number_sat_l I z.1 ..
+  let φ : BinarySchema 4 := {code := closedₛ rc_number_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
+  have sat a y : φ.denote ρ a y ↔ Rc_number_d I ω o s f a y := readₛ rc_number_sat_l I z.1 ..
   have ckω {a k} (h : Rc_clock_d ω o a k) : M.mem k ω := h.elim And.left (fun h => h.1.symm ▸ ow)
   have clock a : ∃ k, Rc_clock_d ω o a k := by
     classical

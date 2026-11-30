@@ -69,8 +69,8 @@ theorem co_stem_well_l (wf : WellFounded M.mem) {ω S : M.Domain} (hw : M.IsOmeg
     ∃ R, M.IsSetCodedWellOrder (kp_pair_l K) R S ∧
       ∀ s t, M.mem s S → M.mem t S → (Rd_entry_d s t R ↔ Co_stem_lt0_d ω s t) := by
   let φ : Delta0BinarySchema 1 := {
-    body := co_stem_lt0_m (.bound 2) (.bound 1) .newest
-    delta0 := co_stem_lt0_delta_l .. }
+    code := closedₛ co_stem_lt0_m (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ co_stem_lt0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   obtain ⟨R,rel⟩ := rw_rel_exists_l K φ ρ S
   have read s t (sS : M.mem s S) (tS : M.mem t S) : Rd_entry_d s t R ↔ Co_stem_lt0_d ω s t :=
@@ -181,13 +181,13 @@ theorem co_stem_count_l (sep : Sep_schema_d M) (wf : WellFounded M.mem) {ω κ V
     ∃ S C, (∀ s, M.mem s S ↔ ∃ n, M.mem n ω ∧ M.MemberSubset s n) ∧
       M.IsSetInjectionFromTo (kp_pair_l K) C S ω := by
   let φ : Delta0UnarySchema 1 := {
-    body := Formula.existsMem (.bound 1) (Formula.subset (.bound 1) .newest)
-    delta0 := .existsMem _ (.atom ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.subset (.bound 1) .newest)
+    delta0 := deltaₛ .existsMem _ (.atom ..) }
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => V⟩
   obtain ⟨S,hS⟩ := KP.separation_exists_d K φ ρ V
   have ow := hw.isOrdinal K
   have sat s : φ.toUnarySchema.denote ρ s ↔ ∃ n, M.mem n ω ∧ M.MemberSubset s n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
     rfl
   have space s : M.mem s S ↔ ∃ n, M.mem n ω ∧ M.MemberSubset s n := by
     refine (hS s).trans ⟨fun h => (sat s).mp h.2,?_⟩
@@ -236,12 +236,12 @@ theorem co_code_ccc_l {ω κ B V Y Z P R : M.Domain}
   obtain ⟨S,C,space,code⟩ := co_stem_count_l K sep wf hw wκ pow
   intro A ant
   let φ : Delta0BinarySchema 3 := {
-    body := co_stem_color0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := co_stem_color0_delta_l .. }
+    code := closedₛ co_stem_color0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ co_stem_color0_delta_l .. }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env M 3 := ⟨fun j => [S,V,C].get j,fun _ => V⟩
   have sat p n : ψ.schema.denote ρ p n ↔ Co_stem_color0_d S V C p n :=
-    (S1_binary.of_delta0_sat_l φ ρ p n).trans (co_stem_color0_sat_l (hE := K.1) ..)
+    (S1_binary.of_delta0_sat_l φ ρ p n).trans (readₛ co_stem_color0_sat_l (hE := K.1) ..)
   have total p (pA : M.mem p A) : ∃ n, ψ.schema.denote ρ p n := by
     obtain ⟨s,F,tag,c⟩ := (O.point p).mp (ant.1 p pA).1
     obtain ⟨L,hL⟩ := kp_finite_list_l K wf hw c.2.1

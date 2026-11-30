@@ -94,9 +94,10 @@ include O hZF hU
 
 theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).Domain)
     (h : ∀ x : (E).Domain, x ∈ A → ∃ y : (E).Domain,
-      Formula.satisfies ((η.push x).push y) φ.body) :
+      φ.denote η x y) :
     ∃ C : (E).Domain, ∀ x : (E).Domain, x ∈ A → ∃ y : (E).Domain,
-      y ∈ C ∧ Formula.satisfies ((η.push x).push y) φ.body := by
+      y ∈ C ∧ φ.denote η x y := by
+  simp only [BinarySchema.denote_iff] at h ⊢
   classical
   obtain ⟨ρ, hρ⟩ := lift_env_l hZF η
   obtain ⟨t, ht, hA⟩ := value_name_l A
@@ -107,34 +108,33 @@ theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).
   have hen := name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he
   let δ := ((ρ.push B).push R).push z
   let es : Fin n → Term (n + 7) := fun i => .bound ⟨i.val + 7, by omega⟩
-  let χ : UnarySchema (n+1) := { body := φ.body, freeClosed := φ.freeClosed }
+  let χ : UnarySchema (n+1) := { code := φ.code }
   let ψ : BinarySchema (n + 3) := {
-    body := .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
-      (witness_m χ (Fin.cases (.bound 1) es) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2))))
-    freeClosed := by
+    code := closedₛ[by
       simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, es]
       apply witness_closed_l
       · exact Fin.cases rfl (fun _ => rfl)
-      all_goals rfl }
+      all_goals rfl] .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
+      (witness_m χ (Fin.cases (.bound 1) es) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2)))) }
   have hψ k v : ψ.denote δ k v ↔ ∃ a p, KPair_d M k a p ∧ Name_d M B v ∧
-      ∀ w, Name_d M B w → Forces_d M B R z φ.body ((ρ.push a).push w) p →
-        Forces_d M B R z φ.body ((ρ.push a).push v) p := by
+      ∀ w, Name_d M B w → Forces_d M B R z φ.code.erase ((ρ.push a).push w) p →
+        Forces_d M B R z φ.code.erase ((ρ.push a).push v) p := by
     have hs a p : (⟨fun i => (es i).eval ((((δ.push k).push v).push a).push p),
         ((((δ.push k).push v).push a).push p).free⟩ : Env M n) = ρ := by cases ρ; rfl
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, witness_sat_l hZF.1, args_cons_l, hs]
     rfl
   obtain ⟨T, hT⟩ := ZF.collection_exists_d hZF ψ δ K (fun k hk => by
     obtain ⟨a, _, p, _, hk⟩ := (hK k).mp hk
-    by_cases h : ∃ v, Name_d M B v ∧ Forces_d M B R z φ.body ((ρ.push a).push v) p
+    by_cases h : ∃ v, Name_d M B v ∧ Forces_d M B R z φ.code.erase ((ρ.push a).push v) p
     · obtain ⟨v, hv, hφ⟩ := h
       exact ⟨v, (hψ k v).mpr ⟨a, p, hk, hv, fun _ _ _ => hφ⟩⟩
     · exact ⟨e, (hψ k e).mpr ⟨a, p, hk, hen, fun v hv hφ => False.elim (h ⟨v, hv, hφ⟩)⟩⟩)
   let ρB : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  let ν : UnarySchema 1 := { body := name_m (.bound 1) (.bound 0) }
+  let ν : UnarySchema 1 := { code := closedₛ name_m (.bound 1) (.bound 0) }
   obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF ν ρB T
   have hf v : M.mem v F ↔ M.mem v T ∧ Name_d M B v :=
-    (hF v).trans (and_congr_right fun _ => name_sat_l M hZF.1 (ρB.push v) (.bound 1) (.bound 0))
+    (hF v).trans (and_congr_right fun _ => readₛ name_sat_l M hZF.1 (ρB.push v) (.bound 1) (.bound 0))
   obtain ⟨b, hb⟩ := hU.inhabited
   let ρb : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   obtain ⟨q, hq, _, hqE⟩ := name_comp_l M hZF BinarySchema.constantValue ρb B F
@@ -145,7 +145,7 @@ theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).
   obtain ⟨y, hxy⟩ := h x hx
   obtain ⟨v, hv, hvy⟩ := value_name_l y
   have hρ' := env_val_push_l hZF (env_val_push_l hZF hρ hax) hvy
-  have hEval := formula_eval_l O hZF hU φ.body φ.freeClosed ((ρ.push a).push v)
+  have hEval := formula_eval_l O hZF hU φ.code.erase φ.code.closed ((ρ.push a).push v)
     ((η.push x).push y) hρ'
   obtain ⟨p, hp, hpφ⟩ := hEval.2.mpr hxy
   obtain ⟨r, hr, _, hrp⟩ := hU.directed c p hc hp
@@ -158,7 +158,7 @@ theorem internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (E).
   obtain ⟨y', hwy⟩ := name_value_l (R := R) (z := z) (U := U) hwN
   refine ⟨y', (qval_mem_l O hZF hU hC).mpr ⟨w, b, (hqE w b).mpr ⟨(hf w).mpr ⟨hwT, hwN⟩,
     (hU.proper b hb).1, (Formula.denote_constantValue_iff hZF.1 ρb w b).mpr rfl⟩, hb, hwy⟩, ?_⟩
-  exact (forcing_truth_l O hZF hU φ.body φ.freeClosed ((ρ.push a).push w)
+  exact (forcing_truth_l O hZF hU φ.code.erase φ.code.closed ((ρ.push a).push w)
     ((η.push x).push y') (env_val_push_l hZF (env_val_push_l hZF hρ hax) hwy)).mp
       ⟨r, hr, hwφ v hv hrφ⟩
 
@@ -201,10 +201,10 @@ theorem normalize_name_l {S s t} (hS : Supp_d M B S) (htS : M.mem t S)
       Sub_name_d M R t q ∧ Qval_d M B R z U q x := by
   let δ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push t).push s
   let φ : BinarySchema 5 := {
-    body := .conj (source_m (.bound 5) (.bound 3) (.bound 1) (.bound 0))
+    code := closedₛ .conj (source_m (.bound 5) (.bound 3) (.bound 1) (.bound 0))
       (mem_force_m (.bound 6) (.bound 5) (.bound 4) (.bound 0) (.bound 1) (.bound 2)) }
   have hφ a b : φ.denote δ a b ↔ Source_d M R t a b ∧ Mem_force_d M B R z b a s := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, source_sat_l M hZF.1,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, source_sat_l M hZF.1,
       mem_force_sat_l M hZF.1]
     rfl
   obtain ⟨q, hq, hqmem, he⟩ := name_comp_l M hZF φ δ B S (fun a ha => ⟨S, ha, hS⟩)
@@ -247,10 +247,10 @@ theorem internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).Doma
   obtain ⟨b, hb⟩ := hU.inhabited
   let δ : Env M 3 := ((⟨fun _ => t, fun _ => t⟩ : Env M 1).push R).push b
   let φ : BinarySchema 3 := {
-    body := .conj (Formula.extensionalEq (.bound 0) (.bound 2))
+    code := closedₛ .conj (Formula.extensionalEq (.bound 0) (.bound 2))
       (sub_name_m (.bound 3) (.bound 4) (.bound 1)) }
   have hφ s p : φ.denote δ s p ↔ p = b ∧ Sub_name_d M R t s := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, sub_name_sat_l M hZF.1]
     rfl
   obtain ⟨q, hq, _, he⟩ := name_comp_l M hZF φ δ B K hk
@@ -288,25 +288,24 @@ include O hZF hU
 
 theorem internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E).Domain) :
     ∃ C : (E).Domain, ∀ x : (E).Domain,
-      x ∈ C ↔ x ∈ A ∧ Formula.satisfies (η.push x) φ.body := by
+      x ∈ C ↔ x ∈ A ∧ φ.denote η x := by
   obtain ⟨ρ, hρ⟩ := lift_env_l hZF η
   obtain ⟨t, ht, hA⟩ := value_name_l A
   obtain ⟨S, htS, hS⟩ := ht
   let δ := (((ρ.push t).push B).push R).push z
   let e : Fin (n + 1) → Term (n + 6) := Fin.cases (.bound 1) (fun i => .bound ⟨i.val + 6, by omega⟩)
   let ψ : BinarySchema (n + 4) := {
-    body := .conj (source_m (.bound 3) (.bound 5) (.bound 1) (.bound 0))
-      (force_at_m φ.body e (.bound 4) (.bound 3) (.bound 2) (.bound 0))
-    freeClosed := by
+    code := closedₛ[by
       have he : ∀ i, (e i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
-      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, he, φ.freeClosed] }
-  have hψ a p : ψ.denote δ a p ↔ Source_d M R t a p ∧ Forces_d M B R z φ.body (ρ.push a) p := by
+      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, he, φ.code.closed]] .conj (source_m (.bound 3) (.bound 5) (.bound 1) (.bound 0))
+      (force_at_m φ.code.erase e (.bound 4) (.bound 3) (.bound 2) (.bound 0)) }
+  have hψ a p : ψ.denote δ a p ↔ Source_d M R t a p ∧ Forces_d M B R z φ.code.erase (ρ.push a) p := by
     have he : (⟨fun i => (e i).eval ((δ.push a).push p), ((δ.push a).push p).free⟩ : Env M (n + 1)) = ρ.push a := by
       rw [Env.mk.injEq]
       constructor
       · funext i; exact Fin.cases rfl (fun _ => rfl) i
       · rfl
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff, source_sat_l M hZF.1,
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff, source_sat_l M hZF.1,
       force_at_sat_l, he]
     rfl
   obtain ⟨q, hq, _, he⟩ := name_comp_l M hZF ψ δ B S (fun s hs => ⟨S, hs, hS⟩)
@@ -318,13 +317,13 @@ theorem internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E).D
     obtain ⟨_, _, ha⟩ := (he a p).mp ha
     obtain ⟨ha, hφ⟩ := (hψ a p).mp ha
     exact ⟨source_val_l O hZF hU hA hax ha hp,
-      (forcing_truth_l O hZF hU φ.body φ.freeClosed (ρ.push a) (η.push x)
-        (env_val_push_l hZF hρ hax)).mp ⟨p, hp, hφ⟩⟩
+      (UnarySchema.denote_iff φ η x).mpr ((forcing_truth_l O hZF hU φ.code.erase φ.code.closed (ρ.push a) (η.push x)
+        (env_val_push_l hZF hρ hax)).mp ⟨p, hp, hφ⟩)⟩
   · rintro ⟨hx, hφ⟩
     obtain ⟨a, c, ha, hc, hax⟩ := (qval_mem_l O hZF hU hA).mp hx
-    have ht := formula_eval_l O hZF hU φ.body φ.freeClosed (ρ.push a) (η.push x)
+    have ht := formula_eval_l O hZF hU φ.code.erase φ.code.closed (ρ.push a) (η.push x)
       (env_val_push_l hZF hρ hax)
-    obtain ⟨p, hp, hφ⟩ := ht.2.mpr hφ
+    obtain ⟨p, hp, hφ⟩ := ht.2.mpr ((UnarySchema.denote_iff φ η x).mp hφ)
     obtain ⟨b, hb, hbc, hbp⟩ := hU.directed c p hc hp
     have hb' := hU.proper b hb
     have hφb := ht.1.1 p b (hU.proper p hp).1 ⟨hb'.1, hb'.2, hbp⟩ hφ
@@ -362,10 +361,10 @@ theorem internal_union_l (A : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Doma
   obtain ⟨S, htS, hS⟩ := ht
   let δ : Env M 2 := (⟨fun _ => t, fun _ => t⟩ : Env M 1).push R
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (source_m (.bound 3) (.bound 4) .newest (.bound 1))
+    code := closedₛ .existsE (.conj (source_m (.bound 3) (.bound 4) .newest (.bound 1))
       (source_m (.bound 3) .newest (.bound 2) (.bound 1))) }
   have hφ s p : φ.denote δ s p ↔ ∃ a, Source_d M R t a p ∧ Source_d M R a s p := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       source_sat_l M hZF.1]
     rfl
   obtain ⟨q, hq, _, he⟩ := name_comp_l M hZF φ δ B S (fun a ha => ⟨S, ha, hS⟩)
@@ -577,10 +576,10 @@ theorem internal_choice_l (A : (E).Domain)
   obtain ⟨κ, F, hκ, hf, hsur⟩ := ZFC.ordinal_enum_l h I S
   let δ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F).push κ).push τ
   let φ : BinarySchema 6 := {
-    body := .existsE (.conj (source_m (.bound 7) (.bound 3) .newest (.bound 1))
+    code := closedₛ .existsE (.conj (source_m (.bound 7) (.bound 3) .newest (.bound 1))
       (min_mem_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) (.bound 2) .newest)) }
   have hφ s p : φ.denote δ s p ↔ ∃ t, Source_d M R τ t p ∧ Min_mem_d M B R z F κ p s t := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       source_sat_l M hZF.1, min_mem_sat_l M hZF.1]
     rfl
   obtain ⟨c, hc, _, he⟩ := name_comp_l M hZF φ δ B S (fun s hs => ⟨S, hs, hS⟩)

@@ -67,10 +67,10 @@ theorem ep_run_l (z : M.Models ZF) {ω κ β H e δ n : M.Domain}
         M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP z)) j δ i ∧ Rd_entry_d j x e := by
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
-  let φ : BinarySchema 1 := { body := Formula.isOrdinalAddition kpair_convention_l .newest (.bound 2) (.bound 1) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.isOrdinalAddition kpair_convention_l .newest (.bound 2) (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
   have sat i j : φ.denote ρ i j ↔ M.IsOrdinalAddition I j δ i :=
-    Formula.satisfies_isOrdinalAddition_iff I z.1 ..
+    readₛ Formula.satisfies_isOrdinalAddition_iff I z.1 ..
   have io i (hi : M.mem i n) := (hw.members_areOrdinals kp n hn).mem hi
   obtain ⟨f,ff,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := n) (target := β)
     (fun i hi => (ZF.ordinalAddition_existsUnique z I δ (io i hi)).imp fun j hj => (sat i j).mpr hj.1)

@@ -44,8 +44,8 @@ theorem no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (hb 
       p a (hU.proper p hp).1 ⟨ha'.1, ha'.2, hap⟩ hforce⟩
   let δ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push ω).push X
   let ψ : UnarySchema 7 := {
-    body := old_fn_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hψ q : ψ.denote δ q ↔ Old_fn_d I B R z b f ω X q := old_fn_sat_l I hZF.1 (δ.push q) _ _ _ _ _ _ _ _
+    code := closedₛ old_fn_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hψ q : ψ.denote δ q ↔ Old_fn_d I B R z b f ω X q := readₛ old_fn_sat_l I hZF.1 (δ.push q) _ _ _ _ _ _ _ _
   obtain ⟨q, hq, G, hG, hdec⟩ := generic_pick_l hZF hU ⟨7, ψ, δ, hψ⟩ ha
     (distributive_fn_dense_l O hZF hD hfn hbB ⟨ha'.1, ha'.2, hab⟩ hT hw)
   have hGF i x (hix : Entry_d M i x G) : Entry_d E (e i) (e x) F := by

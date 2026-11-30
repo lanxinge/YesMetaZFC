@@ -14,13 +14,13 @@ theorem co_critical_index_l {α F i a : M.Domain}
     (inc : M.IsIncreasingOrdinalSequence I F α) (ia : Rd_entry_d i a F) : ¬ M.mem a i := by
   have kp := ZF.modelsKP Z
   let φ : Delta0UnarySchema 1 := {
-    body := Formula.existsMem .newest (rd_entry0_m (.bound 1) .newest (.bound 2))
-    delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+    code := closedₛ Formula.existsMem .newest (rd_entry0_m (.bound 1) .newest (.bound 2))
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   obtain ⟨B,cut⟩ := KP.separation_exists_d kp φ ρ α
   have bad x : M.mem x B ↔ M.mem x α ∧ ∃ y, M.mem y x ∧ Rd_entry_d x y F := by
     refine (cut x).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
+    simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
   intro ai
   have iα := (inc.1.1.2.2 i).mpr ⟨a,ia⟩
@@ -57,10 +57,10 @@ theorem co_critical_trace_l {ω α T Q G z c X R κ : M.Domain}
     ∃ F, M.IsSequenceOfLength I F α ∧
       ∀ i a, Rd_entry_d i a F ↔ M.mem i α ∧ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p := by
   let ρ : Env M 3 := ⟨fun i => [G,z,κ].get i,fun _ => G⟩
-  let φ : BinarySchema 3 := { body := .existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj
     (it_map_m (.bound 3) (.bound 4) (.bound 2) .newest) (rd_entry0_m (.bound 5) (.bound 1) .newest)) }
   have sat i a : φ.denote ρ i a ↔ ∃ p, It_map_d G z i p ∧ Rd_entry_d κ a p := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       it_map_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   have total i (iα : M.mem i α) : ∃ a, φ.denote ρ i a := by

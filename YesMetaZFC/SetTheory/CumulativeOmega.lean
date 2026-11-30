@@ -16,11 +16,11 @@ theorem finite_power_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : �
     (power : M.IsPowerSetOf P X) : Finite_d I ω P := by
   let kp := ZF.modelsKP z
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := {body := .forallE (.imp
+  let φ : UnarySchema 1 := {code := closedₛ .forallE (.imp
     (.forallE (.iff (.mem .newest (.bound 1)) (Formula.subset .newest (.bound 2))))
     (finite_m 𝒞 (.bound 2) .newest))}
   have sat x : φ.denote ρ x ↔ ∀ p, M.IsPowerSetOf p x → Finite_d I ω p := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_subset_iff,finite_sat_l I z.1]
     rfl
   apply (sat X).mp (finite_ind_l I z hw φ ρ ?_ ?_ X fin) P power
@@ -37,10 +37,10 @@ theorem finite_power_l (z : M.Models ZF) {𝒞 : OrderedPairConvention} (I : �
     intro p py
     obtain ⟨q,qx⟩ := exists_powerSet z x
     let ξ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-    let ψ : BinarySchema 1 := {body := .forallE (.iff (.mem .newest (.bound 1))
+    let ψ : BinarySchema 1 := {code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
       (.disj (.mem .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 3))))}
     have spec b c : ψ.denote ξ b c ↔ ∀ v, M.mem v c ↔ M.mem v b ∨ v = a := by
-      simp only [ψ,BinarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
+      simp only [ψ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
         Formula.satisfies_mem_iff,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq z.1]
       rfl
     have total b (_ : M.mem b q) : ∃ c, ψ.denote ξ b c :=
@@ -96,10 +96,10 @@ theorem v_omega_countable_l (CM : M.Models ZFC) {ω V : M.Domain} (hw : M.IsOmeg
   let z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP z)
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := {body := .forallE (.imp (v_m kpair_convention_l (.bound 1) .newest)
+  let φ : UnarySchema 1 := {code := closedₛ .forallE (.imp (v_m kpair_convention_l (.bound 1) .newest)
     (finite_m kpair_convention_l (.bound 2) .newest))}
   have sat i : φ.denote ρ i ↔ ∀ W, V_d I i W → Finite_d I ω W := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       v_sat_l I z.1,finite_sat_l I z.1]
     rfl
   have fin : ∀ i, M.mem i ω → φ.denote ρ i := by

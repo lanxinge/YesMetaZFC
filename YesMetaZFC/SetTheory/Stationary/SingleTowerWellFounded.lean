@@ -30,11 +30,11 @@ theorem ct_quotient_wf_l {ω δ V P R W : M.Domain} (hw : M.IsOmega ω)
   apply wf_of_no_desc_l ZE (ZFC.dc_l J CE ωE)
   intro f ff desc
   let ρ : Env E 2 := ⟨Fin.cases f (fun _ => q),fun _ => q⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ b,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ b,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,b,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,b,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
   have sat i k : φ.denote ρ i k ↔ ∃ b, Rd_entry_d i b f ∧ Rd_entry_d k b q := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1,
       Definitional.Term.eval_weaken]
     rfl
   obtain ⟨g,fg,chosen⟩ := ZFC.uniformize_formula_l J CE φ ρ (X := e ω) (Y := A) (by
@@ -57,10 +57,10 @@ theorem ct_quotient_wf_l {ω δ V P R W : M.Domain} (hw : M.IsOmega ω)
       exact (image_member_l e ei ef).mpr ((r.domain a).mpr ⟨b,ab⟩)
   let η : Env E 1 := ⟨fun _ => g,fun _ => g⟩
   let ψ : BinarySchema 1 := {
-    body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
       (Formula.isDomain kpair_convention_l (.bound 1) .newest)) }
   have read i a : ψ.denote η i a ↔ ∃ k, Rd_entry_d i k g ∧ E.IsDomainOf J a k := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1,
       Formula.satisfies_isDomain_iff J]
     rfl
   obtain ⟨d,fd,domains⟩ := ZFC.uniformize_formula_l J CE ψ η (X := e ω) (Y := e P) (by
@@ -113,11 +113,11 @@ theorem ct_quotient_wf_l {ω δ V P R W : M.Domain} (hw : M.IsOmega ω)
     have eq := (ft_image_eq_l Z order generic ne iy iY).mpr rfl
     exact ⟨r,b,h,hr,nb,kb,((Fspec.2 n r.graph i h hn hr.1 in₀ ih).mpr nk),func,fetch,eq ▸ mem⟩
   let σ : Env N 2 := ⟨Fin.cases F (fun _ => S),fun _ => S⟩
-  let χ : BinarySchema 2 := { body := set[4] ⟪∃ h,
+  let χ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ h,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,h,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜ct_fetch_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ,h,⌜(.newest : Term 4)⌝ₛ)⟫ }
   have law i x : χ.denote σ i x ↔ ∃ h, Rd_entry_d (M := N) i h F ∧ Ct_fetch_d (M := N) S h x := by
-    simp only [χ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZN.1,
+    simp only [χ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZN.1,
       ct_fetch_sat_l ZN,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨g₀,fg₀,code⟩ := ZF.exists_setFunctionFromTo_of_denote ZN Iₙ χ σ (source := u) (target := Y)

@@ -25,14 +25,14 @@ theorem co_stage_enum_kp_l (K : M.Models KP) {ω D a : M.Domain}
   classical
   obtain ⟨q,inj⟩ := count
   let φ : Delta0BinarySchema 3 := {
-    body := .disj (rd_entry0_m .newest (.bound 1) (.bound 2)) <|
+    code := closedₛ .disj (rd_entry0_m .newest (.bound 1) (.bound 2)) <|
       .conj (Formula.forallMem (.bound 3) (.neg (rd_entry0_m .newest (.bound 2) (.bound 3))))
         (Formula.extensionalEq .newest (.bound 4))
-    delta0 := .disj (rd_entry0_delta_l ..) (.conj (.forallMem _ (.neg (rd_entry0_delta_l ..))) (.atom ..)) }
+    delta0 := deltaₛ .disj (rd_entry0_delta_l ..) (.conj (.forallMem _ (.neg (rd_entry0_delta_l ..))) (.atom ..)) }
   let ρ : Env M 3 := ⟨fun i => [q,D,a].get i,fun _ => a⟩
   have read n x : φ.toBinarySchema.denote ρ n x ↔ Rd_entry_d x n q ∨
       (∀ y, M.mem y D → ¬ Rd_entry_d y n q) ∧ x = a := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq K.1,
       rd_entry0_sat_l K.1]
     rfl

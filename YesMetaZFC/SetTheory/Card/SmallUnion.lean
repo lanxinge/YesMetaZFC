@@ -21,9 +21,9 @@ theorem small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega ω)
     ∃ ν, M.mem ν κ ∧ M.CardinalLessOrEqual I U ν := by
   have hZF := models_zf_l hZFC
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
-  let φ : BinarySchema 0 := { body := Formula.cardinalLessOrEqual 𝒞 (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.cardinalLessOrEqual 𝒞 (.bound 1) .newest }
   have hφ a ξ : φ.denote ρ a ξ ↔ M.CardinalLessOrEqual I a ξ :=
-    Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 _ _ _
+    readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 _ _ _
   obtain ⟨F, hF, hf⟩ := uniformize_formula_l I hZFC φ ρ (X := A) (Y := κ) (by
     intro a haA
     obtain ⟨ξ, hξ, haξ⟩ := ha a haA

@@ -43,13 +43,13 @@ theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
       · simp only [f, if_neg hl, if_pos hn]; exact lm
       · simpa only [f, if_neg hl, if_neg hn] using hi
   let ρ : Env M 2 := ⟨Fin.cases l (fun _ => n), fun _ => n⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪
     (⌜(.bound 1 : Term 4)⌝ₛ = ⌜(.bound 2 : Term 4)⌝ₛ ∧ ⌜(.bound 0 : Term 4)⌝ₛ = ⌜(.bound 3 : Term 4)⌝ₛ) ∨
     (¬ (⌜(.bound 1 : Term 4)⌝ₛ = ⌜(.bound 2 : Term 4)⌝ₛ) ∧
       ((⌜(.bound 1 : Term 4)⌝ₛ = ⌜(.bound 3 : Term 4)⌝ₛ ∧ ⌜(.bound 0 : Term 4)⌝ₛ = ⌜(.bound 2 : Term 4)⌝ₛ) ∨
        (¬ (⌜(.bound 1 : Term 4)⌝ₛ = ⌜(.bound 3 : Term 4)⌝ₛ) ∧ ⌜(.bound 0 : Term 4)⌝ₛ = ⌜(.bound 1 : Term 4)⌝ₛ)))⟫ }
   have sat i j : φ.denote ρ i j ↔ j = f i := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     change ((i = l ∧ j = n) ∨ (i ≠ l ∧ ((i = n ∧ j = l) ∨ (i ≠ n ∧ j = i)))) ↔ j = f i
     by_cases hl : i = l

@@ -38,11 +38,13 @@ theorem ep_copy_restriction_l {ω κ K X R μ K₀ Z V K' Y S c d j σ U ζ B f 
   obtain ⟨b, code⟩ := owner.code
   let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => μ), fun _ => κ⟩
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
   have sat q : φ.denote ρ q ↔ ∃ a, M.mem a κ ∧ ∃ v, M.mem v μ ∧ KPair_d M q a v := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   obtain ⟨p, hpZ, spec⟩ := sc_separate_source_l I hZF source.omega owner.transitive code owner.theory φ
-    (.existsMem _ (.existsMem _ (kpair0_delta_l ..))) ρ (Fin.cases κZ (fun _ => owner.cardinal_mem)) hσZ
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (kpair0_delta_l ..))) ρ (Fin.cases κZ (fun _ => owner.cardinal_mem)) hσZ
   have shape q (hq : M.mem q p) : ∃ a, M.mem a κ ∧ ∃ v, M.mem v μ ∧ KPair_d M q a v :=
     (sat q).mp ((spec q).mp hq).2
   have entry a v : Rd_entry_d a v p ↔ M.mem a κ ∧ Rd_entry_d a v σ := by
@@ -132,24 +134,28 @@ theorem ep_countable_ultra_l {ω κ K X R μ K' Z R' L F ι η J O V A p T S q C
   -- 有界分离选出所有且仅有的原源代表，有限定义域仍取原源中的同一集合。
   let ρ : Env M 6 := ⟨Fin.cases X (Fin.cases J (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω))))), fun _ => ω⟩
   let φ : UnarySchema 6 := {
-    body := eb_node_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) (.bound 2) (.bound 1) (.bound 1) .newest }
+    code := closedₛ eb_node_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) (.bound 2) (.bound 1) (.bound 1) .newest }
   obtain ⟨D, hD, ds⟩ := sc_separate_source_l I hZF store.omega store.transitive model store.theory φ
-    (eb_node_delta_l ..) ρ (Fin.cases hX (Fin.cases hJ (Fin.cases hK (Fin.cases hL (Fin.cases hκ (fun _ => store.omega_mem)))))) hU
+    (by
+      simp only [schema_read, φ]
+      exact eb_node_delta_l ..) ρ (Fin.cases hX (Fin.cases hJ (Fin.cases hK (Fin.cases hL (Fin.cases hκ (fun _ => store.omega_mem)))))) hU
   have nodes u : M.mem u D ↔ Eb_node_d ω κ L K X J X X u := (ds u).trans
-    ((and_congr_right fun _ => eb_node_sat_l hZF.1 ..).trans ⟨And.right, fun h => ⟨by
+    ((and_congr_right fun _ => readₛ eb_node_sat_l hZF.1 ..).trans ⟨And.right, fun h => ⟨by
       obtain ⟨a, ha, f, hf, pair, _⟩ := h
       exact (product u).mpr ⟨a, js a ha, f, hf, pair⟩, h⟩⟩)
   obtain ⟨B, hB, range⟩ := sc_range_source_l hZF store.omega store.transitive model store.theory hF
   let θ : Env M 10 := ⟨Fin.cases X (Fin.cases F (Fin.cases R (Fin.cases B (Fin.cases K
     (Fin.cases J (Fin.cases X (Fin.cases L (Fin.cases κ (fun _ => ω))))))))), fun _ => ω⟩
   let ψ : BinarySchema 10 := {
-    body := eb_link_m (.bound 11) (.bound 10) (.bound 9) (.bound 8)
+    code := closedₛ eb_link_m (.bound 11) (.bound 10) (.bound 9) (.bound 8)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨Q, hQ, qr, qs⟩ := sc_relation_source_l hZF store.omega store.transitive model store.theory ψ
-    (eb_link_delta_l ..) θ (Fin.cases hX (Fin.cases hF (Fin.cases hR (Fin.cases hB (Fin.cases hK
+    (by
+      simp only [schema_read, ψ]
+      exact eb_link_delta_l ..) θ (Fin.cases hX (Fin.cases hF (Fin.cases hR (Fin.cases hB (Fin.cases hK
       (Fin.cases hJ (Fin.cases hX (Fin.cases hL (Fin.cases hκ (fun _ => store.omega_mem)))))))))) hD hD
   have edges u v : Rd_entry_d u v Q ↔ M.mem u D ∧ M.mem v D ∧ Eb_link_d ω κ L X J K B R F X u v :=
-    (qs u v).trans (and_congr_right fun _ => and_congr_right fun _ => eb_link_sat_l hZF.1 ..)
+    (qs u v).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ eb_link_sat_l hZF.1 ..)
   obtain ⟨v, vf, values⟩ := eb_projection_l hZF source family system limit (fun _ h => h) (fun u hu => (nodes u).mp hu)
   obtain ⟨e, ef, es⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) vf) bij.1.1
   have onto x (hx : M.mem x P) : ∃ u, M.mem u D ∧ Rd_entry_d u x e := by
@@ -241,7 +247,7 @@ theorem Ea_maps_d.relation_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b' �
   have tr' := smap_delta_l I hZF source.omega owner.transitive hN' h₀ h₁ hσ φ closed delta ρ
     ⟨Fin.cases T'' (Fin.cases C' (Fin.cases κ' (Fin.cases z (fun _ => o)))), fun _ => o⟩
     (Fin.cases hTT' (Fin.cases hCσ (Fin.cases hκσ (Fin.cases (natσ z hzω) (fun _ => natσ o hoω)))))
-  simp only [φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
+  simp only [schema_read, φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff,
     Formula.satisfies_iff_iff, kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1] at tr tr'
   obtain ⟨shape, read⟩ := tr.mp ⟨bound, fun a ha b hb => code a b ha hb⟩
   obtain ⟨shape', read'⟩ := tr'.mp ⟨bound, fun a ha b hb => code a b ha hb⟩
@@ -295,7 +301,7 @@ theorem Ea_maps_d.transitive_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d b b'
     (by simp -implicitDefEqProofs [φ]) (wc_iso_delta_l ..) ρ
     ⟨Fin.cases F'' (Fin.cases B'' (Fin.cases T' (fun _ => κ'))), fun _ => κ'⟩
     (Fin.cases hFσ (Fin.cases hBσ (Fin.cases hTσ (fun _ => hκσ))))
-  simp only [φ, wc_iso_sat_l hZF.1] at tr tr'
+  simp only [schema_read, φ, wc_iso_sat_l hZF.1] at tr tr'
   have iso' : Wc_iso_d κ' T' B' F' := tr.mp iso
   have iso'' : Wc_iso_d κ' T' B'' F'' := tr'.mp iso
   have eq := iso'.unique_l hZF iso''

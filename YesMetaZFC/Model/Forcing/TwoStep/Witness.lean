@@ -29,8 +29,8 @@ theorem two_step_witness_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {n}
     (φ : UnarySchema n) (ρ : Env M n) (i : Fin n) (hρ : ∀ j, Name_d M B (ρ.bound j))
     (h : Two_step_d M B R z b (ρ.bound i) T W C S) (hW : Name_pool_d M B (ρ.bound i) t W)
     {p} (hp : Below_d M B R z p b)
-    (hex : Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.body)) ρ p) :
-    ∃ s x, M.mem s W ∧ KPair_d M x p s ∧ M.mem x C ∧ Forces_d M B R z φ.body (ρ.push s) p := by
+    (hex : Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.code.erase)) ρ p) :
+    ∃ s x, M.mem s W ∧ KPair_d M x p s ∧ M.mem x C ∧ Forces_d M B R z φ.code.erase (ρ.push s) p := by
   obtain ⟨s, hs, hMax⟩ := name_pool_maximum_l O hZFC φ ρ i hρ hW
   obtain ⟨hm, hφ⟩ := (hMax p hp.1 hp.2.1).mp hex
   obtain ⟨x, hx⟩ := (kpair_interpretation_l M hZFC.1
@@ -50,7 +50,7 @@ theorem two_step_lower_name_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (below_trans_l O h.base hp hq) hm
   have haN : Name_d M B a := ⟨W, ha, h.closed⟩
   let ρ := ord_env_l M s T
-  let φ : UnarySchema 2 := { body := rel_at_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rel_at_m .newest (.bound 1) (.bound 2) }
   have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hsN (fun _ => hT)
   have hφ := (forces_name_congr_l O hZF φ ρ hρ hv haN hp.1 hp.2.1
     (eq_force_symm_l hZF haN hv he)).mp

@@ -47,12 +47,12 @@ def separationCore {parameterCount : Nat} (schema : Definitional.Project.UnarySc
     Definitional.Project.Formula 1 parameterCount :=
   .forallE <| .existsE <| .forallE <|
     .iff (.mem (.bound 0) (.bound 1)) <|
-      .conj (.mem (.bound 0) (.bound 2)) (schema.body.rename BoundEmbedding.unaryUnderTwo)
+      .conj (.mem (.bound 0) (.bound 2)) (schema.code.erase.rename BoundEmbedding.unaryUnderTwo)
 /-- 分离核心的自由闭合证书。 -/
 theorem separation_core_closed {n : Nat} (schema : Definitional.Project.UnarySchema n) :
     (separationCore schema).FreeClosed :=
   ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩,
-    (Definitional.Formula.freeClosed_rename _ schema.body).mpr schema.freeClosed⟩⟩
+    (Definitional.Formula.freeClosed_rename _ schema.code.erase).mpr schema.code.closed⟩⟩
 /-- 分离模式实例。 -/
 def separation {parameterCount : Nat} (schema : Definitional.Project.UnarySchema parameterCount) :
     Definitional.Project.Sentence :=
@@ -62,16 +62,16 @@ def collectionCore {parameterCount : Nat} (schema : Definitional.Project.BinaryS
     Definitional.Project.Formula 1 parameterCount :=
   .forallE <|
     .imp (Definitional.Project.Formula.forallMem (.bound 0) <| .existsE <|
-        schema.body.rename BoundEmbedding.binaryUnderOne) (.existsE <|
+        schema.code.erase.rename BoundEmbedding.binaryUnderOne) (.existsE <|
         Definitional.Project.Formula.forallMem (.bound 1) <|
           Definitional.Project.Formula.existsMem (.bound 1) <|
-            schema.body.rename BoundEmbedding.binaryUnderTwo)
+            schema.code.erase.rename BoundEmbedding.binaryUnderTwo)
 /-- 收集核心的自由闭合证书。 -/
 theorem collection_core_closed {n : Nat} (schema : Definitional.Project.BinarySchema n) :
     (collectionCore schema).FreeClosed :=
-  ⟨⟨⟨rfl, rfl⟩, (Definitional.Formula.freeClosed_rename _ schema.body).mpr schema.freeClosed⟩,
+  ⟨⟨⟨rfl, rfl⟩, (Definitional.Formula.freeClosed_rename _ schema.code.erase).mpr schema.code.closed⟩,
     ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩,
-      (Definitional.Formula.freeClosed_rename _ schema.body).mpr schema.freeClosed⟩⟩⟩
+      (Definitional.Formula.freeClosed_rename _ schema.code.erase).mpr schema.code.closed⟩⟩⟩
 /-- 收集模式实例；闭合证书由公式结构直接给出。 -/
 def collection {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) :
     Definitional.Project.Sentence :=
@@ -97,18 +97,18 @@ end ReplacementEmbedding
 def replacementCore {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) :
     Definitional.Project.Formula 1 parameterCount :=
   .imp (.forallE <| .forallE <| .forallE <|
-      .imp (.conj (schema.body.rename ReplacementEmbedding.firstOutput) (schema.body.rename ReplacementEmbedding.secondOutput))
+      .imp (.conj (schema.code.erase.rename ReplacementEmbedding.firstOutput) (schema.code.erase.rename ReplacementEmbedding.secondOutput))
         (Definitional.Project.Formula.extensionalEq (.bound 1) (.bound 0))) (.forallE <| .existsE <| .forallE <|
       .iff (.mem (.bound 0) (.bound 1)) <|
         Definitional.Project.Formula.existsMem (.bound 2) <|
-          schema.body.rename ReplacementEmbedding.imageBody)
+          schema.code.erase.rename ReplacementEmbedding.imageBody)
 /-- Jech 风格替换模式实例。 -/
 def replacement {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) :
     Definitional.Project.Sentence :=
   Definitional.Project.Sentence.forallClosure (replacementCore schema) <| by
     simp [Definitional.Formula.FreeClosed, replacementCore,
       Definitional.Project.Formula.existsMem,
-      Definitional.Project.Term.newest, schema.freeClosed]
+      Definitional.Project.Term.newest, schema.code.closed]
 end Schema
 end Axioms
 end SetTheory

@@ -38,8 +38,8 @@ theorem generic_coordinate_l {B R z i X Y b : M.Domain} (O : Cond_order_d M B R 
     exact ⟨fun ⟨a,s,edge,eq,ey⟩ => ⟨s,inj eq ▸ edge,ey⟩,
       fun ⟨s,edge,eq⟩ => ⟨i,s,edge,rfl,eq⟩⟩
   let ρ : Env E 1 := ⟨fun _ => e i,fun _ => e i⟩
-  let φ : BinarySchema 1 := { body := entry_m (.bound 2) .newest (.bound 1) }
-  have sat p s : φ.denote ρ p s ↔ Entry_d E (e i) s p := entry_sat_l E hE.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 2) .newest (.bound 1) }
+  have sat p s : φ.denote ρ p s ↔ Entry_d E (e i) s p := readₛ entry_sat_l E hE.1 ..
   obtain ⟨V,members⟩ := ZF.exists_functionalImageOn hE φ ρ U (fun p hp => by
     obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
     obtain ⟨s,edge⟩ := rows q hq

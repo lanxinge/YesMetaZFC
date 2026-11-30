@@ -41,7 +41,7 @@ theorem co_lcoll_bad_hull_factor_l {ω κ δ θ γ V Vγ B R C S : M.Domain} (hw
             (∃ w k μ s, Check_d M b ω w ∧ Check_d M b κ k ∧ Ng_name_d M B V μ ∧
               Qval_d M B R B U μ H ∧ Qval_d M B R B U s D ∧
               M.mem μ Vγ ∧ M.mem s Vγ ∧ Co_bad_recipe_d B R B w k μ ν s ∧
-              Forces_d M B R B co_bad_catalog_s.body ((co_bad_catalog_env_l w k μ ν).push s) b) ∧
+              Forces_d M B R B co_bad_catalog_s.code.erase ((co_bad_catalog_env_l w k μ ν).push s) b) ∧
             ∃ f T, Co_bad_projection_d IF (d κ) (j H) (j D) f T ∧
               ∃ b₁ τ, (∀ x, ¬ M.mem x b₁) ∧ M.mem b₁ C ∧ G b₁ ∧
                 Lcoll_nice_sub_d M b₁ κ C τ ∧ M.mem τ Vγ ∧ Qval_d M C S C G τ T := by

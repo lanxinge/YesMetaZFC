@@ -12,8 +12,8 @@ open Definitional.Project
 namespace Axioms.Schema
 
 def mi_core_m {n} (φ : UnarySchema n) : Formula 1 n :=
-  .imp (.forallE (.imp (Formula.forallMem .newest (φ.body.rename BoundEmbedding.unaryUnderOne)) φ.body))
-    (.forallE φ.body)
+  .imp (.forallE (.imp (Formula.forallMem .newest (φ.code.erase.rename BoundEmbedding.unaryUnderOne)) φ.code.erase))
+    (.forallE φ.code.erase)
 
 def mi_axiom {n} (φ : UnarySchema n) : Sentence :=
   Sentence.forallClosure (mi_core_m φ) (by

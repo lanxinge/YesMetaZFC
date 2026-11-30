@@ -269,10 +269,10 @@ theorem rt_coordinate_l (hZF : M.Models ZF) {A D F N : M.Domain} {k : Nat} (a : 
       ∀ i x, Rd_entry_d i x G ↔ ∃ r, Rd_entry_d i r F ∧ Rt_coord_d a r x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (rt_coord_m a .newest (.bound 1))) }
   have sat i x : φ.denote ρ i x ↔ ∃ r, Rd_entry_d i r F ∧ Rt_coord_d a r x := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rt_coord_sat_l hZF.1]; rfl
   obtain ⟨G, gf, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := N) (by
     intro i hi

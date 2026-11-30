@@ -72,14 +72,17 @@ theorem rw_successor_absolute_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_clos
     rw_successor_s.schema.denote ρ U V ↔ Rw_successor_d U.val (ρ.bound 0).val V.val (ρ.bound 1).val := by
   let η := image_env_l Subtype.val ρ
   have matrix (B : (rt_model_l C hn).Domain) :
-      Formula.satisfies (((ρ.push U).push V).push B) rw_successor_s.matrix.body ↔
+      rw_successor_s.matrix.toUnarySchema.denote ((ρ.push U).push V) B ↔
         Rw_successor_cert_d B.val U.val (ρ.bound 0).val V.val (ρ.bound 1).val := by
+    rw [UnarySchema.denote_iff]
     apply (rt_model_delta_l hc hn rw_successor_s.matrix.delta0 _).trans
-    apply Iff.trans ?_ (rw_successor_matrix_l hKP η U.val V.val B.val)
-    exact Formula.closed_env_l _ rw_successor_s.matrix.freeClosed
+    have read := rw_successor_matrix_l hKP η U.val V.val B.val
+    rw [UnarySchema.denote_iff] at read
+    apply Iff.trans ?_ read
+    exact Formula.closed_env_l _ rw_successor_s.matrix.code.closed
       (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
   rw [S1_binary.sat_l]
-  simp only [matrix]
+  simp only [schema_read, matrix]
   constructor
   · rintro ⟨B, h⟩; exact rw_successor_cert_sound_l h
   · intro h

@@ -15,7 +15,7 @@ variable {M : Structure.{u}}
 def rw_successor_s : S1_binary 2 where
   matrix := {
     -- 量词后的槽位：E,Y,P,Q,A,B,V,U,R,S。
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
         .conj (pair0_m (.bound 1) (.bound 7) (.bound 7)) <|
           .conj (Formula.forallMem .newest .falsum) <|
@@ -24,8 +24,7 @@ def rw_successor_s : S1_binary 2 where
                 .conj (rw_domain_m (.bound 4) (.bound 2)) <|
                   rw_fold_cert_m rd_menu_l (.bound 5) (.bound 4) (.bound 3) (.bound 2)
                     (.bound 4) (.bound 3) (.bound 6) (.bound 9)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (pair0_delta_l ..) (.conj (.forallMem _ .falsum) (.conj (join0_delta_l ..)
         (.conj (rw_table_delta_l ..) (.conj (rw_domain_delta_l ..) (rw_fold_cert_delta_l ..)))))))))) }
 
@@ -35,14 +34,14 @@ def Rw_successor_cert_d (B U R V S : M.Domain) : Prop :=
     Rw_domain_d A P ∧ Rw_fold_cert_d rd_menu_l B A Q P A Q V S
 
 theorem rw_successor_matrix_l (hKP : M.Models KP) (ρ : Env M 2) (U V B : M.Domain) :
-    Formula.satisfies (((ρ.push U).push V).push B) rw_successor_s.matrix.body ↔
+    rw_successor_s.matrix.toUnarySchema.denote ((ρ.push U).push V) B ↔
       Rw_successor_cert_d B U (ρ.bound 0) V (ρ.bound 1) := by
   let η A Q P Y E := ((((((((ρ.push U).push V).push B).push A).push Q).push P).push Y).push E)
   have fold A Q P Y E (hp : Rw_domain_d A P) :
       Formula.satisfies (η A Q P Y E) (rw_fold_cert_m rd_menu_l (.bound 5) (.bound 4) (.bound 3) (.bound 2)
         (.bound 4) (.bound 3) (.bound 6) (.bound 9)) ↔ Rw_fold_cert_d rd_menu_l B A Q P A Q V (ρ.bound 1) :=
     rw_fold_cert_sat_l hKP _ _ _ _ _ _ _ _ _ _ hp
-  simp only [rw_successor_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pair0_sat_l hKP.1,
+  simp only [schema_read, rw_successor_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pair0_sat_l hKP.1,
     Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff, join0_sat_l, rw_table_formula_l hKP, rw_domain_sat_l hKP]
   simp only [Rw_rel_d, rw_append_sat_l hKP.1]
   change (∃ A, M.mem A B ∧ ∃ Q, M.mem Q B ∧ ∃ P, M.mem P B ∧ ∃ Y, M.mem Y B ∧ ∃ E, M.mem E B ∧

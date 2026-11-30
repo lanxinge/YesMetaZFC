@@ -661,10 +661,10 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
     simp only [sc_small_m, Formula.satisfies_exists_iff]
     exact ⟨μ, f, (sc_index_sat_l hN ..).mpr idx⟩
   let ρ : Env M 2 := ⟨Fin.cases U.val (fun _ => S₀), fun _ => N⟩
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨D, ds⟩ := ZF.separation_exists_d hZF φ ρ N
   have dc x : M.mem x D ↔ M.mem x N ∧ Rd_entry_d x U.val S₀ :=
-    (ds x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have inside x (hx : M.mem x D) : M.mem x Γ₁ :=
     (carrier x).mpr ⟨((dc x).mp hx).1, yt U hUY ⟨x, ((dc x).mp hx).1⟩ ((dc x).mp hx).2⟩
   obtain ⟨u, res⟩ := ZF.exists_restriction hZF I t D
@@ -734,11 +734,11 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
     intro eq
     have eq' : ξ = θ := Subtype.ext (ft.2 ξ.val θ.val κ' (eq ▸ hξt) hθκ)
     exact KP.mem_irrefl_d hN θ (eq' ▸ bound ξ actual.above)
-  let ψ : BinarySchema 1 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let ψ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
   let η : Env M 1 := ⟨fun _ => S₀, fun _ => S₀⟩
   obtain ⟨cD, R_D, cut, rel⟩ := smdl_exists_l I hZF ψ η ⟨ξ.val, (dc ξ.val).mpr ⟨ξ.property, hξU⟩⟩
   have read x y : Rd_entry_d x y R_D ↔ M.mem x D ∧ M.mem y D ∧ Rd_entry_d x y S₀ :=
-    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have atoms x y E P (hx : Rd_entry_d x E u) (hy : Rd_entry_d y P u) :
       Rd_entry_d x y R_D ↔ Rd_entry_d E P W := by
     apply (read x y).trans
@@ -1182,13 +1182,13 @@ theorem It_local_d.raw_self_l {ω c₁ N S₀ : M.Domain}
   have hβ := ZF.v_mem_l J native rankB rank (height.1.transitive L hLδ α hαL)
   have hκ := ZF.v_ordinal_mem_l J native rankB hξ
   let ρ : Env M 2 := ⟨Fin.cases X'.val (fun _ => S₀),fun _ => N⟩
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨Γ,sep⟩ := ZF.separation_exists_d hZF φ ρ N
   have carrier x : M.mem x Γ ↔ M.mem x N ∧ Rd_entry_d x X'.val S₀ :=
-    (sep x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
-  let ψ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+    (sep x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
+  let ψ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ε : Env M 0 := ⟨Fin.elim0,fun _ => N⟩
-  have same x y : ψ.denote ε x y ↔ x = y := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  have same x y : ψ.denote ε x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   obtain ⟨k,fk,ks⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ε
     (source := Γ) (target := N) (fun x _ => ⟨x,(same x x).mpr rfl⟩)
     (fun x _ y z hy hz => ((same x y).mp hy).symm.trans ((same x z).mp hz))

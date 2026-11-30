@@ -176,12 +176,12 @@ theorem co_ad_diagonal_l (K : M.Models KP) {ω F c : M.Domain} (hw : M.IsOmega �
   have least n (nw : M.mem n ω) : ∃ m, M.mem m ω ∧ Co_ad_avoid0_d ω F c n m ∧
       ∀ q, M.mem q m → ¬ Co_ad_avoid0_d ω F c n q := by
     let φ : Delta0UnarySchema 4 := {
-      body := co_ad_avoid0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-      delta0 := co_ad_avoid0_delta_l .. }
+      code := closedₛ co_ad_avoid0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+      delta0 := deltaₛ co_ad_avoid0_delta_l .. }
     let ρ : Env M 4 := ⟨fun i => [ω,F,c,n].get i,fun _ => ω⟩
     obtain ⟨A,a⟩ := KP.separation_exists_d K φ ρ ω
     have spec t : M.mem t A ↔ M.mem t ω ∧ Co_ad_avoid0_d ω F c n t :=
-      (a t).trans (and_congr_right fun _ => co_ad_avoid0_sat_l K.1 ..)
+      (a t).trans (and_congr_right fun _ => readₛ co_ad_avoid0_sat_l K.1 ..)
     obtain ⟨m,mw,hm⟩ := available n nw
     obtain ⟨b,ba,min⟩ := ow.wellOrder.least A (fun x hx => ((spec x).mp hx).1) ⟨m,(spec m).mpr ⟨mw,hm⟩⟩
     obtain ⟨bw,hb⟩ := (spec b).mp ba
@@ -191,12 +191,12 @@ theorem co_ad_diagonal_l (K : M.Models KP) {ω F c : M.Domain} (hw : M.IsOmega �
     · exact KP.mem_irrefl_d K b ((K.1.eq_of_same_members b q eq).symm ▸ qb)
     · exact KP.mem_irrefl_d K b (ow.wellOrder.linear.trans b bw q qw b bw bq qb)
   let φ : Delta0UnarySchema 3 := {
-    body := co_ad_diagonal0_m (.bound 1) (.bound 2) (.bound 3) .newest
-    delta0 := co_ad_diagonal0_delta_l .. }
+    code := closedₛ co_ad_diagonal0_m (.bound 1) (.bound 2) (.bound 3) .newest
+    delta0 := deltaₛ co_ad_diagonal0_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [ω,F,c].get i,fun _ => ω⟩
   obtain ⟨r,rs⟩ := KP.separation_exists_d K φ ρ ω
   have read m : M.mem m r ↔ M.mem m ω ∧ Co_ad_diagonal0_d ω F c m :=
-    (rs m).trans (and_congr_right fun _ => co_ad_diagonal0_sat_l K.1 ..)
+    (rs m).trans (and_congr_right fun _ => readₛ co_ad_diagonal0_sat_l K.1 ..)
   refine ⟨r,fun x hx => ((read x).mp hx).1,?_,?_⟩
   · intro n nw
     obtain ⟨m,mw,avail,min⟩ := least n nw
@@ -278,15 +278,15 @@ theorem co_ad_count_prefix_l (K : M.Models KPi) {S ω κ α Z : M.Domain}
   obtain ⟨P,pr⟩ := rd_fun_exists_l kp .prod F ω F
   have hP := la_closed_l S K .prod hF hω hF pr
   let φ : Delta0UnarySchema 5 := {
-    body := Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 5) <|
+    code := closedₛ Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 5) <|
       .conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
         (.conj (rd_entry0_m .newest (.bound 2) (.bound 7)) (rd_entry0_m .newest (.bound 1) (.bound 8)))
-    delta0 := .existsMem _ <| .existsMem _ <| .existsMem _ <|
+    delta0 := deltaₛ .existsMem _ <| .existsMem _ <| .existsMem _ <|
       .conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   let ρ : Env M 5 := ⟨fun i => [F,ω,α,Z,g].get i,fun _ => F⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ y, M.mem y F ∧ ∃ j, M.mem j ω ∧ ∃ i, M.mem i α ∧
       KPair_d M p y j ∧ Rd_entry_d i y Z ∧ Rd_entry_d i j g := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l kp.1,rd_entry0_sat_l kp.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l kp.1,rd_entry0_sat_l kp.1]
     rfl
   have pars : ∀ i, La_d S (ρ.bound i) :=
     Fin.cases hF (Fin.cases hω (Fin.cases hA (Fin.cases hZ (Fin.cases hg (fun i => Fin.elim0 i)))))

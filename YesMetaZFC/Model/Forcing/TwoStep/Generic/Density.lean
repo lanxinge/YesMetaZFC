@@ -27,8 +27,8 @@ set_predicate Step_hits_d / step_hits_m (B R z F x) in M :=
 theorem step_hits_defined_l (hE : Extensional M) (B R z F : M.Domain) :
     Defined_d M (Step_hits_d M B R z F) := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F
-  let φ : UnarySchema 4 := { body := step_hits_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  exact ⟨4, φ, ρ, fun x => step_hits_sat_l M hE (ρ.push x) _ _ _ _ _⟩
+  let φ : UnarySchema 4 := { code := closedₛ step_hits_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  exact ⟨4, φ, ρ, fun x => readₛ step_hits_sat_l M hE (ρ.push x) _ _ _ _ _⟩
 
 variable {M} {B R z b A T W C S : M.Domain}
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)

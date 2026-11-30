@@ -18,10 +18,10 @@ theorem reg_embed_id_l (hZF : M.Models ZF) (O : Cond_order_d M P R z) :
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => z, fun _ => z⟩
   let φ : BinarySchema 1 := {
-    body := .conj (Formula.extensionalEq .newest (.bound 1))
+    code := closedₛ .conj (Formula.extensionalEq .newest (.bound 1))
       (.neg (Formula.extensionalEq (.bound 1) (.bound 2))) }
   have hφ p x : φ.denote ρ p x ↔ x = p ∧ p ≠ z := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
   obtain ⟨F, hGraph, hf⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ P
@@ -58,10 +58,10 @@ theorem reg_embed_comp_l (hZF : M.Models ZF) (L : Cond_order_d M T V v)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push G
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (entry_m (.bound 2) .newest (.bound 4))
+    code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 4))
       (entry_m .newest (.bound 1) (.bound 3))) }
   have hφ p x : φ.denote ρ p x ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q x G := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, entry_sat_l M hZF.1]
     rfl
   obtain ⟨A, hA⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) P T

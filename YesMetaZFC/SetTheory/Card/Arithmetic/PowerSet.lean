@@ -23,11 +23,11 @@ namespace Project
 namespace BinarySchema
 /-- 固定子集后，特征函数在单个输入上的值关系。 -/
 def characteristicValue : BinarySchema 3 where
-  body := .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 0) (.bound 4))) (.conj (.neg <| .mem (.bound 1) (.bound 2))
+  code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 0) (.bound 4))) (.conj (.neg <| .mem (.bound 1) (.bound 2))
       (Formula.extensionalEq (.bound 0) (.bound 3)))
 /-- 把幂集成员映到其特征函数图。 -/
 def characteristicFunction (𝒞 : OrderedPairConvention) : BinarySchema 4 where
-  body := .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 2) (.bound 3)) <|
+  code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 2) (.bound 3)) <|
     .forallE <| .forallE <|
       .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
         .conj (.mem (.bound 1) (.bound 4)) <|
@@ -37,7 +37,7 @@ end BinarySchema
 namespace UnarySchema
 /-- 从函数图中分离取值为 `one` 的输入。 -/
 def oneFiber (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 1)
+  code := closedₛ Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 1)
 end UnarySchema
 namespace Formula
 /-- 单点特征值关系的纸面解释。 -/
@@ -45,7 +45,7 @@ theorem denote_characteristicValue_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 3) (input output : ℳ.Domain) :
     BinarySchema.characteristicValue.denote env input output ↔ (ℳ.mem input (env.bound 0) ∧ output = env.bound 2) ∨
       (¬ ℳ.mem input (env.bound 0) ∧ output = env.bound 1) := by
-  simp only [BinarySchema.characteristicValue, BinarySchema.denote,
+  simp only [BinarySchema.characteristicValue, schema_eval,
     Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_extensionalEq_iff_eq hExt,
@@ -59,7 +59,7 @@ theorem denote_characteristicFunction_iff
     (BinarySchema.characteristicFunction 𝒞).denote
         env subset function ↔
       ℳ.IsCharacteristicFunctionOf 𝕀 (env.bound 0) (env.bound 1) (env.bound 2) (env.bound 3) subset function := by
-  simp only [BinarySchema.characteristicFunction, BinarySchema.denote,
+  simp only [BinarySchema.characteristicFunction, schema_eval,
     Structure.IsCharacteristicFunctionOf,
     Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_disj_iff,
@@ -75,9 +75,9 @@ theorem denote_characteristicFunction_iff
 /-- `one`-纤维模式的纸面解释。 -/
 theorem satisfies_oneFiber_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input : ℳ.Domain) :
-    satisfies (env.push input) (UnarySchema.oneFiber 𝒞).body ↔
+    (UnarySchema.oneFiber 𝒞).denote env input ↔
       ℳ.PairMember 𝕀 input (env.bound 1) (env.bound 0) := by
-  simp only [UnarySchema.oneFiber,
+  simp only [schema_read, UnarySchema.oneFiber,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]

@@ -23,9 +23,9 @@ private theorem rq_compare_l {D θ U f g : M.Domain} (oθ : M.IsOrdinal θ)
   have split (f g : M.Domain) : ∃ A B, (∀ i, M.mem i A ↔ M.mem i D ∧ Rq_point_d θ f g i) ∧
       (∀ i, M.mem i B ↔ M.mem i D ∧ ¬ M.mem i A) ∧ (M.mem A U ∨ M.mem B U) := by
     let ρ : Env M 3 := ⟨fun i => [θ,f,g].get i,fun _ => θ⟩
-    let ψ : UnarySchema 3 := {body := rq_point_m (.bound 1) (.bound 2) (.bound 3) .newest}
+    let ψ : UnarySchema 3 := {code := closedₛ rq_point_m (.bound 1) (.bound 2) (.bound 3) .newest}
     obtain ⟨A,sep⟩ := ZF.separation_exists_d Z ψ ρ D
-    have law i := (sep i).trans (and_congr_right fun _ => rq_point_sat_l Z.1 (ρ.push i) ..)
+    have law i := (sep i).trans (and_congr_right fun _ => readₛ rq_point_sat_l Z.1 (ρ.push i) ..)
     obtain ⟨B,comp⟩ := KP.difference_exists_d kp A D
     obtain ⟨P,power⟩ := ZF.exists_powerSet Z D
     exact ⟨A,B,law,comp,FilterZF.maximal_decides_d kp power ultra (fun i h => ((law i).mp h).1) comp⟩
@@ -158,9 +158,9 @@ private theorem rq_test_pull_l {D E θ U V t f g f' g' : M.Domain}
     (∃ A, M.mem A U ∧ ∀ i, M.mem i A → Rq_test_d b θ f g i) ↔
       ∃ B, M.mem B V ∧ ∀ i, M.mem i B → Rq_test_d b θ f' g' i := by
   let ρ : Env M 3 := ⟨fun i => [θ,f,g].get i,fun _ => θ⟩
-  let φ : UnarySchema 3 := {body := rq_test_m b (.bound 1) (.bound 2) (.bound 3) .newest}
+  let φ : UnarySchema 3 := {code := closedₛ rq_test_m b (.bound 1) (.bound 2) (.bound 3) .newest}
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ D
-  have ra i := (sep i).trans (and_congr_right fun _ => rq_test_sat_l b Z.1 (ρ.push i) ..)
+  have ra i := (sep i).trans (and_congr_right fun _ => readₛ rq_test_sat_l b Z.1 (ρ.push i) ..)
   obtain ⟨B,pull⟩ := ed_pull_l Z E t A
   have read {i j} (ij : Rd_entry_d i j t) :
       Rq_test_d b θ f' g' i ↔ Rq_test_d b θ f g j := by
@@ -201,9 +201,9 @@ theorem Rq_ordinal_quotient_d.project_l
       ∀ a b x y, Rd_entry_d a x j → Rd_entry_d b y j → (M.mem a b ↔ M.mem x y) := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 6 := ⟨fun i => [r,q,t,θ,D,E].get i,fun _ => E⟩
-  let φ : BinarySchema 6 := {body := (rq_lift_value_m (.bound 7) (.bound 6) (.bound 5)
+  let φ : BinarySchema 6 := {code := closedₛ (rq_lift_value_m (.bound 7) (.bound 6) (.bound 5)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat a b : φ.denote ρ a b ↔ Rq_lift_value_d E D θ t q r a b := rq_lift_value_sat_l Z.1 ..
+  have sat a b : φ.denote ρ a b ↔ Rq_lift_value_d E D θ t q r a b := readₛ rq_lift_value_sat_l Z.1 ..
   have comparison {a b x y} (ax : Rq_lift_value_d E D θ t q r a x) (by₀ : Rq_lift_value_d E D θ t q r b y) :
       (a = b ↔ x = y) ∧ (M.mem a b ↔ M.mem x y) := by
     obtain ⟨f,f',fa,fx,cf⟩ := ax

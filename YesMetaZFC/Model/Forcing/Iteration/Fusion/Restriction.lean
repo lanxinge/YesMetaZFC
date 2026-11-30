@@ -21,8 +21,8 @@ theorem row_fusion_restrict_l (hZF : M.Models ZF) {δ F H e ω D V J q}
       M.IsRestrictionOf (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) p q α := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
-  let φ : BinarySchema 1 := { body := Formula.isRestriction kpair_convention_l .newest (.bound 2) (.bound 1) }
-  have hφ α p : φ.denote ρ α p ↔ M.IsRestrictionOf I p q α := Formula.satisfies_isRestriction_iff I _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 2) (.bound 1) }
+  have hφ α p : φ.denote ρ α p ↔ M.IsRestrictionOf I p q α := readₛ Formula.satisfies_isRestriction_iff I _ _ _ _
   have total α (_ : M.mem α J) : ∃ p, φ.denote ρ α p := by
     obtain ⟨p, hp⟩ := ZF.exists_restriction hZF I q α
     exact ⟨p, (hφ α p).mpr hp⟩

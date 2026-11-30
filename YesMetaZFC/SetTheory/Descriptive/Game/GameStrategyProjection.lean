@@ -26,11 +26,11 @@ theorem gm_turns_l (hZF : M.Models ZF) (b : Bool) (ω A F : M.Domain) :
     ∃ O, Gm_turns_d (kp_pair_l (ZF.modelsKP hZF)) b ω A F O := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 2 := ⟨fun i => [ω,A].get i,fun _ => ω⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∃ n,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ n,
     n ∈ ⌜(.bound 1 : Term 3)⌝ₛ ∧ ⌜fn0_m⌝ₚ(n,⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ) ∧
       ⌜(gm_turn_m (𝒞 := kpair_convention_l) b)⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,n)⟫ }
   have sat s : φ.denote ρ s ↔ ∃ n, M.mem n ω ∧ Fn0_d n A s ∧ Gm_turn_d I b ω n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,fn0_sat_l hZF.1,gm_turn_sat_l I hZF.1 b,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨O,read⟩ := ZF.separation_exists_d hZF φ ρ F
@@ -129,14 +129,14 @@ theorem Gm_strategy_d.totalize_l
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 3 := ⟨fun i => [a, σ, O].get i, fun _ => O⟩
   let φ : BinarySchema 3 := {
-    body := .disj
+    code := closedₛ .disj
       (.conj (.mem (.bound 1) (.bound 4))
         (rd_entry0_m (.bound 1) .newest (.bound 3)))
       (.conj (.neg (.mem (.bound 1) (.bound 4)))
         (Formula.extensionalEq .newest (.bound 2))) }
   have sat h v : φ.denote ρ h v ↔
       (M.mem h O ∧ Rd_entry_d h v σ) ∨ (¬ M.mem h O ∧ v = a) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       rd_entry0_sat_l hZF.1, Definitional.Term.eval_newest,

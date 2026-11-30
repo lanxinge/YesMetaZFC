@@ -251,14 +251,14 @@ theorem wi_chain_past_l {ω D H : M.Domain} (hw : M.IsOmega ω) (fn : Fn0_d ω D
       Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P') :
     ∀ i j T Q G P U Q' G' P', M.mem i j →
       Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P' := by
-  let φ : UnarySchema 1 := { body := set[2] ⟪∀ i T Q G P U Q' G' P', i ∈ ⌜(.bound 0 : Term 2)⌝ₛ →
+  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ i T Q G P U Q' G' P', i ∈ ⌜(.bound 0 : Term 2)⌝ₛ →
     ⌜wi_at_m⌝ₚ(⌜(.bound 1 : Term 2)⌝ₛ,i,T,Q,G,P) →
     ⌜wi_at_m⌝ₚ(⌜(.bound 1 : Term 2)⌝ₛ,⌜(.bound 0 : Term 2)⌝ₛ,U,Q',G',P') →
     ⌜wi_keep_m⌝ₚ(Q,G,P,Q',G',P')⟫ }
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
   have read j : φ.denote ρ j ↔ ∀ i T Q G P U Q' G' P', M.mem i j →
       Wi_at_d H i T Q G P → Wi_at_d H j U Q' G' P' → Wi_keep_d Q G P Q' G' P' := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,wi_at_sat_l hZF.1,wi_keep_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   have all := hw.induction (fun j => φ.denote ρ j) (ZF.separation_exists_d hZF φ ρ ω)

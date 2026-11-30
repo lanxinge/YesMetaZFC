@@ -73,7 +73,7 @@ theorem cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e : M.Domai
       ξ ν (Fin.cases a (Fin.cases ff (fun _ => nn)))
     have sat (M' : Structure) (ext : Extensional M') (env : Env M' 3) :
         Formula.satisfies env φ ↔ ∃ x, M'.mem x (env.bound 0) ∧ Rd_entry_d x (env.bound 2) (env.bound 1) := by
-      simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ext]
+      simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ext]
       rfl
     obtain ⟨x,xa,xn⟩ := (sat L kp.1 ξ).mp (pull.mpr ((sat N kp'.1 ν).mpr ⟨u,ua,un⟩))
     obtain ⟨y,yX,xy⟩ := fn.2.2 x.val x.property
@@ -87,15 +87,15 @@ theorem cl_limit_counted_section_l {ω c W S d X R j A A' F ω' B Θ e : M.Domai
         ξ₀ ν₀ (Fin.cases xy (Fin.cases nn (fun _ => ff)))).mp ((rd_entry0_sat_l kp.1 ξ₀ ..).mpr xn))
     have eq := congrArg Subtype.val (inj₁.2 v va u ua n' nω' vn un)
     exact ⟨x.val,(smem_member_l I src.1 src.2 x a₀).mp xa,eq ▸ xy⟩
-  let ψ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   obtain ⟨D,cut⟩ := ZF.separation_exists_d Z ψ ⟨Fin.cases A' (fun _ => R),fun _ => R⟩ X
   have read x : M.mem x D ↔ M.mem x X ∧ Rd_entry_d x A' R :=
-    (cut x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   have down : Cl_initial_d D X R := ⟨fun x hx => ((read x).mp hx).1,fun x hx y yX yx =>
     (read y).mpr ⟨yX,tr₁ ⟨x,((read x).mp hx).1⟩ ((read x).mp hx).2 ⟨y,yX⟩ yx⟩⟩
-  let φ : BinarySchema 1 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let φ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   let σ : Env M 1 := ⟨fun _ => j,fun _ => j⟩
-  have sat x y : φ.denote σ x y ↔ Rd_entry_d y x j := rd_entry0_sat_l Z.1 ..
+  have sat x y : φ.denote σ x y ↔ Rd_entry_d y x j := readₛ rd_entry0_sat_l Z.1 ..
   obtain ⟨g,gf,tab⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ σ (source := D) (target := A)
     (fun x hx => by
       obtain ⟨y,_,yx⟩ := full ⟨x,down.1 x hx⟩ ((read x).mp hx).2

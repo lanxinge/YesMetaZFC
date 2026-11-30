@@ -106,7 +106,7 @@ theorem forces_bind_l (hE : Extensional M) {a n} (φ : Formula a n) {m}
 theorem forces_pred_l (hE : Extensional M) {k n} (φ : UnarySchema k) (ρ : Env M n)
     (e : Fin k → Term n) (s : Term n) (p : M.Domain) :
     Forces_d M B R z (pred_m φ e s) ρ p ↔
-      Forces_d M B R z φ.body ((⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k).push (s.eval ρ)) p := by
+      Forces_d M B R z φ.code.erase ((⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k).push (s.eval ρ)) p := by
   rw [pred_m, forces_bind_l hE]
   have he : Definitional.Env.substitute ρ (Fin.cases s e) =
       (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k).push (s.eval ρ) := by
@@ -380,21 +380,21 @@ theorem bounded_witness_l {a n} (φ : Formula a (n + 1)) (ρ : Env M n)
 theorem forces_name_congr_l {n p s t} (φ : UnarySchema n) (ρ : Env M n)
     (hρ : ∀ i, Name_d M B (ρ.bound i)) (hs : Name_d M B s) (ht : Name_d M B t)
     (hp : M.mem p B) (hz : p ≠ z) (he : Eq_force_d M B R z p s t) :
-    Forces_d M B R z φ.body (ρ.push s) p ↔ Forces_d M B R z φ.body (ρ.push t) p := by
+    Forces_d M B R z φ.code.erase (ρ.push s) p ↔ Forces_d M B R z φ.code.erase (ρ.push t) p := by
   let η : Env M n := ⟨ρ.bound, fun _ => s⟩
   have push a (ha : Name_d M B a) : ∀ v : Term (n+1), Name_d M B (v.eval (η.push a)) := by
     intro v
     cases v with
     | free _ => exact hs
     | bound i => exact Fin.cases ha hρ i
-  have hc := forces_congr_below_l O hZF φ.body (η.push s) (η.push t) (push s hs) (push t ht) hp (by
+  have hc := forces_congr_below_l O hZF φ.code.erase (η.push s) (η.push t) (push s hs) (push t ht) hp (by
     intro v
     cases v with
     | free _ => exact eq_force_refl_l O hZF hp hs
     | bound i => exact Fin.cases he (fun i => eq_force_refl_l O hZF hp (hρ i)) i)
-  exact (forces_env_l hZF.1 φ.body φ.freeClosed (ρ.push s) (η.push s) (fun _ => rfl) p).trans
+  exact (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push s) (η.push s) (fun _ => rfl) p).trans
     ((hc p (below_refl_l O hp hz)).trans
-      (forces_env_l hZF.1 φ.body φ.freeClosed (ρ.push t) (η.push t) (fun _ => rfl) p).symm)
+      (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).symm)
 
 /-- 有界存在公式的全部见证密度由模型内名称支撑自动提供。 -/
 theorem bounded_exists_l {a n} (φ : Formula a (n + 1)) (ρ : Env M n) (t : Term n)

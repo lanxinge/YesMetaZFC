@@ -97,10 +97,10 @@ theorem ft_generic_separation_l {T D : M.Domain} (transT : M.TransitiveSet T)
     (copy : Ft_copy_d hZFC order generic F D d) : ∃ g, (N).MemberSubset g d ∧
       ∀ p, (N).mem p g ↔ ∃ a, M.mem a D ∧ G a ∧ Ft_copy_d hZFC order generic F a p := by
   let ρ : Env (N) 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : UnarySchema 1 := {body := fg_selected_m (.bound 1) .newest}
+  let φ : UnarySchema 1 := {code := closedₛ fg_selected_m (.bound 1) .newest}
   obtain ⟨g,spec⟩ := ZF.separation_exists_d NZ φ ρ d
   have read p : (N).mem p g ↔ (N).mem p d ∧ Fg_selected_d (M := N) F p :=
-    (spec p).trans (and_congr_right fun _ => fg_selected_sat_l NZ.1 (ρ.push p) (.bound 1) .newest)
+    (spec p).trans (and_congr_right fun _ => readₛ fg_selected_sat_l NZ.1 (ρ.push p) (.bound 1) .newest)
   have pred := (ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed transB iso).2.2
   refine ⟨g,fun p hp => ((read p).mp hp).1,fun p => ?_⟩
   constructor

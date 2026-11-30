@@ -61,10 +61,10 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
   let hZF := models_zf_l hZFC
   let ρ : Env M 3 := ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push Y).push ω
   let φ : UnarySchema 3 := {
-    body := .forallE (.imp (fn_bounded_m 𝒞 (.bound 4) (.bound 3) (.bound 1) .newest)
+    code := closedₛ .forallE (.imp (fn_bounded_m 𝒞 (.bound 4) (.bound 3) (.bound 1) .newest)
       (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 2))) }
   have hφ n : φ.denote ρ n ↔ ∀ A, Fn_bounded_d I X Y n A → M.CardinalLessOrEqual I A ω := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       fn_bounded_sat_l I hZF.1, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
     rfl
   apply hω.induction (fun n => ∀ A, Fn_bounded_d I X Y n A → M.CardinalLessOrEqual I A ω)
@@ -89,12 +89,12 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
         obtain ⟨J, hJ⟩ := ZF.exists_cartesianProduct hZF I p Y
         have hj := ZF.countable_product_l I hZF hω hpω hY hJ
         let ψ : BinarySchema 0 := {
-          body := .existsE (.existsE (.existsE (.existsE (.conj
+          code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
             (𝒞.code (.bound 5) (.bound 3) (.bound 2)) (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
               (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 2) (.bound 4))))))) }
         let δ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
         have hψ j q : ψ.denote δ j q ↔ ∃ c v x w, I.Codes j c v ∧ I.Codes c x w ∧ M.PairMember I x v q := by
-          simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+          simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
             I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]
           rfl
         apply countable_cover_l I hZFC hω ψ δ hj
@@ -164,10 +164,10 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
 theorem fn_ccc_l (hY : M.CardinalLessOrEqual I Y ω) {A}
     (hA : ∀ p, M.mem p A → Fn_d I ω X Y p) (ha : Fn_antichain_d I A) : M.CardinalLessOrEqual I A ω := by
   let hZF := models_zf_l hZFC
-  let φ : BinarySchema 0 := { body := Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1) }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
   have hφ n p : φ.denote ρ n p ↔ M.CardinalLessOrEqual I p n :=
-    Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 ((ρ.push n).push p) .newest (.bound 1)
+    readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 ((ρ.push n).push p) .newest (.bound 1)
   obtain ⟨f, hf⟩ := ZF.exists_identityBijection hZF I ω
   apply countable_cover_l I hZFC hω φ ρ ⟨f, hf.1⟩
   · intro n hn D hD

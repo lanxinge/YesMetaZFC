@@ -17,12 +17,11 @@ variable {M : Structure.{u}}
 
 def rd_iter_op_s : S1_binary 1 where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (rd_graph_m .range (.bound 5) (.bound 5) (.bound 5) (.bound 2))
         (.conj (rd_graph_m .union (.bound 2) (.bound 2) (.bound 2) (.bound 1))
           (.conj (join0_m .newest (.bound 6) (.bound 1)) (rd_step_m .newest (.bound 4)))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_graph_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_graph_delta_l ..)
       (.conj (rd_graph_delta_l ..) (.conj (join0_delta_l ..) (rd_step_delta_l ..)))))) }
 
 def rd_seed_env_l (U : M.Domain) : Env M 1 := ⟨fun _ => U, fun _ => U⟩
@@ -31,7 +30,7 @@ theorem rd_iter_op_sat_l (hKP : M.Models KP) (U F Y : M.Domain) :
     rd_iter_op_s.schema.denote (rd_seed_env_l U) F Y ↔ ∃ R V H,
       Rd_fun_d .range F F F R ∧ Rd_fun_d .union R R R V ∧ M.IsUnionOfTwo H U V ∧ Rd_step_d H Y := by
   rw [S1_binary.sat_l]
-  simp only [rd_iter_op_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, rd_iter_op_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rd_graph_sat_l hKP, join0_sat_l, rd_step_sat_l hKP]
   change (∃ T R, M.mem R T ∧ ∃ V, M.mem V T ∧ ∃ H, M.mem H T ∧ _) ↔ _
   constructor
@@ -70,7 +69,7 @@ theorem rd_iter_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U a Y : Term n) :
     Formula.satisfies ρ (rd_iter_m U a Y) ↔ Rd_iter_d (U.eval ρ) (a.eval ρ) (Y.eval ρ) := by
   rw [rd_iter_m, binary_pred_sat_l]
   apply Iff.trans ?_ (rc_value_sat_l hE rd_iter_op_s (rd_seed_env_l (U.eval ρ)) (a.eval ρ) (Y.eval ρ))
-  exact Formula.closed_env_l _ (rc_value_s rd_iter_op_s).schema.freeClosed rfl
+  rfl
 
 theorem rd_iter_exists_l (hM : M.Models KPi) (U a : M.Domain) : ∃ Y, Rd_iter_d U a Y :=
   rc_value_exists_l hM _ _ (rd_iter_op_total_l (KPi.models_iff_l.mp hM).1 U)

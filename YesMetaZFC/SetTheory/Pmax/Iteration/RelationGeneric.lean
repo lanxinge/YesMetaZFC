@@ -50,10 +50,9 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
   let k : K.Domain := ⟨κ,sub.subset κ κD⟩
   let p : K.Domain := ⟨P,sub.subset P pD⟩
   let j : K.Domain := ⟨J,sub.subset J jD⟩
-  let φ : Delta0UnarySchema 1 := {body := .neg (.mem .newest (.bound 1)),delta0 := .neg (.mem ..)}
+  let φ : Delta0UnarySchema 1 := {code := .neg (.mem 0 1),delta0 := .neg (.mem ..)}
   obtain ⟨q,sep⟩ := KP.separation_exists_d kpN φ ⟨fun _ => j,fun _ => j⟩ p
-  have posA x : K.mem x q ↔ K.mem x p ∧ ¬ K.mem x j :=
-    (sep x).trans (and_congr_right fun _ => (Formula.satisfies_neg_iff ..).trans (not_congr (Formula.satisfies_mem_iff ..)))
+  have posA x : K.mem x q ↔ K.mem x p ∧ ¬ K.mem x j := sep x
   have positive : Id_pos_carrier_d k j q := fun x => (posA x).trans (and_congr (budget.2.2.2.1 x) Iff.rfl)
   have qD := (cut q.val).mpr (budget.2.2.2.2.1 p ((cut P).mp pD) q (fun x hx => ((posA x).mp hx).1))
   let e := il_cut_map_l Z sub
@@ -90,10 +89,10 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
     refine ⟨fun h z _ zx => h ⟨z,(sub.source.2.2.2 z x.val zx).1⟩ zx,fun h z zx => h z.val ?_ zx⟩
     exact (coords z.val).mpr (((positive x).mp xq).1 z zx)
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => R),fun _ => E⟩
-  let ψ : BinarySchema 2 := {body := (Formula.forallMem (.bound 2)
+  let ψ : BinarySchema 2 := {code := closedₛ (Formula.forallMem (.bound 2)
     (.imp (rd_entry0_m .newest (.bound 2) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 4))))}
   have test x y : ψ.denote ρ x y ↔ ∀ z, M.mem z E → Rd_entry_d z x R → Rd_entry_d z y R := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1]
+    simp only [ψ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨T,_,order⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ Q
   have ord x y : Entry_d M x y T ↔ M.mem x Q ∧ M.mem y Q ∧
@@ -221,10 +220,10 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
         exact ⟨w,hw,(vals tc w hw.1).mpr wb⟩)
       exact ⟨⟨r,qN (gp hr)⟩,hr,((inter ⟨r,qN (gp hr)⟩).mp ((vals tc r (gp hr)).mp rc)).1⟩
   let ξ : Env M 4 := ⟨fun i => [E,t,R,H].get i, fun _ => H⟩
-  let χ : UnarySchema 4 := {body := (Formula.existsMem (.bound 4)
+  let χ : UnarySchema 4 := {code := closedₛ (Formula.existsMem (.bound 4)
     (rt_trace_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)))}
   have test' B : χ.denote ξ B ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E t R x B := by
-    simp only [χ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rt_trace_sat_l I]
+    simp only [χ,schema_eval,Formula.satisfies_existsMem_iff,rt_trace_sat_l I]
     rfl
   obtain ⟨W,power⟩ := ZF.exists_powerSet Z E
   obtain ⟨U,sep⟩ := ZF.separation_exists_d Z χ ξ W

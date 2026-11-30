@@ -43,27 +43,24 @@ theorem il_min_original_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
     ∃ i a b, Il_min_original_d kp i a b J := by
   let ρ : Env M 1 := ⟨fun _ => J,fun _ => J⟩
   let φ : UnarySchema 1 := {
-    body := .existsE (.existsE (il_bad_original_m (.bound 2) (.bound 1) .newest (.bound 3)))
-    freeClosed := il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl }
+    code := closedₛ[il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl] .existsE (.existsE (il_bad_original_m (.bound 2) (.bound 1) .newest (.bound 3))) }
   have read i : φ.denote ρ i ↔ ∃ a b, Il_original_bad_d kp i a b J := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,il_bad_original_sat_l kp]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,il_bad_original_sat_l kp]
     rfl
   obtain ⟨i,hi,min₀⟩ := il_ordinal_least_l kp sep φ ρ (il_original_ordinals_l kp h).1 ((read γ).mpr ⟨χ,η,h⟩)
   obtain ⟨a,b,bad⟩ := (read i).mp hi
   let σ : Env M 2 := ⟨Fin.cases i (fun _ => J),fun _ => J⟩
   let ψ : UnarySchema 2 := {
-    body := .existsE (il_bad_original_m (.bound 2) (.bound 1) .newest (.bound 3))
-    freeClosed := il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl }
+    code := closedₛ[il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl] .existsE (il_bad_original_m (.bound 2) (.bound 1) .newest (.bound 3)) }
   have read' a : ψ.denote σ a ↔ ∃ b, Il_original_bad_d kp i a b J := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_exists_iff,il_bad_original_sat_l kp]
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,il_bad_original_sat_l kp]
     rfl
   obtain ⟨a',ha,min₁⟩ := il_ordinal_least_l kp sep ψ σ (il_original_ordinals_l kp bad).2.1 ((read' a).mpr ⟨b,bad⟩)
   obtain ⟨b',bad'⟩ := (read' a').mp ha
   let τ : Env M 3 := ⟨fun j => [i,a',J].get j,fun _ => J⟩
   let ξ : UnarySchema 3 := {
-    body := il_bad_original_m (.bound 1) (.bound 2) .newest (.bound 3)
-    freeClosed := il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl }
-  have read'' b : ξ.denote τ b ↔ Il_original_bad_d kp i a' b J := il_bad_original_sat_l kp (τ.push b) ..
+    code := closedₛ[il_bad_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl] il_bad_original_m (.bound 1) (.bound 2) .newest (.bound 3) }
+  have read'' b : ξ.denote τ b ↔ Il_original_bad_d kp i a' b J := readₛ il_bad_original_sat_l kp (τ.push b) ..
   obtain ⟨b₀,hb,min₂⟩ :=
     il_ordinal_least_l kp sep ξ τ (il_original_ordinals_l kp bad').2.2 ((read'' b').mpr bad')
   exact ⟨i,a',b₀,(read'' b₀).mp hb,fun k ki a b bad => min₀ k ki ((read k).mpr ⟨a,b,bad⟩),

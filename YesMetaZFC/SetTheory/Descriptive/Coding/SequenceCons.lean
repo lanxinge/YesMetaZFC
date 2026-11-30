@@ -34,10 +34,10 @@ theorem cons_omega_l {ω X z a f : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬
   have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
   let ρ : Env M 3 := ⟨fun i => [z, a, f].get i, fun _ => z⟩
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
+    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
       (.existsE (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 5)) (Formula.isSuccessor (.bound 2) .newest))) }
   have sat j x : φ.denote ρ j x ↔ (j = z ∧ x = a) ∨ ∃ i, M.PairMember I i x f ∧ M.SuccessorOf j i := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff]; rfl
   obtain ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X) (by
@@ -70,10 +70,10 @@ theorem tail_omega_l {ω X z f : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M
   have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
   obtain ⟨a, ha, za⟩ := ff.2.2 z hzω
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-  let φ : BinarySchema 1 := { body := .existsE (.conj (Formula.isSuccessor .newest (.bound 2))
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj (Formula.isSuccessor .newest (.bound 2))
     (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3))) }
   have sat i x : φ.denote ρ i x ↔ ∃ j, M.SuccessorOf j i ∧ M.PairMember I j x f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_isSuccessor_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
   obtain ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X) (by
     intro i hi

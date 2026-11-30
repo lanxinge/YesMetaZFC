@@ -18,7 +18,7 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 /-- 把一个无参数二元 schema 提升为带初值的历史递归算子。 -/
 def history (step : Project.BinarySchema 0) : Project.BinarySchema 1 where
-  body :=
+  code := closedₛ
     .disj (.conj (Project.Formula.isZeroLengthSequence PureKuratowskiProject.convention (.bound 1))
       (Project.Formula.extensionalEq (.bound 0) (.bound 2))) <|
     .disj (.existsE <| .conj (Project.Formula.isSuccessorLengthSequenceWithLast PureKuratowskiProject.convention (.bound 2) (.bound 0))
@@ -37,8 +37,8 @@ theorem history_correct (hℳ : Theory.Models ℳ theory) {step : Project.Binary
     {relation : Carrier ℳ → Carrier ℳ → Prop} (hRep : Represents step relation)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (sequence output : Carrier ℳ) :
     (history step).denote env sequence output ↔ Operator hℳ relation (env.bound 0) sequence output := by
-  change Project.Formula.satisfies ((env.push sequence).push output) (history step).body ↔ _
-  simp only [history,Project.Formula.satisfies_disj_iff,
+  change (history step).denote env sequence output ↔ _
+  simp only [schema_read, history,Project.Formula.satisfies_disj_iff,
     Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,
     Project.Formula.satisfies_isZeroLengthSequence_iff (PureKuratowskiProject.interpretation hℳ) (project_models hℳ).1,
     Project.Formula.satisfies_isSuccessorLengthSequenceWithLast_iff (PureKuratowskiProject.interpretation hℳ) (project_models hℳ).1,
@@ -57,7 +57,8 @@ def sequenceBody (step : Project.BinarySchema 0) : Project.Formula 1 3 :=
     (TermVector.boundParameters 1 2) (.bound 0) (.bound 1)
 
 theorem sequenceBody_closed (step : Project.BinarySchema 0) : (sequenceBody step).FreeClosed :=
-  ((history step).recursiveSequenceExistence PureKuratowskiProject.convention).freeClosed
+  Project.Formula.isRecursiveSequence_freeClosed _ _ _ _ _
+    (TermVector.boundParameters_freeClosed _ _) rfl rfl
 
 def sequencePure (step : Project.BinarySchema 0) : Formula ℒ [] [setSort,setSort,setSort] :=
   PureProjectTemplate.toPure (sequenceBody step) (sequenceBody_closed step)
@@ -87,7 +88,7 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) {step : Project.BinarySc
     (graph step).satisfies (templateEnv (.cons sequence (.cons seed .nil))) ↔
       (Project.FirstOrderSemantics.reduct ℳ).IsRecursiveSequence (PureKuratowskiProject.interpretation hℳ)
         (Operator hℳ relation seed) sequence (omega hℳ) := by
-  simp only [graph,Formula.satisfies,applyTemplate_satisfies]
+  simp only [schema_read, graph,Formula.satisfies,applyTemplate_satisfies]
   change (∃ ω, PureOmegaAndReverse.omegaGraph.satisfies (templateEnv (.cons ω .nil)) ∧
     (sequencePure step).satisfies (templateEnv (.cons sequence (.cons ω (.cons seed .nil))))) ↔ _
   constructor

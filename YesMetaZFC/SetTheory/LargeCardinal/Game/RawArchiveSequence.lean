@@ -317,8 +317,8 @@ theorem Tg_raw_iteration_run_d.control_const_l
       (h.node_l hZF u v hs ps) (h.read_l hZF v hs ps).model
     exact elem.1.1.1.2 _ x y hx (cone.commute (v 7) (w 7) k r l edge hr hl _ _ y (control b) hy)
   let η : Env M 0 := ⟨Fin.elim0,fun _ => F⟩
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
-  have eqv x y : φ.denote η x y ↔ x = y := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
+  have eqv x y : φ.denote η x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   have all := ZF.rel_chain_l I hZF φ η u.tree.omega (fn0_function_l (ZF.modelsKP hZF) ff)
     (fun _ _ _ _ _ _ hx hy => (eqv _ _).mpr (((eqv _ _).mp hx).trans ((eqv _ _).mp hy)))
     (fun i j x y succ hx hy => (eqv _ _).mpr (step i j x y succ hx hy))
@@ -705,11 +705,11 @@ theorem Tg_raw_iteration_run_d.archive_sequence_l
   obtain ⟨z,hz,_,hzOdd,late⟩ := tail
   obtain ⟨J,jf,_,adjacent,above⟩ := branch.successor_sequence_l hZF hw u.tree.diagram.order hz
   let ρ : Env M 3 := ⟨fun i => [U 5,P,J].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := { body := set[5] ⟪∃ k,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ k,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,k,⌜(.bound 4 : Term 5)⌝ₛ) ∧
     ⌜tg_raw_archive_row_image_m⌝ₚ(⌜(.bound 2 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ,k,⌜(.newest : Term 5)⌝ₛ)⟫ }
   have sat i r : φ.denote ρ i r ↔ ∃ k, Rd_entry_d i k J ∧ Tg_raw_archive_row_image_d (U 5) P k r := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,tg_raw_archive_row_image_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have total i (hi : M.mem i ω) : ∃ r, φ.denote ρ i r := by
     obtain ⟨k,hk,hik⟩ := jf.2.1 i hi

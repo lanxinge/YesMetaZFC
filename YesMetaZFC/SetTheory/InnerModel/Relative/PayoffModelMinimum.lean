@@ -112,7 +112,7 @@ theorem fr_encode_l {ω B n s : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
   obtain ⟨z,_,hz⟩ := hw.1.1
   let active k := ∃ i, M.mem i n ∧ ∃ j, M.mem j ω ∧ Oc_pair_d I i j k
   let ρ : Env M 4 := ⟨fun i => [ω,n,s,z].get i,fun _ => z⟩
-  let φ : BinarySchema 4 := { body := set[6] ⟪
+  let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪
     (∃ i ∈ ⌜(.bound 3 : Term 6)⌝ₛ, ∃ j ∈ ⌜(.bound 2 : Term 6)⌝ₛ, ∃ x,
       ⌜(Formula.orderedPairMem kpair_convention_l)⌝ₚ(i,x,⌜(.bound 4 : Term 6)⌝ₛ) ∧
       ⌜(oc_pair_m (𝒞 := kpair_convention_l))⌝ₚ(i,j,⌜(.bound 1 : Term 6)⌝ₛ) ∧
@@ -124,7 +124,8 @@ theorem fr_encode_l {ω B n s : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
       (∃ i, M.mem i n ∧ ∃ j, M.mem j ω ∧ ∃ x,
         M.PairMember I i x s ∧ Oc_pair_d I i j k ∧ M.PairMember I j v x) ∨
       (¬ active k ∧ v = z) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_existsMem_iff,
+    apply (BinarySchema.read_open _ _ ρ k v).trans
+    simp only [Formula.satisfies_disj_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_orderedPairMem_iff I,
       oc_pair_sat_l I hZF.1,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Definitional.Term.eval_weaken]
@@ -184,14 +185,16 @@ theorem lr_real_parameter_l {ω B S x : M.Domain} (space : Baire_d I ω B)
   obtain ⟨b,pair'⟩ := (kp_pair_l (ZF.modelsKP hZF)).total B a₀
   obtain ⟨base,bitParam⟩ := ob_pair_components_l hZF b (ob_parameter_l hZF b) pair'
   have param : Ob_d b a := ob_trans_l hZF bitParam (bc_read_ob_l hZF space.1 decoded)
-  let φ : UnarySchema 4 := { body := fr_read_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ fr_read_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   let ρ : Env M 4 := ⟨fun i => [ω,B,n,a].get i,fun _ => a⟩
   have hs : Ob_d b s := ob_closed_l hZF b φ ρ
     (Fin.cases (ob_ordinal_l hZF b (space.1.isOrdinal (ZF.modelsKP hZF)))
       (Fin.cases base (Fin.cases (ob_ordinal_l hZF b (space.1.members_areOrdinals (ZF.modelsKP hZF) n hn))
         (Fin.cases param (fun i => Fin.elim0 i)))))
-    (fun t => (fr_read_sat_l I hZF.1 (ρ.push t) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans
-      ⟨fun h => fr_read_unique_l (ZF.modelsKP hZF) functions h read,fun eq => eq.symm ▸ read⟩)
+    (fun t => by
+      apply (UnarySchema.read_open _ _ ρ t).trans
+      exact (fr_read_sat_l I hZF.1 (ρ.push t) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).trans
+        ⟨fun h => fr_read_unique_l (ZF.modelsKP hZF) functions h read,fun eq => eq.symm ▸ read⟩)
   have old : Ob_d p x := (ob_code_l I hZF).mpr ⟨q,value⟩
   obtain ⟨c,code⟩ := (ob_code_l I hZF).mp (ob_trans_l hZF (ob_pair_l hZF b base hs pair) old)
   exact ⟨a₀,b,c,(space.2 a₀).mpr (fn0_function_l (ZF.modelsKP hZF) binary.1),binary,pair',
@@ -414,8 +417,11 @@ theorem ja_cert_sat_l (hE : Extensional M) {d} (ρ : Env M d) (S D H W : Term d)
     obtain ⟨R,hr,cut,step⟩ := h.step a ha
     refine ⟨R,hr,cut,fun y hy edge => ?_⟩
     obtain ⟨w,hw,valid⟩ := step y hy edge
-    exact ⟨w,hw,(Formula.closed_env_l _ ja_op_s.matrix.freeClosed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (congrFun same)))))).mp valid⟩
+    have eq : (((μ.push R).push y).push w).bound = (((ν.push R).push y).push w).bound :=
+      funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (congrFun same))))
+    refine ⟨w,hw,?_⟩
+    change Definitional.ClosedFormula.denote (M := M) ja_op_s.matrix.code (((ν.push R).push y).push w).bound
+    exact eq ▸ valid
   exact ⟨move rfl,move rfl⟩
 
 variable (φ : Formula 1 4) (hc : φ.FreeClosed) in
@@ -434,13 +440,12 @@ theorem jp_value_exists_l (hKP : M.Models KP) (φ : Formula 1 4) (hc : φ.FreeCl
     ∃ A, Jp_value_d φ B a q Y A := by
   let ρ : Env M 4 := ⟨fun i => [B,a,q,Y].get i,fun _ => B⟩
   let ψ : Delta0UnarySchema 4 := {
-    body := jp_member_m φ (.bound 4) (.bound 1) (.bound 2) (.bound 3) .newest
-    freeClosed := jp_member_closed_l φ hc _ _ _ _ _ rfl rfl rfl rfl rfl
-    delta0 := jp_member_delta_l .. }
+    code := closedₛ[jp_member_closed_l φ hc _ _ _ _ _ rfl rfl rfl rfl rfl] jp_member_m φ (.bound 4) (.bound 1) (.bound 2) (.bound 3) .newest
+    delta0 := deltaₛ jp_member_delta_l .. }
   obtain ⟨A,sep⟩ := KP.separation_exists_d hKP ψ ρ B
   have read x : M.mem x A ↔ M.mem x B ∧ St_d Y φ
       (Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases x Fin.elim0)))) :=
-    (sep x).trans (and_congr_right fun _ => jp_member_sat_l φ hc (ρ.push x) _ _ _ _ _)
+    (sep x).trans (and_congr_right fun _ => readₛ jp_member_sat_l φ hc (ρ.push x) _ _ _ _ _)
   exact ⟨A,fun x hx => ((read x).mp hx).1,fun x hx => (read x).trans (and_iff_right hx)⟩
 
 theorem Jp_value_d.unique_l (hE : Extensional M) {φ : Formula 1 4} {B a q Y A D : M.Domain}
@@ -542,9 +547,8 @@ theorem jp_min_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω S B T a c : M.Domai
   have ordinal : M.IsOrdinal c := bad.elim fun _ h => h.1.ordinal_l hZF
   let ρ : Env M 5 := ⟨fun i => [ω,S,B,T,a].get i,fun _ => ω⟩
   let ψ : UnarySchema 5 := {
-    body := jp_bad_m φ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    freeClosed := jp_bad_closed_l φ hc _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl }
-  have sat d : ψ.denote ρ d ↔ Jp_bad_d I φ ω S B T a d := jp_bad_sat_l I (ZF.modelsKP hZF) φ hc ..
+    code := closedₛ[jp_bad_closed_l φ hc _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl] jp_bad_m φ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
+  have sat d : ψ.denote ρ d ↔ Jp_bad_d I φ ω S B T a d := readₛ jp_bad_sat_l I (ZF.modelsKP hZF) φ hc ..
   obtain ⟨d,_,yes,least⟩ := ZF.ordinal_min_l hZF ψ ρ ordinal ((sat c).mpr bad)
   exact ⟨d,(sat d).mp yes,fun e he h => least e he ((sat e).mpr h)⟩
 
@@ -608,15 +612,15 @@ theorem jp_family_l (φ : Formula 1 4) (hc : φ.FreeClosed) (S B a c : M.Domain)
   obtain ⟨P,power⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 4 := ⟨fun i => [S,B,a,e].get i,fun _ => e⟩
   let ψ : BinarySchema 4 := {
-    body := set[6] ⟪
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,hc]] set[6] ⟪
       ⌜(jp_m φ)⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,
         ⌜(.bound 1 : Term 6)⌝ₛ,⌜(.newest : Term 6)⌝ₛ) ∨
       ((¬ (∃ A, ⌜(jp_m φ)⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,
-        ⌜(.bound 1 : Term 6)⌝ₛ,A))) ∧ ⌜(.newest : Term 6)⌝ₛ = ⌜(.bound 5 : Term 6)⌝ₛ)⟫
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,hc] }
+        ⌜(.bound 1 : Term 6)⌝ₛ,A))) ∧ ⌜(.newest : Term 6)⌝ₛ = ⌜(.bound 5 : Term 6)⌝ₛ)⟫ }
   have sat d A : ψ.denote ρ d A ↔ Jp_d I φ S B a d A ∨
       (¬ (∃ D, Jp_d I φ S B a d D)) ∧ A = e := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    apply (BinarySchema.read_open _ _ ρ d A).trans
+    simp only [Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       jp_sat_l I (ZF.modelsKP hZF) φ hc,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
     rfl

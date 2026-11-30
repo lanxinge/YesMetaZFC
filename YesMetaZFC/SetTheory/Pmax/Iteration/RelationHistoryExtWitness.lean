@@ -35,8 +35,8 @@ theorem il_ext_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
   · intro he
     let ρ : Env M 3 := ⟨fun j => [D,P,R].get j,fun _ => R⟩
     let φ : Delta0UnarySchema 3 := {
-      body := il_diff_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
-      delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+      code := closedₛ il_diff_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
+      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
         (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (il_diff_delta_l ..)))))) }
     obtain ⟨T,hT⟩ := sep φ ρ Q
     have row q : M.mem q T ↔ Il_diff_pair_d D P R q := by

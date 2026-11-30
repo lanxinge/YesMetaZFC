@@ -131,14 +131,14 @@ theorem closure_valid {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} 0)
 theorem separation_core {n} (φ : Project.UnarySchema n) (ρ : PEnv.{u} n) :
     value (Axioms.Schema.separationCore φ) ρ := by
   intro a
-  let p (x : V.{u}) := value φ.body (ρ.push x)
+  let p (x : V.{u}) := value φ.code.erase (ρ.push x)
   apply nn_in
   refine ⟨V.sep a p, fun x => ?_⟩
-  have e : value (φ.body.rename BoundEmbedding.unaryUnderTwo)
+  have e : value (φ.code.erase.rename BoundEmbedding.unaryUnderTwo)
       (((ρ.push a).push (V.sep a p)).push x) ↔ p x :=
-    value_bind φ.body _ _ _ (fun i => fin_cases rfl (fun _ => rfl) i) (fun _ => rfl)
+    value_bind φ.code.erase _ _ _ (fun i => fin_cases rfl (fun _ => rfl) i) (fun _ => rfl)
   exact (V.sep_mem a x p (fun d =>
-    (value_congr φ.body (penv_push (penv_refl ρ) d)).mp)).trans (and_congr Iff.rfl e.symm)
+    (value_congr φ.code.erase (penv_push (penv_refl ρ) d)).mp)).trans (and_congr Iff.rfl e.symm)
 
 theorem ptm_correct {n} (t : Project.Term n) (hc : t.freeSupport = [])
     (ρ : Env.{u} (Project.fo_bound_context n) []) (τ : PEnv.{u} n)

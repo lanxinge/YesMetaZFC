@@ -13,11 +13,11 @@ variable {M : Structure.{u}} {𝒞 𝒟 : OrderedPairConvention}
 theorem v_pairing_unique_l (hZF : M.Models ZF) {α A B : M.Domain}
     (hA : V_d I α A) (hB : V_d J α B) : A = B := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => α⟩
-  let φ : UnarySchema 0 := { body := .forallE (.forallE (.imp
+  let φ : UnarySchema 0 := { code := closedₛ .forallE (.forallE (.imp
     (v_m 𝒞 (.bound 2) (.bound 1)) (.imp (v_m 𝒟 (.bound 2) .newest)
       (Formula.extensionalEq (.bound 1) .newest)))) }
   have read β : φ.denote ρ β ↔ ∀ A B, V_d I β A → V_d J β B → A = B := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       v_sat_l I hZF.1, v_sat_l J hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   apply (read α).mp (ZF.mem_ind_l M hZF I φ ρ ?_ α) A B hA hB
   intro β ih

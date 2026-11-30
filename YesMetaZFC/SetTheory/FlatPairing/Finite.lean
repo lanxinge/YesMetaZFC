@@ -17,14 +17,14 @@ theorem Fs_trace_d.prefix_l (hZF : M.Models ZF) {ω X f g H G n p q : M.Domain} 
     (hp : M.PairMember I n p H) (hq : M.PairMember I n q G) :
     p = q ↔ Senv_agree_d I n f g := by
   let ρ : Env M 4 := ⟨Fin.cases G (Fin.cases H (Fin.cases g (fun _ => f))), fun _ => f⟩
-  let φ : UnarySchema 4 := { body := .forallE (.forallE
+  let φ : UnarySchema 4 := { code := closedₛ .forallE (.forallE
     (.imp (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 4))
       (.imp (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
         (.iff (Formula.extensionalEq (.bound 1) .newest)
           (senv_agree_m (𝒞 := 𝒞) (.bound 2) (.bound 6) (.bound 5)))))) }
   have sat i : φ.denote ρ i ↔ ∀ p q, M.PairMember I i p H → M.PairMember I i q G →
       (p = q ↔ Senv_agree_d I i f g) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_iff_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, senv_agree_sat_l I]; rfl
   have all : ∀ i, M.mem i ω → ∀ p q, M.PairMember I i p H → M.PairMember I i q G →

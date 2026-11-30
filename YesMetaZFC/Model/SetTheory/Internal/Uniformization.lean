@@ -69,9 +69,9 @@ theorem h_collect_function_l (hZFC : M.Models ZFC) {ω χ H R E F n r i j f D} (
   let ρ : Env M 9 := ⟨Fin.cases f (Fin.cases j (Fin.cases i (Fin.cases r (Fin.cases n
     (Fin.cases F (Fin.cases E (Fin.cases R (fun _ => H)))))))), fun _ => H⟩
   let φ : BinarySchema 9 := {
-    body := sbin_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    code := closedₛ sbin_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat x y : φ.denote ρ x y ↔ Sbin_d I H R E F n r i j f x y := sbin_sat_l I hZF.1 ..
+  have sat x y : φ.denote ρ x y ↔ Sbin_d I H R E F n r i j f x y := readₛ sbin_sat_l I hZF.1 ..
   obtain ⟨q, hq, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := H)
     (fun x hx => (hh x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
   obtain ⟨C, hC⟩ := ZF.exists_range_of_setFunction hZF I hq.1 hq.2.1

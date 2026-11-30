@@ -73,11 +73,11 @@ theorem co_strength_set_l {ω Ω z H : M.Domain} (hw : M.IsOmega ω)
       (P : Co_pmax_condition_d Z ω Ω z p) (Q : Co_pmax_condition_d Z ω Ω z q),
       Rd_entry_d q p L ↔ Co_pmax_lt_d Z P Q := by
   let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => z),fun _ => z⟩
-  let φ : BinarySchema 2 := {body := co_strength_pair_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ co_strength_pair_m (.bound 2) (.bound 3) (.bound 1) .newest}
   obtain ⟨L,rel,rows⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ H
   refine ⟨L,rel,fun p q P Q => (rows q p).trans ?_⟩
   have sat : φ.denote ρ q p ↔ Co_strength_pair_d Z ω z q p :=
-    co_strength_pair_sat_l Z ((ρ.push q).push p) ..
+    readₛ co_strength_pair_sat_l Z ((ρ.push q).push p) ..
   exact ⟨fun h => (co_strength_pair_iff_l Z P Q).mp (sat.mp h.2.2),
     fun h => ⟨co_condition_hc_l Z hw lim wΩ hc Q,co_condition_hc_l Z hw lim wΩ hc P,
       sat.mpr ((co_strength_pair_iff_l Z P Q).mpr h)⟩⟩

@@ -15,13 +15,15 @@ theorem co_ad_next0_delta_l {n} (ω F r : Term n) : (co_ad_next0_m ω F r).IsDel
     (.forallMem _ (.existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..))))))
 
 def co_ad_next_s : Delta0UnarySchema 2 := {
-  body := co_ad_next0_m (.bound 2) (.bound 1) .newest
-  delta0 := co_ad_next0_delta_l .. }
+  code := closedₛ co_ad_next0_m (.bound 2) (.bound 1) .newest
+  delta0 := deltaₛ co_ad_next0_delta_l .. }
 
 def co_ad_env_l (ω F : M.Domain) : Env M 2 := ⟨Fin.cases F (fun _ => ω),fun _ => ω⟩
 
 theorem co_ad_next_sat_l (ω F r : M.Domain) :
-    co_ad_next_s.toUnarySchema.denote (co_ad_env_l ω F) r ↔ Co_ad_next0_d ω F r := co_ad_next0_sat_l ..
+    co_ad_next_s.toUnarySchema.denote (co_ad_env_l ω F) r ↔ Co_ad_next0_d ω F r := by
+  simp only [co_ad_next_s, schema_read]
+  exact co_ad_next0_sat_l ..
 
 /-- 取原相对构造类中与共同前缀几乎不交的最小实数。候选的性质是同一个有界公式。 -/
 theorem co_ad_pick_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_schema_d M)

@@ -22,13 +22,13 @@ theorem ordinal_unbounded_fiber_l {k} (φ : BinarySchema k) (ρ : Env M k)
   apply Classical.byContradiction
   intro none
   let ψ : BinarySchema (k+1) := {
-    body := .conj (Formula.isOrdinal .newest)
+    code := closedₛ .conj (Formula.isOrdinal .newest)
       (.forallE (.imp (Formula.isOrdinal .newest) (.imp (.mem (.bound 3) .newest)
         (.imp (.mem (.bound 1) .newest) (.neg (binary_pred_m φ
           (fun i => .bound ⟨i.val + 4, by omega⟩) .newest (.bound 2))))))) }
   have read t β : ψ.denote (ρ.push γ) t β ↔ M.IsOrdinal β ∧
       ∀ ν, M.IsOrdinal ν → M.mem γ ν → M.mem β ν → ¬ φ.denote ρ ν t := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_isOrdinal_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_isOrdinal_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_neg_iff, binary_pred_sat_l]
     rfl

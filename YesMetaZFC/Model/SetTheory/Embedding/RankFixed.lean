@@ -22,9 +22,9 @@ theorem Smap_d.natural_l {ω c d X R Y S q : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
     (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hq : Smap_d I ω c d X Y q)
     (hωX : M.mem ω X) : ∀ n, M.mem n ω → M.PairMember I n n q := by
-  let φ : UnarySchema 1 := { body := rd_entry_m .newest .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := closedₛ rd_entry_m .newest .newest (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
-  have read n : φ.denote ρ n ↔ M.PairMember I n n q := rd_entry_sat_l hZF.1 ..
+  have read n : φ.denote ρ n ↔ M.PairMember I n n q := readₛ rd_entry_sat_l hZF.1 ..
   have all : ∀ n, M.mem n ω → φ.denote ρ n := by
     apply hω.induction (fun n => φ.denote ρ n) (ZF.separation_exists_d hZF φ ρ ω)
     · intro z hz
@@ -183,10 +183,10 @@ theorem Smap_d.ordinal_le_l {ω c d X R Y S j a b : M.Domain} (hω : M.IsOmega �
     (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y) (hm : Smem_d I c X R) (hn : Smem_d I d Y S)
     (hj : Smap_d I ω c d X Y j) (hab : Rd_entry_d a b j) (ha : M.IsOrdinal a) : M.MemberSubset a b := by
   let ρ : Env M 1 := ⟨fun _ => j, fun _ => j⟩
-  let φ : UnarySchema 1 := { body := .imp (KP.ord0_m .newest) (.forallE
+  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.ord0_m .newest) (.forallE
     (.imp (rd_entry0_m (.bound 1) .newest (.bound 2)) (Formula.subset (.bound 1) .newest))) }
   have sat α : φ.denote ρ α ↔ M.IsOrdinal α → ∀ β, Rd_entry_d α β j → M.MemberSubset α β := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, KP.ord0_sat_l (ZF.modelsKP hZF),
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, KP.ord0_sat_l (ZF.modelsKP hZF),
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff]; rfl
   apply (sat a).mp (ZF.mem_ind_l M hZF I φ ρ ?_ a) ha b hab
   intro α ih
@@ -260,7 +260,7 @@ theorem Smap_d.countable_preimage_l {ω c d X R Y S j A B ι : M.Domain}
   let φ : Formula 1 3 := .conj (fn0_m (.bound 1) (.bound 2) .newest) (sc_index_m (.bound 2) (.bound 1) .newest)
   let ρ (D : M.Domain) : Env M 2 := ⟨Fin.cases D (fun _ => ω), fun _ => D⟩
   have read D f : Formula.satisfies ((ρ D).push f) φ ↔ Fn0_d D ω f ∧ Sc_index_d ω D f := by
-    simp only [φ, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, sc_index_sat_l (ZF.modelsKP hZF)]; rfl
+    simp only [schema_read, φ, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, sc_index_sat_l (ZF.modelsKP hZF)]; rfl
   obtain ⟨f, hf, spec⟩ := (hj.exists_delta_l hZF hω hX hY hm hn φ (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
     (.conj (fn0_delta_l ..) (sc_index_delta_l ..)) (ρ A) (ρ B) (Fin.cases hAB (fun _ => fix))).mpr
       ⟨ι, hι, (read B ι).mpr ⟨fn0_of_function_l (ZF.modelsKP hZF) inj.1,
@@ -299,7 +299,7 @@ theorem Smap_d.kpair_preimage_l {ω c d X R Y S j p q x y : M.Domain}
     (Formula.existsMem .newest (kpair0_m (.bound 3) (.bound 2) .newest))
   have read p a : Formula.satisfies ((⟨fun _ => p, fun _ => p⟩ : Env M 1).push a) φ ↔
       ∃ t, M.mem t p ∧ ∃ b, M.mem b t ∧ KPair_d M p a b := by
-    simp only [φ, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
+    simp only [schema_read, φ, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   have hxY := (pair.mem_l M hY (hj.1.1.output_mem_of_pairMember hp)).1
   obtain ⟨t, ht, hyt⟩ := (kpair_union_l M pair y).mpr (Or.inr rfl)
   obtain ⟨a, ha, spec⟩ := (hj.exists_delta_l hZF hω hX hY hm hn φ (by simp -implicitDefEqProofs [φ])
@@ -336,7 +336,7 @@ theorem Smap_d.countable_fixed_l {ω c d X R Y S j A ι : M.Domain}
     (.conj (.forallMem _ (.atom ..)) (.conj (fn0_delta_l ..) (sc_index_delta_l ..)))
     ⟨Fin.cases ι (Fin.cases A (fun _ => ω)), fun _ => ω⟩
     ⟨Fin.cases η (Fin.cases B (fun _ => ω)), fun _ => ω⟩ (Fin.cases hi (Fin.cases hAB (fun _ => fix)))
-  simp only [φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
+  simp only [schema_read, φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_subset_iff, fn0_sat_l hZF.1, sc_index_sat_l (ZF.modelsKP hZF)] at tr
   obtain ⟨hBt, fn, idx⟩ := tr.mp ⟨hAt, fn0_of_function_l (ZF.modelsKP hZF) inj.1,
     Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) inj⟩
@@ -417,7 +417,7 @@ theorem Smap_d.fixed_relation_l {ω c d X R Y S j A f : M.Domain}
   let ρ (g : M.Domain) : Env M 2 := ⟨Fin.cases g (fun _ => A), fun _ => A⟩
   have read g : Formula.satisfies (ρ g) φ ↔ ∀ p, M.mem p g →
       ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧ KPair_d M p a b := by
-    simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
+    simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   have tr := smap_delta_l I hZF hω hX hY hm hn hj φ (by simp -implicitDefEqProofs [φ])
     (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))) (ρ f) (ρ g) (Fin.cases hfg (fun _ => hA))
   have bound := (read g).mp (tr.mp ((read f).mpr (fun p hp => by
@@ -447,7 +447,7 @@ theorem Smap_d.relation_preimage_l {ω c d X R Y S j A f g : M.Domain}
   have tr := smap_delta_l I hZF hω hX hY hm hn hj φ (by simp -implicitDefEqProofs [φ])
     (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     ⟨Fin.cases f (fun _ => A), fun _ => A⟩ ⟨Fin.cases g (fun _ => A), fun _ => A⟩ (Fin.cases hfg (fun _ => hA))
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
   have shape := tr.mpr (fun p hp => by
     obtain ⟨a, b, pair⟩ := rel.1 p hp
     have ab := rel.2 a b ⟨p, pair, hp⟩
@@ -507,7 +507,7 @@ theorem Smap_d.fixed_fseq_l {ω c d X R Y S j A F : M.Domain}
   let ρ (K : M.Domain) : Env M 3 := ⟨Fin.cases ω (Fin.cases A (fun _ => K)),fun _ => K⟩
   have sat K : Formula.satisfies (ρ K) φ ↔ ∀ s, M.mem s K →
       ∃ n, M.mem n ω ∧ Fn0_d n A s := by
-    simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,fn0_sat_l hZF.1]
+    simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,fn0_sat_l hZF.1]
     rfl
   have moved := smap_delta_l I hZF hw tx ty source target map φ
     (by simp -implicitDefEqProofs [φ])
@@ -583,12 +583,12 @@ theorem Smap_d.rank_fixed_l {ω c d X R Y S j κ ℓ V : M.Domain}
     have hu' := (hj.entry_l hZF hω hX hY mx my (fixed β hβ) iU iF).mp hu
     exact ((images β hβ U' W hu' hw).trans (same β hβ U W hu hw).symm) ▸ iU
   let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases F (fun _ => j)), fun _ => κ⟩
-  let φ : UnarySchema 3 := { body := .imp (.mem .newest (.bound 1)) (.forallE
+  let φ : UnarySchema 3 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE
     (.imp (rd_entry0_m (.bound 1) .newest (.bound 3))
       (Formula.forallMem .newest (rd_entry0_m .newest .newest (.bound 5))))) }
   have sat β : φ.denote ρ β ↔ M.mem β κ → ∀ U, Rd_entry_d β U F →
       ∀ x, M.mem x U → Rd_entry_d x x j := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_forallMem_iff, rd_entry0_sat_l hZF.1]; rfl
   have point β (hβ : M.mem β κ) : ∀ U, Rd_entry_d β U F → ∀ x, M.mem x U → Rd_entry_d x x j := by
     apply (sat β).mp (ZF.mem_ind_l M hZF I φ ρ ?_ β) hβ

@@ -36,17 +36,17 @@ theorem Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B : M.Domain}
   have codes := (rc_family_native_l I source.2.1 hN.1 d ft).mp family
   obtain ⟨F,K,space,inputs,countK⟩ := rr_power_function_count_l hZF source.2.1 native
     ω δ d P hω hδ small power carrier count
-  let χ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let χ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨H,hH⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases A (fun _ => T),fun _ => C⟩ C
   have members x : M.mem x H ↔ M.mem x C ∧ Rd_entry_d x A T :=
-    (hH x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (hH x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   let ρ : Env M 5 := ⟨fun i => [Y,S,t,G,p].get i,fun _ => Y⟩
   let φ : BinarySchema 5 := {
-    body := Formula.existsMem (.bound 5)
+    code := closedₛ Formula.existsMem (.bound 5)
       (.conj (rc_graph_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest)
         (rd_entry0_m .newest (.bound 1) (.bound 7))) }
   have sat f E : φ.denote ρ f E ↔ ∃ g, M.mem g G ∧ Rc_graph_d I Y S t f g ∧ Rd_entry_d g E p := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rc_graph_sat_l I hZF.1,rd_entry0_sat_l hZF.1]
     rfl
   have function f (hf : M.mem f K) : Fn0_d d P (⟨f,((inputs f).mp hf).1⟩ : N.Domain) :=

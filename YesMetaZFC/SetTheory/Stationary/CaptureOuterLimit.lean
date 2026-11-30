@@ -16,13 +16,12 @@ theorem Co_run_d.index_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
     {i r : M.Domain} {v : Fin 3 → M.Domain} (hr : M.PairMember I i r g) (vr : Rt_tuple_d v r) : v 0 = i := by
   let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
   let φ : UnarySchema 1 := {
-    body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l]] .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
       (rb_exists_m (n := 3) (.conj (rt_tuple_m (fun k : Fin 3 => .bound (k.castAdd 3)) (.bound 3))
-        (Formula.extensionalEq (.bound 0) (.bound 4)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l] }
+        (Formula.extensionalEq (.bound 0) (.bound 4))))) }
   let P j := ∀ s, M.PairMember I j s g → ∃ w : Fin 3 → M.Domain, Rt_tuple_d w s ∧ w 0 = j
   have sat j : φ.denote ρ j ↔ P j := by
-    simp only [φ,P,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,P,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I,rb_exists_sat_l,Formula.satisfies_conj_iff,
       rt_tuple_sat_l hZF.1,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Definitional.Term.eval,Fin.addCases_left]
@@ -61,11 +60,10 @@ theorem Co_run_d.keep_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
   let b : Fin 3 → Term 8 := fun k => .bound (k.castAdd 5)
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   let φ : BinarySchema 0 := {
-    body := rb_exists_m (n := 3) (rb_exists_m (n := 3)
-      (.conj (rt_tuple_m a (.bound 7)) (.conj (rt_tuple_m b (.bound 6)) (co_keep_m a b))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l,a,b] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l,a,b]] rb_exists_m (n := 3) (rb_exists_m (n := 3)
+      (.conj (rt_tuple_m a (.bound 7)) (.conj (rt_tuple_m b (.bound 6)) (co_keep_m a b)))) }
   have sat r s : φ.denote ρ r s ↔ ∃ v w : Fin 3 → M.Domain, Rt_tuple_d v r ∧ Rt_tuple_d w s ∧ Co_keep_d v w := by
-    simp only [φ,BinarySchema.denote,rb_exists_sat_l,Formula.satisfies_conj_iff,rt_tuple_sat_l hZF.1,
+    simp only [φ,schema_eval,rb_exists_sat_l,Formula.satisfies_conj_iff,rt_tuple_sat_l hZF.1,
       co_keep_sat_l,a,b,Definitional.Term.eval,Fin.addCases_left,Fin.addCases_right]
     rfl
   have trans r s t (_ : M.mem r Q) (_ : M.mem s Q) (_ : M.mem t Q)

@@ -51,8 +51,8 @@ theorem cl_hsmall_wellorder_l {ω Ω μ P f H : M.Domain}
     ∃ g, M.IsSetInjectionFromTo I g H μ := by
   obtain ⟨z,zero⟩ := KP.exists_empty K
   let ρ : Env M 3 := ⟨fun i => [Ω,z,f].get i,fun _ => Ω⟩
-  let φ : BinarySchema 3 := { body := cl_hcode_index_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have read x i : φ.denote ρ x i ↔ Cl_hcode_index_d Ω z f x i := cl_hcode_index_sat_l Z.1 K ((ρ.push x).push i) ..
+  let φ : BinarySchema 3 := { code := closedₛ cl_hcode_index_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have read x i : φ.denote ρ x i ↔ Cl_hcode_index_d Ω z f x i := readₛ cl_hcode_index_sat_l Z.1 K ((ρ.push x).push i) ..
   obtain ⟨g,fn,gcode⟩ := ZF.ordinal_uniformize_l Z φ ρ hμ.1 (D := H) (fun x xH => by
     obtain ⟨V,ν,tc,νμ,⟨a,aa⟩⟩ := (layer x).mp xH
     obtain ⟨b,bb⟩ := (hμ.2 ν (hμ.1.mem νμ)).mp νμ

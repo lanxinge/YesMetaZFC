@@ -21,8 +21,9 @@ theorem rd_separation_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C
   let η : Env (rt_model_l U hn) n := ⟨fun i => ⟨ρ.bound i, hρ i⟩, fun _ => ⟨X, hX⟩⟩
   have hφ (x : (rt_model_l U hn).Domain) :
       φ.toUnarySchema.denote η x ↔ φ.toUnarySchema.denote ρ x.val := by
+    rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     apply (rt_model_delta_l hu hn φ.delta0 (η.push x)).trans
-    exact Formula.closed_env_l _ φ.freeClosed (funext (Fin.cases rfl (fun _ => rfl)))
+    exact Formula.closed_env_l _ φ.code.closed (funext (Fin.cases rfl (fun _ => rfl)))
   obtain ⟨S, hSC, hs⟩ := rt_definable_l hKP hC hU (fun x hx => ht U hU x hx) hu hn φ.toUnarySchema η
   have hs x : M.mem x S ↔ M.mem x U ∧ φ.toUnarySchema.denote ρ x := (hs x).trans
     ⟨fun ⟨hx, h⟩ => ⟨hx, (hφ ⟨x, hx⟩).mp h⟩, fun ⟨hx, h⟩ => ⟨hx, (hφ ⟨x, hx⟩).mpr h⟩⟩

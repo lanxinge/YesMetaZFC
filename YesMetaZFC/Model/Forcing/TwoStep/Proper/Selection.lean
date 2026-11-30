@@ -51,12 +51,11 @@ theorem two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Surjec
   obtain ⟨μ, hμ⟩ := ng_name_exists_l M hZF B N
   let ρ := mstr_env_l A T μ s
   have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hsN (Fin.cases hμ.1 (Fin.cases hT (fun _ => hA)))
-  let φ : Formula 1 4 := .existsE (.conj (.mem .newest (.bound 4)) mstr_lower_s.body)
-  have hφ : φ.FreeClosed := by simp [φ, Definitional.Formula.FreeClosed, mstr_lower_s.freeClosed]
+  let φ : Formula 1 4 := .existsE (.conj (.mem .newest (.bound 4)) mstr_lower_s.code.erase)
+  have hφ : φ.FreeClosed := by simp [φ, Definitional.Formula.FreeClosed, mstr_lower_s.code.closed]
   have hf : Forces_d M B R z φ ρ q := by
     apply forces_countable_l O hZF e he φ hφ ρ hρ hm.1 hm.2.1
     intro U hU hq η hv
-    let V := extension_l M hZF B R z U
     obtain ⟨Z, Q, D, hZ, hQ, hD, hMaster⟩ := hg U hU hq
     have hQeq := qval_unique_l hQ (hv 3)
     have hDeq := qval_unique_l hD (hv 2)
@@ -69,10 +68,7 @@ theorem two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Surjec
     obtain ⟨v, hvq, hvm⟩ := hMaster (η.bound 0) hsZ hsQ
     refine (Formula.satisfies_exists_iff η _).mpr ⟨v, (Formula.satisfies_conj_iff _ _ _).mpr ⟨?_, ?_⟩⟩
     · exact (Formula.satisfies_mem_iff _ _ _).mpr hvq.1
-    · apply (Formula.satisfies_conj_iff _ _ _).mpr
-      refine ⟨(below_sat_l V (extension_ext_l O hZF hU) _ _ _ _ _ _).mpr hvq, ?_⟩
-      apply (Formula.satisfies_bind _ _ _).mpr
-      exact (mstr_sat_l V (extension_ext_l O hZF hU) _ _ _ _ _ _).mpr hvm
+    · exact (mstr_lower_sat_l (extension_ext_l O hZF hU) (η.push v)).mpr ⟨hvq, hvm⟩
   obtain ⟨a, y, haW, hyq, hy, hyF⟩ := two_step_witness_l O hZFC mstr_lower_s ρ 3 hρ h hW
     (below_trans_l O h.base hqp hp) hf
   obtain ⟨har, hForce⟩ := force_mstr_lower_l hZF.1 hyF

@@ -50,10 +50,12 @@ namespace KP
 theorem krow_exists_l (hKP : M.Models KP) (x Y : M.Domain) :
     ∃ D, ∀ p, M.mem p D ↔ ∃ y, M.mem y Y ∧ KPair_d M p x y := by
   let φ : Delta0BinarySchema 1 := {
-    body := kpair0_m .newest (.bound 2) (.bound 1)
-    delta0 := kpair0_delta_l .. }
+    code := closedₛ kpair0_m .newest (.bound 2) (.bound 1)
+    delta0 := deltaₛ kpair0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  have hφ y p : φ.toBinarySchema.denote ρ y p ↔ KPair_d M p x y := kpair0_sat_l hKP.1 _ _ _ _
+  have hφ y p : φ.toBinarySchema.denote ρ y p ↔ KPair_d M p x y := by
+    simp only [schema_eval, φ]
+    exact kpair0_sat_l hKP.1 _ _ _ _
   let I := kpair_interpretation_l M hKP.1 (exists_pair hKP)
   simpa only [hφ] using d0_image_l hKP φ ρ Y
     (fun y _ => (I.total x y).imp (fun p hp => (hφ y p).mpr hp))
@@ -86,12 +88,14 @@ private theorem krow_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (D x Y : Term 
 theorem kprod_exists_l (hKP : M.Models KP) (X Y : M.Domain) :
     ∃ D, ∀ p, M.mem p D ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y Y ∧ KPair_d M p x y := by
   let φ : Delta0BinarySchema 1 := {
-    body := krow_m .newest (.bound 1) (.bound 2)
-    delta0 := .conj (.forallMem _ (.existsMem _ (kpair0_delta_l ..)))
+    code := closedₛ krow_m .newest (.bound 1) (.bound 2)
+    delta0 := deltaₛ .conj (.forallMem _ (.existsMem _ (kpair0_delta_l ..)))
       (.forallMem _ (.existsMem _ (kpair0_delta_l ..))) }
   let ρ : Env M 1 := ⟨fun _ => Y, fun _ => Y⟩
   have hφ x D : φ.toBinarySchema.denote ρ x D ↔
-      ∀ p, M.mem p D ↔ ∃ y, M.mem y Y ∧ KPair_d M p x y := krow_sat_l hKP _ _ _ _
+      ∀ p, M.mem p D ↔ ∃ y, M.mem y Y ∧ KPair_d M p x y := by
+    simp only [schema_eval, φ]
+    exact krow_sat_l hKP _ _ _ _
   obtain ⟨C, hC⟩ := d0_image_l hKP φ ρ X
     (fun x _ => (krow_exists_l hKP x Y).imp (fun D hD => (hφ x D).mpr hD))
     (fun x _ D E hD hE => hKP.1.eq_of_same_members D E

@@ -122,8 +122,8 @@ theorem co_levy_ma_order_precipitous_l {ω κ η C S : M.Domain} (wd : Woodin_d 
   intro F
   obtain ⟨V,B,R,b,a,T,W,w,k,t,⟨hw,hκ,_,_,_,_,rank,coll,empty,_,_,ca,_⟩,step,nT,force⟩ := data
   let O := (lcoll_on_order_l Z coll).1
-  have f : Forces_d M B R B co_ma_tail_s.body ((co_ma_tail_env_l w k a t).push T) b :=
-    (forces_env_l (B := B) (R := R) (z := B) Z.1 co_ma_tail_s.body co_ma_tail_s.freeClosed _ _
+  have f : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b :=
+    (forces_env_l (B := B) (R := R) (z := B) Z.1 co_ma_tail_s.code.erase co_ma_tail_s.code.closed _ _
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
         (Fin.cases rfl (fun j => Fin.elim0 j)))))) b).mp force
   obtain ⟨pre,ccc,_⟩ := co_ma_tail_structure_l Z.1 f

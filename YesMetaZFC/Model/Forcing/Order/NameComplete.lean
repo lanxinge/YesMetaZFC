@@ -169,8 +169,8 @@ theorem Gh_closed_d.run_l {ω Q T H N e p₀ : M.Domain} (closed : Gh_closed_d Q
       ∀ p, M.mem p N → M.mem p H → ∃ i q, Entry_d M i q f ∧ Entry_d M q p T := by
   obtain ⟨S,inter⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N H
   let ρ : Env M 3 := ⟨fun i => [Q,T,H].get i,fun _ => H⟩
-  let φ : UnarySchema 5 := { body := gh_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) (.bound 1) .newest }
-  have sat p a q : φ.denote ((ρ.push p).push a) q ↔ Gh_step_d Q T H p a q := gh_step_sat_l hZF.1 ..
+  let φ : UnarySchema 5 := { code := closedₛ gh_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) (.bound 1) .newest }
+  have sat p a q : φ.denote ((ρ.push p).push a) q ↔ Gh_step_d Q T H p a q := readₛ gh_step_sat_l hZF.1 ..
   obtain ⟨f,ff,zero,step⟩ := dc.parameter_l I hZF hw φ ρ fe ((inter p₀).mpr ⟨hp₀,hpH⟩) (by
     intro p a hp ha
     obtain ⟨hp,hH⟩ := (inter p).mp hp
@@ -483,23 +483,23 @@ theorem nr_deadline_l {ω X Q T b τ x f : M.Domain} (hw : M.IsOmega ω)
     ∃ u, Fn0_d ω ω u ∧ ∀ i k, Rd_entry_d i k u → Nr_hit_d X Q T b τ x f i k := by
   let ρ : Env M 8 := ⟨fun i => [ω,X,Q,T,b,τ,x,f].get i,fun _ => ω⟩
   let hit : BinarySchema 8 := {
-    body := nr_hit_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
-  have read i k : hit.denote ρ i k ↔ Nr_hit_d X Q T b τ x f i k := nr_hit_sat_l hZF.1 ..
+    code := closedₛ nr_hit_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
+  have read i k : hit.denote ρ i k ↔ Nr_hit_d X Q T b τ x f i k := readₛ nr_hit_sat_l hZF.1 ..
   let least : BinarySchema 8 := {
-    body := .conj (.mem .newest (.bound 2)) (.conj hit.body (set[10] ⟪∀ l ∈ ⌜(.newest : Term 10)⌝ₛ,
+    code := closedₛ[by simp -implicitDefEqProofs [hit,Definitional.Formula.FreeClosed]] .conj (.mem .newest (.bound 2)) (.conj hit.code.erase (set[10] ⟪∀ l ∈ ⌜(.newest : Term 10)⌝ₛ,
       ¬ ⌜nr_hit_m⌝ₚ(⌜(.bound 3 : Term 10)⌝ₛ,⌜(.bound 4 : Term 10)⌝ₛ,⌜(.bound 5 : Term 10)⌝ₛ,
         ⌜(.bound 6 : Term 10)⌝ₛ,⌜(.bound 7 : Term 10)⌝ₛ,⌜(.bound 8 : Term 10)⌝ₛ,⌜(.bound 9 : Term 10)⌝ₛ,
-        ⌜(.bound 1 : Term 10)⌝ₛ,l)⟫))
-    freeClosed := by simp -implicitDefEqProofs [hit,Definitional.Formula.FreeClosed] }
+        ⌜(.bound 1 : Term 10)⌝ₛ,l)⟫)) }
   have sat i k : least.denote ρ i k ↔ M.mem k ω ∧ Nr_hit_d X Q T b τ x f i k ∧
       ∀ l, M.mem l k → ¬ Nr_hit_d X Q T b τ x f i l := by
-    simp only [least,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,nr_hit_sat_l hZF.1,Definitional.Term.eval_weaken]
-    exact and_congr Iff.rfl (and_congr (read i k) Iff.rfl)
+    apply (BinarySchema.read_open _ _ ρ i k).trans
+    simp only [hit, schema_read, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+      Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff, nr_hit_sat_l hZF.1, Definitional.Term.eval_weaken]
+    rfl
   have ordinal := hw.isOrdinal (ZF.modelsKP hZF)
   obtain ⟨u,fu,entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I least ρ (source := ω) (target := ω) (by
     intro i hi
-    obtain ⟨D,sep⟩ := ZF.separation_exists_d hZF (⟨hit.body,hit.freeClosed⟩ : UnarySchema 9) (ρ.push i) ω
+    obtain ⟨D,sep⟩ := ZF.separation_exists_d hZF (⟨hit.code⟩ : UnarySchema 9) (ρ.push i) ω
     have members k : M.mem k D ↔ M.mem k ω ∧ Nr_hit_d X Q T b τ x f i k := (sep k).trans (and_congr_right fun _ => read i k)
     obtain ⟨k,hk,success⟩ := total i hi
     obtain ⟨l,hl,minimal⟩ := ordinal.wellOrder.least D (fun k hk => ((members k).mp hk).1) ⟨k,(members k).mpr ⟨hk,success⟩⟩

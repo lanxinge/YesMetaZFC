@@ -75,10 +75,10 @@ theorem rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B R 
     obtain ⟨b,bθ,ab⟩ := gg.2.2 a (ultra.1.1 C cU a ac)
     exact ⟨e b,mem.mpr bθ,read a b ac ab,(entry a b g).mp ab⟩
   let ρ : Env XE 4 := ⟨fun i => [e q,e A,V,e θ].get i,fun _ => e θ⟩
-  let φ : BinarySchema 4 := {body := (rq_lifted_quotient_row_m (.bound 5) (.bound 4) (.bound 3)
+  let φ : BinarySchema 4 := {code := closedₛ (rq_lifted_quotient_row_m (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest)}
   have sat f a : φ.denote ρ f a ↔ Rq_lifted_quotient_row_d (e θ) V (e A) (e q) f a :=
-    rq_lifted_quotient_row_sat_l ZE.1 ..
+    readₛ rq_lifted_quotient_row_sat_l ZE.1 ..
   obtain ⟨q',qf,law⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J φ ρ (source := A') (target := e δ)
     (fun f fA => by
       obtain ⟨g,gA,eq⟩ := normal ((space f).mp fA)

@@ -19,8 +19,8 @@ theorem ZF.fc_hull_chain_l (hZF : M.Models ZF) {ω X T D K A} (hω : M.IsOmega �
       Cc_union_d I Q N ∧ Fc_hull_d I ω X T K A N := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T).push K
-  let φ : BinarySchema 3 := { body := fc_step_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ B C : φ.denote ρ B C ↔ Fc_step_d I ω T K B C := fc_step_sat_l I hZF.1 _ _ _ _ _ _
+  let φ : BinarySchema 3 := { code := closedₛ fc_step_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ B C : φ.denote ρ B C ↔ Fc_step_d I ω T K B C := readₛ fc_step_sat_l I hZF.1 _ _ _ _ _ _
   obtain ⟨G, hG, hg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P)
     (fun B hB => (ZF.fc_step_exists_l I hZF hK ((hP B).mp hB)).elim fun C hC => ⟨C, (hφ B C).mpr hC.1⟩)
     (fun B _ C E hC hE => hZF.1.eq_of_same_members C E (fun x => ((hφ B C).mp hC x).trans ((hφ B E).mp hE x).symm))
@@ -49,10 +49,10 @@ theorem ZF.fc_hull_chain_l (hZF : M.Models ZF) {ω X T D K A} (hω : M.IsOmega �
     exact (hu x).mpr ⟨j, C, hj, (step i j B C hji hi hj x).mpr (Or.inr ⟨n, s, t, p, hn, hb, ht, hp, hx⟩)⟩
   · intro B hAB hB
     let η : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push B
-    let ψ : UnarySchema 2 := { body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
+    let ψ : UnarySchema 2 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
       (Formula.subset .newest (.bound 2))) }
     have hψ i : ψ.denote η i ↔ ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by
-      simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff]
       rfl
     have bound : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.MemberSubset C B := by

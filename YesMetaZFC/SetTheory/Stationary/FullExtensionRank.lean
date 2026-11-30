@@ -131,8 +131,8 @@ theorem fe_rank_function_l (measurable : Measurable_d I m) : ∃ K,
     (∀ B y, Rd_entry_d B y K ↔ E.mem B C ∧ Fe_rank_value_d (e F) (e T) q B y) ∧
     ∀ B D x y, Rd_entry_d B D L → Rd_entry_d B x K → Rd_entry_d D y K → E.mem x y := by
   let ρ : Env E 3 := ⟨Fin.cases q (Fin.cases (e T) (fun _ => e F)),fun _ => C⟩
-  let φ : BinarySchema 3 := { body := fe_rank_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat B y : φ.denote ρ B y ↔ Fe_rank_value_d (e F) (e T) q B y := fe_rank_value_sat_l hE.1 ..
+  let φ : BinarySchema 3 := { code := closedₛ fe_rank_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat B y : φ.denote ρ B y ↔ Fe_rank_value_d (e F) (e T) q B y := readₛ fe_rank_value_sat_l hE.1 ..
   obtain ⟨K,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote hE (kp_pair_l (ZF.modelsKP hE)) φ ρ
     (source := C) (target := e m)
     (fun B hB => by

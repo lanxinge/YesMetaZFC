@@ -294,14 +294,14 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     · exact ⟨r, below_refl_l O hrB hrz, hrB, hrz, Or.inl hcmp⟩
   obtain ⟨PB, hPB⟩ := ZF.exists_powerSet hZF B
   let φER : UnarySchema 7 := {
-    body := ps_er_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
+    code := closedₛ ps_er_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
       (.bound 1) .newest }
   let ρER : Env M 7 := (((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push B).push R).push z).push
     b).push p₀).push S).push τ
   obtain ⟨ER, hER⟩ := ZF.separation_exists_d hZF φER ρER B
   have specER r : M.mem r ER ↔ M.mem r B ∧ ps_er_d B R z b p₀ S τ r := by
     refine (hER r).trans (and_congr_right fun _ => ?_)
-    simp only [φER, ρER, ps_er_sat_l hZF.1, Definitional.Term.eval_newest,
+    simp only [schema_read, φER, ρER, ps_er_sat_l hZF.1, Definitional.Term.eval_newest,
       Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
       Term.eval_bound_six_push, Term.eval_bound_seven_push]
@@ -318,10 +318,10 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       ((hsp x).mp hx).symm ▸ hBX p hp.1
     obtain ⟨z₀, _, hz₀ω⟩ := hω.1.1
     have hspc : M.CardinalLessOrEqual I sp ω := by
-      let φsp : BinarySchema 1 := { body := .extensionalEq .newest (.bound 2) }
+      let φsp : BinarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 2) }
       let ρsp : Env M 1 := (⟨Fin.elim0, fun _ => z₀⟩ : Env M 0).push z₀
       have hφsp x y : φsp.denote ρsp x y ↔ y = z₀ := by
-        simp only [BinarySchema.denote, φsp, Formula.satisfies_extensionalEq_iff_eq hZF.1,
+        simp only [schema_eval, φsp, Formula.satisfies_extensionalEq_iff_eq hZF.1,
           Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_two_push,
           Term.eval_bound_one_push, ρsp]
       obtain ⟨Fsp, hFsp, _⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φsp ρsp
@@ -337,22 +337,22 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     let ρ₁ : Env M 7 := (((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push B).push R).push z).push
       b).push p₀).push κ).push τ
     let φ₁ : UnarySchema 9 := {
-      body := ps_dense_def_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+      code := closedₛ ps_dense_def_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
         (.bound 3) (.bound 2) .newest }
     have hφ₁ a b' D' : φ₁.denote ((ρ₁.push a).push b') D' ↔
         ps_dense_def_d B R z b p₀ κ τ a D' := by
-      simp only [UnarySchema.denote, φ₁, ρ₁, ps_dense_def_sat_l hZF.1, Definitional.Term.eval_newest,
+      simp only [schema_eval, φ₁, ρ₁, ps_dense_def_sat_l hZF.1, Definitional.Term.eval_newest,
         Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
         Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
         Term.eval_bound_six_push, Term.eval_bound_seven_push, eval_bound_eight_push,
         eval_bound_nine_push]
     obtain ⟨K₂, hK₂, hK₂cl⟩ := ZFC.bw_club_l I hZFC hω hK₁ φ₁ ρ₁
     let φ₂ : UnarySchema 9 := {
-      body := ps_wit_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 4) (.bound 3)
+      code := closedₛ ps_wit_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 4) (.bound 3)
         (.bound 2) (.bound 1) .newest }
     have hφ₂ a b' η' : φ₂.denote ((ρ₁.push a).push b') η' ↔
         ps_wit_d B R z b κ τ a b' η' := by
-      simp only [UnarySchema.denote, φ₂, ρ₁, ps_wit_sat_l hZF.1, Definitional.Term.eval_newest,
+      simp only [schema_eval, φ₂, ρ₁, ps_wit_sat_l hZF.1, Definitional.Term.eval_newest,
         Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
         Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
         Term.eval_bound_six_push, Term.eval_bound_seven_push, eval_bound_eight_push,
@@ -376,12 +376,12 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       let ρD : Env M 7 := (((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push B).push R).push z).push
         b).push p₀).push κ).push τ
       let φD : UnarySchema 8 := {
-        body := ps_dense_elem_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
+        code := closedₛ ps_dense_elem_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
           (.bound 2) (.bound 1) .newest }
       obtain ⟨Dξ, hDξ⟩ := ZF.separation_exists_d hZF φD (ρD.push ξ) B
       have specDξ s : M.mem s Dξ ↔ M.mem s B ∧ ps_dense_elem_d B R z b p₀ κ τ ξ s := by
         refine (hDξ s).trans (and_congr_right fun _ => ?_)
-        simp only [φD, ρD, ps_dense_elem_sat_l hZF.1,
+        simp only [schema_read, φD, ρD, ps_dense_elem_sat_l hZF.1,
           Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
           Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
           Term.eval_bound_five_push, Term.eval_bound_six_push, Term.eval_bound_seven_push,
@@ -483,12 +483,12 @@ theorem proper_stationary_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
           obtain ⟨D'', hD''N, hDenseD'', hstep⟩ := hcov' ξ' hξ'δ
           let ρED : Env N' 3 := ((⟨Fin.elim0, fun _ => η.bound 10⟩ : Env N' 0).push
             (η.bound 10)).push (η.bound 0) |>.push D''
-          let φED : UnarySchema 3 := { body := ps_ed_m (.bound 3) (.bound 2) (.bound 1) .newest }
+          let φED : UnarySchema 3 := { code := closedₛ ps_ed_m (.bound 3) (.bound 2) (.bound 1) .newest }
           obtain ⟨ED, hED⟩ := ZF.separation_exists_d hN' φED ρED (η.bound 11)
           have specED u : N'.mem u ED ↔ N'.mem u (η.bound 11) ∧
               ps_ed_d (η.bound 10) (η.bound 0) D'' u := by
             refine (hED u).trans (and_congr_right fun _ => ?_)
-            simp only [φED, ρED, ps_ed_sat_l hN'.1, Definitional.Term.eval_newest,
+            simp only [schema_read, φED, ρED, ps_ed_sat_l hN'.1, Definitional.Term.eval_newest,
               Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
               Term.eval_bound_three_push]
           have hDenseED : Dense_d N' (η.bound 11) (η.bound 10) (η.bound 9)

@@ -17,9 +17,9 @@ set_predicate Od_min_d / od_min_m (q x) in M using I :=
 
 theorem od_min_exists_l (hZF : M.Models ZF) {x : M.Domain} (hx : Od_d x) : ∃ q, Od_min_d I q x := by
   obtain ⟨a, ha⟩ := (od_code_range_l I hZF).mp hx
-  let φ : UnarySchema 1 := { body := od_eval_m (𝒞 := 𝒞) .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := closedₛ od_eval_m (𝒞 := 𝒞) .newest (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  have sat q : φ.denote ρ q ↔ Od_eval_d I q x := od_eval_sat_l I hZF.1 _ _ _
+  have sat q : φ.denote ρ q ↔ Od_eval_d I q x := readₛ od_eval_sat_l I hZF.1 _ _ _
   obtain ⟨q, _, hq, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF ha) ((sat a).mpr ha)
   exact ⟨q, (sat q).mp hq, fun r hr he => hm r hr ((sat r).mpr he)⟩
 
@@ -43,11 +43,11 @@ theorem od_pick_exists_l (hZF : M.Models ZF) {A : M.Domain} (hn : ∃ x, M.mem x
   obtain ⟨x, hx, hOD⟩ := hn
   obtain ⟨q, hq⟩ := (od_code_range_l I hZF).mp hOD
   let φ : UnarySchema 1 := {
-    body := Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem (.bound 1)
       (od_eval_m (𝒞 := 𝒞) (.bound 1) .newest) }
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   have sat r : φ.denote ρ r ↔ ∃ y, M.mem y A ∧ Od_eval_d I r y := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_existsMem_iff, od_eval_sat_l I hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, od_eval_sat_l I hZF.1]
     rfl
   obtain ⟨r, _, hr, hm⟩ := ZF.ordinal_min_l hZF φ ρ (od_eval_ordinal_l I hZF hq) ((sat q).mpr ⟨x, hx, hq⟩)
   obtain ⟨y, hy, he⟩ := (sat r).mp hr

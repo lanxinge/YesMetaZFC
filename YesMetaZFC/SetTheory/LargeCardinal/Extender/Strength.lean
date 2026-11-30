@@ -289,14 +289,14 @@ theorem ep_inaccessible_bound_l {ω κ K L X R F J O Z A p T S q C W b d N V i t
   let ρ : Env M 10 := ⟨Fin.cases PL (Fin.cases e (Fin.cases q (Fin.cases X (Fin.cases J
     (Fin.cases P (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω))))))))), fun _ => ω⟩
   let φ : UnarySchema 10 := {
-    body := .conj
+    code := closedₛ .conj
       (eb_node_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 4) .newest)
       (Formula.existsMem (.bound 1) (.existsE (.conj (eb_value_m (.bound 5) (.bound 2) .newest)
         (rd_entry0_m .newest (.bound 1) (.bound 4))))) }
   obtain ⟨D₀, ds⟩ := ZF.separation_exists_d hZF φ ρ B
   have spec u : M.mem u D₀ ↔ M.mem u B ∧ Eb_node_d ω κ L K P J X X u ∧
       ∃ x, M.mem x PL ∧ ∃ E, Eb_value_d q u E ∧ Rd_entry_d E x e := by
-    simpa only [φ, Formula.satisfies_conj_iff, eb_node_sat_l hZF.1, Formula.satisfies_existsMem_iff,
+    simpa only [schema_read, φ, Formula.satisfies_conj_iff, eb_node_sat_l hZF.1, Formula.satisfies_existsMem_iff,
       Formula.satisfies_exists_iff, eb_value_sat_l hZF.1, rd_entry0_sat_l hZF.1] using! ds u
   obtain ⟨v, vf, vs⟩ := eb_projection_l hZF source family system limit (source.transitive P hPX)
     (fun u hu => ((spec u).mp hu).2.1)
@@ -387,10 +387,10 @@ theorem ep_strength_l {ω δ κ κ₀ K L X R A Y B j S F J O Z D p T V₀ q c C
   obtain ⟨hVN, fixed⟩ := mem_embedding_fixed_l hZF ht hk rel (v_transitive_l I hV)
     (fun x hx => (range x).mpr (cover x hx))
   let ρ := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push k
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
   obtain ⟨B', bs⟩ := ZF.separation_exists_d hZF φ ρ N
   have spec x : M.mem x B' ↔ M.mem x N ∧ ∃ y, M.mem y B ∧ Rd_entry_d x y k := by
-    simpa only [φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1] using! bs x
+    simpa only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1] using! bs x
   have predicate x y (hxy : Rd_entry_d x y k) : M.mem x B' ↔ M.mem y B := (spec x).trans
     ⟨fun ⟨_, z, hz, hxz⟩ => hk.1.1.2 x z y hxz hxy ▸ hz,
       fun hy => ⟨hk.1.input_mem_of_pairMember hxy, y, hy, hxy⟩⟩

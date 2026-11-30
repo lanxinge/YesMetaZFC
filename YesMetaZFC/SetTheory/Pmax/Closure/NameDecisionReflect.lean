@@ -257,14 +257,13 @@ private def co_name_chain_bit_m : Formula 1 11 := .conj (kh_counted_m (.bound 10
     (co_name_stage_form_l.native_l co_name_chain_terms_l (.bound 10) (.bound 9)))
 
 private def co_name_chain_schema_l : UnarySchema 8 := {
-  body := Formula.existsMem (.bound 2) (.conj (KP.succ0_m .newest (.bound 1))
-    (.existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 3)) co_name_chain_bit_m)))
-  freeClosed := by
+  code := closedₛ[by
     refine ⟨⟨rfl,rfl⟩,KP.succ0_m_freeClosed _ _ rfl rfl,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,?_⟩
     refine ⟨kh_counted_closed_l _ _ rfl rfl,kh_counted_closed_l _ _ rfl rfl,?_⟩
     exact co_name_stage_form_l.native_closed_l co_name_chain_terms_l (.bound 10) (.bound 9)
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) rfl rfl }
+        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) rfl rfl] Formula.existsMem (.bound 2) (.conj (KP.succ0_m .newest (.bound 1))
+    (.existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 3)) co_name_chain_bit_m))) }
 
 private def co_name_chain_env_l {ω z f g o A C κ D c S : M.Domain}
     (sm : Smem_d I c D S)
@@ -318,7 +317,9 @@ private theorem co_name_chain_schema_read_l {ω z f g o A C κ D c S : M.Domain}
           co_name_stage_bit_truth_l Z.1 kh_counted_trans_l A ω z f g p.val α.val o
             (Fin.cases wH (Fin.cases zH (Fin.cases fH (Fin.cases gH (Fin.cases pH
               (Fin.cases aH (Fin.cases oH (fun i => Fin.elim0 i))))))))))
-  simp only [co_name_chain_schema_l,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+  unfold co_name_chain_schema_l
+  apply (UnarySchema.read_open _ _ ρ α).trans
+  simp only [Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,succ,edge,test]
   exact exists_congr fun β => and_congr_left' (smem_member_l I sm.1 sm.2 β ⟨κ,kD⟩)
 

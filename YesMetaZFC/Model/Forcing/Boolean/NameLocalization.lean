@@ -18,10 +18,10 @@ theorem ropen_condition_l {B R z p : M.Domain} (O : Cond_order_d M B R z) (hp : 
     ∃ U, Ropen_d B R z U ∧ M.mem p U ∧
       ∀ V, Ropen_d B R z V → M.mem p V → M.MemberSubset U V := by
   let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => B⟩
-  let φ : UnarySchema 4 := { body := below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
+  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
   obtain ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ B
   have read q : M.mem q D ↔ Below_d M B R z q p :=
-    ((members q).trans (and_congr_right fun _ => below_sat_l M hZF.1 ..)).trans
+    ((members q).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans
       ⟨And.right,fun h => ⟨h.1,h⟩⟩
   have lower : Lower_d M B R z (fun q => M.mem q D) :=
     fun r q _ hq hr => (read q).mpr (below_trans_l O hp hq ((read r).mp hr))

@@ -36,7 +36,7 @@ theorem nm_equal_separated_l (z : M.Models ZF) {ω κ U H S R o : M.Domain}
   have bκ := subH b₀ hb₀
   let σ : Env M 5 := ⟨fun i => [S,R,o,H,b₀].get i,fun _ => H⟩
   let φ : BinarySchema 5 := {
-    body := .disj
+    code := closedₛ .disj
       (.conj (.mem (.bound 1) (.bound 5)) (.conj
         (nm_tail_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest)
         (Formula.forallMem .newest (.neg (nm_tail_value_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest)))))
@@ -44,16 +44,16 @@ theorem nm_equal_separated_l (z : M.Models ZF) {ω κ U H S R o : M.Domain}
   let P x y := M.mem y x ∧ ∃ t, M.mem t S ∧ Rd_entry_d o x t ∧ Rd_entry_d t y R
   have sat x y : φ.denote σ x y ↔
       (M.mem x H ∧ P x y ∧ ∀ v, M.mem v y → ¬ P x v) ∨ (¬ M.mem x H ∧ y = b₀) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,
       nm_tail_value_sat_l z.1,Formula.satisfies_extensionalEq_iff_eq z.1,P]
     rfl
   have total x (_ : M.mem x κ) : ∃ y, φ.denote σ x y := by
     by_cases hx : M.mem x H
     · obtain ⟨t,y,ht,tx,ty,yx⟩ := ready x hx
-      let ψ : UnarySchema 4 := { body := nm_tail_value_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+      let ψ : UnarySchema 4 := { code := closedₛ nm_tail_value_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
       let ρ : Env M 4 := ⟨fun i => [S,R,o,x].get i,fun _ => x⟩
-      have read y : ψ.denote ρ y ↔ P x y := nm_tail_value_sat_l z.1 ..
+      have read y : ψ.denote ρ y ↔ P x y := readₛ nm_tail_value_sat_l z.1 ..
       obtain ⟨v,_,hv,min⟩ := ZF.ordinal_min_l z ψ ρ ((hκ.mem (subH x hx)).mem yx)
         ((read y).mpr ⟨yx,t,ht,tx,ty⟩)
       exact ⟨v,(sat x v).mpr (Or.inl ⟨hx,(read v).mp hv,fun w hw h => min w hw ((read w).mpr h)⟩)⟩

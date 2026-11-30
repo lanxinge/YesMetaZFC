@@ -69,10 +69,10 @@ theorem vr_compare_l (hZF : M.Models ZF) {Z η B F α V W : M.Domain} (hZ : M.Tr
         exact (step x (hVZ x (ZF.v_mono_l I hZF hT hV sub x hx))).mpr ⟨γ, hγ, H', hh, hγH', eq ▸ hxH⟩⟩)
     exact eq.symm ▸ hT
   let ρ := (⟨fun _ => α, fun _ => α⟩ : Env M 1).push F
-  let φ : UnarySchema 2 := { body := .imp (.mem .newest (.bound 2)) (.forallE
+  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 2)) (.forallE
     (.imp (rd_entry_m (.bound 1) .newest (.bound 2)) (v_m kpair_convention_l (.bound 1) .newest))) }
   have sat β : φ.denote ρ β ↔ M.mem β α → ∀ H, Rd_entry_d β H F → V_d I β H := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry_sat_l hZF.1, v_sat_l I hZF.1]; rfl
   have all β (hβ : M.mem β α) : ∀ H, Rd_entry_d β H F → V_d I β H := by
     apply (sat β).mp (ZF.mem_ind_l M hZF I φ ρ ?_ β) hβ

@@ -31,11 +31,11 @@ theorem cl_history_filtration_inside_l
   obtain ⟨αE,S,sE,range⟩ := co_strength_range_history_l Z hw a.diagram hα a.linear zero a.first root
     a.rows a.steps a.limits lb trW last zj κΘ trE srcE K wE jE
   have lE := trE α αE l hα.predecessor_mem
-  let φ : Delta0UnarySchema 0 := {body := KP.ord0_m .newest,delta0 := KP.ord0_delta_l _}
+  let φ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => W⟩
   obtain ⟨θ,tE,cut⟩ := il_delta_separate_l Z srcE trE K φ ρ (fun i => Fin.elim0 i) wE
   have height y : M.mem y θ ↔ M.mem y W ∧ M.IsOrdinal y :=
-    (cut y).trans (and_congr_right fun _ => KP.ord0_sat_l K₀ ..)
+    (cut y).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l K₀ ..)
   have ot : M.IsOrdinal θ := KP.ordinal_of_transitive_l K₀
     (fun y yt x xy => (height x).mpr ⟨trW y ((height y).mp yt).1 x xy,((height y).mp yt).2.mem xy⟩)
     (fun y yt => ((height y).mp yt).2)

@@ -37,11 +37,11 @@ theorem Fp_prefix_d.fixed_tail_l {ω A n l C R P T W : M.Domain}
     obtain ⟨p,fp,data⟩ := ((long.conditions t).mp tP).join_l Z ((short.conditions q).mp hq) fb.domain cut
     exact ⟨p,(long.conditions p).mpr fp,data⟩
   let ρ : Env M 1 := ⟨fun _ => n,fun _ => n⟩
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ q t,
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ q t,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,q,t) ∧
     ⌜ft_join_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,q,t,⌜(.newest : Term 3)⌝ₛ)⟫ }
   have sat v p : φ.denote ρ v p ↔ ∃ q t, KPair_d M v q t ∧ Ft_join_d n q t p := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,ft_join_sat_l Z.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨F,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := J) (target := P) (by

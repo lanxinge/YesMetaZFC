@@ -36,8 +36,8 @@ theorem rq_tower_quotients_l (CM : M.Models ZFC) {ω P θ U_t N : M.Domain}
     ∃ C J, Rq_tower_quotients_d ω P θ N C J := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [N,θ,P].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {body := rq_tower_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat n c : φ.denote ρ n c ↔ Rq_tower_row_d P θ N n c := rq_tower_row_sat_l Z ..
+  let φ : BinarySchema 3 := {code := closedₛ rq_tower_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat n c : φ.denote ρ n c ↔ Rq_tower_row_d P θ N n c := readₛ rq_tower_row_sat_l Z ..
   obtain ⟨C,J,fn,graph⟩ := ZFC.collect_choice_l I CM φ ρ ω fun n nw => by
     obtain ⟨U,_,nU⟩ := tower.function.2.1 n nw
     obtain ⟨X,xx,u,cc⟩ := tower.measures n U nU

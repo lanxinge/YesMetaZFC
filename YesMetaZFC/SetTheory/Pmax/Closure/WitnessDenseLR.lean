@@ -103,11 +103,10 @@ theorem cl_witness_dense_lr_l {ω Ω Λ V W τ Y W' ρ B R b z : M.Domain}
   obtain ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l L CM i ii im P P'
   let η : Env N 9 := ⟨fun j => [w,z₀,P.c,P.k.val,P.J.val,P.a.val,B₀,A₀,x].get j,fun _ => p⟩
   let φ : UnarySchema 9 := {
-    body := cl_witness_pick_m ψ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-      (.bound 7) (.bound 8) .newest (.bound 9)
-    freeClosed := cl_witness_pick_m_freeClosed ψ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl }
+    code := closedₛ[cl_witness_pick_m_freeClosed ψ _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl] cl_witness_pick_m ψ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+      (.bound 7) (.bound 8) .newest (.bound 9) }
   obtain ⟨D,read⟩ := ZF.separation_exists_d L φ η B₀
-  have cut q := (read q).trans (and_congr_right fun _ => cl_witness_pick_sat_l k ψ (η.push q)
+  have cut q := (read q).trans (and_congr_right fun _ => readₛ cl_witness_pick_sat_l k ψ (η.push q)
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest (.bound 9))
   refine ⟨D,cut,fun r rp => ?_⟩
   obtain ⟨S'⟩ := (outer'.carrier (i r)).mp (mem.mpr rp.1)

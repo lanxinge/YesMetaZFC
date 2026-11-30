@@ -63,8 +63,8 @@ theorem oc_admissible_square_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_sc
   have g := (oc_grid_read_l K.1 (KP.exists_pair K)).mpr pr
   let ρ : Env L 1 := ⟨fun _ => t,fun _ => t⟩
   let φ : Delta0BinarySchema 1 := {
-    body := oc_less_m (.bound 2) (.bound 1) .newest
-    delta0 := oc_less_delta_l .. }
+    code := closedₛ oc_less_m (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ oc_less_delta_l .. }
   obtain ⟨R,rel⟩ := rw_rel_exists_l K φ ρ X
   let τ : Env L 2 := ⟨fun i => [t,X].get i,fun _ => t⟩
   have g' := (oc_grid_sat_l (hE := k.1) (image_env_l e τ) (.bound 0) (.bound 1)).mp

@@ -18,10 +18,10 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let I := kp_pair_l hKP
   let ψ : UnarySchema n := {
-    body := .existsE (binary_pred_m (rc_value_s φ).schema
+    code := closedₛ .existsE (binary_pred_m (rc_value_s φ).schema
       (fun i => .bound ⟨i.val + 2, by omega⟩) (.bound 1) .newest) }
   have hψ a : ψ.denote ρ a ↔ ∃ y, Rc_value_d φ ρ a y := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_exists_iff, binary_pred_sat_l, rc_value_sat_l hKP.1]
+    simp only [schema_eval, ψ, Formula.satisfies_exists_iff, binary_pred_sat_l, rc_value_sat_l hKP.1]
     rfl
   apply (hψ x).mp (hi ψ ρ ?_ x)
   intro x ih
@@ -31,16 +31,15 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
   obtain ⟨C, hC⟩ := KP.exists_union hKP B
   let η := ρ.push B
   let χ : Delta0UnarySchema (n + 1) := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem .newest
+    code := closedₛ[by simp -implicitDefEqProofs] Formula.existsMem (.bound 1) (Formula.existsMem .newest
       (rc_cert_m φ (fun i => .bound ⟨i.val + 4, by omega⟩) .newest (.bound 2) (.bound 1)))
-    freeClosed := by simp -implicitDefEqProofs
-    delta0 := .existsMem _ (.existsMem _ (rc_cert_delta_l ..)) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (rc_cert_delta_l ..)) }
   have hχ F : χ.toUnarySchema.denote η F ↔ ∃ T, M.mem T B ∧ ∃ A, M.mem A T ∧ Rc_cert_d φ ρ A F T := by
-    simp only [UnarySchema.denote, χ, Formula.satisfies_existsMem_iff, rc_cert_sat_l hKP.1]
+    simp only [schema_eval, χ, Formula.satisfies_existsMem_iff, rc_cert_sat_l hKP.1]
     rfl
   obtain ⟨P, hP'⟩ := KP.separation_exists_d hKP χ η C
   have hP F : M.mem F P ↔ ∃ T, M.mem T B ∧ ∃ A, Rc_cert_d φ ρ A F T := by
-    rw [hP' F, show Formula.satisfies (η.push F) χ.body ↔ _ from hχ F]
+    rw [hP' F, hχ F]
     exact ⟨fun ⟨_, T, hT, A, _, h⟩ => ⟨T, hT, A, h⟩,
       fun ⟨T, hT, A, h⟩ => ⟨(hC F).mpr ⟨T, hT, h.graph⟩, T, hT, A, h.domain, h⟩⟩
   obtain ⟨G, hG⟩ := KP.exists_union hKP P
@@ -60,14 +59,14 @@ theorem rc_value_exists_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
     obtain ⟨F, hF, hf⟩ := (entry a b).mp h
     exact rd_entry_transitive_l hH (hH P hPH F hF) hf
   let δ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
-    delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   let ν : Env M 2 := (⟨fun _ => G, fun _ => G⟩ : Env M 1).push H
   obtain ⟨D, hD'⟩ := KP.separation_exists_d hKP δ ν H
   have hD a : M.mem a D ↔ ∃ b, Rd_entry_d a b G := by
     rw [hD' a]
-    have hd : Formula.satisfies (ν.push a) δ.body ↔ ∃ b, M.mem b H ∧ Rd_entry_d a b G := by
-      simp only [δ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]
+    have hd : δ.toUnarySchema.denote ν a ↔ ∃ b, M.mem b H ∧ Rd_entry_d a b G := by
+      simp only [schema_read, δ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]
       rfl
     rw [hd]
     exact ⟨fun ⟨_, b, _, h⟩ => ⟨b, h⟩, fun ⟨b, h⟩ => ⟨(bound a b h).1, b, (bound a b h).2, h⟩⟩

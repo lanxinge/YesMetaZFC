@@ -68,12 +68,12 @@ theorem co_history_critical_continuous_l {ω α T Q G z c X R κ F : M.Domain}
     exact ⟨fun i f a x lt ij ia xa => keep i f a x ((legs i f).mpr ⟨lt,ij⟩) ((cut.2 i a).mpr ⟨lt,ia⟩) xa,
       U,C,cut,rng,un⟩
   let ρ : Env M 2 := ⟨fun i => [G,F].get i,fun _ => G⟩
-  let φ : UnarySchema 2 := {body := .forallE (.forallE (.forallE (.forallE
+  let φ : UnarySchema 2 := {code := closedₛ .forallE (.forallE (.forallE (.forallE
       (.imp (it_map_m (.bound 5) (.bound 3) (.bound 4) (.bound 2))
         (.imp (rd_entry0_m (.bound 3) (.bound 1) (.bound 6))
           (.imp (.mem .newest (.bound 1)) (rd_entry0_m .newest .newest (.bound 2))))))))}
   have sat j : φ.denote ρ j ↔ fixed j := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,it_map_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   have all (j : M.Domain) : fixed j := by
@@ -235,11 +235,11 @@ theorem co_history_filter_inside_l {ω α T Q G z c X R κ J P H i k l p r a W e
   have m := diag.elementary z i p c X R b B V zp zc ib root.model.1 sb.1
   have rmap := diag.elementary i l r b B V e Y S ir ib le sb.1 target
   let φ : Delta0UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem (.bound 4) .newest))
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..)) }
+    code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem (.bound 4) .newest))
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.mem ..)) }
   let ρ : Env M 3 := ⟨fun j => [Y,r,a].get j,fun _ => a⟩
   have val A : φ.toUnarySchema.denote ρ A ↔ ∃ y, M.mem y Y ∧ Rd_entry_d A y r ∧ M.mem a y := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨C,cD,cut⟩ := il_delta_separate_l Z dst trD kD φ ρ

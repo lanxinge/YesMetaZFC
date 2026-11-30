@@ -50,7 +50,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP Z)
 /-- 直接在原片段取含参数传递闭包的小初等壳。坍塌固定输入，全部输出进入同一个集合。 -/
 theorem mh_h_sigma1_collection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (hK : H_d I θ K) (src : Smem_d I c K R)
-    {n} (φ : BinarySchema n) (sigma : φ.body.IsSigma1) (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n)
+    {n} (φ : BinarySchema n) (sigma : Formula.IsSigma1 φ.code.erase) (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n)
     (a : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (total : ∀ x, (smdl_structure_l I (R := R) src.1.2.1).mem x a →
       ∃ y, φ.denote ρ x y) :
@@ -89,19 +89,19 @@ theorem mh_h_sigma1_collection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
   refine ⟨B₀,fun x xa => ?_⟩
   have xT := trT a.val pa x.val ((smem_member_l I src.1 src.2 x a).mp xa)
   let x₀ : L₀.Domain := ⟨x.val,tB _ xT⟩
-  let ψ : Formula 1 (n+1) := .existsE φ.body
-  have closed : ψ.FreeClosed := φ.freeClosed
+  let ψ : Formula 1 (n+1) := .existsE φ.code.erase
+  have closed : ψ.FreeClosed := φ.code.closed
   have move := smap_source_l I Z hw dst.1 src.1 map ψ closed (τ.push x₀) (ρ.push x)
     (Fin.cases (fix _ xT) (fun i => fix _ (ps i)))
   obtain ⟨y,hy⟩ := total x xa
   obtain ⟨u,hu⟩ := (Formula.satisfies_exists_iff _ _).mp
-    (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨y,hy⟩))
+    (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨y, (BinarySchema.denote_iff φ ρ x y).mp hy⟩))
   have read := sigma1_image_up_l i ii full sigma ((τ.push x₀).push u) hu
   have eq : (image_env_l i ((τ.push x₀).push u)).bound = ((ρ.push x).push (i u)).bound := by
     funext k
     exact Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) k
   exact ⟨i u,(smem_member_l I src.1 src.2 (i u) B₀).mpr u.property,
-    (Formula.closed_env_l φ.body φ.freeClosed eq).mp read⟩
+    (BinarySchema.denote_iff φ ρ x (i u)).mpr ((Formula.closed_env_l φ.code.erase φ.code.closed eq).mp read)⟩
 
 /-- 用相对化的公式在背景作分离，所取子集仍在同一个遗传片段。 -/
 theorem mh_h_separation_l {θ K c R : M.Domain} (lim : M.IsLimitOrdinal θ)
@@ -116,10 +116,12 @@ theorem mh_h_separation_l {θ K c R : M.Domain} (lim : M.IsLimitOrdinal θ)
   let η := (image_env_l (M := L) (N := M) Subtype.val ρ).push K
   let e (i : Fin (n+1)) : Term (n+2) := .bound (Fin.cases 0 (fun k => k.succ.succ) i)
   let ψ : UnarySchema (n+1) := {
-    body := lr_rel_m φ.body (.bound 1) e
-    freeClosed := lr_rel_closed_l _ φ.freeClosed _ _ rfl (fun _ => rfl) }
-  have sat (x : L.Domain) : ψ.denote η x.val ↔ φ.denote ρ x :=
-    lr_rel_decode_l I src.1 src.2 tr φ.body φ.freeClosed (ρ.push x) (η.push x.val) (.bound 1) e rfl
+    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (fun _ => rfl)] lr_rel_m φ.code.erase (.bound 1) e }
+  have sat (x : L.Domain) : ψ.denote η x.val ↔ φ.denote ρ x := by
+    apply (UnarySchema.denote_iff ψ η x.val).trans
+    apply Iff.trans _ (UnarySchema.denote_iff φ ρ x).symm
+    simp only [schema_read, ψ]
+    exact lr_rel_decode_l I src.1 src.2 tr φ.code.erase φ.code.closed (ρ.push x) (η.push x.val) (.bound 1) e rfl
       (Fin.cases rfl (fun _ => rfl))
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z ψ η a.val
   have dK := ZF.h_subsets_l I Z lim hK a.property D (fun x dx => ((sep x).mp dx).1)

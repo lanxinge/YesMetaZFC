@@ -44,12 +44,12 @@ set_predicate Td_project_d / td_project_m (n m D t u) in M using I :=
 
 theorem td_project_exists_l (hZF : M.Models ZF) (n m D t : M.Domain) : ∃ u, Td_project_d I n m D t u := by
   let φ : UnarySchema 3 := {
-    body := set[4] ⟪∃ q, ⌜td_query_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ, ⌜(.bound 2 : Term 4)⌝ₛ,
+    code := closedₛ set[4] ⟪∃ q, ⌜td_query_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ, ⌜(.bound 2 : Term 4)⌝ₛ,
       ⌜(.newest : Term 4)⌝ₛ, q) ∧ q ∈ ⌜(.bound 1 : Term 4)⌝ₛ⟫ }
   let ρ : Env M 3 := ⟨Fin.cases t (Fin.cases m (fun _ => n)), fun _ => n⟩
   obtain ⟨u, sep⟩ := ZF.separation_exists_d hZF φ ρ D
   refine ⟨u, fun p => (sep p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     td_query_sat_l I hZF.1, Formula.satisfies_mem_iff]
   rfl
 
@@ -297,13 +297,13 @@ theorem td_project_source_exists_l (hZF : M.Models ZF) {ω c R n m D t : M.Domai
   let nc : Nonempty {x // M.mem x X} := ⟨⟨x, hx⟩⟩
   let K₀ := kp_pair_l (ZF.modelsKP hZF)
   let P := rt_pair_l hX nc hZF.1 (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair
-  let φ : UnarySchema 3 := { body := .existsE (.conj
+  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
     (td_query_m (.bound 4) (.bound 3) (.bound 1) .newest) (.mem .newest (.bound 2))) }
   let ρ : Env (rt_model_l X nc) 3 :=
     ⟨Fin.cases ⟨t, ht⟩ (Fin.cases ⟨m, hm⟩ (fun _ => ⟨n, hn⟩)), fun _ => ⟨n, hn⟩⟩
   have read (p : (rt_model_l X nc).Domain) : φ.denote ρ p ↔
       ∃ q, Td_query_d K₀ n m p.val q ∧ M.mem q t := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       td_query_sat_l P (rt_model_ext_l hZF.1 hX nc), Formula.satisfies_mem_iff]
     exact ⟨fun ⟨q, code, hq⟩ => ⟨q.val,
       (rt_td_query_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hX nc (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair ..).mp code, hq⟩,

@@ -58,11 +58,11 @@ theorem v_min_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env M 
   have hδo := KP.successor_isOrdinal (modelsKP hZF) (v_ordinal_l I hV) hδ
   let e : Fin n → Term (n+1) := fun i => .bound ⟨i.val+1, by omega⟩
   let θ : UnarySchema n := {
-    body := v_hits_m 𝒞 φ e .newest
-    freeClosed := v_hits_closed_l _ _ _ _ (fun _ => rfl) rfl }
+    code := closedₛ[v_hits_closed_l _ _ _ _ (fun _ => rfl) rfl] v_hits_m 𝒞 φ e .newest }
   have hθ β : θ.denote ρ β ↔ V_hits_d I φ ρ β := by
     have he : (⟨fun i => (e i).eval (ρ.push β), (ρ.push β).free⟩ : Env M n) = ρ := by cases ρ; rfl
-    exact (v_hits_sat_l I hZF.1 φ (ρ.push β) e .newest).trans (by rw [he]; rfl)
+    simp only [schema_read, θ, v_hits_sat_l I hZF.1, he]
+    rfl
   obtain ⟨A, hA'⟩ := separation_exists_d hZF θ ρ δ
   have hA β : M.mem β A ↔ M.mem β δ ∧ V_hits_d I φ ρ β :=
     (hA' β).trans (and_congr_right fun _ => hθ β)

@@ -34,7 +34,7 @@ end Term
 namespace Formula
 /-- 旧纯隶属公式嵌入新核。 -/
 def embed {σ : AtomSignature.{u}} {availableStage depth : Nat} :
-    Pure.Formula depth → Definitional.Formula σ availableStage depth
+    Pure.Formula depth → Definitional.Formula σ .named availableStage depth
   | .falsum => .falsum
   | .truth => .truth
   | .mem left right => .mem (Term.embed left) (Term.embed right)
@@ -48,7 +48,7 @@ def embed {σ : AtomSignature.{u}} {availableStage depth : Nat} :
 /-- 将定义原子递归消去到旧纯隶属核。 -/
 def expand {σ : AtomSignature.{u}} (definitions : Definitions σ) :
     {availableStage depth : Nat} →
-      Definitional.Formula σ availableStage depth →
+      Definitional.Formula σ .named availableStage depth →
         Pure.Formula depth
   | _, _, .falsum => .falsum
   | _, _, .truth => .truth
@@ -105,7 +105,7 @@ theorem freeClosed_embed {σ : AtomSignature.{u}}
       simpa [embed, Definitional.Formula.FreeClosed] using ih hClosed
 /-- 自由闭合的新核公式展开后仍是旧核的自由闭合公式。 -/
 theorem expand_freeClosed {σ : AtomSignature.{u}} (definitions : Definitions σ) :
-    {availableStage depth : Nat} → (formula : Definitional.Formula σ availableStage depth) →
+    {availableStage depth : Nat} → (formula : Definitional.Formula σ .named availableStage depth) →
       Definitional.Formula.FreeClosed formula →
         Pure.Formula.FreeClosed (expand definitions formula)
   | _, _, .falsum, _ => by
@@ -209,7 +209,7 @@ private theorem substitute_arguments {σ : AtomSignature.{u}}
 /-- 新核原生语义与完全展开到旧核后的语义一致。 -/
 theorem satisfies_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ)
     {ℳ : SetTheory.Structure.{v}} (hExtensional : Extensional ℳ) :
-    {availableStage depth : Nat} → (env : SetTheory.Env ℳ depth) → (formula : Definitional.Formula σ availableStage depth) →
+    {availableStage depth : Nat} → (env : SetTheory.Env ℳ depth) → (formula : Definitional.Formula σ .named availableStage depth) →
       Definitional.Semantics.satisfies kernel.interpretation env formula ↔
         Pure.Formula.satisfies env (Formula.expand kernel.definitions formula)
   | _, _, env, .falsum => by

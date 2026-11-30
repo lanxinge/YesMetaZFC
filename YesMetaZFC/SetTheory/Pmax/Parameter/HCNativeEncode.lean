@@ -27,14 +27,15 @@ private theorem kc_number_native_l {X c R ω o T h x : M.Domain}
   let ρ : Env N 5 := ⟨fun i => [⟨ω,wX⟩,⟨o,tr ω wX o ow⟩,⟨t,tr ω wX t tw⟩,⟨T,tX⟩,⟨h,hX⟩].get i,
     fun _ => ⟨T,tX⟩⟩
   let φ : UnarySchema 5 := {
-    body := kc_number_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    freeClosed := kc_number_pair_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl }
-  have δ : φ.body.IsDelta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-    (.existsMem _ (.conj (rd_entry0_delta_l ..) (kc_swap_delta_l ..)))))
+    code := closedₛ[kc_number_pair_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl] kc_number_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
+  have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+    simp only [schema_read, φ]
+    exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+      (.existsMem _ (.conj (rd_entry0_delta_l ..) (kc_swap_delta_l ..)))))
   obtain ⟨G,gX,hG⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨W,wW⟩
   let η : Env M 5 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have read p : φ.denote η p ↔ Kc_number_pair_d ω o t T h p :=
-    kc_number_pair_sat_l Z.1 (η.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    readₛ kc_number_pair_sat_l Z.1 (η.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
   have eq : G = F := Z.1.eq_of_same_members _ _ fun p => by
     constructor
     · intro hp
@@ -49,12 +50,14 @@ private theorem kc_number_native_l {X c R ω o T h x : M.Domain}
       exact (hG p).mpr ⟨(prod p).mpr ⟨i,iw,a,aT,code⟩,
         (read p).mpr ⟨i,iw,a,aT,code,j,jw,aj,sw⟩⟩
   have fX : M.mem F X := eq ▸ gX
-  let ψ : UnarySchema 2 := {body := Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))}
+  let ψ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))}
   let σ : Env N 2 := ⟨Fin.cases ⟨T,tX⟩ (fun _ => ⟨F,fX⟩),fun _ => ⟨T,tX⟩⟩
-  obtain ⟨E,eX,hE⟩ := kq_separate_delta_l Z src tr sep ψ (.existsMem _ (rd_entry0_delta_l ..)) σ ⟨ω,wX⟩
+  obtain ⟨E,eX,hE⟩ := kq_separate_delta_l Z src tr sep ψ (by
+    simp only [schema_read, ψ]
+    exact .existsMem _ (rd_entry0_delta_l ..)) σ ⟨ω,wX⟩
   let ξ : Env M 2 := image_env_l (Subtype.val : N.Domain → M.Domain) σ
   have r i : ψ.denote ξ i ↔ ∃ a, M.mem a T ∧ Rd_entry_d i a F := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
   have ed : E = D := Z.1.eq_of_same_members _ _ fun i => by
     refine (hE i).trans ((and_congr_right fun _ => r i).trans ⟨?_,?_⟩)
@@ -97,15 +100,16 @@ theorem kc_encode_native_l {X c R ω o L f g T h x : M.Domain}
   let ρ : Env N 7 := ⟨fun i => [⟨ω,wX⟩,⟨o,tr ω wX o ow⟩,⟨D,dX⟩,⟨T,tX⟩,⟨F,hF⟩,⟨f,fX⟩,⟨g,gX⟩].get i,
     fun _ => ⟨ω,wX⟩⟩
   let φ : UnarySchema 7 := {
-    body := kc_body_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest
-    freeClosed := kc_body_pair_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl }
-  have δ : φ.body.IsDelta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-    (.disj (.conj (KP.succ0_delta_l ..) (kc_body_active_delta_l ..))
-      (.conj (.atom ..) (.neg (kc_body_active_delta_l ..))))))
+    code := closedₛ[kc_body_pair_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl] kc_body_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
+  have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+    simp only [schema_read, φ]
+    exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+      (.disj (.conj (KP.succ0_delta_l ..) (kc_body_active_delta_l ..))
+        (.conj (.atom ..) (.neg (kc_body_active_delta_l ..))))))
   obtain ⟨b,bX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
   let η : Env M 7 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have read p : φ.denote η p ↔ Kc_body_pair_d ω o D T F f g p :=
-    kc_body_pair_sat_l Z.1 (η.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    readₛ kc_body_pair_sat_l Z.1 (η.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) .newest
   let Active := Kc_body_active_d ω D T F f g
   let Value k e := (M.SuccessorOf e k ∧ Active k) ∨ (e = o ∧ ¬ Active k)

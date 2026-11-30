@@ -46,10 +46,10 @@ theorem cl_hc_rank_collapse_l {W T B b : M.Domain}
       Cl_initial_d D W T ∧ Wc_iso_d D T Y e := by
   let N := smdl_structure_l I (R := T) ne
   let ρ : Env M 2 := ⟨Fin.cases A.val (fun _ => T),fun _ => W⟩
-  let φ : Delta0UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := rd_entry0_delta_l ..}
+  let φ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
   obtain ⟨D,cut⟩ := KP.separation_exists_d K φ ρ W
   have d x : M.mem x D ↔ M.mem x W ∧ Rd_entry_d x A.val T :=
-    (cut x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   let x₀ (x : {x // M.mem x D}) : N.Domain := ⟨x.val,((d x.val).mp x.property).1⟩
   have xa (x : {x // M.mem x D}) : N.mem (x₀ x) A := ((d x.val).mp x.property).2
   have down : Cl_initial_d D W T := ⟨fun x hx => ((d x).mp hx).1,fun x xd y yw yx =>

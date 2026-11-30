@@ -44,10 +44,10 @@ theorem KPi.ordinal_bound_l (hM : M.Models KPi) (B : M.Domain) :
     ∃ a, M.IsOrdinal a ∧ ∀ T, M.mem T B → ∀ b, M.mem b T → M.IsOrdinal b → M.mem b a := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain ⟨U, hu, hBU⟩ := KPi.transitive_cover_l hM B
-  let φ : Delta0UnarySchema 0 := { body := KP.ord0_m .newest, delta0 := KP.ord0_delta_l _ }
+  let φ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   obtain ⟨a, ha'⟩ := KP.separation_exists_d hKP φ ⟨Fin.elim0, fun _ => U⟩ U
   have ha b : M.mem b a ↔ M.mem b U ∧ M.IsOrdinal b :=
-    (ha' b).trans (and_congr_right fun _ => KP.ord0_sat_l hKP _ _)
+    (ha' b).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have ht : M.TransitiveSet a := fun b hb c hc =>
     (ha c).mpr ⟨hu b ((ha b).mp hb).1 c hc, ((ha b).mp hb).2.mem hc⟩
   exact ⟨a, KP.ordinal_of_transitive_l hKP ht (fun b hb => ((ha b).mp hb).2),

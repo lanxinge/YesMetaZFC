@@ -12,21 +12,21 @@ theorem co_code_range_count_l {κ A G : M.Domain} (ord : M.IsOrdinal κ)
     (ran : M.IsRangeOf (kp_pair_l K) A G) (fn : Fn0_d κ A G) :
     M.CardinalLessOrEqual (kp_pair_l K) A κ := by
   let φ : Delta0BinarySchema 1 := {
-    body := .conj (rd_entry0_m .newest (.bound 1) (.bound 2))
+    code := closedₛ .conj (rd_entry0_m .newest (.bound 1) (.bound 2))
       (Formula.forallMem .newest (.neg (rd_entry0_m .newest (.bound 2) (.bound 3))))
-    delta0 := .conj (rd_entry0_delta_l ..) (.forallMem _ (.neg (rd_entry0_delta_l ..))) }
+    delta0 := deltaₛ .conj (rd_entry0_delta_l ..) (.forallMem _ (.neg (rd_entry0_delta_l ..))) }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
   have read d i : ψ.schema.denote ρ d i ↔ Rd_entry_d i d G ∧ ∀ j, M.mem j i → ¬ Rd_entry_d j d G := by
     rw [S1_binary.of_delta0_sat_l]
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff,rd_entry0_sat_l K.1]
     rfl
   have total d (dA : M.mem d A) : ∃ i, ψ.schema.denote ρ d i := by
-    let χ : Delta0UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := rd_entry0_delta_l ..}
+    let χ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
     obtain ⟨C,hC⟩ := KP.separation_exists_d K χ (ρ.push d) κ
     have mem j : M.mem j C ↔ M.mem j κ ∧ Rd_entry_d j d G :=
-      (hC j).trans (and_congr_right fun _ => rd_entry0_sat_l K.1 ((ρ.push d).push j) .newest (.bound 1) (.bound 2))
+      (hC j).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l K.1 ((ρ.push d).push j) .newest (.bound 1) (.bound 2))
     obtain ⟨i,id⟩ := (ran d).mp dA
     obtain ⟨j,jC,least⟩ := ord.wellOrder.least C (fun a ha => ((mem a).mp ha).1)
       ⟨i,(mem i).mpr ⟨(fn.bound_l id).1,id⟩⟩
@@ -75,15 +75,16 @@ theorem co_code_tasks_l {ω κ B V Y Z P R X C : M.Domain}
       ∀ i, M.mem i κ → ∀ n, M.mem n ω → ∃ D, M.mem D A ∧ Co_code_task0_d V B Y Z P i n D := by
   let I := kp_pair_l K
   let φ : Delta0BinarySchema 9 := {
-    body := co_code_index_task_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+    code := closedₛ co_code_index_task_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
       (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
-    delta0 := co_code_index_task_delta_l .. }
+    delta0 := deltaₛ co_code_index_task_delta_l .. }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env M 9 := ⟨fun a => [κ,ω,X,C,V,B,Y,Z,P].get a,fun _ => P⟩
-  have read j D : ψ.schema.denote ρ j D ↔ Co_code_index_task_d κ ω X C V B Y Z P j D :=
-    (S1_binary.of_delta0_sat_l φ ρ j D).trans
-      (co_code_index_task_sat_l K.1 ((ρ.push j).push D) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-        (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest)
+  have read j D : ψ.schema.denote ρ j D ↔ Co_code_index_task_d κ ω X C V B Y Z P j D := by
+    apply (S1_binary.of_delta0_sat_l φ ρ j D).trans
+    apply (BinarySchema.read_open _ _ ρ j D).trans
+    exact co_code_index_task_sat_l K.1 ((ρ.push j).push D) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+      (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
   have tasks_eq {i n D E} (a : Co_code_task0_d V B Y Z P i n D) (b : Co_code_task0_d V B Y Z P i n E) : D = E :=
     K.1.eq_of_same_members D E fun p => ⟨fun h => (b.2 p (a.1 p h)).mpr ((a.2 p (a.1 p h)).mp h),
       fun h => (a.2 p (b.1 p h)).mpr ((b.2 p (b.1 p h)).mp h)⟩

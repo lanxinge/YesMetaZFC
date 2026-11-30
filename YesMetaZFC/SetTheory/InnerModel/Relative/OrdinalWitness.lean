@@ -83,10 +83,9 @@ theorem ja_real_least_l (z : M.Models ZF) {ω B : M.Domain}
   let τ := (ρ.push B).push ω
   let v (i : Fin n) : Term (n+2+1) := .bound ⟨i.val + 3,by omega⟩
   let ψ : UnarySchema (n+2) := {
-    body := ja_real_search_m φ v (.bound 1) (.bound 2) .newest
-    freeClosed := ja_real_search_closed_l φ v _ _ _ (fun _ => rfl) rfl rfl rfl }
+    code := closedₛ[ja_real_search_closed_l φ v _ _ _ (fun _ => rfl) rfl rfl rfl] ja_real_search_m φ v (.bound 1) (.bound 2) .newest }
   let P q := ∃ b, M.mem b B ∧ ∃ x, Ja_real_value_d I ω B b q x ∧ φ.denote ρ x
-  have read q : ψ.denote τ q ↔ P q := ja_real_search_sat_l I z.1 (τ.push q) φ v (.bound 1) (.bound 2) .newest
+  have read q : ψ.denote τ q ↔ P q := readₛ ja_real_search_sat_l I z.1 (τ.push q) φ v (.bound 1) (.bound 2) .newest
   obtain ⟨x,hx⟩ := yes
   obtain ⟨b,q,hb,oq,val⟩ := ja_real_value_total_l z space (cover x)
   obtain ⟨q₀,oq₀,hit,min⟩ := ZF.ordinal_min_l z ψ τ oq ((read q).mpr ⟨b,hb,x,val,hx⟩)

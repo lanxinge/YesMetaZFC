@@ -26,11 +26,11 @@ theorem Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A : M.Domain}
   obtain ⟨Z, hZ, trA⟩ := (hP A).mp hA
   let z : (smdl_structure_l I (R := S) source.2.1).Domain := ⟨Z, hZ⟩
   let ρ : Env (smdl_structure_l I (R := S) source.2.1) 2 := ⟨Fin.cases p (fun _ => z), fun _ => z⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 3))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
     (rd_entry0_m (.bound 1) .newest (.bound 2))) }
   have matrix x : φ.denote ρ x ↔ ∃ y : (smdl_structure_l I (R := S) source.2.1).Domain,
       Rd_entry_d y.val Z S ∧ Rd_entry_d x y p := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, rd_entry0_sat_l en]; rfl
   obtain ⟨H, hH, cut⟩ := sc_separate_raw_l I hZF hω hm theory source hq φ ρ e
   obtain ⟨B, trB⟩ := rt_trace_exists_l I hZF E v S H

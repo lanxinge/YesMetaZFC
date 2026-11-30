@@ -376,11 +376,11 @@ theorem cc_capture_generic_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   obtain ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
   obtain ⟨J,tables⟩ := ZF.exists_cartesianProduct Z I D B
   obtain ⟨A,pow⟩ := ZF.exists_powerSet Z J
-  let φ : UnarySchema 3 := { body := cc_real_hit_m .newest (.bound 1) (.bound 2) (.bound 3) }
+  let φ : UnarySchema 3 := { code := closedₛ cc_real_hit_m .newest (.bound 1) (.bound 2) (.bound 3) }
   let ρ : Env E 3 := ⟨fun i => [x,e D,e A].get i,fun _ => x⟩
   have sat p : φ.denote ρ p ↔ ∃ i H, KPair_d E p i H ∧ ∃ t, E.mem t (e A) ∧
       ∀ d, E.mem d (e D) → (E.mem d x ↔ ∃ p, E.mem p H ∧ Rd_entry_d d p t) := by
-    simp only [φ,cc_real_hit_m,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,cc_real_hit_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff,kpair0_sat_l z.1,rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl

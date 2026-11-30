@@ -68,8 +68,8 @@ theorem td_finite_tables_l {ω o A C ν : M.Domain} (hw : M.IsOmega ω)
   obtain ⟨F,space,τ,fτ⟩ := ZF.fseq_countable_space_l I Z hw ⟨id,ident.1⟩
   obtain ⟨D,⟨h,inj⟩,words⟩ := td_tuple_space_l Z hw ⟨id,ident.1⟩ 4
   let η : Env M 4 := ⟨fun i => [ζ,ν,D,h].get i,fun _ => ω⟩
-  let ψ : UnarySchema 4 := { body := td_link_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  have read k : ψ.denote η k ↔ Td_link_bit_d Z ζ ν D h k := td_link_bit_sat_l Z ..
+  let ψ : UnarySchema 4 := { code := closedₛ td_link_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  have read k : ψ.denote η k ↔ Td_link_bit_d Z ζ ν D h k := readₛ td_link_bit_sat_l Z ..
   obtain ⟨E,es⟩ := ZF.separation_exists_d Z ψ η ω
   refine ⟨ζ,F,τ,D,h,E,cζ,space,fτ,words,inj,fun k hk => ((es k).mp hk).1,?_,?_⟩
   · intro p k pk
@@ -80,9 +80,9 @@ theorem td_finite_tables_l {ω o A C ν : M.Domain} (hw : M.IsOmega ω)
     exact inj.2 p' p k p'k pk ▸ q
   · intro S₀
     let ρ : Env M 9 := ⟨fun i => [ω,o,A,S₀,ζ,ν,τ,D,h].get i,fun _ => ω⟩
-    let φ : UnarySchema 9 := { body := (td_node_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+    let φ : UnarySchema 9 := { code := closedₛ (td_node_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest) }
-    have sat k : φ.denote ρ k ↔ Td_node_bit_d Z ω o A S₀ ζ ν τ D h k := td_node_bit_sat_l Z ..
+    have sat k : φ.denote ρ k ↔ Td_node_bit_d Z ω o A S₀ ζ ν τ D h k := readₛ td_node_bit_sat_l Z ..
     obtain ⟨N,ns⟩ := ZF.separation_exists_d Z φ ρ ω
     refine ⟨N,fun k hk => ((ns k).mp hk).1,fun p k pk => (ns k).trans ⟨?_,fun q =>
       ⟨inj.1.output_mem_of_pairMember pk,(sat k).mpr ⟨p,inj.1.input_mem_of_pairMember pk,pk,q⟩⟩⟩⟩

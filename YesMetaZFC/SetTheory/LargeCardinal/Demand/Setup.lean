@@ -114,7 +114,7 @@ theorem td_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
     ∃ Γ, Td_query_catalog_d hZFC ω e δ X Γ ∧ M.MemberSubset Γ X := by
   classical
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push e).push δ
-  let φ : BinarySchema 3 := { body := set[5] ⟪(∃ κ k s A,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪(∃ κ k s A,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, κ, k, s, A) ∧ κ ∈ ⌜(.bound 2 : Term 5)⌝ₛ ∧
     ⌜tg_query_request_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, κ, k, s, A) ∧
     ⌜td_query_packet_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ, κ, k, s, A, ⌜(.newest : Term 5)⌝ₛ)) ∨
@@ -123,7 +123,7 @@ theorem td_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
   have sat x c : φ.denote ρ x c ↔
       (∃ κ k s A, Rd_quad_d x κ k s A ∧ M.mem κ δ ∧ Tg_query_request_d hZF ω κ k s A ∧
         Td_query_packet_d hZF ω e κ k s A c) ∨ (¬ Td_query_key_d hZF ω δ x ∧ c = e) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, rd_quad_sat_l hZF.1, tg_query_request_sat_l hZF,
       td_query_packet_sat_l hZF, td_query_key_sat_l hZF, Definitional.Term.eval_weaken]

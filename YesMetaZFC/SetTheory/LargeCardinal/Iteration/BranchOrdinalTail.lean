@@ -24,10 +24,10 @@ theorem It_tail_run_d.read_l {ω a z U f : M.Domain} (hw : M.IsOmega ω) (zero :
     (run : It_tail_run_d ω a z U f) : ∀ n x, Rd_entry_d n x f → M.IsOrdinalAddition I x a n := by
   let ff := fn0_function_l (ZF.modelsKP Z) run.1
   let ρ : Env M 2 := ⟨Fin.cases f (fun _ => a),fun _ => a⟩
-  let φ : UnarySchema 2 := {body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+  let φ : UnarySchema 2 := {code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
     (Formula.isOrdinalAddition kpair_convention_l .newest (.bound 3) (.bound 1)))}
   have sat n : φ.denote ρ n ↔ ∀ x, Rd_entry_d n x f → M.IsOrdinalAddition I x a n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_isOrdinalAddition_iff I Z.1]
     rfl
   have all : ∀ n, M.mem n ω → φ.denote ρ n := by
@@ -53,8 +53,8 @@ private theorem it_tail_run_rank_l {ω η W z a : M.Domain} (hw : M.IsOmega ω)
   have aη := ZF.v_ordinal_height_l Z rank oa aW
   obtain ⟨U,_,lim,au,uη,_⟩ := ZF.oa_omega_bound_l Z I hw reg.isLimitOrdinal reg wη aη
   let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-  let φ : BinarySchema 1 := {body := Formula.isOrdinalAddition kpair_convention_l .newest (.bound 2) (.bound 1)}
-  have sat n x : φ.denote ρ n x ↔ M.IsOrdinalAddition I x a n := Formula.satisfies_isOrdinalAddition_iff I Z.1 ..
+  let φ : BinarySchema 1 := {code := closedₛ Formula.isOrdinalAddition kpair_convention_l .newest (.bound 2) (.bound 1)}
+  have sat n x : φ.denote ρ n x ↔ M.IsOrdinalAddition I x a n := readₛ Formula.satisfies_isOrdinalAddition_iff I Z.1 ..
   have exists_add n (hn : M.mem n ω) := ZF.ordinalAddition_existsUnique Z I a (hw.members_areOrdinals (ZF.modelsKP Z) n hn)
   obtain ⟨f,ff,fs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := U)
     (fun n hn => (exists_add n hn).imp fun x hx => (sat n x).mpr hx.1)

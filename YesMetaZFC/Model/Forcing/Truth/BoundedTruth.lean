@@ -22,7 +22,8 @@ local notation "W" => Fb_code_d M B R z S F
 
 private theorem fb_defined_l {n} (C : Formula 1 (n+6)) (c : C.FreeClosed) (ρ : Env M n) :
     Defined_d M (W C ρ) :=
-  ⟨n+5,⟨C,c⟩,((((ρ.push S).push F).push B).push R).push z,fun _ => Iff.rfl⟩
+  let η := ((((ρ.push S).push F).push B).push R).push z
+  ⟨n+5, ⟨closedₛ[c] C⟩, η, fun p => UnarySchema.read_open C c η p⟩
 
 include O kp sep g in
 private theorem fb_eval_neg_l {n} {C : Formula 1 (n+6)} {ρ : Env M n} {A : Prop}

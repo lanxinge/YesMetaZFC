@@ -71,14 +71,13 @@ def Ps_valid_d (c : M.Domain) : Prop := ∃ h, Ps_rank_d h c
 
 def ps_rank_s : S1_binary 0 where
   matrix := {
-    body := Formula.existsMem .newest (.conj (ps_cert_m .newest (.bound 1)) (rd_entry0_m (.bound 3) (.bound 2) .newest))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.conj (ps_cert_delta_l ..) (rd_entry0_delta_l ..)) }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (.conj (ps_cert_m .newest (.bound 1)) (rd_entry0_m (.bound 3) (.bound 2) .newest))
+    delta0 := deltaₛ .existsMem _ (.conj (ps_cert_delta_l ..) (rd_entry0_delta_l ..)) }
 
 theorem ps_rank_sat_l (hKP : M.Models KP) (ρ : Env M 0) (h c : M.Domain) :
     ps_rank_s.schema.denote ρ h c ↔ Ps_rank_d h c := by
   rw [S1_binary.sat_l]
-  simp only [ps_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, ps_cert_sat_l hKP, rd_entry0_sat_l hKP.1]
+  simp only [schema_read, ps_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, ps_cert_sat_l hKP, rd_entry0_sat_l hKP.1]
   change (∃ T F, M.mem F T ∧ Ps_cert_d F T ∧ Rd_entry_d h c F) ↔ _
   exact ⟨fun ⟨T, F, _, hf, hc⟩ => ⟨T, F, hf, hc⟩, fun ⟨T, F, hf, hc⟩ => ⟨T, F, hf.graph, hf, hc⟩⟩
 
@@ -91,10 +90,10 @@ theorem ps_rank_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (h c : Term n) 
 theorem ps_eval_total_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ∃ x, Pc_eval_d c x := by
   obtain ⟨h, hc⟩ := hc
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let ψ : UnarySchema 0 := { body := .forallE (.imp (ps_rank_m (.bound 1) .newest)
+  let ψ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest)
     (.existsE (pc_eval_m (.bound 1) .newest))) }
   have hψ n : ψ.denote (jh_env_l h) n ↔ ∀ c, Ps_rank_d n c → ∃ x, Pc_eval_d c x := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ps_rank_formula_l hKP, Formula.satisfies_exists_iff, pc_eval_formula_l hKP]
     rfl
   apply (hψ h).mp (hi ψ (jh_env_l h) ?_ h) c hc

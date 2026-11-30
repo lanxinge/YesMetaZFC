@@ -22,10 +22,10 @@ theorem wf_desc_invariant_l (hZF : M.Models ZF) {ω C R f W H z x₀ : M.Domain}
     (closed : ∀ x y, M.mem x C → M.mem y C → Rd_entry_d x y R → Rd_entry_d y H W → Rd_entry_d x H W) :
     ∀ i x, Rd_entry_d i x f → Rd_entry_d x H W := by
   let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases H (fun _ => W)), fun _ => f⟩
-  let φ : UnarySchema 3 := { body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+  let φ : UnarySchema 3 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
     (rd_entry0_m .newest (.bound 3) (.bound 4))) }
   have sat i : φ.denote ρ i ↔ ∀ x, Rd_entry_d i x f → Rd_entry_d x H W := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hZF.1]; rfl
   have all : ∀ i, M.mem i ω → φ.denote ρ i := by
     apply hω.induction (fun i => φ.denote ρ i) (ZF.separation_exists_d hZF φ ρ ω)
     · intro z' hz'
@@ -43,11 +43,11 @@ theorem wf_no_desc_sep_l (hE : Extensional M) (sep : Sep_schema_d M) {ω X R f :
     (hw : Wf_rel_d X R) (hf : Fn0_d ω X f) : ¬ Wf_desc_d R f := by
   intro hd
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  let ψ : UnarySchema 1 := { body := .existsE (rd_entry0_m .newest (.bound 1) (.bound 2)) }
+  let ψ : UnarySchema 1 := { code := closedₛ .existsE (rd_entry0_m .newest (.bound 1) (.bound 2)) }
   obtain ⟨Y,h⟩ := sep ψ ρ X
   have spec x : M.mem x Y ↔ M.mem x X ∧ ∃ i, Rd_entry_d i x f := by
     refine (h x).trans (and_congr_right fun _ => ?_)
-    simp only [ψ,Formula.satisfies_exists_iff,rd_entry0_sat_l hE]
+    simp only [schema_read, ψ,Formula.satisfies_exists_iff,rd_entry0_sat_l hE]
     rfl
   have hY x : M.mem x Y ↔ ∃ i, Rd_entry_d i x f := (spec x).trans
     ⟨And.right,fun ⟨i,e⟩ => ⟨(hf.bound_l e).2,i,e⟩⟩
@@ -72,10 +72,10 @@ theorem wf_of_no_desc_l (hZF : M.Models ZF) {ω X R : M.Domain}
   apply Classical.byContradiction
   intro hmin
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 1 := { body := rd_entry_m .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry_m .newest (.bound 1) (.bound 2) }
   obtain ⟨S, _, hs⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨fun _ => R, fun _ => R⟩ Y
   have spec x y : Rd_entry_d x y S ↔ M.mem x Y ∧ M.mem y Y ∧ Rd_entry_d y x R :=
-    (hs x y).trans (and_congr_right fun _ => and_congr_right fun _ => rd_entry_sat_l hZF.1 _ _ _ _)
+    (hs x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 _ _ _ _)
   obtain ⟨a, ha⟩ := hne
   obtain ⟨f, hf, _, hd⟩ := hDC Y S a ha (fun x hx => by
     have : ∃ y, M.mem y Y ∧ Rd_entry_d y x R := by
@@ -112,11 +112,11 @@ theorem wf_quotient_l (hZF : M.Models ZF) {A P C S q : M.Domain} (hq : Fn0_d A C
     Wf_rel_d C S ↔ Wf_rel_d A P := by
   refine ⟨fun hw => wf_of_map_l hZF hw hq (fun x y B D hxy hx hy => (he x y B D hx hy).mpr hxy),
     fun hw Y hY hne => ?_⟩
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (rd_entry_m (.bound 1) .newest (.bound 3)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry_m (.bound 1) .newest (.bound 3)) }
   let ρ : Env M 2 := (⟨fun _ => q, fun _ => q⟩ : Env M 1).push Y
   obtain ⟨B, hb⟩ := ZF.separation_exists_d hZF φ ρ A
   have spec x : M.mem x B ↔ M.mem x A ∧ ∃ D, M.mem D Y ∧ Rd_entry_d x D q := by
-    simpa only [φ, Formula.satisfies_existsMem_iff, rd_entry_sat_l hZF.1] using! hb x
+    simpa only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry_sat_l hZF.1] using! hb x
   obtain ⟨D, hD⟩ := hne
   obtain ⟨x, hx⟩ := hr D (hY D hD)
   obtain ⟨a, ha, hm⟩ := hw B (fun x hx => ((spec x).mp hx).1)

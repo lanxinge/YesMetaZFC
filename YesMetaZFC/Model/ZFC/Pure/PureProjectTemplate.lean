@@ -47,22 +47,27 @@ theorem parameterEnv_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {count : Nat}
 
 def setGraph {count : Nat} (schema : Project.UnarySchema count) :
     Formula ℒ [] (Project.fo_bound_context (count + 1)) :=
-  PureFunctionDefinitions.comprehension (toPure schema.body schema.freeClosed)
+  PureFunctionDefinitions.comprehension (toPure schema.code.erase schema.code.closed)
 
 theorem setGraph_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {count : Nat} (schema : Project.UnarySchema count)
     (args : Values ℳ.Carrier (Project.fo_bound_context count)) (output default : Carrier ℳ) :
     (setGraph schema).satisfies (templateEnv (.cons output args)) ↔
       ∀ element, membership ℳ element output ↔
-        Project.Formula.satisfies ((parameterEnv args default).push element) schema.body := by
+        schema.denote (parameterEnv args default) element := by
   rw [setGraph, PureFunctionDefinitions.comprehension_correct]
-  simp only [correct hℳ schema.body schema.freeClosed _ default, parameterEnv_cons]
+  apply forall_congr'
+  intro element
+  have h := correct hℳ schema.code.erase schema.code.closed (.cons element args) default
+  rw [parameterEnv_cons] at h
+  exact iff_congr Iff.rfl (h.trans
+    (Project.UnarySchema.denote_iff schema (parameterEnv args default) element).symm)
 
 /-- 任意 Project 分离条件只需证明落入一个集合，即得到实际纯图的唯一输出。 -/
 theorem bounded_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {count : Nat} (schema : Project.UnarySchema count)
     (args : Values ℳ.Carrier (Project.fo_bound_context count)) (default ambient : Carrier ℳ)
-    (hBound : ∀ element, Project.Formula.satisfies ((parameterEnv args default).push element) schema.body →
+    (hBound : ∀ element, schema.denote (parameterEnv args default) element →
       membership ℳ element ambient) :
     ∃ output, (setGraph schema).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (setGraph schema).satisfies (templateEnv (.cons other args)) → other = output := by
@@ -72,6 +77,6 @@ theorem bounded_functional {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Mod
     (setGraph_correct hℳ schema args output default).mpr (fun element =>
       (hOutput element).trans ⟨And.right, fun h => ⟨hBound element h, h⟩⟩)
   exact ⟨output, hGraph, fun other hOther => PureFunctionDefinitions.comprehension_unique
-    hℳ (toPure schema.body schema.freeClosed) args other output hOther hGraph⟩
+    hℳ (toPure schema.code.erase schema.code.closed) args other output hOther hGraph⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureProjectTemplate

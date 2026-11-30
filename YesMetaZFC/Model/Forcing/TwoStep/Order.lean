@@ -81,10 +81,10 @@ theorem two_step_on_l {A T b W : M.Domain} (hW : Supp_d M B W) (hAW : M.mem A W)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A
   let φ : BinarySchema 5 := {
-    body := .conj (below_m (.bound 6) (.bound 5) (.bound 4) (.bound 1) (.bound 3))
+    code := closedₛ .conj (below_m (.bound 6) (.bound 5) (.bound 4) (.bound 1) (.bound 3))
       (mem_force_m (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest (.bound 2)) }
   have hφ p s : φ.denote ρ p s ↔ Below_d M B R z p b ∧ Mem_force_d M B R z p s A := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, mem_force_sat_l M hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, mem_force_sat_l M hZF.1]
     rfl
   obtain ⟨P, hP'⟩ := ZF.exists_cartesianProduct hZF I B W
   obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l φ) ρ P
@@ -97,11 +97,11 @@ theorem two_step_on_l {A T b W : M.Domain} (hW : Supp_d M B W) (hAW : M.mem A W)
     · rintro ⟨p, s, hx, hs, hp, hm⟩
       exact ⟨⟨p, hp.1, s, hs, hx⟩, p, s, hx, (hφ p s).mpr ⟨hp, hm⟩⟩
   let η : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push T
-  let ψ : BinarySchema 4 := { body := step_le_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let ψ : BinarySchema 4 := { code := closedₛ step_le_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨S, hGraph, hS⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η C
   have hr x y : Entry_d M x y S ↔ M.mem x C ∧ M.mem y C ∧ Step_le_d M B R z T x y := by
     exact (hS x y).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      step_le_sat_l M hZF.1 _ _ _ _ _ _ _)
+      readₛ step_le_sat_l M hZF.1 _ _ _ _ _ _ _)
   let h : Two_step_d M B R z b A T W C S := ⟨hGraph.1, hb, hAW, hW, hC, hr⟩
   exact ⟨C, S, h, two_step_order_l O hZF h hT hP⟩
 

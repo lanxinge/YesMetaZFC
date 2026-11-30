@@ -17,18 +17,17 @@ theorem ordinal_uniformize_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ :
     ∃ f, Fn0_d D κ f ∧ ∀ s x, Rd_entry_d s x f → φ.denote ρ s x := by
   let e : Fin (n + 2) → Fin (n + 3) := Fin.cases 0 (Fin.cases 2 (fun i => ⟨i.val + 3, by omega⟩))
   let ψ : BinarySchema n := {
-    body := .conj φ.body (Formula.forallMem .newest (.neg (φ.body.rename e)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.freeClosed] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.code.closed]] .conj φ.code.erase (Formula.forallMem .newest (.neg (φ.code.erase.rename e))) }
   have eq s x y : (((ρ.push s).push x).push y).reindex e = (ρ.push s).push y := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
   have sat s x : ψ.denote ρ s x ↔ φ.denote ρ s x ∧ ∀ y, M.mem y x → ¬ φ.denote ρ s y := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_rename, eq]; rfl
   obtain ⟨f, hf, spec⟩ := exists_setFunctionFromTo_of_denote hZF (kp_pair_l (modelsKP hZF)) ψ ρ
     (source := D) (target := κ) (fun s hs => by
       obtain ⟨x, hx⟩ := total s hs
-      let θ : UnarySchema (n + 1) := { body := φ.body, freeClosed := φ.freeClosed }
+      let θ : UnarySchema (n + 1) := { code := φ.code }
       obtain ⟨y, _, hy, least⟩ := ordinal_min_l hZF θ (ρ.push s) (hκ.mem (bound s x hs hx)) hx
       exact ⟨y, (sat s y).mpr ⟨hy, least⟩⟩)
     (fun s hs x y hx hy => by

@@ -101,15 +101,10 @@ theorem td_issued_control0_closed_l : td_issued_control0_m.FreeClosed := by
   simp only [Tg_params_d.closed_l]
   exact ⟨rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl⟩
 
-variable (hZFC : M.Models ZFC) in
-set_predicate Td_control_plus_fields_d / td_control_plus_fields_m (v:19) in M
-    using hZFC, (ZFC.models_zf_l hZFC) :=
-  ⟪Td_control_fields_d(v) ∧ Td_issued_control_fields_d(selectₛ(v, fun (i : Fin 12) => i.castAdd 7))⟫
-
-def td_control_plus_m : Formula 1 19 := td_control_plus_fields_m Term.bound
+def td_control_plus_m : Formula 1 19 := .conj td_control0_m td_issued_control0_m
 
 theorem td_control_plus_closed_l : td_control_plus_m.FreeClosed :=
-  td_control_plus_fields_m_freeClosed _ (fun _ => rfl)
+  ⟨td_control0_closed_l, td_issued_control0_closed_l⟩
 
 theorem Td_game_d.issued_control_l
     (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain}
@@ -174,10 +169,10 @@ theorem Td_game_d.control_plus_context_l
   let v : Fin 19 → M.Domain := fun i =>
     [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,J,σ,H].get i
   let ρ : Env M 19 := ⟨v,fun _ => p.ω⟩
-  have issue : Formula.satisfies ρ td_issued_control0_m := by
-    simpa [ρ,v] using Td_game_d.issued_control_l hZFC game H woodin root win
+  have issue : Formula.satisfies ρ td_issued_control0_m :=
+    Td_game_d.issued_control_l hZFC game H woodin root win
   have both : Formula.satisfies ρ td_control_plus_m :=
-    (Formula.satisfies_conj_iff ..).mpr ⟨control,issue⟩
+    (Formula.satisfies_conj_iff ρ td_control0_m td_issued_control0_m).mpr ⟨control,issue⟩
   let recordφ : Formula 1 1 := rt_record_m td_control_plus_m .newest
   have recordφ_closed : recordφ.FreeClosed :=
     rt_record_closed_l _ _ td_control_plus_closed_l rfl
@@ -204,7 +199,7 @@ theorem Td_game_d.control_plus_context_l
     (rt_record_in_read_l (ZFC.models_zf_l hZFC).1 td_control_plus_m td_control_plus_closed_l
       finite.transitive nc).mp record
   have eq := rt_tuple_inj_l code tuple
-  have split := (Formula.satisfies_conj_iff ..).mp truth
+  have split := (Formula.satisfies_conj_iff _ td_control0_m td_issued_control0_m).mp truth
   exact ⟨H,r,θ,X,R,c,K,η,C,regular,rank,model,source,context,finite,record,tuple,
     nc,⟨vC,fun _ => vC 0⟩,congrFun eq,split.1,split.2,
     context.kernel_mem_l source.source.transitive ⟨c,model⟩ finite.transitive nc⟩

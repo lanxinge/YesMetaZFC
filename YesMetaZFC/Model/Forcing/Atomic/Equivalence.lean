@@ -18,12 +18,11 @@ theorem rel_separation_bound_l (hZF : M.Models ZF) {n} (φ : BinarySchema (n + 1
       ∀ p s t, Rel_d M F p s t ↔
       M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ φ.denote (ρ.push p) s t := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let χ : BinarySchema n := ⟨(UnarySchema.relationMember kpair_convention_l φ).body,
-    (UnarySchema.relationMember kpair_convention_l φ).freeClosed⟩
+  let χ : BinarySchema n := ⟨(UnarySchema.relationMember kpair_convention_l φ).code⟩
   obtain ⟨X, hX⟩ := triple_carrier_l M (ZF.modelsKP hZF) B S
   obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l χ) ρ X
   have hc p a : χ.denote ρ p a ↔ ∃ s t, KPair_d M a s t ∧ φ.denote (ρ.push p) s t :=
-    Formula.satisfies_relationMember_iff I φ (ρ.push p) a
+    readₛ Formula.satisfies_relationMember_iff I φ (ρ.push p) a
   refine ⟨F, (fun v hv => (hX v).mp ((hF v).mp hv).1), fun p s t => ?_⟩
   constructor
   · rintro ⟨q, hq, hqF⟩
@@ -53,10 +52,10 @@ include O hZF
 theorem eq_force_refl_l {p s} (hp : M.mem p B) (hs : Name_d M B s) :
     Eq_force_d M B R z p s s := by
   obtain ⟨S, hs, hS⟩ := hs
-  let φ : BinarySchema 1 := { body := Formula.extensionalEq (.bound 1) (.bound 0) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.extensionalEq (.bound 1) (.bound 0) }
   obtain ⟨F, hF⟩ := rel_separation_l hZF φ (⟨(fun i => nomatch i), fun _ => p⟩ : Env M 0) B S
   have he a b c : Rel_d M F a b c ↔ M.mem a B ∧ M.mem b S ∧ M.mem c S ∧ b = c := by
-    simpa only [BinarySchema.denote, φ, Formula.satisfies_extensionalEq_iff_eq hZF.1] using! hF a b c
+    simpa only [schema_eval, φ, Formula.satisfies_extensionalEq_iff_eq hZF.1] using! hF a b c
   refine ⟨hp, F, ?_, (he p s s).mpr ⟨hp, hs, hs, rfl⟩⟩
   intro p s t h
   obtain ⟨_, hs, _, rfl⟩ := (he p s t).mp h
@@ -75,11 +74,11 @@ theorem eq_force_symm_l {p s t} (hs : Name_d M B s) (ht : Name_d M B t)
     (KP.exists_union (ZF.modelsKP hZF)) hs ht
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let φ : BinarySchema 4 := {
-    body := eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 0) (.bound 1) }
+    code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 0) (.bound 1) }
   obtain ⟨F, hF⟩ := rel_separation_l hZF φ ρ B S
   have he p s t : Rel_d M F p s t ↔
       M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Eq_force_d M B R z p t s := by
-    simpa only [BinarySchema.denote, φ, eq_force_sat_l M hZF.1] using! hF p s t
+    simpa only [schema_eval, φ, eq_force_sat_l M hZF.1] using! hF p s t
   refine ⟨h.1, F, ?_, (he p t s).mpr ⟨h.1, htS, hsS, h⟩⟩
   intro p s t h
   obtain ⟨_, hs, ht, h⟩ := (he p s t).mp h
@@ -102,13 +101,13 @@ theorem eq_force_trans_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)
     (KP.exists_union (ZF.modelsKP hZF)) hs hv
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let φ : BinarySchema 4 := {
-    body := .existsE (.conj (name_m (.bound 6) .newest)
+    code := closedₛ .existsE (.conj (name_m (.bound 6) .newest)
       (.conj (eq_force_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)
         (eq_force_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1)))) }
   obtain ⟨F, hF⟩ := rel_separation_l hZF φ ρ B S
   have he p s v : Rel_d M F p s v ↔ M.mem p B ∧ M.mem s S ∧ M.mem v S ∧
       ∃ t, Name_d M B t ∧ Eq_force_d M B R z p s t ∧ Eq_force_d M B R z p t v := by
-    simpa only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       name_sat_l M hZF.1, eq_force_sat_l M hZF.1] using! hF p s v
   refine ⟨h.1, F, ?_, (he p s v).mpr ⟨h.1, hsS, hvS, t, ht, h, k⟩⟩
   intro p s v h

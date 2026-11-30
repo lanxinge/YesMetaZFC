@@ -66,8 +66,8 @@ theorem curry_forces_eq_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d M C y
     (hu : Curry_d M B C x u) (hv : Curry_d M B C y v) : Iter_eq_d M B R z A T p s u v := by
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push A).push T).push C).push S
   let φ : UnarySchema 7 := {
-    body := curry_eq_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ a : φ.denote ρ a ↔ Curry_eq_d M B R z A T C S a := curry_eq_sat_l hZF.1 (ρ.push a) _ _ _ _ _ _ _ _
+    code := closedₛ curry_eq_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ a : φ.denote ρ a ↔ Curry_eq_d M B R z A T C S a := readₛ curry_eq_sat_l hZF.1 (ρ.push a) _ _ _ _ _ _ _ _
   have hall := entry_ind_l (check_ind_l M hZF) φ ρ (fun a ih => (hφ a).mpr
     (curry_eq_global_step_l O hZF h L hT (fun d f hd => (hφ d).mp (ih d f hd))))
   exact (hφ x).mp (hall x) hx y c p s u v ⟨hy, hcp, he, hu, hv⟩

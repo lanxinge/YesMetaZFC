@@ -29,12 +29,12 @@ theorem fe_stage_sat_l (hE : Extensional E) {n} (ρ : Env E n) (V A q Q B : Term
 
 theorem fe_stage_exists_l (hE : E.Models ZF) {A C q : E.Domain} (fn : Fn0_d A C q) (V Q : E.Domain) :
     ∃ B, Fe_stage_d V A q Q B := by
-  let φ : UnarySchema 4 := { body := Formula.existsMem (.bound 1) (.conj
+  let φ : UnarySchema 4 := { code := closedₛ Formula.existsMem (.bound 1) (.conj
     (rd_entry0_m .newest (.bound 1) (.bound 3))
     (Formula.existsMem (.bound 4) (fn0_m .newest (.bound 6) (.bound 1)))) }
   let ρ : Env E 4 := ⟨fun i => [A,q,Q,V].get i,fun _ => A⟩
   have sat x : φ.denote ρ x ↔ ∃ f, E.mem f A ∧ Rd_entry_d f x q ∧ ∃ a, E.mem a Q ∧ Fn0_d a V f := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hE.1,fn0_sat_l hE.1]; rfl
   obtain ⟨B,sep⟩ := ZF.separation_exists_d hE φ ρ C
   exact ⟨B,fun x => (sep x).trans ((and_congr_right fun _ => sat x).trans

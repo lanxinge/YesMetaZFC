@@ -22,17 +22,17 @@ theorem ex_operator_exists_l (hZF : M.Models ZF) (K S F : M.Domain) : ∃ E, Ex_
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF K
   obtain ⟨Q, hQ⟩ := ZF.exists_powerSet hZF S
   let ρ := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push S
-  let φ : BinarySchema 2 := { body := ex_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat A B : φ.denote ρ A B ↔ Ex_value_d F S A B := ex_value_sat_l hZF.1 _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ ex_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat A B : φ.denote ρ A B ↔ Ex_value_d F S A B := readₛ ex_value_sat_l hZF.1 _ _ _ _ _
   obtain ⟨E, he, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := Q)
     (fun A _ => by
       let η := ρ.push A
-      let ψ : UnarySchema 3 := { body := .existsE (.existsE (.conj
+      let ψ : UnarySchema 3 := { code := closedₛ .existsE (.existsE (.conj
         (rd_entry_m (.bound 2) (.bound 1) (.bound 5))
         (.conj (.mem .newest (.bound 1)) (Formula.subset .newest (.bound 3))))) }
       obtain ⟨B, hb⟩ := ZF.separation_exists_d hZF ψ η S
       refine ⟨B, (sat A B).mpr fun a => ?_⟩
-      simpa only [ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry_sat_l hZF.1,
+      simpa only [schema_read, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry_sat_l hZF.1,
         Formula.satisfies_mem_iff, Formula.satisfies_subset_iff] using! hb a)
     (fun A _ B C hb hc => hZF.1.eq_of_same_members B C fun a => ((sat A B).mp hb a).trans ((sat A C).mp hc a).symm)
     (fun A B _ hb => (hQ B).mpr fun a ha => (((sat A B).mp hb a).mp ha).1)
@@ -181,11 +181,11 @@ theorem ex_product_exists_l (hZF : M.Models ZF) (κ m n l q r A B : M.Domain) :
   obtain ⟨D, hD⟩ := ZF.exists_functionSpace hZF (kp_pair_l (ZF.modelsKP hZF)) l κ
   let ρ := (((((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push m).push n).push l).push q).push r).push A).push B
   let φ : UnarySchema 8 := {
-    body := ex_product_at_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ ex_product_at_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨C, hc⟩ := ZF.separation_exists_d hZF φ ρ D
   exact ⟨C, fun s => (hc s).trans (and_congr ((hD s).trans
     ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩)
-    (ex_product_at_sat_l hZF.1 _ _ _ _ _ _ _ _ _ _))⟩
+    (readₛ ex_product_at_sat_l hZF.1 _ _ _ _ _ _ _ _ _ _))⟩
 
 theorem ex_product_l (hZF : M.Models ZF) {ω κ L F S m n l q r A B C A' B' C' : M.Domain}
     (hF : Em_family_d ω κ L F) (hc : Es_coherent_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F)

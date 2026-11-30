@@ -25,11 +25,13 @@ theorem Ea_subset_d.alphabet_l {ω κ K X R μ J Y S : M.Domain}
   obtain ⟨c, hc⟩ := target.code
   let ρ : Env M 2 := ⟨Fin.cases U (fun _ => ω), fun _ => U⟩
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 1) .newest (.bound 2))) }
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 1) .newest (.bound 2))) }
   have sat a : φ.denote ρ a ↔ ∃ p, M.mem p U ∧ ∃ i, M.mem i ω ∧ KPair_d M p i a := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   obtain ⟨A, hA, spec⟩ := sc_separate_source_l I hZF target.omega target.transitive hc target.theory φ
-    (.existsMem _ (.existsMem _ (kpair0_delta_l ..))) ρ (Fin.cases hU (fun _ => target.omega_mem)) hC
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (kpair0_delta_l ..))) ρ (Fin.cases hU (fun _ => target.omega_mem)) hC
   have eq : A = κ := hZF.1.eq_of_same_members A κ (fun a => by
     rw [spec a, sat a]
     constructor
@@ -73,18 +75,22 @@ theorem ea_subset_cover_l {ω κ K X R K' Y S : M.Domain}
   obtain ⟨g, hg, gi⟩ := index.restrict_l hZF target.omega target.transitive hd target.theory hD target.cardinal_mem he
   have hgX := back.function_l hZF target source hn space hg (fn0_of_function_l (ZF.modelsKP hZF) gi.1)
   let ρ : Env M 2 := ⟨Fin.cases g (fun _ => A), fun _ => A⟩
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
   have read y : φ.denote ρ y ↔ ∃ a, M.mem a A ∧ Rd_entry_d a y g := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨C, hC, cs⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
-    (.existsMem _ (rd_entry0_delta_l ..)) ρ (Fin.cases hgX (fun _ => hA)) source.cardinal_mem
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (rd_entry0_delta_l ..)) ρ (Fin.cases hgX (fun _ => hA)) source.cardinal_mem
   have hCY := cover C hC (fun y hy => ((cs y).mp hy).1)
   let η : Env M 2 := ⟨Fin.cases g (fun _ => C), fun _ => C⟩
-  let ψ : UnarySchema 2 := { body := Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  let ψ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
   have decode a : ψ.denote η a ↔ ∃ y, M.mem y C ∧ Rd_entry_d a y g := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨B, hB, bs⟩ := sc_separate_source_l I hZF target.omega target.transitive hd target.theory ψ
-    (.existsMem _ (rd_entry0_delta_l ..)) η (Fin.cases hg (fun _ => hCY)) hD
+    (by
+      simp only [schema_read, ψ]
+      exact .existsMem _ (rd_entry0_delta_l ..)) η (Fin.cases hg (fun _ => hCY)) hD
   have eq := hZF.1.eq_of_same_members B A (fun a => by
     rw [bs a, decode a]
     constructor

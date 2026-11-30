@@ -47,11 +47,11 @@ theorem nm_min_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
   obtain ⟨c, q, C, S, model⟩ := rp_model_exists_l I hZF hU.base_l
     (fun g hg => (space g).mp hg) ⟨id, (space id).mpr hid⟩ R
   have quotient := rp_wf_l hZF hω hDC hU hc (fun _ hx => hx) hw model
-  let φ : BinarySchema 2 := { body := nm_less_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ nm_less_m (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨P, _, hP⟩ := ZF.exists_setRelationOn_of_denote hZF I φ
     ⟨Fin.cases U (fun _ => κ), fun _ => κ⟩ G
   have relation f g : Rd_entry_d f g P ↔ M.mem f G ∧ M.mem g G ∧ Nm_less_d κ U f g :=
-    (hP f g).trans (and_congr_right fun _ => and_congr_right fun _ => nm_less_sat_l hZF.1 ..)
+    (hP f g).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ nm_less_sat_l hZF.1 ..)
   have wellFounded : Wf_rel_d G P := wf_of_map_l hZF quotient
     (fn0_of_function_l (ZF.modelsKP hZF) model.map.projection) (by
       intro f g B D hfg hf hg
@@ -60,11 +60,11 @@ theorem nm_min_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
       refine ⟨A, hAU, fun i hi => ?_⟩
       obtain ⟨x, hx, y, hy, hix, hiy, hxy⟩ := ha i hi
       exact ⟨x, hx, y, hy, hix, hiy, (hR x y).mpr ⟨hx, hy, hxy⟩⟩)
-  let ψ : UnarySchema 2 := { body := .neg (nm_const_m (.bound 2) (.bound 1) .newest) }
+  let ψ : UnarySchema 2 := { code := closedₛ .neg (nm_const_m (.bound 2) (.bound 1) .newest) }
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF ψ
     ⟨Fin.cases U (fun _ => κ), fun _ => κ⟩ G
   have candidate g : M.mem g B ↔ M.mem g G ∧ ¬ Nm_const_d κ U g := by
-    simpa only [ψ, Formula.satisfies_neg_iff, nm_const_sat_l hZF.1] using! hB g
+    simpa only [schema_read, ψ, Formula.satisfies_neg_iff, nm_const_sat_l hZF.1] using! hB g
   -- 非恒值函数形成内部集合，且恒等图属于它；因此可合法使用内部最小元性质。
   obtain ⟨f, hf, minimal⟩ := wellFounded B (fun g hg => ((candidate g).mp hg).1)
     ⟨id, (candidate id).mpr ⟨(space id).mpr hid, nonconst⟩⟩
@@ -90,11 +90,11 @@ theorem nm_min_normal_l (hZF : M.Models ZF) {κ U f V : M.Domain}
     exact ⟨y, hyκ, x, hAκ x hxA, (hg.value_l hf hr hix).mpr hxy, hix,
       regressive x y hxA hxy⟩
   obtain ⟨β, hβ, B, hBU, constant⟩ := minimal g hg.1 lower
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ
     ⟨Fin.cases β (fun _ => r), fun _ => κ⟩ A
   have fiber x : M.mem x C ↔ M.mem x A ∧ Rd_entry_d x β r :=
-    (hC x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (hC x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨D, hD⟩ := ed_pull_l hZF κ f C
   obtain ⟨E, hEU, hEB, hEP⟩ := hU.2.2.2 B P hBU hPU
   refine ⟨β, C, hβ, (push.member_l hZF.1 (fun x hx => hAκ x ((fiber x).mp hx).1) hD).mpr

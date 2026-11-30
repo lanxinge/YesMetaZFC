@@ -31,9 +31,9 @@ theorem sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁ : M.Dom
   let ρ : Env M 6 := ⟨Fin.cases K (Fin.cases c₁ (Fin.cases c₀ (Fin.cases z
     (Fin.cases X (fun _ => ω))))), fun _ => X⟩
   let φ : BinarySchema 6 := {
-    body := sc_value_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+    code := closedₛ sc_value_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat t x : φ.denote ρ t x ↔ Sc_value_d I ω X z c₀ c₁ K t x := sc_value_sat_l I hZF.1 ..
+  have sat t x : φ.denote ρ t x ↔ Sc_value_d I ω X z c₀ c₁ K t x := readₛ sc_value_sat_l I hZF.1 ..
   obtain ⟨G, hG, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := S) (target := X) (by
       intro t _

@@ -30,14 +30,14 @@ theorem chain_lower_l (hω : M.IsOmega ω) {f} (hf : Chain_d I B R z ω f) :
   have h : ∀ j, M.mem j ω → ∀ i p q, M.mem i j → Entry_d M i p f → Entry_d M j q f → Entry_d M q p R := by
     apply hω.induction (fun j => ∀ i p q, M.mem i j → Entry_d M i p f → Entry_d M j q f → Entry_d M q p R)
     · let φ : UnarySchema 2 := {
-        body := .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound 3))
+        code := closedₛ .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound 3))
           (.imp (entry_m (.bound 2) (.bound 1) (.bound 5))
             (.imp (entry_m (.bound 3) .newest (.bound 5)) (entry_m .newest (.bound 1) (.bound 4))))))) }
       let ρ : Env M 2 := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push R
       obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ ρ ω
       refine ⟨T, fun j => ?_⟩
       rw [hT j]
-      simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_mem_iff, entry_sat_l M hZF.1]
       rfl
     · exact fun e he i _ _ hi _ _ => False.elim (he i hi)
@@ -65,15 +65,14 @@ private theorem closed_family_l (hDC : Dc_d I ω) (hω : M.IsOmega ω)
   let δ := ((((ρ.push ω).push B).push R).push z).push p
   let es : Fin n → Term (n+8) := fun i => .bound ⟨i.val+8, by omega⟩
   let ψ : UnarySchema (n+5) := {
-    body := .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, es]] .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
       (.conj (.mem (.bound 1) (.bound 7)) (.conj
         (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 3))
-        (binary_pred_m φ es (.bound 1) .newest)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, es] }
+        (binary_pred_m φ es (.bound 1) .newest))))) }
   have hψ s : ψ.denote δ s ↔ ∃ i q, KPair_d M s i q ∧ M.mem i ω ∧ Below_d M B R z q p ∧ φ.denote ρ i q := by
     have he i q : (⟨fun j => (es j).eval (((δ.push s).push i).push q),
         (((δ.push s).push i).push q).free⟩ : Env M n) = ρ := by cases ρ; rfl
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_mem_iff, below_sat_l M hZF.1, binary_pred_sat_l, he]
     rfl
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF J ω B
@@ -86,12 +85,12 @@ private theorem closed_family_l (hDC : Dc_d I ω) (hω : M.IsOmega ω)
       ⟨(hP s).mpr ⟨i, hi, q, hq.1, hs⟩, i, q, hs, hi, hq, hφ⟩⟩
   let η : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let θ : BinarySchema 3 := {
-    body := .existsE (.existsE (.existsE (.existsE (.conj (kpair_m (.bound 5) (.bound 3) (.bound 2))
+    code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj (kpair_m (.bound 5) (.bound 3) (.bound 2))
       (.conj (kpair_m (.bound 4) (.bound 1) .newest) (.conj (Formula.isSuccessor (.bound 1) (.bound 3))
         (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 2)))))))) }
   have hθ s t : θ.denote η s t ↔ ∃ i q j r, KPair_d M s i q ∧ KPair_d M t j r ∧
       M.SuccessorOf j i ∧ Below_d M B R z r q := by
-    simp only [BinarySchema.denote, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_isSuccessor_iff, below_sat_l M hZF.1]
     rfl
   obtain ⟨T, _, hT⟩ := ZF.exists_setRelationOn_of_denote hZF J θ η K
@@ -111,12 +110,12 @@ private theorem closed_family_l (hDC : Dc_d I ω) (hω : M.IsOmega ω)
     (hθ s t).mp ((hT s t).mp (hgs i j s t hji his hjt)).2.2
   have index : ∀ i, M.mem i ω → ∀ s, Entry_d M i s g → ∃ q, KPair_d M s i q := by
     apply hω.induction (fun i => ∀ s, Entry_d M i s g → ∃ q, KPair_d M s i q)
-    · let ξ : UnarySchema 1 := { body := .forallE (.imp (entry_m (.bound 1) .newest (.bound 2))
+    · let ξ : UnarySchema 1 := { code := closedₛ .forallE (.imp (entry_m (.bound 1) .newest (.bound 2))
           (.existsE (kpair_m (.bound 1) (.bound 2) .newest))) }
       obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF ξ (⟨fun _ => g, fun _ => g⟩ : Env M 1) ω
       refine ⟨A, fun i => ?_⟩
       rw [hA i]
-      simp only [ξ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simp only [schema_read, ξ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_exists_iff, entry_sat_l M hZF.1, kpair_sat_l M hZF.1]
       rfl
     · intro a ha s hs
@@ -132,11 +131,11 @@ private theorem closed_family_l (hDC : Dc_d I ω) (hω : M.IsOmega ω)
       have heq := Structure.SuccessorOf.eq hZF.1 hca hji
       exact ⟨d, heq ▸ hcd⟩
   let χ : BinarySchema 1 := {
-    body := .existsE (.conj (entry_m (.bound 2) .newest (.bound 3))
+    code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 3))
       (kpair_m .newest (.bound 2) (.bound 1))) }
   let γ : Env M 1 := ⟨fun _ => g, fun _ => g⟩
   have hχ i q : χ.denote γ i q ↔ ∃ s, Entry_d M i s g ∧ KPair_d M s i q := by
-    simp only [BinarySchema.denote, χ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, χ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       entry_sat_l M hZF.1, kpair_sat_l M hZF.1]
     rfl
   have info {i s q} (his : Entry_d M i s g) (hs : KPair_d M s i q) :
@@ -181,9 +180,9 @@ private theorem closed_family_l (hDC : Dc_d I ω) (hω : M.IsOmega ω)
 theorem closed_distributive_l (hDC : Dc_d I ω) (hω : M.IsOmega ω)
     (hc : Closed_d I B R z ω) : Distributive_d (M := M) B R z ω := by
   intro H p hd hl hp hn
-  let φ : BinarySchema 1 := { body := entry_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => H, fun _ => H⟩
-  have hφ i q : φ.denote ρ i q ↔ Entry_d M i q H := entry_sat_l M hZF.1 ((ρ.push i).push q) _ _ _
+  have hφ i q : φ.denote ρ i q ↔ Entry_d M i q H := readₛ entry_sat_l M hZF.1 ((ρ.push i).push q) _ _ _
   obtain ⟨q, hq, hi⟩ := closed_family_l O hZF hDC hω hc φ ρ
     (fun i hi p hp => (hd i hi p hp).imp fun q h => ⟨h.1, (hφ i q).mpr h.2⟩)
     (fun i hi p q hp hq h => (hφ i q).mpr (hl i hi p q hp hq ((hφ i p).mp h))) hp hn

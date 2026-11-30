@@ -16,7 +16,7 @@ theorem rc_local_cover_l (hKP : M.Models KP) {C B A F : M.Domain} (hC : Rd_close
     (hA : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem A T)
     (hF : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem F T) {n} (φ : S1_binary n) (ρ : Env M n)
     (hs : ∀ a, M.mem a A → ∀ y, Rd_entry_d a y F → ∃ G, M.mem G B ∧ ∃ w, M.mem w B ∧
-      M.IsRestrictionOf (kp_pair_l hKP) G F a ∧ Formula.satisfies (((ρ.push G).push y).push w) φ.matrix.body) :
+      M.IsRestrictionOf (kp_pair_l hKP) G F a ∧ φ.matrix.toUnarySchema.denote ((ρ.push G).push y) w) :
     ∃ T, M.mem T C ∧ Rc_cert_d φ ρ A F T := by
   obtain ⟨T, hTC, ht, bt, hL⟩ := rd_finite_enclosed_l hKP hC hBC hb [A, F] (by
     intro X hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx

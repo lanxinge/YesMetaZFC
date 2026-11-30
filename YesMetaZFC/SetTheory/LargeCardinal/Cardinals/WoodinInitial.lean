@@ -139,9 +139,9 @@ theorem wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α : M.Domain} (hw : M.Is
   obtain ⟨δ,above,wd⟩ := proper α hα
   obtain ⟨o,empty,_⟩ := hw.1.1
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  let V : BinarySchema 0 := { body := woodin_m (𝒞 := kpair_convention_l) .newest }
-  let φ : UnarySchema 2 := { body := .mem (.bound 1) .newest }
-  have valid i x : V.denote ρ i x ↔ Woodin_d I x := woodin_sat_l I hZF.1 ..
+  let V : BinarySchema 0 := { code := closedₛ woodin_m (𝒞 := kpair_convention_l) .newest }
+  let φ : UnarySchema 2 := { code := .mem 1 0 }
+  have valid i x : V.denote ρ i x ↔ Woodin_d I x := readₛ woodin_sat_l I hZF.1 ..
   obtain ⟨U,A,fn,first,all,chain⟩ := ZFC.class_indexed_choice_l I hZFC V φ ρ hw empty
     ((valid o δ).mpr wd) (by
       intro i j x _ _ hx
@@ -158,7 +158,7 @@ theorem wd_sequence_exists_l (hZFC : M.Models ZFC) {ω α : M.Domain} (hw : M.Is
     obtain ⟨i,edge⟩ := (range δ).mp hδ
     obtain ⟨_,_,_,_,_,strong,_,_⟩ := values i δ edge
     exact strong.1.1
-  let relation : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let relation : BinarySchema 0 := { code := .mem 1 0 }
   have transitive := ZF.rel_chain_l I hZF relation ρ hw bounded
     (fun x y z _ _ hz xy yz => (ordinal z hz).transitive y yz x xy)
     (fun i j x y succ ix jy => chain i j x y succ ix jy)

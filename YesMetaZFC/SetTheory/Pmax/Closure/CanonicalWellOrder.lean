@@ -62,15 +62,15 @@ theorem cl_canonical_powerset_l {ω Ω NS F P B C : M.Domain}
     ∃ μ f, M.IsHartogsNumber I μ Ω ∧ M.IsSetInjectionFromTo I f P μ := by
   obtain ⟨μ,hμ⟩ := ZF.exists_hartogsNumber Z I Ω
   let ρ : Env M 3 := ⟨fun i => [Ω,F,B].get i,fun _ => Ω⟩
-  let φ : BinarySchema 3 := {body := cl_canonical_gamma_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  have read X γ : φ.denote ρ X γ ↔ Cl_canonical_gamma_d K Ω F B X γ := cl_canonical_gamma_sat_l K ((ρ.push X).push γ) ..
+  let φ : BinarySchema 3 := {code := closedₛ cl_canonical_gamma_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  have read X γ : φ.denote ρ X γ ↔ Cl_canonical_gamma_d K Ω F B X γ := readₛ cl_canonical_gamma_sat_l K ((ρ.push X).push γ) ..
   have bound {γ π} (ord : M.IsOrdinal γ) (bij : M.IsSetBijectionFromTo I π Ω γ) : M.mem γ μ :=
     (hμ.2 γ ord).mpr ((ZF.exists_inverseBijection Z I bij).imp fun _ h => h.1)
   have code X : ∃ A, ∀ x, M.mem x A ↔ M.mem x Ω ∧ Cl_stationary_bit_d F X x := by
     let η : Env M 2 := ⟨Fin.cases F (fun _ => X),fun _ => F⟩
-    let ψ : UnarySchema 2 := {body := cl_stationary_bit_m (.bound 1) (.bound 2) .newest}
+    let ψ : UnarySchema 2 := {code := closedₛ cl_stationary_bit_m (.bound 1) (.bound 2) .newest}
     obtain ⟨A,a⟩ := ZF.separation_exists_d Z ψ η Ω
-    exact ⟨A,fun x => (a x).trans (and_congr_right fun _ => cl_stationary_bit_sat_l Z.1 (η.push x) ..)⟩
+    exact ⟨A,fun x => (a x).trans (and_congr_right fun _ => readₛ cl_stationary_bit_sat_l Z.1 (η.push x) ..)⟩
   obtain ⟨f,fn,data⟩ := ZF.ordinal_uniformize_l Z φ ρ hμ.1 (D := P) (fun X _ => by
     obtain ⟨A,ax⟩ := code X
     obtain ⟨γ,π,D,o,b,c,m⟩ := axiom₀ A (fun x hx => ((ax x).mp hx).1) bp cp apart

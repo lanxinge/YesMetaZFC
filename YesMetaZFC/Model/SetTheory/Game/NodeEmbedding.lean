@@ -65,7 +65,7 @@ theorem tg_join_exists_l (hZF : M.Models ZF) {k X Y Z s t g : M.Domain}
   obtain ⟨V, hv⟩ := ZF.exists_cartesianProduct hZF I Y Z
   obtain ⟨P, hp⟩ := ZF.exists_cartesianProduct hZF I X V
   let φ : BinarySchema 3 := {
-    body := set[5] ⟪∃ x y z v,
+    code := closedₛ set[5] ⟪∃ x y z v,
       ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, x, ⌜(.bound 4 : Term 5)⌝ₛ) ∧
       ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, y, ⌜(.bound 3 : Term 5)⌝ₛ) ∧
       ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, z, ⌜(.bound 2 : Term 5)⌝ₛ) ∧
@@ -73,7 +73,7 @@ theorem tg_join_exists_l (hZF : M.Models ZF) {k X Y Z s t g : M.Domain}
   let ρ : Env M 3 := ⟨Fin.cases g (Fin.cases t (fun _ => s)), fun _ => s⟩
   have read i p : φ.denote ρ i p ↔ ∃ x y z v, M.PairMember I i x s ∧ M.PairMember I i y t ∧
       M.PairMember I i z g ∧ I.Codes v y z ∧ I.Codes p x v := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff]
     rfl
   obtain ⟨q, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := k) (target := P)

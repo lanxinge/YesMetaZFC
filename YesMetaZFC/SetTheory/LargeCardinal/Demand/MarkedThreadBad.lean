@@ -54,10 +54,10 @@ theorem Td_seed_alphabet_d.bad_eval_false_l {ω J γ W Y H f r : M.Domain}
     obtain ⟨s,w,B,f,_,_,fn⟩ := (letters.read a).mp aY
     exact ⟨B,fn⟩
   let ρ : Env M 3 := ⟨fun i => [Y,r,f].get i,fun _ => r⟩
-  let ψ : BinarySchema 3 := {body := (Formula.existsMem (.bound 2)
+  let ψ : BinarySchema 3 := {code := closedₛ (Formula.existsMem (.bound 2)
     (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (rd_entry0_m (.bound 4) (.bound 1) .newest)))}
   have sat n b : ψ.denote ρ n b ↔ ∃ x, M.mem x Y ∧ Rd_entry_d n x f ∧ Rd_entry_d r b x := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
   have push {a n x} (sub : M.MemberSubset a f) (nx : Rd_entry_d n x a) : Rd_entry_d n x f :=
     nx.elim fun p h => ⟨p,h.1,sub p h.2⟩
@@ -111,14 +111,14 @@ theorem Td_seed_table_d.thread_bad_l
   obtain ⟨r,_,hr⟩ := code.1.2.2 h hb
   obtain ⟨C,power⟩ := ZF.exists_powerSet Z H
   let ξ : Env M 4 := ⟨fun i => [r,γ,Y,H].get i,fun _ => r⟩
-  let φ : BinarySchema 4 := {body := (td_bad_tests_m (.bound 5) (.bound 4) (.bound 3)
+  let φ : BinarySchema 4 := {code := closedₛ (td_bad_tests_m (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest)}
-  have test l B : φ.denote ξ l B ↔ Td_bad_tests_d H Y γ r l B := td_bad_tests_sat_l Z ..
+  have test l B : φ.denote ξ l B ↔ Td_bad_tests_d H Y γ r l B := readₛ td_bad_tests_sat_l Z ..
   have existsTest l : ∃ B, Td_bad_tests_d H Y γ r l B := by
     let ρ : Env M 4 := ⟨fun i => [r,γ,Y,l].get i,fun _ => r⟩
-    let ψ : UnarySchema 4 := {body := (td_bad_eval_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+    let ψ : UnarySchema 4 := {code := closedₛ (td_bad_eval_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
     obtain ⟨B,sep⟩ := ZF.separation_exists_d Z ψ ρ H
-    exact ⟨B,fun a => (sep a).trans (and_congr_right fun _ => td_bad_eval_sat_l Z ..)⟩
+    exact ⟨B,fun a => (sep a).trans (and_congr_right fun _ => readₛ td_bad_eval_sat_l Z ..)⟩
   obtain ⟨A,fa,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ξ (source := ω) (target := C)
     (fun n _ => (existsTest n).imp fun Q hQ => (test n Q).mpr hQ)
     (fun n _ Q R hQ hR => Z.1.eq_of_same_members Q R fun x => (((test n Q).mp hQ) x).trans

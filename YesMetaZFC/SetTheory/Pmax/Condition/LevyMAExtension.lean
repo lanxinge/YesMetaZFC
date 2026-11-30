@@ -21,7 +21,7 @@ set_predicate Co_levy_ma_result_d / co_levy_ma_result_m (ω κ η) in M using I�
 set_predicate Co_levy_ma_order_d / co_levy_ma_order_m (ω κ η Q S) in M using I₀, (Extensional M) :=
   ⟪∃ V B R b a T W w k t, co_levy_data_sat_l(rowₛ[ω,κ,η,V,B,R,b,w,k,a,t]) ∧
     two_step_sat_l(B,R,B,b,a,T,W,Q,S) ∧ name_sat_l(B,T) ∧
-    force_closed_read_l[⟨co_ma_tail_s.body,co_ma_tail_s.freeClosed⟩] (rowₛ[T,w,k,a,t],B,R,B,b,t)⟫
+    force_closed_read_l[⟨co_ma_tail_s.code.erase,co_ma_tail_s.code.closed⟩] (rowₛ[T,w,k,a,t],B,R,B,b,t)⟫
 
 end
 
@@ -37,7 +37,7 @@ theorem co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t : M.Domain} (hw
     (rank : V_d I η V) (coll : Lcoll_d I ω κ η B R)
     (cw : Check_d M b ω w) (ck : Check_d M b κ k) (ca : Check_d M b η a) (ct : Check_d M b b t)
     (step : Two_step_d M B R B b a T W C S) (L : Cond_order_d M C S C) (nT : Name_d M B T)
-    (force : Forces_d M B R B co_ma_tail_s.body ((co_ma_tail_env_l w k a t).push T) b)
+    (force : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b)
     {U : M.Domain → Prop} (g : Generic_d M C S C U) :
     let E := extension_l M Z C S C U
     let K := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (preserves_zfc_l L CM g)))
@@ -58,7 +58,8 @@ theorem co_levy_ma_extension_l {ω κ η V B R b a T W C S w k t : M.Domain} (hw
   let ξ := (co_ma_tail_env_l (M := E) (j ω) (j κ) (j η) (j b)).push D
   have vals : ∀ i, Qval_d M B R B G (ρ.bound i) (ξ.bound i) := Fin.cases vt
     (Fin.cases (checks _ _ cw) (Fin.cases (checks _ _ ck) (Fin.cases (checks _ _ ca) (fun _ => checks _ _ ct))))
-  have spec := (forcing_closed_truth_l Z O g₀ co_ma_tail_s.body co_ma_tail_s.freeClosed ρ ξ vals).mp ⟨b,gb,force⟩
+  have spec := (forcing_closed_truth_l Z O g₀ co_ma_tail_s.code.erase co_ma_tail_s.code.closed ρ ξ vals).mp ⟨b,gb,force⟩
+  simp only [co_ma_tail_s, schema_read] at spec
   obtain ⟨sat,_⟩ := (Formula.satisfies_conj_iff ..).mp spec
   have tail : Ma_prep_rel_d IE (j ω) (j κ) (j η) D := (ma_prep_rel_sat_l IE CE.1 ξ _ _ _ _).mp sat
   obtain ⟨_,_,_,top,work⟩ := ma_prep_rel_forcing_l CE wE kE aE tail
@@ -93,8 +94,8 @@ theorem co_levy_ma_order_extension_l {ω κ η C S : M.Domain} (data : Co_levy_m
     ∃ w k a : E.Domain, Gval_d M C S C U ω w ∧ Gval_d M C S C U κ k ∧ Gval_d M C S C U η a ∧
       Co_levy_ma_result_d J w k a := by
   obtain ⟨V,B,R,b,a,T,W,w,k,t,⟨hw,hκ,wη,κη,reg,strong,rank,coll,_,cw,ck,ca,ct⟩,step,nT,force⟩ := data
-  have f : Forces_d M B R B co_ma_tail_s.body ((co_ma_tail_env_l w k a t).push T) b :=
-    (forces_env_l Z.1 _ co_ma_tail_s.freeClosed _ _ (Fin.cases rfl (Fin.cases rfl
+  have f : Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b :=
+    (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))) b).mp force
   exact co_levy_ma_extension_l CM hw wη hκ κη reg strong rank coll cw ck ca ct step O nT f g
 

@@ -11,15 +11,14 @@ variable {M : Structure.{u}}
 def pn_decode_s : S1_binary 0 where
   -- V 是语法证书，W 是 rud 闭包证书；其余变量都是它们在共同集合界内的数据。
   matrix := {
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <|
         .conj (rd_triple0_m (.bound 8) (.bound 5) (.bound 4) (.bound 7)) <|
           .conj (KP.ord0_m (.bound 5)) <| .conj (KP.n0_m (.bound 4)) <|
             .conj (.disj (.mem (.bound 3) (.bound 4)) (Formula.extensionalEq (.bound 3) (.bound 4))) <|
               .conj (ps_rank_s.matrix_m Fin.elim0 (.bound 3) (.bound 7) .newest) <|
                 .conj (rd_closure_s.matrix_m Fin.elim0 (.bound 5) (.bound 2) (.bound 1)) (.mem (.bound 7) (.bound 2))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (rd_triple0_delta_l ..) (.conj (KP.ord0_delta_l _) (.conj (KP.n0_delta_l _)
         (.conj (.disj (.mem _ _) (.atom _ _ _)) (.conj (ps_rank_s.matrix.delta0.bind_l _)
           (.conj (rd_closure_s.matrix.delta0.bind_l _) (.mem _ _)))))))))))) }
@@ -27,7 +26,7 @@ def pn_decode_s : S1_binary 0 where
 theorem pn_decode_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v c : M.Domain) :
     pn_decode_s.schema.denote ρ v c ↔ ∃ a h, Pn_name_d v a h c := by
   rw [S1_binary.sat_l]
-  simp only [pn_decode_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_triple0_sat_l hKP.1,
+  simp only [schema_read, pn_decode_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_triple0_sat_l hKP.1,
     KP.ord0_sat_l hKP, KP.n0_sat_l hKP.1, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_extensionalEq_iff_eq hKP.1, po_matrix_env_l ps_rank_s ρ, po_matrix_env_l rd_closure_s ρ]
   change (∃ T a, M.mem a T ∧ ∃ h, M.mem h T ∧ ∃ n, M.mem n T ∧ ∃ C, M.mem C T ∧ ∃ W, M.mem W T ∧

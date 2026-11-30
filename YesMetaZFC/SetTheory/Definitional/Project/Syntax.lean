@@ -64,7 +64,7 @@ abbrev freeSupport {depth : Nat} : Term depth → List FreeVarId :=
 end Term
 
 abbrev Formula (availableStage depth : Nat) :=
-  Definitional.Formula coreSignature availableStage depth
+  Definitional.Formula coreSignature .named availableStage depth
 
 abbrev RootFormula (depth : Nat) :=
   Definitional.RootFormula coreSignature depth

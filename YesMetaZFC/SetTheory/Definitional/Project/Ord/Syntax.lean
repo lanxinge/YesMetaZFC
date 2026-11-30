@@ -269,7 +269,7 @@ namespace BinarySchema
 def recursiveSequenceInExistence (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (operator : BinarySchema parameterCount) :
     UnarySchema (parameterCount + 1) where
-  body :=
+  code := closedₛ
     .existsE <|
       Formula.isRecursiveSequenceIn 𝒞 operator (TermVector.boundParameters parameterCount 3)
         Term.newest (.bound 1) (.bound 2)
@@ -279,7 +279,7 @@ def recursiveSequenceInExistence (𝒞 : OrderedPairConvention)
 def recursiveSequenceInUniqueness (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (operator : BinarySchema parameterCount) :
     UnarySchema (parameterCount + 1) where
-  body :=
+  code := closedₛ
     .forallE <| .forallE <|
       .imp (Formula.isRecursiveSequenceIn 𝒞 operator (TermVector.boundParameters parameterCount 4) (.bound 1) (.bound 2) (.bound 3)) <|
       .imp (Formula.isRecursiveSequenceIn 𝒞 operator (TermVector.boundParameters parameterCount 4)
@@ -288,7 +288,7 @@ def recursiveSequenceInUniqueness (𝒞 : OrderedPairConvention)
 def recursionGraphPairIn (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (operator : BinarySchema parameterCount) :
     BinarySchema (parameterCount + 1) where
-  body :=
+  code := closedₛ
     .existsE <|
       .conj (Formula.isRecursionValueIn 𝒞 operator (TermVector.boundParameters parameterCount 4) (.bound 2) Term.newest (.bound 3))
         (𝒞.code (.bound 1) (.bound 2) Term.newest)
@@ -296,7 +296,7 @@ def recursionGraphPairIn (𝒞 : OrderedPairConvention)
 def recursiveSequenceExistence (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (operator : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body :=
+  code := closedₛ
     .existsE <|
       Formula.isRecursiveSequence 𝒞 operator (TermVector.boundParameters parameterCount 2)
         Term.newest (.bound 1)
@@ -304,7 +304,7 @@ def recursiveSequenceExistence (𝒞 : OrderedPairConvention)
 def recursiveSequenceUniqueness (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (operator : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body :=
+  code := closedₛ
     .forallE <| .forallE <|
       .imp (Formula.isRecursiveSequence 𝒞 operator (TermVector.boundParameters parameterCount 3) (.bound 1) (.bound 2)) <|
       .imp (Formula.isRecursiveSequence 𝒞 operator (TermVector.boundParameters parameterCount 3)
@@ -316,7 +316,7 @@ def recursiveSequenceUniqueness (𝒞 : OrderedPairConvention)
 def recursionGraphPair (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (operator : BinarySchema parameterCount) :
     BinarySchema parameterCount where
-  body :=
+  code := closedₛ
     .existsE <|
       .conj (Formula.isRecursionValue 𝒞 operator (TermVector.boundParameters parameterCount 3) (.bound 2) Term.newest)
         (𝒞.code (.bound 1) (.bound 2) Term.newest)
@@ -327,7 +327,7 @@ def recursionGraphPair (𝒞 : OrderedPairConvention)
 def transfiniteRecursion (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (operator : BinarySchema parameterCount) :
     BinarySchema parameterCount where
-  body :=
+  code := closedₛ
     Formula.isRecursionValue 𝒞 operator (TermVector.boundParameters parameterCount 2) (.bound 1) (.bound 0)
 end BinarySchema
 end Project

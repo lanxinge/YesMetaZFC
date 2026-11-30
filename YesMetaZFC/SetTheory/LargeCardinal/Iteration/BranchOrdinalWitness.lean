@@ -53,8 +53,8 @@ theorem It_bad_progress_d.descending_l {ω z B T Q G q D F N : M.Domain}
   obtain ⟨_,ff⟩ := progress.minima
   let nf := progress.next
   let ρ : Env M 3 := ⟨fun i => [N,F,ω].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {body := it_od_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat i x : φ.denote ρ i x ↔ It_od_value_d Z ω F N i x := it_od_value_sat_l Z ((ρ.push i).push x) ..
+  let φ : BinarySchema 3 := {code := closedₛ it_od_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat i x : φ.denote ρ i x ↔ It_od_value_d Z ω F N i x := readₛ it_od_value_sat_l Z ((ρ.push i).push x) ..
   have ord {i} (hi : M.mem i ω) := hw.members_areOrdinals (ZF.modelsKP Z) i hi
   have total i (hi : M.mem i B) : ∃ x, φ.denote ρ i x := by
     obtain ⟨a,_,ia⟩ := ff.2.2 i hi
@@ -140,8 +140,8 @@ theorem It_ordinal_table_d.normalize_l (CM : M.Models ZFC) {ω z T Q G : M.Domai
   let J := kp_pair_l (ZF.modelsKP Z)
   obtain ⟨B,_,F,_,bad,ff,_,witness⟩ := table
   let ρ : Env M 2 := ⟨Fin.cases G (fun _ => Q),fun _ => ω⟩
-  let φ : BinarySchema 2 := {body := it_ordinal_desc_m (.bound 1) (.bound 3) (.bound 2) .newest}
-  have sat b f : φ.denote ρ b f ↔ It_ordinal_desc_d b Q G f := it_ordinal_desc_sat_l Z ((ρ.push b).push f) ..
+  let φ : BinarySchema 2 := {code := closedₛ it_ordinal_desc_m (.bound 1) (.bound 3) (.bound 2) .newest}
+  have sat b f : φ.denote ρ b f ↔ It_ordinal_desc_d b Q G f := readₛ it_ordinal_desc_sat_l Z ((ρ.push b).push f) ..
   have members i c (hc : Rd_entry_d i c Q) : ∃ X R, Smem_d J c X R ∧ M.TransitiveSet X := by
     obtain ⟨X,R,m,tr,_⟩ := models i c hc
     exact ⟨X,R,m,tr⟩

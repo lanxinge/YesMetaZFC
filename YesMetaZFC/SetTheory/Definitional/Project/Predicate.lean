@@ -12,17 +12,17 @@ universe u
 variable (M : Structure.{u})
 
 def pred_m {k n} (φ : UnarySchema k) (e : Fin k → Term n) (p : Term n) : Formula 1 n :=
-  φ.body.bind (Fin.cases p e)
+  φ.code.erase.bind (Fin.cases p e)
 
 @[simp] theorem pred_m_freeClosed {k n} (φ : UnarySchema k) (e : Fin k → Term n) (p : Term n)
     (he : ∀ i, (e i).freeSupport = []) (hp : p.freeSupport = []) : (pred_m φ e p).FreeClosed := by
-  apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ φ.body).mpr φ.freeClosed
+  apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ φ.code.erase).mpr φ.code.closed
   exact Fin.cases hp he
 
 theorem pred_sat_l {k n} (φ : UnarySchema k) (ρ : Env M n) (e : Fin k → Term n) (p : Term n) :
     Formula.satisfies ρ (pred_m φ e p) ↔
       φ.denote (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k) (p.eval ρ) := by
-  rw [pred_m, Formula.satisfies_bind]
+  rw [UnarySchema.denote_iff, pred_m, Formula.satisfies_bind]
   have h : Definitional.Env.substitute ρ (Fin.cases p e) =
       (⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M k).push (p.eval ρ) := by
     rw [Env.mk.injEq]
@@ -30,13 +30,12 @@ theorem pred_sat_l {k n} (φ : UnarySchema k) (ρ : Env M n) (e : Fin k → Term
     · funext i; exact Fin.cases rfl (fun _ => rfl) i
     · rfl
   rw [h]
-  rfl
 
 section
 variable {M}
 
 def binary_pred_m {k n} (φ : BinarySchema k) (e : Fin k → Term n) (a b : Term n) : Formula 1 n :=
-  pred_m ({ body := φ.body, freeClosed := φ.freeClosed } : UnarySchema (k + 1)) (Fin.cases a e) b
+  pred_m ({ code := φ.code } : UnarySchema (k + 1)) (Fin.cases a e) b
 
 @[simp] theorem binary_pred_closed_l {k n} (φ : BinarySchema k) (e : Fin k → Term n) (a b : Term n)
     (he : ∀ i, (e i).freeSupport = []) (ha : a.freeSupport = []) (hb : b.freeSupport = []) :
@@ -60,13 +59,13 @@ theorem pred_anchor_l {M : Structure} {k n} (φ : UnarySchema k) (ρ : Env M n)
     (e : Fin k → Term n) (a t : Term n) :
     Formula.satisfies ρ (pred_m φ e a) ↔
       φ.denote (⟨fun i => (e i).eval ρ, fun _ => t.eval ρ⟩ : Env M k) (a.eval ρ) :=
-  (pred_sat_l M φ ρ e a).trans (Formula.closed_env_l φ.body φ.freeClosed rfl)
+  pred_sat_l M φ ρ e a
 
 /-- 二元模式自由闭合，剩余自由赋值可以取任一给定参数的常值。 -/
 theorem binary_pred_anchor_l {M : Structure} {k n} (φ : BinarySchema k) (ρ : Env M n)
     (e : Fin k → Term n) (a b t : Term n) :
     Formula.satisfies ρ (binary_pred_m φ e a b) ↔
       φ.denote (⟨fun i => (e i).eval ρ, fun _ => t.eval ρ⟩ : Env M k) (a.eval ρ) (b.eval ρ) :=
-  (binary_pred_sat_l φ ρ e a b).trans (Formula.closed_env_l φ.body φ.freeClosed rfl)
+  binary_pred_sat_l φ ρ e a b
 
 end YesMetaZFC.SetTheory.Definitional.Project

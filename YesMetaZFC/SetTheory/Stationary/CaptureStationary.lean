@@ -81,11 +81,11 @@ theorem sh14_below_stationary_l {b : M.Domain} (condition : Ct_cond_d 𝕀 ω V 
     ∃ S A, Cs_stationary_d 𝕀 ω U S A ∧
       ∀ X, M.mem X A ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
   obtain ⟨P,power⟩ := ZF.exists_powerSet Z₀ U
-  let φ : UnarySchema 4 := { body := (.conj (sh14_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest)
+  let φ : UnarySchema 4 := { code := closedₛ (.conj (sh14_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest)
     (.conj (.mem (.bound 4) .newest) (Formula.existsMem (.bound 4) (ch_hit_m (.bound 5) (.bound 1) .newest)))) }
   let ρ : Env M 4 := ⟨fun i => [ω,η,U,b].get i,fun _ => ω⟩
   have sat X : φ.denote ρ X ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,sh14_sat_l 𝕀 Z₀.1,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,sh14_sat_l 𝕀 Z₀.1,
       Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,ch_hit_sat_l]; rfl
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z₀ φ ρ P
   have read X : M.mem X A ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
@@ -106,11 +106,11 @@ theorem sh14_stationary_l :
       ∀ b, Ct_cond_d 𝕀 ω V b → ∃ T B, Cs_stationary_d 𝕀 ω U T B ∧
         M.MemberSubset B A ∧ Ft_le_d (M := M) B b := by
   obtain ⟨P,power⟩ := ZF.exists_powerSet Z₀ U
-  let φ : UnarySchema 3 := { body := sh14_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ sh14_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
   let ρ : Env M 3 := ⟨fun i => [ω,η,U].get i,fun _ => ω⟩
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z₀ φ ρ P
   have read X : M.mem X A ↔ Sh14_d 𝕀 ω η U X :=
-    (sep X).trans ((and_congr (power X) (sh14_sat_l 𝕀 Z₀.1 ..)).trans
+    (sep X).trans ((and_congr (power X) (readₛ sh14_sat_l 𝕀 Z₀.1 ..)).trans
       ⟨And.right,fun h => ⟨h.1.subset_l 𝕀,h⟩⟩)
   have below b (condition : Ct_cond_d 𝕀 ω V b) : ∃ T B, Cs_stationary_d 𝕀 ω U T B ∧
       M.MemberSubset B A ∧ Ft_le_d (M := M) B b := by

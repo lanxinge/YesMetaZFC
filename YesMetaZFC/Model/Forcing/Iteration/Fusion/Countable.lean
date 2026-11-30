@@ -22,9 +22,9 @@ theorem row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega ω)
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) C ω := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let φ : BinarySchema 0 := { body := coord_m (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ coord_m (.bound 1) .newest }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => J⟩
-  have hφ p D : φ.denote ρ p D ↔ Coord_d M p D := coord_sat_l M hZF.1 _ _ _
+  have hφ p D : φ.denote ρ p D ↔ Coord_d M p D := readₛ coord_sat_l M hZF.1 _ _ _
   have total p (_ : M.mem p J) : ∃ D, φ.denote ρ p D := by
     obtain ⟨D, hD⟩ := coord_exists_l M hZF p
     exact ⟨D, (hφ p D).mpr hD⟩

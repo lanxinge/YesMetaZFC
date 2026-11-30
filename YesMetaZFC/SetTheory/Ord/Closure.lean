@@ -13,31 +13,31 @@ namespace BinarySchema
 /-- “当前输入处的全部函数值都是序数”的一元归纳模式。 -/
 def ordinalValueClosure {parameterCount : Nat} (function : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body := .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) (Formula.isOrdinal Term.newest)
+  code := closedₛ .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) (Formula.isOrdinal Term.newest)
 /-- “当前序数以下的函数值都严格小于当前函数值”的一元归纳模式。 -/
 def ordinalIncreasingAt {parameterCount : Nat} (function : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body := .forallE <| .imp (.mem Term.newest (.bound 1)) <|
+  code := closedₛ .forallE <| .imp (.mem Term.newest (.bound 1)) <|
     .forallE <| .forallE <| .imp (.conj (Formula.related function (TermVector.boundParameters parameterCount 4) (.bound 2) (.bound 1)) (Formula.related function
           (TermVector.boundParameters parameterCount 4) (.bound 3) Term.newest)) (.mem (.bound 1) Term.newest)
 /-- “当前输入处的全部函数值都为空”的一元归纳模式。 -/
 def emptyValueAt {parameterCount : Nat} (function : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body := .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) (Formula.isEmpty Term.newest)
+  code := closedₛ .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) (Formula.isEmpty Term.newest)
 /-- “当前输入处的全部函数值都非空”的一元归纳模式。 -/
 def nonemptyValueAt {parameterCount : Nat} (function : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body := .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest)
+  code := closedₛ .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest)
     (.existsE <| .mem Term.newest (.bound 1))
 /-- “当前输入不大于当前函数值”的一元归纳模式。 -/
 def inputLeValueAt {parameterCount : Nat} (function : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body := .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) <|
+  code := closedₛ .forallE <| .imp (Formula.related function (TermVector.boundParameters parameterCount 2) (.bound 1) Term.newest) <|
     .disj (Formula.extensionalEq (.bound 1) Term.newest) (.mem (.bound 1) Term.newest)
 /-- “两个类关系在当前输入处的任意函数值相等”的一元归纳模式。 -/
 def agreeAt {parameterCount : Nat} (first second : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body := .forallE <| .forallE <| .imp (.conj (Formula.related first (TermVector.boundParameters parameterCount 3) (.bound 2) (.bound 1))
+  code := closedₛ .forallE <| .forallE <| .imp (.conj (Formula.related first (TermVector.boundParameters parameterCount 3) (.bound 2) (.bound 1))
       (Formula.related second (TermVector.boundParameters parameterCount 3) (.bound 2) Term.newest)) (Formula.extensionalEq (.bound 1) Term.newest)
 end BinarySchema
 namespace Formula
@@ -45,10 +45,10 @@ namespace Formula
 
 theorem satisfies_ordinalValueClosure_iff
     {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
-    satisfies (env.push α) function.ordinalValueClosure.body ↔
+    function.ordinalValueClosure.denote env α ↔
       ∀ value, function.denote env α value →
         ℳ.IsOrdinal value := by
-  simp only [BinarySchema.ordinalValueClosure,
+  simp only [schema_read, BinarySchema.ordinalValueClosure,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_related_iff, satisfies_isOrdinal_iff,
     TermVector.evalEnv_boundParameters_two,
@@ -58,13 +58,13 @@ theorem satisfies_ordinalValueClosure_iff
 
 theorem satisfies_ordinalIncreasingAt_iff
     {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
-    satisfies (env.push α) function.ordinalIncreasingAt.body ↔
+    function.ordinalIncreasingAt.denote env α ↔
       ∀ predecessor, ℳ.mem predecessor α →
         ∀ predecessorValue αValue,
           function.denote env predecessor predecessorValue →
           function.denote env α αValue →
             ℳ.mem predecessorValue αValue := by
-  simp only [BinarySchema.ordinalIncreasingAt,
+  simp only [schema_read, BinarySchema.ordinalIncreasingAt,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_conj_iff, satisfies_mem_iff,
     satisfies_related_iff,
@@ -76,10 +76,10 @@ theorem satisfies_ordinalIncreasingAt_iff
 
 theorem satisfies_emptyValueAt_iff
     {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
-    satisfies (env.push α) function.emptyValueAt.body ↔
+    function.emptyValueAt.denote env α ↔
       ∀ value, function.denote env α value →
         ∀ member, ¬ ℳ.mem member value := by
-  simp only [BinarySchema.emptyValueAt,
+  simp only [schema_read, BinarySchema.emptyValueAt,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_related_iff, satisfies_isEmpty_iff,
     TermVector.evalEnv_boundParameters_two,
@@ -89,10 +89,10 @@ theorem satisfies_emptyValueAt_iff
 
 theorem satisfies_nonemptyValueAt_iff
     {ℳ : Structure.{u}} {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
-    satisfies (env.push α) function.nonemptyValueAt.body ↔
+    function.nonemptyValueAt.denote env α ↔
       ∀ value, function.denote env α value →
         ∃ member, ℳ.mem member value := by
-  simp only [BinarySchema.nonemptyValueAt,
+  simp only [schema_read, BinarySchema.nonemptyValueAt,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_exists_iff, satisfies_mem_iff,
     satisfies_related_iff,
@@ -104,10 +104,10 @@ theorem satisfies_nonemptyValueAt_iff
 theorem satisfies_inputLeValueAt_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (function : BinarySchema parameterCount) (α : ℳ.Domain) :
-    satisfies (env.push α) function.inputLeValueAt.body ↔
+    function.inputLeValueAt.denote env α ↔
       ∀ value, function.denote env α value →
         α = value ∨ ℳ.mem α value := by
-  simp only [BinarySchema.inputLeValueAt,
+  simp only [schema_read, BinarySchema.inputLeValueAt,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_disj_iff, satisfies_mem_iff,
     satisfies_related_iff,
@@ -120,12 +120,12 @@ theorem satisfies_inputLeValueAt_iff
 theorem satisfies_agreeAt_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {parameterCount : Nat} (env : Env ℳ parameterCount) (first second : BinarySchema parameterCount) (α : ℳ.Domain) :
-    satisfies (env.push α) (first.agreeAt second).body ↔
+    (first.agreeAt second).denote env α ↔
       ∀ firstValue secondValue,
         first.denote env α firstValue →
         second.denote env α secondValue →
           firstValue = secondValue := by
-  simp only [BinarySchema.agreeAt,
+  simp only [schema_read, BinarySchema.agreeAt,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_conj_iff, satisfies_related_iff,
     satisfies_extensionalEq_iff_eq hExt,
@@ -162,8 +162,7 @@ theorem ordinalClassFunction_of_progressive
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun current => ?_⟩
       rw [hCounterexamples current]
-      simp [property, Definitional.Project.UnarySchema.neg,
-        Definitional.Project.Formula.satisfies_neg_iff,
+      simp [property, Definitional.Project.UnarySchema.denote_neg,
         Definitional.Project.Formula.satisfies_ordinalValueClosure_iff]
     · exact hProgressive
   exact hProperty value hValue
@@ -200,8 +199,7 @@ theorem increasingOnOrdinals_of_progressive
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun current => ?_⟩
       rw [hCounterexamples current]
-      simp [property, Definitional.Project.UnarySchema.neg,
-        Definitional.Project.Formula.satisfies_neg_iff,
+      simp [property, Definitional.Project.UnarySchema.denote_neg,
         Definitional.Project.Formula.satisfies_ordinalIncreasingAt_iff]
     · exact hProgressive
   exact hProperty left hLeftRight
@@ -230,8 +228,7 @@ theorem emptyValuesOnOrdinals_of_progressive
       ⟨counterexamples, hCounterexamples⟩
     refine ⟨counterexamples, fun current => ?_⟩
     rw [hCounterexamples current]
-    simp [property, Definitional.Project.UnarySchema.neg,
-      Definitional.Project.Formula.satisfies_neg_iff,
+    simp [property, Definitional.Project.UnarySchema.denote_neg,
       Definitional.Project.Formula.satisfies_emptyValueAt_iff]
   · exact hProgressive
 /--
@@ -259,8 +256,7 @@ theorem nonemptyValuesOnOrdinals_of_progressive
       ⟨counterexamples, hCounterexamples⟩
     refine ⟨counterexamples, fun current => ?_⟩
     rw [hCounterexamples current]
-    simp [property, Definitional.Project.UnarySchema.neg,
-      Definitional.Project.Formula.satisfies_neg_iff,
+    simp [property, Definitional.Project.UnarySchema.denote_neg,
       Definitional.Project.Formula.satisfies_nonemptyValueAt_iff]
   · exact hProgressive
 /--
@@ -284,8 +280,7 @@ theorem normalValuesDominateInputs
       ⟨counterexamples, hCounterexamples⟩
     refine ⟨counterexamples, fun current => ?_⟩
     rw [hCounterexamples current]
-    simp [property, Definitional.Project.UnarySchema.neg,
-      Definitional.Project.Formula.satisfies_neg_iff,
+    simp [property, Definitional.Project.UnarySchema.denote_neg,
       Definitional.Project.Formula.satisfies_inputLeValueAt_iff hZF.1]
   · intro current hCurrent hPrevious currentValue hCurrentValue
     have hCurrentValueOrdinal : ℳ.IsOrdinal currentValue :=
@@ -406,8 +401,7 @@ theorem agreeOnOrdinals_of_progressive
       ⟨counterexamples, hCounterexamples⟩
     refine ⟨counterexamples, fun current => ?_⟩
     rw [hCounterexamples current]
-    simp [property, Definitional.Project.UnarySchema.neg,
-      Definitional.Project.Formula.satisfies_neg_iff,
+    simp [property, Definitional.Project.UnarySchema.denote_neg,
       Definitional.Project.Formula.satisfies_agreeAt_iff hZF.1]
   · exact hProgressive
 end ZF

@@ -36,14 +36,14 @@ theorem af_tree_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
     ∃ T R, (∀ s, M.mem s T ↔ M.mem s L ∧ Af_avoid_d B s) ∧ Tree_d L T ∧
       ∀ p, M.mem p R ↔ Af_edge_pair_d ω X T p := by
   let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
-  let φ : Delta0UnarySchema 1 := {body := af_avoid_m (.bound 1) .newest, delta0 := af_avoid_delta_l ..}
+  let φ : Delta0UnarySchema 1 := {code := closedₛ af_avoid_m (.bound 1) .newest, delta0 := deltaₛ af_avoid_delta_l ..}
   obtain ⟨T,hT⟩ := sep φ ρ L
   have tree s : M.mem s T ↔ M.mem s L ∧ Af_avoid_d B s :=
-    (hT s).trans (and_congr_right fun _ => af_avoid_sat_l (ρ.push s) (.bound 1) .newest)
+    (hT s).trans (and_congr_right fun _ => readₛ af_avoid_sat_l (ρ.push s) (.bound 1) .newest)
   let σ : Env M 3 := ⟨fun i => [ω,X,T].get i,fun _ => T⟩
   let ψ : Delta0UnarySchema 3 := {
-    body := af_edge_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (tb_step_delta_l ..))) }
+    code := closedₛ af_edge_pair_m (.bound 1) (.bound 2) (.bound 3) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (tb_step_delta_l ..))) }
   obtain ⟨R,hR⟩ := sep ψ σ P
   have row p : M.mem p R ↔ Af_edge_pair_d ω X T p := by
     refine (hR p).trans ((and_congr_right fun _ =>
@@ -117,8 +117,8 @@ theorem af_desc_iff_l (ext : Extensional M) (sep : Sep0_schema_d M)
   · rintro ⟨f,ff,avoid⟩
     let ρ : Env M 4 := ⟨fun i => [ω,X,L,f].get i,fun _ => f⟩
     let φ : Delta0UnarySchema 4 := {
-      body := af_read_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-      delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (fn0_delta_l ..) (.atom _ _ _)))) }
+      code := closedₛ af_read_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (fn0_delta_l ..) (.atom _ _ _)))) }
     obtain ⟨H,hH⟩ := sep φ ρ Q
     have row p : M.mem p H ↔ Af_read_pair_d ω X L f p := by
       refine (hH p).trans ((and_congr_right fun _ =>

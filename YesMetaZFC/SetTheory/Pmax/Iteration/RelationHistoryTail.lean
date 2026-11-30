@@ -23,12 +23,12 @@ theorem il_tail_pull_l {A B F H : M.Domain} (fn : Fn0_d A B F) (hH : M.IsSetFunc
   obtain ⟨R,hR⟩ := rd_fun_exists_l kp .range H H H
   let ρ : Env M 3 := ⟨fun i => [F,H,R].get i,fun _ => R⟩
   let δ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 3) (il_tail_pull_m (.bound 2) (.bound 3) (.bound 1) .newest) }
-  let φ : BinarySchema 3 := {body := il_tail_pull_m (.bound 2) (.bound 3) (.bound 1) .newest}
+    code := closedₛ Formula.existsMem (.bound 3) (il_tail_pull_m (.bound 2) (.bound 3) (.bound 1) .newest) }
+  let φ : BinarySchema 3 := {code := closedₛ il_tail_pull_m (.bound 2) (.bound 3) (.bound 1) .newest}
   have pull u x : φ.denote ρ u x ↔ Il_tail_pull_d F H u x :=
-    il_tail_pull_sat_l Z.1 ((ρ.push u).push x) (.bound 2) (.bound 3) (.bound 1) .newest
+    readₛ il_tail_pull_sat_l Z.1 ((ρ.push u).push x) (.bound 2) (.bound 3) (.bound 1) .newest
   have atD u : δ.denote ρ u ↔ ∃ x, M.mem x R ∧ Il_tail_pull_d F H u x := by
-    simp only [δ,UnarySchema.denote,Formula.satisfies_existsMem_iff,il_tail_pull_sat_l Z.1]
+    simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,il_tail_pull_sat_l Z.1]
     rfl
   obtain ⟨D,hD⟩ := ZF.separation_exists_d Z δ ρ A
   have range u x (h : Il_tail_pull_d F H u x) : M.mem x R :=
@@ -56,9 +56,9 @@ private theorem il_tail_edges_l {α T k z β F U : M.Domain}
     ∃ E, Fn0_d U T E ∧
       ∀ p q, Rd_entry_d p q E ↔ M.mem p U ∧ Il_tail_edge_d F p q := by
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := {body := il_tail_edge_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ il_tail_edge_m (.bound 2) (.bound 1) .newest}
   have sat p q : φ.denote ρ p q ↔ Il_tail_edge_d F p q :=
-    il_tail_edge_sat_l Z.1 ((ρ.push p).push q) (.bound 2) (.bound 1) .newest
+    readₛ il_tail_edge_sat_l Z.1 ((ρ.push p).push q) (.bound 2) (.bound 1) .newest
   obtain ⟨E,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := U) (target := T)
     (fun p hp => by
       obtain ⟨u,v,c⟩ := newOrder.relation p hp

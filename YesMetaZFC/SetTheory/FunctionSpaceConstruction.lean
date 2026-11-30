@@ -46,12 +46,12 @@ namespace Project
 namespace BinarySchema
 /-- 给定输入函数后，输送函数在单个目标输入上的值关系。 -/
 def transportedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
-  body := .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 5)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 6))
 /-- 把一个函数图整体输送到目标定义域和值域。 -/
 def functionTransportValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
-  body := .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 4) (.bound 5)) <|
+  code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 4) (.bound 5)) <|
     .forallE <| .forallE <|
       .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
         .conj (.mem (.bound 1) (.bound 6)) <|
@@ -60,14 +60,14 @@ def functionTransportValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
             .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 7))
 /-- 定义域单射扩张后的单点值关系。 -/
 def extendedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
-  body := .disj (.existsE <| .existsE <|
+  code := closedₛ .disj (.existsE <| .existsE <|
       .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 5)) <|
       .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 6))) <|
     .conj (.neg <| .existsE <|
         Formula.orderedPairMem 𝒞 (.bound 0) (.bound 2) (.bound 4)) (Formula.extensionalEq (.bound 0) (.bound 5))
 /-- 把一个函数整体扩张到更大的定义域。 -/
 def functionExtensionValue (𝒞 : OrderedPairConvention) : BinarySchema 5 where
-  body := .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 5) (.bound 6)) <|
+  code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 5) (.bound 6)) <|
     .forallE <| .forallE <| .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
       .conj (.mem (.bound 1) (.bound 7)) <|
         .disj (.existsE <| .existsE <|
@@ -85,7 +85,7 @@ theorem denote_transportedFunctionValue_iff
         ℳ.PairMember 𝕀 sourceInput input (env.bound 1) ∧
           ℳ.PairMember 𝕀 sourceInput sourceOutput (env.bound 0) ∧
             ℳ.PairMember 𝕀 sourceOutput output (env.bound 2) := by
-  simp only [BinarySchema.transportedFunctionValue, BinarySchema.denote,
+  simp only [BinarySchema.transportedFunctionValue, schema_eval,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -98,7 +98,7 @@ theorem denote_functionTransportValue_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 4) (input output : ℳ.Domain) :
     (BinarySchema.functionTransportValue 𝒞).denote env input output ↔
       ℳ.IsFunctionTransport 𝕀 (env.bound 0) (env.bound 1) (env.bound 2) (env.bound 3) input output := by
-  simp only [BinarySchema.functionTransportValue, BinarySchema.denote,
+  simp only [BinarySchema.functionTransportValue, schema_eval,
     Structure.IsFunctionTransport, Formula.satisfies_conj_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
@@ -118,7 +118,7 @@ theorem denote_extendedFunctionValue_iff
               ℳ.PairMember 𝕀 sourceOutput output (env.bound 2)) ∨ ((¬ ∃ sourceInput,
             ℳ.PairMember 𝕀 sourceInput input (env.bound 1)) ∧
           output = env.bound 3) := by
-  simp only [BinarySchema.extendedFunctionValue, BinarySchema.denote,
+  simp only [BinarySchema.extendedFunctionValue, schema_eval,
     Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
@@ -133,7 +133,7 @@ theorem denote_functionExtensionValue_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 5) (input output : ℳ.Domain) :
     (BinarySchema.functionExtensionValue 𝒞).denote env input output ↔
       ℳ.IsFunctionExtension 𝕀 (env.bound 0) (env.bound 1) (env.bound 2) (env.bound 3) (env.bound 4) input output := by
-  simp only [BinarySchema.functionExtensionValue, BinarySchema.denote,
+  simp only [BinarySchema.functionExtensionValue, schema_eval,
     Structure.IsFunctionExtension, Formula.satisfies_conj_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_disj_iff,
@@ -150,15 +150,15 @@ end Formula
 namespace UnarySchema
 /-- 固定源集和目标集后筛选集合编码函数图。 -/
 def functionFromTo (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 1) (.bound 2)
+  code := closedₛ Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 1) (.bound 2)
 end UnarySchema
 namespace Formula
 /-- 函数图筛选模式的纸面解释。 -/
 theorem satisfies_functionFromTo_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (function : ℳ.Domain) :
-    satisfies (env.push function) (UnarySchema.functionFromTo 𝒞).body ↔
+    (UnarySchema.functionFromTo 𝒞).denote env function ↔
       ℳ.IsSetFunctionFromTo 𝕀 function (env.bound 0) (env.bound 1) := by
-  simpa [UnarySchema.functionFromTo,
+  simpa [schema_eval, UnarySchema.functionFromTo,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push] using!
       satisfies_isFunctionFromTo_iff 𝕀 hExt (env.push function) (.bound 0) (.bound 1) (.bound 2)

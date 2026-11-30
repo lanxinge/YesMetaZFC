@@ -22,7 +22,9 @@ derive_free_closed gw_pred_m
 theorem gw_pred_sat_l (φ : BinarySchema 0) (ρ : Env M 0) {n} (η : Env M n) (x y : Term n) :
     Formula.satisfies η (gw_pred_m φ x y) ↔ φ.denote ρ (x.eval η) (y.eval η) := by
   rw [gw_pred_m, binary_pred_sat_l]
-  exact Formula.closed_env_l _ φ.freeClosed (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  apply Iff.of_eq
+  apply congrArg (ClosedFormula.denote (M := M) φ.code)
+  exact funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
 
 def gw_sentence_s (φ : BinarySchema 0) : Sentence := Sentence.ofFormula
   (.conj (.forallE (.neg (gw_pred_m φ .newest .newest))) <|

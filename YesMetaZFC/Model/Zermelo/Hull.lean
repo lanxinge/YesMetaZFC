@@ -136,12 +136,12 @@ theorem hl_separation {n} (φ : Project.UnarySchema n) (d : V.{u}) (h : Sl_trans
     sc_sat (Project.fo_formula (Axioms.Schema.separationCore φ)
       (Axioms.Schema.separation_core_closed φ)) (hl_range d) ρ := by
   intro a ha
-  let p (x : V.{u}) := sc_sat (Project.fo_formula φ.body φ.freeClosed) (hl_range d) (ρ.pushBound x)
+  let p (x : V.{u}) := sc_sat (Project.fo_formula φ.code.erase φ.code.closed) (hl_range d) (ρ.pushBound x)
   refine nn_in ⟨V.sep a p, hl_sep d h ha p, fun x _ => ?_⟩
-  have e := sc_pbind φ.body φ.freeClosed (.bound ∘ BoundEmbedding.unaryUnderTwo)
+  have e := sc_pbind φ.code.erase φ.code.closed (.bound ∘ BoundEmbedding.unaryUnderTwo)
     (fun _ => rfl) (hl_range d) (((ρ.pushBound a).pushBound (V.sep a p)).pushBound x)
     (ρ.pushBound x) (fun i => fin_cases rfl (fun _ => rfl) i)
-  exact (V.sep_mem a x p (fun e => (sat_congr (gl_form (Project.fo_formula φ.body φ.freeClosed))
+  exact (V.sep_mem a x p (fun e => (sat_congr (gl_form (Project.fo_formula φ.code.erase φ.code.closed))
     (ρ := (ρ.pushBound _).pushFree (hl_range d)) (τ := (ρ.pushBound _).pushFree (hl_range d))
     ⟨(fun i => match i with | .here => e | .there _ => V.eq_refl _),
       fun _ => V.eq_refl _⟩).mp)).trans (and_congr Iff.rfl e.symm)

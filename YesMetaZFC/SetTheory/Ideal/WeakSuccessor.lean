@@ -11,10 +11,10 @@ private theorem il_zero_or_succ_l (kp : M.Models KP) (sep : Sep_schema_d M) {ω 
       n = z ∨ ∃ i, M.mem i ω ∧ M.SuccessorOf n i := by
   let ρ : Env M 2 := ⟨Fin.cases z (fun _ => ω),fun _ => ω⟩
   let φ : UnarySchema 2 := {
-    body := .disj (Formula.extensionalEq .newest (.bound 1))
+    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1))
       (Formula.existsMem (.bound 2) (Formula.isSuccessor (.bound 1) .newest)) }
   have sat n : φ.denote ρ n ↔ n = z ∨ ∃ i, M.mem i ω ∧ M.SuccessorOf n i := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq kp.1,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq kp.1,
       Formula.satisfies_existsMem_iff,Formula.satisfies_isSuccessor_iff]
     rfl
   refine fun n hn => (sat n).mp (hw.induction (φ.denote ρ) (sep φ ρ ω) ?_ ?_ n hn)
@@ -162,11 +162,11 @@ theorem il_descent_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨P,hP⟩ := KP.kprod_exists_l kp ω C
   let ρ : Env M 11 := ⟨fun n => [Q,R,b,τ,T,ν,L,ω,C,z,a].get n,fun _ => Q⟩
   let φ : BinarySchema 11 := {
-    body := il_trace_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
+    code := closedₛ il_trace_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
       (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 1) .newest }
   have sat w p : φ.denote ρ w p ↔ ∃ n, M.mem n ω ∧ ∃ f, M.mem f C ∧
       KPair_d M w n f ∧ Il_trace_d Q R b τ T ν L ω C z a n f p :=
-    il_trace_pair_sat_l kp.1 ((ρ.push w).push p) ..
+    readₛ il_trace_pair_sat_l kp.1 ((ρ.push w).push p) ..
   obtain ⟨t,A,hA,read⟩ := check_subset_name_l kp sep wf (A := P) gen gb φ ρ
   have elem w (h : E.mem w A) : ∃ n, M.mem n ω ∧ ∃ f, M.mem f C ∧ KPair_d E w (i n) (i f) ∧
       ∃ p, U p ∧ Il_trace_d Q R b τ T ν L ω C z a n f p := by

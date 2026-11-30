@@ -39,17 +39,18 @@ theorem il_history_records_collect_l {ω L C P α T Q G z c X R κ J H : M.Domai
   have ext : Rf_ext_d I X R := fun x hx y hy eq => congrArg Subtype.val
     (kX.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun s => eq s.val s.property))
   let σ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  let succ : UnarySchema 0 := {body := .existsE (KP.succ0_m (.bound 1) .newest)}
+  let succ : UnarySchema 0 := {code := closedₛ .existsE (KP.succ0_m (.bound 1) .newest)}
   obtain ⟨D,dom⟩ := ZF.separation_exists_d Z succ σ α
   have read i : M.mem i D ↔ M.mem i α ∧ ∃ k, M.SuccessorOf i k :=
-    (dom i).trans (and_congr_right fun _ => (Formula.satisfies_exists_iff ..).trans
-      (exists_congr fun _ => KP.succ0_sat_l Z.1 ..))
+    (dom i).trans (and_congr_right fun _ => by
+      simp only [schema_read, succ, Formula.satisfies_exists_iff, KP.succ0_sat_l Z.1]
+      rfl)
   let ρ : Env M 9 := ⟨fun i => [ω,L,C,Q,G,z,κ,J,H].get i,fun _ => z⟩
   let φ : BinarySchema 9 := {
-    body := .existsE (il_history_record_m .newest (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    code := closedₛ .existsE (il_history_record_m .newest (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 2) (.bound 1)) }
   have spec i p : φ.denote ρ i p ↔ ∃ S, Il_history_record_d kp S ω L C Q G z κ J H i p := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,il_history_record_sat_l kp]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,il_history_record_sat_l kp]
     rfl
   have pick i (iD : M.mem i D) : ∃ p, φ.denote ρ i p := by
     obtain ⟨iα,k,sk⟩ := (read i).mp iD

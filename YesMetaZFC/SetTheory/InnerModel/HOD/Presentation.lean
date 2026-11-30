@@ -25,17 +25,19 @@ theorem hb_presentation_l {A x : M.Domain} (hx : Hb_d A x) :
   obtain ⟨T, ht⟩ := ZF.tc_exists_l I hZF x
   have hT y (hy : M.mem y T) : Ob_d A y := oa_bracket_l.mp (hS y (ht.2.2 S htS hxS y hy))
   have hoT : Ob_d A T := by
-    let φ : UnarySchema 1 := { body := tc_m (.bound 1) .newest }
+    let φ : UnarySchema 1 := { code := closedₛ tc_m (.bound 1) .newest }
     exact ob_closed_l hZF A φ ⟨fun _ => x, fun _ => x⟩ (fun _ => hT x ht.2.1)
-      (fun V => (tc_sat_l _ _ _).trans
-        ⟨fun hV => tc_unique_l hZF.1 hV ht, fun he => he.symm ▸ ht⟩)
+      (fun V => by
+        simp only [schema_read, φ]
+        exact (tc_sat_l _ _ _).trans
+          ⟨fun hV => tc_unique_l hZF.1 hV ht, fun he => he.symm ▸ ht⟩)
   obtain ⟨κ, C, F, hκ, hCκ, hoC, fn, entry, cover⟩ := ob_code_graph_l hZF hoT hT
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : BinarySchema 1 := {
-    body := .existsE (.existsE (.conj (ob_eval_m (.bound 3) (.bound 4) (.bound 1))
+    code := closedₛ .existsE (.existsE (.conj (ob_eval_m (.bound 3) (.bound 4) (.bound 1))
       (.conj (ob_eval_m (.bound 2) (.bound 4) .newest) (.mem (.bound 1) .newest)))) }
   have sat a b : φ.denote ρ a b ↔ ∃ y z, Ob_eval_d I a A y ∧ Ob_eval_d I b A z ∧ M.mem y z := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       ob_eval_sat_l I hZF.1, Formula.satisfies_mem_iff]; rfl
   obtain ⟨R, hoR, hR, rel⟩ := ob_relation_l hZF A φ ρ (fun _ => ob_parameter_l hZF A) hoC
   have bound p (hp : M.mem p R) : ∃ a b, M.mem a C ∧ M.mem b C ∧ KPair_d M p a b := by

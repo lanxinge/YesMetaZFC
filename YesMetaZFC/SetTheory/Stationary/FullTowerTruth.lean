@@ -58,10 +58,10 @@ theorem ft_decides_refine_l (hZF : M.Models ZF) {ω δ V a : M.Domain}
 theorem ft_decides_set_l (hZF : M.Models ZF) {n : Nat} (φ : UnarySchema n) (ρ : Env M n)
     (P a : M.Domain) : ∃ D, ∀ b, M.mem b D ↔ M.mem b P ∧ Ft_le_d (M := M) b a ∧ Ft_decides_d φ ρ b := by
   let ψ : UnarySchema (n+1) := {
-    body := .conj (ft_le_m .newest (.bound 1)) (ft_decides_at_m φ (fun i => .bound i.succ.succ) .newest)
-    freeClosed := ⟨by simp -implicitDefEqProofs, ft_decides_at_m_freeClosed _ _ _ (fun _ => rfl) rfl⟩ }
+    code := closedₛ[⟨by simp -implicitDefEqProofs, ft_decides_at_m_freeClosed _ _ _ (fun _ => rfl) rfl⟩] .conj (ft_le_m .newest (.bound 1)) (ft_decides_at_m φ (fun i => .bound i.succ.succ) .newest) }
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ (ρ.push a) P
   refine ⟨D, fun b => (hD b).trans (and_congr_right fun _ => ?_)⟩
+  simp only [schema_read, ψ]
   refine (Formula.satisfies_conj_iff ..).trans (and_congr (ft_le_sat_l ..) ?_)
   simpa [Env.push, Definitional.Term.eval, Definitional.Term.newest] using
     ft_decides_at_sat_l φ ((ρ.push a).push b) (fun i => .bound i.succ.succ) .newest

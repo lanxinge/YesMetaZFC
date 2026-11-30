@@ -18,14 +18,14 @@ theorem finite_max_l (hZF : M.Models ZF) {ω α D} (hω : M.IsOmega ω)
     (hne : ∃ i, M.mem i D) : ∃ m, M.mem m D ∧ ∀ i, M.mem i D → M.mem i m ∨ i = m := by
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
   let φ : UnarySchema 1 := {
-    body := .imp (Formula.subset .newest (.bound 1))
+    code := closedₛ .imp (Formula.subset .newest (.bound 1))
       (.disj (.forallE (.neg (.mem .newest (.bound 1))))
         (.existsE (.conj (.mem .newest (.bound 1))
           (Formula.forallMem (.bound 1) (.disj (.mem .newest (.bound 1))
             (Formula.extensionalEq .newest (.bound 1))))))) }
   have hφ X : φ.denote ρ X ↔ M.MemberSubset X α →
       (∀ i, ¬ M.mem i X) ∨ ∃ m, M.mem m X ∧ ∀ i, M.mem i X → M.mem i m ∨ i = m := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_forall_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]

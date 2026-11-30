@@ -109,7 +109,7 @@ theorem bisim_max_on_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (B R z : M.Domain) {X P : M.Domain} (hP : M.IsPowerSetOf P X) :
     ∃ F, Max_bisim_d M B R z X F := by
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
-  let φ : UnarySchema 3 := { body := bisim_m (.bound 3) (.bound 2) (.bound 1) (.bound 0) }
+  let φ : UnarySchema 3 := { code := closedₛ bisim_m (.bound 3) (.bound 2) (.bound 1) (.bound 0) }
   obtain ⟨C, hC⟩ := sep φ ρ P
   have hc G : M.mem G C ↔ (∀ q, M.mem q G → M.mem q X) ∧ Bisim_d M B R z G := by
     rw [hC G, hP G]
@@ -213,24 +213,27 @@ theorem bisim_max_support_l (kp : M.Models KP) (sep : Sep_schema_d M) {B R z S X
     ∃ F, Max_bisim_d M B R z X F := by
   let ρ : Env M 5 := ⟨fun i => [B,R,z,S,X].get i,fun _ => B⟩
   let φ : Delta0BinarySchema 5 := {
-    body := .conj (.mem (.bound 1) .newest) (fb_cert_m (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ .conj (.mem (.bound 1) .newest) (fb_cert_m (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) .newest)
-    delta0 := .conj (.mem ..) (fb_cert_delta_l ..) }
+    delta0 := deltaₛ .conj (.mem ..) (fb_cert_delta_l ..) }
   have sat q F : φ.toBinarySchema.denote ρ q F ↔ M.mem q F ∧ Fb_cert_d M B R z S X F := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,fb_cert_sat_l M kp.1]
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,fb_cert_sat_l M kp.1]
     rfl
-  let ψ : UnarySchema 5 := {body := .existsE φ.body,freeClosed := φ.toBinarySchema.freeClosed}
+  let ψ : UnarySchema 5 := {code := .existsE φ.code}
   have live q : ψ.denote ρ q ↔ ∃ F, M.mem q F ∧ Fb_cert_d M B R z S X F :=
-    (Formula.satisfies_exists_iff ..).trans (exists_congr fun F => sat q F)
+    exists_congr fun F => sat q F
   obtain ⟨D,cut⟩ := sep ψ ρ X
   obtain ⟨W,cover⟩ := KP.collection_exists_d kp φ ρ D (fun q qD =>
     ((live q).mp ((cut q).mp qD).2).imp fun F h => (sat q F).mpr h)
   let χ : Delta0UnarySchema 5 := {
-    body := fb_cert_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := fb_cert_delta_l .. }
+    code := closedₛ fb_cert_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := deltaₛ fb_cert_delta_l .. }
   obtain ⟨C,box⟩ := KP.separation_exists_d kp χ ρ W
   have valid F : M.mem F C ↔ M.mem F W ∧ Fb_cert_d M B R z S X F :=
-    (box F).trans (and_congr_right fun _ => fb_cert_sat_l M kp.1 ..)
+    by
+      rw [box F]
+      simp only [schema_eval, χ, fb_cert_sat_l M kp.1]
+      rfl
   obtain ⟨F,u⟩ := KP.exists_union kp C
   have join {G} (gC : M.mem G C) : M.MemberSubset G F :=
     fun q qG => (u q).mpr ⟨G,gC,qG⟩
@@ -469,7 +472,7 @@ theorem eq_force_set_l (hZF : M.Models ZF) (B R z s t : M.Domain) :
     ∃ E, ∀ p, M.mem p E ↔ Eq_force_d M B R z p s t := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   let φ : UnarySchema 5 :=
-    { body := eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
+    { code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
   obtain ⟨E, hE⟩ := ZF.separation_exists_d hZF φ ρ B
   refine ⟨E, fun p => (hE p).trans ?_⟩
   have h := eq_force_sat_l M hZF.1 (ρ.push p) (.bound 5) (.bound 4) (.bound 3)

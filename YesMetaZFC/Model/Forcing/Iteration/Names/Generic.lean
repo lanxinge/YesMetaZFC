@@ -19,8 +19,8 @@ set_predicate Gname_d / gname_m (B b γ) in M :=
 theorem gname_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) : ∃ γ, Gname_d (M := M) B b γ := by
   obtain ⟨S, hS, hn⟩ := check_image_l hZF hb B
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  let φ : BinarySchema 1 := { body := check_m (.bound 2) .newest (.bound 1) }
-  have hφ t p : φ.denote ρ t p ↔ Check_d M b p t := check_sat_l M hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) .newest (.bound 1) }
+  have hφ t p : φ.denote ρ t p ↔ Check_d M b p t := readₛ check_sat_l M hZF.1 _ _ _ _
   obtain ⟨γ, hγ, _, he⟩ := name_comp_l M hZF φ ρ B S hn
   exact ⟨γ, hγ, fun t p => (he t p).trans ⟨fun h => ⟨h.2.1, (hφ t p).mp h.2.2⟩,
     fun h => ⟨(hS t).mpr ⟨p, h.1, h.2⟩, h.1, (hφ t p).mpr h.2⟩⟩⟩

@@ -13,7 +13,7 @@ universe u
 variable {M : Structure.{u}}
 
 def tf_kappa_s : UnarySchema 5 where
-  body := set[6] ⟪∃ A C, ⌜sv_last_m⌝ₚ(A) ∧ ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 3 : Term 6)⌝ₛ, C) ∧
+  code := closedₛ set[6] ⟪∃ A C, ⌜sv_last_m⌝ₚ(A) ∧ ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 3 : Term 6)⌝ₛ, C) ∧
     ⌜tf_lower_type_m⌝ₚ(⌜(.bound 5 : Term 6)⌝ₛ, C, ⌜(.bound 4 : Term 6)⌝ₛ,
       ⌜(.bound 2 : Term 6)⌝ₛ, A, ⌜(.bound 1 : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ)⟫
 def tf_kappa_m {d} (ω κ δ n h t : Term d) : Formula 1 d :=
@@ -39,7 +39,7 @@ private theorem tf_kappa_values_l (κ δ n h t : (N₀).Domain) {Z B U D c R s :
     (pool : Tt_pool_d Q ω n.val U D) (hm : Smem_d Q c X R) (hn : M.mem n.val ω)
     (tuple : Fn0_d n.val X s) (point : M.mem δ.val X) (agree : Sx_graph_d Q K s h.val) :
     Formula.satisfies (⟨Fin.cases t (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ
-      (fun _ => ⟨ω, hωY⟩))))), fun _ => h⟩ : Env N₀ 6) tf_kappa_s.body ↔ Tt_truth_d Q ω c n.val s δ.val D t.val := by
+      (fun _ => ⟨ω, hωY⟩))))), fun _ => h⟩ : Env N₀ 6) tf_kappa_s.code.erase ↔ Tt_truth_d Q ω c n.val s δ.val D t.val := by
   let ρ : Env N₀ 6 := ⟨Fin.cases t (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ
     (fun _ => ⟨ω, hωY⟩))))), fun _ => h⟩
   have trans := v_transitive_l Q hW
@@ -53,7 +53,7 @@ private theorem tf_kappa_values_l (κ δ n h t : (N₀).Domain) {Z B U D c R s :
       (.bound 7) .newest (.bound 6) (.bound 4) (.bound 1) (.bound 3) (.bound 5) (.bound 2) rfl
       layer hδ hωδ hκδ (eq.symm ▸ hV) hων (eq.symm ▸ hκX) hB constants pool
       (eq.symm ▸ hm) hn (eq.symm ▸ tuple) (eq.symm ▸ point) agree
-  simp only [tf_kappa_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, tf_kappa_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     sv_last_rank_l Q hZF hω hV hW hs hωY, v_sat_l J (rt_model_ext_l hZF.1 trans _),
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor
@@ -77,7 +77,7 @@ theorem tf_kappa_source_l {d} (ρ : Env N₀ d) (w κ δ n h t : Term d) (hw : w
         (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩))))), fun _ => h.eval ρ⟩ : Env N₀ 6).bound := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw))))) i
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l tf_kappa_s.body tf_kappa_s.freeClosed env).trans
+  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l tf_kappa_s.code.erase tf_kappa_s.code.closed env).trans
     (tf_kappa_values_l hZF hω hV hW hs hωY (κ.eval ρ) (δ.eval ρ) (n.eval ρ) (h.eval ρ) (t.eval ρ)
       hZ hδ hωδ hκδ hB constants pool hm hn tuple point agree))
 

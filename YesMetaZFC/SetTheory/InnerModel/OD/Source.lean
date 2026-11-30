@@ -30,14 +30,14 @@ theorem od_source_l (hZF : M.Models ZF) {d} (φ : UnarySchema d) (ρ : Env M d)
     obtain ⟨i, rfl⟩ := (hB b).mp hb
     exact Fin.cases (Structure.IsOrdinal.of_no_members he) hρ i
   obtain ⟨a, n, s, ⟨m, F, k, ha⟩, hn, hs, hc⟩ :=
-    source_finite_compile_l I hZF hω he heB φ.body φ.freeClosed ρ.bound hpB
+    source_finite_compile_l I hZF hω he heB φ.code.erase φ.code.closed ρ.bound hpB
   obtain ⟨p, hp⟩ := oc_seq_exists_l I hZF hn
     ⟨⟨hω.members_areOrdinals (ZF.modelsKP hZF) n hn, hs.1, hs.2.1⟩,
       fun _ _ b hb => hBo b (hs.output_mem_of_pairMember hb)⟩
   obtain ⟨z, hz⟩ := sc_num_exists_l I hZF hω ha
   -- 只反射给定的原公式；同层的全部参数赋值均保持其真值。
   obtain ⟨A, hA⟩ := KP.exists_insert (ZF.modelsKP hZF) B x
-  obtain ⟨θ, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.body φ.freeClosed A
+  obtain ⟨θ, X, hX, _, hAX, hr⟩ := ZF.lr_reflect_l I hZF φ.code.erase φ.code.closed A
   have ht := v_transitive_l I hX
   have hBX : M.MemberSubset B X := fun b hb => ht A hAX b ((hA b).mpr (Or.inl hb))
   have hxX : M.mem x X := ht A hAX x ((hA x).mpr (Or.inr rfl))
@@ -50,14 +50,14 @@ theorem od_source_l (hZF : M.Models ZF) {d} (φ : UnarySchema d) (ρ : Env M d)
     apply and_congr_right
     intro hy
     exact (hc X c R hM hBX η (fun _ => rfl) ⟨y, hy⟩).trans
-      (lr_model_l I hM hR ht φ.body φ.freeClosed hr (ρ.push y) (η.push ⟨y, hy⟩)
-        (Fin.cases rfl (fun _ => rfl))).symm
+      (lr_model_l I hM hR ht φ.code.erase φ.code.closed hr (ρ.push y) (η.push ⟨y, hy⟩)
+        (Fin.cases rfl (fun _ => rfl))).symm |>.trans (UnarySchema.denote_iff φ ρ y).symm
   exact ⟨θ, z, p, ω, X, e, a, s, hω, hX, he, hBX e heB, hz, hp,
     (decode x).mpr ⟨hxX, (hx x).mpr rfl⟩, fun y hy => (hx y).mp ((decode y).mp hy).2⟩
 
 /-- 固定标准解码公式；其参数依次是有限列码、公式码和层高度。 -/
 def od_decoder_s (𝒞 : OrderedPairConvention) : UnarySchema 3 := {
-  body := od_code_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+  code := closedₛ od_code_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
 
 /-- 非标准内部码也给出标准原公式定义，仅使用三个模型内序数参数。 -/
 theorem od_code_external_l (hZF : M.Models ZF) {θ z p x} (h : Od_code_d I θ z p x) :
@@ -66,7 +66,9 @@ theorem od_code_external_l (hZF : M.Models ZF) {θ z p x} (h : Od_code_d I θ z 
   let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases z (fun _ => θ)), fun _ => x⟩
   have ho := od_code_types_l I hZF h
   refine ⟨ρ, Fin.cases ho.2.2 (Fin.cases ho.2.1 (fun _ => ho.1)), fun y => ?_⟩
-  have hd : (od_decoder_s 𝒞).denote ρ y ↔ Od_code_d I θ z p y := od_code_sat_l I hZF.1 _ _ _ _ _
+  have hd : (od_decoder_s 𝒞).denote ρ y ↔ Od_code_d I θ z p y := by
+    simp only [schema_read, od_decoder_s]
+    exact od_code_sat_l I hZF.1 _ _ _ _ _
   exact hd.trans ⟨fun hy => od_code_unique_l I hZF hy h, fun he => he.symm ▸ h⟩
 
 theorem od_in_iff_external_l (hZF : M.Models ZF) {x} : Od_in_d I x ↔ Od_ext_d x := by

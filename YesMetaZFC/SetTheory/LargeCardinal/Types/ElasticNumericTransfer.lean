@@ -743,13 +743,13 @@ theorem ee_catalog_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitO
   obtain ⟨P, product⟩ := ZF.exists_cartesianProduct hZF I δ ω
   obtain ⟨e, he, heω⟩ := hω.1.1
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push e
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ κ n,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ κ n,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ, κ, n) ∧
     ((⌜Formula.isLimitOrdinal⌝ₚ(κ) ∧ ⌜ee_packet_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ, κ, n, ⌜(.newest : Term 4)⌝ₛ)) ∨
       (¬ ⌜Formula.isLimitOrdinal⌝ₚ(κ) ∧ ⌜(.newest : Term 4)⌝ₛ = ⌜(.bound 2 : Term 4)⌝ₛ))⟫ }
   have sat x r : φ.denote ρ x r ↔ ∃ κ n, KPair_d M x κ n ∧
       ((M.IsLimitOrdinal κ ∧ Ee_packet_d hZF ω κ n r) ∨ (¬ M.IsLimitOrdinal κ ∧ r = e)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_isLimitOrdinal_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, kpair0_sat_l hZF.1, ee_packet_sat_l hZFC,
       Definitional.Term.eval_weaken]
@@ -1093,7 +1093,7 @@ theorem ee_numeric_transfer_l {ω r B R w z x X S y Y T π σ C₀ C D A : M.Dom
       (low : ∀ i, ((f i).eval ε).val = ω ∨ M.mem ((f i).eval ε).val ω)
       (truth : Formula.satisfies ε (φ.bind f)) : Formula.satisfies υ (φ.bind f) := by
     have same' i : ((f i).eval ε).val = ((f i).eval υ).val := by
-      have eq := term_closed_env_l (f i) (closed i)
+      have eq := Definitional.Term.closed_env_l (f i) (closed i)
         (ρ := image_env_l (M := rt_model_l C nc) (N := M) Subtype.val ε)
         (η := image_env_l (M := rt_model_l D nd) (N := M) Subtype.val υ) (funext equal)
       simpa only [@eval_image_env_l (rt_model_l C nc) M Subtype.val,

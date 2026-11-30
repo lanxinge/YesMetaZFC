@@ -19,14 +19,14 @@ theorem indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega ω
         ∃ p, I.Codes p i x ∧ M.PairMember I p y F := by
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let ψ : BinarySchema 1 := {
-    body := .existsE (.existsE (.existsE (.existsE
+    code := closedₛ .existsE (.existsE (.existsE (.existsE
       (.conj (𝒞.code (.bound 5) (.bound 3) (.bound 2))
         (.conj (𝒞.code (.bound 4) (.bound 1) .newest)
           (.conj (Formula.isSuccessor (.bound 1) (.bound 3))
             (Formula.orderedPairMem 𝒞 (.bound 5) .newest (.bound 6)))))))) }
   have hψ s t : ψ.denote ρ s t ↔ ∃ i x j y,
       I.Codes s i x ∧ I.Codes t j y ∧ M.SuccessorOf j i ∧ M.PairMember I s y F := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_isSuccessor_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
   obtain ⟨R, hR, hr⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := D) (target := D) (by
@@ -58,10 +58,10 @@ theorem indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega ω
     apply hω.induction (fun i => ∀ s, M.PairMember I i s G → ∃ x, I.Codes s i x)
     · let δ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
       let θ : UnarySchema 1 := {
-        body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
+        code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
           (.existsE (𝒞.code (.bound 1) (.bound 2) .newest))) }
       obtain ⟨C, hC⟩ := separation_exists_d hZF θ δ ω
-      exact ⟨C, fun i => by simpa only [θ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      exact ⟨C, fun i => by simpa only [schema_read, θ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, I.realizes] using! hC i⟩
     · intro e he t het
       have heo := hZF.1.eq_of_same_members e o (fun x => iff_of_false (he x) (ho x))
@@ -76,10 +76,10 @@ theorem indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega ω
       have hej := Structure.SuccessorOf.eq hZF.1 hji hij
       exact ⟨y, hej ▸ ht'⟩
   let δ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
-  let θ : BinarySchema 1 := { body := .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
+  let θ : BinarySchema 1 := { code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
     (𝒞.code .newest (.bound 2) (.bound 1))) }
   have hθ i x : θ.denote δ i x ↔ ∃ s, M.PairMember I i s G ∧ I.Codes s i x := by
-    simp only [BinarySchema.denote, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, I.realizes]
     rfl
   obtain ⟨Q, hQ, hq⟩ := exists_setFunctionFromTo_of_denote hZF I θ δ (source := ω) (target := X) (by

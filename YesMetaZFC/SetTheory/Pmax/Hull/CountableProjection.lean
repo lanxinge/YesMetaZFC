@@ -24,9 +24,9 @@ theorem mh_countable_projection_l {ω Γ Y F T B A J h : M.Domain}
     (fh : M.IsSetFunctionFromTo I h ω Γ) (onto : ∀ ξ, M.mem ξ Γ → ∃ b, Rd_entry_d b ξ h) :
     ∃ D, An_d I ω A B J D ∧ ∀ x, M.mem x D ↔ Tp_projection_d I ω ω Y F T x := by
   let ρ : Env M 2 := ⟨Fin.cases J (fun _ => h),fun _ => ω⟩
-  let φ : BinarySchema 2 := {body := mh_letter_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ mh_letter_m (.bound 2) (.bound 3) (.bound 1) .newest}
   have sat v p : φ.denote ρ v p ↔ ∃ a b ξ, Np_d I J a b v ∧ Rd_entry_d b ξ h ∧ (I).Codes p a ξ :=
-    mh_letter_sat_l I ..
+    readₛ mh_letter_sat_l I ..
   obtain ⟨e,fe,code⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := Y)
     (fun v hv => by
       obtain ⟨a,b,_,hb,ab⟩ := np_surj_l I hJ hv
@@ -76,10 +76,10 @@ theorem mh_countable_projection_l {ω Γ Y F T B A J h : M.Domain}
       left fu ((hB.2 x).mp xb) rp recode⟩
   · rintro ⟨q,fq,branch,xq⟩
     let η : Env M 2 := ⟨Fin.cases q (fun _ => e),fun _ => ω⟩
-    let ψ : BinarySchema 2 := {body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+    let ψ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
       (rd_entry0_m (.bound 1) .newest (.bound 4)))}
     have query i v : ψ.denote η i v ↔ ∃ p, Rd_entry_d i p q ∧ Rd_entry_d v p e := by
-      simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+      simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
       rfl
     obtain ⟨u,fu,read⟩ := ZFC.uniformize_formula_l I CM ψ η (X := ω) (Y := ω) (fun i hi => by
       obtain ⟨p,hp,ip⟩ := fq.2.2 i hi

@@ -296,17 +296,16 @@ theorem Rg_closed_d.real_code_inside_l {P X B T z D A H x : M.Domain}
   obtain ⟨b,hb,p,_,t,_,w,_,τ,hτ,_,_,_,rows⟩ := code
   let ρ : Env M 7 := ⟨fun k => [X,B,T,z,b,τ,H].get k,fun _ => X⟩
   let φ : Delta0BinarySchema 7 := {
-    body := Formula.existsMem (.bound 2) (.conj (.mem .newest (.bound 9))
-      (lr_rel_m nentry0_m (.bound 3) (fun i => .bound (([4,5,6,7,8,2,1,0] : List (Fin 10)).get i))))
-    freeClosed := by
+    code := closedₛ[by
       simp only [Formula.existsMem,Definitional.Formula.FreeClosed]
-      exact ⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,lr_rel_closed_l _ nentry0_closed_l _ _ rfl (fun _ => rfl)⟩⟩
-    delta0 := .existsMem _ (.conj (.mem _ _) (lr_rel_delta_l ..)) }
+      exact ⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,lr_rel_closed_l _ nentry0_closed_l _ _ rfl (fun _ => rfl)⟩⟩] Formula.existsMem (.bound 2) (.conj (.mem .newest (.bound 9))
+      (lr_rel_m nentry0_m (.bound 3) (fun i => .bound (([4,5,6,7,8,2,1,0] : List (Fin 10)).get i))))
+    delta0 := deltaₛ .existsMem _ (.conj (.mem _ _) (lr_rel_delta_l ..)) }
   have graph a c : Entry_d M a c x ↔ M.mem a X ∧ M.mem c X ∧
       φ.toBinarySchema.denote ρ a c := by
     apply (rows a c).trans
     apply and_congr_right (fun _ => and_congr_right (fun _ => ?_))
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff]
     apply exists_congr
     intro q
     apply and_congr_right (fun _ => and_congr_right (fun _ => ?_))

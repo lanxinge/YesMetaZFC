@@ -181,11 +181,11 @@ theorem it_ultra_owned_image_l {ω κ K L X R F c d j N S V B B' : M.Domain}
     (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
     ⟨fun _ => B, fun _ => B⟩ ⟨fun _ => B', fun _ => B'⟩ (fun _ => hBB)
   simp only [Formula.satisfies_isTransitive_iff] at tr
-  let membership : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let membership : BinarySchema 0 := { code := .mem 1 0 }
   obtain ⟨R₁, hR₁, shape, rel⟩ := sc_relation_source_l hZF source.omega source.transitive hm source.theory membership (.mem ..)
     ⟨Fin.elim0, fun _ => B⟩ (fun i => Fin.elim0 i) hBX hBX
   have relation₀ x y : Rd_entry_d x y R₁ ↔ M.mem x B ∧ M.mem y B ∧ M.mem x y :=
-    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Formula.satisfies_mem_iff ..)
+    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Iff.rfl)
   have membership₀ : Rd_fun_d .mem B B B R₁ := by
     intro p
     refine ⟨fun hp => ?_, ?_⟩

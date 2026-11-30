@@ -41,17 +41,17 @@ theorem coordinate_correct (coordinate : RelationCoordinate) (output relation : 
 
 /-- 同一坐标条件在 Project 语法中的分离模式。 -/
 def coordinateSchema (coordinate : RelationCoordinate) : Project.UnarySchema 1 where
-  body := .existsE <| match coordinate with
+  code := closedₛ[by
+    cases coordinate <;> simp -implicitDefEqProofs [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed]] .existsE <| match coordinate with
     | .domain => Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) (.bound 0) (.bound 2)
     | .range => Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 2)
-  freeClosed := by
-    cases coordinate <;> simp -implicitDefEqProofs [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed]
 theorem schema_correct (hℳ : Theory.Models ℳ theory) (coordinate : RelationCoordinate)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
-    Project.Formula.satisfies (env.push element) (coordinateSchema coordinate).body ↔
+    (coordinateSchema coordinate).denote env element ↔
       Member ℳ coordinate (env.bound 0) element := by
+  apply (Project.UnarySchema.denote_iff (coordinateSchema coordinate) env element).trans
   cases coordinate <;>
-    simp only [coordinateSchema, Project.Formula.satisfies_exists_iff,
+    simp only [ClosedFormula.erase_of_open, coordinateSchema, Project.Formula.satisfies_exists_iff,
       Project.Formula.satisfies_orderedPairMem_iff (PureKuratowskiProject.interpretation hℳ),
       Project.Term.eval_bound_zero_push, Project.Term.eval_bound_one_push, Project.Term.eval_bound_two_push] <;> rfl
 

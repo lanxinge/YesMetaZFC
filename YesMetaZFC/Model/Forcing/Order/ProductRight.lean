@@ -44,12 +44,12 @@ theorem product_order_l {Q T P U : M.Domain}
   obtain ⟨C,pair⟩ := ZF.exists_cartesianProduct hZF I Q P
   let ρ : Env M 2 := ⟨Fin.cases T (fun _ => U),fun _ => T⟩
   let φ : BinarySchema 2 := {
-    body := set[4] ⟪∃ q p r s,
+    code := closedₛ set[4] ⟪∃ q p r s,
       ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,q,p) ∧ ⌜kpair_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,r,s) ∧
       ⌜entry_m⌝ₚ(q,r,⌜(.bound 2 : Term 4)⌝ₛ) ∧ ⌜entry_m⌝ₚ(p,s,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
   have sat c d : φ.denote ρ c d ↔
       ∃ q p r s, KPair_d M c q p ∧ KPair_d M d r s ∧ Entry_d M q r T ∧ Entry_d M p s U := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨R,_,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
@@ -122,8 +122,8 @@ theorem Prod_d.right_map_l {Q T P U C R b : M.Domain} (product : Prod_d hZF Q T 
     ∃ F, M.IsSetFunctionFromTo I F P C ∧
       (∀ p c, Entry_d M p c F ↔ M.mem p P ∧ KPair_d M c b p) ∧ Reg_map_d M P U P C R C F := by
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := { body := kpair_m .newest (.bound 2) (.bound 1) }
-  have sat p c : φ.denote ρ p c ↔ KPair_d M c b p := kpair_sat_l M hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ kpair_m .newest (.bound 2) (.bound 1) }
+  have sat p c : φ.denote ρ p c ↔ KPair_d M c b p := readₛ kpair_sat_l M hZF.1 ..
   obtain ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := C)
     (fun p _ => ((I).total b p).imp fun c pair => (sat p c).mpr pair)
     (fun p _ c d hc hd => (I).unique ((sat p c).mp hc) ((sat p d).mp hd))

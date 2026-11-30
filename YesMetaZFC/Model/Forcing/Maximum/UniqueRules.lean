@@ -37,10 +37,10 @@ theorem name_hull_exists_l (hZF : M.Models ZF) {B s t} (hs : Name_d M B s) (ht :
     (KP.exists_union (ZF.modelsKP hZF)) hs ht
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push s).push t
   let φ : UnarySchema 3 := {
-    body := .forallE (.imp (.mem (.bound 3) .newest) (.imp (.mem (.bound 2) .newest)
+    code := closedₛ .forallE (.imp (.mem (.bound 3) .newest) (.imp (.mem (.bound 2) .newest)
       (.imp (supp_m (.bound 4) .newest) (.mem (.bound 1) .newest)))) }
   have hφ x : φ.denote ρ x ↔ ∀ U, M.mem s U → M.mem t U → Supp_d M B U → M.mem x U := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, supp_sat_l M hZF.1]
     rfl
   obtain ⟨W, hW'⟩ := ZF.separation_exists_d hZF φ ρ S
@@ -87,18 +87,17 @@ theorem mixing_l {n} (φ : BinarySchema n) (ρ : Env M n) {W} (hW : Supp_d M B W
   let δ := (((ρ.push B).push R).push z).push W
   let e : Fin n → Term (n+9) := fun i => .bound ⟨i.val+9, by omega⟩
   let ψ : BinarySchema (n+4) := {
-    body := .existsE (.existsE (.existsE
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e]] .existsE (.existsE (.existsE
       (.conj (.mem (.bound 2) (.bound 5)) (.conj (.mem (.bound 1) (.bound 8))
         (.conj (binary_pred_m φ e (.bound 2) (.bound 1))
           (.conj (below_m (.bound 8) (.bound 7) (.bound 6) (.bound 3) (.bound 1))
-            (.conj (entry_m (.bound 4) .newest (.bound 2)) (entry_m (.bound 3) .newest (.bound 7)))))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e] }
+            (.conj (entry_m (.bound 4) .newest (.bound 2)) (entry_m (.bound 3) .newest (.bound 7))))))))) }
   have hψ a d : ψ.denote δ a d ↔ ∃ t p b,
       M.mem t W ∧ M.mem p B ∧ φ.denote ρ t p ∧ Below_d M B R z d p ∧
         Entry_d M a b t ∧ Entry_d M d b R := by
     have he t p b : (⟨fun i => (e i).eval (((((δ.push a).push d).push t).push p).push b),
         (((((δ.push a).push d).push t).push p).push b).free⟩ : Env M n) = ρ := by cases ρ; rfl
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, binary_pred_sat_l, below_sat_l M hZF.1, entry_sat_l M hZF.1, he]
     rfl
   obtain ⟨u, hu, _, hU⟩ := name_comp_l M hZF ψ δ B W (fun a ha => ⟨W, ha, hW⟩)
@@ -214,9 +213,9 @@ theorem name_pool_represent_l {R z v} (O : Cond_order_d M B R z) (hZF : M.Models
     ∃ a, M.mem a W ∧ ∀ p, Mem_force_d M B R z p v s → Eq_force_d M B R z p a v := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push v
   let φ : BinarySchema 4 := {
-    body := eq_force_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1) (.bound 2) }
+    code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1) (.bound 2) }
   have hφ a p : φ.denote ρ a p ↔ Eq_force_d M B R z p a v :=
-    eq_force_sat_l M hZF.1 ((ρ.push a).push p) _ _ _ _ _ _
+    readₛ eq_force_sat_l M hZF.1 ((ρ.push a).push p) _ _ _ _ _ _
   have hn a (ha : M.mem a W) : Name_d M B a := ⟨W, ha, h.closed⟩
   obtain ⟨a, ha, hm⟩ := name_pool_mix_l O hZF h φ ρ (by
     intro p q a b r hp hq ha hb hpa hqb hrp hrq
@@ -248,16 +247,16 @@ variable {M : Structure.{u}} {B R z s t W : M.Domain}
 theorem name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     {n} (φ : UnarySchema n) (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i))
     {v w} (pool : Name_pool_d M B v w W) (hs : M.mem s W) (ht : M.mem t W)
-    (fallback : ∀ p, M.mem p B → p ≠ z → Forces_d M B R z φ.body (ρ.push t) p) :
+    (fallback : ∀ p, M.mem p B → p ≠ z → Forces_d M B R z φ.code.erase (ρ.push t) p) :
     ∃ a, M.mem a W ∧
-      (∀ p, M.mem p B → p ≠ z → Forces_d M B R z φ.body (ρ.push a) p) ∧
-      ∀ p, M.mem p B → Forces_d M B R z φ.body (ρ.push s) p → Eq_force_d M B R z p a s := by
+      (∀ p, M.mem p B → p ≠ z → Forces_d M B R z φ.code.erase (ρ.push a) p) ∧
+      ∀ p, M.mem p B → Forces_d M B R z φ.code.erase (ρ.push s) p → Eq_force_d M B R z p a s := by
   classical
   have hn x (hx : M.mem x W) : Name_d M B x := ⟨W, hx, pool.closed⟩
   let η : Env M n := ⟨ρ.bound, fun _ => s⟩
   have change_env x p := forces_env_l (B := B) (R := R) (z := z) hZF.1
-    φ.body φ.freeClosed (ρ.push x) (η.push x) (fun _ => rfl) p
-  have reg x (hx : M.mem x W) := forces_regular_l O hZF φ.body (η.push x) (by
+    φ.code.erase φ.code.closed (ρ.push x) (η.push x) (fun _ => rfl) p
+  have reg x (hx : M.mem x W) := forces_regular_l O hZF φ.code.erase (η.push x) (by
     intro a
     cases a with
     | free _ => exact hn s hs
@@ -265,28 +264,27 @@ theorem name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   let δ := ((((η.push B).push R).push z).push s).push t
   let es : Fin (n+1) → Term (n+7) := Fin.cases (.bound 3) (fun i => .bound ⟨i.val+7, by omega⟩)
   let χ : BinarySchema (n+5) := {
-    body := .disj
-      (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
-        (force_at_m φ.body es (.bound 6) (.bound 5) (.bound 4) .newest))
-      (.conj (Formula.extensionalEq (.bound 1) (.bound 2))
-        (force_at_m (.neg φ.body) es (.bound 6) (.bound 5) (.bound 4) .newest))
-    freeClosed := by
+    code := closedₛ[by
       simp only [Definitional.Formula.FreeClosed]
       refine ⟨⟨by simp -implicitDefEqProofs, ?_⟩, by simp -implicitDefEqProofs, ?_⟩
-      · exact force_at_closed_l _ _ _ _ _ _ φ.freeClosed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl
-      · exact force_at_closed_l _ _ _ _ _ _ φ.freeClosed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl }
+      · exact force_at_closed_l _ _ _ _ _ _ φ.code.closed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl
+      · exact force_at_closed_l _ _ _ _ _ _ φ.code.closed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl] .disj
+      (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
+        (force_at_m φ.code.erase es (.bound 6) (.bound 5) (.bound 4) .newest))
+      (.conj (Formula.extensionalEq (.bound 1) (.bound 2))
+        (force_at_m (.neg φ.code.erase) es (.bound 6) (.bound 5) (.bound 4) .newest)) }
   have hχ a p : χ.denote δ a p ↔
-      (a = s ∧ Forces_d M B R z φ.body (η.push s) p) ∨
-      (a = t ∧ Forces_d M B R z (.neg φ.body) (η.push s) p) := by
+      (a = s ∧ Forces_d M B R z φ.code.erase (η.push s) p) ∨
+      (a = t ∧ Forces_d M B R z (.neg φ.code.erase) (η.push s) p) := by
     have he : (⟨fun i => (es i).eval ((δ.push a).push p), ((δ.push a).push p).free⟩ : Env M (n+1)) = η.push s := by
       apply congrArg (fun f => (⟨f, fun _ => s⟩ : Env M (n+1)))
       exact funext (Fin.cases rfl (fun _ => rfl))
-    simp only [BinarySchema.denote, χ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, χ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, force_at_sat_l, he]
     rfl
   have clash p q r (hp : M.mem p B) (hrp : Below_d M B R z r p) (hrq : Below_d M B R z r q)
-      (yes : Forces_d M B R z φ.body (η.push s) p)
-      (no : Forces_d M B R z (.neg φ.body) (η.push s) q) : False :=
+      (yes : Forces_d M B R z φ.code.erase (η.push s) p)
+      (no : Forces_d M B R z (.neg φ.code.erase) (η.push s) q) : False :=
     (forces_neg_l hZF.1 _ _ q).mp no r hrq ((reg s hs).1 p r hp hrp yes)
   obtain ⟨a, ha, mix⟩ := name_pool_mix_l O hZF pool χ δ (by
     intro p q a b r hp hq _ _ hpa hqb hrp hrq
@@ -303,7 +301,7 @@ theorem name_pool_patch_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   apply (change_env a p).mpr
   apply (reg a ha).2 p hp hz
   intro q hq
-  by_cases yes : Forces_d M B R z φ.body (η.push s) q
+  by_cases yes : Forces_d M B R z φ.code.erase (η.push s) q
   · exact ⟨q, below_refl_l O hq.1 hq.2.1,
       (forces_name_congr_l O hZF φ η hρ (hn a ha) (hn s hs) hq.1 hq.2.1 (same q hq.1 yes)).mpr yes⟩
   · obtain ⟨r, hr, no⟩ := regular_neg_witness_l (reg s hs) hq.1 hq.2.1 yes
@@ -346,7 +344,7 @@ theorem forced_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n p s t}
     (φ : UnarySchema n) (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i))
     (hs : Name_d M B s) (ht : Name_d M B t) (hp : M.mem p B) (hz : p ≠ z)
     (hU : Forces_d M B R z (unique_m φ) ρ p)
-    (hsφ : Forces_d M B R z φ.body (ρ.push s) p) (htφ : Forces_d M B R z φ.body (ρ.push t) p) :
+    (hsφ : Forces_d M B R z φ.code.erase (ρ.push s) p) (htφ : Forces_d M B R z φ.code.erase (ρ.push t) p) :
     Eq_force_d M B R z p s t := by
   let η : Env M n := ⟨ρ.bound, fun _ => s⟩
   let ξ := (η.push s).push t
@@ -365,10 +363,10 @@ theorem forced_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n p s t}
   have hU := (forces_all_l hZF.1 _ (η.push s) p).mp hU t ht
   have ha : Forces_d M B R z a ξ p := by
     rw [forces_pred_l hZF.1, he]
-    exact (forces_env_l hZF.1 φ.body φ.freeClosed (ρ.push s) (η.push s) (fun _ => rfl) p).mp hsφ
+    exact (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push s) (η.push s) (fun _ => rfl) p).mp hsφ
   have hb : Forces_d M B R z b ξ p := by
     rw [forces_pred_l hZF.1, he]
-    exact (forces_env_l hZF.1 φ.body φ.freeClosed (ρ.push t) (η.push t) (fun _ => rfl) p).mp htφ
+    exact (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).mp htφ
   have hImp := forces_mp_l hZF.1 (forces_regular_l O hZF a ξ hn).1
     (forces_regular_l O hZF (.imp b c) ξ hn) hp hz hU ha
   have hEq := forces_mp_l hZF.1 (forces_regular_l O hZF b ξ hn).1 (forces_regular_l O hZF c ξ hn) hp hz hImp hb

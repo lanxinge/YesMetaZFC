@@ -49,12 +49,12 @@ theorem Sc_index_d.of_injection_l (hKP : M.Models KP) {μ A f : M.Domain} (hμ :
 theorem Sc_index_d.bound_l (hKP : M.Models KP) {μ A f : M.Domain} (h : Sc_index_d μ A f) :
     M.CardinalLessOrEqual (kp_pair_l hKP) A μ := by
   let φ : Delta0BinarySchema 2 := {
-    body := .conj (.mem .newest (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3))
-    delta0 := .conj (.mem _ _) (rd_entry0_delta_l ..) }
+    code := closedₛ .conj (.mem .newest (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3))
+    delta0 := deltaₛ .conj (.mem _ _) (rd_entry0_delta_l ..) }
   let ρ : Env M 2 := ⟨Fin.cases μ (fun _ => f), fun _ => f⟩
   have sat a b : (S1_binary.of_delta0 φ).schema.denote ρ a b ↔ M.mem b μ ∧ Rd_entry_d a b f := by
     rw [S1_binary.of_delta0_sat_l]
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1]; rfl
   obtain ⟨g, hg, spec⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ A μ
     (fun a ha => (h.total a ha).imp fun b hb => (sat a b).mpr hb)
     (fun a ha b c hb hc => h.functional a ha b ((sat a b).mp hb).1 c ((sat a c).mp hc).1
@@ -111,13 +111,15 @@ theorem sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q : M.Domain} (h
     (hμ : M.mem μ X) (he : M.mem e X) (idx : Sc_index_d μ A e)
     (fn : Fn0_d A B q) (onto : ∀ b, M.mem b B → ∃ a, M.mem a A ∧ Rd_entry_d a b q) : ∃ f, M.mem f X ∧ Sc_index_d μ B f := by
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4)
       (.conj (rd_entry0_m .newest (.bound 2) (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
   let ρ : Env M 3 := ⟨Fin.cases q (Fin.cases e (fun _ => A)), fun _ => A⟩
   have sat b y : φ.denote ρ b y ↔ ∃ a, M.mem a A ∧ Rd_entry_d a b q ∧ Rd_entry_d a y e := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨f, hf, hfn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ
-    (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hq (Fin.cases he (fun _ => hA))) hB hμ
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hq (Fin.cases he (fun _ => hA))) hB hμ
     (fun b hb => by
       obtain ⟨a, ha, hab⟩ := onto b hb
       obtain ⟨y, hy, hay⟩ := idx.total a ha
@@ -147,13 +149,15 @@ theorem sc_small_pull_l (hZF : M.Models ZF) {ω c X R A B p : M.Domain} (hω : M
     (inj : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) p A B) : Sc_small_d X A := by
   obtain ⟨μ, e, hμ, he, idx⟩ := small
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
   let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases e (fun _ => B)), fun _ => B⟩
   have sat a y : φ.denote ρ a y ↔ ∃ b, M.mem b B ∧ Rd_entry_d a b p ∧ Rd_entry_d b y e := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨f, hf, hfn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ
-    (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hp (Fin.cases he (fun _ => hB))) hA hμ
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hp (Fin.cases he (fun _ => hB))) hA hμ
     (fun a ha => by
       obtain ⟨b, hb, hab⟩ := inj.1.2.2 a ha
       obtain ⟨y, hy, hby⟩ := idx.total b hb
@@ -172,10 +176,12 @@ theorem Sc_index_d.restrict_l (hZF : M.Models ZF) {ω c X R μ A e : M.Domain} (
     (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
     (hA : M.mem A X) (hμ : M.mem μ X) (he : M.mem e X) (idx : Sc_index_d μ A e) :
     ∃ f, M.mem f X ∧ M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f A μ := by
-  let φ : BinarySchema 1 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => e, fun _ => e⟩
-  have sat x y : φ.denote ρ x y ↔ Rd_entry_d x y e := rd_entry0_sat_l hZF.1 ..
-  obtain ⟨f, hf, fn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (rd_entry0_delta_l ..) ρ
+  have sat x y : φ.denote ρ x y ↔ Rd_entry_d x y e := readₛ rd_entry0_sat_l hZF.1 ..
+  obtain ⟨f, hf, fn, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
+    simp only [schema_read, φ]
+    exact rd_entry0_delta_l ..) ρ
     (fun _ => he) hA hμ (fun x hx => (idx.total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
   exact ⟨f, hf, fn0_function_l (ZF.modelsKP hZF) fn, fun a b y ha hb =>
     idx.injective a (fn.bound_l ha).1 b (fn.bound_l hb).1 y (fn.bound_l ha).2
@@ -215,13 +221,15 @@ theorem sc_graph_numbering_l {ω c Z R μ A B ι j : M.Domain}
     ∃ η, M.mem η Z ∧ M.IsSetInjectionFromTo I η j μ := by
   let ρ : Env M 3 := ⟨Fin.cases A (Fin.cases B (fun _ => ι)), fun _ => A⟩
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
       (.conj (kpair0_m (.bound 3) (.bound 1) .newest) (rd_entry0_m (.bound 1) (.bound 2) (.bound 6)))) }
   have sat p i : φ.denote ρ p i ↔ ∃ x, M.mem x A ∧ ∃ y, M.mem y B ∧ KPair_d M p x y ∧ Rd_entry_d x i ι := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨η, hηZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
-    (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
     ρ (Fin.cases hA (Fin.cases hB (fun _ => hιZ))) hjZ hμZ (fun p hp => by
       obtain ⟨x, hx, y, hy, hpair⟩ := hj.1 p hp
       obtain ⟨i, hi, hxi⟩ := hι.1.2.2 x hx
@@ -246,13 +254,15 @@ theorem sc_domain_numbering_l {ω c Z R μ A B η j : M.Domain}
   have fn := hj.retarget_l (fun x y hxy => (coords x y hxy).2)
   let ρ : Env M 3 := ⟨Fin.cases j (Fin.cases C (fun _ => η)), fun _ => j⟩
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
       (.conj (kpair0_m (.bound 1) (.bound 3) .newest) (rd_entry0_m (.bound 1) (.bound 2) (.bound 6)))) }
   have sat x i : φ.denote ρ x i ↔ ∃ p, M.mem p j ∧ ∃ y, M.mem y C ∧ KPair_d M p x y ∧ Rd_entry_d p i η := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨ι, hιZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
-    (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
     ρ (Fin.cases hjZ (Fin.cases hC (fun _ => hηZ))) hA hμZ (fun x hx => by
       obtain ⟨y, hy, p, hp, hpj⟩ := fn.2.1 x hx
       obtain ⟨i, hi, hpi⟩ := hη.1.2.2 p hpj

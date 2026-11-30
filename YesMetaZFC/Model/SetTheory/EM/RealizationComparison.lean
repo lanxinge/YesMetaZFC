@@ -138,13 +138,13 @@ theorem bq_flat_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T₀ P A F
   let N := rt_model_l X nx
   let u : N.Domain := ⟨B,weak.point⟩
   let w : N.Domain := ⟨ω,ωX⟩
-  let ψ : UnarySchema 0 := {body := .existsE (.conj (Formula.isOmega .newest)
+  let ψ : UnarySchema 0 := {code := closedₛ .existsE (.conj (Formula.isOmega .newest)
     (Formula.isFunctionSpace kpair_convention_l (.bound 1) .newest .newest))}
   refine bq_flat_def_l z hw ord source tr hκX hBX weak flat bv lv (nx := nx) ψ Fin.elim0 (fun j => Fin.elim0 j) ?_ s value
   intro f y
   have sat : ψ.denote (⟨Fin.elim0,f⟩ : Env N 0) y ↔
       ∃ b, N.IsOmega b ∧ ∀ x, N.mem x y ↔ N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP native)) x b b := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_isOmega_iff,Formula.satisfies_isFunctionSpace_iff (kp_pair_l (ZF.modelsKP native)) native.1]
     rfl
   refine sat.trans ⟨?_,fun eq => eq.symm ▸ ⟨w,space.1,space.2⟩⟩

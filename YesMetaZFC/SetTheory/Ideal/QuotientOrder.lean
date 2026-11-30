@@ -22,13 +22,13 @@ theorem id_quotient_order_l (hKP : M.Models KP) (Q : M.Domain) : ∃ R,
     Cond_order_d M Q R Q ∧ (∀ v, M.mem v R → ∃ p q, KPair_d M v p q) := by
   obtain ⟨B,prod⟩ := KP.kprod_exists_l hKP Q Q
   let ψ : Delta0UnarySchema 1 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.subset (.bound 1) .newest)))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.atom ..))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.atom ..))) }
   let ρ : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
   have read p : ψ.toUnarySchema.denote ρ p ↔
       ∃ a, M.mem a Q ∧ ∃ b, M.mem b Q ∧ KPair_d M p a b ∧ M.MemberSubset a b := by
-    simp only [ψ,ρ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,ρ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l hKP.1,Formula.satisfies_subset_iff]
     rfl
   obtain ⟨R,sep⟩ := KP.separation_exists_d hKP ψ ρ B
@@ -108,13 +108,13 @@ theorem id_generic_meets_part_l (hZF : M.Models ZF) {D J Q R S W : M.Domain}
     (hU : Generic_d M Q R Q U) (hUS : U S) (hW : Id_part_d D J S W) :
     ∃ A, M.mem A W ∧ U A ∧ ∀ B, M.mem B W → U B → B = A := by
   have hKP := ZF.modelsKP hZF
-  let φ : UnarySchema 1 := { body := .existsE (.conj (.mem .newest (.bound 2))
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
     (Formula.subset (.bound 1) .newest)) }
   obtain ⟨EW, hEW⟩ := ZF.separation_exists_d hZF φ
     ((⟨Fin.elim0, fun _ => W⟩ : Env M 0).push W) Q
   have specEW q : M.mem q EW ↔ M.mem q Q ∧ ∃ A, M.mem A W ∧ M.MemberSubset q A := by
     refine (hEW q).trans (and_congr_right fun _ => ?_)
-    simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_subset_iff, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push]
     rfl
@@ -153,13 +153,13 @@ theorem id_generic_decides_l (hKP : M.Models KP) {D J Q R A B : M.Domain}
     obtain ⟨p₀, hp₀⟩ := hU.inhabited
     have hp₀Q := (hU.proper p₀ hp₀).1
     let φ : Delta0UnarySchema 2 := {
-      body := .disj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1))
-      delta0 := .disj (.atom ..) (.atom ..) }
+      code := closedₛ .disj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1))
+      delta0 := deltaₛ .disj (.atom ..) (.atom ..) }
     obtain ⟨EA, hEA⟩ := KP.separation_exists_d hKP φ
       (((⟨Fin.elim0, fun _ => A⟩ : Env M 0).push A).push B) Q
     have specEA C : M.mem C EA ↔ M.mem C Q ∧ (M.MemberSubset C A ∨ M.MemberSubset C B) := by
       refine (hEA C).trans (and_congr_right fun _ => ?_)
-      simp only [φ, Formula.satisfies_disj_iff, Formula.satisfies_subset_iff,
+      simp only [schema_read, φ, Formula.satisfies_disj_iff, Formula.satisfies_subset_iff,
         Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push]
       rfl
     have hdense : Dense_d M Q R Q (fun C => M.mem C EA) p₀ := by
@@ -206,11 +206,11 @@ theorem id_generic_normal_kp_l (kp : M.Models KP) {κ J Q R A r : M.Domain}
   have aq := (hU.proper A hUA).1
   let ρ : Env M 2 := ⟨fun i => [κ,r].get i,fun _ => A⟩
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (Formula.forallMem (.bound 1)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.forallMem (.bound 1)
       (rd_entry0_m .newest (.bound 1) (.bound 4)))
-    delta0 := .existsMem _ (.forallMem _ (rd_entry0_delta_l ..)) }
+    delta0 := deltaₛ .existsMem _ (.forallMem _ (rd_entry0_delta_l ..)) }
   have sat B : φ.toUnarySchema.denote ρ B ↔ ∃ b, M.mem b κ ∧ ∀ a, M.mem a B → Rd_entry_d a b r := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,
       rd_entry0_sat_l kp.1,Definitional.Term.eval_newest]
     rfl
   obtain ⟨E,sep⟩ := KP.separation_exists_d kp φ ρ Q
@@ -218,11 +218,11 @@ theorem id_generic_normal_kp_l (kp : M.Models KP) {κ J Q R A r : M.Domain}
     intro q hq
     obtain ⟨qq,qa⟩ := (id_below_iff_l kp hR aq).mp hq
     let ψ : Delta0BinarySchema 1 := {
-      body := rd_entry0_m (.bound 1) .newest (.bound 2)
-      delta0 := rd_entry0_delta_l .. }
+      code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+      delta0 := deltaₛ rd_entry0_delta_l .. }
     let σ : Env M 1 := ⟨fun _ => r,fun _ => r⟩
     have read a b : (S1_binary.of_delta0 ψ).schema.denote σ a b ↔ Rd_entry_d a b r :=
-      (S1_binary.of_delta0_sat_l ..).trans (rd_entry0_sat_l kp.1 ..)
+      (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)
     have fn := fn0_function_l kp hr
     obtain ⟨g,gf,edges⟩ := s1_function_l kp (.of_delta0 ψ) σ q κ
       (fun a ha => (hr.2.1 a (qa a ha)).imp fun b hb => (read a b).mpr hb.2)
@@ -282,12 +282,12 @@ theorem id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
   classical
   let I := kp_pair_l kp
   let μ : Delta0BinarySchema 0 := {
-    body := .mem (.bound 1) .newest
+    code := .mem 1 0
     delta0 := by apply Formula.IsDelta0.mem }
   obtain ⟨R, hR⟩ := rw_rel_exists_l kp μ ⟨Fin.elim0,fun _ => α⟩ α
   have rel i j : Rd_entry_d i j R ↔ M.mem i α ∧ M.mem j α ∧ M.mem i j := by
     refine hR.entry_l kp |>.trans (and_congr_right fun _ => and_congr_right fun _ => ?_)
-    simp only [μ,BinarySchema.denote,Formula.satisfies_mem_iff]
+    simp only [μ,schema_eval,Formula.satisfies_mem_iff]
     rfl
   have wf : Wf_rel_d α R := by
     intro A _ h
@@ -301,10 +301,10 @@ theorem id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨K,hK⟩ := power P
   let ρ : Env M 6 := ⟨fun n => [α,Q,f,S,o,u].get n,fun _ => o⟩
   let ψ : BinarySchema 7 := {
-    body := part_mark_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1) .newest }
+    code := closedₛ part_mark_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1) .newest }
   have read G i y : ψ.denote (ρ.push G) i y ↔
       (y = u ∧ Part_keep_d α Q f S u G i) ∨ (y = o ∧ ¬ Part_keep_d α Q f S u G i) :=
-    part_mark_sat_l kp.1 (((ρ.push G).push i).push y) ..
+    readₛ part_mark_sat_l kp.1 (((ρ.push G).push i).push y) ..
   have total i G (_ : M.mem i α) (_ : M.IsSetFunction I G)
       (_ : ∀ j, M.mem j α → Rd_entry_d j i R → ∃ y, M.mem y B ∧ M.PairMember I j y G) :
       ∃ y, M.mem y B ∧ ψ.denote (ρ.push G) i y := by
@@ -338,10 +338,10 @@ theorem id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
     rintro ⟨b,ib,h⟩
     exact (ff.1.2 i b a ib ia) ▸ h
   let η : Env M 4 := ⟨fun n => [α,f,G,u].get n,fun _ => o⟩
-  let χ : UnarySchema 4 := { body := part_selected_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let χ : UnarySchema 4 := { code := closedₛ part_selected_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   obtain ⟨W,hW⟩ := sep χ η E
   have sel a : M.mem a W ↔ M.mem a E ∧ ∃ i, M.mem i α ∧ Rd_entry_d i a f ∧ Rd_entry_d i u G :=
-    (hW a).trans (and_congr_right (fun _ => part_selected_sat_l kp.1 (η.push a) ..))
+    (hW a).trans (and_congr_right (fun _ => readₛ part_selected_sat_l kp.1 (η.push a) ..))
   have low : M.MemberSubset W E := fun a ha => ((sel a).mp ha).1
   have neq {i j a b c} (hi : M.mem i α) (ji : M.mem j i) (jb : Rd_entry_d j b f)
       (ja : Rd_entry_d j u G) (ia : Rd_entry_d i a f) (ig : Rd_entry_d i u G)

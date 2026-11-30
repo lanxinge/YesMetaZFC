@@ -18,14 +18,14 @@ theorem ropen_imp_l {B R z A C : M.Domain} (O : Cond_order_d M B R z)
     ∃ V, Ropen_d B R z V ∧ ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧
       ∀ q, Below_d M B R z q p → M.mem q A → M.mem q C := by
   let ρ : Env M 5 := ⟨fun i => [B,R,z,A,C].get i,fun _ => B⟩
-  let φ : UnarySchema 5 := { body := set[6] ⟪⌜(.newest : Term 6)⌝ₛ ≠ ⌜(.bound 3 : Term 6)⌝ₛ ∧
+  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪⌜(.newest : Term 6)⌝ₛ ≠ ⌜(.bound 3 : Term 6)⌝ₛ ∧
     (∀ q, ⌜below_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,q,⌜(.newest : Term 6)⌝ₛ) →
       q ∈ ⌜(.bound 4 : Term 6)⌝ₛ → q ∈ ⌜(.bound 5 : Term 6)⌝ₛ)⟫ }
   obtain ⟨V,values⟩ := ZF.separation_exists_d hZF φ ρ B
   have read p : M.mem p V ↔ M.mem p B ∧ p ≠ z ∧
       ∀ q, Below_d M B R z q p → M.mem q A → M.mem q C := by
     apply (values p).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
+    simp only [schema_read, φ,Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       below_sat_l M hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
     rfl
@@ -46,11 +46,11 @@ theorem ropen_completion_l {B R z : M.Domain} (O : Cond_order_d M B R z) :
   obtain ⟨K,family⟩ := ropen_family_l hZF B R z
   obtain ⟨e,empty⟩ := KP.exists_empty (ZF.modelsKP hZF)
   have he := (family e).mpr (Ropen_d.empty_l O empty)
-  let φ : BinarySchema 0 := { body := .subset (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.subset (.bound 1) .newest }
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => K⟩
   obtain ⟨S,_,values⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ K
   have read U V : Entry_d M U V S ↔ M.mem U K ∧ M.mem V K ∧ M.MemberSubset U V :=
-    (values U V).trans (and_congr_right fun _ => and_congr_right fun _ => Formula.satisfies_subset_iff ..)
+    (values U V).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)
   have order : BooleanZF.Order_d I K S := {
     refl := fun U hU => (read U U).mpr ⟨hU,hU,fun _ h => h⟩
     trans := fun U V W hU _ hW uv vw => (read U W).mpr ⟨hU,hW,

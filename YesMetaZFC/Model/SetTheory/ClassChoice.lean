@@ -28,12 +28,11 @@ theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
   -- 一步见证同时携带下一个指标的有效性，故反射闭包保存真正的递归不变量。
   let e : Fin n → Term (n+4) := fun i => .bound ⟨i.val+4, by omega⟩
   let ψ : UnarySchema (n+2) := {
-    body := .conj (.existsE (.conj (Formula.isSuccessor .newest (.bound 3))
-      (binary_pred_m V e .newest (.bound 1)))) φ.body
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e, φ.freeClosed] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e, φ.code.closed]] .conj (.existsE (.conj (Formula.isSuccessor .newest (.bound 3))
+      (binary_pred_m V e .newest (.bound 1)))) φ.code.erase }
   have hψ i x y : ψ.denote ((ρ.push i).push x) y ↔
       (∃ j, M.SuccessorOf j i ∧ V.denote ρ j y) ∧ φ.denote ((ρ.push i).push x) y := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       Formula.satisfies_isSuccessor_iff, binary_pred_sat_l]
     rfl
   let t : Fin (n+2) → M.Domain := Fin.cases a (Fin.cases ω ρ.bound)
@@ -54,9 +53,8 @@ theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
   let f : Fin (n+2) → Term (n+4) := Fin.cases (.bound 1) (Fin.cases (.bound 2) e)
   have hfc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
   let θ : UnarySchema (n+3) := {
-    body := .disj (.conj (binary_pred_m V e (.bound 2) (.bound 1)) (pred_m ψ f .newest))
-      (.conj (.neg (binary_pred_m V e (.bound 2) (.bound 1))) (Formula.extensionalEq .newest (.bound 3)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e, hfc] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e, hfc]] .disj (.conj (binary_pred_m V e (.bound 2) (.bound 1)) (pred_m ψ f .newest))
+      (.conj (.neg (binary_pred_m V e (.bound 2) (.bound 1))) (Formula.extensionalEq .newest (.bound 3))) }
   have hθ i x y : θ.denote (((ρ.push a).push i).push x) y ↔
       (V.denote ρ i x ∧ ψ.denote ((ρ.push i).push x) y) ∨ (¬ V.denote ρ i x ∧ y = a) := by
     have he : (⟨fun k => (f k).eval ((((ρ.push a).push i).push x).push y),
@@ -64,7 +62,7 @@ theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
         (ρ.push i).push x := by
       rw [Env.mk.injEq]
       exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
-    simp only [UnarySchema.denote, θ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, θ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, binary_pred_sat_l, pred_sat_l]
     rw [he]
     rfl
@@ -78,12 +76,11 @@ theorem ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
     apply hω.induction (fun i => ∀ x, M.PairMember I i x F → V.denote ρ i x)
     · let t : Fin n → Term (n+3) := fun i => .bound ⟨i.val+3, by omega⟩
       let η : UnarySchema (n+1) := {
-        body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
-          (binary_pred_m V t (.bound 1) .newest))
-        freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, t] }
+        code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, t]] .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
+          (binary_pred_m V t (.bound 1) .newest)) }
       obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF η (ρ.push F) ω
       refine ⟨C, fun i => (hC i).trans (and_congr_right fun _ => ?_)⟩
-      simp only [η, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simp only [schema_read, η, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_orderedPairMem_iff I, binary_pred_sat_l]
       rfl
     · intro z hz' x hzx

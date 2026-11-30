@@ -113,10 +113,11 @@ theorem ck_ops_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) : Check_ops_d M 
   collect b x h := by
     let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
     let φ : Delta0BinarySchema 1 := {
-      body := ck_bundle_m (.bound 2) (.bound 1) .newest
-      delta0 := ck_bundle_delta_l .. }
-    have sat y p : φ.toBinarySchema.denote ρ y p ↔ Ck_bundle_d b y p :=
-      ck_bundle_sat_l kp.1 ((ρ.push y).push p) ..
+      code := closedₛ ck_bundle_m (.bound 2) (.bound 1) .newest
+      delta0 := deltaₛ ck_bundle_delta_l .. }
+    have sat y p : φ.toBinarySchema.denote ρ y p ↔ Ck_bundle_d b y p := by
+      simp only [schema_eval, φ]
+      exact ck_bundle_sat_l kp.1 ((ρ.push y).push p) ..
     obtain ⟨C,hC⟩ := KP.collection_exists_d kp φ ρ x (fun y hy => by
       obtain ⟨F,hF,t,r,rt,rF⟩ := h y hy
       obtain ⟨L,l⟩ := ck_double_union_l kp F
@@ -126,10 +127,13 @@ theorem ck_ops_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) : Check_ops_d M 
       obtain ⟨V,vp,lv⟩ := (kpair_union_l M c L).mpr (.inr rfl)
       exact ⟨p,(sat y p).mpr ⟨U,up,F,fu,V,vp,L,lv,c,box,t,(ck_coordinates_l box.1 rF rt).2,r,rt,rF⟩⟩)
     obtain ⟨D,hD⟩ := ck_double_union_l kp C
-    let ψ : UnarySchema 1 := { body := check_graph_m (.bound 1) .newest }
+    let ψ : UnarySchema 1 := { code := closedₛ check_graph_m (.bound 1) .newest }
     obtain ⟨A,hA⟩ := sep ψ ρ D
     have read F : M.mem F A ↔ M.mem F D ∧ Check_graph_d M b F :=
-      (hA F).trans (and_congr_right (fun _ => check_graph_sat_l M kp.1 (ρ.push F) ..))
+      by
+        rw [hA F]
+        simp only [schema_eval, ψ, check_graph_sat_l M kp.1]
+        rfl
     refine ⟨A,fun F hF => ((read F).mp hF).2,fun y hy => ?_⟩
     obtain ⟨p,pC,e⟩ := hC y hy
     obtain ⟨U,up,F,fu,_,_,L,_,_,box,t,_,yt⟩ := (sat y p).mp e
@@ -138,10 +142,11 @@ theorem ck_ops_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) : Check_ops_d M 
     obtain ⟨L,l⟩ := ck_double_union_l kp F
     let ρ : Env M 3 := ⟨fun i => [b,F,L].get i,fun _ => b⟩
     let φ : Delta0BinarySchema 3 := {
-      body := ck_weight_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-      delta0 := ck_weight_delta_l .. }
-    have sat y p : φ.toBinarySchema.denote ρ y p ↔ Ck_weight_d b F L y p :=
-      ck_weight_sat_l kp.1 ((ρ.push y).push p) ..
+      code := closedₛ ck_weight_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+      delta0 := deltaₛ ck_weight_delta_l .. }
+    have sat y p : φ.toBinarySchema.denote ρ y p ↔ Ck_weight_d b F L y p := by
+      simp only [schema_eval, φ]
+      exact ck_weight_sat_l kp.1 ((ρ.push y).push p) ..
     obtain ⟨C,hC⟩ := KP.collection_exists_d kp φ ρ x (fun y hy => by
       obtain ⟨s,r,rs,rF⟩ := h y hy
       obtain ⟨p,c⟩ := (kp_pair_l kp).total s b
@@ -149,11 +154,11 @@ theorem ck_ops_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) : Check_ops_d M 
       exact ⟨p,(sat y p).mpr ⟨s,sl,⟨r,rs,rF⟩,c⟩⟩)
     let η : Env M 4 := ⟨fun i => [b,F,L,x].get i,fun _ => b⟩
     let ψ : UnarySchema 4 := {
-      body := Formula.existsMem (.bound 4) (ck_weight_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)) }
+      code := closedₛ Formula.existsMem (.bound 4) (ck_weight_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)) }
     obtain ⟨t,ht⟩ := sep ψ η C
     have read p : M.mem p t ↔ M.mem p C ∧ ∃ y, M.mem y x ∧ Ck_weight_d b F L y p := by
       refine (ht p).trans (and_congr_right fun _ => ?_)
-      simp only [ψ,Formula.satisfies_existsMem_iff,ck_weight_sat_l kp.1]
+      simp only [schema_eval, ψ,Formula.satisfies_existsMem_iff,ck_weight_sat_l kp.1]
       rfl
     refine ⟨t,fun p => ⟨?_,?_⟩⟩
     · intro hp

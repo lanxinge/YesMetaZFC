@@ -38,10 +38,10 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
         ∀ w, M.mem w A ∧ M.mem x w ∧ M.mem z w → M.MemberSubset y w := by
     let ρ : Env M 3 := ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push x).push z
     let θ : UnarySchema 3 := {
-      body := .conj (.mem .newest (.bound 3)) (.conj (.mem (.bound 2) .newest) (.mem (.bound 1) .newest)) }
+      code := closedₛ .conj (.mem .newest (.bound 3)) (.conj (.mem (.bound 2) .newest) (.mem (.bound 1) .newest)) }
     obtain ⟨C, hC⟩ := separation_exists_d hZF θ ρ A
     have hc w : M.mem w C ↔ M.mem w A ∧ (M.mem w A ∧ M.mem x w ∧ M.mem z w) := by
-      simpa only [θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] using! hC w
+      simpa only [schema_read, θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] using! hC w
     obtain ⟨y, hy⟩ := upper x z hx hz
     obtain ⟨v, hv, hm⟩ := hA.1.1.wellOrder.least C
       (fun w hw => hA.2.1 w ((hc w).mp hw).1) ⟨y, (hc y).mpr ⟨hy.1, hy⟩⟩
@@ -53,7 +53,7 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
   obtain ⟨D, hD⟩ := exists_cartesianProduct hZF I ω A
   let ρ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push g
   let ψ : BinarySchema 2 := {
-    body := .existsE (.existsE (.existsE (.conj (𝒞.code (.bound 4) (.bound 2) (.bound 1))
+    code := closedₛ .existsE (.existsE (.existsE (.conj (𝒞.code (.bound 4) (.bound 2) (.bound 1))
       (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 5))
         (.conj (.conj (.mem (.bound 3) (.bound 6))
           (.conj (.mem (.bound 1) (.bound 3)) (.mem .newest (.bound 3))))
@@ -63,7 +63,7 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
   have hψ p y : ψ.denote ρ p y ↔ ∃ i x z, I.Codes p i x ∧ M.PairMember I i z g ∧
       (M.mem y A ∧ M.mem x y ∧ M.mem z y) ∧
         ∀ w, M.mem w A ∧ M.mem x w ∧ M.mem z w → M.MemberSubset y w := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff]
     rfl
@@ -90,9 +90,9 @@ theorem cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsOmeg
     obtain ⟨i', x', z, hp', hiz, hy, _⟩ := (hψ p y).mp ((hf p y).mp hpy).2
     obtain ⟨rfl, rfl⟩ := I.injective hp hp'
     exact ⟨hy.2.1, fun z' hz' => hg.1.2 i z z' hiz hz' ▸ hy.2.2⟩
-  let θ : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let θ : BinarySchema 0 := { code := .mem 1 0 }
   let δ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
-  have hθ x y : θ.denote δ x y ↔ M.mem x y := Formula.satisfies_mem_iff _ _ _
+  have hθ x y : θ.denote δ x y ↔ M.mem x y := Iff.rfl
   have inc := rel_chain_l I hZF θ δ hω hQ
     (fun x y z _ _ hz hxy hyz => (hθ x z).mpr ((hA.1.1.mem (hA.2.1 z hz)).transitive y
       ((hθ y z).mp hyz) x ((hθ x y).mp hxy)))

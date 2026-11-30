@@ -38,13 +38,13 @@ theorem ec_coordinates_l (hZF : M.Models ZF) {ω L S A : M.Domain} (hω : M.IsOm
       ∀ x, M.mem x C ↔ ∃ n a i, Rd_entry_d n a A ∧ Rd_entry_d i x a := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
-  let φ : BinarySchema 1 := { body := ec_value_m (.bound 2) (.bound 1) .newest }
-  have sat p x : φ.denote ρ p x ↔ Ec_value_d A p x := ec_value_sat_l hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ ec_value_m (.bound 2) (.bound 1) .newest }
+  have sat p x : φ.denote ρ p x ↔ Ec_value_d A p x := readₛ ec_value_sat_l hZF.1 _ _ _ _
   obtain ⟨W, hW⟩ := ZF.exists_cartesianProduct hZF I ω ω
-  let ψ : UnarySchema 1 := { body := .existsE (ec_value_m (.bound 2) (.bound 1) .newest) }
+  let ψ : UnarySchema 1 := { code := closedₛ .existsE (ec_value_m (.bound 2) (.bound 1) .newest) }
   obtain ⟨D, hd⟩ := ZF.separation_exists_d hZF ψ ρ W
   have hD p : M.mem p D ↔ M.mem p W ∧ ∃ x, Ec_value_d A p x := by
-    simpa only [ψ, Formula.satisfies_exists_iff, ec_value_sat_l hZF.1] using! hd p
+    simpa only [schema_read, ψ, Formula.satisfies_exists_iff, ec_value_sat_l hZF.1] using! hd p
   have af := fn0_function_l (ZF.modelsKP hZF) hA
   obtain ⟨E, he, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := L)
     (fun p hp => (((hD p).mp hp).2).imp fun x hx => (sat p x).mpr hx)
@@ -138,10 +138,10 @@ theorem ec_factor_l (hZF : M.Models ZF) {m n L a b : M.Domain} (ha : Fn0_d m L a
     ∃ q, Fn0_d m n q ∧ Cp0_d m n L q b a := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 2 := (⟨fun _ => a, fun _ => a⟩ : Env M 1).push b
-  let φ : BinarySchema 2 := { body := .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 4))
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 4))
     (rd_entry_m (.bound 1) .newest (.bound 3))) }
   have sat i j : φ.denote ρ i j ↔ ∃ x, Rd_entry_d i x a ∧ Rd_entry_d j x b := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1]; rfl
   obtain ⟨q, hq, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := m) (target := n)
     (fun i hi => by
@@ -251,15 +251,15 @@ theorem ei_order_l (hZF : M.Models ZF) {ω L : M.Domain} (hω : M.IsOmega ω) :
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω L
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push L
-  let φ : UnarySchema 2 := { body := ei_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ ei_m (.bound 2) (.bound 1) .newest }
   obtain ⟨J, hj⟩ := ZF.separation_exists_d hZF φ ρ S
   have hJ a : M.mem a J ↔ Ei_d ω L a := (hj a).trans
-    ((and_congr_right fun _ => ei_sat_l hZF.1 _ _ _ _).trans
+    ((and_congr_right fun _ => readₛ ei_sat_l hZF.1 _ _ _ _).trans
       ⟨And.right, fun h => ⟨(hS a).mpr (h.elim fun n hn => ⟨n, hn.1, fn0_function_l (ZF.modelsKP hZF) hn.2.1⟩), h⟩⟩)
-  let ψ : BinarySchema 2 := { body := .existsE (ei_map_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
+  let ψ : BinarySchema 2 := { code := closedₛ .existsE (ei_map_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   obtain ⟨O, _, ho⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ J
   have spec a b : Rd_entry_d a b O ↔ M.mem a J ∧ M.mem b J ∧ ∃ q, Ei_map_d ω L a b q := by
-    simpa only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, ei_map_sat_l hZF.1] using! ho a b
+    simpa only [ψ, schema_eval, Formula.satisfies_exists_iff, ei_map_sat_l hZF.1] using! ho a b
   refine ⟨J, O, hJ, ⟨?_, ?_, fun a b h => ⟨((spec a b).mp h).1, ((spec a b).mp h).2.1⟩, ?_⟩, spec⟩
   · intro a ha
     obtain ⟨m, hm, hma, inj⟩ := (hJ a).mp ha
@@ -388,13 +388,13 @@ theorem ec_meet_l (hZF : M.Models ZF) {ω κ L F S P A B n c U D : M.Domain}
     ∃ C, M.mem C U ∧ ∀ s, M.mem s C ↔ M.mem s D ∧ Ec_all_d κ L A B n c s := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ := (((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push L).push A).push B).push c).push D
-  let φ : BinarySchema 6 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 6 := { code := closedₛ .existsE (.existsE (.conj
     (rd_entry_m (.bound 3) (.bound 1) (.bound 7)) (.conj (rd_entry_m (.bound 3) .newest (.bound 6))
       (.forallE (.iff (.mem .newest (.bound 3)) (.conj (.mem .newest (.bound 5))
         (ec_ok_m (.bound 10) (.bound 9) (.bound 2) (.bound 6) (.bound 1) .newest))))))) }
   have sat i Z : φ.denote ρ i Z ↔ ∃ a E, Rd_entry_d i a A ∧ Rd_entry_d i E B ∧
       ∀ s, M.mem s Z ↔ M.mem s D ∧ Ec_ok_d κ L a c E s := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, ec_ok_sat_l hZF.1]; rfl
   have member i Z (hi : M.mem i n) (hz : φ.denote ρ i Z) : M.mem Z U := by
@@ -413,11 +413,11 @@ theorem ec_meet_l (hZF : M.Models ZF) {ω κ L F S P A B n c U D : M.Domain}
       have hiω := hω.transitive (ZF.modelsKP hZF) n hn i hi
       obtain ⟨a, _, hia⟩ := hA.2.1 i hiω
       obtain ⟨E, _, hiE⟩ := hB.2.1 i hiω
-      let ψ : UnarySchema 5 := { body := ec_ok_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+      let ψ : UnarySchema 5 := { code := closedₛ ec_ok_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
       obtain ⟨Z, hz⟩ := ZF.separation_exists_d hZF ψ
         ⟨Fin.cases E (Fin.cases c (Fin.cases a (Fin.cases L (fun _ => κ)))), fun _ => κ⟩ D
       exact ⟨Z, (sat i Z).mpr ⟨a, E, hia, hiE,
-        fun s => (hz s).trans (and_congr_right fun _ => ec_ok_sat_l hZF.1 _ _ _ _ _ _ _)⟩⟩)
+        fun s => (hz s).trans (and_congr_right fun _ => readₛ ec_ok_sat_l hZF.1 _ _ _ _ _ _ _)⟩⟩)
     (fun i _ Z W hz hw => by
       obtain ⟨a, E, hia, hiE, hz⟩ := (sat i Z).mp hz
       obtain ⟨a', E', hia', hiE', hw⟩ := (sat i W).mp hw
@@ -428,10 +428,10 @@ theorem ec_meet_l (hZF : M.Models ZF) {ω κ L F S P A B n c U D : M.Domain}
       exact hZF.1.eq_of_same_members Z W fun s => (hz s).trans (hw s).symm) member
   obtain ⟨K, hKU, hk⟩ := finite_meet_l hZF hω hu.base_l n hn H (fn0_of_function_l (ZF.modelsKP hZF) hh)
   let η := (((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push L).push A).push B).push n).push c
-  let ψ : UnarySchema 6 := { body := ec_all_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 6 := { code := closedₛ ec_all_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨C, hc'⟩ := ZF.separation_exists_d hZF ψ η D
   have specC s : M.mem s C ↔ M.mem s D ∧ Ec_all_d κ L A B n c s :=
-    (hc' s).trans (and_congr_right fun _ => ec_all_sat_l hZF.1 _ _ _ _ _ _ _ _)
+    (hc' s).trans (and_congr_right fun _ => readₛ ec_all_sat_l hZF.1 _ _ _ _ _ _ _ _)
   refine ⟨C, hu.2.2.1 K C hKU (fun s hs => (specC s).mpr ⟨hu.1 K hKU s hs, ?_⟩)
     (fun s hs => ((specC s).mp hs).1), specC⟩
   intro i a E hi hia hiE
@@ -458,18 +458,18 @@ theorem ec_levels_l (hZF : M.Models ZF) {ω κ L F S P A B f : M.Domain}
   obtain ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
   obtain ⟨Q, hQ⟩ := ZF.exists_powerSet hZF K
   let ρ := ((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push L).push A).push B).push f
-  let φ : BinarySchema 5 := { body := ec_level_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat n C : φ.denote ρ n C ↔ Ec_level_d κ L A B f n C := ec_level_sat_l hZF.1 _ _ _ _ _ _ _ _
+  let φ : BinarySchema 5 := { code := closedₛ ec_level_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat n C : φ.denote ρ n C ↔ Ec_level_d κ L A B f n C := readₛ ec_level_sat_l hZF.1 _ _ _ _ _ _ _ _
   obtain ⟨H, hh, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := Q)
     (fun n hn => by
-      let ψ : UnarySchema 6 := { body := .forallE (.imp (fn0_m (.bound 2) (.bound 6) .newest)
+      let ψ : UnarySchema 6 := { code := closedₛ .forallE (.imp (fn0_m (.bound 2) (.bound 6) .newest)
         (.imp (Formula.subset .newest (.bound 3))
           (ec_all_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest (.bound 1)))) }
       obtain ⟨D, hD⟩ := ZF.exists_functionSpace hZF I n κ
       obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF ψ (ρ.push n) D
       refine ⟨C, (sat n C).mpr fun s => (hC s).trans ?_⟩
       have hs : ψ.denote (ρ.push n) s ↔ ∀ c, Fn0_d n L c → M.MemberSubset c f → Ec_all_d κ L A B n c s := by
-        simp only [ψ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+        simp only [ψ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
           fn0_sat_l hZF.1, Formula.satisfies_subset_iff, ec_all_sat_l hZF.1]; rfl
       exact and_congr ((hD s).trans ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩) hs)
     (fun n _ C D hc hd => hZF.1.eq_of_same_members C D fun s => ((sat n C).mp hc s).trans ((sat n D).mp hd s).symm)

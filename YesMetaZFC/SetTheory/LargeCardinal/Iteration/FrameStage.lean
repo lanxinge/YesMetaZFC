@@ -23,11 +23,11 @@ theorem It_frames_d.first_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1)}
   classical
   have hw := (h.read_l hZF v₀ first code₀).tree.omega
   let ρ : Env M 2 := ⟨fun i => [f,y].get i,fun _ => y⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∃ s m,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ s m,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,s,⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ⌜(rt_coord_m (idx 6))⌝ₚ(s,m) ∧ ⌜(.bound 2 : Term 3)⌝ₛ ∈ m⟫ }
   have sat k : φ.denote ρ k ↔ ∃ s m, Rd_entry_d k s f ∧ Rt_coord_d (idx 6) s m ∧ M.mem y m := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]; rfl
   obtain ⟨S,ss⟩ := ZF.separation_exists_d hZF φ ρ ω
   have stages k : M.mem k S ↔ ∃ s m, Rd_entry_d k s f ∧ Rt_coord_d (idx 6) s m ∧ M.mem y m :=

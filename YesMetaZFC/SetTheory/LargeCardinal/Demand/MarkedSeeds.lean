@@ -44,25 +44,25 @@ theorem Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
     ∃ S A₀ J, Td_seed_table_d Z D e F θ S A₀ J μ := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 1 := ⟨fun _ => μ.Y, fun _ => μ.Y⟩
-  let φ : UnarySchema 1 := { body := td_seed_word_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ td_seed_word_m (.bound 1) .newest }
   obtain ⟨S,sep⟩ := ZF.separation_exists_d Z φ ρ μ.T
   have domain s : M.mem s S ↔ M.mem s μ.T ∧
       ∃ n l, M.SuccessorOf l n ∧ Fn0_d l μ.Y s :=
-    (sep s).trans (and_congr_right (fun _ => td_seed_word_sat_l Z ..))
+    (sep s).trans (and_congr_right (fun _ => readₛ td_seed_word_sat_l Z ..))
   have fiber (s n l : M.Domain) (hf : Fn0_d l μ.Y s) (nl : M.SuccessorOf l n) :
       ∃ B f, Td_seed_fiber_d D e F θ s n B f := by
     let fs := fn0_function_l kp hf
-    let ψ : UnarySchema 3 := { body := td_fiber_index_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let ψ : UnarySchema 3 := { code := closedₛ td_fiber_index_m (.bound 3) (.bound 2) (.bound 1) .newest }
     let η : Env M 3 := ⟨fun i => [s,e,D].get i,fun _ => s⟩
     obtain ⟨B,split⟩ := ZF.separation_exists_d Z ψ η P
     have idx r : M.mem r B ↔ Td_fiber_index_d D e s r := by
-      have sat : ψ.denote η r ↔ Td_fiber_index_d D e s r := td_fiber_index_sat_l Z ..
+      have sat : ψ.denote η r ↔ Td_fiber_index_d D e s r := readₛ td_fiber_index_sat_l Z ..
       exact ((split r).trans (and_congr_right fun _ => sat)).trans
         ⟨And.right,fun h => h.elim fun k hk => ⟨code.1.output_mem_of_pairMember hk.2.2,h⟩⟩
-    let χ : BinarySchema 5 := { body := (td_fiber_value_m
+    let χ : BinarySchema 5 := { code := closedₛ (td_fiber_value_m
       (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
     let ξ : Env M 5 := ⟨fun i => [n,s,F,e,D].get i,fun _ => s⟩
-    have sat r x : χ.denote ξ r x ↔ Td_fiber_value_d D e F s n r x := td_fiber_value_sat_l Z ..
+    have sat r x : χ.denote ξ r x ↔ Td_fiber_value_d D e F s n r x := readₛ td_fiber_value_sat_l Z ..
     have value {h a v q i : M.Domain} (hh : M.mem h D) (sh : M.MemberSubset s h)
         (ha : Rd_entry_d h a F) (nv : Rd_entry_d n v s) (vi : KPair_d M v q i) :
         M.IsSetFunction I a ∧ (∃ x, Rd_entry_d i x a) ∧ ∀ x, Rd_entry_d i x a → M.mem x θ := by
@@ -101,10 +101,10 @@ theorem Td_bad_descents_d.seed_table_l (CM : M.Models ZFC)
     refine ⟨fun h => (sat r x).mp h.2,fun h => ⟨?_,(sat r x).mpr h⟩⟩
     obtain ⟨h,a,v,q,i,hh,sh,hr,_,_,_,_⟩ := h
     exact (idx r).mpr ⟨h,hh,sh,hr⟩
-  let χ : BinarySchema 5 := { body := (td_seed_row_m
+  let χ : BinarySchema 5 := { code := closedₛ (td_seed_row_m
     (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   let ξ : Env M 5 := ⟨fun i => [θ,F,e,D,μ.Y].get i,fun _ => θ⟩
-  have sat s w : χ.denote ξ s w ↔ Td_seed_row_d μ.Y D e F θ s w := td_seed_row_sat_l Z Z ..
+  have sat s w : χ.denote ξ s w ↔ Td_seed_row_d μ.Y D e F θ s w := readₛ td_seed_row_sat_l Z Z ..
   obtain ⟨A₀,J,fn,rows⟩ := ZFC.collect_choice_l I CM χ ξ S (by
     intro s hs
     obtain ⟨_,n,l,nl,hf⟩ := (domain s).mp hs
@@ -141,8 +141,8 @@ theorem Td_seed_table_d.support_l
   obtain ⟨V,pV⟩ := ZF.exists_powerSet Z K
   have vW := v_power_mem_l I rank lim kW pV
   let ρ : Env M 2 := ⟨Fin.cases γ (fun _ => J), fun _ => γ⟩
-  let φ : UnarySchema 2 := {body := td_seed_support_m (.bound 2) (.bound 1) .newest}
-  have sat x : φ.denote ρ x ↔ Td_seed_support_d J γ x := td_seed_support_sat_l Z ..
+  let φ : UnarySchema 2 := {code := closedₛ td_seed_support_m (.bound 2) (.bound 1) .newest}
+  have sat x : φ.denote ρ x ↔ Td_seed_support_d J γ x := readₛ td_seed_support_sat_l Z ..
   obtain ⟨U,sep⟩ := ZF.separation_exists_d Z φ ρ V
   have read x : M.mem x U ↔ Td_seed_support_d J γ x := by
     refine ((sep x).trans (and_congr_right fun _ => sat x)).trans ⟨And.right,?_⟩
@@ -229,7 +229,7 @@ theorem Td_seed_alphabet_d.image_mem_l
   have transport := map.forall_delta_l Z hw tr tv source target φ
     (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])
     (.iff (.mem ..) (fn0_delta_l ..)) ρ η (Fin.cases aa (Fin.cases γβ (fun _ => BB')))
-  simp only [φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l Z.1] at transport
+  simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l Z.1] at transport
   have ff := (transport.mp (fun y _ => (space y).trans ⟨fn0_of_function_l (ZF.modelsKP Z),
     fn0_function_l (ZF.modelsKP Z)⟩) x xV).mpr fn
   exact ((map.subset_l Z hw tr tv source target aa UU').mp sub) x ff

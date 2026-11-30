@@ -28,10 +28,10 @@ set_predicate Prj_set_d[M] / prj_set_m (B R D V E r Z) in M :=
 theorem prj_set_exists_l (hZF : M.Models ZF) (B R D V E r : M.Domain) : ∃ Z, Prj_set_d M B R D V E r Z := by
   let ρ₀ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push D
   let ρ : Env M 6 := ((ρ₀.push V).push E).push r
-  let φ : UnarySchema 6 := { body := prj_case_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 6 := { code := closedₛ prj_case_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨Z, hZ⟩ := ZF.separation_exists_d hZF φ ρ B
   exact ⟨Z, (fun a ha => ((hZ a).mp ha).1), fun a ha =>
-    (hZ a).trans ((and_iff_right ha).trans (prj_case_sat_l hZF.1 _ _ _ _ _ _ _ _))⟩
+    (hZ a).trans ((and_iff_right ha).trans (readₛ prj_case_sat_l hZF.1 _ _ _ _ _ _ _ _))⟩
 
 section Absolute
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) {c H J}
@@ -110,19 +110,21 @@ theorem selem_prj_set_l {ω χ H c J d N S B R D V E r}
   have htr := ZF.h_transitive_l I hZF hH
   have hLE := smem_ext_l I hSub.source hJ htr hZF.1
   constructor
-  · let φ : UnarySchema 6 := { body := prj_set_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-    have hφ (Z : L.Domain) : φ.denote ρ Z ↔ Prj_set_d M B R D V E r Z.val :=
-      (prj_set_sat_l hLE _ _ _ _ _ _ _ _).trans (smem_prj_set_l I hSub.source hJ htr _ _ _ _ _ _ Z)
+  · let φ : UnarySchema 6 := { code := closedₛ prj_set_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    have hφ (Z : L.Domain) : φ.denote ρ Z ↔ Prj_set_d M B R D V E r Z.val := by
+      apply (UnarySchema.read_open _ _ ρ Z).trans
+      exact (prj_set_sat_l hLE _ _ _ _ _ _ _ _).trans (smem_prj_set_l I hSub.source hJ htr _ _ _ _ _ _ Z)
     obtain ⟨Z, hZ⟩ := prj_set_exists_l hZF B R D V E r
     have hZH := ZF.h_subsets_l I hZF hχ hH (hSub.subset B hB) Z hZ.1
     obtain ⟨Z', hZ'⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (fun _ => rfl)
       ⟨⟨Z, hZH⟩, (hφ _).mpr hZ⟩
     exact ⟨Z'.val, Z'.property, (hφ _).mp hZ'⟩
   · intro a ha ⟨s, hs⟩
-    let φ : UnarySchema 7 := { body := prj_wit_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    let φ : UnarySchema 7 := { code := closedₛ prj_wit_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
     let a' : L.Domain := ⟨a, hSub.subset a ha⟩
-    have hφ (s : L.Domain) : φ.denote (ρ.push a') s ↔ Prj_wit_d M B R D V E r a s.val :=
-      (prj_wit_sat_l hLE _ _ _ _ _ _ _ _ _).trans (smem_prj_wit_l I hSub.source hJ htr _ _ _ _ _ _ a' s)
+    have hφ (s : L.Domain) : φ.denote (ρ.push a') s ↔ Prj_wit_d M B R D V E r a s.val := by
+      apply (UnarySchema.read_open _ _ (ρ.push a') s).trans
+      exact (prj_wit_sat_l hLE _ _ _ _ _ _ _ _ _).trans (smem_prj_wit_l I hSub.source hJ htr _ _ _ _ _ _ a' s)
     have hsH := htr D (hSub.subset D hD) s hs.1
     obtain ⟨s', hs'⟩ := selem_witness_l I hZF hω hSub hElem φ (ρ.push a') (η.push ⟨a, ha⟩) (Fin.cases rfl (fun _ => rfl))
       ⟨⟨s, hsH⟩, (hφ _).mpr hs⟩

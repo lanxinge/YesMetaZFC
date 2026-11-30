@@ -20,9 +20,9 @@ namespace Definitional.Project.BinarySchema
 /-- 给定源集参数后，`output` 属于二元模式在源集上的关系像。 -/
 def imageMembership {parameterCount : Nat} (schema : BinarySchema parameterCount) :
     UnarySchema (parameterCount + 1) where
-  body :=
+  code := closedₛ
     Definitional.Project.Formula.existsMem (.bound 1) <|
-      schema.body.rename BinaryImageEmbedding.body
+      schema.code.erase.rename BinaryImageEmbedding.body
 end BinarySchema
 end Project
 end Definitional
@@ -41,12 +41,10 @@ private theorem reindex_binaryImageBody {ℳ : Structure.{u}}
 
 theorem satisfies_imageMembership_iff {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : Definitional.Project.BinarySchema parameterCount) (source output : ℳ.Domain) :
-    satisfies ((env.push source).push output)
-        schema.imageMembership.body ↔
+    schema.imageMembership.denote (env.push source) output ↔
       ∃ input, ℳ.mem input source ∧
         schema.denote env input output := by
-  simp only [Definitional.Project.BinarySchema.imageMembership,
-    satisfies_existsMem_iff]
+  simp only [schema_eval, Definitional.Project.BinarySchema.imageMembership, satisfies_existsMem_iff]
   constructor
   · rintro ⟨input, hInput, hBody⟩
     refine ⟨input, hInput, ?_⟩
@@ -75,7 +73,7 @@ theorem exists_functionalImageOn {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheo
       ℳ.mem output image ↔
         ∃ input, ℳ.mem input source ∧
           schema.denote env input output := by
-  rcases SetTheory.ZF.collection_exists_d hZF schema env source (by simpa [Definitional.Project.BinarySchema.denote] using hTotal) with
+  rcases SetTheory.ZF.collection_exists_d hZF schema env source hTotal with
     ⟨collection, hCollection⟩
   rcases SetTheory.ZF.separation_exists_d hZF schema.imageMembership (env.push source) collection with
     ⟨image, hImage⟩
@@ -89,10 +87,8 @@ theorem exists_functionalImageOn {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheo
   · rintro ⟨input, hInput, hOutput⟩
     rcases hCollection input hInput with
       ⟨selected, hSelectedMem, hSelected⟩
-    have hSelected' : schema.denote env input selected := by
-      simpa [Definitional.Project.BinarySchema.denote] using hSelected
     have hEq :=
-      hUnique input hInput output selected hOutput hSelected'
+      hUnique input hInput output selected hOutput hSelected
     subst selected
     exact ⟨hSelectedMem, input, hInput, hOutput⟩
 /-- 全定义且全域单值的模式在任意源集上有精确像集。 -/

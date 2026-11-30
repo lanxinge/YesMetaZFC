@@ -16,10 +16,10 @@ theorem mh_filter_domain_mem_l {ω c d H R X S D U : M.Domain}
     (uX : M.mem U X) (filter : FilterZF.IsFilter_d (ℳ := M) D U) : M.mem D X := by
   let ρ : Env M 1 := ⟨fun _ => U,fun _ => U⟩
   let φ : Delta0UnarySchema 1 := {
-    body := .conj (.mem .newest (.bound 1)) (Formula.forallMem (.bound 1) (Formula.subset .newest (.bound 1)))
-    delta0 := .conj (.mem ..) (.forallMem _ (.atom ..)) }
+    code := closedₛ .conj (.mem .newest (.bound 1)) (Formula.forallMem (.bound 1) (Formula.subset .newest (.bound 1)))
+    delta0 := deltaₛ .conj (.mem ..) (.forallMem _ (.atom ..)) }
   have read A : φ.toUnarySchema.denote ρ A ↔ M.mem A U ∧ ∀ B, M.mem B U → M.MemberSubset B A := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
     rfl
   have dH := tr U (sub.subset U uX) D filter.2.1
@@ -46,17 +46,17 @@ theorem mh_eval_measure_trace_l {ω χ c d H R X S D U C σ ν j a Y : M.Domain}
   rintro ⟨yY,yC⟩
   obtain ⟨f,fX,ff,ay⟩ := (eval y).mp yY
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  let φ : Delta0UnarySchema 1 := {body := .mem .newest (.bound 1),delta0 := .mem ..}
+  let φ : Delta0UnarySchema 1 := {code := .mem 0 1,delta0 := .mem ..}
   obtain ⟨o,oX,oc⟩ := mh_delta_witness_l I Z hw tr model sub elem φ ρ (fun _ => cX) (ff.bound_l ay).2 yC
   obtain ⟨g,gX,cut⟩ := mh_cut_mem_l CM hw reg wχ hH model sub elem dX cX fX oX ff oc
   obtain ⟨b,E,_,eU,fiber,_⟩ := nm_small_fiber_l Z ultra complete νσ small cut.1
   have bX := mh_value_mem_l I Z hw tr model sub elem dX uX gX ultra.1 ultra.2.1 cut.1 ⟨E,eU,fiber⟩
   let η : Env M 4 := ⟨fun i => [b,g,D,U].get i,fun _ => b⟩
   let ψ : Delta0UnarySchema 4 := {
-    body := .conj (mh_fiber0_m (.bound 3) (.bound 2) (.bound 1) .newest) (.mem .newest (.bound 4))
-    delta0 := .conj (mh_fiber0_delta_l ..) (.mem ..) }
+    code := closedₛ .conj (mh_fiber0_m (.bound 3) (.bound 2) (.bound 1) .newest) (.mem .newest (.bound 4))
+    delta0 := deltaₛ .conj (mh_fiber0_delta_l ..) (.mem ..) }
   have read E : ψ.toUnarySchema.denote η E ↔ Mf_fiber_d D g b E ∧ M.mem E U := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_conj_iff,mh_fiber0_sat_l Z.1,Formula.satisfies_mem_iff]
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,mh_fiber0_sat_l Z.1,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨E',eX,e'⟩ := mh_delta_witness_l I Z hw tr model sub elem ψ η
     (Fin.cases bX (Fin.cases gX (Fin.cases dX (Fin.cases uX (fun i => Fin.elim0 i)))))

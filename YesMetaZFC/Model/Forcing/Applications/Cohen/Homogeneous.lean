@@ -21,11 +21,11 @@ theorem fn_whom_l {ω X Y o l B R} (hω : M.IsOmega ω) (hY : Pair_d M Y o l)
   have hqf := (hB q).mp hq
   let ρ : Env M 2 := (⟨fun _ => p, fun _ => p⟩ : Env M 1).push q
   let φ : UnarySchema 2 := {
-    body := .existsE (.existsE (.conj (entry_m (.bound 2) (.bound 1) (.bound 4))
+    code := closedₛ .existsE (.existsE (.conj (entry_m (.bound 2) (.bound 1) (.bound 4))
       (.conj (entry_m (.bound 2) .newest (.bound 3)) (.neg (Formula.extensionalEq (.bound 1) .newest))))) }
   obtain ⟨S, hS⟩ := ZF.separation_exists_d hZF φ ρ X
   have hs a : M.mem a S ↔ M.mem a X ∧ ∃ b c, Entry_d M a b p ∧ Entry_d M a c q ∧ b ≠ c := by
-    simpa only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+    simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       entry_sat_l M hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1] using! hS a
   obtain ⟨F, hF, hf⟩ := fn_flip_l hZF hY hB hR S
   obtain ⟨s, hsf, hsn⟩ := cflip_exists_l hZF hY hpf S

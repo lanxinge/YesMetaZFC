@@ -40,10 +40,10 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
   obtain ⟨P,hP⟩ := ZF.exists_powerSet Z H
   let σ : Env M 3 := ⟨fun i => [ω,H,B].get i,fun _ => H⟩
   let ψ : UnarySchema 3 := {
-    body := .conj (bh_elem_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) .newest)
+    code := closedₛ .conj (bh_elem_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) .newest)
       (.conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1)) (Formula.subset (.bound 3) .newest)) }
   have sat y : ψ.denote σ y ↔ Bh_elem_d I ω H y ∧ M.CardinalLessOrEqual I y ω ∧ M.MemberSubset B y := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_conj_iff,bh_elem_sat_l I Z.1,
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,bh_elem_sat_l I Z.1,
       Formula.satisfies_cardinalLessOrEqual_iff I Z.1,Formula.satisfies_subset_iff]
     rfl
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z ψ σ P
@@ -64,14 +64,14 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
       limit rank pow low skolem f₀ subE good (inX 0) (inX 1) (inX 2) eX fX (inX 5) (inX 6) small
     exact ⟨y,e,(state y).mpr ⟨⟨c,R,c',T',model,sy,ey⟩,small',fun a ha => xy a (params a ha)⟩,en,⟨xy,keep⟩,capture⟩
   obtain ⟨J,prod⟩ := ZF.exists_cartesianProduct Z I ω A
-  let step : BinarySchema 2 := { body := set[4] ⟪∃ n j x y e,
+  let step : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ n j x y e,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,n,x) ∧ ⌜kpair0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,j,y) ∧
     ⌜KP.succ0_m⌝ₚ(j,n) ∧ ⌜ct_keep_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,x,y) ∧
     ⌜rd_entry0_m⌝ₚ(n,e,⌜(.bound 3 : Term 4)⌝ₛ) ∧ ⌜ch_capture_m⌝ₚ(e,y)⟫ }
   let τ : Env M 2 := ⟨Fin.cases K (fun _ => D),fun _ => H⟩
   have read r s : step.denote τ r s ↔ ∃ n j x y e, KPair_d M r n x ∧ KPair_d M s j y ∧
       M.SuccessorOf j n ∧ Ct_keep_d K x y ∧ Rd_entry_d n e D ∧ Ch_capture_d e y := by
-    simp only [step,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [step,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,KP.succ0_sat_l Z.1,ct_keep_sat_l,rd_entry0_sat_l Z.1,ch_capture_sat_l,
       Definitional.Term.eval_weaken]
     rfl
@@ -85,14 +85,14 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
   obtain ⟨o,empty,ho⟩ := hw.1.1
   obtain ⟨r₀,root⟩ := (I).total o X
   obtain ⟨g,hg,zero,next⟩ := ZFC.iterate_l I Z hw hN ((prod r₀).mpr ⟨o,ho,X,(state X).mpr ⟨elementary,count,bX⟩,root⟩)
-  let test : UnarySchema 1 := { body := set[2] ⟪∃ r x,
+  let test : UnarySchema 1 := { code := closedₛ set[2] ⟪∃ r x,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,r,⌜(.bound 1 : Term 2)⌝ₛ) ∧
     ⌜kpair0_m⌝ₚ(r,⌜(.newest : Term 2)⌝ₛ,x)⟫ }
   let ν : Env M 1 := ⟨fun _ => g,fun _ => g⟩
   have index : ∀ i, M.mem i ω → ∃ r x, Rd_entry_d i r g ∧ KPair_d M r i x := by
     apply hw.induction
     · have eq j : test.denote ν j ↔ ∃ r x, Rd_entry_d j r g ∧ KPair_d M r j x := by
-        simp only [test,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+        simp only [test,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
           rd_entry0_sat_l Z.1,kpair0_sat_l Z.1,Definitional.Term.eval_weaken]
         rfl
       obtain ⟨B,sep⟩ := ZF.separation_exists_d Z test ν ω
@@ -125,9 +125,9 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
     obtain ⟨ek,ey⟩ := kpair_injective_l M sp ps
     subst n x' k y'
     exact ⟨keep,fun e' de' => ed.1.2 i e e' de de' ▸ cap⟩
-  let φ : BinarySchema 1 := { body := ct_keep_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ ct_keep_m (.bound 2) (.bound 1) .newest }
   let ξ : Env M 1 := ⟨fun _ => K,fun _ => K⟩
-  have keepSat x y : φ.denote ξ x y ↔ Ct_keep_d K x y := ct_keep_sat_l _ ..
+  have keepSat x y : φ.denote ξ x y ↔ Ct_keep_d K x y := readₛ ct_keep_sat_l _ ..
   have keep i j x y (ij : M.mem i j) (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y f) : Ct_keep_d K x y :=
     (keepSat x y).mp (ZF.rel_chain_l I Z φ ξ hw hf (fun x y u _ _ _ xy yu => by
       obtain ⟨a,b⟩ := (keepSat x y).mp xy

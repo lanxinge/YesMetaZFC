@@ -72,10 +72,7 @@ theorem lr_bound_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (X Y : Term d) 
     lr_shift_sat_l, lr_pred_sat_l]
   constructor
   · intro h η hη hx
-    have hc x := lr_env_congr_l φ.body φ.freeClosed (η.push x)
-      ((⟨η.bound, ρ.free⟩ : Env M n).push x) (fun _ => rfl)
-    obtain ⟨x, hxY, hx⟩ := h η.bound hη (hx.elim fun x hx => ⟨x, (hc x).mp hx⟩)
-    exact ⟨x, hxY, (hc x).mpr hx⟩
+    exact h η.bound hη hx
   · exact fun h p hp => h ⟨p, ρ.free⟩ hp
 
 def Lr_fiber_d {n} (φ : UnarySchema n) (v : Fin n → M.Domain) (X f Y : M.Domain) : Prop :=
@@ -120,8 +117,6 @@ theorem lr_fiber_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (v : Fin n → 
       (exists_congr fun x => and_congr Iff.rfl (lr_pred_sat_l φ ρ p x))
   refine he.trans ⟨?_, fun h p hp hf => h ⟨p, ρ.free⟩ hp hf⟩
   intro h η hη hf hx
-  have hc x := lr_env_congr_l φ.body φ.freeClosed (η.push x) ((⟨η.bound, ρ.free⟩ : Env M n).push x) (fun _ => rfl)
-  obtain ⟨x, hxY, hx⟩ := h η.bound hη hf (hx.elim fun x hx => ⟨x, (hc x).mp hx⟩)
-  exact ⟨x, hxY, (hc x).mpr hx⟩
+  exact h η.bound hη hf hx
 
 end YesMetaZFC.SetTheory

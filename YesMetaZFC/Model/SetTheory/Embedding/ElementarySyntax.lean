@@ -34,10 +34,10 @@ theorem ssub_sat_l {n} (ρ : Env M n) (c d X R N S : Term n) :
 theorem smdl_substructure_l (hZF : M.Models ZF) {c X R N} (hM : Smdl_d I c X R)
     (hN : M.MemberSubset N X) (hne : ∃ x, M.mem x N) : ∃ d S, Ssub_d I c d X R N S := by
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
-  let φ : BinarySchema 1 := { body := Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
   obtain ⟨d, S, hS, hs⟩ := smdl_exists_l I hZF φ ρ hne
   refine ⟨d, S, hM, hS, hN, fun x y => (hs x y).trans ?_⟩
-  exact and_congr Iff.rfl (and_congr Iff.rfl (Formula.satisfies_orderedPairMem_iff I _ _ _ _))
+  exact and_congr Iff.rfl (and_congr Iff.rfl (readₛ Formula.satisfies_orderedPairMem_iff I _ _ _ _))
 
 def Selem_d (ω c d : M.Domain) : Prop := ∃ X R N S C,
   Ssub_d I c d X R N S ∧ Scode_d I ω C ∧ ∀ a f, M.mem a C → M.IsSetFunctionFromTo I f ω N →

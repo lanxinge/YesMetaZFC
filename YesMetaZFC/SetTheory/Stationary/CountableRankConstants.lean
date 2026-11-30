@@ -27,12 +27,12 @@ theorem cr_rank_constant_map_l (hE : E.Models ZF)
   let z := ZF.modelsKP hE
   obtain ⟨H,hH,readH⟩ := fe_ground_image_map_l hZFC h.omega lim h.rank h.carrier h.order
     h.generic hE e inj full quot hT tr
-  let ψ : BinarySchema 3 := { body := .existsE (.existsE
+  let ψ : BinarySchema 3 := { code := closedₛ .existsE (.existsE
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
       (.conj (rd_entry0_m .newest (.bound 1) (.bound 5)) (rd_entry0_m .newest (.bound 2) (.bound 6))))) }
   let Ξ : Env E 3 := ⟨fun i => [H,j,F].get i,fun _ => H⟩
   have sat x y : ψ.denote Ξ x y ↔ ∃ b a, Rd_entry_d x b H ∧ Rd_entry_d a b j ∧ Rd_entry_d a y F := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hE.1]
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hE.1]
     rfl
   have row x y (hx : E.mem x (e T)) : ψ.denote Ξ x y ↔
       ∃ z p, M.mem z T ∧ e z = x ∧ Cr_image_d hZFC h z p ∧ Cr_rank_copy_d hZFC h e q j F p y := by

@@ -41,26 +41,25 @@ set_predicate row_domain_native_d / row_domain_m (ω e S) in M using k, I, hE sa
 end
 
 def row_op_s {n} (φ : BinarySchema (n+4)) (k : Bool) : BinarySchema (n+2) := {
-  body := .disj
+  code := closedₛ[by
+    simp only [Definitional.Formula.FreeClosed]
+    exact ⟨⟨row_good_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl,
+      row_action_m_freeClosed _ _ _ _ _ _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl rfl rfl,
+      kpair_m_freeClosed _ _ _ rfl rfl rfl⟩,
+      row_domain_m_freeClosed _ _ _ _ rfl rfl rfl, Formula.isEmpty_freeClosed _ rfl⟩] .disj
     (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
       (row_good_m k (.bound 8) (.bound 7) (.bound 6) (.bound 4) (.bound 3) (.bound 2))
       (.conj (row_action_m φ k (fun i => .bound ⟨i.val+9, by omega⟩)
         (.bound 8) (.bound 4) (.bound 3) (.bound 2) (.bound 7) (.bound 1) .newest)
         (kpair_m (.bound 5) (.bound 1) .newest))))))))
-    (.conj (.neg (row_domain_m k (.bound 3) (.bound 2) (.bound 1))) (Formula.isEmpty .newest))
-  freeClosed := by
-    simp only [Definitional.Formula.FreeClosed]
-    exact ⟨⟨row_good_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl,
-      row_action_m_freeClosed _ _ _ _ _ _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl rfl rfl,
-      kpair_m_freeClosed _ _ _ rfl rfl rfl⟩,
-      row_domain_m_freeClosed _ _ _ _ rfl rfl rfl, Formula.isEmpty_freeClosed _ rfl⟩ }
+    (.conj (.neg (row_domain_m k (.bound 3) (.bound 2) (.bound 1))) (Formula.isEmpty .newest)) }
 
 def row_op_env_l {n} (ρ : Env M n) (ω e : M.Domain) : Env M (n+2) := (ρ.push ω).push e
 
 theorem row_op_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) (ω e S c) :
     (row_op_s φ k).denote (row_op_env_l ρ ω e) S c ↔ Row_op_d I k ω e φ ρ S c := by
-  simp only [row_op_s, BinarySchema.denote, Row_op_d, row_domain_m, Formula.satisfies_disj_iff,
+  simp only [row_op_s, schema_eval, Row_op_d, row_domain_m, Formula.satisfies_disj_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
     Formula.satisfies_isEmpty_iff, row_good_sat_l I hE, row_action_sat_l I hE, Row_action_d, kpair_sat_l M hE,
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]

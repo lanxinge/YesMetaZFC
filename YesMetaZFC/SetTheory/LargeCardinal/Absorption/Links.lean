@@ -304,11 +304,11 @@ theorem ab_history_function_l (hZF : M.Models ZF) {ω P F : M.Domain}
     (fn : M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) F ω P)
     (rows : ∀ i r, Rd_entry_d i r F → ∃ v : Fin 26 → M.Domain, Rt_tuple_d v r) :
     ∃ D H, Fn0_d ω D H ∧ ∀ i s, Rd_entry_d i s H ↔ ∃ r, Rd_entry_d i r F ∧ Ab_history_d r s := by
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ r, ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,r,⌜(.bound 2 : Term 3)⌝ₛ) ∧
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ r, ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,r,⌜(.bound 2 : Term 3)⌝ₛ) ∧
     ⌜ab_history_m⌝ₚ(r,⌜(.bound 0 : Term 3)⌝ₛ)⟫ }
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   have read i s : φ.denote ρ i s ↔ ∃ r, Rd_entry_d i r F ∧ Ab_history_d r s := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,ab_history_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   have total i (hi : M.mem i ω) : ∃ s, φ.denote ρ i s := by

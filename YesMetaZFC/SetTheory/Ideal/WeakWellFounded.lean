@@ -157,9 +157,9 @@ theorem il_weak_comparison_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨P,hP⟩ := KP.kprod_exists_l kp C C
   let ρ : Env M 4 := ⟨fun j => [Q,R,T,C].get j,fun _ => Q⟩
   let φ : BinarySchema 4 := {
-    body := il_quot_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ il_quot_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   have sat w p : φ.denote ρ w p ↔ ∃ g, M.mem g C ∧ ∃ f, M.mem f C ∧
-      KPair_d M w g f ∧ Il_desc_condition_d Q R T f g p := il_quot_code_sat_l kp.1 ((ρ.push w).push p) ..
+      KPair_d M w g f ∧ Il_desc_condition_d Q R T f g p := readₛ il_quot_code_sat_l kp.1 ((ρ.push w).push p) ..
   obtain ⟨τ,G,hG,read⟩ := check_subset_name_l kp sep wf (A := P) gen hb φ ρ
   let S : E.Domain := ⟨G,(eval G).mpr ⟨τ,hG⟩⟩
   have rel g f : Rd_entry_d (M := E) (e g) (e f) S ↔ M.mem g C ∧ M.mem f C ∧

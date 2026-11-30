@@ -29,21 +29,20 @@ theorem cd_basic_compl_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) : D1_comp
   exact Classical.not_not.symm
 
 def Cd_seen_d {n} (φ : S1_binary n) (ρ : Env M n) (x y A : M.Domain) : Prop :=
-  ∃ w, M.mem w A ∧ Formula.satisfies (((ρ.push x).push y).push w) φ.matrix.body
+  ∃ w, M.mem w A ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w
 
 def cd_test_s {n} (d : D1_pair n) : Delta0UnarySchema (n + 3) where
-  body := .disj (.conj (Formula.existsMem .newest .truth) (Formula.existsMem (.bound 1)
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (.conj (Formula.existsMem .newest .truth) (Formula.existsMem (.bound 1)
     (d.pos.matrix_m (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 4) (.bound 3) .newest)))
     (.conj (Formula.forallMem .newest .falsum) (Formula.existsMem (.bound 1)
       (d.neg.matrix_m (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 4) (.bound 3) .newest)))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .disj (.conj (.existsMem _ .truth) (.existsMem _ (d.pos.matrix.delta0.bind_l _)))
+  delta0 := deltaₛ .disj (.conj (.existsMem _ .truth) (.existsMem _ (d.pos.matrix.delta0.bind_l _)))
     (.conj (.forallMem _ .falsum) (.existsMem _ (d.neg.matrix.delta0.bind_l _)))
 
 theorem cd_test_sat_l {n} (d : D1_pair n) (ρ : Env M n) (x y A t : M.Domain) :
     (cd_test_s d).toUnarySchema.denote (((ρ.push x).push y).push A) t ↔
       ((∃ z, M.mem z t) ∧ Cd_seen_d d.pos ρ x y A) ∨ ((∀ z, ¬ M.mem z t) ∧ Cd_seen_d d.neg ρ x y A) := by
-  simp only [UnarySchema.denote, cd_test_s, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, cd_test_s, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_truth_iff,
     Formula.satisfies_falsum_iff, S1_binary.matrix_sat_l, and_true]
   rfl
@@ -104,8 +103,8 @@ theorem cd_eval_total_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [Structure.satisfiesSentence_iff] at hVL
   have hL := (vl_sat_l hKP ρ.free).mp (hVL ρ.free)
-  have hit : ∃ w, Formula.satisfies (((ρ.push x).push y).push w) d.pos.matrix.body ∨
-      Formula.satisfies (((ρ.push x).push y).push w) d.neg.matrix.body := by
+  have hit : ∃ w, d.pos.matrix.toUnarySchema.denote ((ρ.push x).push y) w ∨
+      d.neg.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
     classical
     by_cases hp : d.pos.schema.denote ρ x y
     · exact ((d.pos.sat_l ρ x y).mp hp).imp (fun _ hw => Or.inl hw)

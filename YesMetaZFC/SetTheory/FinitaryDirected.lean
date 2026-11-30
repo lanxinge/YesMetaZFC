@@ -20,13 +20,13 @@ theorem ZF.fc_directed_fseq_l (hZF : M.Models ZF) {ω D N : M.Domain} (hω : M.I
       ∃ E, M.mem E D ∧ M.MemberSubset B E ∧ M.MemberSubset C E) :
     ∀ n, M.mem n ω → ∀ s, M.IsSetFunctionFromTo I s n N →
       ∃ B, M.mem B D ∧ M.IsSetFunctionFromTo I s n B := by
-  let φ : UnarySchema 2 := { body := .forallE (.imp
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
     (Formula.isFunctionFromTo 𝒞 .newest (.bound 1) (.bound 3))
     (Formula.existsMem (.bound 2) (Formula.isFunctionFromTo 𝒞 (.bound 1) (.bound 2) .newest))) }
   let ρ : Env M 2 := ⟨Fin.cases D (fun _ => N), fun _ => ω⟩
   have sat n : φ.denote ρ n ↔ ∀ s, M.IsSetFunctionFromTo I s n N →
       ∃ B, M.mem B D ∧ M.IsSetFunctionFromTo I s n B := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isFunctionFromTo_iff I hZF.1, Formula.satisfies_existsMem_iff]
     rfl
   apply hω.induction (fun n => ∀ s, M.IsSetFunctionFromTo I s n N →
@@ -79,11 +79,11 @@ theorem ZF.fc_seed_finite_l (hZF : M.Models ZF) {ω X T Q K A B N : M.Domain} (h
     exact ⟨P, L, hp, hl⟩
   obtain ⟨P, power⟩ := ZF.exists_powerSet hZF X
   let φ : UnarySchema 6 := {
-    body := fc_finite_seed_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ fc_finite_seed_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ
     ⟨Fin.cases B (Fin.cases A (Fin.cases K (Fin.cases T (Fin.cases X (fun _ => ω))))), fun _ => X⟩ P
   have raw L : M.mem L D ↔ M.mem L P ∧ Fc_finite_seed_d I ω X T K A B L :=
-    (hD L).trans (and_congr_right fun _ => fc_finite_seed_sat_l I hZF.1 ..)
+    (hD L).trans (and_congr_right fun _ => readₛ fc_finite_seed_sat_l I hZF.1 ..)
   have spec L : M.mem L D ↔ Fc_finite_seed_d I ω X T K A B L := by
     refine (raw L).trans ⟨And.right, fun h => ?_⟩
     obtain ⟨n, s, P₁, hn, hs, hp₁, hl⟩ := h

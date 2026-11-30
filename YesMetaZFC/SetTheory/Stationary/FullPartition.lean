@@ -29,11 +29,11 @@ theorem fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G : M.Domain} (hω : M
     obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I S X
     let ρ : Env M 3 := ⟨Fin.cases c₀ (Fin.cases G (fun _ => F)), fun _ => X⟩
     let φ : BinarySchema 3 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 4)))
         (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 3))) }
     have sat x H : φ.denote ρ x H ↔ (x = c₀ ∧ H = F) ∨ (x ≠ c₀ ∧ H = G) := by
-      simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff]
       rfl
     obtain ⟨L, hL, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ

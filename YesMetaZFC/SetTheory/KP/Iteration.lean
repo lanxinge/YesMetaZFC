@@ -39,11 +39,11 @@ theorem kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
     K.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x))
   let ρ : Env M 4 := ⟨fun i => [X,F,a,z].get i,fun _ => z⟩
   let φ : UnarySchema 4 := {
-    body := .existsE <| .existsE <|
+    code := closedₛ .existsE <| .existsE <|
       .conj (KP.succ0_m (.bound 1) (.bound 2))
         (ki_run_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest) }
   have stage n : φ.denote ρ n ↔ ∃ d H, M.SuccessorOf d n ∧ Ki_run_d X F a z d H := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       KP.succ0_sat_l K.1,ki_run_sat_l K]
     rfl
   have stages n (hn : M.mem n ω) : ∃ d H, M.SuccessorOf d n ∧ Ki_run_d X F a z d H := by
@@ -99,32 +99,32 @@ theorem kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
         have old := ((read n x).mp ix).resolve_right fun e => KP.mem_irrefl_d K m (e.1 ▸ mn.predecessor_mem)
         exact (hf.1.2 n x v old nv).symm ▸ vw
   let ψ : S1_binary 4 := ⟨{
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <|
+    code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <|
       .conj (ki_run_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest) <|
         .conj (.mem (.bound 4) (.bound 1)) (rd_entry0_m (.bound 4) (.bound 3) .newest)
-    delta0 := .existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _
       (.conj (ki_run_delta_l ..) (.conj (.mem ..) (rd_entry0_delta_l ..)))) }⟩
   have value n v : ψ.schema.denote ρ n v ↔ ∃ d H, Ki_run_d X F a z d H ∧ M.mem n d ∧ Rd_entry_d n v H := by
     rw [ψ.sat_l]
     constructor
     · rintro ⟨W,h⟩
-      simp only [ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,ki_run_sat_l K,
+      simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,ki_run_sat_l K,
         Formula.satisfies_mem_iff,rd_entry0_sat_l K.1] at h
       obtain ⟨d,_,H,_,r,nd,nv⟩ := h
       exact ⟨d,H,r,nd,nv⟩
     · rintro ⟨d,H,r,nd,nv⟩
       obtain ⟨W,h⟩ := kp_finite_cover_l K [d,H]
       refine ⟨W,?_⟩
-      simp only [ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,ki_run_sat_l K,
+      simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,ki_run_sat_l K,
         Formula.satisfies_mem_iff,rd_entry0_sat_l K.1]
       exact ⟨d,(h d (by simp)).2,H,(h H (by simp)).2,r,nd,nv⟩
   let χ : UnarySchema 4 := {
-    body := .forallE <| .forallE <|
+    code := closedₛ .forallE <| .forallE <|
       .imp (ki_value_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 2) (.bound 1)) <|
         .imp (ki_value_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 2) .newest)
           (Formula.extensionalEq (.bound 1) .newest) }
   have agree n : χ.denote ρ n ↔ ∀ v w, ψ.schema.denote ρ n v → ψ.schema.denote ρ n w → v = w := by
-    simp only [χ,UnarySchema.denote,Formula.satisfies_forall_iff,
+    simp only [χ,schema_eval,Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff,ki_value_sat_l K,Formula.satisfies_extensionalEq_iff_eq K.1,value]
     rfl
   have unique n (hn : M.mem n ω) : ∀ v w, ψ.schema.denote ρ n v → ψ.schema.denote ρ n w → v = w := by

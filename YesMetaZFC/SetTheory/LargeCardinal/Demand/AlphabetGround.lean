@@ -30,9 +30,9 @@ theorem td_pull_node_sat_l {d} (ρ : Env M d) (ω A π S q : Term d) :
 
 theorem td_pull_exists_l (ω A F π S : M.Domain) : ∃ T, Td_pull_d hZF ω A F π S T := by
   let ρ : Env M 4 := ⟨fun i => [ω,A,π,S].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := td_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ td_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   obtain ⟨T,read⟩ := ZF.separation_exists_d hZF φ ρ F
-  exact ⟨T,fun q => (read q).trans (and_congr_right fun _ => td_pull_node_sat_l hZF ..)⟩
+  exact ⟨T,fun q => (read q).trans (and_congr_right fun _ => readₛ td_pull_node_sat_l hZF ..)⟩
 
 theorem Td_pull_d.node_l {ω A Y F π S T n s a b : M.Domain} (pull : Td_pull_d hZF ω A F π S T)
     (space : Fseq_space_d I ω Y F) {U V P : M.Domain}

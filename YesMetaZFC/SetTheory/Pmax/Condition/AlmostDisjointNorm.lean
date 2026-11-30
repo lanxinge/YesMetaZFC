@@ -48,8 +48,9 @@ private theorem co_ad_value_image_l {k : L.Models KP} {l : M.Models KP}
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))
   apply (rc_value_sat_l l.1 ..).mp
   apply (ψ.sat_l _ _ _).mpr
-  refine ⟨e W,?_⟩
-  simpa only [image_env_push_l,env] using (delta0_image_l e ei ef ψ.matrix.delta0 (((ρ.push i).push y).push W)).mp hW
+  refine ⟨e W,(UnarySchema.denote_iff ψ.matrix.toUnarySchema _ _).mpr ?_⟩
+  have h := (UnarySchema.denote_iff ψ.matrix.toUnarySchema _ W).mp hW
+  simpa only [image_env_push_l,env] using (delta0_image_l e ei ef ψ.matrix.delta0 (((ρ.push i).push y).push W)).mp h
 
 private theorem co_ad_graph_image_l (k : L.Models KP) (l : M.Models KP)
     (e : L.Domain → M.Domain) (ei : Function.Injective e)

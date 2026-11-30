@@ -38,9 +38,9 @@ theorem cl_native_next_legs_l (Z : M.Models ZF) (K : W.Models KP) (e : W.Domain 
   obtain ⟨g,gi⟩ := old.2
   obtain ⟨g',gi'⟩ := next.2
   let φ : BinarySchema 4 := {
-    body := cl_leg_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ cl_leg_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   let ρ : Env W 4 := ⟨fun k => [ω,N,N',j].get k,fun _ => ω⟩
-  have sat i f : φ.denote ρ i f ↔ Cl_leg_pick_d K ω N N' j i f := cl_leg_pick_sat_l K ..
+  have sat i f : φ.denote ρ i f ↔ Cl_leg_pick_d K ω N N' j i f := readₛ cl_leg_pick_sat_l K ..
   obtain ⟨H,_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (by
     intro i iw
     obtain ⟨Y,iy⟩ := (nd i).mp iw

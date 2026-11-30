@@ -19,14 +19,15 @@ private theorem cl_otp_box0_delta_l {d} (i β p θ W : Term d) : (cl_otp_box0_m 
 
 private def cl_otp_s : S1_binary 2 where
   matrix := {
-    body := cl_otp_box0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := cl_otp_box0_delta_l ..}
+    code := closedₛ cl_otp_box0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ cl_otp_box0_delta_l ..}
 
 private theorem cl_otp_s1_sat_l (K : M.Models KP) (β p i θ : M.Domain) :
     cl_otp_s.schema.denote (⟨Fin.cases β (fun _ => p),fun _ => p⟩ : Env M 2) i θ ↔ Cl_otp_d i β p θ := by
   rw [S1_binary.sat_l]
-  have read W : Formula.satisfies ((((⟨Fin.cases β (fun _ => p),fun _ => p⟩ : Env M 2).push i).push θ).push W)
-      cl_otp_s.matrix.body ↔ Cl_otp_box0_d i β p θ W := cl_otp_box0_sat_l K ..
+  have read W : cl_otp_s.matrix.toUnarySchema.denote (((⟨Fin.cases β (fun _ => p),fun _ => p⟩ : Env M 2).push i).push θ) W ↔ Cl_otp_box0_d i β p θ W := by
+    simp only [schema_read, cl_otp_s]
+    exact cl_otp_box0_sat_l K ..
   constructor
   · rintro ⟨W,h⟩
     obtain ⟨A,_,R,_,F,_,slice⟩ := (read W).mp h
@@ -79,14 +80,15 @@ private theorem cl_first_box0_delta_l {d} (i β p h n W : Term d) : (cl_first_bo
 
 private def cl_first_s : S1_binary 3 where
   matrix := {
-    body := cl_first_box0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-    delta0 := cl_first_box0_delta_l ..}
+    code := closedₛ cl_first_box0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    delta0 := deltaₛ cl_first_box0_delta_l ..}
 
 private theorem cl_first_sat_l (K : M.Models KP) (β p h i n : M.Domain) :
     cl_first_s.schema.denote (⟨fun j => [β,p,h].get j,fun _ => h⟩ : Env M 3) i n ↔ Cl_first_d i β p h n := by
   rw [S1_binary.sat_l]
-  have read W : Formula.satisfies ((((⟨fun j => [β,p,h].get j,fun _ => h⟩ : Env M 3).push i).push n).push W)
-      cl_first_s.matrix.body ↔ Cl_first_box0_d i β p h n W := cl_first_box0_sat_l K ..
+  have read W : cl_first_s.matrix.toUnarySchema.denote (((⟨fun j => [β,p,h].get j,fun _ => h⟩ : Env M 3).push i).push n) W ↔ Cl_first_box0_d i β p h n W := by
+    simp only [schema_read, cl_first_s]
+    exact cl_first_box0_sat_l K ..
   constructor
   · rintro ⟨W,g⟩
     obtain ⟨t,_,θ,_,A,_,R,_,F,_,a,_,s⟩ := (read W).mp g
@@ -115,11 +117,11 @@ theorem cl_regressive_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {κ β p
     obtain ⟨t,θ,it,⟨A,R,F,s⟩,tθ⟩ := lt i iC
     obtain ⟨a,aA,a_t⟩ := s.2.2.2.onto t tθ
     obtain ⟨_,j,ji,ja⟩ := s.carrier_l.mp aA
-    let ψ : Delta0UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := rd_entry0_delta_l ..}
+    let ψ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
     let η : Env M 2 := ⟨Fin.cases a (fun _ => p),fun _ => p⟩
     obtain ⟨B,cut⟩ := KP.separation_exists_d K ψ η i
     have pick v : M.mem v B ↔ M.mem v i ∧ Rd_entry_d v a p :=
-      (cut v).trans (and_congr_right fun _ => rd_entry0_sat_l K.1 ..)
+      (cut v).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l K.1 ..)
     have oi := ok.mem (cκ i iC)
     obtain ⟨n,nB,min⟩ := oi.wellOrder.least B (fun v hv => ((pick v).mp hv).1) ⟨j,(pick j).mpr ⟨ji,ja⟩⟩
     obtain ⟨ni,na⟩ := (pick n).mp nB

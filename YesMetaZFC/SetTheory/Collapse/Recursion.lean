@@ -37,7 +37,7 @@ theorem mc_op_formula_l (hE : Extensional M) {n} (ρ : Env M n) (X F Y : Term n)
     exact ⟨fun y => (h y).mp, fun x hx p hp _ _ y _ hpair => (h y).mpr ⟨x, hx, p, hpair, hp⟩⟩
 
 def mc_op_s : S1_binary 1 := .of_delta0 {
-  body := mc_op_m (.bound 2) (.bound 1) .newest, delta0 := mc_op_delta_l .. }
+  code := closedₛ mc_op_m (.bound 2) (.bound 1) .newest, delta0 := deltaₛ mc_op_delta_l .. }
 theorem mc_op_sat_l (hE : Extensional M) (ρ : Env M 1) (F Y : M.Domain) :
     mc_op_s.schema.denote ρ F Y ↔ Mc_op_d (ρ.bound 0) F Y :=
   (S1_binary.of_delta0_sat_l _ ρ F Y).trans (mc_op_formula_l hE ((ρ.push F).push Y) (.bound 2) (.bound 1) .newest)
@@ -45,11 +45,11 @@ theorem mc_op_sat_l (hE : Extensional M) (ρ : Env M 1) (F Y : M.Domain) :
 theorem mc_op_exists_l (hKP : M.Models KP) (X F : M.Domain) : ∃ Y, Mc_op_d X F Y := by
   obtain ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-    delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   let ρ : Env M 2 := ⟨Fin.cases X (fun _ => F), fun _ => X⟩
   have sat y : φ.toUnarySchema.denote ρ y ↔ ∃ x, M.mem x X ∧ Rd_entry_d x y F := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]; rfl
+    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]; rfl
   obtain ⟨Y, hy⟩ := KP.separation_exists_d hKP φ ρ R
   exact ⟨Y, fun y => (hy y).trans ((and_congr_right fun _ => sat y).trans
     ⟨And.right, fun ⟨x, hx, he⟩ => ⟨(hr y).mpr ⟨x, he⟩, x, hx, he⟩⟩)⟩
@@ -66,7 +66,8 @@ theorem mc_value_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X x y : Term n) 
     Formula.satisfies ρ (mc_value_m X x y) ↔ Mc_value_d (X.eval ρ) (x.eval ρ) (y.eval ρ) := by
   refine (mc_schema_value_l ρ X x y).trans ?_
   apply Iff.trans ?_ (rc_value_sat_l hE mc_op_s (mc_env_l (X.eval ρ)) (x.eval ρ) (y.eval ρ))
-  apply Formula.closed_env_l _ (rc_value_s mc_op_s).schema.freeClosed
+  apply Iff.of_eq
+  apply congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s mc_op_s).schema.code)
   funext i
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))) i
 

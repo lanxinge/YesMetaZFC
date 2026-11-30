@@ -43,10 +43,10 @@ theorem hmem_of_transitive_l (hZF : M.Models ZF) {κ x T μ} (hT : M.TransitiveS
 theorem h_exists_l (hZF : M.Models ZF) {κ} (hκ : M.IsCardinal I κ) : ∃ H, H_d I κ H := by
   obtain ⟨V, hV⟩ := v_exists_l I hZF hκ.1
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
-  let φ : UnarySchema 1 := { body := hmem_m (𝒞 := 𝒞) (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ hmem_m (𝒞 := 𝒞) (.bound 1) .newest }
   obtain ⟨H, hH⟩ := separation_exists_d hZF φ ρ V
   refine ⟨H, fun x => (hH x).trans ?_⟩
-  have hx : φ.denote ρ x ↔ Hmem_d I κ x := hmem_sat_l I hZF.1 _ _ _
+  have hx : φ.denote ρ x ↔ Hmem_d I κ x := readₛ hmem_sat_l I hZF.1 _ _ _
   change (M.mem x V ∧ φ.denote ρ x) ↔ _
   rw [hx]
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩

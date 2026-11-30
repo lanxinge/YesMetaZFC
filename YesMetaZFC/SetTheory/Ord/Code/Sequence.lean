@@ -70,8 +70,8 @@ theorem oc_seq_tables_l (hZF : M.Models ZF) {ω a S} (hω : M.IsOmega ω) (ha : 
       (∀ F c, M.PairMember I F c E ↔ M.mem F S ∧ Oc_seq_d I ω F c) ∧
       (∀ c F, M.PairMember I c F D ↔ M.mem F S ∧ Oc_seq_d I ω F c) := by
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : BinarySchema 1 := { body := oc_seq_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
-  have sat F c : φ.denote ρ F c ↔ Oc_seq_d I ω F c := oc_seq_sat_l I hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ oc_seq_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  have sat F c : φ.denote ρ F c ↔ Oc_seq_d I ω F c := readₛ oc_seq_sat_l I hZF.1 _ _ _ _
   have total F (hF : M.mem F S) : ∃ c, φ.denote ρ F c := by
     obtain ⟨n, hn, hf⟩ := (hS F).mp hF
     obtain ⟨c, hc⟩ := oc_seq_exists_l I hZF hn

@@ -69,9 +69,9 @@ private theorem ka_paired_branch_l {ω P Q F G T U D A Γ : M.Domain}
     (ne : ∃ p, M.mem p A) (next : ∀ p, M.mem p A → ∃ q, M.mem q A ∧ Ka_step_d ω P Q T U p q) :
     ∃ x, Tp_projection_d I ω ω P F T x ∧ Tp_projection_d I ω ω Q G U x := by
   let ρ : Env M 3 := ⟨fun i => [T,U,A].get i,fun _ => ω⟩
-  let φ : UnarySchema 3 := {body := Formula.existsMem (.bound 3) (ka_prefix_m (.bound 2) (.bound 3) (.bound 1) .newest)}
+  let φ : UnarySchema 3 := {code := closedₛ Formula.existsMem (.bound 3) (ka_prefix_m (.bound 2) (.bound 3) (.bound 1) .newest)}
   have sat p : φ.denote ρ p ↔ ∃ q, M.mem q A ∧ Ka_prefix_d T U p q := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,ka_prefix_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,ka_prefix_sat_l Z.1]
     rfl
   obtain ⟨B,read⟩ := ZF.separation_exists_d Z φ ρ D
   have member p := (read p).trans (and_congr_right fun _ => sat p)
@@ -82,8 +82,8 @@ private theorem ka_paired_branch_l {ω P Q F G T U D A Γ : M.Domain}
       ((nodes q').mp (sub q' q'a))
     exact ⟨r,(member r).mpr ⟨(nodes r).mpr rn,q',q'a,pre⟩,step⟩
   let η : Env M 5 := ⟨fun i => [ω,P,Q,T,U].get i,fun _ => ω⟩
-  let ψ : BinarySchema 5 := {body := ka_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest}
-  have view p q : ψ.denote η p q ↔ Ka_step_d ω P Q T U p q := ka_step_sat_l Z.1 ..
+  let ψ : BinarySchema 5 := {code := closedₛ ka_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest}
+  have view p q : ψ.denote η p q ↔ Ka_step_d ω P Q T U p q := readₛ ka_step_sat_l Z.1 ..
   obtain ⟨E,_,er⟩ := ZF.exists_setRelationOn_of_denote Z I ψ η B
   have edges p q := (er p q).trans (and_congr_right fun _ => and_congr_right fun _ => view p q)
   obtain ⟨o,ho,oω⟩ := hw.1.1
@@ -171,13 +171,13 @@ theorem ka_paired_rank_l {ω P Q F G T U Γ : M.Domain}
       ∀ p q a b, Rd_entry_d p a H → Rd_entry_d q b H → Ka_step_d ω P Q T U p q → M.mem b a := by
   obtain ⟨X,prod⟩ := ZF.exists_cartesianProduct Z I T U
   let ρ : Env M 5 := ⟨fun i => [ω,P,Q,T,U].get i,fun _ => ω⟩
-  let φ : UnarySchema 5 := {body := ka_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest}
-  have sat p : φ.denote ρ p ↔ Ka_node_d ω P Q T U p := ka_node_sat_l Z.1 ..
+  let φ : UnarySchema 5 := {code := closedₛ ka_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest}
+  have sat p : φ.denote ρ p ↔ Ka_node_d ω P Q T U p := readₛ ka_node_sat_l Z.1 ..
   obtain ⟨D,read⟩ := ZF.separation_exists_d Z φ ρ X
   have nodes p : M.mem p D ↔ Ka_node_d ω P Q T U p := (read p).trans ⟨fun h => (sat p).mp h.2,fun h =>
     ⟨(prod p).mpr (by obtain ⟨s,st,t,tu,_,_,pq,_⟩ := h; exact ⟨s,st,t,tu,pq⟩),(sat p).mpr h⟩⟩
-  let ψ : BinarySchema 5 := {body := ka_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 1)}
-  have view q p : ψ.denote ρ q p ↔ Ka_step_d ω P Q T U p q := ka_step_sat_l Z.1 ..
+  let ψ : BinarySchema 5 := {code := closedₛ ka_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 1)}
+  have view q p : ψ.denote ρ q p ↔ Ka_step_d ω P Q T U p q := readₛ ka_step_sat_l Z.1 ..
   obtain ⟨E,_,er⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ D
   have edges q p := (er q p).trans (and_congr_right fun _ => and_congr_right fun _ => view q p)
   have good : Wf_rel_d D E := by

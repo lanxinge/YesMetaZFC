@@ -37,7 +37,7 @@ theorem ed_hierarchy_l (hZF : M.Models ZF) {ω δ X A Y B j κ k U : M.Domain}
     ⟨Fin.cases F (Fin.cases H (Fin.cases U (fun _ => κ))), fun _ => κ⟩
     ⟨Fin.cases F' (Fin.cases H' (Fin.cases U' (fun _ => k))), fun _ => k⟩
     (Fin.cases hjF (Fin.cases hjH (Fin.cases hjU (fun _ => hk))))
-  simp only [φ, vc_matrix_sat_l (ZF.modelsKP hZF)] at tr
+  simp only [schema_read, φ, vc_matrix_sat_l (ZF.modelsKP hZF)] at tr
   have target := tr.mp (fun t _ => cert t)
   have fn := (target U' hUY).2.1
   have ko := (target U' hUY).1
@@ -111,8 +111,8 @@ theorem er_family_l (hZFC : M.Models ZFC) {ω δ X κ : M.Domain} (hω : M.IsOme
   have hκX := ZF.v_ordinal_mem_l I hZF hX hκ
   have ht := v_transitive_l I hX
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
-  let φ : BinarySchema 0 := { body := er_enum_m (.bound 1) .newest }
-  have sat α p : φ.denote ρ α p ↔ Er_enum_d I α p := er_enum_sat_l I hZF.1 ..
+  let φ : BinarySchema 0 := { code := closedₛ er_enum_m (.bound 1) .newest }
+  have sat α p : φ.denote ρ α p ↔ Er_enum_d I α p := readₛ er_enum_sat_l I hZF.1 ..
   obtain ⟨G, hg, gs⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := κ) (Y := X) (fun α hα => by
     have hαδ := hr.isCardinal.1.transitive κ hκ α hα
     obtain ⟨V, hV⟩ := ZF.v_exists_l I hZF (hr.isCardinal.1.mem hαδ)
@@ -256,17 +256,19 @@ theorem er_lookup_l (hZF : M.Models ZF) {ω κ K X R T G n D i r : M.Domain}
       ∀ s x, M.mem s D → Er_hit_d T G i r s x → Rd_entry_d s x f := by
   let ρ := ((((⟨fun _ => T, fun _ => T⟩ : Env M 1).push G).push i).push r).push κ
   let φ : BinarySchema 5 := {
-    body := .disj (er_hit_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest)
+    code := closedₛ .disj (er_hit_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest)
       (.conj (Formula.extensionalEq .newest (.bound 2)) (.neg (Formula.existsMem (.bound 6)
         (er_hit_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest)))) }
   have sat s x : φ.denote ρ s x ↔ Er_hit_d T G i r s x ∨ (x = κ ∧ ¬ ∃ y, M.mem y T ∧ Er_hit_d T G i r s y) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, er_hit_sat_l hZF.1,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, er_hit_sat_l hZF.1,
       Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_existsMem_iff]; rfl
   have hinX a (ha : M.mem a n) := source.transitive ω source.omega_mem a (source.omega.transitive (ZF.modelsKP hZF) n hn a ha)
   obtain ⟨c, hm⟩ := source.code
   obtain ⟨f, hfX, hf, fs⟩ := sc_uniform_source_l hZF source.omega source.transitive hm source.theory φ
-    (.disj (er_hit_delta_l ..) (.conj (.atom _ _ _) (.neg (.existsMem _ (er_hit_delta_l ..))))) ρ
+    (by
+      simp only [schema_read, φ]
+      exact .disj (er_hit_delta_l ..) (.conj (.atom _ _ _) (.neg (.existsMem _ (er_hit_delta_l ..))))) ρ
     (Fin.cases source.cardinal_mem (Fin.cases (hinX r hr) (Fin.cases (hinX i hi) (Fin.cases hGX (fun _ => hTX)))))
     (source.space_mem_l hZF hn hD) hTX (fun s _ => by
       classical
@@ -336,7 +338,7 @@ theorem er_cover_l (hZFC : M.Models ZFC)
     ⟨Fin.cases G (Fin.cases Q (Fin.cases F₀ (Fin.cases H (fun _ => κ)))), fun _ => κ⟩
     ⟨Fin.cases G' (Fin.cases Q' (Fin.cases F₁ (Fin.cases H' (fun _ => k)))), fun _ => k⟩
     (Fin.cases hjG (Fin.cases hjQ (Fin.cases hjF (Fin.cases hjH (fun _ => hc.image)))))
-  simp only [φ, er_stage_sat_l hZF.1] at tr
+  simp only [schema_read, φ, er_stage_sat_l hZF.1] at tr
   have stage := tr.mp (fun g _ => er_stage_l hZF hc.ordinal hQ history enums g) g₀ hgY
   obtain ⟨μ, hμQ, g, hggQ, hp, onto, least⟩ := stage ν hνk Vν hVνH p₀ hpQ hνF hνG
   have small := least μ₀ (hL μ₀ hμL) hg

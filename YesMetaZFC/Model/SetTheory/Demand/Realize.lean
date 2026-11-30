@@ -99,9 +99,9 @@ theorem td_tuple_prefix_l {ω e k X S a b A B : M.Domain}
     ∃ d q r, M.IsOrdinalAddition I d k k ∧ M.SuccessorOf q d ∧ M.mem q ω ∧
       Fn0_d q X r ∧ Rd_entry_d e S r ∧ Td_groups_d I ω e q r a b := by
   let ρ : Env M 7 := ⟨fun i => [ω,e,X,S,a,b,k].get i,fun _ => ω⟩
-  let φ : UnarySchema 7 := { body := .imp (Formula.subset .newest (.bound 7)) (td_tuple_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest) }
+  let φ : UnarySchema 7 := { code := closedₛ .imp (Formula.subset .newest (.bound 7)) (td_tuple_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest) }
   have sat i : φ.denote ρ i ↔ (M.MemberSubset i k → Td_tuple_d I ω e X S a b i) := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,
       td_tuple_sat_l I hZF.1]
     rfl
   have build : ∀ i, M.mem i ω → M.MemberSubset i k → Td_tuple_d I ω e X S a b i := by

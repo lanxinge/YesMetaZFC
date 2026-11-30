@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 
 theorem bc_read_ob_l (hZF : M.Models ZF) {ω b r : M.Domain} (hω : M.IsOmega ω)
     (read : Bc_read_d (kp_pair_l (ZF.modelsKP hZF)) ω b r) : Ob_d b r := by
-  let φ : BinarySchema 1 := { body := bc_read_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ bc_read_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   exact ob_source_l hZF φ ρ (fun _ => hω.isOrdinal (ZF.modelsKP hZF))
     (fun t => (bc_read_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1 ((ρ.push b).push t) (.bound 2) (.bound 1) .newest).trans

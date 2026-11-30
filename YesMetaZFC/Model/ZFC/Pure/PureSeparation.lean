@@ -52,15 +52,15 @@ theorem parameter_cons {ℳ : Structure.{0, 0, 0, x} ℒ} {context : SortContext
 
 def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters)) :
     Project.UnarySchema parameters.length where
-  body := Project.FromFirstOrder.translate (bound := []) (free := setSort :: parameters)
-    (depth := parameters.length + 1) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
-  freeClosed := Project.FromFirstOrder.freeClosed _ _ body
+  code := Project.FromFirstOrder.translate (b := []) (f := setSort :: parameters)
+    (d := parameters.length + 1) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
 
 theorem schema_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models ℳ theory)
     {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: parameters))
     (args : Values ℳ.Carrier parameters) (element default : Carrier ℳ) :
-    Project.Formula.satisfies ((parameterEnv args default).push element) (schema body).body ↔
+    (schema body).denote (parameterEnv args default) element ↔
       body.satisfies (templateEnv (.cons element args)) := by
+  change ClosedFormula.denote (M := Project.FirstOrderSemantics.reduct ℳ) (schema body).code ((parameterEnv args default).push element).bound ↔ _
   rw [← parameter_cons]
   exact Project.FromFirstOrder.correct (project_models hℳ).1 body _ _ _ _
     (fun entry => nomatch entry) (parameter_lookup (.cons element args) default)

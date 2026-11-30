@@ -29,12 +29,12 @@ theorem Reg_map_d.reverse_l (h : Reg_map_d M P R z Q S w F) (hZF : M.Models ZF)
       ∀ q r, Entry_d M q r H → M.mem q Q ∧ Below_d M Q S w r q := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 4 := ⟨fun i => [Q,w,F,S].get i,fun _ => Q⟩
-  let φ : BinarySchema 4 := { body := set[6] ⟪
+  let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪
     ⌜(.bound 1 : Term 6)⌝ₛ ∈ ⌜(.bound 2 : Term 6)⌝ₛ ∧ ⌜(.bound 1 : Term 6)⌝ₛ ≠ ⌜(.bound 3 : Term 6)⌝ₛ ∧
     (∃ y, ⌜entry_m⌝ₚ(⌜(.newest : Term 6)⌝ₛ,y,⌜(.bound 4 : Term 6)⌝ₛ) ∧
       ⌜entry_m⌝ₚ(y,⌜(.bound 1 : Term 6)⌝ₛ,⌜(.bound 5 : Term 6)⌝ₛ))⟫ }
   have sat q p : φ.denote ρ q p ↔ M.mem q Q ∧ q ≠ w ∧ ∃ y, Entry_d M p y F ∧ Entry_d M y q S := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [schema_eval,φ,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff,entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
     rfl
@@ -46,10 +46,10 @@ theorem Reg_map_d.reverse_l (h : Reg_map_d M P R z Q S w F) (hZF : M.Models ZF)
     exact ⟨fun v => v.2.2,fun ⟨hq,nz,y,py,yq⟩ =>
       ⟨(union q).mpr (Or.inl hq),(union p).mpr (Or.inr (h.domain p y py).1),hq,nz,y,py,yq⟩⟩
   let η : Env M 2 := ⟨Fin.cases E (fun _ => F),fun _ => E⟩
-  let ψ : BinarySchema 2 := { body := .existsE (.conj (entry_m (.bound 2) .newest (.bound 3))
+  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 3))
     (entry_m .newest (.bound 1) (.bound 4))) }
   have composed q r : ψ.denote η q r ↔ ∃ p, Entry_d M q p E ∧ Entry_d M p r F := by
-    simp only [BinarySchema.denote,ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]
+    simp only [schema_eval,ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]
     rfl
   obtain ⟨H,_,members⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η Q
   have graph q r : Entry_d M q r H ↔ ∃ p, Entry_d M q p E ∧ Entry_d M p r F := by

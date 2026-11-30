@@ -17,12 +17,12 @@ theorem Dmap_d.small_range_l {P R z Q S w F κ : M.Domain} (h : Dmap_d P R z Q S
       M.MemberSubset E Q ∧ M.CardinalLessOrEqual I E κ ∧
       ∀ q, M.mem q Q → q ≠ w → ∃ r, M.mem r E ∧ Below_d M Q S w r q := by
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : UnarySchema 1 := { body := .existsE (entry_m .newest (.bound 1) (.bound 2)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 1) (.bound 2)) }
   obtain ⟨E,members⟩ := ZF.separation_exists_d hZF φ ρ Q
   have image x : M.mem x E ↔ ∃ p, M.mem p P ∧ Entry_d M p x F := by
     apply (members x).trans
     have sat : φ.denote ρ x ↔ ∃ p, Entry_d M p x F := by
-      simp only [UnarySchema.denote,φ,Formula.satisfies_exists_iff,entry_sat_l M hZF.1]; rfl
+      simp only [schema_eval,φ,Formula.satisfies_exists_iff,entry_sat_l M hZF.1]; rfl
     apply (and_congr_right fun _ => sat).trans
     exact ⟨fun ⟨_,p,px⟩ => ⟨p,fn.input_mem_of_pairMember px,px⟩,
       fun ⟨p,_,px⟩ => ⟨fn.output_mem_of_pairMember px,p,px⟩⟩

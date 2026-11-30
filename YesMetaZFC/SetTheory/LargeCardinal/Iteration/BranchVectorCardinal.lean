@@ -56,8 +56,8 @@ private theorem it_vpad_l {B P e o D f γ β : M.Domain}
       ∀ b x, Rd_entry_d b x g ↔ M.mem b B ∧ It_vpad_d e f o b x := by
   let kp := ZF.modelsKP Z
   let ξ : Env M 3 := ⟨fun i => [o,f,e].get i,fun _ => o⟩
-  let ψ : BinarySchema 3 := { body := it_vpad_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat b x : ψ.denote ξ b x ↔ It_vpad_d e f o b x := it_vpad_sat_l Z ((ξ.push b).push x) ..
+  let ψ : BinarySchema 3 := { code := closedₛ it_vpad_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat b x : ψ.denote ξ b x ↔ It_vpad_d e f o b x := readₛ it_vpad_sat_l Z ((ξ.push b).push x) ..
   have gf := fn0_function_l kp fn
   obtain ⟨g,gg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ξ (source := B) (target := P)
     (fun b _ => by
@@ -95,9 +95,9 @@ theorem it_vector_size_l {ω γ B C κ P μ η : M.Domain}
   obtain ⟨F,space⟩ := ZF.exists_functionSpace Z I B P
   obtain ⟨K,prod⟩ := ZF.exists_cartesianProduct Z I ω F
   let ρ : Env M 4 := ⟨fun i => [o,e,P,B].get i,fun _ => o⟩
-  let φ : BinarySchema 4 := { body := it_vcode_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 4 := { code := closedₛ it_vcode_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have code u v : φ.denote ρ u v ↔ It_vcode_d B P e o u v :=
-    it_vcode_sat_l Z Z ((ρ.push u).push v) ..
+    readₛ it_vcode_sat_l Z Z ((ρ.push u).push v) ..
   obtain ⟨t,inj⟩ := ZF.exists_setInjectionFromTo_of_denote Z I φ ρ (source := C) (target := K)
     (fun u hu => by
       obtain ⟨i,f,D,p,_,fn,_⟩ := (carrier u).mp hu
@@ -170,9 +170,9 @@ theorem it_partial_function_size_l {ω γ A B κ P μ η : M.Domain}
   have sub : M.MemberSubset γ β := fun x hx => (gb x).mpr (.inl hx)
   obtain ⟨K,space⟩ := ZF.exists_functionSpace Z I B P
   let ξ : Env M 4 := ⟨fun i => [o,e,P,B].get i,fun _ => o⟩
-  let φ : BinarySchema 4 := {body := (it_partial_code_m
+  let φ : BinarySchema 4 := {code := closedₛ (it_partial_code_m
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat f g : φ.denote ξ f g ↔ It_partial_code_d B P e o f g := it_partial_code_sat_l Z Z ..
+  have sat f g : φ.denote ξ f g ↔ It_partial_code_d B P e o f g := readₛ it_partial_code_sat_l Z Z ..
   obtain ⟨t,ti⟩ := ZF.exists_setInjectionFromTo_of_denote Z I φ ξ (source := A) (target := K)
     (fun f hf => by
       obtain ⟨D,_,fn⟩ := domain f hf

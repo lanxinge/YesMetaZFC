@@ -145,19 +145,19 @@ set_predicate Bpex_d / bpex_m (ω A E f T F U Q G) in M using I :=
 theorem bpex_exists_l (hZF : M.Models ZF) {ω A E f T F} (hT : M.MemberSubset T A) :
     ∃ U Q G, Bpex_d I ω A E f T F U Q G := by
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push E).push f).push F
-  let φ : BinarySchema 5 := { body := bplab_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp a s : φ.denote ρ a s ↔ Bplab_d I ω A E f F a s := bplab_sat_l I hZF.1 _ _ _ _ _ _ _ _
+  let φ : BinarySchema 5 := { code := closedₛ bplab_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp a s : φ.denote ρ a s ↔ Bplab_d I ω A E f F a s := readₛ bplab_sat_l I hZF.1 _ _ _ _ _ _ _ _
   obtain ⟨G, hG, hg⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ A
   have labels a s : M.PairMember I a s G ↔ Bplab_d I ω A E f F a s :=
     ((hg a s).trans (and_congr_right fun _ => and_congr_right fun _ => hp a s)).trans
       ⟨fun h => h.2.2, fun h => ⟨h.1, h.2.1, h⟩⟩
   let η : Env M 2 := (⟨fun _ => T, fun _ => T⟩ : Env M 1).push G
   let ψ : UnarySchema 2 := {
-    body := .disj (.mem .newest (.bound 2)) (.existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))) }
+    code := closedₛ .disj (.mem .newest (.bound 2)) (.existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))) }
   obtain ⟨U, hU⟩ := ZF.separation_exists_d hZF ψ η A
   have nodes a : M.mem a U ↔ M.mem a T ∨ ∃ s, Bplab_d I ω A E f F a s := by
     have eqn : ψ.denote η a ↔ M.mem a T ∨ ∃ s, Bplab_d I ω A E f F a s := by
-      simp only [ψ, UnarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
+      simp only [ψ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
         Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I]
       exact or_congr Iff.rfl (exists_congr fun s => labels a s)
     exact ((hU a).trans (and_congr_right fun _ => eqn)).trans
@@ -229,9 +229,9 @@ theorem bpex_agree_l (hZF : M.Models ZF) {ω A B E f T R N F U Q G x y V W}
   have leaf b t (ht : M.PairMember I b t G) : M.mem b W ↔ M.MemberSubset t x :=
     bsem_leaf_l I hw code.leaf_fn (code.leaf b t ht).1 (code.leaf b t ht).2.2.1 ht
   let ρ : Env M 2 := (⟨fun _ => V, fun _ => V⟩ : Env M 1).push W
-  let φ : UnarySchema 2 := { body := .iff (.mem .newest (.bound 2)) (.mem .newest (.bound 1)) }
+  let φ : UnarySchema 2 := { code := closedₛ .iff (.mem .newest (.bound 2)) (.mem .newest (.bound 1)) }
   have hp a : φ.denote ρ a ↔ (M.mem a V ↔ M.mem a W) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff]; rfl
   have all := wf_rel_ind_l hZF hc.wf φ ρ (fun a ha ih => (hp a).mpr (by
     by_cases hl : ∃ s, M.PairMember I a s F
     · obtain ⟨s, hs⟩ := hl

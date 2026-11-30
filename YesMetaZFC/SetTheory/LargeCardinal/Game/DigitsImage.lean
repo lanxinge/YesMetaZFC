@@ -88,13 +88,13 @@ def Tg_owner_d (ω c a b J : M.Domain) : Prop := ∀ i,
 
 theorem tg_owner_l (ω c a b : M.Domain) : ∃ J, Tg_owner_d hZF ω c a b J := by
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push c).push a).push b
-  let φ : UnarySchema 4 := { body := .existsE (.conj (.mem .newest (.bound 5)) (.existsE (.conj
+  let φ : UnarySchema 4 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 5)) (.existsE (.conj
     (Formula.isOrdinalDivision kpair_convention_l (.bound 2) (.bound 5) (.bound 1) .newest)
     (.disj (Formula.extensionalEq .newest (.bound 4)) (.conj (Formula.extensionalEq .newest (.bound 3))
       (gm_even_m (𝒞 := kpair_convention_l) (.bound 6) (.bound 1))))))) }
   obtain ⟨J, sep⟩ := ZF.separation_exists_d hZF φ ρ ω
   refine ⟨J, fun i => (sep i).trans (and_congr Iff.rfl ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
     Formula.satisfies_isOrdinalDivision_iff I hZF.1, gm_even_sat_l I hZF.1]
   exact ⟨fun ⟨n, hn, r, div, own⟩ => ⟨n, r, hn, div, own⟩, fun ⟨n, r, hn, div, own⟩ => ⟨n, hn, r, div, own⟩⟩
@@ -138,8 +138,8 @@ theorem tg_digits_exists_l {c r n A h : M.Domain} (hc : M.IsOrdinal c) (fn : M.I
     (values : ∀ i, M.mem i n → ∃ v, M.mem v A ∧ Tg_event_d I c i r h v) :
     ∃ x, Tg_digits_d hZF c r n A h x := by
   let ρ : Env M 3 := ((⟨fun _ => c, fun _ => c⟩ : Env M 1).push r).push h
-  let φ : BinarySchema 3 := { body := tg_event_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest }
-  have sat i v : φ.denote ρ i v ↔ Tg_event_d I c i r h v := tg_event_sat_l I hZF.1 ..
+  let φ : BinarySchema 3 := { code := closedₛ tg_event_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest }
+  have sat i v : φ.denote ρ i v ↔ Tg_event_d I c i r h v := readₛ tg_event_sat_l I hZF.1 ..
   obtain ⟨x, fx, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := A)
     (fun i hi => (values i hi).imp fun v hv => (sat i v).mpr hv.2)
     (fun i _ v w hv hw => ((sat i v).mp hv).unique_l hZF hc fn ((sat i w).mp hw))

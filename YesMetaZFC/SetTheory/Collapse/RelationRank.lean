@@ -45,8 +45,8 @@ theorem wr_exists_l (hZF : M.Models ZF) {X R} (hw : Wf_rel_d X R) :
   obtain ⟨T, G, hg, step, range, trans⟩ := wc_collapse_l (ZF.modelsKP hZF) (ZF.separates_l hZF) hw
   obtain ⟨α, H, ha, hh, onto, eh⟩ := ZF.rk_image_l I hZF trans
   let ρ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
-  let φ : BinarySchema 1 := { body := rd_entry_m (.bound 1) .newest (.bound 2) }
-  have hp a x : φ.denote ρ a x ↔ Rd_entry_d a x G := rd_entry_sat_l hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry_m (.bound 1) .newest (.bound 2) }
+  have hp a x : φ.denote ρ a x ↔ Rd_entry_d a x G := readₛ rd_entry_sat_l hZF.1 _ _ _ _
   obtain ⟨D, hd, ed⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := X) (target := T)
     (fun a ha => (hg.2.1 a ha).imp fun x hx => (hp a x).mpr hx.2)
     (fun a ha x y hx hy => hg.2.2 a ha x (hg.bound_l ((hp a x).mp hx)).2
@@ -78,11 +78,11 @@ theorem wr_exists_l (hZF : M.Models ZF) {X R} (hw : Wf_rel_d X R) :
 theorem wr_unique_l (hZF : M.Models ZF) {X R F G} (hw : Wf_rel_d X R)
     (hf : Wr_d I X R F) (hg : Wr_d I X R G) : F = G := by
   let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push G
-  let φ : UnarySchema 2 := { body := .forallE (.forallE (.imp
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.forallE (.imp
     (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 4)) (.imp
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (Formula.extensionalEq (.bound 1) .newest)))) }
   have hp a : φ.denote ρ a ↔ ∀ α β, M.PairMember I a α F → M.PairMember I a β G → α = β := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   have all := wf_rel_ind_l hZF hw φ ρ (fun a _ ih => (hp a).mpr (by
     intro α β ha hb

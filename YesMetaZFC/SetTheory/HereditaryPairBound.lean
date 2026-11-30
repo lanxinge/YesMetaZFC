@@ -21,10 +21,10 @@ theorem h_pair_container_l {ω ν S : M.Domain} (hw : M.IsOmega ω)
   obtain ⟨U,un⟩ := KP.exists_union kp P
   have pν := infinite_product_l I Z hw inf size size prod
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => S⟩
-  let φ : BinarySchema 0 := {body := .existsE (.existsE (.conj
+  let φ : BinarySchema 0 := {code := closedₛ .existsE (.existsE (.conj
     (kpair0_m (.bound 3) (.bound 1) .newest) (pair0_m (.bound 2) (.bound 1) .newest)))}
   have read p t : φ.denote ρ p t ↔ ∃ a b, KPair_d M p a b ∧ Pair_d M t a b := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,pair0_sat_l Z.1]
     rfl
   obtain ⟨g,gf,gg⟩ := exists_setFunctionFromTo_of_denote Z I φ ρ (source := P) (target := U)

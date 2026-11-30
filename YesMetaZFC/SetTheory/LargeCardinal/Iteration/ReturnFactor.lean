@@ -29,14 +29,14 @@ theorem it_cofinal_branch_l {ω α T F a : M.Domain} (hω : M.IsOmega ω) (h : I
     obtain ⟨k, hk⟩ := (seq.2.2 n).mp hn
     exact ⟨k, cf.value_mem hn hk, hk⟩⟩
   obtain ⟨D, hd⟩ := ZF.exists_cartesianProduct hZF I ω α
-  let φ : BinarySchema 2 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj
     (kpair_m (.bound 3) (.bound 1) .newest) (.conj (rd_entry_m .newest (.bound 2) (.bound 5))
       (.forallE (.imp (rd_entry_m (.bound 2) .newest (.bound 5))
         (.disj (Formula.extensionalEq .newest (.bound 3)) (.mem .newest (.bound 3)))))))) }
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => T), fun _ => a⟩
   have sat p y : φ.denote ρ p y ↔ ∃ n x, KPair_d M p n x ∧ Rd_entry_d x y T ∧
       ∀ k, Rd_entry_d n k F → k = y ∨ M.mem k y := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, rd_entry_sat_l hZF.1, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_mem_iff]; rfl
@@ -56,18 +56,18 @@ theorem it_cofinal_branch_l {ω α T F a : M.Domain} (hω : M.IsOmega ω) (h : I
     obtain ⟨n', x', hp', hxy, above⟩ := (sat p y).mp (ks p y hpy)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     exact ⟨hxy, above⟩
-  let ψ : BinarySchema 1 := { body := rd_entry_m (.bound 1) .newest (.bound 2) }
+  let ψ : BinarySchema 1 := { code := closedₛ rd_entry_m (.bound 1) .newest (.bound 2) }
   let η : Env M 1 := ⟨fun _ => T, fun _ => T⟩
-  have psat x y : ψ.denote η x y ↔ Rd_entry_d x y T := rd_entry_sat_l hZF.1 ..
+  have psat x y : ψ.denote η x y ↔ Rd_entry_d x y T := readₛ rd_entry_sat_l hZF.1 ..
   have chain n m x y (hnm : M.mem n m) (hx : Rd_entry_d n x g) (hy : Rd_entry_d m y g) : Rd_entry_d x y T :=
     (psat x y).mp (ZF.rel_chain_l I hZF ψ η hω hg
       (fun x y z _ _ _ hx hy => (psat x z).mpr (h.trans x y z ((psat x y).mp hx) ((psat y z).mp hy)))
       (fun n m x y hm hx hy => (psat x y).mpr (advance n m x y hm hx hy).1) n m x y hnm hx hy)
-  let χ : UnarySchema 2 := { body := .existsE (.existsE
+  let χ : UnarySchema 2 := { code := closedₛ .existsE (.existsE
     (.conj (rd_entry_m (.bound 1) .newest (.bound 3)) (rd_entry_m (.bound 2) .newest (.bound 4)))) }
   obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases g (fun _ => T), fun _ => T⟩ α
   have read i : M.mem i B ↔ M.mem i α ∧ ∃ n x, Rd_entry_d n x g ∧ Rd_entry_d i x T := by
-    simpa only [χ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1] using! bs i
   have points n x (hx : Rd_entry_d n x g) : M.mem x B :=
     (read x).mpr ⟨hg.output_mem_of_pairMember hx, n, x, hx, h.refl x (hg.output_mem_of_pairMember hx)⟩
@@ -153,9 +153,9 @@ theorem It_realizer_d.map_l {ω α T Q G B L A p H R Y V P : M.Domain}
   have map i f (hf : Rd_entry_d i f P) : ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R ∧ Fn0_d X Y f := by
     obtain ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i ((realizer.domain i).mpr ⟨f, hf⟩))
     exact ⟨c, X, R, hc, mx, (realizer.maps i f c X R hf hc mx).1⟩
-  let φ : BinarySchema 1 := { body := it_value_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ it_value_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => P, fun _ => P⟩
-  have sat a y : φ.denote ρ a y ↔ It_value_d P a y := it_value_sat_l hZF.1 ..
+  have sat a y : φ.denote ρ a y ↔ It_value_d P a y := readₛ it_value_sat_l hZF.1 ..
   obtain ⟨r, hr, rs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := Y)
     (fun a ha => by
       obtain ⟨i, x, hi, hp, hx⟩ := (s.tags.nodes a).mp ha

@@ -28,8 +28,8 @@ namespace ZF
 /-- 内部集合秩实际存在，不要求模型成员关系在外部良基。 -/
 theorem rk_exists_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α, Rk_d I x α := by
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  let φ : UnarySchema 1 := { body := Formula.extensionalEq .newest (.bound 1) }
-  have hφ y : φ.denote ρ y ↔ y = x := Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
+  let φ : UnarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
+  have hφ y : φ.denote ρ y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
   obtain ⟨γ, S, V, hV, ⟨y, hy⟩, hS, hMin⟩ := v_min_exists_l I hZF φ ρ ⟨x, (hφ x).mpr rfl⟩
   have hyx := (hφ y).mp ((hS y).mp hy).2
   subst y

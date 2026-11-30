@@ -40,14 +40,14 @@ local notation "I" => kp_pair_l kp
 /-- 在传递工作模型中对一个实际集合分离有界公式，结果按母背景的同一公式读取。 -/
 theorem kq_separate_delta_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (sep : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1))
-    {n} (φ : UnarySchema n) (δ : φ.body.IsDelta0)
+    {n} (φ : UnarySchema n) (δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase)
     (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (A : (smdl_structure_l I (R := R) src.1.2.1).Domain) :
     ∃ D, M.mem D X ∧ ∀ p, M.mem p D ↔ M.mem p A.val ∧ φ.denote (image_env_l Subtype.val ρ) p := by
   let N := smdl_structure_l I (R := R) src.1.2.1
   let e : N.Domain → M.Domain := Subtype.val
   obtain ⟨D,hD⟩ := sep φ ρ A
   have read (q : N.Domain) : φ.denote ρ q ↔ φ.denote (image_env_l e ρ) q.val := by
-    change Formula.satisfies (ρ.push q) φ.body ↔ Formula.satisfies ((image_env_l e ρ).push (e q)) φ.body
+    rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     rw [← image_env_push_l e ρ q]
     exact smem_delta_image_l I src tr δ (ρ.push q)
   refine ⟨D.val,D.property,fun p => ⟨?_,?_⟩⟩
@@ -149,13 +149,15 @@ theorem kq_prefix_graph_l {X c R ω B B₀ L J o a s F : M.Domain}
   let ρ : Env N 8 := ⟨fun i => [⟨ω,wX⟩,⟨B,bX⟩,⟨L,lX⟩,⟨J,jX⟩,⟨o,tr ω wX o ow⟩,
     ⟨a,tr ω wX a aw⟩,⟨s,sX⟩,⟨F,fX⟩].get i,fun _ => ⟨F,fX⟩⟩
   let φ : UnarySchema 8 := {
-    body := kq_prefix_entry_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ kq_prefix_entry_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest }
-  have δ : φ.body.IsDelta0 := .existsMem _ (.existsMem _
-    (.conj (kpair0_delta_l ..) (.existsMem _ (kq_prefix_delta_l ..))))
+  have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+    simp only [schema_read, φ]
+    exact .existsMem _ (.existsMem _
+      (.conj (kpair0_delta_l ..) (.existsMem _ (kq_prefix_delta_l ..))))
   obtain ⟨g₁,hg₁,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨A,aX⟩
   have read₁ p : φ.denote (image_env_l Subtype.val ρ) p ↔ Kq_prefix_entry_d ω B L J o a s F p :=
-    kq_prefix_entry_sat_l Z.1 _ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
+    readₛ kq_prefix_entry_sat_l Z.1 _ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
   have eq : g₁ = g₀ := Z.1.eq_of_same_members _ _ fun p => by
     constructor
     · intro h

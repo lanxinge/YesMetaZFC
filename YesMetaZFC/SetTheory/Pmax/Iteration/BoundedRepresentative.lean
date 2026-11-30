@@ -14,17 +14,17 @@ theorem il_bound_function_l (kp : M.Models KP) {κ X A f z : M.Domain}
   obtain ⟨P,prod⟩ := KP.kprod_exists_l kp κ A
   let ρ : Env M 4 := ⟨fun j => [z,f,A,κ].get j,fun _ => κ⟩
   let φ : Delta0UnarySchema 4 := {
-    body := Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
         (.disj (rd_entry0_m (.bound 1) .newest (.bound 4))
           (.conj (.neg (Formula.existsMem (.bound 5) (rd_entry0_m (.bound 2) .newest (.bound 5))))
             (Formula.extensionalEq .newest (.bound 3))))))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.disj (rd_entry0_delta_l ..) (.conj (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.atom _ _ _))))) }
   let good (i y : M.Domain) := Rd_entry_d i y f ∨ (¬ (∃ a, M.mem a A ∧ Rd_entry_d i a f) ∧ y = z)
   have read p : φ.toUnarySchema.denote ρ p ↔
       ∃ i, M.mem i κ ∧ ∃ y, M.mem y A ∧ KPair_d M p i y ∧ good i y := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,kpair0_sat_l kp.1,rd_entry0_sat_l kp.1,
       Formula.satisfies_extensionalEq_iff_eq kp.1]
     rfl

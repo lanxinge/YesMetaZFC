@@ -69,13 +69,13 @@ theorem rc_eval_exists_l {ω Y S D t G p C a : M.Domain}
     ∃ v, M.IsSetFunctionFromTo Kp v ω C ∧ Rc_eval_d Kp ω d.val Y S t p a v := by
   let ρ : Env M 6 := ⟨Fin.cases Y (Fin.cases S (Fin.cases t
     (Fin.cases G (Fin.cases p (fun _ => a))))), fun _ => Y⟩
-  let φ : BinarySchema 6 := { body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 6)
+  let φ : BinarySchema 6 := { code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 6)
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 9))
       (.conj (rc_graph_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest)
         (rd_entry0_m .newest (.bound 2) (.bound 8))))) }
   have read i B : φ.denote ρ i B ↔ ∃ f, M.mem f Y ∧ ∃ g, M.mem g G ∧
       Rd_entry_d i f a ∧ Rc_graph_d Kp Y S t f g ∧ Rd_entry_d g B p := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rc_graph_sat_l Kp hZF.1]; rfl
   obtain ⟨v, fv, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ (source := ω) (target := C)
     (fun i hi => by
@@ -174,10 +174,10 @@ theorem rc_copy_family_l {ω c a X R Y S π D E d e t u G H : M.Domain}
     exact graph'.unique_l Kp hZF.1 fu ((target h).mp hh).1 ((target k).mp hk).1 code'
   let ρ : Env M 9 := ⟨Fin.cases X (Fin.cases R (Fin.cases d (Fin.cases t
     (Fin.cases Y (Fin.cases S (Fin.cases u (Fin.cases π (fun _ => H)))))))), fun _ => X⟩
-  let φ : BinarySchema 9 := { body := .conj (.mem .newest (.bound 10)) (rc_copy_m
+  let φ : BinarySchema 9 := { code := closedₛ .conj (.mem .newest (.bound 10)) (rc_copy_m
     (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest) }
   have sat g h : φ.denote ρ g h ↔ M.mem h H ∧ Rc_copy_d Kp X R d t Y S u π g h := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rc_copy_sat_l Kp hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rc_copy_sat_l Kp hZF.1]; rfl
   obtain ⟨K, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ (source := G) (target := H)
     (fun g hg => (make g hg).imp fun h hh => (sat g h).mpr hh)
     (fun g _ h k hh hk => unique g h k ((sat g h).mp hh).1 ((sat g k).mp hk).1
@@ -246,7 +246,7 @@ theorem Rc_copy_d.coordinate_l {ω c a X R Y S π E d e t u g : M.Domain}
   let η : Env (smdl_structure_l I (R := S) my.2.1) 2 := ⟨Fin.cases f₁ (fun _ => d₁), fun _ => d₁⟩
   have tr := smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) ρ η
     (Fin.cases hff (fun _ => hd))
-  simp only [φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at tr
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at tr
   have diagonal := tr.mp (fun x hx => by
     obtain ⟨s, hsx⟩ := onto x.val hx
     exact (rf_val_native_l I mx.2.1 ex x x f₀).mp ((graph s x.val x.val hsx).mp hsx))
@@ -314,7 +314,7 @@ theorem rc_copy_pull_l
   have moved := smap_source_l I hZF hω mx my map φ
     (by simp -implicitDefEqProofs [φ, Formula.forallMem, Definitional.Formula.FreeClosed]) ρ η
     (Fin.cases hHH (Fin.cases hFF (Fin.cases hr (Fin.cases he (fun _ => hd)))))
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_iff_iff, cg_sat_l ex, cg_sat_l ey, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at moved
   have next := moved.mp (fun x hx y hy z comp => by
     obtain ⟨s, hsx⟩ := ontoE x.val hx

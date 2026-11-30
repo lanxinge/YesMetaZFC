@@ -44,20 +44,20 @@ theorem cl_countable_family_surjection_l (K : M.Models KP)
     ∃ p, Fn0_d κ θ p ∧ M.IsSetSurjectiveOnto (kp_pair_l K) p κ θ := by
   classical
   let φ : Delta0BinarySchema 3 := {
-    body := cl_row_count_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := cl_row_count_delta_l .. }
+    code := closedₛ cl_row_count_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ cl_row_count_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [U,F,ω].get i,fun _ => ω⟩
-  have sat i f : φ.toBinarySchema.denote ρ i f ↔ Cl_row_count_d U F ω i f := cl_row_count_sat_l K.1 ..
+  have sat i f : φ.toBinarySchema.denote ρ i f ↔ Cl_row_count_d U F ω i f := readₛ cl_row_count_sat_l K.1 ..
   obtain ⟨D,hD⟩ := KP.collection_exists_d K φ ρ X (fun i hi => by
     obtain ⟨A,aU,iA⟩ := fn.2.1 i hi
     obtain ⟨f,hf⟩ := count i A iA
     exact ⟨f,(sat i f).mpr ⟨A,aU,iA,(co_inj0_iff_l K).mpr hf⟩⟩)
   obtain ⟨ν,d,oν,enum⟩ := choice D
   let ψ : Delta0BinarySchema 5 := {
-    body := cl_count_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
-    delta0 := cl_count_pick_delta_l .. }
+    code := closedₛ cl_count_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    delta0 := deltaₛ cl_count_pick_delta_l .. }
   let η : Env M 5 := ⟨fun i => [D,d,U,F,ω].get i,fun _ => ω⟩
-  have pick i s : ψ.toBinarySchema.denote η i s ↔ Cl_count_pick_d D d U F ω i s := cl_count_pick_sat_l K.1 ..
+  have pick i s : ψ.toBinarySchema.denote η i s ↔ Cl_count_pick_d D d U F ω i s := readₛ cl_count_pick_sat_l K.1 ..
   obtain ⟨e,ef,hpick⟩ := cl_least_ordinal_l K ψ η oν (X := X) (fun i hi => by
     obtain ⟨f,fD,hf⟩ := hD i hi
     obtain ⟨s,sν,sf⟩ := enum.2 f fD
@@ -70,19 +70,19 @@ theorem cl_countable_family_surjection_l (K : M.Models KP)
     exact (co_inj0_iff_l K).mp (eq ▸ ab ▸ inj)
   -- 元素只由配对指标、阶段载体及已选择的计数图读取。
   let T : Delta0BinarySchema 12 := {
-    body := .disj
+    code := closedₛ .disj
       (cl_union_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
         (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest)
       (.conj (Formula.extensionalEq .newest (.bound 13))
         (Formula.forallMem (.bound 12) (.neg
           (cl_union_value_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
             (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 2) .newest))))
-    delta0 := .disj (cl_union_value_delta_l ..)
+    delta0 := deltaₛ .disj (cl_union_value_delta_l ..)
       (.conj (.atom ..) (.forallMem _ (.neg (cl_union_value_delta_l ..)))) }
   let ξ : Env M 12 := ⟨fun i => [P,X,ω,U,F,ν,J,e,d,D,θ,b].get i,fun _ => b⟩
   have read t y : T.toBinarySchema.denote ξ t y ↔ Cl_union_value_d P X ω U F ν J e d D t y ∨
       y = b ∧ ∀ x, M.mem x θ → ¬ Cl_union_value_d P X ω U F ν J e d D t x := by
-    simp only [T,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [T,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq K.1,Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff,cl_union_value_sat_l (hE := K.1)]
     rfl

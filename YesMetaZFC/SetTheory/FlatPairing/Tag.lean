@@ -71,9 +71,9 @@ theorem Fp_tag_d.unique_l (hE : Extensional M) {b : Bool} {ω x y z : M.Domain}
 
 theorem fp_tag_exists_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsInductive ω) (b : Bool) (x : M.Domain) :
     ∃ y, Fp_tag_d b ω x y := by
-  let φ : Delta0BinarySchema 1 := { body := fp_shift0_m (.bound 2) (.bound 1) .newest, delta0 := fp_shift0_delta_l .. }
+  let φ : Delta0BinarySchema 1 := { code := closedₛ fp_shift0_m (.bound 2) (.bound 1) .newest, delta0 := deltaₛ fp_shift0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  have sat a z : φ.toBinarySchema.denote ρ a z ↔ Fp_shift_d ω a z := fp_shift0_sat_l hKP.1 ..
+  have sat a z : φ.toBinarySchema.denote ρ a z ↔ Fp_shift_d ω a z := readₛ fp_shift0_sat_l hKP.1 ..
   obtain ⟨Y, image⟩ := KP.d0_image_l hKP φ ρ x
     (fun a _ => (fp_shift_exists_l hω a).imp fun z hz => (sat a z).mpr hz)
     (fun _ _ z w hz hw => ((sat _ z).mp hz).unique_l hKP.1 ((sat _ w).mp hw))

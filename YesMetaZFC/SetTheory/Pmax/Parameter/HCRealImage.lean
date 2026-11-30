@@ -29,8 +29,7 @@ theorem kc_cover_range_l {ω z : M.Domain} (hw : N.IsOmega (e ω)) (zw : M.mem z
   obtain ⟨b₀,rfl⟩ := reals b real.1
   let ρ : Env M 3 := ⟨fun i => [f₀,g₀,b₀].get i,fun _ => z⟩
   let φ : UnarySchema 3 := {
-    body := kc_bit_m (.bound 1) (.bound 2) (.bound 3) .newest .newest
-    freeClosed := kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl }
+    code := closedₛ[kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] kc_bit_m (.bound 1) (.bound 2) (.bound 3) .newest .newest }
   obtain ⟨D₀,hD⟩ := ZF.separation_exists_d Z φ ρ ω
   have bit k : Kc_bit_d f₀ g₀ b₀ k k ↔ Kc_bit_d (e f₀) (e g₀) (e b₀) (e k) (e k) := by
     let η := ρ.push k
@@ -52,8 +51,7 @@ theorem kc_cover_range_l {ω z : M.Domain} (hw : N.IsOmega (e ω)) (zw : M.mem z
       obtain ⟨i,_,rfl⟩ := (ef ω k).mp (code.1 k h)
       exact mem.mpr ((dom i).mpr h)
   let ψ : BinarySchema 3 := {
-    body := kc_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    freeClosed := kc_edge_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl }
+    code := closedₛ[kc_edge_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] kc_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
   obtain ⟨R₀,_,hR⟩ := ZF.exists_setRelationOn_of_denote Z I ψ ρ D₀
   have edge i j (iD : M.mem i D₀) (jD : M.mem j D₀) :
       Rd_entry_d i j R₀ ↔ Kc_edge_d (e f₀) (e g₀) (e b₀) (e i) (e j) := by

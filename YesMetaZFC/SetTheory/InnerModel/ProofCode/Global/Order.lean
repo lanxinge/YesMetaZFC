@@ -60,19 +60,18 @@ theorem lo_min_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem x X → L
 
 def lo_lt_s : S1_binary 0 where
   matrix := {
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
         .conj (pm_min_s.matrix_m Fin.elim0 (.bound 7) (.bound 4) (.bound 2)) <|
           .conj (pm_min_s.matrix_m Fin.elim0 (.bound 6) (.bound 3) (.bound 1))
             (pn_lt_s.matrix_m Fin.elim0 (.bound 4) (.bound 3) .newest)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (pm_min_s.matrix.delta0.bind_l _) (.conj (pm_min_s.matrix.delta0.bind_l _) (pn_lt_s.matrix.delta0.bind_l _))))))) }
 
 theorem lo_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) : lo_lt_s.schema.denote ρ x y ↔ Lo_lt_d x y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   rw [S1_binary.sat_l]
-  simp only [lo_lt_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, lo_lt_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     po_matrix_env_l pm_min_s ρ, po_matrix_env_l pn_lt_s ρ]
   change (∃ T v, M.mem v T ∧ ∃ w, M.mem w T ∧ ∃ V, M.mem V T ∧ ∃ W, M.mem W T ∧ ∃ Q, M.mem Q T ∧
     pm_min_s.matrix_binary.toBinarySchema.denote (ρ.push x) v V ∧

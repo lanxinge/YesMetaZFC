@@ -198,11 +198,11 @@ theorem Er_agree_d.identity_l {ω c X R d Y S κ z Γ k : M.Domain}
     (a : Er_agree_d I ω X R κ z Γ Y S k) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (xt : M.TransitiveSet X) (yt : M.TransitiveSet Y) : ∀ x y, Rd_entry_d x y k → x = y := by
   let ρ : Env M 2 := ⟨Fin.cases Γ (fun _ => k),fun _ => Γ⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 1 : Term 3)⌝ₛ →
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 1 : Term 3)⌝ₛ →
     ∀ y, ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,y,⌜(.bound 2 : Term 3)⌝ₛ) →
       ⌜(.newest : Term 3)⌝ₛ = y⟫ }
   have sat x : φ.denote ρ x ↔ M.mem x Γ → ∀ y, Rd_entry_d x y k → x = y := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff,rd_entry0_sat_l hZF.1,Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   have all x : φ.denote ρ x := ZF.mem_ind_l M hZF I φ ρ (by
     intro x ih

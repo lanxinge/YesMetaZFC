@@ -263,11 +263,11 @@ theorem ag_tree_l {ω : M.Domain} (hw : M.IsOmega ω) (Q T P U C R b c N A R₀ 
   obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   let ρ : Env M 14 := ⟨fun i => [ω,Q,T,P,U,C,R,b,c,N,A,R₀,D,V].get i,fun _ => ω⟩
   let φ : UnarySchema 14 := {
-    body := ag_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+    code := closedₛ ag_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
       (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) .newest }
   obtain ⟨S,read⟩ := ZF.separation_exists_d hZF φ ρ F
   exact ⟨V,Z,Y,F,S,second,pair,triple,space,fun q =>
-    (read q).trans (and_congr_right fun _ => ag_node_sat_l I hZF.1 ..)⟩
+    (read q).trans (and_congr_right fun _ => readₛ ag_node_sat_l I hZF.1 ..)⟩
 
 theorem Ag_tree_d.tree_l {ω Q T P U C R b c N A R₀ D V Z Y F S F₀ : M.Domain}
     (aux : Ag_tree_d hZF ω Q T P U C R b c N A R₀ D V Z Y F S)
@@ -707,7 +707,7 @@ structure Ag_forcing_d (ω κ δ X : M.Domain) where
   dense_code : M.CardinalLessOrEqual I D K
   chosen_dense : M.mem dp D
   dense_family : ∀ s, M.mem s D ↔ M.mem s Wd ∧ ∀ p, M.mem p Q → p ≠ Q →
-    Forces_d M Q T Q dn_s.body ((ord_env_l M dp du).push s) p
+    Forces_d M Q T Q dn_s.code.erase ((ord_env_l M dp du).push s) p
   dense_cover : ∀ H, Generic_d M Q T Q H → ∀ P' U' E : (extension_l M hZF Q T Q H).Domain,
     Qval_d M Q T Q H dp P' → Qval_d M Q T Q H du U' →
     Dense_set_d (extension_l M hZF Q T Q H) P' U' P' E →

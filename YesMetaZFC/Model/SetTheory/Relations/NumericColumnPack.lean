@@ -43,22 +43,22 @@ private theorem nr_columns_graph_l (ext : Extensional M) (sep : Sep0_schema_d M)
   induction cs with
   | nil =>
     let ρ : Env M 0 := ⟨Fin.elim0,fun _ => A⟩
-    let φ : Delta0UnarySchema 0 := {body := .falsum,delta0 := .falsum}
+    let φ : Delta0UnarySchema 0 := {code := .falsum,delta0 := .falsum}
     obtain ⟨T,hT⟩ := sep φ ρ P
-    have false p (h : M.mem p T) : False := (Formula.satisfies_falsum_iff ..).mp ((hT p).mp h).2
+    have false p (h : M.mem p T) : False := ((hT p).mp h).2
     exact ⟨T,fun p h => (false p h).elim,fun a x => ⟨fun ⟨p,_,h⟩ => (false p h).elim,
       fun ⟨_,_,c,hc,_⟩ => (List.not_mem_nil hc).elim⟩⟩
   | cons c cs ih =>
     obtain ⟨T,sub,entry⟩ := ih
     let ρ : Env M 6 := ⟨fun i => [A,ω,c.tag,c.source,c.graph,T].get i,fun _ => A⟩
     let φ : Delta0UnarySchema 6 := {
-      body := nr_col_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-      delta0 := .disj (.mem ..) (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+      code := closedₛ nr_col_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+      delta0 := deltaₛ .disj (.mem ..) (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
         (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))))) }
     obtain ⟨U,hU⟩ := sep φ ρ P
     have row p : M.mem p U ↔ Nr_col_row_d A ω c.tag c.source c.graph T p := by
       refine (hU p).trans ((and_congr_right fun _ =>
-        nr_col_row_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest).trans ?_)
+        readₛ nr_col_row_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest).trans ?_)
       exact ⟨And.right,fun h => ⟨h.elim (sub p) (fun ⟨a,aA,x,xw,k,_⟩ => (prod p).mpr ⟨a,aA,x,xw,k⟩),h⟩⟩
     refine ⟨U,fun p hp => ((hU p).mp hp).1,fun a x => ⟨?_,?_⟩⟩
     · rintro ⟨p,code,hp⟩
@@ -126,8 +126,8 @@ theorem nr_bit_values_l (ext : Extensional M) (sep : Sep0_schema_d M)
   classical
   let ρ : Env M 5 := ⟨fun i => [C,ω,T,zero,one].get i,fun _ => C⟩
   let φ : Delta0UnarySchema 5 := {
-    body := nr_bit_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    code := closedₛ nr_bit_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.disj (.conj (.mem ..) (.atom ..)) (.conj (.neg (.mem ..)) (.atom ..))))) }
   obtain ⟨F,hF⟩ := sep φ ρ P
   have row p : M.mem p F ↔ Nr_bit_pair_d C ω T zero one p := by

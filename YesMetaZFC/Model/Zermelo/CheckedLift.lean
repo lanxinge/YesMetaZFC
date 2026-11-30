@@ -104,11 +104,11 @@ def cp_params {n} (s : Project.Sentence) (ρ : Env.{u} (Project.fo_bound_context
 /-- 高层重新捕获证明集以后，原关系正文的真值仍与低层对应。 -/
 theorem cp_matrix_lift {n} (s : Project.Sentence) (φ : Project.BinarySchema (n+1)) (r : V.{u})
     (ρ : Env.{u} (Project.fo_bound_context n) []) (x y : V.{u}) :
-    sc_sat (Project.fo_formula φ.body φ.freeClosed) (gl_lift r)
+    sc_sat (Project.fo_formula φ.code.erase φ.code.closed) (gl_lift r)
       (((cp_params s (gl_env ρ)).pushBound (gl_lift x)).pushBound (gl_lift y)) ↔
-    sc_sat (Project.fo_formula φ.body φ.freeClosed) r
+    sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r
       (((cp_params s ρ).pushBound x).pushBound y) := by
-  apply Iff.trans ?_ (gl_abs (Project.fo_formula φ.body φ.freeClosed) r
+  apply Iff.trans ?_ (gl_abs (Project.fo_formula φ.code.erase φ.code.closed) r
     (((cp_params s ρ).pushBound x).pushBound y))
   apply sat_congr
   constructor

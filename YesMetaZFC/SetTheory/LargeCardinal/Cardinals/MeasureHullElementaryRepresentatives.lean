@@ -18,10 +18,10 @@ theorem mh_representatives_l {κ H X α Y D f : M.Domain} (eval : Mh_eval_d κ H
       Fn0_d κ H a ∧ ∀ y, Rd_entry_d i y f → Rd_entry_d α y a := by
   let ρ : Env M 4 := ⟨Fin.cases α (Fin.cases f (Fin.cases H (fun _ => κ))), fun _ => H⟩
   let φ : BinarySchema 4 := {
-    body := .conj (fn0_m (.bound 5) (.bound 4) .newest)
+    code := closedₛ .conj (fn0_m (.bound 5) (.bound 4) .newest)
       (.existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 3) .newest (.bound 1)))) }
   have read i a : φ.denote ρ i a ↔ Fn0_d κ H a ∧ ∃ y, Rd_entry_d i y f ∧ Rd_entry_d α y a := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1]
     rfl
   obtain ⟨g, fn, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X) (fun i hi => by

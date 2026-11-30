@@ -27,9 +27,9 @@ theorem rq_prefix_map_l {n m P X Y : M.Domain}
     ∃ t, Fn0_d Y X t ∧ ∀ a b, Rd_entry_d a b t ↔ M.mem a Y ∧ M.mem b X ∧ M.MemberSubset b a := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 2 := ⟨Fin.cases P (fun _ => n),fun _ => n⟩
-  let φ : BinarySchema 2 := {body := .conj (fn0_m (.bound 3) (.bound 2) .newest) (Formula.subset .newest (.bound 1))}
+  let φ : BinarySchema 2 := {code := closedₛ .conj (fn0_m (.bound 3) (.bound 2) .newest) (Formula.subset .newest (.bound 1))}
   have sat a b : φ.denote ρ a b ↔ Fn0_d n P b ∧ M.MemberSubset b a := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,fn0_sat_l Z.1,Formula.satisfies_subset_iff]
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,Formula.satisfies_subset_iff]
     rfl
   obtain ⟨t,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := Y) (target := X)
     (fun a ha => by

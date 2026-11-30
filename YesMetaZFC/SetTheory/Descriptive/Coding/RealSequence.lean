@@ -34,10 +34,10 @@ theorem rs_pack_exists_l (z : M.Models ZF) {ω B n s : M.Domain}
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
   let σ : Env M 1 := ⟨fun _ => s,fun _ => s⟩
-  let φ : BinarySchema 1 := { body := rs_cell_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ rs_cell_m (.bound 2) (.bound 1) .newest }
   obtain ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote z I φ σ ω
   have cell i k : Rd_entry_d i k R ↔ Rs_cell_d I s i k := by
-    have now : φ.denote σ i k ↔ Rs_cell_d I s i k := rs_cell_sat_l I z.1 ..
+    have now : φ.denote σ i k ↔ Rs_cell_d I s i k := readₛ rs_cell_sat_l I z.1 ..
     refine (read i k).trans ⟨fun h => now.mp h.2.2,?_⟩
     rintro ⟨r,j,y,ir,jy,pair⟩
     have f := (space.2 r).mp (seq.output_mem_of_pairMember ir)

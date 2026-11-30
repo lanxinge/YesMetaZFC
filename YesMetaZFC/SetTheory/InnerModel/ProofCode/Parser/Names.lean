@@ -40,23 +40,22 @@ def Pg_dec_d (b : Bool) (T v : M.Domain) : Prop := ∃ a n c R Y,
   Rd_triple_d v a n c ∧ M.IsOrdinal a ∧ KP.N0_d n ∧ Rd_closure_d a R ∧ Pg_level_d T n Y ∧
     Pg_bit_d b (M.mem c R ∧ M.mem c Y)
 def pg_dec_s (b : Bool) : Delta0BinarySchema 1 where
-  body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+  code := closedₛ[by
+    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
     Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
       .conj (rd_triple0_m (.bound 8) (.bound 6) (.bound 5) (.bound 4)) <|
         .conj (KP.ord0_m (.bound 6)) <| .conj (KP.n0_m (.bound 5)) <|
           .conj (rd_closure_s.matrix_m Fin.elim0 (.bound 6) (.bound 3) (.bound 1)) <|
             .conj (pg_wit_m (.bound 9) (.bound 5) (.bound 2) .newest)
               (pg_bit_m b (.conj (.mem (.bound 4) (.bound 3)) (.mem (.bound 4) (.bound 2))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+  delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_triple0_delta_l ..) (.conj (KP.ord0_delta_l _) (.conj (KP.n0_delta_l _)
       (.conj (rd_closure_s.matrix.delta0.bind_l _) (.conj ((rc_value_s pg_op_s).matrix.delta0.bind_l _)
         (pg_bit_delta_l _ _ (.conj (.mem _ _) (.mem _ _))))))))))))))
 
 theorem pg_dec_sat_l (hKP : M.Models KP) (b : Bool) (ρ : Env M 1) (v : M.Domain) :
     (∃ K, (pg_dec_s b).toBinarySchema.denote ρ v K) ↔ Pg_dec_d b (ρ.bound 0) v := by
-  simp only [BinarySchema.denote, pg_dec_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, pg_dec_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rd_triple0_sat_l hKP.1, KP.ord0_sat_l hKP, KP.n0_sat_l hKP.1, po_matrix_env_l rd_closure_s (jh_env_l v),
     pg_wit_sat_l, pg_bit_sat_l, Formula.satisfies_mem_iff]
   change (∃ K a, M.mem a K ∧ ∃ n, M.mem n K ∧ ∃ c, M.mem c K ∧ ∃ R, M.mem R K ∧ ∃ Y, M.mem Y K ∧

@@ -22,7 +22,7 @@ include hZF
 
 theorem qhit_defined_l (Q T w c A J L V σ : M.Domain) : Defined_d M (Qhit_d Q T w c A J L V σ) := by
   let ρ : Env M 9 := ⟨fun i => [Q,T,w,c,A,J,L,V,σ].get i,fun _ => Q⟩
-  let φ : UnarySchema 9 := { body := set[10] ⟪ ∃ q, ∃ a, ∃ y, ∃ x, ∃ t,
+  let φ : UnarySchema 9 := { code := closedₛ set[10] ⟪ ∃ q, ∃ a, ∃ y, ∃ x, ∃ t,
     ⌜below_m⌝ₚ(⌜(.bound 1 : Term 10)⌝ₛ,⌜(.bound 2 : Term 10)⌝ₛ,⌜(.bound 3 : Term 10)⌝ₛ,q,⌜(.bound 4 : Term 10)⌝ₛ) ∧
     a ∈ ⌜(.bound 5 : Term 10)⌝ₛ ∧ q ∈ a ∧
     (∀ U, ⌜ropen_m⌝ₚ(⌜(.bound 1 : Term 10)⌝ₛ,⌜(.bound 2 : Term 10)⌝ₛ,⌜(.bound 3 : Term 10)⌝ₛ,U) → q ∈ U → a ⊆ U) ∧
@@ -32,7 +32,7 @@ theorem qhit_defined_l (Q T w c A J L V σ : M.Domain) : Defined_d M (Qhit_d Q T
     ⌜check_m⌝ₚ(⌜(.bound 4 : Term 10)⌝ₛ,x,t) ∧
     ⌜mem_force_m⌝ₚ(⌜(.bound 1 : Term 10)⌝ₛ,⌜(.bound 2 : Term 10)⌝ₛ,⌜(.bound 3 : Term 10)⌝ₛ,q,t,⌜(.bound 9 : Term 10)⌝ₛ)⟫ }
   refine ⟨9,φ,ρ,fun b => ?_⟩
-  simp only [UnarySchema.denote,φ,Qhit_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+  simp only [schema_eval,φ,Qhit_d,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_subset_iff,below_sat_l M hZF.1,ropen_sat_l hZF,entry_sat_l M hZF.1,
     check_sat_l M hZF.1,mem_force_sat_l M hZF.1,Definitional.Term.eval_weaken]

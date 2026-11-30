@@ -35,11 +35,11 @@ theorem co_raw_archive_l {ω κ D c R P U o F π B S j : M.Domain}
       exact ⟨A,aD,(trace aD).mpr fun x => ⟨fun xa => ⟨sub x xa,xa⟩,And.right⟩⟩
     · rintro ⟨C,cD,tab⟩
       have arb := (trace cD).mp tab
-      let φ : Delta0UnarySchema 1 := {body := .mem .newest (.bound 1),delta0 := .mem _ _}
+      let φ : Delta0UnarySchema 1 := {code := .mem 0 1,delta0 := .mem _ _}
       let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
       obtain ⟨E,eD,inter⟩ := il_delta_separate_l Z src tr kD φ ρ (fun _ => cD) κD
       have cut x : M.mem x E ↔ M.mem x κ ∧ M.mem x C :=
-        (inter x).trans (and_congr_right fun _ => Formula.satisfies_mem_iff ..)
+        (inter x).trans (and_congr_right fun _ => Iff.rfl)
       have eq := Z.1.eq_of_same_members E A (fun x => (cut x).trans (arb x).symm)
       exact eq ▸ (power E).mpr ⟨eD,fun x hx => ((cut x).mp hx).1⟩
   have fibers : ∀ A, M.mem A U ↔ ∃ C, M.mem C U ∧ Rt_trace_d I κ t R C A := by

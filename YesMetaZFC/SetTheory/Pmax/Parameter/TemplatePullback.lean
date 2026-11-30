@@ -23,12 +23,14 @@ theorem kq_fseq_native_l {X c R ω Q : M.Domain} (src : Smem_d I c X R) (tr : M.
   have mem (x y : N.Domain) := smem_member_l I src.1 src.2 x y
   have inside (x : N.Domain) (sub : M.MemberSubset x.val D) : M.mem x.val P.val :=
     (mem x P).mp ((pow x).mpr fun y yx => (mem y d).mpr (sub y.val ((mem y x).mp yx)))
-  let φ : UnarySchema 2 := {body := Formula.existsMem (.bound 1) (fn0_m .newest (.bound 3) (.bound 1))}
+  let φ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (fn0_m .newest (.bound 3) (.bound 1))}
   let ρ : Env N 2 := ⟨Fin.cases ⟨ω,wX⟩ (fun _ => ⟨Q,qX⟩),fun _ => d⟩
-  obtain ⟨F,fX,read⟩ := kq_separate_delta_l Z src tr sep φ (.existsMem _ (fn0_delta_l ..)) ρ P
+  obtain ⟨F,fX,read⟩ := kq_separate_delta_l Z src tr sep φ (by
+    simp only [schema_read, φ]
+    exact .existsMem _ (fn0_delta_l ..)) ρ P
   have eval x : φ.denote (image_env_l (Subtype.val : N.Domain → M.Domain) ρ) x ↔
       ∃ n, M.mem n ω ∧ Fn0_d n Q x := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,fn0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,fn0_sat_l Z.1]
     rfl
   refine ⟨F,fX,fun f => ⟨?_,?_⟩⟩
   · intro h
@@ -98,8 +100,10 @@ theorem kq_pullback_native_l {X c R ω P Q K g T : M.Domain}
   let ρ : Env N 7 := ⟨fun i => [⟨ω,wX⟩,⟨P,pX⟩,⟨Q,qX⟩,⟨K,kX⟩,⟨H,hX⟩,⟨g,gX⟩,⟨T,tX⟩].get i,
     fun _ => ⟨T,tX⟩⟩
   let φ : UnarySchema 7 := {
-    body := kq_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
-  obtain ⟨U,uX,spec⟩ := kq_separate_delta_l Z src tr sep φ (kq_pull_node_delta_l ..) ρ ⟨F,fX⟩
+    code := closedₛ kq_pull_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
+  obtain ⟨U,uX,spec⟩ := kq_separate_delta_l Z src tr sep φ (by
+    simp only [schema_read, φ]
+    exact kq_pull_node_delta_l ..) ρ ⟨F,fX⟩
   have read b (bF : M.mem b F) : Kq_pull_node_d ω P Q K H g T b ↔ Tp_pull_node_d ω P Q g T b := by
     constructor
     · rintro ⟨n,nw,s,_,t,_,v,_,w,wt,fs,ft,fv,fb,fw,st,bz,wz⟩
@@ -115,7 +119,7 @@ theorem kq_pullback_native_l {X c R ω P Q K g T : M.Domain}
         (kq_zip0_iff_l Z pair fs fv fb₀).mpr bz,(kq_zip0_iff_l Z pair ft fv fw).mpr wz⟩
   let η : Env M 7 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have sat b : φ.denote η b ↔ Kq_pull_node_d ω P Q K H g T b :=
-    kq_pull_node_sat_l Z.1 (η.push b) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest
+    readₛ kq_pull_node_sat_l Z.1 (η.push b) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest
   have pull : Tp_prefix_pull_d ω P Q F g T U := fun b =>
     (spec b).trans (and_congr_right fun bF => (sat b).trans (read b bF))
   obtain ⟨V,vTree,vSpec⟩ := tp_prefix_pull_l Z map words space t₀

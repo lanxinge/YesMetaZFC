@@ -76,10 +76,10 @@ theorem td_tag_measure_pool_l (CM : M.Models ZFC)
   obtain ⟨Q,prod⟩ := ZF.exists_cartesianProduct Z I T U
   have qsmall := ZF.countable_product_l I Z hw small (ZF.countable_fseq_l I Z hw tag words) prod
   let ρ : Env M 4 := ⟨fun i => [T,A,L,ω].get i,fun _ => ω⟩
-  let ψ : UnarySchema 4 := {body := .existsMem (.bound 4) (.existsMem (.bound 2) (.existsE
+  let ψ : UnarySchema 4 := {code := closedₛ Formula.existsMem (.bound 4) (.existsMem (.bound 2) (.existsE
     (td_tag_index_m (.bound 2) (.bound 6) (.bound 5) (.bound 3) (.bound 1) .newest)))}
   have sat k : ψ.denote ρ k ↔ ∃ n s t, M.mem n ω ∧ M.mem s T ∧ Td_tag_index_d n L A k s t := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
       td_tag_index_sat_l Z.1]
     constructor
     · rintro ⟨n,nw,s,sT,t,h⟩
@@ -96,9 +96,9 @@ theorem td_tag_measure_pool_l (CM : M.Models ZFC)
   obtain ⟨j,ji⟩ := qsmall
   obtain ⟨l,ksmall⟩ := ZF.exists_compositionInjection Z I ei ji
   let η : Env M 7 := ⟨fun i => [U₀,F,P,B,A,L,o].get i,fun _ => o⟩
-  let φ : BinarySchema 7 := {body := (td_tag_push_row_m (.bound 8) (.bound 7) (.bound 6)
+  let φ : BinarySchema 7 := {code := closedₛ (td_tag_push_row_m (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have read k V : φ.denote η k V ↔ Td_tag_push_row_d o L A B P F U₀ k V := td_tag_push_row_sat_l Z.1 ..
+  have read k V : φ.denote η k V ↔ Td_tag_push_row_d o L A B P F U₀ k V := readₛ td_tag_push_row_sat_l Z.1 ..
   obtain ⟨C',G,fn,graph⟩ := ZFC.collect_choice_l I CM φ η K (by
     intro k hk
     obtain ⟨n,s,t,nw,sT,index⟩ := (domain k).mp hk
@@ -168,11 +168,11 @@ private theorem td_measure_project_l {ω χ o L A J B γ S F U₀ Uₚ n m s t U
       exact empty i (((words x).mp hx).input_mem_of_pairMember ⟨p,pr,hp⟩)
     intro D dx
     let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-    let φ : UnarySchema 1 := {body := .existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
+    let φ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
     obtain ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ Y
     have law a : M.mem a E ↔ M.mem a Y ∧ ∃ b, M.mem b D ∧ M.MemberSubset b a := by
       apply (sep a).trans
-      simp only [φ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
+      simp only [schema_read, φ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
       rfl
     refine ⟨E,law,⟨?_,?_⟩⟩
     · intro dU

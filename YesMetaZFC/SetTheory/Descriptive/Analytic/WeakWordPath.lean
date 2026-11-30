@@ -31,11 +31,11 @@ theorem aw_prefix_l (ext : Extensional M) (sep : Sep0_schema_d M)
     ∃ s, Fn0_d B X s ∧ M.MemberSubset s f := by
   let ρ : Env M 2 := ⟨Fin.cases B (fun _ => X),fun _ => X⟩
   let φ : Delta0UnarySchema 2 := {
-    body := aw_prefix_pair_m (.bound 1) (.bound 2) .newest
-    delta0 := .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
+    code := closedₛ aw_prefix_pair_m (.bound 1) (.bound 2) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
   obtain ⟨s,hs⟩ := sep φ ρ f
   have read p : M.mem p s ↔ M.mem p f ∧ Aw_prefix_pair_d B X p :=
-    (hs p).trans (and_congr_right fun _ => aw_prefix_pair_sat_l ext (ρ.push p) (.bound 1) (.bound 2) .newest)
+    (hs p).trans (and_congr_right fun _ => readₛ aw_prefix_pair_sat_l ext (ρ.push p) (.bound 1) (.bound 2) .newest)
   have sub p hp := ((read p).mp hp).1
   refine ⟨s,⟨fun p hp => ((read p).mp hp).2,?_,?_⟩,sub⟩
   · intro i hi
@@ -59,11 +59,11 @@ theorem aw_path_length_l (ext : Extensional M) (sep : Sep0_schema_d M)
       ∀ i s, M.mem i j → Rd_entry_d i s H → M.MemberSubset s t := by
   let ρ : Env M 4 := ⟨fun i => [ω,X,T,H].get i,fun _ => ω⟩
   let φ : Delta0UnarySchema 4 := {
-    body := aw_path_at_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    delta0 := .forallMem _ (.imp (rd_entry0_delta_l ..) (.conj
+    code := closedₛ aw_path_at_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+    delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.conj
       (.forallMem _ (.imp (fn0_delta_l ..) (.atom _ _ _)))
       (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.atom _ _ _)))))) }
-  have read j : φ.toUnarySchema.denote ρ j ↔ Aw_path_at_d ω X T H j := aw_path_at_sat_l ext (ρ.push j) ..
+  have read j : φ.toUnarySchema.denote ρ j ↔ Aw_path_at_d ω X T H j := readₛ aw_path_at_sat_l ext (ρ.push j) ..
   have all : ∀ j, M.mem j ω → Aw_path_at_d ω X T H j := by
     apply hw.induction (fun j => Aw_path_at_d ω X T H j)
     · obtain ⟨D,hD⟩ := sep φ ρ ω
@@ -110,11 +110,11 @@ theorem aw_path_union_l (ext : Extensional M) (sep : Sep0_schema_d M)
   have cols := aw_path_length_l ext sep hw ord path next
   let ρ : Env M 3 := ⟨fun i => [ω,T,H].get i,fun _ => H⟩
   let φ : Delta0UnarySchema 3 := {
-    body := aw_used_m (.bound 1) (.bound 2) (.bound 3) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _))) }
+    code := closedₛ aw_used_m (.bound 1) (.bound 2) (.bound 3) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.mem _ _))) }
   obtain ⟨f,hf⟩ := sep φ ρ P
   have read p : M.mem p f ↔ ∃ n t, Rd_entry_d n t H ∧ M.mem p t := by
-    refine (hf p).trans ((and_congr_right fun _ => aw_used_sat_l ext (ρ.push p) ..).trans ⟨?_,?_⟩)
+    refine (hf p).trans ((and_congr_right fun _ => readₛ aw_used_sat_l ext (ρ.push p) ..).trans ⟨?_,?_⟩)
     · rintro ⟨_,n,_,t,_,nt,pt⟩
       exact ⟨n,t,nt,pt⟩
     · rintro ⟨n,t,nt,pt⟩

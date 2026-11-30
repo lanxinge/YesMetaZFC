@@ -43,8 +43,8 @@ theorem antichain_enum_l {B R z D α E : M.Domain} (O : Cond_order_d M B R z)
   classical
   let ρ : Env M 4 := ⟨fun i => [B,R,z,E].get i,fun _ => z⟩
   let φ : BinarySchema 4 := {
-    body := ac_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
-  have sat f a : φ.denote ρ f a ↔ Ac_step_d B R z E f a := ac_step_sat_l hZF.1 ..
+    code := closedₛ ac_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+  have sat f a : φ.denote ρ f a ↔ Ac_step_d B R z E f a := readₛ ac_step_sat_l hZF.1 ..
   have functional : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     intro f _
     by_cases has : ∃ a, Ac_pick_d B R z E f a
@@ -66,12 +66,12 @@ theorem antichain_enum_l {B R z D α E : M.Domain} (O : Cond_order_d M B R z)
     obtain ⟨_,_,_,_,ja,ha,_⟩ := chosen i a ia nz
     exact ⟨fn.output_mem_of_pairMember ja,ha⟩
   let η : Env M 2 := ⟨Fin.cases F (fun _ => z),fun _ => z⟩
-  let ψ : UnarySchema 2 := { body := set[3] ⟪⌜(.newest : Term 3)⌝ₛ ≠ ⌜(.bound 2 : Term 3)⌝ₛ ∧
+  let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪⌜(.newest : Term 3)⌝ₛ ≠ ⌜(.bound 2 : Term 3)⌝ₛ ∧
     (∃ i, ⌜entry_m⌝ₚ(i,⌜(.newest : Term 3)⌝ₛ,⌜(.bound 1 : Term 3)⌝ₛ))⟫ }
   obtain ⟨A,members⟩ := ZF.separation_exists_d hZF ψ η D
   have member a : M.mem a A ↔ M.mem a D ∧ a ≠ z ∧ ∃ i, Entry_d M i a F := by
     apply (members a).trans (and_congr_right fun _ => ?_)
-    simp only [ψ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
+    simp only [schema_read, ψ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_exists_iff,entry_sat_l M hZF.1,
       Definitional.Term.eval_weaken]
     rfl

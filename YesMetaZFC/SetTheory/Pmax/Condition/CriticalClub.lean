@@ -27,11 +27,11 @@ theorem co_critical_club_kp_l {Ω F : M.Domain}
   intro a aΩ acc
   let ρ : Env M 3 := ⟨fun i => [Ω,F,a].get i,fun _ => Ω⟩
   let φ : Delta0UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3))
+    code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3))
       (.neg (.mem .newest (.bound 4))))
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (.neg (.mem ..))) }
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (.neg (.mem ..))) }
   have sat i : φ.toUnarySchema.denote ρ i ↔ ∃ v, M.mem v Ω ∧ Rd_entry_d i v F ∧ ¬ M.mem v a := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff,Formula.satisfies_neg_iff,rd_entry0_sat_l kp.1]
     rfl
   obtain ⟨A,cut⟩ := KP.separation_exists_d kp φ ρ Ω

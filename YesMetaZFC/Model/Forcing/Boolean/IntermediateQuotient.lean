@@ -68,11 +68,11 @@ theorem quotient_intermediate_l {Q T w A L V d J : M.Domain} (O : Cond_order_d M
   have hy r : E.mem (j r) Y ↔ H r :=
     (ground (j r)).trans ⟨fun ⟨s,hs,eq⟩ => inj eq ▸ hs,fun hr => ⟨r,hr,rfl⟩⟩
   let ρ : Env E 1 := ⟨fun _ => Y,fun _ => Y⟩
-  let φ : UnarySchema 1 := { body := .existsE (.conj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))) }
   obtain ⟨W,members⟩ := ZF.separation_exists_d hE φ ρ (j A)
   have member x : E.mem x W ↔ E.mem x (j A) ∧ ∃ r, E.mem r x ∧ E.mem r Y := by
     have h := members x
-    simp only [φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at h
+    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at h
     exact h
   have oldMember a : E.mem (j a) W ↔ M.mem a A ∧ ∃ r, H r ∧ M.mem r a := by
     apply (member (j a)).trans
@@ -84,7 +84,7 @@ theorem quotient_intermediate_l {Q T w A L V d J : M.Domain} (O : Cond_order_d M
     · rintro ⟨r,hr,ra⟩
       exact ⟨j r,(full a (j r)).mpr ⟨r,ra,rfl⟩,(hy r).mpr hr⟩
   let η : Env E 5 := ⟨fun i => [j L,j V,j d,j J,W].get i,fun _ => Y⟩
-  let ψ : UnarySchema 5 := { body := set[6] ⟪
+  let ψ : UnarySchema 5 := { code := closedₛ set[6] ⟪
     ⌜(.newest : Term 6)⌝ₛ ≠ ⌜(.bound 3 : Term 6)⌝ₛ ∧
     (∀ a ∈ ⌜(.bound 5 : Term 6)⌝ₛ, ∀ y, ⌜entry_m⌝ₚ(a,y,⌜(.bound 4 : Term 6)⌝ₛ) →
       ⌜cmp_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.newest : Term 6)⌝ₛ,y))⟫ }
@@ -92,7 +92,7 @@ theorem quotient_intermediate_l {Q T w A L V d J : M.Domain} (O : Cond_order_d M
   have read x : E.mem x D ↔ E.mem x (j L) ∧ x ≠ j d ∧
       ∀ a, E.mem a W → ∀ y, Entry_d E a y (j J) → Cmp_d E (j L) (j V) (j d) x y := by
     apply (conditions x).trans (and_congr_right fun _ => ?_)
-    simp only [ψ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
+    simp only [schema_read, ψ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hE.1,Formula.satisfies_forallMem_iff,Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff,entry_sat_l E hE.1,cmp_sat_l E hE.1,Definitional.Term.eval_weaken]
     rfl

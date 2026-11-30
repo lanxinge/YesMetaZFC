@@ -52,11 +52,10 @@ theorem po_minfiber_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : 
   obtain ⟨Y, hY⟩ := KP.d0_image_l hKP φ ρ X ht hu
   obtain ⟨a, ha, hm⟩ := hl Y hY
   let ψ : Delta0UnarySchema (n + 1) := {
-    body := binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 2, by omega⟩) .newest (.bound 1)
-    freeClosed := by simp -implicitDefEqProofs
-    delta0 := φ.delta0.bind_l _ }
+    code := closedₛ[by simp -implicitDefEqProofs] binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 2, by omega⟩) .newest (.bound 1)
+    delta0 := deltaₛ φ.delta0.bind_l _ }
   have hψ c : ψ.toUnarySchema.denote (ρ.push a) c ↔ φ.toBinarySchema.denote ρ c a := by
-    simp only [UnarySchema.denote, ψ, binary_pred_sat_l]; rfl
+    simp only [schema_eval, ψ, binary_pred_sat_l]; rfl
   obtain ⟨U, hU⟩ := KP.separation_exists_d hKP ψ (ρ.push a) X
   have hf c : M.mem c U ↔ M.mem c X ∧ φ.toBinarySchema.denote ρ c a :=
     (hU c).trans (and_congr_right fun _ => hψ c)

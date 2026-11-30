@@ -24,9 +24,9 @@ theorem rc_bits_exists_l {ω D R : M.Domain} (hw : M.IsOmega ω) (sub : M.Member
     ∃ b, Rc_bits_d I ω D R b ∧ Wo_read_d I ω b D R := by
   let ρ : Env M 1 := ⟨fun _ => R,fun _ => R⟩
   let φ : BinarySchema 1 := {
-    body := .disj (Formula.extensionalEq (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+    code := closedₛ .disj (Formula.extensionalEq (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
   have sat i j : φ.denote ρ i j ↔ i = j ∨ Rd_entry_d i j R := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq z.1,rd_entry0_sat_l z.1]
     rfl
   obtain ⟨U,ur,graph⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ D

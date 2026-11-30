@@ -34,10 +34,10 @@ theorem Dmap_at_d.precompose_l {P U C S Q V f g a : M.Domain}
       ∀ p q, Entry_d M p q h ↔ ∃ x, Entry_d M p x f ∧ Entry_d M x q g := by
   let J := kp_pair_l (ZF.modelsKP z)
   let ρ : Env M 2 := ⟨fun i => [f,g].get i,fun _ => f⟩
-  let ψ : BinarySchema 2 := {body := .existsE (.conj
+  let ψ : BinarySchema 2 := {code := closedₛ .existsE (.conj
     (entry_m (.bound 2) .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 4)))}
   have sat p q : ψ.denote ρ p q ↔ ∃ x, Entry_d M p x f ∧ Entry_d M x q g := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M z.1]
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M z.1]
     rfl
   have nz {p P : M.Domain} (hp : M.mem p P) : p ≠ P := fun eq =>
     KP.mem_irrefl_d (ZF.modelsKP z) P (eq ▸ hp)
@@ -124,10 +124,10 @@ theorem first_prefix_absorb_l {ω κ η o one Q R b A S P T : M.Domain}
   have qP := (gen.proper q hq).1
   obtain ⟨s,cs,_,_⟩ := zf_check_l M Z qP ω
   obtain ⟨t,ct,_,_⟩ := zf_check_l M Z qP κ
-  let φ : Formula 1 2 := .existsE coll_surj_s.body
+  let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
   let ξ : Env E 2 := ⟨Fin.cases (l ω) (fun _ => l κ),fun _ => l κ⟩
   let ρ : Env M 2 := ⟨Fin.cases s (fun _ => t),fun _ => t⟩
-  have trueF : Formula.satisfies ξ φ := (Formula.satisfies_exists_iff ξ coll_surj_s.body).mpr
+  have trueF : Formula.satisfies ξ φ := (Formula.satisfies_exists_iff ξ coll_surj_s.code.erase).mpr
     ⟨j a,(Formula.satisfies_conj_iff (ξ.push (j a)) fn_body_m onto_body_m).mpr
       ⟨(Formula.satisfies_isFunctionFromTo_iff (kp_pair_l (ZF.modelsKP zE)) zE.1
         (ξ.push (j a)) .newest (.bound 1) (.bound 2)).mpr fin',
@@ -138,7 +138,7 @@ theorem first_prefix_absorb_l {ω κ η o one Q R b A S P T : M.Domain}
     cases x with
     | bound i => exact Fin.cases (cl ω s cs) (fun _ => cl κ t ct) i
     | free _ => exact cl κ t ct
-  obtain ⟨d,hd,force⟩ := (forcing_truth_l OP Z gen φ coll_surj_s.freeClosed ρ ξ vals).mpr trueF
+  obtain ⟨d,hd,force⟩ := (forcing_truth_l OP Z gen φ coll_surj_s.code.closed ρ ξ vals).mpr trueF
   obtain ⟨c,hc,cd,cq⟩ := gen.directed d q hd hq
   have cP := (gen.proper c hc).1
   have lower : Collapses_d P T P c ω κ := ⟨q,s,t,qP,cq,cs,ct,

@@ -65,15 +65,14 @@ theorem l_model_kpi_l (hM : M.Models KPi) : (l_model_l hM).Models KPi := by
   intro n φ ρ step x
   let η := image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ
   let ψ : UnarySchema n := {
-    body := .imp (l_m .newest) (l_rel_m φ.body)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.freeClosed] }
-  have hψ a : ψ.denote η a ↔ (L_d a → Formula.satisfies (η.push a) (l_rel_m φ.body)) := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_imp_iff,
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.code.closed]] .imp (l_m .newest) (l_rel_m φ.code.erase) }
+  have hψ a : ψ.denote η a ↔ (L_d a → Formula.satisfies (η.push a) (l_rel_m φ.code.erase)) := by
+    simp only [schema_eval, ψ, Formula.satisfies_imp_iff,
       l_sat_l (KPi.models_iff_l.mp hM).1, Definitional.Term.eval_newest]
-  have tr (z : (l_model_l hM).Domain) : φ.denote ρ z ↔ Formula.satisfies (η.push z.val) (l_rel_m φ.body) := by
-    have h := l_rel_sat_l hM φ.body (ρ.push z)
+  have tr (z : (l_model_l hM).Domain) : φ.denote ρ z ↔ Formula.satisfies (η.push z.val) (l_rel_m φ.code.erase) := by
+    have h := l_rel_sat_l hM φ.code.erase (ρ.push z)
     rw [image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ρ z] at h
-    exact h
+    exact (UnarySchema.denote_iff φ ρ z).trans h
   apply (tr x).mpr
   apply (hψ x.val).mp ((KPi.models_iff_l.mp hM).2 ψ η ?_ x.val) x.property
   intro a ih

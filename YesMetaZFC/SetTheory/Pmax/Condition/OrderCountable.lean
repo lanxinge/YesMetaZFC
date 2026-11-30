@@ -29,9 +29,9 @@ theorem co_inj0_iff_l (K : M.Models KP) {X W f : M.Domain} :
 theorem co_injection_restrict_l (K : M.Models KP) {X Y W f : M.Domain}
     (sub : M.MemberSubset X Y) (inj : M.IsSetInjectionFromTo (kp_pair_l K) f Y W) :
     M.CardinalLessOrEqual (kp_pair_l K) X W := by
-  let φ : Delta0BinarySchema 1 := {body := rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := rd_entry0_delta_l ..}
+  let φ : Delta0BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  have read x y : φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y f := rd_entry0_sat_l K.1 ..
+  have read x y : φ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y f := readₛ rd_entry0_sat_l K.1 ..
   obtain ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := X) (B := W) (by
     intro x xx
     exact (inj.1.2.2 x (sub x xx)).imp fun y h => ⟨h.1,(read x y).mpr h.2⟩)
@@ -55,24 +55,24 @@ theorem co_relation_image_bound_l (K : M.Models KP) {W X Y R : M.Domain}
     M.CardinalLessOrEqual (kp_pair_l K) Y W := by
   obtain ⟨F,inj⟩ := size
   let φ : Delta0BinarySchema 4 := {
-    body := .conj (.mem .newest (.bound 5)) (.conj (co_range_index0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest)
+    code := closedₛ .conj (.mem .newest (.bound 5)) (.conj (co_range_index0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest)
       (Formula.forallMem .newest (.neg (co_range_index0_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest))))
-    delta0 := .conj (.mem ..) (.conj (co_range_index0_delta_l ..) (.forallMem _ (.neg (co_range_index0_delta_l ..)))) }
+    delta0 := deltaₛ .conj (.mem ..) (.conj (co_range_index0_delta_l ..) (.forallMem _ (.neg (co_range_index0_delta_l ..)))) }
   let ρ : Env M 4 := ⟨fun i => [X,F,R,W].get i,fun _ => W⟩
   have read y n : φ.toBinarySchema.denote ρ y n ↔ M.mem n W ∧ Co_range_index0_d X F R y n ∧
       ∀ m, M.mem m n → ¬ Co_range_index0_d X F R y m := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_mem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_mem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff,Formula.satisfies_forallMem_iff,co_range_index0_sat_l K.1]
     rfl
   obtain ⟨g,fn,rows⟩ := co_bounded_graph_l K φ ρ (A := Y) (B := W) (by
     intro y yY
     let ψ : Delta0UnarySchema 4 := {
-      body := co_range_index0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-      delta0 := co_range_index0_delta_l .. }
+      code := closedₛ co_range_index0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+      delta0 := deltaₛ co_range_index0_delta_l .. }
     let η : Env M 4 := ⟨fun i => [X,F,R,y].get i,fun _ => y⟩
     obtain ⟨U,cut⟩ := KP.separation_exists_d K ψ η W
     have test n : M.mem n U ↔ M.mem n W ∧ Co_range_index0_d X F R y n :=
-      (cut n).trans (and_congr_right fun _ => co_range_index0_sat_l K.1 ..)
+      (cut n).trans (and_congr_right fun _ => readₛ co_range_index0_sat_l K.1 ..)
     obtain ⟨x,xX,xy⟩ := onto y yY
     obtain ⟨n,nW,xn⟩ := inj.1.2.2 x xX
     obtain ⟨m,mU,min⟩ := ord.wellOrder.least U (fun i iU => ((test i).mp iU).1)

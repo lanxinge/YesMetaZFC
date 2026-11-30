@@ -89,13 +89,13 @@ theorem cp0_exists_l (hKP : M.Models KP) {m n K q s : M.Domain} (hq : Fn0_d m n 
     ∃ t, Cp0_d m n K q s t := by
   let ρ : Env M 3 := ⟨Fin.cases s (Fin.cases q (fun _ => n)), fun _ => n⟩
   let φ : Delta0BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
+    code := closedₛ Formula.existsMem (.bound 4) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
       (rd_entry0_m .newest (.bound 1) (.bound 3)))
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   have sat i x : (S1_binary.of_delta0 φ).schema.denote ρ i x ↔
       ∃ r, M.mem r n ∧ Rd_entry_d i r q ∧ Rd_entry_d r x s := by
     rw [S1_binary.of_delta0_sat_l]
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hKP.1]
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hKP.1]
     rfl
   obtain ⟨t, ht, hp⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ m K (fun i hi => by
     obtain ⟨r, hr, hir⟩ := hq.2.1 i hi
@@ -114,10 +114,10 @@ theorem cp0_exists_l (hKP : M.Models KP) {m n K q s : M.Domain} (hq : Fn0_d m n 
 /-- KP 内部直接生成恒等图，同时返回逐点读取方程。 -/
 theorem fn0_identity_l (hKP : M.Models KP) (X : M.Domain) :
     ∃ q, Fn0_d X X q ∧ ∀ x y, Rd_entry_d x y q ↔ M.mem x X ∧ x = y := by
-  let φ : Delta0BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest, delta0 := .atom _ _ _ }
+  let φ : Delta0BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest, delta0 := deltaₛ .atom _ _ _ }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => X⟩
   have sat x y : (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ x = y :=
-    (S1_binary.of_delta0_sat_l ..).trans (Formula.satisfies_extensionalEq_iff_eq hKP.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq hKP.1 ..)
   obtain ⟨q, fq, spec⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ X X
     (fun x _ => ⟨x, (sat x x).mpr rfl⟩)
     (fun x _ y z hy hz => ((sat x y).mp hy).symm.trans ((sat x z).mp hz))
@@ -127,10 +127,10 @@ theorem fn0_identity_l (hKP : M.Models KP) (X : M.Domain) :
 /-- KP 内的常值图，值域只须含给定常值。 -/
 theorem fn0_constant_l (K : M.Models KP) {A B c : M.Domain} (cB : M.mem c B) :
     ∃ F, Fn0_d A B F ∧ ∀ x y, Rd_entry_d x y F ↔ M.mem x A ∧ y = c := by
-  let φ : Delta0BinarySchema 1 := {body := Formula.extensionalEq .newest (.bound 2),delta0 := .atom ..}
+  let φ : Delta0BinarySchema 1 := {code := closedₛ Formula.extensionalEq .newest (.bound 2),delta0 := deltaₛ .atom ..}
   let ρ : Env M 1 := ⟨fun _ => c,fun _ => c⟩
   have read x y : (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ y = c :=
-    (S1_binary.of_delta0_sat_l ..).trans (Formula.satisfies_extensionalEq_iff_eq K.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..)
   obtain ⟨F,fn,spec⟩ := s1_function_l K (S1_binary.of_delta0 φ) ρ A B
     (fun x _ => ⟨c,(read x c).mpr rfl⟩)
     (fun x _ y z hy hz => ((read x y).mp hy).trans ((read x z).mp hz).symm)
@@ -143,10 +143,10 @@ theorem cp0_projection_l (hKP : M.Models KP) {m n K q H D} (hq : Fn0_d m n q)
     ∃ p, Fn0_d H D p ∧ ∀ s t, Rd_entry_d s t p ↔ M.mem s H ∧ Cp0_d m n K q s t := by
   let ρ : Env M 4 := ⟨Fin.cases q (Fin.cases K (Fin.cases n (fun _ => m))), fun _ => m⟩
   let φ : Delta0BinarySchema 4 := {
-    body := cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-    delta0 := cp0_delta_l .. }
+    code := closedₛ cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ cp0_delta_l .. }
   have sat s t : (S1_binary.of_delta0 φ).schema.denote ρ s t ↔ Cp0_d m n K q s t :=
-    (S1_binary.of_delta0_sat_l ..).trans (cp0_sat_l hKP.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ cp0_sat_l hKP.1 ..)
   obtain ⟨p, hp, hs⟩ := s1_function_l hKP (S1_binary.of_delta0 φ) ρ H D
     (fun s hs => (cp0_exists_l hKP hq ((hH s).mp hs)).imp fun t ht => (sat s t).mpr ht)
     (fun s hs t v ht hv => cp0_unique_l hKP.1 hq ((hH s).mp hs) ((sat s t).mp ht) ((sat s v).mp hv))

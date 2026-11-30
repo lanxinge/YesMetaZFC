@@ -71,13 +71,13 @@ theorem cl_root_run_native_l {ω Ω z δ a E F N J X B : M.Domain}
     exact ⟨fun ⟨r,tag,rf⟩ => ⟨⟨r,tag,((lv r f).mp rf).1⟩,((lv r f).mp rf).2⟩,
       fun ⟨⟨r,tag,rt⟩,eq⟩ => ⟨r,tag,(lv r f).mpr ⟨rt,eq⟩⟩⟩
   let φ : BinarySchema 4 := {
-    body := cl_root_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ cl_root_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   let ρ : Env M 4 := ⟨fun i => [ω,α,T,N].get i,fun _ => T⟩
   have sat i p : φ.denote ρ i p ↔ ∃ Q G e c Y R, Rd_entry_d i Y N ∧ Smem_d I c Y R ∧ KPair_d M p Q G ∧
       It_diagram_d I ω α T Q G ∧ (∀ t d, Rd_entry_d t d Q ↔ M.mem t α ∧ d = c) ∧
       (∀ t s g, It_map_d G t s g ↔ Rd_entry_d t s T ∧ g = e) ∧
       ∀ x y, Rd_entry_d x y e ↔ M.mem x Y ∧ x = y := by
-    simp only [φ,BinarySchema.denote,cl_root_column_sat_l K,Cl_root_column_d]
+    simp only [φ,schema_eval,cl_root_column_sat_l K,Cl_root_column_d]
     rfl
   obtain ⟨C,_,cf₀,cr⟩ := choose φ ρ (fun i iw => by
     obtain ⟨Y,iy⟩ := (nd i).mp iw

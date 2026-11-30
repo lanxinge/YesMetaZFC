@@ -24,10 +24,10 @@ theorem Cbh_d.kernel_l {B R z C S w F : M.Domain} (hom : Cbh_d I B R z C S w F)
       ∀ a y, M.PairMember I a y F → ∃ d, M.PairMember I d y G := by
   -- 零纤维在原模型内成集；完全性使其上确界仍在核内，故核恰为 ↓k。
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => w),fun _ => F⟩
-  let φ : UnarySchema 2 := { body := Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
   obtain ⟨N,members⟩ := ZF.separation_exists_d hZF φ ρ B
   have kernel a : M.mem a N ↔ M.mem a B ∧ M.PairMember I a w F :=
-    (members a).trans (and_congr_right fun _ => Formula.satisfies_orderedPairMem_iff I ..)
+    (members a).trans (and_congr_right fun _ => readₛ Formula.satisfies_orderedPairMem_iff I ..)
   have sub : M.MemberSubset N B := fun a ha => ((kernel a).mp ha).1
   obtain ⟨k,sup⟩ := source.sup N sub
   obtain ⟨t,ht,kt⟩ := hom.function.2.2 k sup.1
@@ -47,10 +47,10 @@ theorem Cbh_d.kernel_l {B R z C S w F : M.Domain} (hom : Cbh_d I B R z C S w F)
       exact eq ▸ ax
   obtain ⟨u,neg⟩ := source.imp k z sup.1 source.bot_mem
   let η : Env M 2 := ⟨Fin.cases R (fun _ => u),fun _ => R⟩
-  let ψ : UnarySchema 2 := { body := Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
+  let ψ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
   obtain ⟨A,carrier⟩ := ZF.separation_exists_d hZF ψ η B
   have domain a : M.mem a A ↔ M.mem a B ∧ M.PairMember I a u R :=
-    (carrier a).trans (and_congr_right fun _ => Formula.satisfies_orderedPairMem_iff I ..)
+    (carrier a).trans (and_congr_right fun _ => readₛ Formula.satisfies_orderedPairMem_iff I ..)
   have interval : Bi_d I B R u A := ⟨neg.1,domain⟩
   have algebra := interval.complete_l I source
   obtain ⟨G,cut⟩ := ZF.exists_restriction hZF I F A

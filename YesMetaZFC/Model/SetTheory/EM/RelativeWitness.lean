@@ -91,34 +91,36 @@ theorem bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
   let V (v : F) (y : N.Domain) := Wt_eval_d I K bp_seed_l (St_realize_m I v) y.val
   obtain ⟨q,b,x,hb,hx,bqx,least⟩ := ja_real_least_l native space cover φ ρ yes
   let empty : Fin 0 → F := Fin.elim0
-  let ψ₀ : UnarySchema 0 := { body := Formula.isOmega .newest }
+  let ψ₀ : UnarySchema 0 := { code := closedₛ Formula.isOmega .newest }
   have uniq y : ψ₀.denote (⟨Fin.elim0,ρ.free⟩ : Env N 0) y ↔ y = w := by
+    apply (UnarySchema.read_open _ _ (⟨Fin.elim0,ρ.free⟩ : Env N 0) y).trans
     refine (Formula.satisfies_isOmega_iff _ _).trans ⟨fun hy => native.1.eq_of_same_members y w (fun x =>
       ⟨hy.2 w space.1.1 x,space.1.2 y hy.1 x⟩),fun e => e.symm ▸ space.1⟩
   obtain ⟨l₀,wv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ₀ empty ⟨Fin.elim0,ρ.free⟩ w
     (fun i => Fin.elim0 i) uniq
   let wt : F := .app l₀ 0 empty
-  let ψB : UnarySchema 1 := { body := Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 1) }
+  let ψB : UnarySchema 1 := { code := closedₛ Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 1) }
   let ρB : Env N 1 := ⟨fun _ => w,ρ.free⟩
-  have bu y : ψB.denote ρB y ↔ y = r :=
-    (Formula.satisfies_isFunctionSpace_iff (kp_pair_l (ZF.modelsKP native)) native.1 (ρB.push y) ..).trans
+  have bu y : ψB.denote ρB y ↔ y = r := by
+    apply (UnarySchema.read_open _ _ ρB y).trans
+    exact (Formula.satisfies_isFunctionSpace_iff (kp_pair_l (ZF.modelsKP native)) native.1 (ρB.push y) ..).trans
       ⟨fun h => native.1.eq_of_same_members y r (fun x => (h x).trans (space.2 x).symm),fun e => e.symm ▸ space.2⟩
   obtain ⟨lB,bv⟩ := st_schema_app_l z hw source weak bp_seed_l ψB (fun _ => wt) ρB r (fun _ => wv) bu
   let bt : F := .app lB 1 (fun _ => wt)
   let p (i : Fin n) : Term (n+2+1) := .bound ⟨i.val+3,by omega⟩
   let ψ : UnarySchema (n+2) := {
-    body := ja_real_least_m φ p (.bound 1) (.bound 2) .newest
-    freeClosed := ja_real_least_closed_l φ p _ _ _ (fun _ => rfl) rfl rfl rfl }
+    code := closedₛ[ja_real_least_closed_l φ p _ _ _ (fun _ => rfl) rfl rfl rfl] ja_real_least_m φ p (.bound 1) (.bound 2) .newest }
   let args : Fin (n+2) → F := Fin.cases wt (Fin.cases bt fun i => (t i).val)
   have argv : ∀ i, V (args i) (τ.bound i) := Fin.cases wv (Fin.cases bv values)
-  obtain ⟨l,qv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ args τ q argv least
+  obtain ⟨l,qv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ args τ q argv (fun y => readₛ least y)
   let qt : F := .app l (n+2) args
   let rt : F := .gen (.inl ⟨b.val,hb⟩)
   let υ : Env N 4 := ⟨Fin.cases w (Fin.cases r (Fin.cases b (fun _ => q))),ρ.free⟩
   let ts : Fin 4 → F := Fin.cases wt (Fin.cases bt (Fin.cases rt (fun _ => qt)))
-  let χ : UnarySchema 4 := { body := ja_real_value_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
-  have xu y : χ.denote υ y ↔ y = x :=
-    (ja_real_value_sat_l (kp_pair_l (ZF.modelsKP native)) native.1 (υ.push y) ..).trans
+  let χ : UnarySchema 4 := { code := closedₛ ja_real_value_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  have xu y : χ.denote υ y ↔ y = x := by
+    apply (UnarySchema.read_open _ _ υ y).trans
+    exact (ja_real_value_sat_l (kp_pair_l (ZF.modelsKP native)) native.1 (υ.push y) ..).trans
       ⟨fun hy => hy.unique_l native space bqx,fun e => e.symm ▸ bqx⟩
   obtain ⟨l',xv⟩ := st_schema_app_l z hw source weak bp_seed_l χ ts υ x
     (Fin.cases wv (Fin.cases bv (Fin.cases rfl (fun _ => qv)))) xu
@@ -155,19 +157,19 @@ theorem bq_singleton_witness_l {ω c X R x B C S T D K κ L : M.Domain}
   let F := Wt_term_m ({y // M.mem y B} ⊕ {y // M.mem y κ}) (St_label_m I ω T)
   let at₀ : F := .gen (.inl ⟨x,xB⟩)
   let η : Env N 1 := ⟨fun _ => a,ρ.free⟩
-  let χ : UnarySchema 1 := {body := pair0_m .newest (.bound 1) (.bound 1)}
+  let χ : UnarySchema 1 := {code := closedₛ pair0_m .newest (.bound 1) (.bound 1)}
   have one (b : N.Domain) : N.mem b U ↔ b = a := (single b.val).trans
     ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩
   obtain ⟨l,uv⟩ := st_schema_app_l z hw source weak bp_seed_l χ (fun _ => at₀) η U (fun _ => rfl)
-    (ja_singleton_parameter_l native.1 one ρ.free)
+    (fun y => readₛ ja_singleton_parameter_l native.1 one ρ.free y)
   obtain ⟨y,hy,pick⟩ := ja_ob_pick_l native (B := U) φ ρ (yes.elim fun v hv => ⟨v,cover v,hv⟩)
   let p (i : Fin n) : Term (n+1+1) := .bound ⟨i.val+2,by omega⟩
   let ψ : UnarySchema (n+1) := {
-    body := ja_ob_pick_m φ p (.bound 1) .newest
-    freeClosed := ja_ob_pick_m_freeClosed φ p _ _ (fun _ => rfl) rfl rfl }
+    code := closedₛ[ja_ob_pick_m_freeClosed φ p _ _ (fun _ => rfl) rfl rfl] ja_ob_pick_m φ p (.bound 1) .newest }
   let ts : Fin (n+1) → F := Fin.cases (.app l 1 (fun _ => at₀)) (fun i => (t i).val)
-  have read b : ψ.denote (ρ.push U) b ↔ b = y :=
-    (ja_ob_pick_sat_l (kp_pair_l (ZF.modelsKP native)) φ native.1 ((ρ.push U).push b) p (.bound 1) .newest).trans (pick b)
+  have read b : ψ.denote (ρ.push U) b ↔ b = y := by
+    apply (UnarySchema.read_open _ _ (ρ.push U) b).trans
+    exact (ja_ob_pick_sat_l (kp_pair_l (ZF.modelsKP native)) φ native.1 ((ρ.push U).push b) p (.bound 1) .newest).trans (pick b)
   obtain ⟨m,mv⟩ := st_schema_app_l z hw source weak bp_seed_l ψ ts (ρ.push U) y (Fin.cases uv values) read
   refine ⟨y,hy,⟨.app m (n+1) ts,?_⟩,mv⟩
   intro b hb

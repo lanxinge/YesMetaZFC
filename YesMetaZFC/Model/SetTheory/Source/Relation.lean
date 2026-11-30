@@ -29,7 +29,7 @@ theorem sc_apply_on_l {ω c X R D A f x : M.Domain}
     exact (coords z y ⟨p, pair, (un p).mpr ⟨t, ht, hp⟩⟩).2
   let ρ : Env M 6 := ⟨fun i => [f, x, A, B, P, D].get i, fun _ => D⟩
   let φ : BinarySchema 6 := {
-    body := .disj
+    code := closedₛ .disj
       (.conj (.mem (.bound 1) (.bound 4)) (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 7)
         (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
           (.conj (rd_entry0_m (.bound 3) .newest (.bound 5)) (rd_entry0_m .newest (.bound 2) (.bound 1)))))))
@@ -37,13 +37,15 @@ theorem sc_apply_on_l {ω c X R D A f x : M.Domain}
   have read s y : φ.denote ρ s y ↔
       (M.mem s A ∧ ∃ t, M.mem t B ∧ ∃ z, M.mem z P ∧ Rd_entry_d s t f ∧ Rd_entry_d s z x ∧ Rd_entry_d z y t) ∨
       (¬ M.mem s A ∧ y = D) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   have params : ∀ i, M.mem (ρ.bound i) X :=
     Fin.cases hf (Fin.cases hx (Fin.cases hA (Fin.cases hB (Fin.cases hP (Fin.cases hD (fun i => Fin.elim0 i))))))
   obtain ⟨g, hg, fg, choose⟩ := sc_uniform_source_l hZF hω hX model theory φ
-    (.disj (.conj (.mem _ _) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
+    (by
+      simp only [schema_read, φ]
+      exact .disj (.conj (.mem _ _) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))) (.conj (.neg (.mem _ _)) (.atom ..)))
     ρ params hD hQ (fun s _ => by
       classical
@@ -100,13 +102,13 @@ theorem sc_insert_enumeration_l {ω c Z R κ A f x : M.Domain} (hω : M.IsOmega 
     · exact (hm hn).elim
     · exact hi.trans hj.symm
   let φ : BinarySchema 5 := {
-    body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 5)) (Formula.extensionalEq .newest (.bound 4)))
+    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 5)) (Formula.extensionalEq .newest (.bound 4)))
       (Formula.existsMem (.bound 6) (.conj (rd_entry0_m .newest (.bound 1) (.bound 3))
         (.disj (.conj (.mem .newest (.bound 4)) (KP.succ0_m (.bound 2) .newest))
           (.conj (.neg (.mem .newest (.bound 4))) (Formula.extensionalEq (.bound 2) .newest))))) }
   let ρ : Env M 5 := ⟨Fin.cases f (Fin.cases ω (Fin.cases x (Fin.cases z (fun _ => κ)))), fun _ => z⟩
   have read i y : φ.denote ρ i y ↔ (i = z ∧ y = x) ∨ ∃ m, M.mem m κ ∧ Rd_entry_d m y f ∧ shift i m := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_mem_iff, KP.succ0_sat_l hZF.1, Formula.satisfies_neg_iff]; rfl
   have zero m : ¬ shift z m := fun h => h.elim
@@ -132,7 +134,9 @@ theorem sc_insert_enumeration_l {ω c Z R κ A f x : M.Domain} (hω : M.IsOmega 
     obtain ⟨y, hy, hmy⟩ := bij.1.1.2.2 m hm
     exact ⟨y, (insert y).mpr (Or.inl hy), (read i y).mpr (Or.inr ⟨m, hm, hmy, hs⟩)⟩
   obtain ⟨g, hg, fn, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
-    (.disj (.conj (.atom ..) (.atom ..)) (.existsMem _ (.conj (rd_entry0_delta_l ..)
+    (by
+      simp only [schema_read, φ]
+      exact .disj (.conj (.atom ..) (.atom ..)) (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.disj (.conj (.mem _ _) (KP.succ0_delta_l ..)) (.conj (.neg (.mem _ _)) (.atom ..)))))) ρ
     (Fin.cases hf (Fin.cases hωZ (Fin.cases hx (Fin.cases (hZ ω hωZ z hzω) (fun _ => hκZ))))) hκZ hB total
   refine ⟨B, g, hB, hg, insert, ⟨fn0_function_l (ZF.modelsKP hZF) fn, ?_⟩, fun y hy => ?_⟩
@@ -173,10 +177,12 @@ theorem sc_fiber_function_l {ω c X R D P : M.Domain} (hω : M.IsOmega ω)
     (hD : M.mem D X) (hP : M.mem P X) : ∃ F C, M.mem F X ∧ M.mem C X ∧ Fn0_d D C F ∧
       ∀ d t, Rd_entry_d d t F ↔ M.mem d D ∧ Rd_fiber_d P d t := by
   obtain ⟨C, hC, fibers⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).fibers P D hP hD
-  let φ : BinarySchema 1 := { body := rd_fiber0_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ rd_fiber0_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => P, fun _ => P⟩
-  have sat d t : φ.denote ρ d t ↔ Rd_fiber_d P d t := rd_fiber0_sat_l hZF.1 ..
-  obtain ⟨F, hF, hf, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (rd_fiber0_delta_l ..)
+  have sat d t : φ.denote ρ d t ↔ Rd_fiber_d P d t := readₛ rd_fiber0_sat_l hZF.1 ..
+  obtain ⟨F, hF, hf, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
+    simp only [schema_read, φ]
+    exact rd_fiber0_delta_l ..)
     ρ (fun _ => hP) hD hC (fun d hd => by
       obtain ⟨t, ht⟩ := rd_fiber_exists_l (ZF.modelsKP hZF) P d
       exact ⟨t, (fibers t).mpr ⟨d, hd, ht⟩, (sat d t).mpr ht⟩)
@@ -187,17 +193,20 @@ theorem sc_fiber_function_l {ω c X R D P : M.Domain} (hω : M.IsOmega ω)
 
 theorem sc_separation_function_l {ω c X R D A : M.Domain} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
-    {p} (φ : BinarySchema p) (hd : φ.body.IsDelta0) (ρ : Env M p) (hρ : ∀ i, M.mem (ρ.bound i) X)
+    {p} (φ : BinarySchema p) (hd : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase) (ρ : Env M p) (hρ : ∀ i, M.mem (ρ.bound i) X)
     (hD : M.mem D X) (hA : M.mem A X) : ∃ F C, M.mem F X ∧ M.mem C X ∧ Fn0_d D C F ∧
       ∀ d t, Rd_entry_d d t F → ∀ x, M.mem x t ↔ M.mem x A ∧ φ.denote ρ d x := by
   let e : Fin (p+2) → Fin (p+2) := Fin.cases 1 (Fin.cases 0 (fun i => i.succ.succ))
   let ψ : BinarySchema p := {
-    body := φ.body.rename e
-    freeClosed := (Definitional.Formula.freeClosed_rename e φ.body).mpr φ.freeClosed }
-  have sat x d : ψ.denote ρ x d ↔ φ.denote ρ d x :=
-    (Formula.satisfies_rename ..).trans (Formula.closed_env_l φ.body φ.freeClosed
+    code := closedₛ[(Definitional.Formula.freeClosed_rename e φ.code.erase).mpr φ.code.closed] φ.code.erase.rename e }
+  have sat x d : ψ.denote ρ x d ↔ φ.denote ρ d x := by
+    rw [BinarySchema.denote_iff, BinarySchema.denote_iff]
+    simp only [schema_read, ψ]
+    exact (Formula.satisfies_rename ..).trans (Formula.closed_env_l φ.code.erase φ.code.closed
       (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
-  obtain ⟨Q, hQX, _, spec⟩ := sc_relation_source_l hZF hω hX hm theory ψ (hd.rename_l e) ρ hρ hA hD
+  obtain ⟨Q, hQX, _, spec⟩ := sc_relation_source_l hZF hω hX hm theory ψ (by
+    simp only [schema_read, ψ]
+    exact hd.rename_l e) ρ hρ hA hD
   obtain ⟨F, C, hF, hC, hf, fibers⟩ := sc_fiber_function_l hZF hω hX hm theory hD hQX
   exact ⟨F, C, hF, hC, hf, fun d t hdt x => ((fibers d t).mp hdt).2 x |>.trans ((spec x d).trans
     ⟨fun ⟨hx, _, h⟩ => ⟨hx, (sat x d).mp h⟩,
@@ -209,9 +218,11 @@ theorem sc_inverse_mem_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
     (hA : M.mem A X) (hB : M.mem B X) (hf : M.mem f X) (fn : Fn0_d B A g)
     (inverse : ∀ b a, Rd_entry_d b a g ↔ Rd_entry_d a b f) : M.mem g X := by
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-  let φ : BinarySchema 1 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
-  have sat b a : φ.denote ρ b a ↔ Rd_entry_d a b f := rd_entry0_sat_l hZF.1 ..
-  obtain ⟨G, hG, shape, gs⟩ := sc_relation_source_l hZF hω hX hm theory φ (rd_entry0_delta_l ..) ρ (fun _ => hf) hB hA
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
+  have sat b a : φ.denote ρ b a ↔ Rd_entry_d a b f := readₛ rd_entry0_sat_l hZF.1 ..
+  obtain ⟨G, hG, shape, gs⟩ := sc_relation_source_l hZF hω hX hm theory φ (by
+    simp only [schema_read, φ]
+    exact rd_entry0_delta_l ..) ρ (fun _ => hf) hB hA
   have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.1.eq_of_pairMember_iff hZF.1 shape (fun b a =>
     ⟨fun h => (gs b a).mpr ⟨(fn.bound_l h).1, (fn.bound_l h).2, (sat b a).mpr ((inverse b a).mp h)⟩,
       fun h => (inverse b a).mpr ((sat b a).mp ((gs b a).mp h).2.2)⟩)
@@ -237,16 +248,18 @@ theorem sc_reindex_l {ω c X R m n κ q D E} (hω : M.IsOmega ω)
     ∃ t, M.mem t X ∧ Fn0_d E D t ∧ ∀ s r, Rd_entry_d s r t ↔ M.mem s E ∧ Cp0_d m n κ q s r := by
   let ρ : Env M 4 := ⟨Fin.cases q (Fin.cases κ (Fin.cases n (fun _ => m))), fun _ => m⟩
   let φ : BinarySchema 4 := {
-    body := Formula.existsMem (.bound 5) (Formula.existsMem (.bound 4) (Formula.existsMem (.bound 6)
+    code := closedₛ Formula.existsMem (.bound 5) (Formula.existsMem (.bound 4) (Formula.existsMem (.bound 6)
       (.conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
         (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (rd_entry0_m .newest (.bound 1) (.bound 4)))))) }
   have sat s p : φ.denote ρ s p ↔ ∃ i, M.mem i m ∧ ∃ x, M.mem x κ ∧ ∃ j, M.mem j n ∧
       KPair_d M p i x ∧ Rd_entry_d i j q ∧ Rd_entry_d j x s := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨P, hPX, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product m κ hmX hκX
   obtain ⟨t, C, htX, _, hTC, row⟩ := sc_separation_function_l hZF hω hX hm theory φ
-    (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))
     ρ (Fin.cases hqX (Fin.cases hκX (Fin.cases hnX (fun _ => hmX)))) hEX hPX
   have read s u (hsu : Rd_entry_d s u t) : Cp0_d m n κ q s u := by
     have hs := (hE s).mp (hTC.bound_l hsu).1
@@ -292,12 +305,12 @@ theorem sc_relation_relative_l {ω c X R B : M.Domain} (hω : M.IsOmega ω)
   let η := ρ.push ⟨B, hB⟩
   let e : Fin (p+2) → Fin (p+4) := Fin.cases 0 (Fin.cases 1 (fun i => i.succ.succ.succ.succ))
   let ψ : UnarySchema (p+1) := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (φ.body.rename e)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (φ.code.erase.rename e))) }
   have point (q x y : (rt_model_l X hn).Domain) :
-      Formula.satisfies (((η.push q).push x).push y) (φ.body.rename e) ↔ φ.denote ρ x y :=
-    (Formula.satisfies_rename ..).trans (Formula.closed_env_l φ.body φ.freeClosed
+      Formula.satisfies (((η.push q).push x).push y) (φ.code.erase.rename e) ↔ φ.denote ρ x y := by
+    apply Iff.trans _ (BinarySchema.denote_iff φ ρ x y).symm
+    exact (Formula.satisfies_rename ..).trans (Formula.closed_env_l φ.code.erase φ.code.closed
       (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
   have pair (q x y : (rt_model_l X hn).Domain) : Formula.satisfies (((η.push q).push x).push y)
       (kpair0_m (.bound 2) (.bound 1) .newest) ↔ KPair_d M q.val x.val y.val :=
@@ -305,7 +318,7 @@ theorem sc_relation_relative_l {ω c X R B : M.Domain} (hω : M.IsOmega ω)
   have sat (q : (rt_model_l X hn).Domain) : ψ.denote η q ↔
       ∃ x : (rt_model_l X hn).Domain, M.mem x.val B ∧ ∃ y : (rt_model_l X hn).Domain,
         M.mem y.val B ∧ KPair_d M q.val x.val y.val ∧ φ.denote ρ x y := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pair, point]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pair, point]; rfl
   obtain ⟨Q, hQ, sub, spec⟩ := sc_separate_relative_l I hZF hω hX hm theory hn ψ η hP
   have bounds x y (h : Rd_entry_d x y Q) : M.mem x B ∧ M.mem y B := by
     obtain ⟨q, code, hq⟩ := h

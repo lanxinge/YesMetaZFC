@@ -69,8 +69,8 @@ theorem ZF.fseq_recode_l (hZF : M.Models ZF) {ω X Y A B f : M.Domain} (hw : M.I
       (∀ p q, M.PairMember I p q F ↔ M.mem p A ∧ Fseq_recode_d I f p q) ∧
       ∀ p q r s, M.PairMember I p r F → M.PairMember I q s F → (M.MemberSubset p q ↔ M.MemberSubset r s) := by
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-  let φ : BinarySchema 1 := { body := fseq_recode_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
-  have sat p q : φ.denote ρ p q ↔ Fseq_recode_d I f p q := fseq_recode_sat_l I ..
+  let φ : BinarySchema 1 := { code := closedₛ fseq_recode_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  have sat p q : φ.denote ρ p q ↔ Fseq_recode_d I f p q := readₛ fseq_recode_sat_l I ..
   have compose := fun {n p} (fp : M.IsSetFunctionFromTo I p n X) => ZF.fseq_compose_l I hZF hf.1.1 fp
   obtain ⟨F, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := A) (target := B) (by

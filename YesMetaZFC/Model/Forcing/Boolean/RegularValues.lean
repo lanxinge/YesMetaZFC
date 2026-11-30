@@ -78,7 +78,7 @@ theorem ropen_hit_neg_l (algebra : BooleanZF.Boolean_d I K S e)
     (empty : ∀ p, ¬ M.mem p e) {A V : M.Domain} (hA : M.mem A K) (neg : BooleanZF.Imp_d I K S A e V) :
     (∃ p, G p ∧ M.mem p V) ↔ ¬ ∃ p, G p ∧ M.mem p A := by
   have values := ropen_neg_values_l hZF O family order algebra empty hA neg
-  let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := .mem 0 1 }
   have defined : Defined_d M (fun p => M.mem p A) := ⟨1,φ,⟨fun _ => A,fun _ => A⟩,fun _ => Iff.rfl⟩
   apply Iff.trans ?_ (generic_neg_l O hZF generic defined ((family A).mp hA).2.1)
   exact exists_congr fun p => and_congr_right fun hp => (values p).trans

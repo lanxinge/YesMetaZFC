@@ -65,22 +65,22 @@ def three (first second third : Tree) : Fin 3 → Tree :=
 /-- 与实际模式定义的对应是任意参数数目的语法等式，不依赖样例计算。 -/
 theorem separation_core {n : Nat} (schema : Project.UnarySchema n) :
     build .separation (one (ProjectEncode.formula
-      (schema.body.rename BoundEmbedding.unaryUnderTwo))) =
+      (schema.code.erase.rename BoundEmbedding.unaryUnderTwo))) =
       ProjectEncode.formula (Axioms.Schema.separationCore schema) := by
   rfl
 
 theorem collection_core {n : Nat} (schema : Project.BinarySchema n) :
     build .collection (two
-      (ProjectEncode.formula (schema.body.rename BoundEmbedding.binaryUnderOne))
-      (ProjectEncode.formula (schema.body.rename BoundEmbedding.binaryUnderTwo))) =
+      (ProjectEncode.formula (schema.code.erase.rename BoundEmbedding.binaryUnderOne))
+      (ProjectEncode.formula (schema.code.erase.rename BoundEmbedding.binaryUnderTwo))) =
       ProjectEncode.formula (Axioms.Schema.collectionCore schema) := by
   rfl
 
 theorem replacement_core {n : Nat} (schema : Project.BinarySchema n) :
     build .replacement (three
-      (ProjectEncode.formula (schema.body.rename Axioms.Schema.ReplacementEmbedding.firstOutput))
-      (ProjectEncode.formula (schema.body.rename Axioms.Schema.ReplacementEmbedding.secondOutput))
-      (ProjectEncode.formula (schema.body.rename Axioms.Schema.ReplacementEmbedding.imageBody))) =
+      (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.firstOutput))
+      (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.secondOutput))
+      (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.imageBody))) =
       ProjectEncode.formula (Axioms.Schema.replacementCore schema) := by
   rfl
 
@@ -111,40 +111,40 @@ theorem run_eq_some_iff (kind : Kind) (n : Nat) (input output : Tree) :
   exact Option.map_eq_some_iff
 
 theorem run_separation {n : Nat} (schema : Project.UnarySchema n) :
-    run .separation n (ProjectEncode.formula schema.body) =
+    run .separation n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.separationCore schema)) := by
   dsimp only [run, renameInputs, Bind.bind]
-  have h := SchemaRename.Site.run_encode .separation n schema.body schema.freeClosed
+  have h := SchemaRename.Site.run_encode .separation n schema.code.erase schema.code.closed
   dsimp only [SchemaRename.Site.sourceDepth] at h
   rw [h]
   exact congrArg some (separation_core schema)
 
 theorem run_collection {n : Nat} (schema : Project.BinarySchema n) :
-    run .collection n (ProjectEncode.formula schema.body) =
+    run .collection n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.collectionCore schema)) := by
   dsimp only [run, renameInputs, Bind.bind]
-  have h := SchemaRename.Site.run_encode .collectionPremise n schema.body schema.freeClosed
+  have h := SchemaRename.Site.run_encode .collectionPremise n schema.code.erase schema.code.closed
   dsimp only [SchemaRename.Site.sourceDepth] at h
   rw [h]
   dsimp only [Bind.bind, Option.bind]
-  have h := SchemaRename.Site.run_encode .collectionImage n schema.body schema.freeClosed
+  have h := SchemaRename.Site.run_encode .collectionImage n schema.code.erase schema.code.closed
   dsimp only [SchemaRename.Site.sourceDepth] at h
   rw [h]
   exact congrArg some (collection_core schema)
 
 theorem run_replacement {n : Nat} (schema : Project.BinarySchema n) :
-    run .replacement n (ProjectEncode.formula schema.body) =
+    run .replacement n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.replacementCore schema)) := by
   dsimp only [run, renameInputs, Bind.bind]
-  have h := SchemaRename.Site.run_encode .replacementFirst n schema.body schema.freeClosed
+  have h := SchemaRename.Site.run_encode .replacementFirst n schema.code.erase schema.code.closed
   dsimp only [SchemaRename.Site.sourceDepth] at h
   rw [h]
   dsimp only [Bind.bind, Option.bind]
-  have h := SchemaRename.Site.run_encode .replacementSecond n schema.body schema.freeClosed
+  have h := SchemaRename.Site.run_encode .replacementSecond n schema.code.erase schema.code.closed
   dsimp only [SchemaRename.Site.sourceDepth] at h
   rw [h]
   dsimp only [Bind.bind, Option.bind]
-  have h := SchemaRename.Site.run_encode .replacementImage n schema.body schema.freeClosed
+  have h := SchemaRename.Site.run_encode .replacementImage n schema.code.erase schema.code.closed
   dsimp only [SchemaRename.Site.sourceDepth] at h
   rw [h]
   exact congrArg some (replacement_core schema)
@@ -171,8 +171,7 @@ theorem run_isSome (kind : Kind) (n : Nat) (input : Tree) :
       simp [run, renameInputs, hNone]
     | true =>
       obtain ⟨body, hClosed, rfl⟩ := (SchemaBody.check_eq_true_iff _ _).mp h
-      rw [run_separation ⟨body, hClosed⟩]
-      rfl
+      simpa only [ClosedFormula.erase_of_open, Option.isSome_some] using congrArg Option.isSome (run_separation ⟨closedₛ[hClosed] body⟩)
   | collection =>
     change (run .collection n input).isSome = SchemaBody.check (n + 2) input
     cases h : SchemaBody.check (n + 2) input with
@@ -181,8 +180,7 @@ theorem run_isSome (kind : Kind) (n : Nat) (input : Tree) :
       simp [run, renameInputs, hNone]
     | true =>
       obtain ⟨body, hClosed, rfl⟩ := (SchemaBody.check_eq_true_iff _ _).mp h
-      rw [run_collection ⟨body, hClosed⟩]
-      rfl
+      simpa only [ClosedFormula.erase_of_open, Option.isSome_some] using congrArg Option.isSome (run_collection ⟨closedₛ[hClosed] body⟩)
   | replacement =>
     change (run .replacement n input).isSome = SchemaBody.check (n + 2) input
     cases h : SchemaBody.check (n + 2) input with
@@ -191,7 +189,6 @@ theorem run_isSome (kind : Kind) (n : Nat) (input : Tree) :
       simp [run, renameInputs, hNone]
     | true =>
       obtain ⟨body, hClosed, rfl⟩ := (SchemaBody.check_eq_true_iff _ _).mp h
-      rw [run_replacement ⟨body, hClosed⟩]
-      rfl
+      simpa only [ClosedFormula.erase_of_open, Option.isSome_some] using congrArg Option.isSome (run_replacement ⟨closedₛ[hClosed] body⟩)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaTemplate

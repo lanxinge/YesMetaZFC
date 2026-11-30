@@ -28,11 +28,11 @@ theorem il_row_numeric_l {ω c X R : M.Domain} (hw : M.IsOmega ω)
   obtain ⟨x,hx⟩ := src.2.1
   obtain ⟨y,yY,_⟩ := bij.1.1.2.2 x hx
   let ρ : Env M 2 := ⟨Fin.cases π (fun _ => R),fun _ => ω⟩
-  let φ : BinarySchema 2 := {body := .existsE (.existsE (.conj
+  let φ : BinarySchema 2 := {code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 1) (.bound 3) (.bound 4)) (.conj
       (rd_entry0_m .newest (.bound 2) (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5)))))}
   have spec m n : φ.denote ρ m n ↔ ∃ a b, Rd_entry_d a m π ∧ Rd_entry_d b n π ∧ Rd_entry_d a b R := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨d,S,dst,read⟩ := smdl_exists_l I Z φ ρ ⟨y,yY⟩
   refine ⟨d,Y,S,π,small,dst,bij,smap_of_iso_l I Z hw src dst bij (fun a b m n am bn => ?_)⟩
@@ -147,10 +147,10 @@ private theorem il_pack_recode_rows_l {ω α T Q G : M.Domain} (diag : It_diagra
   obtain ⟨E,fn,verified⟩ := ZFC.uniformize_formula_l I ZC φ ρ (X := α) (Y := W) collect
   let η : Env M 1 := ⟨fun _ => E,fun _ => E⟩
   let ψ : BinarySchema 1 := {
-    body := .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
+    code := closedₛ .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
       (kpair0_m (.bound 1) (.bound 2) .newest))) }
   have model i d : ψ.denote η i d ↔ ∃ p π, Rd_entry_d i p E ∧ KPair_d M p d π := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]
     rfl
   obtain ⟨U,tc⟩ := ZF.tc_exists_l I Z W
@@ -179,8 +179,8 @@ theorem il_history_numeric_rows_l {ω α T Q G z : M.Domain}
     (size : ∀ i c X R, M.mem i α → Rd_entry_d i c Q → Smdl_d I c X R → M.CardinalLessOrEqual I X ω) :
     ∃ E N, Il_numeric_rows_d I ω α Q z E N := by
   let ρ : Env M 3 := ⟨fun i => [ω,z,Q].get i,fun _ => z⟩
-  let φ : BinarySchema 3 := {body := il_label_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  have spec i p : φ.denote ρ i p ↔ Il_label_row_d kp ω z Q i p := il_label_row_sat_l kp ..
+  let φ : BinarySchema 3 := {code := closedₛ il_label_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  have spec i p : φ.denote ρ i p ↔ Il_label_row_d kp ω z Q i p := readₛ il_label_row_sat_l kp ..
   have total i (iα : M.mem i α) : ∃ p, φ.denote ρ i p := by
     obtain ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
     by_cases eq : i = z
@@ -220,8 +220,8 @@ theorem il_history_reroot_rows_l {ω α T Q G z c X R d Y S π : M.Domain}
   classical
   obtain ⟨r,code⟩ := (I).total d π
   let ρ : Env M 4 := ⟨fun i => [ω,z,Q,r].get i,fun _ => z⟩
-  let φ : BinarySchema 4 := {body := il_reroot_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
-  have spec i p : φ.denote ρ i p ↔ Il_reroot_row_d kp ω z Q r i p := il_reroot_row_sat_l kp ..
+  let φ : BinarySchema 4 := {code := closedₛ il_reroot_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
+  have spec i p : φ.denote ρ i p ↔ Il_reroot_row_d kp ω z Q r i p := readₛ il_reroot_row_sat_l kp ..
   have total i (iα : M.mem i α) : ∃ p, φ.denote ρ i p := by
     by_cases eq : i = z
     · subst i
@@ -263,8 +263,8 @@ theorem il_history_transitive_rows_l {ω α T Q G z l : M.Domain}
       ∀ i p c X R, (i = z ∨ i = l) → Rd_entry_d i p E → Rd_entry_d i c Q → Smdl_d I c X R →
         ∃ π, KPair_d M p c π ∧ ∀ x, M.mem x X → Rd_entry_d x x π := by
   let ρ : Env M 4 := ⟨fun n => [ω,z,l,Q].get n,fun _ => z⟩
-  let φ : BinarySchema 4 := {body := il_trans_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
-  have spec i p : φ.denote ρ i p ↔ Il_trans_row_d kp ω z l Q i p := il_trans_row_sat_l kp ..
+  let φ : BinarySchema 4 := {code := closedₛ il_trans_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
+  have spec i p : φ.denote ρ i p ↔ Il_trans_row_d kp ω z l Q i p := readₛ il_trans_row_sat_l kp ..
   have total i (iα : M.mem i α) : ∃ p, φ.denote ρ i p := by
     obtain ⟨c,X,R,ic,src⟩ := diag.model_l Z iα
     by_cases edge : i = z ∨ i = l

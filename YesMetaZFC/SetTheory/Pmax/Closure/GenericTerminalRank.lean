@@ -107,10 +107,9 @@ theorem co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O : M.Domain}
   obtain ⟨U,θ,F,tr,ua,oθ,fn,dec⟩ := nativeRanks a₀
   let ρ : Env M 5 := ⟨fun i => [Y,S,A,U.val,F.val].get i,fun _ => a⟩
   let φ : UnarySchema 5 := {
-    body := co_terminal_bad_rank_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    freeClosed := co_terminal_bad_rank_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl }
+    code := closedₛ[co_terminal_bad_rank_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl] co_terminal_bad_rank_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
   have sat b : φ.denote ρ b ↔ Co_terminal_bad_rank_d K Y S A U.val F.val b :=
-    co_terminal_bad_rank_sat_l K co_terminal_pair_closed_l (ρ.push b) ..
+    readₛ co_terminal_bad_rank_sat_l K co_terminal_pair_closed_l (ρ.push b) ..
   obtain ⟨C,rc⟩ := ZF.separation_exists_d Z φ ρ O
   have read b := (rc b).trans (and_congr_right fun _ => sat b)
   have readPair (x b : B.Domain) :

@@ -45,9 +45,9 @@ theorem Rc_index_d.graph_l {ω V n E D T : M.Domain} (h : Rc_index_d I ω V n E 
   let kp := ZF.modelsKP z
   obtain ⟨S,ss⟩ := wt_seq_exists_l I kp s
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => S),fun _ => E⟩
-  let φ : BinarySchema 2 := {body := .disj (rd_entry0_m .newest (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3))}
+  let φ : BinarySchema 2 := {code := closedₛ .disj (rd_entry0_m .newest (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 3))}
   have sat i x : φ.denote ρ i x ↔ Rd_entry_d x i E ∨ Rd_entry_d i x S := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,rd_entry0_sat_l z.1]
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,rd_entry0_sat_l z.1]
     rfl
   have ty i x (hx : Rd_entry_d x i E ∨ Rd_entry_d i x S) : M.mem i D ∧ M.mem x T := by
     rcases hx with hx | hx

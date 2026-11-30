@@ -533,20 +533,20 @@ theorem It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
     have hCQ := (h₂ C).mpr ⟨s, (h₁ s).mpr ⟨o, (table.bound_l hao).2, (pair s).mpr (Or.inl rfl)⟩, (hs C).mpr rfl⟩
     exact ⟨(table.bound_l hao).1, (hP B).mpr ⟨C, hCQ, hB⟩⟩
   obtain ⟨B, bs⟩ := ZF.exists_cartesianProduct hZF Kp J P
-  let φ : UnarySchema 1 := { body := .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
     (ep_at_m (.bound 3) (.bound 1) .newest))) }
   let η : Env M 1 := ⟨fun _ => Z, fun _ => Z⟩
   obtain ⟨A, as⟩ := ZF.separation_exists_d hZF φ η B
   have node u : M.mem u A ↔ ∃ a B, KPair_d M u a B ∧ Ep_at_d Z a B := by
     have sat : φ.denote η u ↔ ∃ a B, KPair_d M u a B ∧ Ep_at_d Z a B := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, ep_at_sat_l hZF.1]; rfl
     refine (as u).trans ((and_congr_right fun _ => sat).trans ⟨And.right, fun ⟨a, C, hu, hat⟩ => ?_⟩)
     exact ⟨(bs u).mpr ⟨a, (bound a C hat).1, C, (bound a C hat).2, hu⟩, a, C, hu, hat⟩
-  let ψ : BinarySchema 0 := { body := .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
+  let ψ : BinarySchema 0 := { code := closedₛ .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Z⟩
   have sat u a : ψ.denote ρ u a ↔ ∃ B, KPair_d M u a B := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
   obtain ⟨p, fp, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp ψ ρ (source := A) (target := J)
     (fun u hu => by
       obtain ⟨a, B, hu, _⟩ := (node u).mp hu
@@ -564,22 +564,22 @@ theorem It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
   let env : Env M 9 := ⟨Fin.cases O (Fin.cases Y (Fin.cases z (Fin.cases ℓ.val (Fin.cases ξ.val
     (Fin.cases T (Fin.cases N (Fin.cases L (fun _ => ω)))))))), fun _ => ω⟩
   let arrow : BinarySchema 9 := {
-    body := .existsE (.existsE (.existsE (.existsE (.conj (kpair_m (.bound 5) (.bound 3) (.bound 1))
+    code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj (kpair_m (.bound 5) (.bound 3) (.bound 1))
       (.conj (kpair_m (.bound 4) (.bound 2) .newest) (.conj (rd_entry0_m (.bound 3) (.bound 2) (.bound 6))
         (er_arrow_m (.bound 14) (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 9)
           (.bound 8) (.bound 7) (.bound 3) (.bound 2) (.bound 1) .newest))))))) }
   obtain ⟨V, _, vs⟩ := ZF.exists_setRelationOn_of_denote hZF Kp arrow env A
   have arrows u v : Rd_entry_d u v V ↔ M.mem u A ∧ M.mem v A ∧
       ∃ a b B C, KPair_d M u a B ∧ KPair_d M v b C ∧ Rd_entry_d a b O ∧ Er_arrow_d Kp ω L N T ξ.val ℓ.val z Y a b B C := by
-    simpa only [arrow, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [arrow, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1, er_arrow_sat_l Kp hZF.1] using! vs u v
-  let relation : BinarySchema 1 := { body := .existsE (.existsE (.existsE (.conj
+  let relation : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (kpair_m (.bound 4) (.bound 2) (.bound 1)) (.conj (kpair_m (.bound 3) (.bound 2) .newest)
       (ep_rel_m (.bound 5) (.bound 2) (.bound 1) .newest))))) }
   obtain ⟨W, _, ws⟩ := ZF.exists_setRelationOn_of_denote hZF Kp relation η A
   have relations u v : Rd_entry_d u v W ↔ M.mem u A ∧ M.mem v A ∧
       ∃ a B C, KPair_d M u a B ∧ KPair_d M v a C ∧ Ep_rel_d Z a B C := by
-    simpa only [relation, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [relation, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, ep_rel_sat_l hZF.1] using! ws u v
   refine ⟨L, J, O, Z, A, p, V, W, length, order, os, indices, ⟨Q, table⟩,
     fun a o hao => ((codes a o).mp hao).2, fn0_of_function_l (ZF.modelsKP hZF) fp, node, index, arrows, relations, ?_⟩

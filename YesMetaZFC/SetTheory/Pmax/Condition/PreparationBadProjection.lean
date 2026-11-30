@@ -81,9 +81,9 @@ theorem co_bad_catalog_exists_l (Z : M.Models ZF) (ω κ H A : M.Domain) :
   obtain ⟨P,hP⟩ := ZF.exists_powerSet Z H
   let ρ : Env M 4 := (((⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push κ).push H).push A
   let φ : UnarySchema 4 := {
-    body := sp_bad_hull_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ sp_bad_hull_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨D,hD⟩ := ZF.separation_exists_d Z φ ρ P
-  exact ⟨D,fun Y => (hD Y).trans ((and_congr (hP Y) (sp_bad_hull_sat_l I Z.1 (ρ.push Y) ..)).trans
+  exact ⟨D,fun Y => (hD Y).trans ((and_congr (hP Y) (readₛ sp_bad_hull_sat_l I Z.1 (ρ.push Y) ..)).trans
     ⟨And.right,fun h => ⟨h.1,h⟩⟩)⟩
 
 variable (CM : M.Models ZFC)

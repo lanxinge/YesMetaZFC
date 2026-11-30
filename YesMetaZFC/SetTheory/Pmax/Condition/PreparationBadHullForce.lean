@@ -112,7 +112,7 @@ set_predicate Co_bad_proj_ground_d / co_bad_proj_ground_m (κ V Vγ B R C S b w 
   ⟪∃ μ s ν σ r, ng_name_sat_l(B,V,μ) ∧ name_sat_l(B,s) ∧ μ ∈ Vγ ∧ s ∈ Vγ ∧
     Co_bad_recipe_d(B,R,B,w,k,μ,A,s) ∧ name_sat_l(C,ν) ∧ σ ∈ Vγ ∧
     lcoll_nice_sub_sat_l(b,κ,C,σ) ∧ below_sat_l(C,S,C,r,p) ∧
-    force_closed_read_l[⟨co_bad_catalog_s.body,co_bad_catalog_s.freeClosed⟩]
+    force_closed_read_l[⟨co_bad_catalog_s.code.erase,co_bad_catalog_s.code.closed⟩]
       (consₛ(s,consₛ(w,consₛ(k,consₛ(μ,constₛ(1,A))))),B,R,B,b,μ) ∧
     force_closed_read_l[⟨co_bad_proj_m,co_bad_proj_closed_l⟩]
       (consₛ(k,consₛ(μ,consₛ(s,consₛ(ν,constₛ(1,σ))))),C,S,C,r,k) ∧
@@ -168,7 +168,7 @@ private theorem co_bad_proj_from_generic_l {ω κ δ θ γ V Vγ B R C S b w k A
   · rw [bδeq,weq,keq] at cert
     let ρc : Env M 5 := ⟨Surface.sp_cons s (Surface.sp_cons w (Surface.sp_cons k
       (Surface.sp_cons μ (fun _ => A)))),fun _ => μ⟩
-    exact (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_catalog_s.body co_bad_catalog_s.freeClosed
+    exact (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_catalog_s.code.erase co_bad_catalog_s.code.closed
       ((co_bad_catalog_env_l w k μ A).push s) ρc (fun i => Fin.cases rfl (fun _ => rfl) i) b).mp cert
   · let ρp : Env M 5 := ⟨Surface.sp_cons k (Surface.sp_cons μ (Surface.sp_cons s
       (Surface.sp_cons ν (fun _ => σ)))),fun _ => k⟩

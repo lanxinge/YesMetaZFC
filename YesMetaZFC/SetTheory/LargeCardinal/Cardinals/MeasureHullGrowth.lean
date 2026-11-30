@@ -32,9 +32,9 @@ theorem mh_identity_mem_l {ω χ c d H R X S κ : M.Domain}
     (model : Smem_d I c H R) (sub : Ssub_d I c d H R X S) (elem : Selem_d I ω c d)
     (hκ : M.mem κ X) : ∃ f, M.mem f X ∧ Fn0_d κ κ f ∧ ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ f := by
   have ht := ZF.h_transitive_l I hZF hH
-  let ψ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+  let ψ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let σ : Env M 0 := ⟨Fin.elim0, fun _ => κ⟩
-  have read a b : ψ.denote σ a b ↔ a = b := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  have read a b : ψ.denote σ a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   obtain ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ σ
     (source := κ) (target := κ) (fun a _ => ⟨a, (read a a).mpr rfl⟩)
     (fun a _ b c hb hc => ((read a b).mp hb).symm.trans ((read a c).mp hc))
@@ -47,9 +47,10 @@ theorem mh_identity_mem_l {ω χ c d H R X S κ : M.Domain}
   let N := smdl_structure_l I (R := S) sub.target.2.1
   let ρ : Env L 1 := ⟨fun _ => ⟨κ, sub.subset κ hκ⟩, fun _ => ⟨κ, sub.subset κ hκ⟩⟩
   let η : Env N 1 := ⟨fun _ => ⟨κ, hκ⟩, fun _ => ⟨κ, hκ⟩⟩
-  let φ : UnarySchema 1 := { body := mh_identity_m (.bound 1) .newest }
-  have sat (g : L.Domain) : φ.denote ρ g ↔ Fn0_d κ κ g.val ∧ ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ g.val :=
-    (smem_delta_image_l I model ht (mh_identity_delta_l ..) (ρ.push g)).trans (mh_identity_sat_l hZF.1 ..)
+  let φ : UnarySchema 1 := { code := closedₛ mh_identity_m (.bound 1) .newest }
+  have sat (g : L.Domain) : φ.denote ρ g ↔ Fn0_d κ κ g.val ∧ ∀ ξ, M.mem ξ κ → Rd_entry_d ξ ξ g.val := by
+    apply (UnarySchema.read_open _ _ ρ g).trans
+    exact (smem_delta_image_l I model ht (mh_identity_delta_l ..) (ρ.push g)).trans (mh_identity_sat_l hZF.1 ..)
   obtain ⟨g, hg⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
     ⟨⟨f, hfH⟩, (sat ⟨f, hfH⟩).mpr ⟨fn, id⟩⟩
   exact ⟨g.val, g.property, (sat ⟨g.val, sub.subset g.val g.property⟩).mp hg⟩
@@ -74,15 +75,15 @@ theorem Mh_eval_d.small_l {κ H X α Y μ j : M.Domain} (hα : M.mem α κ) (hμ
     (small : M.IsSetInjectionFromTo I j X μ) (eval : Mh_eval_d κ H X α Y) :
     M.CardinalLessOrEqual I Y μ := by
   let σ : Env M 2 := ⟨Fin.cases H (fun _ => κ), fun _ => X⟩
-  let ψ : UnarySchema 2 := { body := fn0_m (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 2 := { code := closedₛ fn0_m (.bound 2) (.bound 1) .newest }
   obtain ⟨J, sep⟩ := ZF.separation_exists_d hZF ψ σ X
   have members f : M.mem f J ↔ M.mem f X ∧ Fn0_d κ H f :=
-    (sep f).trans (and_congr_right fun _ => fn0_sat_l hZF.1 ..)
+    (sep f).trans (and_congr_right fun _ => readₛ fn0_sat_l hZF.1 ..)
   obtain ⟨e, he⟩ := ZF.exists_inclusionInjection hZF I (fun f hf => ((members f).mp hf).1)
   have smallJ := ZF.exists_compositionInjection hZF I he small
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => X⟩
-  let φ : BinarySchema 1 := { body := rd_entry0_m (.bound 2) .newest (.bound 1) }
-  have read f y : φ.denote ρ f y ↔ Rd_entry_d α y f := rd_entry0_sat_l hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 2) .newest (.bound 1) }
+  have read f y : φ.denote ρ f y ↔ Rd_entry_d α y f := readₛ rd_entry0_sat_l hZF.1 ..
   obtain ⟨g, hg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun f hf => (((members f).mp hf).2.2.1 α hα).imp fun y hy => (read f y).mpr hy.2)
     (fun f hf y z hy hz =>

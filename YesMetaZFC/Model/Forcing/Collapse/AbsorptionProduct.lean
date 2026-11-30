@@ -152,11 +152,11 @@ theorem Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
   · intro x hx p hp _
     obtain ⟨a,ha,rfl⟩ := (full X x).mp hx
     let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-    let φ : UnarySchema 1 := { body := .existsE (entry_m (.bound 2) .newest (.bound 1)) }
+    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 2) .newest (.bound 1)) }
     obtain ⟨E,members⟩ := ZF.separation_exists_d hM φ ρ C
     have read q : M.mem q E ↔ M.mem q C ∧ ∃ b, Entry_d M a b q := by
       apply (members q).trans (and_congr_right fun _ => ?_)
-      simp only [φ,Formula.satisfies_exists_iff,entry_sat_l M hM.1]; rfl
+      simp only [schema_read, φ,Formula.satisfies_exists_iff,entry_sat_l M hM.1]; rfl
     have dense q (hq : M.mem q C) : ∃ r, Below_d M P R z r q ∧ M.mem r E := by
       obtain ⟨r,hr,b,ab⟩ := source.input a ha q (cone.1 q hq).1 (cone.1 q hq).2
       exact ⟨r,hr,(read r).mpr ⟨cone.2.1 q r (cone.1 q hq).1 hr hq,b,ab⟩⟩
@@ -167,11 +167,11 @@ theorem Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
   · intro y hy p hp _
     obtain ⟨a,ha,rfl⟩ := (full Y y).mp hy
     let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-    let φ : UnarySchema 1 := { body := .existsE (entry_m .newest (.bound 2) (.bound 1)) }
+    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 2) (.bound 1)) }
     obtain ⟨E,members⟩ := ZF.separation_exists_d hM φ ρ C
     have read q : M.mem q E ↔ M.mem q C ∧ ∃ b, Entry_d M b a q := by
       apply (members q).trans (and_congr_right fun _ => ?_)
-      simp only [φ,Formula.satisfies_exists_iff,entry_sat_l M hM.1]; rfl
+      simp only [schema_read, φ,Formula.satisfies_exists_iff,entry_sat_l M hM.1]; rfl
     have dense q (hq : M.mem q C) : ∃ r, Below_d M P R z r q ∧ M.mem r E := by
       obtain ⟨r,hr,b,ba⟩ := source.output a ha q (cone.1 q hq).1 (cone.1 q hq).2
       exact ⟨r,hr,(read r).mpr ⟨cone.2.1 q r (cone.1 q hq).1 hr hq,b,ba⟩⟩

@@ -14,7 +14,7 @@ universe u
 variable {M : Structure.{u}}
 
 def Si_cert_d {n} (C : M.Domain) (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) : Prop :=
-  ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B ∧ Formula.satisfies (((ρ.push x).push y).push B) φ.matrix.body
+  ∃ B, M.mem B C ∧ M.TransitiveSet B ∧ M.mem y B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) B
 
 theorem Si_cert_d.sound_l {n} {C : M.Domain} {φ : S1_binary n} {ρ : Env M n} {x y}
     (h : Si_cert_d C φ ρ x y) : φ.schema.denote ρ x y :=
@@ -58,8 +58,8 @@ theorem si_pair_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C) {n}
 theorem si_image_l (hKP : M.Models KP) {C B X Y : M.Domain} (hC : Rd_closed_d C)
     (hBC : M.mem B C) (hb : M.TransitiveSet B) (hY : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem Y T)
     {n} (φ : S1_binary n) (ρ : Env M n)
-    (h : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ ∃ w, M.mem w B ∧ Formula.satisfies (((ρ.push x).push y).push w) φ.matrix.body)
-    (g : ∀ y, M.mem y Y → ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧ Formula.satisfies (((ρ.push x).push y).push w) φ.matrix.body) :
+    (h : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ ∃ w, M.mem w B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w)
+    (g : ∀ y, M.mem y Y → ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w) :
     Si_cert_d C φ.image ρ X Y := by
   obtain ⟨T, hTC, ht, bt, hL⟩ := rd_finite_enclosed_l hKP hC hBC hb [Y] (by
     intro A ha; have he := List.mem_singleton.mp ha; exact he ▸ hY)
@@ -71,7 +71,7 @@ theorem si_bounded_image_l (hKP : M.Models KP) {C B X : M.Domain} (hC : Rd_close
     (hc : M.TransitiveSet C) (hBC : M.mem B C) (hb : M.TransitiveSet B) (hXC : M.mem X C)
     (hx : M.MemberSubset X B) (φ : S1_binary 0) (ρ : Env M 0) :
     ∃ Y, M.mem Y C ∧ ∀ y, M.mem y Y ↔ M.mem y B ∧
-      ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧ Formula.satisfies (((ρ.push x).push y).push w) φ.matrix.body := by
+      ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧ φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
   obtain ⟨Y, hYC, hy⟩ := rd_bounded_filter_l hKP hC hc hBC hb φ.bounded_image_s ((ρ.push X).push B)
     (Fin.cases ⟨hBC, fun _ h => h⟩ (Fin.cases ⟨hXC, hx⟩ (fun i => Fin.elim0 i)))
   exact ⟨Y, hYC, fun y => (hy y).trans (and_congr_right fun _ => φ.bounded_image_sat_l ρ B X y)⟩

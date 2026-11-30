@@ -17,12 +17,12 @@ theorem it_levels_l {E : M.Domain} (function : M.IsSetFunction I E) :
     ∃ L, M.IsSetFunction I L ∧
       ∀ i ρ, Rd_entry_d i ρ L ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F := by
   obtain ⟨T,trans,hET,_⟩ := ZF.tc_exists_l I hZF E
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ p κ F,
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ p κ F,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,p,⌜(.bound 2 : Term 3)⌝ₛ) ∧
       ⌜it_payload_m⌝ₚ(p,κ,⌜(.newest : Term 3)⌝ₛ,F)⟫ }
   let η : Env M 1 := ⟨fun _ => E,fun _ => E⟩
   have sat i ρ : φ.denote η i ρ ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,it_payload_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨L,relation,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ η T

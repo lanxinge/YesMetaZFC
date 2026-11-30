@@ -18,10 +18,10 @@ include h
 theorem cc_heights_mono_l
     (inc : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε) :
     ∀ i j δ ε, M.mem i j → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε := by
-  let φ : BinarySchema 0 := { body := .conj (.mem (.bound 1) .newest) (Formula.isOrdinal .newest) }
+  let φ : BinarySchema 0 := { code := closedₛ .conj (.mem (.bound 1) .newest) (Formula.isOrdinal .newest) }
   let σ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   have sat x y : φ.denote σ x y ↔ M.mem x y ∧ M.IsOrdinal y := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_isOrdinal_iff]
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_isOrdinal_iff]
     rfl
   have all := ZF.rel_chain_l I Z φ σ h.omega h.heights (by
     intro x y z _ _ _ xy yz
@@ -119,11 +119,11 @@ theorem cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   obtain ⟨A,prod⟩ := ZF.exists_cartesianProduct Z I B t.conditions
   obtain ⟨F₀,_,read⟩ := (ct_subset_tables_l Z prod (fun _ h => h) O g j gnd).1 H₁ own
   let ψ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (.conj (.mem .newest (.bound 3))
+    code := closedₛ Formula.existsMem (.bound 1) (.conj (.mem .newest (.bound 3))
       (rd_entry0_m (.bound 1) .newest (.bound 4))) }
   let σ : Env E 3 := ⟨fun i => [Ht,e t.conditions,e F₀].get i,fun _ => Ht⟩
   have sat x : ψ.denote σ x ↔ ∃ p, E.mem p Ht ∧ E.mem p (e t.conditions) ∧ Rd_entry_d x p (e F₀) := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,rd_entry0_sat_l z.1]
     rfl
   obtain ⟨H',sep⟩ := ZF.separation_exists_d z ψ σ (e B)
@@ -182,11 +182,11 @@ private theorem cc_accept_dense_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have old := gH.ground_global_l Z z.1 e ei ef (stage.stage.order_l Z)
     (fun v dense => (pow v).mpr (fun x hx => (dense.1 x hx).1))
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem (.bound 1)
       (Formula.isRestriction kpair_convention_l (.bound 1) .newest (.bound 3)) }
   let σ : Env M 2 := ⟨fun i => [D,n].get i,fun _ => n⟩
   have read q : φ.denote σ q ↔ ∃ d, M.mem d D ∧ M.IsRestrictionOf I q d n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_isRestriction_iff (I)]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_isRestriction_iff (I)]
     rfl
   obtain ⟨Q,sep⟩ := ZF.separation_exists_d Z φ σ C
   obtain ⟨p₀,gp₀⟩ := old.inhabited
@@ -329,10 +329,10 @@ theorem cc_union_generic_l (z : E.Models ZF) {e : M.Domain → E.Domain}
       exact (jf (e A) (k a)).mpr ⟨e a,(ef A (e a)).mpr ⟨a,ha,rfl⟩,rfl⟩
   have meet D (hd : Dense_set_d M B T B D) : ∃ q H₀ d l P R₀ b, g q ∧ KPair_d E q (e l) H₀ ∧
       Fp_stage_d Z ω η l P R₀ b ∧ M.mem d P ∧ M.mem d D ∧ F.mem (k d) H := by
-    let φ : UnarySchema 1 := { body := cc_hit_m (.bound 1) .newest }
+    let φ : UnarySchema 1 := { code := closedₛ cc_hit_m (.bound 1) .newest }
     let σ : Env E 1 := ⟨fun _ => e D,fun _ => e D⟩
     have sat p : φ.denote σ p ↔ ∃ n H, KPair_d E p n H ∧ ∃ d, E.mem d H ∧ E.mem d (e D) := by
-      simp only [φ,cc_hit_m,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      simp only [φ,cc_hit_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         Formula.satisfies_existsMem_iff,Formula.satisfies_mem_iff,kpair0_sat_l z.1,Definitional.Term.eval_weaken]
       rfl
     obtain ⟨C,sep⟩ := ZF.separation_exists_d z φ σ S
@@ -362,11 +362,11 @@ theorem cc_union_generic_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     (fun D hd => (family D).mpr hd),read,restrict,?_⟩
   intro n hn
   let φ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (.conj (Formula.subset (.bound 4) .newest)
+    code := closedₛ Formula.existsMem (.bound 1) (.conj (Formula.subset (.bound 4) .newest)
       (fp_at_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) .newest (.bound 1))) }
   let σ : Env M 3 := ⟨fun i => [ω,η,n].get i,fun _ => n⟩
   have sat p : φ.denote σ p ↔ ∃ l, M.mem l ω ∧ M.MemberSubset n l ∧ Fp_at_d I ω η l p := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_subset_iff,fp_at_sat_l (I) Z.1]
     rfl
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z φ σ B

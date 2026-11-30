@@ -17,8 +17,8 @@ private theorem tp_fork_map_l {A Γ Λ D B C : M.Domain}
     (prod : M.IsCartesianProduct I B A D) (target : M.IsCartesianProduct I C A Γ) :
     ∃ g, M.IsSetFunctionFromTo I g B C ∧ ∀ w p, Rd_entry_d w p g ↔ M.mem w B ∧ Tp_fork_d C w p := by
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  let φ : BinarySchema 1 := {body := tp_fork_m (.bound 2) (.bound 1) .newest}
-  have at₀ w p : φ.denote ρ w p ↔ Tp_fork_d C w p := tp_fork_sat_l Z.1 ..
+  let φ : BinarySchema 1 := {code := closedₛ tp_fork_m (.bound 2) (.bound 1) .newest}
+  have at₀ w p : φ.denote ρ w p ↔ Tp_fork_d C w p := readₛ tp_fork_sat_l Z.1 ..
   obtain ⟨g,fg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := B) (target := C)
     (fun w wB => by
       obtain ⟨a,aA,s,sD,ws⟩ := (prod w).mp wB
@@ -44,8 +44,8 @@ private theorem tp_fork_right_map_l {A Γ Λ D B C : M.Domain}
     (prod : M.IsCartesianProduct I B A D) (target : M.IsCartesianProduct I C A Λ) :
     ∃ g, M.IsSetFunctionFromTo I g B C ∧ ∀ w p, Rd_entry_d w p g ↔ M.mem w B ∧ Tp_fork_right_d C w p := by
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  let φ : BinarySchema 1 := {body := tp_fork_right_m (.bound 2) (.bound 1) .newest}
-  have at₀ w p : φ.denote ρ w p ↔ Tp_fork_right_d C w p := tp_fork_right_sat_l Z.1 ..
+  let φ : BinarySchema 1 := {code := closedₛ tp_fork_right_m (.bound 2) (.bound 1) .newest}
+  have at₀ w p : φ.denote ρ w p ↔ Tp_fork_right_d C w p := readₛ tp_fork_right_sat_l Z.1 ..
   obtain ⟨g,fg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := B) (target := C)
     (fun w wB => by
       obtain ⟨a,aA,s,sD,ws⟩ := (prod w).mp wB

@@ -31,7 +31,7 @@ theorem il_aux_surjection_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨e,emap,ei,full⟩ := il_weak_ground_image_l kp sep wf (g.proper b gb).1 gb
   have mem {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei full
   obtain ⟨P,cP⟩ := KP.kprod_exists_l kp ω X
-  let φ : BinarySchema 0 := {body := .mem (.bound 1) .newest}
+  let φ : BinarySchema 0 := {code := .mem 1 0}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => b⟩
   obtain ⟨t,Y,val,read⟩ := check_subset_name_l kp sep wf (A := P) g gb φ ρ
   let f : E.Domain := ⟨Y,(named Y).mpr ⟨t,val⟩⟩

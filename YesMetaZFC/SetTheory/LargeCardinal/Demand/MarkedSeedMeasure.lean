@@ -135,11 +135,11 @@ theorem Td_seed_measure_d.project_l
   let kp := ZF.modelsKP Z
   have sx := v_transitive_l I rank
   let τ : Env M 1 := ⟨fun _ => A,fun _ => A⟩
-  let ψ : UnarySchema 1 := {body := Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
+  let ψ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
   obtain ⟨B,sep⟩ := ZF.separation_exists_d Z ψ τ H
   have law x : M.mem x B ↔ M.mem x H ∧ ∃ r, M.mem r A ∧ M.MemberSubset r x := by
     apply (sep x).trans
-    simp only [ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
+    simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
     rfl
   have bH : M.MemberSubset B H := fun x hx => ((law x).mp hx).1
   have fiber : ∀ x, M.mem x H → (M.mem x B ↔ ∃ r, M.mem r A ∧ M.MemberSubset r x) :=
@@ -183,7 +183,7 @@ theorem Td_seed_measure_d.project_l
       have tr := edge.forall_delta_l Z hw sV st m₀ mt ψ
         (by simp -implicitDefEqProofs [ψ,Definitional.Formula.FreeClosed])
         (.iff (.mem ..) (fn0_delta_l ..)) η ζ (Fin.cases D'D₁ (Fin.cases YY (fun _ => ll)))
-      simp only [ψ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l Z.1] at tr
+      simp only [schema_read, ψ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l Z.1] at tr
       exact tr.mp first.image_words
     have rD := ((endMap.subset_l Z hw sx st mx mt AA₁ DD₁).mp aD) r ra
     have fr := fn0_function_l kp ((prop r rV).mp rD)

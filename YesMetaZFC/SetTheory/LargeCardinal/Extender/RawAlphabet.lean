@@ -231,13 +231,13 @@ theorem Er_rank_cut_at_d.alphabet_l
       ∀ n f, Fn0_d n D f → ∃ f', Fn0_d n E f' ∧ Smap_assign_d I n j f f' := by
   have full := data.alphabet_image_l hZF α B a rank member below image next
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,embed,_⟩ := data
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b (fun _ => S),fun _ => Y⟩ Y
   obtain ⟨E,es⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b' (fun _ => W),fun _ => C⟩ C
   have domain x : M.mem x D ↔ M.mem x Y ∧ Rd_entry_d x b S :=
-    (ds x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   have range x : M.mem x E ↔ M.mem x C ∧ Rd_entry_d x b' W :=
-    (es x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (es x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨t,rest⟩ := ZF.exists_restriction hZF I j D
   have fn := fn0_of_function_l (ZF.modelsKP hZF)
     (rest.isSetFunctionFromTo embed.1.1 (fun x hx => ((domain x).mp hx).1))

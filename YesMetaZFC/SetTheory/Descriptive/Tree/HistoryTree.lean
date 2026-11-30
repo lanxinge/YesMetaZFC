@@ -18,11 +18,11 @@ set_predicate Tr_pull_d / tr_pull_m (f F T S) in M using I :=
 
 theorem tr_pull_exists_l (hZF : M.Models ZF) (f F T : M.Domain) : ∃ S, Tr_pull_d I f F T S := by
   let ρ : Env M 2 := ⟨fun i => [f, T].get i, fun _ => f⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 3))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
     (fseq_recode_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)) }
   obtain ⟨S, hs⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨S, fun p => (hs p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, fseq_recode_sat_l I]; rfl
 
 variable (hZF : M.Models ZF)
@@ -83,9 +83,9 @@ theorem Cg_follows_d.prefix_l {b : Bool} {ω X J σ n s f : M.Domain} (hw : M.Is
 theorem hg_strategy_exists_l (b : Bool) (ω F J σ : M.Domain) :
     ∃ S, ∀ s, M.mem s S ↔ M.mem s F ∧ Cg_follows_d I b ω J σ s := by
   let ρ : Env M 3 := ⟨fun i => [σ, J, ω].get i, fun _ => ω⟩
-  let φ : UnarySchema 3 := { body := cg_follows_m b (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ cg_follows_m b (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨S, sep⟩ := ZF.separation_exists_d hZF φ ρ F
-  exact ⟨S, fun s => (sep s).trans (and_congr_right fun _ => cg_follows_sat_l I hZF.1 ..)⟩
+  exact ⟨S, fun s => (sep s).trans (and_congr_right fun _ => readₛ cg_follows_sat_l I hZF.1 ..)⟩
 
 theorem hg_strategy_tree_l {b : Bool} {ω X F J σ S : M.Domain} (hw : M.IsOmega ω)
     (space : Fseq_space_d I ω X F)
@@ -117,9 +117,9 @@ include hZF in
 theorem hg_section_exists_l (F x : M.Domain) :
     ∃ S, ∀ s, M.mem s S ↔ M.mem s F ∧ M.MemberSubset s x := by
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  let φ : UnarySchema 1 := { body := Formula.subset .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1) }
   obtain ⟨S, sep⟩ := ZF.separation_exists_d hZF φ ρ F
-  exact ⟨S, fun s => (sep s).trans (and_congr_right fun _ => Formula.satisfies_subset_iff ..)⟩
+  exact ⟨S, fun s => (sep s).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)⟩
 
 theorem hg_section_tree_l {F x S : M.Domain}
     (read : ∀ s, M.mem s S ↔ M.mem s F ∧ M.MemberSubset s x) : Tree_d F S :=
@@ -150,7 +150,7 @@ include hZF in
 theorem tree_inter_exists_l (T U : M.Domain) :
     ∃ S, ∀ s, M.mem s S ↔ M.mem s T ∧ M.mem s U := by
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
-  let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := .mem 0 1 }
   exact ZF.separation_exists_d hZF φ ρ T
 
 theorem tree_inter_l {F T U S : M.Domain} (t : Tree_d F T) (u : Tree_d F U)

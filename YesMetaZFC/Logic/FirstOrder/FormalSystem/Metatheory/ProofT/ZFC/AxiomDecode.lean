@@ -40,11 +40,11 @@ termination_by sizeOf tree
 
 def unarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.UnarySchema parameterCount) := do
   let body ← formula (parameterCount + 1) tree
-  if h : body.FreeClosed then some ⟨body, h⟩ else none
+  if h : body.FreeClosed then some ⟨closedₛ[h] body⟩ else none
 
 def binarySchema (parameterCount : Nat) (tree : Tree) : Option (Project.BinarySchema parameterCount) := do
   let body ← formula (parameterCount + 2) tree
-  if h : body.FreeClosed then some ⟨body, h⟩ else none
+  if h : body.FreeClosed then some ⟨closedₛ[h] body⟩ else none
 end ProjectDecode
 
 /-- 标签 0–7 是固定公理，8 与 9 携带参数数目及 schema 体。 -/

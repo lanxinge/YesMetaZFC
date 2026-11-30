@@ -80,7 +80,9 @@ theorem nu_reflect_l {n : Nat} (φ : Formula 1 (n+1)) (hφ : φ.FreeClosed)
     {s : Nu_rep_m I κ} (id : Nu_identity_d Z s) : ∃ C,
       (∀ ξ, M.mem ξ C ↔ M.mem ξ κ ∧ Formula.satisfies (ρ.push ξ) φ) ∧
       (Formula.satisfies (η.push (nu_class_l I hU.1 s)) φ ↔ M.mem C U) := by
-  obtain ⟨C, sep⟩ := ZF.separation_exists_d Z (⟨φ, hφ⟩ : UnarySchema n) ρ κ
+  obtain ⟨C, cut⟩ := ZF.separation_exists_d Z (⟨closedₛ[hφ] φ⟩ : UnarySchema n) ρ κ
+  have sep ξ : M.mem ξ C ↔ M.mem ξ κ ∧ Formula.satisfies (ρ.push ξ) φ :=
+    (cut ξ).trans (and_congr_right fun _ => UnarySchema.read_open φ hφ ρ ξ)
   obtain ⟨r, hr⟩ := wt_collect_l (α := Nu_rep_m I κ)
     (P := fun i r => Nu_const_d I (ρ.bound i) r ∧ nu_class_l I hU.1 r = η.bound i) images
   obtain ⟨o⟩ := M.nonempty

@@ -37,10 +37,10 @@ theorem It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x E 
     ∃ C L, It_prefix_tests_d Z ω o Q G B A₀ S₀ x C L := by
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => H),fun _ => H⟩
   -- 读编号列的实际图时，公式交换编号和代表的角色。
-  let ψ : BinarySchema 2 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
+  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
     (it_prefix_decode_m (.bound 3) .newest (.bound 1))) }
   have sat n u : ψ.denote ρ n u ↔ ∃ p, Rd_entry_d n p H ∧ It_prefix_decode_d E p u := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,it_prefix_decode_sat_l Z]; rfl
   obtain ⟨C,L,fn,read⟩ := ZFC.collect_choice_l I CM ψ ρ ω (by
     intro n nw
@@ -67,8 +67,8 @@ theorem it_prefix_codes_iff_l (CM : M.Models ZFC) {ω T o Q G B A₀ S₀ x E V 
   · rintro ⟨C,L,tests⟩
     obtain ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I ω ω
     let ρ : Env M 2 := ⟨Fin.cases E (fun _ => L),fun _ => L⟩
-    let φ : BinarySchema 2 := { body := it_prefix_coded_row_m (.bound 2) (.bound 3) (.bound 1) .newest }
-    have sat n p : φ.denote ρ n p ↔ It_prefix_coded_row_d E L n p := it_prefix_coded_row_sat_l Z ..
+    let φ : BinarySchema 2 := { code := closedₛ it_prefix_coded_row_m (.bound 2) (.bound 3) (.bound 1) .newest }
+    have sat n p : φ.denote ρ n p ↔ It_prefix_coded_row_d E L n p := readₛ it_prefix_coded_row_sat_l Z ..
     have total n (nw : M.mem n ω) : ∃ p, M.mem p D ∧ φ.denote ρ n p := by
       obtain ⟨u,_,nu⟩ := tests.function.2.2 n nw
       obtain ⟨i,v,_,c,X,R,_,_,_,_,_,_,uv,ib,_,_,ic,mdl,_,_,_,_,_,_,fv,_⟩ := tests.row n u nu

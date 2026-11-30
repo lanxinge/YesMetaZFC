@@ -65,8 +65,7 @@ def ft_parameter_env_l {n : Nat} {G : M.Domain → Prop} (r : Fin n → Ft_rep_m
   ⟨Fin.addCases (fun i => (r i).support) (fun i => (r i).graph), fun _ => o⟩
 
 def ft_point_schema_m {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed) : UnarySchema (n+n) where
-  body := ft_point_m φ (fun i => .bound (Fin.castAdd n i).succ) (fun i => .bound (Fin.natAdd n i).succ) .newest
-  freeClosed := ft_point_closed_l φ hφ _ _ _ (fun _ => rfl) (fun _ => rfl) rfl
+  code := closedₛ[ft_point_closed_l φ hφ _ _ _ (fun _ => rfl) (fun _ => rfl) rfl] ft_point_m φ (fun i => .bound (Fin.castAdd n i).succ) (fun i => .bound (Fin.natAdd n i).succ) .newest
 
 theorem ft_point_schema_sat_l {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     (r : Fin n → Ft_rep_m I G) (o z : M.Domain) :
@@ -79,9 +78,8 @@ theorem ft_point_schema_sat_l {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 
   have fs i : (Term.bound (Fin.natAdd n i).succ).eval ((ft_parameter_env_l hKP r o).push z) = (r i).graph := by
     change (Fin.addCases (fun j => (r j).support) (fun j => (r j).graph) (Fin.natAdd n i) : M.Domain) = _
     exact Fin.addCases_right i
-  exact read.trans (exists_congr fun w => and_congr (forall_congr' fun i => by
-    rw [xs i, fs i]
-    rfl) Iff.rfl)
+  simp only [schema_read, ft_point_schema_m]
+  exact read.trans (exists_congr fun w => and_congr (forall_congr' fun i => by rw [xs i, fs i] <;> rfl) Iff.rfl)
 
 def ft_witness_m {n d : Nat} (φ : Formula 0 (n+1)) (X F : Fin n → Term d) (z x : Term d) : Formula 1 d :=
   st_bind_m n (fun _ p w => .conj
@@ -125,9 +123,8 @@ theorem ft_witness_sat_l {n d : Nat} (ρ : Env M d) (φ : Formula 0 (n+1))
     exact eq ▸ pure_raise_sat_l φ _
 
 def ft_witness_schema_m {n : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) : BinarySchema (n+n) where
-  body := ft_witness_m φ (fun i => .bound (Fin.castAdd n i).succ.succ)
+  code := closedₛ[ft_witness_closed_l φ hφ _ _ _ _ (fun _ => rfl) (fun _ => rfl) rfl rfl] ft_witness_m φ (fun i => .bound (Fin.castAdd n i).succ.succ)
     (fun i => .bound (Fin.natAdd n i).succ.succ) (.bound 1) .newest
-  freeClosed := ft_witness_closed_l φ hφ _ _ _ _ (fun _ => rfl) (fun _ => rfl) rfl rfl
 
 theorem ft_witness_schema_sat_l {n : Nat} {G : M.Domain → Prop} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
     (r : Fin n → Ft_rep_m I G) (o z x : M.Domain) :
@@ -142,6 +139,7 @@ theorem ft_witness_schema_sat_l {n : Nat} {G : M.Domain → Prop} (φ : Formula 
   have fs i : (Term.bound (Fin.natAdd n i).succ.succ).eval (((ft_parameter_env_l hKP r o).push z).push x) = (r i).graph := by
     change (Fin.addCases (fun j => (r j).support) (fun j => (r j).graph) (Fin.natAdd n i) : M.Domain) = _
     exact Fin.addCases_right i
-  exact read.trans (exists_congr fun w => and_congr (forall_congr' fun i => by rw [xs i, fs i]; rfl) Iff.rfl)
+  simp only [schema_read, ft_witness_schema_m]
+  exact read.trans (exists_congr fun w => and_congr (forall_congr' fun i => by rw [xs i, fs i] <;> rfl) Iff.rfl)
 
 end YesMetaZFC.SetTheory.Stationary

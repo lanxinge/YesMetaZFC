@@ -114,10 +114,10 @@ theorem co_pmax_carrier_l (wf : WellFounded M.mem) {ω Ω z H : M.Domain} (hw : 
     (lim : M.IsLimitOrdinal Ω) (wΩ : M.mem ω Ω) (hc : H_d I Ω H) :
     ∃ D, ∀ p, M.mem p D ↔ Nonempty (Co_pmax_condition_d Z ω Ω z p) := by
   let ρ : Env M 3 := ⟨fun i => [ω,Ω,z].get i,fun _ => z⟩
-  let φ : UnarySchema 3 := {body := co_condition_code_m (.bound 1) (.bound 2) (.bound 3) .newest}
+  let φ : UnarySchema 3 := {code := closedₛ co_condition_code_m (.bound 1) (.bound 2) (.bound 3) .newest}
   obtain ⟨D,hD⟩ := ZF.separation_exists_d Z φ ρ H
   have form p : φ.denote ρ p ↔ Co_condition_code_d Z ω Ω z p :=
-    co_condition_code_sat_l Z co_native_fields_closed_l (ρ.push p) ..
+    readₛ co_condition_code_sat_l Z co_native_fields_closed_l (ρ.push p) ..
   have read (p : M.Domain) := (form p).trans (co_condition_code_iff_l Z wf (p := p) hw)
   exact ⟨D,fun p => (hD p).trans ⟨fun h => (read p).mp h.2,fun h => h.elim fun P =>
     ⟨co_condition_hc_l Z hw lim wΩ hc P,(read p).mpr ⟨P⟩⟩⟩⟩
@@ -138,9 +138,10 @@ theorem co_pmax_relation_l {ω Ω z : M.Domain} (wf : WellFounded M.mem) (hw : M
   obtain ⟨S,_,strict⟩ := co_strength_set_l Z hw lim wΩ hc (z := z)
   let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
   let φ : BinarySchema 1 := {
-    body := .disj (Formula.extensionalEq .newest (.bound 1)) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  have read q p : φ.denote ρ q p ↔ p = q ∨ Rd_entry_d q p S :=
-    (Formula.satisfies_disj_iff ..).trans (or_congr (Formula.satisfies_extensionalEq_iff_eq Z.1 ..) (rd_entry0_sat_l Z.1 ..))
+    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1)) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  have read q p : φ.denote ρ q p ↔ p = q ∨ Rd_entry_d q p S := by
+    apply (BinarySchema.read_open _ _ ρ q p).trans
+    exact (Formula.satisfies_disj_iff ..).trans (or_congr (Formula.satisfies_extensionalEq_iff_eq Z.1 ..) (rd_entry0_sat_l Z.1 ..))
   obtain ⟨R,rel,rows⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ B
   refine ⟨B,R,carrier,rel,fun p q P Q => (rows q p).trans ?_⟩
   have edge := (read q p).trans (or_congr Iff.rfl (strict p q P Q))

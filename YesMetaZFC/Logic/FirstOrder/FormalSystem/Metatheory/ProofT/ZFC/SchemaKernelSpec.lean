@@ -10,19 +10,19 @@ open scoped Nonlogical.BasicSetTheory.Symbols
 set_option autoImplicit false
 
 theorem run_separation {n : Nat} (schema : Project.UnarySchema n) :
-    run .separation n (ProjectEncode.formula schema.body) =
+    run .separation n (ProjectEncode.formula schema.code.erase) =
       some (SyntaxEncode.formula (project_sentence (Axioms.Schema.separation schema))) := by
   rw [run, SchemaClosure.run_separation, Option.bind_some]
   exact KernelQuotation.project_formula_code _ _
 
 theorem run_collection {n : Nat} (schema : Project.BinarySchema n) :
-    run .collection n (ProjectEncode.formula schema.body) =
+    run .collection n (ProjectEncode.formula schema.code.erase) =
       some (SyntaxEncode.formula (project_sentence (Axioms.Schema.collection schema))) := by
   rw [run, SchemaClosure.run_collection, Option.bind_some]
   exact KernelQuotation.project_formula_code _ _
 
 theorem run_replacement {n : Nat} (schema : Project.BinarySchema n) :
-    run .replacement n (ProjectEncode.formula schema.body) =
+    run .replacement n (ProjectEncode.formula schema.code.erase) =
       some (SyntaxEncode.formula (project_sentence (Axioms.Schema.replacement schema))) := by
   rw [run, SchemaClosure.run_replacement, Option.bind_some]
   exact KernelQuotation.project_formula_code _ _
@@ -41,8 +41,9 @@ theorem separation_decode (n : Nat) (input : Tree) :
     simp [run, hNone, ProjectDecode.unarySchema, h]
   | some body =>
     have hSpec := SchemaBody.decode_spec _ _ _ h
-    let schema : Project.UnarySchema n := ⟨body, hSpec.1⟩
-    have hInput : input = ProjectEncode.formula schema.body := hSpec.2.symm
+    let schema : Project.UnarySchema n := ⟨closedₛ[hSpec.1] body⟩
+    have hInput : input = ProjectEncode.formula schema.code.erase := by
+      simpa only [schema, ClosedFormula.erase_of_open] using hSpec.2.symm
     rw [hInput, ProjectEncode.unary_roundtrip, Option.map_some]
     exact run_separation schema
 
@@ -59,8 +60,9 @@ theorem collection_decode (n : Nat) (input : Tree) :
     simp [run, hNone, ProjectDecode.binarySchema, h]
   | some body =>
     have hSpec := SchemaBody.decode_spec _ _ _ h
-    let schema : Project.BinarySchema n := ⟨body, hSpec.1⟩
-    have hInput : input = ProjectEncode.formula schema.body := hSpec.2.symm
+    let schema : Project.BinarySchema n := ⟨closedₛ[hSpec.1] body⟩
+    have hInput : input = ProjectEncode.formula schema.code.erase := by
+      simpa only [schema, ClosedFormula.erase_of_open] using hSpec.2.symm
     rw [hInput, ProjectEncode.binary_roundtrip, Option.map_some]
     exact run_collection schema
 
@@ -77,8 +79,9 @@ theorem replacement_decode (n : Nat) (input : Tree) :
     simp [run, hNone, ProjectDecode.binarySchema, h]
   | some body =>
     have hSpec := SchemaBody.decode_spec _ _ _ h
-    let schema : Project.BinarySchema n := ⟨body, hSpec.1⟩
-    have hInput : input = ProjectEncode.formula schema.body := hSpec.2.symm
+    let schema : Project.BinarySchema n := ⟨closedₛ[hSpec.1] body⟩
+    have hInput : input = ProjectEncode.formula schema.code.erase := by
+      simpa only [schema, ClosedFormula.erase_of_open] using hSpec.2.symm
     rw [hInput, ProjectEncode.binary_roundtrip, Option.map_some]
     exact run_replacement schema
 

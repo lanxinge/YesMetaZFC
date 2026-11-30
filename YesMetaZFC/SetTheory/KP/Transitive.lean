@@ -17,29 +17,29 @@ theorem transitive_cover_l (hM : M.Models KPi) (x : M.Domain) :
   obtain ⟨hKP, hi⟩ := models_iff_l.mp hM
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => x⟩
   let φ : UnarySchema 0 := {
-    body := .existsE (.conj (Formula.isTransitive .newest) (.mem (.bound 1) .newest)) }
+    code := closedₛ .existsE (.conj (Formula.isTransitive .newest) (.mem (.bound 1) .newest)) }
   have hφ y : φ.denote ρ y ↔ ∃ T, M.TransitiveSet T ∧ M.mem y T := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_isTransitive_iff, Formula.satisfies_mem_iff]
     rfl
   apply (hφ x).mp (hi φ ρ ?_ x)
   intro y ih
   apply (hφ y).mpr
   let ψ : Delta0BinarySchema 0 := {
-    body := .conj (Formula.isTransitive .newest) (.mem (.bound 1) .newest)
-    delta0 := .conj (.forallMem _ (.forallMem _ (.mem _ _))) (.mem _ _) }
+    code := closedₛ .conj (Formula.isTransitive .newest) (.mem (.bound 1) .newest)
+    delta0 := deltaₛ .conj (.forallMem _ (.forallMem _ (.mem _ _))) (.mem _ _) }
   have hψ z T : ψ.toBinarySchema.denote ρ z T ↔ M.TransitiveSet T ∧ M.mem z T := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff,
       Formula.satisfies_isTransitive_iff, Formula.satisfies_mem_iff]
     rfl
   obtain ⟨C, hC⟩ := KP.collection_exists_d hKP ψ ρ y (fun z hz =>
     ((hφ z).mp (ih z hz)).imp (fun T hT => (hψ z T).mpr hT))
   let χ : Delta0UnarySchema 0 := {
-    body := Formula.isTransitive .newest
-    delta0 := .forallMem _ (.forallMem _ (.mem _ _)) }
+    code := closedₛ Formula.isTransitive .newest
+    delta0 := deltaₛ .forallMem _ (.forallMem _ (.mem _ _)) }
   obtain ⟨D, hD'⟩ := KP.separation_exists_d hKP χ ρ C
   have hD T : M.mem T D ↔ M.mem T C ∧ M.TransitiveSet T := by
-    simpa only [χ, Formula.satisfies_isTransitive_iff, Definitional.Term.eval_newest] using hD' T
+    simpa only [schema_read, χ, Formula.satisfies_isTransitive_iff, Definitional.Term.eval_newest] using hD' T
   obtain ⟨U, hU⟩ := KP.exists_union hKP D
   have hu : M.TransitiveSet U := by
     rintro a ha b hb

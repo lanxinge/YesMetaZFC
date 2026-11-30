@@ -58,10 +58,10 @@ theorem Ep_source_d.rank_theory_l {ω κ K Z S α V c R : M.Domain}
   obtain ⟨b, G, u, T, hb, bound, hib, _, hG, hT, space, hu, agree, truth⟩ :=
     source.truth_row_l hZF hV hR hE hF hr hi hi hf
   let ρ : Env M 6 := ⟨Fin.cases b (Fin.cases V (Fin.cases u (Fin.cases i (Fin.cases G (fun _ => T))))), fun _ => V⟩
-  let φ : UnarySchema 6 := { body := Formula.existsMem (.bound 5) (.conj
+  let φ : UnarySchema 6 := { code := closedₛ Formula.existsMem (.bound 5) (.conj
     (se_update0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest) (.mem .newest (.bound 7))) }
   have read x : φ.denote ρ x ↔ ∃ v, M.mem v G ∧ Se_update0_d b V u i x v ∧ M.mem v T := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       se_update0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
   have decode x (hx : M.mem x V) : φ.denote ρ x ↔ ∃ g, Senv_update_d I f i x g ∧ Ssat_d I V R E F n r g := by
     have update v := se_update0_l (g := v) (ZF.modelsKP hZF) (fn0_of_function_l (ZF.modelsKP hZF) ((space u).mp hu)) hib hx
@@ -77,7 +77,9 @@ theorem Ep_source_d.rank_theory_l {ω κ K Z S α V c R : M.Domain}
         ((ssat_spaces_l I hZF hF bound hE space (source.omega.transitive (ZF.modelsKP hZF) b hb) (fun _ h => h)
           hr ((hE g).mpr (fg.function_l I ((hE f).mp hf) hi hx)) ((space v).mpr hv) (agree.update_l I fg uv)).mp sat)⟩
   obtain ⟨A, hA, spec⟩ := sc_separate_source_l I hZF source.omega hZ hz source.theory φ
-    (.existsMem _ (.conj (se_update0_delta_l ..) (.mem _ _))) ρ
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.conj (se_update0_delta_l ..) (.mem _ _))) ρ
     (Fin.cases (hZ ω source.omega_mem b hb) (Fin.cases hV (Fin.cases (hZ G hG u hu)
       (Fin.cases (hZ ω source.omega_mem i hi) (Fin.cases hG (fun _ => hT)))))) (hZ V hV D hD)
   have hAV := rank.subset_mem_l hZ hV hD hA (fun x hx => ((spec x).mp hx).1)
@@ -118,12 +120,12 @@ theorem Ep_source_d.rank_collection_l {ω κ K Z S α V c R : M.Domain}
     source.truth_row_l hZF hV (source.membership_relation_l hZF hV hm) hE hF hr hi hj hf
   let ρ : Env M 7 := ⟨Fin.cases b (Fin.cases V (Fin.cases u (Fin.cases i
     (Fin.cases j (Fin.cases G (fun _ => T)))))), fun _ => V⟩
-  let φ : BinarySchema 7 := { body := Formula.existsMem (.bound 7) (Formula.existsMem (.bound 8) (.conj
+  let φ : BinarySchema 7 := { code := closedₛ Formula.existsMem (.bound 7) (Formula.existsMem (.bound 8) (.conj
     (se_update0_m (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 3) (.bound 1)) (.conj
       (se_update0_m (.bound 4) (.bound 5) (.bound 1) (.bound 8) (.bound 2) .newest) (.mem .newest (.bound 10))))) }
   have read x y : φ.denote ρ x y ↔ ∃ v, M.mem v G ∧ ∃ w, M.mem w G ∧
       Se_update0_d b V u i x v ∧ Se_update0_d b V v j y w ∧ M.mem w T := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       se_update0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
   have decode x (hx : M.mem x V) y (hy : M.mem y V) : φ.denote ρ x y ↔ Sbin_d I V R E F n r i j f x y := by
     constructor
@@ -145,7 +147,9 @@ theorem Ep_source_d.rank_collection_l {ω κ K Z S α V c R : M.Domain}
           hr ((hE h).mpr (gh.function_l I (fg.function_l I ((hE f).mp hf) hi hx) hj hy)) ((space w).mpr hw)
           ((agree.update_l I fg uv).update_l I gh vw)).mp sat)⟩
   obtain ⟨q, hq, fn, select⟩ := sc_uniform_source_l hZF source.omega hZ hz source.theory φ
-    (.existsMem _ (.existsMem _ (.conj (se_update0_delta_l ..) (.conj (se_update0_delta_l ..) (.mem _ _))))) ρ
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.conj (se_update0_delta_l ..) (.conj (se_update0_delta_l ..) (.mem _ _))))) ρ
     (Fin.cases (hZ ω source.omega_mem b hb) (Fin.cases hV (Fin.cases (hZ G hG u hu)
       (Fin.cases (hZ ω source.omega_mem i hi) (Fin.cases (hZ ω source.omega_mem j hj) (Fin.cases hG (fun _ => hT)))))))
     (hZ V hV A hA) hV (fun x hx => (total x hx).imp fun y hy => ⟨hy.1, (decode x (ht A hA x hx) y hy.1).mpr hy.2⟩)
@@ -731,7 +735,7 @@ theorem ep_set_model_pull_l {ω V R W S c d π a b B Q : M.Domain}
   have tr := smap_delta_l I hZF hω ht kt mv mw hj φ (by simp -implicitDefEqProofs [φ])
     (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
     ⟨Fin.cases P (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q (fun _ => B), fun _ => B⟩ (Fin.cases hPQ (fun _ => hAB))
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
   have shape := tr.mpr (fun p hp => by
     obtain ⟨x, y, pair⟩ := mb.2.2.1 p hp
     have xy := mb.2.2.2 x y ⟨p, pair, hp⟩
@@ -776,7 +780,7 @@ theorem ep_set_source_pull_l {ω κ K V R μ K' W S c d π a b B Q J : M.Domain}
   have tr := smap_delta_l I hZF source.omega source.transitive target.transitive mv mw hj φ
     (by simp -implicitDefEqProofs [φ]) (.forallMem _ (.atom ..))
     ⟨fun _ => A, fun _ => A⟩ ⟨fun _ => B, fun _ => B⟩ (fun _ => hAB)
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_subset_iff] at tr
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_subset_iff] at tr
   have ht : M.TransitiveSet A := tr.mpr child.transitive
   obtain ⟨p, restriction, hp⟩ := ep_set_restriction_l hZF source target mv mw hj ma.1 mb.1 hAB
     (ep_set_membership_l hZF source target mv mw hj ma mb hAB)
@@ -969,7 +973,7 @@ theorem It_local_d.raw_coherent_l {ω Γ N T H k κ L F : M.Domain}
   let η : Env N₀ 7 := ⟨Fin.cases e (Fin.cases Z (Fin.cases A' (Fin.cases q'
     (Fin.cases ξ (Fin.cases n' (fun _ => m')))))), fun _ => w⟩
   have native : Formula.satisfies η ψ := by
-    simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
+    simp only [schema_read, ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, cp0_sat_l hN.1]
     exact fun s hs => (pull s).trans (and_iff_right ((nativeE s).mp hs))
   have read := (rr_realize_delta_l I owner.transitive nc ⟨H, owner.member⟩ owner.injection owner.predecessors
@@ -980,7 +984,7 @@ theorem It_local_d.raw_coherent_l {ω Γ N T H k κ L F : M.Domain}
         (Fin.cases ⟨n, low n hn⟩ (fun _ => ⟨m, low m hm⟩)))))), fun _ => ⟨ω, fs.omega_mem⟩⟩ :
       Env (rt_model_l Γ nc) 7) η
     (Fin.cases hEe (Fin.cases hBZ (Fin.cases hAa (Fin.cases hqq (Fin.cases hκ (Fin.cases hnn (fun _ => hmm)))))))).mpr native
-  simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
+  simp only [schema_read, ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, cp0_sat_l hZF.1] at read
   change ∀ s, M.mem s E → (M.mem s B ↔ ∃ t, M.mem t A ∧ Cp0_d m n κ q s t) at read
   have image : Es_pull_d m n κ q A B := fun s =>
@@ -1014,20 +1018,20 @@ theorem It_local_d.raw_family_l {ω Γ N T H k κ : M.Domain}
       Em_source_d ω κ L Γ F ∧ Ec_source_d I ω κ L Γ F ∧
       ∀ a U, Rd_entry_d a U F ↔ Er_measure_d I ω κ L N T f.val k a U := by
   let η : Env M 2 := ⟨Fin.cases ℓ.val (fun _ => T), fun _ => N⟩
-  let ψ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let ψ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨L, length⟩ := ZF.separation_exists_d hZF ψ η N
   have length x : M.mem x L ↔ M.mem x N ∧ Rd_entry_d x ℓ.val T :=
-    (length x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (length x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨J, indices⟩ := ZF.fseq_space_exists_l I hZF hω L
   let N₀ := smdl_structure_l I (R := T) ⟨H, owner.member⟩
   have actual := loc.read_l I _ (kp_pair_l (ZF.modelsKP hN)) hN.1 w ξ ℓ f
   let θ : Env M 7 := ⟨Fin.cases k (Fin.cases f.val (Fin.cases T (Fin.cases N
     (Fin.cases L (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
   let φ : BinarySchema 7 := {
-    body := er_measure_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+    code := closedₛ er_measure_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat a U : φ.denote θ a U ↔ Er_measure_d I ω κ L N T f.val k a U :=
-    er_measure_sat_l I hZF.1 ..
+    readₛ er_measure_sat_l I hZF.1 ..
   have total a (ha : M.mem a J) : ∃ U, φ.denote θ a U := by
     obtain ⟨n, hn, fa⟩ := (indices a).mp ha
     obtain ⟨_, U, _, _, _, hU⟩ := loc.raw_measure_l hZF owner closed hN hω fs algebra w ξ ℓ f hw hκ

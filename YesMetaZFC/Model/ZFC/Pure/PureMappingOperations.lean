@@ -57,13 +57,14 @@ theorem restriction_correct (output function source : Carrier ℳ) :
   rfl
 
 private def identitySchema : Project.UnarySchema 1 where
-  body := .existsE <| .conj (.mem (.bound 0) (.bound 2))
+  code := closedₛ .existsE <| .conj (.mem (.bound 0) (.bound 2))
     (PureKuratowskiProject.convention.code (.bound 1) (.bound 0) (.bound 0))
 private theorem identitySchema_correct (hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (pair : Carrier ℳ) :
-    Project.Formula.satisfies (env.push pair) identitySchema.body ↔
+    identitySchema.denote env pair ↔
       ∃ input, membership ℳ input (env.bound 0) ∧ PureKuratowski.Code ℳ pair input input := by
-  simp only [identitySchema, Project.Formula.satisfies_exists_iff, Project.Formula.satisfies_conj_iff,
+  apply (Project.UnarySchema.denote_iff identitySchema env pair).trans
+  simp only [ClosedFormula.erase_of_open, identitySchema, Project.Formula.satisfies_exists_iff, Project.Formula.satisfies_conj_iff,
     Project.Formula.satisfies_mem_iff, (PureKuratowskiProject.interpretation hℳ).satisfies_code_iff,
     Project.Term.eval_bound_zero_push, Project.Term.eval_bound_one_push, Project.Term.eval_bound_two_push]
   rfl

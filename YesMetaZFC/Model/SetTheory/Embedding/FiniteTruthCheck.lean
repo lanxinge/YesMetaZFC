@@ -112,12 +112,12 @@ theorem sft_chart_agree_l {ω b n L F X R J C T U : M.Domain} (hw : M.IsOmega ω
     ∀ f, M.mem f J → Fn0_d b X f → (Sft_at_d C T F r f ↔ Sft_at_d C U F r f) := by
   let ρ : Env M 7 := ⟨fun i => [C,T,U,F,J,b,X].get i,fun _ => C⟩
   let φ : UnarySchema 7 := {
-    body := .forallMem (.bound 5) (.imp (fn0_m (.bound 7) (.bound 8) .newest)
+    code := closedₛ Formula.forallMem (.bound 5) (.imp (fn0_m (.bound 7) (.bound 8) .newest)
       (.iff (sft_at_m (.bound 2) (.bound 3) (.bound 5) (.bound 1) .newest)
         (sft_at_m (.bound 2) (.bound 4) (.bound 5) (.bound 1) .newest))) }
   have read r : φ.denote ρ r ↔
       ∀ f, M.mem f J → Fn0_d b X f → (Sft_at_d C T F r f ↔ Sft_at_d C U F r f) := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff,fn0_sat_l Z.1,sft_at_sat_l Z.1]
     rfl
   let prog := (p.read_l Z hw).1

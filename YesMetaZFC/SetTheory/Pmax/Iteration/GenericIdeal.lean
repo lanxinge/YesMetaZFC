@@ -47,25 +47,23 @@ theorem il_ideal_generic_l {κ D c R P J : M.Domain} (tr : M.TransitiveSet D)
       have xD := h.elim (tr A a.property x) (tr B b.property x)
       let v : L.Domain := ⟨x,xD⟩
       exact (mem v c).mp ((hc v).mpr (h.elim (fun h => .inl ((mem v a).mpr h)) (fun h => .inr ((mem v b).mpr h))))
-  let φ : Delta0UnarySchema 1 := {body := .neg (.mem .newest (.bound 1)), delta0 := .neg (.mem ..)}
+  let φ : Delta0UnarySchema 1 := {code := .neg (.mem 0 1), delta0 := .neg (.mem ..)}
   let ρ : Env M 1 := ⟨fun _ => J,fun _ => J⟩
   obtain ⟨Q,qD,pos⟩ := il_delta_separate_l Z src tr kp φ ρ (fun _ => jD) pD
-  have q p : M.mem p Q ↔ M.mem p P ∧ ¬ M.mem p J :=
-    (pos p).trans (and_congr_right fun _ => (Formula.satisfies_neg_iff ..).trans
-      (not_congr (Formula.satisfies_mem_iff ..)))
+  have q p : M.mem p Q ↔ M.mem p P ∧ ¬ M.mem p J := pos p
   have kQ := (q κ).mpr ⟨field.top,proper⟩
   obtain ⟨T,order,O,rels⟩ := id_quotient_order_l (ZF.modelsKP Z) Q
   obtain ⟨B,prod⟩ := KP.kprod_exists_l (ZF.modelsKP Z) Q Q
   have bD := closed .prod Q Q Q qD qD qD B (fun p => (prod p).trans
     ⟨fun ⟨a,ha,b,hb,ab⟩ => ⟨a,b,ha,hb,ab⟩,fun ⟨a,b,ha,hb,ab⟩ => ⟨a,ha,b,hb,ab⟩⟩)
   let ψ : Delta0UnarySchema 1 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.subset (.bound 1) .newest)))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.atom ..))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.atom ..))) }
   let ζ : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
   have read p : ψ.toUnarySchema.denote ζ p ↔
       ∃ a, M.mem a Q ∧ ∃ b, M.mem b Q ∧ KPair_d M p a b ∧ M.MemberSubset a b := by
-    simp only [ψ,ζ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,ζ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,Formula.satisfies_subset_iff]
     rfl
   obtain ⟨T₀,tD,sep⟩ := il_delta_separate_l Z src tr kp ψ ζ (fun _ => qD) bD
@@ -95,13 +93,14 @@ theorem il_ideal_generic_l {κ D c R P J : M.Domain} (tr : M.TransitiveSet D)
   · intro A C ap cp comp
     let ξ : Env M 2 := ⟨Fin.cases C (fun _ => A),fun _ => A⟩
     let τ : Delta0UnarySchema 2 := {
-      body := .disj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1))
-      delta0 := .disj (.atom ..) (.atom ..) }
+      code := closedₛ .disj (Formula.subset .newest (.bound 2)) (Formula.subset .newest (.bound 1))
+      delta0 := deltaₛ .disj (.atom ..) (.atom ..) }
     obtain ⟨E,eD,raw⟩ := il_delta_separate_l Z src tr kp τ ξ
       (Fin.cases ((power C).mp cp).1 (fun _ => ((power A).mp ap).1)) qD
     have see p : M.mem p E ↔ M.mem p Q ∧ (M.MemberSubset p A ∨ M.MemberSubset p C) :=
-      (raw p).trans (and_congr_right fun _ => (Formula.satisfies_disj_iff ..).trans
-        (or_congr (Formula.satisfies_subset_iff ..) (Formula.satisfies_subset_iff ..)))
+      (raw p).trans (and_congr_right fun _ => by
+        simp only [schema_read, τ, Formula.satisfies_disj_iff, Formula.satisfies_subset_iff]
+        rfl)
     have dense : Dense_d M Q T Q (fun p => M.mem p E) κ := by
       intro p pk
       have pp := ((q p).mp pk.1).1

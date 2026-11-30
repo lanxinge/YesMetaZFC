@@ -82,7 +82,7 @@ theorem il_successor_l {ω κ D N c R d S P J : M.Domain} (hw : M.IsOmega ω)
   have budget := il_budget_image_l Z hw dst rq.code trN trD dN κD pD powN subsets closed le kk md pp
   -- 原大商中常值小模型的成员集合带诱导关系，因子在这个实际结构上是全公式同构。
   let ξ : Env M 2 := ⟨Fin.cases m (fun _ => S₀),fun _ => m⟩
-  let φ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z φ ξ C
   have cut y : M.mem y A ↔ Rd_entry_d y m S₀ :=
     (sep y).trans ((and_congr_right fun _ => rd_entry0_sat_l Z.1 (ξ.push y) .newest (.bound 1) (.bound 2)).trans

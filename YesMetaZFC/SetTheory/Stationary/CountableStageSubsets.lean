@@ -20,10 +20,9 @@ theorem ct_name_accept_l (z : M.Models ZF) {A Q b τ P : M.Domain}
   let k : Term 3 := .bound 2
   let v : Term 3 := .newest
   let φ : UnarySchema 2 := {
-    body := set[3] ⟪∃ d c t, ⌜kpair0_m⌝ₚ(⌜v⌝ₛ,d,c) ∧ ⌜check_m⌝ₚ(⌜a⌝ₛ,d,t) ∧ ⌜rd_entry0_m⌝ₚ(t,c,⌜k⌝ₛ)⟫
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,a,k,v] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,a,k,v]] set[3] ⟪∃ d c t, ⌜kpair0_m⌝ₚ(⌜v⌝ₛ,d,c) ∧ ⌜check_m⌝ₚ(⌜a⌝ₛ,d,t) ∧ ⌜rd_entry0_m⌝ₚ(t,c,⌜k⌝ₛ)⟫ }
   have sat v : φ.denote σ v ↔ ∃ d c t, KPair_d M v d c ∧ Check_d M b d t ∧ Entry_d M t c τ := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l z.1,check_sat_l M z.1,rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨F,hF⟩ := ZF.separation_exists_d z φ σ P
@@ -44,10 +43,10 @@ theorem ct_accept_name_l (z : M.Models ZF) {B Q b F : M.Domain} (hb : M.mem b Q)
       M.mem c Q ∧ ∃ d, M.mem d B ∧ Check_d M b d t ∧ Rd_entry_d d c F := by
   obtain ⟨S,source,names⟩ := check_image_l z hb B
   let ρ : Env M 2 := ⟨fun i => [b,F].get i,fun _ => b⟩
-  let φ : BinarySchema 2 := { body := .existsE (.conj
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj
     (check_m (.bound 3) .newest (.bound 2)) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
   have read t c : φ.denote ρ t c ↔ ∃ d, Check_d M b d t ∧ Rd_entry_d d c F := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       check_sat_l M z.1,rd_entry0_sat_l z.1]
     rfl
   obtain ⟨τ,_,inside,edge⟩ := name_comp_l M z φ ρ Q S names

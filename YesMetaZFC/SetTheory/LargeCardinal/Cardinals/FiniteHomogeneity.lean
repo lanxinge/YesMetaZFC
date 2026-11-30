@@ -35,12 +35,12 @@ set_predicate Mh_slice_d / mh_slice_m (S z a R B) in M using I :=
 
 theorem mh_slice_exists_l (hZF : M.Models ZF) (S z a R : M.Domain) :
     ∃ B, Mh_slice_d I S z a R B := by
-  let φ : UnarySchema 3 := { body := .existsE (.conj
+  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
     (cons_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 1) .newest) (.mem .newest (.bound 2))) }
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ
     ⟨Fin.cases R (Fin.cases a (fun _ => z)), fun _ => S⟩ S
   refine ⟨B, fun s => (hB s).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     cons_sat_l I hZF.1, Formula.satisfies_mem_iff]
   rfl
 
@@ -56,12 +56,12 @@ theorem mh_rows_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
     (hP : M.IsPowerSetOf P S) (hF : Fn0_d P U F) (z R : M.Domain) :
     ∃ L, Mh_rows_d I κ U S z F R L := by
   let K := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 4 := { body := .existsE (.conj
+  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj
     (mh_slice_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 2) (.bound 4) .newest)
     (rd_entry0_m .newest (.bound 1) (.bound 3))) }
   let ρ : Env M 4 := ⟨Fin.cases F (Fin.cases R (Fin.cases z (fun _ => S))), fun _ => κ⟩
   have sat a H : φ.denote ρ a H ↔ ∃ B, Mh_slice_d I S z a R B ∧ Rd_entry_d B H F := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       mh_slice_sat_l I hZF.1, rd_entry0_sat_l hZF.1]
     rfl
   obtain ⟨L, hL, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF K φ ρ (source := κ) (target := U)
@@ -139,7 +139,7 @@ theorem mh_fuse_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
   classical
   obtain ⟨L, hl⟩ := mh_rows_exists_l I hZF (κ := κ) hP hF z R
   obtain ⟨D, hDU, hd⟩ := nm_diagonal_l hZF hκ hU normal hl.1
-  let φ : UnarySchema 5 := { body := .existsE (.existsE (.conj
+  let φ : UnarySchema 5 := { code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 2) (.bound 1) (.bound 3)) (.conj
       (mh_slice_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 2) (.bound 4) .newest)
       (mh_positive_m (𝒞 := 𝒞) (.bound 5) (.bound 1) .newest)))) }
@@ -148,18 +148,18 @@ theorem mh_fuse_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
   have hz : Mh_colors_d I κ S z n R L Z := by
     intro a
     refine (hZ a).trans (and_congr_right fun _ => ?_)
-    simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, mh_slice_sat_l I hZF.1, mh_positive_sat_l I hZF.1]
     rfl
   let ψ : UnarySchema 2 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 2)) (.mem .newest (.bound 1)))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (.mem .newest (.bound 1)))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (.neg (.mem .newest (.bound 1)))) }
   obtain ⟨H, hH⟩ := ZF.separation_exists_d hZF ψ
     ⟨Fin.cases Z (fun _ => U), fun _ => κ⟩ D
   have hh : Mh_pick_d U D Z H := by
     intro x
     refine (hH x).trans (and_congr_right fun _ => ?_)
-    simp only [ψ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, ψ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff]
     rfl
   refine ⟨H, ?_, L, D, Z, hl, hd, hz, hh⟩
@@ -188,10 +188,10 @@ theorem mh_next_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
     ∃ G, Mh_next_d I κ U S P z n F G := by
   let K := kp_pair_l (ZF.modelsKP hZF)
   let φ : BinarySchema 6 := {
-    body := mh_fuse_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ mh_fuse_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 6 := ⟨Fin.cases F (Fin.cases n (Fin.cases z
     (Fin.cases S (Fin.cases U (fun _ => κ))))), fun _ => κ⟩
-  have sat R H : φ.denote ρ R H ↔ Mh_fuse_d I κ U S z n F R H := mh_fuse_sat_l I hZF.1 ..
+  have sat R H : φ.denote ρ R H ↔ Mh_fuse_d I κ U S z n F R H := readₛ mh_fuse_sat_l I hZF.1 ..
   obtain ⟨G, hg, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF K φ ρ (source := P) (target := U)
     (fun R _ => by
       obtain ⟨H, _, hh⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R

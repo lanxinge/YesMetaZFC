@@ -21,10 +21,10 @@ private theorem cc_prefix_chart_l (z : M.Models ZF) {ω η P R L : M.Domain}
       M.IsPowerSetOf D C ∧ KPair_d M x n y ∧ KPair_d M y C t ∧ KPair_d M t S D := by
   let I := kp_pair_l (ZF.modelsKP z)
   let σ : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
-  let φ : BinarySchema 2 := { body := cc_prefix_code_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ cc_prefix_code_m (.bound 2) (.bound 3) (.bound 1) .newest }
   have sat n x : φ.denote σ n x ↔ ∃ C S b D y t, Fp_stage_d z ω η n C S b ∧
       M.IsPowerSetOf D C ∧ KPair_d M x n y ∧ KPair_d M y C t ∧ KPair_d M t S D := by
-    simp only [φ,cc_prefix_code_m,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,cc_prefix_code_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       fp_stage_sat_l z,Formula.satisfies_isPowerSet_iff,kpair0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨J,read⟩ := ZF.exists_functionalImageOn z φ σ ω (by
@@ -80,7 +80,7 @@ theorem cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   obtain ⟨Y,vals⟩ := cr_subset_pool_l hZFC h z e inj full readH B
   obtain ⟨Q,pairs⟩ := ZF.exists_cartesianProduct z (kp_pair_l (ZF.modelsKP z)) (e ω) Y
   let σ : Env E 1 := ⟨fun _ => e J,fun _ => e J⟩
-  let φ : UnarySchema 1 := { body := cc_accept_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ cc_accept_m (.bound 1) .newest }
   have chart v : E.mem v (e J) ↔ ∃ (n C S b D : M.Domain) (y t : E.Domain),
       M.mem n ω ∧ Fp_stage_d Z ω η n C S b ∧ M.IsPowerSetOf D C ∧
         KPair_d E v (e n) y ∧ KPair_d E y (e C) t ∧ KPair_d E t (e S) (e D) := by
@@ -99,7 +99,7 @@ theorem cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       exact (image_member_l e inj full).mpr ((old v₀).mpr ⟨n,C,S,b,D,y₀,t₀,hn,hs,hD,q₂,q₁,q₀⟩)
   have sat x : φ.denote σ x ↔ ∃ v, E.mem v (e J) ∧ ∃ n H y C t S D,
       KPair_d E x n H ∧ KPair_d E v n y ∧ KPair_d E y C t ∧ KPair_d E t S D ∧ Gset_d C S C D H := by
-    simp only [φ,cc_accept_m,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
+    simp only [φ,cc_accept_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l z.1,gset_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨S,sep⟩ := ZF.separation_exists_d z φ σ Q
@@ -234,11 +234,11 @@ theorem cc_poset_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       obtain rfl := kpair_unique_l E z.1 pn (image_kpair_l e ef hp)
       exact eM.mpr ((chart p').mpr ⟨n,C,R,b,D,x',t',hn,stage,pow,hp,hx,ht⟩)
   obtain ⟨X₀,px⟩ := ZF.exists_cartesianProduct zV I₀ w y
-  let φ : UnarySchema 1 := { body := cc_accept_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ cc_accept_m (.bound 1) .newest }
   let σ : Env P₀ 1 := ⟨fun _ => j,fun _ => j⟩
   have sat p : φ.denote σ p ↔ ∃ u : P₀.Domain, P₀.mem u j ∧ ∃ (n H x C t R D : P₀.Domain),
       KPair_d P₀ p n H ∧ KPair_d P₀ u n x ∧ KPair_d P₀ x C t ∧ KPair_d P₀ t R D ∧ Gset_d C R C D H := by
-    simp only [φ,cc_accept_m,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
+    simp only [φ,cc_accept_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l zV.1,gset_sat_l zV.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨S',ss⟩ := ZF.separation_exists_d zV φ σ X₀
@@ -274,12 +274,12 @@ theorem cc_poset_in_p_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       exact (ss p₀).mpr ⟨pX,inner⟩
   have sV : E.mem S V := sEq ▸ (show E.mem (v S') V from S'.property)
   -- 加强图的见证只来自已编码的前缀和两项条件的分量。
-  let ψ : BinarySchema 2 := { body := cc_order_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let ψ : BinarySchema 2 := { code := closedₛ cc_order_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let τ : Env P₀ 2 := ⟨fun i => [j,k].get i,fun _ => j⟩
   have test p q : ψ.denote τ p q ↔ ∃ m K n H : P₀.Domain,
       KPair_d P₀ p m K ∧ KPair_d P₀ q n H ∧ P₀.MemberSubset n m ∧ ∃ u, P₀.mem u j ∧
         ∃ x C t, KPair_d P₀ u n x ∧ KPair_d P₀ x C t ∧ Fp_filter_project_d C k K H := by
-    simp only [ψ,cc_order_m,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
+    simp only [ψ,cc_order_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l zV.1,Formula.satisfies_subset_iff,fp_filter_project_sat_l zV.1,
       Definitional.Term.eval_weaken]; rfl
   have proj (C H Q : P₀.Domain) : Fp_filter_project_d C k H Q ↔ Fp_filter_project_d (v C) (e T) (v H) (v Q) := by
@@ -363,10 +363,10 @@ theorem cc_order_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     ∃ S V, Cc_poset_d hZFC e G ω η B T S V := by
   obtain ⟨J,S,chart,memS⟩ := cc_carrier_l hZFC h z e inj full readH product
   let σ : Env E 2 := ⟨fun i => [J,e T].get i,fun _ => J⟩
-  let φ : BinarySchema 2 := { body := cc_order_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ cc_order_m (.bound 2) (.bound 3) (.bound 1) .newest }
   have sat p q : φ.denote σ p q ↔ ∃ m K n H, KPair_d E p m K ∧ KPair_d E q n H ∧ E.MemberSubset n m ∧
       ∃ v, E.mem v J ∧ ∃ y C t, KPair_d E v n y ∧ KPair_d E y C t ∧ Fp_filter_project_d C (e T) K H := by
-    simp only [φ,cc_order_m,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
+    simp only [φ,cc_order_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l z.1,Formula.satisfies_subset_iff,fp_filter_project_sat_l z.1,
       Definitional.Term.eval_weaken]
     rfl
@@ -537,10 +537,10 @@ theorem cr_common_forcing_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   have bW := prod.rank_mem_l Z h.omega h.rank lim wW (ZF.v_ordinal_mem_l I Z h.rank h.below)
     (fun i κ edge => (v_ordinal_l I h.boundRank).transitive.memberSubset (h.bound i κ edge))
   let σ : Env M 0 := ⟨Fin.elim0,fun _ => B⟩
-  let φ : BinarySchema 0 := { body := fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨T,rel,law⟩ := ZF.exists_setRelationOn_of_denote Z I φ σ B
   have product : Fp_product_d Z ω η B T := ⟨prod.conditions,fun p q => (law p q).trans
-    (and_congr_right fun _ => and_congr_right fun _ => fp_le_sat_l I ..)⟩
+    (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
   have tW := v_relation_mem_l I h.rank lim bW (fun d hd => by
     obtain ⟨p,q,pq⟩ := rel.1 d hd
     obtain ⟨hp,hq⟩ := rel.2 p q ⟨d,pq,hd⟩
@@ -576,11 +576,11 @@ theorem Cc_poset_d.union_in_model_l (z : E.Models ZF) {e : M.Domain → E.Domain
   let L₀ : N.Domain := ⟨L,lX⟩
   let B₀ : N.Domain := ⟨j (e B),bX⟩
   let T₀ : N.Domain := ⟨j (e T),tX⟩
-  let φ : UnarySchema 2 := { body := cc_union_m (.bound 1) (.bound 2) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ cc_union_m (.bound 1) (.bound 2) .newest }
   let σ : Env N 2 := ⟨fun i => [L₀,T₀].get i,fun _ => L₀⟩
   have sat x : φ.denote σ x ↔ ∃ p, N.mem p L₀ ∧ ∃ n h,
       KPair_d N p n h ∧ ∃ r, N.mem r h ∧ Entry_d N r x T₀ := by
-    simp only [φ,cc_union_m,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
+    simp only [φ,cc_union_m,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l zX.1,rd_entry0_sat_l zX.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨Y,sep⟩ := ZF.separation_exists_d zX φ σ B₀
@@ -651,10 +651,10 @@ theorem Cc_poset_d.union_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   obtain ⟨L,lmem,_⟩ := gen.value_set_l z poset.order j ground
   have zF := preserves_zf_l poset.order z gen
   let σ : Env F 2 := ⟨fun i => [L,j (e T)].get i,fun _ => L⟩
-  let φ : UnarySchema 2 := { body := cc_union_m (.bound 1) (.bound 2) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ cc_union_m (.bound 1) (.bound 2) .newest }
   have sat x : φ.denote σ x ↔ ∃ p, F.mem p L ∧ ∃ n h,
       KPair_d F p n h ∧ ∃ r, F.mem r h ∧ Entry_d F r x (j (e T)) := by
-    simp only [φ,cc_union_m,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
+    simp only [φ,cc_union_m,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l zF.1,rd_entry0_sat_l zF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨H,sep⟩ := ZF.separation_exists_d zF φ σ (j (e B))

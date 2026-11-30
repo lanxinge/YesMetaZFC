@@ -79,7 +79,7 @@ theorem ssk_mem_decode_l (hE : Extensional M) {ω X u a i s x c R} (h : Smem_d I
 
 /-- 参数依次为内部 ω、载体、基点、公式码、变量号和有限赋值图。 -/
 def ssk_mem_s (𝒞 : OrderedPairConvention) : UnarySchema 6 := {
-  body := ssk_mem_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  code := closedₛ ssk_mem_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -125,14 +125,11 @@ theorem selem_sigma1_sub_l (hZF : M.Models ZF) {ω c d U R X S : M.Domain} (hω 
   intro hX hU n φ ρ η same
   let ρ' : Env (smdl_structure_l I (R := S) s.target.2.1) n := ⟨ρ.bound, ρ.free⟩
   let η' : Env (smdl_structure_l I (R := R) s.source.2.1) n := ⟨η.bound, η.free⟩
-  have hx : (∃ x, φ.toUnarySchema.denote ρ x) ↔ ∃ x, φ.toUnarySchema.denote ρ' x :=
-    exists_congr fun x => smem_formula_l I small hX φ.body (ρ.push x)
-  have hu : (∃ x, φ.toUnarySchema.denote η x) ↔ ∃ x, φ.toUnarySchema.denote η' x :=
-    exists_congr fun x => smem_formula_l I h hU φ.body (η.push x)
-  have eq := selem_source_l I hZF hω s he (.existsE φ.body)
-    (by simpa only [Definitional.Formula.FreeClosed] using φ.freeClosed) η' ρ' (fun i => (same i).symm)
-  exact hx.trans (((Formula.satisfies_exists_iff _ _).symm.trans
-    (eq.symm.trans (Formula.satisfies_exists_iff _ _))).trans hu.symm)
+  let p : Definitional.ClosedFormula coreSignature 1 n := .existsE φ.code
+  have eq := selem_source_l I hZF hω s he p.erase p.closed η' ρ' (fun i => (same i).symm)
+  exact (Definitional.ClosedFormula.denote_iff p ρ).trans
+    ((smem_formula_l I small hX p.erase ρ).trans (eq.symm.trans
+      ((smem_formula_l I h hU p.erase η).symm.trans (Definitional.ClosedFormula.denote_iff p η).symm)))
 
 end YesMetaZFC.SetTheory.Internal
 

@@ -30,13 +30,13 @@ theorem et_quotient_exists_l (hZF : M.Models ZF) {D f X : M.Domain}
     ∃ E q Q v S, Et_quotient_d D f X R E q Q v S := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have single := (fn0_function_l (ZF.modelsKP hZF) hf).1.2
-  let φ : BinarySchema 1 := { body := .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 3))
       (rd_entry_m (.bound 1) .newest (.bound 3))) }
   obtain ⟨E, _, hE⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨fun _ => f, fun _ => f⟩ D
   have kernel s t : Rd_entry_d s t E ↔ ∃ x, Rd_entry_d s x f ∧ Rd_entry_d t x f := by
     have sat : φ.denote (⟨fun _ => f, fun _ => f⟩ : Env M 1) s t ↔
         ∃ x, Rd_entry_d s x f ∧ Rd_entry_d t x f := by
-      simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff,
+      simp only [φ, schema_eval, Formula.satisfies_exists_iff,
         Formula.satisfies_conj_iff, rd_entry_sat_l hZF.1]; rfl
     change M.PairMember I s t E ↔ _
     rw [hE s t, sat]
@@ -70,7 +70,7 @@ theorem et_quotient_exists_l (hZF : M.Models ZF) {D f X : M.Domain}
     obtain ⟨s, hs, hx⟩ := repr B x hB
     obtain ⟨t, ht, hy⟩ := repr C x hC
     exact (hq.kernel_l hZF.1 eqv hs ht).mpr ((kernel s t).mpr ⟨x, hx, hy⟩)
-  let ψ : BinarySchema 2 := { body := .existsE (.existsE
+  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.existsE
     (.conj (rd_entry_m (.bound 3) (.bound 1) (.bound 4))
       (.conj (rd_entry_m (.bound 2) .newest (.bound 4))
         (rd_entry_m (.bound 1) .newest (.bound 5))))) }
@@ -78,7 +78,7 @@ theorem et_quotient_exists_l (hZF : M.Models ZF) {D f X : M.Domain}
   obtain ⟨S, hS, spec⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ Q
   have sat B C : ψ.denote ρ B C ↔
       ∃ x y, Rd_entry_d B x v ∧ Rd_entry_d C y v ∧ Rd_entry_d x y R := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, rd_entry_sat_l hZF.1]; rfl
   refine ⟨E, q, Q, v, S, kernel, eqv, hq, hv, commute, inj, ?_, ?_⟩
   · intro p hp

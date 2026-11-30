@@ -40,17 +40,16 @@ theorem ce_coord_exists_l (hZF : M.Models ZF) (i : Bool) {D : M.Domain}
   obtain ⟨o,ho⟩ := ne
   let ρ : Env M 2 := ⟨Fin.cases o (fun _ => D), fun _ => o⟩
   let φ : BinarySchema 2 := {
-    body := .disj
+    code := closedₛ[by cases i <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj
       (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
         (.conj (kpair0_m (.bound 3) (.bound 1) .newest)
           (Formula.extensionalEq (.bound 2) (if i then .bound 1 else .newest)))))
       (.conj (.neg (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
-        (kpair0_m (.bound 3) (.bound 1) .newest)))) (Formula.extensionalEq .newest (.bound 2)))
-    freeClosed := by cases i <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+        (kpair0_m (.bound 3) (.bound 1) .newest)))) (Formula.extensionalEq .newest (.bound 2))) }
   have read p y : φ.denote ρ p y ↔
       (∃ a, M.mem a D ∧ ∃ b, M.mem b D ∧ KPair_d M p a b ∧ y = (if i then a else b)) ∨
       (¬∃ a, M.mem a D ∧ ∃ b, M.mem b D ∧ KPair_d M p a b) ∧ y = o := by
-    cases i <;> simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff,
+    cases i <;> simp only [φ, schema_eval, Formula.satisfies_disj_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       kpair0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Bool.false_eq_true, ↓reduceIte] <;> rfl
@@ -96,9 +95,9 @@ theorem ce_coord_mem_l {D : M.Domain} (hDX : M.mem D X) (ne : ∃ a, M.mem a D) 
     (fn0_function_l (ZF.modelsKP Z) (coord.1.mono_target_l (trans D (sub.subset D hDX))))
   let ρ : Env M 1 := ⟨fun _ => D, fun _ => D⟩
   let φ : Delta0UnarySchema 1 := {
-    body := ce_coord_m i (.bound 1) .newest
-    delta0 := ce_coord_delta_l .. }
-  have read f : φ.toUnarySchema.denote ρ f ↔ Ce_coord_d i D f := ce_coord_sat_l Z.1 ..
+    code := closedₛ ce_coord_m i (.bound 1) .newest
+    delta0 := deltaₛ ce_coord_delta_l .. }
+  have read f : φ.toUnarySchema.denote ρ f ↔ Ce_coord_d i D f := readₛ ce_coord_sat_l Z.1 ..
   obtain ⟨g,hg,h⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
     (fun _ => hDX) hfH ((read f).mpr coord)
   exact ⟨g,hg,(read g).mp h⟩
@@ -114,10 +113,10 @@ theorem ce_range_mem_l {D f : M.Domain} (hfX : M.mem f X) (fn : Fn0_d D H f) :
     (fun x hx => ((range x).mp hx).elim fun a ax => (rd_entry_bound_l hu hv ax).2)
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   let φ : Delta0UnarySchema 1 := {
-    body := rd_graph_m .range (.bound 1) (.bound 1) (.bound 1) .newest
-    delta0 := rd_graph_delta_l .. }
+    code := closedₛ rd_graph_m .range (.bound 1) (.bound 1) (.bound 1) .newest
+    delta0 := deltaₛ rd_graph_delta_l .. }
   have read C : φ.toUnarySchema.denote ρ C ↔ M.IsRangeOf I C f :=
-    rd_graph_sat_l (ZF.modelsKP Z) (ρ.push C) .range (.bound 1) (.bound 1) (.bound 1) .newest
+    readₛ rd_graph_sat_l (ZF.modelsKP Z) (ρ.push C) .range (.bound 1) (.bound 1) (.bound 1) .newest
   obtain ⟨C',hC',hr⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ
     (fun _ => hfX) hCH ((read C).mpr range)
   exact ⟨C',hC',(read C').mp hr⟩
@@ -134,9 +133,9 @@ theorem ce_comp_mem_l {D E p f : M.Domain} (hDX : M.mem D X) (hEX : M.mem E X)
     (fn0_function_l (ZF.modelsKP Z) (comp.1.mono_target_l (trans C hCH)))
   let ρ : Env M 5 := ⟨fun i => [f,p,C,E,D].get i,fun _ => D⟩
   let φ : Delta0UnarySchema 5 := {
-    body := cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-    delta0 := cp0_delta_l .. }
-  have read g : φ.toUnarySchema.denote ρ g ↔ Cp0_d D E C p f g := cp0_sat_l Z.1 ..
+    code := closedₛ cp0_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ cp0_delta_l .. }
+  have read g : φ.toUnarySchema.denote ρ g ↔ Cp0_d D E C p f g := readₛ cp0_sat_l Z.1 ..
   obtain ⟨g',hgX,hg⟩ := mh_delta_witness_l I Z hω trans model sub elem φ ρ
     (Fin.cases hfX (Fin.cases hpX (Fin.cases hCX (Fin.cases hEX
       (Fin.cases hDX (fun i => Fin.elim0 i)))))) hgH ((read g).mpr comp)

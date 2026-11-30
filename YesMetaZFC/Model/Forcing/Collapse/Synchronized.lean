@@ -31,8 +31,8 @@ theorem fseq_sync_dense_l {ω X Y A B P Q R S C U L f : M.Domain}
   obtain ⟨K,ks⟩ := ZF.fseq_space_exists_l I Z hw L
   obtain ⟨G,zip,graph,_⟩ := ZF.fseq_recode_l I Z hw bs ks bij
   let ρ : Env M 3 := ⟨fun i => [f,d,e].get i,fun _ => f⟩
-  let φ : BinarySchema 3 := { body := fs_sync_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat p v : φ.denote ρ p v ↔ Fs_sync_d Z f d e p v := fs_sync_sat_l Z (hE := Z.1) ..
+  let φ : BinarySchema 3 := { code := closedₛ fs_sync_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have sat p v : φ.denote ρ p v ↔ Fs_sync_d Z f d e p v := readₛ fs_sync_sat_l Z (hE := Z.1) ..
   have unwrap {p v} (hp : M.mem p B) (hv : Fs_sync_d Z f d e p v) :
       ∃ t q r n, M.mem n ω ∧ M.IsSetFunctionFromTo I t n L ∧
         M.IsSetFunctionFromTo I q n X ∧ M.IsSetFunctionFromTo I r n Y ∧
@@ -160,8 +160,8 @@ theorem fseq_product_extension_l {ω X Y P Q R S C T : M.Domain}
   have small := ZF.infinite_product_l I Z hw inf size ident pair
   -- 固定一个小字母，给大字母表到积字母表的反向单射。
   let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-  let φ : BinarySchema 1 := { body := kpair0_m .newest (.bound 2) (.bound 1) }
-  have sat a b : φ.denote ρ a b ↔ KPair_d M b x a := kpair0_sat_l Z.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ kpair0_m .newest (.bound 2) (.bound 1) }
+  have sat a b : φ.denote ρ a b ↔ KPair_d M b x a := readₛ kpair0_sat_l Z.1 ..
   have into := ZF.exists_setInjectionFromTo_of_denote Z I φ ρ (source := Y) (target := A)
     (fun a _ => ((I).total x a).imp fun b hb => (sat a b).mpr hb)
     (fun a _ _ _ p q => (I).unique ((sat a _).mp p) ((sat a _).mp q))

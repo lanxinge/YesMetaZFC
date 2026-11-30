@@ -19,8 +19,8 @@ theorem It_return_at_d.no_desc_l {ω o T Q G d Y π B D : M.Domain}
   obtain ⟨L,A,p,H,R,r,c,N,V,P,σ,branch,_,_,mN,cone,_,_,_,_,_,_,wf⟩ := returned
   obtain ⟨Θ,fn⟩ := desc.1
   let ρ : Env M 3 := ⟨fun i => [P,D,B].get i,fun _ => B⟩
-  let φ : UnarySchema 3 := { body := it_cone_desc_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat x : φ.denote ρ x ↔ It_cone_desc_value_d B D P x := it_cone_desc_value_sat_l Z (ρ.push x) ..
+  let φ : UnarySchema 3 := { code := closedₛ it_cone_desc_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat x : φ.denote ρ x ↔ It_cone_desc_value_d B D P x := readₛ it_cone_desc_value_sat_l Z (ρ.push x) ..
   obtain ⟨U,uu⟩ := ZF.separation_exists_d Z φ ρ N
   have src {i a} (ia : Rd_entry_d i a D) : ∃ ci X S, Rd_entry_d i ci Q ∧ Smem_d I ci X S ∧ M.mem a X := by
     obtain ⟨_,ci,X,S,ic,p,ax⟩ := desc.2.1 i a ia

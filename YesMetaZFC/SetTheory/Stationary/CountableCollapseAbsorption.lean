@@ -200,10 +200,10 @@ private theorem ct_push_set_l (z : M.Models ZF) (zE : E.Models ZF)
     (D R : M.Domain) :
     ∃ X, E.MemberSubset X (e D) ∧ ∀ q, E.mem (e q) X ↔ M.mem q D ∧
       ∃ p x, G p ∧ M.mem x D ∧ Entry_d E (e p) (e x) F ∧ Entry_d M x q R := by
-  let φ : UnarySchema 4 := { body := ct_push_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ ct_push_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   let ρ : Env E 4 := ⟨fun i => [H,e D,F,e R].get i,fun _ => H⟩
   have sat q : φ.denote ρ q ↔ ∃ p, E.mem p H ∧ ∃ x, E.mem x (e D) ∧ Entry_d E p x F ∧ Entry_d E x q (e R) := by
-    simp only [φ,ct_push_m,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,ct_push_m,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l zE.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨X,sep⟩ := ZF.separation_exists_d zE φ ρ (e D)

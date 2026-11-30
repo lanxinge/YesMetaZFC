@@ -37,11 +37,11 @@ theorem Fp_prefix_d.successor_map_l {ω A n m C S D V κ B U : M.Domain}
     obtain ⟨eq,es⟩ := fseq_end_unique_l I hZF.1 ending' ending
     exact ⟨eq ▸ hq,es ▸ hs⟩
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : BinarySchema 1 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (kpair_m (.bound 2) (.bound 1) .newest)
     (fseq_end_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1) .newest))) }
   have sat t v : φ.denote ρ t v ↔ ∃ q s, KPair_d M v q s ∧ Fseq_end_d I ω t q s := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,fseq_end_sat_l I hZF.1]
     rfl
   obtain ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := J)

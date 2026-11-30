@@ -199,7 +199,7 @@ theorem Smap_d.power_l (hZF : M.Models ZF) {ω c d X R Y S j A A' P P' : M.Domai
   have tr := hj.forall_delta_l hZF hω hX hY hm hn φ
     (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) (.iff (.mem ..) (.atom ..))
     ⟨Fin.cases P (fun _ => A), fun _ => A⟩ ⟨Fin.cases P' (fun _ => A'), fun _ => A'⟩ (Fin.cases hP (fun _ => hA))
-  simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff] at tr
+  simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff] at tr
   have read := tr.mp (fun x hx => (power x).trans ⟨And.right, fun hs => ⟨hx, hs⟩⟩)
   exact fun x => ⟨fun hx => ⟨hY P' (hj.1.1.output_mem_of_pairMember hP) x hx,
     (read x (hY P' (hj.1.1.output_mem_of_pairMember hP) x hx)).mp hx⟩, fun ⟨hx, hs⟩ => (read x hx).mpr hs⟩
@@ -210,9 +210,11 @@ theorem sc_power_subset_l (hZF : M.Models ZF) {ω c X R A B P : M.Domain} (hω :
     (hB : M.mem B X) (hP : M.mem P X) (power : Source_d X A P) (sub : M.MemberSubset B A) :
     ∃ Q, M.mem Q X ∧ Source_d X B Q := by
   let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  let φ : UnarySchema 1 := { body := Formula.subset .newest (.bound 1) }
-  obtain ⟨Q, hQ, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (.atom ..) ρ (fun _ => hB) hP
-  refine ⟨Q, hQ, fun C => (spec C).trans ((and_congr_right fun _ => Formula.satisfies_subset_iff ..).trans ?_)⟩
+  let φ : UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1) }
+  obtain ⟨Q, hQ, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (by
+    simp only [schema_read, φ]
+    exact .atom ..) ρ (fun _ => hB) hP
+  refine ⟨Q, hQ, fun C => (spec C).trans ((and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..).trans ?_)⟩
   exact ⟨fun ⟨hc, cb⟩ => ⟨((power C).mp hc).1, cb⟩,
     fun ⟨hc, cb⟩ => ⟨(power C).mpr ⟨hc, fun x hx => sub x (cb x hx)⟩, cb⟩⟩
 
@@ -224,10 +226,12 @@ theorem sc_function_space_l (hZF : M.Models ZF) {ω c X R D A : M.Domain} (hω :
   obtain ⟨P, hP, product⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).product D A hD hA
   obtain ⟨B, hB, subsets⟩ := power P hP
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => D), fun _ => D⟩
-  let φ : UnarySchema 2 := { body := fn0_m (.bound 2) (.bound 1) .newest }
-  obtain ⟨G, hG, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (fn0_delta_l ..)
+  let φ : UnarySchema 2 := { code := closedₛ fn0_m (.bound 2) (.bound 1) .newest }
+  obtain ⟨G, hG, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (by
+    simp only [schema_read, φ]
+    exact fn0_delta_l ..)
     ρ (Fin.cases hA (fun _ => hD)) hB
-  refine ⟨G, hG, fun f => (spec f).trans ((and_congr_right fun _ => fn0_sat_l hZF.1 ..).trans ?_)⟩
+  refine ⟨G, hG, fun f => (spec f).trans ((and_congr_right fun _ => readₛ fn0_sat_l hZF.1 ..).trans ?_)⟩
   exact ⟨fun ⟨hf, fn⟩ => ⟨((subsets f).mp hf).1, fn⟩,
     fun ⟨hf, fn⟩ => ⟨(subsets f).mpr ⟨hf, fun p hp => (product p).mpr (fn.1 p hp)⟩, fn⟩⟩
 
@@ -875,9 +879,11 @@ theorem sc_rank_stage_l {ω c X R α V B F β W : M.Domain} (hω : M.IsOmega ω)
   have fn := (cert V hV).2.1
   have hβX := (rd_entry_transitive_l hX hF hW).1
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
-  have sat a b : φ.denote ρ a b ↔ Rd_entry_d a b F := rd_entry0_sat_l hZF.1 ..
-  obtain ⟨G, hG, gf, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (rd_entry0_delta_l ..)
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
+  have sat a b : φ.denote ρ a b ↔ Rd_entry_d a b F := readₛ rd_entry0_sat_l hZF.1 ..
+  obtain ⟨G, hG, gf, select⟩ := sc_uniform_source_l hZF hω hX hm theory φ (by
+    simp only [schema_read, φ]
+    exact rd_entry0_delta_l ..)
     ρ (fun _ => hF) hβX hB (fun a ha => (fn.2.1 a (ho.transitive β hβ a ha)).imp fun b hb => ⟨hb.1, (sat a b).mpr hb.2⟩)
   have edge a (ha : M.mem a β) b : Rd_entry_d a b G ↔ Rd_entry_d a b F := by
     refine ⟨fun h => (sat a b).mp (select a b h), fun h => ?_⟩
@@ -927,20 +933,22 @@ theorem sf_maximal_relative_l {ω c X R : M.Domain} (hω : M.IsOmega ω)
     ⟨fun h x hx => h ⟨x, hX A.val A.property x hx⟩ hx, fun h x hx => h x.val hx⟩
   have inter (A B : N.Domain) : ∃ C : N.Domain, ∀ x : N.Domain, N.mem x C ↔ N.mem x A ∧ N.mem x B := by
     let ρ : Env M 1 := ⟨fun _ => B.val, fun _ => B.val⟩
-    let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+    let φ : UnarySchema 1 := { code := .mem 0 1 }
     obtain ⟨C, hC, hc⟩ := sc_separate_source_l I hZF hω hX hm theory φ (.mem ..) ρ (fun _ => B.property) A.property
-    exact ⟨⟨C, hC⟩, fun x => (hc x.val).trans (and_congr_right fun _ => Formula.satisfies_mem_iff _ _ _)⟩
+    exact ⟨⟨C, hC⟩, fun x => (hc x.val).trans (and_congr_right fun _ => Iff.rfl)⟩
   have adjoin (B : N.Domain) (hB : Subset_d (ℳ := N) B D) : ∃ G : N.Domain,
       IsFilter_d (ℳ := N) D G ∧ Subset_d (ℳ := N) U G ∧ N.mem B G ∧ ∀ t : N.Domain,
       N.mem t G ↔ Subset_d (ℳ := N) t D ∧ ∃ s, N.mem s U ∧ ∀ x, N.mem x s → N.mem x B → N.mem x t := by
     let ρ : Env M 2 := ⟨Fin.cases B.val (fun _ => U.val), fun _ => D.val⟩
-    let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 2) (Formula.forallMem .newest
+    let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (Formula.forallMem .newest
       (.imp (.mem .newest (.bound 3)) (.mem .newest (.bound 2)))) }
     have sat t : φ.denote ρ t ↔ ∃ s, M.mem s U.val ∧ ∀ x, M.mem x s → M.mem x B.val → M.mem x t := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
+      simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
         Formula.satisfies_imp_iff, Formula.satisfies_mem_iff]; rfl
     obtain ⟨G, hG, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
-      (.existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..)))) ρ (Fin.cases B.property (fun _ => U.property)) P.property
+      (by
+        simp only [schema_read, φ]
+        exact .existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..)))) ρ (Fin.cases B.property (fun _ => U.property)) P.property
     have k (t : N.Domain) : M.mem t.val G ↔ Subset_d (ℳ := N) t D ∧
         ∃ s : N.Domain, N.mem s U ∧ ∀ x : N.Domain, N.mem x s → N.mem x B → N.mem x t := by
       rw [spec t.val, sat t.val, power t.val]

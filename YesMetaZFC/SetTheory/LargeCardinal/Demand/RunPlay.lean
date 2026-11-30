@@ -88,10 +88,10 @@ theorem Td_run_d.real_mono_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d 
     {i k s t n x : M.Domain} (ik : M.mem i k) (hs : Rd_entry_d i s H) (ht : Rd_entry_d k t H)
     (real : Td_real_record_d I s n x) : Td_real_record_d I t n x := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => H⟩
-  let φ : BinarySchema 0 := { body := .forallE (.forallE
+  let φ : BinarySchema 0 := { code := closedₛ .forallE (.forallE
     (.imp (td_real_record_m (.bound 3) (.bound 1) .newest) (td_real_record_m (.bound 2) (.bound 1) .newest))) }
   have sat s t : φ.denote ρ s t ↔ ∀ n x, Td_real_record_d I s n x → Td_real_record_d I t n x := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,td_real_record_sat_l I hZF.1]
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,td_real_record_sat_l I hZF.1]
     rfl
   have chain := ZF.rel_chain_l I hZF φ ρ u.tree.omega (fn0_function_l (ZF.modelsKP hZF) run.recursion.1)
     (fun _ _ _ _ _ _ a b => (sat _ _).mpr fun n x hx => (sat _ _).mp b n x ((sat _ _).mp a n x hx)) (by
@@ -154,11 +154,11 @@ theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g
     · exact same ht (run.real_mono_l hZF u nm hs ht rx) ry
     · exact same hs rx (run.real_mono_l hZF u mn ht hs ry)
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ n s,
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ n s,
     ⌜rd_entry0_m⌝ₚ(n,s,⌜(.bound 2 : Term 3)⌝ₛ) ∧
       ⌜td_real_record_m⌝ₚ(s,⌜(.bound 1 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
   have sat i x : φ.denote ρ i x ↔ ∃ n s, Rd_entry_d n s H ∧ Td_real_record_d I s i x := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,td_real_record_sat_l I hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ

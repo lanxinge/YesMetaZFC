@@ -16,7 +16,7 @@ theorem cl_smem_code_pull_l (Z : M.Models ZF) (k : W.Models KP)
     obtain ⟨x,hx⟩ := sm.1.2.1
     obtain ⟨x,hx₀,_⟩ := (full X x).mp hx
     exact ⟨x,hx₀⟩
-  let φ : Delta0BinarySchema 0 := {body := .mem (.bound 1) .newest,delta0 := .mem ..}
+  let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := .mem ..}
   let ρ : Env W 0 := ⟨Fin.elim0,fun _ => X⟩
   obtain ⟨R₀,hR⟩ := rw_rel_exists_l k φ ρ X
   obtain ⟨d₀,tag⟩ := (kp_pair_l k).total X R₀

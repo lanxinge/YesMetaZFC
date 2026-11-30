@@ -107,7 +107,7 @@ theorem lr_nonanalytic_diagonal_l {ω B S : M.Domain} (ba : Baire_d I ω B) (tc 
       have eq := rp_unique_l I Z.1 r (rp xb ab qB r₀)
       exact ⟨a,ab,q₀,qB,r₀,(uv x q₀).mpr (eq ▸ u)⟩
   let ρ : Env L 5 := ⟨fun i => [A,b,J,E,z].get i,fun _ => z⟩
-  let φ : UnarySchema 5 := { body := .neg (mh_height_diag_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest) }
+  let φ : UnarySchema 5 := { code := closedₛ .neg (mh_height_diag_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest) }
   obtain ⟨D,hD⟩ := ZF.separation_exists_d zL φ ρ b
   have inside x : L.mem x D ↔ L.mem x b ∧ ¬ Mh_height_diag_d I₀ A b J E z x := by
     apply (hD x).trans

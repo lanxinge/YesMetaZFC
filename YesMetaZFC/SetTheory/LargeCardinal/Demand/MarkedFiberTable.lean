@@ -38,10 +38,10 @@ theorem Td_seed_table_d.fiber_table_l
     ∃ C G, Td_fiber_table_d Z o μ.Y J Y H γ μ.T Gₘ U₀ C G := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 7 := ⟨fun i => [U₀,Gₘ,γ,Y,J,μ.Y,o].get i,fun _ => o⟩
-  let φ : BinarySchema 7 := {body := (td_fiber_row_m (.bound 8) (.bound 7) (.bound 6)
+  let φ : BinarySchema 7 := {code := closedₛ (td_fiber_row_m (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   have sat s R : φ.denote ρ s R ↔ Td_fiber_row_d o μ.Y J Y γ Gₘ U₀ s R :=
-    td_fiber_row_sat_l Z Z ..
+    readₛ td_fiber_row_sat_l Z Z ..
   obtain ⟨P,G,fn,rows⟩ := ZFC.collect_choice_l I CM φ ρ μ.T (by
     intro s st
     obtain ⟨n,nw,fs⟩ := (mark.words s).mp (mark.tree.1 s st)
@@ -125,8 +125,8 @@ theorem Td_fiber_table_d.thread_l {ω o L J Y H γ T F U₀ C G h B : M.Domain}
     ∃ f, M.IsSetFunctionFromTo I f ω Y ∧ Td_fiber_thread_d ω L Y G h f := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [G,h,L].get i,fun _ => h⟩
-  let φ : BinarySchema 3 := {body := td_fiber_read_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat n R : φ.denote ρ n R ↔ Td_fiber_read_d L h G n R := td_fiber_read_sat_l Z ..
+  let φ : BinarySchema 3 := {code := closedₛ td_fiber_read_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat n R : φ.denote ρ n R ↔ Td_fiber_read_d L h G n R := readₛ td_fiber_read_sat_l Z ..
   have unique n R S (r : φ.denote ρ n R) (s : φ.denote ρ n S) : R = S := by
     obtain ⟨a,fa,ah,aR⟩ := (sat n R).mp r
     obtain ⟨b,fb,bh,bS⟩ := (sat n S).mp s

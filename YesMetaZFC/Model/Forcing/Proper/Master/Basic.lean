@@ -27,10 +27,10 @@ theorem mstr_generic_l (hZF : M.Models ZF) {N q U}
     ∃ s, M.mem s N ∧ M.mem s D ∧ U s := by
   let ρ : Env M 3 := ((⟨fun _ => D, fun _ => D⟩ : Env M 1).push N).push R
   let φ : UnarySchema 3 := {
-    body := .existsE (.conj (.mem .newest (.bound 4)) (.conj (.mem .newest (.bound 3))
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 4)) (.conj (.mem .newest (.bound 3))
       (entry_m (.bound 1) .newest (.bound 2)))) }
   have hφ p : φ.denote ρ p ↔ ∃ s, M.mem s D ∧ M.mem s N ∧ Entry_d M p s R := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, entry_sat_l M hZF.1]
     rfl
   obtain ⟨p, hp, s, hsD, hsN, hps⟩ := generic_pick_l hZF hU ⟨3, φ, ρ, hφ⟩ hq (by

@@ -45,9 +45,9 @@ theorem mh_measured_branch_l {ω P Q T F x U_t X σ μ j : M.Domain}
     subst D'
     exact ⟨U,D,s,nU,u,eU,ds,ultra,complete,fs,sx,law⟩
   let ρ : Env M 7 := ⟨fun i => [X,N,x,T,Q,P,ω].get i,fun _ => x⟩
-  let φ : BinarySchema 7 := {body := (mh_thread_test_m (.bound 8) (.bound 7) (.bound 6)
+  let φ : BinarySchema 7 := {code := closedₛ (mh_thread_test_m (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat n B : φ.denote ρ n B ↔ Mh_thread_test_d ω P Q T x N X n B := mh_thread_test_sat_l Z.1 ..
+  have sat n B : φ.denote ρ n B ↔ Mh_thread_test_d ω P Q T x N X n B := readₛ mh_thread_test_sat_l Z.1 ..
   obtain ⟨C,E,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (by
     intro n nw
     obtain ⟨B,sec⟩ := sections n nw

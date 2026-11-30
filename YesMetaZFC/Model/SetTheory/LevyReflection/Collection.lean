@@ -25,16 +25,17 @@ theorem ZF.lr_bound_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
   obtain ⟨E, hE⟩ := exists_functionSpace hZF I ω X
   let ρ : Env M (n+1) := ⟨Fin.cases X v, fun _ => X⟩
   let ψ : BinarySchema (n+1) := {
-    body := lr_fiber_m (𝒞 := 𝒞) φ (fun i => .bound ⟨i.val+3, by omega⟩) (.bound 2) (.bound 1) .newest }
-  have hψ f Y : ψ.denote ρ f Y ↔ Lr_fiber_d I φ v X f Y := lr_fiber_sat_l I φ _ _ _ _ _
+    code := closedₛ lr_fiber_m (𝒞 := 𝒞) φ (fun i => .bound ⟨i.val+3, by omega⟩) (.bound 2) (.bound 1) .newest }
+  have hψ f Y : ψ.denote ρ f Y ↔ Lr_fiber_d I φ v X f Y := readₛ lr_fiber_sat_l I φ _ _ _ _ _
   obtain ⟨C, hC⟩ := collection_exists_d hZF ψ ρ E (by
     intro f hf
     have hf := (hE f).mp hf
     obtain ⟨p, hp⟩ := Classical.axiomOfChoice (fun i => hf.2.2 (v i) (hvω i))
     let η : Env M n := ⟨p, ρ.free⟩
     have same (δ : Env M n) (hd : ∀ i, M.PairMember I (v i) (δ.bound i) f) (x : M.Domain) :
-        φ.denote δ x ↔ φ.denote η x := lr_env_congr_l φ.body φ.freeClosed (δ.push x) (η.push x)
-          (Fin.cases rfl (fun i => (hf.1.2 (v i) (p i) (δ.bound i) (hp i).2 (hd i)).symm))
+        φ.denote δ x ↔ φ.denote η x :=
+      Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.code)
+        (funext (Fin.cases rfl (fun i => (hf.1.2 (v i) (p i) (δ.bound i) (hp i).2 (hd i)).symm))))
     by_cases hex : ∃ x, φ.denote η x
     · obtain ⟨x, hx⟩ := hex
       obtain ⟨Y, hY⟩ := KP.exists_pair (modelsKP hZF) x x

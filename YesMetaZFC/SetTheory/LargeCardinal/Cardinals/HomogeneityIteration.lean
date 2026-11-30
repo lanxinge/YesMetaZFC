@@ -43,9 +43,9 @@ theorem mh_iteration_l {ω κ U S P : M.Domain} (hω : M.IsOmega ω) (hκ : M.Is
   -- 全部旧表上的规范后继均有唯一实际图，故可一次收集为状态函数。
   let ρ : Env M 5 := ⟨Fin.cases z (Fin.cases P (Fin.cases S (Fin.cases U (fun _ => κ)))), fun _ => z⟩
   let φ : BinarySchema 5 := {
-    body := mh_step_m (𝒞 := kpair_convention_l)
+    code := closedₛ mh_step_m (𝒞 := kpair_convention_l)
       (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read p G : φ.denote ρ p G ↔ Mh_step_d I κ U S P z p G := mh_step_sat_l I hZF.1 ..
+  have read p G : φ.denote ρ p G ↔ Mh_step_d I κ U S P z p G := readₛ mh_step_sat_l I hZF.1 ..
   obtain ⟨K, hK, edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := D) (target := V) (by
       intro p hp
@@ -73,11 +73,11 @@ theorem mh_iteration_l {ω κ U S P : M.Domain} (hω : M.IsOmega ω) (hκ : M.Is
     apply hω.induction (fun n => ∀ F, Rd_entry_d n F Q → Mh_table_d I n P U F)
     · let η : Env M 3 := ⟨Fin.cases Q (Fin.cases U (fun _ => P)), fun _ => z⟩
       let ψ : UnarySchema 3 := {
-        body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+        code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
           (mh_table_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 4) (.bound 3) .newest)) }
       obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF ψ η ω
       refine ⟨B, fun n => ?_⟩
-      simpa only [ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simpa only [schema_read, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         rd_entry0_sat_l hZF.1, mh_table_sat_l I hZF.1] using! hB n
     · intro e he F hF
       have eq := hQ.1.2 e F F₀ hF (first e he)

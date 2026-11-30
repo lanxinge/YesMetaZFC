@@ -89,10 +89,10 @@ theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
     obtain ⟨m',_,hm'⟩ := emb.1.1.2.2 h (height l h c W S lh lc sm).2
     have eq := em₀.1.1.1.2 k₀ m' m (cone.commute i₀ l u f₀ g iu if₀ lg k₀ h m' kh hm') km
     exact cone.commute i l v f g iv if₁ lg k h m (move i l v k h iv ik lh) (eq ▸ hm')
-  let ψ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   obtain ⟨B,cut⟩ := ZF.separation_exists_d Z ψ ⟨Fin.cases m (fun _ => R),fun _ => m⟩ X
   have below x : M.mem x B ↔ M.mem x X ∧ Rd_entry_d x m R :=
-    (cut x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   let L := smdl_structure_l I (R := S₀) sm₀.1.2.1
   let N := smdl_structure_l I (R := R) cone.model.2.1
   let a : L.Domain := ⟨k₀,kW₀⟩
@@ -153,9 +153,9 @@ theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
     obtain ⟨l,hl,il,jl⟩ := later i j ((dom i).mpr ⟨k,ik⟩) ((dom j).mpr ⟨h,jh⟩)
     obtain ⟨b,lb⟩ := (cone.domain l).mp hl
     exact point lb (forward il if₀ lb ik sk sx) (forward jl jg lb jh th ty)
-  let φ : BinarySchema 2 := {body := cl_limit_ord_value_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ cl_limit_ord_value_m (.bound 2) (.bound 3) (.bound 1) .newest}
   let ρ : Env M 2 := ⟨Fin.cases P (fun _ => H),fun _ => P⟩
-  have sat x t : φ.denote ρ x t ↔ Cl_limit_ord_value_d P H x t := cl_limit_ord_value_sat_l Z.1 ..
+  have sat x t : φ.denote ρ x t ↔ Cl_limit_ord_value_d P H x t := readₛ cl_limit_ord_value_sat_l Z.1 ..
   obtain ⟨e,ef,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := B) (target := Θ)
     (fun x xb => by obtain ⟨t,xt⟩ := (names x).mp xb; exact ⟨t,(sat x t).mpr xt⟩)
     (fun x _ s t xs xt => (compare ((sat x s).mp xs) ((sat x t).mp xt)).1.mp rfl)

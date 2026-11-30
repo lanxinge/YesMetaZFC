@@ -88,11 +88,11 @@ theorem sx_program_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (h
   obtain ⟨P, hp⟩ := ZF.exists_cartesianProduct hZF J ω ω
   obtain ⟨Q, hq⟩ := ZF.exists_cartesianProduct hZF J ω P
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { body := .existsE (.conj
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
     (sx_node_m (𝒞 := 𝒞) (𝒟 := 𝒟) .newest (.bound 1))) }
   have sat r d : φ.denote ρ r d ↔ ∃ c, M.PairMember I r c F ∧ Sx_node_d I J c d := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, sx_node_sat_l I J]; rfl
   obtain ⟨G, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF J φ ρ (source := n) (target := Q) (by
     intro r hr
@@ -144,10 +144,10 @@ theorem Sx_program_d.correct_l (hZF : M.Models ZF) {ω X R S E D F G n r}
   obtain ⟨K, hK⟩ := seval_exists_l J hZF X S D G hg.2.1.1
   let ρ : Env M 8 := ⟨Fin.cases n (Fin.cases G (Fin.cases F (Fin.cases D
     (Fin.cases E (Fin.cases S (Fin.cases R (fun _ => X))))))), fun _ => X⟩
-  let φ : UnarySchema 8 := { body := (sx_row_m (𝒞 := 𝒞) (𝒟 := 𝒟)
+  let φ : UnarySchema 8 := { code := closedₛ (sx_row_m (𝒞 := 𝒞) (𝒟 := 𝒟)
     (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   have sat k : φ.denote ρ k ↔ Sx_row_d I J X R S E D F G n k := by
-    simp only [φ, UnarySchema.denote, sx_row_sat_l I J hZF.1]; rfl
+    simp only [φ, schema_eval, sx_row_sat_l I J hZF.1]; rfl
   apply (sat r).mp (sfm_induction_l I hZF hf φ ρ ?_ hr)
   intro r hr ih
   apply (sat r).mpr
@@ -451,7 +451,7 @@ theorem st_pack_zero_l {ω w b e : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b 
   let η : Env (smdl_structure_l Q (R := R) model.1.2.1) 1 := ⟨fun _ => ⟨p, hp⟩, fun _ => ⟨p, hp⟩⟩
   have atom : Formula.satisfies (image_env_l (M := smdl_structure_l Q (R := R) model.1.2.1)
       (N := M) Subtype.val η) φ ↔ ∀ x, ¬ M.mem x p := by
-    simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff]
+    simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff]
     rfl
   exact ((compile Y R model.1.2.1 E hE f hf η (fun _ => hfb)).trans
     ((source_core_sat_l φ η).trans ((smem_delta_image_l Q model trans delta η).trans atom))).trans
@@ -463,13 +463,13 @@ theorem st_pack_build_l {ω w b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b
     ∃ m G u, Sfm_d Q ω m G ∧ M.mem u m ∧ St_pack_d Q K ω w b n m G u := by
   let ρ : Env M 4 := ⟨Fin.cases n (Fin.cases b (Fin.cases w (fun _ => ω))), fun _ => ω⟩
   let φ : UnarySchema 4 := {
-    body := .imp (Formula.subset .newest (.bound 1))
+    code := closedₛ .imp (Formula.subset .newest (.bound 1))
       (.existsE (.existsE (.existsE (.conj (sfm_m (𝒞 := kpair_convention_l) (.bound 7) (.bound 2) (.bound 1))
         (.conj (.mem .newest (.bound 2)) (st_pack_m (.bound 7) (.bound 6) (.bound 5) (.bound 3)
           (.bound 2) (.bound 1) .newest)))))) }
   have sat k : φ.denote ρ k ↔ (M.MemberSubset k n →
       ∃ m G u, Sfm_d Q ω m G ∧ M.mem u m ∧ St_pack_d Q K ω w b k m G u) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, sfm_sat_l Q hZF.1,
       Formula.satisfies_mem_iff, st_pack_sat_l Q K hZF.1]; rfl
   have built : φ.denote ρ n := by
@@ -558,7 +558,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "Q" => kp_pair_l (ZF.modelsKP hZF)
 local notation "K" => fp_interpretation_l (ZF.models_kpi_l hZF)
 
-def st_unpack_s : UnarySchema 3 := { body := .existsE (.existsE
+def st_unpack_s : UnarySchema 3 := { code := closedₛ .existsE (.existsE
   (.conj (sv_last_m (.bound 1)) (.conj
     (Formula.isFunctionFromTo FlatPairing.convention .newest (.bound 5) (.bound 1)) (.conj
     (Formula.isFunctionFromTo FlatPairing.convention (.bound 3) (.bound 4) (.bound 1)) (.conj
@@ -574,7 +574,7 @@ local notation "J" => fp_rank_interpretation_l Q hZF hω hW hωY
 include hω hV hW hs in
 theorem st_unpack_source_l (n h p : (N).Domain) :
     Formula.satisfies (⟨Fin.cases p (Fin.cases h (Fin.cases n (fun _ => ⟨ω, hωY⟩))),
-      fun _ => h⟩ : Env N 4) st_unpack_s.body ↔
+      fun _ => h⟩ : Env N 4) st_unpack_s.code.erase ↔
     M.IsSetFunctionFromTo K h.val n.val X ∧ ∃ g, M.IsSetFunctionFromTo K g ω X ∧
       Fs_code_d K ω X g n.val p.val ∧ M.IsRestrictionOf K h.val g n.val := by
   let ρ : Env N 4 := ⟨Fin.cases p (Fin.cases h (Fin.cases n (fun _ => ⟨ω, hωY⟩))), fun _ => h⟩
@@ -587,10 +587,10 @@ theorem st_unpack_source_l (n h p : (N).Domain) :
   have fn := rt_fp_function_from_l Q hZF hω hW hωY
   have code := rt_fs_code_l Q hZF hω hW hωY
   have cut := rt_fp_restriction_l Q hZF hω hW hωY
-  have read : Formula.satisfies ρ st_unpack_s.body ↔ ∃ A g : (N).Domain,
+  have read : Formula.satisfies ρ st_unpack_s.code.erase ↔ ∃ A g : (N).Domain,
       A.val = X ∧ (N).IsSetFunctionFromTo J g ⟨ω, hωY⟩ A ∧ (N).IsSetFunctionFromTo J h n A ∧
         Fs_code_d J ⟨ω, hωY⟩ A g n p ∧ (N).IsRestrictionOf J h g n := by
-    simp only [st_unpack_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, last,
+    simp only [schema_read, st_unpack_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, last,
       Formula.satisfies_isFunctionFromTo_iff J (rt_model_ext_l hZF.1 (v_transitive_l Q hW) _),
       fs_code_sat_l J (rt_model_ext_l hZF.1 (v_transitive_l Q hW) _),
       Formula.satisfies_isRestriction_iff J]
@@ -632,8 +632,8 @@ theorem st_tuple_build_l {ω w v b n : M.Domain} (hω : M.IsOmega ω) (hb : M.me
   have below {i} (hi : M.mem i b) : M.mem i d := (hd i).mpr (Or.inl ((hp i).mpr (Or.inl hi)))
   obtain ⟨m₀, G₀, u₀, hG₀, hu₀, pack⟩ := st_pack_build_l hZF hω hpω ((hp w).mpr (Or.inl hw)) hn
     (fun i hi => (hp i).mpr (Or.inl (hnb i hi)))
-  obtain ⟨m₁, G₁, u₁, add, compile⟩ := source_compile_core_l Q hZF hω (source_core_l st_unpack_s.body)
-    (source_core_closed_l _ st_unpack_s.freeClosed) (Fin.cases p (Fin.cases b (Fin.cases v (fun _ => w)))) hdω
+  obtain ⟨m₁, G₁, u₁, add, compile⟩ := source_compile_core_l Q hZF hω (source_core_l st_unpack_s.code.erase)
+    (source_core_closed_l _ st_unpack_s.code.closed) (Fin.cases p (Fin.cases b (Fin.cases v (fun _ => w)))) hdω
     (Fin.cases hd.predecessor_mem (Fin.cases ((hd b).mpr (Or.inl hp.predecessor_mem))
       (Fin.cases (below hv) (fun _ => below hw)))) hG₀
   obtain ⟨m₂, G₂, u₂, a₂, both⟩ := sfm_and_l Q hZF hω add.program (add.span u₀ hu₀) add.root
@@ -672,7 +672,7 @@ theorem st_tuple_build_l {ω w v b n : M.Domain} (hω : M.IsOmega ω) (hb : M.me
         (Fin.cases ⟨n, fn.output_mem_of_pairMember fv⟩ (fun _ => ⟨ω, hωY⟩))),
         fun _ => ⟨t, fn.output_mem_of_pairMember fb⟩⟩
     have atom := (compile Y R model.1.2.1 E hE f₁ hf₁ η (Fin.cases fq (Fin.cases fb₁ (Fin.cases fv₁ (fun _ => fw₁))))).trans
-      ((source_core_sat_l st_unpack_s.body η).trans ((smem_formula_l Q model _ st_unpack_s.body
+      ((source_core_sat_l st_unpack_s.code.erase η).trans ((smem_formula_l Q model _ st_unpack_s.code.erase
         (⟨η.bound, η.free⟩ : Env (rt_model_l Y ⟨⟨ω, hωY⟩⟩) 4)).symm.trans
           (st_unpack_source_l hZF hω hV hW hs hωY ⟨n, fn.output_mem_of_pairMember fv⟩
             ⟨t, fn.output_mem_of_pairMember fb⟩ ⟨q, hq⟩)))

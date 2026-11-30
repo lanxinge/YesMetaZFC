@@ -145,7 +145,7 @@ theorem Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : 
       ∃ p z, M.mem p (v 11) ∧ Rd_entry_d p z (v 3) ∧ Rd_entry_d z E U.val := by
   have EC := run.returned_condition_l hZF hΩ ctx start tuple₀ hq returned
   let ρ : Env M 4 := ⟨fun k => [F,b,E,U.val].get k,fun _ => F⟩
-  let φ : UnarySchema 4 := { body := set[5] ⟪∀ r H σ,
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪∀ r H σ,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 0 : Term 5)⌝ₛ,r,⌜(.bound 1 : Term 5)⌝ₛ) →
     ⌜(rt_coord_m (11 : Fin 26))⌝ₚ(r,H) → ⌜(rt_coord_m (3 : Fin 26))⌝ₚ(r,σ) →
     (⌜(.bound 2 : Term 5)⌝ₛ = ⌜(.bound 0 : Term 5)⌝ₛ ∨ ⌜(.bound 2 : Term 5)⌝ₛ ∈ ⌜(.bound 0 : Term 5)⌝ₛ) →
@@ -153,7 +153,7 @@ theorem Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : 
   have read j : φ.denote ρ j ↔ ∀ r H σ, Rd_entry_d j r F → Rt_coord_d (11 : Fin 26) r H →
       Rt_coord_d (3 : Fin 26) r σ → (b = j ∨ M.mem b j) →
         ∃ p z, M.mem p H ∧ Rd_entry_d p z σ ∧ Rd_entry_d z E U.val := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
@@ -284,9 +284,9 @@ theorem Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.
     · obtain ⟨z,hz,zq,zp⟩ := later js ir ws vr hb bq ha ap (Or.inr gt)
       exact ⟨z,hz,zp,zq⟩
   let ρ : Env M 2 := ⟨fun k => [F,U.val].get k,fun _ => F⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (ab_gen_m (.bound 2) .newest) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (ab_gen_m (.bound 2) .newest) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
   have read q : φ.denote ρ q ↔ ∃ p, Ab_gen_d F p ∧ Rd_entry_d p q U.val := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,ab_gen_sat_l hZF.1,rd_entry0_sat_l hZF.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,ab_gen_sat_l hZF.1,rd_entry0_sat_l hZF.1]
     rfl
   obtain ⟨H,sep⟩ := ZF.separation_exists_d hZF φ ρ C.val
   have members q := (sep q).trans (and_congr_right fun _ => read q)

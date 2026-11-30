@@ -36,19 +36,18 @@ theorem js_access_pair_l (hM : M.Models KPi) {C x y : M.Domain} (hx : Js_access_
   · exact ⟨a, U, R, ha, hu, hUC, hx, h.1 y hy⟩
 
 def js_access_s : Delta0UnarySchema 1 where
-  body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
     (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
       (.conj (js_seen_m (.bound 5) (.bound 3) (.bound 2))
         (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.mem (.bound 4) (.bound 1)))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+  delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (js_seen_delta_l ..) (.conj (kpair0_delta_l ..) (.mem _ _))))))
 
 theorem js_access_sat_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
     (hc : M.TransitiveSet C) (ρ : Env M 0) (x : M.Domain) :
     js_access_s.toUnarySchema.denote (ρ.push C) x ↔ Js_access_d C x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  simp only [UnarySchema.denote, js_access_s, Formula.satisfies_existsMem_iff,
+  simp only [schema_eval, js_access_s, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, js_seen_sat_l hKP ρ, kpair0_sat_l hKP.1, Formula.satisfies_mem_iff]
   change (∃ a, M.mem a C ∧ ∃ p, M.mem p C ∧ ∃ U, M.mem U C ∧ ∃ R, M.mem R C ∧
     Js_seen_d ρ C a p ∧ KPair_d M p U R ∧ M.mem x U) ↔ _

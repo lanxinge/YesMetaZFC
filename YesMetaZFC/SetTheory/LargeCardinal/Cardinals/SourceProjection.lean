@@ -153,10 +153,10 @@ theorem ed_complete_fixed_l {δ κ D D' a U} (hV : V_d I δ X) (hδ : M.IsLimitO
   obtain ⟨F', _, hjF⟩ := hj.2.2 F hFX
   have hF' := (spred_function_l I hZF hω h hX hY hjμ hjU hjF).mp hF
   let ρ : Env M 3 := ⟨Fin.cases F (Fin.cases U (fun _ => μ)), fun _ => μ⟩
-  let ψ : UnarySchema 3 := { body := ed_all_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 3 := { code := closedₛ ed_all_m (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨r, hr⟩ := ZF.separation_exists_d hZF ψ ρ D
   have hr' x : M.mem x r ↔ M.mem x D ∧ Ed_all_d μ U F x :=
-    (hr x).trans (and_congr_right fun _ => ed_all_sat_l hZF.1 _ _ _ _ _)
+    (hr x).trans (and_congr_right fun _ => readₛ ed_all_sat_l hZF.1 _ _ _ _ _)
   have hrD : M.MemberSubset r D := fun x hx => ((hr' x).mp hx).1
   obtain ⟨r', _, hjr⟩ := hj.2.2 r (hX P hPX r ((hP r).mpr hrD))
   let φ : Formula 1 5 := Formula.forallMem (.bound 4) (.iff (.mem .newest (.bound 1))
@@ -166,7 +166,7 @@ theorem ed_complete_fixed_l {δ κ D D' a U} (hV : V_d I δ X) (hδ : M.IsLimitO
     ⟨Fin.cases r (Fin.cases F (Fin.cases U (Fin.cases μ (fun _ => D)))), fun _ => D⟩
     ⟨Fin.cases r' (Fin.cases F' (Fin.cases U' (Fin.cases μ (fun _ => D')))), fun _ => D'⟩
     (Fin.cases hjr (Fin.cases hjF (Fin.cases hjU (Fin.cases hjμ (fun _ => hjD)))))
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, ed_all_sat_l hZF.1] at tr
   have target : ∀ x, M.mem x D' → (M.mem x r' ↔ Ed_all_d μ U' F' x) :=
     tr.mp (fun x hx => (hr' x).trans ⟨And.right, fun ha => ⟨hx, ha⟩⟩)
@@ -240,10 +240,10 @@ theorem ed_range_complement_l (hZF : M.Models ZF) {κ U μ f : M.Domain}
     (hμ : M.mem μ κ) (hf : M.IsSetFunctionFromTo I f μ κ) :
     ∃ r, M.mem r U ∧ ∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ ∃ i, M.mem i μ ∧ M.PairMember I i x f := by
   let ρ : Env M 2 := ⟨Fin.cases f (fun _ => κ), fun _ => κ⟩
-  let φ : BinarySchema 2 := { body := .forallE (.iff (.mem .newest (.bound 1))
+  let φ : BinarySchema 2 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
     (.conj (.mem .newest (.bound 4)) (.neg (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))))) }
   have sat i r : φ.denote ρ i r ↔ ∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ M.PairMember I i x f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
@@ -325,23 +325,23 @@ theorem ed_power_injection_l (hZF : M.Models ZF) {κ U μ P : M.Domain}
   let hit i x := ∃ A, M.PairMember I x A f ∧ M.mem i A
   let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases κ (fun _ => U)), fun _ => κ⟩
   let φ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 4)) (.disj
+    code := closedₛ .conj (.mem .newest (.bound 4)) (.disj
       (.forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 4))
         (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.mem (.bound 3) .newest))))))
       (.forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 4))
         (.neg (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.mem (.bound 3) .newest)))))))) }
   have read i s : φ.denote ρ i s ↔ M.mem s U ∧
       ((∀ x, M.mem x s ↔ M.mem x κ ∧ hit i x) ∨ (∀ x, M.mem x s ↔ M.mem x κ ∧ ¬ hit i x)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_neg_iff]; rfl
   obtain ⟨Q, subsets⟩ := ZF.exists_powerSet hZF κ
   have total i (_ : M.mem i μ) : ∃ s, φ.denote ρ i s := by
     let θ : UnarySchema 2 := {
-      body := .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3)) (.mem (.bound 2) .newest)) }
+      code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3)) (.mem (.bound 2) .newest)) }
     obtain ⟨s, ss⟩ := ZF.separation_exists_d hZF θ ⟨Fin.cases i (fun _ => f), fun _ => κ⟩ κ
     have row x : M.mem x s ↔ M.mem x κ ∧ hit i x := by
-      simpa only [θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simpa only [schema_read, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff] using! ss x
     by_cases hs : M.mem s U
     · exact ⟨s, (read i s).mpr ⟨hs, Or.inl row⟩⟩
@@ -476,8 +476,8 @@ theorem ef_family_exists_l (hZF : M.Models ZF) (j D S : M.Domain) : ∃ F, Ef_fa
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF D
   obtain ⟨Q, hQ⟩ := ZF.exists_powerSet hZF P
   let ρ : Env M 2 := ⟨Fin.cases D (fun _ => j), fun _ => D⟩
-  let φ : BinarySchema 2 := { body := ed_filter_m (𝒞 := 𝒞) (.bound 3) (.bound 1) (.bound 2) .newest }
-  have sat a U : φ.denote ρ a U ↔ Ed_filter_d I j a D U := ed_filter_sat_l I _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ ed_filter_m (𝒞 := 𝒞) (.bound 3) (.bound 1) (.bound 2) .newest }
+  have sat a U : φ.denote ρ a U ↔ Ed_filter_d I j a D U := readₛ ed_filter_sat_l I _ _ _ _ _
   obtain ⟨F, hf, hp⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := S) (target := Q) (fun a _ => (ed_filter_exists_l I hZF j a D).imp fun U hU => (sat a U).mpr hU)
     (fun a _ U V hU hV => ed_filter_unique_l I hZF.1 ((sat a U).mp hU) ((sat a V).mp hV))
@@ -506,10 +506,10 @@ theorem ed_projection_l (hZF : M.Models ZF) {ω δ X C Y E j D D' H H' p p' a b 
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
   have hf' := (spred_function_l I hZF hω h ht hY hH hD hp).mp hf
   let ρ : Env M 2 := ⟨Fin.cases p (fun _ => A), fun _ => A⟩
-  let ψ : UnarySchema 2 := { body := Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  let ψ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
   obtain ⟨Z, hz⟩ := ZF.separation_exists_d hZF ψ ρ H
   have spec x : M.mem x Z ↔ M.mem x H ∧ ∃ y, M.mem y A ∧ Rd_entry_d x y p := by
-    rw [hz x]; simp only [ψ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
+    rw [hz x]; simp only [schema_read, ψ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]; rfl
   have sub : M.MemberSubset Z H := fun x hx => ((spec x).mp hx).1
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF H
   obtain ⟨Z', _, hjZ⟩ := hj.2.2 Z (ht P (v_power_mem_l I hX hδ (hj.input_mem_of_pairMember hH) hP) Z ((hP Z).mpr sub))
@@ -520,7 +520,7 @@ theorem ed_projection_l (hZF : M.Models ZF) {ω δ X C Y E j D D' H H' p p' a b 
     ⟨Fin.cases Z (Fin.cases p (Fin.cases A (fun _ => H))), fun _ => H⟩
     ⟨Fin.cases Z' (Fin.cases p' (Fin.cases A' (fun _ => H'))), fun _ => H'⟩
     (Fin.cases hjZ (Fin.cases hp (Fin.cases hjA (fun _ => hH))))
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1] at tr
   have target : ∀ x, M.mem x H' → (M.mem x Z' ↔ ∃ y, M.mem y A' ∧ Rd_entry_d x y p') :=
     tr.mp (fun x hx => (spec x).trans ⟨And.right, fun hy => ⟨hx, hy⟩⟩)
@@ -623,8 +623,8 @@ theorem es_family_exists_l (hZF : M.Models ZF) {ω L S} (hω : M.IsOmega ω)
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF T
   obtain ⟨Q, hQ⟩ := ZF.exists_powerSet hZF P
   let ρ : Env M 3 := ⟨Fin.cases L (Fin.cases κ (fun _ => j)), fun _ => κ⟩
-  let φ : BinarySchema 3 := { body := es_value_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat a U : φ.denote ρ a U ↔ Es_value_d I j κ L a U := es_value_sat_l I hZF.1 _ _ _ _ _ _
+  let φ : BinarySchema 3 := { code := closedₛ es_value_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat a U : φ.denote ρ a U ↔ Es_value_d I j κ L a U := readₛ es_value_sat_l I hZF.1 _ _ _ _ _ _
   obtain ⟨F, hf, hp⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := S) (target := Q) (fun a ha => by
       obtain ⟨n, _, hn⟩ := (hS a).mp ha
@@ -654,7 +654,7 @@ theorem es_seed_l (hZF : M.Models ZF) {ω X C Y E j n κ k D D' L a}
     (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) (.iff (.mem _ _) (fn0_delta_l ..))
     ⟨Fin.cases D (Fin.cases κ (fun _ => n)), fun _ => n⟩
     ⟨Fin.cases D' (Fin.cases k (fun _ => n)), fun _ => n⟩ (Fin.cases hjD (Fin.cases hjκ (fun _ => hjn)))
-  simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1] at tr
   exact (tr.mp (fun s _ => hD s) a haY).mpr (ha.mono_target_l hL)
 
 /-- 每个有限支撑分量都是其对应 κ^n 上的适当超滤。 -/
@@ -784,7 +784,7 @@ theorem ed_reindex_l (hZF : M.Models ZF) {ω δ X C Y E j κ k m n q H D L a b}
     ⟨Fin.cases p' (Fin.cases D' (Fin.cases H' (Fin.cases q (Fin.cases k (Fin.cases n (fun _ => m)))))), fun _ => m⟩
     (Fin.cases hjp (Fin.cases hjD (Fin.cases hjH (Fin.cases hjq (Fin.cases hc.image (Fin.cases (hc.fixed n hn)
       (fun _ => hc.fixed m hm)))))))
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1, cp0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1, cp0_sat_l hZF.1] at tr
   have target := tr.mp (fun s hs t _ => (spec s t).trans ⟨And.right, fun h => ⟨hs, h⟩⟩)
   have haH := es_seed_l I hZF hω h ht hY (hc.fixed n hn) hc.image hjH hH hL haY ha
   have hbD := es_seed_l I hZF hω h ht hY (hc.fixed m hm) hc.image hjD hD hL hbY hb.1

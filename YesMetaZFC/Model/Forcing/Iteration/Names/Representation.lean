@@ -19,8 +19,8 @@ theorem row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
     ∀ c d p q, Entry_d M c p F → Entry_d M d q F → (Entry_d M p q V ↔ Entry_d M c d S) := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 2 := (⟨fun _ => α, fun _ => α⟩ : Env M 1).push t
-  let φ : BinarySchema 2 := { body := row_code_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ c q : φ.denote ρ c q ↔ Row_code_d M α t c q := row_code_sat_l hZF.1 _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ row_code_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ c q : φ.denote ρ c q ↔ Row_code_d M α t c q := readₛ row_code_sat_l hZF.1 _ _ _ _ _
   have total c (hc : M.mem c C) : ∃ q, φ.denote ρ c q := by
     obtain ⟨p, s, hcp, _, _, _⟩ := (h.conditions c).mp hc
     obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s

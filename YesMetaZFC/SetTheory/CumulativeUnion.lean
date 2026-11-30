@@ -14,13 +14,13 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theorem ZF.v_union_l (hZF : M.Models ZF) {C X} (hX : M.IsUnionOf X C)
     (hC : ∀ Y, M.mem Y C → ∃ α, V_d I α Y) : ∃ α, V_d I α X := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => C⟩
-  let φ : BinarySchema 0 := { body := v_m 𝒞 .newest (.bound 1) }
-  have hφ Y α : φ.denote ρ Y α ↔ V_d I α Y := v_sat_l I hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ v_m 𝒞 .newest (.bound 1) }
+  have hφ Y α : φ.denote ρ Y α ↔ V_d I α Y := readₛ v_sat_l I hZF.1 _ _ _
   obtain ⟨D, hD⟩ := collection_exists_d hZF φ ρ C (fun Y hY => (hC Y hY).elim fun α hα => ⟨α, (hφ Y α).mpr hα⟩)
-  let ψ : UnarySchema 1 := { body := Formula.existsMem (.bound 1) (v_m 𝒞 (.bound 1) .newest) }
+  let ψ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (v_m 𝒞 (.bound 1) .newest) }
   obtain ⟨S, hS'⟩ := separation_exists_d hZF ψ (ρ.push C) D
   have hS α : M.mem α S ↔ M.mem α D ∧ ∃ Y, M.mem Y C ∧ V_d I α Y := by
-    simpa only [ψ, Formula.satisfies_existsMem_iff, v_sat_l I hZF.1,
+    simpa only [schema_read, ψ, Formula.satisfies_existsMem_iff, v_sat_l I hZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_zero_push] using hS' α
   obtain ⟨δ, hδ⟩ := KP.exists_union (modelsKP hZF) S
   have hδo := Structure.IsOrdinal.of_union (modelsKP hZF) hδ (fun α hα =>

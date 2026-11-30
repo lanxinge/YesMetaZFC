@@ -25,7 +25,7 @@ theorem val_name_pool_l (kp : M.Models KP) (wf : _root_.WellFounded M.mem)
     obtain ⟨p,c⟩ := (kp_pair_l kp).total s b
     exact ⟨s,b,⟨p,c,(ht p).mpr ⟨s,hs,b,(hJ b).mpr rfl,c⟩⟩,bu,sx⟩
 
-private def co_named_power_row_s : UnarySchema 4 := {body := .existsE (.existsE
+private def co_named_power_row_s : UnarySchema 4 := {code := closedₛ .existsE (.existsE
   (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
     (mem_force_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 1) (.bound 6))))}
 
@@ -40,7 +40,7 @@ theorem val_powerset_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
   let φ := co_named_power_row_s
   let ρ (t : M.Domain) : Env M 4 := ⟨fun i => [B,R,z,t].get i,fun _ => b⟩
   have read t p : φ.denote (ρ t) p ↔ ∃ a r, KPair_d M p a r ∧ Mem_force_d M B R z r a t := by
-    simp only [φ,co_named_power_row_s,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,co_named_power_row_s,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l kp.1,mem_force_sat_l M kp.1]
     rfl
   obtain ⟨S,sS,hS⟩ := sx.elim fun _ h => h.1.1

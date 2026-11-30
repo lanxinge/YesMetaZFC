@@ -32,10 +32,10 @@ theorem It_climb_d.cofinal_l (Z : M.Models ZF) {ω T Q G B H D f : M.Domain}
     ∀ k, M.mem k ω → ∃ n u i x, Rd_entry_d n u f ∧ KPair_d M u i x ∧ M.mem k i := by
   let I := kp_pair_l (ZF.modelsKP Z)
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  let φ : BinarySchema 1 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) (.bound 2) .newest))) }
   have sat n i : φ.denote ρ n i ↔ ∃ u x, Rd_entry_d n u f ∧ KPair_d M u i x := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]; rfl
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]; rfl
   have ff := fn0_function_l (ZF.modelsKP Z) ladder.1
   have node {u i x} (hu : M.mem u D) (p : KPair_d M u i x) : M.mem i ω := by
     obtain ⟨j,_,y,_,c,_,X,_,R,_,q,ji,_,_⟩ := ladder.2.1 u hu
@@ -93,17 +93,17 @@ theorem it_bad_branch_table_l (CM : M.Models ZFC) {ω T Q G : M.Domain}
   let hKP := ZF.modelsKP Z
   obtain ⟨P,power⟩ := ZF.exists_powerSet Z ω
   let ρ : Env M 4 := ⟨fun i => [G,Q,T,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := it_bad_branch_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ it_bad_branch_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat b : φ.denote ρ b ↔ It_branch_d ω T b ∧ ¬ It_wf_branch_d Z ω ω T Q G b :=
-    it_bad_branch_sat_l Z (ρ.push b) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    readₛ it_bad_branch_sat_l Z (ρ.push b) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   obtain ⟨B,bs⟩ := ZF.separation_exists_d Z φ ρ P
   have bad b : M.mem b B ↔ It_branch_d ω T b ∧ ¬ It_wf_branch_d Z ω ω T Q G b := by
     refine (bs b).trans ⟨fun h => (sat b).mp h.2,fun h => ⟨(power b).mpr h.1.subset,(sat b).mpr h⟩⟩
   let η : Env M 3 := ⟨fun i => [G,Q,ω].get i,fun _ => ω⟩
-  let ψ : BinarySchema 3 := { body := it_descent_row_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest }
+  let ψ : BinarySchema 3 := { code := closedₛ it_descent_row_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest }
   have decode b u : ψ.denote η b u ↔ ∃ H D f v, KPair_d M u H v ∧ KPair_d M v D f ∧
       It_ladder_d ω b Q G H D f ∧ It_climb_d ω f :=
-    it_descent_row_sat_l hKP ((η.push b).push u) (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest
+    readₛ it_descent_row_sat_l hKP ((η.push b).push u) (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest
   have total b (hb : M.mem b B) : ∃ u, ψ.denote η b u := by
     obtain ⟨branch,no⟩ := (bad b).mp hb
     obtain ⟨n,_,hn⟩ := hw.1.1

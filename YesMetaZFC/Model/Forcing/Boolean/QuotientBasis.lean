@@ -34,11 +34,11 @@ theorem quotient_basis_l (hM : M.Models ZF) (hN : N.Models ZF)
   have entry := image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
   have imageFn := image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) j inj full fn
   let ρ : Env N 2 := ⟨Fin.cases (j Γ) (fun _ => D),fun _ => D⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (entry_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 3))) }
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (entry_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 3))) }
   obtain ⟨B,members⟩ := ZF.separation_exists_d hN φ ρ (j C)
   have read x : N.mem x B ↔ N.mem x (j C) ∧ ∃ y, Entry_d N x y (j Γ) ∧ N.mem y D := by
     apply (members x).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l N hN.1,Formula.satisfies_mem_iff]
+    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l N hN.1,Formula.satisfies_mem_iff]
     rfl
   have carrier x : N.mem x B ↔ ∃ p, M.mem p C ∧ j p = x ∧ ∃ Y, Entry_d M p Y Γ ∧ N.mem (j Y) D := by
     apply (read x).trans

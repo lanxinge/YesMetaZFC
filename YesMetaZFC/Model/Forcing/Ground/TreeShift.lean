@@ -32,11 +32,11 @@ include hi he
 theorem image_fseq_kp_l {ω X S} (hω : M.IsOmega ω) (hw : N.IsOmega (e ω))
     (hS : Fseq_space_d I ω X S) : Fseq_space_d J (e ω) (e X) (e S) := by
   let ρ : Env N 2 := (⟨fun _ => e S, fun _ => e S⟩ : Env N 1).push (e X)
-  let φ : UnarySchema 2 := { body := .forallE (.imp
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
     (Formula.isFunctionFromTo kpair_convention_l .newest (.bound 1) (.bound 2))
     (.mem .newest (.bound 3))) }
   have hφ n : φ.denote ρ n ↔ ∀ f, N.IsSetFunctionFromTo J f n (e X) → N.mem f (e S) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isFunctionFromTo_iff J hN.1, Formula.satisfies_mem_iff]
     rfl
   have lift : ∀ n, N.mem n (e ω) → ∀ f, N.IsSetFunctionFromTo J f n (e X) → N.mem f (e S) := by

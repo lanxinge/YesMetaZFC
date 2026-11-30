@@ -37,11 +37,11 @@ theorem Dmap_at_d.push_generic_l (ha : M.mem a Q) {G : M.Domain → Prop}
       L.trans v y r hv (h.domain t y ty).2.2.1 hr (h.mono s t v y sv ty st) yr⟩
   · rintro q ⟨hq,p,x,hp,px,xq⟩ D dense
     let ρ : Env M 4 := ⟨fun i => [F,D,S,Q].get i,fun _ => D⟩
-    let φ : UnarySchema 4 := { body := .existsE (.existsE (.conj
+    let φ : UnarySchema 4 := { code := closedₛ .existsE (.existsE (.conj
       (entry_m (.bound 2) (.bound 1) (.bound 3)) (.conj (.mem .newest (.bound 6))
         (.conj (.mem .newest (.bound 4)) (entry_m (.bound 1) .newest (.bound 5)))))) }
     have sat r : φ.denote ρ r ↔ ∃ y t, Entry_d M r y F ∧ M.mem t Q ∧ M.mem t D ∧ Entry_d M y t S := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         entry_sat_l M hZF.1,Formula.satisfies_mem_iff]; rfl
     obtain ⟨r,hr,y,t,ry,ht,td,yt⟩ := generic_pick_l hZF generic ⟨4,φ,ρ,sat⟩ hp (by
       intro r rp
@@ -65,10 +65,10 @@ theorem Dmap_at_d.push_pull_l {H : M.Domain → Prop} (generic : Generic_d M Q S
   · intro hq
     obtain ⟨r,hr,rq,ra⟩ := generic.directed q a hq ha
     let ρ : Env M 3 := ⟨fun i => [F,S,q].get i,fun _ => q⟩
-    let φ : UnarySchema 3 := { body := .existsE (.conj
+    let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
       (entry_m .newest (.bound 1) (.bound 2)) (entry_m (.bound 1) (.bound 4) (.bound 3))) }
     have sat x : φ.denote ρ x ↔ ∃ p, Entry_d M p x F ∧ Entry_d M x q S := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
     obtain ⟨x,hx,p,px,xq⟩ := generic_pick_l hZF generic ⟨3,φ,ρ,sat⟩ hr (by
       intro t tr
       have ht := below_trans_l L (generic.proper a ha).1 tr ⟨(generic.proper r hr).1,(generic.proper r hr).2,ra⟩

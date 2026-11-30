@@ -58,10 +58,10 @@ theorem h_eq_witness_l {B R z p s t} (hB : M.mem B H) (hs : Name_d M B s) (ht : 
     ∃ F, M.mem F H ∧ Bisim_d M B R z F ∧ Rel_d M F p s t := by
   obtain ⟨S, hsS, htS, hS, hSH⟩ := h_support_l hZFC hω lim hωχ hH hs ht hsH htH
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
-  let φ : BinarySchema 4 := { body := eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 4 := { code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨F, hBound, hF⟩ := rel_separation_bound_l hZF φ ρ B S
   have hf p s t : Rel_d M F p s t ↔ M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Eq_force_d M B R z p s t := by
-    simpa only [BinarySchema.denote, φ, eq_force_sat_l M hZF.1] using! hF p s t
+    simpa only [schema_eval, φ, eq_force_sat_l M hZF.1] using! hF p s t
   refine ⟨F, h_triple_relation_l hZFC hω lim hωχ hH hB hSH hBound, ?_,
     (hf p s t).mpr ⟨h.1, hsS, htS, h⟩⟩
   intro q a b hab

@@ -39,10 +39,10 @@ theorem co_name_decisions_l (Z : M.Models ZF) {B R z t κ : M.Domain}
     obtain ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I B κ
     let ρ : Env M 4 := ⟨fun i => [t,z,R,B].get i,fun _ => B⟩
     let φ : UnarySchema 4 := {
-      body := .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
+      code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
         (co_name_bit_m s (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1)))) }
     have sat a : φ.denote ρ a ↔ ∃ p α, KPair_d M a p α ∧ Co_name_bit_d s B R z t α p := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         kpair0_sat_l Z.1,co_name_bit_sat_l s Z.1]
       rfl
     obtain ⟨U,read⟩ := ZF.separation_exists_d Z φ ρ D
@@ -127,9 +127,10 @@ theorem co_name_decisions_l (Z : M.Models ZF) {B R z t κ : M.Domain}
       (show Defined_d M (fun q => Rd_entry_d q α V ∨ Rd_entry_d q α W) from by
         let ρ : Env M 3 := ⟨fun i => [α,W,V].get i,fun _ => V⟩
         let φ : UnarySchema 3 := {
-          body := .disj (rd_entry0_m .newest (.bound 1) (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
-        exact ⟨3,φ,ρ,fun q => (Formula.satisfies_disj_iff ..).trans
-          (or_congr (rd_entry0_sat_l Z.1 (ρ.push q) ..) (rd_entry0_sat_l Z.1 (ρ.push q) ..))⟩)
+          code := closedₛ .disj (rd_entry0_m .newest (.bound 1) (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
+        refine ⟨3,φ,ρ,fun q => ?_⟩
+        simp only [schema_read, φ, Formula.satisfies_disj_iff, rd_entry0_sat_l Z.1]
+        rfl)
       gp (dense α aκ p)
     refine ⟨⟨fun h => ⟨r,gr,dec.resolve_right (fun rw => no gr rw h)⟩,?_⟩,
       ⟨fun h => ⟨r,gr,dec.resolve_left (fun rv => h (yes gr rv))⟩,?_⟩⟩

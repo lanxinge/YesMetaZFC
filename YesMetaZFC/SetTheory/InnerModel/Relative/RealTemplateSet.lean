@@ -55,10 +55,10 @@ theorem rt_query_set_l {ω B K A : M.Domain} (ba : Baire_d I ω B) (tc : Tc_d B 
   have src : Smem_d J c XN R := ⟨model,mem⟩
   obtain ⟨o,empty,ow⟩ := hwN.1.1
   let ρ : Env N 6 := ⟨fun i => [ωN,BN,AN,XN,c,o].get i,fun _ => o⟩
-  let ψ : UnarySchema 6 := {body := rt_query_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest}
+  let ψ : UnarySchema 6 := {code := closedₛ rt_query_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest}
   obtain ⟨D,sep⟩ := ZF.separation_exists_d zN ψ ρ BN
   have accept (r : N.Domain) : N.mem r D ↔ N.mem r BN ∧ Rt_query_d J ωN BN AN XN c o r :=
-    (sep r).trans (and_congr_right fun _ => rt_query_sat_l J zN.1 ..)
+    (sep r).trans (and_congr_right fun _ => readₛ rt_query_sat_l J zN.1 ..)
   let kp := ZF.modelsKP z
   have em {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have emptyM := image_num_l e ei ef zN.1 z.1 (show Num_d 0 o from empty)

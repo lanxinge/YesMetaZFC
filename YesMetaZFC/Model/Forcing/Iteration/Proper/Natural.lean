@@ -42,8 +42,8 @@ theorem row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
     subst D; subst V
     exact row_pil_id_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.stages α B R hB hR)
   let ρ : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b).push N
-  let φ : UnarySchema 4 := { body := row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ β : φ.denote ρ β ↔ Row_pil_stage_d I F G b N β := row_pil_stage_sat_l I hZF.1 _ _ _ _ _ _
+  let φ : UnarySchema 4 := { code := closedₛ row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ β : φ.denote ρ β ↔ Row_pil_stage_d I F G b N β := readₛ row_pil_stage_sat_l I hZF.1 _ _ _ _ _ _
   apply hω.induction (fun β => Row_pil_stage_d I F G b N β)
   · obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ ω
     exact ⟨C, fun β => (hC β).trans (and_congr_right fun _ => hφ β)⟩

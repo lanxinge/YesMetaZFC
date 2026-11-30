@@ -61,8 +61,8 @@ theorem ds_complete_l (hZF : M.Models ZF) {ω X B H} (hω : M.IsOmega ω)
     (hB : M.IsFunctionSpace I B ω X) (hH : M.IsSetFunctionFromTo I H ω B)
     (hc : Cauchy_d I ω H) : ∃ f, M.mem f B ∧ Limit_d I ω H f := by
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push H
-  let φ : BinarySchema 2 := { body := stable_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp i x : φ.denote ρ i x ↔ Stable_d I ω H i x := stable_sat_l I _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ stable_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp i x : φ.denote ρ i x ↔ Stable_d I ω H i x := readₛ stable_sat_l I _ _ _ _ _
   have stable i hi := ds_stable_l I hZF hω hB hH hc (i := i) hi
   obtain ⟨f, hf, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X)
     (fun i hi => (stable i hi).elim fun x hx => ⟨x, (hp i x).mpr hx.1⟩)
@@ -274,10 +274,10 @@ theorem ds_sep_exists_l (hZF : M.Models ZF) {ω X f g} (hω : M.IsOmega ω)
   · exact ⟨ω, Or.inl ⟨rfl, e⟩⟩
   obtain ⟨i, x, y, hi, hx, hy, hxy⟩ := ds_differ_l I hZF.1 hf hg e
   let ρ : Env M 2 := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push g
-  let φ : UnarySchema 2 := { body := diff_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ diff_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
   obtain ⟨T, hT'⟩ := ZF.separation_exists_d hZF φ ρ ω
   have hT j : M.mem j T ↔ M.mem j ω ∧ Diff_d I f g j :=
-    (hT' j).trans (and_congr_right fun _ => diff_sat_l I hZF.1 _ _ _ _)
+    (hT' j).trans (and_congr_right fun _ => readₛ diff_sat_l I hZF.1 _ _ _ _)
   obtain ⟨n, hn, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨i, (hT i).mpr ⟨hi, x, y, hx, hy, hxy⟩⟩
   obtain ⟨hnω, hd⟩ := (hT n).mp hn
@@ -428,10 +428,10 @@ theorem ds_metric_graph_l (hZF : M.Models ZF) {ω X B} (hω : M.IsOmega ω)
   obtain ⟨Q, hQ⟩ := ZF.exists_cartesianProduct hZF I ω ω
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push D).push z).push o
   let φ : BinarySchema 4 := {
-    body := .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
+    code := closedₛ .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
       (dist_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest (.bound 2)))) }
   have hp p q : φ.denote ρ p q ↔ ∃ f g, I.Codes p f g ∧ Dist_d I ω D z o f g q := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, dist_sat_l I hZF.1]; rfl
   obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := Q)
     (by
@@ -512,11 +512,11 @@ theorem ds_binary_compact_l (hZF : M.Models ZF) {ω D B S τ a b}
   apply Classical.byContradiction
   intro hno
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push B).push A
-  let φ : UnarySchema 3 := { body := .neg (fcyl_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest) }
+  let φ : UnarySchema 3 := { code := closedₛ .neg (fcyl_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest) }
   obtain ⟨T, hT'⟩ := ZF.separation_exists_d hZF φ ρ S
   have hT s : M.mem s T ↔ M.mem s S ∧ ¬ Fcyl_d I ω B A s := by
     have h := hT' s
-    simp only [φ, Formula.satisfies_neg_iff, fcyl_sat_l I hZF.1] at h
+    simp only [schema_read, φ, Formula.satisfies_neg_iff, fcyl_sat_l I hZF.1] at h
     exact h
   obtain ⟨e, he, heω⟩ := hω.1.1
   have het : M.mem e T := (hT e).mpr ⟨(hS e).mpr ⟨e, heω, ds_empty_fun_l I he⟩,
@@ -589,10 +589,10 @@ theorem baire_noncompact_cover_l (hZF : M.Models ZF) {ω B S τ}
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push B).push z
   let φ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 3)
       (slice_m (𝒞 := 𝒞) (.bound 3) (.bound 2) .newest (.bound 1)) }
   have hp U : φ.denote ρ U ↔ ∃ a, M.mem a ω ∧ Slice_d I B z a U := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, slice_sat_l I]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, slice_sat_l I]; rfl
   obtain ⟨A, hA'⟩ := ZF.separation_exists_d hZF φ ρ P
   have hA U : M.mem U A ↔ ∃ a, M.mem a ω ∧ Slice_d I B z a U :=
     ((hA' U).trans (and_congr_right fun _ => hp U)).trans
@@ -603,19 +603,19 @@ theorem baire_noncompact_cover_l (hZF : M.Models ZF) {ω B S τ}
     exact (hτ U).mpr (ds_slice_open_l I hZF hB.1 hB.2 hS hz ha)
   · intro f hf
     obtain ⟨a, ha, hfa⟩ := ((hB.2 f).mp hf).2.2 z hz
-    let ψ : UnarySchema 2 := { body := Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) .newest }
+    let ψ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) .newest }
     obtain ⟨U, hU'⟩ := ZF.separation_exists_d hZF ψ
       ((⟨fun _ => z, fun _ => z⟩ : Env M 1).push a) B
     have hU : Slice_d I B z a U := fun g => (hU' g).trans (and_congr_right fun _ =>
-      Formula.satisfies_orderedPairMem_iff I _ _ _ _)
+      readₛ Formula.satisfies_orderedPairMem_iff I _ _ _ _)
     exact ⟨U, (hA U).mpr ⟨a, ha, hU⟩, (hU f).mpr ⟨hf, hfa⟩⟩
   · intro K ⟨n, hn, E, hE⟩ hKA hcover
     let δ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push z).push K
     let ψ : BinarySchema 3 := {
-      body := .conj (.mem .newest (.bound 2))
+      code := closedₛ .conj (.mem .newest (.bound 2))
         (slice_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 1) .newest) }
     have hψ a U : ψ.denote δ a U ↔ M.mem U K ∧ Slice_d I B z a U := by
-      simp only [ψ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, slice_sat_l I]; rfl
+      simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, slice_sat_l I]; rfl
     obtain ⟨F, hF⟩ := ZF.exists_setInjectionFromTo_of_denote hZF I ψ δ (source := ω) (target := K)
       (by
         intro a ha
@@ -728,12 +728,12 @@ theorem ds_subspace_l (hZF : M.Models ZF) {ω X Y B C S T V}
   · intro hV
     let ρ : Env M 3 := ((⟨fun _ => T, fun _ => T⟩ : Env M 1).push C).push V
     let φ : UnarySchema 3 := {
-      body := Formula.existsMem (.bound 3)
+      code := closedₛ Formula.existsMem (.bound 3)
         (.conj (Formula.subset .newest (.bound 1)) (Formula.forallMem (.bound 3)
           (.imp (Formula.subset (.bound 1) .newest) (.mem .newest (.bound 3))))) }
     have hp f : φ.denote ρ f ↔ ∃ s, M.mem s T ∧ M.MemberSubset s f ∧
         ∀ g, M.mem g C → M.MemberSubset s g → M.mem g V := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+      simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_mem_iff]
       rfl

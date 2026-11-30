@@ -45,9 +45,9 @@ theorem ce_low_pair_l {a b : M.Domain} (haW : M.mem a W) (hbW : M.mem b W)
   obtain ⟨p,hp,pair⟩ := (sc_v_algebra_l hZFC limit rank).kpair_l ha hb
   let ρ : Env M 2 := ⟨Fin.cases b (fun _ => a),fun _ => a⟩
   let φ : Delta0UnarySchema 2 := {
-    body := kpair0_m .newest (.bound 2) (.bound 1)
-    delta0 := kpair0_delta_l .. }
-  have read q : φ.toUnarySchema.denote ρ q ↔ KPair_d M q a b := kpair0_sat_l Z.1 ..
+    code := closedₛ kpair0_m .newest (.bound 2) (.bound 1)
+    delta0 := deltaₛ kpair0_delta_l .. }
+  have read q : φ.toUnarySchema.denote ρ q ↔ KPair_d M q a b := readₛ kpair0_sat_l Z.1 ..
   obtain ⟨q,hq,h⟩ := mh_delta_witness_l I Z hω ut low sw ew φ ρ
     (Fin.cases hbW (fun _ => haW)) (du p hp) ((read p).mpr pair)
   have eq := kpair_unique_l M Z.1 ((read q).mp h) pair
@@ -65,7 +65,7 @@ theorem ce_eval_low_l (hDX : M.mem D X)
   have du : M.MemberSubset D U := fun x hx => (power x).mpr (dt x hx)
   have ut : M.TransitiveSet U := fun x hx y hy => du y ((power x).mp hx y hy)
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  let φ : Delta0UnarySchema 1 := { body := .mem .newest (.bound 1), delta0 := .mem .. }
+  let φ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem .. }
   obtain ⟨o,hoX,ho⟩ := mh_delta_witness_l I Z hω ht model sub elem φ ρ (fun _ => hDX)
     (ht D (sub.subset D hDX) a ha) ha
   intro y hy hyD
@@ -90,7 +90,7 @@ theorem ce_end_extension_l (hDX : M.mem D X)
   obtain ⟨z,hz⟩ := limit.2.1
   have hzD := ZF.v_ordinal_mem_l I Z rank hz
   let ρ₀ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  let φ₀ : Delta0UnarySchema 1 := { body := .mem .newest (.bound 1), delta0 := .mem .. }
+  let φ₀ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem .. }
   obtain ⟨o,hoX,hoD⟩ := mh_delta_witness_l I Z hω ht model sub elem φ₀ ρ₀ (fun _ => hDX)
     (ht D (sub.subset D hDX) z hzD) hzD
   have hoW := contain o hoX (du o hoD)
@@ -99,8 +99,8 @@ theorem ce_end_extension_l (hDX : M.mem D X)
   -- 先构造 J 上的唯一评价壳图，再取实际值域及其并。
   obtain ⟨P,pow⟩ := ZF.exists_powerSet Z H
   let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases H (fun _ => D)),fun _ => X⟩
-  let φ : BinarySchema 3 := { body := mh_eval_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read α A : φ.denote ρ α A ↔ Mh_eval_d D H X α A := mh_eval_sat_l Z.1 ..
+  let φ : BinarySchema 3 := { code := closedₛ mh_eval_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have read α A : φ.denote ρ α A ↔ Mh_eval_d D H X α A := readₛ mh_eval_sat_l Z.1 ..
   obtain ⟨F,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := J) (target := P)
     (fun α _ => (mh_eval_exists_l Z D H X α).imp fun A h => (read α A).mpr h)
     (fun α _ A B ha hb => Z.1.eq_of_same_members A B

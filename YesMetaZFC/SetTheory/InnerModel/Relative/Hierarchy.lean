@@ -13,27 +13,28 @@ variable {M : Structure.{u}}
 
 def ja_core_s : S1_binary 1 where
   matrix := {
-    body := jh_op_s.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest
-    delta0 := jh_op_s.matrix.delta0.bind_l _ }
+    code := closedₛ jh_op_s.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ jh_op_s.matrix.delta0.bind_l _ }
 
 theorem ja_core_sat_l (ρ : Env M 1) (F Y : M.Domain) :
     ja_core_s.schema.denote ρ F Y ↔ jh_op_s.schema.denote ⟨Fin.elim0, ρ.free⟩ F Y := by
-  simp only [S1_binary.sat_l, ja_core_s, S1_binary.matrix_sat_l]
+  simp only [schema_read, S1_binary.sat_l, ja_core_s, S1_binary.matrix_sat_l]
   apply exists_congr; intro w
-  apply Formula.closed_env_l _ jh_op_s.matrix.freeClosed
+  apply Iff.of_eq
+  apply congrArg (Definitional.ClosedFormula.denote (M := M) jh_op_s.matrix.code)
   exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
 
 def ja_join_s : S1_binary 1 := S1_binary.of_delta0 {
-  body := .conj (Formula.forallMem .newest (.disj (.mem .newest (.bound 3)) (.mem .newest (.bound 2))))
+  code := closedₛ .conj (Formula.forallMem .newest (.disj (.mem .newest (.bound 3)) (.mem .newest (.bound 2))))
     (.conj (Formula.forallMem (.bound 2) (.mem .newest (.bound 1)))
       (Formula.forallMem (.bound 1) (.mem .newest (.bound 1))))
-  delta0 := .conj (.forallMem _ (.disj (.mem _ _) (.mem _ _)))
+  delta0 := deltaₛ .conj (.forallMem _ (.disj (.mem _ _) (.mem _ _)))
     (.conj (.forallMem _ (.mem _ _)) (.forallMem _ (.mem _ _))) }
 
 theorem ja_join_sat_l (ρ : Env M 1) (X Y : M.Domain) :
     ja_join_s.schema.denote ρ X Y ↔ ∀ t, M.mem t Y ↔ M.mem t (ρ.bound 0) ∨ M.mem t X := by
   rw [ja_join_s, S1_binary.of_delta0_sat_l]
-  simp only [BinarySchema.denote,
+  simp only [schema_read,
     Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff,
     Formula.satisfies_mem_iff]
   exact ⟨fun ⟨h, hs, hx⟩ t => ⟨h t, fun ht => ht.elim (hs t) (hx t)⟩,
@@ -45,7 +46,7 @@ def ja_env_l (S : M.Domain) : Env M 1 := ⟨fun _ => S, fun _ => S⟩
 theorem ja_op_sat_l (hKP : M.Models KP) (ρ : Env M 1) (F Y : M.Domain) :
     ja_op_s.schema.denote ρ F Y ↔ ∃ Z, jh_op_s.schema.denote ⟨Fin.elim0, ρ.free⟩ F Z ∧
       ∀ t, M.mem t Y ↔ M.mem t (ρ.bound 0) ∨ M.mem t Z := by
-  simp only [ja_op_s, S1_binary.comp_sat_l hKP, ja_core_sat_l, ja_join_sat_l]
+  simp only [schema_read, ja_op_s, S1_binary.comp_sat_l hKP, ja_core_sat_l, ja_join_sat_l]
 
 theorem ja_op_total_l (hM : M.Models KPi) (ρ : Env M 1) (F : M.Domain) :
     ∃ Y, ja_op_s.schema.denote ρ F Y := by
@@ -123,10 +124,10 @@ theorem ja_mem_l (hM : M.Models KPi) {a b X Y} (hab : M.mem a b)
 
 theorem ja_transitive_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {a Y}
     (hy : Ja_value_d S a Y) : M.TransitiveSet Y := by
-  let φ : UnarySchema 1 := { body := .forallE (.imp (ja_value_m (.bound 2) (.bound 1) .newest)
+  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (ja_value_m (.bound 2) (.bound 1) .newest)
     (Formula.isTransitive .newest)) }
   have hφ b : φ.denote (ja_env_l S) b ↔ ∀ V, Ja_value_d S b V → M.TransitiveSet V := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ja_value_sat_l, Formula.satisfies_isTransitive_iff]; rfl
   apply (hφ a).mp ((KPi.models_iff_l.mp hM).2 φ (ja_env_l S) ?_ a) Y hy
   intro b ih

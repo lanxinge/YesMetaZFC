@@ -71,7 +71,8 @@ theorem omega_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
   have hOmega := hDef.mp rfl
   have hAxiom : inductive_core_definition_axiom.TrueIn 𝒩 :=
     h𝒩 _ (intrinsic_zfc_arithmetic_support.contains_infinity (Or.inr (Or.inl rfl)))
-  have hCore := (forall_close_iff _).mp hAxiom
+  have hCore := (forall_close_iff (inductive_core_definition_instance
+    (.fvar (.there .here) : SetOpenTerm [.set, .set]) (.fvar .here))).mp hAxiom
     (templateEnv (.cons (w 𝒩) (.cons (w 𝒩) .nil)))
   change (𝒩.relInterp .isInductiveSet (.cons (w 𝒩) .nil) →
     (w 𝒩 = 𝒩.funcInterp .inductiveCore (.cons (w 𝒩) .nil) ↔

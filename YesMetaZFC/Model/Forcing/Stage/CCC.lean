@@ -15,8 +15,8 @@ theorem reg_surj_ccc_l (hZF : M.Models ZF) {ω P R z Q S w F}
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro A ha
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { body := entry_m .newest (.bound 1) (.bound 2) }
-  have hφ q p : φ.denote ρ q p ↔ Entry_d M p q F := entry_sat_l M hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  have hφ q p : φ.denote ρ q p ↔ Entry_d M p q F := readₛ entry_sat_l M hZF.1 _ _ _ _
   obtain ⟨K, hK, hk⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := P)
     (fun q hq => by
       obtain ⟨p, hp⟩ := hs q (ha.1 q hq).1 (ha.1 q hq).2

@@ -112,7 +112,7 @@ theorem extensionality_axiom (hℳ : Theory.Models ℳ theory) :
 
 theorem empty_set (hℳ : Theory.Models ℳ theory) :
     empty_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried
+  apply close_of_curried (body := empty_set_definition_instance (.fvar .here : SetOpenTerm [SetSort.set]))
   intro a
   exact (empty_value hℳ a).trans (empty_semantics (E hℳ).model a).symm
 

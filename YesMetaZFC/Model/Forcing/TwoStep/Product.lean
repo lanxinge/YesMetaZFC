@@ -37,11 +37,11 @@ theorem Prod_d.step_map_l {Q T P U C R b A ν W D E : M.Domain}
     exact (two_step_mem_l step out).mpr ⟨(supp_entry_l M step.closed step.root entry).1,
       below hp.1,check_mem_force_l O hZF hb check name hp.1 (top q hp.1) hp.2⟩
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ q p s,
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ q p s,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,q,p) ∧ ⌜check_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,p,s) ∧
       ⌜kpair_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,q,s)⟫ }
   have sat v t : φ.denote ρ v t ↔ ∃ q p s, KPair_d M v q p ∧ Check_d M b p s ∧ KPair_d M t q s := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,check_sat_l M hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := D)

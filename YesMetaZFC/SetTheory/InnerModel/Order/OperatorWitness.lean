@@ -34,7 +34,7 @@ theorem rp_image_bounded_l (hKP : M.Models KP) {C B X : M.Domain} (hC : Rd_close
     fun ⟨p, hp, h⟩ => ⟨hv p hp v h, p, hp, p, hx p hp, h⟩⟩
 
 theorem rp_image_matrix_value_l (hKP : M.Models KP) (ρ : Env M 0) (i : Bool) {X D B : M.Domain}
-    (h : Formula.satisfies (((ρ.push X).push D).push B) (S1_binary.of_delta0 (rp_proj_s i)).image.matrix.body) :
+    (h : (S1_binary.of_delta0 (rp_proj_s i)).image.matrix.toUnarySchema.denote ((ρ.push X).push D) B) :
     Rp_image_d i X D := by
   have hp := (S1_binary.image_sat_l hKP (S1_binary.of_delta0 (rp_proj_s i)) ρ X D
     (fun p _ => (rp_proj_total_l hKP i p).imp fun x hx =>
@@ -49,11 +49,11 @@ def Rw_parts_d (ρ : Env M 0) (B F p : M.Domain) : Prop := ∃ X Y D E U R,
   M.mem X B ∧ M.mem Y B ∧ M.mem D B ∧ M.mem E B ∧ M.mem U B ∧ M.mem R B ∧
   Rd_fun_d .range F F F X ∧ Rp_image_d false Y D ∧ Rp_image_d true Y E ∧
   Rd_fun_d .union D D D U ∧ Rd_fun_d .union E E E R ∧ KPair_d M p U R ∧
-    Formula.satisfies (((ρ.push X).push Y).push B) rw_state_s.image.matrix.body
+    rw_state_s.image.matrix.toUnarySchema.denote ((ρ.push X).push Y) B
 
 theorem rw_op_read_l (hKP : M.Models KP) (ρ : Env M 0) {T B F p : M.Domain}
     (ht : M.TransitiveSet T) (hB : M.mem B T)
-    (h : Formula.satisfies (((ρ.push F).push p).push B) rw_op_s.matrix.body) : Rw_parts_d ρ T F p := by
+    (h : rw_op_s.matrix.toUnarySchema.denote ((ρ.push F).push p) B) : Rw_parts_d ρ T F p := by
   obtain ⟨X, hXB, w, _, v, hvB, hX, hv⟩ := (S1_binary.comp_matrix_l _ _ ρ F p B).mp h
   have hvT := ht B hB v hvB
   obtain ⟨Y, hYv, w', hWv, v', hv'v, hY, hv'⟩ := (S1_binary.comp_matrix_l _ _ ρ X p v).mp hv
@@ -63,7 +63,7 @@ theorem rw_op_read_l (hKP : M.Models KP) (ρ : Env M 0) {T B F p : M.Domain}
   have hbT := ht v' hJoinT b hbv'
   obtain ⟨D, hDa, d, _, e, _, hd, hu⟩ := (S1_binary.comp_matrix_l _ _ ρ Y U a).mp ha
   obtain ⟨E, hEb, f, _, g, _, hf, hr⟩ := (S1_binary.comp_matrix_l _ _ ρ Y R b).mp hb
-  have unary k x y z (hz : Formula.satisfies (((ρ.push x).push y).push z) (rd_unary_s k).matrix.body) :
+  have unary k x y z (hz : (rd_unary_s k).matrix.toUnarySchema.denote ((ρ.push x).push y) z) :
       Rd_fun_d k x x x y := (rd_unary_sat_l hKP k ρ x y).mp ((S1_binary.sat_l _ ρ x y).mpr ⟨z, hz⟩)
   refine ⟨X, Y, D, E, U, R, ht B hB X hXB, ht v hvT Y hYv, ht a haT D hDa, ht b hbT E hEb,
     ht v' hJoinT U hUv', ht v' hJoinT R hRv', unary _ _ _ w hX,
@@ -81,7 +81,8 @@ theorem rw_op_in_l (hKP : M.Models KP) {C B F p : M.Domain} (hC : Rd_closed_d C)
   obtain ⟨X, Y, D, E, U, R, hX, hY, hD, hE, hU, hR, hx, hd, he, hu, hr, hp, hs⟩ := h
   have enclosed x hx : ∃ A, M.mem A C ∧ M.TransitiveSet A ∧ M.mem x A := ⟨B, hBC, hb, hx⟩
   have unary k x y (hy : M.mem y B) (h : Rd_fun_d k x x x y) : Si_cert_d C (rd_unary_s k) ρ x y :=
-    si_delta_l _ ρ (enclosed y hy) ((rd_graph_sat_l hKP _ _ _ _ _ _).mpr h)
+    si_delta_l _ ρ (enclosed y hy)
+      ((S1_binary.of_delta0_sat_l _ ρ x y).mp ((rd_unary_sat_l hKP k ρ x y).mpr h))
   have projection i A (hA : M.mem A B) (ha : Rp_image_d i Y A) :
       Si_cert_d C (S1_binary.of_delta0 (rp_proj_s i)).image ρ Y A := by
     apply si_image_l hKP hC hBC hb (enclosed A hA) _ ρ

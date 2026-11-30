@@ -30,11 +30,11 @@ theorem row_next_represent_l (hZF : M.Models ZF) (h : Row_stage_d M α B R e)
 theorem row_next_witness_l (hZFC : M.Models ZFC) (h : Row_stage_d M α B R e) {n}
     (φ : UnarySchema n) (ρ : Env M n) (i : Fin n) (hρ : ∀ j, Name_d M B (ρ.bound j))
     (hNext : Row_next_d M α B R e (ρ.bound i) T t D V) {p} (hp : M.mem p B)
-    (hex : Forces_d M B R B (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.body)) ρ p) :
+    (hex : Forces_d M B R B (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.code.erase)) ρ p) :
     ∃ s q, Name_d M B s ∧ Row_append_d M α t p s q ∧ M.mem q D ∧
       M.IsRestrictionOf (kpair_interpretation_l M hZFC.1
         (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) p q α ∧
-      Forces_d M B R B φ.body (ρ.push s) p := by
+      Forces_d M B R B φ.code.erase (ρ.push s) p := by
   let hZF := ZFC.models_zf_l hZFC
   obtain ⟨W, C, S, hW, hStep, hRepr⟩ := hNext
   have hz : p ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp)

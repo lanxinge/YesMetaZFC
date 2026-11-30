@@ -27,9 +27,10 @@ theorem mh_function_value_mem_l (hZF : M.Models ZF) {ω c d H R X S D E f s x : 
   have hxH := (rd_entry_transitive_l hH hfH hfx).2
   let ρ : Env L 2 := ⟨Fin.cases ⟨s, hsH⟩ (fun _ => ⟨f, hfH⟩), fun _ => ⟨s, hsH⟩⟩
   let η : Env N 2 := ⟨Fin.cases ⟨s, hsX⟩ (fun _ => ⟨f, hfX⟩), fun _ => ⟨s, hsX⟩⟩
-  let φ : UnarySchema 2 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
-  have read (y : L.Domain) : φ.denote ρ y ↔ Rd_entry_d s y.val f :=
-    (smem_delta_image_l I model hH (rd_entry0_delta_l ..) (ρ.push y)).trans (rd_entry0_sat_l hZF.1 ..)
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
+  have read (y : L.Domain) : φ.denote ρ y ↔ Rd_entry_d s y.val f := by
+    apply (UnarySchema.read_open _ _ ρ y).trans
+    exact (smem_delta_image_l I model hH (rd_entry0_delta_l ..) (ρ.push y)).trans (rd_entry0_sat_l hZF.1 ..)
   obtain ⟨y, hy⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun i => by
     refine Fin.cases ?_ (fun _ => ?_) i <;> rfl) ⟨⟨x, hxH⟩, (read ⟨x, hxH⟩).mpr hfx⟩
   have hfy := (read ⟨y.val, sub.subset y.val y.property⟩).mp hy

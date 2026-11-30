@@ -36,8 +36,8 @@ theorem la_payoff_layer_l
 
 def la_family_s : S1_binary 1 where
   matrix := {
-    body := la0_m (.bound 3) (.bound 1) (.bound 2)
-    delta0 := la0_delta_l .. }
+    code := closedₛ la0_m (.bound 3) (.bound 1) (.bound 2)
+    delta0 := deltaₛ la0_delta_l .. }
 
 /-! 同一收益集的所有成员还可由一次 Σ₁ 收集放入统一证书族。
 后续树编码可在这个族上读取各点的 `La0_d` 递归见证。 -/
@@ -48,18 +48,19 @@ theorem la_payoff_witness_family_l
     ∃ C, ∀ x, M.mem x A.val →
       ∃ T, M.mem T C ∧ La0_d S T x := by
   let hKP := ZF.modelsKP hZF
+  have read x T W : la_family_s.matrix.toUnarySchema.denote (((ja_env_l S).push x).push T) W ↔ La0_d S T x := by
+    simp only [la_family_s, schema_read]
+    exact la0_sat_l hKP _ (.bound 3) (.bound 1) (.bound 2)
   obtain ⟨C, hC⟩ := KP.s1_collection_l hKP la_family_s (ja_env_l S) A.val (by
     intro x hx
     obtain ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp
       (la_transitive_l S (ZF.models_kpi_l hZF) seed.2.1 A.property hx)
     exact ⟨T, (S1_binary.sat_l la_family_s _ x T).mpr
-      ⟨T, (la0_sat_l hKP _ _ _ _).mpr ht⟩⟩)
+      ⟨T, (read x T T).mpr ht⟩⟩)
   refine ⟨C, ?_⟩
   intro x hx
-  obtain ⟨T, hT, _, _, ht⟩ := hC x hx
-  have hLa0 : La0_d S T x := by
-    exact (la0_sat_l hKP _ _ _ _).mp ht
-  exact ⟨T, hT, hLa0⟩
+  obtain ⟨T, hT, W, _, ht⟩ := hC x hx
+  exact ⟨T, hT, (read x T W).mp ht⟩
 
 /-! 一旦递归证书载体保留其 Jensen 层归属，`La0_d` 中的全部对象就能
 回收到同一个相对内模型。这个桥显式记录后续 producer 必须携带的最弱
@@ -93,8 +94,7 @@ theorem la0_layer_mem_d_iff (S T : M.Domain) :
     La0_layer_mem_d S T ↔ ∃ a Y, Ja_d S a Y ∧ M.mem T Y := Iff.rfl
 
 def la0_collection_s : BinarySchema 1 where
-  body := la0_m (.bound 2) (.bound 0) (.bound 1)
-  freeClosed := la0_m_freeClosed _ _ _ (by simp) (by simp) (by simp)
+  code := closedₛ[la0_m_freeClosed _ _ _ (by simp) (by simp) (by simp)] la0_m (.bound 2) (.bound 0) (.bound 1)
 
 /-! 以下运输链把内模型中的递归证书逐项送回背景模型。证书检查和条目
 关系都是 Δ₀，故只用相对模型的有界绝对性，不把 carrier 的层归属当作
@@ -262,7 +262,7 @@ theorem la0_internal_collection_l
     obtain ⟨T, hT⟩ := la_witness_l (M := N) s (la_model_ext_l S hM hS) x |>.mp
       (la0_inner_of_outer_l hZF hS x.property)
     exact ⟨T, by
-      simpa [la0_collection_s, BinarySchema.denote] using
+      simpa [la0_collection_s, schema_eval] using
         ((la0_sat_l (M := N) (ZF.modelsKP (la_model_zf_l S hZF hS))
           ((ρ.push x).push T) (.bound 2) (.bound 0) (.bound 1)).mpr hT)⟩)
   refine ⟨C, ?_⟩
@@ -271,7 +271,7 @@ theorem la0_internal_collection_l
   have hT' : La0_d (M := N) s T x := by
     apply (la0_sat_l (M := N) (ZF.modelsKP (la_model_zf_l S hZF hS))
       ((ρ.push x).push T) (.bound 2) (.bound 0) (.bound 1)).mp
-    simpa [la0_collection_s, BinarySchema.denote] using hT
+    simpa [la0_collection_s, schema_eval] using hT
   exact ⟨T, hTC, hT'⟩
 
 /-! 这里实际构造递归证书载体的 Jensen 层归属字段。证书池 `C` 本身是

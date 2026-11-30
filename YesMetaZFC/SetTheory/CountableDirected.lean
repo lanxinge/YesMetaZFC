@@ -23,11 +23,11 @@ theorem cc_directed_chain_l (hZFC : M.Models ZFC) {ω A U} (hω : M.IsOmega ω)
   obtain ⟨g, hg, hgr⟩ := ZF.injection_retract_l I hZF hG (fun _ h => h) ha
   let ρ : Env M 1 := ⟨fun _ => g, fun _ => g⟩
   let φ : UnarySchema 3 := {
-    body := .conj (Formula.subset (.bound 1) .newest) (.forallE
+    code := closedₛ .conj (Formula.subset (.bound 1) .newest) (.forallE
       (.imp (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 4)) (Formula.subset .newest (.bound 1)))) }
   have hφ i x y : φ.denote ((ρ.push i).push x) y ↔ M.MemberSubset x y ∧
       ∀ b, M.PairMember I i b g → M.MemberSubset b y := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
   obtain ⟨F, hF, _, hf⟩ := indexed_choice_l I hZFC φ ρ hω ha (by

@@ -18,8 +18,9 @@ private theorem ja_countable_value_l {ω S α D : M.Domain} (hw : M.IsOmega ω) 
   let v : Fin 4 → M.Domain := fun i => [t,D,α,S].get i
   have slots : ((((ja_env_l S).push α).push D).push t).bound = v :=
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))
-  have old : Formula.satisfies (⟨v,fun _ => ω⟩ : Env M 4) ψ.matrix.body :=
-    (Formula.closed_env_l _ ψ.matrix.freeClosed slots).mp cert
+  have old : Formula.satisfies (⟨v,fun _ => ω⟩ : Env M 4) ψ.matrix.code.erase :=
+    (Formula.closed_env_l _ ψ.matrix.code.closed slots).mp
+      ((UnarySchema.denote_iff ψ.matrix.toUnarySchema _ t).mp cert)
   obtain ⟨U,union⟩ := KP.exists_unionOfTwo K S α
   obtain ⟨P,add⟩ := KP.exists_insert K U S
   obtain ⟨A,add'⟩ := KP.exists_insert K P α
@@ -46,12 +47,13 @@ private theorem ja_countable_value_l {ω S α D : M.Domain} (hw : M.IsOmega ω) 
     (tr A aV) v vV
   have hα : w 2 = α := fixed 2 ((add' α).mpr (.inr rfl))
   have hS : w 3 = S := fixed 3 ((add' S).mpr (.inl ((add S).mpr (.inr rfl))))
-  have mat := (compare ψ.matrix.body ψ.matrix.freeClosed ψ.matrix.delta0).mpr old
+  have mat := (compare ψ.matrix.code.erase ψ.matrix.code.closed ψ.matrix.delta0).mpr old
   have env : w = ((((ja_env_l S).push α).push (w 1)).push (w 0)).bound := by
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases hα (Fin.cases hS (fun j => Fin.elim0 j)))) i
   have stage : ψ.schema.denote (ja_env_l S) α (w 1) := (S1_binary.sat_l ψ (ja_env_l S) α (w 1)).mpr ⟨w 0,
-    (Formula.closed_env_l _ ψ.matrix.freeClosed env).mp mat⟩
+    (UnarySchema.denote_iff ψ.matrix.toUnarySchema _ (w 0)).mpr
+      ((Formula.closed_env_l _ ψ.matrix.code.closed env).mp mat)⟩
   have eq := unique (w 1) stage
   have sub : M.MemberSubset D B := trB D (eq.symm ▸ inside 1)
   obtain ⟨f,ff⟩ := ZF.exists_inclusionInjection Z I sub

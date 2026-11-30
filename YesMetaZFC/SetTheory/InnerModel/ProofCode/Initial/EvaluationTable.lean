@@ -13,16 +13,15 @@ variable {M : Structure.{u}}
 
 def sg_tag_s {n} (φ : S1_binary n) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (kpair0_m (.bound 3) (.bound 4) (.bound 1))
         (φ.matrix_m (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 4) (.bound 1) .newest)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.matrix.delta0.bind_l _))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.matrix.delta0.bind_l _))) }
 
 theorem sg_tag_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (x p : M.Domain) :
     (sg_tag_s φ).schema.denote ρ x p ↔ ∃ y, φ.schema.denote ρ x y ∧ KPair_d M p x y := by
   rw [S1_binary.sat_l]
-  simp only [sg_tag_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l hKP.1, S1_binary.matrix_sat_l]
+  simp only [schema_read, sg_tag_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l hKP.1, S1_binary.matrix_sat_l]
   change (∃ T y, M.mem y T ∧ ∃ W, M.mem W T ∧ KPair_d M p x y ∧ φ.matrix_binary.toBinarySchema.denote (ρ.push x) y W) ↔ _
   refine ⟨fun ⟨_, y, _, W, _, hp, h⟩ => ⟨y, (φ.sat_l ρ x y).mpr ⟨W, h⟩, hp⟩, ?_⟩
   rintro ⟨y, hy, hp⟩
@@ -55,7 +54,7 @@ theorem sg_table_sat_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n)
     (hu : ∀ x, M.mem x X → ∀ y z, φ.schema.denote ρ x y → φ.schema.denote ρ x z → y = z) :
     (sg_table_s φ).schema.denote ρ X F ↔ Sg_table_d φ ρ X F := by
   rw [sg_table_s, S1_binary.image_sat_l hKP _ _ _ _ (tag_total_l hKP φ ρ ht) (tag_unique_l hKP φ ρ hu)]
-  simp only [sg_tag_sat_l hKP, Sg_table_d]
+  simp only [schema_read, sg_tag_sat_l hKP, Sg_table_d]
 
 theorem sg_table_exists_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y)

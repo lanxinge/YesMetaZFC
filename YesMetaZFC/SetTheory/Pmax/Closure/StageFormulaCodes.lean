@@ -19,12 +19,12 @@ private theorem cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q : W.Doma
     (prod : W.IsCartesianProduct (kp_pair_l K) Q ω B) :
     W.CardinalLessOrEqual (kp_pair_l K) Q ν := by
   let φ : Delta0BinarySchema 6 := {
-    body := cl_indexed_product_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest
-    delta0 := .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
+    code := closedₛ cl_indexed_product_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest
+    delta0 := deltaₛ .existsMem _ <| .existsMem _ <| .existsMem _ <| .existsMem _ <|
       .conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
   let ρ : Env W 6 := ⟨fun i => [ω,B,P,f,j,ν].get i,fun _ => ω⟩
   have read p n : φ.toBinarySchema.denote ρ p n ↔ Cl_indexed_product_d ω B P f j ν p n :=
-    cl_indexed_product_sat_l K.1 ..
+    readₛ cl_indexed_product_sat_l K.1 ..
   obtain ⟨h,fn,edge⟩ := co_bounded_graph_l K φ ρ (A := Q) (B := ν) (by
     intro p hp
     obtain ⟨a,aω,b,bB,ab⟩ := (prod p).mp hp
@@ -66,10 +66,10 @@ theorem cl_indexed_space_l (K : W.Models KP) {ω κ ν X P D j : W.Domain}
   have inj : W.IsSetInjectionFromTo (kp_pair_l K) g T κ :=
     ⟨fn0_function_l K ((fn0_of_function_l K gi.1).mono_target_l sub),gi.2⟩
   obtain ⟨B,b⟩ := co_power_of_index_l K inj power
-  let φ : Delta0UnarySchema 2 := {body := fn0_m (.bound 1) (.bound 2) .newest,delta0 := fn0_delta_l ..}
+  let φ : Delta0UnarySchema 2 := {code := closedₛ fn0_m (.bound 1) (.bound 2) .newest,delta0 := deltaₛ fn0_delta_l ..}
   let ρ : Env W 2 := ⟨Fin.cases ω (fun _ => X),fun _ => X⟩
   obtain ⟨E,hE⟩ := KP.separation_exists_d K φ ρ B
-  refine ⟨E,fun f => (hE f).trans ((and_congr_right fun _ => fn0_sat_l K.1 ..).trans
+  refine ⟨E,fun f => (hE f).trans ((and_congr_right fun _ => readₛ fn0_sat_l K.1 ..).trans
     ⟨fun h => fn0_function_l K h.2,fun h => ?_⟩)⟩
   have fn := fn0_of_function_l K h
   exact ⟨(b f).mpr (fun p pf => (t p).mpr (fn.1 p pf)),fn⟩

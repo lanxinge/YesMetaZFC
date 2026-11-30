@@ -29,10 +29,10 @@ theorem senv_patch_l (hZF : M.Models ZF) {ω X b f g : M.Domain}
   classical
   let ρ := ((⟨fun _ => b, fun _ => b⟩ : Env M 1).push f).push g
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)))
       (.conj (.neg (.mem (.bound 1) (.bound 4))) (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))) }
   have sat i x : φ.denote ρ i x ↔ (M.mem i b ∧ M.PairMember I i x g) ∨ (¬ M.mem i b ∧ M.PairMember I i x f) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
   obtain ⟨h, hh, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X)
     (fun i hi => by
@@ -76,10 +76,10 @@ theorem sall_exists_l (hZF : M.Models ZF) {ω F n r b : M.Domain} (hω : M.IsOme
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hb : M.mem b ω) : ∃ m G k, Sall_d I ω b F n r G m k := by
   let ρ := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F).push n).push r
   let φ : UnarySchema 4 := {
-    body := .existsE (.existsE (.existsE (sall_m (𝒞 := 𝒞) (.bound 7) (.bound 3)
+    code := closedₛ .existsE (.existsE (.existsE (sall_m (𝒞 := 𝒞) (.bound 7) (.bound 3)
       (.bound 6) (.bound 5) (.bound 4) (.bound 1) (.bound 2) .newest))) }
   have sat a : φ.denote ρ a ↔ ∃ m G k, Sall_d I ω a F n r G m k := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, sall_sat_l I hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, sall_sat_l I hZF.1]; rfl
   apply (sat b).mp
   apply hω.induction (fun a => φ.denote ρ a) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ b hb
   · intro z hz

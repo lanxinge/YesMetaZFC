@@ -11,11 +11,11 @@ local notation "I" => kp_pair_l (ZF.modelsKP Z)
 
 private theorem co_ad_height_omega_l {L : Structure.{u}} (k : L.Models KP) {w κ : L.Domain}
     (hw : L.IsOmega w) (height : L.IsHartogsNumber (kp_pair_l k) κ w) : L.mem w κ := by
-  let ψ : Delta0BinarySchema 0 := {body := Formula.extensionalEq (.bound 1) .newest,delta0 := .atom ..}
+  let ψ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
   let ρ : Env L 0 := ⟨Fin.elim0,fun _ => w⟩
   let φ := S1_binary.of_delta0 ψ
   have read i j : φ.schema.denote ρ i j ↔ i = j :=
-    (S1_binary.of_delta0_sat_l ψ ρ i j).trans (Formula.satisfies_extensionalEq_iff_eq k.1 ..)
+    (S1_binary.of_delta0_sat_l ψ ρ i j).trans (readₛ Formula.satisfies_extensionalEq_iff_eq k.1 ..)
   obtain ⟨f,fn,eq⟩ := s1_function_l k φ ρ w w (fun i _ => ⟨i,(read i i).mpr rfl⟩)
     (fun i _ j q hj hq => ((read i j).mp hj).symm.trans ((read i q).mp hq))
     (fun i iw j h => (read i j).mp h ▸ iw)

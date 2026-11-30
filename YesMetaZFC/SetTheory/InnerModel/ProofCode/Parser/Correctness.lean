@@ -18,12 +18,12 @@ theorem Po_arg_d.bound_l {T c x : M.Domain} {i} (hx : Po_arg_d i T c x) : M.mem 
 theorem pg_level_rank_l (hM : M.Models KPi) {T n Y : M.Domain} (ht : M.TransitiveSet T)
     (hn : KP.N0_d n) (hy : Pg_level_d T n Y) (c : M.Domain) : M.mem c Y ↔ M.mem c T ∧ Ps_rank_d n c := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let φ : UnarySchema 1 := { body := .imp (KP.n0_m .newest) (.forallE
+  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.n0_m .newest) (.forallE
     (.imp (pg_level_m (.bound 2) (.bound 1) .newest) (.forallE
       (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 3)) (ps_rank_m (.bound 2) .newest)))))) }
   have hφ h : φ.denote (rd_seed_env_l T) h ↔ KP.N0_d h → ∀ Y, Pg_level_d T h Y →
       ∀ c, M.mem c Y ↔ M.mem c T ∧ Ps_rank_d h c := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1,
       Formula.satisfies_forall_iff, pg_level_sat_l hKP.1, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, ps_rank_formula_l hKP]; rfl
   apply (hφ n).mp (hi φ (rd_seed_env_l T) ?_ n) hn Y hy c

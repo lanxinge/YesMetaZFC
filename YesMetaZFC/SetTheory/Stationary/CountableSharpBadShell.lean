@@ -141,10 +141,10 @@ theorem cr_bad_shell_set_l (Z : M.Models ZF) (ω χ α W D : M.Domain) :
   obtain ⟨P,power⟩ := ZF.exists_powerSet Z W
   let ρ : Env M 5 := ⟨fun i => [D,W,α,χ,ω].get i,fun _ => W⟩
   let φ : UnarySchema 5 := {
-    body := cr_bad_shell_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ cr_bad_shell_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ P
   have law X : φ.denote ρ X ↔ Cr_bad_shell_d I ω χ α W D X :=
-    cr_bad_shell_sat_l I Z.1 (ρ.push X) ..
+    readₛ cr_bad_shell_sat_l I Z.1 (ρ.push X) ..
   refine ⟨A,fun X => (sep X).trans ((and_congr_right fun _ => law X).trans ?_)⟩
   exact ⟨And.right,fun hx => ⟨(power X).mpr (hx.1.subset_l I),hx⟩⟩
 

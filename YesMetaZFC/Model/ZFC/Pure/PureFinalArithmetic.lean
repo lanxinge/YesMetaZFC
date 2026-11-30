@@ -84,7 +84,8 @@ theorem addition_upper_instance (hℳ : Theory.Models ℳ theory) (a b c : Carri
 
 theorem addition_upper_axiom (hℳ : Theory.Models ℳ theory) :
     natural_addition_upper_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried
+  apply close_of_curried (body := natural_addition_upper_bound_instance
+    (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here))
   intro c b a
   exact addition_upper_instance hℳ a b c
 
@@ -98,7 +99,8 @@ theorem positive_addition_instance (hℳ : Theory.Models ℳ theory) (a b c : Ca
 
 theorem positive_addition_axiom (hℳ : Theory.Models ℳ theory) :
     natural_positive_left_addition_strict_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried
+  apply close_of_curried (body := natural_positive_left_addition_strict_bound_instance
+    (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here))
   intro c b a
   exact positive_addition_instance hℳ a b c
 
@@ -112,7 +114,8 @@ theorem transitivity_instance (hℳ : Theory.Models ℳ theory) (a b c : Carrier
 
 theorem transitivity_axiom (hℳ : Theory.Models ℳ theory) :
     natural_le_lt_transitivity_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried
+  apply close_of_curried (body := natural_le_lt_transitivity_instance
+    (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here))
   intro c b a
   exact transitivity_instance hℳ a b c
 
@@ -155,7 +158,8 @@ theorem exponent_product_instance (hℳ : Theory.Models ℳ theory) (a b c d : C
 
 theorem exponent_product_axiom (hℳ : Theory.Models ℳ theory) :
     natural_exponent_product_index_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried
+  apply close_of_curried (body := natural_exponent_product_index_bound_instance
+    (.fvar (.there (.there (.there .here))) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here))
   intro d c b a
   exact exponent_product_instance hℳ a b c d
 

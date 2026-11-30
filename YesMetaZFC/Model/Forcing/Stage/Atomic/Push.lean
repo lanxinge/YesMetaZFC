@@ -22,10 +22,10 @@ theorem nmap_eq_push_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   obtain ⟨W, hsW, htW, hW⟩ := name_support_l M hPair (KP.exists_union (ZF.modelsKP hZF)) (names hs) (names ht)
   let ρ : Env M 5 := ((((⟨fun _ => P, fun _ => P⟩ : Env M 1).push R).push z).push S).push F
   let φ : BinarySchema 6 := {
-    body := eq_push_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ eq_push_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨K, hK⟩ := rel_separation_l hZF φ ρ Q W
   have hk u a b : Rel_d M K u a b ↔ M.mem u Q ∧ M.mem a W ∧ M.mem b W ∧ Eq_push_d M P R z S F u a b := by
-    simpa only [BinarySchema.denote, φ, eq_push_sat_l M hZF.1] using! hK u a b
+    simpa only [schema_eval, φ, eq_push_sat_l M hZF.1] using! hK u a b
   have symm {u a b} (hab : Rel_d M K u a b) : Rel_d M K u b a := by
     obtain ⟨hu, ha, hb, p, v, x, y, hpv, huv, hx, hy, hxa, hyb, he⟩ := (hk u a b).mp hab
     exact (hk u b a).mpr ⟨hu, hb, ha, p, v, y, x, hpv, huv, hy, hx, hyb, hxa,

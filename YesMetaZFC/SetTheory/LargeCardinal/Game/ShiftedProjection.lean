@@ -269,15 +269,15 @@ theorem tg_projection_game_l {ω : M.Domain} (hw : M.IsOmega ω) (A Y T S : M.Do
   obtain ⟨F, finite⟩ := ZF.fseq_space_exists_l I hZF hw A
   obtain ⟨B, bs⟩ := ZF.exists_functionSpace hZF I ω A
   let η : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let even : UnarySchema 1 := { body := gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let even : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨J, js⟩ := ZF.separation_exists_d hZF even η ω
   have turns n : M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n :=
-    (js n).trans (and_congr_right fun _ => gm_even_sat_l I hZF.1 (η.push n) (.bound 1) .newest)
+    (js n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 (η.push n) (.bound 1) .newest)
   let ρ : Env M 4 := ⟨fun i => [ω, Y, T, S].get i, fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := .neg (tg_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest) }
+  let φ : UnarySchema 4 := { code := closedₛ .neg (tg_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest) }
   obtain ⟨W, ws⟩ := ZF.separation_exists_d hZF φ ρ B
   exact ⟨F, J, B, W, finite, bs, turns, fun f =>
-    (ws f).trans (and_congr_right fun _ => (Formula.satisfies_neg_iff ..).trans (not_congr (tg_projection_sat_l hZF ..)))⟩
+    (ws f).trans (and_congr_right fun _ => readₛ ((Formula.satisfies_neg_iff ..).trans (not_congr (tg_projection_sat_l hZF ..))))⟩
 
 /-- 缺少空根时没有分支，实际常值策略已经获胜；不额外假设树非空。 -/
 theorem tg_projection_no_root_l {ω A Y T S e a : M.Domain} (hw : M.IsOmega ω)
@@ -330,20 +330,20 @@ theorem tg_projection_game_on_space_l
   obtain ⟨B, bs⟩ := ZF.exists_functionSpace hZF I ω A
   let η : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let even : UnarySchema 1 :=
-    { body := gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+    { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨J, js⟩ := ZF.separation_exists_d hZF even η ω
   have turns n : M.mem n J ↔
       M.mem n ω ∧ Gm_even_d I ω n :=
     (js n).trans (and_congr_right fun _ =>
-      gm_even_sat_l I hZF.1 (η.push n) (.bound 1) .newest)
+      readₛ gm_even_sat_l I hZF.1 (η.push n) (.bound 1) .newest)
   let ρ : Env M 4 := ⟨fun i => [ω, Y, T, S].get i, fun _ => ω⟩
   let φ : UnarySchema 4 :=
-    { body := .neg (tg_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest) }
+    { code := closedₛ .neg (tg_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest) }
   obtain ⟨W, ws⟩ := ZF.separation_exists_d hZF φ ρ B
   refine ⟨J, B, W, bs, turns, ?_⟩
   intro f
   exact (ws f).trans (and_congr_right fun _ =>
-    (Formula.satisfies_neg_iff ..).trans (not_congr (tg_projection_sat_l hZF ..)))
+    readₛ ((Formula.satisfies_neg_iff ..).trans (not_congr (tg_projection_sat_l hZF ..))))
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -529,8 +529,8 @@ theorem tv_drop_l (hZF : M.Models ZF) {A B Γ P Y Z : M.Domain}
     (prod : M.IsCartesianProduct I P B Γ) (letters : M.IsCartesianProduct I Y A P)
     (pair : M.IsCartesianProduct I Z A Γ) : ∃ d, Tv_drop_d I Y Z d := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Y⟩
-  let φ : BinarySchema 0 := { body := tv_drop_value_m (.bound 1) .newest }
-  have sat p q : φ.denote ρ p q ↔ Tv_drop_value_d I p q := tv_drop_value_sat_l I ..
+  let φ : BinarySchema 0 := { code := closedₛ tv_drop_value_m (.bound 1) .newest }
+  have sat p q : φ.denote ρ p q ↔ Tv_drop_value_d I p q := readₛ tv_drop_value_sat_l I ..
   obtain ⟨d, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := Z) (by
     intro p hp
     obtain ⟨a, _, v, hv, ap⟩ := (letters p).mp hp

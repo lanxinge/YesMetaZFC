@@ -21,7 +21,7 @@ theorem ja_singleton_parameter_l (he : Extensional M) {x B : M.Domain}
 theorem ja_singleton_ob_l (z : M.Models ZF) {ω x B S : M.Domain} (hw : M.IsOmega ω)
     (real : Fn0_d ω ω x) (single : ∀ y, M.mem y B ↔ y = x) (tc : Tc_d B S)
     (all : ∀ t, La_d S t) : ∀ t, Ob_d B t := by
-  let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := .mem 0 1 }
   let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
   have xB := ob_closed_l z B φ ρ (fun _ => ob_parameter_l z B) single
   have ⟨seed,base⟩ := tc_real_oa_l z false hw (fun y hy => (single y).mp hy ▸ real) tc
@@ -74,10 +74,9 @@ theorem ja_ob_pick_l (z : M.Models ZF) {B : M.Domain} {n} (φ : UnarySchema n) (
   have ord {r t} (h : Ob_eval_d I r B t) : M.IsOrdinal r := h.elim fun _ g => od_eval_ordinal_l I z g.1
   let p (i : Fin n) : Term (n+1+1) := .bound ⟨i.val+2,by omega⟩
   let ψ : UnarySchema (n+1) := {
-    body := ja_ob_search_m φ p (.bound 1) .newest
-    freeClosed := ja_ob_search_m_freeClosed φ p _ _ (fun _ => rfl) rfl rfl }
+    code := closedₛ[ja_ob_search_m_freeClosed φ p _ _ (fun _ => rfl) rfl rfl] ja_ob_search_m φ p (.bound 1) .newest }
   have sat r : ψ.denote (ρ.push B) r ↔ Ja_ob_search_d I φ ρ B r :=
-    ja_ob_search_sat_l I φ z.1 ((ρ.push B).push r) p (.bound 1) .newest
+    readₛ ja_ob_search_sat_l I φ z.1 ((ρ.push B).push r) p (.bound 1) .newest
   obtain ⟨q,oq,hq,hmin⟩ := ZF.ordinal_min_l z ψ (ρ.push B) (ord hr) ((sat r).mpr ⟨t,hr,ht⟩)
   obtain ⟨x,qx,hx⟩ := (sat q).mp hq
   refine ⟨x,hx,fun y => ⟨?_,fun e => e.symm ▸ ⟨hx,q,qx,fun s sq hs => hmin s sq ((sat s).mpr hs)⟩⟩⟩
@@ -101,12 +100,12 @@ theorem ja_ob_zfc_l (z : M.Models ZF) (B : M.Domain) (all : ∀ x, Ob_d B x) : M
       Formula.satisfies_extensionalEq_iff_eq z.1,Definitional.Term.eval_newest,Definitional.Term.eval_weaken]
     intro A hA
     let I := kp_pair_l (ZF.modelsKP z)
-    let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+    let φ : UnarySchema 1 := { code := .mem 0 1 }
     let ρ : Env M 2 := ⟨Fin.cases A (fun _ => B),f⟩
     let ψ : UnarySchema 2 := {
-      body := Formula.existsMem (.bound 1) (ja_ob_pick_m φ (fun _ => .newest) (.bound 3) (.bound 1)) }
+      code := closedₛ Formula.existsMem (.bound 1) (ja_ob_pick_m φ (fun _ => .newest) (.bound 3) (.bound 1)) }
     have sat x : ψ.denote ρ x ↔ ∃ a, M.mem a A ∧ Ja_ob_pick_d I φ ⟨fun _ => a,f⟩ B x := by
-      simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,ja_ob_pick_sat_l I φ z.1]
+      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,ja_ob_pick_sat_l I φ z.1]
       rfl
     obtain ⟨U,hU⟩ := KP.exists_union (ZF.modelsKP z) A
     obtain ⟨C,hC⟩ := ZF.separation_exists_d z ψ ρ U

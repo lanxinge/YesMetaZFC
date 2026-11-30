@@ -92,10 +92,8 @@ theorem co_lcoll_stationary_master_l {ω κ J B R b q H : M.Domain}
   have vH : E.MemberSubset v (e H) := fun x h => ((hv x).mp h).symm ▸ em.mpr (BH q (g.proper q qg).1)
   obtain ⟨C₁,c₁,c₁read⟩ := cc_club_above_l IE ZE wE club vH smallv
   let ρ : Env E 1 := ⟨fun _ => U,fun _ => U⟩
-  let φ : UnarySchema 3 := {body := .conj (.mem .newest (.bound 2)) (.mem .newest (.bound 3))}
-  have read D a p : φ.denote ((ρ.push D).push a) p ↔ E.mem p D ∧ E.mem p U :=
-    (Formula.satisfies_conj_iff ..).trans
-      (and_congr (Formula.satisfies_mem_iff ..) (Formula.satisfies_mem_iff ..))
+  let φ : UnarySchema 3 := {code := .conj (.mem 0 2) (.mem 0 3)}
+  have read D a p : φ.denote ((ρ.push D).push a) p ↔ E.mem p D ∧ E.mem p U := Iff.rfl
   obtain ⟨C₂,c₂,meet⟩ := ZFC.bw_club_l IE CE wE c₁ φ ρ
   have κH' : E.MemberSubset (e κ) (e H) := fun x h => by
     obtain ⟨a,ak,rfl⟩ := (ef κ x).mp h

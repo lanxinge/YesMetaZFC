@@ -119,10 +119,10 @@ theorem ccc_name_cover_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω b 
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f
-  let φ : BinarySchema 5 := { body := .existsE (.conj (below_m (.bound 7) (.bound 6) (.bound 5) .newest (.bound 4))
+  let φ : BinarySchema 5 := { code := closedₛ .existsE (.conj (below_m (.bound 7) (.bound 6) (.bound 5) .newest (.bound 4))
     (value_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1) (.bound 2))) }
   have hφ n x : φ.denote ρ n x ↔ ∃ q, Below_d M B R z q b ∧ Value_d M B R z b f q x n := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       below_sat_l M hZF.1, value_sat_l M hZF.1]
     rfl
   obtain ⟨g, hg⟩ := ZF.exists_identityBijection hZF I ω

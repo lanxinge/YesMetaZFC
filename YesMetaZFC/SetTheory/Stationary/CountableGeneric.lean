@@ -20,13 +20,13 @@ theorem ct_relative_predense_l (hZF : M.Models ZF) {ω V Q S p D : M.Domain}
     ∃ A, Ct_predense_d I ω V A ∧
       ∀ q, M.mem q A ↔ M.mem q Q ∧ (M.mem q D ∨ ¬ Ct_compatible_d I ω V p q) := by
   classical
-  let φ : UnarySchema 4 := { body := (.disj (.mem .newest (.bound 4))
+  let φ : UnarySchema 4 := { code := closedₛ (.disj (.mem .newest (.bound 4))
     (.neg (ct_compatible_m (𝒞 := 𝒞) (.bound 1) (.bound 2) (.bound 3) .newest))) }
   let ρ : Env M 4 := ⟨fun i => [ω,V,p,D].get i,fun _ => p⟩
   obtain ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ Q
   have read q : M.mem q A ↔ M.mem q Q ∧ (M.mem q D ∨ ¬ Ct_compatible_d I ω V p q) := by
     refine (sep q).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,ct_compatible_sat_l I hZF.1]
+    simp only [schema_read, φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,ct_compatible_sat_l I hZF.1]
     rfl
   refine ⟨A,fun q hq => ?_,read⟩
   have hqQ := (carrier q).mpr hq

@@ -29,12 +29,13 @@ private theorem cl_ns_constant_slice_l {Ω X e : M.Domain} {U : M.Domain → Pro
   have entry {x a : M.Domain} {p q : N.Domain} (hx : Nu_pred_image_d I hU x p) (ha : Nu_pred_image_d I hU a q) :=
     nu_pred_entry_l hU CM hx ha hg
   let ψ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 3))
-    freeClosed := ⟨⟨rfl,rfl⟩,Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl⟩ }
+    code := closedₛ[⟨⟨rfl,rfl⟩,Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl⟩] Formula.existsMem (.bound 1) (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 3)) }
   let σ : Env N 2 := ⟨Fin.cases Y (fun _ => g),fun _ => g⟩
   have sat q : ψ.denote σ q ↔ ∃ a, N.mem a Y ∧ Rd_entry_d q a g := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_orderedPairMem_iff J]
-    rfl
+    apply (UnarySchema.read_open _ _ σ q).trans
+    refine (Formula.satisfies_existsMem_iff (σ.push q) (.bound 1) _).trans ?_
+    exact exists_congr fun a => and_congr Iff.rfl
+      (Formula.satisfies_orderedPairMem_iff J ((σ.push q).push a) (.bound 1) .newest (.bound 3))
   obtain ⟨D,read⟩ := ZF.separation_exists_d nZ ψ σ P
   refine ⟨D,fun q => ((read q).trans (and_congr_right fun _ => sat q)).trans ⟨?_,?_⟩⟩
   · rintro ⟨_,a,aY,qa⟩
@@ -132,11 +133,11 @@ theorem cl_ns_transitive_cover_l {Ω X : M.Domain} {U : M.Domain → Prop} (hU :
     exact (compare (a x) (a y)).trans (by rw [ha x,ha y])
   · intro A
     obtain ⟨P,pA⟩ := nu_pred_image_total_l I hU Z A
-    let φ : UnarySchema 3 := {body := Formula.existsMem (.bound 1) (.conj (.mem .newest (.bound 3))
+    let φ : UnarySchema 3 := {code := closedₛ Formula.existsMem (.bound 1) (.conj (.mem .newest (.bound 3))
       (rd_entry0_m .newest (.bound 1) (.bound 4)))}
     let ρ : Env N 3 := ⟨Fin.cases D (Fin.cases P fun _ => F),fun _ => T⟩
     have sat q : φ.denote ρ q ↔ ∃ v, N.mem v D ∧ N.mem v P ∧ Rd_entry_d v q F := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff,rd_entry0_sat_l nk.1]
       rfl
     obtain ⟨B,hB⟩ := ZF.separation_exists_d nZ φ ρ T

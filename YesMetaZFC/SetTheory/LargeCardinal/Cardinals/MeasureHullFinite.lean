@@ -18,10 +18,10 @@ theorem mh_finite_closure_l {ω χ c d H R X S : M.Domain}
     ∀ n, M.mem n ω → M.mem n X ∧ ∀ f, Fn0_d n X f → M.mem f X := by
   let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
   let φ : UnarySchema 1 := {
-    body := .conj (.mem .newest (.bound 1))
+    code := closedₛ .conj (.mem .newest (.bound 1))
       (.forallE (.imp (fn0_m (.bound 1) (.bound 2) .newest) (.mem .newest (.bound 2)))) }
   have read n : φ.denote ρ n ↔ M.mem n X ∧ ∀ f, Fn0_d n X f → M.mem f X := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1]
     rfl
   have mem_pair {F p a b : M.Domain} (hp : KPair_d M p a b) (edge : Rd_entry_d a b F) : M.mem p F := by

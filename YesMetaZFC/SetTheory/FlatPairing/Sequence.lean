@@ -37,8 +37,10 @@ theorem fs_trace_exists_l (hZF : M.Models ZF) {ω X f : M.Domain} (hω : M.IsOme
     ∃ H, Fs_trace_d I ω X f H := by
   obtain ⟨S, hS⟩ := ZF.exists_cartesianProduct hZF I ω X
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-  let φ : BinarySchema 1 := { body := fs_next_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
-  have read a b := fs_next_sat_l I ((ρ.push a).push b) (.bound 2) (.bound 1) .newest
+  let φ : BinarySchema 1 := { code := closedₛ fs_next_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  have read a b : φ.denote ρ a b ↔ ∃ i p j q x,
+      I.Codes a i p ∧ M.SuccessorOf j i ∧ M.PairMember I i x f ∧ I.Codes q p x ∧ I.Codes b j q :=
+    readₛ fs_next_sat_l I ((ρ.push a).push b) (.bound 2) (.bound 1) .newest
   obtain ⟨F, hF, val⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := S) (by
     intro a ha
     obtain ⟨i, hi, p, hp, code⟩ := (hS a).mp ha
@@ -72,10 +74,10 @@ theorem fs_trace_exists_l (hZF : M.Models ZF) {ω X f : M.Domain} (hω : M.IsOme
   have next {i j s t} (succ : M.SuccessorOf j i) (hs : M.PairMember I i s G) (ht : M.PairMember I j t G) :=
     (read s t).mp ((val s t).mp (step i j s t succ hs ht)).2
   let η : Env M 1 := ⟨fun _ => G, fun _ => G⟩
-  let ψ : UnarySchema 1 := { body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
+  let ψ : UnarySchema 1 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
     (.existsE (𝒞.code (.bound 1) (.bound 2) .newest))) }
   have index k : ψ.denote η k ↔ ∀ s, M.PairMember I k s G → ∃ p, I.Codes s k p := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_exists_iff, I.satisfies_code_iff]; rfl
   have aligned : ∀ k, M.mem k ω → ∀ s, M.PairMember I k s G → ∃ p, I.Codes s k p := by
     apply hω.induction
@@ -92,10 +94,10 @@ theorem fs_trace_exists_l (hZF : M.Models ZF) {ω X f : M.Domain} (hω : M.IsOme
       obtain ⟨ei, ep⟩ := I.injective cs' cs
       subst i'; subst p'
       exact ⟨q, Structure.SuccessorOf.eq hZF.1 sj succ ▸ ct⟩
-  let χ : BinarySchema 1 := { body := .existsE (.conj
+  let χ : BinarySchema 1 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (𝒞.code .newest (.bound 2) (.bound 1))) }
   have project k p : χ.denote η k p ↔ ∃ s, M.PairMember I k s G ∧ I.Codes s k p := by
-    simp only [χ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff]; rfl
   obtain ⟨H, hH, ph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I χ η (source := ω) (target := X) (by
     intro k hk

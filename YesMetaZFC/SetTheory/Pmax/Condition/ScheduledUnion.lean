@@ -53,10 +53,10 @@ theorem co_sequence_union_l {ω Ω z c₀ κ₀ J₀ S F δ : M.Domain}
   obtain ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I seq.indexed.2.1 seq.indexed.2.2
   obtain ⟨B,bt,BC,_⟩ := ZF.tc_exists_l I Z C
   have collect (a : Fin 4) : ∃ U, ∀ x, M.mem x U ↔ Co_column_d a C x := by
-    let φ : UnarySchema 1 := {body := co_column_m a (.bound 1) .newest}
+    let φ : UnarySchema 1 := {code := closedₛ co_column_m a (.bound 1) .newest}
     let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
     obtain ⟨U,us⟩ := ZF.separation_exists_d Z φ ρ B
-    have sat x : φ.denote ρ x ↔ Co_column_d a C x := co_column_sat_l a (hE := Z.1) ..
+    have sat x : φ.denote ρ x ↔ Co_column_d a C x := readₛ co_column_sat_l a (hE := Z.1) ..
     refine ⟨U,fun x => (us x).trans ((and_congr_right fun _ => sat x).trans ⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
     obtain ⟨v,r,hr,code,hx⟩ := q
     exact bt _ (Rt_tuple_d.members_l code bt (bt C BC r hr) (ι a)) x hx

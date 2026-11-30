@@ -40,14 +40,14 @@ theorem Tg_run_code_d.choice_l {ω c o C γ Z A S r : M.Domain}
     (initial : Tg_run_code_d hZF ω c o C γ Z A o r) (name : Tg_run_name_d S r) :
     ∃ X D K, Tg_run_choice_d hZF ω c o C γ Z A S r X D K := by
   let ρ : Env M 8 := ⟨fun i => [ω,c,o,C,γ,Z,A,S].get i,fun _ => ω⟩
-  let V : UnarySchema 8 := { body := set[9] ⟪∃ n,
+  let V : UnarySchema 8 := { code := closedₛ set[9] ⟪∃ n,
     ⌜tg_run_code_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ,⌜(.bound 2 : Term 9)⌝ₛ,⌜(.bound 3 : Term 9)⌝ₛ,
       ⌜(.bound 4 : Term 9)⌝ₛ,⌜(.bound 5 : Term 9)⌝ₛ,⌜(.bound 6 : Term 9)⌝ₛ,⌜(.bound 7 : Term 9)⌝ₛ,n,⌜(.newest : Term 9)⌝ₛ) ∧
     ⌜tg_run_name_m⌝ₚ(⌜(.bound 8 : Term 9)⌝ₛ,⌜(.newest : Term 9)⌝ₛ)⟫ }
   have valid s : V.denote ρ s ↔ ∃ n, Tg_run_code_d hZF ω c o C γ Z A n s ∧ Tg_run_name_d S s := by
-    simp only [V,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [V,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       tg_run_code_sat_l hZF,tg_run_name_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
-  let φ : UnarySchema 10 := { body := set[11] ⟪∃ n m,
+  let φ : UnarySchema 10 := { code := closedₛ set[11] ⟪∃ n m,
     ⌜tg_run_code_m⌝ₚ(⌜(.bound 3 : Term 11)⌝ₛ,⌜(.bound 4 : Term 11)⌝ₛ,⌜(.bound 5 : Term 11)⌝ₛ,
       ⌜(.bound 6 : Term 11)⌝ₛ,⌜(.bound 7 : Term 11)⌝ₛ,⌜(.bound 8 : Term 11)⌝ₛ,⌜(.bound 9 : Term 11)⌝ₛ,n,⌜(.bound 2 : Term 11)⌝ₛ) ∧
     ⌜KP.succ0_m⌝ₚ(m,n) ∧
@@ -59,7 +59,7 @@ theorem Tg_run_code_d.choice_l {ω c o C γ Z A S r : M.Domain}
   have action s x t : φ.denote ((ρ.push s).push x) t ↔ ∃ n m,
       Tg_run_code_d hZF ω c o C γ Z A n s ∧ M.SuccessorOf m n ∧
       Tg_run_code_d hZF ω c o C γ Z A m t ∧ Tg_run_edge_d hZF ω c s t ∧ Tg_run_move_d hZF ω A n m s t x := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       tg_run_code_sat_l hZF,KP.succ0_sat_l hZF.1,tg_run_edge_sat_l hZF,tg_run_move_sat_l hZF,Definitional.Term.eval_weaken]; rfl
   obtain ⟨X,D,K,mem,prod,fn,steps⟩ := ZFC.class_response_l I hZFC V φ ρ (a := r) hw (by
     intro s x hs hx
@@ -94,13 +94,13 @@ theorem Tg_run_choice_d.valid_l {ω c o C γ Z A S r X D K a f H : M.Domain}
     (run : Gi_d hZF true ω X K r a f H) : ∀ n u, Rd_entry_d n u H →
       Tg_run_code_d hZF ω c o C γ Z A n u ∧ Tg_run_name_d S u := by
   let ρ : Env M 9 := ⟨fun i => [ω,c,o,C,γ,Z,A,S,H].get i,fun _ => ω⟩
-  let φ : UnarySchema 9 := { body := set[10] ⟪∀ u,
+  let φ : UnarySchema 9 := { code := closedₛ set[10] ⟪∀ u,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 10)⌝ₛ,u,⌜(.bound 9 : Term 10)⌝ₛ) →
     ⌜tg_run_code_m⌝ₚ(⌜(.bound 1 : Term 10)⌝ₛ,⌜(.bound 2 : Term 10)⌝ₛ,⌜(.bound 3 : Term 10)⌝ₛ,
       ⌜(.bound 4 : Term 10)⌝ₛ,⌜(.bound 5 : Term 10)⌝ₛ,⌜(.bound 6 : Term 10)⌝ₛ,⌜(.bound 7 : Term 10)⌝ₛ,
       ⌜(.newest : Term 10)⌝ₛ,u) ∧ ⌜tg_run_name_m⌝ₚ(⌜(.bound 8 : Term 10)⌝ₛ,u)⟫ }
   have sat n : φ.denote ρ n ↔ ∀ u, Rd_entry_d n u H → Tg_run_code_d hZF ω c o C γ Z A n u ∧ Tg_run_name_d S u := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l hZF.1,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l hZF.1,
       Formula.satisfies_conj_iff,tg_run_code_sat_l hZF,tg_run_name_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ u, Rd_entry_d n u H → Tg_run_code_d hZF ω c o C γ Z A n u ∧ Tg_run_name_d S u := by
     apply hw.induction
@@ -158,8 +158,8 @@ theorem Tg_run_choice_d.strategy_l {ω c o C γ Z A S r X D K a F : M.Domain}
     (ha : M.mem a A) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
       ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_response_d hZF ω A X K r a s y := by
   let ρ : Env M 6 := ⟨fun i => [ω,A,X,K,r,a].get i,fun _ => ω⟩
-  let φ : BinarySchema 6 := { body := tg_response_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
-  have sat s y : φ.denote ρ s y ↔ Tg_response_d hZF ω A X K r a s y := tg_response_sat_l hZF ..
+  let φ : BinarySchema 6 := { code := closedₛ tg_response_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
+  have sat s y : φ.denote ρ s y ↔ Tg_response_d hZF ω A X K r a s y := readₛ tg_response_sat_l hZF ..
   obtain ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := A) (by
     intro s hs
     obtain ⟨n,hn,fs⟩ := (space s).mp hs
@@ -191,12 +191,12 @@ theorem Tg_run_choice_d.play_l {ω c o C γ Z A S r X D K a F σ f H : M.Domain}
   classical
   have fn := fn0_function_l (ZF.modelsKP hZF) ff
   let ρ : Env M 3 := ⟨fun i => [A,H,f].get i,fun _ => A⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪∀ u s,
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∀ u s,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,u,⌜(.bound 2 : Term 4)⌝ₛ) →
     ⌜tg_run_real_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ,u,s) →
     ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(s,⌜(.bound 3 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ)⟫ }
   have sat n : φ.denote ρ n ↔ ∀ u s, Rd_entry_d n u H → Tg_run_real_d I A n u s → M.IsRestrictionOf I s f n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l hZF.1,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l hZF.1,
       tg_run_real_sat_l I hZF.1,Formula.satisfies_isRestriction_iff I,Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ u s, Rd_entry_d n u H → Tg_run_real_d I A n u s → M.IsRestrictionOf I s f n := by
     apply hw.induction
@@ -256,10 +256,10 @@ theorem Tg_run_choice_d.sequence_l {ω c o C γ Z A S r X D K a F σ f : M.Domai
   have fn := fn0_function_l (ZF.modelsKP hZF) ff
   obtain ⟨G,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha fn.1 (fun _ _ hi => fn.output_mem_of_pairMember hi)
   let ρ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ n, ⌜KP.succ0_m⌝ₚ(n,⌜(.bound 1 : Term 3)⌝ₛ) ∧
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ n, ⌜KP.succ0_m⌝ₚ(n,⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(n,⌜(.newest : Term 3)⌝ₛ,⌜(.bound 2 : Term 3)⌝ₛ)⟫ }
   have sat i u : φ.denote ρ i u ↔ ∃ n, M.SuccessorOf n i ∧ Rd_entry_d n u G := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       KP.succ0_sat_l hZF.1,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   obtain ⟨H,hf,hs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X) (by
     intro i hi

@@ -66,7 +66,7 @@ theorem Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ : M.Domain}
       (Fin.cases ⟨τ, hτ⟩ (Fin.cases ⟨Q, hQZ⟩ (Fin.cases ⟨J, hJZ⟩ (fun _ => ⟨K, hKZ⟩))))))))),
     fun _ => ⟨ω, source.omega_mem⟩⟩
   let φ : UnarySchema 10 := {
-    body := at_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ at_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) .newest (.bound 8) (.bound 9) (.bound 10) }
   have read (p : (rt_model_l Z hz).Domain) : φ.denote ρ p ↔ ∃ n, At_node_d I ω A R B S e τ n p.val := by
     apply (at_node_relative_l (ZF.modelsKP hZF) source.transitive hz (ρ.push p)
@@ -136,16 +136,18 @@ theorem Ep_source_d.countable_enum_l {ω κ K Z W A ι : M.Domain}
   obtain ⟨c, hc⟩ := source.code
   let ρ : Env M 3 := ⟨Fin.cases A (Fin.cases ι (fun _ => a)), fun _ => a⟩
   let φ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 2)) (.disj (rd_entry0_m .newest (.bound 1) (.bound 3))
+    code := closedₛ .conj (.mem .newest (.bound 2)) (.disj (rd_entry0_m .newest (.bound 1) (.bound 3))
       (.conj (.neg (Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 2) (.bound 4))))
         (Formula.extensionalEq .newest (.bound 4)))) }
   have sat i x : φ.denote ρ i x ↔ M.mem x A ∧
       (Rd_entry_d x i ι ∨ (¬ (∃ y, M.mem y A ∧ Rd_entry_d y i ι) ∧ x = a)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨e, heZ, he, select⟩ := sc_uniform_source_l hZF source.omega source.transitive hc source.theory φ
-    (.conj (.mem _ _) (.disj (rd_entry0_delta_l ..)
+    (by
+      simp only [schema_read, φ]
+      exact .conj (.mem _ _) (.disj (rd_entry0_delta_l ..)
       (.conj (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.atom _ _ _))))
     ρ (Fin.cases hA (Fin.cases hιZ (fun _ => source.transitive A hA a ha))) source.omega_mem hA (fun i _ => by
       by_cases h : ∃ x, M.mem x A ∧ Rd_entry_d x i ι

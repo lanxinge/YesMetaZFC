@@ -93,11 +93,11 @@ theorem mh_section_exists_l (ext : Extensional M) (sep : Sep_schema_d M)
     (ω Q T x : M.Domain) : ∃ C, Mh_section_d ω Q T x C := by
   let ρ : Env M 3 := ⟨fun i => [ω,Q,x].get i,fun _ => ω⟩
   let φ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (.conj (fn0_m .newest (.bound 3) (.bound 1))
+    code := closedₛ Formula.existsMem (.bound 1) (.conj (fn0_m .newest (.bound 3) (.bound 1))
       (mh_match_m .newest (.bound 2) (.bound 3) (.bound 4) (.bound 1))) }
   obtain ⟨C,h⟩ := sep φ ρ T
   have read s : φ.denote ρ s ↔ ∃ n, M.mem n ω ∧ Fn0_d n Q s ∧ Mh_match_d n ω Q x s := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       fn0_sat_l ext,mh_match_sat_l ext]
     rfl
   exact ⟨C,fun s hs => ((h s).mp hs).1,fun s st => (h s).trans ((and_iff_right st).trans (read s))⟩

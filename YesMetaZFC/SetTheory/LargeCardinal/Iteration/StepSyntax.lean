@@ -106,13 +106,13 @@ theorem it_countable_l {ω α c₀ T Q G E X₀ R₀ : M.Domain}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (short : M.MemberSubset α ω)
     (mx : Smdl_d I c₀ X₀ R₀) (cx : M.CardinalLessOrEqual I X₀ ω) :
     ∀ i c X R, Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω := by
-  let φ : UnarySchema 2 := { body := set[3] ⟪∀ i, (i = ⌜(Term.newest : Term 3)⌝ₛ ∨ i ∈ ⌜(Term.newest : Term 3)⌝ₛ) →
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ i, (i = ⌜(Term.newest : Term 3)⌝ₛ ∨ i ∈ ⌜(Term.newest : Term 3)⌝ₛ) →
     ∀ c X R, ⌜rd_entry0_m⌝ₚ(i, c, ⌜(Term.bound 1 : Term 3)⌝ₛ) → ⌜kpair_m⌝ₚ(c, X, R) →
       ∃ f, ⌜Formula.isInjectionFromTo kpair_convention_l⌝ₚ(f, X, ⌜(Term.bound 2 : Term 3)⌝ₛ)⟫ }
   let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => ω), fun _ => ω⟩
   have sat n : φ.denote ρ n ↔ ∀ i, i = n ∨ M.mem i n →
       ∀ c X R, Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_mem_iff,
       rd_entry0_sat_l hZF.1, kpair_sat_l M hZF.1, Formula.satisfies_exists_iff,
       Formula.satisfies_isInjectionFromTo_iff I hZF.1, Definitional.Term.eval_weaken]; rfl
@@ -272,15 +272,15 @@ theorem it_branch_limit_l (hZF : M.Models ZF) {ω α T Q G δ : M.Domain}
       (∀ a i y, Rd_entry_d a i p → Rd_entry_d a y e → KPair_d M a i y) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨c, Y, V, hc, model⟩ := h.model_l hZF hδ
-  let φ : UnarySchema 2 := { body := rd_entry_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry_m .newest (.bound 1) (.bound 2) }
   obtain ⟨J, js⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases δ (fun _ => T), fun _ => δ⟩ δ
   have index i : M.mem i J ↔ M.mem i δ ∧ Rd_entry_d i δ T :=
-    (js i).trans (and_congr_right fun _ => rd_entry_sat_l hZF.1 ..)
+    (js i).trans (and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 ..)
   have inside i (hi : M.mem i J) := h.order.ordinal.transitive δ hδ i ((index i).mp hi).1
-  let ψ : BinarySchema 1 := { body := rd_entry_m (.bound 1) .newest (.bound 2) }
+  let ψ : BinarySchema 1 := { code := closedₛ rd_entry_m (.bound 1) .newest (.bound 2) }
   obtain ⟨L, _, ls⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ⟨fun _ => T, fun _ => T⟩ J
   have order i j : Rd_entry_d i j L ↔ M.mem i J ∧ M.mem j J ∧ Rd_entry_d i j T :=
-    (ls i j).trans (and_congr_right fun _ => and_congr_right fun _ => rd_entry_sat_l hZF.1 ..)
+    (ls i j).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry_sat_l hZF.1 ..)
   have directed : Di_order_d J L := ⟨fun i hi => (order i i).mpr ⟨hi, hi, h.order.refl i (inside i hi)⟩,
     fun i j k hij hjk => (order i k).mpr ⟨((order i j).mp hij).1, ((order j k).mp hjk).2.1,
       h.order.trans i j k ((order i j).mp hij).2.2 ((order j k).mp hjk).2.2⟩,
@@ -304,22 +304,22 @@ theorem it_branch_limit_l (hZF : M.Models ZF) {ω α T Q G δ : M.Domain}
   obtain ⟨D, hd⟩ := ZF.exists_cartesianProduct hZF I J Y
   let ρ : Env M 4 := ⟨Fin.cases J (Fin.cases Y (Fin.cases G (fun _ => δ))), fun _ => δ⟩
   let θ : UnarySchema 4 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (kpair_m (.bound 2) (.bound 1) .newest) (it_image_m (.bound 5) (.bound 1) (.bound 6) .newest))) }
   obtain ⟨A, as⟩ := ZF.separation_exists_d hZF θ ρ D
   have nodes a : M.mem a A ↔ ∃ i, M.mem i J ∧ ∃ y, M.mem y Y ∧ KPair_d M a i y ∧ It_image_d G i δ y := by
     have sat : θ.denote ρ a ↔ ∃ i, M.mem i J ∧ ∃ y, M.mem y Y ∧ KPair_d M a i y ∧ It_image_d G i δ y := by
-      simp only [θ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+      simp only [θ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, it_image_sat_l hZF.1]; rfl
     exact (as a).trans ((and_congr_right fun _ => sat).trans ⟨And.right,
       fun ⟨i, hi, y, hy, hp, image⟩ => ⟨(hd a).mpr ⟨i, hi, y, hy, hp⟩, i, hi, y, hy, hp, image⟩⟩)
-  let first : BinarySchema 0 := { body := .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
-  let second : BinarySchema 0 := { body := .existsE (kpair_m (.bound 2) .newest (.bound 1)) }
+  let first : BinarySchema 0 := { code := closedₛ .existsE (kpair_m (.bound 2) (.bound 1) .newest) }
+  let second : BinarySchema 0 := { code := closedₛ .existsE (kpair_m (.bound 2) .newest (.bound 1)) }
   let η : Env M 0 := ⟨Fin.elim0, fun _ => Y⟩
   have fval a i : first.denote η a i ↔ ∃ y, KPair_d M a i y := by
-    simp only [first, BinarySchema.denote, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
+    simp only [first, schema_eval, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
   have sval a y : second.denote η a y ↔ ∃ i, KPair_d M a i y := by
-    simp only [second, BinarySchema.denote, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
+    simp only [second, schema_eval, Formula.satisfies_exists_iff, kpair_sat_l M hZF.1]; rfl
   obtain ⟨p, hp, ps⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I first η (source := A) (target := J)
     (fun a ha => by obtain ⟨i, _, y, _, pair, _⟩ := (nodes a).mp ha; exact ⟨i, (fval a i).mpr ⟨y, pair⟩⟩)
     (fun a _ i j hi hj => by

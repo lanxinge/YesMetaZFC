@@ -19,10 +19,11 @@ theorem kq_zero_graph_l {ω o F : M.Domain} (ow : M.mem o ω) (space : Fseq_spac
     ∃ g, Pf_map_d I ω F g ∧ ∀ r t n, Rd_entry_d r t g → M.mem n ω → Fn0_d n ω r →
       Kq_zero_word_d ω o n r t := by
   let ρ : Env M 2 := ⟨fun i => [ω,o].get i,fun _ => o⟩
-  let φ : BinarySchema 2 := {body := (Formula.existsMem (.bound 2)
+  let φ : BinarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 2)
     (kq_zero_word_m (.bound 3) (.bound 4) .newest (.bound 2) (.bound 1)))}
-  have sat r t : φ.denote ρ r t ↔ ∃ n, M.mem n ω ∧ Kq_zero_word_d ω o n r t :=
-    (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun n => and_congr_right fun _ =>
+  have sat r t : φ.denote ρ r t ↔ ∃ n, M.mem n ω ∧ Kq_zero_word_d ω o n r t := by
+    apply (BinarySchema.read_open _ _ ρ r t).trans
+    exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun n => and_congr_right fun _ =>
       kq_zero_word_sat_l Z.1 (((ρ.push r).push t).push n) ..)
   obtain ⟨g,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
     (fun r rF => by

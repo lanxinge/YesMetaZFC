@@ -78,11 +78,11 @@ theorem it_ultra_common_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T' α V 
   have hBY := source'.transitive V hV' B hBV
   have common := source.common_functions_l hZF source' hV rank hV' rank' hα hκ hBV
   -- 同一关系与同一代表池分别满射到两次超幂的 j(B)。
-  let φ : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := .mem 1 0 }
   obtain ⟨V₀, hV₀, shape, rel⟩ := sc_relation_source_l hZF source.omega source.transitive hm source.theory φ (.mem ..)
     ⟨Fin.elim0, fun _ => B⟩ (fun i => Fin.elim0 i) hBX hBX
   have read x y : Rd_entry_d x y V₀ ↔ M.mem x B ∧ M.mem y B ∧ M.mem x y :=
-    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Formula.satisfies_mem_iff ..)
+    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Iff.rfl)
   have membership : Rd_fun_d .mem B B B V₀ := by
     intro p
     refine ⟨fun hp => ?_, ?_⟩

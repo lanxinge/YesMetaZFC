@@ -42,12 +42,12 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have ow := hw.isOrdinal kp
   obtain ⟨ν,t,oν,ft,onto⟩ := enum P
   let μ : Delta0BinarySchema 0 := {
-    body := .mem (.bound 1) .newest
+    code := .mem 1 0
     delta0 := by apply Formula.IsDelta0.mem }
   obtain ⟨R,hR⟩ := rw_rel_exists_l kp μ ⟨Fin.elim0,fun _ => ω⟩ ω
   have edge i j : Rd_entry_d i j R ↔ M.mem i ω ∧ M.mem j ω ∧ M.mem i j := by
     refine hR.entry_l kp |>.trans (and_congr_right fun _ => and_congr_right fun _ => ?_)
-    simp only [μ,BinarySchema.denote,Formula.satisfies_mem_iff]
+    simp only [μ,schema_eval,Formula.satisfies_mem_iff]
     rfl
   have wf : Wf_rel_d ω R := by
     intro A _ h
@@ -60,10 +60,10 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     exact id_part_of_enum_l kp sep power oα ff fo hQ hS sub d
   let ρ : Env M 7 := ⟨fun i => [ω,D,J,S,H,ν,t].get i,fun _ => ω⟩
   let φ : BinarySchema 8 := {
-    body := part_first_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+    code := closedₛ part_first_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
       (.bound 8) (.bound 9) (.bound 2) (.bound 1) .newest }
   have read G n W : φ.denote (ρ.push G) n W ↔ Part_first_d ω D J S H ν t G n W :=
-    part_first_sat_l kp.1 (((ρ.push G).push n).push W) ..
+    readₛ part_first_sat_l kp.1 (((ρ.push G).push n).push W) ..
   have total n G (hn : M.mem n ω) (fg : M.IsSetFunction I G)
       (_ : ∀ i, M.mem i ω → Rd_entry_d i n R → ∃ W, M.mem W P ∧ M.PairMember I i W G) :
       ∃ W, M.mem W P ∧ φ.denote (ρ.push G) n W := by
@@ -78,12 +78,12 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
       by_cases h : ∃ i, M.mem i ω ∧ ∃ V,
           M.SuccessorOf n i ∧ Rd_entry_d i V G ∧ Id_part_d D J S V
       · obtain ⟨i,hi,V,s,iv,p⟩ := h
-        let ψ : UnarySchema 1 := { body := Formula.existsMem (.bound 1) (Formula.subset (.bound 1) .newest) }
+        let ψ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.subset (.bound 1) .newest) }
         let η : Env M 1 := ⟨fun _ => V,fun _ => V⟩
         obtain ⟨C,hC⟩ := sep ψ η E
         have cut a : M.mem a C ↔ M.mem a E ∧ ∃ b, M.mem b V ∧ M.MemberSubset a b := by
           refine (hC a).trans (and_congr_right fun _ => ?_)
-          simp only [ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
+          simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
           rfl
         have dC B (bQ : M.mem B Q) (bS : M.MemberSubset B S) :
             ∃ a, M.mem a C ∧ M.MemberSubset a B := by
@@ -102,11 +102,11 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
         exact ⟨W,wP,p,wH,fun i hi V hV => (h ⟨i,hi,V,hV⟩).elim⟩
     let η : Env M 8 := ⟨fun i => [ω,D,J,S,H,t,G,n].get i,fun _ => ω⟩
     let χ : UnarySchema 8 := {
-      body := part_index_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+      code := closedₛ part_index_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
         (.bound 6) (.bound 7) (.bound 8) .newest }
     obtain ⟨C,hC⟩ := sep χ η ν
     have index i : M.mem i C ↔ M.mem i ν ∧ ∃ W, Rd_entry_d i W t ∧ Part_next_d ω D J S H G n W :=
-      (hC i).trans (and_congr_right fun _ => part_index_sat_l kp.1 (η.push i) ..)
+      (hC i).trans (and_congr_right fun _ => readₛ part_index_sat_l kp.1 (η.push i) ..)
     obtain ⟨W,wP,wG⟩ := candidates
     obtain ⟨i,hi,iw⟩ := onto W wP
     obtain ⟨j,hj,least⟩ := oν.wellOrder.least C (fun a ha => ((index a).mp ha).1)

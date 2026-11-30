@@ -20,15 +20,15 @@ theorem KP.v_ordinal_height_l {δ U κ : M.Domain}
   have trans := v_transitive_l I rank
   let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases U (fun _ => F)),fun _ => δ⟩
   let φ : Delta0UnarySchema 3 := {
-    body := Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3)
+    code := closedₛ Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3)
       (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 5))
         (.imp (KP.ord0_m .newest) (.imp (.mem .newest (.bound 1)) (.mem .newest (.bound 2))))))
-    delta0 := .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
+    delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..)
       (.imp (KP.ord0_delta_l _) (.imp (.mem ..) (.mem ..))))) }
   have read β : φ.toUnarySchema.denote ρ β ↔
       ∀ W, M.mem W B → ∀ γ, M.mem γ U → Rd_entry_d β W F →
         M.IsOrdinal γ → M.mem γ W → M.mem γ β := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hKP.1,KP.ord0_sat_l hKP,Formula.satisfies_mem_iff]
     rfl
   have all := KP.transitive_induction_l hKP height.transitive φ ρ (by

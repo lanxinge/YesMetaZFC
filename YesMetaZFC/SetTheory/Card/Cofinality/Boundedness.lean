@@ -16,12 +16,12 @@ namespace Project
 namespace UnarySchema
 /-- 从目标序数中筛出给定集合的全部非严格上界。 -/
 private def ordinalUpperBoundCandidate : UnarySchema 1 where
-  body := Formula.isOrdinalUpperBound (.bound 1) Term.newest
+  code := closedₛ Formula.isOrdinalUpperBound (.bound 1) Term.newest
 end UnarySchema
 namespace BinarySchema
 /-- 为模型内部集合族的每个成员选择目标序数中的最小上界。 -/
 private def leastFamilyBoundValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .conj (.mem (.bound 0) (.bound 2)) <| .conj (.existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 4))
+  code := closedₛ .conj (.mem (.bound 0) (.bound 2)) <| .conj (.existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 4))
       (Formula.isOrdinalUpperBound (.bound 0) (.bound 1))) <|
     Formula.forallMem (.bound 0) <| .neg <| .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 0) (.bound 5)) (Formula.isOrdinalUpperBound
         (.bound 0) (.bound 1))
@@ -43,11 +43,10 @@ theorem satisfies_isOrdinalUpperBound_iff
 /-- 上界候选分离模式的纸面语义。 -/
 private theorem satisfies_ordinalUpperBoundCandidate_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 1) (candidate : ℳ.Domain) :
-    satisfies (env.push candidate)
-        UnarySchema.ordinalUpperBoundCandidate.body ↔
+    UnarySchema.ordinalUpperBoundCandidate.denote env candidate ↔
       ∀ value, ℳ.mem value (env.bound 0) →
         value = candidate ∨ ℳ.mem value candidate := by
-  simp only [UnarySchema.ordinalUpperBoundCandidate,
+  simp only [schema_read, UnarySchema.ordinalUpperBoundCandidate,
     satisfies_isOrdinalUpperBound_iff hExt,
     Term.eval_bound_one_push,
     Definitional.Term.eval_newest]
@@ -67,7 +66,7 @@ private theorem denote_leastFamilyBoundValue_iff
                 ∀ value, ℳ.mem value set →
                   value = earlier ∨ ℳ.mem value earlier := by
   simp only [BinarySchema.leastFamilyBoundValue,
-    BinarySchema.denote, satisfies_conj_iff,
+    schema_eval, satisfies_conj_iff,
     satisfies_mem_iff, satisfies_exists_iff,
     satisfies_orderedPairMem_iff 𝕀,
     satisfies_isOrdinalUpperBound_iff hExt,

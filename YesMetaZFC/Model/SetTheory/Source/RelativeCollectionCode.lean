@@ -82,19 +82,18 @@ theorem sc_rel_collect_of_kp_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
       · simp only [e,if_neg ej,if_pos ei]; rfl
       · simp only [e,if_neg ej,if_neg ei]; rfl
   let ψ : Delta0BinarySchema (d+1) := {
-    body := .conj (Formula.isTransitive .newest) (.conj (.mem (.bound 1) .newest)
+    code := closedₛ[⟨Formula.isTransitive_freeClosed _ rfl,⟨rfl,rfl⟩,(fun k => Fin.cases rfl (fun l => Fin.cases rfl (fun m => m.elim0) l) k),
+      (Formula.existsMem_freeClosed _ _).mpr ⟨rfl,lr_rel_closed_l φ closed _ _ rfl ec⟩⟩] .conj (Formula.isTransitive .newest) (.conj (.mem (.bound 1) .newest)
       (.conj (Formula.subset (.bound (Fin.last d).succ.succ) .newest)
         (Formula.existsMem .newest (lr_rel_m φ (.bound 1) e))))
-    freeClosed := ⟨Formula.isTransitive_freeClosed _ rfl,⟨rfl,rfl⟩,(fun k => Fin.cases rfl (fun l => Fin.cases rfl (fun m => m.elim0) l) k),
-      (Formula.existsMem_freeClosed _ _).mpr ⟨rfl,lr_rel_closed_l φ closed _ _ rfl ec⟩⟩
-    delta0 := .conj (Formula.isTransitive_delta0 _) (.conj (.mem ..) (.conj (.atom ..) (.existsMem _ (lr_rel_delta_l ..)))) }
+    delta0 := deltaₛ .conj (Formula.isTransitive_delta0 _) (.conj (.mem ..) (.conj (.atom ..) (.existsMem _ (lr_rel_delta_l ..)))) }
   have test (x U : L.Domain) : ψ.toBinarySchema.denote ρ x U ↔ Sc_rel_value_d Z ω F n r i j f P x.val U.val := by
     have form := smem_delta_image_l I src tr ψ.delta0 ((ρ.push x).push U)
     let η := image_env_l (M := L) (N := M) Subtype.val ((ρ.push x).push U)
-    change Formula.satisfies ((ρ.push x).push U) ψ.body ↔ _
+    apply (BinarySchema.denote_iff ψ.toBinarySchema ρ x U).trans
     refine form.trans ?_
-    change Formula.satisfies η ψ.body ↔ _
-    simp only [ψ,Formula.satisfies_conj_iff,Formula.satisfies_isTransitive_iff,Formula.satisfies_mem_iff,
+    change Formula.satisfies η ψ.code.erase ↔ _
+    simp only [schema_read, ψ,Formula.satisfies_conj_iff,Formula.satisfies_isTransitive_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_subset_iff,Formula.satisfies_existsMem_iff]
     have pη : (Term.bound (Fin.last d).succ.succ).eval η = P := by
       change (ρ.bound (Fin.last d)).val = P
@@ -177,7 +176,7 @@ theorem sc_rel_collect_schema_l {ω c X R : M.Domain}
       · exact old _ (hB y hy)
   obtain ⟨P,pX,aP,params⟩ := finite (List.ofFn ρ.bound)
   have pP k : M.mem (ρ.bound k).val P := params (ρ.bound k) (List.mem_ofFn.mpr ⟨k,rfl⟩)
-  obtain ⟨_,n,F,r,v,prog,num,read⟩ := source_compile_l I Z hw φ.body φ.freeClosed
+  obtain ⟨_,n,F,r,v,prog,num,read⟩ := source_compile_l I Z hw φ.code.erase φ.code.closed
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l K (num i) (eq.symm ▸ num j))
   have vw k := num_mem_l Z.1 hw (num k)
   let i := v 1
@@ -215,8 +214,9 @@ theorem sc_rel_collect_schema_l {ω c X R : M.Domain}
         exact eq ▸ entry t.succ.succ
     have same : (image_env_l (M := N) (N := M) Subtype.val η).bound = (image_env_l (M := L) (N := M) Subtype.val ζ).bound :=
       funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+    apply Iff.trans _ (BinarySchema.denote_iff φ.toBinarySchema ρ x y).symm
     exact value.trans ((read U S sm.1.2.1 E₀ sp₀ g ge η coords).trans
-      ((smem_delta_image_l I sm tu φ.delta0 η).trans ((Formula.closed_env_l φ.body φ.freeClosed same).trans
+      ((smem_delta_image_l I sm tu φ.delta0 η).trans ((Formula.closed_env_l φ.code.erase φ.code.closed same).trans
         (smem_delta_image_l I src tr φ.delta0 ζ).symm)))
   have witnesses x (xa : M.mem x A.val) : ∃ U, M.mem U X ∧ Sc_rel_value_d Z ω F n r i j f P x U := by
     let x₀ : L.Domain := ⟨x,tr A.val A.property x xa⟩

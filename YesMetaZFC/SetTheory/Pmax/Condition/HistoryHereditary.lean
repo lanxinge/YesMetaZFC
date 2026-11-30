@@ -134,10 +134,10 @@ theorem co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d Y 
     have eq := steps.1.2 i u U iu iU
     obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,pos,_⟩ := cert p a J c X R d Y W f zp ka jJ jc src.1 id dst.1 jf
     exact ZF.h_subsets_l I Z kl layer (carrier j c X R jc src) U (eq ▸ pos.2.1)
-  let φ : UnarySchema 1 := { body := .existsE (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (rd_entry0_m (.bound 1) .newest (.bound 2)) }
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
   have hf i : φ.denote ρ i ↔ ∃ u, Rd_entry_d i u H := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,rd_entry0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨D,dr⟩ := ZF.separation_exists_d Z φ ρ γ
   have dom : M.IsDomainOf I D H := fun i => (dr i).trans ((and_congr_right fun _ => hf i).trans

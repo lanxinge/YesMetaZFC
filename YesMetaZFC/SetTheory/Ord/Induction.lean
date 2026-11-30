@@ -215,36 +215,40 @@ namespace UnarySchema
 /-- 一元模式的补性质。 -/
 def neg {parameterCount : Nat} (schema : UnarySchema parameterCount) :
     UnarySchema parameterCount where
-  body := .neg schema.body
+  code := .neg schema.code
+
+@[simp] theorem denote_neg {M : Structure.{u}} {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
+    φ.neg.denote ρ x ↔ ¬ φ.denote ρ x := Iff.rfl
+
 /-- 该性质对序数递进。 -/
 
 def progressiveCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
   .forallE <| .imp (Formula.isOrdinal Term.newest) <|
     .imp (Formula.forallMem Term.newest <|
-        schema.body.rename BoundEmbedding.unaryUnderOne)
-      schema.body
+        schema.code.erase.rename BoundEmbedding.unaryUnderOne)
+      schema.code.erase
 /-- 该性质在所有序数上成立。 -/
 
 def inductionCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
-  .forallE <| .imp (Formula.isOrdinal Term.newest) schema.body
+  .forallE <| .imp (Formula.isOrdinal Term.newest) schema.code.erase
 /-- 性质在零序数处成立。 -/
 
 def zeroCaseCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
-  .forallE <| .imp (Formula.isEmpty Term.newest) schema.body
+  .forallE <| .imp (Formula.isEmpty Term.newest) schema.code.erase
 /-- 性质对序数后继封闭。 -/
 
 def successorCaseCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
   .forallE <| .forallE <|
     .imp (Formula.isOrdinal (.bound 1)) <|
-      .imp (schema.body.rename Fin.succ) <|
-        .imp (Formula.isSuccessor Term.newest (.bound 1)) (schema.body.rename BoundEmbedding.unaryUnderOne)
+      .imp (schema.code.erase.rename Fin.succ) <|
+        .imp (Formula.isSuccessor Term.newest (.bound 1)) (schema.code.erase.rename BoundEmbedding.unaryUnderOne)
 /-- 性质对非零极限序数封闭。 -/
 
 def limitCaseCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
   .forallE <| .imp (Formula.isLimitOrdinal Term.newest) <|
     .imp (Formula.forallMem Term.newest <|
-        schema.body.rename BoundEmbedding.unaryUnderOne)
-      schema.body
+        schema.code.erase.rename BoundEmbedding.unaryUnderOne)
+      schema.code.erase
 /-- 零、后继与非零极限三种闭包条件。 -/
 def casesCore {parameterCount : Nat} (schema : UnarySchema parameterCount) : Formula 1 parameterCount :=
   .conj (zeroCaseCore schema) <|
@@ -279,9 +283,9 @@ theorem satisfies_progressiveCore_iff {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : UnarySchema parameterCount) :
     Formula.satisfies env (progressiveCore schema) ↔
       ∀ α, Structure.IsOrdinal ℳ α → (∀ predecessor, ℳ.mem predecessor α →
-          Formula.satisfies (env.push predecessor) schema.body) →
-        Formula.satisfies (env.push α) schema.body := by
-  simp only [progressiveCore, Formula.satisfies_forall_iff,
+          Formula.satisfies (env.push predecessor) schema.code.erase) →
+        Formula.satisfies (env.push α) schema.code.erase := by
+  simp only [schema_read, progressiveCore, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_isOrdinal_iff,
     Formula.satisfies_forallMem_iff, Formula.satisfies_rename,
     Env.reindex_push_unaryUnderOne, Definitional.Term.eval_newest]
@@ -290,8 +294,8 @@ theorem satisfies_inductionCore_iff {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : UnarySchema parameterCount) :
     Formula.satisfies env (inductionCore schema) ↔
       ∀ α, Structure.IsOrdinal ℳ α →
-        Formula.satisfies (env.push α) schema.body := by
-  simp only [inductionCore, Formula.satisfies_forall_iff,
+        Formula.satisfies (env.push α) schema.code.erase := by
+  simp only [schema_read, inductionCore, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_isOrdinal_iff,
     Definitional.Term.eval_newest]
 /-- 零序数闭包公式的直接语义。 -/
@@ -299,8 +303,8 @@ theorem satisfies_zeroCaseCore_iff {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : UnarySchema parameterCount) :
     Formula.satisfies env (zeroCaseCore schema) ↔
       ∀ empty, (∀ value, ¬ ℳ.mem value empty) →
-        Formula.satisfies (env.push empty) schema.body := by
-  simp only [zeroCaseCore, Formula.satisfies_forall_iff,
+        Formula.satisfies (env.push empty) schema.code.erase := by
+  simp only [schema_read, zeroCaseCore, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_isEmpty_iff,
     Definitional.Term.eval_newest]
 /-- 后继序数闭包公式的直接语义。 -/
@@ -309,10 +313,10 @@ theorem satisfies_successorCaseCore_iff {ℳ : Structure.{u}}
     Formula.satisfies env (successorCaseCore schema) ↔
       ∀ predecessor successor,
         Structure.IsOrdinal ℳ predecessor →
-        Formula.satisfies (env.push predecessor) schema.body →
+        Formula.satisfies (env.push predecessor) schema.code.erase →
         ℳ.SuccessorOf successor predecessor →
-        Formula.satisfies (env.push successor) schema.body := by
-  simp only [successorCaseCore, Formula.satisfies_forall_iff,
+        Formula.satisfies (env.push successor) schema.code.erase := by
+  simp only [schema_read, successorCaseCore, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_isOrdinal_iff,
     Formula.satisfies_isSuccessor_iff, Formula.satisfies_rename,
     Env.reindex_push_succ, Env.reindex_push_unaryUnderOne,
@@ -323,9 +327,9 @@ theorem satisfies_limitCaseCore_iff {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : UnarySchema parameterCount) :
     Formula.satisfies env (limitCaseCore schema) ↔
       ∀ α, ℳ.IsLimitOrdinal α → (∀ predecessor, ℳ.mem predecessor α →
-          Formula.satisfies (env.push predecessor) schema.body) →
-        Formula.satisfies (env.push α) schema.body := by
-  simp only [limitCaseCore, Formula.satisfies_forall_iff,
+          Formula.satisfies (env.push predecessor) schema.code.erase) →
+        Formula.satisfies (env.push α) schema.code.erase := by
+  simp only [schema_read, limitCaseCore, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_isLimitOrdinal_iff,
     Formula.satisfies_forallMem_iff, Formula.satisfies_rename,
     Env.reindex_push_unaryUnderOne, Definitional.Term.eval_newest]
@@ -336,25 +340,25 @@ theorem satisfies_casesCore_iff {ℳ : Structure.{u}}
       Formula.satisfies env (zeroCaseCore schema) ∧
         Formula.satisfies env (successorCaseCore schema) ∧
           Formula.satisfies env (limitCaseCore schema) := by
-  simp only [casesCore, Formula.satisfies_conj_iff]
+  simp only [schema_read, casesCore, Formula.satisfies_conj_iff]
 /-- 渐进闭包与反例分离共同推出完整的超限归纳结论。 -/
 theorem satisfies_inductionCore_of_progressive {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : UnarySchema parameterCount) (hCounterexamples : ∀ α, ∃ counterexamples, ∀ value,
       ℳ.mem value counterexamples ↔
         ℳ.mem value α ∧
-          ¬ Formula.satisfies (env.push value) schema.body) (hProgressive : Formula.satisfies env (progressiveCore schema)) :
+          ¬ Formula.satisfies (env.push value) schema.code.erase) (hProgressive : Formula.satisfies env (progressiveCore schema)) :
     Formula.satisfies env (inductionCore schema) := by
   rw [satisfies_progressiveCore_iff] at hProgressive
   rw [satisfies_inductionCore_iff]
   intro α hα
-  exact Structure.IsOrdinal.induction hα (fun value => Formula.satisfies (env.push value) schema.body) (hCounterexamples α) hProgressive
+  exact Structure.IsOrdinal.induction hα (fun value => Formula.satisfies (env.push value) schema.code.erase) (hCounterexamples α) hProgressive
 /-- 三类闭包与反例分离共同推出完整的超限归纳结论。 -/
 theorem satisfies_inductionCore_of_cases {ℳ : Structure.{u}}
     {parameterCount : Nat} (env : Env ℳ parameterCount) (schema : UnarySchema parameterCount) (hExt : Extensional ℳ)
     (hCounterexamples : ∀ α, ∃ counterexamples, ∀ value,
       ℳ.mem value counterexamples ↔
         ℳ.mem value α ∧
-          ¬ Formula.satisfies (env.push value) schema.body) (hCases : Formula.satisfies env (casesCore schema)) :
+          ¬ Formula.satisfies (env.push value) schema.code.erase) (hCases : Formula.satisfies env (casesCore schema)) :
     Formula.satisfies env (inductionCore schema) := by
   rw [satisfies_casesCore_iff] at hCases
   rw [satisfies_zeroCaseCore_iff] at hCases
@@ -362,7 +366,7 @@ theorem satisfies_inductionCore_of_cases {ℳ : Structure.{u}}
   rw [satisfies_limitCaseCore_iff] at hCases
   rw [satisfies_inductionCore_iff]
   intro α hα
-  apply Structure.IsOrdinal.induction hα (fun value => Formula.satisfies (env.push value) schema.body) (hCounterexamples α)
+  apply Structure.IsOrdinal.induction hα (fun value => Formula.satisfies (env.push value) schema.code.erase) (hCounterexamples α)
   intro current hCurrent hPredecessors
   rcases Structure.IsOrdinal.classify hExt hCurrent with
     hEmpty | hSuccessor | hLimit
@@ -389,9 +393,9 @@ private theorem ordinalCounterexamples {ℳ : Structure.{u}} (hZF : ℳ.Models S
     ∀ α, ∃ counterexamples, ∀ value,
       ℳ.mem value counterexamples ↔
         ℳ.mem value α ∧
-          ¬ Definitional.Project.Formula.satisfies (env.push value) schema.body := by
+          ¬ Definitional.Project.Formula.satisfies (env.push value) schema.code.erase := by
   intro α
-  simpa only [Definitional.Project.UnarySchema.neg,
+  simpa only [schema_eval, Definitional.Project.UnarySchema.neg,
     Definitional.Project.Formula.satisfies_neg_iff] using
     ZF.separation_exists_d hZF schema.neg env α
 /-- ZF 证明任意公式模式的超限归纳。 -/
@@ -435,9 +439,9 @@ private theorem delta0OrdinalCounterexamples {ℳ : Structure.{u}} (hKP : ℳ.Mo
     ∀ α, ∃ counterexamples, ∀ value,
       ℳ.mem value counterexamples ↔
         ℳ.mem value α ∧
-          ¬ Definitional.Project.Formula.satisfies (env.push value) schema.toUnarySchema.body := by
+          ¬ Definitional.Project.Formula.satisfies (env.push value) schema.toUnarySchema.code.erase := by
   intro α
-  simpa only [Definitional.Project.Delta0UnarySchema.neg,
+  simpa only [schema_eval, Definitional.Project.Delta0UnarySchema.neg,
     Definitional.Project.UnarySchema.neg,
     Definitional.Project.Formula.satisfies_neg_iff] using
       KP.separation_exists_d hKP schema.neg env α

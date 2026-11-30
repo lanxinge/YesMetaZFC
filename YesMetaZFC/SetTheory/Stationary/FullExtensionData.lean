@@ -27,11 +27,11 @@ def Fe_allowed_d (J V H A : E.Domain) : Prop := ∀ f,
 theorem fe_allowed_exists_l (hZF : E.Models ZF) (J V H : E.Domain) :
     ∃ A, Fe_allowed_d J V H A := by
   let ρ : Env E 2 := ⟨Fin.cases H (fun _ => V), fun _ => V⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 2))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
     (fn0_m .newest (.bound 3) (.bound 1))) }
   obtain ⟨A, read⟩ := ZF.separation_exists_d hZF φ ρ J
   refine ⟨A, fun f => (read f).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, fn0_sat_l hZF.1]
   rfl
 

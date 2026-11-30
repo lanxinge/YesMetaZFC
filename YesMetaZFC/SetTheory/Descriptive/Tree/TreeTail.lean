@@ -54,11 +54,11 @@ theorem ds_path_length_l (hZF : M.Models ZF) {ω X T H e} (hω : M.IsOmega ω)
       M.PairMember I j t H → Step_d I ω s t) :
     ∀ n, M.mem n ω → ∀ s, M.PairMember I n s H → M.IsSetFunctionFromTo I s n X := by
   let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push H
-  let φ : UnarySchema 2 := { body := .forallE (.imp
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
     (Formula.isFunctionFromTo 𝒞 .newest (.bound 1) (.bound 3))) }
   have hp n : φ.denote ρ n ↔ ∀ s, M.PairMember I n s H → M.IsSetFunctionFromTo I s n X := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isFunctionFromTo_iff I hZF.1]; rfl
   apply hω.induction (fun n => ∀ s, M.PairMember I n s H → M.IsSetFunctionFromTo I s n X)
   · obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ ω
@@ -161,14 +161,14 @@ theorem ds_binary_path_l (hZF : M.Models ZF) {ω X T e a b} (hω : M.IsOmega ω)
   classical
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T).push a).push b
   let φ : BinarySchema 4 := {
-    body := .conj (.mem .newest (.bound 4)) (.disj
+    code := closedₛ .conj (.mem .newest (.bound 4)) (.disj
       (fseq_end_m (𝒞 := 𝒞) (.bound 5) .newest (.bound 1) (.bound 3))
       (.conj (.neg (.existsE (.conj (.mem .newest (.bound 5))
         (fseq_end_m (𝒞 := 𝒞) (.bound 6) .newest (.bound 2) (.bound 4)))))
         (fseq_end_m (𝒞 := 𝒞) (.bound 5) .newest (.bound 1) (.bound 2)))) }
   have hp s t : φ.denote ρ s t ↔ M.mem t T ∧ (Fseq_end_d I ω t s a ∨
       ((¬ ∃ r, M.mem r T ∧ Fseq_end_d I ω r s a) ∧ Fseq_end_d I ω t s b)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
       fseq_end_sat_l I hZF.1]; rfl
   obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := T) (target := T)
@@ -229,10 +229,10 @@ theorem tree_branch_l (hZF : M.Models ZF) {ω X S T f} (hω : M.IsOmega ω)
 theorem tree_body_exists_l (hKP : M.Models KP) (S B T : M.Domain) : ∃ K, Body_d S B T K := by
   let ρ : Env M 2 := (⟨fun _ => S, fun _ => S⟩ : Env M 1).push T
   let φ : Delta0UnarySchema 2 := {
-    body := branch_m (.bound 2) (.bound 1) .newest
-    delta0 := .forallMem _ (.imp (.atom _ _ _) (.mem _ _)) }
+    code := closedₛ branch_m (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ .forallMem _ (.imp (.atom _ _ _) (.mem _ _)) }
   obtain ⟨K, hK⟩ := KP.separation_exists_d hKP φ ρ B
-  exact ⟨K, fun f => (hK f).trans (and_congr_right fun _ => branch_sat_l _ _ _ _)⟩
+  exact ⟨K, fun f => (hK f).trans (and_congr_right fun _ => readₛ branch_sat_l _ _ _ _)⟩
 
 theorem tree_body_unique_l (hE : Extensional M) {S B T K L : M.Domain}
     (hK : Body_d S B T K) (hL : Body_d S B T L) : K = L :=
@@ -258,11 +258,11 @@ set_predicate Ktree_d / ktree_m (S K T) in M :=
 theorem ktree_exists_l (hKP : M.Models KP) (S K : M.Domain) : ∃ T, Ktree_d S K T := by
   let ρ : Env M 1 := ⟨fun _ => K, fun _ => K⟩
   let φ : Delta0UnarySchema 1 := {
-    body := Formula.existsMem (.bound 1) (Formula.subset (.bound 1) .newest)
-    delta0 := .existsMem _ (.atom _ _ _) }
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.subset (.bound 1) .newest)
+    delta0 := deltaₛ .existsMem _ (.atom _ _ _) }
   obtain ⟨T, hT'⟩ := KP.separation_exists_d hKP φ ρ S
   refine ⟨T, fun s => ?_⟩
-  simpa only [φ, Formula.satisfies_existsMem_iff, Formula.satisfies_subset_iff] using! hT' s
+  simpa only [schema_read, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_subset_iff] using! hT' s
 
 theorem ktree_unique_l (hE : Extensional M) {S K T U : M.Domain} (h : Ktree_d S K T) (k : Ktree_d S K U) : T = U :=
   hE.eq_of_same_members T U (fun s => (h s).trans (k s).symm)
@@ -290,11 +290,11 @@ set_predicate Edge_d / edge_m (ω T R) in M using I :=
 
 /-- 子节点指向父节点，固定为既有内部良基接口使用的 Kuratowski 关系码。 -/
 theorem tree_edges_l (hZF : M.Models ZF) (ω T : M.Domain) : ∃ R, Edge_d I ω T R := by
-  let φ : BinarySchema 1 := { body := step_m (𝒞 := 𝒞) (.bound 2) .newest (.bound 1) }
+  let φ : BinarySchema 1 := { code := closedₛ step_m (𝒞 := 𝒞) (.bound 2) .newest (.bound 1) }
   obtain ⟨R, hr, hR⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ
     ⟨fun _ => ω, fun _ => ω⟩ T
   refine ⟨R, hr.1, fun s t => ?_⟩
-  have h := (hR t s).trans (and_congr_right fun _ => and_congr_right fun _ => step_sat_l I hZF.1 _ _ _ _)
+  have h := (hR t s).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ step_sat_l I hZF.1 _ _ _ _)
   exact h.trans ⟨fun h => ⟨h.2.1, h.1, h.2.2⟩, fun h => ⟨h.2.1, h.1, h.2.2⟩⟩
 
 theorem tree_step_not_empty_l {ω s e : M.Domain} (he : ∀ p, ¬ M.mem p e) : ¬ Step_d I ω s e := by
@@ -354,11 +354,11 @@ theorem cons_exists_l (hZF : M.Models ZF) {ω X z a s n} (hω : M.IsOmega ω) (h
     ((hω.isOrdinal (ZF.modelsKP hZF)).mem hkω) ⟨n, hk.predecessor_mem⟩ hz
   let ρ : Env M 3 := ((⟨fun _ => s, fun _ => s⟩ : Env M 1).push a).push z
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
+    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
       (.existsE (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 5))
         (Formula.isSuccessor (.bound 2) .newest))) }
   have hp j x : φ.denote ρ j x ↔ (j = z ∧ x = a) ∨ ∃ i, M.PairMember I i x s ∧ M.SuccessorOf j i := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff]; rfl
   obtain ⟨t, ht, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := k) (target := X)
@@ -495,11 +495,11 @@ def Tr_first_d (F one T U : M.Domain) : Prop := ∀ s, M.mem s U ↔ M.mem s F �
 
 theorem tr_first_exists_l (F one T : M.Domain) : ∃ U, Tr_first_d hZF F one T U := by
   let ρ : Env M 2 := ⟨fun i => [one,T].get i,fun _ => one⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 2 : Term 3)⌝ₛ ∨
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 2 : Term 3)⌝ₛ ∨
     (∃ n, ⌜(Formula.isDomain kpair_convention_l)⌝ₚ(n,⌜(.newest : Term 3)⌝ₛ) ∧ n ⊆ ⌜(.bound 1 : Term 3)⌝ₛ)⟫ }
   obtain ⟨U,read⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨U,fun s => (read s).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
+  simp only [schema_read, φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_isDomain_iff I,
     Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
   rfl
@@ -623,10 +623,10 @@ theorem cons_cases_l (hZF : M.Models ZF) {ω X A z t} (hω : M.IsOmega ω)
   obtain ⟨a, ha, hza⟩ := ht.2.2 z (Structure.IsOrdinal.empty_mem_of_nonempty
     (ZF.modelsKP hZF) ((hω.isOrdinal (ZF.modelsKP hZF)).mem hn) hne hz)
   let ρ : Env M 1 := ⟨fun _ => t, fun _ => t⟩
-  let φ : BinarySchema 1 := { body := .existsE (.conj (Formula.isSuccessor .newest (.bound 2))
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj (Formula.isSuccessor .newest (.bound 2))
     (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3))) }
   have hp i x : φ.denote ρ i x ↔ ∃ j, M.SuccessorOf j i ∧ M.PairMember I j x t := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_isSuccessor_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
   obtain ⟨s, hs, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := m) (target := X)
     (by

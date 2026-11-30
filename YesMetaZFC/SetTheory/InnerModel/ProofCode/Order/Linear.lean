@@ -38,9 +38,9 @@ theorem ps_valid_unfold_l {c : M.Domain} (hc : Ps_valid_d c) :
 theorem po_irrefl_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ¬ Po_lt_d c c := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   obtain ⟨n, hn⟩ := hc
-  let φ : UnarySchema 0 := { body := .forallE (.imp (ps_rank_m (.bound 1) .newest) (.neg (po_lt_m .newest .newest))) }
+  let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest) (.neg (po_lt_m .newest .newest))) }
   have hφ h : φ.denote (jh_env_l n) h ↔ ∀ c, Ps_rank_d h c → ¬ Po_lt_d c c := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ps_rank_formula_l hKP, Formula.satisfies_neg_iff, po_lt_formula_l hKP]; rfl
   apply (hφ n).mp (hi φ (jh_env_l n) ?_ n) c hn
   intro h ih
@@ -59,12 +59,12 @@ theorem po_compare_l (hM : M.Models KPi) {c d : M.Domain} (hc : Ps_valid_d c) (h
     c = d ∨ Po_lt_d c d ∨ Po_lt_d d c := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   obtain ⟨n, hn⟩ := hc
-  let φ : UnarySchema 0 := { body := .forallE (.imp (ps_rank_m (.bound 1) .newest)
+  let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest)
     (.forallE (.imp (ps_valid_m .newest) (.disj (Formula.extensionalEq (.bound 1) .newest)
       (.disj (po_lt_m (.bound 1) .newest) (po_lt_m .newest (.bound 1))))))) }
   have hφ h : φ.denote (jh_env_l n) h ↔ ∀ c, Ps_rank_d h c → ∀ d, Ps_valid_d d →
       c = d ∨ Po_lt_d c d ∨ Po_lt_d d c := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ps_rank_formula_l hKP, ps_valid_sat_l hKP, Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hKP.1, po_lt_formula_l hKP]; rfl
   apply (hφ n).mp (hi φ (jh_env_l n) ?_ n) c hn d hd
@@ -104,12 +104,12 @@ theorem po_trans_l (hM : M.Models KPi) {c d e : M.Domain}
     (hc : Ps_valid_d c) (hd : Ps_valid_d d) (he : Ps_valid_d e) (hcd : Po_lt_d c d) (hde : Po_lt_d d e) : Po_lt_d c e := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   obtain ⟨n, hn⟩ := hc
-  let φ : UnarySchema 0 := { body := .forallE (.imp (ps_rank_m (.bound 1) .newest)
+  let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest)
     (.forallE (.forallE (.imp (.conj (ps_valid_m (.bound 1)) (ps_valid_m .newest))
       (.imp (po_lt_m (.bound 2) (.bound 1)) (.imp (po_lt_m (.bound 1) .newest) (po_lt_m (.bound 2) .newest))))))) }
   have hφ h : φ.denote (jh_env_l n) h ↔ ∀ c, Ps_rank_d h c → ∀ d e,
       Ps_valid_d d ∧ Ps_valid_d e → Po_lt_d c d → Po_lt_d d e → Po_lt_d c e := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ps_rank_formula_l hKP, Formula.satisfies_conj_iff, ps_valid_sat_l hKP, po_lt_formula_l hKP]; rfl
   apply (hφ n).mp (hi φ (jh_env_l n) ?_ n) c hn d e ⟨hd, he⟩ hcd hde
   intro h ih

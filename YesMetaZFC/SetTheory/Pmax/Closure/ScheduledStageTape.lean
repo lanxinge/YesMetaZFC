@@ -113,11 +113,12 @@ theorem cl_scheduled_tape_l {ω Ω z E S : M.Domain}
   obtain ⟨δ,a,F₀,N,J,X,_,δΩ,root,_,_,_⟩ := cl_descending_limit_table_l CM wf hw zero hΩ ef ed step
   have roots := cl_chain_condition_roots_l CM hw ed step
   let φ : BinarySchema 5 := {
-    body := cl_tape_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+    code := closedₛ cl_tape_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨fun i => [ω,Ω,z,E,S].get i,fun _ => z⟩
   have sat : φ.denote ρ = Cl_tape_next_d K ω Ω z E S := by
     funext F r
     apply propext
+    apply (BinarySchema.read_open _ _ ρ F r).trans
     exact cl_tape_next_sat_l K ((ρ.push F).push r) ..
   have installed i F (hi : M.mem i Ω) (seq : M.IsRecursiveSequence I (φ.denote ρ) F i) : ∃ r, φ.denote ρ F r := by
     rw [sat] at seq ⊢

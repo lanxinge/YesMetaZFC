@@ -102,9 +102,10 @@ theorem selem_step_dec_l {d N K B R z b A T W C S F}
     ⟨S, hSub.subset S hS⟩).push ⟨F, hSub.subset F hF⟩
   let η : Env Y 6 := (((((⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩ : Env Y 1).push
     ⟨R, hR⟩).push ⟨z, hz⟩).push ⟨C, hC⟩).push ⟨S, hS⟩).push ⟨F, hF⟩
-  let φ : UnarySchema 6 := { body := step_dec_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ (D : X.Domain) : φ.denote ρ D ↔ Step_dec_d M B R z C S F D.val :=
-    (step_dec_sat_l (smem_ext_l I hSub.source hJ htr hZF.1) _ _ _ _ _ _ _ _).trans
+  let φ : UnarySchema 6 := { code := closedₛ step_dec_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ (D : X.Domain) : φ.denote ρ D ↔ Step_dec_d M B R z C S F D.val := by
+    apply (UnarySchema.read_open _ _ ρ D).trans
+    exact (step_dec_sat_l (smem_ext_l I hSub.source hJ htr hZF.1) _ _ _ _ _ _ _ _).trans
       (smem_step_dec_l hZFC hω hχ hωχ hH hSub.source hJ _ _ _ _ _ _ D hn
         (fun x hx p s hxp => ⟨W, ((two_step_mem_l h hxp).mp hx).1, h.closed⟩))
   obtain ⟨D, hD⟩ := step_dec_exists_l hZF B R z C S F

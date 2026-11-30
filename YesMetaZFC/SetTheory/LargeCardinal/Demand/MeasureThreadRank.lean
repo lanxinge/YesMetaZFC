@@ -78,8 +78,8 @@ theorem rq_thread_tree_l (CM : M.Models ZFC)
   have extend {k} (km : M.mem k m) : M.mem k n ∨ k = n :=
     ((suc k).mp km).elim Or.inl (fun h => .inr (Z.1.eq_of_same_members _ _ h))
   let ρ : Env M 4 := ⟨fun i => [U,A,X,P].get i,fun _ => n⟩
-  let φ : BinarySchema 4 := {body := (rq_thread_pull_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat k E : φ.denote ρ k E ↔ Rq_thread_pull_d P X A U k E := rq_thread_pull_sat_l Z.1 ..
+  let φ : BinarySchema 4 := {code := closedₛ (rq_thread_pull_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  have sat k E : φ.denote ρ k E ↔ Rq_thread_pull_d P X A U k E := readₛ rq_thread_pull_sat_l Z.1 ..
   obtain ⟨D,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ m (fun k km => by
     have kw := hw.transitive kp m mw k km
     obtain ⟨Q,_,kQ⟩ := tests.2.1 k kw

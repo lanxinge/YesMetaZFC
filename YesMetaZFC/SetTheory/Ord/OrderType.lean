@@ -229,23 +229,23 @@ end Formula
 namespace BinarySchema
 /-- 用逆双射把序数隶属关系传输到目标载体。 -/
 def transportedOrdinalMembership (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := .existsE <| .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) <| .conj (Formula.orderedPairMem 𝒞
+  code := closedₛ .existsE <| .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) <| .conj (Formula.orderedPairMem 𝒞
       (.bound 2) (.bound 0) (.bound 4)) (.mem (.bound 1) (.bound 0))
 def wellOrderCollapseValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := Formula.isWellOrderCollapseValue 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 0)
+  code := closedₛ Formula.isWellOrderCollapseValue 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 0)
 end BinarySchema
 namespace UnarySchema
 /-- 从固定载体中分离当前点的全部严格前驱。 -/
 def wellOrderPredecessorMembership (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := Formula.orderedPairMem 𝒞
+  code := closedₛ Formula.orderedPairMem 𝒞
     Term.newest (.bound 2) (.bound 1)
 /-- 从良序载体中分离函数值落入固定子集的输入。 -/
 def wellOrderRangePreimageMembership (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := Formula.existsMem (.bound 2) <|
+  code := closedₛ Formula.existsMem (.bound 2) <|
     Formula.orderedPairMem 𝒞 (.bound 1) Term.newest (.bound 2)
 /-- 当前点的良序坍缩值存在且唯一。 -/
 def wellOrderCollapseValueExistsUnique (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := .conj (.existsE <| Formula.isWellOrderCollapseValue 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 0)) <|
+  code := closedₛ .conj (.existsE <| Formula.isWellOrderCollapseValue 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 0)) <|
     .forallE <| .forallE <| .imp (.conj (Formula.isWellOrderCollapseValue 𝒞 (.bound 3) (.bound 4) (.bound 2) (.bound 1)) (Formula.isWellOrderCollapseValue 𝒞
           (.bound 3) (.bound 4) (.bound 2) (.bound 0))) (Formula.extensionalEq (.bound 1) (.bound 0))
 end UnarySchema
@@ -260,7 +260,7 @@ theorem denote_transportedOrdinalMembership_iff
           ℳ.PairMember 𝕀 right rightOrdinal (env.bound 0) ∧
             ℳ.mem leftOrdinal rightOrdinal := by
   simp only [BinarySchema.transportedOrdinalMembership,
-    BinarySchema.denote,
+    schema_eval,
     satisfies_exists_iff, satisfies_conj_iff,
     satisfies_orderedPairMem_iff 𝕀,
     satisfies_mem_iff,
@@ -271,27 +271,18 @@ theorem denote_transportedOrdinalMembership_iff
 /-- 前驱成员模式的纸面语义。 -/
 theorem satisfies_wellOrderPredecessorMembership_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (value : ℳ.Domain) :
-    satisfies (env.push value) (UnarySchema.wellOrderPredecessorMembership 𝒞).body ↔
+    (UnarySchema.wellOrderPredecessorMembership 𝒞).denote env value ↔
       ℳ.PairMember 𝕀 value (env.bound 1) (env.bound 0) := by
-  change
-    satisfies (env.push value) (Formula.orderedPairMem 𝒞
-          Term.newest (.bound 2) (.bound 1)) ↔
-      ℳ.PairMember 𝕀 value (env.bound 1) (env.bound 0)
-  rw [satisfies_orderedPairMem_iff 𝕀]
+  simp only [schema_read, UnarySchema.wellOrderPredecessorMembership, satisfies_orderedPairMem_iff 𝕀]
   rfl
 /-- 良序值域逆像成员模式的纸面语义。 -/
 theorem satisfies_wellOrderRangePreimageMembership_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 2) (input : ℳ.Domain) :
-    satisfies (env.push input) (UnarySchema.wellOrderRangePreimageMembership 𝒞).body ↔
+    (UnarySchema.wellOrderRangePreimageMembership 𝒞).denote env input ↔
       ∃ output,
         ℳ.mem output (env.bound 1) ∧
           ℳ.PairMember 𝕀 input output (env.bound 0) := by
-  change
-    satisfies (env.push input) (Formula.existsMem (.bound 2) (Formula.orderedPairMem 𝒞 (.bound 1) Term.newest (.bound 2))) ↔
-      ∃ output,
-        ℳ.mem output (env.bound 1) ∧
-          ℳ.PairMember 𝕀 input output (env.bound 0)
-  simp only [satisfies_existsMem_iff,
+  simp only [schema_read, UnarySchema.wellOrderRangePreimageMembership, satisfies_existsMem_iff,
     satisfies_orderedPairMem_iff 𝕀]
   rfl
 theorem denote_wellOrderCollapseValue_iff
@@ -299,21 +290,18 @@ theorem denote_wellOrderCollapseValue_iff
     (BinarySchema.wellOrderCollapseValue 𝒞).denote
         env current value ↔
       ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current value := by
-  change
-    satisfies ((env.push current).push value) (Formula.isWellOrderCollapseValue 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 0)) ↔
-      ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current value
-  rw [satisfies_isWellOrderCollapseValue_iff 𝕀 hExt]
+  simp only [schema_read, BinarySchema.wellOrderCollapseValue, satisfies_isWellOrderCollapseValue_iff 𝕀 hExt]
   rfl
 /-- 坍缩值存在唯一模式的纸面语义。 -/
 theorem satisfies_wellOrderCollapseValueExistsUnique_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (current : ℳ.Domain) :
-    satisfies (env.push current) (UnarySchema.wellOrderCollapseValueExistsUnique 𝒞).body ↔
+    (UnarySchema.wellOrderCollapseValueExistsUnique 𝒞).denote env current ↔
       ∃ value,
         ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current value ∧
           ∀ other,
             ℳ.IsWellOrderCollapseValue 𝕀 (env.bound 0) (env.bound 1) current other →
               other = value := by
-  simp only [UnarySchema.wellOrderCollapseValueExistsUnique,
+  simp only [schema_read, UnarySchema.wellOrderCollapseValueExistsUnique,
     satisfies_conj_iff, satisfies_exists_iff,
     satisfies_forall_iff, satisfies_imp_iff,
     satisfies_isWellOrderCollapseValue_iff 𝕀 hExt,
@@ -913,9 +901,7 @@ theorem wellOrderCollapseValue_existsUnique
       ⟨counterexamples, hCounterexamples⟩
     refine ⟨counterexamples, fun current => ?_⟩
     rw [hCounterexamples current]
-    simp only [Definitional.Project.UnarySchema.neg,
-      Definitional.Project.Formula.satisfies_neg_iff,
-      property,
+    simp only [Definitional.Project.UnarySchema.denote_neg, property,
       hEnvRelation, hEnvCarrier,
       Definitional.Project.Formula.satisfies_wellOrderCollapseValueExistsUnique_iff
         𝕀 hZF.1 env current]

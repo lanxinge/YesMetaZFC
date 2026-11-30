@@ -37,14 +37,14 @@ theorem cl_successor_fans_kp_l
           It_embedding_d I ω α Q G (v 0) Y (v 2) (v 3) ∧
           ∀ t u, Rd_entry_d t u (v 3) ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g f u := by
   let φ : BinarySchema 7 := {
-    body := cl_last_fan_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+    code := closedₛ cl_last_fan_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
   let ρ : Env M 7 := ⟨fun i => [ω,α,Qs,Gs,N',S,k].get i,fun _ => k⟩
   have sat i r : φ.denote ρ i r ↔ ∃ Q G f, ∃ v : Fin 4 → M.Domain,
       Rd_entry_d i Q Qs ∧ Rd_entry_d i G Gs ∧ Rd_entry_d i (v 1) N' ∧ Rd_entry_d i f S ∧ Rt_tuple_d v r ∧
       Smem_d I (v 0) (v 1) (v 2) ∧ It_embedding_d I ω α Q G (v 0) (v 1) (v 2) (v 3) ∧
       ∀ t u, Rd_entry_d t u (v 3) ↔ ∃ g, It_map_d G t k g ∧ It_comp_d g f u := by
-    simp only [φ,BinarySchema.denote,cl_last_fan_row_sat_l K,Cl_last_fan_row_d]
+    simp only [φ,schema_eval,cl_last_fan_row_sat_l K,Cl_last_fan_row_d]
     rfl
   obtain ⟨C,_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (fun i iw => by
     obtain ⟨Q,iq⟩ := (qd i).mp iw

@@ -53,11 +53,11 @@ include hZF
 theorem bv_hit_exists_l (B R z b τ U : M.Domain) : ∃ V, Bv_hit_d B R z b τ U V := by
   let ρ : Env M 6 := ⟨fun i => [B,R,z,b,τ,U].get i,fun _ => B⟩
   let φ : UnarySchema 6 := {
-    body := .conj (Formula.extensionalNe .newest (.bound 3))
+    code := closedₛ .conj (Formula.extensionalNe .newest (.bound 3))
       (hit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest) }
   obtain ⟨V,values⟩ := ZF.separation_exists_d hZF φ ρ B
   refine ⟨V,fun p => (values p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
+  simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
     Formula.satisfies_extensionalEq_iff_eq hZF.1,hit_sat_l hZF.1]
   rfl
 
@@ -111,8 +111,8 @@ theorem bv_hit_graph_l (B R z b τ K : M.Domain) : ∃ P F, M.IsPowerSetOf P B �
     M.IsSetFunctionFromTo I F K P ∧ ∀ U V, Entry_d M U V F ↔ M.mem U K ∧ Bv_hit_d B R z b τ U V := by
   obtain ⟨P,power⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 5 := ⟨fun i => [B,R,z,b,τ].get i,fun _ => B⟩
-  let φ : BinarySchema 5 := { body := bv_hit_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
-  have sat U V : φ.denote ρ U V ↔ Bv_hit_d B R z b τ U V := bv_hit_sat_l hZF ..
+  let φ : BinarySchema 5 := { code := closedₛ bv_hit_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+  have sat U V : φ.denote ρ U V ↔ Bv_hit_d B R z b τ U V := readₛ bv_hit_sat_l hZF ..
   obtain ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := K) (target := P)
     (fun U _ => (bv_hit_exists_l hZF B R z b τ U).imp fun V hv => (sat U V).mpr hv)
     (fun U _ V W hv hw => hZF.1.eq_of_same_members V W (fun p => ((sat U V).mp hv p).trans ((sat U W).mp hw p).symm))

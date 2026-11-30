@@ -686,9 +686,8 @@ theorem Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x : M.Domain} {v : Fin 18 → 
   let w : Fin 18 → M.Domain := fun i => [N, R₂, L, K₂, η₂, C₂, β₂, β, T₂, Q₂, G₂, E₂, H₂, H, κ, d, π₂, r].get i
   have growing : M.mem κ (ε.bound 24).val := eκ ▸ growth
   have highκ : M.MemberSubset γ κ := fun z hz => subset z (limit.1.transitive _ bound z (high z hz))
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, lang⟩ := tg_issued_query_l P (rt_model_ext_l hZF.1 ft.transitive n₂) ε legal
-  simp only [tg_reply_language0_m, Formula.satisfies_conj_iff] at lang
-  have κlimit := (rt_limit_l ft.transitive n₂ (ZF.modelsKP hZF) (ε.bound 24)).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp lang.2.2.2.1)
+  have κlimit := (rt_limit_l ft.transitive n₂ (ZF.modelsKP hZF) (ε.bound 24)).mp
+    (tg_issued_limit_l P (rt_model_ext_l hZF.1 ft.transitive n₂) ε legal)
   have images' (i : Fin 19) : Rd_entry_d (ι.bound (i.castAdd 27)).val (ε.bound (i.castAdd 27)).val j :=
     Eq.mpr (congrArg (fun z => Rd_entry_d (ι.bound (i.castAdd 27)).val z j)
       (congrArg Subtype.val (control i))) (images (i.castAdd 27))

@@ -20,14 +20,16 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 theorem finite_subset_collection (hℳ : Theory.Models ℳ theory) :
     finite_subset_collection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ finite_subset_collection_definition_axiom rfl).mp
+  unfold finite_subset_collection_definition_axiom
   apply close_of_curried
   intro b a
   exact PureRoundTwoSpecifications.bounded_specification hℳ .finiteSubsetCollection (.cons a .nil) b
 
 theorem power_set_bijection (hℳ : Theory.Models ℳ theory) :
     power_set_bijection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ power_set_bijection_definition_axiom rfl).mp
+  unfold power_set_bijection_definition_axiom
   apply close_of_curried
   intro b a
   intro _
@@ -35,7 +37,8 @@ theorem power_set_bijection (hℳ : Theory.Models ℳ theory) :
 
 theorem index_order (hℳ : Theory.Models ℳ theory) :
     index_order_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ index_order_definition_axiom rfl).mp
+  unfold index_order_definition_axiom
   apply close_of_curried
   intro e d c b a
   intro _
@@ -43,7 +46,8 @@ theorem index_order (hℳ : Theory.Models ℳ theory) :
 
 theorem finite_sequence_space (hℳ : Theory.Models ℳ theory) :
     finite_sequence_space_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ finite_sequence_space_definition_axiom rfl).mp
+  unfold finite_sequence_space_definition_axiom
   apply close_of_curried
   intro b a
   intro _
@@ -51,7 +55,8 @@ theorem finite_sequence_space (hℳ : Theory.Models ℳ theory) :
 
 theorem nonempty_finite_sequence_space (hℳ : Theory.Models ℳ theory) :
     nonempty_finite_sequence_space_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ nonempty_finite_sequence_space_definition_axiom rfl).mp
+  unfold nonempty_finite_sequence_space_definition_axiom
   apply close_of_curried
   intro b a
   intro _
@@ -59,7 +64,8 @@ theorem nonempty_finite_sequence_space (hℳ : Theory.Models ℳ theory) :
 
 theorem recursive_sequence_space (hℳ : Theory.Models ℳ theory) :
     recursive_sequence_space_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ recursive_sequence_space_definition_axiom rfl).mp
+  unfold recursive_sequence_space_definition_axiom
   apply close_of_curried
   intro d c b a
   intro _
@@ -67,7 +73,8 @@ theorem recursive_sequence_space (hℳ : Theory.Models ℳ theory) :
 
 theorem omega_recursive_sequence (hℳ : Theory.Models ℳ theory) :
     omega_recursive_sequence_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ omega_recursive_sequence_definition_axiom rfl).mp
+  unfold omega_recursive_sequence_definition_axiom
   apply close_of_curried
   intro d c b a
   intro _
@@ -75,42 +82,48 @@ theorem omega_recursive_sequence (hℳ : Theory.Models ℳ theory) :
 
 theorem transitive_closure (hℳ : Theory.Models ℳ theory) :
     transitive_closure_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ transitive_closure_definition_axiom rfl).mp
+  unfold transitive_closure_definition_axiom
   apply close_of_curried
   intro b a
   exact PureRoundTwoSpecifications.closure_specification hℳ a b
 
 theorem natural_order_type (hℳ : Theory.Models ℳ theory) :
     natural_order_type_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ natural_order_type_definition_axiom rfl).mp
+  unfold natural_order_type_definition_axiom
   apply close_of_curried
   intro c b a
   exact PureRoundTwoStage.order_type_definition hℳ a b c
 
 theorem natural_subset_type (hℳ : Theory.Models ℳ theory) :
     natural_subset_type_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ natural_subset_type_definition_axiom rfl).mp
+  unfold natural_subset_type_definition_axiom
   apply close_of_curried
   intro b a
   exact PureRoundTwoStage.subset_type_definition hℳ a b
 
 theorem finite_sequence_concatenation (hℳ : Theory.Models ℳ theory) :
     finite_sequence_concatenation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ finite_sequence_concatenation_definition_axiom rfl).mp
+  unfold finite_sequence_concatenation_definition_axiom
   apply close_of_curried
   intro c b a
   exact PureRoundTwoStage.concatenation_definition hℳ a b c
 
 theorem finite_sequence_flatten (hℳ : Theory.Models ℳ theory) :
     finite_sequence_flatten_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ finite_sequence_flatten_definition_axiom rfl).mp
+  unfold finite_sequence_flatten_definition_axiom
   apply close_of_curried
   intro b a
   exact PureRoundTwoStage.flatten_definition hℳ a b
 
 theorem minimum_difference (hℳ : Theory.Models ℳ theory) :
     minimum_difference_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ minimum_difference_definition_axiom rfl).mp
+  unfold minimum_difference_definition_axiom
   apply close_of_curried
   intro f e d c b a
   exact PureRoundTwoSpecifications.minimum_definition hℳ
@@ -123,7 +136,8 @@ theorem old_omega (hℳ : Theory.Models ℳ theory) :
 
 theorem natural_addition (hℳ : Theory.Models ℳ theory) :
     natural_addition_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ natural_addition_definition_axiom rfl).mp
+  unfold natural_addition_definition_axiom
   apply close_of_curried
   intro output right left
   rintro ⟨hLeft, hRight⟩
@@ -134,7 +148,8 @@ theorem natural_addition (hℳ : Theory.Models ℳ theory) :
 
 theorem natural_multiplication (hℳ : Theory.Models ℳ theory) :
     natural_multiplication_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ natural_multiplication_definition_axiom rfl).mp
+  unfold natural_multiplication_definition_axiom
   apply close_of_curried
   intro output right left
   rintro ⟨hLeft, hRight⟩
@@ -145,7 +160,8 @@ theorem natural_multiplication (hℳ : Theory.Models ℳ theory) :
 
 theorem natural_exponentiation (hℳ : Theory.Models ℳ theory) :
     natural_exponentiation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ natural_exponentiation_definition_axiom rfl).mp
+  unfold natural_exponentiation_definition_axiom
   apply close_of_curried
   intro output right left
   rintro ⟨hLeft, hRight⟩
@@ -156,7 +172,8 @@ theorem natural_exponentiation (hℳ : Theory.Models ℳ theory) :
 
 theorem natural_difference (hℳ : Theory.Models ℳ theory) :
     natural_difference_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ natural_difference_definition_axiom rfl).mp
+  unfold natural_difference_definition_axiom
   apply close_of_curried
   intro output right left
   rintro ⟨hLeft, hRight⟩
@@ -167,7 +184,8 @@ theorem natural_difference (hℳ : Theory.Models ℳ theory) :
 
 theorem godel_pairing (hℳ : Theory.Models ℳ theory) :
     godel_pairing_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply (fromRoundTwoSentence hℳ _ rfl).mp
+  apply (fromRoundTwoSentence hℳ godel_pairing_definition_axiom rfl).mp
+  unfold godel_pairing_definition_axiom
   apply close_of_curried
   intro output right left
   rintro ⟨hLeft, hRight⟩

@@ -15,8 +15,8 @@ theorem Bi_d.project_l {B R z u A : M.Domain} (interval : Bi_d I B R u A)
     (source : Boolean_d I B R z) : ∃ F, Cbh_d I B R z A R z F ∧
       ∀ a c, M.PairMember I a c F ↔ M.mem a B ∧ Meet_d I B R a u c := by
   let ρ : Env M 3 := ⟨fun i => [B,R,u].get i,fun _ => B⟩
-  let φ : BinarySchema 3 := { body := meet_m 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 4) .newest }
-  have sat a c : φ.denote ρ a c ↔ Meet_d I B R a u c := meet_sat_d I ..
+  let φ : BinarySchema 3 := { code := closedₛ meet_m 𝒞 (.bound 2) (.bound 3) (.bound 1) (.bound 4) .newest }
+  have sat a c : φ.denote ρ a c ↔ Meet_d I B R a u c := readₛ meet_sat_d I ..
   obtain ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := A)
     (fun a ha => (source.meet a u ha interval.bound).imp fun c hc => (sat a c).mpr hc)
     (fun a _ c d hc hd => ((sat a c).mp hc).unique_l I source.order ((sat a d).mp hd))

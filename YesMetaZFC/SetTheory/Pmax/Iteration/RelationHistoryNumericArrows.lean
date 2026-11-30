@@ -67,8 +67,8 @@ theorem il_history_recode_arrows_l {ω α T Q G E N : M.Domain}
     (hw : M.IsOmega ω) (diag : It_diagram_d I ω α T Q G)
     (rows : Il_recode_rows_d I ω α Q E N) : ∃ K, Il_recode_arrows_d I T E G K := by
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => G),fun _ => E⟩
-  let φ : BinarySchema 2 := {body := il_recode_edge_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  have spec r l : φ.denote ρ r l ↔ Il_recode_edge_d E G r l := il_recode_edge_sat_l Z.1 ..
+  let φ : BinarySchema 2 := {code := closedₛ il_recode_edge_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  have spec r l : φ.denote ρ r l ↔ Il_recode_edge_d E G r l := readₛ il_recode_edge_sat_l Z.1 ..
   have total r (rT : M.mem r T) : ∃ l, φ.denote ρ r l := by
     obtain ⟨i,j,ij⟩ := diag.order.relation r rT
     obtain ⟨iα,jα⟩ := diag.order.bound i j ⟨r,ij,rT⟩

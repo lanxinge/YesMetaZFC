@@ -25,13 +25,12 @@ theorem sc_separation_of_schema_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
   let ρ : Env L m := ⟨fun k => ⟨a k,(values k).1⟩,fun _ => D₀⟩
   let s (k : Fin m) : Term (m+1) := if v k = i then .newest else .bound k.succ
   let ψ : UnarySchema m := {
-    body := φ.bind s
-    freeClosed := (Definitional.Formula.freeClosed_bind_iff_of_closed s
-      (fun k => by simp [s,apply_ite]) φ).mpr closed }
+    code := closedₛ[(Definitional.Formula.freeClosed_bind_iff_of_closed s
+      (fun k => by simp [s,apply_ite]) φ).mpr closed] φ.bind s }
   have ext := rf_ext_mem_l I Z.1 tr src
   have test (x : L.Domain) {g : M.Domain} (u : Senv_update_d I f i x.val g) :
       Ssat_d I X R E F n r g ↔ ψ.denote ρ x := by
-    change Ssat_d I X R E F n r g ↔ Formula.satisfies (ρ.push x) (φ.bind s)
+    simp only [schema_read, ψ]
     rw [Formula.satisfies_bind]
     apply read X R E c g src.1 ext space ((space g).mpr (u.function_l I fn hi x.property))
     intro k

@@ -28,9 +28,9 @@ theorem Rq_checks_d.not_measured_l (CM : M.Models ZFC)
   have tower := cand.tower_l Z pool fn
   let nf := fn0_function_l kp fn
   let ρ : Env M 10 := ⟨fun i => [f,x,J,e,N,U_t,T,Q,P,ω].get i,fun _ => ω⟩
-  let φ : BinarySchema 10 := {body := (rq_follow_row_m (.bound 11) (.bound 10) (.bound 9)
+  let φ : BinarySchema 10 := {code := closedₛ (rq_follow_row_m (.bound 11) (.bound 10) (.bound 9)
     (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat n g : φ.denote ρ n g ↔ Rq_follow_row_d ω P Q T U_t N e J x f n g := rq_follow_row_sat_l Z.1 ..
+  have sat n g : φ.denote ρ n g ↔ Rq_follow_row_d ω P Q T U_t N e J x f n g := readₛ rq_follow_row_sat_l Z.1 ..
   obtain ⟨S,F,fg,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     obtain ⟨m,s,mw⟩ := hw.1.2 n nw
     obtain ⟨t,tf,cut,_⟩ := ds_prefix_l I Z hw nf mw

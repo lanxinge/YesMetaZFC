@@ -17,8 +17,8 @@ theorem rq_label_alphabet_l (CM : M.Models ZFC) {ω P θ U_t C J : M.Domain}
       ∀ U a, Rq_label_bound_d J U a → M.mem a Λ := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 1 := ⟨fun _ => J,fun _ => J⟩
-  let φ : BinarySchema 1 := {body := rq_chart_ord_m (.bound 2) (.bound 1) .newest}
-  have sat U δ : φ.denote ρ U δ ↔ Rq_chart_ord_d J U δ := rq_chart_ord_sat_l Z.1 ..
+  let φ : BinarySchema 1 := {code := closedₛ rq_chart_ord_m (.bound 2) (.bound 1) .newest}
+  have sat U δ : φ.denote ρ U δ ↔ Rq_chart_ord_d J U δ := readₛ rq_chart_ord_sat_l Z.1 ..
   obtain ⟨C',D,df,law⟩ := ZFC.collect_choice_l I CM φ ρ U_t (fun U u_t => by
     obtain ⟨c,_,uc⟩ := charts.function.2.1 U u_t
     obtain ⟨n,X,G,δ,q,_,code,_,_,_⟩ := charts.row U c uc
@@ -69,8 +69,8 @@ theorem rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z : M.Domain}
     obtain ⟨U,_,nU⟩ := ft.2.1 n s.predecessor_mem
     exact bound U a (labels.labels t a n m U ta ft s nU)
   let ρ : Env M 3 := ⟨fun i => [z,A,e].get i,fun _ => z⟩
-  let φ : BinarySchema 3 := {body := rq_numbered_fill_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat i a : φ.denote ρ i a ↔ Rq_numbered_fill_d e A z i a := rq_numbered_fill_sat_l Z ..
+  let φ : BinarySchema 3 := {code := closedₛ rq_numbered_fill_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat i a : φ.denote ρ i a ↔ Rq_numbered_fill_d e A z i a := readₛ rq_numbered_fill_sat_l Z ..
   have uniq {i a b} (ha : Rq_numbered_row_d e A i a) (hb : Rq_numbered_row_d e A i b) : a = b := by
     obtain ⟨t,ti,ta⟩ := ha
     obtain ⟨s,si,sb⟩ := hb

@@ -104,17 +104,16 @@ theorem nu_witness_function_l (hZFC : M.Models ZFC) {n : Nat} (φ : Formula 0 (n
       ∃ w : Fin n → M.Domain, (∀ i, Rd_entry_d ξ (w i) (r i).graph) ∧
         Definitional.Semantics.satisfies Semantics.interpretation (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) φ := by
   let ψ : BinarySchema (n+2) := {
-    body := .disj
+    code := closedₛ[⟨⟨⟨rfl, rfl⟩, nu_witness_closed_l φ hφ _ _ _ (fun _ => rfl) rfl rfl⟩,
+      ⟨⟨rfl, rfl⟩, by simp -implicitDefEqProofs⟩⟩] .disj
       (.conj (.mem (.bound 1) (.bound 2)) (nu_witness_m φ (fun i => .bound i.succ.succ.succ.succ) (.bound 1) .newest))
-      (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 3)))
-    freeClosed := ⟨⟨⟨rfl, rfl⟩, nu_witness_closed_l φ hφ _ _ _ (fun _ => rfl) rfl rfl⟩,
-      ⟨⟨rfl, rfl⟩, by simp -implicitDefEqProofs⟩⟩ }
+      (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 3))) }
   let ρ : Env M (n+2) := ⟨Fin.cases A (Fin.cases o (fun i => (r i).graph)), fun _ => o⟩
   have read ξ x : ψ.denote ρ ξ x ↔ (M.mem ξ A ∧ ∃ w : Fin n → M.Domain,
       (∀ i, Rd_entry_d ξ (w i) (r i).graph) ∧
       Definitional.Semantics.satisfies Semantics.interpretation (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) φ) ∨
       (¬M.mem ξ A ∧ x = o) := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, nu_witness_sat_l hKP, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl

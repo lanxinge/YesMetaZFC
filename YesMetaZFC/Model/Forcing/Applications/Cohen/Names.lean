@@ -30,25 +30,23 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
   have hτk : (τ.bind k).FreeClosed :=
     (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun _ => rfl) _).mpr hτ
   let φ : BinarySchema 1 := {
-    body := .conj (cohen_m (.bound 2) .newest (.bound 1))
-      (.conj (π.bind j) (.existsE (τ.bind k)))
-    freeClosed := by
+    code := closedₛ[by
       simp only [Definitional.Formula.FreeClosed]
       exact ⟨cohen_m_freeClosed _ _ _ rfl rfl rfl,
-        (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun _ => rfl) _).mpr hπ, hτk⟩ }
+        (Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun _ => rfl) _).mpr hπ, hτk⟩] .conj (cohen_m (.bound 2) .newest (.bound 1))
+      (.conj (π.bind j) (.existsE (τ.bind k))) }
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
-  let ψ : UnarySchema 1 := ⟨.existsE φ.body,
-    by simpa only [Definitional.Formula.FreeClosed] using φ.freeClosed⟩
-  let χ : UnarySchema 2 := ⟨φ.body, φ.freeClosed⟩
-  let θ : UnarySchema 3 := ⟨τ.bind k, hτk⟩
+  let ψ : UnarySchema 1 := ⟨.existsE φ.code⟩
+  let χ : UnarySchema 2 := ⟨φ.code⟩
+  let θ : UnarySchema 3 := ⟨closedₛ[hτk] τ.bind k⟩
   have valid (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 1) :
-      Formula.satisfies η (.existsE (.existsE φ.body)) := by
+      Formula.satisfies η (.existsE (.existsE φ.code.erase)) := by
     let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
     obtain ⟨Q, D, h⟩ := cohen_spec_exists_l I hN (η.bound 0)
     obtain ⟨hP, o, ho, ht⟩ := cohen_spec_top_l I hN h
     rw [Formula.satisfies_exists_iff]
     refine ⟨D, (Formula.satisfies_exists_iff _ _).mpr ⟨Q, ?_⟩⟩
-    simp only [φ, Formula.satisfies_conj_iff]
+    simp only [schema_read, φ, Formula.satisfies_conj_iff]
     refine ⟨(cohen_sat_l I hN.1 _ _ _ _).mpr h, ?_, ?_⟩
     · rw [Formula.satisfies_bind]
       exact (preord_sat_l hN.1 _ _ _).mpr hP
@@ -58,13 +56,16 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
       exact (top_sat_l hN.1 _ _ _ _).mpr ⟨ho, ht⟩
   have spec (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 2) Q
       (h : χ.denote η Q) : Cohen_spec_d (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN)))
-        (η.bound 1) Q (η.bound 0) :=
-    (cohen_sat_l _ hN.1 (η.push Q) _ _ _).mp ((Formula.satisfies_conj_iff _ _ _).mp h).1
+        (η.bound 1) Q (η.bound 0) := by
+    simp only [schema_read, χ, φ, Formula.satisfies_conj_iff] at h
+    exact (cohen_sat_l _ hN.1 (η.push Q) _ _ _).mp h.1
   have uniqT (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 1) : Formula.satisfies η (unique_m ψ) := by
     apply (unique_sat_l hN.1 ψ η).mpr
     intro D D' hD hD'
-    obtain ⟨Q, hQ⟩ := (Formula.satisfies_exists_iff _ _).mp hD
-    obtain ⟨Q', hQ'⟩ := (Formula.satisfies_exists_iff _ _).mp hD'
+    change ∃ Q, χ.denote (η.push D) Q at hD
+    change ∃ Q, χ.denote (η.push D') Q at hD'
+    obtain ⟨Q, hQ⟩ := hD
+    obtain ⟨Q', hQ'⟩ := hD'
     exact (cohen_spec_unique_l _ hN.1 (spec N hN (η.push D) Q hQ) (spec N hN (η.push D') Q' hQ')).2
   have uniqA (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 2) : Formula.satisfies η (unique_m χ) := by
     exact (unique_sat_l hN.1 χ η).mpr (fun Q Q' hQ hQ' =>
@@ -72,7 +73,7 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
   -- 先固定完整关系图，再固定条件集；两次均应用原 ZF 的唯一见证混合。
   obtain ⟨T, hT, hTN, ht, hUT⟩ := unique_maximum_l O hZF ψ ρ (fun _ => hκ)
     (fun p hp hz => forces_zf_valid_l O hZF _
-      (by simpa only [Definitional.Formula.FreeClosed] using φ.freeClosed) valid ρ (fun _ => hκ) hp hz)
+      (by simpa only [Definitional.Formula.FreeClosed] using φ.code.closed) valid ρ (fun _ => hκ) hp hz)
     (fun p hp hz => forces_zf_valid_l O hZF _ (unique_closed_l ψ) uniqT ρ (fun _ => hκ) hp hz)
   obtain ⟨A, hA, hAN, hf, hUA⟩ := unique_maximum_l O hZF χ (ρ.push T) (Fin.cases hT (fun _ => hκ)) ht
     (fun p hp hz => forces_zf_valid_l O hZF _ (unique_closed_l χ) uniqA (ρ.push T) (Fin.cases hT (fun _ => hκ)) hp hz)
@@ -91,6 +92,7 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
     have hc := (cohen_sat_l (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))) hN.1 η _ _ _).mp hc
     apply (unique_sat_l hN.1 θ η).mpr
     intro s t hs ht
+    simp only [θ, schema_eval] at hs ht
     have hs := (Formula.satisfies_bind _ _ _).mp hs
     have ht := (Formula.satisfies_bind _ _ _).mp ht
     exact cohen_spec_top_unique_l _ hN.1 hc ((top_sat_l hN.1 _ _ _ _).mp hs) ((top_sat_l hN.1 _ _ _ _).mp ht)
@@ -121,13 +123,13 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
     | bound i => exact Fin.cases hA' (Fin.cases hT' (fun _ => hκ)) i
   have top_body A' T' t'
       (h : Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A' T' t')
-      p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z θ.body (((ρ.push T').push A').push t') p := by
+      p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z θ.code.erase (((ρ.push T').push A').push t') p := by
     apply (forces_bind_l hZF.1 τ k _ p).mpr
     exact (forces_env_l hZF.1 τ hτ _ (top_env_l A' T' t')
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) p).mpr (h.2.2.2.2 p hp hz)
   have body A' T' t'
       (h : Cohen_names_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z κ A' T' t')
-      p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z χ.body ((ρ.push T').push A') p := by
+      p (hp : M.mem p B) (hz : p ≠ z) : Forces_d M B R z χ.code.erase ((ρ.push T').push A') p := by
     have hn : ∀ v : Term 4, Name_d M B (v.eval (((ρ.push T').push A').push t')) := by
       intro v
       cases v with
@@ -142,7 +144,7 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
   intro A' T' t' h
   have hT' : T' = T := hUT T' h.1.2.1 (h.2.1 _ (Or.inr (Or.inl rfl))) (fun p hp hz =>
     forces_exists_intro_l O hZF.1 h.1.1
-      (forces_regular_l O hZF χ.body _ (named A' T' h.1.1 h.1.2.1)).1 hp (body A' T' t' h p hp hz))
+      (forces_regular_l O hZF χ.code.erase _ (named A' T' h.1.1 h.1.2.1)).1 hp (body A' T' t' h p hp hz))
   subst T'
   have hA' : A' = A := hUA A' h.1.1 (h.2.1 _ (Or.inl rfl)) (body A' T t' h)
   subst A'

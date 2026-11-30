@@ -21,12 +21,12 @@ theorem tp_extend_l {n m ψ : M.Domain} (included : M.MemberSubset n m)
       ∀ i j, Rd_entry_d i j θ ↔ Rd_entry_d i j ψ ∨ (M.mem i m ∧ ¬ M.mem i n ∧ j = i) := by
   classical
   let ρ : Env M 2 := ⟨Fin.cases n (fun _ => ψ),fun _ => n⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ,⌜(.bound 3 : Term 4)⌝ₛ) ∨
       (¬ (⌜(.bound 1 : Term 4)⌝ₛ ∈ ⌜(.bound 2 : Term 4)⌝ₛ) ∧
         ⌜(.newest : Term 4)⌝ₛ = ⌜(.bound 1 : Term 4)⌝ₛ)⟫ }
   have sat i j : φ.denote ρ i j ↔ Rd_entry_d i j ψ ∨ (¬ M.mem i n ∧ j = i) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,rd_entry0_sat_l hZF.1,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,rd_entry0_sat_l hZF.1,
       Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl

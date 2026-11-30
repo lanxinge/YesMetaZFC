@@ -40,13 +40,13 @@ theorem cl_limit_legs_collect_l (kp : M.Models KP) (sep : Sep_schema_d M)
     {Ω α C B : M.Domain} (sub : M.MemberSubset α Ω) (uniform : Sc_uniform_schema_d M Ω)
     (tr : M.TransitiveSet B) (into : M.mem C B) :
     ∃ D, Cl_limit_legs_d kp α C D := by
-  let φ : BinarySchema 1 := {body := cl_limit_leg_code_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ cl_limit_leg_code_m (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  have sat t j : φ.denote ρ t j ↔ Cl_limit_leg_code_d C t j := cl_limit_leg_code_sat_l kp.1 ..
+  have sat t j : φ.denote ρ t j ↔ Cl_limit_leg_code_d C t j := readₛ cl_limit_leg_code_sat_l kp.1 ..
   obtain ⟨D,_,out,read⟩ := uniform φ ρ α sub (fun t _ => by
-    let ψ : UnarySchema 2 := {body := cl_limit_leg_pair_m (.bound 1) (.bound 2) .newest}
+    let ψ : UnarySchema 2 := {code := closedₛ cl_limit_leg_pair_m (.bound 1) (.bound 2) .newest}
     let η : Env M 2 := ⟨fun i => [C,t].get i,fun _ => t⟩
-    have sat' q : ψ.denote η q ↔ Cl_limit_leg_pair_d C t q := cl_limit_leg_pair_sat_l kp.1 ..
+    have sat' q : ψ.denote η q ↔ Cl_limit_leg_pair_d C t q := readₛ cl_limit_leg_pair_sat_l kp.1 ..
     obtain ⟨j,cut⟩ := sep ψ η B
     refine ⟨j,(sat t j).mpr ⟨fun x y => ?_,fun q qj => ?_⟩⟩
     · constructor

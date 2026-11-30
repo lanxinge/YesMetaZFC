@@ -96,7 +96,7 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
       rcases wfc_omega_cases_l kp hw n nw with o | ⟨i,iw,s⟩
       · exact .inl (congrArg e (kp.1.eq_of_same_members n z (fun x => iff_of_false (o x) (zero x))))
       · exact .inr ⟨e i,mem.mpr iw,image_successor_l (hEN := ext) e ei full kp.1 s⟩
-    let φ : Delta0BinarySchema 0 := {body := .mem (.bound 1) .newest,delta0 := .mem ..}
+    let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := .mem ..}
     obtain ⟨W,hW⟩ := rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => ω⟩ ω
     have ord i j : Rd_entry_d i j (e W) ↔ E.mem i (e ω) ∧ E.mem j (e ω) ∧ E.mem i j := by
       constructor

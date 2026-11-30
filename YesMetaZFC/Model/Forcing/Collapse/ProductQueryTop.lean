@@ -322,17 +322,17 @@ theorem Rp_name_d.prefix_subset_l {ω A P R W r n C S b : M.Domain}
   obtain ⟨K,checks,names⟩ := check_image_l hZF stage.member D
   let δ := (ρ.push P).push R
   let ψ : BinarySchema (d+2) := {
-    body := force_at_m φ.body (Fin.cases (.bound 1) (fun i => .bound i.succ.succ.succ.succ))
-      (.bound 3) (.bound 2) (.bound 3) .newest
-    freeClosed := force_at_closed_l _ _ _ _ _ _ φ.freeClosed
-      (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl }
-  have sat s p : ψ.denote δ s p ↔ Forces_d M P R P φ.body (ρ.push s) p := by
+    code := closedₛ[force_at_closed_l _ _ _ _ _ _ φ.code.closed
+      (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl] force_at_m φ.code.erase (Fin.cases (.bound 1) (fun i => .bound i.succ.succ.succ.succ))
+      (.bound 3) (.bound 2) (.bound 3) .newest }
+  have sat s p : ψ.denote δ s p ↔ Forces_d M P R P φ.code.erase (ρ.push s) p := by
     let f : Fin (d+1) → Term (d+4) := Fin.cases (.bound 1) (fun i => .bound i.succ.succ.succ.succ)
     have eq : (⟨fun i => (f i).eval ((δ.push s).push p),((δ.push s).push p).free⟩ : Env M (d+1)) = ρ.push s := by
       rw [Env.mk.injEq]
       exact ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
-    exact (force_at_sat_l φ.body ((δ.push s).push p) f (.bound 3) (.bound 2) (.bound 3) .newest).trans
-      (by change Forces_d M P R P φ.body _ p ↔ _; rw [eq])
+    apply (BinarySchema.read_open _ _ δ s p).trans
+    exact (force_at_sat_l φ.code.erase ((δ.push s).push p) f (.bound 3) (.bound 2) (.bound 3) .newest).trans
+      (by change Forces_d M P R P φ.code.erase _ p ↔ _; rw [eq])
   obtain ⟨σ,ns,_,edges⟩ := name_comp_l M hZF ψ δ C K names
   refine ⟨σ,ns,fun G generic j ground η values Y sub define => ?_⟩
   let E := extension_l M hZF P R P G
@@ -353,16 +353,16 @@ theorem Rp_name_d.prefix_subset_l {ω A P R W r n C S b : M.Domain}
       obtain ⟨hs,_,forced⟩ := (edges s q).mp sq
       obtain ⟨a,ha,check⟩ := (checks s).mp hs
       have ey : j a = y := qval_unique_l (checked a s check) sy
-      have trueφ := (forcing_closed_truth_l hZF O generic φ.body φ.freeClosed (ρ.push s) (η.push (j a))
+      have trueφ := (forcing_closed_truth_l hZF O generic φ.code.erase φ.code.closed (ρ.push s) (η.push (j a))
         (Fin.cases (checked a s check) values)).mp ⟨q,gq,(sat s q).mp forced⟩
-      exact ey ▸ (define a ha).mp trueφ
+      exact ey ▸ (define a ha).mp ((UnarySchema.denote_iff φ η (j a)).mpr trueφ)
     · intro hy
       obtain ⟨a,ha,rfl⟩ := (full D y).mp (sub y hy)
       obtain ⟨s,check,ns',_⟩ := zf_check_l M hZF stage.member a
-      obtain ⟨q,hq,_,decide⟩ := name.prefix_global_l hZF hw fa.1 product stage hn small φ.body φ.freeClosed
+      obtain ⟨q,hq,_,decide⟩ := name.prefix_global_l hZF hw fa.1 product stage hn small φ.code.erase φ.code.closed
         (ρ.push s) (Fin.cases (Or.inr ns') params)
       have forced := (decide G generic (fun _ h => h.2) (η.push (j a))
-        (Fin.cases (checked a s check) values)).mp ((define a ha).mpr hy)
+        (Fin.cases (checked a s check) values)).mp ((UnarySchema.denote_iff φ η (j a)).mp ((define a ha).mpr hy))
       exact (qval_mem_l O hZF generic value).mpr ⟨s,q,
         (edges s q).mpr ⟨(checks s).mpr ⟨a,ha,check⟩,hq.1,(sat s q).mpr forced⟩,hq.2,checked a s check⟩)
   exact eq ▸ value
@@ -453,13 +453,13 @@ theorem Rp_name_d.prefix_ob_real_l {ω A P R W r n C S b τ q : M.Domain}
   have eq : v = j q := (show Gval_d M P R P G q v from ⟨b,t,hb.2,check,vt⟩).unique_l O hZF generic (ground q)
   have vq : Qval_d M P R P G t (j q) := eq ▸ vt
   let φ : UnarySchema 3 := {
-    body := .existsE (.conj (kpair_m .newest (.bound 2) (.bound 3))
+    code := closedₛ .existsE (.conj (kpair_m .newest (.bound 2) (.bound 3))
       (ob_eval_m (.bound 4) .newest (.bound 1))) }
   let ρ : Env M 3 := ⟨fun i => [r,τ,t].get i,fun _ => r⟩
   let η : Env E 3 := ⟨fun i => [Z,s,j q].get i,fun _ => Z⟩
   have define y : φ.denote η y ↔ y = x := by
     have sat : φ.denote η y ↔ ∃ p', KPair_d E p' Z s ∧ Ob_eval_d (kp_pair_l (ZF.modelsKP hE)) (j q) p' y := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         kpair_sat_l E hE.1,ob_eval_sat_l (kp_pair_l (ZF.modelsKP hE)) hE.1]
       rfl
     apply sat.trans

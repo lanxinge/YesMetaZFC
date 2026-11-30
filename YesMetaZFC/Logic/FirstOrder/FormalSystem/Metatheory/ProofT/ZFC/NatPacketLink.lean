@@ -64,17 +64,17 @@ theorem schemaRun_encode (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
   simp only [schemaRun, NatPacket.decode_encode, Option.bind_some]
 
 theorem schema_separation {n : Nat} (schema : Project.UnarySchema n) :
-    schemaRun .separation n (NatPacket.encode (ProjectEncode.formula schema.body)) =
+    schemaRun .separation n (NatPacket.encode (ProjectEncode.formula schema.code.erase)) =
       some (ProjectEncode.formula (Axioms.Schema.separation schema).formula) := by
   rw [schemaRun_encode, SchemaClosure.run_separation]
 
 theorem schema_collection {n : Nat} (schema : Project.BinarySchema n) :
-    schemaRun .collection n (NatPacket.encode (ProjectEncode.formula schema.body)) =
+    schemaRun .collection n (NatPacket.encode (ProjectEncode.formula schema.code.erase)) =
       some (ProjectEncode.formula (Axioms.Schema.collection schema).formula) := by
   rw [schemaRun_encode, SchemaClosure.run_collection]
 
 theorem schema_replacement {n : Nat} (schema : Project.BinarySchema n) :
-    schemaRun .replacement n (NatPacket.encode (ProjectEncode.formula schema.body)) =
+    schemaRun .replacement n (NatPacket.encode (ProjectEncode.formula schema.code.erase)) =
       some (ProjectEncode.formula (Axioms.Schema.replacement schema).formula) := by
   rw [schemaRun_encode, SchemaClosure.run_replacement]
 

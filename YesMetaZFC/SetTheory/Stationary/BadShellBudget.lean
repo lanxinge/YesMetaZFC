@@ -100,13 +100,13 @@ theorem bh_budget_exists_l (hZFC : M.Models ZFC) {ω δ V D a : M.Domain}
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 4 := ⟨Fin.cases a (Fin.cases D (Fin.cases V (fun _ => ω))), fun _ => a⟩
   let φ : BinarySchema 4 := {
-    body := .conj (.mem (.bound 1) .newest)
+    code := closedₛ .conj (.mem (.bound 1) .newest)
       (.existsE (.conj (v_m 𝒞 (.bound 1) .newest)
         (.conj (.mem (.bound 3) .newest)
           (bh_budget_window_m (𝒞 := 𝒞) (.bound 6) (.bound 2) (.bound 5) (.bound 4) .newest)))) }
   have read β γ : φ.denote ρ β γ ↔
       M.mem β γ ∧ ∃ W, V_d I γ W ∧ M.mem a W ∧ Bh_budget_window_d I ω β V D W := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, v_sat_l I hZF.1, bh_budget_window_sat_l I hZF.1]
     rfl
   have total β (hβ : M.mem β δ) : ∃ γ, M.mem γ δ ∧ φ.denote ρ β γ := by

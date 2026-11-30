@@ -41,13 +41,13 @@ theorem il_descent0_drop_l {ω X R b f z : M.Domain} (hw : M.IsOmega ω)
   let ρ : Env M 4 := ⟨fun i => [ω,X,f,R].get i,fun _ => y⟩
   let η := ρ.push y
   let φ : UnarySchema 5 := {
-    body := Formula.forallMem (.bound 2) <|
+    code := closedₛ Formula.forallMem (.bound 2) <|
       .imp (KP.succ0_m .newest (.bound 1)) <|
         Formula.forallMem (.bound 4) <|
           .imp (rd_entry0_m (.bound 1) .newest (.bound 6)) (rd_entry0_m .newest (.bound 3) (.bound 7)) }
   have holds n : φ.denote η n ↔
       ∀ m, M.mem m ω → M.SuccessorOf m n → ∀ x, M.mem x X → Rd_entry_d m x f → Rd_entry_d x y R := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,
       KP.succ0_sat_l kp.1,rd_entry0_sat_l Z.1]
     rfl
   have below : ∀ n, M.mem n ω → ∀ m, M.mem m ω → M.SuccessorOf m n →
@@ -68,10 +68,10 @@ theorem il_descent0_drop_l {ω X R b f z : M.Domain} (hw : M.IsOmega ω)
         (d.2.2 m mw l lw lm c cX x hx mc lx) ((holds n).mp ih m mw mn c cX mc)
   let ξ : Env M 2 := ⟨Fin.cases ω (fun _ => f),fun _ => z⟩
   let ψ : BinarySchema 2 := {
-    body := Formula.existsMem (.bound 2) <|
+    code := closedₛ Formula.existsMem (.bound 2) <|
       .conj (KP.succ0_m .newest (.bound 2)) (rd_entry0_m .newest (.bound 1) (.bound 4)) }
   have spec n x : ψ.denote ξ n x ↔ ∃ s, M.mem s ω ∧ M.SuccessorOf s n ∧ Rd_entry_d s x f := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       KP.succ0_sat_l kp.1,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨g,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ξ (source := ω) (target := X)
@@ -119,10 +119,10 @@ theorem il_relation_descent_l {ω X R : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d
         intro hn
         exact no ⟨x,xs,fun y ys yx => hn ⟨y,ys,yx⟩⟩⟩
     let η : Env M 1 := ⟨fun _ => R,fun _ => R⟩
-    let ψ : BinarySchema 1 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+    let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
     obtain ⟨T,_,edge⟩ := ZF.exists_setRelationOn_of_denote Z I ψ η S
     have spec x y : Rd_entry_d x y T ↔ M.mem x S ∧ M.mem y S ∧ Rd_entry_d y x R :=
-      (edge x y).trans (and_congr_right fun _ => and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+      (edge x y).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
     obtain ⟨f,fn,_,step⟩ := dc S T a as (fun x xs => (down x xs).imp fun y h => ⟨h.1,(spec x y).mpr ⟨xs,h⟩⟩)
     exact ⟨f,(fn0_of_function_l kp fn).mono_target_l SX,
       fun i _ j _ ij x _ y _ ix jy => ((spec x y).mp (step i j x y ij ix jy)).2.2⟩
@@ -144,10 +144,10 @@ theorem il_window_descent0_l {ω X R b : M.Domain} (hw : M.IsOmega ω) (dc : Dc_
     ∃ A, (∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x b R) ∧
       (¬ Wf_rel_d A R ↔ ∃ f, Il_descent0_d ω X R b f) := by
   let ρ : Env M 2 := ⟨Fin.cases b (fun _ => R),fun _ => b⟩
-  let φ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   obtain ⟨A,read⟩ := ZF.separation_exists_d Z φ ρ X
   have cut x : M.mem x A ↔ M.mem x X ∧ Rd_entry_d x b R :=
-    (read x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 (ρ.push x) ..)
+    (read x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 (ρ.push x) ..)
   refine ⟨A,cut,(il_relation_descent_l Z hw dc).trans (exists_congr fun f => ⟨?_,?_⟩)⟩
   · rintro ⟨fn,step⟩
     exact ⟨fn.mono_target_l (fun x hx => ((cut x).mp hx).1),fun _ _ x _ ix => ((cut x).mp (fn.bound_l ix).2).2,

@@ -13,15 +13,15 @@ theorem la_collection_l (K : M.Models KPi) {S X : M.Domain} {n} (φ : Delta0Bina
   let kp := (KPi.models_iff_l.mp K).1
   let e : Fin (n+2) → Fin (n+1+3) := Fin.cases 1 (Fin.cases 2 (fun i => ⟨i.val+4,by omega⟩))
   let ψ : S1_binary (n+1) := { matrix := {
-    body := .conj (φ.body.rename e) (la0_m (.bound 3) .newest (.bound 1))
-    delta0 := .conj (φ.delta0.rename_l e) (la0_delta_l ..) } }
+    code := closedₛ .conj (φ.code.erase.rename e) (la0_m (.bound 3) .newest (.bound 1))
+    delta0 := deltaₛ .conj (φ.delta0.rename_l e) (la0_delta_l ..) } }
   let η := ρ.push S
   have env x y W : (((η.push x).push y).push W).reindex e = (ρ.push x).push y := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
-  have mat x y W : Formula.satisfies (((η.push x).push y).push W) ψ.matrix.body ↔
+  have mat x y W : ψ.matrix.toUnarySchema.denote ((η.push x).push y) W ↔
       φ.toBinarySchema.denote ρ x y ∧ La0_d S W y := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_rename,env,la0_sat_l kp]
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_rename,env,la0_sat_l kp]
     rfl
   obtain ⟨B,rows⟩ := KP.s1_collection_l kp ψ η X (fun x hx => by
     obtain ⟨y,hy,φy⟩ := total x hx
@@ -47,7 +47,8 @@ theorem la_model_collection_l {n} (φ : Delta0BinarySchema n) (ρ : Env E n) (X 
     have h := la_model_delta_l S K tr φ.delta0 ((ρ.push x).push y)
     rw [image_env_push_l (M := E) (N := M) Subtype.val (ρ.push x) y,
       image_env_push_l (M := E) (N := M) Subtype.val ρ x] at h
-    exact h
+    exact (BinarySchema.denote_iff φ.toBinarySchema ρ x y).trans
+      (h.trans (BinarySchema.denote_iff φ.toBinarySchema (image_env_l e ρ) x.val y.val).symm)
   obtain ⟨Y,lY,spec⟩ := la_collection_l K φ (image_env_l e ρ) (X := X.val) (fun x hx => by
     let x₀ : (E).Domain := ⟨x,la_transitive_l S K tr X.property hx⟩
     obtain ⟨y,hy⟩ := total x₀ hx

@@ -28,13 +28,15 @@ private theorem kq_left_real_l {X c R ω P Q L q : M.Domain}
   have proj := (left.projection_l I Z fq).mp rows
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 4 := ⟨fun i => [⟨ω,wX⟩,⟨P,pX⟩,⟨Q,qX⟩,⟨q,bX⟩].get i,fun _ => ⟨q,bX⟩⟩
-  let φ : UnarySchema 4 := {body := kq_left_entry_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest}
-  have δ : φ.body.IsDelta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))))))
+  let φ : UnarySchema 4 := {code := closedₛ kq_left_entry_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest}
+  have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+    simp only [schema_read, φ]
+    exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+      (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))))))
   obtain ⟨y,yX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
   let η : Env M 4 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have read e : φ.denote η e ↔ Kq_left_entry_d ω P Q q e :=
-    kq_left_entry_sat_l Z.1 (η.push e) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+    readₛ kq_left_entry_sat_l Z.1 (η.push e) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
   have eq : y = x := Z.1.eq_of_same_members _ _ fun e => by
     constructor
     · intro h

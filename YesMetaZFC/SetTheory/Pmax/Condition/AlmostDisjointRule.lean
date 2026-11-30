@@ -39,12 +39,17 @@ theorem co_ad_step0_delta_l {n} (S s ω κ B G r W : Term n) : (co_ad_step0_m S 
     .conj (rd_graph_delta_l ..) <| .disj (.conj (.mem ..) (rd_entry0_delta_l ..))
       (.conj (.neg (.mem ..)) (ja_order_least0_delta_l ..))
 
-def co_ad_step_s : S1_binary 5 where
-  matrix := {
-    body := co_ad_step0_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest
-    freeClosed := by simp -implicitDefEqProofs [co_ad_step0_m,Definitional.Formula.FreeClosed,
-      ja_order_least0_m_freeClosed,Fin.forall_fin_succ]
-    delta0 := co_ad_step0_delta_l .. }
+def co_ad_step_s : S1_binary 5 :=
+  let p : Formula 1 8 := co_ad_step0_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+    (.bound 2) (.bound 1) .newest
+  have c : p.FreeClosed := by
+    simp -implicitDefEqProofs [p, co_ad_step0_m, Definitional.Formula.FreeClosed,
+      ja_order_least0_m_freeClosed, Fin.forall_fin_succ]
+  { matrix := {
+    code := closedₛ[c] p
+    delta0 := by
+      rw [Definitional.ClosedFormula.erase_of_open]
+      exact co_ad_step0_delta_l .. } }
 
 def co_ad_step_env_l (S s ω κ B : M.Domain) : Env M 5 := ⟨fun i => [S,s,ω,κ,B].get i,fun _ => ω⟩
 
@@ -54,9 +59,9 @@ theorem co_ad_step_sat_l (K : M.Models KP) (S s ω κ B G r : M.Domain) :
       ((M.mem i ω ∧ Rd_entry_d i r B) ∨
         (¬ M.mem i ω ∧ Ja_order_least_d co_ad_next_s.toUnarySchema (co_ad_env_l ω F) S s r)) := by
   rw [S1_binary.sat_l]
-  have read W : Formula.satisfies (((co_ad_step_env_l S s ω κ B).push G).push r |>.push W) co_ad_step_s.matrix.body ↔
+  have read W : co_ad_step_s.matrix.toUnarySchema.denote (((co_ad_step_env_l S s ω κ B).push G).push r) W ↔
       Co_ad_step0_d S s ω κ B G r W := by
-    simp only [co_ad_step_s,co_ad_step0_m,Co_ad_step0_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [schema_read, co_ad_step_s,co_ad_step0_m,Co_ad_step0_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,KP.ord0_sat_l K,
       fn0_sat_l K.1,rd_graph_sat_l K,rd_entry0_sat_l K.1,co_ad_least0_sat_l K,Definitional.Term.eval_weaken]
     rfl

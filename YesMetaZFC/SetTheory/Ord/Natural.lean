@@ -118,7 +118,7 @@ end KP
 namespace ZF
 /-- “属于每个归纳集”的无参数分离模式。 -/
 private def omegaSchema : Definitional.Project.UnarySchema 0 where
-  body := .forallE <| .imp (Definitional.Project.Formula.isInductive
+  code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isInductive
       Definitional.Project.Term.newest) (.mem (.bound 1) Definitional.Project.Term.newest)
 /-- ZF 中存在最小归纳集。 -/
 theorem exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
@@ -137,7 +137,7 @@ theorem exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
           ∀ set, ℳ.IsInductive set → ℳ.mem value set := by
     intro value
     rw [hω value]
-    simp only [omegaSchema,
+    simp only [schema_read, omegaSchema,
       Definitional.Project.Formula.satisfies_forall_iff,
       Definitional.Project.Formula.satisfies_imp_iff,
       Definitional.Project.Formula.satisfies_isInductive_iff,
@@ -176,32 +176,32 @@ theorem exists_omega {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF) :
     (hOmegaSemantic value).mp hValue |>.2 set hSet⟩
 /-- “当前自然数为空或为 `ω` 中某个自然数的后继”的分离模式。 -/
 private def emptyOrSuccessorInOmegaSchema : Definitional.Project.UnarySchema 1 where
-  body := .disj (Definitional.Project.Formula.isEmpty (.bound 0)) <|
+  code := closedₛ .disj (Definitional.Project.Formula.isEmpty (.bound 0)) <|
     .existsE <| .conj (.mem Definitional.Project.Term.newest (.bound 2)) (Definitional.Project.Formula.isSuccessor (.bound 1) Definitional.Project.Term.newest)
 /-- 固定左自然数后，序数加法在 `ω` 中封闭。 -/
 private def ordinalAdditionClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 2 where
-  body := .forallE <| .imp (Definitional.Project.Formula.isOrdinalAddition 𝒞
+  code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isOrdinalAddition 𝒞
       Definitional.Project.Term.newest (.bound 2) (.bound 1)) (.mem Definitional.Project.Term.newest (.bound 3))
 /-- 固定左自然数后，序数乘法在 `ω` 中封闭。 -/
 private def ordinalMultiplicationClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 2 where
-  body := .forallE <| .imp (Definitional.Project.Formula.isOrdinalMultiplication 𝒞
+  code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isOrdinalMultiplication 𝒞
       Definitional.Project.Term.newest (.bound 2) (.bound 1)) (.mem Definitional.Project.Term.newest (.bound 3))
 /-! 固定自然数底数后，序数幂在 `ω` 中封闭。 -/
 private def ordinalExponentiationClosedInOmegaSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 2 where
-  body := .forallE <| .imp (Definitional.Project.Formula.isOrdinalExponentiation 𝒞
+  code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isOrdinalExponentiation 𝒞
       Definitional.Project.Term.newest (.bound 2) (.bound 1)) (.mem Definitional.Project.Term.newest (.bound 3))
 /-- 自然数加法封闭模式的模型语义。 -/
 private theorem satisfies_ordinalAdditionClosedInOmegaSchema_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right : ℳ.Domain) :
-    Definitional.Project.Formula.satisfies (env.push right) (ordinalAdditionClosedInOmegaSchema 𝒞).body ↔
+    (ordinalAdditionClosedInOmegaSchema 𝒞).denote env right ↔
       ∀ sum,
         ℳ.IsOrdinalAddition 𝕀 sum (env.bound 0) right →
           ℳ.mem sum (env.bound 1) := by
-  simp only [ordinalAdditionClosedInOmegaSchema,
+  simp only [schema_read, ordinalAdditionClosedInOmegaSchema,
     Definitional.Project.Formula.satisfies_forall_iff,
     Definitional.Project.Formula.satisfies_imp_iff,
     Definitional.Project.Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
@@ -216,11 +216,11 @@ private theorem satisfies_ordinalAdditionClosedInOmegaSchema_iff
 private theorem satisfies_ordinalMultiplicationClosedInOmegaSchema_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right : ℳ.Domain) :
-    Definitional.Project.Formula.satisfies (env.push right) (ordinalMultiplicationClosedInOmegaSchema 𝒞).body ↔
+    (ordinalMultiplicationClosedInOmegaSchema 𝒞).denote env right ↔
       ∀ product,
         ℳ.IsOrdinalMultiplication 𝕀 product (env.bound 0) right →
           ℳ.mem product (env.bound 1) := by
-  simp only [ordinalMultiplicationClosedInOmegaSchema,
+  simp only [schema_read, ordinalMultiplicationClosedInOmegaSchema,
     Definitional.Project.Formula.satisfies_forall_iff,
     Definitional.Project.Formula.satisfies_imp_iff,
     Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
@@ -236,12 +236,12 @@ private theorem satisfies_ordinalMultiplicationClosedInOmegaSchema_iff
 private theorem satisfies_ordinalExponentiationClosedInOmegaSchema_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right : ℳ.Domain) :
-    Definitional.Project.Formula.satisfies (env.push right) (ordinalExponentiationClosedInOmegaSchema 𝒞).body ↔
+    (ordinalExponentiationClosedInOmegaSchema 𝒞).denote env right ↔
       ∀ power,
         ℳ.IsOrdinalExponentiation 𝕀
           power (env.bound 0) right →
           ℳ.mem power (env.bound 1) := by
-  simp only [ordinalExponentiationClosedInOmegaSchema,
+  simp only [schema_read, ordinalExponentiationClosedInOmegaSchema,
     Definitional.Project.Formula.satisfies_forall_iff,
     Definitional.Project.Formula.satisfies_imp_iff,
     Definitional.Project.Formula.satisfies_isOrdinalExponentiation_iff
@@ -261,10 +261,10 @@ theorem members_areOrdinals {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
     ∀ x, ℳ.mem x ω → ℳ.IsOrdinal x := by
   let ρ : Env ℳ 0 := ⟨Fin.elim0, fun _ => ω⟩
   let φ : Definitional.Project.Delta0UnarySchema 0 := {
-    body := KP.ord0_m .newest, delta0 := KP.ord0_delta_l _ }
+    code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   apply hω.induction (fun x => ℳ.IsOrdinal x)
   · obtain ⟨S, spec⟩ := KP.separation_exists_d hKP φ ρ ω
-    exact ⟨S, fun x => (spec x).trans (and_congr_right fun _ => KP.ord0_sat_l hKP ..)⟩
+    exact ⟨S, fun x => (spec x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP ..)⟩
   · exact fun _ h => Structure.IsOrdinal.of_no_members h
   · exact fun _ _ h _ hs => KP.successor_isOrdinal hKP h hs
 
@@ -273,10 +273,10 @@ theorem transitive {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
     {ω : ℳ.Domain} (hω : ℳ.IsOmega ω) : ℳ.TransitiveSet ω := by
   let ρ : Env ℳ 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : Definitional.Project.Delta0UnarySchema 1 := {
-    body := Definitional.Project.Formula.subset .newest (.bound 1), delta0 := .atom .. }
+    code := closedₛ Definitional.Project.Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom .. }
   apply hω.induction (fun x => ℳ.MemberSubset x ω)
   · obtain ⟨S, spec⟩ := KP.separation_exists_d hKP φ ρ ω
-    exact ⟨S, fun x => (spec x).trans (and_congr_right fun _ => Definitional.Project.Formula.satisfies_subset_iff ..)⟩
+    exact ⟨S, fun x => (spec x).trans (and_congr_right fun _ => readₛ Definitional.Project.Formula.satisfies_subset_iff ..)⟩
   · exact fun _ hz x hx => (hz x hx).elim
   · intro k hk sub s hs x hx
     exact ((hs x).mp hx).elim (sub x) (fun eq => hKP.1.eq_of_same_members x k eq ▸ hk)

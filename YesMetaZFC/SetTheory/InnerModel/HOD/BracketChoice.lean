@@ -21,10 +21,10 @@ theorem hb_pick_exists_l (hZF : M.Models ZF) {A X : M.Domain} (hn : ∃ x, M.mem
   obtain ⟨x, hx, ho⟩ := hn
   obtain ⟨q, hq⟩ := (ob_code_l I hZF).mp ho
   have hqo := hq.elim fun _ h => od_eval_ordinal_l I hZF h.1
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (ob_eval_m (.bound 1) (.bound 3) .newest) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (ob_eval_m (.bound 1) (.bound 3) .newest) }
   let ρ : Env M 2 := ⟨Fin.cases X (fun _ => A), fun _ => A⟩
   have sat r : φ.denote ρ r ↔ ∃ y, M.mem y X ∧ Ob_eval_d I r A y := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_existsMem_iff, ob_eval_sat_l I hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, ob_eval_sat_l I hZF.1]
     rfl
   obtain ⟨r, _, hr, hm⟩ := ZF.ordinal_min_l hZF φ ρ hqo ((sat q).mpr ⟨x, hx, hq⟩)
   obtain ⟨y, hy, he⟩ := (sat r).mp hr
@@ -51,9 +51,9 @@ theorem hb_choice_set_l (hZF : M.Models ZF) {A X : M.Domain} (hX : Hb_d A X)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain ⟨U, hu, hU⟩ := ha_union_l hZF hX
   let ρ : Env M 2 := ⟨Fin.cases X (fun _ => A), fun _ => A⟩
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (hb_pick_m (.bound 3) .newest (.bound 1)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (hb_pick_m (.bound 3) .newest (.bound 1)) }
   have sat x : φ.denote ρ x ↔ ∃ a, M.mem a X ∧ Hb_pick_d I A a x := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_existsMem_iff, hb_pick_sat_l I hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, hb_pick_sat_l I hZF.1]
     rfl
   obtain ⟨C, ho, hc⟩ := oa_separation_l hZF false A φ ρ
     (Fin.cases (ha_oa_l hX) (fun _ => oa_parameter_l hZF false A)) (ha_oa_l hu)

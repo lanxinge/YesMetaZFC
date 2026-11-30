@@ -18,10 +18,10 @@ theorem mc_fixed_transitive_l (hM : M.Models KPi) {X A a y : M.Domain} (ht : M.T
     (hAX : M.MemberSubset A X) (ha : M.mem a A) (h : Mc_value_d X a y) : a = y := by
   let hE := (KPi.models_iff_l.mp hM).1.1
   let ρ := (mc_env_l X).push A
-  let φ : UnarySchema 2 := { body := (.forallE <| .imp (.mem (.bound 1) (.bound 2)) <|
+  let φ : UnarySchema 2 := { code := closedₛ (.forallE <| .imp (.mem (.bound 1) (.bound 2)) <|
     .imp (mc_value_m (.bound 3) (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest)) }
   have sat a : φ.denote ρ a ↔ (∀ y, M.mem a A → Mc_value_d X a y → a = y) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, mc_value_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE]; rfl
   apply (sat a).mp ((KPi.models_iff_l.mp hM).2 φ ρ ?_ a) y ha h
   intro a ih

@@ -8,8 +8,8 @@ import YesMetaZFC.Logic.FirstOrder.Metatheory.Quantifier.Closure
 namespace YesMetaZFC.Automation.ModelClosure
 open Logic Logic.FirstOrder RelationalTranslation
 set_option autoImplicit false
-universe x
-variable {σ : Signature.{0,0,0}} {ℳ : Structure.{0,0,0,x} σ}
+universe u v w x
+variable {σ : Signature.{u,v,w}} {ℳ : Structure.{u,v,w,x} σ}
 
 /-- 按排序列表逐个接收参数，避免每个闭句重新拆解异质值列。 -/
 def Curried : (free : SortContext σ) → (Values ℳ.Carrier free → Prop) → Prop
@@ -41,7 +41,7 @@ theorem forall_close_iff {free : SortContext σ} (body : Formula σ [] free) :
     · intro h env
       have hEnv : env = Env.empty := by
         apply Env.ext <;> intro sort entry <;> cases entry
-      simpa only [hEnv, Metatheory.Formula.forall_close] using h
+      simpa only [hEnv, Metatheory.Formula.forall_close_nil] using h
     · intro h; exact h Env.empty
   | cons sort free ih =>
     rw [Metatheory.Formula.forall_close_cons, ih]

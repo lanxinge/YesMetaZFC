@@ -19,9 +19,9 @@ def Power (input output : Carrier ℳ) : Prop := ∀ subset, membership ℳ subs
   ∀ member, membership ℳ member subset → membership ℳ member input
 
 def unionStep : Project.BinarySchema 0 where
-  body := Project.Formula.isUnion (.bound 0) (.bound 1)
+  code := closedₛ Project.Formula.isUnion (.bound 0) (.bound 1)
 def powerStep : Project.BinarySchema 0 where
-  body := Project.Formula.isPowerSet (.bound 0) (.bound 1)
+  code := closedₛ Project.Formula.isPowerSet (.bound 0) (.bound 1)
 theorem union_rep : PureOmegaIteration.Represents (ℳ := ℳ) unionStep Union := by
   intro env input output
   exact Project.Formula.satisfies_isUnion_iff ((env.push input).push output) (.bound 0) (.bound 1)

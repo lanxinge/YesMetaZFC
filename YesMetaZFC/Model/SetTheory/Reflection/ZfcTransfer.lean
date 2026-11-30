@@ -250,7 +250,7 @@ theorem Zc_model_d.separate_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
     (D : (smdl_structure_l I (R := R) h.model.2.1).Domain) :
     ∃ A : (smdl_structure_l I (R := R) h.model.2.1).Domain, ∀ x,
       M.PairMember I x.val A.val R ↔ M.PairMember I x.val D.val R ∧ φ.denote ρ x := by
-  obtain ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.body φ.freeClosed
+  obtain ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
   have inj : Function.Injective v := fun i j e => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (e.symm ▸ hv j))
   have vn i := num_mem_l hZF.1 hω (hv i)
   obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
@@ -258,6 +258,7 @@ theorem Zc_model_d.separate_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
     (fun i => ((ρ.push D).bound i).val) inj vn (fun i => ((ρ.push D).bound i).property)
   have read x g (hu : Senv_update_d I f (v 0) x.val g) :
       Ssat_d I X R E F n r g ↔ φ.denote ρ x := by
+    apply Iff.trans _ (UnarySchema.denote_iff φ ρ x).symm
     apply code X R h.model.2.1 E hE g
       ((hE g).mpr (hu.function_l I ((hE f).mp hf) (vn 0) x.property)) (ρ.push x)
     exact Fin.cases ((hu.2 (v 0) x.val).mpr (Or.inl ⟨rfl, rfl⟩)) (fun i =>
@@ -275,7 +276,7 @@ theorem Zc_model_d.collect_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
     (total : ∀ x, M.PairMember I x.val D.val R → ∃ y, φ.denote ρ x y) :
     ∃ C : (smdl_structure_l I (R := R) h.model.2.1).Domain, ∀ x,
       M.PairMember I x.val D.val R → ∃ y, M.PairMember I y.val C.val R ∧ φ.denote ρ x y := by
-  obtain ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.body φ.freeClosed
+  obtain ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
   have inj : Function.Injective v := fun i j e => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (e.symm ▸ hv j))
   have vn i := num_mem_l hZF.1 hω (hv i)
   have ne : v 1 ≠ v 0 := fun e => by have q := congrArg Fin.val (inj e); simp at q
@@ -287,6 +288,7 @@ theorem Zc_model_d.collect_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
     obtain ⟨g, hu, fg⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (vn 1) x.property
     obtain ⟨t, ht, ft⟩ := senv_update_exists_l I hZF fg (vn 0) y.property
     apply (sbin_value_l I hZF.1 hu ht).trans
+    apply Iff.trans _ (BinarySchema.denote_iff φ ρ x y).symm
     apply code X R h.model.2.1 E hE t ((hE t).mpr ft) ((ρ.push x).push y)
     refine Fin.cases ((ht.2 (v 0) y.val).mpr (Or.inl ⟨rfl, rfl⟩)) (Fin.cases
       ((ht.2 (v 1) x.val).mpr (Or.inr ⟨ne, (hu.2 (v 1) x.val).mpr (Or.inl ⟨rfl, rfl⟩)⟩)) ?_)
@@ -413,7 +415,7 @@ theorem zc_v_base_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOr
           (fun e => ne (congrArg Subtype.val e)) ⟨⟨x, tr a (tr A.val A.property a ha) x hx⟩, hx, hy⟩)
     -- 选择集先截到族的并集，故所得实际对象仍属于原秩段。
     obtain ⟨U, hu, un⟩ := alg.union A.val A.property
-    let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+    let φ : UnarySchema 1 := { code := .mem 0 1 }
     obtain ⟨B, hb⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => C, fun _ => C⟩ U
     have spec x : M.mem x B ↔ M.mem x U ∧ M.mem x C := hb x
     refine ⟨⟨B, v_subset_mem_l I rank hu (fun x hx => ((spec x).mp hx).1)⟩, fun a ha => ?_⟩
@@ -483,8 +485,8 @@ theorem sc_v_bound_l (hZFC : M.Models ZFC) {ω κ X : M.Domain} (hω : M.IsOmega
   have hereditary := ZFC.inaccessible_hereditary_l I hZFC hω above regular strong rank
   intro D R hd total
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
-  let φ : BinarySchema 1 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
-  have read x y : φ.denote ρ x y ↔ Rd_entry_d x y R := rd_entry0_sat_l hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
+  have read x y : φ.denote ρ x y ↔ Rd_entry_d x y R := readₛ rd_entry0_sat_l hZF.1 ..
   obtain ⟨q, fn, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X)
     (fun x hx => (total x hx).imp (fun y hy => ⟨hy.1, (read x y).mpr hy.2⟩))
   obtain ⟨B, range⟩ := ZF.exists_range_of_setFunction hZF I fn.1 fn.2.1
@@ -518,14 +520,13 @@ private theorem sc_bound_graph_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchem
   obtain ⟨P, product⟩ := KP.kprod_exists_l hKP X Y
   let η := (ρ.push X).push Y
   let ψ : Delta0UnarySchema (n + 2) := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (.conj
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (.conj
       (kpair0_m (.bound 2) (.bound 1) .newest)
       (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) .newest)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.bind_l _))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.bind_l _))) }
   have read p : ψ.toUnarySchema.denote η p ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y Y ∧
       KPair_d M p x y ∧ φ.toBinarySchema.denote ρ x y := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hKP.1, binary_pred_sat_l]
     rfl
   obtain ⟨R, spec⟩ := KP.separation_exists_d hKP ψ η P
@@ -552,14 +553,14 @@ theorem Sc_bound_d.models_l (hKP : M.Models KP) {X : M.Domain} (bound : Sc_bound
       ∃ B : N.Domain, ∀ x, N.mem x D → ∃ y, N.mem y B ∧ φ.denote ρ x y := by
     let η : Env M (p+1) := (image_env_l (M := N) (N := M) Subtype.val ρ).push X
     let ψ : Delta0BinarySchema (p+1) := {
-      body := lr_rel_m φ.body (.bound 2)
+      code := closedₛ[lr_rel_closed_l φ.code.erase φ.code.closed _ _ rfl
+        (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))] lr_rel_m φ.code.erase (.bound 2)
         (Fin.cases .newest (Fin.cases (.bound 1) (fun i => .bound i.succ.succ.succ)))
-      freeClosed := lr_rel_closed_l φ.body φ.freeClosed _ _ rfl
-        (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
-      delta0 := lr_rel_delta_l .. }
-    have read (x y : N.Domain) : ψ.toBinarySchema.denote η x.val y.val ↔ φ.denote ρ x y :=
-      sc_relative_sat_l trans nx φ.body φ.freeClosed ((ρ.push x).push y) ((η.push x.val).push y.val)
-        (.bound 2) _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+      delta0 := deltaₛ lr_rel_delta_l .. }
+    have read (x y : N.Domain) : ψ.toBinarySchema.denote η x.val y.val ↔ φ.denote ρ x y := by
+      apply (BinarySchema.read_open _ _ η x.val y.val).trans
+      exact (sc_relative_sat_l trans nx φ.code.erase φ.code.closed ((ρ.push x).push y) ((η.push x.val).push y.val)
+        (.bound 2) _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans (BinarySchema.denote_iff φ ρ x y).symm
     obtain ⟨R, graph⟩ := sc_bound_graph_l hKP ψ η D.val X
     obtain ⟨B, hb, witnesses⟩ := bound D.val R D.property (fun x hx => by
       let a : N.Domain := ⟨x, trans D.val D.property x hx⟩
@@ -573,12 +574,12 @@ theorem Sc_bound_d.models_l (hKP : M.Models KP) {X : M.Domain} (bound : Sc_bound
       ∃ A : N.Domain, ∀ x, N.mem x A ↔ N.mem x D ∧ φ.denote ρ x := by
     let η : Env M (p+1) := (image_env_l (M := N) (N := M) Subtype.val ρ).push X
     let ψ : Delta0UnarySchema (p+1) := {
-      body := lr_rel_m φ.body (.bound 1) (Fin.cases .newest (fun i => .bound i.succ.succ))
-      freeClosed := lr_rel_closed_l φ.body φ.freeClosed _ _ rfl (Fin.cases rfl (fun _ => rfl))
-      delta0 := lr_rel_delta_l .. }
-    have read (x : N.Domain) : ψ.toUnarySchema.denote η x.val ↔ φ.denote ρ x :=
-      sc_relative_sat_l trans nx φ.body φ.freeClosed (ρ.push x) (η.push x.val)
-        (.bound 1) _ rfl (Fin.cases rfl (fun _ => rfl))
+      code := closedₛ[lr_rel_closed_l φ.code.erase φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] lr_rel_m φ.code.erase (.bound 1) (Fin.cases .newest (fun i => .bound i.succ.succ))
+      delta0 := deltaₛ lr_rel_delta_l .. }
+    have read (x : N.Domain) : ψ.toUnarySchema.denote η x.val ↔ φ.denote ρ x := by
+      apply (UnarySchema.read_open _ _ η x.val).trans
+      exact (sc_relative_sat_l trans nx φ.code.erase φ.code.closed (ρ.push x) (η.push x.val)
+        (.bound 1) _ rfl (Fin.cases rfl (fun _ => rfl))).trans (UnarySchema.denote_iff φ ρ x).symm
     obtain ⟨A, spec⟩ := KP.separation_exists_d hKP ψ η D.val
     have ha := closed D.val D.property A (fun x hx => ((spec x).mp hx).1)
     exact ⟨⟨A, ha⟩, fun x => (spec x.val).trans (and_congr_right fun _ => read x)⟩

@@ -52,10 +52,10 @@ theorem sc_identity_raw_l {ω c Y S : M.Domain}
     Definitional.Term.eval_weaken] at prod
   change (∀ p, N.mem p P → ∃ x, N.mem x d ∧ ∃ y, N.mem y d ∧ KPair_d N p x y) ∧
     (∀ x, N.mem x d → ∀ y, N.mem y d → True → ∃ p, N.mem p P ∧ KPair_d N p x y) at prod
-  let φ : UnarySchema 1 := { body := Formula.existsMem (.bound 1) (kpair0_m (.bound 1) .newest .newest) }
+  let φ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (kpair0_m (.bound 1) .newest .newest) }
   let η : Env N 1 := ⟨fun _ => d, fun _ => d⟩
   have read p : φ.denote η p ↔ ∃ x, N.mem x d ∧ KPair_d N p x x := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, kpair0_sat_l en]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, kpair0_sat_l en]; rfl
   obtain ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c) hω
   obtain ⟨f, hf, sep⟩ := sc_separate_raw_l I hZF hω model theory model identity φ η P
   let F : N.Domain := ⟨f, hf⟩

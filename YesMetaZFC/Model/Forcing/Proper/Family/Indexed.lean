@@ -24,10 +24,10 @@ theorem ng_joint_exists_l (hZFC : M.Models ZFC) (k : Bool) (ω δ F G b w D : M.
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 8 := (((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push δ).push F).push G).push b).push X).push w).push u
   let φ : BinarySchema 8 := {
-    body := ng_joint_m k (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
+    code := closedₛ ng_joint_m k (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ p t : φ.denote ρ p t ↔ Ng_joint_d I k ω δ F G b X w u p t :=
-    ng_joint_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
+    readₛ ng_joint_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
   obtain ⟨K, hK, hk⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := X) (by
     intro p _
     by_cases hi : ∃ i B R μ a, Ng_index_d I ω δ F G X p i B R μ a

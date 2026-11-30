@@ -150,7 +150,7 @@ theorem fm_eval (R : Sem_substitution A) {b f b' f'}
 
 end Sem_substitution
 
-namespace Native
+namespace Pointwise
 variable (ℳ : Structure.{u, v, w, x} σ)
 
 /-- 原生环境的拉回保持连续代入；包括非闭项与全部排序。 -/
@@ -169,25 +169,21 @@ theorem pullback_comp {b f b' f' b'' f''}
           · intro s i
             exact Term.eval_substitute ρ (.map α β) (δ i)
 
-/-- 任意原生结构上的实际代入作用；量词交换复用已证明的环境提升定理。 -/
-def substitution : Sem_substitution (algebra ℳ) where
+variable {V : Type y} (L : Pr_ops (σ := σ) ℳ.Carrier V)
+
+/-- 量词的自然性归结为环境拉回与压栈交换。 -/
+def pull : Sem_substitution (point_alg ℳ L) where
   tm θ t ρ := t (ρ.pullback θ)
   fm θ p ρ := p (ρ.pullback θ)
-  bvar_eq θ i := by
-    funext ρ
-    rw [tm_eq]
-    cases θ <;> rfl
-  fvar_eq θ i := by
-    funext ρ
-    rw [tm_eq]
-    cases θ <;> rfl
+  bvar_eq θ i := by funext ρ; rw [tm_eq]; cases θ <;> rfl
+  fvar_eq θ i := by funext ρ; rw [tm_eq]; cases θ <;> rfl
   app_eq θ a ts := by
     funext ρ
     change ℳ.funcInterp a _ = ℳ.funcInterp a _
     rw [Values.map_comp]
   rel_eq θ r ts := by
     funext ρ
-    change ℳ.relInterp r _ = ℳ.relInterp r _
+    change L.rel r _ = L.rel r _
     rw [Values.map_comp]
   eq_eq _ _ _ := rfl
   bot_eq _ := rfl
@@ -199,21 +195,18 @@ def substitution : Sem_substitution (algebra ℳ) where
   iff_eq _ _ _ := rfl
   all_eq θ s p := by
     funext ρ
-    change (∀ a, p ((ρ.pullback θ).pushBound a)) = (∀ a, p ((ρ.pushBound a).pullback _))
-    simp only [Env.pullback_liftBound]
+    exact congrArg (L.all s) (funext fun a => congrArg p (Env.pullback_liftBound ρ θ s a).symm)
   ex_eq θ s p := by
     funext ρ
-    change (∃ a, p ((ρ.pullback θ).pushBound a)) = (∃ a, p ((ρ.pushBound a).pullback _))
-    simp only [Env.pullback_liftBound]
+    exact congrArg (L.ex s) (funext fun a => congrArg p (Env.pullback_liftBound ρ θ s a).symm)
 
-/-- 原生拉回在全部环境函数和谓词上保持恒等与复合。 -/
-theorem action : Sem_action (substitution ℳ) where
+theorem action : Sem_action (pull ℳ L) where
   tm_id _ := rfl
   fm_id _ := rfl
-  tm_comp θ η t := by funext ρ; exact congrArg t (pullback_comp ℳ θ η ρ).symm
-  fm_comp θ η p := by funext ρ; exact congrArg p (pullback_comp ℳ θ η ρ).symm
+  tm_comp θ η t := funext fun ρ => congrArg t (pullback_comp ℳ θ η ρ).symm
+  fm_comp θ η p := funext fun ρ => congrArg p (pullback_comp ℳ θ η ρ).symm
 
-end Native
+end Pointwise
 
 namespace Ast
 

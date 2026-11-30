@@ -192,10 +192,10 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
       exact (left u).trans ((Iff.intro (compare a b x y hx hy eq) (compare b a y x hy hx eq.symm)).trans (right u).symm)
   let ρ : Env M 3 := ⟨Fin.cases e (Fin.cases q (fun _ => A)), fun _ => A⟩
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4)
       (.conj (rd_entry0_m .newest (.bound 2) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
   have sat E x : φ.denote ρ E x ↔ ∃ a, M.mem a A ∧ Rd_entry_d a E q ∧ Rd_entry_d a x e := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨g, hg, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := B)
     (fun E hE => by
       obtain ⟨a, ha, haE⟩ := qonto E hE
@@ -209,14 +209,16 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
   have gspec E x := (gs E x).trans (and_congr_right fun _ => sat E x)
   let η : Env M 3 := ⟨Fin.cases Q (Fin.cases q (fun _ => A)), fun _ => A⟩
   let ψ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
+    code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
       (.conj (rd_entry0_m (.bound 1) (.bound 3) (.bound 5)) (.conj
         (rd_entry0_m .newest (.bound 2) (.bound 5)) (rd_entry0_m (.bound 1) .newest (.bound 4))))) }
   have sat' E H : ψ.denote η E H ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧
       Rd_entry_d a E q ∧ Rd_entry_d b H q ∧ Rd_entry_d a b Q := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨S, hS, _, ss⟩ := sc_relation_source_l hZF hω hX hm theory ψ
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
+    (by
+      simp only [schema_read, ψ]
+      exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
     η (Fin.cases hQ (Fin.cases hq (fun _ => hA))) hC hC
   have iso : Wc_iso_d C S B g := by
     refine ⟨hB, fn0_of_function_l (ZF.modelsKP hZF) hg, ?_, ?_, ?_⟩
@@ -245,12 +247,14 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
   subst B' g'
   let ξ : Env M 3 := ⟨Fin.cases g (Fin.cases q (fun _ => C)), fun _ => C⟩
   let χ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
   have comp a x : χ.denote ξ a x ↔ ∃ E, M.mem E C ∧ Rd_entry_d a E q ∧ Rd_entry_d E x g := by
-    simp only [χ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨f, hf, fn, fs⟩ := sc_uniform_source_l hZF hω hX hm theory χ
-    (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ξ
+    (by
+      simp only [schema_read, χ]
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ξ
     (Fin.cases hg' (Fin.cases hq (fun _ => hC))) hA hB' (fun a ha => by
       obtain ⟨E, hE, haE⟩ := hqf.2.1 a ha
       obtain ⟨x, hx, hEx⟩ := hg.2.2 E hE

@@ -57,8 +57,8 @@ theorem Td_tree_d.separate_l {ω A S : M.Domain} (hw : M.IsOmega ω) (tree : Td_
       ⟨c,(cu c).mpr ⟨a,ha,ca⟩,d,(cv d).mpr ⟨b,hb,db⟩,td⟩,xt⟩,
       r,a,b,t,c,d,u,xt,td,ca,db,yu,ub⟩
   let ρ : Env M 2 := ⟨fun i => [e,o].get i,fun _ => e⟩
-  let φ : BinarySchema 2 := { body := td_tag_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat x y : φ.denote ρ x y ↔ Td_tag_d e o x y := td_tag_sat_l hZF.1 ..
+  let φ : BinarySchema 2 := { code := closedₛ td_tag_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat x y : φ.denote ρ x y ↔ Td_tag_d e o x y := readₛ td_tag_sat_l hZF.1 ..
   obtain ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := Yc) (target := Y) (fun x hx => (decode x hx).imp fun y hy => (sat x y).mpr hy.2)
     (fun x _ y z hy hz => (td_tag_unique_l hZF.1 ((sat x y).mp hy) ((sat x z).mp hz)).mp rfl)

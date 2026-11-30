@@ -24,14 +24,13 @@ theorem indexed_choice_l (hZFC : M.Models ZFC) {n} (φ : UnarySchema (n+2)) (ρ 
   let e : Fin (n+2) → Term (n+4) := Fin.cases .newest (Fin.cases (.bound 1) (fun i => .bound ⟨i.val+4, by omega⟩))
   have he : ∀ i, (e i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
   let ψ : BinarySchema n := {
-    body := .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest) (pred_m φ e (.bound 2))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, he] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, he]] .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest) (pred_m φ e (.bound 2)))) }
   have hψ p y : ψ.denote ρ p y ↔ ∃ i x, I.Codes p i x ∧ φ.denote ((ρ.push i).push x) y := by
     have henv i x : (⟨fun k => (e k).eval ((((ρ.push p).push y).push i).push x),
         ((((ρ.push p).push y).push i).push x).free⟩ : Env M (n+2)) = (ρ.push i).push x := by
       rw [Env.mk.injEq]
       exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, pred_sat_l M, henv]
     rfl
   obtain ⟨K, hK, hk⟩ := uniformize_formula_l I hZFC ψ ρ (X := D) (Y := X) (by

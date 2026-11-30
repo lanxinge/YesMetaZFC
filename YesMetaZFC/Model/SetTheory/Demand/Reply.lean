@@ -61,7 +61,7 @@ theorem td_letter_source_l {X : M.Domain} (trans : M.TransitiveSet X)
     (rt_model_delta_l trans nx (kpair0_delta_l ..) η).trans (by
       simpa only [@eval_image_env_l (rt_model_l X nx) M Subtype.val] using
         kpair0_sat_l hE (image_env_l Subtype.val η) p a b)
-  cases side <;> simp only [td_letter_m,Td_letter_d,Formula.satisfies_existsMem_iff,
+  cases side <;> simp only [schema_read, td_letter_m,Td_letter_d,Formula.satisfies_existsMem_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry,pair,
     Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l hE trans nx),
     Definitional.Term.eval_weaken]
@@ -100,11 +100,11 @@ theorem td_alphabet_exists_l (hZF : M.Models ZF) (S : M.Domain) : ∃ A B, Td_al
   obtain ⟨T,trans,hST,_⟩ := ZF.tc_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF S
   have build (side : Bool) : ∃ A, ∀ z, M.mem z A ↔ Td_letter_d side S z := by
     let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
-    let φ : UnarySchema 1 := { body := td_letter_m side (.bound 1) .newest }
+    let φ : UnarySchema 1 := { code := closedₛ td_letter_m side (.bound 1) .newest }
     obtain ⟨A,ha⟩ := ZF.separation_exists_d hZF φ ρ T
     refine ⟨A,fun z => (ha z).trans ?_⟩
-    exact ⟨fun hz => (td_letter_sat_l hZF.1 ..).mp hz.2,
-      fun hz => ⟨hz.mem_l trans hST,(td_letter_sat_l hZF.1 ..).mpr hz⟩⟩
+    have read : φ.denote ρ z ↔ Td_letter_d side S z := readₛ td_letter_sat_l hZF.1 ..
+    exact ⟨fun hz => read.mp hz.2, fun hz => ⟨hz.mem_l trans hST,read.mpr hz⟩⟩
   obtain ⟨A,ha⟩ := build false
   obtain ⟨B,hb⟩ := build true
   exact ⟨A,B,ha,hb⟩
@@ -381,7 +381,7 @@ theorem td_pending_source_l {ν X : M.Domain} (rank : V_d I ν X)
     (rt_model_delta_l trans nx (kpair0_delta_l ..) η).trans (by
       simpa only [@eval_image_env_l (rt_model_l X nx) M Subtype.val] using
         kpair0_sat_l hZF.1 (image_env_l Subtype.val η) a b c)
-  simp only [td_pending_m,Td_pending_d,Formula.satisfies_conj_iff,
+  simp only [schema_read, td_pending_m,Td_pending_d,Formula.satisfies_conj_iff,
     td_tree_source_l trans nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
       (fun a b ha sub => v_subset_mem_l I rank ha sub),
     Formula.satisfies_exists_iff,pair,td_letter_source_l trans nx hZF.1,Definitional.Term.eval_weaken]

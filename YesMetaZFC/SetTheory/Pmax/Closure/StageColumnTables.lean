@@ -22,13 +22,15 @@ theorem cl_pair_column_l (kp : M.Models KP) {δ A : M.Domain} (fn : M.IsSetFunct
       ∀ i x, Rd_entry_d i x C ↔ ∃ r, Rd_entry_d i r A ∧ Rp_proj_d b r x := by
   obtain ⟨R,range⟩ := rd_fun_exists_l kp .range A A A
   let φ : Delta0BinarySchema 2 := {
-    body := cl_pair_column_m b (.bound 2) (.bound 3) (.bound 1) .newest
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (rp_proj_delta_l ..)) }
+    code := closedₛ cl_pair_column_m b (.bound 2) (.bound 3) (.bound 1) .newest
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rp_proj_delta_l ..)) }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => R),fun _ => A⟩
-  have sat i x : ψ.schema.denote ρ i x ↔ ∃ r, Rd_entry_d i r A ∧ Rp_proj_d b r x :=
-    (S1_binary.of_delta0_sat_l φ ρ i x).trans ((cl_pair_column_sat_l b kp.1 ..).trans
-      ⟨fun ⟨r,_,ir,rx⟩ => ⟨r,ir,rx⟩,fun ⟨r,ir,rx⟩ => ⟨r,(range r).mpr ⟨i,ir⟩,ir,rx⟩⟩)
+  have sat i x : ψ.schema.denote ρ i x ↔ ∃ r, Rd_entry_d i r A ∧ Rp_proj_d b r x := by
+    apply (S1_binary.of_delta0_sat_l φ ρ i x).trans
+    apply (BinarySchema.read_open _ _ ρ i x).trans
+    exact (cl_pair_column_sat_l b kp.1 ..).trans
+      ⟨fun ⟨r,_,ir,rx⟩ => ⟨r,ir,rx⟩,fun ⟨r,ir,rx⟩ => ⟨r,(range r).mpr ⟨i,ir⟩,ir,rx⟩⟩
   have total i (iw : M.mem i δ) : ∃ x, ψ.schema.denote ρ i x := by
     obtain ⟨r,ir⟩ := (dom i).mp iw
     obtain ⟨x,hx⟩ := rp_proj_total_l kp b r
@@ -89,7 +91,7 @@ theorem cl_append_column_tables_kp_l (k : M.Models KP)
           (∀ x y, Rd_entry_d x y e ↔ M.mem x (v 1) ∧ x = y) := by
   let Kp := kp_pair_l k
   let φ : BinarySchema 7 := {
-    body := cl_appended_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+    code := closedₛ cl_appended_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
   let ρ : Env M 7 := ⟨fun i => [ω,α,η,U,Qs,Gs,C].get i,fun _ => α⟩
   have sat i r : φ.denote ρ i r ↔ ∃ Q G s Q' G' e, ∃ v : Fin 4 → M.Domain,
@@ -98,7 +100,7 @@ theorem cl_append_column_tables_kp_l (k : M.Models KP)
       (∀ t c, Rd_entry_d t c Q' ↔ Rd_entry_d t c Q ∨ t = α ∧ c = v 0) ∧
       (∀ t u f, It_map_d G' t u f ↔ It_finish_d α G (v 3) e t u f) ∧
       (∀ x y, Rd_entry_d x y e ↔ M.mem x (v 1) ∧ x = y) := by
-    simp only [φ,BinarySchema.denote,cl_appended_pair_sat_l k,Cl_appended_pair_d]
+    simp only [φ,schema_eval,cl_appended_pair_sat_l k,Cl_appended_pair_d]
     rfl
   obtain ⟨M₀,_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (fun i iw => by
     obtain ⟨Q,iq⟩ := (qd i).mp iw

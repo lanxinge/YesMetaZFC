@@ -27,16 +27,15 @@ theorem rc_atom_trace_l {ω c X R c' Y S q D t P f g : M.Domain}
   have ext : Rf_ext_d I Y S := hq.extensional_l hZF hω hm model ex
   have en := ext.native_l I model.2.1
   let φ : UnarySchema 2 := {
-    body := .existsE (.existsE (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
+    code := closedₛ[by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (.existsE (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
-        (if k then Formula.extensionalEq (.bound 1) .newest else .mem (.bound 1) .newest))))
-    freeClosed := by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+        (if k then Formula.extensionalEq (.bound 1) .newest else .mem (.bound 1) .newest)))) }
   let ρ : Env (smdl_structure_l I (R := S) model.2.1) 2 := ⟨Fin.cases G (fun _ => F), fun _ => d⟩
   have read s (x : (smdl_structure_l I (R := S) model.2.1).Domain) (hsx : Rd_entry_d s x.val t) :
       φ.denote ρ x ↔ Rp_atom_d I k Y S f g s := by
     have native : φ.denote ρ x ↔ ∃ y z : (smdl_structure_l I (R := S) model.2.1).Domain,
         Rd_entry_d x y F ∧ Rd_entry_d x z G ∧ (if k then y = z else Rd_entry_d y.val z.val S) := by
-      cases k <;> simp only [φ, UnarySchema.denote, Bool.false_eq_true, ↓reduceIte,
+      cases k <;> simp only [φ, schema_eval, Bool.false_eq_true, ↓reduceIte,
         Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l en,
         Formula.satisfies_extensionalEq_iff_eq en, Formula.satisfies_mem_iff] <;> rfl
     refine native.trans ⟨?_, ?_⟩

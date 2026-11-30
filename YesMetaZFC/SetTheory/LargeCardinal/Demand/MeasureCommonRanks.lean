@@ -42,9 +42,9 @@ theorem rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C' G
   obtain ⟨α,J,aθ,rank⟩ := rq_tree_rank_bounded_l Z CM hw space rt oθ size no
   have a_sub := oθ.transitive.memberSubset aθ
   let ρ : Env M 6 := ⟨fun i => [α,J,R,θ,U_t,P].get i,fun _ => θ⟩
-  let φ : BinarySchema 6 := {body := (rq_pair_rep_m (.bound 7) (.bound 6) (.bound 5)
+  let φ : BinarySchema 6 := {code := closedₛ (rq_pair_rep_m (.bound 7) (.bound 6) (.bound 5)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat t f : φ.denote ρ t f ↔ Rq_pair_rep_d P U_t θ R J α t f := rq_pair_rep_sat_l (Z := Z) Z.1 ..
+  have sat t f : φ.denote ρ t f ↔ Rq_pair_rep_d P U_t θ R J α t f := readₛ rq_pair_rep_sat_l (Z := Z) Z.1 ..
   obtain ⟨V,A,fn,rf⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
     obtain ⟨tk,ne⟩ := (c.domain t).mp ht
     obtain ⟨m,mw,tf⟩ := (words t).mp (tree.1 t tk)
@@ -56,9 +56,9 @@ theorem rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C' G
     have sf := cut.isSetFunctionFromTo tf (fun i hi => (suc i).mpr (.inl hi))
     obtain ⟨X,xx⟩ := ZF.exists_functionSpace Z I n P
     let ξ : Env M 4 := ⟨fun i => [α,J,R,s].get i,fun _ => θ⟩
-    let ψ : BinarySchema 4 := {body := (rq_pair_val_m (.bound 5) (.bound 4)
+    let ψ : BinarySchema 4 := {code := closedₛ (rq_pair_val_m (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest)}
-    have read v a : ψ.denote ξ v a ↔ Rq_pair_val_d s R J α v a := rq_pair_val_sat_l Z ..
+    have read v a : ψ.denote ξ v a ↔ Rq_pair_val_d s R J α v a := readₛ rq_pair_val_sat_l Z ..
     have total v : ∃ a, Rq_pair_val_d s R J α v a := by
       classical
       by_cases h : ∃ b, M.mem b R ∧ Td_zip_d s v b

@@ -53,7 +53,7 @@ theorem co_lcoll_woodin_bad_catalog_l
     (HX : M.mem H X) (xH : M.MemberSubset X₀ H) (xsmall : M.CardinalLessOrEqual I X₀ ω)
     (nμ : Ng_name_d M B H μ) (ns : Name_d M B s) (nα : Name_d M B α)
     (nμ₀ : Ng_name_d M B X₀ μ₀) (pB : M.mem p₀ B)
-    (cat : Forces_d M B R B co_bad_catalog_s.body ((co_bad_catalog_env_l w k μ α).push s) b)
+    (cat : Forces_d M B R B co_bad_catalog_s.code.erase ((co_bad_catalog_env_l w k μ α).push s) b)
     (hit : Mem_force_d M B R B p₀ μ₀ s) (ny : Nonempty {a // M.mem a N}) :
     let E := rt_model_l N ny
     ∃ C U t q h H' X' w' k' : E.Domain, ∃ ξ : Env E 5,
@@ -63,7 +63,7 @@ theorem co_lcoll_woodin_bad_catalog_l
       Rd_entry_d H H'.val i ∧ Rd_entry_d X₀ X'.val i ∧
       (∀ y, M.mem y X'.val ↔ ∃ x, M.mem x X₀ ∧ Rd_entry_d x y i) ∧
       Ng_name_d E C H' (ξ.bound 3) ∧ Ng_name_d E C X' h ∧
-      Forces_d E C U C co_bad_catalog_s.body ξ t ∧
+      Forces_d E C U C co_bad_catalog_s.code.erase ξ t ∧
       Mem_force_d E C U C q h (ξ.bound 0) ∧
       E.mem t C ∧ Entry_d E q t U ∧
       (∀ j, Name_d E C (ξ.bound j)) ∧ Lcoll_d I ω κ δ' C.val U.val ∧
@@ -127,16 +127,16 @@ theorem co_lcoll_woodin_bad_catalog_l
   let ZX := ZFC.models_zf_l (zx.membership_l I Z hw src nx)
   let ZN := ZFC.models_zf_l (zn.membership_l I Z hw dst ny)
   let θ : Env M 5 := ⟨fun j => (σ.bound j).val,fun _ => b⟩
-  have cat₀ : Forces_d M B R B co_bad_catalog_s.body θ b :=
-    (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_catalog_s.body
-      co_bad_catalog_s.freeClosed ρ θ (fun _ => rfl) b).mp cat
-  have down : Forces_d D B₀ R₀ B₀ co_bad_catalog_s.body σ b₀ :=
+  have cat₀ : Forces_d M B R B co_bad_catalog_s.code.erase θ b :=
+    (forces_env_l (B := B) (R := R) (z := B) Z.1 co_bad_catalog_s.code.erase
+      co_bad_catalog_s.code.closed ρ θ (fun _ => rfl) b).mp cat
+  have down : Forces_d D B₀ R₀ B₀ co_bad_catalog_s.code.erase σ b₀ :=
     co_bad_rank_force_l CM hw wη rη sη rank nx ZX (B := B₀) (R := R₀)
       (z := B₀) (b := b₀) O bB bn σ names cw cat₀
-  have move : Forces_d E C₀ U₀ C₀ co_bad_catalog_s.body ξ t :=
+  have move : Forces_d E C₀ U₀ C₀ co_bad_catalog_s.code.erase ξ t :=
     (co_woodin_force_l Z hw strong nx ny (P := B₀) (T := R₀) (z := B₀) (p := b₀)
-      (Q := C₀) (U := U₀) (w := C₀) (q := t) eC eU eC eb co_bad_catalog_s.body
-    co_bad_catalog_s.freeClosed σ ξ (fun j => (ef j).2)).mp down
+      (Q := C₀) (U := U₀) (w := C₀) (q := t) eC eU eC eb co_bad_catalog_s.code.erase
+    co_bad_catalog_s.code.closed σ ξ (fun j => (ef j).2)).mp down
   let τ : Env D 2 := ⟨Fin.cases m (fun _ => σ.bound 0),fun _ => m⟩
   let η : Env E 2 := ⟨Fin.cases h₀ (fun _ => ξ.bound 0),fun _ => h₀⟩
   let φ : Formula 1 2 := .mem (.bound 0) (.bound 1)
@@ -203,7 +203,7 @@ theorem co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
     {C U t q h H X : E.Domain} (O : Cond_order_d E C U C)
     (ξ : Env E 5) (names : ∀ i, Name_d E C (ξ.bound i))
     (carrier : Ng_name_d E C H (ξ.bound 3)) (shell : Ng_name_d E C X h)
-    (cat : Forces_d E C U C co_bad_catalog_s.body ξ t)
+    (cat : Forces_d E C U C co_bad_catalog_s.code.erase ξ t)
     (hit : Mem_force_d E C U C q h (ξ.bound 0)) (tC : E.mem t C) (top : Entry_d E q t U)
     {G : E.Domain → Prop} (g : Generic_d E C U C G) (qg : G q) :
     let F := extension_l E ZE C U C G
@@ -226,7 +226,9 @@ theorem co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
   obtain ⟨Y,vY⟩ := name_value_l (R := U) (z := C) (U := G) shell.1
   have T := preserves_zf_l O ZE g
   have tg := g.upward q t qg tC top
-  have sat := (forcing_closed_truth_l ZE O g _ co_bad_catalog_s.freeClosed ξ η vals).mp ⟨t,tg,cat⟩
+  have sat := (forcing_closed_truth_l ZE O g co_bad_catalog_s.code.erase
+    co_bad_catalog_s.code.closed ξ η vals).mp ⟨t,tg,cat⟩
+  simp only [co_bad_catalog_s, schema_read] at sat
   have accurate := (co_bad_catalog_sat_l (kp_pair_l (ZF.modelsKP T)) T.1 η
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 0)).mp sat
   exact ⟨η,Y,vals,vY,ng_value_l O ZE g carrier (vals 3),ng_value_l O ZE g shell vY,
@@ -240,7 +242,7 @@ theorem co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.Transitive
     (ξ : Env (rt_model_l N ny) 5) (names : ∀ i, Name_d (rt_model_l N ny) C (ξ.bound i))
     (carrier : Ng_name_d (rt_model_l N ny) C H (ξ.bound 3))
     (shell : Ng_name_d (rt_model_l N ny) C X h)
-    (cat : Forces_d (rt_model_l N ny) C U C co_bad_catalog_s.body ξ t)
+    (cat : Forces_d (rt_model_l N ny) C U C co_bad_catalog_s.code.erase ξ t)
     (hit : Mem_force_d (rt_model_l N ny) C U C q h (ξ.bound 0))
     (tC : M.mem t.val C.val) (top : Entry_d (rt_model_l N ny) q t U)
     (cw : Check_d (rt_model_l N ny) t w (ξ.bound 1))

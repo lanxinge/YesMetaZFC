@@ -17,7 +17,7 @@ theorem co_ad_pair0_delta_l {n} (ω p a W : Term n) : (co_ad_pair0_m ω p a W).I
     .conj (.mem ..) (.conj (oc_square_delta_l ..) (.conj (.mem ..) (rd_entry0_delta_l ..)))
 
 def co_ad_pair_s : S1_binary 1 where
-  matrix := {body := co_ad_pair0_m (.bound 3) (.bound 2) (.bound 1) .newest,delta0 := co_ad_pair0_delta_l ..}
+  matrix := {code := closedₛ co_ad_pair0_m (.bound 3) (.bound 2) (.bound 1) .newest,delta0 := deltaₛ co_ad_pair0_delta_l ..}
 
 def co_ad_pair_env_l (ω : M.Domain) : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
 
@@ -25,8 +25,10 @@ theorem co_ad_pair_sat_l (K : M.Models KP) (ω p n : M.Domain) :
     co_ad_pair_s.schema.denote (co_ad_pair_env_l ω) p n ↔ ∃ t D a G,
       M.mem t ω ∧ Oc_square_d t D a G ∧ M.mem p D ∧ Rd_entry_d p n G := by
   rw [S1_binary.sat_l]
-  have read W : Formula.satisfies (((co_ad_pair_env_l ω).push p).push n |>.push W) co_ad_pair_s.matrix.body ↔
-      Co_ad_pair0_d ω p n W := co_ad_pair0_sat_l K ..
+  have read W : co_ad_pair_s.matrix.toUnarySchema.denote (((co_ad_pair_env_l ω).push p).push n) W ↔
+      Co_ad_pair0_d ω p n W := by
+    simp only [co_ad_pair_s, schema_read]
+    exact co_ad_pair0_sat_l K ..
   constructor
   · rintro ⟨W,h⟩
     obtain ⟨t,_,D,_,a,_,G,_,ht,h,d,p⟩ := (read W).mp h
@@ -46,9 +48,11 @@ theorem co_ad_pair_up_l (e : N.Domain → M.Domain)
     {w p n : N.Domain} (cert : co_ad_pair_s.schema.denote (co_ad_pair_env_l w) p n) :
     co_ad_pair_s.schema.denote (co_ad_pair_env_l (e w)) (e p) (e n) := by
   obtain ⟨V,mat⟩ := (co_ad_pair_s.sat_l (co_ad_pair_env_l w) p n).mp cert
-  refine (co_ad_pair_s.sat_l (co_ad_pair_env_l (e w)) (e p) (e n)).mpr ⟨e V,?_⟩
+  refine (co_ad_pair_s.sat_l (co_ad_pair_env_l (e w)) (e p) (e n)).mpr
+    ⟨e V,(UnarySchema.denote_iff co_ad_pair_s.matrix.toUnarySchema _ _).mpr ?_⟩
   let ρ := (((co_ad_pair_env_l w).push p).push n).push V
-  have h := (delta0_image_l e ei ef co_ad_pair_s.matrix.delta0 ρ).mp mat
+  have h := (delta0_image_l e ei ef co_ad_pair_s.matrix.delta0 ρ).mp
+    ((UnarySchema.denote_iff co_ad_pair_s.matrix.toUnarySchema _ V).mp mat)
   have env : image_env_l e ρ = (((co_ad_pair_env_l (e w)).push (e p)).push (e n)).push (e V) := by
     simp only [ρ,image_env_push_l]
     rfl
@@ -109,20 +113,20 @@ theorem co_ad_base_exists_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : N.Mo
     exact (image_member_l e ei ef).mp (wω.symm ▸ oc_pair_natural_l I Z hw
       (wω ▸ (image_member_l e ei ef).mpr iw) (wω ▸ (image_member_l e ei ef).mpr jw) h))
   let φ : Delta0BinarySchema 3 := {
-    body := co_ad_cell0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := co_ad_cell0_delta_l .. }
+    code := closedₛ co_ad_cell0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ co_ad_cell0_delta_l .. }
   let ρ : Env N 3 := ⟨fun i => [w,X,C].get i,fun _ => w⟩
-  have sat i r : φ.toBinarySchema.denote ρ i r ↔ Co_ad_cell0_d w X C i r := co_ad_cell0_sat_l (hE := k.1) ..
+  have sat i r : φ.toBinarySchema.denote ρ i r ↔ Co_ad_cell0_d w X C i r := readₛ co_ad_cell0_sat_l (hE := k.1) ..
   have total i : ∃ r, φ.toBinarySchema.denote ρ i r := by
     let ψ : Delta0UnarySchema 4 := {
-      body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+      code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
         (.conj (kpair0_m .newest (.bound 6) (.bound 1)) (rd_entry0_m .newest (.bound 2) (.bound 5))))
-      delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
+      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
     let η := ρ.push i
     let θ : Env N 4 := ⟨fun j => [w,X,C,i].get j,η.free⟩
     have cells n : ψ.toUnarySchema.denote θ n ↔ ∃ j, N.mem j w ∧ ∃ p, N.mem p X ∧
         KPair_d N p i j ∧ Rd_entry_d p n C := by
-      simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l k.1,rd_entry0_sat_l k.1]
+      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l k.1,rd_entry0_sat_l k.1]
       rfl
     obtain ⟨r,hr⟩ := KP.separation_exists_d k ψ θ w
     exact ⟨r,(sat i r).mpr ⟨fun n nr => ((hr n).mp nr).1,fun n nw =>

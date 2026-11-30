@@ -28,8 +28,8 @@ theorem nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
     (hf : M.IsSetFunctionFromTo (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) f n X)
     (hs : ∀ i s, Entry_d M i s f → Name_d M B s) : ∃ t, Nseq_d M B b f t := by
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push b).push f
-  let φ : BinarySchema 3 := { body := nseq_pair_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ i q : φ.denote ρ i q ↔ Nseq_pair_d M B b f i q := nseq_pair_sat_l M hZF.1 _ _ _ _ _ _
+  let φ : BinarySchema 3 := { code := closedₛ nseq_pair_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ i q : φ.denote ρ i q ↔ Nseq_pair_d M B b f i q := readₛ nseq_pair_sat_l M hZF.1 _ _ _ _ _ _
   obtain ⟨T, hT⟩ := ZF.exists_functionalImage hZF φ ρ n (by
     intro i hi
     obtain ⟨s, _, his⟩ := hf.2.2 i hi

@@ -85,13 +85,13 @@ theorem ssat_spaces_l (hZF : M.Models ZF) {ω X R E D V W F n b r f g : M.Domain
   let ρ : Env M 7 := ⟨Fin.cases b (Fin.cases n (Fin.cases F (Fin.cases D
     (Fin.cases E (Fin.cases R (fun _ => X)))))), fun _ => X⟩
   let φ : UnarySchema 7 := {
-    body := Formula.forallMem (.bound 5) (Formula.forallMem (.bound 5)
+    code := closedₛ Formula.forallMem (.bound 5) (Formula.forallMem (.bound 5)
       (.imp (senv_agree_m (𝒞 := 𝒞) (.bound 3) (.bound 1) .newest)
         (.iff (ssat_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 5) (.bound 4) (.bound 2) (.bound 1))
           (ssat_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest)))) }
   have sat k : φ.denote ρ k ↔ ∀ f, M.mem f E → ∀ g, M.mem g D → Senv_agree_d I b f g →
       (Ssat_d I X R E F n k f ↔ Ssat_d I X R D F n k g) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff, senv_agree_sat_l I, ssat_sat_l I hZF.1]; rfl
   apply (sat r).mp (sfm_induction_l I hZF hF φ ρ ?_ hr) f hf g hg agree
   intro k hk ih

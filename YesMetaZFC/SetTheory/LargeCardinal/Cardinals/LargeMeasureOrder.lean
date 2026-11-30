@@ -18,11 +18,11 @@ theorem nm_no_drop_l (hZF : M.Models ZF) {θ X e : M.Domain} (hθ : M.IsOrdinal 
     (he : M.IsSetFunctionFromTo I e θ X)
     (inc : ∀ i j x y, M.mem i j → M.PairMember I i x e → M.PairMember I j y e → M.mem x y) :
     ∀ i x, M.PairMember I i x e → ¬ M.mem x i := by
-  let φ : UnarySchema 1 := { body := .existsE (.conj
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 1))) }
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => e, fun _ => θ⟩ θ
   have spec i : M.mem i B ↔ M.mem i θ ∧ ∃ x, M.PairMember I i x e ∧ M.mem x i := by
-    simpa only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff] using! hB i
   intro i x hix hxi
   obtain ⟨j, hj, minimal⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)

@@ -40,10 +40,12 @@ theorem cl_seed_class_l {ω δ X U G P C : M.Domain}
     (map : Rp_map_d I δ X U G P C) :
     ∃ f d, Fn0_d δ δ f ∧ Rd_entry_d f d P ∧ ∀ i, M.mem i δ → Rd_entry_d i i f := by
   obtain ⟨W,c,S,J,Q,sub,_,work⟩ := cover [δ] (by simpa using δX)
-  let φ : BinarySchema 1 := {body := Formula.extensionalEq .newest (.bound 1)}
+  let φ : BinarySchema 1 := {code := closedₛ Formula.extensionalEq .newest (.bound 1)}
   let ρ : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
-  have sat x y : φ.denote ρ x y ↔ y = x := Formula.satisfies_extensionalEq_iff_eq Z.1 ..
-  obtain ⟨f,fW,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (.atom ..)
+  have sat x y : φ.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq Z.1 ..
+  obtain ⟨f,fW,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ (by
+    simp only [schema_read, φ]
+    exact .atom ..)
     ρ (fun _ => work.kappa_mem) work.kappa_mem work.kappa_mem (fun x hx => ⟨x,hx,(sat x x).mpr rfl⟩)
   have into : M.MemberSubset δ X := fun x hx => sub x (work.transitive δ work.kappa_mem x hx)
   obtain ⟨d,_,fd⟩ := map.projection.2.2 f ((pool f).mpr ⟨sub f fW,fn.mono_target_l into⟩)
@@ -71,11 +73,13 @@ theorem cl_seed_below_l {ω δ X U G P C R c T f d : M.Domain}
       obtain ⟨n,_,j,_,in₀,ij,nj⟩ := pt i hi
       have e := (fn0_function_l K ff).1.2 i j i ij (id i (u.base.bounds A au i hi))
       exact ⟨n,e ▸ ((cl_mem_graph_l K rel).mp nj).2.2,in₀⟩
-    let φ : BinarySchema 1 := {body := rd_entry0_m (.bound 1) .newest (.bound 2)}
+    let φ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)}
     let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
-    have sat i n : φ.denote ρ i n ↔ Rd_entry_d i n g := rd_entry0_sat_l Z.1 ..
+    have sat i n : φ.denote ρ i n ↔ Rd_entry_d i n g := readₛ rd_entry0_sat_l Z.1 ..
     obtain ⟨r,rW,rf,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory φ
-      (rd_entry0_delta_l ..) ρ (fun _ => own g (by simp)) (own A (by simp)) work.kappa_mem (fun i hi => by
+      (by
+        simp only [schema_read, φ]
+        exact rd_entry0_delta_l ..) ρ (fun _ => own g (by simp)) (own A (by simp)) work.kappa_mem (fun i hi => by
         obtain ⟨n,ni,ig⟩ := restrict i hi
         exact ⟨n,work.limit.1.transitive i (u.base.bounds A au i hi) n ni,(sat i n).mpr ig⟩)
     obtain ⟨n,nδ,B,bu,_,hit⟩ := norm A r au (into r rW) rf (fun i n ir => by

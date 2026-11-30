@@ -67,10 +67,10 @@ theorem oc_enum_club_l (z : M.Models ZF) {κ C f : M.Domain} (lim : M.IsLimitOrd
   refine ⟨⟨sub,?_⟩,cofinal⟩
   intro α hα acc
   let σ : Env M 2 := ⟨fun i => [f,α].get i,fun _ => α⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2))
     (.neg (.mem .newest (.bound 3)))) }
   have sat i : φ.denote σ i ↔ ∃ x, Rd_entry_d i x f ∧ ¬ M.mem x α := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l z.1,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨x,hx,αx⟩ := cofinal α hα

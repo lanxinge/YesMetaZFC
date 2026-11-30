@@ -31,9 +31,9 @@ private theorem ct_injection_choice_l {ω V Q A X : M.Domain} (carrier : Ct_carr
   obtain ⟨P,prod⟩ := ZF.exists_cartesianProduct Z I X ω
   obtain ⟨S,power⟩ := ZF.exists_powerSet Z P
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : BinarySchema 1 := { body := Formula.isInjectionFromTo kpair_convention_l .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.isInjectionFromTo kpair_convention_l .newest (.bound 1) (.bound 2) }
   have read a f : φ.denote ρ a f ↔ M.IsSetInjectionFromTo I f a ω :=
-    Formula.satisfies_isInjectionFromTo_iff I Z.1 ..
+    readₛ Formula.satisfies_isInjectionFromTo_iff I Z.1 ..
   obtain ⟨F,fn,choice⟩ := ZFC.uniformize_formula_l I h φ ρ (X := A) (Y := S) (by
     intro a ha
     obtain ⟨f,fi⟩ := ((carrier A).mp aQ).2 a ha
@@ -55,9 +55,9 @@ private theorem ct_mark_refine_l {ω δ V A X S F x q : M.Domain} (hw : M.IsOmeg
   obtain ⟨C,cstat,hC⟩ := fs_fine_l I Z hw bstat (sub x xX)
   have cq : M.MemberSubset C q := fun t ht => ((hB t).mp ((hC t).mp ht).1).1
   let φ : BinarySchema 4 := {
-    body := ct_color_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ ct_color_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   let ρ : Env M 4 := ⟨fun i => [A,X,F,x].get i,fun _ => A⟩
-  have read t n : φ.denote ρ t n ↔ Ct_color_d A X F x t n := ct_color_sat_l Z.1 ..
+  have read t n : φ.denote ρ t n ↔ Ct_color_d A X F x t n := readₛ ct_color_sat_l Z.1 ..
   have color {t n} (hv : Ct_color_d A X F x t n) : M.mem n ω := by
     obtain ⟨a,_,f,_,af,xn⟩ := hv
     exact (choice a f af).1.output_mem_of_pairMember xn
@@ -109,9 +109,9 @@ theorem ct_old_ordinal_count_l {ω δ V Q R α : M.Domain} (hw : M.IsOmega ω) (
   have choose x (hx : M.mem x α) : ∃ q n, G q ∧ M.mem n ω ∧ Ct_mark_d A X F q x n := by
     let ρ : Env M 5 := ⟨fun i => [A,X,F,x,ω].get i,fun _ => A⟩
     let φ : UnarySchema 5 := {
-      body := Formula.existsMem (.bound 5) (ct_mark_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) (.bound 5) .newest) }
+      code := closedₛ Formula.existsMem (.bound 5) (ct_mark_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) (.bound 5) .newest) }
     have read q : φ.denote ρ q ↔ ∃ n, M.mem n ω ∧ Ct_mark_d A X F q x n := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,ct_mark_sat_l Z.1]
+      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,ct_mark_sat_l Z.1]
       rfl
     obtain ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ Q
     obtain ⟨q,gq,qd⟩ := gen.meets A gA D (by
@@ -142,19 +142,19 @@ theorem ct_old_ordinal_count_l {ω δ V Q R α : M.Domain} (hw : M.IsOmega ω) (
     exact ⟨a,f,choice a f af,xf,yf⟩
   obtain ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I α ω
   obtain ⟨W,w⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) Q D
-  let φ : BinarySchema 3 := { body := ct_label_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  let φ : BinarySchema 3 := { code := closedₛ ct_label_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
   let σ : Env M 3 := ⟨fun i => [A,X,F].get i,fun _ => A⟩
   have sat q v : φ.denote σ q v ↔ ∃ x n, KPair_d M v x n ∧ Ct_mark_d A X F q x n := by
-    simp only [φ,ct_label_m,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,ct_label_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,ct_mark_sat_l Z.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨L,_,law⟩ := ZF.exists_setRelationOn_of_denote Z I φ σ W
   obtain ⟨H,hit,_⟩ := gen.value_set_l Z O e ground
-  let ψ : BinarySchema 4 := { body := ct_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+  let ψ : BinarySchema 4 := { code := closedₛ ct_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   let τ : Env E 4 := ⟨fun i => [H,e D,e L,e ω].get i,fun _ => H⟩
   have spec x n : ψ.denote τ x n ↔ E.mem n (e ω) ∧
       ∃ q, E.mem q H ∧ ∃ v, E.mem v (e D) ∧ KPair_d E v x n ∧ Rd_entry_d q v (e L) := by
-    simp only [ψ,ct_pick_m,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [ψ,ct_pick_m,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff,kpair0_sat_l z.1,rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
   have read x n (hx : M.mem x α) (hn : M.mem n ω) :

@@ -18,7 +18,7 @@ namespace BinarySchema
 在坐标 `index` 处，选择由共尾序列给出的初段尚未被函数族使用的最小 `κ` 成员。
 -/
 private def leastUnusedDiagonalValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
-  body := .existsE <|
+  code := closedₛ .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) <|
     .conj (.mem (.bound 1) (.bound 5)) <|
     .conj (.neg <| .existsE <|
@@ -49,7 +49,7 @@ private theorem denote_leastUnusedDiagonalValue_iff
                       ℳ.PairMember 𝕀 row function (env.bound 1) ∧
                         ℳ.PairMember 𝕀 index earlier function := by
   simp only [BinarySchema.leastUnusedDiagonalValue,
-    BinarySchema.denote, satisfies_exists_iff,
+    schema_eval, satisfies_exists_iff,
     satisfies_conj_iff, satisfies_neg_iff,
     satisfies_forallMem_iff, satisfies_mem_iff,
     satisfies_orderedPairMem_iff 𝕀,

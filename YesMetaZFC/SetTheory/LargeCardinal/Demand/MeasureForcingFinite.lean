@@ -75,11 +75,11 @@ include Z in
 /-- 原树在一个有限真实词上的截面由分离给出。 -/
 theorem rq_tag_section_l (n Q X T s : M.Domain) : ∃ E, Td_tag_section_d n Q X T s E := by
   let ρ : Env M 4 := ⟨fun i => [s,T,n,Q].get i,fun _ => s⟩
-  let φ : UnarySchema 4 := {body := (Formula.existsMem (.bound 2)
+  let φ : UnarySchema 4 := {code := closedₛ (Formula.existsMem (.bound 2)
     (.conj (fn0_m (.bound 4) (.bound 5) .newest) (td_zip_m (.bound 2) (.bound 1) .newest)))}
   obtain ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ X
   refine ⟨E,fun v => (sep v).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
+  simp only [schema_read, φ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
   rfl
 
 include Z ZN ei ef in

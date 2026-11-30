@@ -303,10 +303,10 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
   let ρBad : Env M 8 := (((((((⟨Fin.elim0, fun _ => Q⟩ : Env M 0).push Q).push R_Q).push
     b).push τ_a).push ω).push F_DX).push J |>.push R_X
   let φBad : UnarySchema 8 := {
-    body := bad_m (.bound 8) (.bound 7) (.bound 8) (.bound 6) (.bound 5) (.bound 4)
+    code := closedₛ bad_m (.bound 8) (.bound 7) (.bound 8) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest }
   have hBadDef : Defined_d M Bad := ⟨8, φBad, ρBad, fun r => by
-    simp only [UnarySchema.denote, φBad, ρBad, bad_m, Formula.satisfies_disj_iff,
+    simp only [schema_eval, φBad, ρBad, bad_m, Formula.satisfies_disj_iff,
       bad_col_sat_l kp.1, bad_miss_sat_l kp.1, bad_desc_sat_l kp.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
@@ -338,26 +338,16 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
         ∀ x, M.mem x q → ∃ u v, Rd_entry_d x u f₁ ∧ Rd_entry_d x v f₂ ∧ Rd_entry_d v u R_X
   have hGoodDef : ∀ n, M.mem n ω → ∃ E_n, ∀ q, M.mem q E_n ↔ Good n q := fun n _ => by
     let φEn : UnarySchema 9 := {
-      body := good_m (.bound 9) (.bound 8) (.bound 9) (.bound 7) (.bound 6)
+      code := closedₛ good_m (.bound 9) (.bound 8) (.bound 9) (.bound 7) (.bound 6)
         (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
     let ρEn : Env M 9 := ((((((((⟨Fin.elim0, fun _ => Q⟩ : Env M 0).push Q).push R_Q).push
       b).push τ_a).push ω).push F_DX).push R_X).push S |>.push n
     obtain ⟨E_n, hEn⟩ := sep φEn ρEn Q
-    refine ⟨E_n, fun q => (hEn q).trans ⟨fun h => ?_, fun h => ⟨h.1, ?_⟩⟩⟩
-    · have hsat : Formula.satisfies (ρEn.push q) φEn.body := h.2
-      rw [good_sat_l kp.1] at hsat
-      simpa only [ρEn, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
-        Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
-        Term.eval_bound_four_push, Term.eval_bound_five_push, Term.eval_bound_six_push,
-        Term.eval_bound_seven_push, eval_bound_eight_push, eval_bound_nine_push] using hsat
-    · rw [show Formula.satisfies (ρEn.push q) φEn.body ↔ Good n q by
-        simp only [φEn, ρEn, good_sat_l kp.1, Definitional.Term.eval_newest,
-          Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
-          Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
-          Term.eval_bound_six_push, Term.eval_bound_seven_push, eval_bound_eight_push,
-          eval_bound_nine_push]
-        rfl]
-      exact h
+    have sat q : φEn.denote ρEn q ↔ Good n q := by
+      apply (UnarySchema.read_open _ _ ρEn q).trans
+      exact good_sat_l kp.1 (ρEn.push q) ..
+    exact ⟨E_n, fun q => (hEn q).trans
+      ⟨fun h => (sat q).mp h.2, fun h => ⟨h.1, (sat q).mpr h⟩⟩⟩
   have hDenseGood : ∀ n, M.mem n ω → ∀ E_n, (∀ q, M.mem q E_n ↔ Good n q) →
       Dense_d M Q R_Q Q (fun q => M.mem q E_n) S := fun n hn E_n specE r hrS => by
     have ⟨r₁, hr₁r, f₁, hf₁, hv₁⟩ : ∃ q, Below_d M Q R_Q Q q r ∧ ∃ f, M.mem f F_DX ∧
@@ -371,12 +361,12 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have hr₂S : Below_d M Q R_Q Q r₂ S := below_trans_l O hSQ hr₂r₁ hr₁S
     have hv₁' : Value_d M Q R_Q Q b τ_a r₂ n f₁ := value_lower_l O b τ_a n f₁ r₁ r₂ hr₁r.1 hr₂r₁ hv₁
     let ρG : Env M 3 := ((⟨Fin.elim0, fun _ => R_X⟩ : Env M 0).push R_X).push f₁ |>.push f₂
-    let φG : UnarySchema 3 := { body := desc_witness_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let φG : UnarySchema 3 := { code := closedₛ desc_witness_m (.bound 3) (.bound 2) (.bound 1) .newest }
     obtain ⟨Z_good, hZ_good⟩ := sep φG ρG r₂
     have specZ x : M.mem x Z_good ↔ M.mem x r₂ ∧
         ∃ u v, Rd_entry_d x u f₁ ∧ Rd_entry_d x v f₂ ∧ Rd_entry_d v u R_X := by
       refine (hZ_good x).trans (and_congr_right fun _ => ?_)
-      simp only [φG, ρG, desc_witness_sat_l kp.1, Definitional.Term.eval_newest,
+      simp only [schema_read, φG, ρG, desc_witness_sat_l kp.1, Definitional.Term.eval_newest,
         Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push]
       rfl
     have hZsub : M.MemberSubset Z_good r₂ := fun x hx => ((specZ x).mp hx).1
@@ -400,13 +390,13 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
       fun x hx => ((specZ x).mp hx).2⟩
   obtain ⟨P_Q, hPQ⟩ := power Q
   let φEseq : BinarySchema 8 := {
-    body := .forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
       (good_m (.bound 10) (.bound 9) (.bound 10) (.bound 8) (.bound 7)
         (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)) }
   let ρEseq : Env M 8 := (((((((⟨Fin.elim0, fun _ => Q⟩ : Env M 0).push Q).push R_Q).push
     b).push τ_a).push ω).push F_DX).push R_X |>.push S
   have hφEseq n E_n : φEseq.denote ρEseq n E_n ↔ ∀ q, M.mem q E_n ↔ Good n q := by
-    simp only [BinarySchema.denote, φEseq, ρEseq, Formula.satisfies_forall_iff,
+    simp only [schema_eval, φEseq, ρEseq, Formula.satisfies_forall_iff,
       Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, good_sat_l kp.1,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
       Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
@@ -435,12 +425,12 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
   let ρD₀ : Env M 7 := ((((((⟨Fin.elim0, fun _ => Q⟩ : Env M 0).push Q).push R_Q).push b).push
     τ_a).push B_seq).push F_DX |>.push x₀
   let φD₀ : BinarySchema 7 := {
-    body := branch_val_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
+    code := closedₛ branch_val_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
       (.bound 2) (.bound 1) .newest }
   have hφD₀ n u : φD₀.denote ρD₀ n u ↔
       ∃ A, Rd_entry_d n A B_seq ∧ ∃ f, M.mem f F_DX ∧
         Value_d M Q R_Q Q b τ_a A n f ∧ Rd_entry_d x₀ u f := by
-    simp only [BinarySchema.denote, φD₀, ρD₀, branch_val_sat_l kp.1,
+    simp only [schema_eval, φD₀, ρD₀, branch_val_sat_l kp.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
       Term.eval_bound_six_push, Term.eval_bound_seven_push, eval_bound_eight_push]
@@ -643,17 +633,17 @@ theorem id_precipitous_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let I_E := kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)
   let ρP : Env E 3 := (((⟨Fin.elim0, fun _ => e X⟩ : Env E 0).push (e X)).push H).push (e R_X)
   let φP : BinarySchema 3 := {
-    body := YesMetaZFC.SetTheory.Internal.rp_rel_m (𝒞 := kpair_convention_l)
+    code := closedₛ YesMetaZFC.SetTheory.Internal.rp_rel_m (𝒞 := kpair_convention_l)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨P_rel, _, readP⟩ := ZF.exists_setRelationOn_of_denote hEZF I_E φP ρP (e F_DX)
   have hPRel : ∀ f g, Rd_entry_d f g P_rel ↔
       E.mem f (e F_DX) ∧ E.mem g (e F_DX) ∧ Rp_rel_d I_E (e X) H (e R_X) f g := fun f g => by
     refine (readP f g).trans ⟨fun ⟨hf, hg, hsat⟩ => ⟨hf, hg, ?_⟩, fun ⟨hf, hg, hrel⟩ => ⟨hf, hg, ?_⟩⟩
-    · rw [BinarySchema.denote, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_E hEZF.1] at hsat
+    · rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_E hEZF.1] at hsat
       simpa only [ρP, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
         Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
         Term.eval_bound_four_push] using hsat
-    · rw [BinarySchema.denote, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_E hEZF.1]
+    · rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_E hEZF.1]
       simpa only [ρP, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
         Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
         Term.eval_bound_four_push] using hrel
@@ -975,17 +965,17 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
       gname_value_l hNZF hO' hU hτG' ⟨hτG'.1, rfl⟩ e hv
     let ρP : Env E 3 := (((⟨Fin.elim0, fun _ => e θ'⟩ : Env E 0).push (e θ')).push H).push (e R_θ')
     let φP : BinarySchema 3 := {
-      body := YesMetaZFC.SetTheory.Internal.rp_rel_m (𝒞 := kpair_convention_l)
+      code := closedₛ YesMetaZFC.SetTheory.Internal.rp_rel_m (𝒞 := kpair_convention_l)
         (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
     obtain ⟨P_rel, _, readP⟩ := ZF.exists_setRelationOn_of_denote hEZF I_E φP ρP (e F_Dθ')
     have hPRel : ∀ f g, Rd_entry_d f g P_rel ↔
         E.mem f (e F_Dθ') ∧ E.mem g (e F_Dθ') ∧ Rp_rel_d I_E (e θ') H (e R_θ') f g := fun f g => by
       refine (readP f g).trans ⟨fun ⟨hf, hg, hsat⟩ => ⟨hf, hg, ?_⟩, fun ⟨hf, hg, hrel⟩ => ⟨hf, hg, ?_⟩⟩
-      · rw [BinarySchema.denote, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_E hEZF.1] at hsat
+      · rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_E hEZF.1] at hsat
         simpa only [ρP, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
           Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
           Term.eval_bound_four_push] using hsat
-      · rw [BinarySchema.denote, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_E hEZF.1]
+      · rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_E hEZF.1]
         simpa only [ρP, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
           Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
           Term.eval_bound_four_push] using hrel
@@ -1020,15 +1010,15 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     obtain ⟨θ, F_Dθ, Dom_G, G, hθ, hFDθ, hGfn, hDomG, hGstep⟩ :=
       id_no_branch_rank_l (ZFC.models_zfdc_l hZFC) hω hSeq hNo
     let φRθ : BinarySchema 1 := {
-      body := .conj (.mem (.bound 1) (.bound 2)) (.conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest)) }
+      code := closedₛ .conj (.mem (.bound 1) (.bound 2)) (.conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest)) }
     let ρRθ : Env M 1 := (⟨Fin.elim0, fun _ => θ⟩ : Env M 0).push θ
     obtain ⟨R_θ, _, readRθ⟩ := ZF.exists_setRelationOn_of_denote hZF I φRθ ρRθ θ
     have hRθ : ∀ u v, Rd_entry_d u v R_θ ↔ M.mem u θ ∧ M.mem v θ ∧ M.mem u v := fun u v => by
       refine (readRθ u v).trans ⟨fun ⟨hu, hv, hs⟩ => ?_, fun ⟨hu, hv, huv⟩ => ⟨hu, hv, ?_⟩⟩
-      · simpa only [BinarySchema.denote, φRθ, ρRθ, Formula.satisfies_conj_iff,
+      · simpa only [schema_eval, φRθ, ρRθ, Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
           Term.eval_bound_one_push, Term.eval_bound_two_push] using hs
-      · simpa only [BinarySchema.denote, φRθ, ρRθ, Formula.satisfies_conj_iff,
+      · simpa only [schema_eval, φRθ, ρRθ, Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
           Term.eval_bound_one_push, Term.eval_bound_two_push] using ⟨hu, hv, huv⟩
     obtain ⟨c_F, hcF, _, _⟩ := zf_check_l M hZF hDQ F_Dθ
@@ -1162,14 +1152,14 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     rw [ult_wf_sat_l hEZF.1] at hSatUlt
     simp only [hFeq, hReq] at hSatUlt
     let φYE : UnarySchema 4 := {
-      body := ye_mem_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+      code := closedₛ ye_mem_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
     let ρYE : Env E 4 := (((⟨Fin.elim0, fun _ => e ω'⟩ : Env E 0).push (e ω')).push (e F')).push H |>.push (e G')
     obtain ⟨Y_E, hYE⟩ := ZF.separation_exists_d hEZF φYE ρYE (e F_Dθ')
     have specYE g : E.mem g Y_E ↔ E.mem g (e F_Dθ') ∧ ∃ n, E.mem n (e ω') ∧
         ∃ W A, E.mem A W ∧ ∃ p, Rd_entry_d n W (e F') ∧ E.mem A H ∧
           KPair_d E p n A ∧ Rd_entry_d p g (e G') := by
       refine (hYE g).trans (and_congr_right fun _ => ?_)
-      simp only [φYE, ρYE, ye_mem_sat_l hEZF.1, Definitional.Term.eval_newest,
+      simp only [schema_read, φYE, ρYE, ye_mem_sat_l hEZF.1, Definitional.Term.eval_newest,
         Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
         Term.eval_bound_three_push, Term.eval_bound_four_push]
       rfl

@@ -31,9 +31,9 @@ theorem It_desc_vectors_d.bound_l (CM : M.Models ZFC)
         ∀ u D f b x, Rd_entry_d i u H → KPair_d M u D f → Rd_entry_d b x f → M.mem x γ' := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [H,G,o].get i,fun _ => o⟩
-  let φ : BinarySchema 3 := { body := it_vec_bound_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 3 := { code := closedₛ it_vec_bound_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat i a : φ.denote ρ i a ↔ It_vec_bound_d o G H i a :=
-    it_vec_bound_sat_l Z ((ρ.push i).push a) ..
+    readₛ it_vec_bound_sat_l Z ((ρ.push i).push a) ..
   obtain ⟨F,ff,rows⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := ω) (Y := η) (by
     intro i hi
     obtain ⟨c,ic⟩ := (diagram.model_domain i).mp hi

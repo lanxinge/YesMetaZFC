@@ -78,16 +78,16 @@ theorem rc_family0_countable_l {ω X R D d t G : M.Domain} (hw : M.IsOmega ω)
     (xs : M.CardinalLessOrEqual J X ω) (ft : Fn0_d D X t) (h : Rc_family0_d K X R D d t G) :
     M.CardinalLessOrEqual J G ω := by
   let ρ : Env M 3 := ⟨fun i => [X,R,d].get i,fun _ => X⟩
-  let φ : UnarySchema 3 := {body := rf_fun0_m (.bound 1) (.bound 2) (.bound 3) .newest}
+  let φ : UnarySchema 3 := {code := closedₛ rf_fun0_m (.bound 1) (.bound 2) (.bound 3) .newest}
   obtain ⟨C,read⟩ := ZF.separation_exists_d Z φ ρ X
   have dom f : M.mem f C ↔ M.mem f X ∧ Rf_fun0_d K X R d f :=
-    (read f).trans (and_congr_right fun _ => rf_fun0_sat_l K (ρ.push f) ..)
+    (read f).trans (and_congr_right fun _ => readₛ rf_fun0_sat_l K (ρ.push f) ..)
   let η : Env M 5 := ⟨fun i => [X,R,D,t,G].get i,fun _ => X⟩
   let ψ : BinarySchema 5 := {
-    body := .conj (.mem .newest (.bound 6))
+    code := closedₛ .conj (.mem .newest (.bound 6))
       (rc_graph0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest) }
   have spec f g : ψ.denote η f g ↔ M.mem g G ∧ Rc_graph0_d K X R D t f g := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rc_graph0_sat_l K]
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rc_graph0_sat_l K]
     rfl
   obtain ⟨p,fn,entries⟩ := ZF.exists_setFunctionFromTo_of_denote Z J ψ η (source := C) (target := G)
     (fun f fc => (h.2 f ((dom f).mp fc).1 ((dom f).mp fc).2).imp fun g h => (spec f g).mpr h)

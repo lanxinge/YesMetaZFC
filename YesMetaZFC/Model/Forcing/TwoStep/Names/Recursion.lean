@@ -24,9 +24,9 @@ end
 theorem curry_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B C x : M.Domain) :
     ∀ s t, Curry_d M B C x s → Curry_d M B C x t → s = t := by
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
-  let φ : UnarySchema 2 := { body := curry_unique_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ curry_unique_m (.bound 2) (.bound 1) .newest }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Curry_d M B C x s ∧ Curry_d M B C x t → s = t := by
-    simp only [UnarySchema.denote, φ, curry_unique_m, Formula.satisfies_forall_iff,
+    simp only [schema_eval, φ, curry_unique_m, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_conj_iff, curry_sat_l M hE,
       Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     rfl

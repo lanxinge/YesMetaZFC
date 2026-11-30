@@ -58,10 +58,10 @@ theorem mc_color_exists_l (hZF : M.Models ZF) (ω κ c X B u S j : M.Domain) :
   let ρ : Env M 7 := ⟨Fin.cases j (Fin.cases u (Fin.cases B (Fin.cases X
     (Fin.cases c (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
   let φ : UnarySchema 7 := {
-    body := mc_at_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+    code := closedₛ mc_at_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ S
-  exact ⟨D, fun s => (hD s).trans (and_congr_right fun _ => mc_at_sat_l I hZF.1 ..)⟩
+  exact ⟨D, fun s => (hD s).trans (and_congr_right fun _ => readₛ mc_at_sat_l I hZF.1 ..)⟩
 
 theorem Mc_color_d.unique_l (hE : Extensional M) {ω κ c X B u S j D E}
     (h : Mc_color_d I ω κ c X B u S j D) (g : Mc_color_d I ω κ c X B u S j E) : D = E :=
@@ -156,9 +156,9 @@ theorem mc_family_exists_l {ω : M.Domain} (hω : M.IsOmega ω) (κ c X B u : M.
     obtain ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
     obtain ⟨a, ha, n, hn, ht⟩ := (hT t).mp ht
     exact ⟨a, n, p, ha, hn, hp, t, ht, hj⟩
-  let φ : BinarySchema 0 := { body := mc_arity_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ mc_arity_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   let ε : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
-  have read j n : φ.denote ε j n ↔ Mc_arity_d I j n := mc_arity_sat_l I ..
+  have read j n : φ.denote ε j n ↔ Mc_arity_d I j n := readₛ mc_arity_sat_l I ..
   obtain ⟨A, hA, eA⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ε (source := J) (target := ω)
     (fun j hj => by
       obtain ⟨a, n, p, _, _, _, ht⟩ := task j hj
@@ -174,9 +174,9 @@ theorem mc_family_exists_l {ω : M.Domain} (hω : M.IsOmega ω) (κ c X B u : M.
   let ρ : Env M 7 := ⟨Fin.cases S (Fin.cases u (Fin.cases B (Fin.cases X
     (Fin.cases c (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
   let ψ : BinarySchema 7 := {
-    body := mc_color_m (𝒞 := kpair_convention_l) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
+    code := closedₛ mc_color_m (𝒞 := kpair_convention_l) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat j D : ψ.denote ρ j D ↔ Mc_color_d I ω κ c X B u S j D := mc_color_sat_l I hZF.1 ..
+  have sat j D : ψ.denote ρ j D ↔ Mc_color_d I ω κ c X B u S j D := readₛ mc_color_sat_l I hZF.1 ..
   obtain ⟨F, hF, eF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := J) (target := P)
     (fun j _ => (mc_color_exists_l I hZF ω κ c X B u S j).imp fun D hD => (sat j D).mpr hD)
     (fun j _ D E hd he => ((sat j D).mp hd).unique_l I hZF.1 ((sat j E).mp he))

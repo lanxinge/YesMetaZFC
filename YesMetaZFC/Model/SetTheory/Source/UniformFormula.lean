@@ -52,7 +52,7 @@ theorem co_uniform_sat_l (ext : Extensional M) {n d} (φ : BinarySchema n) (e : 
       let η : Env M n := ⟨fun i => (e i).eval ρ,ρ.free⟩
       ∀ A, M.MemberSubset A (κ.eval ρ) → (∀ x, M.mem x A → ∃ y, φ.denote η x y) →
         ∃ B C, Fn0_d A C B ∧ ∀ x y, Rd_entry_d x y B → φ.denote η x y := by
-  simp only [co_uniform_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,
+  simp only [schema_read, co_uniform_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,
     Formula.satisfies_forallMem_iff,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,fn0_sat_l ext,
     rd_entry0_sat_l ext,binary_pred_sat_l,Definitional.Term.eval_newest,Definitional.Term.eval_weaken]
   rfl

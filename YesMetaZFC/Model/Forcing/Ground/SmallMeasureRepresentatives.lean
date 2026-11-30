@@ -58,16 +58,16 @@ theorem sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     apply Classical.byContradiction
     intro none
     let ρ : Env M 4 := ⟨fun i => [U,Q,t,b].get i,fun _ => b⟩
-    let φ : BinarySchema 4 := {body := (sm_cover_row_m (.bound 5) (.bound 4)
+    let φ : BinarySchema 4 := {code := closedₛ (sm_cover_row_m (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest)}
-    have spec p A : φ.denote ρ p A ↔ Sm_cover_row_d b t Q U p A := sm_cover_row_sat_l Z.1 ..
+    have spec p A : φ.denote ρ p A ↔ Sm_cover_row_d b t Q U p A := readₛ sm_cover_row_sat_l Z.1 ..
     obtain ⟨P,power⟩ := ZF.exists_powerSet Z D
     obtain ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := B) (Y := U) (fun p _ => by
       let ξ : Env M 4 := ⟨fun i => [p,Q,t,b].get i,fun _ => b⟩
-      let ψ : UnarySchema 4 := {body := (sm_defined_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+      let ψ : UnarySchema 4 := {code := closedₛ (sm_defined_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
       obtain ⟨A,sep⟩ := ZF.separation_exists_d Z ψ ξ D
       have val a : M.mem a A ↔ M.mem a D ∧ Sm_defined_d b t Q p a :=
-        (sep a).trans (and_congr_right fun _ => sm_defined_sat_l Z.1 (ξ.push a) ..)
+        (sep a).trans (and_congr_right fun _ => readₛ sm_defined_sat_l Z.1 (ξ.push a) ..)
       obtain ⟨C,comp⟩ := KP.difference_exists_d kp A D
       rcases FilterZF.maximal_decides_d kp power ultra (fun a ha => ((val a).mp ha).1) comp with aU | cU
       · exact ⟨D,ultra.1.2.1,(spec p D).mpr (.inl ⟨A,aU,fun a ha => ((val a).mp ha).2⟩)⟩
@@ -86,9 +86,9 @@ theorem sm_normalize_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
   obtain ⟨a,aa⟩ := ultra.2.1 A aU
   obtain ⟨d,dQ,_⟩ := all a aa
   let ρ : Env M 5 := ⟨fun i => [d,p,Q,t,b].get i,fun _ => b⟩
-  let φ : BinarySchema 5 := {body := (sm_value_fill_m (.bound 6) (.bound 5) (.bound 4)
+  let φ : BinarySchema 5 := {code := closedₛ (sm_value_fill_m (.bound 6) (.bound 5) (.bound 4)
     (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat a v : φ.denote ρ a v ↔ Sm_value_fill_d b t Q p d a v := sm_value_fill_sat_l CM ..
+  have sat a v : φ.denote ρ a v ↔ Sm_value_fill_d b t Q p d a v := readₛ sm_value_fill_sat_l CM ..
   obtain ⟨g,fg,law⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := D) (target := Q)
     (fun a _ => by
       by_cases h : Sm_defined_d b t Q p a

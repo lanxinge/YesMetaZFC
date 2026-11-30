@@ -27,20 +27,20 @@ theorem wit_defined_l (hE : Extensional M) (k : Bool) (B R z s t : M.Domain) :
     Defined_d M (fun p => Wit_d M k B R z p s t) := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   let φ : UnarySchema 5 :=
-    { body := wit_m k (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
-  exact ⟨5, φ, ρ, fun p => wit_sat_l M hE k (ρ.push p)
+    { code := closedₛ wit_m k (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
+  exact ⟨5, φ, ρ, fun p => readₛ wit_sat_l M hE k (ρ.push p)
     (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1)⟩
 
 theorem bad_defined_l (hE : Extensional M) (B R z s t : M.Domain) :
     Defined_d M (fun p => Bad_d M false B R z p s t ∨ Bad_d M true B R z p t s) := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   let φ : UnarySchema 5 := {
-    body := .disj
+    code := closedₛ .disj
       (bad_m false (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1))
       (bad_m true (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 1) (.bound 2)) }
   refine ⟨5, φ, ρ, fun p => ?_⟩
-  exact (Formula.satisfies_disj_iff _ _ _).trans
-    (or_congr (bad_sat_l M hE false (ρ.push p) _ _ _ _ _ _) (bad_sat_l M hE true (ρ.push p) _ _ _ _ _ _))
+  simp only [schema_read, φ, Formula.satisfies_disj_iff, bad_sat_l M hE]
+  rfl
 
 theorem neq_bad_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     {B R z p s t}

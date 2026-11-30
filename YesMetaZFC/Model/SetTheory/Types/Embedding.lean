@@ -89,11 +89,11 @@ structure Tt_realized_d (ω c Z R n s δ U D t : M.Domain) : Prop where
 
 theorem tt_truth_exists_l (hZF : M.Models ZF) (ω c n s δ D : M.Domain) :
     ∃ t, Tt_truth_d I ω c n s δ D t ∧ M.IsSetRelation I t := by
-  let φ : UnarySchema 5 := { body := tt_query_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ tt_query_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨Fin.cases δ (Fin.cases s (Fin.cases n (Fin.cases c (fun _ => ω)))), fun _ => ω⟩
   obtain ⟨t, sep⟩ := ZF.separation_exists_d hZF φ ρ D
   have truth : Tt_truth_d I ω c n s δ D t := fun p => (sep p).trans
-    (and_congr_right fun _ => tt_query_sat_l I (ZF.modelsKP hZF) ..)
+    (and_congr_right fun _ => readₛ tt_query_sat_l I (ZF.modelsKP hZF) ..)
   refine ⟨t, truth, fun p hp => ?_⟩
   obtain ⟨z, _, e, _, _, code, _⟩ := ((truth p).mp hp).2
   exact ⟨z, e, code⟩
@@ -165,9 +165,9 @@ theorem tt_column_build_l {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n �
   | zero =>
     refine ⟨n, Fin.elim0, hn, fun _ h => h, fun i => Fin.elim0 i,
       fun _ h => Or.inl h, fun U N names a ha => ?_⟩
-    let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
+    let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
     let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-    have sat i x : φ.denote ρ i x ↔ x = i := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+    have sat i x : φ.denote ρ i x ↔ x = i := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
     obtain ⟨C, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := N)
       (fun i _ => ⟨i, (sat i i).mpr rfl⟩)
       (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)
@@ -240,11 +240,11 @@ theorem td_column_exists_l (hZF : M.Models ZF) {n m U N P b E : M.Domain}
     (fn : M.IsSetFunctionFromTo I E b N) :
     ∃ F, Td_column_d I n m E F ∧ M.IsSetFunctionFromTo I F b P := by
   let φ : BinarySchema 3 := {
-    body := set[5] ⟪∃ a, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, a, ⌜(.bound 2 : Term 5)⌝ₛ) ∧
+    code := closedₛ set[5] ⟪∃ a, ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, a, ⌜(.bound 2 : Term 5)⌝ₛ) ∧
       ⌜td_name_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ, a, ⌜(.newest : Term 5)⌝ₛ)⟫ }
   let ρ : Env M 3 := ⟨Fin.cases E (Fin.cases m (fun _ => n)), fun _ => n⟩
   have read i x : φ.denote ρ i x ↔ ∃ a, M.PairMember I i a E ∧ Td_name_d n m a x := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, td_name_sat_l hZF.1]
     rfl
   obtain ⟨F, ff, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
@@ -294,10 +294,10 @@ theorem tg_column_l {ω n κ U N : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n 
     · exact Or.inr (Or.inl (hZF.1.eq_of_same_members i n hi))
   have large := (names k).mpr (Or.inr (Or.inr ⟨κ, hκ, hk⟩))
   let ρ : Env M 2 := ⟨Fin.cases k (fun _ => b), fun _ => n⟩
-  let φ : BinarySchema 2 := { body := (.disj (.conj (.mem (.bound 1) (.bound 3)) (Formula.extensionalEq .newest (.bound 1)))
+  let φ : BinarySchema 2 := { code := closedₛ (.disj (.conj (.mem (.bound 1) (.bound 3)) (Formula.extensionalEq .newest (.bound 1)))
     (.conj (Formula.extensionalEq (.bound 1) (.bound 3)) (Formula.extensionalEq .newest (.bound 2)))) }
   have read i a : φ.denote ρ i a ↔ (M.mem i b ∧ a = i) ∨ (i = b ∧ a = k) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨e, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := l) (target := N) (by
     intro i hi
@@ -734,12 +734,14 @@ theorem tn_names_source_l {ω c X R n U : M.Domain} (hω : M.IsOmega ω)
     · exact ⟨m, (pair m).mpr (Or.inl rfl), (succ a).mpr (Or.inl hi)⟩
     · exact ⟨m, (pair m).mpr (Or.inl rfl), (succ a).mpr (Or.inr rfl)⟩
     · exact ⟨P, (pair P).mpr (Or.inr rfl), (prod a).mpr ⟨x, hx, x, hx, cp⟩⟩
-  let φ : UnarySchema 2 := { body := tn_name_m (.bound 1) (.bound 2) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ tn_name_m (.bound 1) (.bound 2) .newest }
   let ρ : Env M 2 := ⟨Fin.cases n (fun _ => U), fun _ => n⟩
-  obtain ⟨N, hN, sep⟩ := sc_separate_source_l I hZF hω hX model theory φ (tn_name_delta_l ..)
+  obtain ⟨N, hN, sep⟩ := sc_separate_source_l I hZF hω hX model theory φ (by
+    simp only [schema_read, φ]
+    exact tn_name_delta_l ..)
     ρ (Fin.cases hn (fun _ => hU)) hD
   refine ⟨N, hN, fun a => (sep a).trans ?_⟩
-  have read : φ.denote ρ a ↔ Tn_name_d n U a := tn_name_sat_l hZF.1 ..
+  have read : φ.denote ρ a ↔ Tn_name_d n U a := readₛ tn_name_sat_l hZF.1 ..
   exact ⟨fun h => read.mp h.2, fun h => ⟨cover a h, read.mpr h⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -780,7 +782,7 @@ theorem Smap_d.type_frame_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
     (.iff (.mem _ _) (tn_name_delta_l ..))
     ⟨Fin.cases N (Fin.cases U (fun _ => n)), fun _ => n⟩
     ⟨Fin.cases N' (Fin.cases U' (fun _ => n)), fun _ => n⟩ (Fin.cases hN (Fin.cases hU (fun _ => hnj)))
-  simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, tn_name_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, tn_name_sat_l hZF.1] at tr
   have names' : ∀ a, M.mem a Y → (M.mem a N' ↔ Tn_name_d n U' a) := tr.mp (fun a _ => names a)
   -- 同一全称公式覆盖目标中的所有有限列，包括不在旧列像中的列。
   let ψ : Formula 1 4 := .iff (.mem .newest (.bound 1))

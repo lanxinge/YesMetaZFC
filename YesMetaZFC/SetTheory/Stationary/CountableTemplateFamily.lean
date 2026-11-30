@@ -48,9 +48,9 @@ theorem cr_task_family_l (CM : M.Models ZFC)
   obtain ⟨B',prod⟩ := ZF.exists_cartesianProduct Z I A A
   let ρ : Env M 13 := ⟨fun i => [ω,B,L,F,H,Q,T,S,o,d,n,E,D].get i,fun _ => ω⟩
   let φ : BinarySchema 13 := {
-    body := cr_task_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
+    code := closedₛ cr_task_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
       (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 1) .newest }
-  have sat c p : φ.denote ρ c p ↔ Cr_task_pair_d Z ω B L F H Q T S o d n E D c p := cr_task_pair_sat_l Z ..
+  have sat c p : φ.denote ρ c p ↔ Cr_task_pair_d Z ω B L F H Q T S o d n E D c p := readₛ cr_task_pair_sat_l Z ..
   obtain ⟨J,fJ,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := X) (Y := B') (fun c cX => by
     obtain ⟨e,ec⟩ := KP.exists_singleton kp c
     obtain ⟨f,ff,read,lip⟩ := rc_task_map_l Z ba r ow zero cX sd ec idx

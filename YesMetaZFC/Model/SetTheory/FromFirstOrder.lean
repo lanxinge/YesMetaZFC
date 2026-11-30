@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.ProjectSemantics
+import YesMetaZFC.Model.SetTheory.ClosedFormula
 
 /-! # 类型化纯公式到 Project 公式的反向桥
 
@@ -26,127 +27,70 @@ def termIndex {bound free : SortContext ℒ} {depth : Nat}
   | _, .fvar entry => fs entry
   | _, .app symbol _ => nomatch symbol
 
-def translate {bound free : SortContext ℒ} {depth : Nat}
-    (bs : Slots bound depth) (fs : Slots free depth) :
-    Logic.FirstOrder.Formula ℒ bound free → Project.Formula 1 depth
+/-- 分离和替换所用的纯语言编译器直接产生闭正文。 -/
+def translate {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : Slots f d) :
+    Logic.FirstOrder.Formula ℒ b f → ClosedFormula Project.coreSignature 1 d
   | .falsum => .falsum
   | .truth => .truth
-  | .equal left right => Project.Formula.extensionalEq (.bound (termIndex bs fs left)) (.bound (termIndex bs fs right))
-  | .rel .membership (.cons left (.cons right .nil)) =>
-      .mem (.bound (termIndex bs fs left)) (.bound (termIndex bs fs right))
-  | .neg body => .neg (translate bs fs body)
-  | .conj left right => .conj (translate bs fs left) (translate bs fs right)
-  | .disj left right => .disj (translate bs fs left) (translate bs fs right)
-  | .imp left right => .imp (translate bs fs left) (translate bs fs right)
-  | .iff left right => .iff (translate bs fs left) (translate bs fs right)
-  | .forallE sort body => .forallE (translate (lift bs sort) (fun entry => (fs entry).succ) body)
-  | .existsE sort body => .existsE (translate (lift bs sort) (fun entry => (fs entry).succ) body)
+  | .equal a c => .atom .extensionalEq (by decide) ⟨#[termIndex bs fs a, termIndex bs fs c], rfl⟩
+  | .rel .membership (.cons a (.cons c .nil)) => .mem (termIndex bs fs a) (termIndex bs fs c)
+  | .neg p => .neg (translate bs fs p)
+  | .conj p q => .conj (translate bs fs p) (translate bs fs q)
+  | .disj p q => .disj (translate bs fs p) (translate bs fs q)
+  | .imp p q => .imp (translate bs fs p) (translate bs fs q)
+  | .iff p q => .iff (translate bs fs p) (translate bs fs q)
+  | .forallE s p => .forallE (translate (lift bs s) (fun i => (fs i).succ) p)
+  | .existsE s p => .existsE (translate (lift bs s) (fun i => (fs i).succ) p)
 
-theorem freeClosed {bound free : SortContext ℒ} {depth : Nat}
-    (bs : Slots bound depth) (fs : Slots free depth) (formula : Logic.FirstOrder.Formula ℒ bound free) :
-    (translate bs fs formula).FreeClosed := by
-  induction formula generalizing depth with
-  | falsum => simp only [translate, Definitional.Formula.FreeClosed]
-  | truth => simp only [translate, Definitional.Formula.FreeClosed]
-  | equal left right => exact (Project.Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩
-  | rel symbol args =>
-      cases symbol
-      match args with
-      | .cons left (.cons right .nil) =>
-        simp only [translate, Definitional.Formula.FreeClosed]
-        exact ⟨rfl, rfl⟩
-  | neg body ih => simpa only [translate, Definitional.Formula.FreeClosed] using ih bs fs
-  | conj left right ihLeft ihRight =>
-      simp only [translate, Definitional.Formula.FreeClosed]
-      exact ⟨ihLeft _ _, ihRight _ _⟩
-  | disj left right ihLeft ihRight =>
-      simp only [translate, Definitional.Formula.FreeClosed]
-      exact ⟨ihLeft _ _, ihRight _ _⟩
-  | imp left right ihLeft ihRight =>
-      simp only [translate, Definitional.Formula.FreeClosed]
-      exact ⟨ihLeft _ _, ihRight _ _⟩
-  | iff left right ihLeft ihRight =>
-      simp only [translate, Definitional.Formula.FreeClosed]
-      exact ⟨ihLeft _ _, ihRight _ _⟩
-  | forallE sort body ih =>
-      simp only [translate, Definitional.Formula.FreeClosed]
-      exact ih _ _
-  | existsE sort body ih =>
-      simp only [translate, Definitional.Formula.FreeClosed]
-      exact ih _ _
+private theorem slot_eval {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
+    {b f : SortContext ℒ} {d} (bs : Slots b d) (fs : Slots f d)
+    (ρ : Logic.FirstOrder.Env ℳ b f) (a : Fin d → ℳ.Carrier .set)
+    (hb : ∀ i : Variable b SetSort.set, a (bs i) = ρ.boundVal i)
+    (hf : ∀ i : Variable f SetSort.set, a (fs i) = ρ.freeVal i)
+    (t : Logic.FirstOrder.Term ℒ b f .set) : a (termIndex bs fs t) = t.eval ρ := by
+  match t with
+  | .bvar i => exact hb i
+  | .fvar i => exact hf i
+  | .app s _ => exact nomatch s
 
-theorem term_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
-    {bound free : SortContext ℒ} {depth : Nat} (bs : Slots bound depth) (fs : Slots free depth)
-    (env : Logic.FirstOrder.Env ℳ bound free) (project : SetTheory.Env (FirstOrderSemantics.reduct ℳ) depth)
-    (hBound : ∀ entry : Variable bound SetSort.set, project.bound (bs entry) = env.boundVal entry)
-    (hFree : ∀ entry : Variable free SetSort.set, project.bound (fs entry) = env.freeVal entry)
-    (term : Logic.FirstOrder.Term ℒ bound free SetSort.set) :
-    project.bound (termIndex bs fs term) = term.eval env := by
-  match term with
-  | .bvar entry => exact hBound entry
-  | .fvar entry => exact hFree entry
-  | .app symbol _ => exact nomatch symbol
-
-/-- 外延模型中，翻译保持任意公式的语义；不要求模型外部良基或标准。 -/
-theorem correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
-    (hExt : Extensional (FirstOrderSemantics.reduct ℳ))
-    {bound free : SortContext ℒ} {depth : Nat} (formula : Logic.FirstOrder.Formula ℒ bound free)
-    (bs : Slots bound depth) (fs : Slots free depth)
-    (env : Logic.FirstOrder.Env ℳ bound free) (project : SetTheory.Env (FirstOrderSemantics.reduct ℳ) depth)
-    (hBound : ∀ entry : Variable bound SetSort.set, project.bound (bs entry) = env.boundVal entry)
-    (hFree : ∀ entry : Variable free SetSort.set, project.bound (fs entry) = env.freeVal entry) :
-    Project.Formula.satisfies project (translate bs fs formula) ↔ formula.satisfies env := by
-  induction formula generalizing depth with
-  | falsum => simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-  | truth => simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-  | @equal bound free sort left right =>
-      cases sort
-      simp only [translate.eq_def, Project.Formula.satisfies_extensionalEq_iff_eq hExt,
-        Definitional.Term.eval, term_correct bs fs env project hBound hFree,
-        Logic.FirstOrder.Formula.satisfies]
+/-- 只有把外延等同读作宿主等号时才使用模型外延性。 -/
+theorem correct {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
+    (he : Extensional (Project.FirstOrderSemantics.reduct ℳ)) {b f : SortContext ℒ} {d}
+    (p : Logic.FirstOrder.Formula ℒ b f) (bs : Slots b d) (fs : Slots f d)
+    (ρ : Logic.FirstOrder.Env ℳ b f) (a : Fin d → ℳ.Carrier .set)
+    (hb : ∀ i : Variable b SetSort.set, a (bs i) = ρ.boundVal i)
+    (hf : ∀ i : Variable f SetSort.set, a (fs i) = ρ.freeVal i) :
+    ClosedFormula.denote (M := Project.FirstOrderSemantics.reduct ℳ) (translate bs fs p) a ↔ p.satisfies ρ := by
+  induction p generalizing d with
+  | falsum | truth => rfl
+  | @equal _ _ s t r =>
+    cases s
+    change (∀ z, (Project.FirstOrderSemantics.reduct ℳ).mem z (a (termIndex bs fs t)) ↔
+      (Project.FirstOrderSemantics.reduct ℳ).mem z (a (termIndex bs fs r))) ↔ t.eval ρ = r.eval ρ
+    rw [slot_eval bs fs ρ a hb hf t, slot_eval bs fs ρ a hb hf r]
+    exact ⟨he.eq_of_same_members _ _, fun e => e ▸ fun _ => Iff.rfl⟩
+  | rel r ts =>
+    cases r
+    match ts with
+    | .cons t (.cons r .nil) =>
+      change (Project.FirstOrderSemantics.reduct ℳ).mem (a (termIndex bs fs t)) (a (termIndex bs fs r)) ↔ _
+      rw [slot_eval bs fs ρ a hb hf t, slot_eval bs fs ρ a hb hf r]
       rfl
-  | rel symbol args =>
-      cases symbol
-      match args with
-      | .cons left (.cons right .nil) =>
-        simp only [translate.eq_def, Project.Formula.satisfies_mem_iff,
-          Definitional.Term.eval, term_correct bs fs env project hBound hFree,
-          Logic.FirstOrder.Formula.satisfies, Arguments.eval]
-        rfl
-  | neg body ih =>
-      simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-      exact not_congr (ih _ _ _ _ hBound hFree)
-  | conj left right ihLeft ihRight =>
-      simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-      exact and_congr (ihLeft _ _ _ _ hBound hFree) (ihRight _ _ _ _ hBound hFree)
-  | disj left right ihLeft ihRight =>
-      simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-      exact or_congr (ihLeft _ _ _ _ hBound hFree) (ihRight _ _ _ _ hBound hFree)
-  | imp left right ihLeft ihRight =>
-      simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-      exact imp_congr (ihLeft _ _ _ _ hBound hFree) (ihRight _ _ _ _ hBound hFree)
-  | iff left right ihLeft ihRight =>
-      simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-      exact iff_congr (ihLeft _ _ _ _ hBound hFree) (ihRight _ _ _ _ hBound hFree)
-  | forallE sort body ih =>
-      cases sort
-      simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-      apply forall_congr'
-      intro value
-      apply ih _ _ (env.pushBound value) (project.push value)
-      · intro entry; cases entry with
-        | here => rfl
-        | there previous => exact hBound previous
-      · exact hFree
-  | existsE sort body ih =>
-      cases sort
-      simp only [translate, Project.Formula.satisfies, Definitional.Semantics.satisfies, Logic.FirstOrder.Formula.satisfies]
-      apply exists_congr
-      intro value
-      apply ih _ _ (env.pushBound value) (project.push value)
-      · intro entry; cases entry with
-        | here => rfl
-        | there previous => exact hBound previous
-      · exact hFree
+  | neg p ih => exact not_congr (ih bs fs ρ a hb hf)
+  | conj p q ih jh => exact and_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
+  | disj p q ih jh => exact or_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
+  | imp p q ih jh => exact imp_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
+  | iff p q ih jh => exact iff_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
+  | forallE s p ih | existsE s p ih =>
+    cases s
+    first | apply forall_congr' | apply exists_congr
+    intro x
+    apply ih _ _ (ρ.pushBound x) (fin_cases x a)
+    · intro i
+      cases i with
+      | here => rfl
+      | there i => exact hb i
+    · exact hf
+
 
 end YesMetaZFC.SetTheory.Definitional.Project.FromFirstOrder

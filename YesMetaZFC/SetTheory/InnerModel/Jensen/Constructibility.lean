@@ -16,17 +16,19 @@ theorem l_sigma1_up_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env (l_mo
     {x y : (l_model_l hM).Domain} (h : φ.schema.denote ρ x y) :
     φ.schema.denote (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) x.val y.val := by
   obtain ⟨w, hw⟩ := (φ.sat_l ρ x y).mp h
-  have h := (l_model_delta_l hM φ.matrix.delta0 (((ρ.push x).push y).push w)).mp hw
+  have h := (l_model_delta_l hM φ.matrix.delta0 (((ρ.push x).push y).push w)).mp
+    ((UnarySchema.denote_iff φ.matrix.toUnarySchema ((ρ.push x).push y) w).mp hw)
   rw [image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ((ρ.push x).push y) w,
     image_env_push_l (M := l_model_l hM) (N := M) Subtype.val (ρ.push x) y,
     image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ρ x] at h
-  exact (φ.sat_l _ x.val y.val).mpr ⟨w.val, h⟩
+  exact (φ.sat_l _ x.val y.val).mpr ⟨w.val,
+    (UnarySchema.denote_iff φ.matrix.toUnarySchema _ w.val).mpr h⟩
 
 theorem l_jh_value_up_l (hM : M.Models KPi) {a Y : (l_model_l hM).Domain}
     (hy : Jh_value_d (M := l_model_l hM) a Y) : Jh_value_d (M := M) a.val Y.val := by
   have h := l_sigma1_up_l hM (rc_value_s jh_op_s) (jh_env_l a) hy
-  exact (Formula.closed_env_l _ (rc_value_s jh_op_s).schema.freeClosed
-    (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).mp h
+  exact (Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s jh_op_s).schema.code)
+    (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))).mp h
 
 /-- J 内外对序数的判断一致；此处使用已证明的两个 KP 实例。 -/
 theorem l_ordinal_iff_l (hM : M.Models KPi) (a : (l_model_l hM).Domain) :

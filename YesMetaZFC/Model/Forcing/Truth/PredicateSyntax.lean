@@ -20,7 +20,7 @@ inductive Pf_atom where
   maxStage := 1
   stage_lt_maxStage := fun _ => by decide
 
-abbrev Pf_formula (n : Nat) := Definitional.Formula pf_signature 1 n
+abbrev Pf_formula (n : Nat) := Definitional.Formula pf_signature .named 1 n
 
 def pf_equal_m {n} (s t : Term n) : Pf_formula n := .atom .equal (by decide) (Formula.pairArguments s t)
 

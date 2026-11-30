@@ -24,10 +24,10 @@ theorem rd_iter_le_l (hM : M.Models KPi) {U D a Y : M.Domain}
     (hd : Rd_closed_d D) (hu : M.MemberSubset U D) (hy : Rd_iter_d U a Y) : M.MemberSubset Y D := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ρ := (rd_seed_env_l U).push D
-  let φ : UnarySchema 2 := { body := .forallE (.imp (rd_iter_m (.bound 3) (.bound 1) .newest)
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp (rd_iter_m (.bound 3) (.bound 1) .newest)
     (Formula.subset .newest (.bound 2))) }
   have hφ b : φ.denote ρ b ↔ ∀ V, Rd_iter_d U b V → M.MemberSubset V D := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_iter_sat_l hKP.1, Formula.satisfies_subset_iff]
     rfl
   apply (hφ a).mp (hi φ ρ ?_ a) Y hy
@@ -44,10 +44,10 @@ theorem rd_iter_le_l (hM : M.Models KPi) {U D a Y : M.Domain}
 theorem rd_iter_transitive_l (hM : M.Models KPi) {U a Y : M.Domain}
     (hu : M.TransitiveSet U) (hy : Rd_iter_d U a Y) : M.TransitiveSet Y := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let φ : UnarySchema 1 := { body := .forallE (.imp (rd_iter_m (.bound 2) (.bound 1) .newest)
+  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_iter_m (.bound 2) (.bound 1) .newest)
     (Formula.isTransitive .newest)) }
   have hφ b : φ.denote (rd_seed_env_l U) b ↔ ∀ V, Rd_iter_d U b V → M.TransitiveSet V := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_iter_sat_l hKP.1, Formula.satisfies_isTransitive_iff]
     rfl
   apply (hφ a).mp (hi φ (rd_seed_env_l U) ?_ a) Y hy

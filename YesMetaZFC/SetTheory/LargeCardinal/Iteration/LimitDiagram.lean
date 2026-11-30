@@ -20,12 +20,12 @@ theorem it_limit_order_l {α T B : M.Domain} (h : It_order_d α T)
     (or_congr Iff.rfl ⟨hKP.1.eq_of_same_members i α, fun e => e ▸ fun _ => Iff.rfl⟩)
   let ρ : Env M 3 := ⟨Fin.cases α (Fin.cases B (fun _ => T)), fun _ => α⟩
   let φ : Delta0BinarySchema 3 := {
-    body := .disj (rd_entry0_m (.bound 1) .newest (.bound 4))
+    code := closedₛ .disj (rd_entry0_m (.bound 1) .newest (.bound 4))
       (.conj (Formula.extensionalEq .newest (.bound 2))
         (.disj (Formula.extensionalEq (.bound 1) (.bound 2)) (.mem (.bound 1) (.bound 3))))
-    delta0 := .disj (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (.disj (.atom _ _ _) (.mem _ _))) }
+    delta0 := deltaₛ .disj (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (.disj (.atom _ _ _) (.mem _ _))) }
   have sat i j : φ.toBinarySchema.denote ρ i j ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hKP.1, Formula.satisfies_extensionalEq_iff_eq hKP.1, Formula.satisfies_mem_iff]; rfl
   obtain ⟨U, ur⟩ := rw_rel_exists_l hKP φ ρ β
   have us i j := ur.entry_l hKP (x := i) (y := j)
@@ -148,19 +148,19 @@ theorem it_finish_maps_kp_l {α T G B P e U : M.Domain}
     exact (un₂ x).mpr ⟨p,(un₁ p).mpr ⟨r,hr,rp⟩,px⟩
   let ρ : Env M 5 := ⟨fun i => [α,G,P,e,V].get i,fun _ => α⟩
   let φ : Delta0BinarySchema 5 := {
-    body := Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <|
+    code := closedₛ Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <|
       .conj (kpair0_m (.bound 3) (.bound 1) .newest) <|
         .disj (it_map0_m (.bound 5) (.bound 1) .newest (.bound 2)) <|
           .conj (Formula.extensionalEq .newest (.bound 4)) <|
             .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 4)) (Formula.extensionalEq (.bound 2) (.bound 7)))
               (rd_entry0_m (.bound 1) (.bound 2) (.bound 6))
-    delta0 := .existsMem _ <| .existsMem _ <| .conj (kpair0_delta_l ..) <|
+    delta0 := deltaₛ .existsMem _ <| .existsMem _ <| .conj (kpair0_delta_l ..) <|
       .disj (it_map0_delta_l ..) <| .conj (.atom ..) <| .disj (.conj (.atom ..) (.atom ..)) (rd_entry0_delta_l ..) }
   let ψ := S1_binary.of_delta0 φ
   have sat r f : ψ.schema.denote ρ r f ↔ ∃ i, M.mem i V ∧ ∃ j, M.mem j V ∧
       KPair_d M r i j ∧ It_finish_d α G P e i j f := by
     rw [S1_binary.of_delta0_sat_l]
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff,kpair0_sat_l K.1,Formula.satisfies_extensionalEq_iff_eq K.1,
       it_map0_sat_l K.1,it_map0_iff_l,rd_entry0_sat_l K.1,It_finish_d]
     rfl

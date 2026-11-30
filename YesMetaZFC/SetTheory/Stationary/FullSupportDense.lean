@@ -45,11 +45,11 @@ omit I in
 /-- 支撑覆盖条件由分离组成真实地模型集合。 -/
 theorem ft_support_set_l (hZF : M.Models ZF) (P X : M.Domain) : ∃ D,
     ∀ b, M.mem b D ↔ M.mem b P ∧ ∃ Y, M.IsUnionOf Y b ∧ M.MemberSubset X Y := by
-  let φ : UnarySchema 1 := { body := .existsE (.conj
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.conj
     (Formula.isUnion .newest (.bound 1)) (Formula.subset (.bound 2) .newest)) }
   obtain ⟨D, hd⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => X, fun _ => X⟩ P
   refine ⟨D, fun b => (hd b).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isUnion_iff, Formula.satisfies_subset_iff]
   rfl
 

@@ -7,12 +7,12 @@ universe u
 variable {M : Structure.{u}}
 
 def oa_sep_s {n} (φ : UnarySchema n) : UnarySchema (n+1) := {
-  body := .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 2))
+  code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 2))
     (pred_m φ (fun i => .bound ⟨i.val+3, by omega⟩) .newest))) }
 
 theorem oa_sep_schema_l {n} (φ : UnarySchema n) (ρ : Env M n) (X Y : M.Domain) :
     (oa_sep_s φ).denote (ρ.push X) Y ↔ ∀ x, M.mem x Y ↔ M.mem x X ∧ φ.denote ρ x := by
-  simp only [oa_sep_s, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+  simp only [oa_sep_s, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, pred_sat_l]
   rfl
 

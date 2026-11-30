@@ -19,17 +19,16 @@ theorem rc_cert_cover_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M n
   let hKP := (KPi.models_iff_l.mp hM).1
   let η := (ρ.push F).push B
   let ψ : Delta0BinarySchema (n + 2) := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 4)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 4)
       (.conj (res0_m (.bound 2) (.bound 6) (.bound 4) (.bound 5))
         (.conj (rd_entry0_m (.bound 4) .newest (.bound 6))
           (φ.matrix_m (fun i => .bound ⟨i.val + 7, by omega⟩) (.bound 2) .newest (.bound 1))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (res0_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (res0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (φ.matrix.delta0.bind_l _))))) }
   have hψ a p : ψ.toBinarySchema.denote η a p ↔ ∃ R, M.mem R p ∧ ∃ w, M.mem w p ∧
       ∃ y, M.mem y B ∧ Res0_d R F a B ∧ Rd_entry_d a y F ∧
         φ.matrix_binary.toBinarySchema.denote (ρ.push R) y w := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       res0_sat_l hKP.1, rd_entry0_sat_l hKP.1, S1_binary.matrix_sat_l]
     rfl
   obtain ⟨D, hD⟩ := KP.collection_exists_d hKP ψ η A (by

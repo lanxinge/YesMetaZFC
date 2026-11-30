@@ -20,16 +20,15 @@ set_predicate Row_splice_d / row_splice_m (α q p r) in M :=
 theorem row_splice_exists_l (hZF : M.Models ZF) (α q p : M.Domain) : ∃ r, Row_splice_d M α q p r := by
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
   let φ : UnarySchema 1 := {
-    body := .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
+    code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
       (.neg (.mem (.bound 1) (.bound 3))))) }
   have hφ v : φ.denote ρ v ↔ ∃ i s, KPair_d M v i s ∧ ¬ M.mem i α := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
     rfl
   obtain ⟨a, ha⟩ := ZF.separation_exists_d hZF φ ρ p
   obtain ⟨r, hr⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) q a
   refine ⟨r, fun v => (hr v).trans ?_⟩
-  simp only [UnarySchema.denote] at hφ
   rw [ha v, hφ v]
   exact or_congr_right ⟨fun ⟨hv, i, s, his, hi⟩ => ⟨i, s, his, hv, hi⟩,
     fun ⟨i, s, his, hv, hi⟩ => ⟨hv, i, s, his, hi⟩⟩

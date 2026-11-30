@@ -91,9 +91,9 @@ theorem mh_task_hull_l {ω χ H c R B P Q F U_t L C σ μ ν k τ J G : M.Domain
     oldPool pair words pool inf μσ νσ smallC fG tasks power
   obtain ⟨K,fn,run⟩ := mh_task_run_l Z oτ power bU prod choice
   let ρ : Env M 11 := ⟨fun i => [K,G,Q,P,B,C,R,H,c,μ,ω].get i,fun _ => B⟩
-  let ψ : UnarySchema 11 := {body := (mh_stage_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
+  let ψ : UnarySchema 11 := {code := closedₛ (mh_stage_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
     (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat i : ψ.denote ρ i ↔ Mh_stage_d Z ω μ c H R C B P Q G K i := mh_stage_sat_l Z ..
+  have sat i : ψ.denote ρ i ↔ Mh_stage_d Z ω μ c H R C B P Q G K i := readₛ mh_stage_sat_l Z ..
   have all (i : M.Domain) : Mh_stage_d Z ω μ c H R C B P Q G K i := by
     apply (sat i).mp (ZF.mem_ind_l M Z I ψ ρ ?_ i)
     intro i ih

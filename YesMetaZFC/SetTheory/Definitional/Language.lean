@@ -128,6 +128,15 @@ private theorem tv_map_get {α β : Type _} (f : α → β) (xs : List α)
     | zero => rfl
     | succ i => exact ih i (Nat.lt_of_succ_lt_succ h)
 
+/-- 有限坐标行逐项嵌入开放语言，长度证书沿列表结构递归。 -/
+def of_slots {c d} (v : Vector (Fin d) c) : TermVector c d where
+  terms := ⟨v.toArray.toList.map Term.bound⟩
+  size_eq := (tv_map_length _ _).trans v.size_toArray
+
+theorem get_of_slots {c d} (v : Vector (Fin d) c) (i : Fin c) :
+    (of_slots v).get i = Term.bound (v.toArray[i.val]'(Eq.mp (congrArg (fun n => i.val < n) v.size_toArray.symm) i.isLt)) :=
+  tv_map_get Term.bound v.toArray.toList i.val (Eq.mp (congrArg (fun n => i.val < n) v.size_toArray.symm) i.isLt)
+
 /-- 按 substitution 替换参数向量；底层列表遍历仍返回原数组接口。 -/
 def bind {count sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) (terms : TermVector count sourceDepth) :
     TermVector count targetDepth where
@@ -197,41 +206,58 @@ end TermVector
 处在 `availableStage` 的公式只能引用层级严格低于它的原子。普通逻辑构造子保持当前
 层级；进入原子定义体时层级严格下降。
 -/
-inductive Formula (σ : AtomSignature.{u}) : (availableStage depth : Nat) → Type u where
-  | falsum {availableStage depth : Nat} : Formula σ availableStage depth
-  | truth {availableStage depth : Nat} : Formula σ availableStage depth
+inductive Var_scope where
+  | named
+  | slots
+
+/-- 开放项可含具名自由变量；模式项只能取绑定坐标。 -/
+abbrev Var_scope.Slot : Var_scope → Nat → Type
+  | .named => Term
+  | .slots => Fin
+
+abbrev Var_scope.Row : Var_scope → Nat → Nat → Type
+  | .named => TermVector
+  | .slots => fun c d => Vector (Fin d) c
+
+/-- 同一组逻辑构造子同时作用于开放公式和闭模式。 -/
+inductive Formula (σ : AtomSignature.{u}) (scope : Var_scope) : (availableStage depth : Nat) → Type u where
+  | falsum {availableStage depth : Nat} : Formula σ scope availableStage depth
+  | truth {availableStage depth : Nat} : Formula σ scope availableStage depth
   | mem {availableStage depth : Nat} :
-      Term depth → Term depth → Formula σ availableStage depth
-  | atom {availableStage depth : Nat} (symbol : σ.Symbol) (hStage : σ.stage symbol < availableStage) (arguments : TermVector (σ.arity symbol) depth) :
-      Formula σ availableStage depth
+      scope.Slot depth → scope.Slot depth → Formula σ scope availableStage depth
+  | atom {availableStage depth : Nat} (symbol : σ.Symbol) (hStage : σ.stage symbol < availableStage) (arguments : scope.Row (σ.arity symbol) depth) :
+      Formula σ scope availableStage depth
   | neg {availableStage depth : Nat} :
-      Formula σ availableStage depth → Formula σ availableStage depth
+      Formula σ scope availableStage depth → Formula σ scope availableStage depth
   | conj {availableStage depth : Nat} :
-      Formula σ availableStage depth → Formula σ availableStage depth →
-        Formula σ availableStage depth
+      Formula σ scope availableStage depth → Formula σ scope availableStage depth →
+        Formula σ scope availableStage depth
   | disj {availableStage depth : Nat} :
-      Formula σ availableStage depth → Formula σ availableStage depth →
-        Formula σ availableStage depth
+      Formula σ scope availableStage depth → Formula σ scope availableStage depth →
+        Formula σ scope availableStage depth
   | imp {availableStage depth : Nat} :
-      Formula σ availableStage depth → Formula σ availableStage depth →
-        Formula σ availableStage depth
+      Formula σ scope availableStage depth → Formula σ scope availableStage depth →
+        Formula σ scope availableStage depth
   | iff {availableStage depth : Nat} :
-      Formula σ availableStage depth → Formula σ availableStage depth →
-        Formula σ availableStage depth
+      Formula σ scope availableStage depth → Formula σ scope availableStage depth →
+        Formula σ scope availableStage depth
   | forallE {availableStage depth : Nat} :
-      Formula σ availableStage (depth + 1) → Formula σ availableStage depth
+      Formula σ scope availableStage (depth + 1) → Formula σ scope availableStage depth
   | existsE {availableStage depth : Nat} :
-      Formula σ availableStage (depth + 1) → Formula σ availableStage depth
+      Formula σ scope availableStage (depth + 1) → Formula σ scope availableStage depth
+/-- 模式的每个项都位于当前深度内。 -/
+abbrev ClosedFormula (σ : AtomSignature.{u}) := Formula σ .slots
+
 /-- 可以引用签名中全部定义原子的公开公式。 -/
 abbrev RootFormula (σ : AtomSignature.{u}) (depth : Nat) :=
-  Formula σ σ.maxStage depth
+  Formula σ .named σ.maxStage depth
 /-- 没有外层 bound 变量的公开公式。 -/
 abbrev OpenFormula (σ : AtomSignature.{u}) :=
   RootFormula σ 0
 namespace Formula
 /-- 新核公式没有自由变量。定义原子的参数必须全部自由闭合。 -/
 def FreeClosed {σ : AtomSignature.{u}} {availableStage : Nat} :
-    {depth : Nat} → Formula σ availableStage depth → Prop
+    {depth : Nat} → Formula σ .named availableStage depth → Prop
   | _, .falsum => True
   | _, .truth => True
   | _, .mem left right =>
@@ -249,7 +275,7 @@ def FreeClosed {σ : AtomSignature.{u}} {availableStage : Nat} :
       FreeClosed body
 termination_by structural _ formula => formula
 @[reducible] instance instDecidableFreeClosed {σ : AtomSignature.{u}} {availableStage : Nat} :
-    {depth : Nat} → (formula : Formula σ availableStage depth) →
+    {depth : Nat} → (formula : Formula σ .named availableStage depth) →
         Decidable formula.FreeClosed
   | _, .falsum => by
       simp only [FreeClosed]
@@ -281,7 +307,7 @@ termination_by structural _ formula => formula
 termination_by structural _ formula => formula
 /-- 按 substitution 替换公式中的 bound 变量。 -/
 def bind {σ : AtomSignature.{u}} {availableStage sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth) :
-    Formula σ availableStage sourceDepth → Formula σ availableStage targetDepth
+    Formula σ .named availableStage sourceDepth → Formula σ .named availableStage targetDepth
   | .falsum => .falsum
   | .truth => .truth
   | .mem left right => .mem (left.bind substitution) (right.bind substitution)
@@ -298,7 +324,7 @@ termination_by structural formula => formula
 /-- 不引入自由变量的 substitution 不改变公式的自由闭合性。 -/
 @[simp] theorem freeClosed_bind_iff_of_closed
     {σ : AtomSignature.{u}} {availableStage sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth)
-    (hClosed : ∀ entry, (substitution entry).freeSupport = []) (formula : Formula σ availableStage sourceDepth) :
+    (hClosed : ∀ entry, (substitution entry).freeSupport = []) (formula : Formula σ .named availableStage sourceDepth) :
     (formula.bind substitution).FreeClosed ↔ formula.FreeClosed := by
   induction formula generalizing targetDepth with
   | falsum | truth => exact Iff.rfl
@@ -319,44 +345,44 @@ termination_by structural formula => formula
       exact ih (Term.liftSubstitution substitution) (Term.liftSubstitution_closed substitution hClosed)
 /-- 按 `Fin` 映射重命名公式中的 bound 变量。 -/
 def rename {σ : AtomSignature.{u}}
-    {availableStage sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) (formula : Formula σ availableStage sourceDepth) :
-    Formula σ availableStage targetDepth :=
+    {availableStage sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) (formula : Formula σ .named availableStage sourceDepth) :
+    Formula σ .named availableStage targetDepth :=
   formula.bind (.bound ∘ indexMap)
 /-- bound-variable 重命名不改变公式的自由闭合性。 -/
 @[simp] theorem freeClosed_rename {σ : AtomSignature.{u}}
-    {availableStage sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) (formula : Formula σ availableStage sourceDepth) :
+    {availableStage sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) (formula : Formula σ .named availableStage sourceDepth) :
     (formula.rename indexMap).FreeClosed ↔ formula.FreeClosed := by
   apply freeClosed_bind_iff_of_closed
   intro entry
   rfl
 /-- 在上下文顶部加入一个新 binder。 -/
-def weaken {σ : AtomSignature.{u}} {availableStage depth : Nat} (formula : Formula σ availableStage depth) :
-    Formula σ availableStage (depth + 1) :=
+def weaken {σ : AtomSignature.{u}} {availableStage depth : Nat} (formula : Formula σ .named availableStage depth) :
+    Formula σ .named availableStage (depth + 1) :=
   formula.rename Fin.succ
 /-- 公式穿过 binder 时保持自由闭合性。 -/
 @[simp] theorem freeClosed_weaken {σ : AtomSignature.{u}}
-    {availableStage depth : Nat} (formula : Formula σ availableStage depth) :
+    {availableStage depth : Nat} (formula : Formula σ .named availableStage depth) :
     formula.weaken.FreeClosed ↔ formula.FreeClosed :=
   freeClosed_rename Fin.succ formula
 /-- 用一个项实例化公式最顶部的 bound 变量。 -/
-def instantiateTop {σ : AtomSignature.{u}} {availableStage depth : Nat} (replacement : Term depth) (body : Formula σ availableStage (depth + 1)) :
-    Formula σ availableStage depth :=
+def instantiateTop {σ : AtomSignature.{u}} {availableStage depth : Nat} (replacement : Term depth) (body : Formula σ .named availableStage (depth + 1)) :
+    Formula σ .named availableStage depth :=
   body.bind <| Fin.cases replacement Term.bound
 /-- 依次全称闭合当前全部 bound 参数。 -/
-def forallClosure {σ : AtomSignature.{u}} {availableStage : Nat} : (depth : Nat) → Formula σ availableStage depth → Formula σ availableStage 0
+def forallClosure {σ : AtomSignature.{u}} {availableStage : Nat} : (depth : Nat) → Formula σ .named availableStage depth → Formula σ .named availableStage 0
   | 0, formula => formula
   | depth + 1, formula => forallClosure depth (.forallE formula)
 termination_by structural depth _ => depth
 /-- 全称闭合不改变公式的自由闭合性。 -/
 @[simp] theorem freeClosed_forallClosure {σ : AtomSignature.{u}}
-    {availableStage depth : Nat} (formula : Formula σ availableStage depth) : (forallClosure depth formula).FreeClosed ↔ formula.FreeClosed := by
+    {availableStage depth : Nat} (formula : Formula σ .named availableStage depth) : (forallClosure depth formula).FreeClosed ↔ formula.FreeClosed := by
   induction depth with
   | zero =>
       rfl
   | succ depth ih => exact ih (.forallE formula)
 /-- 公式的粗略节点数；定义原子只计自身和参数，不展开定义体。 -/
 def size {σ : AtomSignature.{u}} :
-    {availableStage depth : Nat} → Formula σ availableStage depth → Nat
+    {availableStage depth : Nat} → Formula σ .named availableStage depth → Nat
   | _, _, .falsum => 1
   | _, _, .truth => 1
   | _, _, .mem _ _ => 3
@@ -374,7 +400,7 @@ end Formula
 /-- 每个定义原子的定义体只能引用更低层原子，并且不能引入自由变量。 -/
 structure Definitions (σ : AtomSignature.{u}) where
   body : (symbol : σ.Symbol) →
-      Formula σ (σ.stage symbol) (σ.arity symbol)
+      Formula σ .named (σ.stage symbol) (σ.arity symbol)
   bodyFreeClosed :
     ∀ symbol, Formula.FreeClosed (body symbol)
 /-- 新核中的 Jech 句子。 -/

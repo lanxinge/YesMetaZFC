@@ -14,21 +14,23 @@ private set_predicate Rp_class0_d / rp_class0_m (Q U G f B) in M using (Extensio
 theorem rp_map_kp_l (K : M.Models KP) {D Q U G : M.Domain}
     (hG : ∀ f, M.mem f G → Fn0_d D Q f) : ∃ p C, Rp_map_d (kp_pair_l K) D Q U G p C := by
   let φ : Delta0BinarySchema 3 := {
-    body := rp_class0_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-    delta0 := .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (rp_eq_delta_l ..))) }
+    code := closedₛ rp_class0_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (rp_eq_delta_l ..))) }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env M 3 := ⟨fun i => [G,U,Q].get i,fun _ => Q⟩
-  have read f B : ψ.schema.denote ρ f B ↔ Rp_class_d Q U G f B :=
-    (S1_binary.of_delta0_sat_l φ ρ f B).trans ((rp_class0_sat_l K.1 ..).trans
+  have read f B : ψ.schema.denote ρ f B ↔ Rp_class_d Q U G f B := by
+    apply (S1_binary.of_delta0_sat_l φ ρ f B).trans
+    apply (BinarySchema.read_open _ _ ρ f B).trans
+    exact (rp_class0_sat_l K.1 ..).trans
       ⟨fun h g => ⟨fun hg => ⟨h.1 g hg,(h.2 g (h.1 g hg)).mp hg⟩,fun ⟨hg,eq⟩ => (h.2 g hg).mpr eq⟩,
-        fun h => ⟨fun g hg => ((h g).mp hg).1,fun g hg => (h g).trans (and_iff_right hg)⟩⟩)
+        fun h => ⟨fun g hg => ((h g).mp hg).1,fun g hg => (h g).trans (and_iff_right hg)⟩⟩
   have total f : ∃ B, Rp_class_d Q U G f B := by
     let χ : Delta0UnarySchema 3 := {
-      body := rp_eq_m (.bound 3) (.bound 2) (.bound 1) .newest
-      delta0 := rp_eq_delta_l ..}
+      code := closedₛ rp_eq_m (.bound 3) (.bound 2) (.bound 1) .newest
+      delta0 := deltaₛ rp_eq_delta_l ..}
     let η : Env M 3 := ⟨fun i => [f,U,Q].get i,fun _ => Q⟩
     obtain ⟨B,cut⟩ := KP.separation_exists_d K χ η G
-    exact ⟨B,fun g => (cut g).trans (and_congr_right fun _ => rp_eq_sat_l K.1 ..)⟩
+    exact ⟨B,fun g => (cut g).trans (and_congr_right fun _ => readₛ rp_eq_sat_l K.1 ..)⟩
   obtain ⟨p,graph⟩ := KP.s1_graph_l K ψ ρ G
     (fun f _ => (total f).imp fun B h => (read f B).mpr h)
     (fun f _ B C hb hc => K.1.eq_of_same_members B C (fun g => ((read f B).mp hb g).trans ((read f C).mp hc g).symm))
@@ -68,13 +70,13 @@ theorem rp_model_kp_l (K : M.Models KP) {D Q U G R : M.Domain} (base : FilterZF.
   obtain ⟨B,bC,_⟩ := hp.projection.2.2 f fG
   obtain ⟨A,prod⟩ := KP.kprod_exists_l K C C
   let φ : Delta0UnarySchema 6 := {
-    body := rp_edge0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.existsMem _
+    code := closedₛ rp_edge0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.existsMem _
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rp_rel0_delta_l ..))))))) }
   let ρ : Env M 6 := ⟨fun i => [Q,U,R,G,p,C].get i,fun _ => Q⟩
   obtain ⟨T,cut⟩ := KP.separation_exists_d K φ ρ A
   have sat t : M.mem t T ↔ Rp_edge0_d Q U R G p C t :=
-    (cut t).trans ((and_congr_right fun _ => rp_edge0_sat_l K.1 ..).trans
+    (cut t).trans ((and_congr_right fun _ => readₛ rp_edge0_sat_l K.1 ..).trans
       ⟨And.right,fun h => by
         obtain ⟨X,xC,Y,yC,tag,read⟩ := h
         exact ⟨(prod t).mpr ⟨X,xC,Y,yC,tag⟩,X,xC,Y,yC,tag,read⟩⟩)

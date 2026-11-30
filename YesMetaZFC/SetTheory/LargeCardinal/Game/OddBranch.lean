@@ -26,6 +26,17 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
+/-- 合法出题的界是极限序数，直接从回复语言的第四项读取。 -/
+theorem tg_issued_limit_l
+    (J : kpair_convention_l.Interpretation M) (hE : Extensional M) (ρ : Env M 46)
+    (issued : Formula.satisfies ρ tg_issued0_m) : M.IsLimitOrdinal (ρ.bound 24) := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, language⟩ :=
+    tg_issued_query_l J hE ρ issued
+  have h := ((Formula.satisfies_conj_iff ..).mp language).2
+  have h := ((Formula.satisfies_conj_iff ..).mp h).2
+  have h := ((Formula.satisfies_conj_iff ..).mp h).2
+  exact (Formula.satisfies_isLimitOrdinal_iff ..).mp ((Formula.satisfies_conj_iff ..).mp h).1
+
 /-- 原合法请求自动选择旧完整源，历史中的旧回答与该源的存档逐字相同。 -/
 theorem Tg_past_events_d.continue_l {ω H X R₀ b₀ b Q C : M.Domain}
     (model₀ : Smem_d I b₀ X R₀) (xt : M.TransitiveSet X)
@@ -408,36 +419,29 @@ theorem Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L H b
     have eκ : (ε.bound 5).val = (ι.bound 24).val := congrArg Subtype.val (move.unique_l state.move).2.2.1
     have hwε : (ε.bound 0).val = ω := (congrArg Subtype.val (head 0)).trans hw
     have lowerε : M.MemberSubset γ (ε.bound 5).val := eκ.symm ▸ lower
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, language⟩ :=
-      tg_issued_query_l J ext ι issued
-    simp only [tg_reply_language0_m, Formula.satisfies_conj_iff] at language
     have κlimit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ι.bound 24)).mp
-      ((Formula.satisfies_isLimitOrdinal_iff ..).mp language.2.2.2.1)
+      (tg_issued_limit_l J ext ι issued)
     have eb : (ε.bound 23).val = (ι.bound 24).val := (congrArg Subtype.val hb).trans eκ
     have above i ν (hn : Rd_entry_d i ν L) : M.mem ν (ε.bound 23).val ∨ ν = (ε.bound 23).val :=
       Or.inl (eb.symm ▸ (bounds i ν hn).elim (κlimit.1.transitive b below ν) (fun eq => eq.symm ▸ below))
-    -- 按轮与树边分别解构，避免一次展开整个后继证书。
-    obtain ⟨v, round, first⟩ :=
-      context.pad_round_l hZFC nc ε source tree succ hc mx hwε ho root image anchor lowerε above seed
-    obtain ⟨β, T₁, Q₁, G₁, E₁, id, π₁, padded, pad, node₁, padEdge, identity, padEmpty,
-      root₁, image₁, anchor₁, second⟩ := first
-    obtain ⟨β₂, T₂, Q₂, G₂, E₂, L₂, d, j, N, R₂, K₂, ℓ, F, κ, U, D, u, η₂, C₂, W,
-      next, extend, node₂, edge, mn, ready, ultra, critical, payload, limit, bound, subset, heights, rest⟩ := second
-    obtain ⟨iU, iD, iu, reply, iη, iC, context₂, _, hW, _, common, level, _, _, _, _,
-      π₂, root₂, image₂, anchor₂, update⟩ := rest
+    -- 先固定轮与填充边的见证，再读各自的证书。
+    refine (context.pad_round_l hZFC nc ε source tree succ hc mx hwε ho root image anchor lowerε above seed).elim
+      fun v h => ?_
+    have round := h.1
+    have high := h.2.1
+    refine h.2.2.elim fun β h => h.elim fun T₁ h => h.elim fun Q₁ h => h.elim fun G₁ h =>
+      h.elim fun E₁ h => h.elim fun id h => h.elim fun π₁ h => ?_
+    obtain ⟨padded, pad, node₁, padEdge, identity, padEmpty, root₁, image₁, anchor₁, second⟩ := h
     let ρ := tg_round_env_d ε v
     have sameS : (ρ.bound 19).val = (ι.bound 7).val := congrArg Subtype.val (head 3)
-    have padMap := padded.tree.diagram.elementary ξ α id c X R c X R padEdge
-      (pad.2.2.1 ξ c hc) node₁ mx.1 mx.1
-    obtain ⟨S', _, hS⟩ := padMap.1.1.2.2 (ι.bound 7).val
-      (source.source.transitive C context.member _ (ι.bound 7).property)
-    have hS : Rd_entry_d (ι.bound 7).val (ρ.bound 19).val id :=
-      sameS.symm ▸ (identity _ _ hS).symm ▸ hS
+    have hS : Rd_entry_d (ι.bound 7).val (ρ.bound 19).val id := by
+      have padMap := padded.tree.diagram.elementary ξ α id c X R c X R padEdge
+        (pad.2.2.1 ξ c hc) node₁ mx.1 mx.1
+      obtain ⟨_, _, hS⟩ := padMap.1.1.2.2 (ι.bound 7).val
+        (source.source.transitive C context.member _ (ι.bound 7).property)
+      exact sameS.symm ▸ (identity _ _ hS).symm ▸ hS
     have request : Tg_request_d Eq (fun i => (ι.bound i).val) (fun i => (ρ.bound i).val) :=
       fun i => congrArg Subtype.val (matched v i)
-    have body := (tg_round0_sat_l _).mp round |>.2
-    simp only [tg_witness0_m, tg_round_m, Formula.satisfies_conj_iff] at body
-    have high : M.MemberSubset γ (v 15).val := fun x hx => (limit.1.mem bound).transitive _ body.2.1 x (lowerε x hx)
     have eU : (ε.bound 15).val = (ι.bound 30).val := request 15
     have eD : (ε.bound 16).val = (ι.bound 31).val := request 16
     have eu : (ε.bound 18).val = (ι.bound 25).val := request 17
@@ -458,16 +462,24 @@ theorem Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L H b
         ∃ c X R, Rd_entry_d ξ c Q₁ ∧ Smdl_d I c X R ∧ It_lower_d I γ X R κ := by
       rintro p κ L F hp ⟨r, ⟨a, b, _, _, pair⟩, _⟩
       exact (padEmpty p hp a ((pair a).mpr (Or.inl rfl))).elim
-    exact ⟨ξ, β, T₁, Q₁, G₁, E₁, L, c, X, R, μ, K, η, C, π₁,
+    refine ⟨ξ, β, T₁, Q₁, G₁, E₁, L, c, X, R, μ, K, η, C, π₁,
       padded, pad, node₁, mx, source, context, root₁, image₁, anchor₁, padLower, nc, ρ, round, request, high,
-      Or.inl ⟨congrArg Subtype.val empty, rfl, congrArg Subtype.val graph, id, padEdge, hS⟩,
-      ⟨lowS, play⟩,
-      β₂, T₂, Q₂, G₂, E₂, L₂, d, j, N, R₂, K₂, ℓ, F, κ, U, D, u, η₂, C₂, W, π₂,
-      next, extend, node₂, edge, mn, ready, eκ ▸ ultra, eκ ▸ critical, eκ ▸ payload, limit, bound, subset, heights,
-      eU ▸ iU, eD ▸ iD, eu ▸ iu, reply, iη, iC, context₂, hW, common, level,
-      root₂, image₂, anchor₂, eκ ▸ update⟩
-  · exact events.continue_tree_l hZFC context source nc ι issued hw empty tree succ hc mx ho root image
-      anchor hγ hωZ letters past links roots plays below bounds
+      Or.inl ⟨congrArg Subtype.val empty, rfl, congrArg Subtype.val graph, id, padEdge, hS⟩, ⟨lowS, play⟩, ?_⟩
+    -- 先统一第二条边的请求坐标，再消去它的见证。
+    rw [← eκ, ← eU, ← eD, ← eu]
+    refine second.elim fun β₂ h => h.elim fun T₂ h => h.elim fun Q₂ h => h.elim fun G₂ h =>
+      h.elim fun E₂ h => h.elim fun L₂ h => h.elim fun d h => h.elim fun j h => h.elim fun N h =>
+      h.elim fun R₂ h => h.elim fun K₂ h => h.elim fun ℓ h => h.elim fun F h => h.elim fun κ h =>
+      h.elim fun U h => h.elim fun D h => h.elim fun u h => h.elim fun η₂ h => h.elim fun C₂ h =>
+      h.elim fun W h => ?_
+    obtain ⟨next, extend, node₂, edge, mn, ready, ultra, critical, payload, limit, bound, subset, heights, rest⟩ := h
+    obtain ⟨iU, iD, iu, reply, iη, iC, context₂, _, hW, _, common, level, _, _, _, _,
+      π₂, root₂, image₂, anchor₂, update⟩ := rest
+    exact ⟨β₂, T₂, Q₂, G₂, E₂, L₂, d, j, N, R₂, K₂, ℓ, F, κ, U, D, u, η₂, C₂, W, π₂,
+      next, extend, node₂, edge, mn, ready, ultra, critical, payload, limit, bound, subset, heights,
+      iU, iD, iu, reply, iη, iC, context₂, hW, common, level, root₂, image₂, anchor₂, update⟩
+  · exact Tg_past_events_d.continue_tree_l hZFC context source nc ι issued hw empty tree succ hc mx ho root image
+      anchor hγ hωZ letters past links roots events plays below bounds
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

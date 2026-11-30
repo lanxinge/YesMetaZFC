@@ -37,11 +37,11 @@ theorem nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
     | bound i => exact Fin.cases hT (Fin.cases hA (fun _ => hwN)) i
   have hρ := push ht.1 hη
   let φ : Formula 1 4 := chain_m (.bound 2) (.bound 1) (.bound 2) (.bound 3) .newest
-  let ψ : UnarySchema 4 := { body := chain_bound_m (.bound 3) (.bound 2) (.bound 3) (.bound 1) .newest }
+  let ψ : UnarySchema 4 := { code := closedₛ chain_bound_m (.bound 3) (.bound 2) (.bound 3) (.bound 1) .newest }
   have hchain : Forces_d M B R z φ ρ p := nchain_force_l O hZF hb hp hf ht hw hA hT
-  have hArrow : Forces_d M B R z (.imp φ (.existsE ψ.body)) ρ p := (forces_all_l hZF.1 _ η p).mp hc t ht.1
+  have hArrow : Forces_d M B R z (.imp φ (.existsE ψ.code.erase)) ρ p := (forces_all_l hZF.1 _ η p).mp hc t ht.1
   have hex := forces_mp_l hZF.1 (forces_regular_l O hZF φ ρ hρ).1
-    (forces_regular_l O hZF (.existsE ψ.body) ρ hρ) hp.1 hp.2.1 hArrow hchain
+    (forces_regular_l O hZF (.existsE ψ.code.erase) ρ hρ) hp.1 hp.2.1 hArrow hchain
   obtain ⟨q, hq, _, hmax⟩ := maximum_l O hZFC ψ ρ (fun i => hρ (.bound i))
   have hbound := (hmax p hp.1 hp.2.1).mp hex
   have hqA := (forces_mem_l hZF.1 .newest (.bound 3) (ρ.push q) p).mp ((forces_conj_l _ _ _ p).mp hbound).1

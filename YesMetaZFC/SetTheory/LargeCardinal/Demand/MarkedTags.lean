@@ -104,10 +104,10 @@ theorem td_tag_map_l {n A B P X Y t : M.Domain}
     ∃ f, Td_tag_map_d t n P X Y f := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [P,n,t].get i,fun _ => t⟩
-  let φ : BinarySchema 3 := {body := (.conj (fn0_m (.bound 3) (.bound 2) .newest)
+  let φ : BinarySchema 3 := {code := closedₛ (.conj (fn0_m (.bound 3) (.bound 2) .newest)
     (td_zip_m (.bound 4) (.bound 1) .newest))}
   have sat a b : φ.denote ρ a b ↔ Fn0_d n P b ∧ Td_zip_d t a b := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,td_zip_sat_l Z.1]
     rfl
   obtain ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := X) (target := Y)
     (fun a ha => by
@@ -140,11 +140,11 @@ theorem Td_tag_map_d.project_l
   obtain ⟨C,pull⟩ := ed_pull_l Z X f D
   obtain ⟨B₀,law,forward⟩ := project C (fun x hx => ((pull x).mp hx).1)
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  let ψ : UnarySchema 1 := {body := Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
+  let ψ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.subset .newest (.bound 1))}
   obtain ⟨E,sep⟩ := ZF.separation_exists_d Z ψ ρ Y'
   have read y : M.mem y E ↔ M.mem y Y' ∧ ∃ r, M.mem r D ∧ M.MemberSubset r y := by
     apply (sep y).trans
-    simp only [ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
+    simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_subset_iff]
     rfl
   have nm : M.MemberSubset n m := fun i hi => by
     obtain ⟨x,_,ix⟩ := ft.2.1 i hi

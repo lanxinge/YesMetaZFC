@@ -82,10 +82,10 @@ theorem il_pick_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨j,⟨hj,p,hp,g,jg,pg,d⟩,least⟩ := min i hi
   let η : Env M 8 := ⟨fun n => [Q,R,b,τ,T,L,j,f].get n,fun _ => Q⟩
   let ψ : UnarySchema 8 := {
-    body := il_earlier_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+    code := closedₛ il_earlier_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 8) .newest }
   have defBad : Defined_d M (Il_earlier_d Q R b τ T L j f) :=
-    ⟨8,ψ,η,fun q => il_earlier_sat_l kp.1 (η.push q) ..⟩
+    ⟨8,ψ,η,fun q => readₛ il_earlier_sat_l kp.1 (η.push q) ..⟩
   have lower : Lower_d M Q R Q (Il_earlier_d Q R b τ T L j f) := by
     rintro p q hp qp ⟨k,kj,h⟩
     exact ⟨k,kj,il_hit_lower_l O p q hp qp h⟩

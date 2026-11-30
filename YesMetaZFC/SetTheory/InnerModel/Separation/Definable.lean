@@ -21,12 +21,14 @@ theorem rt_definable_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C)
   have he i : e i.castSucc = ρ.bound i := by
     change (if h : i.val < n then ρ.bound ⟨i.val, h⟩ else d') = _
     rw [dif_pos i.isLt]
-  obtain ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ.body φ.freeClosed Fin.castSucc
+  obtain ⟨R, hRC, hR⟩ := rt_formula_l hKP hC hU hu hn φ.code.erase φ.code.closed Fin.castSucc
   obtain ⟨q, hqC, hq⟩ := rt_tuple_closed_l hKP hC (fun i => (e i).val) (fun i => hUC _ (e i).property)
   obtain ⟨Y, hYC, hY⟩ := hC.exists_l hKP .fiber hRC hqC hqC
   refine ⟨Y, hYC, fun x => ((hR.fiber_l hKP e hq).mp hY x).trans ?_⟩
   apply exists_congr; intro hx
-  apply Formula.closed_env_l _ φ.freeClosed
+  apply (Definitional.ClosedFormula.denote_iff φ.code _).symm.trans
+  apply Iff.of_eq
+  apply congrArg (Definitional.ClosedFormula.denote (M := rt_model_l U hn) φ.code)
   exact funext (Fin.cases rfl he)
 
 end YesMetaZFC.SetTheory.InnerModel

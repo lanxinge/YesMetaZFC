@@ -37,11 +37,11 @@ theorem cl_mem_graph_l (K : M.Models KP) {A R x y : M.Domain} (h : Rd_fun_d .mem
 theorem cl_slice_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {i β p : M.Domain}
     (o : M.IsOrdinal β) : ∃ A R θ F, Cl_slice0_d i β p A R θ F := by
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-    delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   let ρ : Env M 2 := ⟨Fin.cases i (fun _ => p),fun _ => p⟩
   have read x : φ.toUnarySchema.denote ρ x ↔ ∃ j, M.mem j i ∧ Rd_entry_d j x p := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l K.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l K.1]
     rfl
   obtain ⟨A,hA⟩ := KP.separation_exists_d K φ ρ β
   have cut x := (hA x).trans (and_congr_right (fun _ => read x))

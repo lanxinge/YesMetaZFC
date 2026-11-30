@@ -36,14 +36,14 @@ theorem wd_budget_predicate_l (hZF : M.Models ZF) {δ X f z D : M.Domain}
       ∀ p, (¬ ∃ q, KPair_d M p z q) → (M.mem p A ↔ M.mem p X ∧ M.mem p D) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let φ : UnarySchema 3 := {
-    body := .disj
+    code := closedₛ .disj
       (Formula.existsMem (.bound 3) (kpair0_m (.bound 1) (.bound 2) .newest))
       (.conj (.mem .newest (.bound 2)) (.neg (.existsE (kpair0_m (.bound 1) (.bound 2) .newest)))) }
   let ρ : Env M 3 := ⟨Fin.cases z (Fin.cases D (fun _ => f)), fun _ => z⟩
   obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ X
   have spec p : M.mem p A ↔ M.mem p X ∧
       ((∃ q, M.mem q f ∧ KPair_d M p z q) ∨ M.mem p D ∧ ¬ ∃ q, KPair_d M p z q) := by
-    simp only [φ, Formula.satisfies_disj_iff, Formula.satisfies_existsMem_iff,
+    simp only [schema_read, φ, Formula.satisfies_disj_iff, Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_exists_iff, kpair0_sat_l hZF.1] at hA
     exact hA p
@@ -100,7 +100,7 @@ theorem wd_budget_sat_l (hZF : M.Models ZF) {X A c R : M.Domain}
         (Surface.sp_cons p (Surface.sp_cons x (Surface.sp_cons y (Surface.sp_nil_m m))))) ↔
         KPair_d M (p.eval η).val (x.eval η).val (y.eval η).val :=
     (Formula.satisfies_bind ..).trans (kp _ _ _ _)
-  simp only [wd_budget_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, wd_budget_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     pair, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor
   · rintro ⟨p, q, hp, hpq, hq⟩
@@ -141,7 +141,7 @@ private theorem wd_budget_unique_l (hZF : M.Models ZF) {ω X A N B i z : M.Domai
           have eval (t : Term n) := eval_image_env_l (M := rt_model_l U hn) (N := M) Subtype.val η t
           exact (Formula.satisfies_extensionalEq_iff_eq hZF.1 (image_env_l Subtype.val η) s t).trans
             (by rw [eval s, eval t]))))
-  simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+  simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff, wd_budget_sat_l hZF hX hx, wd_budget_sat_l hZF hN hy,
     eq hX hx, eq hN hy] at tr
   have read {a b : M.Domain} (hab : Wd_budget_d B z a b) : M.mem a N ∧ M.mem b N := by

@@ -18,9 +18,10 @@ theorem il_delta_separate_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.
   let ξ : Env L n := ⟨fun i => ⟨ρ.bound i,params i⟩,fun _ => a⟩
   obtain ⟨B,sep⟩ := KP.separation_exists_d kp φ ξ a
   have mem (x y : L.Domain) := smem_member_l I src.1 src.2 x y
-  have read (x : L.Domain) : φ.toUnarySchema.denote ξ x ↔ φ.toUnarySchema.denote ρ x.val :=
-    (smem_delta_image_l I src tr φ.delta0 (ξ.push x)).trans
-      (Formula.closed_env_l φ.body φ.toUnarySchema.freeClosed (funext (Fin.cases rfl (fun _ => rfl))))
+  have read (x : L.Domain) : φ.toUnarySchema.denote ξ x ↔ φ.toUnarySchema.denote ρ x.val := by
+    rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
+    exact (smem_delta_image_l I src tr φ.delta0 (ξ.push x)).trans
+      (Formula.closed_env_l φ.code.erase φ.toUnarySchema.code.closed (funext (Fin.cases rfl (fun _ => rfl))))
   refine ⟨B.val,B.property,fun x => ⟨?_,?_⟩⟩
   · intro h
     let y : L.Domain := ⟨x,tr B.val B.property x h⟩
@@ -40,9 +41,10 @@ theorem il_delta_collect_l {c X R A : M.Domain} (src : Smem_d I c X R) (tr : M.T
   let a : L.Domain := ⟨A,aX⟩
   let ξ : Env L n := ⟨fun i => ⟨ρ.bound i,params i⟩,fun _ => a⟩
   have mem := smem_member_l I src.1 src.2
-  have read (x y : L.Domain) : φ.toBinarySchema.denote ξ x y ↔ φ.toBinarySchema.denote ρ x.val y.val :=
-    (smem_delta_image_l I src tr φ.delta0 ((ξ.push x).push y)).trans
-      (Formula.closed_env_l φ.body φ.toBinarySchema.freeClosed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
+  have read (x y : L.Domain) : φ.toBinarySchema.denote ξ x y ↔ φ.toBinarySchema.denote ρ x.val y.val := by
+    rw [BinarySchema.denote_iff, BinarySchema.denote_iff]
+    exact (smem_delta_image_l I src tr φ.delta0 ((ξ.push x).push y)).trans
+      (Formula.closed_env_l φ.code.erase φ.toBinarySchema.code.closed (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
   obtain ⟨B,collect⟩ := KP.collection_exists_d kp φ ξ a (fun x hx => by
     obtain ⟨y,hy,h⟩ := total x.val ((mem x a).mp hx)
     exact ⟨⟨y,hy⟩,(read x ⟨y,hy⟩).mpr h⟩)

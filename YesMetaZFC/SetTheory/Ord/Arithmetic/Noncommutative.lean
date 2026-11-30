@@ -45,13 +45,13 @@ namespace Project
 namespace UnarySchema
 /-- 在当前自然数处，`one + n` 的每个值都是 `n` 的后继。 -/
 private def ordinalAdditionOneSuccessor (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := .forallE <| .imp (Formula.isOrdinalAddition 𝒞
+  code := closedₛ .forallE <| .imp (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 2) (.bound 1)) (Formula.isSuccessor Term.newest (.bound 1))
 /--
 在当前自然数处，`two * n` 的值仍属于 `ω`，并且不小于 `n`。
 -/
 private def ordinalMultiplicationTwoBounded (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := .forallE <| .imp (Formula.isOrdinalMultiplication 𝒞
+  code := closedₛ .forallE <| .imp (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 2) (.bound 1)) <|
     .conj (.mem Term.newest (.bound 3)) <|
       .disj (Formula.extensionalEq (.bound 1) Term.newest) (.mem (.bound 1) Term.newest)
@@ -60,12 +60,12 @@ namespace Formula
 private theorem satisfies_ordinalAdditionOneSuccessor_iff
     {ℳ : Structure.{u}}
     {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (α : ℳ.Domain) :
-    satisfies (env.push α) (UnarySchema.ordinalAdditionOneSuccessor 𝒞).body ↔
+    (UnarySchema.ordinalAdditionOneSuccessor 𝒞).denote env α ↔
       ∀ sum,
         ℳ.IsOrdinalAddition 𝕀
             sum (env.bound 0) α →
           ℳ.SuccessorOf sum α := by
-  simp only [UnarySchema.ordinalAdditionOneSuccessor,
+  simp only [schema_read, UnarySchema.ordinalAdditionOneSuccessor,
     Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
     Formula.satisfies_isSuccessor_iff,
@@ -75,13 +75,13 @@ private theorem satisfies_ordinalAdditionOneSuccessor_iff
 private theorem satisfies_ordinalMultiplicationTwoBounded_iff
     {ℳ : Structure.{u}}
     {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (α : ℳ.Domain) :
-    satisfies (env.push α) (UnarySchema.ordinalMultiplicationTwoBounded 𝒞).body ↔
+    (UnarySchema.ordinalMultiplicationTwoBounded 𝒞).denote env α ↔
       ∀ product,
         ℳ.IsOrdinalMultiplication 𝕀
             product (env.bound 0) α →
           ℳ.mem product (env.bound 1) ∧ (ℳ.SameMembers α product ∨
               ℳ.mem α product) := by
-  simp only [UnarySchema.ordinalMultiplicationTwoBounded,
+  simp only [schema_read, UnarySchema.ordinalMultiplicationTwoBounded,
     Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_disj_iff,
     Formula.satisfies_mem_iff,

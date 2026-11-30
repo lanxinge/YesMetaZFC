@@ -57,13 +57,13 @@ theorem wr_regular_l (hZFC : M.Models ZFC) {ω A R η F : M.Domain} (hω : M.IsO
       exact ⟨ζ, hc, hc.1.transitive ω hwζ η hηω, hwζ⟩
     · obtain ⟨ζ, hc, hηζ⟩ := ZF.exists_cardinalAbove hZF I ho
       exact ⟨ζ, hc, hηζ, hc.1.transitive η hηζ ω hωη⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ β ν,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ β ν,
     ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 4)⌝ₛ, β, ⌜(Term.bound 2 : Term 4)⌝ₛ) ∧
     ⌜(Formula.isAlephNumber kpair_convention_l)⌝ₚ(⌜(Term.bound 3 : Term 4)⌝ₛ, β, ν) ∧
     ⌜rr_hartogs_m⌝ₚ(⌜(Term.newest : Term 4)⌝ₛ, ν)⟫ }
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => ζ), fun _ => ζ⟩
   have sat a κ : φ.denote ρ a κ ↔ ∃ β ν, Rd_entry_d a β F ∧ M.IsAlephNumber I ζ β ν ∧ M.IsHartogsNumber I κ ν := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_isAlephNumber_iff I hZF.1, rr_hartogs_sat_l I hZF.1,
       Definitional.Term.eval_weaken]; rfl
   have total a (ha : M.mem a A) : ∃ κ, φ.denote ρ a κ := by

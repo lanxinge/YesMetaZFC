@@ -25,8 +25,8 @@ theorem Ic_history_d.fixed_budget_l
   let kp := ZF.modelsKP Z
   let diag := hist.diagram
   let ρ : Env M 4 := ⟨fun i => [ω,ξ,G',H].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := {body := ic_fixed_step_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat j : φ.denote ρ j ↔ Ic_fixed_step_d H G' ξ ω j := ic_fixed_step_sat_l Z (ρ.push j) ..
+  let φ : UnarySchema 4 := {code := closedₛ ic_fixed_step_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat j : φ.denote ρ j ↔ Ic_fixed_step_d H G' ξ ω j := readₛ ic_fixed_step_sat_l Z (ρ.push j) ..
   obtain ⟨_,_,_,r₀⟩ := hist.row_l Z root
   obtain ⟨_,_,_,_,_,_,_,_,_,_,s₀,h₀,_,_,m₀⟩ := r₀
   have aX := m₀.1.1.input_mem_of_pairMember aξ

@@ -27,8 +27,8 @@ theorem sm_power_condition_bound_l (hZ : M.Models ZF) {D S P : M.Domain}
   let K := kp_pair_l (ZF.modelsKP hZ)
   obtain ⟨a,ad⟩ := ne
   let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-  let φ : BinarySchema 1 := {body := kpair0_m .newest (.bound 2) (.bound 1)}
-  have sat b p : φ.denote ρ b p ↔ KPair_d M p a b := kpair0_sat_l hZ.1 ..
+  let φ : BinarySchema 1 := {code := closedₛ kpair0_m .newest (.bound 2) (.bound 1)}
+  have sat b p : φ.denote ρ b p ↔ KPair_d M p a b := readₛ kpair0_sat_l hZ.1 ..
   obtain ⟨f,ff⟩ := ZF.exists_setInjectionFromTo_of_denote hZ K φ ρ (source := B) (target := S)
     (fun b _ => ((K).total a b).imp fun p h => (sat b p).mpr h)
     (fun b _ p q hp hq => kpair_unique_l M hZ.1 ((sat b p).mp hp) ((sat b q).mp hq))
@@ -55,16 +55,16 @@ theorem sm_power_bound_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
   obtain ⟨H,filter,_⟩ := gen.value_set_l Z O e (fun a => (gval_check_map_l O Z gen hb e ec a (e a)).mpr rfl)
   obtain ⟨Q,pow⟩ := ZF.exists_powerSet ZE (e D)
   let ρ : Env XE 2 := ⟨fun i => [H,e D].get i,fun _ => e D⟩
-  let φ : BinarySchema 2 := {body := sm_subset_value_m (.bound 3) (.bound 2) (.bound 1) .newest}
-  have val A X : φ.denote ρ A X ↔ Sm_subset_value_d (e D) H A X := sm_subset_value_sat_l ZE.1 ..
+  let φ : BinarySchema 2 := {code := closedₛ sm_subset_value_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  have val A X : φ.denote ρ A X ↔ Sm_subset_value_d (e D) H A X := readₛ sm_subset_value_sat_l ZE.1 ..
   obtain ⟨F,ff,law⟩ := ZF.exists_setFunctionFromTo_of_denote ZE J φ ρ (source := e P) (target := Q)
     (fun A _ => by
       let ξ : Env XE 2 := ⟨fun i => [A,H].get i,fun _ => e D⟩
-      let ψ : UnarySchema 2 := {body := (Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)))}
+      let ψ : UnarySchema 2 := {code := closedₛ (Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)))}
       obtain ⟨X,sep⟩ := ZF.separation_exists_d ZE ψ ξ (e D)
       have read a : XE.mem a X ↔ XE.mem a (e D) ∧ ∃ p, XE.mem p H ∧ Rd_entry_d a p A := by
         refine (sep a).trans (and_congr_right fun _ => ?_)
-        simp only [ψ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ZE.1]
+        simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l ZE.1]
         rfl
       exact ⟨X,(val A X).mpr read⟩)
     (fun A _ X Y x y => ZE.1.eq_of_same_members X Y (fun a => ((val A X).mp x a).trans (((val A Y).mp y a).symm)))
@@ -74,10 +74,10 @@ theorem sm_power_bound_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     have sub := (pow X).mp xQ
     obtain ⟨t,trace⟩ := sm_trace_l O gen hb ei ec sub
     let ξ : Env M 2 := ⟨fun i => [t,b].get i,fun _ => b⟩
-    let ψ : UnarySchema 2 := {body := sm_subset_pair_m (.bound 2) (.bound 1) .newest}
+    let ψ : UnarySchema 2 := {code := closedₛ sm_subset_pair_m (.bound 2) (.bound 1) .newest}
     obtain ⟨A,sep⟩ := ZF.separation_exists_d Z ψ ξ S
     have read r : M.mem r A ↔ M.mem r S ∧ Sm_subset_pair_d b t r :=
-      (sep r).trans (and_congr_right fun _ => sm_subset_pair_sat_l Z.1 (ξ.push r) ..)
+      (sep r).trans (and_congr_right fun _ => readₛ sm_subset_pair_sat_l Z.1 (ξ.push r) ..)
     have aP := (power A).mpr (fun r ra => ((read r).mp ra).1)
     refine ⟨e A,(image_member_l e ei ef).mpr aP,(law (e A) X).mpr
       ⟨(image_member_l e ei ef).mpr aP,(val (e A) X).mpr ?_⟩⟩

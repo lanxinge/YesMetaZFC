@@ -92,17 +92,16 @@ private theorem bl_uses_countable_l {ω A p w n S : M.Domain} (hw : M.IsOmega ω
     (support : ∀ a, M.mem a S ↔ Bl_uses_d p w a) :
     M.CardinalLessOrEqual I S ω := by
   let σ : Env M 2 := ⟨fun i => [w,p].get i,fun _ => w⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ a,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ a,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,a,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜kpair0_m⌝ₚ(a,⌜(.bound 3 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ)⟫ }
   have sat i x : φ.denote σ i x ↔ ∃ a, Rd_entry_d i a w ∧ KPair_d M a p x := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]
     rfl
-  let ψ : UnarySchema 2 := {body := .existsE φ.body}
+  let ψ : UnarySchema 2 := {code := .existsE φ.code}
   obtain ⟨D,hD⟩ := ZF.separation_exists_d Z ψ σ n
-  have atD i : M.mem i D ↔ M.mem i n ∧ ∃ x, φ.denote σ i x := by
-    exact (hD i).trans (and_congr_right fun _ => Formula.satisfies_exists_iff _ _)
+  have atD i : M.mem i D ↔ M.mem i n ∧ ∃ x, φ.denote σ i x := hD i
   obtain ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ σ (source := D) (target := S)
     (fun i hi => ((atD i).mp hi).2) (by
       intro i _ x y hx hy
@@ -158,27 +157,26 @@ theorem bl_rank_l {ω κ α H e B B₀ c X C S T D K o p : M.Domain}
   obtain ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw A
   obtain ⟨F,terms⟩ := ZF.exists_cartesianProduct Z I T W
   let ξ : Env M 7 := ⟨fun i => [ω,c,X,B,o,p,H].get i,fun _ => ω⟩
-  let φ : BinarySchema 7 := {body := (bl_edge_m (.bound 2) (.bound 3) (.bound 4)
+  let φ : BinarySchema 7 := {code := closedₛ (bl_edge_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest)}
   obtain ⟨R,_,raw⟩ := ZF.exists_setRelationOn_of_denote Z I φ ξ F
   have edge a b : Rd_entry_d a b R ↔ M.mem a F ∧ M.mem b F ∧ Bl_edge_d Z ω c X B o p H a b :=
-    (raw a b).trans (and_congr_right fun _ => and_congr_right fun _ => bl_edge_sat_l Z ..)
+    (raw a b).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ bl_edge_sat_l Z ..)
   have wf : Wf_rel_d F R := by
     apply wf_of_no_desc_l Z (ZFC.dc_l I zC hw)
     intro h hh desc
     let ρ : Env M 2 := ⟨fun i => [h,p].get i,fun _ => p⟩
     let ψ : BinarySchema 2 := {
-      body := bl_seen_m (.bound 2) (.bound 3) (.bound 1) .newest
-      freeClosed := bl_seen_m_freeClosed _ _ _ _ rfl rfl rfl rfl }
+      code := closedₛ[bl_seen_m_freeClosed _ _ _ _ rfl rfl rfl rfl] bl_seen_m (.bound 2) (.bound 3) (.bound 1) .newest }
     have uses i a : ψ.denote ρ i a ↔ ∃ t l w, Rd_entry_d i t h ∧
-        KPair_d M t l w ∧ Bl_uses_d p w a := bl_seen_sat_l Z.1 ((ρ.push i).push a) ..
+        KPair_d M t l w ∧ Bl_uses_d p w a := readₛ bl_seen_sat_l Z.1 ((ρ.push i).push a) ..
     let β : Env M 3 := ⟨fun i => [h,p,ω].get i,fun _ => p⟩
     let θ : UnarySchema 3 := {
-      body := .existsMem (.bound 3) (bl_seen_m (.bound 2) (.bound 3) .newest (.bound 1))
-      freeClosed := (Formula.existsMem_freeClosed _ _).mpr ⟨rfl,bl_seen_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩ }
+      code := closedₛ[(Formula.existsMem_freeClosed _ _).mpr ⟨rfl,bl_seen_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩] Formula.existsMem (.bound 3) (bl_seen_m (.bound 2) (.bound 3) .newest (.bound 1)) }
     obtain ⟨U,hU⟩ := ZF.separation_exists_d Z θ β α
     have support a : M.mem a U ↔ M.mem a α ∧ ∃ i, M.mem i ω ∧ ψ.denote ρ i a := by
       refine (hU a).trans (and_congr_right fun _ => ?_)
+      apply (UnarySchema.read_open _ _ β a).trans
       exact (Formula.satisfies_existsMem_iff _ _ _).trans (exists_congr fun i =>
         and_congr_right fun _ => (bl_seen_sat_l Z.1 ((β.push a).push i) ..).trans (uses i a).symm)
     have useα {n w a} (fn : M.IsSetFunctionFromTo I w n A) (ha : Bl_uses_d p w a) : M.mem a α := by
@@ -212,13 +210,13 @@ theorem bl_rank_l {ω κ α H e B B₀ c X C S T D K o p : M.Domain}
       exact (ff.2.2 a ((support a).mpr ⟨useα fn ha,i,(hh.bound_l it).1,(uses i a).mpr ⟨t,l,w,it,tw,ha⟩⟩)).imp
         fun x hx => hx.2
     let γ : Env M 7 := ⟨fun i => [ω,c,X,B,o,p,f].get i,fun _ => ω⟩
-    let χ : BinarySchema 7 := {body := set[9] ⟪∃ l w,
+    let χ : BinarySchema 7 := {code := closedₛ set[9] ⟪∃ l w,
       ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ,l,w) ∧
       ⌜ep_eval_m⌝ₚ(⌜(.bound 2 : Term 9)⌝ₛ,⌜(.bound 3 : Term 9)⌝ₛ,⌜(.bound 4 : Term 9)⌝ₛ,
         ⌜(.bound 5 : Term 9)⌝ₛ,⌜(.bound 6 : Term 9)⌝ₛ,⌜(.bound 7 : Term 9)⌝ₛ,l,w,
         ⌜(.bound 8 : Term 9)⌝ₛ,⌜(.newest : Term 9)⌝ₛ)⟫}
     have eval t x : χ.denote γ t x ↔ ∃ l w, KPair_d M t l w ∧ Ep_eval_d I ω c X B o p l w f x := by
-      simp only [χ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      simp only [χ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         kpair0_sat_l Z.1,ep_eval_sat_l I Z.1]
       rfl
     obtain ⟨F₀,rF₀⟩ := ZF.exists_range_of_setFunction Z I (fn0_function_l kp hh).1 (fn0_function_l kp hh).2.1

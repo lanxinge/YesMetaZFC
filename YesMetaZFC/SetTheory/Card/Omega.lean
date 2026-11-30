@@ -16,11 +16,11 @@ theorem omega_skip_l (hZF : M.Models ZF) {ω i : M.Domain} (hω : M.IsOmega ω) 
     ∃ F, M.IsSetInjectionFromTo I F ω ω ∧ ∀ x, ¬ M.PairMember I x i F := by
   classical
   let φ : BinarySchema 1 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 1)))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 1)))
       (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.isSuccessor .newest (.bound 1))) }
   let ρ : Env M 1 := ⟨fun _ => i, fun _ => i⟩
   have hφ x y : φ.denote ρ x y ↔ (M.mem x i ∧ y = x) ∨ (¬ M.mem x i ∧ M.SuccessorOf y x) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_isSuccessor_iff]
     rfl
@@ -62,11 +62,11 @@ theorem omega_not_le_finite_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOme
     ∀ n, M.mem n ω → ¬ M.CardinalLessOrEqual I ω n := by
   classical
   apply hω.induction (fun n => ¬ M.CardinalLessOrEqual I ω n)
-  · let φ : UnarySchema 1 := { body := .neg (Formula.cardinalLessOrEqual 𝒞 (.bound 1) .newest) }
+  · let φ : UnarySchema 1 := { code := closedₛ .neg (Formula.cardinalLessOrEqual 𝒞 (.bound 1) .newest) }
     obtain ⟨T, hT⟩ := separation_exists_d hZF φ (⟨fun _ => ω, fun _ => ω⟩ : Env M 1) ω
     refine ⟨T, fun n => ?_⟩
     rw [hT n]
-    simp only [φ, Formula.satisfies_neg_iff, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
+    simp only [schema_read, φ, Formula.satisfies_neg_iff, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
     rfl
   · intro e he ⟨F, hF⟩
     obtain ⟨o, _, ho⟩ := hω.1.1
@@ -115,14 +115,14 @@ theorem countable_insert_l (hZF : M.Models ZF) {ω X S a : M.Domain} (hω : M.Is
   obtain ⟨e, he, heω⟩ := hω.1.1
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push a).push e
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
+    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
       (Formula.extensionalEq .newest (.bound 2))) (.conj
         (.neg (Formula.extensionalEq (.bound 1) (.bound 3))) (.existsE
           (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 5))
             (Formula.isSuccessor (.bound 1) .newest)))) }
   have hφ x y : φ.denote ρ x y ↔ (x = a ∧ y = e) ∨
       (x ≠ a ∧ ∃ n, M.PairMember I x n F ∧ M.SuccessorOf y n) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff]
     rfl

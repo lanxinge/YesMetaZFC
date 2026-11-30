@@ -39,12 +39,12 @@ theorem cl_support_set_l {W R H : M.Domain} (init : Cl_initial_d H W R) (wf : Wf
   | succ n ih =>
     obtain ⟨D,d,initial,well⟩ := ih
     let φ : Delta0UnarySchema 3 := {
-      body := cl_next0_m (.bound 1) (.bound 2) (.bound 3) .newest
-      delta0 := .forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)) }
+      code := closedₛ cl_next0_m (.bound 1) (.bound 2) (.bound 3) .newest
+      delta0 := deltaₛ .forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)) }
     let ρ : Env M 3 := ⟨fun i => [W,R,D].get i,fun _ => W⟩
     obtain ⟨E,cut⟩ := KP.separation_exists_d K φ ρ W
     have sat x : φ.toUnarySchema.denote ρ x ↔ ∀ y, M.mem y W → Rd_entry_d y x R → M.mem y D :=
-      cl_next0_sat_l Z.1 ..
+      readₛ cl_next0_sat_l Z.1 ..
     have e x : M.mem x E ↔ M.mem x W ∧ ∀ y, M.mem y W → Rd_entry_d y x R → M.mem y D :=
       (cut x).trans (and_congr_right fun _ => sat x)
     have sub : M.MemberSubset D E := fun x hx => (e x).mpr

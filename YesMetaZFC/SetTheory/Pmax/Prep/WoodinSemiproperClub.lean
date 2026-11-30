@@ -184,21 +184,18 @@ theorem cc_club_inter_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 
   let hZF := ZFC.models_zf_l hZFC
   let hKP := ZF.modelsKP hZF
   let ρ : Env M 2 := ((⟨Fin.elim0, fun _ => C₁⟩ : Env M 0).push C₁).push C₂
-  let φ : UnarySchema 2 := { body := .mem .newest (.bound 1) }
+  let φ : UnarySchema 2 := { code := .mem 0 1 }
   obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ C₁
-  have spec N : M.mem N C ↔ M.mem N C₁ ∧ M.mem N C₂ := by
-    refine (hC' N).trans (and_congr_right fun _ => ?_)
-    simp only [φ, Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound_one_push]
-    rfl
+  have spec N : M.mem N C ↔ M.mem N C₁ ∧ M.mem N C₂ := hC' N
   refine ⟨C, ⟨fun N hN => hC₁.members N ((spec N).mp hN).1, fun A hAX hA => ?_, ?_⟩, spec⟩
   · let ρStep : Env M 2 := ((⟨Fin.elim0, fun _ => C₁⟩ : Env M 0).push C₁).push C₂
     let φStep : BinarySchema 2 := {
-      body := .conj (.mem .newest (.bound 2))
+      code := closedₛ .conj (.mem .newest (.bound 2))
         (.existsE (.conj (.mem .newest (.bound 4))
           (.conj (Formula.subset (.bound 2) .newest) (Formula.subset .newest (.bound 1))))) }
     have hStep S₁ S₂ : φStep.denote ρStep S₁ S₂ ↔
         M.mem S₂ C₂ ∧ ∃ T, M.mem T C₁ ∧ M.MemberSubset S₁ T ∧ M.MemberSubset T S₂ := by
-      simp only [BinarySchema.denote, φStep, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+      simp only [schema_eval, φStep, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
         Formula.satisfies_exists_iff, Formula.satisfies_subset_iff, Definitional.Term.eval_newest,
         Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
         Term.eval_bound_three_push, Term.eval_bound_four_push]
@@ -213,14 +210,14 @@ theorem cc_club_inter_l {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 
     obtain ⟨g, hg, hg0, hgSucc⟩ := ZFC.iterate_l I hZF hω hF hZ₀
     let ρMid : Env M 3 := (((⟨Fin.elim0, fun _ => C₁⟩ : Env M 0).push C₁).push ω).push g
     let φMid : BinarySchema 3 := {
-      body := .existsE (.existsE (.existsE (.conj (Formula.isSuccessor .newest (.bound 4))
+      code := closedₛ .existsE (.existsE (.existsE (.conj (Formula.isSuccessor .newest (.bound 4))
         (.conj (Formula.orderedPairMem 𝒞 (.bound 4) (.bound 2) (.bound 5))
           (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 5))
             (.conj (Formula.subset (.bound 2) (.bound 3)) (Formula.subset (.bound 3) (.bound 1)))))))) }
     have hMid i T : φMid.denote ρMid i T ↔
         ∃ U V j, M.SuccessorOf j i ∧ M.PairMember I i U g ∧ M.PairMember I j V g ∧
           M.MemberSubset U T ∧ M.MemberSubset T V := by
-      simp only [BinarySchema.denote, φMid, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φMid, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_isSuccessor_iff, Formula.satisfies_orderedPairMem_iff I,
         Formula.satisfies_subset_iff, Definitional.Term.eval_newest,
         Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
@@ -306,7 +303,7 @@ private theorem closed_preserves_cc_stationary_countable_l {M : Structure.{u}}
   obtain ⟨Pow_W, hPow_W⟩ := ZF.exists_powerSet hZF W
   obtain ⟨BxP, hBxP⟩ := ZF.exists_cartesianProduct hZF I B Pow_W
   let φSep : UnarySchema 7 := {
-    body := .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
+    code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
       (.conj (below_m (.bound 9) (.bound 8) (.bound 7) (.bound 1) (.bound 6))
         (.conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 3))
           (.existsE (.conj (check_m (.bound 6) (.bound 1) .newest)
@@ -320,7 +317,7 @@ private theorem closed_preserves_cc_stationary_countable_l {M : Structure.{u}}
         Below_d M B R z r p₀ ∧ M.CardinalLessOrEqual I A' ω ∧
         ∃ c_A', Check_d M b A' c_A' ∧ Mem_force_d M B R z r c_A' τ_C := by
       refine (hG_rel u).trans (and_congr_right fun _ => ?_)
-      simp only [φSep, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_read, φSep, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair0_sat_l hZF.1, below_sat_l M hZF.1, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,
         check_sat_l M hZF.1, mem_force_sat_l M hZF.1, Definitional.Term.eval_newest,
         Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
@@ -459,7 +456,7 @@ private theorem closed_preserves_cc_stationary_countable_l {M : Structure.{u}}
     let ρDA : Env M 7 := (((((((⟨Fin.elim0, fun _ => B⟩ : Env M 0).push A_sub).push G_rel).push
       Pow_W).push B).push R).push z).push p₀
     let φDA : UnarySchema 7 := {
-      body := .conj (.neg (Definitional.Project.Formula.extensionalEq .newest (.bound 2)))
+      code := closedₛ .conj (.neg (Definitional.Project.Formula.extensionalEq .newest (.bound 2)))
         (.disj (.existsE (.conj (.mem .newest (.bound 6))
             (.conj (Formula.subset (.bound 8) .newest) (entry_m (.bound 1) .newest (.bound 7)))))
           (.neg (.existsE (.conj (below_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1))
@@ -469,7 +466,7 @@ private theorem closed_preserves_cc_stationary_countable_l {M : Structure.{u}}
         ((∃ A', M.mem A' Pow_W ∧ M.MemberSubset A_sub A' ∧ M.PairMember I r A' G_rel) ∨
           ¬ ∃ w, Below_d M B R z w r ∧ Below_d M B R z w p₀) := by
       refine (hDA r).trans (and_congr_right fun _ => ?_)
-      simp only [φDA, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+      simp only [schema_read, φDA, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_disj_iff,
         Formula.satisfies_exists_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff,
         entry_sat_l M hZF.1, below_sat_l M hZF.1, Definitional.Term.eval_newest,
@@ -734,11 +731,11 @@ private theorem closed_preserves_cc_stationary_countable_l {M : Structure.{u}}
       exact (qval_mem_forcing_l O hZF hU' (hv' A'_N.val c_A' hc_A') hC_E'val).mp ⟨s, hsU', hMemF⟩
     · exact False.elim (hAbs hsCompat)
   let ρ𝒜 : Env E' 2 := ((⟨Fin.elim0, fun _ => C_E'⟩ : Env E' 0).push C_E').push (e' X)
-  let φ𝒜 : UnarySchema 2 := { body := .conj (.mem .newest (.bound 2)) (Formula.subset .newest (.bound 1)) }
+  let φ𝒜 : UnarySchema 2 := { code := closedₛ .conj (.mem .newest (.bound 2)) (Formula.subset .newest (.bound 1)) }
   obtain ⟨𝒜, h𝒜'⟩ := ZF.separation_exists_d hE'ZF φ𝒜 ρ𝒜 (e' N)
   have h𝒜spec Z : E'.mem Z 𝒜 ↔ E'.mem Z (e' N) ∧ E'.mem Z C_E' ∧ E'.MemberSubset Z (e' X) := by
     refine (h𝒜' Z).trans (and_congr_right fun _ => ?_)
-    simp only [φ𝒜, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_read, φ𝒜, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_subset_iff, Definitional.Term.eval_newest, Term.eval_bound_one_push,
       Term.eval_bound_two_push]
     rfl
@@ -957,7 +954,7 @@ theorem closed_preserves_cc_stationary_l {M : Structure.{u}} {B R z : M.Domain}
       Forces_d K (η.bound 0) (η.bound 1) (η.bound 2) ψIn
         (club_env4_d (η.bound 9) (η.bound 10) (η.bound 8) (η.bound 11)) (η.bound 7) := by
     let I_K := kpair_interpretation_l K hK.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hK)))
-    simp only [φ, Formula.satisfies_conj_iff, cond_order_sat_l hK.1, Formula.satisfies_isOmega_iff,
+    simp only [schema_read, φ, Formula.satisfies_conj_iff, cond_order_sat_l hK.1, Formula.satisfies_isOmega_iff,
       closed_sat_l I_K hK.1, Formula.satisfies_forallMem_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_cardinalLessOrEqual_iff I_K hK.1, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, cc_club_sat_l I_K hK.1, Formula.satisfies_existsMem_iff,
@@ -1008,7 +1005,7 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     ⟨ZF.omega_cardinal_l I hZF hω, ZF.exists_inclusionInjection hZF I fun _ h => h⟩
   have hκReg : M.IsRegularCardinal I κ := ZFC.hartogs_regular_l I hZFC hω hωInf hκ
   let φT : UnarySchema 2 := {
-    body := .existsE (.conj (.mem .newest (.bound 3))
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
       (.forallE (.iff (.mem .newest (.bound 1))
         (.existsE (.conj (.mem .newest (.bound 3))
           (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 4))))))) }
@@ -1017,7 +1014,7 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hTspec α : M.mem α T ↔ M.mem α κ ∧ ∃ Z, M.mem Z S_cc ∧
       ∀ x, M.mem x Z ↔ ∃ ξ, M.mem ξ α ∧ M.PairMember I ξ x f := by
     refine (hT' α).trans (and_congr_right fun _ => ?_)
-    simp only [φT, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φT, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push]
@@ -1026,7 +1023,7 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨Pow_H, hPow_H⟩ := ZF.exists_powerSet hZF H
   let ρK : Env M 2 := ((⟨Fin.elim0, fun _ => C⟩ : Env M 0).push C).push f
   let φK : UnarySchema 2 := {
-    body := .existsE (.conj (.mem .newest (.bound 3))
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
       (.forallE (.iff (.mem .newest (.bound 2))
         (.existsE (.conj (.mem .newest (.bound 2))
           (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 4))))))) }
@@ -1034,18 +1031,18 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hKC Z : M.mem Z K_C ↔ M.MemberSubset Z H ∧ ∃ α, M.mem α C ∧
       ∀ x, M.mem x Z ↔ ∃ ξ, M.mem ξ α ∧ M.PairMember I ξ x f := by
     refine (hKC' Z).trans (and_congr (hPow_H Z) ?_)
-    simp only [φK, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φK, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push]
     rfl
   have hImExists α (_ : M.mem α κ) : ∃ Z, M.MemberSubset Z H ∧
       ∀ x, M.mem x Z ↔ ∃ ξ, M.mem ξ α ∧ M.PairMember I ξ x f := by
-    let φSub : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 3))
+    let φSub : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
       (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2))) }
     obtain ⟨Z, hZ⟩ := ZF.separation_exists_d hZF φSub ((⟨Fin.elim0, fun _ => α⟩ : Env M 0).push α |>.push f) H
     refine ⟨Z, fun x hx => ((hZ x).mp hx).1, fun x => (hZ x).trans ?_⟩
-    simp only [φSub, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φSub, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push]
     exact ⟨fun ⟨hxH, ξ, hξ, hpf⟩ => ⟨ξ, hξ, hpf⟩,
@@ -1057,13 +1054,13 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain ⟨gα, hgα⟩ := (hκ.2 α (hκ.1.mem hακ)).mp hακ
       let ρInv : Env M 2 := ((⟨Fin.elim0, fun _ => α⟩ : Env M 0).push α).push f
       let φInv : BinarySchema 2 := {
-        body := .conj (.mem .newest (.bound 3))
+        code := closedₛ .conj (.mem .newest (.bound 3))
           (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2)) }
       obtain ⟨gZ, hgZ, hgZspec⟩ := ZFC.uniformize_formula_l I hZFC φInv ρInv (X := Z) (Y := α) (by
         intro x hx
         obtain ⟨ξ, hξ, hfx⟩ := (hZeq x).mp hx
         refine ⟨ξ, hξ, ?_⟩
-        simp only [BinarySchema.denote, φInv, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+        simp only [schema_eval, φInv, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
           Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest,
           Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push]
         exact ⟨hξ, hfx⟩)
@@ -1071,30 +1068,30 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         refine ⟨hgZ, fun x₁ x₂ ξ hx₁ hx₂ => ?_⟩
         have h1 := hgZspec x₁ ξ hx₁
         have h2 := hgZspec x₂ ξ hx₂
-        simp only [BinarySchema.denote, φInv, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+        simp only [schema_eval, φInv, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
           Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest,
           Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push] at h1 h2
         exact hf.1.1.1.2 ξ x₁ x₂ h1.2 h2.2
       exact ⟨hZH, ZF.exists_compositionInjection hZF I hInj hgα⟩
     · let ρPre : Env M 2 := ((⟨Fin.elim0, fun _ => A⟩ : Env M 0).push A).push f
       let φPre : UnarySchema 2 := {
-        body := .existsE (.conj (.mem .newest (.bound 3))
+        code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
           (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 2))) }
       obtain ⟨B_A, hBA⟩ := ZF.separation_exists_d hZF φPre ρPre κ
       have hBAspec ξ : M.mem ξ B_A ↔ M.mem ξ κ ∧ ∃ x, M.mem x A ∧ M.PairMember I ξ x f := by
         refine (hBA ξ).trans (and_congr_right fun _ => ?_)
-        simp only [φPre, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_read, φPre, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I,
           Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
           Term.eval_bound_three_push]
         rfl
-      let φSurj : BinarySchema 1 := { body := Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2) }
+      let φSurj : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2) }
       obtain ⟨hAB, hhAB, hhSpec⟩ := ZFC.uniformize_formula_l I hZFC φSurj
         ((⟨Fin.elim0, fun _ => f⟩ : Env M 0).push f) (X := A) (Y := B_A) (by
           intro x hx
           obtain ⟨ξ, hξκ, hξx⟩ := hf.2 x (hAH x hx)
           exact ⟨ξ, (hBAspec ξ).mpr ⟨hξκ, x, hx, hξx⟩, by
-            simp only [BinarySchema.denote, φSurj, Formula.satisfies_orderedPairMem_iff I,
+            simp only [schema_eval, φSurj, Formula.satisfies_orderedPairMem_iff I,
               Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
               Term.eval_bound_two_push]
             exact hξx⟩)
@@ -1102,7 +1099,7 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         obtain ⟨hξκ, x, hxA, hfx⟩ := (hBAspec ξ).mp hξ
         obtain ⟨ξ', _, hxξ'⟩ := hhAB.2.2 x hxA
         have hfx' : M.PairMember I ξ' x f := by
-          simpa only [BinarySchema.denote, φSurj, Formula.satisfies_orderedPairMem_iff I,
+          simpa only [schema_eval, φSurj, Formula.satisfies_orderedPairMem_iff I,
             Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
             Term.eval_bound_two_push] using hhSpec x ξ' hxξ'
         exact ⟨x, hxA, (hf.1.2 ξ ξ' x hfx hfx') ▸ hxξ'⟩
@@ -1124,7 +1121,7 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       exact ⟨ξ, (hκ.1.mem hακ).transitive β hβα ξ hξβ, hξx⟩
     · let ρIdx : Env M 3 := (((⟨Fin.elim0, fun _ => f⟩ : Env M 0).push f).push C).push g
       let φIdx : BinarySchema 3 := {
-        body := .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 3))
+        code := closedₛ .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 3))
           (.conj (.mem (.bound 1) (.bound 4))
             (.forallE (.iff (.mem .newest (.bound 1))
               (.existsE (.conj (.mem .newest (.bound 3))
@@ -1132,7 +1129,7 @@ theorem bij_cc_to_oc_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hIdx i α : φIdx.denote ρIdx i α ↔
           ∃ U, M.PairMember I i U g ∧ M.mem α C ∧
             ∀ x, M.mem x U ↔ ∃ ξ, M.mem ξ α ∧ M.PairMember I ξ x f := by
-        simp only [BinarySchema.denote, φIdx, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_eval, φIdx, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff, Formula.satisfies_forall_iff,
           Formula.satisfies_iff_iff, Definitional.Term.eval_newest, Term.eval_bound_one_push,
           Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,

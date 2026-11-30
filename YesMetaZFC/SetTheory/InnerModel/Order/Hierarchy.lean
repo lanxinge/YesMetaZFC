@@ -18,8 +18,8 @@ set_predicate Js_state_d / js_state_m (a p) in M :=
 
 theorem js_state_env_l (ρ : Env M 0) (a p : M.Domain) :
     (rc_value_s rw_op_s).schema.denote ρ a p ↔ Js_state_d a p :=
-  Formula.closed_env_l _ (rc_value_s rw_op_s).schema.freeClosed
-    (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+  Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s rw_op_s).schema.code)
+    (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
 theorem js_state_exists_l (hM : M.Models KPi) (a : M.Domain) : ∃ p, Js_state_d a p := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain ⟨p, hp⟩ := rc_value_exists_l hM rw_op_s (js_env_l a) (rw_op_total_l hKP _) (rw_op_unique_l hKP _) a
@@ -34,7 +34,7 @@ theorem js_state_equation_l (hM : M.Models KPi) {a p : M.Domain} (hp : Js_state_
     ∃ Y, Rw_join_d Y p ∧ ∀ q, M.mem q Y ↔ ∃ b, M.mem b a ∧ ∃ r, Js_state_d b r ∧ Rw_state_d r q := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have state b r : Rc_value_d rw_op_s (js_env_l a) b r ↔ Js_state_d b r :=
-    (rc_value_sat_l hKP.1 ..).symm.trans (Formula.closed_env_l _ (rc_value_s rw_op_s).schema.freeClosed rfl)
+    (rc_value_sat_l hKP.1 ..).symm.trans Iff.rfl
   obtain ⟨F, _, hf, he⟩ := rc_value_equation_l hM rw_op_s (js_env_l a) (rw_op_unique_l hKP _)
     ((rc_value_sat_l hKP.1 ..).mp hp)
   obtain ⟨X, Y, hx, hy, hp⟩ := (rw_op_sat_l hKP ..).mp hf

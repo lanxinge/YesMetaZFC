@@ -36,7 +36,7 @@ theorem rw_rel_enclosed_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C
   have hy' : Rw_rel_d (φ.toBinarySchema.denote ρ) X Y := by
     intro p
     rw [hy p]
-    change (M.mem p P ∧ Formula.satisfies ((ρ.push X).push p) (rw_slice_s φ).body) ↔ _
+    change (M.mem p P ∧ (rw_slice_s φ).toUnarySchema.denote (ρ.push X) p) ↔ _
     rw [rw_slice_sat_l hKP.1]
     exact ⟨And.right, fun h => ⟨h.elim (fun x hx => hx.2.elim
       (fun y hy => (hp p).mpr ⟨x, y, hx.1, hy.1, hy.2.1⟩)), h⟩⟩

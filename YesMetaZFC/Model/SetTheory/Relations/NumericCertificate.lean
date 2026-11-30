@@ -46,8 +46,8 @@ private theorem nr_ex_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       ∀ q, KPair_d M q x p → M.mem q U := by
   let ρ : Env M 4 := ⟨fun i => [ω,X n,X (n+1),U].get i,fun _ => U⟩
   let φ : Delta0UnarySchema 4 := {
-    body := nr_witness_edge_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    code := closedₛ nr_witness_edge_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (kpair0_delta_l ..) (.mem ..))))) }
   obtain ⟨T,hT⟩ := sep φ ρ (Y n)
   have row r : M.mem r T ↔ Nr_witness_edge_d ω (X n) (X (n+1)) U r := by

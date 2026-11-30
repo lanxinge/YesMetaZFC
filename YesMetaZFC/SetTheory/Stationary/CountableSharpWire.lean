@@ -30,7 +30,7 @@ theorem cr_real_sharp_exists_l {ω A α D : M.Domain} (ba : Baire_d I ω A)
       ∀ b, M.mem b C ↔ Cr_real_query_d Z ω α b := by
   obtain ⟨H,g,S,X,c,R,J,hw,above,tc,_,_,lev,src,task,club,_,_,bp,ind⟩ := sharp
   let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => α),fun _ => ω⟩
-  let φ : UnarySchema 2 := {body := cr_real_query_m (.bound 1) (.bound 2) .newest}
+  let φ : UnarySchema 2 := {code := closedₛ cr_real_query_m (.bound 1) (.bound 2) .newest}
   obtain ⟨C,sep⟩ := ZF.separation_exists_d Z φ ρ A
   have actual b : Cr_real_query_d Z ω α b ↔ ∃ x, Rc_read_d I ω b x ∧ M.mem x D := by
     have read := cr_sharp_read_l Z hw above reg tc lev src club ind task bp
@@ -46,7 +46,7 @@ theorem cr_real_sharp_exists_l {ω A α D : M.Domain} (ba : Baire_d I ω A)
     obtain ⟨b,read⟩ := rc_read_exists_l Z hw tc.1 tc.2.1 small
     exact ⟨b,bA b x read,read⟩
   · intro b
-    have read : φ.denote ρ b ↔ Cr_real_query_d Z ω α b := cr_real_query_sat_l Z (ρ.push b) ..
+    have read : φ.denote ρ b ↔ Cr_real_query_d Z ω α b := readₛ cr_real_query_sat_l Z (ρ.push b) ..
     exact (sep b).trans ((and_congr_right fun _ => read).trans
       ⟨And.right,fun h => ⟨((actual b).mp h).elim (fun x hx => bA b x hx.1),h⟩⟩)
 

@@ -22,8 +22,8 @@ theorem lift_unique_l (hE : Extensional M) {B J f g h} (hg : Lift_d I B J f g) (
 theorem lift_exists_l (hZF : M.Models ZF) {ω B J f} (hB : Baire_d I ω B) (hJ : Npair_d I ω J)
     (hf : M.IsSetFunctionFromTo I f B B) : ∃ g, Lift_d I B J f g := by
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push J).push f
-  let φ : BinarySchema 3 := { body := lv_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp p q : φ.denote ρ p q ↔ Lv_d I B J f p q := lv_sat_l I _ _ _ _ _ _
+  let φ : BinarySchema 3 := { code := closedₛ lv_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp p q : φ.denote ρ p q ↔ Lv_d I B J f p q := readₛ lv_sat_l I _ _ _ _ _ _
   obtain ⟨g, hg, eg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := B)
     (by
       intro p hpB

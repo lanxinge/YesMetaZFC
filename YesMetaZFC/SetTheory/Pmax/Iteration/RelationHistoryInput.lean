@@ -34,9 +34,9 @@ theorem il_input_limit_l {ω α T Q G i A B c X R : M.Domain}
       ∀ k f, Rd_entry_d k f P ↔ M.mem k i ∧ It_map_d G k i f := by
   obtain ⟨U,range⟩ := ZF.exists_range_of_setFunction Z I diag.map_function diag.map_domain
   let ρ : Env M 2 := ⟨Fin.cases G (fun _ => i),fun _ => G⟩
-  let φ : BinarySchema 2 := {body := it_map_m (.bound 2) (.bound 1) (.bound 3) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ it_map_m (.bound 2) (.bound 1) (.bound 3) .newest}
   have read k f : φ.denote ρ k f ↔ It_map_d G k i f := by
-    simp only [φ,BinarySchema.denote,it_map_sat_l Z.1]
+    simp only [φ,schema_eval,it_map_sat_l Z.1]
     rfl
   obtain ⟨P,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := i) (target := U)
     (fun k hk => (diag.map_l Z (linear k i hi hk)).imp fun f h => (read k f).mpr h)

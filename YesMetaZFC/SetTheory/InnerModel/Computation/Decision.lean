@@ -69,8 +69,7 @@ theorem cp_test_delta_l {n} (p : Cp_test n) : (cp_test_formula_l p).IsDelta0 := 
   | any i _ h => exact .existsMem _ h
 
 def cp_test_schema_l {n} (p : Cp_test (n + 1)) : Delta0UnarySchema n where
-  body := cp_test_formula_l p
-  freeClosed := cp_test_closed_l p
-  delta0 := cp_test_delta_l p
+  code := closedₛ[cp_test_closed_l p] cp_test_formula_l p
+  delta0 := deltaₛ cp_test_delta_l p
 
 end YesMetaZFC.SetTheory.InnerModel

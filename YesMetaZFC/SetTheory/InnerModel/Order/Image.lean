@@ -11,15 +11,14 @@ variable {M : Structure.{u}}
 def Rw_cmp_d (k : Rd_sym) (U R P x y : M.Domain) : Prop := ∃ p, M.mem p P ∧ ∃ q, M.mem q P ∧
   Rw_min_d k U R P p x ∧ Rw_min_d k U R P q y ∧ Rw_lex_d U R p q
 def rw_cmp_s (k : Rd_sym) : Delta0BinarySchema 3 where
-  body := Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
     (.conj (rw_min_m k (.bound 4) (.bound 5) (.bound 6) (.bound 1) (.bound 3))
       (.conj (rw_min_m k (.bound 4) (.bound 5) (.bound 6) .newest (.bound 2))
         (rw_lex_m (.bound 4) (.bound 5) (.bound 1) .newest))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .existsMem _ (.existsMem _ (.conj (rw_min_delta_l ..) (.conj (rw_min_delta_l ..) (rw_lex_delta_l ..))))
+  delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rw_min_delta_l ..) (.conj (rw_min_delta_l ..) (rw_lex_delta_l ..))))
 theorem rw_cmp_sat_l (hKP : M.Models KP) (k : Rd_sym) (ρ : Env M 3) (x y : M.Domain) :
     (rw_cmp_s k).toBinarySchema.denote ρ x y ↔ Rw_cmp_d k (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) x y := by
-  simp only [BinarySchema.denote, rw_cmp_s, Rw_cmp_d, Formula.satisfies_existsMem_iff,
+  simp only [schema_eval, rw_cmp_s, Rw_cmp_d, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, rw_min_sat_l hKP, rw_lex_formula_l hKP.1]; rfl
 
 theorem rw_cmp_irrefl_l (hKP : M.Models KP) {k U R P x}
@@ -51,13 +50,13 @@ theorem rw_cmp_min_l (hKP : M.Models KP) {k U R P Y X}
     (hy : Rw_image_d k U P Y) (hx : M.MemberSubset X Y) (hn : ∃ x, M.mem x X) : Po_min_d (Rw_cmp_d k U R P) X := by
   let ρ : Env M 2 := (⟨fun _ => U, fun _ => U⟩ : Env M 1).push X
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (rw_fun_m k (.bound 3) (.bound 1) .newest)
-    delta0 := .existsMem _ (rw_fun_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (rw_fun_m k (.bound 3) (.bound 1) .newest)
+    delta0 := deltaₛ .existsMem _ (rw_fun_delta_l ..) }
   obtain ⟨A, ha⟩ := KP.separation_exists_d hKP φ ρ P
   have hA p : M.mem p A ↔ M.mem p P ∧ ∃ x, M.mem x X ∧ Rw_fun_d k U p x := by
     rw [ha p]
     apply and_congr_right; intro _
-    simp only [φ, Formula.satisfies_existsMem_iff, rw_fun_formula_l hKP]; rfl
+    simp only [schema_read, φ, Formula.satisfies_existsMem_iff, rw_fun_formula_l hKP]; rfl
   have nonempty : ∃ p, M.mem p A := by
     obtain ⟨x, hxX⟩ := hn
     obtain ⟨p, hpP, hpx⟩ := (hy x).mp (hx x hxX)

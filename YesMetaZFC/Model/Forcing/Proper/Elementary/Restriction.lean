@@ -81,10 +81,10 @@ theorem selem_restriction_l (hZF : M.Models ZF) {ω χ H c T d N S α p q}
   let Q := smdl_structure_l I (R := S) hSub.target.2.1
   let ρ : Env L 2 := (⟨fun _ => ⟨p, hSub.subset p hp⟩, fun _ => ⟨p, hSub.subset p hp⟩⟩ : Env L 1).push ⟨α, hSub.subset α hα⟩
   let η : Env Q 2 := (⟨fun _ => ⟨p, hp⟩, fun _ => ⟨p, hp⟩⟩ : Env Q 1).push ⟨α, hα⟩
-  let φ : UnarySchema 2 := { body := Formula.isRestriction kpair_convention_l .newest (.bound 2) (.bound 1) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 2) (.bound 1) }
   have htr := ZF.h_transitive_l I hZF hH
   have hφ (a : L.Domain) : φ.denote ρ a ↔ M.IsRestrictionOf I a.val p α :=
-    smem_restriction_l I hSub.source hT htr hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) _ _ _ _
+    readₛ smem_restriction_l I hSub.source hT htr hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) _ _ _ _
   have hqp : M.MemberSubset q p := by
     intro v hv
     obtain ⟨i, s, his⟩ := hq.1 v hv

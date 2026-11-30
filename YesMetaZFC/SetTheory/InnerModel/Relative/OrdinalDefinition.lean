@@ -12,10 +12,11 @@ variable {M : Structure.{u}}
 private theorem ja_rd_oa_l (z : M.Models ZF) (f : Bool) (B : M.Domain)
     {k : Rd_sym} {x y v t : M.Domain}
     (xx : Oa_d f B x) (yy : Oa_d f B y) (vv : Oa_d f B v) (h : Rd_fun_d k x y v t) : Oa_d f B t := by
-  let φ : UnarySchema 3 := { body := rd_fun_m k (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ rd_fun_m k (.bound 1) (.bound 2) (.bound 3) .newest }
   let σ : Env M 3 := ⟨Fin.cases x (Fin.cases y (fun _ => v)),fun _ => x⟩
-  exact oa_unique_l z f B φ σ (Fin.cases xx (Fin.cases yy (fun _ => vv))) (fun s =>
-    (rd_fun_sat_l z.1 k (σ.push s) (.bound 1) (.bound 2) (.bound 3) .newest).trans
+  exact oa_unique_l z f B φ σ (Fin.cases xx (Fin.cases yy (fun _ => vv))) (fun s => by
+    apply (UnarySchema.read_open _ _ σ s).trans
+    exact (rd_fun_sat_l z.1 k (σ.push s) (.bound 1) (.bound 2) (.bound 3) .newest).trans
       ⟨fun g => rd_fun_unique_l z.1 g h,fun eq => eq.symm ▸ h⟩)
 
 /-- 两种序数定义对实数种子的传递闭包使用同一个四步归约。 -/
@@ -25,7 +26,7 @@ theorem tc_real_oa_l (z : M.Models ZF) (f : Bool) {ω B S : M.Domain} (hw : M.Is
     Oa_d f B S ∧ ∀ x, M.mem x S → Oa_d f B x := by
   have hB := oa_parameter_l z f B
   have hs : Oa_d f B S := by
-    let φ : UnarySchema 1 := { body := tc_m (.bound 1) .newest }
+    let φ : UnarySchema 1 := { code := closedₛ tc_m (.bound 1) .newest }
     let σ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
     exact oa_unique_l z f B φ σ (fun _ => hB) (fun x =>
       (tc_sat_l (σ.push x) (.bound 1) .newest).trans
@@ -71,12 +72,11 @@ theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdi
       (step : Jh_step_d Y Z) : ∀ t, M.mem t Z → Oa_d f B t := by
     obtain ⟨U,succ,cl⟩ := step
     let φ : UnarySchema 1 := {
-      body := oa_m f (.bound 1) .newest
-      freeClosed := oa_closed_l f _ _ rfl rfl }
+      code := closedₛ[oa_closed_l f _ _ rfl rfl] oa_m f (.bound 1) .newest }
     let σ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
     obtain ⟨D,ds⟩ := ZF.separation_exists_d z φ σ Z
     have read t : M.mem t D ↔ M.mem t Z ∧ Oa_d f B t :=
-      (ds t).trans (and_congr_right fun _ => oa_sat_l z.1 f _ _ _)
+      (ds t).trans (and_congr_right fun _ => readₛ oa_sat_l z.1 f _ _ _)
     have ⟨closed,sub,min⟩ := rd_closure_spec_l k cl
     have dClosed : Rd_closed_d D := by
       intro f a b c ha hb hc t ft
@@ -88,13 +88,12 @@ theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdi
       ⟨sub t ht,((succ t).mp ht).elim (members t) (fun e => (z.1.eq_of_same_members t Y e).symm ▸ y)⟩
     exact fun t ht => ((read t).mp (min D dClosed start t ht)).2
   let φ : UnarySchema 2 := {
-    body := .imp (KP.ord0_m .newest) (.forallE (.imp (ja_value_m (.bound 3) (.bound 1) .newest)
-      (Formula.forallMem .newest (oa_m f (.bound 3) .newest))))
-    freeClosed := ⟨by decide,ja_value_m_freeClosed _ _ _ rfl rfl rfl,
-      ⟨⟨rfl,rfl⟩,oa_closed_l f _ _ rfl rfl⟩⟩ }
+    code := closedₛ[⟨by decide,ja_value_m_freeClosed _ _ _ rfl rfl rfl,
+      ⟨⟨rfl,rfl⟩,oa_closed_l f _ _ rfl rfl⟩⟩] .imp (KP.ord0_m .newest) (.forallE (.imp (ja_value_m (.bound 3) (.bound 1) .newest)
+      (Formula.forallMem .newest (oa_m f (.bound 3) .newest)))) }
   let σ : Env M 2 := ⟨Fin.cases B (fun _ => S),fun _ => S⟩
   have sat a : φ.denote σ a ↔ M.IsOrdinal a → ∀ Y, Ja_value_d S a Y → ∀ t, M.mem t Y → Oa_d f B t := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_forallMem_iff,ja_value_sat_l,oa_sat_l z.1,KP.ord0_sat_l kp]
     rfl
   apply (sat α).mp ((KPi.models_iff_l.mp k).2 φ σ ?_ α) o X level
@@ -105,10 +104,11 @@ theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdi
   · exact base t ht
   · have bo := ao.mem ba
     have h : Oa_d f B V := by
-      let ψ : UnarySchema 2 := { body := ja_value_m (.bound 1) (.bound 2) .newest }
+      let ψ : UnarySchema 2 := { code := closedₛ ja_value_m (.bound 1) (.bound 2) .newest }
       let τ : Env M 2 := ⟨Fin.cases S (fun _ => b),fun _ => S⟩
-      exact oa_unique_l z f B ψ τ (Fin.cases s (fun _ => oa_ordinal_l z f B bo)) (fun Z =>
-        (ja_value_sat_l (τ.push Z) (.bound 1) (.bound 2) .newest).trans
+      exact oa_unique_l z f B ψ τ (Fin.cases s (fun _ => oa_ordinal_l z f B bo)) (fun Z => by
+        apply (UnarySchema.read_open _ _ τ Z).trans
+        exact (ja_value_sat_l (τ.push Z) (.bound 1) (.bound 2) .newest).trans
           ⟨fun v => ja_value_unique_l S k v hV,fun e => e.symm ▸ hV⟩)
     exact jh h ((sat b).mp (ih b ba) bo V hV) hW t ht
 

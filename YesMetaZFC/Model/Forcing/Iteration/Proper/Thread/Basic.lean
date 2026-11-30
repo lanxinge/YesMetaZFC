@@ -35,15 +35,15 @@ theorem row_pr_thread_l {ω χ H c J d N S δ F G b β D V A Z E x}
   let ρ : Env M 8 := ⟨Fin.cases F (Fin.cases G (Fin.cases b (Fin.cases D
     (Fin.cases V (Fin.cases N (Fin.cases A (fun _ => E))))))), fun _ => b⟩
   let θ : BinarySchema 8 := {
-    body := row_pr_thread_m (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ row_pr_thread_m (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 7) (.bound 8) (.bound 1) .newest }
   let φ : UnarySchema 10 := {
-    body := row_pr_advance_m (.bound 3) (.bound 4) (.bound 5)
+    code := closedₛ row_pr_advance_m (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 2) (.bound 1) .newest }
   have hθ i y : θ.denote ρ i y ↔ Row_pr_thread_d I F G b D N A i y :=
-    row_pr_thread_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _
+    readₛ row_pr_thread_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _
   have hφ i y z : φ.denote ((ρ.push i).push y) z ↔ Row_pr_advance_d I F G b D V N A E i y z :=
-    row_pr_advance_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
+    readₛ row_pr_advance_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
   have hβ := h.conditions.1.mem ((h.conditions.2.2 β).mpr ⟨D, hD⟩)
   have htr := ZF.h_transitive_l I hZF hH
   obtain ⟨X, Q, hQ, hz, hv, hs⟩ := ZFC.class_indexed_choice_l I hZFC θ φ ρ hω h.empty ((hθ b x).mpr hx) (by

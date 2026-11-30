@@ -37,13 +37,13 @@ theorem cl_hc_core_l {W R : M.Domain} (ne : ∃ x, M.mem x W)
   have closed := cl_hc_element_m_freeClosed (.bound (0 : Fin 2)) (.bound 1) rfl rfl
   let t : Fin 2 → Term 4 := Fin.cases .newest (fun _ => .bound 1)
   let ψ : UnarySchema 3 := {
-    body := rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) t
-    freeClosed := rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl)) }
+    code := closedₛ[rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (fun _ => rfl))] rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) t }
   let ρ : Env M 3 := ⟨fun j => [ω.val,W,R].get j,fun _ => W⟩
   obtain ⟨H,hH⟩ := ZF.separation_exists_d Z ψ ρ W
   have read x : M.mem x H ↔ ∃ hx : M.mem x W, Cl_hc_element_d (M := S) ⟨x,hx⟩ ω := by
     have transfer (hx : M.mem x W) : ψ.denote ρ x ↔ Cl_hc_element_d (M := S) ⟨x,hx⟩ ω := by
       let η : Env S 2 := ⟨Fin.cases ⟨x,hx⟩ (fun _ => ω),fun _ => ω⟩
+      apply (UnarySchema.read_open _ _ ρ x).trans
       exact (rr_rel_sat_l I ne φ closed η (ρ.push x) (.bound 2) (.bound 3) t rfl rfl
         (Fin.cases rfl (fun _ => rfl))).trans (cl_hc_element_sat_l ext η (.bound 0) (.bound 1))
     exact ⟨fun h => let hx := ((hH x).mp h).1; ⟨hx,(transfer hx).mp ((hH x).mp h).2⟩,

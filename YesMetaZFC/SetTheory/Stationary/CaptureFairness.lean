@@ -26,15 +26,14 @@ theorem Cs_run_d.depth_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
     M.SuccessorOf (v 0) i := by
   let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
   let φ : UnarySchema 1 := {
-    body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l]] .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
       (rb_exists_m (n := 4) (.conj
         (rt_tuple_m (fun k : Fin 4 => .bound (k.castAdd 3)) (.bound 4))
-        (Formula.isSuccessor (.bound 0) (.bound 5)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l] }
+        (Formula.isSuccessor (.bound 0) (.bound 5))))) }
   let P (j : M.Domain) : Prop := ∀ s, M.PairMember I j s g →
     ∃ w : Fin 4 → M.Domain, Rt_tuple_d w s ∧ M.SuccessorOf (w 0) j
   have sat j : φ.denote ρ j ↔ P j := by
-    simp only [φ,P,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,P,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I,rb_exists_sat_l,Formula.satisfies_conj_iff,
       rt_tuple_sat_l hZF.1,Formula.satisfies_isSuccessor_iff,Definitional.Term.eval,
       Fin.addCases_left]
@@ -75,13 +74,12 @@ theorem Cs_run_d.keep_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
   let w₀ : Fin 4 → Term 11 := fun k => .bound (k.castAdd 7)
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   let φ : BinarySchema 1 := {
-    body := rb_exists_m (n := 4) (rb_exists_m (n := 4)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l,v₀,w₀]] rb_exists_m (n := 4) (rb_exists_m (n := 4)
       (.conj (rt_tuple_m v₀ (.bound 9)) (.conj (rt_tuple_m w₀ (.bound 8))
-        (cs_keep_m (𝒞 := 𝒞) (.bound 10) v₀ w₀))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l,v₀,w₀] }
+        (cs_keep_m (𝒞 := 𝒞) (.bound 10) v₀ w₀)))) }
   have sat a b : φ.denote ρ a b ↔ ∃ v w : Fin 4 → M.Domain,
       Rt_tuple_d v a ∧ Rt_tuple_d w b ∧ Cs_keep_d I ω v w := by
-    simp only [φ,BinarySchema.denote,rb_exists_sat_l,Formula.satisfies_conj_iff,rt_tuple_sat_l hZF.1,
+    simp only [φ,schema_eval,rb_exists_sat_l,Formula.satisfies_conj_iff,rt_tuple_sat_l hZF.1,
       cs_keep_sat_l I,v₀,w₀,Definitional.Term.eval,Fin.addCases_left,Fin.addCases_right]
     rfl
   have trans a b c (_ : M.mem a Q) (_ : M.mem b Q) (_ : M.mem c Q)
@@ -152,13 +150,12 @@ theorem Cs_run_d.union_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
   obtain ⟨T,trans,hQT,_⟩ := ZF.tc_exists_l I hZF Q
   let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
   let φ : UnarySchema 1 := {
-    body := .existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l]] .existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
       (rb_exists_m (n := 4) (.conj (rt_tuple_m (fun k : Fin 4 => .bound (k.castAdd 4)) (.bound 4))
-        (Formula.extensionalEq (.bound (k.castAdd 4)) (.bound 6))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Internal.rt_tuple_closed_l] }
+        (Formula.extensionalEq (.bound (k.castAdd 4)) (.bound 6)))))) }
   have sat X : φ.denote ρ X ↔ ∃ (i r : M.Domain) (v : Fin 4 → M.Domain),
       M.PairMember I i r g ∧ Rt_tuple_d v r ∧ v k = X := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I,rb_exists_sat_l,rt_tuple_sat_l hZF.1,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval,
       Fin.addCases_left]

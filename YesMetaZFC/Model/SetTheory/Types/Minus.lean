@@ -135,12 +135,12 @@ set_predicate Tm_minus_d / tm_minus_m (ω D t u) in M using I :=
   ⟪∀ p, p ∈ u ↔ p ∈ D ∧ ∃ q, Tm_query_d(ω, p, q) ∧ q ∈ t⟫
 
 theorem tm_minus_exists_l (hZF : M.Models ZF) (ω D t : M.Domain) : ∃ u, Tm_minus_d I ω D t u := by
-  let φ : UnarySchema 2 := { body := .existsE (.conj
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
     (tm_query_m (.bound 3) (.bound 1) .newest) (.mem .newest (.bound 2))) }
   let ρ : Env M 2 := ⟨Fin.cases t (fun _ => ω), fun _ => ω⟩
   obtain ⟨u, sep⟩ := ZF.separation_exists_d hZF φ ρ D
   refine ⟨u, fun p => (sep p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, tm_query_sat_l I hZF.1,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, tm_query_sat_l I hZF.1,
     Formula.satisfies_mem_iff]; rfl
 
 theorem Tm_minus_d.unique_l (hE : Extensional M) {ω D t u v : M.Domain}

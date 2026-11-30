@@ -36,7 +36,7 @@ theorem Et_stretch_d.subtype_l {ω θ κ L F X R n U D t t₀ E v b a z : M.Doma
   obtain ⟨C, H, pair, column, omega⟩ := omega
   have raised := hj.subtype_minus_l hZF hω hX hθ hωX hZ hm hn prog hUX hDD htt ht₀ minus
     hA hY hs lower upper type tuple point constants pair column omega ((cut q).mp hq).2
-  let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := .mem 0 1 }
   let ρ : Env M 1 := ⟨fun _ => t', fun _ => t'⟩
   obtain ⟨v', sep⟩ := ZF.separation_exists_d hZF φ ρ E
   have cut' p : M.mem p v' ↔ M.mem p E ∧ M.mem p t' := sep p

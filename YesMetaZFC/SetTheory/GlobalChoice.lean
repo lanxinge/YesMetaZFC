@@ -25,18 +25,18 @@ theorem gw_choice_l (hZF : M.Models ZF) (φ : BinarySchema 0)
   intro A hA
   let ρ : Env M 1 := ⟨fun _ => A, f⟩
   let ψ : UnarySchema 1 := {
-    body := Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem (.bound 1)
       (.conj (.mem (.bound 1) .newest) (Formula.forallMem .newest
         (.disj (Formula.extensionalEq (.bound 2) .newest)
           (binary_pred_m φ Fin.elim0 (.bound 2) .newest)))) }
   have rel (η : Env M 4) : Formula.satisfies η (binary_pred_m φ Fin.elim0 (.bound 2) .newest) ↔
       φ.denote ⟨Fin.elim0, f⟩ (η.bound 2) (η.bound 0) := by
     rw [binary_pred_sat_l]
-    exact Formula.closed_env_l _ φ.freeClosed
-      (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+    exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.code)
+      (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
   have sat x : ψ.denote ρ x ↔ ∃ a, M.mem a A ∧ M.mem x a ∧
       ∀ y, M.mem y a → x = y ∨ φ.denote ⟨Fin.elim0, f⟩ x y := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, rel]
     rfl

@@ -65,24 +65,24 @@ theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
     obtain ⟨a, hac, hXa⟩ := (kpair_union_l M hc X).mpr (Or.inl rfl)
     exact ht X (ht a (ht c hCH a hac) X hXa) x hx
   obtain ⟨D, hd⟩ := KP.kprod_exists_l K B H
-  let φ : UnarySchema 2 := { body := .existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 3))
     (.conj (kpair_m (.bound 2) (.bound 1) .newest) (ep_at_m (.bound 4) (.bound 1) .newest)))) }
   let ρ : Env M 2 := ⟨Fin.cases B (fun _ => Q), fun _ => Q⟩
   have sat u : φ.denote ρ u ↔ ∃ i x, M.mem i B ∧ KPair_d M u i x ∧ Ep_at_d Q i x := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, kpair_sat_l M K.1, ep_at_sat_l K.1]; rfl
   obtain ⟨A, ha⟩ := sep φ ρ D
   have nodes u : M.mem u A ↔ ∃ i x, M.mem i B ∧ KPair_d M u i x ∧ Ep_at_d Q i x :=
     (ha u).trans ((and_congr_right fun _ => sat u).trans ⟨And.right,
       fun ⟨i, x, hi, hp, hx⟩ => ⟨(hd u).mpr ⟨i, hi, x, bound i x hx, hp⟩, i, x, hi, hp, hx⟩⟩)
   let φ₀ : Delta0BinarySchema 1 := {
-    body := Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest)
-    delta0 := .existsMem _ (kpair0_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest)
+    delta0 := deltaₛ .existsMem _ (kpair0_delta_l ..) }
   let ψ := S1_binary.of_delta0 φ₀
   let η : Env M 1 := ⟨fun _ => H, fun _ => Q⟩
   have psat u i : ψ.schema.denote η u i ↔ ∃ x, M.mem x H ∧ KPair_d M u i x := by
     rw [S1_binary.of_delta0_sat_l]
-    simp only [φ₀,BinarySchema.denote,Formula.satisfies_existsMem_iff,kpair0_sat_l K.1]
+    simp only [φ₀,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l K.1]
     rfl
   obtain ⟨p,hp,ps⟩ := s1_function_l K ψ η A B
     (fun u hu => by obtain ⟨i,x,_,tag,hx⟩ := (nodes u).mp hu; exact ⟨i,(psat u i).mpr ⟨x,bound i x hx,tag⟩⟩)
@@ -94,7 +94,7 @@ theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
       obtain ⟨j, x, hj, hp, _⟩ := (nodes u).mp hu
       obtain ⟨y, _, hp'⟩ := (psat u i).mp hi
       exact (kpair_injective_l M hp hp').1 ▸ hj)
-  let χ : BinarySchema 1 := { body := .existsE (.existsE (.existsE (.conj
+  let χ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (kpair_m (.bound 4) (.bound 2) (.bound 1)) (.conj (kpair_m (.bound 3) (.bound 2) .newest)
       (ep_rel_m (.bound 5) (.bound 2) (.bound 1) .newest))))) }
   obtain ⟨R,rs⟩ := rw_rel_sep_l K sep χ ⟨fun _ => Q, fun _ => Q⟩ A
@@ -104,7 +104,7 @@ theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M hc tag
     exact (ps u i).mpr ⟨hu,(psat u i).mpr ⟨x,bound i x hy,hc⟩⟩
   intro u v
-  simpa only [χ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simpa only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     kpair_sat_l M K.1, ep_rel_sat_l K.1] using! rs.entry_l K (x := u) (y := v)
 
 theorem it_tags_l (Z : M.Models ZF) (B Q : M.Domain) : ∃ A p R, It_tag_d B Q A p R := by
@@ -130,9 +130,9 @@ theorem it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V : M.Dom
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨a, ha⟩ := stage.1.2.1
   have hi := (h.projection.bound_l ((stage.2.1 a).mp ha).2).2
-  let φ : BinarySchema 1 := { body := kpair_m (.bound 1) (.bound 2) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ kpair_m (.bound 1) (.bound 2) .newest }
   let ρ : Env M 1 := ⟨fun _ => i, fun _ => i⟩
-  have sat a x : φ.denote ρ a x ↔ KPair_d M a i x := kpair_sat_l M hZF.1 ..
+  have sat a x : φ.denote ρ a x ↔ KPair_d M a i x := readₛ kpair_sat_l M hZF.1 ..
   obtain ⟨e, he, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := X)
     (fun a ha => by
       obtain ⟨x, hp, _⟩ := h.label_l (((stage.2.1 a).mp ha).2)
@@ -210,13 +210,13 @@ theorem it_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {ω α T Q G B L
     exact ⟨c,X,R,ic,sm⟩
   obtain ⟨D,hq⟩ := h.family_kp_l K
   obtain ⟨A,p,R,tags⟩ := it_tags_kp_l K sep (B := B) tr qV
-  let φ : BinarySchema 1 := { body := .existsE (.existsE (.existsE (.existsE (.conj
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
     (kpair_m (.bound 5) (.bound 3) (.bound 1)) (.conj (kpair_m (.bound 4) (.bound 2) .newest)
       (it_arrow_m (.bound 6) (.bound 3) (.bound 2) (.bound 1) .newest)))))) }
   obtain ⟨H,hs⟩ := rw_rel_sep_l K sep φ ⟨fun _ => G, fun _ => G⟩ A
   have arrows u v : Rd_entry_d u v H ↔ M.mem u A ∧ M.mem v A ∧
       ∃ i j x y, KPair_d M u i x ∧ KPair_d M v j y ∧ It_arrow_d G i j x y := by
-    simpa only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M K.1, it_arrow_sat_l K.1] using! hs.entry_l K (x := u) (y := v)
   have read u v i j x y (hu : KPair_d M u i x) (hv : KPair_d M v j y) :
       Rd_entry_d u v H ↔ M.mem u A ∧ M.mem v A ∧ It_arrow_d G i j x y := by

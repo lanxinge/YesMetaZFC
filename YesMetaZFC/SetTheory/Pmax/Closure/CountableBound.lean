@@ -24,12 +24,12 @@ theorem cl_countable_domain_bound_l (K : M.Models KP) {ω κ X f : M.Domain} (w�
   classical
   obtain ⟨e,inj⟩ := count
   let φ : Delta0BinarySchema 4 := {
-    body := cl_countable_eval_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-    delta0 := cl_countable_eval_delta_l .. }
+    code := closedₛ cl_countable_eval_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    delta0 := deltaₛ cl_countable_eval_delta_l .. }
   let ρ : Env M 4 := ⟨fun i => [X,e,f,ω].get i,fun _ => ω⟩
   have sat n y : φ.toBinarySchema.denote ρ n y ↔
       (∃ x, M.mem x X ∧ Rd_entry_d x n e ∧ Rd_entry_d x y f) ∨
-        (∀ x, M.mem x X → ¬ Rd_entry_d x n e) ∧ y = ω := cl_countable_eval_sat_l K.1 ..
+        (∀ x, M.mem x X → ¬ Rd_entry_d x n e) ∧ y = ω := readₛ cl_countable_eval_sat_l K.1 ..
   obtain ⟨g,gg,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := κ) (fun n _ => by
     by_cases h : ∃ x, M.mem x X ∧ Rd_entry_d x n e
     · obtain ⟨x,xX,xn⟩ := h
@@ -80,10 +80,10 @@ theorem cl_countable_bound_l (K : M.Models KP)
   classical
   obtain ⟨f,fi⟩ := (height.2 α (olim.1.mem aκ)).mp aκ
   let ψ : Delta0BinarySchema 3 := {
-    body := cl_count_inj_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := cl_count_inj_delta_l .. }
+    code := closedₛ cl_count_inj_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ cl_count_inj_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [κ,ω,F].get i,fun _ => F⟩
-  have read x g : ψ.toBinarySchema.denote ρ x g ↔ Cl_count_inj_d κ ω F x g := cl_count_inj_sat_l K.1 ..
+  have read x g : ψ.toBinarySchema.denote ρ x g ↔ Cl_count_inj_d κ ω F x g := readₛ cl_count_inj_sat_l K.1 ..
   obtain ⟨B,box⟩ := KP.collection_exists_d K ψ ρ α (by
     intro x xa
     obtain ⟨a,aκ,xa⟩ := fn.2.1 x xa
@@ -91,15 +91,15 @@ theorem cl_countable_bound_l (K : M.Models KP)
     exact ⟨g,(read x g).mpr ⟨a,aκ,xa,(co_inj0_iff_l K).mpr inj⟩⟩)
   obtain ⟨W,ww⟩ := KP.kprod_exists_l K α B
   let χ : Delta0UnarySchema 5 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
         (cl_count_inj_m (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest)))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (cl_count_inj_delta_l ..))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (cl_count_inj_delta_l ..))) }
   let η : Env M 5 := ⟨fun i => [α,B,κ,ω,F].get i,fun _ => F⟩
   obtain ⟨R,cut⟩ := KP.separation_exists_d K χ η W
   have sat q : χ.toUnarySchema.denote η q ↔
       ∃ x, M.mem x α ∧ ∃ g, M.mem g B ∧ KPair_d M q x g ∧ Cl_count_inj_d κ ω F x g := by
-    simp only [χ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [χ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l K.1,cl_count_inj_sat_l K.1]
     rfl
   have good x g : Rd_entry_d x g R ↔ M.mem x α ∧ M.mem g B ∧ Cl_count_inj_d κ ω F x g := by
@@ -137,15 +137,15 @@ theorem cl_countable_bound_l (K : M.Models KP)
   obtain ⟨D,dd⟩ := KP.kprod_exists_l K ω κ
   let ξ : Env M 8 := ⟨fun i => [α,ω,P,κ,f,J,G,B].get i,fun _ => κ⟩
   let δ : Delta0UnarySchema 8 := {
-    body := cl_count_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ cl_count_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest
-    delta0 := cl_count_row_delta_l .. }
+    delta0 := deltaₛ cl_count_row_delta_l .. }
   obtain ⟨L,cutL⟩ := KP.separation_exists_d K δ ξ D
   have rr n y : Rd_entry_d n y L ↔ M.mem n ω ∧ M.mem y κ ∧
       ∃ x, M.mem x α ∧ ∃ a, M.mem a ω ∧ ∃ b, M.mem b ω ∧ ∃ t, M.mem t P ∧
         ∃ g, M.mem g B ∧ KPair_d M t a b ∧ Rd_entry_d t n J ∧ Rd_entry_d x a f ∧
         Rd_entry_d x g G ∧ Rd_entry_d y b g := by
-    have sat q : δ.toUnarySchema.denote ξ q ↔ Cl_count_row_d α ω P κ f J G B q := cl_count_row_sat_l K.1 ..
+    have sat q : δ.toUnarySchema.denote ξ q ↔ Cl_count_row_d α ω P κ f J G B q := readₛ cl_count_row_sat_l K.1 ..
     constructor
     · rintro ⟨q,tag,hq⟩
       obtain ⟨n',nw,x,xa,a,aw,b,bw,t,tP,g,gB,y',yκ,c,tg,tn,xf,xg,yg⟩ := (sat q).mp ((cutL q).mp hq).2
@@ -155,9 +155,9 @@ theorem cl_countable_bound_l (K : M.Models KP)
       obtain ⟨q,tag⟩ := (kp_pair_l K).total n y
       exact ⟨q,tag,(cutL q).mpr ⟨(dd q).mpr ⟨n,nw,y,yκ,tag⟩,(sat q).mpr
         ⟨n,nw,x,xa,a,aw,b,bw,t,tP,g,gB,y,yκ,tag,tg,tn,xf,xg,yg⟩⟩⟩
-  let id : Delta0BinarySchema 0 := {body := Formula.extensionalEq (.bound 1) .newest,delta0 := .atom ..}
+  let id : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
   let ε : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  have idread x y : id.toBinarySchema.denote ε x y ↔ x = y := Formula.satisfies_extensionalEq_iff_eq K.1 ..
+  have idread x y : id.toBinarySchema.denote ε x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
   obtain ⟨I,idfn,idtab⟩ := co_bounded_graph_l K id ε (A := ω) (B := ω)
     (fun x hx => ⟨x,hx,(idread x x).mpr rfl⟩) (fun x _ y z xy xz =>
       ((idread x y).mp xy).symm.trans ((idread x z).mp xz))

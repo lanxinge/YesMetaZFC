@@ -17,13 +17,13 @@ theorem ZF.fc_step_exists_l (hZF : M.Models ZF) {ω X T D K A}
     ∃ B, Fc_step_d I ω T K A B ∧ M.MemberSubset B X := by
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T).push K).push A
   let φ : UnarySchema 4 := {
-    body := .disj (.mem .newest (.bound 1)) (fc_value_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
+    code := closedₛ .disj (.mem .newest (.bound 1)) (fc_value_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   have hφ x : φ.denote ρ x ↔ M.mem x A ∨ Fc_value_d I ω T K A x := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, fc_value_sat_l I hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, fc_value_sat_l I hZF.1]
     rfl
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ρ X
   refine ⟨B, fun x => (hB x).trans ?_, fun x hx => ((hB x).mp hx).1⟩
-  rw [show Formula.satisfies (ρ.push x) φ.body ↔ _ from hφ x]
+  rw [hφ x]
   exact ⟨And.right, fun h => ⟨h.elim (hA x)
     (fun ⟨_, _, _, _, _, _, _, _, hx⟩ => hK.output_mem_of_pairMember hx), h⟩⟩
 

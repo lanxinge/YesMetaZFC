@@ -66,12 +66,12 @@ theorem ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
   have large {f} (hf : M.mem f D) : M.mem f E := (hE f).mpr (((hD f).mp hf).mono_target_l I hS.subset)
   let ρ : Env M 8 := (((((((⟨fun _ => X, fun _ => X⟩ : Env M 1).push R).push E).push N).push S).push D).push F).push n
   let φ : UnarySchema 8 := {
-    body := Formula.forallMem (.bound 3) (.iff
+    code := closedₛ Formula.forallMem (.bound 3) (.iff
       (ssat_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 3) (.bound 2) (.bound 1) .newest)
       (ssat_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)) }
   have hφ r : φ.denote ρ r ↔ ∀ f, M.mem f D →
       (Ssat_d I X R E F n r f ↔ Ssat_d I N S D F n r f) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, ssat_sat_l I hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, ssat_sat_l I hZF.1]
     rfl
   suffices hh : φ.denote ρ k from (hφ k).mp hh f hf
   apply sfm_induction_l I hZF hF φ ρ ?_ hk

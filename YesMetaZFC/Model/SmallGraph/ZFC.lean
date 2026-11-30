@@ -46,8 +46,7 @@ theorem sg_separation {n : Nat} (φ : UnarySchema n) :
   simp only [Axioms.Schema.separation, Sentence.forallClosure, Formula.satisfies_forallClosure_iff]
   intro b
   apply (Axioms.Schema.separation_sat_iff_d _ φ).mpr
-  exact fun x => SG_set.separation x (fun z =>
-    Formula.satisfies (({ bound := b, free := f } : SetTheory.Env sg_structure n).push z) φ.body)
+  exact fun x => SG_set.separation x (φ.denote ⟨b, f⟩)
 
 /-- 收集对任意二元正文成立，不附加函数性或唯一性。 -/
 theorem sg_collection {n : Nat} (φ : BinarySchema n) :
@@ -57,9 +56,7 @@ theorem sg_collection {n : Nat} (φ : BinarySchema n) :
   simp only [Axioms.Schema.collection, Sentence.forallClosure, Formula.satisfies_forallClosure_iff]
   intro b
   apply (Axioms.Schema.collection_sat_iff_d _ φ).mpr
-  exact fun x => SG_set.collection x (fun a c =>
-    Formula.satisfies ((({ bound := b, free := f } : SetTheory.Env sg_structure n).push a).push c)
-      φ.body)
+  exact fun x => SG_set.collection x (φ.denote ⟨b, f⟩)
 
 /-- 原 Project ZFC 的每条公理在实际小图商中成立。 -/
 theorem sg_project_zfc : sg_structure.{u}.Models SetTheory.ZFC := by

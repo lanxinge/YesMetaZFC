@@ -87,8 +87,8 @@ theorem td_tracked_min_l {ω H K enum R Vc Rc α : M.Domain} (hα : M.IsOrdinal 
     ∃ β, M.IsOrdinal β ∧ Td_tracked_d hM ω H K enum R Vc Rc β ∧
       ∀ γ, M.mem γ β → ¬ Td_tracked_d hM ω H K enum R Vc Rc γ := by
   let ρ : Env M 7 := ⟨fun i => [ω,H,K,enum,R,Vc,Rc].get i,fun _ => ω⟩
-  let φ : UnarySchema 7 := { body := td_tracked_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
-  have sat β : φ.denote ρ β ↔ Td_tracked_d hM ω H K enum R Vc Rc β := td_tracked_sat_l hM hM.1 ..
+  let φ : UnarySchema 7 := { code := closedₛ td_tracked_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
+  have sat β : φ.denote ρ β ↔ Td_tracked_d hM ω H K enum R Vc Rc β := readₛ td_tracked_sat_l hM hM.1 ..
   obtain ⟨β,hβ,state,least⟩ := ZF.ordinal_min_l hM φ ρ hα ((sat α).mpr initial)
   exact ⟨β,hβ,(sat β).mp state,fun γ hγ h => least γ hγ ((sat γ).mpr h)⟩
 
@@ -317,13 +317,13 @@ theorem td_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain)
   let a : Tg_params_d (Term 23) := ⟨.bound 1,.bound 2,.bound 3,.bound 4,.bound 5,.bound 6,
     .bound 7,.bound 8,.bound 9,.bound 10,.bound 11,.bound 12⟩
   let φ : UnarySchema 22 := {
-    body := td_dense_hit_m a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
-      (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
-    freeClosed := by
+    code := closedₛ[by
       apply td_dense_hit_fields_m_freeClosed
       · exact a.values_closed_l (by simp [a, Tg_params_d.closed_l])
-      all_goals rfl }
+      all_goals rfl] td_dense_hit_m a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
+      (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest }
   refine ⟨22,φ,ρ,fun q => ?_⟩
+  apply (UnarySchema.read_open _ _ ρ q).trans
   exact td_dense_hit_sat_l hZF (ρ.push q) a (.bound 13) (.bound 14) (.bound 15) (.bound 16)
     (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
 
@@ -437,13 +437,14 @@ theorem td_round_set_l (p : Tg_params_d M.Domain) (X R : M.Domain) :
   obtain ⟨C, union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) p.ω R
   let ρ : Env M 8 := ⟨fun i => [p.ω, p.e, p.c, p.b, p.δ, p.A, X, R].get i, fun _ => p.ω⟩
   let φ : BinarySchema 8 := {
-    body := .conj (.mem .newest (.bound 9))
+    code := closedₛ .conj (.mem .newest (.bound 9))
       (td_ready_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest) }
   have sat n h : φ.denote ρ n h ↔ M.mem h R ∧ Td_ready_d hZF p X n h := by
-    have h := td_ready_sat_l hZF ((ρ.push n).push h)
+    have ready := td_ready_sat_l hZF ((ρ.push n).push h)
       (⟨.bound 2, .bound 3, .bound 3, .bound 5, .bound 4, .bound 6, .bound 7,
         .bound 3, .bound 3, .bound 3, .bound 3, .bound 3⟩ : Tg_params_d (Term 10)) (.bound 8) (.bound 1) .newest
-    exact and_congr Iff.rfl h
+    apply (BinarySchema.read_open _ _ ρ n h).trans
+    exact (Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_mem_iff ..) ready)
   obtain ⟨D, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
   refine ⟨D, rel.1, fun n h => (read n h).trans ?_⟩
   exact ⟨fun h => (sat n _).mp h.2.2, fun h =>
@@ -571,11 +572,11 @@ theorem Td_setup_d.generic_states_l {p : Tg_params_d M.Domain} {X F L G O σ R a
     ∀ n h, Rd_entry_d n h H → ∃ n₀ h₀, e n₀ = n ∧ e h₀ = h ∧ M.mem h₀ R ∧ Td_ready_d hM p X n₀ h₀ := by
   obtain ⟨B, rel, read⟩ := td_round_set_l hM p X R
   let ρ : Env N 2 := ⟨fun i => [H, e B].get i, fun _ => H⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∀ h,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ h,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ, h, ⌜(.bound 1 : Term 3)⌝ₛ) →
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ, h, ⌜(.bound 2 : Term 3)⌝ₛ)⟫ }
   have sat n : φ.denote ρ n ↔ ∀ h, Rd_entry_d n h H → Rd_entry_d n h (e B) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hN.1, Definitional.Term.eval_weaken]; rfl
   have empty : ∀ x, ¬ N.mem x (e p.e) := fun x hx => (he p.e x).mp hx |>.elim fun y hy => setup.empty y hy.1
   have all : ∀ n, N.mem n (e p.ω) → ∀ h, Rd_entry_d n h H → Rd_entry_d n h (e B) := by
@@ -705,11 +706,11 @@ theorem Td_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
     exact ⟨n₀, m₀, h₀, t₀, a₀, i, ℓ, k, κ, u, B, en, succ, hn₀, nh, mt, fh₀, data, hκ, growth,
       event, (er n i).mpr ⟨hn, e h₀, nh, ki⟩, ga⟩
   let ρ : Env N 2 := ⟨fun i => [E, g].get i, fun _ => g⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ i a ℓ k u,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ i a ℓ k u,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ, i, ⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(i, a, ⌜(.bound 3 : Term 4)⌝ₛ) ∧ ⌜td_move_m⌝ₚ(a, ℓ, k, ⌜(.newest : Term 4)⌝ₛ, u)⟫ }
   have sat n κ : φ.denote ρ n κ ↔ ∃ i a ℓ k u, Rd_entry_d n i E ∧ Rd_entry_d i a g ∧ Td_move_d a ℓ k κ u := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hN.1, td_move_sat_l hN.1, Definitional.Term.eval_weaken]; rfl
   have align {n κ κ' i b ℓ k u : N.Domain} (ni : Rd_entry_d n i E) (ib : Rd_entry_d i b g)
       (data : Td_move_d b ℓ k κ' u) (value : φ.denote ρ n κ) : κ = κ' := by
@@ -749,7 +750,7 @@ theorem Td_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
   have oδ : N.IsOrdinal (e p.δ) := (KP.ord0_sat_l (ZF.modelsKP hN) (image_env_l e δenv) .newest).mp
     ((delta0_image_l e hi he (KP.ord0_delta_l .newest) δenv).mp
       ((KP.ord0_sat_l (ZF.modelsKP hM) δenv .newest).mpr setup.limit.1))
-  let μ : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let μ : BinarySchema 0 := { code := .mem 1 0 }
   have chain := ZF.rel_chain_l J hN μ ⟨Fin.elim0, fun _ => g⟩ hw pf
     (fun x y z _ _ hz xy yz => (oδ.mem hz).transitive y yz x xy) (fun _ _ _ _ succ nk ml => next succ nk ml)
   have inj : N.IsSetInjectionFromTo J E (e p.ω) (e p.ω) := by
@@ -802,13 +803,13 @@ theorem Td_setup_d.generic_play_l {p : Tg_params_d M.Domain} {X F L G O σ R a :
   obtain ⟨hc, _⟩ := tg_clock_l hZ setup.omega setup.empty setup.one setup.two setup.three heω
   have oc := image_ord_l hZ hN e hi he (setup.omega.members_areOrdinals (ZF.modelsKP hZ) p.c hc)
   let ρ : Env N 5 := ⟨fun i => [e p.c, e p.b, e p.A, H, f].get i, fun _ => f⟩
-  let φ : UnarySchema 5 := { body := set[6] ⟪∀ h z,
+  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∀ h z,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 6)⌝ₛ, h, ⌜(.bound 4 : Term 6)⌝ₛ) →
     ⌜tg_digits_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ, ⌜(.bound 2 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ, ⌜(.bound 3 : Term 6)⌝ₛ, h, z) →
     ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(z, ⌜(.bound 5 : Term 6)⌝ₛ, ⌜(.newest : Term 6)⌝ₛ)⟫ }
   have sat n : φ.denote ρ n ↔ ∀ h z, Rd_entry_d n h H →
       Tg_digits_d hN (e p.c) (e p.b) n (e p.A) h z → N.IsRestrictionOf J z f n := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hN.1, tg_digits_sat_l hN, Formula.satisfies_isRestriction_iff J, Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, N.mem n (e p.ω) → ∀ h z, Rd_entry_d n h H →
       Tg_digits_d hN (e p.c) (e p.b) n (e p.A) h z → N.IsRestrictionOf J z f n := by

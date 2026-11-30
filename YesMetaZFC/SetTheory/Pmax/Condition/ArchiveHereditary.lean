@@ -31,8 +31,8 @@ private theorem co_traces_hchi_l {ω χ K X D t R A : M.Domain}
     (hw : M.IsOmega ω) (reg : M.IsRegularCardinal I χ) (wχ : M.mem ω χ) (layer : H_d I χ K)
     (xK : M.mem X K) (dK : M.mem D K) (h : Rt_traces0_d X X D t R A) : M.mem A K := by
   let ρ : Env M 4 := ⟨fun i => [X,D,t,R].get i,fun _ => X⟩
-  let φ : BinarySchema 4 := {body := rt_trace0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
-  have sat B C : φ.denote ρ B C ↔ Rt_trace0_d X D t R B C := rt_trace0_sat_l Z.1 ..
+  let φ : BinarySchema 4 := {code := closedₛ rt_trace0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
+  have sat B C : φ.denote ρ B C ↔ Rt_trace0_d X D t R B C := readₛ rt_trace0_sat_l Z.1 ..
   have unique B C E (c : Rt_trace0_d X D t R B C) (e : Rt_trace0_d X D t R B E) : C = E := by
     exact Z.1.eq_of_same_members C E (fun x => ⟨fun xc => (e.2 x (c.1 x xc)).mpr ((c.2 x (c.1 x xc)).mp xc),
       fun xe => (c.2 x (e.1 x xe)).mpr ((e.2 x (e.1 x xe)).mp xe)⟩)

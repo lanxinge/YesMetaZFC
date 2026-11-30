@@ -37,14 +37,14 @@ theorem rq_rank_reps_l (CM : M.Models ZFC)
     ∃ S F, Rq_desc_reps_d ω P θ N S F := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 5 := ⟨fun i => [z,R,T,θ,P].get i,fun _ => z⟩
-  let φ : BinarySchema 5 := {body := rq_rank_rep_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 5 := {code := closedₛ rq_rank_rep_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   have sat n f : φ.denote ρ n f ↔ Rq_rank_rep_d P θ T R z n f :=
-    rq_rank_rep_sat_l Z Z ..
+    readₛ rq_rank_rep_sat_l Z Z ..
   obtain ⟨S,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     obtain ⟨X,words⟩ := ZF.exists_functionSpace Z I n P
     let ξ : Env M 3 := ⟨fun i => [z,R,T].get i,fun _ => z⟩
-    let ψ : BinarySchema 3 := {body := rq_rank_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-    have read v a : ψ.denote ξ v a ↔ Rq_rank_value_d T R z v a := rq_rank_value_sat_l Z ..
+    let ψ : BinarySchema 3 := {code := closedₛ rq_rank_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+    have read v a : ψ.denote ξ v a ↔ Rq_rank_value_d T R z v a := readₛ rq_rank_value_sat_l Z ..
     obtain ⟨f,ff,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ξ (source := X) (target := θ)
       (fun v hv => by
         classical

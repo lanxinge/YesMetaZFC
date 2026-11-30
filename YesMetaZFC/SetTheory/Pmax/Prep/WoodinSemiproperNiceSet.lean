@@ -181,12 +181,11 @@ theorem lcoll_check_set_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     exact (ZF.v_unfold_l I hZF hVη e₀).mpr ⟨v₀, W₀, hv₀, hW₀, fun z hz => False.elim (he₀ z hz)⟩
   let ρ : Env M 2 := (⟨fun _ => V_η, fun _ => V_η⟩ : Env M 1).push e₀
   let φ : UnarySchema 2 := {
-    body := .imp (.mem .newest (.bound 2)) (.forallE (.imp (check_m (.bound 2) (.bound 1) .newest)
-      (.mem .newest (.bound 3))))
-    freeClosed := ⟨nset_mem_closed _ _ rfl rfl,
-      check_m_freeClosed _ _ _ rfl rfl rfl, nset_mem_closed _ _ rfl rfl⟩ }
+    code := closedₛ[⟨nset_mem_closed _ _ rfl rfl,
+      check_m_freeClosed _ _ _ rfl rfl rfl, nset_mem_closed _ _ rfl rfl⟩] .imp (.mem .newest (.bound 2)) (.forallE (.imp (check_m (.bound 2) (.bound 1) .newest)
+      (.mem .newest (.bound 3)))) }
   have hφ x : φ.denote ρ x ↔ M.mem x V_η → ∀ s, Check_d M e₀ x s → M.mem s V_η := by
-    simp only [UnarySchema.denote, φ, ρ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φ, ρ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, check_sat_l M hZF.1, Definitional.Term.eval_newest,
       Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push, nset_eval_const]
     rfl
@@ -209,14 +208,13 @@ theorem lcoll_check_set_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I x t
   let ρF : Env M 1 := ⟨fun _ => e₀, fun _ => e₀⟩
   let ψF : UnarySchema 1 := {
-    body := .existsE (.existsE (.existsE (.conj
+    code := closedₛ[⟨kpair_m_freeClosed _ _ _ rfl rfl rfl,
+      check_m_freeClosed _ _ _ rfl rfl rfl, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩] .existsE (.existsE (.existsE (.conj
       (kpair_m (.bound 3) (.bound 2) (.bound 1))
       (.conj (check_m (.bound 4) (.bound 2) .newest)
-        (kpair_m (.bound 1) .newest (.bound 4))))))
-    freeClosed := ⟨kpair_m_freeClosed _ _ _ rfl rfl rfl,
-      check_m_freeClosed _ _ _ rfl rfl rfl, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩ }
+        (kpair_m (.bound 1) .newest (.bound 4)))))) }
   have hψF v : ψF.denote ρF v ↔ ∃ y p u, KPair_d M v y p ∧ Check_d M e₀ y u ∧ KPair_d M p u e₀ := by
-    simp only [UnarySchema.denote, ψF, ρF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψF, ρF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, check_sat_l M hZF.1, Definitional.Term.eval_newest,
       Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push, nset_eval_const]
@@ -329,17 +327,16 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hψFP : ψFP.FreeClosed := ⟨nset_mem_closed _ _ rfl rfl,
     ⟨nset_mem_closed _ _ rfl rfl, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩⟩
   let ψP : BinarySchema 4 := {
-    body := .existsE (.existsE (.conj
+    code := closedₛ[⟨check_m_freeClosed _ _ _ rfl rfl rfl, hψA₁, hψA₂, hψA₃, hψFP⟩] .existsE (.existsE (.conj
       (check_m (.bound 5) (.bound 3) (.bound 1))
-      (.conj ψA₁ (.conj ψA₂ (.conj ψA₃ ψFP)))))
-    freeClosed := ⟨check_m_freeClosed _ _ _ rfl rfl rfl, hψA₁, hψA₂, hψA₃, hψFP⟩ }
+      (.conj ψA₁ (.conj ψA₂ (.conj ψA₃ ψFP))))) }
   have hPiece a P : ψP.denote ρP a P ↔ ∃ c_a A, Check_d M e₀ a c_a ∧
       (∀ q, M.mem q A → M.mem q B_η ∧ q ≠ B_η ∧ Mem_force_d M B_η R_η B_η q c_a σ₀) ∧
       Antichain_d M B_η R_η B_η A ∧
       (∀ q, M.mem q B_η → q ≠ B_η → Mem_force_d M B_η R_η B_η q c_a σ₀ →
         ∃ r, M.mem r A ∧ Cmp_d M B_η R_η B_η q r) ∧
       (∀ w, M.mem w P ↔ ∃ q, M.mem q A ∧ KPair_d M w c_a q) := by
-    simp only [BinarySchema.denote, ψP, ψA₁, ψA₂, ψA₃, ψFP, ρP,
+    simp only [schema_eval, ψP, ψA₁, ψA₂, ψA₃, ψFP, ρP,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
@@ -353,12 +350,11 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨c_a, hc_a, _, _⟩ := zf_check_l M hZF he₀B a
     let ρD : Env M 4 := (((⟨fun _ => B_η, fun _ => B_η⟩ : Env M 1).push R_η).push c_a).push σ₀
     let φD : UnarySchema 4 := {
-      body := .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
-        (mem_force_m (.bound 4) (.bound 3) (.bound 4) .newest (.bound 2) (.bound 1))
-      freeClosed := ⟨nset_eq_closed _ _ rfl rfl,
-        mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩ }
+      code := closedₛ[⟨nset_eq_closed _ _ rfl rfl,
+        mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩] .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+        (mem_force_m (.bound 4) (.bound 3) (.bound 4) .newest (.bound 2) (.bound 1)) }
     have hφD q : φD.denote ρD q ↔ q ≠ B_η ∧ Mem_force_d M B_η R_η B_η q c_a σ₀ := by
-      simp only [UnarySchema.denote, φD, ρD, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+      simp only [schema_eval, φD, ρD, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, mem_force_sat_l M hZF.1,
         Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
         Term.eval_bound_three_push, Term.eval_bound_four_push, nset_eval_const]
@@ -458,11 +454,10 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain ⟨r, hrG, hrm⟩ := (qval_mem_forcing_l O hZF hG (hv₀ a c_a hc_a) hσ₀Val).mpr hx
       let ηD : Env M 4 := (((⟨fun _ => B_η, fun _ => B_η⟩ : Env M 1).push R_η).push A_a).push B_η
       let ψDense : UnarySchema 4 := {
-        body := .existsE (.conj (.mem .newest (.bound 3))
-          (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest))
-        freeClosed := ⟨nset_mem_closed _ _ rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩ }
+        code := closedₛ[⟨nset_mem_closed _ _ rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩] .existsE (.conj (.mem .newest (.bound 3))
+          (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest)) }
       have hψDense u : ψDense.denote ηD u ↔ ∃ q, M.mem q A_a ∧ Below_d M B_η R_η B_η u q := by
-        simp only [UnarySchema.denote, ψDense, ηD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_eval, ψDense, ηD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff, below_sat_l M hZF.1, Definitional.Term.eval_newest,
           Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
           Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
@@ -617,14 +612,13 @@ theorem rt_name_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
   · intro htM
     let ρ : Env M 2 := (⟨fun _ => W, fun _ => W⟩ : Env M 1).push B.val
     let φ : UnarySchema 2 := {
-      body := .conj (rt_q_name_m .newest (.bound 2) (.bound 1))
-        (.conj (Formula.forallMem .newest (rt_q_name_m .newest (.bound 3) (.bound 2)))
-          (Formula.forallMem .newest (Formula.forallMem .newest
-            (rt_q_name_m .newest (.bound 4) (.bound 3)))))
-      freeClosed := ⟨rt_q_name_closed_l rfl rfl rfl,
+      code := closedₛ[⟨rt_q_name_closed_l rfl rfl rfl,
         (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, rt_q_name_closed_l rfl rfl rfl⟩,
         (Formula.forallMem_freeClosed _ _).mpr ⟨rfl,
-          (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, rt_q_name_closed_l rfl rfl rfl⟩⟩⟩ }
+          (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, rt_q_name_closed_l rfl rfl rfl⟩⟩⟩] .conj (rt_q_name_m .newest (.bound 2) (.bound 1))
+        (.conj (Formula.forallMem .newest (rt_q_name_m .newest (.bound 3) (.bound 2)))
+          (Formula.forallMem .newest (Formula.forallMem .newest
+            (rt_q_name_m .newest (.bound 4) (.bound 3))))) }
     have hQsat {d} (η : Env M d) (x_t W_t B_t : Term d) (hxW : W_t.eval η = W) (hxB : B_t.eval η = B.val) :
         Formula.satisfies η (rt_q_name_m x_t W_t B_t) ↔
           M.mem (x_t.eval η) W → Name_d M B.val (x_t.eval η) →
@@ -640,7 +634,7 @@ theorem rt_name_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
         (M.mem x W → Name_d M B.val x → ∃ h : M.mem x W, Name_d N B ⟨x, h⟩) ∧
         (∀ w, M.mem w x → M.mem w W → Name_d M B.val w → ∃ h : M.mem w W, Name_d N B ⟨w, h⟩) ∧
         (∀ w, M.mem w x → ∀ a, M.mem a w → M.mem a W → Name_d M B.val a → ∃ h : M.mem a W, Name_d N B ⟨a, h⟩) := by
-      dsimp only [UnarySchema.denote, φ]
+      simp only [schema_eval, φ]
       rw [Formula.satisfies_conj_iff, Formula.satisfies_conj_iff,
         hQsat (ρ.push x) .newest (.bound 2) (.bound 1) rfl rfl]
       refine and_congr Iff.rfl (and_congr ?_ ?_)
@@ -660,13 +654,12 @@ theorem rt_name_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
       obtain ⟨S_M, hxSM, hSuppM⟩ := hxName
       let ρC : Env N 1 := ⟨fun _ => B, fun _ => B⟩
       let ψC : BinarySchema 1 := {
-        body := .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
-          (.conj (.mem .newest (.bound 4)) (.conj (.mem (.bound 1) (.bound 2)) (supp_m (.bound 4) (.bound 2))))))
-        freeClosed := ⟨kpair_m_freeClosed _ _ _ rfl rfl rfl, nset_mem_closed _ _ rfl rfl,
-          nset_mem_closed _ _ rfl rfl, supp_m_freeClosed _ _ rfl rfl⟩ }
+        code := closedₛ[⟨kpair_m_freeClosed _ _ _ rfl rfl rfl, nset_mem_closed _ _ rfl rfl,
+          nset_mem_closed _ _ rfl rfl, supp_m_freeClosed _ _ rfl rfl⟩] .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
+          (.conj (.mem .newest (.bound 4)) (.conj (.mem (.bound 1) (.bound 2)) (supp_m (.bound 4) (.bound 2)))))) }
       have hψC pN S_p : ψC.denote ρC pN S_p ↔
           ∃ aN bN, KPair_d N pN aN bN ∧ N.mem bN B ∧ N.mem aN S_p ∧ Supp_d N B S_p := by
-        simp only [BinarySchema.denote, ψC, ρC, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_eval, ψC, ρC, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           kpair_sat_l N hWZF.1, Formula.satisfies_mem_iff, supp_sat_l N hWZF.1,
           Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
           Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push, nset_eval_const]
@@ -679,12 +672,11 @@ theorem rt_name_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
         exact ⟨S_p, (hψC pN S_p).mpr ⟨⟨s, hsW'⟩, ⟨b, hspW.2⟩,
           (rt_kpair_iff_l hW nx pN ⟨s, hsW'⟩ ⟨b, hspW.2⟩).mpr hKp, hbB, hsSp, hSuppSp⟩⟩)
       let ψS : UnarySchema 1 := {
-        body := supp_m (.bound 1) .newest
-        freeClosed := supp_m_freeClosed _ _ rfl rfl }
+        code := closedₛ[supp_m_freeClosed _ _ rfl rfl] supp_m (.bound 1) .newest }
       obtain ⟨C'_N, hC'N⟩ := ZF.separation_exists_d hWZF ψS ρC C_N
       have hC'spec S_p : N.mem S_p C'_N ↔ N.mem S_p C_N ∧ Supp_d N B S_p :=
         (hC'N S_p).trans (and_congr_right fun _ => by
-          dsimp only [UnarySchema.denote, ψS, ρC]
+          simp only [schema_eval, ψS, ρC]
           rw [supp_sat_l N hWZF.1 (ρC.push S_p) (.bound 1) .newest]
           rfl)
       obtain ⟨U_N, hUN⟩ := KP.exists_union (ZF.modelsKP hWZF) C'_N
@@ -868,14 +860,13 @@ theorem rt_eq_force_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
   refine ⟨fun hEq => ?_, down⟩
   let ρ : Env M 4 := ⟨fun i => match i.1 with | 0 => W | 1 => B.val | 2 => R.val | _ => z.val, fun _ => W⟩
   let φ : UnarySchema 4 := {
-    body := .conj (rt_q_eq_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4))
-      (.conj (Formula.forallMem .newest (rt_q_eq_m .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5)))
-        (Formula.forallMem .newest (Formula.forallMem .newest
-          (rt_q_eq_m .newest (.bound 3) (.bound 4) (.bound 5) (.bound 6)))))
-    freeClosed := ⟨rt_q_eq_closed_l rfl rfl rfl rfl rfl,
+    code := closedₛ[⟨rt_q_eq_closed_l rfl rfl rfl rfl rfl,
       (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, rt_q_eq_closed_l rfl rfl rfl rfl rfl⟩,
       (Formula.forallMem_freeClosed _ _).mpr ⟨rfl,
-        (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, rt_q_eq_closed_l rfl rfl rfl rfl rfl⟩⟩⟩ }
+        (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, rt_q_eq_closed_l rfl rfl rfl rfl rfl⟩⟩⟩] .conj (rt_q_eq_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4))
+      (.conj (Formula.forallMem .newest (rt_q_eq_m .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5)))
+        (Formula.forallMem .newest (Formula.forallMem .newest
+          (rt_q_eq_m .newest (.bound 3) (.bound 4) (.bound 5) (.bound 6))))) }
   have hQsat {d} (η : Env M d) (x_t W_t B_t R_t z_t : Term d)
       (hWt : W_t.eval η = W) (hBt : B_t.eval η = B.val)
       (hRt : R_t.eval η = R.val) (hzt : z_t.eval η = z.val) :
@@ -915,7 +906,7 @@ theorem rt_eq_force_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
       (∀ w, M.mem w x → ∀ a, M.mem a w → M.mem a W → Name_d M B.val a → ∀ y, M.mem y W → Name_d M B.val y →
         ∀ q, M.mem q B.val → Eq_force_d M B.val R.val z.val q a y →
           ∃ haW hyW hqW, Eq_force_d N B R z ⟨q, hqW⟩ ⟨a, haW⟩ ⟨y, hyW⟩) := by
-    dsimp only [UnarySchema.denote, φ]
+    simp only [schema_eval, φ]
     rw [Formula.satisfies_conj_iff, Formula.satisfies_conj_iff,
       hQsat (ρ.push x) .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) rfl rfl rfl rfl]
     refine and_congr Iff.rfl (and_congr ?_ ?_)

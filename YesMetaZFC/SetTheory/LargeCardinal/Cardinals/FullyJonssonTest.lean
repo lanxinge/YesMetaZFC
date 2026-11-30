@@ -36,8 +36,8 @@ theorem fj_positive_test_l (hZF : M.Models ZF) {ω κ V X A T : M.Domain}
 /-- 反射所用的 κ 以下完全 Jónsson 点集，直接由同一个原公式分离。 -/
 theorem fj_below_exists_l (hZF : M.Models ZF) (ω κ : M.Domain) : ∃ C,
     ∀ α, M.mem α C ↔ M.mem α κ ∧ FullyJonsson_d I ω α := by
-  let φ : UnarySchema 1 := { body := fj_m (𝒞 := 𝒞) (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ fj_m (𝒞 := 𝒞) (.bound 1) .newest }
   obtain ⟨C, sep⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => ω, fun _ => ω⟩ κ
-  exact ⟨C, fun α => (sep α).trans (and_congr_right fun _ => fj_sat_l I hZF.1 ..)⟩
+  exact ⟨C, fun α => (sep α).trans (and_congr_right fun _ => readₛ fj_sat_l I hZF.1 ..)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -90,12 +90,12 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
       (hw' : Tg_return_node_d ω (U 5) π P n i (w 0) (w 1) (w 2) (w 3) (w 4)) : v = w :=
     h.return_unique_l hZF hw columns archive limit.injective limit.function limit.legs hv hw'
   let ρ : Env M 5 := ⟨fun i => [ω, U 5, π, P, J].get i, fun _ => ω⟩
-  let φ : BinarySchema 5 := { body := set[7] ⟪∃ k,
+  let φ : BinarySchema 5 := { code := closedₛ set[7] ⟪∃ k,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ, k, ⌜(.bound 6 : Term 7)⌝ₛ) ∧
     ⌜tg_return_row_m⌝ₚ(⌜(.bound 2 : Term 7)⌝ₛ, ⌜(.bound 3 : Term 7)⌝ₛ, ⌜(.bound 4 : Term 7)⌝ₛ,
       ⌜(.bound 5 : Term 7)⌝ₛ, k, ⌜(.newest : Term 7)⌝ₛ)⟫ }
   have sat i r : φ.denote ρ i r ↔ ∃ k, Rd_entry_d i k J ∧ Tg_return_row_d ω (U 5) π P k r := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, tg_return_row_sat_l hZF.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]; rfl
   have total i (hi : M.mem i ω) : ∃ r, φ.denote ρ i r := by
     obtain ⟨k, hk, hik⟩ := jf.2.1 i hi

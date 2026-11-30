@@ -25,9 +25,9 @@ theorem cl_ulam_restrict_l {ω Ω J D : M.Domain} (hw : M.IsOmega ω)
   have reg := ZFC.hartogs_regular_l I CM hw ⟨ZF.omega_cardinal_l I Z hw,
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
   obtain ⟨L,P,F,prod,pow,fn,stat,dis⟩ := co_ulam_schedule_l CM hw wΩ hΩ ns
-  let φ : BinarySchema 2 := {body := cl_sched_inter_m (.bound 1) .newest (.bound 2) (.bound 3)}
+  let φ : BinarySchema 2 := {code := closedₛ cl_sched_inter_m (.bound 1) .newest (.bound 2) (.bound 3)}
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => D),fun _ => D⟩
-  have sat i A : φ.denote ρ i A ↔ Cl_sched_inter_d i A F D := cl_sched_inter_sat_l Z ((ρ.push i).push A) ..
+  have sat i A : φ.denote ρ i A ↔ Cl_sched_inter_d i A F D := readₛ cl_sched_inter_sat_l Z ((ρ.push i).push A) ..
   obtain ⟨S,sf,sread⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := L) (target := P)
     (fun i hi => by
       obtain ⟨B,_,iB⟩ := fn.2.1 i hi

@@ -80,12 +80,11 @@ private theorem kq_join_word_l {ω L J N o n u : M.Domain}
   let ρ : Env M 6 := ⟨fun i => [ω,L,J,N,o,u].get i,fun _ => o⟩
   let bit : Formula 1 8 := kq_join_bit_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1)
   let φ : BinarySchema 6 := {
-    body := (.disj (.conj (KP.succ0_m .newest (.bound 1)) bit)
-      (.conj (Formula.extensionalEq .newest (.bound 6)) (.neg bit)))
-    freeClosed := by simp -implicitDefEqProofs [bit,Definitional.Formula.FreeClosed] }
+    code := closedₛ[by simp -implicitDefEqProofs [bit,Definitional.Formula.FreeClosed]] (.disj (.conj (KP.succ0_m .newest (.bound 1)) bit)
+      (.conj (Formula.extensionalEq .newest (.bound 6)) (.neg bit))) }
   have sat k d : φ.denote ρ k d ↔ (M.SuccessorOf d k ∧ Kq_join_bit_d ω L J N o u k) ∨
       (d = o ∧ ¬ Kq_join_bit_d ω L J N o u k) := by
-    simp only [φ,bit,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,bit,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff,KP.succ0_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1,kq_join_bit_sat_l Z.1]
     rfl
   have choose k (kn : M.mem k n) := hw.1.2 k ((hw.isOrdinal K).transitive n nw k kn)
@@ -112,10 +111,11 @@ theorem kq_join_graph_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (ow : M.me
     ∃ g, Pf_map_d I ω F g ∧ ∀ u v n, Rd_entry_d u v g → M.mem n ω → Fn0_d n ω u →
       Kq_join_prefix_d ω L J N o n u v := by
   let ρ : Env M 5 := ⟨fun i => [ω,L,J,N,o].get i,fun _ => o⟩
-  let φ : BinarySchema 5 := {body := (Formula.existsMem (.bound 2)
+  let φ : BinarySchema 5 := {code := closedₛ (Formula.existsMem (.bound 2)
     (kq_join_prefix_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest (.bound 2) (.bound 1)))}
-  have sat u v : φ.denote ρ u v ↔ ∃ n, M.mem n ω ∧ Kq_join_prefix_d ω L J N o n u v :=
-    (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun n => and_congr_right fun _ =>
+  have sat u v : φ.denote ρ u v ↔ ∃ n, M.mem n ω ∧ Kq_join_prefix_d ω L J N o n u v := by
+    simp only [schema_read, φ]
+    exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun n => and_congr_right fun _ =>
       kq_join_prefix_sat_l Z.1 ((ρ.push u).push v |>.push n) ..)
   obtain ⟨g,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
     (fun u uF => by

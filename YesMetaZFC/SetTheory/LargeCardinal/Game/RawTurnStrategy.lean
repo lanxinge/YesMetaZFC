@@ -748,10 +748,10 @@ theorem Tg_raw_iteration_choice_d.strategy_l {ω c o X₀ R₀ γ₀ D₀ C₀ S
     (ha : M.mem a A) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
       ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_raw_iteration_response_d hZF ω X K r a s y := by
   let ρ : Env M 5 := ⟨fun i => [ω,X,K,r,a].get i,fun _ => ω⟩
-  let φ : BinarySchema 5 := { body := (tg_raw_iteration_response_m (.bound 2) (.bound 3) (.bound 4)
+  let φ : BinarySchema 5 := { code := closedₛ (tg_raw_iteration_response_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 1) .newest) }
   have sat s y : φ.denote ρ s y ↔ Tg_raw_iteration_response_d hZF ω X K r a s y :=
-    tg_raw_iteration_response_sat_l hZF ..
+    readₛ tg_raw_iteration_response_sat_l hZF ..
   obtain ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := A) (by
     intro s hs
     obtain ⟨n,hn,fs⟩ := (space s).mp hs
@@ -792,13 +792,13 @@ theorem Tg_raw_iteration_choice_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀ 
     obtain ⟨k,num,fn⟩ := (run.rows n u nu).1.play_l hZF play
     exact num.unique_l (run.rows n u nu).2 ▸ fn
   let ρ : Env M 2 := ⟨fun i => [H,f].get i,fun _ => H⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∀ u q,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ u q,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,u,⌜(.bound 1 : Term 3)⌝ₛ) →
     ⌜(rt_coord_m (19 : Fin 66))⌝ₚ(u,q) →
     ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(q,⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
   have sat n : φ.denote ρ n ↔ ∀ u q, Rd_entry_d n u H → Rt_coord_d (19 : Fin 66) u q →
       M.IsRestrictionOf I q f n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_isRestriction_iff I,
       Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ u q, Rd_entry_d n u H → Rt_coord_d (19 : Fin 66) u q →

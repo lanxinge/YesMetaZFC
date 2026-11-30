@@ -32,10 +32,10 @@ theorem ft_fine_set_l (hZF : M.Models ZF) (P A x : M.Domain) : ∃ D,
     ∀ T, M.mem T D ↔ M.mem T P ∧ Ft_le_d (M := M) T A ∧ ∀ z, M.mem z T → M.mem x z := by
   let ρ : Env M 2 := ⟨Fin.cases x (fun _ => A), fun _ => P⟩
   let φ : UnarySchema 2 := {
-    body := .conj (ft_le_m .newest (.bound 2)) (Formula.forallMem .newest (.mem (.bound 2) .newest)) }
+    code := closedₛ .conj (ft_le_m .newest (.bound 2)) (Formula.forallMem .newest (.mem (.bound 2) .newest)) }
   obtain ⟨D, sep⟩ := ZF.separation_exists_d hZF φ ρ P
   refine ⟨D, fun T => (sep T).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_conj_iff, ft_le_sat_l, Formula.satisfies_forallMem_iff,
+  simp only [schema_read, φ, Formula.satisfies_conj_iff, ft_le_sat_l, Formula.satisfies_forallMem_iff,
     Formula.satisfies_mem_iff]
   rfl
 

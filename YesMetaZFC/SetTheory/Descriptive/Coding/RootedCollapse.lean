@@ -121,13 +121,13 @@ private theorem rc_number_l {ω T x o : M.Domain} (hw : M.IsOmega ω) (ow : M.me
   obtain ⟨g,inj⟩ := small
   let ρ : Env M 3 := ⟨fun i => [x,o,g].get i,fun _ => o⟩
   let φ : BinarySchema 3 := {
-    body := .disj
+    code := closedₛ .disj
       (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
       (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 2))) (.existsE
         (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (KP.succ0_m (.bound 1) .newest)))) }
   have read a b : φ.denote ρ a b ↔
       (a = x ∧ b = o) ∨ (a ≠ x ∧ ∃ v, Rd_entry_d a v g ∧ M.SuccessorOf b v) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq Z.1,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,
       rd_entry0_sat_l Z.1,KP.succ0_sat_l Z.1]
     rfl
@@ -191,11 +191,11 @@ theorem rc_read_on_l {ω T x : M.Domain} (hw : M.IsOmega ω)
     exact number.1.output_mem_of_pairMember yn
   obtain ⟨g,inv,reads⟩ := ZF.exists_inverseBijectionWithPairs Z I fD
   let ρ : Env M 1 := ⟨fun _ => g,fun _ => g⟩
-  let φ : BinarySchema 1 := {body := set[3] ⟪∃ a b,
+  let φ : BinarySchema 1 := {code := closedₛ set[3] ⟪∃ a b,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,a,⌜(.bound 2 : Term 3)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,b,⌜(.bound 2 : Term 3)⌝ₛ) ∧ a ∈ b⟫ }
   have sat i j : φ.denote ρ i j ↔ ∃ a b, Rd_entry_d i a g ∧ Rd_entry_d j b g ∧ M.mem a b := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨R,rel,edge⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D

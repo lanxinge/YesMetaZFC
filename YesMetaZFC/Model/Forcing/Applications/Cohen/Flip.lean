@@ -18,9 +18,9 @@ variable {ω X Y S o l p q : M.Domain}
 theorem cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Domain) :
     ∃ q, Cflip_d S o l p q ∧ Fn_d I ω X Y q := by
   let ρ : Env M 3 := ((⟨fun _ => S, fun _ => S⟩ : Env M 1).push o).push l
-  let φ : BinarySchema 3 := { body := cflip_pair_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 3 := { code := closedₛ cflip_pair_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ v w : φ.denote ρ v w ↔ Cflip_pair_d S o l v w := by
-    exact cflip_pair_sat_l hZF.1 _ _ _ _ _ _
+    exact readₛ cflip_pair_sat_l hZF.1 _ _ _ _ _ _
   obtain ⟨q, hq⟩ := ZF.exists_functionalImageOn hZF φ ρ p (fun v hv => by
     obtain ⟨a, b, hvab⟩ := hp.1.1.1 v hv
     obtain ⟨c, _, hc⟩ := cflip_val_total_l hY (hp.1.2 a b ⟨v, hvab, hv⟩).2 S a
@@ -44,10 +44,10 @@ theorem cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Domai
       exact ⟨(hp.1.2 a c hac).1, cflip_val_target_l hY (hp.1.2 a c hac).2 hcb⟩
   let η := ρ.push p
   let ψ : BinarySchema 4 := {
-    body := .conj (.mem .newest (.bound 2))
+    code := closedₛ .conj (.mem .newest (.bound 2))
       (cflip_pair_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest) }
   have hψ w v : ψ.denote η w v ↔ M.mem v p ∧ Cflip_pair_d S o l w v := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, cflip_pair_sat_l hZF.1]
     rfl
   obtain ⟨J, hJ⟩ := ZF.exists_setInjectionFromTo_of_denote hZF I ψ η (source := q) (target := p)
@@ -94,8 +94,8 @@ theorem fn_flip_l {B R} (hY : Pair_d M Y o l)
     (S : M.Domain) : ∃ F, Aut_d M B R B F ∧
       ∀ p q, Entry_d M p q F ↔ M.mem p B ∧ Cflip_d S o l p q := by
   let ρ : Env M 3 := ((⟨fun _ => S, fun _ => S⟩ : Env M 1).push o).push l
-  let φ : BinarySchema 3 := { body := cflip_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ p q : φ.denote ρ p q ↔ Cflip_d S o l p q := cflip_sat_l hZF.1 _ _ _ _ _ _
+  let φ : BinarySchema 3 := { code := closedₛ cflip_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ p q : φ.denote ρ p q ↔ Cflip_d S o l p q := readₛ cflip_sat_l hZF.1 _ _ _ _ _ _
   have ht p (hp : M.mem p B) : ∃ q, M.mem q B ∧ Cflip_d S o l p q := by
     obtain ⟨q, hq, hqf⟩ := cflip_exists_l hZF hY ((hB p).mp hp) S
     exact ⟨q, (hB q).mpr hqf, hq⟩

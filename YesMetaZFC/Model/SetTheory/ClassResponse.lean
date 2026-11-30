@@ -20,10 +20,9 @@ theorem ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
   have hZF := ZFC.models_zf_l hZFC
   let e : Fin n → Term (n+3) := fun i => .bound ⟨i.val+3,by omega⟩
   let ψ : UnarySchema (n+2) := {
-    body := .conj (pred_m V e .newest) φ.body
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,e,φ.freeClosed] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,e,φ.code.closed]] .conj (pred_m V e .newest) φ.code.erase }
   have sat s x t : ψ.denote ((ρ.push s).push x) t ↔ V.denote ρ t ∧ φ.denote ((ρ.push s).push x) t := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_conj_iff,pred_sat_l]
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,pred_sat_l]
     rfl
   let v : Fin (n+2) → M.Domain := Fin.cases a (Fin.cases A ρ.bound)
   obtain ⟨B,_,bs⟩ := ZF.finite_params_l I hZF hw v
@@ -43,18 +42,17 @@ theorem ZFC.class_response_l (hZFC : M.Models ZFC) {n} (V : UnarySchema n)
   let e' : Fin n → Term (n+5) := fun i => .bound ⟨i.val+5,by omega⟩
   let f : Fin (n+2) → Term (n+5) := Fin.cases .newest (Fin.cases (.bound 1) e')
   let θ : BinarySchema (n+1) := {
-    body := .existsE (.existsE (.conj
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,e',f,Fin.forall_fin_succ]] .existsE (.existsE (.conj
     (𝒞.code (.bound 3) (.bound 1) .newest)
     (.disj (.conj (pred_m V e' (.bound 1)) (pred_m ψ f (.bound 2)))
-      (.conj (.neg (pred_m V e' (.bound 1))) (Formula.extensionalEq (.bound 2) (.bound 4))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,e',f,Fin.forall_fin_succ] }
+      (.conj (.neg (pred_m V e' (.bound 1))) (Formula.extensionalEq (.bound 2) (.bound 4)))))) }
   have read p t : θ.denote aenv p t ↔ ∃ s x, I.Codes p s x ∧
       ((V.denote ρ s ∧ ψ.denote ((ρ.push s).push x) t) ∨ (¬ V.denote ρ s ∧ t = a)) := by
     have env s x : (⟨fun i => (f i).eval ((((aenv.push p).push t).push s).push x),
         ((((aenv.push p).push t).push s).push x).free⟩ : Env M (n+2)) = (ρ.push s).push x := by
       rw [Env.mk.injEq]
       exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
-    simp only [θ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [θ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       I.realizes,Formula.satisfies_disj_iff,pred_sat_l,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,env]
     rfl

@@ -581,14 +581,14 @@ theorem It_pnice_d.models_before_l {ω c α T Q G E L n b : M.Domain}
     (hb : Rd_entry_d n b Q) (model : It_mem_d I b) :
     ∀ i a, (i = n ∨ M.mem i n) → Rd_entry_d i a Q → It_mem_d I a := by
   let ρ : Env M 2 := ⟨Fin.cases Q (fun _ => α),fun _ => α⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪
     ⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 2 : Term 3)⌝ₛ → ∀ b,
       ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,b,⌜(.bound 1 : Term 3)⌝ₛ) → ⌜it_mem0_m⌝ₚ(b) →
       ∀ i a, (i = ⌜(.newest : Term 3)⌝ₛ ∨ i ∈ ⌜(.newest : Term 3)⌝ₛ) →
         ⌜rd_entry0_m⌝ₚ(i,a,⌜(.bound 1 : Term 3)⌝ₛ) → ⌜it_mem0_m⌝ₚ(a)⟫ }
   have sat m : φ.denote ρ m ↔ M.mem m α → ∀ b, Rd_entry_d m b Q → It_mem_d I b →
       ∀ i a, (i = m ∨ M.mem i m) → Rd_entry_d i a Q → It_mem_d I a := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       rd_entry0_sat_l hZF.1,it_mem0_sat_l (ZF.modelsKP hZF),Definitional.Term.eval_weaken]; rfl
   have all : ∀ m, M.mem m ω → M.mem m α → ∀ b, Rd_entry_d m b Q → It_mem_d I b →
@@ -724,8 +724,8 @@ theorem Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1
       Tg_tree_keep_d (fun a => v (idx a)) (fun a => z (idx a)) ∧
       Tg_tree_keep_d (fun a => w (idx a)) (fun a => z (idx a)) := by
   let η : Env M 0 := ⟨Fin.elim0, fun _ => f⟩
-  let φ : BinarySchema 0 := { body := tg_run_keep_m idx (.bound 1) .newest }
-  have sat s t : φ.denote η s t ↔ Tg_run_keep_d idx s t := tg_run_keep_sat_l hZF.1 ..
+  let φ : BinarySchema 0 := { code := closedₛ tg_run_keep_m idx (.bound 1) .newest }
+  have sat s t : φ.denote η s t ↔ Tg_run_keep_d idx s t := readₛ tg_run_keep_sat_l hZF.1 ..
   have chain := ZF.rel_chain_l (kp_pair_l (ZF.modelsKP hZF)) hZF φ η hω (fn0_function_l (ZF.modelsKP hZF) hf)
     (fun _ _ _ _ _ _ a b => (sat _ _).mpr (((sat _ _).mp a).trans_l ((sat _ _).mp b)))
     (fun _ _ _ _ ij hs ht => (sat _ _).mpr (next _ _ _ _ ij hs ht))
@@ -829,11 +829,10 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
   obtain ⟨B, bt, hDB, _⟩ := ZF.tc_exists_l I hZF D
   have collect (a : Fin 6) : ∃ U, ∀ x, M.mem x U ↔ Tg_run_value_d (idx ⟨8+a.val, by omega⟩) f x := by
     let ψ : UnarySchema 1 := {
-      body := (tg_run_value0_m (idx ⟨8+a.val, by omega⟩)).bind (Fin.cases (.bound 1) (fun _ => .newest))
-      freeClosed := (Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (fun _ => rfl)) _).mpr (tg_run_value0_closed_l _) }
+      code := closedₛ[(Definitional.Formula.freeClosed_bind_iff_of_closed _ (Fin.cases rfl (fun _ => rfl)) _).mpr (tg_run_value0_closed_l _)] (tg_run_value0_m (idx ⟨8+a.val, by omega⟩)).bind (Fin.cases (.bound 1) (fun _ => .newest)) }
     let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
     have value x : ψ.denote ρ x ↔ Tg_run_value_d (idx ⟨8+a.val, by omega⟩) f x := by
-      rw [UnarySchema.denote, Formula.satisfies_bind, tg_run_value0_sat_l hZF.1]; rfl
+      rw [UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, Formula.satisfies_bind, tg_run_value0_sat_l hZF.1]; rfl
     obtain ⟨U, us⟩ := ZF.separation_exists_d hZF ψ ρ B
     refine ⟨U, fun x => (us x).trans ((and_congr_right fun _ => value x).trans ⟨And.right, fun hx => ⟨?_, hx⟩⟩)⟩
     obtain ⟨q, i, s, hs, code, hx⟩ := hx

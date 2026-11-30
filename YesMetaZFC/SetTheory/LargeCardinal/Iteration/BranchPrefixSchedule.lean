@@ -72,14 +72,14 @@ theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F 
     have ti := (ord.mem (branch.subset i ib)).transitive l li t tl
     exact ⟨u,i,v,(prod u).mpr ⟨i,ib,v,vD,uv⟩,uv,ti,i,v,m,s,g',uv,ib,ni,succ,hs,cut,ig,vs⟩
   let ρ : Env M 5 := ⟨fun k => [ω,B,P,q,S].get k,fun _ => ω⟩
-  let φ : UnarySchema 5 := { body := it_owner_state_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
-  have sat t : φ.denote ρ t ↔ It_owner_state_d Z ω B P q S t := it_owner_state_sat_l Z ..
+  let φ : UnarySchema 5 := { code := closedₛ it_owner_state_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
+  have sat t : φ.denote ρ t ↔ It_owner_state_d Z ω B P q S t := readₛ it_owner_state_sat_l Z ..
   obtain ⟨H,split⟩ := ZF.separation_exists_d Z φ ρ E
   have state t : M.mem t H ↔ M.mem t E ∧ It_owner_state_d Z ω B P q S t :=
     (split t).trans (and_congr_right fun _ => sat t)
-  let ψ : BinarySchema 0 := { body := it_owner_next_m (.bound 1) .newest }
+  let ψ : BinarySchema 0 := { code := closedₛ it_owner_next_m (.bound 1) .newest }
   let η : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  have next t t' : ψ.denote η t t' ↔ It_owner_next_d t t' := it_owner_next_sat_l Z ..
+  have next t t' : ψ.denote η t t' ↔ It_owner_next_d t t' := readₛ it_owner_next_sat_l Z ..
   obtain ⟨R,_,rel⟩ := ZF.exists_setRelationOn_of_denote Z I ψ η H
   have total t (ht : M.mem t H) : ∃ t', M.mem t' H ∧ Rd_entry_d t t' R := by
     obtain ⟨n,u,nu,nw,i,a,_,_,_,iu,ib,_,_,_,_,_,_⟩ := ((state t).mp ht).2
@@ -94,8 +94,8 @@ theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F 
   have tH := (state t).mpr ⟨(ext t).mpr ⟨o,ow,u,uC,ot⟩,o,u,ot,ow,uown⟩
   obtain ⟨L,fL,first,step⟩ := ZFC.dependent_choice_l I CM hw tH total
   let ξ : Env M 1 := ⟨fun _ => L,fun _ => L⟩
-  let χ : UnarySchema 1 := { body := it_owner_index_m (.bound 1) .newest }
-  have read n : χ.denote ξ n ↔ It_owner_index_d L n := it_owner_index_sat_l Z ..
+  let χ : UnarySchema 1 := { code := closedₛ it_owner_index_m (.bound 1) .newest }
+  have read n : χ.denote ξ n ↔ It_owner_index_d L n := readₛ it_owner_index_sat_l Z ..
   have idx : ∀ n, M.mem n ω → It_owner_index_d L n := by
     apply hw.induction (It_owner_index_d L)
     · obtain ⟨V,sep⟩ := ZF.separation_exists_d Z χ ξ ω
@@ -126,8 +126,8 @@ theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F 
     obtain ⟨m,v,mv,_,own⟩ := ((state t).mp (fL.output_mem_of_pairMember nt)).2
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M mv nu'
     exact own
-  let θ : BinarySchema 0 := { body := it_owner_lt_m (.bound 1) .newest }
-  have lt u v : θ.denote η u v ↔ It_owner_lt_d u v := it_owner_lt_sat_l Z ..
+  let θ : BinarySchema 0 := { code := closedₛ it_owner_lt_m (.bound 1) .newest }
+  have lt u v : θ.denote η u v ↔ It_owner_lt_d u v := readₛ it_owner_lt_sat_l Z ..
   have trans u v w (_ : M.mem u C) (_ : M.mem v C) (hwC : M.mem w C)
       (uv : θ.denote η u v) (vw : θ.denote η v w) : θ.denote η u w := by
     obtain ⟨i,j,a,b,ua,vb,ij⟩ := (lt u v).mp uv

@@ -45,17 +45,19 @@ theorem smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f : M.Domain}
   -- 关系码可用 j↾κ 从其像直接回拉；全部量词都有目标内的实际界。
   let ρ : Env M 4 := ⟨Fin.cases κ (Fin.cases D (Fin.cases p (fun _ => T'))), fun _ => κ⟩
   let φ : UnarySchema 4 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
         (.conj (kpair0_m (.bound 4) (.bound 3) (.bound 2))
           (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 7))
             (.conj (rd_entry0_m (.bound 2) .newest (.bound 7)) (rd_entry0_m (.bound 1) .newest (.bound 8)))))))) }
   have sat q : φ.denote ρ q ↔ ∃ a, M.mem a κ ∧ ∃ b, M.mem b κ ∧ ∃ u, M.mem u D ∧ ∃ v, M.mem v D ∧
       KPair_d M q a b ∧ Rd_entry_d a u p ∧ Rd_entry_d b v p ∧ Rd_entry_d u v T' := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨T₀, hT₀, spec⟩ := sc_separate_source_l I hZF source.omega target.transitive hn target.theory φ
-    (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))
     ρ (Fin.cases κY (Fin.cases hDY (Fin.cases hp (fun _ => hT'Y)))) hPY
   have eq : T₀ = T := hZF.1.eq_of_same_members T₀ T (fun q => by
@@ -85,15 +87,17 @@ theorem smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f : M.Domain}
   have image := (hj.function_l hZF source.omega source.transitive target.transitive hm hn hκμ hBB hff).mp iso.function
   let η : Env M 5 := ⟨Fin.cases κ (Fin.cases D (Fin.cases f (Fin.cases p (fun _ => f')))), fun _ => κ⟩
   let ψ : BinarySchema 5 := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
       (.conj (rd_entry0_m (.bound 1) (.bound 3) (.bound 6))
         (.conj (rd_entry0_m (.bound 1) .newest (.bound 7)) (rd_entry0_m .newest (.bound 2) (.bound 8))))) }
   have read x y : ψ.denote η x y ↔ ∃ a, M.mem a κ ∧ ∃ u, M.mem u D ∧
       Rd_entry_d a x f ∧ Rd_entry_d a u p ∧ Rd_entry_d u y f' := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨k, hkY, hk, select⟩ := sc_uniform_source_l hZF source.omega target.transitive hn target.theory ψ
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
+    (by
+      simp only [schema_read, ψ]
+      exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
     η (Fin.cases κY (Fin.cases hDY (Fin.cases hfY (Fin.cases hp (fun _ => hf'Y))))) hBY hB'Y (fun x hx => by
       obtain ⟨a, ha, hax⟩ := bij.2 x hx
       obtain ⟨u, hu, hau⟩ := pd.2.1 a ha

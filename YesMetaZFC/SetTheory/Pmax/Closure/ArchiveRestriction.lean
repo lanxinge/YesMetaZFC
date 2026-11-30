@@ -15,12 +15,12 @@ theorem cl_archive_cut_l (K : M.Models KP) {β B α T N G H z κ J : M.Domain}
   obtain ⟨g,cg⟩ := res0_exists_l K G t B
   obtain ⟨h,ch⟩ := res0_exists_l K H β B
   let φ : Delta0UnarySchema 6 := {
-    body := cl_restrict_bound0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := cl_restrict_bound0_delta_l .. }
+    code := closedₛ cl_restrict_bound0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+    delta0 := deltaₛ cl_restrict_bound0_delta_l .. }
   let ρ : Env M 6 := ⟨fun i => [β,B,t,N,G,H].get i,fun _ => B⟩
   obtain ⟨b,cb⟩ := KP.separation_exists_d K φ ρ B
   have bound x : M.mem x b ↔ M.mem x B ∧ Cl_restrict_bound0_d β B t N G H x :=
-    (cb x).trans (and_congr_right fun _ => cl_restrict_bound0_sat_l K.1 ..)
+    (cb x).trans (and_congr_right fun _ => readₛ cl_restrict_bound0_sat_l K.1 ..)
   have oβ := cert.1.1.1.mem βα
   have inside := cert.1.1.1.transitive β βα
   have nt {i c} : Rd_entry_d i c n ↔ M.mem i β ∧ Rd_entry_d i c N :=

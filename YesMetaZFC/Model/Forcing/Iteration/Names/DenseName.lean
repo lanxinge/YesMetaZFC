@@ -14,9 +14,8 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 def row_dense_s : UnarySchema 4 := {
-  body := .conj (.mem .newest (.bound 4))
-    (.conj (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 2)))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj (.mem .newest (.bound 4))
+    (.conj (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 2))) }
 
 def row_dense_env_l (K E V τ : M.Domain) : Env M 4 :=
   (((⟨fun _ => K, fun _ => K⟩ : Env M 1).push E).push V).push τ
@@ -36,7 +35,7 @@ theorem row_dense_force_l (hZF : M.Models ZF) {ω χ H c J d N S α B R e D V E 
     (hK : Row_quot_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) α B e D N K)
     (hτ : Name_d M B τ) (hτK : Mem_force_d M B R B p τ K)
     (hν : Check_d M e V ν) (hη : Check_d M e E η) :
-    Forces_d M B R B (.existsE row_dense_s.body) (row_dense_env_l K η ν τ) p := by
+    Forces_d M B R B (.existsE row_dense_s.code.erase) (row_dense_env_l K η ν τ) p := by
   let ρ := row_dense_env_l K η ν τ
   have hn (x s : M.Domain) (hs : Check_d M e x s) := check_name_l M (check_range_l M hZF) h.base hs
   have hρ : ∀ t : Term 4, Name_d M B (t.eval ρ) := by
@@ -56,13 +55,16 @@ theorem row_dense_force_l (hZF : M.Models ZF) {ω χ H c J d N S α B R e D V E 
   have hση := check_mem_force_l h.order hZF h.base hsσ hη hba.1 (h.top b hba.1) hsE
   have hσv := check_rel_force_l h.order hZF h.base hν hsσ hrv ⟨hba.1, hba.2.1, h.top b hba.1⟩ hsr
   have heq' := eq_force_lower_l h.order hZF hτ (hn r v hrv) a b haq.1 hba heq
-  let φ : UnarySchema 2 := { body := entry_m (.bound 1) .newest (.bound 2) }
-  have hστ : Rel_force_d M B R B ν b σ τ := (forces_name_congr_l h.order hZF φ (ord_env_l M σ ν)
-    (Fin.cases hσ (fun _ => hn V ν hν)) (hn r v hrv) hτ hba.1 hba.2.1
-      (eq_force_symm_l hZF hτ (hn r v hrv) heq')).mp hσv
-  have hf : Forces_d M B R B row_dense_s.body (ρ.push σ) b := (forces_conj_l _ _ _ _).mpr
-    ⟨(forces_mem_l hZF.1 _ _ _ _).mpr hσK, (forces_conj_l _ _ _ _).mpr
-      ⟨(forces_mem_l hZF.1 _ _ _ _).mpr hση, (force_entry_l hZF.1 _ _ _ _ _).mpr hστ⟩⟩
+  let φ : UnarySchema 2 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
+  have hστ : Rel_force_d M B R B ν b σ τ := by
+    have same := forces_name_congr_l h.order hZF φ (ord_env_l M σ ν)
+      (Fin.cases hσ (fun _ => hn V ν hν)) (hn r v hrv) hτ hba.1 hba.2.1
+        (eq_force_symm_l hZF hτ (hn r v hrv) heq')
+    simp only [φ, schema_read, force_entry_l hZF.1] at same
+    exact same.mp hσv
+  have hf : Forces_d M B R B row_dense_s.code.erase (ρ.push σ) b := by
+    simp only [row_dense_s, schema_read, forces_conj_l, forces_mem_l hZF.1, force_entry_l hZF.1]
+    exact ⟨hσK, hση, hστ⟩
   have hρσ : ∀ t : Term 5, Name_d M B (t.eval (ρ.push σ)) := by
     intro t
     cases t with
@@ -94,7 +96,7 @@ theorem row_dense_name_l (hZFC : M.Models ZFC) {ω χ H c J d N S α B R e D V E
   have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hτ (Fin.cases hνn (Fin.cases hηn (fun _ => hK.1)))
   obtain ⟨σ, hσ, _, hmax⟩ := maximum_l h.order hZFC row_dense_s ρ hρ
   have hex := row_dense_force_l hZF hω hχ hH hJ hSub hElem hB hR hD hV hE h L k hd hm hK hτ hτK hν hη
-  have hf : Forces_d M B R B row_dense_s.body (ρ.push σ) p := (hmax p hm.1 hm.2.1).mp hex
+  have hf : Forces_d M B R B row_dense_s.code.erase (ρ.push σ) p := (hmax p hm.1 hm.2.1).mp hex
   obtain ⟨hσK, hrest⟩ := (forces_conj_l (.mem .newest (.bound 4))
     (.conj (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 2))) (ρ.push σ) p).mp hf
   obtain ⟨hση, hστ⟩ := (forces_conj_l (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 2)) (ρ.push σ) p).mp hrest

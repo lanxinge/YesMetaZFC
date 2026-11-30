@@ -37,10 +37,10 @@ theorem kc_nat_value_l {ω z f g b e D T F x : M.Domain} (hw : M.IsOmega ω) (ef
     (ni : Rd_entry_d n i e) (ia : Rd_entry_d i a F) : a = n := by
   obtain ⟨R,wf,mems⟩ := wf_membership_l Z ω
   let ρ : Env M 2 := ⟨fun i => [e,F].get i,fun _ => ω⟩
-  let φ : UnarySchema 2 := {body := .forallE (.forallE (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 3))
+  let φ : UnarySchema 2 := {code := closedₛ .forallE (.forallE (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 3))
     (.imp (rd_entry0_m (.bound 1) .newest (.bound 4)) (Formula.extensionalEq .newest (.bound 2)))))}
   have sat n : φ.denote ρ n ↔ ∀ i a, Rd_entry_d n i e → Rd_entry_d i a F → a = n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
   have step n (nw : M.mem n ω) (ih : ∀ m, M.mem m ω → Rd_entry_d m n R → φ.denote ρ m) : φ.denote ρ n := by
@@ -76,8 +76,8 @@ theorem kc_nat_rows_exists_l {ω z f g b D T F r : M.Domain} (hw : M.IsOmega ω)
     obtain ⟨s,sp,ns⟩ := (kpair_union_l M pair n).mpr (.inl rfl)
     exact tr s (tr p (tr r rT p pr) s sp) n ns
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
-  have sat n i : φ.denote ρ n i ↔ Rd_entry_d i n F := rd_entry0_sat_l Z.1 ..
+  let φ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
+  have sat n i : φ.denote ρ n i ↔ Rd_entry_d i n F := readₛ rd_entry0_sat_l Z.1 ..
   obtain ⟨e,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := ω)
     (fun n nw => (cert.2.2.2.2.2.1 n (nat n nw)).imp fun i hi => (sat n i).mpr hi.2)
     (fun n _ i j a b => cert.inj_l ((sat n i).mp a) ((sat n j).mp b))

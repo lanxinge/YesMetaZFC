@@ -31,9 +31,9 @@ theorem ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
     (I : C.Interpretation M) (x : M.Domain) :
     ∃ S, M.mem x S ∧ M.TransitiveSet S := by
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  let φ : BinarySchema 1 := { body := hull_step_m C (.bound 2) (.bound 1) (.bound 0) }
+  let φ : BinarySchema 1 := { code := closedₛ hull_step_m C (.bound 2) (.bound 1) (.bound 0) }
   have hφ F v : φ.denote ρ F v ↔ Hull_step_d M I x F v :=
-    hull_step_sat_l M I hZF.1 ((ρ.push F).push v) (.bound 2) (.bound 1) (.bound 0)
+    readₛ hull_step_sat_l M I hZF.1 ((ρ.push F).push v) (.bound 2) (.bound 1) (.bound 0)
   have ho : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro F ⟨a, ha⟩
     obtain ⟨R, hR⟩ := ZF.exists_range_of_setFunction hZF I ha.2.1 ha.2.2
@@ -89,7 +89,7 @@ theorem ZF.mem_ind_l (hZF : M.Models ZF) {C : OrderedPairConvention}
   obtain ⟨S, hx, hS⟩ := ZF.mem_hull_l M hZF I x
   obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ.neg ρ S
   have ht y : M.mem y T ↔ M.mem y S ∧ ¬ φ.denote ρ y := by
-    simpa only [UnarySchema.neg, Formula.satisfies_neg_iff, UnarySchema.denote] using hT y
+    simpa only [UnarySchema.neg, Formula.satisfies_neg_iff, schema_eval] using hT y
   apply Classical.byContradiction
   intro hn
   obtain ⟨y, hy, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨x, (ht x).mpr ⟨hx, hn⟩⟩

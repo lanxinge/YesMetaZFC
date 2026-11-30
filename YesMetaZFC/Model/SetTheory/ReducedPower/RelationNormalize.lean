@@ -77,10 +77,10 @@ theorem rs_eval_exists_l (hZF : M.Models ZF) {ω D X R G p C E a}
     (ha : M.mem a E) (hr : Pe_repr_d I ω D X R a) :
     ∃ e, M.IsSetFunctionFromTo I e ω C ∧ Rs_eval_d I ω D X R p a e := by
   let ρ : Env M 2 := ⟨Fin.cases a (fun _ => p), fun _ => a⟩
-  let φ : BinarySchema 2 := { body := .existsE (.conj
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 4))) }
   have sat i B : φ.denote ρ i B ↔ ∃ g, M.PairMember I i g a ∧ M.PairMember I g B p := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
   have hA := (hE a).mp ha
@@ -260,9 +260,9 @@ theorem rc_los_l {ω c' Y S D t P U o G p C T E K F n b r}
   let ρ : Env M 13 := ⟨Fin.cases K (Fin.cases T (Fin.cases C (Fin.cases p (Fin.cases U (Fin.cases t
     (Fin.cases n (Fin.cases F (Fin.cases E (Fin.cases S (Fin.cases Y (Fin.cases d.val (fun _ => b)))))))))))), fun _ => b⟩
   let φ : UnarySchema 13 := {
-    body := rc_los_m (𝒞 := kpair_convention_l) (.bound 13) (.bound 12) (.bound 11)
+    code := closedₛ rc_los_m (𝒞 := kpair_convention_l) (.bound 13) (.bound 12) (.bound 11)
       (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat s : φ.denote ρ s ↔ Rc_los_d I b d.val Y S E F n t U p C T K s := rc_los_sat_l I hZF.1 ..
+  have sat s : φ.denote ρ s ↔ Rc_los_d I b d.val Y S E F n t U p C T K s := readₛ rc_los_sat_l I hZF.1 ..
   suffices h : φ.denote ρ r from (sat r).mp h
   apply sfm_induction_l I hZF hF φ ρ ?_ hr
   intro r hr ih
@@ -435,9 +435,9 @@ theorem rs_los_l {ω c X R D P U o G p C T E K F n b r}
   let ρ : Env M 12 := ⟨Fin.cases K (Fin.cases T (Fin.cases C (Fin.cases p (Fin.cases U (Fin.cases n
     (Fin.cases F (Fin.cases E (Fin.cases R (Fin.cases X (Fin.cases D (fun _ => b))))))))))), fun _ => b⟩
   let φ : UnarySchema 12 := {
-    body := rs_los_m (𝒞 := kpair_convention_l) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8)
+    code := closedₛ rs_los_m (𝒞 := kpair_convention_l) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat s : φ.denote ρ s ↔ Rs_los_d I b D X R E F n U p C T K s := rs_los_sat_l I hZF.1 ..
+  have sat s : φ.denote ρ s ↔ Rs_los_d I b D X R E F n U p C T K s := readₛ rs_los_sat_l I hZF.1 ..
   suffices h : φ.denote ρ r from (sat r).mp h
   apply sfm_induction_l I hZF hF φ ρ ?_ hr
   intro r hr ih
@@ -620,9 +620,9 @@ theorem rs_constants_l {ω c X R D G} (hω : M.IsOmega ω)
     (hG : ∀ g, M.mem g G ↔ M.mem g X ∧ Fn0_d D X g) : ∃ K, M.IsSetFunctionFromTo I K X G ∧
       ∀ x f, M.PairMember I x f K ↔ M.mem x X ∧ M.mem f G ∧ Rs_const_d D x f := by
   let ρ : Env M 2 := ⟨Fin.cases G (fun _ => D), fun _ => D⟩
-  let φ : BinarySchema 2 := { body := .conj (.mem .newest (.bound 2)) (rs_const_m (.bound 3) (.bound 1) .newest) }
+  let φ : BinarySchema 2 := { code := closedₛ .conj (.mem .newest (.bound 2)) (rs_const_m (.bound 3) (.bound 1) .newest) }
   have sat x f : φ.denote ρ x f ↔ M.mem f G ∧ Rs_const_d D x f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rs_const_sat_l hZF.1]
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rs_const_sat_l hZF.1]
     rfl
   obtain ⟨K, hK, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := X) (target := G)
     (fun x hx => by
@@ -796,14 +796,14 @@ theorem sc_bound_raw_l {ω c' Y S : M.Domain}
   change (∀ p, N.mem p P → ∃ x, N.mem x d ∧ ∃ y, N.mem y a ∧ KPair_d N p x y) ∧
     (∀ x, N.mem x d → ∀ y, N.mem y a → True → ∃ p, N.mem p P ∧ KPair_d N p x y) at prod
   let η : Env N 4 := ⟨Fin.cases z (Fin.cases f (Fin.cases a (fun _ => d))), fun _ => d⟩
-  let φ : UnarySchema 4 := { body := Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
+  let φ : UnarySchema 4 := { code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
       (.disj (rd_entry0_m (.bound 1) .newest (.bound 4))
         (.conj (.neg (Formula.existsMem (.bound 5) (rd_entry0_m (.bound 2) .newest (.bound 5))))
           (Formula.extensionalEq .newest (.bound 3)))))) }
   let good x y := Rd_entry_d x y f ∨ (¬ (∃ v, N.mem v a ∧ Rd_entry_d x v f) ∧ y = z)
   have read p : φ.denote η p ↔ ∃ x, N.mem x d ∧ ∃ y, N.mem y a ∧ KPair_d N p x y ∧ good x y := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, kpair0_sat_l en, rd_entry0_sat_l en,
       Formula.satisfies_extensionalEq_iff_eq en]; rfl
   obtain ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c') hω

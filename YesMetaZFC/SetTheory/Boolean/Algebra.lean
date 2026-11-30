@@ -50,7 +50,7 @@ def ImpCut_d (𝕀 : 𝒞.Interpretation ℳ) (B R I J a : ℳ.Domain) : Prop :=
   ∀ b, ℳ.mem b I → ∀ c, Meet_d 𝕀 B R a b c → ℳ.mem c J
 
 def imp_cut_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
-  body := .forallE (.imp (.mem (.bound 0) (.bound 3)) (.forallE (.imp
+  code := closedₛ .forallE (.imp (.mem (.bound 0) (.bound 3)) (.forallE (.imp
     (meet_m 𝒞 (.bound 6) (.bound 5) (.bound 2) (.bound 1) (.bound 0))
     (.mem (.bound 0) (.bound 3)))))
 
@@ -73,7 +73,7 @@ theorem imp_cut_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
   have h : ∀ a, ℳ.mem a K ↔ ℳ.mem a B ∧ ImpCut_d 𝕀 B R I J a := by
     intro a
     rw [hK]
-    simp only [imp_cut_m, ImpCut_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, imp_cut_m, ImpCut_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, meet_sat_d 𝕀, Term.eval_bound]
     rfl
   refine ⟨K, ⟨fun a ha => ((h a).mp ha).1, ?_⟩, h⟩

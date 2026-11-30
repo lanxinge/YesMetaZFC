@@ -69,10 +69,10 @@ theorem Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E : M.Domain}
     (roots : ∀ i p, Rd_entry_d i p E → Nonempty (Co_pmax_condition_d Z₀ ω Ω z p)) :
     ∃ S, Cl_stage_packages_d K₀ ω z E α Qs H As S := by
   let φ : BinarySchema 6 := {
-    body := cl_stage_package_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
+    code := closedₛ cl_stage_package_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
   let ρ : Env M 6 := ⟨fun i => [ω,z,E,Qs,H,As].get i,fun _ => z⟩
   have sat t r : φ.denote ρ t r ↔ Cl_stage_package_entry_d K₀ ω z E Qs H As t r :=
-    cl_stage_package_entry_sat_l K₀ ..
+    readₛ cl_stage_package_entry_sat_l K₀ ..
   obtain ⟨_,S,fn,read⟩ := ZFC.collect_choice_l I₀ CM φ ρ α (fun t ht => by
     obtain ⟨δ,a,F,N,J,X,rows,tk,ta,charts⟩ := h.stage t ht
     let v : Fin 6 → M.Domain := fun i => [δ,a,F,N,J,X].get i

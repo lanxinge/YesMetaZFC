@@ -42,10 +42,10 @@ theorem proper_countable_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I
   have hi : Inj_name_d M B R z r t w f := ⟨htn, hwn, hfn, hforce'⟩
   let δ : Env M 8 := (((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push B).push R).push z).push b).push X).push t).push u
   let φ : UnarySchema 8 := {
-    body := old_cover_m (.bound 8) (.bound 7) (.bound 6) (.bound 5)
+    code := closedₛ old_cover_m (.bound 8) (.bound 7) (.bound 6) (.bound 5)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ q : φ.denote δ q ↔ Old_cover_d I ω B R z b X t u q :=
-    old_cover_sat_l I hZFC.1 (δ.push q) _ _ _ _ _ _ _ _ _
+    readₛ old_cover_sat_l I hZFC.1 (δ.push q) _ _ _ _ _ _ _ _ _
   obtain ⟨q, hq, A, s, hAX, ha, hs, h⟩ := generic_pick_l hZF hU ⟨8, φ, δ, hφ⟩ hr
     (proper_cover_dense_l O hZFC hω hPr (hU.proper b hb).1 ⟨hr'.1, hr'.2, hrb⟩ hu hw hi)
   exact ⟨A, hAX, ha, cover_value_l O hZF hU hq h ht (hv X u hu) (hv A s hs)⟩

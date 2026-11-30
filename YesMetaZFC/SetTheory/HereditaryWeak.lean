@@ -33,19 +33,20 @@ theorem kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPowerSet
   obtain ⟨V,v⟩ := power Q
   obtain ⟨P,p⟩ := KP.kprod_exists_l kp U V
   let ρ : Env M 2 := ⟨Fin.cases U (fun _ => V),fun _ => P⟩
-  let φ : UnarySchema 2 := {body := hweak_code_m (.bound 1) (.bound 2) .newest}
+  let φ : UnarySchema 2 := {code := closedₛ hweak_code_m (.bound 1) (.bound 2) .newest}
   obtain ⟨D,hD⟩ := sep φ ρ P
   have code b : M.mem b D ↔ Hweak_code_d U V b := by
-    refine ((hD b).trans (and_congr_right fun _ => hweak_code_sat_l kp.1 (ρ.push b) ..)).trans ?_
+    refine ((hD b).trans (and_congr_right fun _ => readₛ hweak_code_sat_l kp.1 (ρ.push b) ..)).trans ?_
     exact ⟨And.right,fun h => ⟨(p b).mpr (by
       obtain ⟨X,xU,R,rV,pair,_,_⟩ := h
       exact ⟨X,xU,R,rV,pair⟩),h⟩⟩
   let σ : Env M 0 := ⟨Fin.elim0,fun _ => D⟩
   let ψ : S1_binary 0 := ⟨{
-    body := hweak_eval_m (.bound 2) (.bound 1) .newest
-    delta0 := hweak_eval_delta_l .. }⟩
-  have read b T W : Formula.satisfies (((σ.push b).push T).push W) ψ.matrix.body ↔ Hweak_eval_d b T W :=
-    hweak_eval_sat_l kp.1 _ _ _ _
+    code := closedₛ hweak_eval_m (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ hweak_eval_delta_l .. }⟩
+  have read b T W : ψ.matrix.toUnarySchema.denote ((σ.push b).push T) W ↔ Hweak_eval_d b T W := by
+    simp only [schema_read, ψ]
+    exact hweak_eval_sat_l kp.1 _ _ _ _
   obtain ⟨B,col⟩ := KP.s1_collection_l kp ψ σ D (fun b bD => by
     obtain ⟨X,_,R,_,pair,wf,ext⟩ := (code b).mp bD
     obtain ⟨T,F,iso⟩ := wc_iso_exists_l kp sep wf ext
@@ -73,9 +74,9 @@ theorem kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPowerSet
     have eq := wc_value_unique_l kp.1 sep wf ⟨F,iso.graph_l,ax⟩ ⟨G,same.graph_l,ay⟩
     exact (hA x).mpr ⟨Y,yB,eq.symm ▸ yY⟩
   let η : Env M 1 := ⟨fun _ => χ,fun _ => A⟩
-  let δ : UnarySchema 1 := {body := hmem_m (𝒞 := kpair_convention_l) (.bound 1) .newest}
+  let δ : UnarySchema 1 := {code := closedₛ hmem_m (𝒞 := kpair_convention_l) (.bound 1) .newest}
   obtain ⟨H,hH⟩ := sep δ η A
-  exact ⟨H,fun x => ((hH x).trans (and_congr_right fun _ => hmem_sat_l I kp.1 (η.push x) ..)).trans
+  exact ⟨H,fun x => ((hH x).trans (and_congr_right fun _ => readₛ hmem_sat_l I kp.1 (η.push x) ..)).trans
     ⟨And.right,fun h => ⟨cover x h,h⟩⟩⟩
 
 /-- 任一传递小容器给出原遗传大小见证。取最小传递包后，只限制已有的注入图。 -/
@@ -87,11 +88,11 @@ theorem kp_hmem_of_transitive_l (sep : Sep_schema_d M) {χ x T μ : M.Domain}
   obtain ⟨f,inj⟩ := count
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
   let φ : Delta0BinarySchema 1 := {
-    body := rd_entry0_m (.bound 1) .newest (.bound 2)
-    delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    delta0 := deltaₛ rd_entry0_delta_l .. }
   let ψ := S1_binary.of_delta0 φ
   have read a b : ψ.schema.denote ρ a b ↔ Rd_entry_d a b f :=
-    (S1_binary.of_delta0_sat_l ..).trans (rd_entry0_sat_l kp.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)
   obtain ⟨g,fn,graph⟩ := s1_function_l kp ψ ρ U μ
     (fun a aU => (inj.1.2.2 a (sub a aU)).imp (fun b h => (read a b).mpr h.2))
     (fun a _ b c ab ac => inj.1.1.2 a b c ((read a b).mp ab) ((read a c).mp ac))

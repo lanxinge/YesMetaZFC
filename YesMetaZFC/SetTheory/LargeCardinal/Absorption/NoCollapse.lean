@@ -394,14 +394,15 @@ theorem Ag_forcing_d.witness_l (hZFC : M.Models ZFC) {ω κ δ X : M.Domain}
           (Fin.cases (jchecks p.P p.dp p.check_big) (fun _ => jchecks p.U p.du p.check_order)) n
     obtain ⟨q,hq⟩ := small.inhabited
     have forced := ((p.dense_family d).mp hd).2 q (small.proper q hq).1 (small.proper q hq).2
-    have dense : Dense_set_d E (j p.P) (j p.U) (j p.P) D :=
-      (dense_set_sat_l E hE.1 η _ _ _ _).mp
-        ((forcing_truth_l p.small_order hZF small dn_s.body dn_s.freeClosed ρ η values).mp ⟨q,hq,forced⟩)
+    have dense : Dense_set_d E (j p.P) (j p.U) (j p.P) D := by
+      have h := (forcing_truth_l p.small_order hZF small dn_s.code.erase dn_s.code.closed ρ η values).mp ⟨q,hq,forced⟩
+      simp only [dn_s, schema_read] at h
+      exact (dense_set_sat_l E hE.1 η (.bound 1) (.bound 2) (.bound 1) .newest).mp h
     have gr := (accepted r).mp hr
     let ζ : Env E 3 := ⟨fun n => [J,j r,D].get n,fun _ => J⟩
-    let φ : UnarySchema 3 := { body := .conj (entry_m .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3)) }
+    let φ : UnarySchema 3 := { code := closedₛ .conj (entry_m .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3)) }
     have sat s : φ.denote ζ s ↔ Entry_d E s (j r) J ∧ E.mem s D := by
-      simp only [UnarySchema.denote,φ,Formula.satisfies_conj_iff,entry_sat_l E hE.1,Formula.satisfies_mem_iff]
+      simp only [schema_eval,φ,Formula.satisfies_conj_iff,entry_sat_l E hE.1,Formula.satisfies_mem_iff]
       rfl
     obtain ⟨s,gs,sr,sD⟩ := generic_pick_l hE gg ⟨3,φ,ζ,sat⟩ gr (by
       intro t ht
@@ -605,13 +606,13 @@ theorem Ag_witness_d.reply_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ
   obtain ⟨Γ,table⟩ := ag_demand_relation_l hZF p.Q p.T p.b p.P p.D
   obtain ⟨B,prod⟩ := ZF.exists_cartesianProduct hNZF J (j p.D) g
   let ρ : Env N 3 := ⟨fun i => [j p.U,H,j Γ].get i,fun _ => H⟩
-  let φ : BinarySchema 3 := { body := set[5] ⟪∃ d r,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ d r,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,d,r) ∧
       ⌜entry_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,r,⌜(.bound 2 : Term 5)⌝ₛ) ∧
       ⌜ag_safe_m⌝ₚ(⌜(.bound 3 : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ,d,⌜(.newest : Term 5)⌝ₛ)⟫ }
   have sat z s : φ.denote ρ z s ↔ ∃ d r,
       KPair_d N z d r ∧ Entry_d N s r (j p.U) ∧ Ag_safe_d H (j Γ) d s := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l N hNZF.1,entry_sat_l N hNZF.1,ag_safe_sat_l hNZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨F,fn,read⟩ := ZFC.uniformize_formula_l J hN φ ρ (X := B) (Y := g) (by
@@ -753,10 +754,10 @@ theorem Ag_witness_d.no_first_win_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM
   obtain ⟨Γ,B,E,table,prod,fn,reply⟩ := w.reply_l hM hNZFC j inj full bound
   let ρ : Env N 10 := ⟨fun i => [j ω,j p.D,j s.V,V,j p.b,j τ,g,j p.U,H,j Γ].get i,fun _ => H⟩
   let φ : UnarySchema 10 := {
-    body := ag_round_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ ag_round_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) .newest }
   have sat h : φ.denote ρ h ↔ Ag_round_d J (j ω) (j p.D) (j s.V) V (j p.b) (j τ) g (j p.U) H (j Γ) h :=
-    ag_round_sat_l J hN.1 ..
+    readₛ ag_round_sat_l J hN.1 ..
   obtain ⟨A,read⟩ := ZF.separation_exists_d hN φ ρ R
   have states h := (read h).trans (and_congr_right fun _ => sat h)
   have root := ag_round_root_l hN (D := j p.D) (V := j s.V) (A := V)
@@ -896,10 +897,10 @@ theorem Ag_witness_d.tagged_no_first_l {ω κ δ X : M.Domain} {p : Ag_forcing_d
   obtain ⟨Γ,B,E,table,prod,fn,reply⟩ := w.reply_l hM hNZFC j inj full bound
   let ρ : Env N 12 := ⟨fun i => [j ω,j p.D,j s.V₀,V,e,o,j p.b,j τ,g,j p.U,H,j Γ].get i,fun _ => H⟩
   let φ : UnarySchema 12 := {
-    body := ag_tag_round_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    code := closedₛ ag_tag_round_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) .newest }
   have sat h : φ.denote ρ h ↔ Ag_tag_round_d J (j ω) (j p.D) (j s.V₀) V e o (j p.b) (j τ) g (j p.U) H (j Γ) h :=
-    ag_tag_round_sat_l J hN.1 ..
+    readₛ ag_tag_round_sat_l J hN.1 ..
   obtain ⟨A,read⟩ := ZF.separation_exists_d hN φ ρ R
   have states h := (read h).trans (and_congr_right fun _ => sat h)
   have root := ag_tag_round_root_l hN (D := j p.D) (V := j s.V₀) (A := V) (e := e) (o := o)

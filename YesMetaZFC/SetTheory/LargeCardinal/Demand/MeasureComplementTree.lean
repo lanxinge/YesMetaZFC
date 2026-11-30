@@ -42,11 +42,11 @@ theorem rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H : M.Domain}
   let kp := ZF.modelsKP Z
   have ow := hw.isOrdinal kp
   let ρ : Env M 9 := ⟨fun i => [Λ,J,θ,e,U_t,T,Q,P,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 9 := {body := (rq_complement_node_m (.bound 9) (.bound 8) (.bound 7)
+  let φ : UnarySchema 9 := {code := closedₛ (rq_complement_node_m (.bound 9) (.bound 8) (.bound 7)
     (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   obtain ⟨R,sep⟩ := ZF.separation_exists_d Z φ ρ H
   have val b : M.mem b R ↔ M.mem b H ∧ Rq_complement_node_d ω P Q T U_t e θ J Λ b :=
-    (sep b).trans (and_congr_right fun _ => rq_complement_node_sat_l Z.1 (ρ.push b) ..)
+    (sep b).trans (and_congr_right fun _ => readₛ rq_complement_node_sat_l Z.1 (ρ.push b) ..)
   have tree : Tree_d H R := by
     refine ⟨fun b hb => ((val b).mp hb).1,fun b hb a ah ab => ?_⟩
     obtain ⟨bh,k,kw,x,f,fx,ff,zip,checks⟩ := (val b).mp hb

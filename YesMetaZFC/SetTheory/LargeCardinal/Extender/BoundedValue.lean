@@ -88,11 +88,11 @@ theorem eb_owned_value_l
     M.mem Γ N ∧ ∃ D Q e, Eb_collapse_d ω κ L K₀ N κ F D Q Γ e ∧
       ∀ u x, Rd_entry_d u x e ↔ M.mem u D ∧ ∃ a f, KPair_d M u a f ∧ Ep_value_d q g a f x := by
   obtain ⟨c, code⟩ := owner.code
-  let φ : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := .mem 1 0 }
   obtain ⟨V₀, hV₀, shape, rel⟩ := sc_relation_source_l hZF owner.omega owner.transitive code owner.theory φ (.mem ..)
     ⟨Fin.elim0, fun _ => κ⟩ (fun i => Fin.elim0 i) owner.cardinal_mem owner.cardinal_mem
   have read x y : Rd_entry_d x y V₀ ↔ M.mem x κ ∧ M.mem y κ ∧ M.mem x y :=
-    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Formula.satisfies_mem_iff ..)
+    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Iff.rfl)
   have membership : Rd_fun_d .mem κ κ κ V₀ := by
     intro p
     refine ⟨fun hp => ?_, ?_⟩

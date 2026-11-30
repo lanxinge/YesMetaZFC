@@ -38,9 +38,9 @@ theorem cl_frame_union_graph_l (kp : M.Models KP) (sep : Sep_schema_d M)
     {D V : M.Domain} (tr : M.TransitiveSet V) (vd : M.mem D V) (k : Fin 7) :
     ∃ B, ∀ x, M.mem x B ↔ ∃ i r, ∃ v : Fin 7 → M.Domain,
       Rd_entry_d i r D ∧ Rt_tuple_d v r ∧ M.mem x (v k) := by
-  let ψ : UnarySchema 1 := {body := cl_frame_object_m k (.bound 1) .newest}
+  let ψ : UnarySchema 1 := {code := closedₛ cl_frame_object_m k (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  have sat x : ψ.denote ρ x ↔ Cl_frame_object_d k D x := cl_frame_object_sat_l k kp.1 ..
+  have sat x : ψ.denote ρ x ↔ Cl_frame_object_d k D x := readₛ cl_frame_object_sat_l k kp.1 ..
   obtain ⟨B,cut⟩ := sep ψ ρ V
   have owned x (hx : Cl_frame_object_d k D x) : M.mem x V := by
     obtain ⟨i,r,v,ir,tag,hx⟩ := hx
@@ -55,13 +55,13 @@ theorem cl_frame_union_columns_l (kp : M.Models KP) (sep : Sep_schema_d M) {ω D
       ∀ j F, Rd_entry_d j F B →
         ∀ x, M.mem x F ↔ ∃ i r A, ∃ v : Fin 7 → M.Domain,
           Rd_entry_d i r D ∧ Rt_tuple_d v r ∧ Rd_entry_d j A (v k) ∧ M.mem x A := by
-  let φ : BinarySchema 1 := {body := cl_frame_fiber_union_m k (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ cl_frame_fiber_union_m k (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  have sat j F : φ.denote ρ j F ↔ Cl_frame_fiber_union_d k D j F := cl_frame_fiber_union_sat_l k kp.1 ..
+  have sat j F : φ.denote ρ j F ↔ Cl_frame_fiber_union_d k D j F := readₛ cl_frame_fiber_union_sat_l k kp.1 ..
   obtain ⟨B,_,bf₀,cert⟩ := uniform φ ρ ω (fun _ h => h) (fun j _ => by
-    let ψ : UnarySchema 2 := {body := cl_frame_fiber_m k (.bound 1) (.bound 2) .newest}
+    let ψ : UnarySchema 2 := {code := closedₛ cl_frame_fiber_m k (.bound 1) (.bound 2) .newest}
     let η : Env M 2 := ⟨fun i => [D,j].get i,fun _ => j⟩
-    have sat' x : ψ.denote η x ↔ Cl_frame_fiber_d k D j x := cl_frame_fiber_sat_l k kp.1 ..
+    have sat' x : ψ.denote η x ↔ Cl_frame_fiber_d k D j x := readₛ cl_frame_fiber_sat_l k kp.1 ..
     obtain ⟨F,cut⟩ := sep ψ η V
     refine ⟨F,(sat j F).mpr fun x => (cut x).trans ⟨fun h => (sat' x).mp h.2,?_⟩⟩
     intro hx

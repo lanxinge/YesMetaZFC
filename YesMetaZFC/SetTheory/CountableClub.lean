@@ -75,10 +75,10 @@ theorem ZFC.cc_all_l (hZFC : M.Models ZFC) {ω} (hω : M.IsOmega ω) (X : M.Doma
   let hZF := models_zf_l hZFC
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := { body := Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := closedₛ Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1) }
   obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ P
   have hc N : M.mem N C ↔ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω :=
-    (hC N).trans (and_congr (hP N) (Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 _ _ _))
+    (hC N).trans (and_congr (hP N) (readₛ Formula.satisfies_cardinalLessOrEqual_iff I hZF.1 _ _ _))
   refine ⟨C, ⟨fun N hN => (hc N).mp hN,
     fun A hA ha => ⟨A, (hc A).mpr ⟨hA, ha⟩, fun _ h => h⟩, ?_⟩, hc⟩
   intro f N hf _ hu

@@ -229,11 +229,11 @@ theorem sb_bad_wf_l {ω X Q : M.Domain} (hDC : Dc_d I ω) (branches : Sc_branch_
   have wf : Wf_rel_d A R := wf_of_no_desc_l hZF hDC
     (fun f hf hd => absent (branches A R hA hR ⟨f, hf, hd⟩))
   let φ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (rd_triple0_m .newest (.bound 3) (.bound 4) (.bound 1)) }
+    code := closedₛ Formula.existsMem (.bound 1) (rd_triple0_m .newest (.bound 3) (.bound 4) (.bound 1)) }
   let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases A (fun _ => R)), fun _ => B⟩
   obtain ⟨C, spec⟩ := ZF.separation_exists_d hZF φ ρ A
   have cs z : M.mem z C ↔ M.mem z A ∧ ∃ w, M.mem w B ∧ Rd_triple_d w A R z := by
-    simpa only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, rd_triple0_sat_l hZF.1] using! spec z
+    simpa only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_triple0_sat_l hZF.1] using! spec z
   obtain ⟨z, hz, least⟩ := wf C (fun z hz => ((cs z).mp hz).1) ⟨y, (cs y).mpr ⟨hy, u, hu, hty⟩⟩
   obtain ⟨_, w, hw, htw⟩ := (cs z).mp hz
   obtain ⟨v, hv, hvw⟩ := prev w hw
@@ -252,11 +252,11 @@ theorem sb_bad_branch_l {ω X Q : M.Domain} (hω : M.IsOmega ω) (hX : M.Transit
     obtain ⟨v, hv, hc⟩ := algebra.kpair_l hR (hX A hA x hx)
     obtain ⟨u, hu, he⟩ := algebra.kpair_l hA hv
     exact ⟨u, hu, v, hc, he⟩
-  let φ : BinarySchema 3 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (rd_triple0_m (.bound 1) (.bound 4) (.bound 5) .newest)) }
   let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases A (fun _ => R)), fun _ => f⟩
   have val i u : φ.denote ρ i u ↔ ∃ x, Rd_entry_d i x f ∧ Rd_triple_d u A R x := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rd_triple0_sat_l hZF.1]; rfl
   obtain ⟨g, hg, gs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X)
     (fun i hi => by
@@ -355,7 +355,7 @@ theorem sc_sb_relation_l (hZF : M.Models ZF) {ω c X R B : M.Domain} (hω : M.Is
       ∀ u v, Rd_entry_d u v Q ↔ M.mem u B ∧ M.mem v B ∧ Sb_bad_d ω X u v := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ne : Nonempty {x // M.mem x X} := ⟨⟨ω, hωX⟩⟩
-  let φ : BinarySchema 0 := { body := sb_bad_m, freeClosed := sb_bad_closed_l }
+  let φ : BinarySchema 0 := { code := closedₛ[sb_bad_closed_l] sb_bad_m }
   let ρ : Env (rt_model_l X ne) 0 := ⟨Fin.elim0, fun _ => ⟨ω, hωX⟩⟩
   obtain ⟨Q, hQ, rel, spec⟩ := sc_relation_relative_l hZF hω hX hm theory ne φ ρ hB
   have read (u v : (rt_model_l X ne).Domain) : φ.denote ρ u v ↔ Sb_bad_d ω X u.val v.val :=

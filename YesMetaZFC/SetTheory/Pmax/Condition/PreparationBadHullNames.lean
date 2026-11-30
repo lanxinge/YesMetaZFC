@@ -18,7 +18,7 @@ theorem co_bad_catalog_values_l (CM : M.Models ZFC) {ω κ V B R z b : M.Domain}
     ∃ w k μ s,
       Check_d M b ω w ∧ Check_d M b κ k ∧ Ng_name_d M B V μ ∧ Qval_d M B R z G μ H ∧
       Qval_d M B R z G s D ∧
-      Forces_d M B R z co_bad_catalog_s.body ((co_bad_catalog_env_l w k μ ν).push s) b ∧
+      Forces_d M B R z co_bad_catalog_s.code.erase ((co_bad_catalog_env_l w k μ ν).push s) b ∧
       Co_bad_recipe_d B R z w k μ ν s := by
   let Z := ZFC.models_zf_l CM
   let E := extension_l M Z B R z G

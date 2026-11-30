@@ -143,8 +143,8 @@ theorem Tg_iteration_run_d.control_const_l
       (h.node_l hZF u v hs ps) (h.read_l hZF v hs ps).model
     exact elem.1.1.1.2 _ x y hx (cone.commute (v 7) (w 7) k r l edge hr hl _ _ y (control b) hy)
   let η : Env M 0 := ⟨Fin.elim0,fun _ => F⟩
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
-  have eqv x y : φ.denote η x y ↔ x = y := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
+  have eqv x y : φ.denote η x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   have all := ZF.rel_chain_l I hZF φ η u.tree.omega (fn0_function_l (ZF.modelsKP hZF) ff)
     (fun _ _ _ _ _ _ hx hy => (eqv _ _).mpr (((eqv _ _).mp hx).trans ((eqv _ _).mp hy)))
     (fun i j x y succ hx hy => (eqv _ _).mpr (step i j x y succ hx hy))
@@ -587,11 +587,11 @@ theorem Tg_iteration_run_d.archive_sequence_l
   obtain ⟨z,hz,_,hzOdd,late⟩ := tail
   obtain ⟨J,jf,_,adjacent,above⟩ := branch.successor_sequence_l hZF hw u.tree.diagram.order hz
   let ρ : Env M 3 := ⟨fun i => [U 5,P,J].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := { body := set[5] ⟪∃ k,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ k,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,k,⌜(.bound 4 : Term 5)⌝ₛ) ∧
     ⌜tg_archive_row_image_m⌝ₚ(⌜(.bound 2 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ,k,⌜(.newest : Term 5)⌝ₛ)⟫ }
   have sat i r : φ.denote ρ i r ↔ ∃ k, Rd_entry_d i k J ∧ Tg_archive_row_image_d (U 5) P k r := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,tg_archive_row_image_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have total i (hi : M.mem i ω) : ∃ r, φ.denote ρ i r := by
     obtain ⟨k,hk,hik⟩ := jf.2.1 i hi
@@ -976,13 +976,13 @@ theorem Tg_iteration_choice_d.play_l {ω c o C₀ S₀ γ Bγ A r X D K a F σ f
     obtain ⟨k,num,fn⟩ := (run.rows n u nu).1.play_l hZF play
     exact num.unique_l (run.rows n u nu).2 ▸ fn
   let ρ : Env M 2 := ⟨fun i => [H,f].get i,fun _ => H⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∀ u q,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ u q,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,u,⌜(.bound 1 : Term 3)⌝ₛ) →
     ⌜(rt_coord_m (28 : Fin 75))⌝ₚ(u,q) →
     ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(q,⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
   have sat n : φ.denote ρ n ↔ ∀ u q, Rd_entry_d n u H → Rt_coord_d (28 : Fin 75) u q →
       M.IsRestrictionOf I q f n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_isRestriction_iff I,
       Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ u q, Rd_entry_d n u H → Rt_coord_d (28 : Fin 75) u q →

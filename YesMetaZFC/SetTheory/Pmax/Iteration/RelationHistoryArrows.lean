@@ -48,10 +48,10 @@ theorem il_history_arrows_collect_l {ω L C α T Q G : M.Domain}
       ∀ S, M.TransitiveSet S → M.MemberSubset W S → Il_history_arrows0_d kp S ω L C α T Q G W A := by
   let ρ : Env M 6 := ⟨fun i => [ω,L,C,α,Q,G].get i,fun _ => ω⟩
   let φ : BinarySchema 6 := {
-    body := .existsE (il_history_arrow0_m .newest (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    code := closedₛ .existsE (il_history_arrow0_m .newest (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 2) (.bound 1)) }
   have spec r p : φ.denote ρ r p ↔ ∃ S, Il_history_arrow0_d kp S ω L C α Q G r p := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,il_history_arrow0_sat_l kp]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,il_history_arrow0_sat_l kp]
     rfl
   have total r (rT : M.mem r T) : ∃ p, φ.denote ρ r p := by
     obtain ⟨i,j,rᵢ⟩ := diag.order.relation r rT

@@ -17,15 +17,15 @@ set_predicate maximal_native_d / maximal_m (A F) in ℳ satisfies maximal_native
 
 theorem maximal_sat_d {n : Nat} (e : Env ℳ n) (A F : Term n) :
     Formula.satisfies e (maximal_m A F) ↔ Maximal_d (A.eval e) (F.eval e) := by
-  simp only [maximal_m, Maximal_d, Formula.satisfies_conj_iff, filter_sat_d,
+  simp only [schema_read, maximal_m, Maximal_d, Formula.satisfies_conj_iff, filter_sat_d,
     proper_sat_d, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_subset_iff, Subset_d, Definitional.Term.eval_newest,
     Definitional.Term.eval_weaken]
 
 def adjoin_m : Delta0UnarySchema 2 where
-  body := Formula.existsMem (.bound 2) (Formula.forallMem .newest
+  code := closedₛ Formula.existsMem (.bound 2) (Formula.forallMem .newest
     (.imp (.mem .newest (.bound 3)) (.mem .newest (.bound 2))))
-  delta0 := .existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..)))
+  delta0 := deltaₛ .existsMem _ (.forallMem _ (.imp (.mem ..) (.mem ..)))
 
 theorem adjoin_exists_d (hKP : ℳ.Models KP) {A F B P : ℳ.Domain}
     (power : ℳ.IsPowerSetOf P A)
@@ -39,7 +39,7 @@ theorem adjoin_exists_d (hKP : ℳ.Models KP) {A F B P : ℳ.Domain}
       ∃ s, ℳ.mem s F ∧ ∀ x, ℳ.mem x s → ℳ.mem x B → ℳ.mem x t := by
     intro t
     rw [hG, power]
-    simp only [adjoin_m, Formula.satisfies_existsMem_iff,
+    simp only [schema_read, adjoin_m, Formula.satisfies_existsMem_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Term.eval_bound, Subset_d]
     rfl

@@ -301,7 +301,8 @@ theorem satisfies_related_iff
     (input output : Term depth) :
     satisfies env (related schema parameters input output) ↔
       schema.denote (parameters.evalEnv env) (input.eval env) (output.eval env) := by
-  unfold related BinarySchema.instantiate BinarySchema.denote
+  rw [BinarySchema.denote_iff]
+  unfold related BinarySchema.instantiate
   rw [satisfies_bind]
   have hEnv :
       Definitional.Env.substitute env (Fin.cases output (fun previous => Fin.cases input parameters.get previous)) =

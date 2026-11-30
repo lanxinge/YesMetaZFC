@@ -21,16 +21,16 @@ theorem il_lifted_filters_l {ω z κ J V c m D : M.Domain} {v : Fin 8 → M.Doma
     ∃ H, Il_input_successors_d Z ω (v 0) (v 4) (v 5) z κ J H := by
   have diag := lift.1
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  let suc : UnarySchema 0 := {body := .existsE (Formula.isSuccessor (.bound 1) .newest)}
+  let suc : UnarySchema 0 := {code := closedₛ .existsE (Formula.isSuccessor (.bound 1) .newest)}
   have test i : suc.denote ρ i ↔ ∃ k, M.SuccessorOf i k := by
-    simp only [suc,UnarySchema.denote,Formula.satisfies_exists_iff]
+    simp only [suc,schema_eval,Formula.satisfies_exists_iff]
     exact exists_congr fun k => Formula.satisfies_isSuccessor_iff _ _ _
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z suc ρ (v 0)
   have a i : M.mem i A ↔ M.mem i (v 0) ∧ ∃ k, M.SuccessorOf i k :=
     (sep i).trans (and_congr_right fun _ => test i)
   let η : Env M 2 := ⟨Fin.cases V (fun _ => v 7),fun _ => z⟩
-  let φ : BinarySchema 2 := {body := il_lift_filter_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  have sat i L : φ.denote η i L ↔ Il_lift_filter_d V (v 7) i L := il_lift_filter_sat_l (hE := Z.1) ..
+  let φ : BinarySchema 2 := {code := closedₛ il_lift_filter_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  have sat i L : φ.denote η i L ↔ Il_lift_filter_d V (v 7) i L := readₛ il_lift_filter_sat_l (hE := Z.1) ..
   have total i (hi : M.mem i A) : ∃ L, φ.denote η i L := by
     obtain ⟨iV,k,ik⟩ := (a i).mp hi
     obtain ⟨u,n,B,R,q,ζ,J',f,L,b,C,S,l,iu,kn,pre,zq,kζ,jJ,kf,vals,ib,kl,archive⟩ := lift.2.2.2.1 i k iV ik

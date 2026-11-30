@@ -130,9 +130,9 @@ theorem fo_trace_function_l (hZF : M.Models ZF) {β : M.Domain} (hβ : M.IsOrdin
       ∀ z α, M.PairMember (kp_pair_l (ZF.modelsKP hZF)) z α f ↔ M.mem z A ∧ Fo_trace_d β z α := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨B, hb⟩ := KP.exists_successor (ZF.modelsKP hZF) β
-  let φ : BinarySchema 1 := { body := fo_trace_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ fo_trace_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => β, fun _ => β⟩
-  have read z α : φ.denote ρ z α ↔ Fo_trace_d β z α := fo_trace_sat_l hZF.1 ..
+  have read z α : φ.denote ρ z α ↔ Fo_trace_d β z α := readₛ fo_trace_sat_l hZF.1 ..
   obtain ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := A) (target := B) (fun z _ => by
       obtain ⟨X, cap⟩ := sp_inter_exists_l (ZF.modelsKP hZF) β z

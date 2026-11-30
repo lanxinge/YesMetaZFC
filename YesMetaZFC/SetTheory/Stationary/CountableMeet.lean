@@ -29,12 +29,12 @@ theorem ct_meet_exists_l (hZF : M.Models ZF) (ω X Y Z a b : M.Domain) :
     ∃ c, Ct_meet_d I ω X Y Z a b c := by
   obtain ⟨Q,power⟩ := ZF.exists_powerSet hZF Z
   let ρ : Env M 5 := ⟨Fin.cases ω (Fin.cases X (Fin.cases Y (Fin.cases a (fun _ => b)))),fun _ => Z⟩
-  let φ : UnarySchema 5 := {body := (.conj (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1))
+  let φ : UnarySchema 5 := {code := closedₛ (.conj (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 1))
     (.conj (.existsE (.conj (.mem .newest (.bound 5)) (sp_inter_m (.bound 3) (.bound 1) .newest)))
       (.existsE (.conj (.mem .newest (.bound 6)) (sp_inter_m (.bound 4) (.bound 1) .newest)))))}
   have sat t : φ.denote ρ t ↔ M.CardinalLessOrEqual I t ω ∧
       (∃ u, M.mem u a ∧ Sp_inter_d X t u) ∧ ∃ v, M.mem v b ∧ Sp_inter_d Y t v := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,
       Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,sp_inter_sat_l]; rfl
   obtain ⟨c,read⟩ := ZF.separation_exists_d hZF φ ρ Q
   exact ⟨c,fun t => (read t).trans (and_congr (power t) (sat t))⟩

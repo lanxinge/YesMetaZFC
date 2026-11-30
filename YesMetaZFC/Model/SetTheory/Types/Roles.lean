@@ -140,11 +140,11 @@ theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega 
   have eq := hZF.1.eq_of_same_members Ω ω (fun x => ⟨hΩ.2 ω hω.1 x, hω.2 Ω hΩ.1 x⟩)
   subst Ω
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := { body := .existsE (.existsE (.existsE (.conj
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (sfm_m (𝒞 := 𝒞) (.bound 4) (.bound 2) (.bound 1)) (.conj (.mem .newest (.bound 2))
       (tr_prog_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))) }
   have sat n : φ.denote ρ n ↔ ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Tr_prog_d I ω n m G u := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       sfm_sat_l I hZF.1, Formula.satisfies_mem_iff, tr_prog_sat_l I hZF.1]; rfl
   have built : φ.denote ρ k := by
     apply hω.induction (fun n => φ.denote ρ n) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ k hk
@@ -221,9 +221,9 @@ theorem tt_roles_query_l {ω n k U D : M.Domain} (hω : M.IsOmega ω) (hn : M.me
         Tt_realized_d I ω c X R n s δ U D t → (M.mem p t ↔ Tr_roles_d I k s) := by
   -- 恒等名字列把原元组直接作为参数，不向常量池加入内部标签列。
   obtain ⟨N, E, names, seq, prod⟩ := pool
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-  have sat i j : φ.denote ρ i j ↔ j = i := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  have sat i j : φ.denote ρ i j ↔ j = i := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   obtain ⟨e, fn, column⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := N)
     (fun i _ => ⟨i, (sat i i).mpr rfl⟩)
     (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)

@@ -51,11 +51,11 @@ theorem wfr_agree_l (hE : Extensional M) (sep : Sep_schema_d M)
     (hG : Wfr_d I φ ρ X R Y G) (hH : Wfr_d I φ ρ X R Y H) :
     ∀ a c d, M.PairMember I a c G → M.PairMember I a d H → c = d := by
   let η : Env M 2 := (⟨fun _ => G, fun _ => G⟩ : Env M 1).push H
-  let ψ : UnarySchema 2 := { body := .forallE (.forallE (.imp
+  let ψ : UnarySchema 2 := { code := closedₛ .forallE (.forallE (.imp
     (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 4)) (.imp
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (Formula.extensionalEq (.bound 1) .newest)))) }
   have hp a : ψ.denote η a ↔ ∀ c d, M.PairMember I a c G → M.PairMember I a d H → c = d := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hE]; rfl
   have all := wf_rel_ind_sep_l sep hw ψ η (fun a ha ih => (hp a).mpr (by
     intro c d hc hd

@@ -57,8 +57,8 @@ theorem tg_program_catalog_l {ω : M.Domain} (hω : M.IsOmega ω) :
     ∃ H Γ, V_d I ω H ∧ Tg_program_catalog_d hZFC ω H Γ ∧ M.MemberSubset Γ H := by
   obtain ⟨H, hH⟩ := ZF.v_exists_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : BinarySchema 1 := { body := tg_program_packet_m (.bound 2) (.bound 1) .newest }
-  have sat n r : φ.denote ρ n r ↔ Tg_program_packet_d hZF ω n r := tg_program_packet_sat_l hZF ..
+  let φ : BinarySchema 1 := { code := closedₛ tg_program_packet_m (.bound 2) (.bound 1) .newest }
+  have sat n r : φ.denote ρ n r ↔ Tg_program_packet_d hZF ω n r := readₛ tg_program_packet_sat_l hZF ..
   obtain ⟨Γ, fn, all⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := H) (fun n hn => by
     obtain ⟨r, hr, packet⟩ := tg_program_packet_exists_l hZFC hω hH hn
     exact ⟨r, hr, (sat n r).mpr packet⟩)
@@ -228,7 +228,7 @@ theorem tg_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
     ∃ Γ, Tg_query_catalog_d hZFC ω e δ X Γ ∧ M.MemberSubset Γ X := by
   classical
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push e).push δ
-  let φ : BinarySchema 3 := { body := set[5] ⟪(∃ κ k s t,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪(∃ κ k s t,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, κ, k, s, t) ∧ κ ∈ ⌜(.bound 2 : Term 5)⌝ₛ ∧
     ⌜tg_query_request_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, κ, k, s, t) ∧
     ⌜tg_query_packet_m⌝ₚ(⌜(.bound 4 : Term 5)⌝ₛ, ⌜(.bound 3 : Term 5)⌝ₛ, κ, k, s, t, ⌜(.newest : Term 5)⌝ₛ)) ∨
@@ -237,7 +237,7 @@ theorem tg_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
   have sat x c : φ.denote ρ x c ↔
       (∃ κ k s t, Rd_quad_d x κ k s t ∧ M.mem κ δ ∧ Tg_query_request_d hZF ω κ k s t ∧
         Tg_query_packet_d hZF ω e κ k s t c) ∨ (¬ Tg_query_key_d hZF ω δ x ∧ c = e) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, rd_quad_sat_l hZF.1, tg_query_request_sat_l hZF,
       tg_query_packet_sat_l hZF, tg_query_key_sat_l hZF, Definitional.Term.eval_weaken]

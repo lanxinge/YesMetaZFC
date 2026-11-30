@@ -18,9 +18,9 @@ include Z in
 /-- 实际的后继点函数图。该读法只使用原俱乐部和有界量词。 -/
 theorem cl_ind_next_graph_l {Ω C : M.Domain} (o : M.IsOrdinal Ω) (club : Oc_club_d Ω C) :
     ∃ f, Fn0_d Ω Ω f ∧ ∀ a b, Rd_entry_d a b f ↔ M.mem a Ω ∧ Cl_ind_next_d C a b := by
-  let φ : BinarySchema 1 := {body := cl_ind_next_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ cl_ind_next_m (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-  have sat a b : φ.denote ρ a b ↔ Cl_ind_next_d C a b := cl_ind_next_sat_l ((ρ.push a).push b) ..
+  have sat a b : φ.denote ρ a b ↔ Cl_ind_next_d C a b := readₛ cl_ind_next_sat_l ((ρ.push a).push b) ..
   have unique a b c (b₀ : Cl_ind_next_d C a b) (c₀ : Cl_ind_next_d C a c) : b = c := by
     rcases o.wellOrder.linear.compare b (club.1.1 b b₀.1) c (club.1.1 c c₀.1) with eq | bc | cb
     · exact Z.1.eq_of_same_members b c eq
@@ -28,7 +28,7 @@ theorem cl_ind_next_graph_l {Ω C : M.Domain} (o : M.IsOrdinal Ω) (club : Oc_cl
     · exact (b₀.2.2 c cb c₀.1 c₀.2.1).elim
   obtain ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := Ω) (target := Ω)
     (fun a ha => by
-      let ψ : Delta0UnarySchema 1 := {body := .mem (.bound 1) .newest,delta0 := .mem ..}
+      let ψ : Delta0UnarySchema 1 := {code := .mem 1 0,delta0 := .mem ..}
       obtain ⟨D,hd⟩ := KP.separation_exists_d K ψ ⟨fun _ => a,fun _ => a⟩ C
       have test b : M.mem b D ↔ M.mem b C ∧ M.mem a b := hd b
       obtain ⟨c,hc,ac⟩ := club.2 a ha

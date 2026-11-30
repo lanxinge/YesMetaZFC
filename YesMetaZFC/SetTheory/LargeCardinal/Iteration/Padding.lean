@@ -121,11 +121,11 @@ theorem it_padding_core_l {ω c X R α : M.Domain}
       have eq := ((maps j k g).mp hg).2.trans ((maps i k v).mp hv).2.symm
       exact eq ▸ (ident f ((maps i j f).mp hf).2 x y hxy).symm ▸ hyz
   obtain ⟨z, hz⟩ := KP.exists_empty (ZF.modelsKP hZF)
-  let φ : UnarySchema 1 := { body := Formula.existsMem (.bound 1) (Formula.isSuccessor .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.isSuccessor .newest (.bound 1)) }
   obtain ⟨J, js⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => α, fun _ => α⟩ α
   have indices i : M.mem i J ↔ ∃ j, M.mem j α ∧ M.SuccessorOf j i := by
     have sat : φ.denote ⟨fun _ => α, fun _ => α⟩ i ↔ ∃ j, M.mem j α ∧ M.SuccessorOf j i := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_isSuccessor_iff]; rfl
+      simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_isSuccessor_iff]; rfl
     exact (js i).trans ((and_congr_right fun _ => sat).trans ⟨And.right,
       fun ⟨j, hj, hs⟩ => ⟨ho.transitive j hj i hs.predecessor_mem, j, hj, hs⟩⟩)
   obtain ⟨Z, hZ⟩ := KP.exists_singleton (ZF.modelsKP hZF) z

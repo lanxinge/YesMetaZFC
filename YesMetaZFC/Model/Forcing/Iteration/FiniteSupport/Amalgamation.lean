@@ -23,13 +23,13 @@ theorem row_amalgam_l (hZF : M.Models ZF) {δ F H e ω α B R β D V p q}
     Cmp_d M D V D p q := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 5 := ((((⟨fun _ => α, fun _ => α⟩ : Env M 1).push B).push R).push F).push H
-  let φ : UnarySchema 5 := { body := row_amalgam_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ γ : φ.denote ρ γ ↔ Row_amalgam_d I α B R F H γ := row_amalgam_sat_l I hZF.1 _ _ _ _ _ _ _
+  let φ : UnarySchema 5 := { code := closedₛ row_amalgam_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ γ : φ.denote ρ γ ↔ Row_amalgam_d I α B R F H γ := readₛ row_amalgam_sat_l I hZF.1 _ _ _ _ _ _ _
   have all : ∀ γ, M.mem γ δ → φ.denote ρ γ := by
     intro θ hθ
     apply (h.conditions.1.mem hθ).induction (fun γ => φ.denote ρ γ)
     · obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ.neg ρ θ
-      exact ⟨C, fun γ => by simpa only [UnarySchema.denote, UnarySchema.neg, Formula.satisfies_neg_iff] using hC γ⟩
+      exact ⟨C, fun γ => by simpa only [schema_eval, UnarySchema.neg, Formula.satisfies_neg_iff] using hC γ⟩
     · intro γ hγo ih
       apply (hφ γ).mpr
       intro D V p q hD hV hp hq hαγ hdis hcmp

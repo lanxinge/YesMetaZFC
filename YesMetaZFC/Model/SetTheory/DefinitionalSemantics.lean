@@ -180,7 +180,7 @@ private theorem atomEnv_bind {σ : AtomSignature.{u}}
 /-- 新核的原生满足关系；原子是不可见内部定义体的语义叶节点。 -/
 def satisfies {σ : AtomSignature.{u}} (interpretation : Interpretation.{u, v} σ)
     {ℳ : SetTheory.Structure.{v}} {availableStage : Nat} :
-      {depth : Nat} → SetTheory.Env ℳ depth → Formula σ availableStage depth → Prop
+      {depth : Nat} → SetTheory.Env ℳ depth → Formula σ .named availableStage depth → Prop
   | _, _, .falsum => False
   | _, _, .truth => True
   | _, env, .mem left right =>
@@ -206,7 +206,7 @@ termination_by structural _ _ φ => φ
 @[simp] theorem satisfies_bind {σ : AtomSignature.{u}} (interpretation : Interpretation.{u, v} σ)
     {ℳ : SetTheory.Structure.{v}}
     {availableStage sourceDepth targetDepth : Nat} (env : SetTheory.Env ℳ targetDepth) (substitution : Fin sourceDepth → Term targetDepth) :
-    ∀ formula : Formula σ availableStage sourceDepth,
+    ∀ formula : Formula σ .named availableStage sourceDepth,
       satisfies interpretation env (formula.bind substitution) ↔
         satisfies interpretation (Env.substitute env substitution) formula
   | .falsum => by
@@ -263,14 +263,14 @@ termination_by structural _ _ φ => φ
 @[simp] theorem satisfies_rename {σ : AtomSignature.{u}} (interpretation : Interpretation.{u, v} σ)
     {ℳ : SetTheory.Structure.{v}}
     {availableStage sourceDepth targetDepth : Nat} (env : SetTheory.Env ℳ targetDepth) (indexMap : Fin sourceDepth → Fin targetDepth)
-    (formula : Formula σ availableStage sourceDepth) :
+    (formula : Formula σ .named availableStage sourceDepth) :
     satisfies interpretation env (formula.rename indexMap) ↔
       satisfies interpretation (SetTheory.Env.reindex env indexMap) formula := by
   rw [Formula.rename, satisfies_bind]
   rfl
 /-- 全称闭合等价于任意 bound 参数赋值下满足原公式。 -/
 theorem satisfies_forallClosure_iff {σ : AtomSignature.{u}} (interpretation : Interpretation.{u, v} σ)
-    {ℳ : SetTheory.Structure.{v}} {availableStage depth : Nat} (free : FreeVarId → ℳ.Domain) (formula : Formula σ availableStage depth) :
+    {ℳ : SetTheory.Structure.{v}} {availableStage depth : Nat} (free : FreeVarId → ℳ.Domain) (formula : Formula σ .named availableStage depth) :
     satisfies interpretation
         { bound := Fin.elim0, free := free } (Formula.forallClosure depth formula) ↔
       ∀ bound : Fin depth → ℳ.Domain,

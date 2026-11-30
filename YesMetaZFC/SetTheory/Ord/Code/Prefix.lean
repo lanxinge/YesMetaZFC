@@ -26,7 +26,7 @@ theorem oc_fold_injective_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
         ∀ i, M.mem i n → ∀ a, M.PairMember I i a F ↔ M.PairMember I i a G := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
   let φ : UnarySchema 0 := {
-    body := .forallE (.forallE (.forallE
+    code := closedₛ .forallE (.forallE (.forallE
       (.imp (oc_prefix_m (𝒞 := 𝒞) (.bound 3) (.bound 2))
         (.imp (oc_prefix_m (𝒞 := 𝒞) (.bound 3) (.bound 1))
           (.imp (oc_fold_m (𝒞 := 𝒞) (.bound 2) (.bound 3) .newest)
@@ -37,7 +37,7 @@ theorem oc_fold_injective_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
   have sat n : φ.denote ρ n ↔ ∀ F G c, Oc_prefix_d I n F → Oc_prefix_d I n G →
       Oc_fold_d I F n c → Oc_fold_d I G n c →
         ∀ i, M.mem i n → ∀ a, M.PairMember I i a F ↔ M.PairMember I i a G := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       oc_prefix_sat_l I hZF.1, oc_fold_sat_l I hZF.1, Formula.satisfies_forallMem_iff,
       Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
@@ -68,14 +68,14 @@ theorem oc_fold_natural_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
         Oc_fold_d I F n c → M.mem c ω := by
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : UnarySchema 1 := {
-    body := .forallE (.forallE (.imp (oc_prefix_m (𝒞 := 𝒞) (.bound 2) (.bound 1))
+    code := closedₛ .forallE (.forallE (.imp (oc_prefix_m (𝒞 := 𝒞) (.bound 2) (.bound 1))
       (.imp (Formula.forallMem (.bound 2) (.forallE (.imp
         (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 5)))))
         (.imp (oc_fold_m (𝒞 := 𝒞) (.bound 1) (.bound 2) .newest) (.mem .newest (.bound 3)))))) }
   have sat n : φ.denote ρ n ↔ ∀ F c, Oc_prefix_d I n F →
       (∀ i, M.mem i n → ∀ a, M.PairMember I i a F → M.mem a ω) →
         Oc_fold_d I F n c → M.mem c ω := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       oc_prefix_sat_l I hZF.1, oc_fold_sat_l I hZF.1, Formula.satisfies_forallMem_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
     rfl

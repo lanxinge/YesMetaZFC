@@ -45,8 +45,7 @@ theorem real_values_background_l
     (fun i => .bound (([4,5,6,7,8,2,1,0] : List (Fin 10)).get i))
   have closed : edge.FreeClosed := lr_rel_closed_l nentry0_m nentry0_closed_l _ _ rfl (fun _ => rfl)
   let φ : BinarySchema 7 := {
-    body := Formula.existsMem (.bound 2) (.conj (.mem .newest (.bound 9)) edge)
-    freeClosed := ⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,closed⟩⟩ }
+    code := closedₛ[⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,closed⟩⟩] Formula.existsMem (.bound 2) (.conj (.mem .newest (.bound 9)) edge) }
   have decode (a d q : N.Domain) :
       Formula.satisfies (((ρ.push a.val).push d.val).push q.val) edge ↔ Nentry_d B T B b τ a d q := by
     let η : Env N 8 := ⟨fun i => [B,T,B,b,τ,a,d,q].get i,fun _ => τ⟩
@@ -58,7 +57,8 @@ theorem real_values_background_l
       (nentry_sat_l native.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
   have truth (a d : N.Domain) : φ.denote ρ a.val d.val ↔ Entry_d E (j a) (j d) y := by
     apply Iff.trans ?_ (nentry_truth_l native O g hb value j checks a d)
-    change (∃ q, M.mem q X ∧ M.mem q H ∧ Formula.satisfies (((ρ.push a.val).push d.val).push q) edge) ↔ _
+    apply (BinarySchema.read_open _ _ ρ a.val d.val).trans
+    simp only [Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
     exact ⟨fun ⟨q,hq,hH,h⟩ => ⟨⟨q,hq⟩,hH,(decode a d ⟨q,hq⟩).mp h⟩,
       fun ⟨q,hq,h⟩ => ⟨q.val,q.property,hq,(decode a d q).mpr h⟩⟩
   obtain ⟨x,rel,graph⟩ := ZF.exists_setRelationOn_of_denote hM I φ ρ ω.val

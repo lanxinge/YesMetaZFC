@@ -16,12 +16,12 @@ theorem rc_value_unique_l (hM : M.Models KPi) {n} (φ : S1_binary n) (ρ : Env M
     {x y z : M.Domain} (hy : Rc_value_d φ ρ x y) (hz : Rc_value_d φ ρ x z) : y = z := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
   let ψ : UnarySchema n := {
-    body := .forallE (.forallE (.imp
+    code := closedₛ .forallE (.forallE (.imp
       (.conj (binary_pred_m (rc_value_s φ).schema (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 2) (.bound 1))
         (binary_pred_m (rc_value_s φ).schema (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 2) .newest))
       (Formula.extensionalEq (.bound 1) .newest))) }
   have hψ a : ψ.denote ρ a ↔ ∀ b c, Rc_value_d φ ρ a b → Rc_value_d φ ρ a c → b = c := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, binary_pred_sat_l, rc_value_sat_l hKP.1, Formula.satisfies_extensionalEq_iff_eq hKP.1]
     exact ⟨fun h b c hb hc => h b c ⟨hb, hc⟩, fun h b c ⟨hb, hc⟩ => h b c hb hc⟩
   apply (hψ x).mp (hi ψ ρ ?_ x) y z hy hz

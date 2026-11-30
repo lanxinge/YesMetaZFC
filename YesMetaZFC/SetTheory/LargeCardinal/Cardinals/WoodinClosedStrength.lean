@@ -34,12 +34,12 @@ private theorem wd_factor_rank_l (Z : M.Models ZF) {N Y k : M.Domain}
   let I := kp_pair_l (ZF.modelsKP Z)
   let ρ : Env M 1 := ⟨fun _ => k,fun _ => k⟩
   let φ : UnarySchema 1 := {
-    body := .forallE (.forallE (.forallE
+    code := closedₛ .forallE (.forallE (.forallE
       (.imp (rd_entry0_m (.bound 2) (.bound 3) (.bound 4))
         (.imp (rk_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1))
           (.imp (rk_m (𝒞 := kpair_convention_l) (.bound 3) .newest) (Formula.subset (.bound 1) .newest)))))) }
   have sat b : φ.denote ρ b ↔ ∀ a α β, Rd_entry_d a b k → Rk_d I a α → Rk_d I b β → M.MemberSubset α β := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,rk_sat_l I Z.1,Formula.satisfies_subset_iff]
     rfl
   have all b := (sat b).mp (check_ind_l M Z φ ρ (fun y ih => (sat y).mpr (by

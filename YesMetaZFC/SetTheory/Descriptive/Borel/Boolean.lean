@@ -38,10 +38,10 @@ theorem br_agree_l (hZF : M.Models ZF) {T R L N U A V C W} (hw : Wf_rel_d T R)
     ∀ a, M.mem a A → M.mem a C → (M.mem a V ↔ M.mem a W) := by
   let ρ : Env M 4 := (((⟨fun _ => A, fun _ => A⟩ : Env M 1).push C).push V).push W
   let φ : UnarySchema 4 := {
-    body := .imp (.mem .newest (.bound 4))
+    code := closedₛ .imp (.mem .newest (.bound 4))
       (.imp (.mem .newest (.bound 3)) (.iff (.mem .newest (.bound 2)) (.mem .newest (.bound 1)))) }
   have hp a : φ.denote ρ a ↔ M.mem a A → M.mem a C → (M.mem a V ↔ M.mem a W) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_iff_iff]; rfl
   have hall := wf_rel_ind_l hZF hw φ ρ (fun a _ ih => (hp a).mpr (fun ha hc =>
     (h.2.2.2 a ha).trans ((br_step_congr_l (fun b hb hr =>
@@ -56,10 +56,10 @@ theorem br_extend_l (hZF : M.Models ZF) {T R L N U A V a}
   obtain ⟨C, hC⟩ := KP.exists_insert (ZF.modelsKP hZF) A a
   let ρ : Env M 7 := ((((((⟨fun _ => T, fun _ => T⟩ : Env M 1).push R).push L).push N).push U).push V).push a
   let φ : UnarySchema 7 := {
-    body := .disj (.mem .newest (.bound 2)) (.conj (Formula.extensionalEq .newest (.bound 1))
+    code := closedₛ .disj (.mem .newest (.bound 2)) (.conj (Formula.extensionalEq .newest (.bound 1))
       (br_step_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1))) }
   have hφ b : φ.denote ρ b ↔ M.mem b V ∨ (b = a ∧ Br_step_d T R L N U V a) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, br_step_sat_l hZF.1]; rfl
   obtain ⟨W, hW'⟩ := ZF.separation_exists_d hZF φ ρ C
   have hW b : M.mem b W ↔ M.mem b V ∨ (b = a ∧ Br_step_d T R L N U V a) :=
@@ -86,12 +86,11 @@ theorem br_eval_exists_unique_l (hZF : M.Models ZF) {T R : M.Domain} (hw : Wf_re
     (L N U : M.Domain) : ∃ V, Br_eval_d T R L N U V ∧ ∀ W, Br_eval_d T R L N U W → W = V := by
   let ρ : Env M 5 := ((((⟨fun _ => T, fun _ => T⟩ : Env M 1).push R).push L).push N).push U
   let φ (v : Bool) : UnarySchema 5 := {
-    body := .existsE (.existsE (.conj
+    code := closedₛ[by cases v <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (.existsE (.conj
       (br_part_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest)
-      (.mem (.bound 2) (if v then .newest else .bound 1))))
-    freeClosed := by cases v <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+      (.mem (.bound 2) (if v then .newest else .bound 1)))) }
   have hp v a : (φ v).denote ρ a ↔ ∃ C W, Br_part_d T R L N U C W ∧ M.mem a (if v then W else C) := by
-    cases v <;> simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    cases v <;> simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       br_part_sat_l hZF.1, Formula.satisfies_mem_iff, Bool.false_eq_true, ↓reduceIte] <;> rfl
   obtain ⟨A, hA'⟩ := ZF.separation_exists_d hZF (φ false) ρ T
   obtain ⟨V, hV'⟩ := ZF.separation_exists_d hZF (φ true) ρ T
@@ -118,10 +117,10 @@ theorem br_eval_exists_unique_l (hZF : M.Models ZF) {T R : M.Domain} (hw : Wf_re
       exact (agree h ha).trans ((h.2.2.2 a ha).trans
         (br_step_congr_l (fun b hb hr => (agree h (h.2.2.1 a ha b hb hr)).symm)))
   have full : M.MemberSubset T A := by
-    let ψ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+    let ψ : UnarySchema 1 := { code := .mem 0 1 }
     let η : Env M 1 := ⟨fun _ => A, fun _ => A⟩
     have hψ a : ψ.denote η a ↔ M.mem a A := by
-      simp only [ψ, UnarySchema.denote, Formula.satisfies_mem_iff]; rfl
+      simp only [ψ, schema_eval, Formula.satisfies_mem_iff]; rfl
     have all := wf_rel_ind_l hZF hw ψ η (fun a ha ih => (hψ a).mpr (by
       classical
       by_cases h : M.mem a A

@@ -36,8 +36,8 @@ theorem pseq_exists_l (hZF : M.Models ZF) {ω B J C} (hω : M.IsOmega ω) (hC : 
     ∃ H, Pseq_d I ω B J C H := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push J
-  let φ : BinarySchema 2 := { body := pstep_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp D E : φ.denote ρ D E ↔ Pstep_d I B J D E := pstep_sat_l I _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ pstep_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp D E : φ.denote ρ D E ↔ Pstep_d I B J D E := readₛ pstep_sat_l I _ _ _ _ _
   obtain ⟨F, hF, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := P)
     (fun D _ => (pstep_exists_l I hZF B J D).imp fun E h => (hp D E).mpr h)
     (fun D _ E V h k => pstep_unique_l I hZF.1 ((hp D E).mp h) ((hp D V).mp k))
@@ -52,10 +52,10 @@ theorem pseq_agree_l (hZF : M.Models ZF) {ω B J C H G} (hω : M.IsOmega ω)
     ∀ n, M.mem n ω → ∀ D E, M.PairMember I n D H → M.PairMember I n E G → D = E := by
   let ρ : Env M 2 := (⟨fun _ => H, fun _ => H⟩ : Env M 1).push G
   let φ : UnarySchema 2 := {
-    body := .forallE (.forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 4))
+    code := closedₛ .forallE (.forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 4))
       (.imp (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (Formula.extensionalEq (.bound 1) .newest)))) }
   have hp n : φ.denote ρ n ↔ ∀ D E, M.PairMember I n D H → M.PairMember I n E G → D = E := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   apply hω.induction (fun n => ∀ D E, M.PairMember I n D H → M.PairMember I n E G → D = E)
   · obtain ⟨X, hX⟩ := ZF.separation_exists_d hZF φ ρ ω

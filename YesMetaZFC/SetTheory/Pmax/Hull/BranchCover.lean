@@ -16,9 +16,9 @@ include K in
     整份构造只用 KP 的基本集合运算和给定的类树分支模式。 -/
 theorem cl_branch_transitive_cover_l {Ω : M.Domain} (lim : M.IsLimitOrdinal Ω)
     (branch : Mb_branch_schema_d M Ω) (a : M.Domain) : ∃ B, M.TransitiveSet B ∧ M.mem a B := by
-  let φ : BinarySchema 1 := {body := cl_cover_next_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ cl_cover_next_m (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-  have law F B : φ.denote ρ F B ↔ Cl_cover_next_d a F B := cl_cover_next_sat_l K.1 ..
+  have law F B : φ.denote ρ F B ↔ Cl_cover_next_d a F B := readₛ cl_cover_next_sat_l K.1 ..
   have step i F (_ : M.mem i Ω) (_ : M.IsRecursiveSequence I (φ.denote ρ) F i) :
       ∃ B, φ.denote ρ F B := by
     obtain ⟨R,range⟩ := rd_fun_exists_l K .range F F F

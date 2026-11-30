@@ -114,18 +114,18 @@ theorem Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ : M.Domain}
     ∃ f, Fn0_d ω A f ∧ Branch_d F R f ∧ Gm_follows_d I false ω τ f ∧ Ag_match_d I ω T H x e f := by
   classical
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := { body := gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨J,readJ⟩ := ZF.separation_exists_d hZF φ ρ ω
   have turns n : M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n :=
-    (readJ n).trans (and_congr_right fun _ => gm_even_sat_l I hZF.1 ..)
+    (readJ n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 ..)
   let η : Env M 7 := ⟨fun i => [ω,T,H,x,e,J,τ].get i,fun _ => ω⟩
   let ψ : UnarySchema 7 := {
-    body := .conj
+    code := closedₛ .conj
       (ag_match_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest)
       (cg_follows_m false (.bound 1) (.bound 6) (.bound 7) .newest) }
   obtain ⟨U,cutU⟩ := ZF.separation_exists_d hZF ψ η R
   have sat s : ψ.denote η s ↔ Ag_match_d I ω T H x e s ∧ Cg_follows_d I false ω J τ s := by
-    simp only [UnarySchema.denote,ψ,Formula.satisfies_conj_iff,ag_match_sat_l I hZF.1,
+    simp only [schema_eval,ψ,Formula.satisfies_conj_iff,ag_match_sat_l I hZF.1,
       cg_follows_sat_l I hZF.1]
     rfl
   have read s := (cutU s).trans (and_congr_right fun _ => sat s)
@@ -235,8 +235,8 @@ theorem Ag_game_d.cofinal_play_l {ω X Q T D P A F R H x e τ : M.Domain}
     obtain ⟨_,_,_,_,_,_,_,rp⟩ := game.round_l hZF hw ff branch fx fq coords succ ip jr
     exact rp
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  let φ : BinarySchema 1 := { body := entry_m .newest (.bound 1) (.bound 2) }
-  have sat p r : φ.denote ρ p r ↔ Entry_d M r p T := entry_sat_l M hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  have sat p r : φ.denote ρ p r ↔ Entry_d M r p T := readₛ entry_sat_l M hZF.1 ..
   have chain i j p r (ij : M.mem i j) (ip : Entry_d M i p q) (jr : Entry_d M j r q) : Entry_d M r p T :=
     (sat p r).mp (ZF.rel_chain_l I hZF φ ρ hw (fn0_function_l (ZF.modelsKP hZF) fq)
       (fun a b c ha hb hc ab bc => (sat a c).mpr (O.trans c b a hc hb ha ((sat b c).mp bc) ((sat a b).mp ab)))

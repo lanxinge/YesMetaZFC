@@ -59,9 +59,9 @@ theorem cl_history_canonical_cut_l
     P.src.1 last.1).1.1.output_mem_of_pairMember κl
   have rootE := (own z P.c P.D P.R j hist.first P.transitive P.src zj).1
   have κE := tr P.D rootE P.k.val P.k.property
-  let φ : Delta0BinarySchema 0 := {body := Formula.extensionalEq (.bound 1) .newest,delta0 := .atom ..}
+  let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
   let η : Env L 0 := ⟨Fin.elim0,fun _ => ω₀⟩
-  have same a b : φ.toBinarySchema.denote η a b ↔ a = b := Formula.satisfies_extensionalEq_iff_eq K.1 ..
+  have same a b : φ.toBinarySchema.denote η a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
   obtain ⟨f,id,read⟩ := co_bounded_graph_l K φ η (A := ω₀) (B := ω₀)
     (fun a ha => ⟨a,ha,(same a a).mpr rfl⟩)
     (fun a _ b c ab ac => ((same a b).mp ab).symm.trans ((same a c).mp ac))

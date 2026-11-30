@@ -26,12 +26,12 @@ theorem cl_last_legs_kp_l {α T G k e : M.Domain}
     obtain ⟨p,tag,pe⟩ := xy
     exact bound ((pairset p).mpr (.inr pe)) tag
   let φ : Delta0BinarySchema 5 := {
-    body := cl_last_leg0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
-    delta0 := .existsMem _ (.conj (it_map0_delta_l ..) (it_comp0_delta_l ..)) }
+    code := closedₛ cl_last_leg0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    delta0 := deltaₛ .existsMem _ (.conj (it_map0_delta_l ..) (it_comp0_delta_l ..)) }
   let ρ : Env M 5 := ⟨fun i => [G,k,e,R,B].get i,fun _ => k⟩
   let ψ := S1_binary.of_delta0 φ
   have parse t f : ψ.schema.denote ρ t f ↔ Cl_last_leg0_d G k e R B t f :=
-    (S1_binary.of_delta0_sat_l φ ρ t f).trans (cl_last_leg0_sat_l K.1 ..)
+    (S1_binary.of_delta0_sat_l φ ρ t f).trans (readₛ cl_last_leg0_sat_l K.1 ..)
   have rg {t g : M.Domain} (tg : It_map_d G t k g) : M.mem g R := by
     obtain ⟨p,_,pg⟩ := tg
     exact (range g).mpr ⟨p,pg⟩

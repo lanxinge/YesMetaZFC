@@ -751,8 +751,8 @@ theorem ic_sequence_union_l {ω T Q G E L D f : M.Domain} (hω : M.IsOmega ω)
     subst A B C D
     exact ⟨m, hmω, hm, hist⟩
   let η : Env M 0 := ⟨Fin.elim0, fun _ => f⟩
-  let φ : BinarySchema 0 := { body := ic_extend_m (.bound 1) .newest }
-  have sat s t : φ.denote η s t ↔ Ic_extend_d s t := ic_extend_sat_l hZF.1 ..
+  let φ : BinarySchema 0 := { code := closedₛ ic_extend_m (.bound 1) .newest }
+  have sat s t : φ.denote η s t ↔ Ic_extend_d s t := readₛ ic_extend_sat_l hZF.1 ..
   have increasing := ZF.rel_chain_l I hZF φ η hω ff
     (fun _ _ _ _ _ _ h g => (sat _ _).mpr (((sat _ _).mp h).trans_l ((sat _ _).mp g)))
     (fun i j s t hij hs ht => (sat s t).mpr (chain i j s t hij hs ht))
@@ -787,12 +787,12 @@ theorem ic_sequence_union_l {ω T Q G E L D f : M.Domain} (hω : M.IsOmega ω)
     obtain ⟨hQ, hG⟩ := hp.mem_l M tu hpU
     exact Fin.cases hH (Fin.cases hQ (fun _ => hG)) a
   have collect (a : Fin 3) : ∃ B, ∀ x, M.mem x B ↔ Ic_union_d a f x := by
-    let ψ : UnarySchema 1 := { body := ic_union_m a (.bound 1) .newest }
+    let ψ : UnarySchema 1 := { code := closedₛ ic_union_m a (.bound 1) .newest }
     let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
     obtain ⟨B, hb⟩ := ZF.separation_exists_d hZF ψ ρ U
     refine ⟨B, fun x => (hb x).trans ?_⟩
     change (M.mem x U ∧ ψ.denote ρ x) ↔ _
-    rw [show ψ.denote ρ x ↔ Ic_union_d a f x from ic_union_sat_l hZF.1 a ..]
+    rw [show ψ.denote ρ x ↔ Ic_union_d a f x from readₛ ic_union_sat_l hZF.1 a ..]
     exact ⟨And.right, fun h => ⟨by obtain ⟨i, s, H, S, Q', G', hs, hp, hx⟩ := h; exact tu _ (owned hs hp a) x hx, h⟩⟩
   have graphs (a : Fin 3) {B} (bs : ∀ x, M.mem x B ↔ Ic_union_d a f x) :
       M.IsSetFunction I B ∧ ∀ x y, Rd_entry_d x y B ↔ ∃ i s H S Q' G',
@@ -992,10 +992,10 @@ theorem Ic_row_d.sequence_l {ω c X A π z Z α o T Q G E L : M.Domain}
   obtain ⟨m, H, S, Q', G', hm, hist, first⟩ := row.start_l hZF nice.tree.diagram ho (nice.tree.root o ho)
   obtain ⟨s₀, pack⟩ := rd_quad_exists_l (ZF.modelsKP hZF) H S Q' G'
   let η : Env M 6 := ⟨Fin.cases L (Fin.cases E (Fin.cases G (Fin.cases Q (Fin.cases T (fun _ => ω))))), fun _ => ω⟩
-  let V : BinarySchema 6 := { body := ic_state_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let φ : UnarySchema 8 := { body := ic_extend_m (.bound 1) .newest }
-  have valid i s : V.denote η i s ↔ Ic_state_d hZF ω T Q G E L i s := ic_state_sat_l hZF ..
-  have step i s t : φ.denote ((η.push i).push s) t ↔ Ic_extend_d s t := ic_extend_sat_l hZF.1 ..
+  let V : BinarySchema 6 := { code := closedₛ ic_state_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 8 := { code := closedₛ ic_extend_m (.bound 1) .newest }
+  have valid i s : V.denote η i s ↔ Ic_state_d hZF ω T Q G E L i s := readₛ ic_state_sat_l hZF ..
+  have step i s t : φ.denote ((η.push i).push s) t ↔ Ic_extend_d s t := readₛ ic_extend_sat_l hZF.1 ..
   obtain ⟨D, f, hf, hs, all, next⟩ := ZFC.class_indexed_choice_l I hZFC V φ η nice.tree.omega ho
     ((valid o s₀).mpr ⟨m, H, S, Q', G', hm, pack, hist⟩) (by
       intro i j s hi hij hv

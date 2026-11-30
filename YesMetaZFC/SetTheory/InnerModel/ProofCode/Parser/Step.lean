@@ -47,17 +47,16 @@ theorem pg_slice_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (T V Y : Term n) :
 def pg_op_s : S1_binary 1 where
   -- 先取 R=ran(F)、V=⋃R，再从 T 中分离满足一步语法规则的码。
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (rd_graph_m .range (.bound 4) (.bound 4) (.bound 4) (.bound 1))
         (.conj (rd_graph_m .union (.bound 1) (.bound 1) (.bound 1) .newest) (pg_slice_m (.bound 5) .newest (.bound 3)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.conj (rd_graph_delta_l ..) (.conj (rd_graph_delta_l ..) (pg_slice_delta_l ..)))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_graph_delta_l ..) (.conj (rd_graph_delta_l ..) (pg_slice_delta_l ..)))) }
 
 theorem pg_op_sat_l (hKP : M.Models KP) (T F Y : M.Domain) :
     pg_op_s.schema.denote (rd_seed_env_l T) F Y ↔
       ∃ R V, Rd_fun_d .range F F F R ∧ Rd_fun_d .union R R R V ∧ Pg_slice_d T V Y := by
   rw [S1_binary.sat_l]
-  simp only [pg_op_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_graph_sat_l hKP, pg_slice_sat_l hKP]
+  simp only [schema_read, pg_op_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_graph_sat_l hKP, pg_slice_sat_l hKP]
   change (∃ K R, M.mem R K ∧ ∃ V, M.mem V K ∧ _) ↔ _
   refine ⟨fun ⟨_, R, _, V, _, hr, hv, hy⟩ => ⟨R, V, hr, hv, hy⟩, ?_⟩
   rintro ⟨R, V, hr, hv, hy⟩
@@ -67,11 +66,11 @@ theorem pg_op_sat_l (hKP : M.Models KP) (T F Y : M.Domain) :
 theorem pg_op_total_l (hKP : M.Models KP) (T F : M.Domain) : ∃ Y, pg_op_s.schema.denote (rd_seed_env_l T) F Y := by
   obtain ⟨R, hr⟩ := rd_fun_exists_l hKP .range F F F
   obtain ⟨V, hv⟩ := rd_fun_exists_l hKP .union R R R
-  let φ : Delta0UnarySchema 2 := { body := pg_gen_m (.bound 2) (.bound 1) .newest, delta0 := pg_gen_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ pg_gen_m (.bound 2) (.bound 1) .newest, delta0 := deltaₛ pg_gen_delta_l .. }
   let ρ := (rd_seed_env_l T).push V
   obtain ⟨Y, hy⟩ := KP.separation_exists_d hKP φ ρ T
   exact ⟨Y, (pg_op_sat_l hKP T F Y).mpr ⟨R, V, hr, hv,
-    fun c => (hy c).trans (and_congr_right fun _ => pg_gen_sat_l hKP _ _ _ _)⟩⟩
+    fun c => (hy c).trans (and_congr_right fun _ => readₛ pg_gen_sat_l hKP _ _ _ _)⟩⟩
 
 theorem pg_op_unique_l (hKP : M.Models KP) (T F Y Z : M.Domain)
     (hy : pg_op_s.schema.denote (rd_seed_env_l T) F Y) (hz : pg_op_s.schema.denote (rd_seed_env_l T) F Z) : Y = Z := by
@@ -88,7 +87,7 @@ theorem pg_level_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T h Y : Term n) 
     Formula.satisfies ρ (pg_level_m T h Y) ↔ Pg_level_d (T.eval ρ) (h.eval ρ) (Y.eval ρ) := by
   rw [pg_level_m, binary_pred_sat_l]
   apply Iff.trans ?_ (rc_value_sat_l hE pg_op_s (rd_seed_env_l (T.eval ρ)) (h.eval ρ) (Y.eval ρ))
-  exact Formula.closed_env_l _ (rc_value_s pg_op_s).schema.freeClosed rfl
+  rfl
 
 theorem pg_level_exists_l (hM : M.Models KPi) (T n : M.Domain) : ∃ Y, Pg_level_d T n Y :=
   rc_value_exists_l hM _ _ (pg_op_total_l (KPi.models_iff_l.mp hM).1 T) (pg_op_unique_l (KPi.models_iff_l.mp hM).1 T) n

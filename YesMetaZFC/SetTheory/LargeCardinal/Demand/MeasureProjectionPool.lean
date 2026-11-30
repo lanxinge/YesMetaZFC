@@ -30,11 +30,11 @@ theorem rq_proj_pool_l (CM : M.Models ZFC)
   have smallB := ZF.countable_product_l I Z hw (ZF.countable_fseq_l I Z hw smallA space) smallU prod
   let ρ : Env M 5 := ⟨fun i => [U,Q,P,A,ω].get i,fun _ => ω⟩
   let φ : BinarySchema 5 := {
-    body := rq_proj_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ψ : UnarySchema 5 := {body := .existsE φ.body}
-  have sat k E : φ.denote ρ k E ↔ Rq_proj_row_d ω A P Q U k E := rq_proj_row_sat_l Z.1 ..
+    code := closedₛ rq_proj_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 5 := {code := .existsE φ.code}
+  have sat k E : φ.denote ρ k E ↔ Rq_proj_row_d ω A P Q U k E := readₛ rq_proj_row_sat_l Z.1 ..
   have ask k : ψ.denote ρ k ↔ ∃ E, Rq_proj_row_d ω A P Q U k E :=
-    (Formula.satisfies_exists_iff ..).trans (exists_congr (sat k))
+    exists_congr (sat k)
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z ψ ρ B
   have domain k : M.mem k D ↔ ∃ E, Rq_proj_row_d ω A P Q U k E := by
     refine (sep k).trans ((and_congr_right fun _ => ask k).trans ⟨And.right,?_⟩)

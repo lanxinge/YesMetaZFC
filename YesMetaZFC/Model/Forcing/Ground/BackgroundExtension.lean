@@ -55,8 +55,7 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
   have nc : nm.FreeClosed := by simp -implicitDefEqProofs [nm]
   let η : Env M 2 := ⟨fun i => [X,B.val].get i,fun _ => X⟩
   let ν : UnarySchema 2 := {
-    body := lr_rel_m nm (.bound 1) (fun i => .bound (([2,0] : List (Fin 3)).get i))
-    freeClosed := lr_rel_closed_l nm nc _ _ rfl (fun _ => rfl) }
+    code := closedₛ[lr_rel_closed_l nm nc _ _ rfl (fun _ => rfl)] lr_rel_m nm (.bound 1) (fun i => .bound (([2,0] : List (Fin 3)).get i)) }
   have nameSat (t : (N).Domain) : ν.denote η t.val ↔ Name_d N B t :=
     (lr_rel_decode_l I source.1 source.2 trans nm nc
       (⟨fun i => [B,t].get i,fun _ => t⟩ : Env N 2) (η.push t.val) (.bound 1)
@@ -69,9 +68,8 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
   -- 两种原子共用一个背景接受公式，泛型仍是原集合 H。
   let ρ : Env M 5 := ⟨fun i => [X,B.val,T.val,z.val,H].get i,fun _ => X⟩
   let φ (k : Bool) : BinarySchema 5 := {
-    body := Formula.existsMem (.bound 2) (.conj (.mem .newest (.bound 7))
-      (lr_rel_m (bg_atom_m k) (.bound 3) (fun i => .bound (([4,5,6,0,2,1] : List (Fin 8)).get i))))
-    freeClosed := ⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,lr_rel_closed_l _ (bg_atom_closed_l k) _ _ rfl (fun _ => rfl)⟩⟩ }
+    code := closedₛ[⟨⟨rfl,rfl⟩,⟨⟨rfl,rfl⟩,lr_rel_closed_l _ (bg_atom_closed_l k) _ _ rfl (fun _ => rfl)⟩⟩] Formula.existsMem (.bound 2) (.conj (.mem .newest (.bound 7))
+      (lr_rel_m (bg_atom_m k) (.bound 3) (fun i => .bound (([4,5,6,0,2,1] : List (Fin 8)).get i)))) }
   have hit (k : Bool) (s t : (N).Domain) : (φ k).denote ρ s.val t.val ↔
       ∃ p, G p ∧ (if k then Eq_force_d N B T z p s t else Mem_force_d N B T z p s t) := by
     have decode (p : (N).Domain) := lr_rel_decode_l I source.1 source.2 trans (bg_atom_m k) (bg_atom_closed_l k)
@@ -81,7 +79,8 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
     have atom (p : (N).Domain) : Formula.satisfies (⟨fun i => [B,T,z,p,s,t].get i,fun _ => t⟩ : Env N 6) (bg_atom_m k) ↔
         (if k then Eq_force_d N B T z p s t else Mem_force_d N B T z p s t) := by
       cases k <;> simp only [bg_atom_m,Bool.false_eq_true,if_false,if_true,eq_force_sat_l N native.1,mem_force_sat_l N native.1] <;> rfl
-    change (∃ p, M.mem p X ∧ M.mem p H ∧ _) ↔ _
+    apply (BinarySchema.read_open _ _ ρ s.val t.val).trans
+    simp only [Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
     exact ⟨fun ⟨p,hp,hH,h⟩ => ⟨⟨p,hp⟩,hH,(atom ⟨p,hp⟩).mp ((decode ⟨p,hp⟩).mp h)⟩,
       fun ⟨p,hp,h⟩ => ⟨p.val,p.property,hp,(decode p).mpr ((atom p).mpr h)⟩⟩
   obtain ⟨E,_,eqs⟩ := ZF.exists_setRelationOn_of_denote hM I (φ true) ρ A
@@ -117,12 +116,12 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
       (sa : Rd_entry_d s.val a q) (tb : Rd_entry_d t.val b q) : a = b ↔ x = y :=
     (quotient.kernel_l hM.1 equiv sa tb).trans (eqRead s t sx ty)
   let δ : Env M 2 := ⟨fun i => [q,V].get i,fun _ => A⟩
-  let ψ : BinarySchema 2 := { body := set[4] ⟪∃ s t,
+  let ψ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ s t,
     ⌜rd_entry0_m⌝ₚ(s,⌜(.bound 1 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(t,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(s,t,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
   have sat a b : ψ.denote δ a b ↔ ∃ s t, Rd_entry_d s a q ∧ Rd_entry_d t b q ∧ Rd_entry_d s t V := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hM.1]
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hM.1]
     rfl
   obtain ⟨S,_,edges⟩ := ZF.exists_setRelationOn_of_denote hM I ψ δ C
   refine ⟨A,q,C,S,inside,names,quotient.function,fun a ha => (quotient.range a).mp ha,
@@ -167,9 +166,9 @@ theorem bg_quot_wf_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.mode
   have nf := smem_full_l (kp_pair_l (ZF.modelsKP hM)) source trans
   intro D sub ⟨a,ha⟩
   let ρ : Env M 2 := ⟨fun i => [D,q].get i,fun _ => D⟩
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
   have sat t : φ.denote ρ t ↔ ∃ b, M.mem b D ∧ Rd_entry_d t b q := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hM.1]; rfl
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hM.1]; rfl
   obtain ⟨U,sep⟩ := ZF.separation_exists_d hM φ ρ A
   have pre t : M.mem t U ↔ M.mem t A ∧ ∃ b, M.mem b D ∧ Rd_entry_d t b q :=
     (sep t).trans (and_congr_right fun _ => sat t)
@@ -298,11 +297,10 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
   have cc : cm.FreeClosed := by simp -implicitDefEqProofs [cm]
   let ρ : Env M 4 := ⟨fun i => [X,b.val,q,F].get i,fun _ => X⟩
   let φ : BinarySchema 4 := {
-    body := Formula.existsMem (.bound 2) (.conj
+    code := closedₛ[⟨⟨rfl,rfl⟩,⟨lr_rel_closed_l cm cc _ _ rfl (fun _ => rfl),by
+      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩⟩] Formula.existsMem (.bound 2) (.conj
       (lr_rel_m cm (.bound 3) (fun i => .bound (([4,2,0] : List (Fin 7)).get i)))
-      (.existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 6)) (rd_entry0_m .newest (.bound 2) (.bound 7)))))
-    freeClosed := ⟨⟨rfl,rfl⟩,⟨lr_rel_closed_l cm cc _ _ rfl (fun _ => rfl),by
-      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]⟩⟩ }
+      (.existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 6)) (rd_entry0_m .newest (.bound 2) (.bound 7))))) }
   have sat (a : N.Domain) (y : M.Domain) : φ.denote ρ a.val y ↔
       ∃ τ : N.Domain, Check_d N b a τ ∧ ∃ d, Rd_entry_d τ.val d q ∧ Rd_entry_d d y F := by
     have decode (τ : N.Domain) := (lr_rel_decode_l I source.1 source.2 trans cm cc
@@ -310,8 +308,9 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
       (fun i => .bound (([4,2,0] : List (Fin 7)).get i)) rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))).trans
         (check_sat_l N native.1 _ _ _ _)
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      Formula.satisfies_exists_iff,rd_entry0_sat_l hM.1]
+    apply (BinarySchema.read_open _ _ ρ a.val y).trans
+    simp only [Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+      Formula.satisfies_exists_iff, rd_entry0_sat_l hM.1]
     exact ⟨fun ⟨τ,hτ,check,d,td,dy⟩ => ⟨⟨τ,hτ⟩,(decode ⟨τ,hτ⟩).mp check,d,td,dy⟩,
       fun ⟨τ,check,d,td,dy⟩ => ⟨τ.val,τ.property,(decode τ).mpr check,d,td,dy⟩⟩
   have graphValue (a : N.Domain) {y : M.Domain} (h : φ.denote ρ a.val y) : y = e (j a) := by
@@ -343,10 +342,10 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
         ((graph d₀ w).mp dw).symm⟩
   -- 归纳只读取实际集合图 f；源和目标都仍是同一个背景模型。
   let δ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  let ψ : UnarySchema 1 := { body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+  let ψ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
     (Formula.extensionalEq .newest (.bound 1))) }
   have ps a : ψ.denote δ a ↔ ∀ y, Rd_entry_d a y f → y = a := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hM.1,Formula.satisfies_extensionalEq_iff_eq hM.1]; rfl
   have fixed := check_ind_l M hM ψ δ (fun a ih => (ps a).mpr (by
     intro y ay

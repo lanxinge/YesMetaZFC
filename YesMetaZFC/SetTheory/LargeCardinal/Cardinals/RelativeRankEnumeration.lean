@@ -111,14 +111,16 @@ private theorem er_enumeration_l {ω L K X R W : M.Domain}
   obtain ⟨C, hC, subsets⟩ := power Q hQ
   let ρ : Env M 3 := ⟨Fin.cases W (Fin.cases G (fun _ => L)), fun _ => L⟩
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
+    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
       (Formula.existsMem (.bound 5) (sh_bijection_m (.bound 2) .newest (.bound 1)))) }
   have read β f : φ.denote ρ β f ↔ ∃ U, M.mem U W ∧ Rd_entry_d β U G ∧
       ∃ μ, M.mem μ L ∧ M.IsSetBijectionFromTo I f μ U := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, sh_bijection_sat_l (ZF.modelsKP hZF)]; rfl
   obtain ⟨H, hH, hf, select⟩ := sc_uniform_source_l hZF source.omega source.transitive hc source.theory φ
-    (.existsMem _ (.conj (rd_entry0_delta_l ..) (.existsMem _ (sh_bijection_delta_l ..))))
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (.existsMem _ (sh_bijection_delta_l ..))))
     ρ (Fin.cases hW (Fin.cases hG (fun _ => source.cardinal_mem))) source.cardinal_mem hC (fun β hβ => by
       obtain ⟨U, hU, hu⟩ := gf.2.1 β hβ
       obtain ⟨U', μ, f, hU', rank', hμ, hfx, bij⟩ := lower β hβ
@@ -147,7 +149,7 @@ private theorem er_enumeration_l {ω L K X R W : M.Domain}
   let η : Env M 7 := ⟨Fin.cases L (Fin.cases C (Fin.cases K (Fin.cases H
     (Fin.cases z (Fin.cases o (fun _ => q)))))), fun _ => L⟩
   let ψ : BinarySchema 7 := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
       (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 7)
       (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 9))
         (.conj (rd_entry0_m (.bound 10) (.bound 3) .newest)
@@ -157,10 +159,12 @@ private theorem er_enumeration_l {ω L K X R W : M.Domain}
   have decode x i : ψ.denote η x i ↔ ∃ β, M.mem β L ∧ ∃ m, M.mem m L ∧
       ∃ f, M.mem f C ∧ ∃ s, M.mem s K ∧ Rd_entry_d β f H ∧ Rd_entry_d z β s ∧
         Rd_entry_d o m s ∧ Rd_entry_d m x f ∧ Rd_entry_d s i q := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨e, he, ef, es⟩ := sc_uniform_source_l hZF source.omega source.transitive hc source.theory ψ
-    (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
+    (by
+      simp only [schema_read, ψ]
+      exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))) η
     (Fin.cases source.cardinal_mem (Fin.cases hC (Fin.cases source.finite.mem_l (Fin.cases hH
@@ -187,10 +191,12 @@ private theorem er_enumeration_l {ω L K X R W : M.Domain}
     subst f'
     obtain ⟨_, _, _, _, _, bij⟩ := (read β f).mp (select β f hβf)
     exact bij.1.1.1.2 m x y hmx hmy
-  let equal : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+  let equal : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ε : Env M 0 := ⟨Fin.elim0, fun _ => L⟩
-  have eqs a b : equal.denote ε a b ↔ a = b := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain ⟨i, hi, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive hc source.theory equal (.atom ..)
+  have eqs a b : equal.denote ε a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  obtain ⟨i, hi, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive hc source.theory equal (by
+    simp only [schema_read, equal]
+    exact .atom ..)
     ε (fun k => Fin.elim0 k) source.cardinal_mem hW
     (fun a ha => ⟨a, rank.ordinal_subset_l hZF source.transitive hW a ha, (eqs a a).mpr rfl⟩)
   exact sc_cantor_bernstein_l hZF source.omega source.transitive hc source.theory source.cardinal_mem hW hi he

@@ -30,14 +30,16 @@ theorem co_slice_check_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
     let η := (image_env_l (M := L) (N := M) Subtype.val ρ).push H
     let e (i : Fin (n+1)) : Term (n+2) := .bound (Fin.cases 0 (fun k => k.succ.succ) i)
     let ψ : UnarySchema (n+1) := {
-      body := .imp (.mem .newest (.bound 1)) (lr_rel_m φ.body (.bound 1) e)
-      freeClosed := ⟨⟨rfl,rfl⟩,lr_rel_closed_l _ φ.freeClosed _ _ rfl (fun _ => rfl)⟩ }
+      code := closedₛ[⟨⟨rfl,rfl⟩,lr_rel_closed_l _ φ.code.closed _ _ rfl (fun _ => rfl)⟩] .imp (.mem .newest (.bound 1)) (lr_rel_m φ.code.erase (.bound 1) e) }
     have sat (y : M.Domain) : ψ.denote η y ↔ ∀ hy : M.mem y H, φ.denote ρ ⟨y,hy⟩ := by
+      apply (UnarySchema.read_open _ _ η y).trans
       refine (Formula.satisfies_imp_iff ..).trans ?_
       rw [Formula.satisfies_mem_iff]
-      change (M.mem y H → Formula.satisfies (η.push y) (lr_rel_m φ.body (.bound 1) e)) ↔ _
-      exact forall_congr' fun hy => lr_rel_decode_l I src.1 src.2 tr φ.body φ.freeClosed
-        (ρ.push ⟨y,hy⟩) (η.push y) (.bound 1) e rfl (Fin.cases rfl (fun _ => rfl))
+      change (M.mem y H → Formula.satisfies (η.push y) (lr_rel_m φ.code.erase (.bound 1) e)) ↔ _
+      exact forall_congr' fun hy =>
+        (lr_rel_decode_l I src.1 src.2 tr φ.code.erase φ.code.closed
+          (ρ.push ⟨y,hy⟩) (η.push y) (.bound 1) e rfl (Fin.cases rfl (fun _ => rfl))).trans
+          (UnarySchema.denote_iff φ ρ ⟨y,hy⟩).symm
     have h := check_ind_l M Z ψ η (fun y ih => (sat y).mpr fun hy => step ⟨y,hy⟩ (fun z zy =>
       (sat z.val).mp (ih z.val ((mem z ⟨y,hy⟩).mp zy)) z.property)) a.val
     exact (sat a.val).mp h a.property

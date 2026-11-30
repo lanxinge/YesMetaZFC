@@ -27,11 +27,11 @@ set_predicate Spred_d / spred_m (c X A R) in M using I :=
 theorem spred_exists_l (hZF : M.Models ZF) {X A} (hX : ∃ x, M.mem x X) (hA : M.MemberSubset A X) :
     ∃ c R, Spred_d I c X A R := by
   let φ : BinarySchema 1 := {
-    body := .disj (.mem (.bound 1) .newest)
+    code := closedₛ .disj (.mem (.bound 1) .newest)
       (.conj (Formula.extensionalEq (.bound 1) .newest) (.mem (.bound 1) (.bound 2))) }
   obtain ⟨c, R, hc, hr⟩ := smdl_exists_l I hZF φ ⟨fun _ => A, fun _ => A⟩ hX
   refine ⟨c, R, hc, hA, fun x y => (hr x y).trans (and_congr_right fun _ => and_congr_right fun _ => ?_)⟩
-  simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
+  simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
   rfl
 
@@ -365,7 +365,7 @@ theorem spred_transitive_l (hZF : M.Models ZF) {ω X A Y B j} (hω : M.IsOmega �
     (.mem (.bound 1) (.bound 1))))
   have tr := smap_source_l I hZF hω hx.1 hy.1 hj φ (by simp [φ, Definitional.Formula.FreeClosed])
     ⟨Fin.elim0, fun _ => ⟨x, hxX⟩⟩ ⟨Fin.elim0, fun _ => ⟨y, hyY⟩⟩ (fun i => Fin.elim0 i)
-  simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+  simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff] at tr
   have hs := tr.mp (fun a b hb => (spred_read_l I (ZF.modelsKP hZF) hx a.val a.val).1.mpr
     (hA b.val ((spred_read_l I (ZF.modelsKP hZF) hx b.val b.val).1.mp hb.1) a.val
@@ -476,7 +476,7 @@ theorem spred_trace_l (hZF : M.Models ZF) {ω X A Y B j D D' t t' : M.Domain}
   have tr := smap_source_l I hZF hω hx.1 hy.1 hj φ (by simp [φ, Definitional.Formula.FreeClosed])
     ⟨Fin.cases t₀ (fun _ => D₀), fun _ => t₀⟩ ⟨Fin.cases t₁ (fun _ => D₁), fun _ => t₁⟩
     (Fin.cases ht (fun _ => hD))
-  simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+  simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff] at tr
   have read (x : (smdl_structure_l I (R := R) hx.1.2.1).Domain) :=
     (spred_mem_l I (ZF.modelsKP hZF) hx x.property t₀.property).trans ((trace x.val).trans

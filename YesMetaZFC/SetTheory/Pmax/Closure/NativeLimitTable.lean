@@ -56,10 +56,10 @@ theorem Co_pmax_condition_d.tape_limit_cones_l {ω Ω z q : M.Domain} (P : Co_pm
   obtain ⟨D,j₀,squareν,packν⟩ := scale.packing
   have view := cl_stage_run_native_view_l k run
   let φ : BinarySchema 5 := {
-    body := cl_native_cone_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+    code := closedₛ cl_native_cone_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
   let ρ : Env W 5 := ⟨fun i => [ω₀,α,Qs,Gs,ν].get i,fun _ => ω₀⟩
   have sat i r : φ.denote ρ i r ↔ Cl_native_cone_code_d k ω₀ α Qs Gs ν i r :=
-    cl_native_cone_code_sat_l k ..
+    readₛ cl_native_cone_code_sat_l k ..
   obtain ⟨C,_,cf,read⟩ := co_branch_uniform_l k limκ P.circle.branch φ ρ ω₀ (ht.1.transitive ω₀ wκ) (by
     intro i iw
     obtain ⟨Q,iq⟩ := (view.models.2 i).mp iw

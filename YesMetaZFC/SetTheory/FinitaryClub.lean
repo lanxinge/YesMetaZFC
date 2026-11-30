@@ -20,11 +20,11 @@ theorem ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.IsO
     ∃ N, M.mem N C ∧ M.MemberSubset A N ∧ Fc_closed_d I ω T K N := by
   have hZF := models_zf_l hZFC
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T).push K
-  let φ : BinarySchema 3 := { body := .existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj
     (fc_step_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)
     (Formula.subset .newest (.bound 1))) }
   have hφ B E : φ.denote ρ B E ↔ ∃ V, Fc_step_d I ω T K B V ∧ M.MemberSubset V E := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       fc_step_sat_l I hZF.1, Formula.satisfies_subset_iff]
     rfl
   obtain ⟨F, hF, hf⟩ := uniformize_formula_l I hZFC φ ρ (X := C) (Y := C) (by
@@ -63,10 +63,10 @@ theorem ZFC.fc_club_refine_l (hZFC : M.Models ZFC) {ω X S T D K C} (hω : M.IsO
       ∀ N, M.mem N V ↔ M.mem N C ∧ Fc_closed_d I ω T K N := by
   have hZF := models_zf_l hZFC
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T).push K
-  let φ : UnarySchema 3 := { body := fc_closed_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ fc_closed_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨V, hV⟩ := ZF.separation_exists_d hZF φ ρ C
   have hv N : M.mem N V ↔ M.mem N C ∧ Fc_closed_d I ω T K N :=
-    (hV N).trans (and_congr_right fun _ => fc_closed_sat_l I hZF.1 _ _ _ _ _)
+    (hV N).trans (and_congr_right fun _ => readₛ fc_closed_sat_l I hZF.1 _ _ _ _ _)
   refine ⟨V, ⟨fun N hN => hC.members N ((hv N).mp hN).1, ?_, ?_⟩, hv⟩
   · intro A hA ha
     obtain ⟨N, hN, hAN, hn⟩ := fc_club_hull_l I hZFC hω hS hD hK hT hC hA ha

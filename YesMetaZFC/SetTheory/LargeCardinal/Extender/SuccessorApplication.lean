@@ -135,11 +135,13 @@ theorem ep_successor_mem_l (hZFC : M.Models ZFC)
   have a := theory.algebra_l I (ZF.modelsKP hZF) hN' target'
   obtain ⟨Q, hQN', hQ⟩ := ((sc_sequences_mem_l I (ZF.modelsKP hZF) source.omega hN' target' hωN' a.pair a.union).mp seq).1 μ hμN'
   let ρ : Env M 3 := ⟨Fin.cases m (Fin.cases μ (fun _ => B')), fun _ => m⟩
-  let φ : UnarySchema 3 := { body := .conj (fn0_m (.bound 1) (.bound 2) .newest) (.mem .newest (.bound 3)) }
+  let φ : UnarySchema 3 := { code := closedₛ .conj (fn0_m (.bound 1) (.bound 2) .newest) (.mem .newest (.bound 3)) }
   have sat t : φ.denote ρ t ↔ Fn0_d m μ t ∧ M.mem t B' := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
   obtain ⟨B₀, hB₀, spec⟩ := sc_separate_source_l I hZF source.omega hN' target' theory φ
-    (.conj (fn0_delta_l ..) (.mem _ _)) ρ (Fin.cases (hN' ω hωN' m hm) (Fin.cases hμN' (fun _ => hBN'))) hQN'
+    (by
+      simp only [schema_read, φ]
+      exact .conj (fn0_delta_l ..) (.mem _ _)) ρ (Fin.cases (hN' ω hωN' m hm) (Fin.cases hμN' (fun _ => hBN'))) hQN'
   have eq : B₀ = B := hZF.1.eq_of_same_members B₀ B (fun t => by
     rw [spec t, sat t]
     exact ⟨fun ⟨_, ht, htB⟩ => (trace t (ht.mono_target_l hμL)).mpr htB,

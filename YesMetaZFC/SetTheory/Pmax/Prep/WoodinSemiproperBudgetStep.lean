@@ -197,7 +197,7 @@ theorem lcoll_nice_sub_drop_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hpT : M.mem p T := hT.1 P_pair hT.2.1 p ((hP_pair p).mpr (Or.inl rfl))
   have hσT : M.mem σ T := hT.1 P_pair hT.2.1 σ ((hP_pair σ).mpr (Or.inr rfl))
   let ρT : Env M 1 := ⟨fun _ => T, fun _ => T⟩
-  let φT : UnarySchema 1 := { body := .mem .newest (.bound 1), freeClosed := ⟨rfl, rfl⟩ }
+  let φT : UnarySchema 1 := { code := closedₛ[⟨rfl, rfl⟩] .mem .newest (.bound 1) }
   obtain ⟨A_ord, hA⟩ := ZF.separation_exists_d hZF φT ρT δ
   have hAspec α : M.mem α A_ord ↔ M.mem α δ ∧ M.mem α T := hA α
   obtain ⟨F_AT, hF_AT⟩ := ZF.exists_inclusionInjection hZF I (fun α hα => ((hAspec α).mp hα).2)
@@ -763,13 +763,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       (.imp (force_at_m φStatS eStatS (.bound 12) (.bound 11) (.bound 12) (.bound 1))
         stepWit)))))))))
   let φStep : BinarySchema 8 := {
-    body := .conj (.mem (.bound 1) .newest)
-      (.conj (.mem (.bound 8) .newest)
-      (.existsE (.existsE (.existsE
-        (.conj (v_m kpair_convention_l (.bound 4) (.bound 2))
-        (.conj (lcoll_sub_B_m (.bound 8) (.bound 4) (.bound 1))
-        (.conj (lcoll_sub_B_m (.bound 8) (.bound 3) .newest) stepUniv)))))))
-    freeClosed := by
+    code := closedₛ[by
       dsimp only [stepUniv, stepWit]
       refine ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩,
         v_m_freeClosed _ _ _ rfl rfl,
@@ -780,7 +774,12 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         force_at_closed_l _ _ _ _ _ _ (oc_stationary_m_freeClosed _ _ rfl rfl) heStatS rfl rfl rfl rfl,
         ⟨rfl, rfl⟩, Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
         ⟨rfl, rfl⟩, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-        force_at_closed_l _ _ _ _ _ _ (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) heInterS rfl rfl rfl rfl⟩ }
+        force_at_closed_l _ _ _ _ _ _ (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) heInterS rfl rfl rfl rfl⟩] .conj (.mem (.bound 1) .newest)
+      (.conj (.mem (.bound 8) .newest)
+      (.existsE (.existsE (.existsE
+        (.conj (v_m kpair_convention_l (.bound 4) (.bound 2))
+        (.conj (lcoll_sub_B_m (.bound 8) (.bound 4) (.bound 1))
+        (.conj (lcoll_sub_B_m (.bound 8) (.bound 3) .newest) stepUniv))))))) }
   have hStepSat ξ y : φStep.denote ρStep ξ y ↔
       M.mem ξ y ∧ M.mem κ y ∧
       ∃ V_ξ B_ξ B_y, V_d I ξ V_ξ ∧ Lcoll_sub_B_d B_η ξ B_ξ ∧ Lcoll_sub_B_d B_η y B_y ∧
@@ -790,7 +789,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           ∃ q β τ, M.mem β y ∧ M.PairMember I β τ F_n ∧ M.mem q B_y ∧
             Below_d M B_η R_η B_η q p ∧
             Forces_d M B_η R_η B_η φInterS ⟨Fin.cases c_κ (Fin.cases σ (fun _ => τ)), fun _ => B_η⟩ q := by
-    simp only [BinarySchema.denote, φStep, stepUniv, stepWit, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φStep, stepUniv, stepWit, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, v_sat_l I hZF.1, lcoll_sub_B_sat_l hZF.1,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, lcoll_nice_sub_sat_l hZF.1,
@@ -838,14 +837,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         (.conj (below_m (.bound 16) (.bound 15) (.bound 16) (.bound 2) (.bound 6))
           (force_at_m φInterS eInterW (.bound 16) (.bound 15) (.bound 16) (.bound 2))))))))))))
     let ψWit : BinarySchema 10 := {
-      body := .existsE (.existsE (.existsE (.existsE
-        (.conj (kpair_m (.bound 5) (.bound 3) (.bound 2))
-        (.conj (kpair_m (.bound 2) (.bound 1) .newest)
-        (.imp (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 4) .newest (.bound 9))
-          (.conj (lcoll_nice_sub_m (.bound 13) (.bound 15) (.bound 8) (.bound 1))
-            (force_at_m φStatS eStatW (.bound 12) (.bound 11) (.bound 12) (.bound 2)))))
-          witConc))))))
-      freeClosed := by
+      code := closedₛ[by
         dsimp only [witConc]
         refine ⟨kpair_m_freeClosed _ _ _ rfl rfl rfl,
           kpair_m_freeClosed _ _ _ rfl rfl rfl,
@@ -856,7 +848,13 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           lcoll_sub_B_closed_l _ _ _ rfl rfl rfl,
           ⟨rfl, rfl⟩, Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
           ⟨rfl, rfl⟩, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-          force_at_closed_l _ _ _ _ _ _ (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) heInterW rfl rfl rfl rfl⟩⟩ }
+          force_at_closed_l _ _ _ _ _ _ (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) heInterW rfl rfl rfl rfl⟩⟩] .existsE (.existsE (.existsE (.existsE
+        (.conj (kpair_m (.bound 5) (.bound 3) (.bound 2))
+        (.conj (kpair_m (.bound 2) (.bound 1) .newest)
+        (.imp (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 4) .newest (.bound 9))
+          (.conj (lcoll_nice_sub_m (.bound 13) (.bound 15) (.bound 8) (.bound 1))
+            (force_at_m φStatS eStatW (.bound 12) (.bound 11) (.bound 12) (.bound 2)))))
+          witConc)))))) }
     have hWitSat x α : ψWit.denote ρW x α ↔
         ∃ n ps p σ, KPair_d M x n ps ∧ KPair_d M ps p σ ∧
           ((∃ F_n, M.PairMember I n F_n T_arr ∧ Lcoll_nice_sub_d M e₀ κ B_ξ σ ∧
@@ -865,7 +863,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             M.mem β α ∧ M.PairMember I β τ F_n ∧ M.mem q B_α ∧
             Below_d M B_η R_η B_η q p ∧
             Forces_d M B_η R_η B_η φInterS ⟨Fin.cases c_κ (Fin.cases σ (fun _ => τ)), fun _ => B_η⟩ q) := by
-      simp only [BinarySchema.denote, ψWit, witConc, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, ψWit, witConc, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, Formula.satisfies_imp_iff, Formula.satisfies_orderedPairMem_iff I,
         lcoll_nice_sub_sat_l hZF.1, force_at_sat_l, lcoll_sub_B_sat_l hZF.1,
         Formula.satisfies_mem_iff, below_sat_l M hZF.1, Definitional.Term.eval_newest,

@@ -52,12 +52,12 @@ theorem cl_lpowerset_archive_l {ω Ω μ P S H NS : M.Domain}
     ((delta0_image_l e ei full (KP.ord0_delta_l _) σ).mpr
       ((KP.ord0_sat_l K (image_env_l e σ) .newest).mpr hΩ.1))
   let ρ : Env N 2 := ⟨Fin.cases Ω₀ (fun _ => z₀),fun _ => z₀⟩
-  let φ : BinarySchema 2 := {body := cl_hvalue_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  have spec b x : φ.denote ρ b x ↔ Cl_hvalue_d Ω₀ z₀ b x := cl_hvalue_sat_l k ((ρ.push b).push x) ..
-  let ψ : UnarySchema 2 := {body := .existsE φ.body,freeClosed := φ.freeClosed}
+  let φ : BinarySchema 2 := {code := closedₛ cl_hvalue_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  have spec b x : φ.denote ρ b x ↔ Cl_hvalue_d Ω₀ z₀ b x := readₛ cl_hvalue_sat_l k ((ρ.push b).push x) ..
+  let ψ : UnarySchema 2 := {code := .existsE φ.code}
   obtain ⟨D,sep⟩ := ZF.separation_exists_d W ψ ρ p
   have rd b : N.mem b D ↔ N.mem b p ∧ ∃ x, Cl_hvalue_d Ω₀ z₀ b x :=
-    (sep b).trans (and_congr_right fun _ => (Formula.satisfies_exists_iff ..).trans (exists_congr fun x => spec b x))
+    (sep b).trans (and_congr_right fun _ => exists_congr (spec b))
   obtain ⟨H₀,rh⟩ := ZF.exists_functionalImageOn W φ ρ D
     (fun b hb => ((rd b).mp hb).2.imp fun x hx => (spec b x).mpr hx)
     (fun b _ x y hx hy => cl_hvalue_unique_l W ((spec b x).mp hx) ((spec b y).mp hy))
@@ -85,15 +85,16 @@ theorem cl_lpowerset_archive_l {ω Ω μ P S H NS : M.Domain}
   refine ⟨hEq ▸ H₀.property,?_⟩
   let ξ : Env N 2 := ⟨Fin.cases p (fun _ => Ω₀),fun _ => Ω₀⟩
   let χ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (.conj (oc_club_m (.bound 3) .newest)
+    code := closedₛ Formula.existsMem (.bound 1) (.conj (oc_club_m (.bound 3) .newest)
       (Formula.forallMem (.bound 1) (.neg (.mem .newest (.bound 1)))))
-    delta0 := .existsMem _ (.conj (oc_club_delta_l ..) (.forallMem _ (.neg (.mem ..)))) }
+    delta0 := deltaₛ .existsMem _ (.conj (oc_club_delta_l ..) (.forallMem _ (.neg (.mem ..)))) }
   have actual {b : N.Domain} (bp : N.mem b p) : χ.toUnarySchema.denote ξ b ↔ M.mem (e b) NS := by
     have h := delta0_image_l e ei full χ.delta0 (ξ.push b)
     have BΩ : M.MemberSubset (e b) Ω := (pow _).mp ((full p _).mpr ⟨b,bp,rfl⟩)
+    apply (UnarySchema.denote_iff χ.toUnarySchema ξ b).trans
     refine h.trans ?_
-    change Formula.satisfies (image_env_l e (ξ.push b)) χ.body ↔ _
-    simp only [χ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,oc_club_sat_l,
+    change Formula.satisfies (image_env_l e (ξ.push b)) χ.code.erase ↔ _
+    simp only [schema_read, χ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,oc_club_sat_l,
       Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff]
     change (∃ T, M.mem T P ∧ Oc_club_d Ω T ∧ ∀ x, M.mem x (e b) → ¬ M.mem x T) ↔ _
     constructor

@@ -16,11 +16,11 @@ theorem nmap_comp_l (hZF : M.Models ZF)
     {x s t} (hs : Nmap_d M F x s) (ht : Nmap_d M G s t) : Nmap_d M H x t := by
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push H
   let φ : UnarySchema 3 := {
-    body := .forallE (.forallE (.imp
+    code := closedₛ .forallE (.forallE (.imp
       (.conj (nmap_m (.bound 5) (.bound 2) (.bound 1)) (nmap_m (.bound 4) (.bound 1) .newest))
       (nmap_m (.bound 3) (.bound 2) .newest))) }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Nmap_d M F x s ∧ Nmap_d M G s t → Nmap_d M H x t := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, nmap_sat_l M hZF.1]
     rfl
   let hI : Mem_ind_d M := check_ind_l M hZF

@@ -58,7 +58,7 @@ theorem separation_ne_hilbertize {n : Nat} (schema : Project.UnarySchema n) :
   exact (forallClosure_isHilbert
     (_root_.YesMetaZFC.SetTheory.Axioms.Schema.separationCore schema) (by
       simp [_root_.YesMetaZFC.SetTheory.Axioms.Schema.separationCore,
-        Formula.FreeClosed, schema.freeClosed])).trans (by
+        Formula.FreeClosed, schema.code.closed])).trans (by
       simp only [_root_.YesMetaZFC.SetTheory.Axioms.Schema.separationCore,
         project_formula, isHilbert])
 
@@ -72,7 +72,7 @@ theorem collection_ne_hilbertize {n : Nat} (schema : Project.BinarySchema n) :
     (_root_.YesMetaZFC.SetTheory.Axioms.Schema.collectionCore schema) (by
       simp [_root_.YesMetaZFC.SetTheory.Axioms.Schema.collectionCore, Formula.FreeClosed,
         Project.Formula.forallMem, Project.Formula.existsMem,
-        Project.Term.newest, schema.freeClosed])).trans (by
+        Project.Term.newest, schema.code.closed])).trans (by
       simp only [_root_.YesMetaZFC.SetTheory.Axioms.Schema.collectionCore, project_formula, isHilbert, Bool.and_false])
 
 /-- Jech 风格替换也有同一旧 quotation 冲突；此声明不把替换新增为 ZFC 原始公理。 -/
@@ -85,7 +85,7 @@ theorem replacement_ne_hilbertize {n : Nat} (schema : Project.BinarySchema n) :
     (_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacementCore schema) (by
       simp [_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacementCore, Formula.FreeClosed,
         Project.Formula.existsMem,
-        Project.Term.newest, schema.freeClosed])).trans (by
+        Project.Term.newest, schema.code.closed])).trans (by
       simp only [_root_.YesMetaZFC.SetTheory.Axioms.Schema.replacementCore, project_formula, isHilbert, Bool.and_false])
 
 /-- 新 quotation 在所有上述碰撞对上均保持严格区分。 -/
@@ -142,7 +142,7 @@ theorem no_legacy_nat_representation
       Derives intrinsic_zfc_theory [] (.neg (condition (finite_numeral_term n) (QuineEncoding.quote φ)))) :
     False := by
   -- 先保留模式为变量，避免类型检查提前计算具体证明码的巨大自然数。
-  suffices ∀ schema : Project.UnarySchema 0, False from this ⟨.truth, trivial⟩
+  suffices ∀ schema : Project.UnarySchema 0, False from this ⟨.truth⟩
   intro schema
   let certificate := axiomCertificate (.separation schema)
   let code := intrinsic_zfc_nat_encode certificate

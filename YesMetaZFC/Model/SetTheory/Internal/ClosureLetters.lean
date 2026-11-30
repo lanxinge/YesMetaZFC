@@ -133,7 +133,7 @@ theorem cl_witness_l {ω X T Q D J L E K N e : M.Domain} (hw : M.IsOmega ω)
   have fi := fn0_of_function_l (ZF.modelsKP hZF) inj.1
   have eX := fe.mono_target_l sub
   let ρ : Env M 5 := ⟨fun i => [ω,X,e,K,ι].get i,fun _ => ω⟩
-  let φ : BinarySchema 5 := { body := set[7] ⟪∃ t q m s p x,
+  let φ : BinarySchema 5 := { code := closedₛ set[7] ⟪∃ t q m s p x,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 7)⌝ₛ,t,q) ∧ m ∈ ⌜(.bound 2 : Term 7)⌝ₛ ∧
     ⌜fn0_m⌝ₚ(m,⌜(.bound 2 : Term 7)⌝ₛ,q) ∧
     ⌜cp0_m⌝ₚ(m,⌜(.bound 2 : Term 7)⌝ₛ,⌜(.bound 3 : Term 7)⌝ₛ,q,⌜(.bound 4 : Term 7)⌝ₛ,s) ∧
@@ -141,7 +141,7 @@ theorem cl_witness_l {ω X T Q D J L E K N e : M.Domain} (hw : M.IsOmega ω)
     ⌜rd_entry0_m⌝ₚ(x,⌜(.newest : Term 7)⌝ₛ,⌜(.bound 6 : Term 7)⌝ₛ)⟫ }
   have sat v l : φ.denote ρ v l ↔ ∃ t q m s p x, KPair_d M v t q ∧ M.mem m ω ∧ Fn0_d m ω q ∧
       Cp0_d m ω X q e s ∧ KPair_d M p t s ∧ Rd_entry_d p x K ∧ Rd_entry_d x l ι := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1,Formula.satisfies_mem_iff,fn0_sat_l hZF.1,cp0_sat_l hZF.1,rd_entry0_sat_l hZF.1,
       Definitional.Term.eval_weaken]
     rfl
@@ -223,8 +223,8 @@ theorem cl_tree_exists_l {ω X T J K Y d h F : M.Domain}
       ∀ p, M.mem p A ↔ Cl_word_d hZF ω X T J K Y d h p := by
   let ρ : Env M 8 := ⟨fun i => [ω,X,T,J,K,Y,d,h].get i,fun _ => ω⟩
   let φ : UnarySchema 8 := {
-    body := cl_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest }
-  have sat p : φ.denote ρ p ↔ Cl_word_d hZF ω X T J K Y d h p := cl_word_sat_l hZF ..
+    code := closedₛ cl_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest }
+  have sat p : φ.denote ρ p ↔ Cl_word_d hZF ω X T J K Y d h p := readₛ cl_word_sat_l hZF ..
   obtain ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ F
   have nodes p : M.mem p A ↔ Cl_word_d hZF ω X T J K Y d h p := by
     rw [sep p]
@@ -300,10 +300,9 @@ theorem cl_pair_maps_l {X W Y : M.Domain} (pair : M.IsCartesianProduct I Y X W) 
       ∀ v x l, M.mem v Y → KPair_d M v x l → Rd_entry_d v x d ∧ Rd_entry_d v l h := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => Y⟩
   let φ (b : Bool) : BinarySchema 0 := {
-    body := .existsE (if b then kpair0_m (.bound 2) (.bound 1) .newest else kpair0_m (.bound 2) .newest (.bound 1))
-    freeClosed := by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+    code := closedₛ[by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (if b then kpair0_m (.bound 2) (.bound 1) .newest else kpair0_m (.bound 2) .newest (.bound 1)) }
   have sat b v x : (φ b).denote ρ v x ↔ ∃ y, if b then KPair_d M v x y else KPair_d M v y x := by
-    cases b <;> simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Bool.false_eq_true,↓reduceIte,kpair0_sat_l hZF.1] <;> rfl
+    cases b <;> simp only [φ,schema_eval,Formula.satisfies_exists_iff,Bool.false_eq_true,↓reduceIte,kpair0_sat_l hZF.1] <;> rfl
   have make b : ∃ d, M.IsSetFunctionFromTo I d Y (if b then X else W) ∧
       ∀ v x, Rd_entry_d v x d ↔ M.mem v Y ∧ (φ b).denote ρ v x := by
     apply ZF.exists_setFunctionFromTo_of_denote hZF I (φ b) ρ
@@ -335,12 +334,12 @@ theorem cl_pair_word_l {X W Y d h n e u : M.Domain} (pair : M.IsCartesianProduct
     (fe : Fn0_d n X e) (fu : Fn0_d n W u) :
     ∃ f, M.IsSetFunctionFromTo I f n Y ∧ Fseq_recode_d I d f e ∧ Fseq_recode_d I h f u := by
   let ρ : Env M 2 := ⟨Fin.cases e (fun _ => u),fun _ => e⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ x l,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ x l,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,x,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,l,⌜(.bound 3 : Term 4)⌝ₛ) ∧
     ⌜kpair0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,x,l)⟫ }
   have sat i v : φ.denote ρ i v ↔ ∃ x l, Rd_entry_d i x e ∧ Rd_entry_d i l u ∧ KPair_d M v x l := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,kpair0_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨f,ff,entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := Y)

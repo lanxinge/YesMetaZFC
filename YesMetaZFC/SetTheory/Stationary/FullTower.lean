@@ -83,10 +83,10 @@ theorem Ft_carrier_d.refines_l {ω V P : M.Domain} (h : Ft_carrier_d I ω V P) :
 theorem ft_carrier_exists_l (hZF : M.Models ZF) (ω V : M.Domain) :
     ∃ P, Ft_carrier_d I ω V P := by
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push V
-  let φ : UnarySchema 2 := { body := ft_cond_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ ft_cond_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
   obtain ⟨P, hP⟩ := ZF.separation_exists_d hZF φ ρ V
   refine ⟨P, fun a => ?_⟩
-  have sat : φ.denote ρ a ↔ Ft_cond_d I ω V a := ft_cond_sat_l I hZF.1 _ _ _ _
+  have sat : φ.denote ρ a ↔ Ft_cond_d I ω V a := readₛ ft_cond_sat_l I hZF.1 _ _ _ _
   exact (hP a).trans ((and_congr_right fun _ => sat).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩)
 
 omit I in
@@ -110,10 +110,10 @@ theorem ft_order_exists_l (hZF : M.Models ZF) {ω V P}
     (∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b) ∧
     Cond_order_d M P R P ∧ M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R P := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 0 := { body := ft_le_m (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ ft_le_m (.bound 1) .newest }
   obtain ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨Fin.elim0, fun _ => P⟩ P
   have eqn a b : Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b :=
-    (read a b).trans (and_congr_right fun _ => and_congr_right fun _ => ft_le_sat_l _ _ _)
+    (read a b).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ ft_le_sat_l _ _ _)
   exact ⟨R, eqn, ft_order_l hZF hP eqn, rel⟩
 
 omit I in

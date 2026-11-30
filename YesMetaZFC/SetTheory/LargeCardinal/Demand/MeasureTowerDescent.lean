@@ -25,8 +25,8 @@ theorem Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F : M
   intro complete
   let kp := ZF.modelsKP Z
   let ρ : Env M 4 := ⟨fun i => [F,N,θ,P].get i,fun _ => ω⟩
-  let φ : BinarySchema 4 := {body := (rq_desc_test_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat n A : φ.denote ρ n A ↔ Rq_desc_test_d P θ N F n A := rq_desc_test_sat_l Z ..
+  let φ : BinarySchema 4 := {code := closedₛ (rq_desc_test_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  have sat n A : φ.denote ρ n A ↔ Rq_desc_test_d P θ N F n A := readₛ rq_desc_test_sat_l Z ..
   have fn := fn0_function_l kp desc.function
   obtain ⟨C,A,ff,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     by_cases ne : ∃ k, M.mem k n
@@ -54,8 +54,8 @@ theorem Rq_desc_reps_d.not_complete_l (CM : M.Models ZFC) {ω P θ U_t N S F : M
     ((ds_restrict_iff_l I (fn0_function_l kp fs) wf.1).mpr sw).eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp ft) wf.1).mpr tw)
   let ξ : Env M 3 := ⟨fun i => [F,w,P].get i,fun _ => w⟩
-  let ψ : BinarySchema 3 := {body := rq_thread_eval_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have value n a : ψ.denote ξ n a ↔ Rq_thread_eval_d P w F n a := rq_thread_eval_sat_l Z.1 ..
+  let ψ : BinarySchema 3 := {code := closedₛ rq_thread_eval_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have value n a : ψ.denote ξ n a ↔ Rq_thread_eval_d P w F n a := readₛ rq_thread_eval_sat_l Z.1 ..
   obtain ⟨G,fn',eval⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ξ (source := ω) (target := θ)
     (fun n nw => by
       obtain ⟨f,_,nf⟩ := desc.function.2.1 n nw

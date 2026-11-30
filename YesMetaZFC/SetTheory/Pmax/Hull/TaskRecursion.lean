@@ -32,8 +32,8 @@ theorem mh_task_run_l {τ H U B A D : M.Domain} (oτ : M.IsOrdinal τ)
     ∃ G, M.IsSetFunctionFromTo I G τ U ∧ ∀ i Y, Rd_entry_d i Y G →
       ∃ g X u, M.IsRestrictionOf I g G i ∧ Mh_past_d B g X ∧ KPair_d M u i X ∧ Rd_entry_d u Y D := by
   let ρ : Env M 2 := ⟨Fin.cases B (fun _ => D),fun _ => B⟩
-  let φ : BinarySchema 2 := {body := mh_drive_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  have sat g Y : φ.denote ρ g Y ↔ Mh_drive_d B D g Y := mh_drive_sat_l Z.1 ..
+  let φ : BinarySchema 2 := {code := closedₛ mh_drive_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  have sat g Y : φ.denote ρ g Y ↔ Mh_drive_d B D g Y := readₛ mh_drive_sat_l Z.1 ..
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) τ U := by
     intro g Y _ h
     obtain ⟨_,_,u,_,_,_,uy⟩ := (sat g Y).mp h

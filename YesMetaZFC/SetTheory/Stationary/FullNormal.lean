@@ -33,8 +33,8 @@ theorem fs_mux_exists_l (hZF : M.Models ZF) {ω X S E L u : M.Domain} (hω : M.I
       ∀ s x, M.PairMember I s x G ↔ M.mem s S ∧ Fs_mux_d I ω L u s x := by
   let ρ : Env M 3 := ⟨Fin.cases u (Fin.cases L (fun _ => ω)), fun _ => X⟩
   let φ : BinarySchema 3 := {
-    body := fs_mux_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat s x : φ.denote ρ s x ↔ Fs_mux_d I ω L u s x := fs_mux_sat_l I hZF.1 ..
+    code := closedₛ fs_mux_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat s x : φ.denote ρ s x ↔ Fs_mux_d I ω L u s x := readₛ fs_mux_sat_l I hZF.1 ..
   have nonempty {s p a : M.Domain} (end' : Fseq_end_d I ω s p a) : ∃ z, M.mem z s := by
     obtain ⟨n, m, end'⟩ := end'
     exact end'.last_value.elim (fun z hz => ⟨z, hz.2⟩)
@@ -119,8 +119,8 @@ theorem fs_normal_l (hZFC : M.Models ZFC) {ω X S A f : M.Domain} (hω : M.IsOme
     exact ⟨b, (fiber b).mpr ⟨hb, hbx⟩, closed⟩
   let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases A (fun _ => ω)), fun _ => X⟩
   let φ : BinarySchema 3 := {
-    body := fs_avoids_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat x F : φ.denote ρ x F ↔ Fs_avoids_d I ω A f x F := fs_avoids_sat_l I hZF.1 ..
+    code := closedₛ fs_avoids_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat x F : φ.denote ρ x F ↔ Fs_avoids_d I ω A f x F := readₛ fs_avoids_sat_l I hZF.1 ..
   obtain ⟨L, hL, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := E) (by
     intro x hx
     obtain ⟨F, hFE, hF⟩ := avoid x hx

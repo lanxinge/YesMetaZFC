@@ -62,12 +62,12 @@ theorem senv_update_exists_l (hZF : M.Models ZF) {V X f i x}
   classical
   let ρ : Env M 3 := ((⟨fun _ => f, fun _ => f⟩ : Env M 1).push i).push x
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
+    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3))
       (Formula.extensionalEq .newest (.bound 2)))
       (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 3)))
         (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4))) }
   have hφ j y : φ.denote ρ j y ↔ (j = i ∧ y = x) ∨ (j ≠ i ∧ M.PairMember I j y f) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
@@ -208,7 +208,7 @@ set_predicate Seval_step_d / seval_step_m (X R E F H Y) in M using I :=
   ⟪∀ f, f ∈ Y ↔ f ∈ E ∧ Seval_at_d(X, R, F, H, f)⟫
 
 def seval_s : BinarySchema 4 := {
-  body := seval_step_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  code := closedₛ seval_step_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
 
 def seval_env_l (X R E F : M.Domain) : Env M 4 :=
   (((⟨fun _ => X, fun _ => X⟩ : Env M 1).push R).push E).push F
@@ -216,7 +216,9 @@ def seval_env_l (X R E F : M.Domain) : Env M 4 :=
 theorem seval_op_l (hE : Extensional M) (ρ : Env M 4) :
     (seval_s (𝒞 := 𝒞)).denote ρ = Seval_step_d I (ρ.bound 3) (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) := by
   funext H Y
-  exact propext (seval_step_sat_l I hE ((ρ.push H).push Y) _ _ _ _ _ _)
+  exact propext (by
+    simp only [schema_read, seval_s]
+    exact seval_step_sat_l I hE ((ρ.push H).push Y) _ _ _ _ _ _)
 
 def Seval_d (X R E F n H : M.Domain) : Prop :=
   M.IsRecursiveSequence I (Seval_step_d I X R E F) H n
@@ -258,9 +260,9 @@ theorem seval_step_of_sep_l (ext : Extensional M) (sep : Sep_schema_d M) (X R E 
     ∃ Y, Seval_step_d I X R E F H Y := by
   let ρ := (seval_env_l X R E F).push H
   let φ : UnarySchema 5 := {
-    body := seval_at_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 2) (.bound 1) .newest }
+    code := closedₛ seval_at_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 2) (.bound 1) .newest }
   obtain ⟨Y, hY⟩ := sep φ ρ E
-  exact ⟨Y, fun f => (hY f).trans (and_congr_right fun _ => seval_at_sat_l I ext (ρ.push f) _ _ _ _ _)⟩
+  exact ⟨Y, fun f => (hY f).trans (and_congr_right fun _ => readₛ seval_at_sat_l I ext (ρ.push f) _ _ _ _ _)⟩
 
 theorem seval_step_exists_l (hZF : M.Models ZF) (X R E F H : M.Domain) :
     ∃ Y, Seval_step_d I X R E F H Y :=
@@ -515,14 +517,14 @@ theorem scode_collect_l (kp : M.Models KP) (sep : Sep_schema_d M) {ω P Q D U A}
     exact (hD p).mpr ⟨r, row r ((hF.2.1.2.2 r).mpr ⟨c, hrc⟩), c,
       sfm_node_kp_l I kp hω hP hQ (row r ((hF.2.1.2.2 r).mpr ⟨c, hrc⟩)) (hF.2.2 r c hrc), hpc⟩
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := { body := .existsE (.existsE (.existsE
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE
     (sformula_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))) }
   have hφ a : φ.denote ρ a ↔ ∃ n F k, Sformula_d I ω a n F k := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, sformula_sat_l I kp.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, sformula_sat_l I kp.1]
     rfl
   obtain ⟨C, hC⟩ := sep φ ρ A
   refine ⟨C, fun a => (hC a).trans ?_⟩
-  rw [show Formula.satisfies (ρ.push a) φ.body ↔ _ from hφ a]
+  rw [hφ a]
   exact ⟨And.right, fun h => ⟨h.elim fun n h => h.elim fun F h => h.elim fun k h => bound h, h⟩⟩
 
 /-- 全部内部有限公式码组成一个模型内集合，而非仅有外部标准公式的枚举。 -/
@@ -575,7 +577,7 @@ theorem sfm_induction_l (hZF : M.Models ZF) {ω n F} (hF : Sfm_d I ω n F)
     {r} (hr : M.mem r n) : φ.denote ρ r := by
   apply (hF.2.1.1.mem hr).inductionWithin (fun i => φ.denote ρ i)
   · obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ.neg ρ r
-    exact ⟨D, fun i => by simpa only [UnarySchema.neg, UnarySchema.denote, Formula.satisfies_neg_iff] using hD i⟩
+    exact ⟨D, fun i => by simpa only [UnarySchema.neg, schema_eval, Formula.satisfies_neg_iff] using hD i⟩
   · intro i _ hi ih
     apply hp i ?_ ih
     rcases hi with rfl | hi
@@ -643,10 +645,10 @@ theorem smdl_satisfaction_l (hZF : M.Models ZF) {ω c X R} (hω : M.IsOmega ω)
   obtain ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) C E
   let ρ : Env M 4 := (((⟨fun _ => c, fun _ => c⟩ : Env M 1).push ω).push C).push E
   let φ : BinarySchema 4 := {
-    body := .conj (.mem (.bound 1) (.bound 3)) (.conj (.mem .newest (.bound 2))
+    code := closedₛ .conj (.mem (.bound 1) (.bound 3)) (.conj (.mem .newest (.bound 2))
       (satisfies_m (𝒞 := 𝒞) (.bound 4) (.bound 5) (.bound 1) .newest)) }
   have hφ a f : φ.denote ρ a f ↔ M.mem a C ∧ M.mem f E ∧ Satisfies_d I ω c a f := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, satisfies_sat_l I hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, satisfies_sat_l I hZF.1]
     rfl
   obtain ⟨S, hS, hs⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ U
   refine ⟨C, E, S, hC, hE, hS.1, fun a f => (hs a f).trans ?_⟩
@@ -698,10 +700,10 @@ theorem senv_fill_exists_l (hZF : M.Models ZF) {ω X u n s}
   classical
   let ρ : Env M 3 := ((⟨fun _ => s, fun _ => s⟩ : Env M 1).push n).push u
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)))
       (.conj (.neg (.mem (.bound 1) (.bound 3))) (Formula.extensionalEq .newest (.bound 2))) }
   have hφ i x : φ.denote ρ i x ↔ (M.mem i n ∧ M.PairMember I i x s) ∨ (¬ M.mem i n ∧ x = u) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
@@ -867,10 +869,10 @@ theorem smodels_theory_l (hZF : M.Models ZF) {ω c X R} (hω : M.IsOmega ω)
   obtain ⟨E, hE, _⟩ := senv_space_l I hZF ω hM.2.1
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push c).push E
   let φ : UnarySchema 3 := {
-    body := Formula.forallMem (.bound 1)
+    code := closedₛ Formula.forallMem (.bound 1)
       (satisfies_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 1) .newest) }
   have hφ a : φ.denote ρ a ↔ ∀ f, M.mem f E → Satisfies_d I ω c a f := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forallMem_iff, satisfies_sat_l I hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_forallMem_iff, satisfies_sat_l I hZF.1]
     rfl
   obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ ρ C
   have ht a : M.mem a T ↔ M.mem a C ∧ ∀ f, M.mem f E → Satisfies_d I ω c a f :=

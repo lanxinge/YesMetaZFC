@@ -83,13 +83,13 @@ theorem cp_cert_sat_l (hKP : M.Models KP) {n d} (p : Cp_code n) (ρ : Env M d)
 
 def cp_graph_s {n} (p : Cp_code (n + 1)) : S1_binary n where
   matrix := {
-    body := cp_cert_m p (fun i => .bound ⟨i.val + 2, by omega⟩) (.bound 1) .newest
-    freeClosed := cp_cert_closed_l _ _ _ _ (fun _ => rfl) rfl rfl
-    delta0 := cp_cert_delta_l .. }
+    code := closedₛ[cp_cert_closed_l _ _ _ _ (fun _ => rfl) rfl rfl] cp_cert_m p (fun i => .bound ⟨i.val + 2, by omega⟩) (.bound 1) .newest
+    delta0 := deltaₛ cp_cert_delta_l .. }
 
 theorem cp_matrix_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (x y T : M.Domain) :
-    Formula.satisfies (((ρ.push x).push y).push T) (cp_graph_s p).matrix.body ↔ Cp_cert_d p (ρ.push x) y T :=
-  cp_cert_sat_l hKP _ _ _ _ _
+    (cp_graph_s p).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔ Cp_cert_d p (ρ.push x) y T := by
+  simp only [schema_eval, cp_graph_s]
+  exact cp_cert_sat_l hKP _ _ _ _ _
 
 theorem cp_graph_sound_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) {x y : M.Domain}
     (h : (cp_graph_s p).schema.denote ρ x y) : Cp_eval_d p (ρ.push x) y := by

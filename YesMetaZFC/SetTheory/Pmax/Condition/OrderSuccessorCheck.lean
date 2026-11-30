@@ -72,10 +72,10 @@ theorem co_succ_graph_read_l {ω D c R κ J P H q Y d S j : M.Domain}
     compare f fx.1.1 g gy.1.1 x fx.2.1 y gy.2.1 fx gy
   let ρ : Env M 6 := ⟨fun i => [F,π,D,Y,κ,j].get i,fun _ => j⟩
   let φ : BinarySchema 6 := {
-    body := Formula.existsMem (.bound 2) (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
+    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m .newest (.bound 2) (.bound 4))
       (co_succ_eval0_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest (.bound 1))) }
   have sat b y : φ.denote ρ b y ↔ ∃ f, M.mem f F ∧ Rd_entry_d f b π ∧ Co_succ_eval0_d D Y κ j f y := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,co_succ_eval0_sat_l Z.1]
     rfl
   have kernel {f g b v} (fb : Rd_entry_d f b π) (gv : Rd_entry_d g v π) :=

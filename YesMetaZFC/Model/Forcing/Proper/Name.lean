@@ -86,16 +86,14 @@ theorem pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b A T
   have hImp := forces_zf_valid_l O hZF φ hφ valid ρ (fun i => hρ (.bound i)) hb hz
   have hEx := forces_mp_l hZF.1 (forces_regular_l O hZF _ ρ hρ).1 (forces_regular_l O hZF ψ ρ hρ) hb hz hImp h
   let θ : UnarySchema 2 := {
-    body := .existsE (.existsE pr_name_body_m)
-    freeClosed := by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l }
+    code := closedₛ[by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l] .existsE (.existsE pr_name_body_m) }
   obtain ⟨w, hw, _, hwF⟩ := maximum_l O hZFC θ ρ (fun i => hρ (.bound i))
   have hwEx := (hwF b hb hz).mp hEx
   let θ' : UnarySchema 3 := {
-    body := .existsE pr_name_body_m
-    freeClosed := by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l }
+    code := closedₛ[by simpa only [Definitional.Formula.FreeClosed] using pr_name_body_closed_l] .existsE pr_name_body_m }
   obtain ⟨X, hX, _, hXF⟩ := maximum_l O hZFC θ' (ρ.push w) (Fin.cases hw (fun i => hρ (.bound i)))
   have hXEx := (hXF b hb hz).mp hwEx
-  let θ'' : UnarySchema 4 := { body := pr_name_body_m, freeClosed := pr_name_body_closed_l }
+  let θ'' : UnarySchema 4 := { code := closedₛ[pr_name_body_closed_l] pr_name_body_m }
   obtain ⟨C, hC, _, hCF⟩ := maximum_l O hZFC θ'' ((ρ.push w).push X)
     (Fin.cases hX (Fin.cases hw (fun i => hρ (.bound i))))
   exact ⟨w, X, C, hA, hT, hw, hX, hC, (hCF b hb hz).mp hXEx⟩

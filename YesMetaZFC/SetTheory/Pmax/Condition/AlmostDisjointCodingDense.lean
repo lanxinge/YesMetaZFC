@@ -87,12 +87,12 @@ theorem co_code_task_l {ω κ B V Y Z P R i n : M.Domain} (O : Co_code_poset_d K
     (iκ : M.mem i κ) (nw : M.mem n ω) :
     ∃ D, Co_code_task0_d V B Y Z P i n D ∧ Dense_set_d M P R P D := by
   let ψ : Delta0UnarySchema 6 := {
-    body := co_code_member0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := co_code_member0_delta_l .. }
+    code := closedₛ co_code_member0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+    delta0 := deltaₛ co_code_member0_delta_l .. }
   let ρ : Env M 6 := ⟨fun h => [V,B,Y,Z,i,n].get h,fun _ => V⟩
   obtain ⟨D,hd⟩ := KP.separation_exists_d K ψ ρ P
   have mem p : M.mem p D ↔ M.mem p P ∧ Co_code_member0_d V B Y Z i n p :=
-    (hd p).trans (and_congr_right fun _ => co_code_member0_sat_l (hE := K.1) (ρ.push p)
+    (hd p).trans (and_congr_right fun _ => readₛ co_code_member0_sat_l (hE := K.1) (ρ.push p)
       (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest)
   have subset p (pD : M.mem p D) := ((mem p).mp pD).1
   refine ⟨D,⟨subset,fun p pP => (mem p).trans (and_iff_right pP)⟩,⟨?_,?_⟩⟩

@@ -45,32 +45,31 @@ theorem val_separation_l : Sep_schema_d E := by
   let δ := (((ρ.push t).push B).push R).push z
   let e : Fin (n + 1) → Term (n + 6) := Fin.cases (.bound 1) (fun i => .bound ⟨i.val + 6, by omega⟩)
   let ψ : BinarySchema (n + 4) := {
-    body := .conj (source_m (.bound 3) (.bound 5) (.bound 1) (.bound 0))
-      (force_at_m φ.body e (.bound 4) (.bound 3) (.bound 2) (.bound 0))
-    freeClosed := by
+    code := closedₛ[by
       have he : ∀ i, (e i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
-      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,he,φ.freeClosed] }
-  have sat s p : ψ.denote δ s p ↔ Source_d M R t s p ∧ Forces_d M B R z φ.body (ρ.push s) p := by
+      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,he,φ.code.closed]] .conj (source_m (.bound 3) (.bound 5) (.bound 1) (.bound 0))
+      (force_at_m φ.code.erase e (.bound 4) (.bound 3) (.bound 2) (.bound 0)) }
+  have sat s p : ψ.denote δ s p ↔ Source_d M R t s p ∧ Forces_d M B R z φ.code.erase (ρ.push s) p := by
     have he : (⟨fun i => (e i).eval ((δ.push s).push p), ((δ.push s).push p).free⟩ : Env M (n + 1)) = ρ.push s := by
       rw [Env.mk.injEq]
       exact ⟨funext (Fin.cases rfl (fun _ => rfl)),rfl⟩
-    simp only [BinarySchema.denote,ψ,Formula.satisfies_conj_iff,source_sat_l M kp.1,force_at_sat_l,he]
+    simp only [schema_eval,ψ,Formula.satisfies_conj_iff,source_sat_l M kp.1,force_at_sat_l,he]
     rfl
   obtain ⟨q,hq,read⟩ := supported_rows_l kp sep ψ δ hS
   obtain ⟨C,hC,_⟩ := val_exists_unique_l M wf like B U hq
   refine ⟨⟨C,weak_val_object_l wf like empty hC⟩,fun x => ?_⟩
   have truth {s} (hs : Val_d M B U s x.val) :=
-    val_formula_eval_l O kp sep g wf like empty φ.body φ.freeClosed (ρ.push s) (η.push x)
+    val_formula_eval_l O kp sep g wf like empty φ.code.erase φ.code.closed (ρ.push s) (η.push x)
       (fun t => match t with | .bound i => Fin.cases hs (fun j => hρ (.bound j)) i | .free i => hρ (.free i))
   constructor
   · intro hx
     obtain ⟨s,p,sp,hp,hs⟩ := (val_mem_l M hC).mp hx
     obtain ⟨⟨r,sr,pr⟩,forces⟩ := (sat s p).mp ((read s p).mp sp).2.2
     exact ⟨(val_mem_l M hA).mpr ⟨s,r,sr,g.upward p r hp (supp_entry_l M hS htS sr).2 pr,hs⟩,
-      (truth hs).2.mp ⟨p,hp,forces⟩⟩
+      (UnarySchema.denote_iff φ η x).mpr ((truth hs).2.mp ⟨p,hp,forces⟩)⟩
   · rintro ⟨hx,hφ⟩
     obtain ⟨s,p,sp,hp,hs⟩ := (val_mem_l M hA).mp hx
-    obtain ⟨q,hq,f⟩ := (truth hs).2.mpr hφ
+    obtain ⟨q,hq,f⟩ := (truth hs).2.mpr ((UnarySchema.denote_iff φ η x).mp hφ)
     obtain ⟨r,hr,rp,rq⟩ := g.directed p q hp hq
     have rQ := g.proper r hr
     exact (val_mem_l M hC).mpr ⟨s,r,(read s r).mpr ⟨(supp_entry_l M hS htS sp).1,rQ.1,
@@ -105,10 +104,10 @@ theorem val_union_l (a : (E).Domain) : ∃ w : (E).Domain, ∀ x : (E).Domain,
   obtain ⟨S,htS,hS⟩ := ht.elim fun _ h => h.1.1
   let ρ : Env M 2 := (⟨fun _ => t,fun _ => t⟩ : Env M 1).push R
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (source_m (.bound 3) (.bound 4) .newest (.bound 1))
+    code := closedₛ .existsE (.conj (source_m (.bound 3) (.bound 4) .newest (.bound 1))
       (source_m (.bound 3) .newest (.bound 2) (.bound 1))) }
   have sat s p : φ.denote ρ s p ↔ ∃ d, Source_d M R t d p ∧ Source_d M R d s p := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,source_sat_l M kp.1]
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,source_sat_l M kp.1]
     rfl
   obtain ⟨q,hq,read⟩ := supported_rows_l kp sep φ ρ hS
   obtain ⟨w,hw,_⟩ := val_exists_unique_l M wf like B U hq

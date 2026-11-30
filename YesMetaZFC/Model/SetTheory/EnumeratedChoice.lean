@@ -26,13 +26,12 @@ theorem Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀ : M.Domain} (hw : M.
     (fun i => (.bound i : Term n).weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken))
   have closedσ (i) : (σ i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl)) i
   let ψ : BinarySchema (n+1) := {
-    body := .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,closedσ]] .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
       .conj (𝒞.code (.bound 6) (.bound 4) (.bound 3)) <|
         .conj (𝒞.code (.bound 5) (.bound 2) (.bound 1)) <|
           .conj (Formula.isSuccessor (.bound 2) (.bound 4)) <|
             .conj (Formula.orderedPairMem 𝒞 (.bound 4) .newest (.bound 7)) <|
-              pred_m φ σ (.bound 1)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,closedσ] }
+              pred_m φ σ (.bound 1) }
   have env s t i p j q a : (⟨fun v => (σ v).eval (((((((η.push s).push t).push i).push p).push j).push q).push a),
       (((((((η.push s).push t).push i).push p).push j).push q).push a).free⟩ : Env M (n+2)) =
       (ρ.push p).push a := by
@@ -45,7 +44,7 @@ theorem Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀ : M.Domain} (hw : M.
       rfl
   have sat s t : ψ.denote η s t ↔ ∃ i p j q a, I.Codes s i p ∧ I.Codes t j q ∧
       M.SuccessorOf j i ∧ M.PairMember I i a e ∧ φ.denote ((ρ.push p).push a) q := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       I.realizes,Formula.satisfies_isSuccessor_iff,Formula.satisfies_orderedPairMem_iff I,pred_sat_l M,
       Term.eval_bound_seven_push,Term.eval_bound_six_push,Term.eval_bound_five_push,Term.eval_bound_four_push,
       Term.eval_bound_three_push,Term.eval_bound_two_push,Term.eval_bound_one_push,Term.eval_bound_zero_push,env]
@@ -64,10 +63,10 @@ theorem Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀ : M.Domain} (hw : M.
     have ht := (prod t).mpr ⟨j,hj,q,hq,paired⟩
     exact ⟨t,ht,(edges s t).mpr ⟨hs,ht,i,p,j,q,a,pair,paired,succ,ia,pq⟩⟩)
   let ξ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
-  let χ : UnarySchema 1 := { body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
+  let χ : UnarySchema 1 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
     (.existsE (𝒞.code (.bound 1) (.bound 2) .newest))) }
   have test i : χ.denote ξ i ↔ ∀ s, M.PairMember I i s G → ∃ p, I.Codes s i p := by
-    simp only [χ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [χ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I,Formula.satisfies_exists_iff,I.realizes]
     rfl
   have number : ∀ i, M.mem i ω → ∀ s, M.PairMember I i s G → ∃ p, I.Codes s i p := by

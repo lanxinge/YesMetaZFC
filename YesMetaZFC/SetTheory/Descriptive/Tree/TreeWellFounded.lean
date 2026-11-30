@@ -37,9 +37,9 @@ theorem tree_branch_desc_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretati
     (hf : M.IsSetFunctionFromTo I f ω A)
     (hb : Branch_d J T f) (hr : Edge_d I ω T R) :
     ∃ G, Fn0_d ω T G ∧ Wf_desc_d R G := by
-  let φ : BinarySchema 1 := { body := Formula.isRestriction 𝒞 .newest (.bound 2) (.bound 1) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.isRestriction 𝒞 .newest (.bound 2) (.bound 1) }
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-  have sat n s : φ.denote ρ n s ↔ M.IsRestrictionOf I s f n := Formula.satisfies_isRestriction_iff I ..
+  have sat n s : φ.denote ρ n s ↔ M.IsRestrictionOf I s f n := readₛ Formula.satisfies_isRestriction_iff I ..
   obtain ⟨G, fn, select⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ (source := ω) (target := T)
     (fun n hn => (ds_prefix_l I hZF hω hf hn).imp fun s hs => (sat n s).mpr hs.2.1)
     (fun _ _ _ _ hs ht => ((sat ..).mp hs).eq hZF.1 ((sat ..).mp ht))
@@ -76,10 +76,10 @@ theorem tree_pruned_dc_l {ω X F T : M.Domain} (hω : M.IsOmega ω) (dc : Dc_d I
     (space : Fseq_space_d I ω X F) (tree : Tree_d F T) (ne : ∃ s, M.mem s T)
     (next : ∀ s, M.mem s T → ∃ t, M.mem t T ∧ Step_d I ω s t) :
     ∃ f, M.IsSetFunctionFromTo I f ω X ∧ Branch_d F T f := by
-  let φ : BinarySchema 1 := { body := step_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ step_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
   obtain ⟨R, _, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ⟨fun _ => ω, fun _ => ω⟩ T
   have edges s t : M.PairMember I s t R ↔ M.mem s T ∧ M.mem t T ∧ Step_d I ω s t :=
-    (read s t).trans (and_congr_right fun _ => and_congr_right fun _ => step_sat_l I hZF.1 ..)
+    (read s t).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ step_sat_l I hZF.1 ..)
   obtain ⟨e, he, heω⟩ := hω.1.1
   have root := ne.elim fun s hs => tree.2 s hs e ((space e).mpr ⟨e, heω, ds_empty_fun_l I he⟩)
     (fun x hx => (he x hx).elim)
@@ -155,13 +155,13 @@ theorem tb_rank_prefix_l {ω X F R α H : M.Domain} (hw : M.IsOmega ω)
     (decrease : ∀ s t a b, Rd_entry_d s a H → Rd_entry_d t b H → Tb_step_d ω X s t → M.mem b a) :
     ∀ s t a b, Rd_entry_d s a H → Rd_entry_d t b H → M.MemberSubset s t → s ≠ t → M.mem b a := by
   let η : Env M 2 := ⟨Fin.cases X (fun _ => H), fun _ => X⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∀ t b,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ t b,
     ⌜fn0_m⌝ₚ(⌜(Term.bound 0 : Term 3)⌝ₛ, ⌜(Term.bound 1 : Term 3)⌝ₛ, t) →
     ⌜rd_entry0_m⌝ₚ(t, b, ⌜(Term.bound 2 : Term 3)⌝ₛ) → ∀ s a,
     ⌜rd_entry0_m⌝ₚ(s, a, ⌜(Term.bound 2 : Term 3)⌝ₛ) → s ⊆ t → s = t ∨ b ∈ a⟫ }
   have sat n : φ.denote η n ↔ ∀ t b, Fn0_d n X t → Rd_entry_d t b H →
       ∀ s a, Rd_entry_d s a H → M.MemberSubset s t → s = t ∨ M.mem b a := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_mem_iff,
       Definitional.Term.eval_weaken]; rfl
@@ -327,10 +327,10 @@ theorem Cg_rank_d.minimal_l {ω X R α F Q : M.Domain} (rank : Cg_rank_d ω X R 
     ∃ s, M.mem s Q ∧ ∀ t, M.mem t Q → M.MemberSubset s t → s = t := by
   classical
   let ρ : Env M 2 := ⟨fun i => [Q,F].get i,fun _ => Q⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∃ h ∈ ⌜(.bound 1 : Term 3)⌝ₛ,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ h ∈ ⌜(.bound 1 : Term 3)⌝ₛ,
     ⌜rd_entry0_m⌝ₚ(h,⌜(.newest : Term 3)⌝ₛ,⌜(.bound 2 : Term 3)⌝ₛ)⟫ }
   have sat β : φ.denote ρ β ↔ ∃ h, M.mem h Q ∧ Rd_entry_d h β F := by
-    simp only [UnarySchema.denote,φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
+    simp only [schema_eval,φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨A,read⟩ := ZF.separation_exists_d hZF φ ρ α
   have values β := (read β).trans (and_congr_right fun _ => sat β)
@@ -367,11 +367,11 @@ theorem tree_pruned_branch_l (hZF : M.Models ZF) {ω A B T} (hB : Baire_d I ω B
   obtain ⟨E, he⟩ := ha
   obtain ⟨R, hr⟩ := tree_edges_l I hZF ω T
   let ρ : Env M 3 := ((⟨fun _ => R, fun _ => R⟩ : Env M 1).push E).push T
-  let φ : BinarySchema 3 := { body := .conj (.mem .newest (.bound 2)) (.existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .conj (.mem .newest (.bound 2)) (.existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4))
     (nj_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest))) }
   have hp s t : φ.denote ρ s t ↔ M.mem t T ∧ ∃ j, M.PairMember I t j E ∧ Nj_d I R E T s j := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, nj_sat_l I hZF.1]; rfl
   obtain ⟨F, hf, ef⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := T) (target := T)
     (by

@@ -52,12 +52,11 @@ theorem pi_box_predecessor_l (hM : M.Models KPi) {w a h c ω C B v : M.Domain}
     ⟨b, hba, n, KPi.n0_in_inductive_l hM hω.1 hn, d, rd_closure_mono_l hM sub hr hc d hd, hp⟩
 
 def pi_test_s (φ : S1_binary 0) : Delta0BinarySchema 1 where
-  body := φ.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest
-  freeClosed := by simp -implicitDefEqProofs
-  delta0 := φ.matrix.delta0.bind_l _
+  code := closedₛ[by simp -implicitDefEqProofs] φ.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest
+  delta0 := deltaₛ φ.matrix.delta0.bind_l _
 theorem pi_test_sat_l (φ : S1_binary 0) (ρ : Env M 1) (v : M.Domain) :
     (∃ W, (pi_test_s φ).toBinarySchema.denote ρ v W) ↔ φ.schema.denote (jh_env_l v) v (ρ.bound 0) := by
-  simp only [BinarySchema.denote, pi_test_s, po_matrix_env_l φ (jh_env_l v)]
+  simp only [schema_read, pi_test_s, po_matrix_env_l φ (jh_env_l v)]
   exact (φ.sat_l (jh_env_l v) v (ρ.bound 0)).symm
 
 def pi_slice_s : S1_binary 1 := S1_binary.separate (pi_test_s pn_lt_s) (pi_test_s pn_not_lt_s)
@@ -77,7 +76,7 @@ derive_free_closed pi_wit_m
 theorem pi_wit_sat_l (φ : S1_binary 1) {n} (ρ : Env M n) (a x y W : Term n) :
     Formula.satisfies ρ (pi_wit_m φ a x y W) ↔ Pi_wit_d φ (a.eval ρ) (x.eval ρ) (y.eval ρ) (W.eval ρ) := by
   rw [pi_wit_m, S1_binary.matrix_sat_l]
-  exact Formula.closed_env_l _ φ.matrix.freeClosed rfl
+  rfl
 theorem pi_wit_value_l (φ : S1_binary 1) (a x y : M.Domain) : (∃ W, Pi_wit_d φ a x y W) ↔ φ.schema.denote (rd_seed_env_l a) x y :=
   (φ.sat_l (rd_seed_env_l a) x y).symm
 

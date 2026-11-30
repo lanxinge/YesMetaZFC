@@ -43,7 +43,7 @@ theorem Td_run_d.branch_table_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domai
       (base.depth = d ∨ M.mem base.depth d) ∧ (d = base.depth → r = r₀) ∧
       ∀ j z, It_map_d (U 2) base.i n j → Rd_entry_d y z j → M.mem base.depth d → Rd_entry_d p z T
   let ρ : Env M 7 := ⟨fun i => [F,U 2,base.i,base.depth,p,y,r₀].get i,fun _ => F⟩
-  let φ : UnarySchema 7 := { body := set[8] ⟪∀ r n d T,
+  let φ : UnarySchema 7 := { code := closedₛ set[8] ⟪∀ r n d T,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 8)⌝ₛ,r,⌜(.bound 1 : Term 8)⌝ₛ) →
     ⌜(rt_coord_m (62 : Fin 73))⌝ₚ(r,n) → ⌜(rt_coord_m (70 : Fin 73))⌝ₚ(r,d) → ⌜(rt_coord_m (71 : Fin 73))⌝ₚ(r,T) →
     (⌜(.bound 4 : Term 8)⌝ₛ = d ∨ ⌜(.bound 4 : Term 8)⌝ₛ ∈ d) ∧
@@ -52,7 +52,7 @@ theorem Td_run_d.branch_table_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domai
       ⌜rd_entry0_m⌝ₚ(⌜(.bound 6 : Term 8)⌝ₛ,z,j) → ⌜(.bound 4 : Term 8)⌝ₛ ∈ d →
         ⌜rd_entry0_m⌝ₚ(⌜(.bound 5 : Term 8)⌝ₛ,z,T))⟫ }
   have sat i : φ.denote ρ i ↔ property i := by
-    simp only [φ,UnarySchema.denote,property,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,property,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_conj_iff,Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_mem_iff,it_map_sat_l hZF.1,
       Definitional.Term.eval_weaken]

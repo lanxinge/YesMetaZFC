@@ -60,8 +60,8 @@ theorem rq_force_pool_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
   have ew := image_omega_l (hEN := ZE.1) e ei ef Z₀ (internal_foundation_l O Z₀ gen) hw
     (fun T => KP.difference_exists_d ke T (e ω))
   let ρ : Env E₀ 3 := ⟨fun i => [e J,e θ,e κ].get i,fun _ => e J⟩
-  let φ : BinarySchema 3 := {body := (rq_forcing_chart_m (.bound 4) (.bound 3) (.bound 1) (.bound 2) .newest)}
-  have sat U d : φ.denote ρ U d ↔ Rq_forcing_chart_d (e κ) (e θ) U (e J) d := rq_forcing_chart_sat_l ZE ..
+  let φ : BinarySchema 3 := {code := closedₛ (rq_forcing_chart_m (.bound 4) (.bound 3) (.bound 1) (.bound 2) .newest)}
+  have sat U d : φ.denote ρ U d ↔ Rq_forcing_chart_d (e κ) (e θ) U (e J) d := readₛ rq_forcing_chart_sat_l ZE ..
   obtain ⟨C',F,ff,law⟩ := ZFC.collect_choice_l K CE φ ρ (e U_t) (fun U hu => by
     obtain ⟨U,u_t,rfl⟩ := (ef U_t U).mp hu
     obtain ⟨c,_,uc⟩ := chart.function.2.1 U u_t
@@ -88,8 +88,8 @@ theorem rq_force_pool_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
     obtain ⟨d,X,A,δ,q,V,A',r,ud,code,new,v,cv,basis,h',read⟩ := row U c uc
     exact ⟨d,X,A,δ,q,V,A',r,ud,code,new,v,cv,basis,(rq_ordinal_spec_l ZE).mp h',read⟩
   let ξ : Env E₀ 1 := ⟨fun _ => F,fun _ => F⟩
-  let ψ : BinarySchema 1 := {body := rq_lifted_measure_m (.bound 2) (.bound 1) .newest}
-  have val U V : ψ.denote ξ U V ↔ Rq_lifted_measure_d F U V := rq_lifted_measure_sat_l ZE.1 ..
+  let ψ : BinarySchema 1 := {code := closedₛ rq_lifted_measure_m (.bound 2) (.bound 1) .newest}
+  have val U V : ψ.denote ξ U V ↔ Rq_lifted_measure_d F U V := readₛ rq_lifted_measure_sat_l ZE.1 ..
   obtain ⟨S,π,pf,line⟩ := ZFC.collect_choice_l K CE ψ ξ (e U_t) (fun U hu => by
     obtain ⟨c,_,uc⟩ := ff.2.2 U hu
     obtain ⟨_,_,_,δ,_,V,A',r,_,_,new,_,_,_,_,_⟩ := row U c uc

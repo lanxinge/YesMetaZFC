@@ -25,8 +25,8 @@ theorem row_proj_exists_l (hZF : M.Models ZF) {β E S D V}
     ∃ f, Row_proj_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) β D E f := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => β, fun _ => β⟩
-  let φ : BinarySchema 1 := { body := Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
-  have hφ r a : φ.denote ρ r a ↔ M.IsRestrictionOf I a r β := Formula.satisfies_isRestriction_iff I _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
+  have hφ r a : φ.denote ρ r a ↔ M.IsRestrictionOf I a r β := readₛ Formula.satisfies_isRestriction_iff I _ _ _ _
   obtain ⟨f, hf, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := E)
     (fun r hr => (k.restrict r hr).elim fun a ha => ⟨a, (hφ r a).mpr ha.2⟩)
     (fun r _ a b ha hb => ((hφ r a).mp ha).eq hZF.1 ((hφ r b).mp hb)) (by

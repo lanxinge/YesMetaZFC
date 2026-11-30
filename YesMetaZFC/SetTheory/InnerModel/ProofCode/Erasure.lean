@@ -32,13 +32,12 @@ theorem pc_eval_valid_l (hKP : M.Models KP) {c x : M.Domain} (hx : Pc_eval_d c x
   obtain ⟨h, U, F, hf, hc⟩ := hx
   let ρ : Env M 1 := rd_seed_env_l U
   let φ : Delta0BinarySchema 1 := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
       (.conj (rd_triple0_m (.bound 4) (.bound 2) (.bound 1) .newest) (kpair0_m (.bound 3) (.bound 2) (.bound 1)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..) (kpair0_delta_l ..)))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..) (kpair0_delta_l ..)))) }
   have hφ r p : φ.toBinarySchema.denote ρ r p ↔ ∃ n, M.mem n U ∧ ∃ d, M.mem d U ∧ ∃ y, M.mem y U ∧
       Rd_triple_d r n d y ∧ KPair_d M p n d := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_triple0_sat_l hKP.1, kpair0_sat_l hKP.1]; rfl
   obtain ⟨D, hD⟩ := KP.d0_image_l hKP φ ρ F (by
     intro r hr

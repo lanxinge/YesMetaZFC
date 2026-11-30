@@ -12,11 +12,11 @@ theorem nmap_check_l (hZF : M.Models ZF) {b c : M.Domain}
     (hs : Check_d M b x s) (ht : Check_d M c x t) : Nmap_d M F s t := by
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push b).push c
   let φ : UnarySchema 3 := {
-    body := .forallE (.forallE (.imp
+    code := closedₛ .forallE (.forallE (.imp
       (.conj (check_m (.bound 4) (.bound 2) (.bound 1)) (check_m (.bound 3) (.bound 2) .newest))
       (nmap_m (.bound 5) (.bound 1) .newest))) }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Check_d M b x s ∧ Check_d M c x t → Nmap_d M F s t := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, check_sat_l M hZF.1, nmap_sat_l M hZF.1]
     rfl
   let hI : Mem_ind_d M := check_ind_l M hZF

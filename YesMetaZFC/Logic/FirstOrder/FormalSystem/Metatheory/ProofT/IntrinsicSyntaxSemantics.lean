@@ -190,7 +190,7 @@ theorem related_formula_code_at_definition_instance_derives
                 (related_term_set_definition_axiom ∧ₘ
                   related_formula_set_definition_axiom)))
             hRest₁)
-      simpa [body] using! FirstOrder.Derives.conj_elim_left hRest₂
+      exact FirstOrder.Derives.conj_elim_left (left := Formula.fromSentence related_formula_code_at_definition_axiom) hRest₂
     exact hPart
   have hInstance := Metatheory.Derives.forall_close_elim
     (Γ := Γ) body τ hClosed

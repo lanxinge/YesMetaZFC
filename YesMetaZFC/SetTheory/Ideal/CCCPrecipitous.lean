@@ -356,34 +356,34 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
   obtain ⟨θ₀, hθ₀, hθeq⟩ := no_new_ordinals_l hO₀ hM₀ZF hUB0 hb₀B e₀ hv₀ he₀ hi₀ hθE
   subst θ_E
   obtain ⟨P_D0, hPD0⟩ := ZF.exists_powerSet hM₀ZF D₀
-  let φQ₀ : UnarySchema 1 := { body := .neg (.mem .newest (.bound 1)) }
+  let φQ₀ : UnarySchema 1 := { code := closedₛ .neg (.mem .newest (.bound 1)) }
   let ρQ₀ : Env M₀ 1 := (⟨Fin.elim0, fun _ => J₀⟩ : Env M₀ 0).push J₀
   obtain ⟨Q₀, hQ₀sep⟩ := ZF.separation_exists_d hM₀ZF φQ₀ ρQ₀ P_D0
   have hQ₀ : Id_pos_carrier_d D₀ J₀ Q₀ := fun X => (hQ₀sep X).trans (and_congr (hPD0 X) (by
-    simp only [φQ₀, ρQ₀, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
+    simp only [schema_read, φQ₀, ρQ₀, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push]))
   obtain ⟨R_Q0, hRQ0, O_Q0, _⟩ := id_quotient_order_l (ZF.modelsKP hM₀ZF) Q₀
   obtain ⟨F_D0θ0, hFD0θ0_fn⟩ := ZF.exists_functionSpace hM₀ZF I_M₀ D₀ θ₀
   have hFD0θ0 : ∀ g, M₀.mem g F_D0θ0 ↔ Fn0_d D₀ θ₀ g := fun g =>
     (hFD0θ0_fn g).trans ⟨fun h => fn0_of_function_l hM₀KP h, fun h => fn0_function_l hM₀KP h⟩
   let φRθ₀ : BinarySchema 1 := {
-    body := .conj (.mem (.bound 1) (.bound 2)) (.conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest)) }
+    code := closedₛ .conj (.mem (.bound 1) (.bound 2)) (.conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest)) }
   let ρRθ₀ : Env M₀ 1 := (⟨Fin.elim0, fun _ => θ₀⟩ : Env M₀ 0).push θ₀
   obtain ⟨R_θ0, _, readRθ0⟩ := ZF.exists_setRelationOn_of_denote hM₀ZF I_M₀ φRθ₀ ρRθ₀ θ₀
   have hw₀ : Wf_rel_d θ₀ R_θ0 := fun Y _ hYne => by
     obtain ⟨m, hmY, hmin⟩ := KP.mem_minimal_exists_d hM₀KP hYne
     refine ⟨m, hmY, fun y hy hrel => hmin y hy ?_⟩
     have hs := ((readRθ0 y m).mp hrel).2.2
-    simp only [BinarySchema.denote, φRθ₀, ρRθ₀, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φRθ₀, ρRθ₀, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
       Term.eval_bound_one_push, Term.eval_bound_two_push] at hs
     exact hs.2.2
   obtain ⟨P_DE, hPDE⟩ := ZF.exists_powerSet hE₀ZF (e₀ D₀)
-  let φQE : UnarySchema 1 := { body := .neg (.mem .newest (.bound 1)) }
+  let φQE : UnarySchema 1 := { code := closedₛ .neg (.mem .newest (.bound 1)) }
   let ρQE : Env E₀ 1 := (⟨Fin.elim0, fun _ => J_G0⟩ : Env E₀ 0).push J_G0
   obtain ⟨Q_E, hQEsep⟩ := ZF.separation_exists_d hE₀ZF φQE ρQE P_DE
   have hQE : Id_pos_carrier_d (e₀ D₀) J_G0 Q_E := fun X => (hQEsep X).trans (and_congr (hPDE X) (by
-    simp only [φQE, ρQE, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
+    simp only [schema_read, φQE, ρQE, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push]))
   obtain ⟨R_QE, hRQE, O_QE, _⟩ := id_quotient_order_l (ZF.modelsKP hE₀ZF) Q_E
   have hSEQE : E₀.mem S_E Q_E := (hQE S_E).mpr hSeqE.1
@@ -411,18 +411,18 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
   let ρPK : Env K₀ 3 :=
     (((⟨Fin.elim0, fun _ => e_K θ₀⟩ : Env K₀ 0).push (e_K θ₀)).push H_K).push (e_K R_θ0)
   let φPK : BinarySchema 3 := {
-    body := YesMetaZFC.SetTheory.Internal.rp_rel_m (𝒞 := kpair_convention_l)
+    code := closedₛ YesMetaZFC.SetTheory.Internal.rp_rel_m (𝒞 := kpair_convention_l)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨P_K, _, readPK⟩ := ZF.exists_setRelationOn_of_denote hK₀ZF I_K φPK ρPK (e_K F_D0θ0)
   have hPKRel : ∀ f g, Rd_entry_d f g P_K ↔
       K₀.mem f (e_K F_D0θ0) ∧ K₀.mem g (e_K F_D0θ0) ∧
         Rp_rel_d I_K (e_K θ₀) H_K (e_K R_θ0) f g := fun f g => by
     refine (readPK f g).trans ⟨fun ⟨hf, hg, hsat⟩ => ⟨hf, hg, ?_⟩, fun ⟨hf, hg, hrel⟩ => ⟨hf, hg, ?_⟩⟩
-    · rw [BinarySchema.denote, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_K hK₀ZF.1] at hsat
+    · rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_K hK₀ZF.1] at hsat
       simpa only [ρPK, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
         Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
         Term.eval_bound_four_push] using hsat
-    · rw [BinarySchema.denote, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_K hK₀ZF.1]
+    · rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, YesMetaZFC.SetTheory.Internal.rp_rel_sat_l I_K hK₀ZF.1]
       simpa only [ρPK, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
         Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
         Term.eval_bound_four_push] using hrel
@@ -435,30 +435,24 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
   obtain ⟨Prod₁, hProd₁⟩ := ZF.exists_cartesianProduct hM₀ZF I_M₀ F_D0θ0 α₀
   obtain ⟨Prod₂, hProd₂⟩ := ZF.exists_cartesianProduct hM₀ZF I_M₀ Prod₁ Q₀
   let φTrk : UnarySchema 4 := {
-    body := trk_spec_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ trk_spec_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρTrk : Env M₀ 4 := (((⟨Fin.elim0, fun _ => Q₀⟩ : Env M₀ 0).push Q₀).push R_Q0).push D₀ |>.push τ_rk
   obtain ⟨T_rk, hT_rk⟩ := ZF.separation_exists_d hM₀ZF φTrk ρTrk Prod₂
   have specTrk w : M₀.mem w T_rk ↔ ∃ g β q u,
       M₀.mem g F_D0θ0 ∧ M₀.mem β α₀ ∧ M₀.mem q Q₀ ∧
       KPair_d M₀ u g β ∧ KPair_d M₀ w u q ∧
       Value_d M₀ Q₀ R_Q0 Q₀ D₀ τ_rk q g β := by
+    have read : φTrk.denote ρTrk w ↔ ∃ g β q u, KPair_d M₀ u g β ∧ KPair_d M₀ w u q ∧
+        Value_d M₀ Q₀ R_Q0 Q₀ D₀ τ_rk q g β := readₛ trk_spec_sat_l hM₀ZF.1 (ρTrk.push w) ..
     refine (hT_rk w).trans ⟨fun ⟨hwP, hsat⟩ => ?_, fun ⟨g, β, q, u, hg, hβ, hq, hku, hkw, hval⟩ => ?_⟩
-    · rw [trk_spec_sat_l hM₀ZF.1] at hsat
-      simp only [ρTrk, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
-        Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
-        Term.eval_bound_four_push] at hsat
-      obtain ⟨g, β, q, u, hku, hkw, hval⟩ := hsat
+    · obtain ⟨g, β, q, u, hku, hkw, hval⟩ := read.mp hsat
       obtain ⟨u', hu', q', hq', hkw'⟩ := (hProd₂ w).mp hwP
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M₀ hkw hkw'
       obtain ⟨g', hg', β', hβ', hku'⟩ := (hProd₁ u).mp hu'
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M₀ hku hku'
       exact ⟨g, β, q, u, hg', hβ', hq', hku, hkw, hval⟩
     · refine ⟨(hProd₂ w).mpr ⟨u, (hProd₁ u).mpr ⟨g, hg, β, hβ, hku⟩, q, hq, hkw⟩, ?_⟩
-      rw [trk_spec_sat_l hM₀ZF.1]
-      simp only [ρTrk, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
-        Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
-        Term.eval_bound_four_push]
-      exact ⟨g, β, q, u, hku, hkw, hval⟩
+      exact read.mpr ⟨g, β, q, u, hku, hkw, hval⟩
   have hTrk_tot : ∀ g, M₀.mem g F_D0θ0 → ∃ β q u w,
       M₀.mem β α₀ ∧ U_Q0 q ∧ KPair_d M₀ u g β ∧ KPair_d M₀ w u q ∧ M₀.mem w T_rk := fun g hg => by
     obtain ⟨β_K, hβK, hrkg⟩ := (fn0_of_function_l hK₀KP hrk_fn).2.1 (e_K g) (hmemK.mp hg)
@@ -497,7 +491,7 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
       obtain ⟨y₁, hy₁θ, hxy₁⟩ := ((hFD0θ0 g₁).mp hg₁).2.1 x hxD
       obtain ⟨y₂, hy₂θ, hxy₂⟩ := ((hFD0θ0 g₂).mp hg₂).2.1 x hxD
       have hry : Rd_entry_d y₂ y₁ R_θ0 := (readRθ0 y₂ y₁).mpr ⟨hy₂θ, hy₁θ, by
-        simpa only [BinarySchema.denote, φRθ₀, ρRθ₀, Formula.satisfies_conj_iff,
+        simpa only [schema_eval, φRθ₀, ρRθ₀, Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
           Term.eval_bound_one_push, Term.eval_bound_two_push] using
           ⟨hy₂θ, hy₁θ, hlt x hxB y₁ y₂ hxy₁ hxy₂⟩⟩
@@ -529,7 +523,7 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
   obtain ⟨H_QE, hHQE, _⟩ := hUQE.value_set_l hE₀ZF O_QE j fun a => by
     obtain ⟨t, ht, _, _⟩ := zf_check_l E₀ hE₀ZF hD₀QE a
     exact ⟨e₀ D₀, t, hUQE_D0, ht, hv_j a t ht⟩
-  let φH₀ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+  let φH₀ : UnarySchema 1 := { code := .mem 0 1 }
   let ρH₀ : Env L 1 := (⟨Fin.elim0, fun _ => k Q₀⟩ : Env L 0).push (k Q₀)
   obtain ⟨H₀, hH₀⟩ := ZF.separation_exists_d hLZF φH₀ ρH₀ H_QE
   have specH₀ z : L.mem z H₀ ↔ ∃ q, U_Q0 q ∧ k q = z := by
@@ -537,20 +531,17 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
     constructor
     · rintro ⟨hzH, hsat⟩
       obtain ⟨A, hUA, rfl⟩ := (hHQE z).mp hzH
-      have hzk : L.mem (j A) (k Q₀) := by
-        simpa only [φH₀, ρH₀, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
-          Term.eval_bound_zero_push, Term.eval_bound_one_push] using hsat
+      have hzk : L.mem (j A) (k Q₀) := hsat
       obtain ⟨q, hqQ, hqk⟩ := (he_k Q₀ (j A)).mp hzk
       obtain rfl := hi_j hqk
       exact ⟨q, ⟨hqQ, hUA⟩, rfl⟩
     · rintro ⟨q, hqU, rfl⟩
       refine ⟨(hHQE (k q)).mpr ⟨e₀ q, hqU.2, rfl⟩, ?_⟩
-      simpa only [φH₀, ρH₀, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
-        Term.eval_bound_zero_push, Term.eval_bound_one_push] using hmemLk.mp hqU.1
+      exact hmemLk.mp hqU.1
   let ρWit : Env L 6 := (((((⟨Fin.elim0, fun _ => j F_E⟩ : Env L 0).push (j F_E)).push
     H_QE).push (j G_E)).push (k F_D0θ0)).push H₀ |>.push (k T_rk)
   let φWit : BinarySchema 6 := {
-    body := wit_rank_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
+    code := closedₛ wit_rank_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
       (.bound 1) .newest }
   have hφWit n_L β_L : φWit.denote ρWit n_L β_L ↔
       ∃ W_L A_L, L.mem A_L W_L ∧ ∃ p_L f_L,
@@ -560,7 +551,7 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
           (∀ y, L.mem y Y_L → ∀ v, Rd_entry_d y v f_L → Rd_entry_d y v g_L) ∧
           ∃ q_L, L.mem q_L H₀ ∧ ∃ u_L w_L,
             KPair_d L u_L g_L β_L ∧ KPair_d L w_L u_L q_L ∧ L.mem w_L (k T_rk) := by
-    simp only [BinarySchema.denote, φWit, ρWit, wit_rank_sat_l hLZF.1,
+    simp only [schema_eval, φWit, ρWit, wit_rank_sat_l hLZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
       Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
       Term.eval_bound_five_push, Term.eval_bound_six_push, Term.eval_bound_seven_push]
@@ -603,12 +594,12 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
         (hAg y₀ v₀ hy₀ ⟨pr₀, hkp₀, hpr₀f⟩))
   have hdL0 : Fn0_d (k ω₀) (k α₀) d_L := fn0_of_function_l hLKP hd_L
   let φImg : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
+    code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m .newest (.bound 1) (.bound 2)) }
   let ρImg : Env L 2 := ((⟨Fin.elim0, fun _ => k ω₀⟩ : Env L 0).push (k ω₀)).push d_L
   obtain ⟨Img, hImg⟩ := ZF.separation_exists_d hLZF φImg ρImg (k α₀)
   have specImg u : L.mem u Img ↔ L.mem u (k α₀) ∧ ∃ n, L.mem n (k ω₀) ∧ Rd_entry_d n u d_L := by
     refine (hImg u).trans (and_congr_right fun _ => ?_)
-    simp only [φImg, ρImg, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hLZF.1,
+    simp only [schema_read, φImg, ρImg, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hLZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
       Term.eval_bound_two_push]
     rfl
@@ -684,14 +675,14 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
     ((hRQE Z₁ Y₁).mp hZ₁Y₁).2.2 x (((hRQE Z_E Z₁).mp hZEZ₁).2.2 x hx)
   have hZEY₂' : E₀.MemberSubset Z_E Y₂ := ((hRQE Z_E Y₂).mp hZEY₂).2.2
   let φB₀ : UnarySchema 2 := {
-    body := .existsE (.existsE (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
+    code := closedₛ .existsE (.existsE (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (.mem .newest (.bound 1))))) }
   let ρB₀ : Env M₀ 2 := ((⟨Fin.elim0, fun _ => g₀₁⟩ : Env M₀ 0).push g₀₁).push g₀₂
   obtain ⟨B₀, hB₀⟩ := ZF.separation_exists_d hM₀ZF φB₀ ρB₀ D₀
   have specB₀ x : M₀.mem x B₀ ↔ M₀.mem x D₀ ∧
       ∃ y₁ y₂, Rd_entry_d x y₁ g₀₁ ∧ Rd_entry_d x y₂ g₀₂ ∧ M₀.mem y₂ y₁ := by
     refine (hB₀ x).trans (and_congr_right fun _ => ?_)
-    simp only [φB₀, ρB₀, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φB₀, ρB₀, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hM₀ZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
       Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push]

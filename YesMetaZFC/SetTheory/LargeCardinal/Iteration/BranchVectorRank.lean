@@ -32,9 +32,10 @@ theorem it_cofinal_trace_l {ω T f : M.Domain} (hw : M.IsOmega ω) (tree : It_or
     (∀ i, M.mem i ω → ∃ j a, Rd_entry_d j a f ∧ M.mem i a) ∧
       ∃ B, It_branch_d ω T B ∧ ∀ i a, Rd_entry_d i a f → M.mem a B := by
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  let φ : BinarySchema 1 := { body := .conj (.mem (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
-  have sat a b : φ.denote ρ a b ↔ M.mem a b ∧ Rd_entry_d a b T :=
-    (Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_mem_iff ..) (rd_entry0_sat_l Z.1 ..))
+  let φ : BinarySchema 1 := { code := closedₛ .conj (.mem (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  have sat a b : φ.denote ρ a b ↔ M.mem a b ∧ Rd_entry_d a b T := by
+    apply (BinarySchema.read_open _ _ ρ a b).trans
+    exact (Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_mem_iff ..) (rd_entry0_sat_l Z.1 ..))
   have chain i j a b (ij : M.mem i j) (ia : Rd_entry_d i a f) (jb : Rd_entry_d j b f) :=
     (sat a b).mp (ZF.rel_chain_l I Z φ ρ hw ff (fun x y z _ _ hz xy yz =>
       (sat x z).mpr ⟨(tree.ordinal.mem hz).transitive y ((sat y z).mp yz).1 x ((sat x y).mp xy).1,
@@ -57,11 +58,11 @@ theorem it_cofinal_trace_l {ω T f : M.Domain} (hw : M.IsOmega ω) (tree : It_or
       · exact (no ⟨j,a,ja,gt⟩).elim
     exact ZF.omega_not_le_finite_l I Z hw l hlo
       ⟨f,fn0_function_l (ZF.modelsKP Z) ((fn0_of_function_l (ZF.modelsKP Z) ff).retarget_l small),inject⟩
-  let φ₁ : UnarySchema 2 := { body := .existsE (.existsE (.conj
+  let φ₁ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m (.bound 2) .newest (.bound 3)))) }
   let η : Env M 2 := ⟨Fin.cases T (fun _ => f),fun _ => T⟩
   have reads x : φ₁.denote η x ↔ ∃ i a, Rd_entry_d i a f ∧ Rd_entry_d x a T := by
-    simp only [φ₁,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+    simp only [φ₁,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨B,bs⟩ := ZF.separation_exists_d Z φ₁ η ω
   have read x : M.mem x B ↔ ∃ i a, Rd_entry_d i a f ∧ Rd_entry_d x a T := by
@@ -96,10 +97,10 @@ theorem it_branch_vector_rank_l {ω T γ B : M.Domain} (hw : M.IsOmega ω) (tree
   obtain ⟨K,pk⟩ := ZF.exists_powerSet Z D
   obtain ⟨L,letters⟩ := ZF.exists_cartesianProduct Z I ω K
   let η : Env M 3 := ⟨Fin.cases B (Fin.cases γ (fun _ => ω)),fun _ => B⟩
-  let χ : UnarySchema 3 := { body := it_vector_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let χ : UnarySchema 3 := { code := closedₛ it_vector_m (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨C,cs⟩ := ZF.separation_exists_d Z χ η L
   have carrier u : M.mem u C ↔ It_vector_d ω γ B u := by
-    have sat : χ.denote η u ↔ It_vector_d ω γ B u := it_vector_sat_l Z.1 (η.push u) ..
+    have sat : χ.denote η u ↔ It_vector_d ω γ B u := readₛ it_vector_sat_l Z.1 (η.push u) ..
     refine (cs u).trans ⟨fun h => sat.mp h.2,fun h => ⟨?_,sat.mpr h⟩⟩
     obtain ⟨i,f,D',p,hi,fn,vs⟩ := h
     refine (letters u).mpr ⟨i,hi,f,(pk f).mpr ?_,p⟩
@@ -107,18 +108,18 @@ theorem it_branch_vector_rank_l {ω T γ B : M.Domain} (hw : M.IsOmega ω) (tree
     obtain ⟨a,ha,b,hb,p⟩ := fn.1 z hz
     exact (pair z).mpr ⟨a,((vs a).mp ha).1,b,hb,p⟩
   let σ : Env M 2 := ⟨Fin.cases B (fun _ => T),fun _ => B⟩
-  let φ : BinarySchema 2 := { body := it_vector_lt_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ it_vector_lt_m (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨R,rC,rs⟩ := ZF.exists_setRelationOn_of_denote Z I φ σ C
   have rel u v : Rd_entry_d u v R ↔ M.mem u C ∧ M.mem v C ∧ It_vector_lt_d T B u v :=
-    (rs u v).trans (and_congr_right fun _ => and_congr_right fun _ => it_vector_lt_sat_l Z.1 ((σ.push u).push v) ..)
+    (rs u v).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ it_vector_lt_sat_l Z.1 ((σ.push u).push v) ..)
   have wf : Wf_rel_d C R := by
     apply wf_of_no_desc_l Z dc
     intro f ff desc
     let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-    let φ : BinarySchema 1 := { body := .existsE (.existsE (.conj
+    let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
       (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) (.bound 2) .newest))) }
     have sat i a : φ.denote ρ i a ↔ ∃ u g, Rd_entry_d i u f ∧ KPair_d M u a g := by
-      simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]; rfl
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]; rfl
     have uniq i u v (iu : Rd_entry_d i u f) (iv : Rd_entry_d i v f) :=
       (fn0_function_l (ZF.modelsKP Z) ff).1.2 i u v iu iv
     obtain ⟨g,gf,gs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := ω)
@@ -147,11 +148,11 @@ theorem it_branch_vector_rank_l {ω T γ B : M.Domain} (hw : M.IsOmega ω) (tree
     have bB := (branches b).mpr br
     -- 沿同一条真实枝取值，把原下降列变成序数中的实际下降列。
     let τ : Env M 2 := ⟨Fin.cases b (fun _ => f),fun _ => b⟩
-    let θ : BinarySchema 2 := { body := .existsE (.existsE (.existsE (.conj
+    let θ : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.existsE (.conj
       (rd_entry0_m (.bound 4) (.bound 2) (.bound 6)) (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
         (rd_entry0_m (.bound 5) (.bound 3) .newest))))) }
     have ev i x : θ.denote τ i x ↔ ∃ u a h, Rd_entry_d i u f ∧ KPair_d M u a h ∧ Rd_entry_d b x h := by
-      simp only [θ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]; rfl
+      simp only [θ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,kpair0_sat_l Z.1]; rfl
     have row {i u a h} (iu : Rd_entry_d i u f) (uh : KPair_d M u a h) : ∃ D, Fn0_d D γ h ∧ M.mem b D := by
       obtain ⟨j,k,D,uk,hj,fn,vs⟩ := (carrier u).mp (ff.bound_l iu).2
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M uk uh

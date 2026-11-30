@@ -105,14 +105,14 @@ theorem lcoll_card_insert_omega_l {M : Structure.{u}} (hZF : M.Models ZF)
     obtain ⟨g, hg, hskip⟩ := ZF.omega_skip_l I hZF hω he₀ω
     let ρ : Env M 4 := (((⟨fun _ => v, fun _ => v⟩ : Env M 1).push e₀).push f).push g
     let φ : BinarySchema 4 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (Formula.extensionalEq (.bound 1) (.bound 5)) (Formula.extensionalEq .newest (.bound 4)))
         (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 5)))
           (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 4))
             (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 3))))) }
     have hφ x y : φ.denote ρ x y ↔
         (x = v ∧ y = e₀) ∨ (x ≠ v ∧ ∃ k, M.PairMember I x k f ∧ M.PairMember I k y g) := by
-      simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
         Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I,
         Definitional.Term.eval_newest, Term.eval_bound]
@@ -187,11 +187,11 @@ theorem lcoll_on_exists_l {M : Structure.{u}} (hZF : M.Models ZF) (ω κ J : M.D
   obtain ⟨P₂, hP₂⟩ := ZF.exists_cartesianProduct hZF I P₁ UJ
   obtain ⟨Pow, hPow⟩ := ZF.exists_powerSet hZF P₂
   let ρB : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push J
-  let φB : UnarySchema 3 := { body := lcoll_on_cond_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φB : UnarySchema 3 := { code := closedₛ lcoll_on_cond_m (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φB ρB Pow
   have specB p : M.mem p B ↔ Lcoll_on_cond_d I ω κ J p := by
     refine (hB p).trans ⟨fun ⟨_, hSat⟩ => ?_, fun hCond => ⟨(hPow p).mpr fun w hw => ?_, ?_⟩⟩
-    · simp only [φB, lcoll_on_cond_sat_l I hZF.1, Definitional.Term.eval_newest, Term.eval_bound] at hSat
+    · simp only [schema_read, φB, lcoll_on_cond_sat_l I hZF.1, Definitional.Term.eval_newest, Term.eval_bound] at hSat
       exact hSat
     · obtain ⟨u, y, hCode⟩ := hCond.1.1 w hw
       have hpm : M.PairMember I u y p := ⟨w, hCode, hw⟩
@@ -203,14 +203,14 @@ theorem lcoll_on_exists_l {M : Structure.{u}} (hZF : M.Models ZF) (ω κ J : M.D
       have huP₁ : M.mem u P₁ := (hP₁ u).mpr ⟨ξ, hξ, γ, hγ, hCu'⟩
       have hyU : M.mem y UJ := (hUJ y).mpr ⟨ξ, hξ, hy⟩
       exact (hP₂ w).mpr ⟨u, huP₁, y, hyU, hCode⟩
-    · simp only [φB, lcoll_on_cond_sat_l I hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
+    · simp only [schema_read, φB, lcoll_on_cond_sat_l I hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
       exact hCond
   let ρR : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  let φR : BinarySchema 0 := { body := Formula.subset .newest (.bound 1) }
+  let φR : BinarySchema 0 := { code := closedₛ Formula.subset .newest (.bound 1) }
   obtain ⟨R, hRGraph, hRSpec⟩ := ZF.exists_setRelationOn_of_denote hZF I φR ρR B
   refine ⟨B, R, specB, hRGraph.1, fun p q => (hRSpec p q).trans ?_⟩
   exact and_congr_right fun _ => and_congr_right fun _ =>
-    Formula.satisfies_subset_iff ((ρR.push p).push q) .newest (.bound 1)
+    readₛ Formula.satisfies_subset_iff ((ρR.push p).push q) .newest (.bound 1)
 
 /-- 区间 `[α, δ)` 上的尾部 Lévy 坍缩偏序在 ZF 模型中实际存在。 -/
 theorem lcoll_tail_exists_l {M : Structure.{u}} (hZF : M.Models ZF) (ω κ α δ : M.Domain) :
@@ -425,14 +425,14 @@ theorem lcoll_on_collapse_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         ∃ p y u, G p ∧ M.mem y ξ ∧ KPair_d M u ξ γ ∧ M.PairMember I u y p := by
       let ρD : Env M 2 := (⟨fun _ => ξ, fun _ => ξ⟩ : Env M 1).push γ
       let φD : UnarySchema 2 := {
-        body := .existsE (.existsE (.conj (.mem (.bound 1) (.bound 4))
+        code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 4))
           (.conj (kpair_m .newest (.bound 4) (.bound 3))
             (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2))))) }
       obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φD ρD B
       have specD p : M.mem p D ↔ M.mem p B ∧
           ∃ y u, M.mem y ξ ∧ KPair_d M u ξ γ ∧ M.PairMember I u y p := by
         refine (hD p).trans (and_congr_right fun _ => ?_)
-        simp only [φD, ρD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_read, φD, ρD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff, kpair_sat_l M hZF.1, Formula.satisfies_orderedPairMem_iff I,
           Definitional.Term.eval_newest, Term.eval_bound]
         rfl
@@ -456,14 +456,14 @@ theorem lcoll_on_collapse_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         ∃ p γ u, G p ∧ M.mem γ κ ∧ KPair_d M u ξ γ ∧ M.PairMember I u y p := by
       let ρE : Env M 3 := ((⟨fun _ => ξ, fun _ => ξ⟩ : Env M 1).push κ).push y
       let φE : UnarySchema 3 := {
-        body := .existsE (.existsE (.conj (.mem (.bound 1) (.bound 4))
+        code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 4))
           (.conj (kpair_m .newest (.bound 5) (.bound 1))
             (Formula.orderedPairMem kpair_convention_l .newest (.bound 3) (.bound 2))))) }
       obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φE ρE B
       have specD p : M.mem p D ↔ M.mem p B ∧
           ∃ γ u, M.mem γ κ ∧ KPair_d M u ξ γ ∧ M.PairMember I u y p := by
         refine (hD p).trans (and_congr_right fun _ => ?_)
-        simp only [φE, ρE, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_read, φE, ρE, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff, kpair_sat_l M hZF.1, Formula.satisfies_orderedPairMem_iff I,
           Definitional.Term.eval_newest, Term.eval_bound]
         rfl
@@ -476,12 +476,12 @@ theorem lcoll_on_collapse_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             Classical.byContradiction fun hNeg => hNo ⟨γ, hγ, fun z ⟨u, hKu, hpz⟩ => hNeg ⟨z, u, hKu, hpz⟩⟩
           let ρK : Env M 2 := (⟨fun _ => ξ, fun _ => ξ⟩ : Env M 1).push p
           let φK : BinarySchema 2 := {
-            body := .conj (.mem .newest (.bound 2))
+            code := closedₛ .conj (.mem .newest (.bound 2))
               (.existsE (.existsE (.conj (kpair_m (.bound 1) (.bound 5) (.bound 3))
                 (kpair_m (.bound 2) (.bound 1) .newest)))) }
           have hφK γ w : φK.denote ρK γ w ↔
               M.mem w p ∧ ∃ u z, KPair_d M u ξ γ ∧ KPair_d M w u z := by
-            simp only [BinarySchema.denote, φK, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+            simp only [schema_eval, φK, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
               Formula.satisfies_exists_iff, kpair_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
             rfl
           obtain ⟨F, hFn, hF⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φK ρK
@@ -527,12 +527,12 @@ theorem lcoll_on_collapse_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨G_set, hGset, _⟩ := hG.value_set_l hZF O e hGnd
     let ρC : Env E 2 := (⟨fun _ => e ξ, fun _ => e ξ⟩ : Env E 1).push G_set
     let φC : BinarySchema 2 := {
-      body := .existsE (.conj (.mem .newest (.bound 3))
+      code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
         (.existsE (.existsE (.conj (kpair_m (.bound 1) (.bound 6) (.bound 4))
           (.conj (kpair_m .newest (.bound 1) (.bound 3)) (.mem .newest (.bound 2))))))) }
     have hφC γ' y' : φC.denote ρC γ' y' ↔
         ∃ p, E.mem p G_set ∧ ∃ u w, KPair_d E u (e ξ) γ' ∧ KPair_d E w u y' ∧ E.mem w p := by
-      simp only [BinarySchema.denote, φC, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φC, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, kpair_sat_l E hE.1, Definitional.Term.eval_newest, Term.eval_bound]
       rfl
     obtain ⟨F_col, hFCfn, hFCspec⟩ := ZF.exists_setFunctionFromTo_of_denote hEZF J_E φC ρC
@@ -709,7 +709,7 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨C, R_prod, hProd, OP⟩ := product_order_l hZF O_α O_T
   let ρF : Env M 2 := (⟨fun _ => α, fun _ => α⟩ : Env M 1).push J_tail
   let φS : BinarySchema 2 := {
-    body := .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
+    code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
       (.conj (.forallE (.iff (.mem .newest (.bound 2))
           (.conj (.mem .newest (.bound 4))
             (.existsE (.existsE (.existsE (.existsE (.conj (kpair_m (.bound 4) (.bound 3) (.bound 2))
@@ -721,7 +721,7 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hφS p c : φS.denote ρF p c ↔ ∃ p₁ p₂, KPair_d M c p₁ p₂ ∧
       (∀ w, M.mem w p₁ ↔ M.mem w p ∧ ∃ u y ξ γ, KPair_d M w u y ∧ KPair_d M u ξ γ ∧ M.mem ξ α) ∧
       (∀ w, M.mem w p₂ ↔ M.mem w p ∧ ∃ u y ξ γ, KPair_d M w u y ∧ KPair_d M u ξ γ ∧ M.mem ξ J_tail) := by
-    simp only [BinarySchema.denote, φS, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φS, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
       kpair_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
     dsimp only [ρF]
@@ -731,14 +731,14 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       (∀ w, M.mem w p₂ ↔ M.mem w p ∧ ∃ u y ξ γ, KPair_d M w u y ∧ KPair_d M u ξ γ ∧ M.mem ξ J_tail) ∧
       (∀ w, M.mem w p ↔ M.mem w p₁ ∨ M.mem w p₂) := by
     let ψS : UnarySchema 2 := {
-      body := .existsE (.existsE (.existsE (.existsE
+      code := closedₛ .existsE (.existsE (.existsE (.existsE
         (.conj (kpair_m (.bound 4) (.bound 3) (.bound 2))
           (.conj (kpair_m (.bound 3) (.bound 1) .newest) (.mem (.bound 1) (.bound 5))))))) }
     obtain ⟨p₁, hp₁⟩ := ZF.separation_exists_d hZF ψS (⟨fun _ => α, fun _ => α⟩ : Env M 2) p
     obtain ⟨p₂, hp₂⟩ := ZF.separation_exists_d hZF ψS (⟨fun _ => J_tail, fun _ => J_tail⟩ : Env M 2) p
     have hψ (S : M.Domain) w : ψS.denote (⟨fun _ => S, fun _ => S⟩ : Env M 2) w ↔
         ∃ u y ξ γ, KPair_d M w u y ∧ KPair_d M u ξ γ ∧ M.mem ξ S := by
-      simp only [UnarySchema.denote, ψS, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, ψS, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound]
       rfl
     have hp₁s w := (hp₁ w).trans (and_congr_right fun _ => hψ α w)
@@ -1165,14 +1165,14 @@ private theorem lcoll_factor_aux_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     · intro hqGα
       let ρD : Env M 4 := (((⟨fun _ => B_δ, fun _ => B_δ⟩ : Env M 1).push R_δ).push B_δ).push q
       let φD : UnarySchema 4 := {
-        body := .disj (entry_m .newest (.bound 1) (.bound 3))
+        code := closedₛ .disj (entry_m .newest (.bound 1) (.bound 3))
           (.neg (.existsE (.conj (below_m (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1))
             (entry_m .newest (.bound 2) (.bound 4))))) }
       obtain ⟨Dq, hDq'⟩ := ZF.separation_exists_d hZF φD ρD B_δ
       have hDq p : M.mem p Dq ↔ M.mem p B_δ ∧
           (Entry_d M p q R_δ ∨ ¬ ∃ r, Below_d M B_δ R_δ B_δ r p ∧ Entry_d M r q R_δ) := by
         refine (hDq' p).trans (and_congr_right fun _ => ?_)
-        simp only [φD, ρD, Formula.satisfies_disj_iff, entry_sat_l M hZF.1,
+        simp only [schema_read, φD, ρD, Formula.satisfies_disj_iff, entry_sat_l M hZF.1,
           Formula.satisfies_neg_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           below_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
         rfl

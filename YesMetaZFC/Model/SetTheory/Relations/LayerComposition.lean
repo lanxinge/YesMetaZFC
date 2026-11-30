@@ -80,13 +80,13 @@ theorem Rr_layer_d.finite_function_l {ω Γ Y S H k n a : M.Domain}
   let N := smdl_structure_l I (R := S) ⟨H, layer.member⟩
   let ρ : Env M 3 := ⟨Fin.cases k (Fin.cases S (fun _ => Y)), fun _ => Y⟩
   let φ : UnarySchema 3 := {
-    body := .forallE (.imp (fn0_m (.bound 1) (.bound 4) .newest)
+    code := closedₛ .forallE (.imp (fn0_m (.bound 1) (.bound 4) .newest)
       (.existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
         (.conj (rf_fun_m (𝒞 := kpair_convention_l) (.bound 6) (.bound 5) (.bound 1) .newest)
           (rc_graph_m (𝒞 := kpair_convention_l) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2))))))) }
   have sat n : φ.denote ρ n ↔ ∀ a, Fn0_d n Y a →
       ∃ m f, Rd_entry_d n m k ∧ Rf_fun_d I Y S m f ∧ Rc_graph_d I Y S k f a := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1, rf_fun_sat_l I, rc_graph_sat_l I hZF.1]; rfl
   have all : ∀ n, M.mem n ω → φ.denote ρ n := by
@@ -377,19 +377,19 @@ theorem Rr_layer_d.finite_codes_l {ω X R w k : M.Domain}
   let N := smdl_structure_l Kp (R := R) ⟨w, layer.member⟩
   have nativeSpace := (sc_fseq_native_l Kp ⟨w, layer.member⟩ ext ⟨w, layer.member⟩ a B).mp finite
   let η : Env M 2 := ⟨Fin.cases a.val (fun _ => R), fun _ => X⟩
-  let ψ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let ψ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨L, ls⟩ := ZF.separation_exists_d hZF ψ η X
   have length x : M.mem x L ↔ M.mem x X ∧ Rd_entry_d x a.val R :=
-    (ls x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (ls x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨J, space⟩ := ZF.fseq_space_exists_l Kp hZF hω L
   let η' : Env M 2 := ⟨Fin.cases B.val (fun _ => R), fun _ => X⟩
   obtain ⟨C, cs⟩ := ZF.separation_exists_d hZF ψ η' X
   have carrier f : M.mem f C ↔ M.mem f X ∧ Rd_entry_d f B.val R :=
-    (cs f).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (cs f).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   let ρ : Env M 5 := ⟨Fin.cases k (Fin.cases R (Fin.cases X (Fin.cases L (fun _ => ω)))), fun _ => X⟩
   let φ : BinarySchema 5 := {
-    body := rr_finite_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat g f : φ.denote ρ g f ↔ Rr_finite_d Kp ω L X R k g f := rr_finite_sat_l Kp hZF.1 ..
+    code := closedₛ rr_finite_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat g f : φ.denote ρ g f ↔ Rr_finite_d Kp ω L X R k g f := readₛ rr_finite_sat_l Kp hZF.1 ..
   have total g (hg : M.mem g J) : ∃ f, φ.denote ρ g f := by
     obtain ⟨n, hn, fg⟩ := (space g).mp hg
     have fg := fn0_of_function_l (ZF.modelsKP hZF) fg
@@ -532,13 +532,13 @@ theorem Rr_layer_d.function_pull_l {Γ B X R H V z t D A : M.Domain}
       (Rd_entry_d i x g ↔ Rf_val_d I X R n y f.val) := by
   let N := smdl_structure_l I (R := R) ⟨H,domain.member⟩
   let ρ : Env M 5 := ⟨fun i => [X,R,z,t,f.val].get i,fun _ => H⟩
-  let φ : BinarySchema 5 := { body := .existsE (.existsE
+  let φ : BinarySchema 5 := { code := closedₛ .existsE (.existsE
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 6))
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 7))
         (rf_val_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 5) (.bound 1) .newest (.bound 8))))) }
   have read (i x : M.Domain) : φ.denote ρ i x ↔ ∃ n y,
       Rd_entry_d i n z ∧ Rd_entry_d x y t ∧ Rf_val_d I X R n y f.val := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,rf_val_sat_l I]
     rfl
   have total (i : M.Domain) (hi : M.mem i D) : ∃ x, φ.denote ρ i x := by
@@ -610,13 +610,13 @@ theorem Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t : M.Domain}
       (Rd_entry_d i x g ↔ Rf_val_d I X R n y f.val) := by
   let N := smdl_structure_l I (R := R) ⟨H,domain.member⟩
   let ρ : Env M 5 := ⟨fun i => [X,R,z,t,f.val].get i,fun _ => H⟩
-  let φ : BinarySchema 5 := { body := .existsE (.existsE
+  let φ : BinarySchema 5 := { code := closedₛ .existsE (.existsE
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 6))
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 7))
         (rf_val_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 5) (.bound 1) .newest (.bound 8))))) }
   have read i x : φ.denote ρ i x ↔ ∃ n y,
       Rd_entry_d i n z ∧ Rd_entry_d x y t ∧ Rf_val_d I X R n y f.val := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,rf_val_sat_l I]; rfl
   have total i (hi : M.mem i D) : ∃ x, φ.denote ρ i x := by
     obtain ⟨n,hn,hin⟩ := domain.injection.1.2.2 i

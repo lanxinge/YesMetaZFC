@@ -31,16 +31,16 @@ theorem row_pr_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
     exact row_pil_id_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.1.stages α B R hB hR)
   let η : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b).push N
   let ψ : UnarySchema 4 := {
-    body := .imp (.mem .newest (.bound 1)) (row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
+    code := closedₛ .imp (.mem .newest (.bound 1)) (row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   have hψ β : ψ.denote η β ↔ M.mem β N → Row_pil_stage_d I F G b N β := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, row_pil_stage_sat_l I hZFC.1]
+    simp only [schema_eval, ψ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, row_pil_stage_sat_l I hZFC.1]
     rfl
   intro β hβN α B R D V hαN hαβ hB hR hD hV
   apply (hψ β).mp ?_ hβN α B R D V hαN hαβ hB hR hD hV
   -- 反例集合由实际原公式分离，故这里使用的是模型自身的序数归纳。
   apply (h.1.conditions.1.mem ((h.1.conditions.2.2 β).mpr ⟨D, hD⟩)).induction (fun ξ => ψ.denote η ξ)
   · obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF ψ.neg η β
-    exact ⟨C, fun ξ => by simpa only [UnarySchema.denote, UnarySchema.neg, Formula.satisfies_neg_iff] using hC ξ⟩
+    exact ⟨C, fun ξ => by simpa only [schema_eval, UnarySchema.neg, Formula.satisfies_neg_iff] using hC ξ⟩
   · intro ξ hξ ih
     apply (hψ ξ).mpr
     intro hξN

@@ -30,15 +30,15 @@ namespace ZF
 /-- 从给定序数上界中分离严格位于参数序数之上的基数。 -/
 private def cardinalAboveMembership (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
-  body := .conj (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0)) (.mem (.bound 1) (.bound 0))
+  code := closedₛ .conj (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0)) (.mem (.bound 1) (.bound 0))
 /-- 基数上界分离模式的模型语义。 -/
 private theorem satisfies_cardinalAboveMembership_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (candidate : ℳ.Domain) :
-    Definitional.Project.Formula.satisfies (env.push candidate) (cardinalAboveMembership 𝒞).body ↔
+    (cardinalAboveMembership 𝒞).denote env candidate ↔
       ℳ.IsCardinal 𝕀 candidate ∧
         ℳ.mem (env.bound 0) candidate := by
-  simp only [cardinalAboveMembership,
+  simp only [schema_read, cardinalAboveMembership,
     Definitional.Project.Formula.satisfies_conj_iff,
     Definitional.Project.Formula.satisfies_isCardinal_iff 𝕀 hExt,
     Definitional.Project.Formula.satisfies_mem_iff]
@@ -49,17 +49,17 @@ private theorem satisfies_cardinalAboveMembership_iff
 /-- “当前指标处的每个 Aleph 值都是基数”的一参数归纳模式。 -/
 private def alephValueCardinalAt (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
-  body := .forallE <| .imp (Definitional.Project.Formula.isAlephNumber 𝒞 (.bound 2) (.bound 1) (.bound 0))
+  code := closedₛ .forallE <| .imp (Definitional.Project.Formula.isAlephNumber 𝒞 (.bound 2) (.bound 1) (.bound 0))
     (Definitional.Project.Formula.isCardinal 𝒞 (.bound 0))
 /-- Aleph 值基数性归纳模式的模型语义。 -/
 private theorem satisfies_alephValueCardinalAt_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (index : ℳ.Domain) :
-    Definitional.Project.Formula.satisfies (env.push index) (alephValueCardinalAt 𝒞).body ↔
+    (alephValueCardinalAt 𝒞).denote env index ↔
       ∀ value,
         ℳ.IsAlephNumber 𝕀 (env.bound 0) index value →
           ℳ.IsCardinal 𝕀 value := by
-  simp only [alephValueCardinalAt,
+  simp only [schema_read, alephValueCardinalAt,
     Definitional.Project.Formula.satisfies_forall_iff,
     Definitional.Project.Formula.satisfies_imp_iff,
     Definitional.Project.Formula.satisfies_isAlephNumber_iff 𝕀 hExt,
@@ -396,11 +396,8 @@ theorem aleph_isCardinal
     · rcases separation_exists_d hZF (alephValueCardinalAt 𝒞).neg env index with
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current]
-      simp only [Definitional.Project.UnarySchema.neg,
-        Definitional.Project.Formula.satisfies_neg_iff,
-        satisfies_alephValueCardinalAt_iff 𝕀 hZF.1 env current]
-      rfl
+      rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
+      exact and_congr_right fun _ => not_congr (satisfies_alephValueCardinalAt_iff 𝕀 hZF.1 env current)
     · intro current hCurrent hPrevious selected hSelected
       rcases Structure.IsOrdinal.classify hZF.1 hCurrent with
         hZero | hSuccessor | hLimit

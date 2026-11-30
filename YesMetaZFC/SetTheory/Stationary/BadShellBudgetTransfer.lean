@@ -18,7 +18,7 @@ private theorem bh_tag_exists_l (hZF : M.Models ZF) {δ X t F : M.Domain}
       (Wd_budget_d G t n b ↔ M.mem b X ∧ ∃ D, M.PairMember I n D F ∧ M.mem b D) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let φ : UnarySchema 2 := {
-    body := .existsE (.existsE (.existsE (.existsE
+    code := closedₛ .existsE (.existsE (.existsE (.existsE
       (.conj (kpair0_m (.bound 4) (.bound 6) (.bound 3))
         (.conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
           (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 5))
@@ -27,7 +27,7 @@ private theorem bh_tag_exists_l (hZF : M.Models ZF) {δ X t F : M.Domain}
   obtain ⟨G,sep⟩ := ZF.separation_exists_d hZF φ ρ X
   have read p : M.mem p G ↔ M.mem p X ∧ ∃ q n b D,
       KPair_d M p t q ∧ KPair_d M q n b ∧ M.PairMember I n D F ∧ M.mem b D := by
-    simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, kpair0_sat_l hZF.1, Formula.satisfies_orderedPairMem_iff I] at sep
     exact sep p
   refine ⟨G,fun p hp => ((read p).mp hp).1,fun n b hn => ?_⟩
@@ -173,7 +173,7 @@ private theorem bh_tag_trace_l (hZF : M.Models ZF) {ω X A N B i t n K K' E E' :
       fun _ => ⟨t,j.1.1.output_mem_of_pairMember it⟩⟩
   have tr := smap_source_l I hZF hω hx.1 hy.1 j φ closed
     ⟨ρ.bound,ρ.free⟩ ⟨η.bound,η.free⟩ (Fin.cases ie (Fin.cases ik (Fin.cases in₀ (fun _ => it))))
-  simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_conj_iff,
     wd_budget_sat_l hZF hX hx, wd_budget_sat_l hZF hN hy, bh_pure_sat_l hZF hx nx, bh_pure_sat_l hZF hy ny,
     Formula.satisfies_mem_iff] at tr
   have target := tr.mp (fun x => trace x.val)

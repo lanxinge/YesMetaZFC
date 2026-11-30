@@ -60,10 +60,9 @@ theorem qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     ∃ S', Qs_tree_d hZF φ base σ a₀ S' := by
   let ρ : Env M 17 := ⟨fun i => [X,Q,T,σ,ω,a₀,Y,de,df,a,b,c,d,l,r,dx,dh].get i,fun _ => X⟩
   let ψ : UnarySchema 17 := {
-    body := qs_word_m φ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-      (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) .newest
-    freeClosed := by simp -implicitDefEqProofs [hc] }
-  have sat q : ψ.denote ρ q ↔ Qs_word_d hZF φ X Q T σ ω a₀ Y de df a b c d l r dx dh q := qs_word_sat_l hZF hc ..
+    code := closedₛ[by simp -implicitDefEqProofs [hc]] qs_word_m φ (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
+      (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) .newest }
+  have sat q : ψ.denote ρ q ↔ Qs_word_d hZF φ X Q T σ ω a₀ Y de df a b c d l r dx dh q := readₛ qs_word_sat_l hZF hc ..
   obtain ⟨S',sep⟩ := ZF.separation_exists_d hZF ψ ρ S
   have nodes q : M.mem q S' ↔ M.mem q S ∧ Qs_word_d hZF φ X Q T σ ω a₀ Y de df a b c d l r dx dh q :=
     (sep q).trans (and_congr_right fun _ => sat q)

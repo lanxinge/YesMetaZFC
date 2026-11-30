@@ -32,11 +32,11 @@ private theorem cl_env_update_kp_l (K : W.Models KP) {ω X f i x : W.Domain}
   classical
   let ρ : Env W 3 := ⟨fun k => [x,i,f].get k,fun _ => f⟩
   let φ : Delta0BinarySchema 3 := {
-    body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3)) (Formula.extensionalEq .newest (.bound 2)))
+    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 3)) (Formula.extensionalEq .newest (.bound 2)))
       (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 3))) (rd_entry0_m (.bound 1) .newest (.bound 4)))
-    delta0 := .disj (.conj (.atom ..) (.atom ..)) (.conj (.neg (.atom ..)) (rd_entry0_delta_l ..)) }
+    delta0 := deltaₛ .disj (.conj (.atom ..) (.atom ..)) (.conj (.neg (.atom ..)) (rd_entry0_delta_l ..)) }
   have hφ j y : φ.toBinarySchema.denote ρ j y ↔ (j = i ∧ y = x) ∨ (j ≠ i ∧ Rd_entry_d j y f) := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq K.1,Formula.satisfies_neg_iff,rd_entry0_sat_l K.1]
     rfl
   obtain ⟨g,fn,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := X) (by

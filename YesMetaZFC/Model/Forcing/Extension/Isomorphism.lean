@@ -210,11 +210,11 @@ universe u
 variable {M : SetTheory.Structure.{u}}
 
 private def member_schema_m {n} (φ : UnarySchema n) : UnarySchema n where
-  body := Formula.forallMem .newest (pred_m φ (fun i => .bound ⟨i.val + 2, by omega⟩) .newest)
+  code := closedₛ Formula.forallMem .newest (pred_m φ (fun i => .bound ⟨i.val + 2, by omega⟩) .newest)
 
 private theorem member_schema_l {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
     (member_schema_m φ).denote ρ x ↔ ∀ y, M.mem y x → φ.denote ρ y := by
-  simp only [UnarySchema.denote, member_schema_m, Formula.satisfies_forallMem_iff,
+  simp only [schema_eval, member_schema_m, Formula.satisfies_forallMem_iff,
     pred_sat_l M]
   rfl
 
@@ -222,14 +222,12 @@ private theorem member_schema_l {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.D
 theorem entry_ind_l (hI : Mem_ind_d M) {n} (φ : UnarySchema n) (ρ : Env M n)
     (h : ∀ t, (∀ s b, Entry_d M s b t → φ.denote ρ s) → φ.denote ρ t) : ∀ t, φ.denote ρ t := by
   let ψ : UnarySchema n := {
-    body := .conj φ.body (.conj (member_schema_m φ).body (member_schema_m (member_schema_m φ)).body) }
+    code := .conj φ.code (.conj (member_schema_m φ).code (member_schema_m (member_schema_m φ)).code) }
   have he t : ψ.denote ρ t ↔ φ.denote ρ t ∧
       (∀ a, M.mem a t → φ.denote ρ a) ∧ ∀ a, M.mem a t → ∀ b, M.mem b a → φ.denote ρ b := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_conj_iff]
     change (φ.denote ρ t ∧ (member_schema_m φ).denote ρ t ∧
       (member_schema_m (member_schema_m φ)).denote ρ t) ↔ _
     simp only [member_schema_l]
-    rfl
   have hall := hI ψ ρ (fun t ih => (he t).mpr (by
     refine ⟨h t (fun s b ⟨p, hp, hpt⟩ => ?_), ?_, ?_⟩
     · obtain ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
@@ -244,10 +242,10 @@ theorem entry_min_l (hZF : M.Models ZF) {D : M.Domain} (hn : ∃ t, M.mem t D) :
   classical
   apply Classical.byContradiction
   intro h
-  let φ : UnarySchema 1 := { body := .neg (.mem .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ .neg (.mem .newest (.bound 1)) }
   let ρ : Env M 1 := ⟨fun _ => D, fun _ => D⟩
   have he t : φ.denote ρ t ↔ ¬ M.mem t D := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
+    simp only [schema_eval, φ, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
     rfl
   have hall := entry_ind_l (ZF.mem_ind_l M hZF
     (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)))) φ ρ
@@ -274,21 +272,21 @@ theorem internal_foundation_l (X : (extension_l M hZF B R z U).Domain)
   obtain ⟨s, b, hs, hb, _⟩ := (qval_mem_l O hZF hU ht).mp hx
   let δ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push t
   let φ : UnarySchema 4 := {
-    body := .existsE (min_name_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest (.bound 2)) }
+    code := closedₛ .existsE (min_name_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest (.bound 2)) }
   have hd : Defined_d M (fun p => ∃ a, Min_name_d M B R z p a t) := by
     refine ⟨4, φ, δ, fun p => ?_⟩
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, min_name_sat_l hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, min_name_sat_l hZF.1]
     rfl
   obtain ⟨p, hp, a, ha, ham, hmin⟩ := generic_pick_l hZF hU hd hb (by
     intro q hq
     let ρ := δ.push q
     let ψ : UnarySchema 5 := {
-      body := .existsE (.conj (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2))
+      code := closedₛ .existsE (.conj (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 2))
         (mem_force_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1) (.bound 3))) }
     obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ ρ S
     have hd a : M.mem a D ↔ M.mem a S ∧ ∃ r, Below_d M B R z r q ∧ Mem_force_d M B R z r a t := by
       rw [hD a]
-      simp only [ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_read, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         below_sat_l M hZF.1, mem_force_sat_l M hZF.1]
       rfl
     obtain ⟨a, ha, hmin⟩ := entry_min_l hZF ⟨s, (hd s).mpr

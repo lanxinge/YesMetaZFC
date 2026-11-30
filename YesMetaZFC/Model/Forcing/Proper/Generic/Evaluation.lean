@@ -22,8 +22,8 @@ theorem ng_pair_family_l (hZF : M.Models ZF) {B b S} (hb : M.mem b B)
     (hS : ∀ s, M.mem s S → Name_d M B s) : ∃ T,
     (∀ q, M.mem q T ↔ ∃ s, M.mem s S ∧ Ng_pair_d M B b s q) ∧ ∀ q, M.mem q T → Name_d M B q := by
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push b
-  let φ : BinarySchema 2 := { body := ng_pair_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ s q : φ.denote ρ s q ↔ Ng_pair_d M B b s q := ng_pair_sat_l M hZF.1 _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ ng_pair_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ s q : φ.denote ρ s q ↔ Ng_pair_d M B b s q := readₛ ng_pair_sat_l M hZF.1 _ _ _ _ _
   obtain ⟨T, hT⟩ := ZF.exists_functionalImage hZF φ ρ S (by
     intro s _
     obtain ⟨t, ht, _, _⟩ := zf_check_l M hZF hb s

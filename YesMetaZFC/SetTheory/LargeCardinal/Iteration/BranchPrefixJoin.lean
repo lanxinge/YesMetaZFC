@@ -70,8 +70,8 @@ theorem It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ A F
   let hw := tree.omega
   let K := ZF.modelsKP Z
   let ρ : Env M 2 := ⟨Fin.cases P (fun _ => L),fun _ => L⟩
-  let φ : BinarySchema 2 := { body := it_prefix_value_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat n s : φ.denote ρ n s ↔ It_prefix_value_d P L n s := it_prefix_value_sat_l Z ..
+  let φ : BinarySchema 2 := { code := closedₛ it_prefix_value_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat n s : φ.denote ρ n s ↔ It_prefix_value_d P L n s := readₛ it_prefix_value_sat_l Z ..
   have unique {n s t} (hs : It_prefix_value_d P L n s) (ht : It_prefix_value_d P L n t) : s = t := by
     obtain ⟨u,i,v,g,nu,uv,ig,vs⟩ := hs
     obtain ⟨u',i',v',g',nu',uv',ig',vt⟩ := ht

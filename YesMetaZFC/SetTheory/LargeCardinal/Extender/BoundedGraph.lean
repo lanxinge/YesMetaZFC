@@ -95,13 +95,15 @@ theorem Eb_pool_d.relation_l {ω κ K X R₀ L B J P G A F R : M.Domain}
   let ρ : Env M 10 := ⟨Fin.cases G (Fin.cases F (Fin.cases R (Fin.cases V (Fin.cases K
     (Fin.cases J (Fin.cases B (Fin.cases L (Fin.cases κ (fun _ => ω))))))))), fun _ => ω⟩
   let φ : BinarySchema 10 := {
-    body := eb_link_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    code := closedₛ eb_link_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain ⟨Q, hQ, graph, spec⟩ := sc_relation_source_l hZF source.omega source.transitive code source.theory φ (eb_link_delta_l ..) ρ
+  obtain ⟨Q, hQ, graph, spec⟩ := sc_relation_source_l hZF source.omega source.transitive code source.theory φ (by
+    simp only [schema_read, φ]
+    exact eb_link_delta_l ..) ρ
     (Fin.cases pool.functions (Fin.cases hF (Fin.cases hR (Fin.cases hV (Fin.cases source.finite.mem_l
       (Fin.cases pool.indices (Fin.cases hB (Fin.cases hL (Fin.cases source.cardinal_mem (fun _ => source.omega_mem)))))))))) pool.carrier pool.carrier
   exact ⟨V, Q, hV, hQ, range, ⟨graph, fun u v h => ⟨((spec u v).mp h).1, ((spec u v).mp h).2.1⟩⟩,
-    fun u v => (spec u v).trans (and_congr_right fun _ => and_congr_right fun _ => eb_link_sat_l hZF.1 ..)⟩
+    fun u v => (spec u v).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ eb_link_sat_l hZF.1 ..)⟩
 
 set_predicate Eb_value_d / eb_value_m (q u E) in M :=
   ⟪∃ a f, eb_pair(u, a, f) ∧ Ep_repr_d(q, a, f, E)⟫
@@ -112,8 +114,8 @@ theorem eb_projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B D : M.Domain
     (hB : M.MemberSubset B X) (nodes : ∀ u, M.mem u D → Eb_node_d ω κ L K B J X X u) : ∃ e, Fn0_d D C e ∧
       ∀ u E, Rd_entry_d u E e ↔ M.mem u D ∧ Eb_value_d q u E := by
   let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
-  let φ : BinarySchema 1 := { body := eb_value_m (.bound 2) (.bound 1) .newest }
-  have sat u E : φ.denote ρ u E ↔ Eb_value_d q u E := eb_value_sat_l hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ eb_value_m (.bound 2) (.bound 1) .newest }
+  have sat u E : φ.denote ρ u E ↔ Eb_value_d q u E := readₛ eb_value_sat_l hZF.1 ..
   have total u (hu : M.mem u D) : ∃ E, φ.denote ρ u E := by
     obtain ⟨a, ha, f, hf, pair, n, hn, Y, _, hna, space, fn⟩ := nodes u hu
     obtain ⟨E, _, value⟩ := ep_repr_exists_l hZF family system limit ha hna

@@ -16,8 +16,8 @@ theorem kq_letter_prefix_l {ω F f : M.Domain} (space : Fseq_space_d I ω ω F)
         (∀ a x, E.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x) →
         ∀ x y, Fseq_recode_d (kp_pair_l (ZF.modelsKP ZE)) (e f) x y → Pf_eval_d (e g) x y := by
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  let φ : BinarySchema 1 := {body := fseq_recode_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest}
-  have sat s t : φ.denote ρ s t ↔ Fseq_recode_d I f s t := fseq_recode_sat_l I ..
+  let φ : BinarySchema 1 := {code := closedₛ fseq_recode_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest}
+  have sat s t : φ.denote ρ s t ↔ Fseq_recode_d I f s t := readₛ fseq_recode_sat_l I ..
   obtain ⟨g,fg,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := F) (target := F)
     (fun s sF => by
       obtain ⟨n,nw,fs⟩ := (space s).mp sF

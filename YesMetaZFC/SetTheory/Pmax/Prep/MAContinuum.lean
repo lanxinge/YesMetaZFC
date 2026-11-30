@@ -203,7 +203,7 @@ theorem ma_two_atom_rel_l {M : Structure.{u}} (hZF : M.Models ZF) {ω κ e₀ : 
     (hω.isOrdinal hKP).wellOrder.linear.irrefl one honeω (he ▸ htwo.predecessor_mem)
   let ρ : Env M 2 := (⟨fun _ => e₀, fun _ => e₀⟩ : Env M 1).push two
   let φ : BinarySchema 2 := {
-    body := .disj (Formula.extensionalEq .newest (.bound 3))
+    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 3))
       (.disj (Formula.extensionalEq (.bound 1) .newest)
         (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 3)))
           (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 2)))
@@ -211,7 +211,7 @@ theorem ma_two_atom_rel_l {M : Structure.{u}} (hZF : M.Models ZF) {ω κ e₀ : 
               (.neg (Formula.extensionalEq .newest (.bound 2))))))) }
   have hφ x y : φ.denote ρ x y ↔
       y = e₀ ∨ x = y ∨ (x ≠ e₀ ∧ x ≠ two ∧ y ≠ e₀ ∧ y ≠ two) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
       Term.eval_bound_two_push, Term.eval_bound_three_push]
@@ -279,11 +279,11 @@ theorem ma_two_atom_good_l {M E : Structure.{u}} (hZF : M.Models ZF) (hE : E.Mod
   · intro A hAnti
     let ρ : Env E 3 := ((⟨fun _ => e two, fun _ => e e₀⟩ : Env E 1).push (e e₀)).push (e one)
     let φ : BinarySchema 3 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (Formula.extensionalEq (.bound 1) (.bound 4)) (Formula.extensionalEq .newest (.bound 3)))
         (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 4))) (Formula.extensionalEq .newest (.bound 2))) }
     have hφ x y : φ.denote ρ x y ↔ (x = e two ∧ y = e e₀) ∨ (x ≠ e two ∧ y = e one) := by
-      simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hE.1,
         Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
         Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push]
@@ -371,7 +371,7 @@ theorem ma_two_atom_task_l {M : Structure.{u}} (hZF : M.Models ZF) {ω κ e₀ B
   obtain ⟨PowB, hPowB⟩ := ZF.exists_powerSet hZF B_dec
   let ρ : Env M 3 := ((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push R_two).push e₀
   let φ : BinarySchema 3 := {
-    body := .disj
+    code := closedₛ .disj
       (.conj (.existsE (.existsE (.conj (.mem (.bound 1) (.bound 6))
         (.conj (.mem .newest (.bound 6))
           (.conj (kpair_m (.bound 3) (.bound 1) .newest) (entry_m (.bound 1) .newest (.bound 5)))))))
@@ -385,7 +385,7 @@ theorem ma_two_atom_task_l {M : Structure.{u}} (hZF : M.Models ZF) {ω κ e₀ B
         ∀ z, M.mem z D ↔ z = e₀) ∨
       ((¬ ∃ x y, M.mem x κ ∧ M.mem y κ ∧ KPair_d M u x y ∧ Entry_d M x y R_two) ∧
         ∀ z, ¬ M.mem z D) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       entry_sat_l M hZF.1, kpair_sat_l M hZF.1,
@@ -508,11 +508,11 @@ theorem bijection_pull_generic_l {M : Structure.{u}} (hZF : M.Models ZF) {C S D 
   · intro c ⟨hcC, q, hcq, hq⟩ E hE
     let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push E
     let φ : UnarySchema 2 := {
-      body := .existsE (.conj (.mem .newest (.bound 2)) (entry_m .newest (.bound 1) (.bound 3))) }
+      code := closedₛ .existsE (.conj (.mem .newest (.bound 2)) (entry_m .newest (.bound 1) (.bound 3))) }
     obtain ⟨E', hE'⟩ := ZF.separation_exists_d hZF φ ρ D
     have specE' y : M.mem y E' ↔ M.mem y D ∧ ∃ a, M.mem a E ∧ Entry_d M a y F := by
       refine (hE' y).trans (and_congr_right fun _ => ?_)
-      simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, entry_sat_l M hZF.1,
         Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
         Term.eval_bound_two_push, Term.eval_bound_three_push]
@@ -862,12 +862,12 @@ private theorem ma_qfun_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hRule := ma_iter_rule_l hZF hω hκ hΦ he₀ hA hPair hTriv
   let ρQ : Env M 2 := (⟨fun _ => A_idx, fun _ => A_idx⟩ : Env M 1).push c
   let φQ : BinarySchema 2 := {
-    body := .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 4))
+    code := closedₛ .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 4))
       (.existsE (.conj (kpair_m .newest (.bound 1) (.bound 4))
         (.forallE (.iff (.mem .newest (.bound 3)) (Formula.extensionalEq .newest (.bound 1))))))) }
   have hφQ w q : φQ.denote ρQ w q ↔
       ∃ α v, M.PairMember I w α A_idx ∧ KPair_d M v α c ∧ ∀ z, M.mem z q ↔ z = v := by
-    simp only [BinarySchema.denote, φQ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φQ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, kpair_sat_l M hZF.1, Formula.satisfies_forall_iff,
       Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -984,10 +984,10 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨K_η, hK_η⟩ := ZF.infinite_product_l I hZF hω hη ⟨id_η, hid_η.1⟩ hη.2 hProd_ηω
   let ρA : Env M 2 := (⟨fun _ => K_η, fun _ => K_η⟩ : Env M 1).push F_two
   let φA : BinarySchema 2 := {
-    body := .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 4))
+    code := closedₛ .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 4))
       (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 3))) }
   have hφA w α : φA.denote ρA w α ↔ ∃ γ, M.PairMember I w γ K_η ∧ M.PairMember I γ α F_two := by
-    simp only [BinarySchema.denote, φA, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φA, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, Term.eval_bound]
     dsimp [Env.push]; rfl
   obtain ⟨A_idx, hA_fn, hA_spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φA ρA
@@ -1031,14 +1031,14 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨Pow_ω, hPow_ω⟩ := ZF.exists_powerSet hEZF (e ω)
   let ρF : Env E 3 := ((⟨fun _ => e ω, fun _ => e ω⟩ : Env E 1).push (e Q_fun₂)).push H_η
   let φF : BinarySchema 3 := {
-    body := .forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
       (.conj (.mem .newest (.bound 5))
         (.existsE (.existsE (.conj (kpair_m (.bound 1) (.bound 4) (.bound 2))
           (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 6))
             (.mem .newest (.bound 5)))))))) }
   have hφF d S : φF.denote ρF d S ↔ ∀ n', E.mem n' S ↔
       E.mem n' (e ω) ∧ ∃ w' q', KPair_d E w' d n' ∧ E.PairMember J w' q' (e Q_fun₂) ∧ E.mem q' H_η := by
-    simp only [BinarySchema.denote, φF, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [schema_eval, φF, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       kpair_sat_l E hE.1, Formula.satisfies_orderedPairMem_iff J,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -1050,12 +1050,12 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     (source := e η) (target := Pow_ω)
     (fun d _ => by
       let ψF : UnarySchema 4 := {
-        body := .existsE (.existsE (.conj (kpair_m (.bound 1) (.bound 3) (.bound 2))
+        code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 1) (.bound 3) (.bound 2))
           (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 5))
             (.mem .newest (.bound 4))))) }
       obtain ⟨S, hS⟩ := ZF.separation_exists_d hEZF ψF (ρF.push d) (e ω)
       refine ⟨S, (hφF d S).mpr fun n' => (hS n').trans (and_congr_right fun _ => ?_)⟩
-      simp only [ψF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_read, ψF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l E hE.1, Formula.satisfies_orderedPairMem_iff J, Formula.satisfies_mem_iff,
         Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
         Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
@@ -1074,7 +1074,7 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hδne : δ₁ ≠ δ₂ := fun h => hne (congrArg e h)
       let ρD : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push δ₁).push δ₂).push V_η).push Q_fun₂).push Q_fun₁
       let φD : UnarySchema 6 := {
-        body := .existsE (.conj (.mem .newest (.bound 7))
+        code := closedₛ .existsE (.conj (.mem .newest (.bound 7))
           (.existsE (.existsE (.existsE (.existsE
             (.conj (kpair_m (.bound 3) (.bound 10) (.bound 4))
               (.conj (kpair_m (.bound 1) (.bound 9) (.bound 4))
@@ -1089,7 +1089,7 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             M.PairMember I w₁ q₁ Q_fun₂ ∧ M.PairMember I w₂ q₂ Q_fun₁ ∧
             Entry_d M r q₁ V_η ∧ Entry_d M r q₂ V_η := by
         refine (hD_sep r).trans (and_congr_right fun _ => ?_)
-        simp only [φD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+        simp only [schema_read, φD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
           kpair_sat_l M hZF.1, Formula.satisfies_orderedPairMem_iff I, entry_sat_l M hZF.1,
           Definitional.Term.eval_newest, Term.eval_bound]
         dsimp [Env.push]; rfl
@@ -1098,16 +1098,16 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           fun p hp _ => ?_⟩
         obtain ⟨S_supp, hS_supp, hFinS⟩ := hIter.2.1 η D_η hDη p hp
         let φB : UnarySchema 3 := {
-          body := .existsE (.conj (kpair_m .newest (.bound 2) (.bound 1))
+          code := closedₛ .existsE (.conj (kpair_m .newest (.bound 2) (.bound 1))
             (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 5))
               (.mem .newest (.bound 4))))) }
         obtain ⟨B₁, hB₁⟩ := ZF.separation_exists_d hZF φB ((⟨fun _ => A_idx, fun _ => A_idx⟩ : Env M 1).push S_supp |>.push δ₁) ω
         obtain ⟨B₂, hB₂⟩ := ZF.separation_exists_d hZF φB ((⟨fun _ => A_idx, fun _ => A_idx⟩ : Env M 1).push S_supp |>.push δ₂) ω
         have specB (δ B : M.Domain) (hB : ∀ x, M.mem x B ↔ M.mem x ω ∧ Formula.satisfies
-            (((⟨fun _ => A_idx, fun _ => A_idx⟩ : Env M 1).push S_supp |>.push δ).push x) φB.body) n :
+            (((⟨fun _ => A_idx, fun _ => A_idx⟩ : Env M 1).push S_supp |>.push δ).push x) φB.code.erase) n :
             M.mem n B ↔ M.mem n ω ∧ ∃ w α, KPair_d M w δ n ∧ M.PairMember I w α A_idx ∧ M.mem α S_supp := by
           refine (hB n).trans (and_congr_right fun _ => ?_)
-          simp only [φB, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, kpair_sat_l M hZF.1,
+          simp only [schema_read, φB, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, kpair_sat_l M hZF.1,
             Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff,
             Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
             Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
@@ -1120,10 +1120,10 @@ theorem ma_decided_continuum_lower_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             Finite_d I ω B := by
           let ρJ : Env M 2 := (⟨fun _ => A_idx, fun _ => A_idx⟩ : Env M 1).push δ
           let φJ : BinarySchema 2 := {
-            body := .existsE (.conj (kpair_m .newest (.bound 3) (.bound 2))
+            code := closedₛ .existsE (.conj (kpair_m .newest (.bound 3) (.bound 2))
               (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 4))) }
           have hφJ n α : φJ.denote ρJ n α ↔ ∃ w, KPair_d M w δ n ∧ M.PairMember I w α A_idx := by
-            simp only [BinarySchema.denote, φJ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+            simp only [schema_eval, φJ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
               kpair_sat_l M hZF.1, Formula.satisfies_orderedPairMem_iff I,
               Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
               Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push]

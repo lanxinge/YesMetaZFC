@@ -25,13 +25,13 @@ theorem row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
     subst D V
     exact row_cl_id_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) (h.1.stages α B R hB hR)
   let η : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F).push G
-  let ψ : UnarySchema 3 := { body := row_cl_stage_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hψ β : ψ.denote η β ↔ Row_cl_stage_d I ω F G β := row_cl_stage_sat_l I hZFC.1 _ _ _ _ _
+  let ψ : UnarySchema 3 := { code := closedₛ row_cl_stage_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hψ β : ψ.denote η β ↔ Row_cl_stage_d I ω F G β := readₛ row_cl_stage_sat_l I hZFC.1 _ _ _ _ _
   intro β α B R D V hαβ hB hR hD hV
   apply (hψ β).mp ?_ α B R D V hαβ hB hR hD hV
   apply (h.1.conditions.1.mem ((h.1.conditions.2.2 β).mpr ⟨D, hD⟩)).induction (fun ξ => ψ.denote η ξ)
   · obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF ψ.neg η β
-    exact ⟨C, fun ξ => by simpa only [UnarySchema.denote, UnarySchema.neg, Formula.satisfies_neg_iff] using hC ξ⟩
+    exact ⟨C, fun ξ => by simpa only [schema_eval, UnarySchema.neg, Formula.satisfies_neg_iff] using hC ξ⟩
   · intro ξ hξ ih
     apply (hψ ξ).mpr
     rcases Structure.IsOrdinal.classify hZFC.1 hξ with hz | hs | hl

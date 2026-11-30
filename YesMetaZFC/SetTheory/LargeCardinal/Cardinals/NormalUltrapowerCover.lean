@@ -57,13 +57,13 @@ theorem nu_trace_l (X : M.Domain) (q : (N).Domain) : ∃ A, M.MemberSubset A X �
     ∀ x v, M.mem x X → Nu_image_d I hU.1 x v → ((N).mem v q ↔ M.mem x A) := by
   refine Quotient.inductionOn q (fun f => ?_)
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 2) (Formula.forallMem .newest
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.forallMem .newest
       (.existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (.mem (.bound 3) .newest)))) }
   let ρ : Env M 2 := ⟨Fin.cases f.graph (fun _ => U), fun _ => X⟩
   obtain ⟨A, sep⟩ := ZF.separation_exists_d Z φ ρ X
   have read x : M.mem x A ↔ M.mem x X ∧ ∃ E, M.mem E U ∧ ∀ ξ, M.mem ξ E →
       ∃ y, Rd_entry_d ξ y f.graph ∧ M.mem x y := by
-    simpa only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
+    simpa only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_forallMem_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1,
       Formula.satisfies_mem_iff] using! sep x
   refine ⟨A, fun x hx => ((read x).mp hx).1, fun x v hx image => ?_⟩

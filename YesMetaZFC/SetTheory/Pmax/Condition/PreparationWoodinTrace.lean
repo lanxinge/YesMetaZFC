@@ -56,22 +56,22 @@ theorem co_trace_club_l {ω κ B R z b k K C : M.Domain}
       Co_trace_shell_d Z X κ B R z b := by
   let ρ : Env M 6 := ⟨fun i => [B,R,z,b,κ,k].get i,fun _ => b⟩
   let φ : UnarySchema 8 := {
-    body := co_trace_dense_m (.bound 3) (.bound 4) (.bound 5)
+    code := closedₛ co_trace_dense_m (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 8) (.bound 2) .newest }
   have read s D : φ.denote ((ρ.push s).push s) D ↔ Co_trace_dense_d B R z b κ k s D :=
-    co_trace_dense_sat_l Z.1 _ (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    readₛ co_trace_dense_sat_l Z.1 _ (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 2) .newest
   let σ : Env M 5 := ⟨fun i => [B,R,z,b,κ].get i,fun _ => b⟩
   let ψ : UnarySchema 7 := {
-    body := co_trace_choice_m (.bound 3) (.bound 4) (.bound 5)
+    code := closedₛ co_trace_choice_m (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest }
   have choose s p β : ψ.denote ((σ.push s).push p) β ↔ Co_trace_choice_d B R z b κ s p β :=
-    co_trace_choice_sat_l Z.1 _ (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    readₛ co_trace_choice_sat_l Z.1 _ (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 2) (.bound 1) .newest
   let χ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let ζ : UnarySchema 3 := {body := check_m (.bound 3) (.bound 2) .newest}
+  let ζ : UnarySchema 3 := {code := closedₛ check_m (.bound 3) (.bound 2) .newest}
   have check β t : ζ.denote ((χ.push β).push β) t ↔ Check_d M b β t :=
-    check_sat_l M Z.1 _ (.bound 3) (.bound 2) .newest
+    readₛ check_sat_l M Z.1 _ (.bound 3) (.bound 2) .newest
   obtain ⟨C₁,c₁,h₁⟩ := ZFC.bw_club_l I CM hw club φ ρ
   obtain ⟨C₂,c₂,h₂⟩ := ZFC.bw_club_l I CM hw c₁ ψ σ
   obtain ⟨C₃,c₃,h₃⟩ := ZFC.bw_club_l I CM hw c₂ ζ χ
@@ -86,16 +86,18 @@ theorem co_trace_club_l {ω κ B R z b k K C : M.Domain}
   · intro p master G g pg E e ei ef ev β s βκ sX vs
     let σ₀ := ρ.push s
     let φ₀ : UnarySchema 7 :=
-      {body := .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+      {code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
         (co_trace_decides_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
           (.bound 6) (.bound 7) (.bound 1) .newest)}
     obtain ⟨D,d⟩ := ZF.separation_exists_d Z φ₀ σ₀ B
     have cert : Co_trace_dense_d B R z b κ k s D := fun a => (d a).trans
-      (and_congr_right fun _ => (Formula.satisfies_conj_iff ..).trans
-        (and_congr ((Formula.satisfies_neg_iff ..).trans
-          (not_congr (Formula.satisfies_extensionalEq_iff_eq Z.1 ..)))
-          (co_trace_decides_sat_l Z.1 _ (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-            (.bound 6) (.bound 7) (.bound 1) .newest)))
+      (and_congr_right fun _ => by
+        apply (UnarySchema.read_open _ _ σ₀ a).trans
+        exact (Formula.satisfies_conj_iff (σ₀.push a) (.neg (Formula.extensionalEq .newest (.bound 4))) _).trans
+          (and_congr ((Formula.satisfies_neg_iff ..).trans
+            (not_congr (Formula.satisfies_extensionalEq_iff_eq Z.1 ..)))
+            (co_trace_decides_sat_l Z.1 _ (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+              (.bound 6) (.bound 7) (.bound 1) .newest)))
     obtain ⟨U,uX,u⟩ := (h₁ X x₁).2 s s sX sX
       ⟨D,sets D (fun a aD => ((cert a).mp aD).1),(read s D).mpr cert⟩
     obtain ⟨q,qX,qU,qg⟩ := mstr_generic_l Z g pg master uX

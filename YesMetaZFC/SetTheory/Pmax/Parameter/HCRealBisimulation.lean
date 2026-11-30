@@ -27,13 +27,13 @@ theorem kc_match_sound_l {ω z f g b c s D T F x E Y G y : M.Domain}
   obtain ⟨R,wf,mems⟩ := wf_membership_l Z T
   let ρ : Env M 5 := ⟨fun i => [F,G,f,g,s].get i,fun _ => T⟩
   let φ : UnarySchema 5 := {
-    body := .forallE (.forallE (.forallE
+    code := closedₛ .forallE (.forallE (.forallE
       (.imp (rd_entry0_m (.bound 2) (.bound 3) (.bound 4))
         (.imp (rd_entry0_m (.bound 1) .newest (.bound 5))
           (.imp (kc_bit_m (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1))
             (Formula.extensionalEq (.bound 3) .newest)))))) }
   have sat a : φ.denote ρ a ↔ ∀ i j v, Rd_entry_d i a F → Rd_entry_d j v G → Kc_bit_d f g s i j → a = v := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,kc_bit_sat_l Z.1,Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl
   have step a (aT : M.mem a T)
@@ -70,10 +70,10 @@ theorem kc_match_complete_l {ω z f g b c D T F x E Y G y : M.Domain}
       ∀ i j, Kc_bit_d f g s i j ↔ ∃ a, Rd_entry_d i a F ∧ Rd_entry_d j a G := by
   let ρ : Env M 2 := ⟨fun i => [F,G].get i, fun _ => F⟩
   let φ : BinarySchema 2 := {
-    body := .existsE
+    code := closedₛ .existsE
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4)))}
   have sat i j : φ.denote ρ i j ↔ ∃ a, Rd_entry_d i a F ∧ Rd_entry_d j a G := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ ω
   obtain ⟨s,bin,bits,_⟩ := bc_edges_encode_l Z hw rel

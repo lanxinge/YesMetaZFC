@@ -20,8 +20,8 @@ theorem Dmap_d.completion_l {P R z Q S w F : M.Domain} (h : Dmap_d P R z Q S w F
   obtain ⟨A,T,e,source,_,sourceOrder,sourceAlgebra⟩ := ropen_completion_l hZF O
   obtain ⟨C,V,d,target,_,targetOrder,targetAlgebra⟩ := ropen_completion_l hZF L
   let ρ : Env M 3 := ⟨fun i => [P,z,F].get i,fun _ => P⟩
-  let φ : BinarySchema 3 := { body := rpull_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat U W : φ.denote ρ U W ↔ Rpull_d P z F U W := rpull_sat_l hZF.1 ..
+  let φ : BinarySchema 3 := { code := closedₛ rpull_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have sat U W : φ.denote ρ U W ↔ Rpull_d P z F U W := readₛ rpull_sat_l hZF.1 ..
   obtain ⟨G,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := A)
     (fun U _ => (rpull_exists_l hZF P z F U).imp fun W hw => (sat U W).mpr hw)
     (fun U _ X Y hx hy => hZF.1.eq_of_same_members X Y (fun p =>

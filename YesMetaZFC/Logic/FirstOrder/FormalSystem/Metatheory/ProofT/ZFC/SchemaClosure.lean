@@ -79,19 +79,19 @@ theorem run_isSome (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) :
   simp only [run, Option.isSome_map, SchemaTemplate.run_isSome]
 
 theorem run_separation {n : Nat} (schema : Project.UnarySchema n) :
-    run .separation n (ProjectEncode.formula schema.body) =
+    run .separation n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.separation schema).formula) := by
   rw [run, SchemaTemplate.run_separation, Option.map_some, encode_forallClosure]
   rfl
 
 theorem run_collection {n : Nat} (schema : Project.BinarySchema n) :
-    run .collection n (ProjectEncode.formula schema.body) =
+    run .collection n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.collection schema).formula) := by
   rw [run, SchemaTemplate.run_collection, Option.map_some, encode_forallClosure]
   rfl
 
 theorem run_replacement {n : Nat} (schema : Project.BinarySchema n) :
-    run .replacement n (ProjectEncode.formula schema.body) =
+    run .replacement n (ProjectEncode.formula schema.code.erase) =
       some (ProjectEncode.formula (Axioms.Schema.replacement schema).formula) := by
   rw [run, SchemaTemplate.run_replacement, Option.map_some, encode_forallClosure]
   rfl

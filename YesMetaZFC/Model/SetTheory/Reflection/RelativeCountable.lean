@@ -22,18 +22,20 @@ theorem sc_indexed_rank_l {ω μ c Z R α V A ι : M.Domain}
   obtain ⟨B, F, hB, hF, cert⟩ := hv
   have fn := (cert V hVZ).2.1
   let φ : BinarySchema 4 := {
-    body := Formula.forallMem (.bound 2) (.imp (rd_entry0_m .newest (.bound 2) (.bound 4))
+    code := closedₛ Formula.forallMem (.bound 2) (.imp (rd_entry0_m .newest (.bound 2) (.bound 4))
       (Formula.existsMem (.bound 5) (.conj (rd_entry0_m (.bound 2) .newest (.bound 7))
         (Formula.subset (.bound 1) .newest)))) }
   let ρ : Env M 4 := ⟨Fin.cases A (Fin.cases ι (Fin.cases B (fun _ => F))), fun _ => A⟩
   have sat i β : φ.denote ρ i β ↔ ∀ x, M.mem x A → Rd_entry_d x i ι →
       ∃ U, M.mem U B ∧ Rd_entry_d β U F ∧ M.MemberSubset x U := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_subset_iff]; rfl
   -- 编号处只要求选出一个足够的较早层；不存在该编号的元素时任选已有层号。
   obtain ⟨f, hfZ, hf, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
-    (.forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..)))))
+    (by
+      simp only [schema_read, φ]
+      exact .forallMem _ (.imp (rd_entry0_delta_l ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..)))))
     ρ (Fin.cases hAZ (Fin.cases hιZ (Fin.cases hB (fun _ => hF)))) hμZ hαZ (fun i hi => by
       by_cases hx : ∃ x, M.mem x A ∧ Rd_entry_d x i ι
       · obtain ⟨x, hx, hxi⟩ := hx
@@ -59,10 +61,10 @@ theorem sc_indexed_transitive_rank_l {ω μ c Z R α V D ι : M.Domain}
     (hne : ∃ β, M.mem β α) (hVZ : M.mem V Z) (hv : Vr_d Z α V)
     (bound : Sc_omega_bound_d μ Z α) (hDZ : M.mem D Z) (hDt : M.TransitiveSet D)
     (hιZ : M.mem ι Z) (idx : Sc_index_d μ D ι) : M.mem D V := by
-  let φ : UnarySchema 2 := { body := .imp (.mem .newest (.bound 1)) (.mem .newest (.bound 2)) }
+  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.mem .newest (.bound 2)) }
   let ρ : Env M 2 := ⟨Fin.cases D (fun _ => V), fun _ => V⟩
   have sat x : φ.denote ρ x ↔ M.mem x D → M.mem x V := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff]; rfl
   have all x (hx : M.mem x D) : M.mem x V := by
     apply (sat x).mp (ZF.mem_ind_l M hZF I φ ρ ?_ x) hx
     intro x ih

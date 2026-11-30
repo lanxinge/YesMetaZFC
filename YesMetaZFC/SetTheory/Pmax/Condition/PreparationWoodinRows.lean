@@ -39,10 +39,10 @@ theorem co_safe_rows_array_l {ω κ b k δ E B R A : M.Domain}
   let ZE := preserves_zf_l O Z g
   let ρ : Env M 9 := ⟨fun i => [ω,κ,b,k,δ,E,B,R,A].get i,fun _ => A⟩
   let φ : BinarySchema 9 := {
-    body := co_safe_select_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+    code := closedₛ co_safe_select_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
       (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest }
   have read n t : φ.denote ρ n t ↔ Co_safe_select_d I ω κ b k δ E B R A n t :=
-    co_safe_select_sat_l I Z.1 ((ρ.push n).push t) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    readₛ co_safe_select_sat_l I Z.1 ((ρ.push n).push t) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
   obtain ⟨f,ff,fs⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := ω) (Y := E) (fun n nω => by
     obtain ⟨U,nU⟩ := total n nω

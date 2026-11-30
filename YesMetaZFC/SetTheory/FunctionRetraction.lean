@@ -16,11 +16,11 @@ theorem injection_retract_l (hZF : M.Models ZF) {G X Y Z a}
   classical
   let ρ : Env M 2 := (⟨fun _ => G, fun _ => G⟩ : Env M 1).push a
   let φ : BinarySchema 2 := {
-    body := .disj (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3))
+    code := closedₛ .disj (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3))
       (.conj (.neg (.existsE (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 4))))
         (Formula.extensionalEq .newest (.bound 2))) }
   have hφ i x : φ.denote ρ i x ↔ M.PairMember I x i G ∨ ((¬ ∃ y, M.PairMember I y i G) ∧ x = a) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_orderedPairMem_iff I,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_orderedPairMem_iff I,
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl

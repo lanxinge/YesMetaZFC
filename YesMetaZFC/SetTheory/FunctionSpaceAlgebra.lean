@@ -69,38 +69,38 @@ namespace Project
 namespace BinarySchema
 /-- 把目标集中的一个值映为相应的常值函数。 -/
 def constantFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 2) (.bound 3)) <|
+  code := closedₛ .conj (Formula.isFunctionFromTo 𝒞 (.bound 0) (.bound 2) (.bound 3)) <|
     .forallE <| .forallE <| .iff (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) <|
       .conj (.mem (.bound 1) (.bound 4)) (Formula.extensionalEq (.bound 0) (.bound 3))
 /-- 在固定坐标处求一个函数族成员的值。 -/
 def familyEvaluationValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 4) (.bound 1) (.bound 0))
+  code := closedₛ .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 4) (.bound 1) (.bound 0))
 /-- 并定义域函数拆分的值关系。 -/
 def splitFunctionDomainValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <|
     .conj (Formula.isRestriction 𝒞 (.bound 1) (.bound 3) (.bound 4)) <|
     .conj (Formula.isRestriction 𝒞 (.bound 0) (.bound 3) (.bound 5)) (𝒞.code (.bound 2) (.bound 1) (.bound 0))
 /-- 从取值于笛卡尔积的函数中读取左坐标。 -/
 def leftFunctionProjectionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 /-- 从取值于笛卡尔积的函数中读取右坐标。 -/
 def rightFunctionProjectionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) (𝒞.code (.bound 1) (.bound 0) (.bound 2))
 /-- 逐点合并两个函数的值为笛卡尔积编码。 -/
 def combineFunctionCoordinatesValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 0) (.bound 5)) (𝒞.code (.bound 2) (.bound 1) (.bound 0))
 /-- 从嵌套函数读取展平后的单点值。 -/
 def uncurriedFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := .existsE <| .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 4) (.bound 2) (.bound 1)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 5)) (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 3) (.bound 0))
 /-- 从平坦函数读取固定右坐标截面上的单点值。 -/
 def functionSectionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (𝒞.code (.bound 0) (.bound 2) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 3))
+  code := closedₛ .existsE <| .conj (𝒞.code (.bound 0) (.bound 2) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 3))
 end BinarySchema
 namespace Formula
 /-- 左坐标投影函数的对象语言刻画。 -/
@@ -133,15 +133,15 @@ end Formula
 namespace BinarySchema
 /-- 把左右投影函数编码为输出有序对。 -/
 def splitFunctionCodomainValue (𝒞 : OrderedPairConvention) : BinarySchema 3 where
-  body := .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <|
     .conj (Formula.isLeftFunctionProjection 𝒞 (.bound 1) (.bound 3) (.bound 4) (.bound 5)) <|
     .conj (Formula.isRightFunctionProjection 𝒞 (.bound 0) (.bound 3) (.bound 4) (.bound 6)) (𝒞.code (.bound 2) (.bound 1) (.bound 0))
 /-- 固定平坦函数后，把右坐标映到相应截面函数。 -/
 def functionSection (𝒞 : OrderedPairConvention) : BinarySchema 3 where
-  body := Formula.isFunctionSection 𝒞 (.bound 0) (.bound 2) (.bound 3) (.bound 4) (.bound 1)
+  code := closedₛ Formula.isFunctionSection 𝒞 (.bound 0) (.bound 2) (.bound 3) (.bound 4) (.bound 1)
 /-- 把嵌套函数整体展平。 -/
 def uncurryFunctionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := Formula.isFunctionUncurrying 𝒞 (.bound 1) (.bound 0) (.bound 2) (.bound 3)
+  code := closedₛ Formula.isFunctionUncurrying 𝒞 (.bound 1) (.bound 0) (.bound 2) (.bound 3)
 end BinarySchema
 namespace Formula
 /-- 常值函数族映射模式的纸面解释。 -/
@@ -156,7 +156,7 @@ theorem denote_constantFunctionValue_iff
             ℳ.mem argument (env.bound 0) ∧
               value = input := by
   simp only [BinarySchema.constantFunctionValue,
-    BinarySchema.denote, satisfies_conj_iff,
+    schema_eval, satisfies_conj_iff,
     satisfies_isFunctionFromTo_iff 𝕀 hExt,
     satisfies_forall_iff, satisfies_iff_iff,
     satisfies_orderedPairMem_iff 𝕀,
@@ -175,7 +175,7 @@ theorem denote_familyEvaluationValue_iff
         ℳ.PairMember 𝕀 row function (env.bound 0) ∧
           ℳ.PairMember 𝕀 (env.bound 1) output function := by
   simp only [BinarySchema.familyEvaluationValue,
-    BinarySchema.denote, satisfies_exists_iff,
+    schema_eval, satisfies_exists_iff,
     satisfies_conj_iff, satisfies_orderedPairMem_iff 𝕀,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push, Term.eval_bound_three_push,
@@ -190,7 +190,7 @@ theorem denote_leftFunctionProjectionValue_iff
         ℳ.PairMember 𝕀 argument productValue (env.bound 0) ∧
           𝕀.Codes productValue output rightValue := by
   simp only [BinarySchema.leftFunctionProjectionValue,
-    BinarySchema.denote, Formula.satisfies_exists_iff,
+    schema_eval, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     𝕀.satisfies_code_iff,
@@ -207,7 +207,7 @@ theorem denote_rightFunctionProjectionValue_iff
         ℳ.PairMember 𝕀 argument productValue (env.bound 0) ∧
           𝕀.Codes productValue leftValue output := by
   simp only [BinarySchema.rightFunctionProjectionValue,
-    BinarySchema.denote, Formula.satisfies_exists_iff,
+    schema_eval, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     𝕀.satisfies_code_iff,
@@ -225,7 +225,7 @@ theorem denote_combineFunctionCoordinatesValue_iff
         ℳ.PairMember 𝕀 argument rightValue (env.bound 1) ∧
         𝕀.Codes output leftValue rightValue := by
   simp only [BinarySchema.combineFunctionCoordinatesValue,
-    BinarySchema.denote, Formula.satisfies_exists_iff,
+    schema_eval, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     𝕀.satisfies_code_iff,
@@ -243,7 +243,7 @@ theorem denote_uncurriedFunctionValue_iff
           ℳ.PairMember 𝕀 rightValue innerFunction (env.bound 0) ∧
             ℳ.PairMember 𝕀 leftValue output innerFunction := by
   simp only [BinarySchema.uncurriedFunctionValue,
-    BinarySchema.denote, Formula.satisfies_exists_iff,
+    schema_eval, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     𝕀.satisfies_code_iff,
@@ -260,7 +260,7 @@ theorem denote_functionSectionValue_iff
         𝕀.Codes productValue leftValue (env.bound 1) ∧
           ℳ.PairMember 𝕀 productValue output (env.bound 0) := by
   simp only [BinarySchema.functionSectionValue,
-    BinarySchema.denote, Formula.satisfies_exists_iff,
+    schema_eval, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     𝕀.satisfies_code_iff,
@@ -306,7 +306,7 @@ theorem denote_functionSection_iff
         env rightValue sectionFunction ↔
       ℳ.IsFunctionSection 𝕀
         sectionFunction (env.bound 0) (env.bound 1) (env.bound 2) rightValue := by
-  simpa [BinarySchema.functionSection, BinarySchema.denote,
+  simpa [BinarySchema.functionSection, schema_eval,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push, Term.eval_bound_three_push,
     Term.eval_bound_four_push] using!
@@ -318,7 +318,7 @@ theorem denote_uncurryFunctionValue_iff
         env input output ↔
       ℳ.IsFunctionUncurrying 𝕀
         input output (env.bound 0) (env.bound 1) := by
-  simpa [BinarySchema.uncurryFunctionValue, BinarySchema.denote,
+  simpa [BinarySchema.uncurryFunctionValue, schema_eval,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push, Term.eval_bound_three_push] using!
       satisfies_isFunctionUncurrying_iff 𝕀 hExt ((env.push input).push output) (.bound 1) (.bound 0) (.bound 2) (.bound 3)
@@ -362,7 +362,7 @@ theorem denote_splitFunctionCodomainValue_iff
       ℳ.IsFunctionCodomainSplit 𝕀 (env.bound 0) (env.bound 1) (env.bound 2)
         input output := by
   simp only [BinarySchema.splitFunctionCodomainValue,
-    BinarySchema.denote, Structure.IsFunctionCodomainSplit,
+    schema_eval, Structure.IsFunctionCodomainSplit,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     satisfies_isLeftFunctionProjection_iff 𝕀 hExt,
     satisfies_isRightFunctionProjection_iff 𝕀 hExt,
@@ -379,7 +379,7 @@ theorem denote_splitFunctionDomainValue_iff
         env input output ↔
       ℳ.IsFunctionDomainSplit 𝕀 (env.bound 0) (env.bound 1) input output := by
   simp only [BinarySchema.splitFunctionDomainValue,
-    BinarySchema.denote, Structure.IsFunctionDomainSplit,
+    schema_eval, Structure.IsFunctionDomainSplit,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isRestriction_iff 𝕀,
     𝕀.satisfies_code_iff,

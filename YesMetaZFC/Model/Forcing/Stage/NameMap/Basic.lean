@@ -24,9 +24,9 @@ end
 theorem nmap_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (K x : M.Domain) :
     ∀ s t, Nmap_d M K x s → Nmap_d M K x t → s = t := by
   let ρ : Env M 1 := ⟨fun _ => K, fun _ => K⟩
-  let φ : UnarySchema 1 := { body := nmap_unique_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ nmap_unique_m (.bound 1) .newest }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Nmap_d M K x s ∧ Nmap_d M K x t → s = t := by
-    simp only [UnarySchema.denote, φ, nmap_unique_m, Formula.satisfies_forall_iff,
+    simp only [schema_eval, φ, nmap_unique_m, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_conj_iff, nmap_sat_l M hE,
       Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken,
       Definitional.Term.eval_newest]

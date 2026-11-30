@@ -27,9 +27,9 @@ theorem cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
   have m {a b : W.Domain} := image_member_l e ei full (a := a) (b := b)
   have rd i s f := image_entry_iff_l e ei full (KP.exists_pair k) K.1 i s f
   let φ : BinarySchema 8 := {
-    body := cl_arch_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
+    code := closedₛ cl_arch_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
   let ρ : Env W 8 := ⟨fun i => [ω,z,δ,a,E,N,J,V].get i,fun _ => V⟩
-  have sat i s : φ.denote ρ i s ↔ Cl_arch_pick_d ω z δ a E N J V i s := cl_arch_pick_sat_l k ..
+  have sat i s : φ.denote ρ i s ↔ Cl_arch_pick_d ω z δ a E N J V i s := readₛ cl_arch_pick_sat_l k ..
   obtain ⟨F',_,fn,read⟩ := uniform φ ρ ω (fun _ h => h) (by
     intro i iw
     obtain ⟨Y,_,iy⟩ := nFn.2.1 i iw

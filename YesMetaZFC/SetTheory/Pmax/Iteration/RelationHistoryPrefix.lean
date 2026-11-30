@@ -11,10 +11,10 @@ include Z in
 theorem il_order_prefix_l {α T β : M.Domain} (order : It_order_d α T) (o : M.IsOrdinal β)
     (sub : M.MemberSubset β α) : ∃ U, It_order_d β U ∧ M.MemberSubset U T ∧
     ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∧ M.mem j β := by
-  let φ : UnarySchema 1 := {body := Formula.existsMem (.bound 1) (.existsE (kpair0_m (.bound 2) .newest (.bound 1)))}
+  let φ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (.existsE (kpair0_m (.bound 2) .newest (.bound 1)))}
   let ρ : Env M 1 := ⟨fun _ => β,fun _ => β⟩
   have test p : φ.denote ρ p ↔ ∃ j, M.mem j β ∧ ∃ i, KPair_d M p i j := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,kpair0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,kpair0_sat_l Z.1]
     rfl
   obtain ⟨U,sep⟩ := ZF.separation_exists_d Z φ ρ T
   have inc : M.MemberSubset U T := fun x hx => ((sep x).mp hx).1

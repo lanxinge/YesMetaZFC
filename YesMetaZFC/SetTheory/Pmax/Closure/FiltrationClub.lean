@@ -63,11 +63,11 @@ private theorem cl_filtration_capture_l (K : M.Models KP) {ω κ θ U T A : M.Do
     (count : M.CardinalLessOrEqual (kp_pair_l K) A ω) :
     ∃ j B, Rd_entry_d j B T ∧ M.MemberSubset A B := by
   let φ : Delta0BinarySchema 2 := {
-    body := cl_stage_contains_m (.bound 2) (.bound 3) (.bound 1) .newest
-    delta0 := cl_stage_contains_delta_l .. }
+    code := closedₛ cl_stage_contains_m (.bound 2) (.bound 3) (.bound 1) .newest
+    delta0 := deltaₛ cl_stage_contains_delta_l .. }
   let ρ : Env M 2 := ⟨Fin.cases U (fun _ => T),fun _ => T⟩
   have sat y j : φ.toBinarySchema.denote ρ y j ↔ Cl_stage_contains_d U T y j :=
-    cl_stage_contains_sat_l (hE := K.1) ..
+    readₛ cl_stage_contains_sat_l (hE := K.1) ..
   obtain ⟨F,fn,read⟩ := cl_least_ordinal_l K φ ρ (X := A) ord (fun y ya => by
     obtain ⟨i,B,ib,yb⟩ := (d.cover y).mp (sub y ya)
     have ⟨iκ,bU⟩ := d.fn.bound_l ib
@@ -103,11 +103,11 @@ theorem cl_filtration_club_l (K : M.Models KP) (sep : Sep_schema_d M)
       (∀ j δ, M.mem j i → Rd_entry_d j δ D → M.mem δ i) ∧
       ∀ A B, Rd_entry_d i A F → Rd_entry_d i B G → A = B := by
   let φ : Delta0BinarySchema 6 := {
-    body := cl_stage_compare_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest
-    delta0 := cl_stage_compare_delta_l .. }
+    code := closedₛ cl_stage_compare_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest
+    delta0 := deltaₛ cl_stage_compare_delta_l .. }
   let ρ : Env M 6 := ⟨fun i => [U,V,F,G,D,κ].get i,fun _ => κ⟩
   have sat i j : φ.toBinarySchema.denote ρ i j ↔ Cl_stage_compare_d U V F G D κ i j :=
-    cl_stage_compare_sat_l (hE := K.1) ..
+    readₛ cl_stage_compare_sat_l (hE := K.1) ..
   have above {x y : M.Domain} (xκ : M.mem x κ) (yκ : M.mem y κ) :
       ∃ j, M.mem j κ ∧ M.mem x j ∧ M.mem y j := by
     rcases lim.1.wellOrder.linear.compare x xκ y yκ with eq | xy | yx

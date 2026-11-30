@@ -48,14 +48,14 @@ private theorem ep_value_pool_l (z : M.Models ZF) {ω κ c X u o p l w h n k a S
   let I := kp_pair_l kp
   let σ : Env M 13 := ⟨fun i => [ω,κ,c,X,u,o,p,l,w,h,n,k,a].get i,fun _ => a⟩
   let φ : BinarySchema 13 := {
-    body := .existsE (.conj (Formula.isFunctionFromTo kpair_convention_l .newest (.bound 14) (.bound 4))
+    code := closedₛ .existsE (.conj (Formula.isFunctionFromTo kpair_convention_l .newest (.bound 14) (.bound 4))
       (.conj (Formula.isRestriction kpair_convention_l (.bound 15) .newest (.bound 12))
         (.conj (fs_tail_m (𝒞 := kpair_convention_l) (.bound 12) (.bound 13) .newest (.bound 2))
           (ep_eval_m (.bound 3) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10)
             (.bound 11) .newest (.bound 1))))) }
   have read v y : φ.denote σ v y ↔ ∃ s, M.IsSetFunctionFromTo I s k κ ∧
       M.IsRestrictionOf I a s h ∧ Fs_tail_d I h n s v ∧ Ep_eval_d I ω c X u o p l w s y := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_isFunctionFromTo_iff I z.1,Formula.satisfies_isRestriction_iff I,fs_tail_sat_l I z.1,ep_eval_sat_l I z.1]
     rfl
   obtain ⟨P,prod⟩ := ZF.exists_cartesianProduct z I S κ
@@ -133,11 +133,11 @@ theorem ep_shift_l (z : M.Models ZF)
   have hH' := FilterZF.inter_mem_d measure.ultra.1 hH hD inter
   obtain ⟨F,func⟩ := ZF.exists_functionSpace z I n H
   let σ : Env M 1 := ⟨fun _ => n,fun _ => n⟩
-  let ψ : UnarySchema 1 := { body := Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
+  let ψ : UnarySchema 1 := { code := closedₛ Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
   obtain ⟨S,sep⟩ := ZF.separation_exists_d z ψ σ F
   have typed s : M.mem s S ↔ Ep_tuple_d I n H s :=
     (sep s).trans (and_congr ((func s).trans ⟨fn0_of_function_l kp,fn0_function_l kp⟩)
-      (Formula.satisfies_isIncreasingOrdinalSequence_iff I z.1 ..))
+      (readₛ Formula.satisfies_isIncreasingOrdinalSequence_iff I z.1 ..))
   obtain ⟨R,read⟩ := ep_value_pool_l z (ω := ω) (κ := κ) (c := c) (X := X) (u := u) (o := o) (p := p)
     (l := l) (w := w) (h := h) (n := n) (k := k) (a := a) (S := S)
   have ready ξ (hξ : M.mem ξ H') : ∃ f y, M.mem f S ∧ Rd_entry_d zero ξ f ∧ Rd_entry_d f y R ∧ M.mem y ξ := by

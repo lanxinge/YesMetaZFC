@@ -406,11 +406,10 @@ theorem arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
         ⟨hrP.1, hrP.2, hrr₀⟩ hr₀F
       let ηD : Env K 4 := (((⟨Fin.elim0, fun _ => B_η⟩ : Env K 0).push B_η).push R_η).push c_α |>.push τ
       let ψDense : UnarySchema 4 := {
-        body := .existsE (.conj (entry_m (.bound 3) .newest (.bound 2))
-          (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest))
-        freeClosed := ⟨entry_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩ }
+        code := closedₛ[⟨entry_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩] .existsE (.conj (entry_m (.bound 3) .newest (.bound 2))
+          (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest)) }
       have hψDense u : ψDense.denote ηD u ↔ ∃ q, Entry_d K c_α q τ ∧ Below_d K B_η R_η B_η u q := by
-        simp only [UnarySchema.denote, ψDense, ηD, Formula.satisfies_exists_iff,
+        simp only [schema_eval, ψDense, ηD, Formula.satisfies_exists_iff,
           Formula.satisfies_conj_iff, entry_sat_l K hK.1, below_sat_l K hK.1,
           Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
           Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
@@ -649,16 +648,15 @@ theorem arr_row_force_predense_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           (((⟨Fin.elim0, fun _ => δ.bound 16⟩ : Env K 0).push (δ.bound 16)).push (δ.bound 15)).push
             (δ.bound 2) |>.push (δ.bound 3)
         let ψP : UnarySchema 4 := {
-          body := .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
-            (.disj (below_m (.bound 4) (.bound 3) (.bound 4) .newest (.bound 1))
-              (Formula.existsMem (.bound 2) (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest)))
-          freeClosed := ⟨(Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
+          code := closedₛ[⟨(Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
             below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-            (Formula.existsMem_freeClosed _ _).mpr ⟨rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩⟩ }
+            (Formula.existsMem_freeClosed _ _).mpr ⟨rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩⟩] .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+            (.disj (below_m (.bound 4) (.bound 3) (.bound 4) .newest (.bound 1))
+              (Formula.existsMem (.bound 2) (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest))) }
         have hψP v : ψP.denote ηP v ↔ v ≠ δ.bound 16 ∧
             (Below_d K (δ.bound 16) (δ.bound 15) (δ.bound 16) v (δ.bound 3) ∨
               ∃ a, K.mem a (δ.bound 2) ∧ Below_d K (δ.bound 16) (δ.bound 15) (δ.bound 16) v a) := by
-          simp only [UnarySchema.denote, ψP, ηP, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+          simp only [schema_eval, ψP, ηP, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
             Formula.satisfies_extensionalEq_iff_eq hK.1, Formula.satisfies_disj_iff,
             below_sat_l K hK.1, Formula.satisfies_existsMem_iff, Definitional.Term.eval_newest,
             Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,

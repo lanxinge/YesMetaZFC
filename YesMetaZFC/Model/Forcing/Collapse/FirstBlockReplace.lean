@@ -13,7 +13,7 @@ def Fr_step_d (o n C F d p v : M.Domain) : Prop :=
     M.mem x C ∧ M.IsRestrictionOf I x p n ∧ KPair_d M y q s ∧
       Entry_d M x y F ∧ KPair_d M v q r ∧ Ft_join_d n s p r
 
-private def fr_step_s : BinarySchema 5 := {body := set[7] ⟪
+private def fr_step_s : BinarySchema 5 := {code := closedₛ set[7] ⟪
       (⌜(.bound 1 : Term 7)⌝ₛ = ⌜(.bound 2 : Term 7)⌝ₛ ∧
         ⌜(.newest : Term 7)⌝ₛ = ⌜(.bound 3 : Term 7)⌝ₛ) ∨
       (∃ x y q s r,
@@ -24,7 +24,7 @@ private def fr_step_s : BinarySchema 5 := {body := set[7] ⟪
         ⌜ft_join_m⌝ₚ(⌜(.bound 4 : Term 7)⌝ₛ,s,⌜(.bound 1 : Term 7)⌝ₛ,r))⟫}
 private theorem fr_step_sat_l {o n C F d : M.Domain} (p v : M.Domain) :
     fr_step_s.denote ⟨fun i => [o,d,n,C,F].get i,fun _ => o⟩ p v ↔ Fr_step_d Z o n C F d p v := by
-  simp only [fr_step_s,BinarySchema.denote,Fr_step_d,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+  simp only [fr_step_s,schema_eval,Fr_step_d,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
     Formula.satisfies_extensionalEq_iff_eq Z.1,Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,
     Definitional.Term.eval_weaken,
     Formula.satisfies_isRestriction_iff I,kpair0_sat_l Z.1,entry_sat_l M Z.1,ft_join_sat_l Z.1]

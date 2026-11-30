@@ -41,10 +41,10 @@ theorem ft_rank_graph_exists_l {m V A f : M.Domain} (rank : V_d I m V) (fn : Fn0
     ∃ g, Fn0_d A m g ∧ Ft_rank_graph_d I A f g := by
   let ρ : Env M 1 := ⟨fun _ => f, fun _ => V⟩
   let φ : BinarySchema 1 := {
-    body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
       (rk_m (𝒞 := kpair_convention_l) .newest (.bound 1))) }
   have read z α : φ.denote ρ z α ↔ ∃ x, Rd_entry_d z x f ∧ Rk_d I x α := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, rk_sat_l I hZF.1]
     rfl
   obtain ⟨g, hg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
@@ -128,8 +128,8 @@ theorem ft_rank_table_exists_l {ω m V P : M.Domain} (hω : M.IsOmega ω) (above
   have hoV := (v_transitive_l I rank) ω (ZF.v_ordinal_mem_l I Z rank above) o ho
   let ρ : Env M 2 := ⟨Fin.cases P (fun _ => V), fun _ => o⟩
   let φ : BinarySchema 2 := {
-    body := ft_rank_next_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read f g : φ.denote ρ f g ↔ Ft_rank_next_d I V P f g := ft_rank_next_sat_l I Z.1 ..
+    code := closedₛ ft_rank_next_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have read f g : φ.denote ρ f g ↔ Ft_rank_next_d I V P f g := readₛ ft_rank_next_sat_l I Z.1 ..
   have total f : ∃ g, φ.denote ρ f g ∧ M.mem g V := by
     by_cases good : Ft_rank_source_d V P f
     · obtain ⟨A, hA, fn⟩ := good

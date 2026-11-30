@@ -47,17 +47,19 @@ theorem Co_pmax_condition_d.scheduled_tape_l {ω Ω z q : M.Domain} (P : Co_pmax
     co_branch_uniform_l k lim P.circle.branch ψ η ω₀ (ht.1.transitive ω₀ wκ) all)
     wo empty δκ emptyDom
   let φ : BinarySchema 6 := {
-    body := .conj (cl_tape_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest)
+    code := closedₛ .conj (cl_tape_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest)
       (.imp (Formula.isDomain kpair_convention_l (.bound 4) (.bound 1)) (Formula.extensionalEq .newest (.bound 7))) }
   let ρ : Env W 6 := ⟨fun i => [ω₀,P.k,z₀,E,S,r₀].get i,fun _ => z₀⟩
   let rule (F r : W.Domain) := Cl_tape_next_d k ω₀ P.k z₀ E S F r ∧ (W.IsDomainOf ι z₀ F → r = r₀)
   have sat : φ.denote ρ = rule := by
     funext F r
     let η := (ρ.push F).push r
-    exact propext ((Formula.satisfies_conj_iff ..).trans (and_congr
+    apply propext
+    apply (BinarySchema.read_open _ _ ρ F r).trans
+    exact (Formula.satisfies_conj_iff ..).trans (and_congr
       (cl_tape_next_sat_l k η ..) ((Formula.satisfies_imp_iff ..).trans (imp_congr
         (Formula.satisfies_isDomain_iff ι η (.bound 4) (.bound 1))
-        (Formula.satisfies_extensionalEq_iff_eq k.1 η .newest (.bound 7))))))
+        (Formula.satisfies_extensionalEq_iff_eq k.1 η .newest (.bound 7)))))
   have forget {F i} (tape : W.IsRecursiveSequence ι rule F i) :
       W.IsRecursiveSequence ι (Cl_tape_next_d k ω₀ P.k z₀ E S) F i :=
     ⟨tape.1,fun t ht r tr => by

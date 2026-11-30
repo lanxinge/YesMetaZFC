@@ -22,15 +22,17 @@ theorem sc_member_trace_l (hZF : M.Models ZF) {ω c X R D f g : M.Domain}
   obtain ⟨hfX, B, hBX, hFB⟩ := hf
   obtain ⟨hgX, C, hCX, hGC⟩ := hg
   let ρ := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push C).push f).push g
-  let φ : UnarySchema 4 := { body := Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
+  let φ : UnarySchema 4 := { code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
     (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4))
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (.mem (.bound 1) .newest)))) }
   obtain ⟨A, hAX, spec⟩ := sc_separate_source_l I hZF hω hX hm theory φ
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem _ _)))))
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem _ _)))))
     ρ (Fin.cases hgX (Fin.cases hfX (Fin.cases hCX (fun _ => hBX)))) hD
   refine ⟨A, hAX, fun v => (spec v).trans (and_congr_right fun _ => ?_)⟩
   have read : φ.denote ρ v ↔ ∃ x, M.mem x B ∧ ∃ y, M.mem y C ∧ Rd_entry_d v x f ∧ Rd_entry_d v y g ∧ M.mem x y := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
   refine read.trans ⟨?_, ?_⟩
   · rintro ⟨x, hx, y, hy, hfx, hgy, hxy⟩

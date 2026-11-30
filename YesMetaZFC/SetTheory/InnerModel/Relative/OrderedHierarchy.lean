@@ -9,28 +9,28 @@ variable {M : Structure.{u}}
 
 private def ja_order_param_s (φ : S1_binary 0) : S1_binary 1 where
   matrix := {
-    body := φ.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest
-    delta0 := φ.matrix.delta0.bind_l _ }
+    code := closedₛ φ.matrix_m Fin.elim0 (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ φ.matrix.delta0.bind_l _ }
 
 private theorem ja_order_param_sat_l (φ : S1_binary 0) (ρ : Env M 1) (x y : M.Domain) :
     (ja_order_param_s φ).schema.denote ρ x y ↔ φ.schema.denote ⟨Fin.elim0,ρ.free⟩ x y := by
-  simp only [S1_binary.sat_l,ja_order_param_s,S1_binary.matrix_sat_l]
+  simp only [schema_read, S1_binary.sat_l,ja_order_param_s,S1_binary.matrix_sat_l]
   apply exists_congr
   intro w
-  exact Formula.closed_env_l _ φ.matrix.freeClosed
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.matrix.code)
+    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
 
 private def ja_order_insert0_s : Delta0BinarySchema 1 := {
-  body := .conj (Formula.subset (.bound 1) .newest) <| .conj (.mem (.bound 2) .newest) <|
+  code := closedₛ .conj (Formula.subset (.bound 1) .newest) <| .conj (.mem (.bound 2) .newest) <|
     Formula.forallMem .newest (.disj (.mem .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
-  delta0 := .conj (.atom ..) (.conj (.mem ..) (.forallMem _ (.disj (.mem ..) (.atom ..)))) }
+  delta0 := deltaₛ .conj (.atom ..) (.conj (.mem ..) (.forallMem _ (.disj (.mem ..) (.atom ..)))) }
 
 private def ja_order_insert_s : S1_binary 1 := S1_binary.of_delta0 ja_order_insert0_s
 
 private theorem ja_order_insert_sat_l (E : Extensional M) (ρ : Env M 1) (X Y : M.Domain) :
     ja_order_insert_s.schema.denote ρ X Y ↔ ∀ p, M.mem p Y ↔ M.mem p X ∨ p = ρ.bound 0 := by
   rw [ja_order_insert_s,S1_binary.of_delta0_sat_l]
-  simp only [ja_order_insert0_s,BinarySchema.denote,Formula.satisfies_conj_iff,
+  simp only [ja_order_insert0_s,schema_eval,Formula.satisfies_conj_iff,
     Formula.satisfies_forallMem_iff,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_subset_iff,Formula.satisfies_extensionalEq_iff_eq E]
   exact ⟨fun ⟨h,s,t⟩ p => ⟨t p,fun hp => hp.elim (h p) (fun e => e.symm ▸ s)⟩,
@@ -50,7 +50,7 @@ private theorem ja_order_op_sat_l (K : M.Models KP) (ρ : Env M 1) (F p : M.Doma
   have im x y := (ja_order_param_s rw_state_s).image_sat_l K ρ x y
     (fun q _ => (rw_state_total_l K q).imp fun r hr => (state q r).mpr hr)
     (fun q _ r s hr hs => rw_state_unique_l K.1 ((state q r).mp hr) ((state q s).mp hs))
-  simp only [ja_order_op_s,S1_binary.comp_sat_l K,im,state,ja_order_insert_sat_l K.1,
+  simp only [schema_read, ja_order_op_s,S1_binary.comp_sat_l K,im,state,ja_order_insert_sat_l K.1,
     ja_order_param_sat_l,rd_unary_sat_l K,rw_join_sat_l K]
   exact ⟨fun ⟨X,hX,Y,hY,B,hB,hp⟩ => ⟨X,Y,B,hX,hY,hB,hp⟩,
     fun ⟨X,Y,B,hX,hY,hB,hp⟩ => ⟨X,hX,Y,hY,B,hB,hp⟩⟩

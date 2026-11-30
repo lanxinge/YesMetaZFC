@@ -19,11 +19,11 @@ theorem Qb_d.dense_set_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
   intro p _ r hr
   obtain ⟨q,hq,rfl,Y,qY,YD⟩ := (k.carrier r).mp hr.1
   let ρ : Env M 3 := ⟨fun i => [E,R,q].get i,fun _ => E⟩
-  let φ : UnarySchema 3 := { body := .conj (.mem .newest (.bound 1)) (entry_m .newest (.bound 3) (.bound 2)) }
+  let φ : UnarySchema 3 := { code := closedₛ .conj (.mem .newest (.bound 1)) (entry_m .newest (.bound 3) (.bound 2)) }
   obtain ⟨E₀,members⟩ := ZF.separation_exists_d hM φ ρ C
   have read s : M.mem s E₀ ↔ M.mem s C ∧ M.mem s E ∧ Entry_d M s q R := by
     apply (members s).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,entry_sat_l M hM.1]
+    simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,entry_sat_l M hM.1]
     rfl
   obtain ⟨s,Z,sE,_,sZ,ZD⟩ := trace E₀ Y YD (by
     intro t tY

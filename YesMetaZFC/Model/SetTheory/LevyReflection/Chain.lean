@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 def lr_iter_s (Φ : Lr_family) : BinarySchema 1 := {
-  body := .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1)) (Formula.extensionalEq .newest (.bound 2)))
+  code := closedₛ .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1)) (Formula.extensionalEq .newest (.bound 2)))
     (.disj (.existsE (.conj (Formula.isSuccessorLengthSequenceWithLast 𝒞 (.bound 2) .newest)
       (lr_next_m (𝒞 := 𝒞) Φ .newest (.bound 1))))
       (Formula.isLimitLengthSequenceWithUnion 𝒞 (.bound 1) .newest)) }
@@ -20,7 +20,7 @@ def lr_iter_s (Φ : Lr_family) : BinarySchema 1 := {
 theorem lr_iter_sat_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 1) (s y : M.Domain) :
     (lr_iter_s (𝒞 := 𝒞) Φ).denote ρ s y ↔
       M.IsZeroSuccessorLimitStep I (fun x => x = ρ.bound 0) (Lr_next_d I Φ) s y := by
-  simp only [lr_iter_s, BinarySchema.denote, Structure.IsZeroSuccessorLimitStep,
+  simp only [lr_iter_s, schema_eval, Structure.IsZeroSuccessorLimitStep,
     Formula.satisfies_disj_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_isZeroLengthSequence_iff I hE, Formula.satisfies_extensionalEq_iff_eq hE,
     Formula.satisfies_isSuccessorLengthSequenceWithLast_iff I hE, lr_next_sat_l I hE,

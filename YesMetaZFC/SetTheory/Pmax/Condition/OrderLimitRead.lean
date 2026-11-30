@@ -25,12 +25,12 @@ theorem co_limit_legs_l {ω α T N G d Y S F : M.Domain}
   obtain ⟨L,A,p,H,R₀,q,c₀,C,V,_,system,elem,quot,model⟩ :=
     it_branch_data_l Z hw diag (co_linear_full_l Z.1 diag.order linear) lim.2.1
   obtain ⟨D,nf⟩ := diag.family_l Z
-  let φ : BinarySchema 1 := { body := .existsE (.existsE (.existsE
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.existsE
     (.conj (kpair_m (.bound 4) (.bound 2) (.bound 1))
       (.conj (rd_entry_m (.bound 2) .newest (.bound 5)) (rd_entry_m (.bound 1) (.bound 3) .newest))))) }
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   have sat u y : φ.denote ρ u y ↔ ∃ i x f, KPair_d M u i x ∧ Rd_entry_d i f F ∧ Rd_entry_d x y f := by
-    simp only [φ,ρ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,ρ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M Z.1,rd_entry_sat_l Z.1]
     rfl
   have bound {u i x f} (uA : M.mem u A) (tag : KPair_d M u i x) (if₀ : Rd_entry_d i f F) :

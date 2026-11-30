@@ -100,10 +100,10 @@ theorem cl_paired_generic_lr_l {ω Ω Λ m B₀ K₀ A z : M.Domain}
     zero ew eh ez inner outer P uP vP cP uκ vp cp dis
   let ρ : Env LR 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
   let φ : UnarySchema 3 := {
-    body := .conj (rd_entry0_m .newest (.bound 2) (.bound 1))
+    code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 1))
       (.conj (.neg (Formula.extensionalEq (.bound 2) .newest)) (.mem .newest (.bound 3))) }
   have pick q : φ.denote ρ q ↔ Entry_d LR q p R ∧ p ≠ q ∧ (LR).mem q D := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,rd_entry0_sat_l L.1,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,rd_entry0_sat_l L.1,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq L.1,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨q,gq,qp,ne,qd⟩ := generic_pick_l L generic ⟨3,φ,ρ,pick⟩ gp (fun r rp => by

@@ -13,16 +13,15 @@ variable {M : Structure.{u}}
 def Rw_append_d (V R S x y : M.Domain) : Prop :=
   (M.mem x V ∧ (¬ M.mem y V ∨ Rd_entry_d x y R)) ∨ (¬ M.mem x V ∧ ¬ M.mem y V ∧ Rd_entry_d x y S)
 def rw_append_s : Delta0BinarySchema 3 where
-  body := .disj (.conj (.mem (.bound 1) (.bound 2))
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (.conj (.mem (.bound 1) (.bound 2))
     (.disj (.neg (.mem .newest (.bound 2))) (rd_entry0_m (.bound 1) .newest (.bound 3))))
     (.conj (.neg (.mem (.bound 1) (.bound 2)))
       (.conj (.neg (.mem .newest (.bound 2))) (rd_entry0_m (.bound 1) .newest (.bound 4))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .disj (.conj (.mem _ _) (.disj (.neg (.mem _ _)) (rd_entry0_delta_l ..)))
+  delta0 := deltaₛ .disj (.conj (.mem _ _) (.disj (.neg (.mem _ _)) (rd_entry0_delta_l ..)))
     (.conj (.neg (.mem _ _)) (.conj (.neg (.mem _ _)) (rd_entry0_delta_l ..)))
 theorem rw_append_sat_l (hE : Extensional M) (ρ : Env M 3) (x y : M.Domain) :
     rw_append_s.toBinarySchema.denote ρ x y ↔ Rw_append_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) x y := by
-  simp only [BinarySchema.denote, rw_append_s, Rw_append_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+  simp only [schema_eval, rw_append_s, Rw_append_d, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hE]; rfl
 
 def Rw_end_d (U R V S : M.Domain) : Prop := M.MemberSubset U V ∧

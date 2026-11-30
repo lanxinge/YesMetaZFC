@@ -132,8 +132,8 @@ theorem rq_desc_quotient_l (CM : M.Models ZFC)
   constructor
   · rintro ⟨S,F,desc⟩
     let ρ : Env M 2 := ⟨Fin.cases F (fun _ => J),fun _ => J⟩
-    let φ : BinarySchema 2 := {body := rq_rep_label_row_m (.bound 3) (.bound 2) (.bound 1) .newest}
-    have sat n a : φ.denote ρ n a ↔ Rq_rep_label_row_d J F n a := rq_rep_label_row_sat_l Z.1 ..
+    let φ : BinarySchema 2 := {code := closedₛ rq_rep_label_row_m (.bound 3) (.bound 2) (.bound 1) .newest}
+    have sat n a : φ.denote ρ n a ↔ Rq_rep_label_row_d J F n a := readₛ rq_rep_label_row_sat_l Z.1 ..
     obtain ⟨V,A,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
       obtain ⟨c,U,X,G,δ,q,nc,nU,code,xx,h⟩ := table.at_l Z nw
       obtain ⟨f,_,nf⟩ := desc.function.2.1 n nw
@@ -161,8 +161,8 @@ theorem rq_desc_quotient_l (CM : M.Models ZFC)
         ((rq_label_value_l Z table.function md code').mp gb) suc).mpr ⟨B,e ▸ bV,drop⟩
   · rintro ⟨S,A,desc⟩
     let ρ : Env M 2 := ⟨Fin.cases A (fun _ => J),fun _ => J⟩
-    let φ : BinarySchema 2 := {body := rq_label_rep_row_m (.bound 3) (.bound 2) (.bound 1) .newest}
-    have sat n f : φ.denote ρ n f ↔ Rq_label_rep_row_d J A n f := rq_label_rep_row_sat_l Z.1 ..
+    let φ : BinarySchema 2 := {code := closedₛ rq_label_rep_row_m (.bound 3) (.bound 2) (.bound 1) .newest}
+    have sat n f : φ.denote ρ n f ↔ Rq_label_rep_row_d J A n f := readₛ rq_label_rep_row_sat_l Z.1 ..
     obtain ⟨V,F,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
       obtain ⟨a,_,na⟩ := desc.function.2.1 n nw
       obtain ⟨c,X,G,δ,q,nc,code,aδ⟩ := desc.labels n a na

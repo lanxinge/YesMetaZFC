@@ -25,20 +25,19 @@ theorem cl_branch_recursive_l {n : Nat} {Ω : M.Domain}
     ∃ F, M.IsRecursiveSequence I (φ.denote ρ) F Ω := by
   let η := ρ.push Ω
   let T : UnarySchema (n+1) := {
-    body := cl_recursion_node_m φ (fun i => .bound i.succ.succ) (.bound 1) .newest }
-  let R : BinarySchema (n+1) := {body := Formula.subset (.bound 1) .newest}
-  let H : BinarySchema (n+1) := {body := Formula.isDomain kpair_convention_l .newest (.bound 1)}
+    code := closedₛ cl_recursion_node_m φ (fun i => .bound i.succ.succ) (.bound 1) .newest }
+  let R : BinarySchema (n+1) := {code := closedₛ Formula.subset (.bound 1) .newest}
+  let H : BinarySchema (n+1) := {code := closedₛ Formula.isDomain kpair_convention_l .newest (.bound 1)}
   have tSat F : T.denote η F ↔ ∃ i, M.mem i Ω ∧ M.IsRecursiveSequence I (φ.denote ρ) F i := by
     have env : (⟨fun i => (Term.bound i.succ.succ).eval (η.push F),(η.push F).free⟩ : Env M n) = ρ := rfl
-    unfold UnarySchema.denote
-    change Formula.satisfies (η.push F) (cl_recursion_node_m φ (fun i => .bound i.succ.succ) (.bound 1) .newest) ↔ _
+    simp only [schema_read, T]
     rw [cl_recursion_node_sat_l K φ (hExt := K.1)]
     change (∃ i, M.mem i Ω ∧ M.IsSequenceOfLength I F i ∧ ∀ t, M.mem t i →
       Tc_row_ok_d I φ (⟨fun i => (Term.bound i.succ.succ).eval (η.push F),(η.push F).free⟩ : Env M n) F t) ↔ _
     rw [env]
     rfl
-  have rSat F G : R.denote η F G ↔ M.MemberSubset F G := Formula.satisfies_subset_iff ..
-  have hSat F i : H.denote η F i ↔ M.IsDomainOf I i F := Formula.satisfies_isDomain_iff I ..
+  have rSat F G : R.denote η F G ↔ M.MemberSubset F G := readₛ Formula.satisfies_subset_iff ..
+  have hSat F i : H.denote η F i ↔ M.IsDomainOf I i F := readₛ Formula.satisfies_isDomain_iff I ..
   have levels : Mb_class_levels_d T R H η Ω := by
     refine ⟨fun F h => ?_,fun F G i hi tF tG hF hG fg => ?_⟩
     · obtain ⟨i,iΩ,run⟩ := (tSat F).mp h
@@ -86,11 +85,12 @@ theorem cl_branch_recursive_l {n : Nat} {Ω : M.Domain}
         exact srun.1.2.1.2 t a c ts ⟨p,hp,(rSat u s).mp us p pu⟩
   obtain ⟨Y,range⟩ := rd_fun_exists_l K .range F F F
   let ψ : Delta0UnarySchema 2 := {
-    body := cl_recursion_domain_m (.bound 1) (.bound 2) .newest
-    delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+    code := closedₛ cl_recursion_domain_m (.bound 1) (.bound 2) .newest
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   let σ : Env M 2 := ⟨Fin.cases Y (fun _ => F),fun _ => F⟩
-  have sat t : ψ.toUnarySchema.denote σ t ↔ ∃ a, Rd_entry_d t a F :=
-    (cl_recursion_domain_sat_l K.1 ..).trans ⟨fun ⟨a,_,ta⟩ => ⟨a,ta⟩,
+  have sat t : ψ.toUnarySchema.denote σ t ↔ ∃ a, Rd_entry_d t a F := by
+    simp only [schema_read, ψ]
+    exact (cl_recursion_domain_sat_l K.1 ..).trans ⟨fun ⟨a,_,ta⟩ => ⟨a,ta⟩,
       fun ⟨a,ta⟩ => ⟨a,(range a).mpr ⟨t,ta⟩,ta⟩⟩
   obtain ⟨α,cut⟩ := KP.separation_exists_d K ψ σ Ω
   have bounded {t a : M.Domain} (ta : Rd_entry_d t a F) : M.mem t Ω := by
@@ -169,10 +169,10 @@ theorem cl_branch_collect_choice_l {n : Nat} {Ω X : M.Domain}
   let η := ((ρ.push Ω).push g).push Ω
   let e : Fin n → Term (n+5) := fun i => .bound i.succ.succ.succ.succ.succ
   let ψ : BinarySchema (n+3) := {
-    body := cl_collect_step_m φ e (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-    freeClosed := cl_collect_step_m_freeClosed φ e _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl }
+    code := closedₛ[cl_collect_step_m_freeClosed φ e _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl] cl_collect_step_m φ e (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have read F y : ψ.denote η F y ↔ ∃ i, M.mem i Ω ∧ M.IsDomainOf I i F ∧
       ((∃ x, Rd_entry_d x i g ∧ φ.denote ρ x y) ∨ (¬ ∃ x, Rd_entry_d x i g) ∧ y = Ω) := by
+    simp only [schema_read, ψ]
     exact cl_collect_step_sat_l K φ ((η.push F).push y) e ..
   have step i F (iΩ : M.mem i Ω) (run : M.IsRecursiveSequence I (ψ.denote η) F i) :
       ∃ y, ψ.denote η F y := by
@@ -194,12 +194,12 @@ theorem cl_branch_collect_choice_l {n : Nat} {Ω X : M.Domain}
   obtain ⟨Y,range⟩ := rd_fun_exists_l K .range H H H
   obtain ⟨P,prod⟩ := KP.kprod_exists_l K X Y
   let χ : Delta0UnarySchema 5 := {
-    body := cl_collect_pullback_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    code := closedₛ cl_collect_pullback_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
   let σ : Env M 5 := ⟨fun i => [X,Y,Ω,g,H].get i,fun _ => Ω⟩
   have sat p : χ.toUnarySchema.denote σ p ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y Y ∧ KPair_d M p x y ∧
-      ∃ i, M.mem i Ω ∧ Rd_entry_d x i g ∧ Rd_entry_d i y H := cl_collect_pullback_sat_l K.1 ..
+      ∃ i, M.mem i Ω ∧ Rd_entry_d x i g ∧ Rd_entry_d i y H := readₛ cl_collect_pullback_sat_l K.1 ..
   obtain ⟨F,cut⟩ := KP.separation_exists_d K χ σ P
   have edge x y : Rd_entry_d x y F ↔ ∃ i, Rd_entry_d x i g ∧ Rd_entry_d i y H := by
     constructor

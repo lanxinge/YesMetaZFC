@@ -44,7 +44,7 @@ private theorem ec_real_family_image_l {ω c d X R Y S j D D' : M.Domain}
   let η : Env M 2 := ⟨Fin.cases D' (fun _ => ω),fun _ => D'⟩
   have sat (ε : Env M 2) : Formula.satisfies ε φ ↔
       ∀ b, M.mem b (ε.bound 0) → M.MemberSubset b (ε.bound 1) := by
-    simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
+    simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
     rfl
   have w := map.omega_l I Z hw hx hy mx my wx
   exact (sat η).mp ((smap_delta_l I Z hw hx hy mx my map φ (by decide) (.forallMem _ (.atom ..))
@@ -108,7 +108,7 @@ theorem ec_critical_size_l (CM : M.Models ZFC) {ω τ κ k K c d X R Y S j P : M
   let η : Env M 3 := ⟨Fin.cases f' (Fin.cases k (fun _ => P')),fun _ => f'⟩
   have sat (ε : Env M 3) : Formula.satisfies ε φ ↔
       ∀ a, M.mem a (ε.bound 1) → ∃ b, M.mem b (ε.bound 2) ∧ Rd_entry_d b a (ε.bound 0) := by
-    simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
+    simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
   have surj := (sat η).mp ((smap_delta_l I Z hw tr hy mx my map φ (by decide)
     (.forallMem _ (.existsMem _ (rd_entry0_delta_l ..))) ξ η
@@ -173,11 +173,11 @@ theorem Ec_closed_d.small_ordinal_mem_l {ω τ κ K c X R a : M.Domain}
   intro missing
   obtain ⟨b,ob,su⟩ := KP.ordinal_successor_l kp oa
   let ρ : Env M 1 := ⟨fun _ => X,fun _ => X⟩
-  let φ : UnarySchema 1 := {body := .neg (.mem .newest (.bound 1))}
+  let φ : UnarySchema 1 := {code := closedₛ .neg (.mem .newest (.bound 1))}
   obtain ⟨C,sep⟩ := ZF.separation_exists_d Z φ ρ b
   have read x : M.mem x C ↔ M.mem x b ∧ ¬ M.mem x X := by
     apply (sep x).trans
-    simp only [φ,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff]
+    simp only [schema_read, φ,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨x,xC,min⟩ := ob.wellOrder.least C (fun x hx => ((read x).mp hx).1)
     ⟨a,(read a).mpr ⟨su.predecessor_mem,missing⟩⟩

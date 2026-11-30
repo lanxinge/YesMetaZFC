@@ -98,8 +98,7 @@ theorem formula_close_m {Δ : SortContext σ₀} (φ : Formula σ₀ [] Δ) :
   induction Δ with
   | nil => rfl
   | cons s Δ h =>
-    change formula_m (Metatheory.Formula.forall_close (φ.forallFreeTop s)) = _
-    rw [h, formula_forall_m]
-    rfl
+    rw [Metatheory.Formula.forall_close_cons s φ, h, formula_forall_m]
+    exact (Metatheory.Formula.forall_close_cons _ (formula_m φ)).symm
 
 end YesMetaZFC.Logic.Arithmetic.PA.Translation

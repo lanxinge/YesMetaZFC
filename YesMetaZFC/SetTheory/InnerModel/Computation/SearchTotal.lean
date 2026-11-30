@@ -16,13 +16,13 @@ theorem cs_scan_exists_l (hM : M.Models KPi) {n} (p : Cp_code (n + 2)) (ρ : Env
     ∃ v, Cs_scan_d p (ρ.push x) v := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ψ : UnarySchema (n + 1) := {
-    body := .imp (.conj (KP.ord0_m .newest) (.existsE
+    code := closedₛ .imp (.conj (KP.ord0_m .newest) (.existsE
       (.conj (binary_pred_m (cs_stage_s p).schema (fun i => .bound ⟨i.val + 2, by omega⟩) (.bound 1) .newest)
         (Formula.existsMem .newest .truth))))
       (.existsE (binary_pred_m (cs_scan_s p).schema (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 2) .newest)) }
   have hψ b : ψ.denote (ρ.push x) b ↔
       ((M.IsOrdinal b ∧ ∃ v, Cs_stage_d p (ρ.push x) b v ∧ ∃ t, M.mem t v) → ∃ v, Cs_scan_d p (ρ.push x) v) := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_imp_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_imp_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_truth_iff, and_true,
       KP.ord0_sat_l hKP, binary_pred_sat_l, cs_stage_sat_l hKP, cs_scan_sat_l hKP]
     rfl

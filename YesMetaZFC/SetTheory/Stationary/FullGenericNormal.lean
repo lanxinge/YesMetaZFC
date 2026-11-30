@@ -52,11 +52,11 @@ theorem ft_constant_set_l (hZF : M.Models ZF) (P X A f : M.Domain) : ∃ D,
     ∀ T, M.mem T D ↔ M.mem T P ∧ Ft_le_d (M := M) T A ∧ Ft_constant_d I X A f T := by
   let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases A (fun _ => X)), fun _ => P⟩
   let φ : UnarySchema 3 := {
-    body := .conj (ft_le_m .newest (.bound 2))
+    code := closedₛ .conj (ft_le_m .newest (.bound 2))
       (ft_constant_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest) }
   obtain ⟨D, sep⟩ := ZF.separation_exists_d hZF φ ρ P
   refine ⟨D, fun T => (sep T).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_conj_iff, ft_le_sat_l, ft_constant_sat_l I]
+  simp only [schema_read, φ, Formula.satisfies_conj_iff, ft_le_sat_l, ft_constant_sat_l I]
   rfl
 
 omit I in

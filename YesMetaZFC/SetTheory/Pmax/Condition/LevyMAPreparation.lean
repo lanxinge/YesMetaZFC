@@ -28,10 +28,10 @@ private theorem co_check_table_hchi_l {ω η χ H X b W G : M.Domain} (hw : M.Is
   obtain ⟨f,hf⟩ := ZF.infinite_product_l I Z hw inf size small hD
   let ρ : Env M 3 := ((⟨fun _ => b,fun _ => b⟩ : Env M 1).push H).push X
   let φ : UnarySchema 3 := {
-    body := .imp (.mem .newest (.bound 1))
+    code := closedₛ .imp (.mem .newest (.bound 1))
       (.forallE (.imp (check_m (.bound 4) (.bound 1) .newest) (.mem .newest (.bound 3)))) }
   have read x : φ.denote ρ x ↔ M.mem x X → ∀ s, Check_d M b x s → M.mem s H := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff,check_sat_l M Z.1]
     rfl
   have step (x : M.Domain) (ih : ∀ y, M.mem y x → φ.denote ρ y) : φ.denote ρ x := by
@@ -59,7 +59,7 @@ theorem co_levy_ma_preparation_l {ω κ η V B R : M.Domain} (hw : M.IsOmega ω)
     ∃ C S d b a T W w k t, ∃ L : Cond_order_d M C S C, Top_d C S d ∧ M.Equinumerous I C η ∧
       Co_cut_order_d I ω C S C ∧ Co_levy_ma_order_d I ω κ η C S ∧ (∀ x, ¬ M.mem x b) ∧ Check_d M b η a ∧
       Two_step_d M B R B b a T W C S ∧ Name_d M B T ∧
-      Forces_d M B R B co_ma_tail_s.body ((co_ma_tail_env_l w k a t).push T) b ∧
+      Forces_d M B R B co_ma_tail_s.code.erase ((co_ma_tail_env_l w k a t).push T) b ∧
       (∀ χ H, M.IsRegularCardinal I χ → M.mem η χ → H_d I χ H → M.mem C H ∧ M.mem S H) ∧
       ∀ {U : M.Domain → Prop} (g : Generic_d M C S C U),
         let E := extension_l M Z C S C U
@@ -118,7 +118,7 @@ theorem co_levy_ma_preparation_l {ω κ η V B R : M.Domain} (hw : M.IsOmega ω)
     (forces_env_l Z.1 _ (ccc_exists_m_freeClosed _ _ rfl rfl) _ _ (Fin.cases rfl (fun _ => rfl)) _).mp ccc⟩
   have cert : Co_levy_ma_order_d I ω κ η C S := ⟨V,B,R,b,a,T,W,w,k,t,
     ⟨hw,hκ,wη,κη,reg,strong,rank,coll,empty,cw,ck,ca,ct⟩,step,nT,
-    (forces_env_l Z.1 _ co_ma_tail_s.freeClosed _ _ (Fin.cases rfl (Fin.cases rfl
+    (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))) b).mpr force⟩
   refine ⟨C,S,d,b,a,T,W,w,k,t,L,⟨dC,dtop⟩,eq,cut,cert,empty,ca,step,nT,force,?_,
     co_levy_ma_extension_l CM hw wη hκ κη reg strong rank coll cw ck ca ct step L nT force⟩

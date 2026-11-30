@@ -31,11 +31,11 @@ theorem Et_flat_d.support_l (z : M.Models ZF)
       obtain ⟨i,ix⟩ := (range x).mp hx
       exact ⟨i,sy.input_mem_of_pairMember ix,ix⟩)
   let σ : Env M 2 := ⟨fun i => [Y,e].get i,fun _ => Y⟩
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
   obtain ⟨A,sep⟩ := ZF.separation_exists_d z φ σ κ
   have support i : M.mem i A ↔ ∃ x j, Rd_entry_d i x e ∧ Rd_entry_d j x s := by
     have sat : φ.denote σ i ↔ ∃ x, M.mem x Y ∧ Rd_entry_d i x e := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l z.1]
+      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l z.1]
       rfl
     refine (sep i).trans ((and_congr_right fun _ => sat).trans ⟨?_,?_⟩)
     · rintro ⟨_,x,hx,ix⟩

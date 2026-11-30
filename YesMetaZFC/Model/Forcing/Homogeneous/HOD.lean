@@ -176,15 +176,15 @@ theorem whom_definable_subset_l (hH : Whom_d M B R z) {A D}
     (hφ : ∀ y, φ.denote η y ↔ y ∈ X) : ∃ Y, Ob_d A Y ∧ e Y = X := by
   let δ := ((ρ.push B).push R).push z
   let ψ : UnarySchema (n+3) := {
-    body := gforce_m φ.body (.bound 3) (.bound 2) (.bound 1)
-      (Fin.cases .newest (fun i => .bound ⟨i.val+4, by omega⟩))
-    freeClosed := gforce_closed_l _ _ _ _ _ φ.freeClosed rfl rfl rfl (Fin.cases rfl (fun _ => rfl)) }
-  have hψ a : ψ.denote δ a ↔ Gforce_d M B R z φ.body (ρ.push a).bound := by
+    code := closedₛ[gforce_closed_l _ _ _ _ _ φ.code.closed rfl rfl rfl (Fin.cases rfl (fun _ => rfl))] gforce_m φ.code.erase (.bound 3) (.bound 2) (.bound 1)
+      (Fin.cases .newest (fun i => .bound ⟨i.val+4, by omega⟩)) }
+  have hψ a : ψ.denote δ a ↔ Gforce_d M B R z φ.code.erase (ρ.push a).bound := by
     let f : Fin (n+1) → Term (n+4) := Fin.cases .newest (fun i => .bound ⟨i.val+4, by omega⟩)
     have hf : (fun i => (f i).eval (δ.push a)) = (ρ.push a).bound :=
       funext (Fin.cases rfl (fun _ => rfl))
-    exact (gforce_sat_l hZF.1 φ.body φ.freeClosed (δ.push a) (.bound 3) (.bound 2) (.bound 1) f).trans
-      (by change Gforce_d M B R z φ.body _ ↔ _; rw [hf])
+    apply (UnarySchema.read_open _ _ δ a).trans
+    exact (gforce_sat_l hZF.1 φ.code.erase φ.code.closed (δ.push a) (.bound 3) (.bound 2) (.bound 1) f).trans
+      (by change Gforce_d M B R z φ.code.erase _ ↔ _; rw [hf])
   obtain ⟨Y, hy⟩ := ZF.separation_exists_d hZF ψ δ D
   have defn T : (oa_sep_s ψ).denote (δ.push D) T ↔ T = Y :=
     (oa_sep_schema_l ψ δ D T).trans
@@ -192,8 +192,8 @@ theorem whom_definable_subset_l (hH : Whom_d M B R z) {A D}
   have hY := ob_closed_l hZF A (oa_sep_s ψ) (δ.push D)
     (Fin.cases hD (Fin.cases hz (Fin.cases hR (Fin.cases hB hρ)))) defn
   have truth a : ψ.denote δ a ↔ e a ∈ X := (hψ a).trans
-    ((whom_ground_truth_l O hZF hU hb e hv hH φ.body φ.freeClosed (ρ.push a).bound (η.push (e a))
-      (Fin.cases rfl hη)).trans (hφ (e a)))
+    ((whom_ground_truth_l O hZF hU hb e hv hH φ.code.erase φ.code.closed (ρ.push a).bound (η.push (e a))
+      (Fin.cases rfl hη)).trans ((UnarySchema.denote_iff φ η (e a)).symm.trans (hφ (e a))))
   refine ⟨Y, hY, (extension_ext_l O hZF hU).eq_of_same_members (e Y) X (fun y => ?_)⟩
   constructor
   · intro h
@@ -205,14 +205,14 @@ theorem whom_definable_subset_l (hH : Whom_d M B R z) {A D}
 
 /-- 唯一定义某集合的正文，转为定义该集合成员的正文。 -/
 def od_member_s {n} (φ : UnarySchema n) : UnarySchema n := {
-  body := .existsE (.conj (pred_m φ (fun i => .bound ⟨i.val+2, by omega⟩) .newest)
+  code := closedₛ .existsE (.conj (pred_m φ (fun i => .bound ⟨i.val+2, by omega⟩) .newest)
     (.mem (.bound 1) .newest)) }
 
 omit O hU hb e hv he in
 theorem od_member_sat_l {N : SetTheory.Structure.{u}} {n} (φ : UnarySchema n) (η : Env N n)
     {X} (h : ∀ y, φ.denote η y ↔ y = X) (x : N.Domain) :
     (od_member_s φ).denote η x ↔ N.mem x X := by
-  simp only [od_member_s, UnarySchema.denote, Formula.satisfies_exists_iff,
+  simp only [od_member_s, schema_read, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff, pred_sat_l, Formula.satisfies_mem_iff]
   change (∃ y, φ.denote η y ∧ N.mem x y) ↔ N.mem x X
   exact ⟨fun ⟨y, hy, hx⟩ => (h y).mp hy ▸ hx, fun hx => ⟨X, (h X).mpr rfl, hx⟩⟩
@@ -262,7 +262,7 @@ theorem whom_ob_old_subset_l (hH : Whom_d M B R z) {A D}
   obtain ⟨v, hv'⟩ := Classical.axiomOfChoice (fun i =>
     no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi (hη i))
   let ρ : Env M n := ⟨v, fun _ => A⟩
-  let ψ : UnarySchema (n+1) := ⟨φ.body, φ.freeClosed⟩
+  let ψ : UnarySchema (n+1) := ⟨φ.code⟩
   have hψ y : ψ.denote (η.push (e A)) y ↔ y = X := hdef y
   exact whom_definable_subset_l O hZF hU hb e hv he hH hB hR hz hD
     (od_member_s ψ) (ρ.push A) (η.push (e A))

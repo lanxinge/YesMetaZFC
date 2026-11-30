@@ -28,7 +28,7 @@ theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z�
     (above : ∀ i ν, Rd_entry_d i ν H → M.mem ν (p 23) ∨ ν = p 23)
     (seed : Formula.satisfies ρ tg_seed0_m) :
     ∃ v : Fin 16 → (rt_model_l C nc).Domain,
-      Formula.satisfies (tg_round_env_d ρ v) tg_round0_m ∧
+      Formula.satisfies (tg_round_env_d ρ v) tg_round0_m ∧ M.MemberSubset γ (v 15).val ∧
       ∃ β T₁ J₁ G₁ E₁ id π₁,
         It_pnice_d hZF ω c₀ β T₁ J₁ G₁ E₁ H ∧ It_extension_d α ξ ξ T J G E β T₁ J₁ G₁ E₁ ∧
         Rd_entry_d α c J₁ ∧ It_map_d G₁ ξ α id ∧ (∀ x y, Rd_entry_d x y id → x = y) ∧
@@ -82,7 +82,10 @@ theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z�
   have iRoot₂ := result.tree.diagram.comp o ξ β π j π₂ oldRoot₂ edge root₂ Cᵣ C C' iRoot iC
   have data := (Formula.satisfies_conj_iff ..).mp valid |>.2
   simp only [tg_witness0_m, tg_round_m] at data
-  have hκL := limit.1.transitive (v 15).val bound (p 5) data.2.1
+  have hκτ : M.mem (p 5) (v 15).val := data.2.1
+  have high : M.MemberSubset γ (v 15).val := fun x hx =>
+    (limit.1.mem bound).transitive _ hκτ x (lower x hx)
+  have hκL := limit.1.transitive (v 15).val bound (p 5) hκτ
   have copy := fixedV
   obtain ⟨V₀, hV₀, rank₀, _, _, pointwise⟩ := copy
   have hgL := ordinal_down_l (ZF.modelsKP hZF) (ar.ordinal_l az) limit.1 lower hκL
@@ -98,7 +101,7 @@ theorem Tg_context_d.pad_round_l {c₀ α ξ T J G E H c R μ K o π Cᵣ γ Z�
     (limit.1.transitive _ hκL) limit hWC common bound hwW (limit.1.transitive _ hκL)
     ready.source.transitive level.member level.hierarchy subset hV₀ rank₀ pointwise
     (fun i d hi => ext.2.2.1 i d (pad.2.2.1 i d hi)) (ext.2.2.1 α c nextNode) mx
-  exact ⟨v, valid, β, T₁, J₁, G₁, E₁, id, π₁, padded, pad, nextNode, edge₁, identity, empty,
+  exact ⟨v, valid, high, β, T₁, J₁, G₁, E₁, id, π₁, padded, pad, nextNode, edge₁, identity, empty,
     root₁, iRoot₁, anchor₁, β₂, T₂, J₂, G₂, E₂, H₂, d, j, N, R', K₀, L, F, κ', U', D', u', η', C', W,
     result, ext, target, edge, mn, ready, ultra, critical, payload, limit, bound, subset, heights,
     hU, hD, hu, reply, iη, iC, context', legal, hW, hWC, common, level, hQW, hwW, agreement, fixedV,

@@ -52,10 +52,10 @@ theorem rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Domain
       exact ⟨forward u w x y hx hy hE hH, forward w u y x hy hx hH hE⟩
   let ρ : Env M 3 := ⟨Fin.cases v (Fin.cases e (fun _ => A)), fun _ => A⟩
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4)
       (.conj (rd_entry0_m .newest (.bound 2) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
   have sat x E : φ.denote ρ x E ↔ ∃ u, M.mem u A ∧ Rd_entry_d u x e ∧ Rd_entry_d u E v := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨k, fk, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := C)
     (fun x hx => by
       obtain ⟨u, hu, hux⟩ := onto x hx

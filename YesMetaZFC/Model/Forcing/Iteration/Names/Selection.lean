@@ -46,10 +46,10 @@ theorem row_select_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p}
   let ρ₀ : Env M 4 := (((⟨fun _ => α, fun _ => α⟩ : Env M 1).push B).push R).push b
   let ρ : Env M 8 := (((ρ₀.push t).push D).push N).push τ
   let φ : BinarySchema 8 := {
-    body := row_pick_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
+    code := closedₛ row_pick_m (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ s a : φ.denote ρ s a ↔ Row_pick_d (M := M) α B R b t D N τ s a :=
-    row_pick_sat_l hZF.1 _ _ _ _ _ _ _ _ _ _ _
+    readₛ row_pick_sat_l hZF.1 _ _ _ _ _ _ _ _ _ _ _
   have hn s (hs : M.mem s W) : Name_d M B s := ⟨W, hs, hStep.closed⟩
   obtain ⟨u, hu, hmix⟩ := name_pool_mix_l h.order hZF hPool φ ρ (by
     intro a c s s' d ha hc hs hs' hp hp' hda hdc

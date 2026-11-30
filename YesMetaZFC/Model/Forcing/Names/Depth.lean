@@ -37,31 +37,31 @@ theorem entry_path_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) (k :
     rfl
 
 private def entry_all_schema_m {n} (φ : UnarySchema n) : UnarySchema n where
-  body := .forallE (.forallE (.imp (entry_m (.bound 1) .newest (.bound 2))
+  code := closedₛ .forallE (.forallE (.imp (entry_m (.bound 1) .newest (.bound 2))
     (pred_m φ (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 1))))
 
 private theorem entry_all_schema_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
     (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
     (entry_all_schema_m φ).denote ρ x ↔ ∀ a b, Entry_d M a b x → φ.denote ρ a := by
-  simp only [UnarySchema.denote, entry_all_schema_m, Formula.satisfies_forall_iff,
+  simp only [schema_eval, entry_all_schema_m, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, entry_sat_l M hE, pred_sat_l M]
   rfl
 
 private def entry_window_m {n} (φ : UnarySchema n) : Nat → UnarySchema n
-  | 0 => { body := .truth }
-  | k + 1 => { body := .conj φ.body (entry_all_schema_m (entry_window_m φ k)).body }
+  | 0 => { code := .truth }
+  | k + 1 => { code := .conj φ.code (entry_all_schema_m (entry_window_m φ k)).code }
 
 private theorem entry_window_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n}
     (φ : UnarySchema n) (ρ : Env M n) (k : Nat) (x : M.Domain) :
     (entry_window_m φ k).denote ρ x ↔ ∀ j, j < k → ∀ y, Entry_path_d M j x y → φ.denote ρ y := by
   induction k generalizing x with
   | zero =>
-    simp only [entry_window_m, UnarySchema.denote, Formula.satisfies_truth_iff]
+    simp only [entry_window_m, schema_eval, Formula.satisfies_truth_iff]
     exact ⟨fun _ j hj => False.elim (Nat.not_lt_zero j hj), fun _ => True.intro⟩
   | succ k ih =>
     have ht : (entry_window_m φ (k + 1)).denote ρ x ↔
         φ.denote ρ x ∧ ∀ a b, Entry_d M a b x → (entry_window_m φ k).denote ρ a := by
-      exact (Formula.satisfies_conj_iff _ _ _).trans (and_congr Iff.rfl (entry_all_schema_l hE _ ρ x))
+      exact and_congr Iff.rfl (entry_all_schema_l hE (entry_window_m φ k) ρ x)
     rw [ht]
     constructor
     · rintro ⟨hx, hh⟩ j hj y hy
@@ -113,9 +113,9 @@ theorem entry_path_set_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) (k : 
     obtain ⟨A, hA⟩ := entry_domain_l M hZF x
     let ρ : Env M 0 := ⟨Fin.elim0, fun _ => x⟩
     let φ : BinarySchema 0 := {
-      body := .forallE (.iff (.mem .newest (.bound 1)) (entry_path_m k (.bound 2) .newest)) }
+      code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (entry_path_m k (.bound 2) .newest)) }
     have hφ a D : φ.denote ρ a D ↔ ∀ y, M.mem y D ↔ Entry_path_d M k a y := by
-      simp only [BinarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+      simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
         Formula.satisfies_mem_iff, entry_path_sat_l hZF.1]
       rfl
     obtain ⟨F, hF⟩ := ZF.exists_functionalImageOn hZF φ ρ A (fun a _ => by

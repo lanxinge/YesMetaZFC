@@ -50,11 +50,11 @@ theorem cl_critical_initial_l {X κ U W : M.Domain} (cover : Cl_kp_cover_d Z X)
   obtain ⟨R,Rm⟩ := rd_fun_exists_l K .mem X X X
   obtain ⟨G,c,P,C,T,pool,model⟩ := rp_family_model_l I Z u.base hX hf R
   obtain ⟨b,_,hb⟩ := model.map.projection.2.2 h ((pool h).mpr ⟨hX,hf⟩)
-  let φ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   let ρ : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => b⟩
   obtain ⟨D,cut⟩ := ZF.separation_exists_d Z φ ρ C
   have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
-    (cut x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   have sub : M.MemberSubset κ X := by
     obtain ⟨B,_,_,ss,own,tr,_,_,_⟩ := cover [κ] (by simpa using kX)
     exact fun x hx => ss x (tr κ (own κ (by simp)) x hx)

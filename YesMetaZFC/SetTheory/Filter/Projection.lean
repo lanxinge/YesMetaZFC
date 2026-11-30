@@ -51,10 +51,10 @@ theorem push_id_l {D P U t : M.Domain} (hP : Field_d D P) (ht : Fn0_d D D t)
 theorem restrict_l (hKP : M.Models KP) {D P Q U : M.Domain} (h : Rel_ultra_d D Q U)
     (hP : Field_d D P) (hPQ : M.MemberSubset P Q) :
     ∃ V, Rel_ultra_d D P V ∧ ∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U := by
-  let φ : Delta0UnarySchema 1 := { body := .mem .newest (.bound 1), delta0 := .mem _ _ }
+  let φ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem _ _ }
   obtain ⟨V, hV⟩ := KP.separation_exists_d hKP φ ⟨fun _ => U, fun _ => U⟩ P
   have spec A : M.mem A V ↔ M.mem A P ∧ M.mem A U :=
-    (hV A).trans (and_congr_right fun _ => Formula.satisfies_mem_iff ..)
+    (hV A).trans (and_congr_right fun _ => Iff.rfl)
   refine ⟨V, ⟨hP, ⟨fun A hA => hP.bounds A ((spec A).mp hA).1,
     (spec D).mpr ⟨hP.top, h.base.top⟩, ?_⟩, fun A hA => ((spec A).mp hA).1, ?_, ?_, ?_⟩, spec⟩
   · intro A B hA hB

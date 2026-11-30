@@ -56,11 +56,11 @@ theorem ZF.lr_step_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
       (fun hr => (hZ r hr).mono_l (fun _ h => h) (fun x hx => (hW x).mpr (Or.inr hx)))⟩
 
 def lr_cover_s (Φ : Lr_family) : UnarySchema 1 := {
-  body := .conj (.mem (.bound 1) .newest) (lr_step_m Φ (.bound 1) .newest) }
+  code := closedₛ .conj (.mem (.bound 1) .newest) (lr_step_m Φ (.bound 1) .newest) }
 
 theorem lr_cover_sat_l (Φ : Lr_family) (ρ : Env M 1) (Y : M.Domain) :
     (lr_cover_s Φ).denote ρ Y ↔ M.mem (ρ.bound 0) Y ∧ Lr_step_d Φ (ρ.bound 0) Y := by
-  simp only [lr_cover_s, UnarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, lr_step_sat_l]
+  simp only [lr_cover_s, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, lr_step_sat_l]
   rfl
 
 def Lr_next_d (Φ : Lr_family) (X Y : M.Domain) : Prop := ∃ α S,

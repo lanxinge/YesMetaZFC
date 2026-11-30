@@ -40,11 +40,11 @@ theorem cl_paired_history_l
   have lim := co_hartogs_omega_limit_l K hw hΩ
   let ρ : Env M 10 := ⟨fun i => [ω,Ω,z,c,κ,J,U,A,B,g].get i,fun _ => z⟩
   let φ : BinarySchema 10 := {
-    body := cl_pair_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+    code := closedₛ cl_pair_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
       (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest }
   let extra (i G H : M.Domain) := ∀ ξ, M.SuccessorOf i ξ → ∃ V, Rd_entry_d i V H ∧ Cl_pair_bit_d z A B g ξ G H V
   have spec F r : φ.denote ρ F r ↔ Cl_pair_next_d Z ω Ω z c κ J U A B g F r :=
-    cl_pair_next_sat_l Z ((ρ.push F).push r) ..
+    readₛ cl_pair_next_sat_l Z ((ρ.push F).push r) ..
   obtain ⟨η,F,T,Q,G,H,E,hη,run,hist,r,Ωr,cr⟩ := co_scheduled_history_schema_l CM hw lim zero root size φ ρ extra
     spec (fun _ _ ξ h => (zero ξ h.predecessor_mem).elim) (fun _ _ _ _ _ _ iΩ hist =>
       cl_paired_advance_l CM hw (ZFC.dc_l I CM hw) lim hΩ iΩ zero iter root aX bX b₁X bp b₁p bdis

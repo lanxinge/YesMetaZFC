@@ -37,9 +37,9 @@ theorem nr_tree_l {ω X Q T A F₀ A₀ de df : M.Domain} (hw : M.IsOmega ω)
   obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   let ρ : Env M 16 := ⟨fun i => [ω,X,Q,T,Y,A₀,de,df,a,b,c,d,l,r,dx,dh].get i,fun _ => ω⟩
   let φ : UnarySchema 16 := {
-    body := nr_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
+    code := closedₛ nr_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
       (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) .newest }
-  have sat q : φ.denote ρ q ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q := nr_word_sat_l hZF ..
+  have sat q : φ.denote ρ q ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q := readₛ nr_word_sat_l hZF ..
   obtain ⟨S,sep⟩ := ZF.separation_exists_d hZF φ ρ F
   have nodes q : M.mem q S ↔ Nr_word_d hZF ω X Q T Y A₀ de df a b c d l r dx dh q := by
     rw [sep q]

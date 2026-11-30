@@ -136,7 +136,8 @@ theorem cohen_no_choice_l :
   have vξ : Qval_d M B R B U ξ' (j ξ) := dξ ▸ hv d ξ' ξc
   have values : ∀ b, Qval_d M B R B U (((ρ.push A).push s).bound b) (((η.push C).push x).bound b) :=
     fin_cases hx (fin_cases hC (fin_cases vξ (fin_cases vq (fun b => (th b).2))))
-  obtain ⟨p, up, hp⟩ := (forcing_closed_truth_l ZF₀ O hU ψ.body ψ.freeClosed _ _ values).mpr sat
+  obtain ⟨p, up, hp⟩ := (forcing_closed_truth_l ZF₀ O hU ψ.code.erase ψ.code.closed _ _ values).mpr
+    ((BinarySchema.denote_iff ψ η C x).mp sat)
   have params : ∀ b, (∃ a, Check_d M o a (ρ.bound b)) ∨
       ∃ i ∈ L, Cr_name_d M B o ω l i (ρ.bound b) :=
     fin_cases (Or.inl ⟨d, ξc⟩) (fin_cases (Or.inl ⟨a, qc⟩)

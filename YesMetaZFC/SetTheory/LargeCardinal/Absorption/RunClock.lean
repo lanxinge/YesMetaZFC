@@ -33,7 +33,7 @@ theorem Ab_clock_d.pending_l {ω K L i k m : M.Domain} (hw : M.IsOmega ω)
     ∀ j k' m', (i = j ∨ M.mem i j) → M.mem j m →
       Rd_entry_d j k' K → Rd_entry_d j m' L → k' = k ∧ m' = m := by
   let ρ : Env M 6 := ⟨fun a => [ω,i,k,m,K,L].get a,fun _ => i⟩
-  let φ : UnarySchema 6 := { body := set[7] ⟪
+  let φ : UnarySchema 6 := { code := closedₛ set[7] ⟪
     (⌜(.bound 2 : Term 7)⌝ₛ = ⌜(.bound 0 : Term 7)⌝ₛ ∨ ⌜(.bound 2 : Term 7)⌝ₛ ∈ ⌜(.bound 0 : Term 7)⌝ₛ) →
     ⌜(.bound 0 : Term 7)⌝ₛ ∈ ⌜(.bound 4 : Term 7)⌝ₛ → ∀ k' m',
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 0 : Term 7)⌝ₛ,k',⌜(.bound 5 : Term 7)⌝ₛ) →
@@ -41,7 +41,7 @@ theorem Ab_clock_d.pending_l {ω K L i k m : M.Domain} (hw : M.IsOmega ω)
       k' = ⌜(.bound 3 : Term 7)⌝ₛ ∧ m' = ⌜(.bound 4 : Term 7)⌝ₛ⟫ }
   have read j : φ.denote ρ j ↔ (i = j ∨ M.mem i j) → M.mem j m →
       ∀ k' m', Rd_entry_d j k' K → Rd_entry_d j m' L → k' = k ∧ m' = m := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_disj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_disj_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_forall_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
     rfl
@@ -81,11 +81,11 @@ theorem Ab_clock_d.finish_l {ω K L i k m : M.Domain} (hw : M.IsOmega ω)
 theorem Ab_clock_d.fair_l {ω K L : M.Domain} (hw : M.IsOmega ω) (h : Ab_clock_d ω K L) :
     ∀ k, M.mem k ω → ∃ i m, M.mem i ω ∧ M.SuccessorOf m i ∧ Rd_entry_d i k K ∧ Rd_entry_d i m L := by
   let ρ : Env M 3 := ⟨fun a => [ω,K,L].get a,fun _ => K⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪∃ i m, i ∈ ⌜(.bound 1 : Term 4)⌝ₛ ∧
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∃ i m, i ∈ ⌜(.bound 1 : Term 4)⌝ₛ ∧
     ⌜Formula.isSuccessor⌝ₚ(m,i) ∧ ⌜rd_entry0_m⌝ₚ(i,⌜(.bound 0 : Term 4)⌝ₛ,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(i,m,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
   have read k : φ.denote ρ k ↔ ∃ i m, M.mem i ω ∧ M.SuccessorOf m i ∧ Rd_entry_d i k K ∧ Rd_entry_d i m L := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_isSuccessor_iff,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   have all := hw.induction (fun k => φ.denote ρ k) (ZF.separation_exists_d hZF φ ρ ω) (by

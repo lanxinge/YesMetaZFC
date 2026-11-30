@@ -160,8 +160,8 @@ theorem Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α
     obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, hπ⟩ := row
     exact code_unique hp' (hπ.1.1.1.2 κ _ κ' hκ' hκ ▸ hπ.1.1.1.2 ρ _ ρ' hρ' hρ ▸ hπ.1.1.1.2 F _ F' hF' hF ▸ hq')
   let η : Env M 2 := ⟨Fin.cases E (fun _ => H), fun _ => H⟩
-  let φ : BinarySchema 2 := { body := ic_operation_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat i p : φ.denote η i p ↔ Ic_operation_d H E i p := ic_operation_sat_l hZF.1 ..
+  let φ : BinarySchema 2 := { code := closedₛ ic_operation_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat i p : φ.denote η i p ↔ Ic_operation_d H E i p := readₛ ic_operation_sat_l hZF.1 ..
   obtain ⟨B, bs⟩ := ZF.exists_functionalImage hZF φ η ω
     (fun i hi => (total i hi).imp fun p hp => (sat i p).mpr hp)
     (fun i p q hp hq => unique i p q ((sat i p).mp hp) ((sat i q).mp hq))
@@ -267,14 +267,14 @@ theorem Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α
       exact (it_successor_not_limit_l hZF.1 (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) succ limit).elim
   -- 支撑列按新操作码读取；函数性由实际三元组唯一性保证。
   let ρ : Env M 1 := ⟨fun _ => E', fun _ => E'⟩
-  let ψ : BinarySchema 1 := { body := set[3] ⟪∃ p κ F,
+  let ψ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ p κ F,
     ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 3)⌝ₛ, p, ⌜(Term.bound 2 : Term 3)⌝ₛ) ∧
     ⌜it_payload_m⌝ₚ(p, κ, ⌜(Term.newest : Term 3)⌝ₛ, F)⟫ }
   have ls i a : ψ.denote ρ i a ↔ ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, it_payload_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
-  let χ : UnarySchema 1 := { body := .existsE ψ.body, freeClosed := ψ.freeClosed }
-  have χs i : χ.denote ρ i ↔ ∃ a, ψ.denote ρ i a := Formula.satisfies_exists_iff _ _
+  let χ : UnarySchema 1 := { code := .existsE ψ.code }
+  have χs i : χ.denote ρ i ↔ ∃ a, ψ.denote ρ i a := Iff.rfl
   obtain ⟨D, ds₀⟩ := ZF.separation_exists_d hZF χ ρ ω
   have ds i : M.mem i D ↔ ∃ a, ψ.denote ρ i a := by
     refine (ds₀ i).trans ?_

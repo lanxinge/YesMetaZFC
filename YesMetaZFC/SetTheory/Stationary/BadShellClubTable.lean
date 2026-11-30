@@ -28,7 +28,7 @@ theorem bh_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
   let ρ : Env M 6 :=
     ⟨Fin.cases A (Fin.cases T (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))),fun _ => A⟩
   let φ : BinarySchema 6 := {
-    body := .existsE (.existsE (.existsE
+    code := closedₛ .existsE (.existsE (.existsE
       (.conj (Formula.orderedPairMem kpair_convention_l (.bound 4) (.bound 2) (.bound 5))
         (.conj (kpair0_m (.bound 3) (.bound 1) .newest)
           (.conj (sp_inter_m (.bound 2) (.bound 8) (.bound 1))
@@ -40,7 +40,7 @@ theorem bh_woodin_club_table_l {ω δ V A J a : M.Domain} (hω : M.IsOmega ω)
   have read n p : φ.denote ρ n p ↔ ∃ D E F, M.PairMember I n D A ∧
       KPair_d M p E F ∧ Sp_inter_d D K E ∧ M.IsSetFunctionFromTo I F T U ∧
       ∀ Z, Bh_bad_d I ω κ K U E Z → ¬ Fs_closed_d I ω F Z := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, kpair0_sat_l Z₀.1, sp_inter_sat_l,
       Formula.satisfies_isFunctionFromTo_iff I Z₀.1, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_neg_iff, bh_bad_sat_l I Z₀.1, fs_closed_sat_l I Z₀.1]

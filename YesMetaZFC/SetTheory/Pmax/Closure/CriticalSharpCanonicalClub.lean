@@ -71,9 +71,10 @@ private theorem Cl_e1_input_d.countable_club_l {ω Ω κ c X B e H R j K₀ ℓ 
     (in₀ : Cl_e1_input_d Z ω Ω κ c X B e H R j K₀ ℓ θ γ C π) (wf : WellFounded M.mem)
     (u : Nat → M.Domain) (onto : Function.Surjective u) : Cl_e1_club_d Ω C γ π := by
   classical
-  let φ : UnarySchema 3 := {body := .neg (cl_e1_agree_m .newest (.bound 1) (.bound 2) (.bound 3))}
+  let φ : UnarySchema 3 := {code := closedₛ .neg (cl_e1_agree_m .newest (.bound 1) (.bound 2) (.bound 3))}
   let ρ : Env M 3 := ⟨Fin.cases C (Fin.cases γ fun _ => π),fun _ => Ω⟩
   have sat i : φ.denote ρ i ↔ ¬ Cl_e1_agree_d i C γ π := by
+    apply (UnarySchema.read_open _ _ ρ i).trans
     exact (Formula.satisfies_neg_iff (ρ.push i) _).trans (not_congr (cl_e1_agree_sat_l Z (ρ.push i) ..))
   obtain ⟨D,ds⟩ := ZF.separation_exists_d Z φ ρ Ω
   have df i := (ds i).trans (and_congr_right fun _ => sat i)

@@ -15,12 +15,12 @@ include hE sep hw
 theorem wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R a y) : x = y := by
   let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push R
   let φ : UnarySchema 2 := {
-    body := .forallE (.forallE (.imp
+    code := closedₛ .forallE (.forallE (.imp
       (.conj (wc_value_m (.bound 4) (.bound 3) (.bound 2) (.bound 1))
         (wc_value_m (.bound 4) (.bound 3) (.bound 2) .newest))
       (Formula.extensionalEq (.bound 1) .newest))) }
   have hφ a : φ.denote ρ a ↔ ∀ x y, Wc_value_d X R a x ∧ Wc_value_d X R a y → x = y := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, wc_value_sat_l hE, Formula.satisfies_extensionalEq_iff_eq hE]
     rfl
   have hall := wf_rel_ind_sep_l sep hw φ ρ (fun a _ ih => (hφ a).mpr (by

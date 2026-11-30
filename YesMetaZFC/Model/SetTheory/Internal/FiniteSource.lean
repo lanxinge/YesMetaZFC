@@ -407,11 +407,11 @@ theorem sg_any_build_l (hZF : M.Models ZF) {ω e b n : M.Domain}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) :
     ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Sg_any_d I ω e b n m G u := by
   let ρ : Env M 3 := ⟨Fin.cases b (Fin.cases e (fun _ => ω)), fun _ => ω⟩
-  let φ : UnarySchema 3 := { body := .existsE (.existsE (.existsE (.conj
+  let φ : UnarySchema 3 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (sfm_m (𝒞 := 𝒞) (.bound 6) (.bound 2) (.bound 1)) (.conj (.mem .newest (.bound 2))
       (sg_any_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))) }
   have sat k : φ.denote ρ k ↔ ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Sg_any_d I ω e b k m G u := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       sfm_sat_l I hZF.1, Formula.satisfies_mem_iff, sg_any_sat_l I hZF.1]
     rfl
   apply (sat n).mp
@@ -569,11 +569,11 @@ theorem sg_all_build_l (hZF : M.Models ZF) {ω b n : M.Domain}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) :
     ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Sg_all_d I ω b n m G u := by
   let ρ : Env M 2 := ⟨Fin.cases b (fun _ => ω), fun _ => ω⟩
-  let φ : UnarySchema 2 := { body := .existsE (.existsE (.existsE (.conj
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (sfm_m (𝒞 := 𝒞) (.bound 5) (.bound 2) (.bound 1)) (.conj (.mem .newest (.bound 2))
       (sg_all_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))) }
   have sat k : φ.denote ρ k ↔ ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Sg_all_d I ω b k m G u := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       sfm_sat_l I hZF.1, Formula.satisfies_mem_iff, sg_all_sat_l I hZF.1]; rfl
   apply (sat n).mp
   apply hω.induction (fun k => φ.denote ρ k) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ n hn

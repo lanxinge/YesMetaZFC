@@ -37,8 +37,8 @@ theorem co_partition_predense_rows_l {ω κ η S J F P : M.Domain}
         (∃ W, Rd_entry_d n W F ∧ M.mem B W) ∨ (∀ x, M.mem x B → ¬ M.mem x S) := by
   obtain ⟨C,hC⟩ := KP.difference_exists_d K S κ
   let ρ : Env M 2 := (⟨fun _ => F,fun _ => F⟩ : Env M 1).push C
-  let φ : BinarySchema 2 := {body := co_part_row_m (.bound 1) (.bound 3) (.bound 2) .newest}
-  have read n A : φ.denote ρ n A ↔ Co_part_row_d n F C A := co_part_row_sat_l Z.1 ((ρ.push n).push A) ..
+  let φ : BinarySchema 2 := {code := closedₛ co_part_row_m (.bound 1) (.bound 3) (.bound 2) .newest}
+  have read n A : φ.denote ρ n A ↔ Co_part_row_d n F C A := readₛ co_part_row_sat_l Z.1 ((ρ.push n).push A) ..
   have Cκ : M.MemberSubset C κ := fun x hx => ((hC x).mp hx).1
   have fields {n A} (hn : M.mem n ω) (ha : Co_part_row_d n F C A) :
       M.mem C A ∧ (∀ B, M.mem B A → M.MemberSubset B κ) ∧ Ns_predense_fam_d κ A := by
@@ -80,8 +80,8 @@ theorem co_partition_predense_rows_l {ω κ η S J F P : M.Domain}
   obtain ⟨D,prod⟩ := ZF.exists_cartesianProduct Z I η P
   obtain ⟨Q,pQ⟩ := ZF.exists_powerSet Z D
   let σ : Env M 2 := (⟨fun _ => η,fun _ => η⟩ : Env M 1).push A
-  let ψ : BinarySchema 2 := {body := co_part_enum_m (.bound 1) (.bound 2) (.bound 3) .newest}
-  have re n f : ψ.denote σ n f ↔ Co_part_enum_d I n A η f := co_part_enum_sat_l I Z.1 ((σ.push n).push f) ..
+  let ψ : BinarySchema 2 := {code := closedₛ co_part_enum_m (.bound 1) (.bound 2) (.bound 3) .newest}
+  have re n f : ψ.denote σ n f ↔ Co_part_enum_d I n A η f := readₛ co_part_enum_sat_l I Z.1 ((σ.push n).push f) ..
   obtain ⟨L,lf,lc⟩ := ZFC.uniformize_formula_l I CM ψ σ (X := ω) (Y := Q) (fun n hn => by
     obtain ⟨U,_,nu⟩ := af.2.2 n hn
     obtain ⟨cU,uκ,_⟩ := fields hn (arow nu)

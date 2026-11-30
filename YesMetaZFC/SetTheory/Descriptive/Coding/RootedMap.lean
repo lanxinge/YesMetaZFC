@@ -139,10 +139,11 @@ theorem rc_task_map_l {ω B V o c d e n E D : M.Domain} (space : Baire_d I ω B)
   have eV := single he cV
   let ρ : Env M 8 := ⟨fun i => [ω,n,o,c,d,e,E,D].get i,fun _ => o⟩
   let φ : BinarySchema 8 := {
-    body := rc_map_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+    code := closedₛ rc_map_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
       (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest}
-  have sat b y : φ.denote ρ b y ↔ ∃ j, Rc_task_code_d I ω o c d e E D b y j :=
-    (rc_map_code_sat_l (z := z) z ..).trans (rc_map_code_iff_l z ix.slots)
+  have sat b y : φ.denote ρ b y ↔ ∃ j, Rc_task_code_d I ω o c d e E D b y j := by
+    apply (BinarySchema.read_open _ _ ρ b y).trans
+    exact (rc_map_code_sat_l (z := z) z ..).trans (rc_map_code_iff_l z ix.slots)
   have base {b : M.Domain} (hb : M.mem b B) := fn0_of_function_l kp ((space.2 b).mp hb)
   have unique b y y' (bB : M.mem b B) (hy : φ.denote ρ b y) (hy' : φ.denote ρ b y') : y = y' := by
     obtain ⟨j,by₀⟩ := (sat b y).mp hy

@@ -22,11 +22,11 @@ set_predicate Ip_d / ip_m (B f K L) in M using I :=
 
 theorem ip_exists_l (hZF : M.Models ZF) (B f K : M.Domain) : ∃ L, Ip_d I B f K L := by
   let ρ : Env M 2 := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push K
-  let φ : UnarySchema 2 := { body := .existsE (.conj
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
   obtain ⟨L, hL⟩ := ZF.separation_exists_d hZF φ ρ B
   refine ⟨L, fun x => ?_⟩
-  simpa only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff] using! hL x
 
 theorem ip_mem_l {B f K L x y} (hf : M.IsSetFunctionFromTo I f B B) (h : Ip_d I B f K L)

@@ -38,11 +38,11 @@ theorem rc_task_code_l {ω V o c d e n E D b : M.Domain} (hw : M.IsOmega ω) (r 
   obtain ⟨s,p,T,sh,param,task,inj,out,tr,cover⟩ := rc_shell_exists_l z hw r ow cV hd he real
   obtain ⟨S,F,ss,labels,bi⟩ := ix.graph_l z inj out cover
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := {body := set[3] ⟪∃ a b,
+  let φ : BinarySchema 1 := {code := closedₛ set[3] ⟪∃ a b,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,a,⌜(.bound 2 : Term 3)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,b,⌜(.bound 2 : Term 3)⌝ₛ) ∧ a ∈ b⟫ }
   have sat i j : φ.denote ρ i j ↔ ∃ a b, Rd_entry_d i a F ∧ Rd_entry_d j b F ∧ M.mem a b := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,rd_entry0_sat_l z.1]
     rfl
   obtain ⟨R,rel,edge⟩ := ZF.exists_setRelationOn_of_denote z I φ ρ D

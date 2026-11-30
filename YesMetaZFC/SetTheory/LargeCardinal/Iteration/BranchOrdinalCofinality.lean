@@ -92,8 +92,8 @@ theorem It_tree_d.ordinal_cofinal_l {ω z T Q G E : M.Domain} (tree : It_tree_d 
     have ov := map.ordinal_l Z hw source.source.transitive target.source.transitive m mn tv ot
     exact ⟨s,hs,os,v,d.comp i k j f g h fi gk hj s t v st tv,ov.transitive b bv y yb⟩
   let ρ : Env M 3 := ⟨fun i => [G,Q,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 3 := {body := it_ord_legs_m (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat j : φ.denote ρ j ↔ It_ord_legs_d ω Q G j := it_ord_legs_sat_l Z Z (ρ.push j) ..
+  let φ : UnarySchema 3 := {code := closedₛ it_ord_legs_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat j : φ.denote ρ j ↔ It_ord_legs_d ω Q G j := readₛ it_ord_legs_sat_l Z Z (ρ.push j) ..
   have all j : φ.denote ρ j := ZF.mem_ind_l M Z I φ ρ (fun j ih => (sat j).mpr (by
     intro hj i f hf
     by_cases e : i = j

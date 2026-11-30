@@ -80,10 +80,10 @@ theorem co_hc_short_bad_l {ω Ω z c X R κ J HC : M.Domain}
     obtain ⟨b,Y,W,kb,mb⟩ := new.model_l Z hk
     have f := new.elementary j k g a U V b Y W ⟨p,jk,pg⟩ ja kb ma mb
     exact ⟨g,rel (cap ja ma) (cap kb mb) f.1.1,pg⟩⟩
-  let φ : UnarySchema 1 := { body := .existsE (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (rd_entry0_m (.bound 1) .newest (.bound 2)) }
   let ρ : Env M 1 := ⟨fun _ => H',fun _ => H'⟩
   have hf j : φ.denote ρ j ↔ ∃ u, Rd_entry_d j u H' := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,rd_entry0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨D,dr⟩ := ZF.separation_exists_d Z φ ρ α
   have dom : M.IsDomainOf I D H' := fun j => (dr j).trans ((and_congr_right fun _ => hf j).trans

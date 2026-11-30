@@ -89,10 +89,9 @@ theorem cl_common_truth_inside_l {ω δ Y R c W S d κ J Q : M.Domain}
     (a : Fin m → (smdl_structure_l I (R := R) src.1.2.1).Domain) :
     ∃ A, M.mem A W ∧ ∀ s, M.mem s A ↔ M.mem s δ ∧ Cl_point_truth_d Z src.1.2.1 φ f a s := by
   let ψ : Delta0UnarySchema (n+m+2) := {
-    body := cl_common_eval_m φ (.bound 1) .newest (fun i => .bound ((i.castAdd m).succ.succ.succ))
+    code := closedₛ[cl_common_eval_closed_l _ closed _ _ _ _ rfl rfl (fun _ => rfl) (fun _ => rfl)] cl_common_eval_m φ (.bound 1) .newest (fun i => .bound ((i.castAdd m).succ.succ.succ))
       (fun i => .bound ((i.natAdd n).succ.succ.succ))
-    delta0 := cl_common_eval_delta_l ..
-    freeClosed := cl_common_eval_closed_l _ closed _ _ _ _ rfl rfl (fun _ => rfl) (fun _ => rfl) }
+    delta0 := deltaₛ cl_common_eval_delta_l .. }
   let ρ : Env M (n+m+2) := ⟨Fin.cases Y (Fin.cases δ (Fin.addCases f (fun i => (a i).val))),fun _ => Y⟩
   have args : ∀ i, M.mem (ρ.bound i) W := Fin.cases yW (Fin.cases dW (Fin.addCases
     (fun i => by simpa only [ρ,Fin.cases_succ,Fin.addCases_left] using hf i)
@@ -100,6 +99,7 @@ theorem cl_common_truth_inside_l {ω δ Y R c W S d κ J Q : M.Domain}
       simpa only [ρ,Fin.cases_succ,Fin.addCases_right] using work.transitive Y yW _ (a i).property)))
   obtain ⟨A,aW,read⟩ := il_delta_separate_l Z work.model work.transitive work.kp ψ ρ args dW
   refine ⟨A,aW,fun s => (read s).trans (and_congr_right fun _ => ?_)⟩
+  apply (UnarySchema.read_open _ _ ρ s).trans
   have sat := cl_common_eval_sat_l Z src tr φ closed (ρ.push s) (.bound 1) .newest
     (fun i => .bound ((i.castAdd m).succ.succ.succ)) (fun i => .bound ((i.natAdd n).succ.succ.succ))
     rfl a (fun i => by
@@ -125,21 +125,22 @@ theorem cl_common_witness_inside_l {ω δ Y R c W S d κ J Q B : M.Domain} (hw :
   let N := smdl_structure_l I (R := R) src.1.2.1
   obtain ⟨z,zy⟩ := src.1.2.1
   let ψ : Delta0BinarySchema (n+3) := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 3))
+    code := closedₛ[⟨⟨⟨rfl,rfl⟩,cl_common_eval_closed_l _ closed _ _ _ _ rfl rfl (fun _ => rfl) (fun _ => rfl)⟩,
+      ⟨⟨rfl,rfl⟩,(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩⟩⟩] .disj (.conj (.mem (.bound 1) (.bound 3))
       (cl_common_eval_m φ (.bound 2) (.bound 1) (fun i => .bound i.succ.succ.succ.succ.succ) (fun _ => .newest)))
       (.conj (.neg (.mem (.bound 1) (.bound 3))) (Formula.extensionalEq .newest (.bound 4)))
-    delta0 := .disj (.conj (.mem ..) (cl_common_eval_delta_l ..)) (.conj (.neg (.mem ..)) (.atom ..))
-    freeClosed := ⟨⟨⟨rfl,rfl⟩,cl_common_eval_closed_l _ closed _ _ _ _ rfl rfl (fun _ => rfl) (fun _ => rfl)⟩,
-      ⟨⟨rfl,rfl⟩,(Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩⟩⟩ }
+    delta0 := deltaₛ .disj (.conj (.mem ..) (cl_common_eval_delta_l ..)) (.conj (.neg (.mem ..)) (.atom ..)) }
   let ρ : Env M (n+3) := ⟨Fin.cases Y (Fin.cases B (Fin.cases z f)),fun _ => z⟩
   have sat s (x : N.Domain) : ψ.toBinarySchema.denote ρ s x.val ↔
       (M.mem s B ∧ Cl_point_truth_d Z src.1.2.1 φ f (fun _ => x) s) ∨ (¬ M.mem s B ∧ x.val = z) := by
     have read := cl_common_eval_sat_l Z src tr φ closed ((ρ.push s).push x.val) (.bound 2) (.bound 1)
       (fun i => .bound i.succ.succ.succ.succ.succ) (fun _ => .newest) rfl (fun _ => x) (fun _ => rfl)
+    apply (BinarySchema.read_open _ _ ρ s x.val).trans
+    apply (Formula.satisfies_disj_iff ..).trans
+    apply (or_congr (Formula.satisfies_conj_iff ..)
+      ((Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_neg_iff ..) Iff.rfl))).trans
     exact or_congr (and_congr Iff.rfl read)
-      (and_congr Iff.rfl (Formula.satisfies_extensionalEq_iff_eq Z.1 ..)) |> fun h =>
-        (Formula.satisfies_disj_iff ..).trans ((or_congr (Formula.satisfies_conj_iff ..)
-          ((Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_neg_iff ..) Iff.rfl))).trans h)
+      (and_congr Iff.rfl (Formula.satisfies_extensionalEq_iff_eq Z.1 ..))
   have args : ∀ i, M.mem (ρ.bound i) W := Fin.cases yW (Fin.cases bW (Fin.cases (work.transitive Y yW z zy) hf))
   obtain ⟨g,gw,fn,read⟩ := sc_uniform_source_l Z hw work.transitive work.model work.theory ψ.toBinarySchema ψ.delta0
     ρ args dW yW (fun s sd => by

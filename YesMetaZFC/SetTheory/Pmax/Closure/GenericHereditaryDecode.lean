@@ -102,12 +102,12 @@ theorem cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B : N.Domain} (ord : N.I
         ((cl_hmark0_sat_l (hE := Z.1) (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).trans
           (cl_hmark_square_l Z sq' sq)))
   let φ : Delta0UnarySchema 3 := {
-    body := cl_hmark0_m (.bound 1) (.bound 2) (.bound 3) .newest .newest
-    delta0 := cl_hmark0_delta_l .. }
+    code := closedₛ cl_hmark0_m (.bound 1) (.bound 2) (.bound 3) .newest .newest
+    delta0 := deltaₛ cl_hmark0_delta_l .. }
   let ρ : Env N 3 := ⟨fun i => [U,G,B].get i,fun _ => z⟩
   obtain ⟨D₀,d⟩ := KP.separation_exists_d k φ ρ κ
   have ds i : N.mem i D₀ ↔ N.mem i κ ∧ Cl_hmark0_d U G B i i :=
-    (d i).trans (and_congr_right fun _ => cl_hmark0_sat_l (hE := k.1) ..)
+    (d i).trans (and_congr_right fun _ => readₛ cl_hmark0_sat_l (hE := k.1) ..)
   have dEq : e D₀ = D := Z.1.eq_of_same_members _ _ fun i => by
     constructor
     · intro hi
@@ -119,12 +119,12 @@ theorem cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B : N.Domain} (ord : N.I
       exact mem.mpr ((ds j).mpr ⟨jk,(mark j j).mpr ((read.2.1 (e j) (mem.mpr jk)).mp hi)⟩)
   subst D
   let ψ : Delta0UnarySchema 4 := {
-    body := cl_hrel0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    delta0 := cl_hrel0_delta_l .. }
+    code := closedₛ cl_hrel0_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+    delta0 := deltaₛ cl_hrel0_delta_l .. }
   let σ : Env N 4 := ⟨fun i => [D₀,U,G,B].get i,fun _ => z⟩
   obtain ⟨R₀,rel⟩ := KP.separation_exists_d k ψ σ U
   have rs p : N.mem p R₀ ↔ N.mem p U ∧ Cl_hrel0_d D₀ U G B p :=
-    (rel p).trans (and_congr_right fun _ => cl_hrel0_sat_l k.1 ..)
+    (rel p).trans (and_congr_right fun _ => readₛ cl_hrel0_sat_l k.1 ..)
   have row p : Cl_hrel0_d D₀ U G B p ↔ Cl_hrel0_d (e D₀) (e U) F (e B) (e p) := by
     have h := (cl_hrel0_sat_l k.1 (σ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest).symm.trans
       ((delta0_image_l e ei ef (cl_hrel0_delta_l ..) (σ.push p)).trans
@@ -156,10 +156,10 @@ theorem cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B : N.Domain} (ord : N.I
     (image_subset_iff_l e ei ef).mp (eV.symm ▸ tc.2.2 (e H) (image_transitive_l e ef h) (ex ▸ mem.mpr aH))⟩
   -- 反转内部坍塌图，以 Ω 作值域界，取得实际遗传大小见证。
   let θ : Delta0BinarySchema 1 := {
-    body := rd_entry0_m .newest (.bound 1) (.bound 2)
-    delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    delta0 := deltaₛ rd_entry0_delta_l .. }
   let τ : Env N 1 := ⟨fun _ => f₀,fun _ => z⟩
-  have val b i : θ.toBinarySchema.denote τ b i ↔ Rd_entry_d i b f₀ := rd_entry0_sat_l k.1 ..
+  have val b i : θ.toBinarySchema.denote τ b i ↔ Rd_entry_d i b f₀ := readₛ rd_entry0_sat_l k.1 ..
   obtain ⟨p,fn,inv⟩ := co_bounded_graph_l k θ τ (A := V₀) (B := κ) (fun b hb => by
     obtain ⟨i,hi,ib⟩ := iso₀.onto b hb
     exact ⟨i,rh.1 i hi,(val b i).mpr ib⟩) (fun b hb i j hi hj =>

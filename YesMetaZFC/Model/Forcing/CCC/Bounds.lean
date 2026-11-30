@@ -89,10 +89,10 @@ theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push p).push x
   let φ : BinarySchema 7 := {
-    body := .conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
+    code := closedₛ .conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
       (value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1) (.bound 2)) }
   have hφ y q : φ.denote ρ y q ↔ Below_d M B R z q p ∧ Value_d M B R z b f q y x := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, value_sat_l M hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZF.1, value_sat_l M hZF.1]
     rfl
   obtain ⟨g, hg, hgp⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := B) (by
     intro y hy
@@ -150,9 +150,9 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
   obtain ⟨f, _, hF⟩ := value_name_l F
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push A).push X
   let ν : UnarySchema 7 := {
-    body := collision_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ collision_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hν : Defined_d M (Collision_d M B R z b f A X) :=
-    ⟨7, ν, ρ, fun p => collision_sat_l M hZF.1 (ρ.push p) _ _ _ _ _ _ _ _⟩
+    ⟨7, ν, ρ, fun p => readₛ collision_sat_l M hZF.1 (ρ.push p) _ _ _ _ _ _ _ _⟩
   have hn : ¬ ∃ p, U p ∧ Collision_d M B R z b f A X p := by
     rintro ⟨p, hp, x, y, v, _, _, _, hyv, hxy, hxv⟩
     exact hyv (hi (hf.2 (e y) (e v) (e x)
@@ -161,16 +161,16 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
   obtain ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU hν).elim (fun h => False.elim (hn h)) id
   let δ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push p
   let φ : BinarySchema 6 := {
-    body := .existsE (.conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
+    code := closedₛ .existsE (.conj (below_m (.bound 8) (.bound 7) (.bound 6) .newest (.bound 3))
       (value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1) (.bound 2))) }
   have hφ x y : φ.denote δ x y ↔ ∃ q, Below_d M B R z q p ∧ Value_d M B R z b f q y x := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       below_sat_l M hZF.1, value_sat_l M hZF.1]
     rfl
-  let ψ : UnarySchema 7 := { body := .existsE (.conj (.mem .newest (.bound 2))
+  let ψ : UnarySchema 7 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
     (binary_pred_m φ (fun i => .bound ⟨i.val+3, by omega⟩) .newest (.bound 1))) }
   have hψ y : ψ.denote (δ.push A) y ↔ ∃ x, M.mem x A ∧ φ.denote δ x y := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, binary_pred_sat_l]
     rfl
   obtain ⟨Y, hY'⟩ := ZF.separation_exists_d hZF ψ (δ.push A) X

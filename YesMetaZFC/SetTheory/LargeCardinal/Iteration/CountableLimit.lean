@@ -33,12 +33,12 @@ theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
     (inside : M.MemberSubset B α) (countB : M.CardinalLessOrEqual I B ω)
     (count : ∀ i c X R, M.mem i B → Rd_entry_d i c Q → KPair_d M c X R → M.CardinalLessOrEqual I X ω)
     (cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d N W P) : M.CardinalLessOrEqual I N ω := by
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ f x,
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ f x,
     ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 1 : Term 3)⌝ₛ, f, ⌜(Term.bound 2 : Term 3)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(x, ⌜(Term.newest : Term 3)⌝ₛ, f)⟫ }
   let ρ : Env M 1 := ⟨fun _ => P, fun _ => P⟩
   have sat i y : φ.denote ρ i y ↔ ∃ f x, Rd_entry_d i f P ∧ Rd_entry_d x y f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
   apply ZFC.countable_cover_l I hZFC hω φ ρ countB
   · intro i hi D spec

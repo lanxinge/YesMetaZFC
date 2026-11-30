@@ -31,10 +31,10 @@ theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
   have total a : ∃ i, M.mem i ω ∧ An_pick_d ω R z a i := by
     by_cases h : ∃ j, M.mem j ω ∧ Rd_entry_d a j R
     · let ρ : Env M 2 := ⟨Fin.cases a (fun _ => R),fun _ => R⟩
-      let φ : Delta0UnarySchema 2 := {body := rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := rd_entry0_delta_l ..}
+      let φ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
       obtain ⟨D,hD⟩ := sep φ ρ ω
       have r i : M.mem i D ↔ M.mem i ω ∧ Rd_entry_d a i R :=
-        (hD i).trans (and_congr_right fun _ => rd_entry0_sat_l ext (ρ.push i) (.bound 1) .newest (.bound 2))
+        (hD i).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l ext (ρ.push i) (.bound 1) .newest (.bound 2))
       obtain ⟨i,hi,min⟩ := ord.wellOrder.least D (fun j hj => ((r j).mp hj).1) (h.imp fun j h => (r j).mpr h)
       obtain ⟨iw,ai⟩ := (r i).mp hi
       refine ⟨i,iw,.inl ⟨ai,fun j ji aj => ?_⟩⟩
@@ -45,8 +45,8 @@ theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
     · exact ⟨z,zw,.inr ⟨rfl,fun j jw aj => h ⟨j,jw,aj⟩⟩⟩
   let ρ : Env M 4 := ⟨fun j => [ω,R,z,X].get j,fun _ => z⟩
   let φ : Delta0UnarySchema 4 := {
-    body := an_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (an_pick_delta_l ..))) }
+    code := closedₛ an_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (an_pick_delta_l ..))) }
   obtain ⟨G,hG⟩ := sep φ ρ P
   have row p : M.mem p G ↔ An_row_d ω R z X p := by
     refine (hG p).trans ((and_congr_right fun _ =>

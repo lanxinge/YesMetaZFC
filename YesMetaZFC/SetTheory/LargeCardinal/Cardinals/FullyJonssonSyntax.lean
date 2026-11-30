@@ -32,10 +32,10 @@ theorem fj_points_exists_l (hZF : M.Models ZF) (κ V X A : M.Domain) : ∃ B, Fj
   obtain ⟨Q, power⟩ := ZF.exists_powerSet hZF V
   let ρ : Env M 4 := ⟨Fin.cases A (Fin.cases X (Fin.cases V (fun _ => κ))), fun _ => V⟩
   let φ : UnarySchema 4 := {
-    body := fj_point_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ fj_point_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨B, sep⟩ := ZF.separation_exists_d hZF φ ρ Q
   refine ⟨B, fun Z => (sep Z).trans ?_⟩
-  have sat : φ.denote ρ Z ↔ Fj_point_d I κ V X A Z := fj_point_sat_l I hZF.1 ..
+  have sat : φ.denote ρ Z ↔ Fj_point_d I κ V X A Z := readₛ fj_point_sat_l I hZF.1 ..
   exact (and_congr_right fun _ => sat).trans
     ⟨And.right, fun h => ⟨(power Z).mpr h.1, h⟩⟩
 

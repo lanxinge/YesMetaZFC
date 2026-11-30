@@ -73,8 +73,8 @@ theorem Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V : M.Domain}
     (ex : Rf_ext_d I B R) (ey : Rf_ext_d I U S) :
     ∃ j, Smap_d I ω c d X Y j ∧ ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ Rd_entry_d x y π := by
   let ρ : Env M 1 := ⟨fun _ => π,fun _ => π⟩
-  let ψ : BinarySchema 1 := {body := rd_entry0_m (.bound 1) .newest (.bound 2)}
-  have read x y : ψ.denote ρ x y ↔ Rd_entry_d x y π := rd_entry0_sat_l Z.1 ..
+  let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)}
+  have read x y : ψ.denote ρ x y ↔ Rd_entry_d x y π := readₛ rd_entry0_sat_l Z.1 ..
   obtain ⟨j,fn,jread⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ ρ (source := X) (target := Y)
     (fun x hx => by
       obtain ⟨y,_,xy⟩ := map.1.1.2.2 x (left.subset x hx)

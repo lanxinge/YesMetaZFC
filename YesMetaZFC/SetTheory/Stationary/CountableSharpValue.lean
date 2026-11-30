@@ -34,21 +34,21 @@ private theorem cs_atom_table_l (z : M.Models ZF) (k : Bool) (B R b S : M.Domain
   have read {n} (ρ : Env M n) (B R b p s t : Term n) : Formula.satisfies ρ (cs_atom_m k B R b p s t) ↔
       cs_atom_d k (B.eval ρ) (R.eval ρ) (b.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
     cases k <;> simp only [cs_atom_m,cs_atom_d,Bool.false_eq_true,if_false,if_true,eq_force_sat_l M z.1,mem_force_sat_l M z.1]
-  let φ : BinarySchema 3 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.conj
     (kpair0_m (.bound 3) (.bound 1) .newest)
     (cs_row_m k (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest (.bound 2)))) }
   have sat a d : φ.denote σ a d ↔ ∃ s t, KPair_d M a s t ∧
       ∀ p, M.mem p d ↔ M.mem p B ∧ cs_atom_d k B R b p s t := by
-    simp only [φ,BinarySchema.denote,cs_row_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,cs_row_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
       kpair0_sat_l z.1,read,Definitional.Term.eval_weaken]; rfl
   obtain ⟨T,fn,law⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := J) (target := D) (by
     intro a ha
     obtain ⟨s,_,t,_,st⟩ := (prod a).mp ha
-    let ψ : UnarySchema 5 := { body := cs_atom_m k (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) (.bound 5) }
+    let ψ : UnarySchema 5 := { code := closedₛ cs_atom_m k (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) (.bound 5) }
     let ρ : Env M 5 := ⟨fun i => [B,R,b,s,t].get i,fun _ => B⟩
     obtain ⟨d,sep⟩ := ZF.separation_exists_d z ψ ρ B
-    exact ⟨d,(sat a d).mpr ⟨s,t,st,fun p => (sep p).trans (and_congr_right fun _ => read ..)⟩⟩) (by
+    exact ⟨d,(sat a d).mpr ⟨s,t,st,fun p => (sep p).trans (and_congr_right fun _ => readₛ read ..)⟩⟩) (by
       intro a _ d u hd hu
       obtain ⟨s,t,st,hs⟩ := (sat a d).mp hd
       obtain ⟨s',t',st',ht⟩ := (sat a u).mp hu
@@ -153,10 +153,10 @@ private theorem cs_present_l (z : M.Models ZF) (zE : E.Models ZF)
     exact ⟨s,hs,va,x,sx⟩
   have wf : Wf_rel_d C L := by
     intro U sub hU
-    let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
+    let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
     let ρ : Env E 2 := ⟨fun i => [U,q].get i,fun _ => U⟩
     have sat t : φ.denote ρ t ↔ ∃ c, E.mem c U ∧ Rd_entry_d t c q := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l zE.1]; rfl
+      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l zE.1]; rfl
     obtain ⟨V,sep⟩ := ZF.separation_exists_d zE φ ρ (e S)
     have read t := (sep t).trans (and_congr_right fun _ => sat t)
     obtain ⟨a,ha⟩ := hU

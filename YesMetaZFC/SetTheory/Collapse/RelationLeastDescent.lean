@@ -38,27 +38,27 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
   -- 限制旧矩形和它的实际幂集，可以在整个 Y 上作有界递归。
   let δ : Env M 2 := ⟨Fin.cases ω (fun _ => Y),fun _ => a⟩
   let ψ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)) }
   have read p : ψ.denote δ p ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x Y ∧ KPair_d M p i x := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,kpair0_sat_l ext]; rfl
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l ext]; rfl
   obtain ⟨P',hP'⟩ := sep ψ δ P
   have product : M.IsCartesianProduct I P' ω Y := fun p => (hP' p).trans
     ((and_congr_right fun _ => read p).trans ⟨And.right,fun ⟨i,iw,x,xY,c⟩ =>
       ⟨(prod p).mpr ⟨i,iw,x,sub x xY,c⟩,i,iw,x,xY,c⟩⟩)
   let η : Env M 1 := ⟨fun _ => P',fun _ => P'⟩
-  let χ : UnarySchema 1 := {body := Formula.subset .newest (.bound 1)}
+  let χ : UnarySchema 1 := {code := closedₛ Formula.subset .newest (.bound 1)}
   obtain ⟨Q',hQ'⟩ := sep χ η Q
   have pow : M.IsPowerSetOf Q' P' := fun H => (hQ' H).trans
-    ((and_congr_right fun _ => Formula.satisfies_subset_iff (η.push H) .newest (.bound 1)).trans
+    ((and_congr_right fun _ => readₛ Formula.satisfies_subset_iff (η.push H) .newest (.bound 1)).trans
       ⟨And.right,fun h => ⟨(power H).mpr (fun p hp => ((hP' p).mp (h p hp)).1),h⟩⟩)
   -- 每个值的选取只依赖给定前驱以及同一张旧枚举。
   have pick b (bY : M.mem b Y) : ∃ x, Wld_pick_d Y R ν L b x := by
     let ρ : Env M 4 := ⟨fun i => [Y,R,L,b].get i,fun _ => b⟩
     let ψ : UnarySchema 4 := {
-      body := Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 4))
+      code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 4))
         (rd_entry0_m .newest (.bound 5) (.bound 3))) }
     have sat i : ψ.denote ρ i ↔ ∃ x, M.mem x Y ∧ Rd_entry_d i x L ∧ Rd_entry_d x b R := by
-      simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ext]; rfl
+      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ext]; rfl
     obtain ⟨D,hD⟩ := sep ψ ρ ν
     have d i : M.mem i D ↔ M.mem i ν ∧ ∃ x, M.mem x Y ∧ Rd_entry_d i x L ∧ Rd_entry_d x b R :=
       (hD i).trans (and_congr_right fun _ => sat i)
@@ -80,10 +80,10 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
     · exact (im j ji y yY jy yb).elim
   let ρ : Env M 7 := ⟨fun i => [z,a,Y,R,ν,L,ω].get i,fun _ => a⟩
   let φ : BinarySchema 8 := {
-    body := wld_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
+    code := closedₛ wld_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
       (.bound 2) (.bound 1) .newest }
   have step G n x : φ.denote (ρ.push G) n x ↔ Wld_step_d z a Y R ν L ω G n x :=
-    wld_step_sat_l ext (((ρ.push G).push n).push x) ..
+    readₛ wld_step_sat_l ext (((ρ.push G).push n).push x) ..
   have wf : Wf_rel_d ω W := by
     intro D Dω ne
     obtain ⟨n,hn,min⟩ := oω.wellOrder.least D Dω ne

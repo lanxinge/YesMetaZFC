@@ -22,13 +22,13 @@ theorem two_step_master_meet_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
       Below_d M C S C j r ∧ Entry_d M j x S := by
   let ρ : Env M 5 := ((((⟨fun _ => C, fun _ => C⟩ : Env M 1).push S).push N).push D).push r
   let φ : UnarySchema 5 := {
-    body := .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
+    code := closedₛ .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
       (.conj (.mem (.bound 2) (.bound 6))
       (.conj (below_m (.bound 8) (.bound 7) (.bound 8) (.bound 1) (.bound 4))
       (.conj (entry_m (.bound 1) (.bound 2) (.bound 7)) (kpair_m (.bound 1) (.bound 3) .newest))))))) }
   have hφ a : φ.denote ρ a ↔ ∃ x j u, M.mem x D ∧ M.mem x N ∧
       Below_d M C S C j r ∧ Entry_d M j x S ∧ KPair_d M j a u := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, below_sat_l M hZF.1, entry_sat_l M hZF.1, kpair_sat_l M hZF.1]
     rfl
   obtain ⟨a, ha, x, j, u, hxD, hxN, hjr, hjx, hja⟩ := generic_pick_l hZF hU ⟨5, φ, ρ, hφ⟩ hp (by

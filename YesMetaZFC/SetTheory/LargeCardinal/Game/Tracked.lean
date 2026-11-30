@@ -416,13 +416,13 @@ theorem tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R, Tg
   obtain ⟨ν, succ⟩ := KP.exists_successor (ZF.modelsKP hZF) p.ν
   obtain ⟨C, union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D₃ ν
   let ρ : Env M 7 := ⟨fun i => [p.ω, p.e, p.δ, p.S, p.ν, X, Z].get i, fun _ => p.ω⟩
-  let φ : BinarySchema 7 := { body := set[9] ⟪∃ a k t g,
+  let φ : BinarySchema 7 := { code := closedₛ set[9] ⟪∃ a k t g,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, a, k, t, g) ∧
     ⌜tg_level_key_m⌝ₚ(⌜(.bound 2 : Term 9)⌝ₛ, ⌜(.bound 3 : Term 9)⌝ₛ, ⌜(.bound 4 : Term 9)⌝ₛ,
       ⌜(.bound 5 : Term 9)⌝ₛ, ⌜(.bound 6 : Term 9)⌝ₛ, ⌜(.bound 7 : Term 9)⌝ₛ, ⌜(.bound 8 : Term 9)⌝ₛ,
       a, k, t, g, ⌜(.newest : Term 9)⌝ₛ)⟫ }
   have sat q α : φ.denote ρ q α ↔ ∃ a k t g, Rd_quad_d q a k t g ∧ Tg_level_key_d hZF p X Z a k t g α := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_quad_sat_l hZF.1, tg_level_key_m, Tg_level_key_d, Formula.satisfies_mem_iff,
       Formula.satisfies_subset_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       tg_aux_data_sat_l hZF.1, fn0_sat_l hZF.1, Formula.satisfies_isSuccessor_iff,
@@ -499,8 +499,8 @@ theorem tg_tracked_min_l {ω H K enum R T G α : M.Domain} (hα : M.IsOrdinal α
     ∃ β, M.IsOrdinal β ∧ Tg_tracked_d hM ω H K enum R T G β ∧
       ∀ γ, M.mem γ β → ¬ Tg_tracked_d hM ω H K enum R T G γ := by
   let ρ : Env M 7 := ⟨fun i => [ω, H, K, enum, R, T, G].get i, fun _ => ω⟩
-  let φ : UnarySchema 7 := { body := tg_tracked_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
-  have sat β : φ.denote ρ β ↔ Tg_tracked_d hM ω H K enum R T G β := tg_tracked_sat_l hM hM.1 ..
+  let φ : UnarySchema 7 := { code := closedₛ tg_tracked_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest }
+  have sat β : φ.denote ρ β ↔ Tg_tracked_d hM ω H K enum R T G β := readₛ tg_tracked_sat_l hM hM.1 ..
   obtain ⟨β, hβ, state, least⟩ := ZF.ordinal_min_l hM φ ρ hα ((sat α).mpr initial)
   exact ⟨β, hβ, (sat β).mp state, fun γ hγ h => least γ hγ ((sat γ).mpr h)⟩
 

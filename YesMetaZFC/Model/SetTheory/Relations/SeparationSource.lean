@@ -17,7 +17,7 @@ theorem sc_separate_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q : M.Domain}
     (D : (smdl_structure_l I (R := S) model.2.1).Domain) :
     ∃ A, M.mem A Y ∧ ∀ x : (smdl_structure_l I (R := S) model.2.1).Domain,
       M.PairMember I x.val A S ↔ M.PairMember I x.val D.val S ∧ φ.denote ρ x := by
-  obtain ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.body φ.freeClosed
+  obtain ⟨a, n, F, r, v, hF, hv, code⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
   have inj : Function.Injective v := fun i j h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
   have vn i := num_mem_l hZF.1 hω (hv i)
   obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω Y
@@ -26,6 +26,7 @@ theorem sc_separate_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q : M.Domain}
   -- 只改变被分离变量的槽位；任意其余原关系参数保持同一赋值。
   have read x g (hu : Senv_update_d I f (v 0) x.val g) :
       Ssat_d I Y S E F n r g ↔ φ.denote ρ x := by
+    apply Iff.trans _ (UnarySchema.denote_iff φ ρ x).symm
     apply code Y S model.2.1 E hE g
       ((hE g).mpr (hu.function_l I ((hE f).mp hf) (vn 0) x.property)) (ρ.push x)
     exact Fin.cases ((hu.2 (v 0) x.val).mpr (Or.inl ⟨rfl, rfl⟩)) (fun i =>

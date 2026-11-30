@@ -44,24 +44,24 @@ end Formula
 namespace BinarySchema
 /-- 无参数的序数对典范次序 schema。 -/
 def canonicalOrdinalPairLess (𝒞 : OrderedPairConvention) : BinarySchema 0 where
-  body := Formula.canonicalOrdinalPairLess 𝒞 (.bound 1) (.bound 0)
+  code := closedₛ Formula.canonicalOrdinalPairLess 𝒞 (.bound 1) (.bound 0)
 /-- 从有序对编码取第一坐标。 -/
 def orderedPairFirst (𝒞 : OrderedPairConvention) : BinarySchema 0 where
-  body := .existsE <| 𝒞.code (.bound 2) (.bound 1) (.bound 0)
+  code := closedₛ .existsE <| 𝒞.code (.bound 2) (.bound 1) (.bound 0)
 /-- 从有序对编码取第二坐标。 -/
 def orderedPairSecond (𝒞 : OrderedPairConvention) : BinarySchema 0 where
-  body := .existsE <| 𝒞.code (.bound 2) (.bound 0) (.bound 1)
+  code := closedₛ .existsE <| 𝒞.code (.bound 2) (.bound 0) (.bound 1)
 /-- 从有序数坐标编码取规范最大坐标。 -/
 def ordinalPairMaximum (𝒞 : OrderedPairConvention) : BinarySchema 0 where
-  body := .existsE <| .existsE <| .conj (𝒞.code (.bound 3) (.bound 1) (.bound 0)) (Formula.isOrdinalMaximum (.bound 1) (.bound 0) (.bound 2))
+  code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 3) (.bound 1) (.bound 0)) (Formula.isOrdinalMaximum (.bound 1) (.bound 0) (.bound 2))
 end BinarySchema
 namespace UnarySchema
 /-- 候选有序对的规范最大坐标等于给定参数。 -/
 def hasOrdinalPairMaximum (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) (.bound 0)) (Formula.isOrdinalMaximum (.bound 1) (.bound 0) (.bound 3))
+  code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) (.bound 0)) (Formula.isOrdinalMaximum (.bound 1) (.bound 0) (.bound 3))
 /-- 候选有序对的第一坐标等于给定参数。 -/
 def hasOrderedPairFirst (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := .existsE <| 𝒞.code (.bound 1) (.bound 2) (.bound 0)
+  code := closedₛ .existsE <| 𝒞.code (.bound 1) (.bound 2) (.bound 0)
 end UnarySchema
 namespace Formula
 /-- 序数最大值公式的模型语义。 -/
@@ -79,7 +79,7 @@ theorem denote_canonicalOrdinalPairLess_iff
     (BinarySchema.canonicalOrdinalPairLess 𝒞).denote env first second ↔
       ℳ.CanonicalOrdinalPairLess 𝕀 first second := by
   simp only [BinarySchema.canonicalOrdinalPairLess,
-    BinarySchema.denote, canonicalOrdinalPairLess,
+    schema_eval, canonicalOrdinalPairLess,
     Structure.CanonicalOrdinalPairLess,
     satisfies_exists_iff, satisfies_conj_iff, satisfies_disj_iff,
     𝕀.satisfies_code_iff,
@@ -94,7 +94,7 @@ theorem denote_orderedPairFirst_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 0) (pair first : ℳ.Domain) :
     (BinarySchema.orderedPairFirst 𝒞).denote env pair first ↔
       ∃ second, 𝕀.Codes pair first second := by
-  simp only [BinarySchema.orderedPairFirst, BinarySchema.denote,
+  simp only [BinarySchema.orderedPairFirst, schema_eval,
     satisfies_exists_iff, 𝕀.satisfies_code_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]
@@ -103,7 +103,7 @@ theorem denote_orderedPairSecond_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 0) (pair second : ℳ.Domain) :
     (BinarySchema.orderedPairSecond 𝒞).denote env pair second ↔
       ∃ first, 𝕀.Codes pair first second := by
-  simp only [BinarySchema.orderedPairSecond, BinarySchema.denote,
+  simp only [BinarySchema.orderedPairSecond, schema_eval,
     satisfies_exists_iff, 𝕀.satisfies_code_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]
@@ -114,7 +114,7 @@ theorem denote_ordinalPairMaximum_iff
       ∃ left right,
         𝕀.Codes pair left right ∧
           ℳ.IsOrdinalMaximum left right maximum := by
-  simp only [BinarySchema.ordinalPairMaximum, BinarySchema.denote,
+  simp only [BinarySchema.ordinalPairMaximum, schema_eval,
     satisfies_exists_iff, satisfies_conj_iff,
     𝕀.satisfies_code_iff, satisfies_isOrdinalMaximum_iff hExt,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -122,11 +122,11 @@ theorem denote_ordinalPairMaximum_iff
 /-- 最大坐标筛选 schema 的模型语义。 -/
 theorem satisfies_hasOrdinalPairMaximum_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (pair : ℳ.Domain) :
-    satisfies (env.push pair) (UnarySchema.hasOrdinalPairMaximum 𝒞).body ↔
+    (UnarySchema.hasOrdinalPairMaximum 𝒞).denote env pair ↔
       ∃ left right,
         𝕀.Codes pair left right ∧
           ℳ.IsOrdinalMaximum left right (env.bound 0) := by
-  simp only [UnarySchema.hasOrdinalPairMaximum,
+  simp only [schema_read, UnarySchema.hasOrdinalPairMaximum,
     satisfies_exists_iff, satisfies_conj_iff,
     𝕀.satisfies_code_iff, satisfies_isOrdinalMaximum_iff hExt,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -135,9 +135,9 @@ theorem satisfies_hasOrdinalPairMaximum_iff
 /-- 第一坐标筛选 schema 的模型语义。 -/
 theorem satisfies_hasOrderedPairFirst_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (pair : ℳ.Domain) :
-    satisfies (env.push pair) (UnarySchema.hasOrderedPairFirst 𝒞).body ↔
+    (UnarySchema.hasOrderedPairFirst 𝒞).denote env pair ↔
       ∃ second, 𝕀.Codes pair (env.bound 0) second := by
-  simp only [UnarySchema.hasOrderedPairFirst,
+  simp only [schema_read, UnarySchema.hasOrderedPairFirst,
     satisfies_exists_iff, 𝕀.satisfies_code_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]

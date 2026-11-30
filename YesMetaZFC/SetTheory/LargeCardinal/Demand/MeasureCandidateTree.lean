@@ -53,10 +53,10 @@ theorem rq_candidates_l {ω P Q D x U_t L : M.Domain}
       ∀ N, Fn0_d ω U_t N → (Branch_d L K N ↔ Rq_candidate_d ω P Q D x N) := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 5 := ⟨fun i => [x,D,Q,P,ω].get i,fun _ => x⟩
-  let φ : UnarySchema 5 := {body := rq_candidate_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 5 := {code := closedₛ rq_candidate_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   obtain ⟨K,sep⟩ := ZF.separation_exists_d Z φ ρ L
   have read t : M.mem t K ↔ M.mem t L ∧ Rq_candidate_d ω P Q D x t :=
-    (sep t).trans (and_congr_right fun _ => rq_candidate_sat_l Z.1 (ρ.push t) ..)
+    (sep t).trans (and_congr_right fun _ => readₛ rq_candidate_sat_l Z.1 (ρ.push t) ..)
   have tree : Tree_d L K := by
     refine ⟨fun t ht => ((read t).mp ht).1,fun t ht s sl st => ?_⟩
     obtain ⟨m,_,ft⟩ := (words t).mp ((read t).mp ht).1

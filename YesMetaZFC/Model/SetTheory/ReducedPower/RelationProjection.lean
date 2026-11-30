@@ -31,13 +31,13 @@ theorem rc_representatives_l {ω c Y S D t U o G p C T v : M.Domain}
   let ρ : Env M 7 := ⟨Fin.cases Y (Fin.cases S (Fin.cases d.val (Fin.cases t
     (Fin.cases G (Fin.cases p (fun _ => v)))))), fun _ => Y⟩
   let φ : BinarySchema 7 := {
-    body := .conj (rf_fun_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) .newest)
+    code := closedₛ .conj (rf_fun_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) .newest)
       (Formula.existsMem (.bound 6) (.existsE (.conj
         (rc_graph_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 5) (.bound 7) (.bound 2) (.bound 1))
         (.conj (rd_entry0_m (.bound 1) .newest (.bound 9)) (rd_entry0_m (.bound 3) .newest (.bound 10)))))) }
   have read i f : φ.denote ρ i f ↔ Rf_fun_d I Y S d.val f ∧ ∃ g, M.mem g G ∧
       ∃ B, Rc_graph_d I Y S t f g ∧ Rd_entry_d g B p ∧ Rd_entry_d i B v := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, rf_fun_sat_l I,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, rf_fun_sat_l I,
       Formula.satisfies_existsMem_iff, Formula.satisfies_exists_iff, rc_graph_sat_l I hZF.1, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨a, ha, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Y) (fun i hi => by
     obtain ⟨B, hB, hiB⟩ := hv.2.2 i hi
@@ -60,10 +60,10 @@ theorem rc_pull_assignment_l {ω c X R c' Y S q a : M.Domain}
       Rf_pull_d hZF Y S e.val p.val f g := by
   let ρ : Env M 5 := ⟨Fin.cases Y (Fin.cases S (Fin.cases e.val (Fin.cases p.val (fun _ => a)))), fun _ => Y⟩
   let φ : BinarySchema 5 := {
-    body := Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 7))
+    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 7))
       (rf_pull_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 1))) }
   have read i g : φ.denote ρ i g ↔ ∃ f, M.mem f Y ∧ Rd_entry_d i f a ∧ Rf_pull_d hZF Y S e.val p.val f g := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rf_pull_sat_l hZF]; rfl
   obtain ⟨b, hb, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := Y) (fun i hi => by
     obtain ⟨f, hf, hif⟩ := ha.2.2 i hi
@@ -118,9 +118,9 @@ theorem rc_pullback_family_l {ω c X R c' Y S q D E u v t F G : M.Domain}
   have en := ext.native_l I model.2.1
   let ρ : Env M 5 := ⟨Fin.cases G (Fin.cases t (Fin.cases Y (Fin.cases D (fun _ => E)))), fun _ => E⟩
   let φ : BinarySchema 5 := {
-    body := .conj (.mem .newest (.bound 2)) (cp0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest) }
+    code := closedₛ .conj (.mem .newest (.bound 2)) (cp0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest) }
   have read f g : φ.denote ρ f g ↔ M.mem g G ∧ Cp0_d E D Y t f g := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cp0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cp0_sat_l hZF.1]; rfl
   obtain ⟨K, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := G)
     (fun f hf => by
       obtain ⟨ff, B, a, fa, decode⟩ := (hF f).mp hf

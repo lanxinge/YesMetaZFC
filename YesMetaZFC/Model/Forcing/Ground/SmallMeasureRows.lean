@@ -58,14 +58,14 @@ private theorem sm_row_graph_l (hZF : M.Models ZF) {t p l D : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 5 := ⟨fun i => [b,t,p,U,D].get i,fun _ => b⟩
   let φ : BinarySchema 5 := {
-    body := .disj
+    code := closedₛ .disj
       (.conj (.mem .newest (.bound 5)) (sm_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest))
       (.conj (.neg (Formula.existsMem (.bound 5)
         (sm_row_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest)))
         (Formula.extensionalEq .newest (.bound 6))) }
   have read i A : φ.denote ρ i A ↔
       M.mem A U ∧ Sm_row_d b t p i A ∨ (¬ ∃ C, M.mem C U ∧ Sm_row_d b t p i C) ∧ A = D := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_existsMem_iff,sm_row_sat_l hZF.1]
     rfl
@@ -115,11 +115,11 @@ private theorem sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B R 
   let J := kp_pair_l (ZF.modelsKP ZE)
   let σ : Env E 2 := ⟨fun i => [V,F].get i,fun _ => V⟩
   let ψ : BinarySchema 2 := {
-    body := Formula.existsMem (.bound 2) (.conj
+    code := closedₛ Formula.existsMem (.bound 2) (.conj
       (rd_entry0_m (.bound 2) .newest (.bound 4)) (Formula.subset (.bound 1) .newest)) }
   have read i A : ψ.denote σ i A ↔
       ∃ X, (E).mem X V ∧ Rd_entry_d i X F ∧ (E).MemberSubset A X := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_subset_iff,rd_entry0_sat_l ZE.1]
     rfl
   have fF := fn0_function_l (ZF.modelsKP ZE) fn
@@ -143,11 +143,11 @@ private theorem sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B R 
     fun i _ A _ A' _ row row' => ei (hL.1.2 (e i) (e A) (e A') (accept p hp i A row) (accept p hp i A' row'))
   let ρ : Env M 4 := ⟨fun i => [b,t,l,U].get i,fun _ => b⟩
   let φ : BinarySchema 4 := {
-    body := sm_bound_m diag (.bound 2) (.bound 3) (.bound 1) (.bound 4) (.bound 5) .newest }
+    code := closedₛ sm_bound_m diag (.bound 2) (.bound 3) (.bound 1) (.bound 4) (.bound 5) .newest }
   have spec p C : φ.denote ρ p C ↔
       (Sm_func_d b t p l U → ∀ a, M.mem a C → ∀ i, M.mem i l →
         (diag = true → M.mem i a) → ∀ A, M.mem A U → Sm_row_d b t p i A → M.mem a A) :=
-    sm_bound_sat_l Z.1 diag ..
+    readₛ sm_bound_sat_l Z.1 diag ..
   obtain ⟨J₀,fJ,rows⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := B) (Y := U) (by
     intro p _
     by_cases hp : Sm_func_d b t p l U
@@ -193,11 +193,11 @@ theorem sm_complete_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
       ultra.1.2.1 complete basis fn false (fun H f => by
         obtain ⟨C,hC,law⟩ := complete l hl H f
         exact ⟨C,hC,fun a ha i hi _ A hA ia => ((law a).mp ha).2 i hi A hA ia⟩)
-    let φ : UnarySchema 3 := { body := ed_all_m (.bound 1) (.bound 2) (.bound 3) .newest }
+    let φ : UnarySchema 3 := { code := closedₛ ed_all_m (.bound 1) (.bound 2) (.bound 3) .newest }
     let σ : Env E 3 := ⟨fun i => [e l,V,F].get i,fun _ => V⟩
     obtain ⟨D',hD⟩ := ZF.separation_exists_d ZE φ σ (e D)
     have read x : (E).mem x D' ↔ (E).mem x (e D) ∧ Ed_all_d (e l) V F x :=
-      (hD x).trans (and_congr_right fun _ => ed_all_sat_l ZE.1 ..)
+      (hD x).trans (and_congr_right fun _ => readₛ ed_all_sat_l ZE.1 ..)
     refine ⟨D',(basis D').mpr ⟨fun x hx => ((read x).mp hx).1,C,hC,?_⟩,read⟩
     intro x hx
     obtain ⟨a,ha,rfl⟩ := (ef C x).mp hx
@@ -243,23 +243,23 @@ theorem sm_measure_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     apply Classical.byContradiction
     intro fail
     let φ : BinarySchema 2 := {
-      body := Formula.forallMem .newest
+      code := closedₛ Formula.forallMem .newest
         (.neg (.conj (.mem .newest (.bound 3)) (rd_entry0_m .newest (.bound 2) (.bound 4)))) }
     let σ : Env E 2 := ⟨fun i => [A,f].get i,fun _ => V⟩
     have read i Y : φ.denote σ i Y ↔
         ∀ x, (E).mem x Y → ¬ ((E).mem x A ∧ Rd_entry_d x i f) := by
-      simp only [φ,BinarySchema.denote,Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,
+      simp only [φ,schema_eval,Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,
         Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l ZE.1]
       rfl
     obtain ⟨P,power⟩ := ZF.exists_powerSet ZE (e κ)
     obtain ⟨F,hF,rows⟩ := ZFC.uniformize_formula_l J CE φ σ (X := e κ) (Y := V) (by
       intro i hi
-      let ψ : UnarySchema 3 := { body := .conj (.mem .newest (.bound 1)) (rd_entry0_m .newest (.bound 2) (.bound 3)) }
+      let ψ : UnarySchema 3 := { code := closedₛ .conj (.mem .newest (.bound 1)) (rd_entry0_m .newest (.bound 2) (.bound 3)) }
       let τ : Env E 3 := ⟨fun j => [A,i,f].get j,fun _ => f⟩
       obtain ⟨D,hD⟩ := ZF.separation_exists_d ZE ψ τ (e κ)
       have fiber x : (E).mem x D ↔ (E).mem x A ∧ Rd_entry_d x i f := by
         have sat : ψ.denote τ x ↔ (E).mem x A ∧ Rd_entry_d x i f := by
-          simp only [ψ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+          simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
             rd_entry0_sat_l ZE.1]
           rfl
         exact (hD x).trans ⟨fun h => sat.mp h.2,fun h => ⟨ultra.1.1 A hA x h.1,sat.mpr h⟩⟩

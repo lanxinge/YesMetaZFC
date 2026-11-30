@@ -22,9 +22,9 @@ theorem rp_matrix_l {ω D X G E a : M.Domain}
     ∃ V, M.IsSetFunctionFromTo I V D E ∧ ∀ v f, Rd_entry_d v f V → Rp_column_d I ω a v f := by
   let ρ := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push a).push E
   let φ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 2)) (rp_column_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1) .newest) }
+    code := closedₛ .conj (.mem .newest (.bound 2)) (rp_column_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1) .newest) }
   have sat v f : φ.denote ρ v f ↔ M.mem f E ∧ Rp_column_d I ω a v f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       rp_column_sat_l I hZF.1]; rfl
   obtain ⟨V, hV, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := E)
     (fun v hv => by
@@ -105,11 +105,11 @@ theorem rp_full_embedding_l
       (col u w huw i hi f hif x).symm
   let ρ := (((⟨fun _ => W, fun _ => W⟩ : Env M 1).push ω).push s).push z
   let φ : UnarySchema 4 := {
-    body := .existsE (.conj (rd_entry_m (.bound 1) .newest (.bound 5))
+    code := closedₛ .existsE (.conj (rd_entry_m (.bound 1) .newest (.bound 5))
       (satisfies_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 2) .newest)) }
   obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF φ ρ D
   have read v : M.mem v B ↔ M.mem v D ∧ ∃ f, Rd_entry_d v f W ∧ Satisfies_d I ω s z f := by
-    simpa only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simpa only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1, satisfies_sat_l I hZF.1] using! bs v
   obtain ⟨B', _, pull, measure⟩ := ht.2 B ((hP B).mpr fun v hv => ((read v).mp hv).1)
   have read' v : M.mem v B' ↔ M.mem v E ∧ ∃ f, Rd_entry_d v f W' ∧ Satisfies_d I ω s z f := by

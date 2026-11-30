@@ -37,12 +37,12 @@ theorem Tg_raw_iteration_code_d.choice_l
     ∃ X D K, Tg_raw_iteration_choice_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A r X D K := by
   have hw : M.IsOmega ω := initial.elim fun _ h => h.2.tree.omega
   let ρ : Env M 11 := ⟨fun i => [ω,c₀,o,X₀,R₀,γ₀,D₀,C₀,S₀,A₀,A].get i,fun _ => ω⟩
-  let V : UnarySchema 11 := { body := tg_raw_iteration_code_m (fun i => .bound i.succ) .newest }
-  let φ : UnarySchema 13 := { body := tg_raw_iteration_edge_m (.bound 3) (.bound 4) (.bound 13) (.bound 1) (.bound 2) .newest }
+  let V : UnarySchema 11 := { code := closedₛ tg_raw_iteration_code_m (fun i => .bound i.succ) .newest }
+  let φ : UnarySchema 13 := { code := closedₛ tg_raw_iteration_edge_m (.bound 3) (.bound 4) (.bound 13) (.bound 1) (.bound 2) .newest }
   have valid s : V.denote ρ s ↔ Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s :=
-    tg_raw_iteration_code_sat_l hZF ..
+    readₛ tg_raw_iteration_code_sat_l hZF ..
   have action s x t : φ.denote ((ρ.push s).push x) t ↔ Tg_raw_iteration_edge_d hZF ω c₀ A x s t :=
-    tg_raw_iteration_edge_sat_l hZF ..
+    readₛ tg_raw_iteration_edge_sat_l hZF ..
   obtain ⟨X,D,K,member,product,function,steps⟩ := ZFC.class_response_l I hZFC V φ ρ (a := r) hw (by
     intro s x hs hx
     obtain ⟨t,next,edge⟩ := ((valid s).mp hs).advance_l hZFC root cut hx
@@ -105,14 +105,16 @@ theorem Tg_raw_iteration_choice_d.validate_l
   let ρ : Env M 12 := ⟨fun i => [ω,c₀,o,X₀,R₀,γ₀,D₀,C₀,S₀,A₀,A,H].get i,fun _ => ω⟩
   let e : Fin 11 → Term 14 := fun i => .bound (i.castAdd 1).succ.succ
   let φ : UnarySchema 12 := {
-    body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 13))
-      (.conj (tg_raw_iteration_code_m e .newest) (rt_coord_m (18 : Fin 66) .newest (.bound 1))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,e] }
+    code := closedₛ[⟨rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,
+      tg_raw_iteration_code_closed_l e _ (fun _ => rfl) rfl,
+      rt_coord_closed_l (18 : Fin 66) _ _ rfl rfl⟩]
+      .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 13))
+        (.conj (tg_raw_iteration_code_m e .newest) (rt_coord_m (18 : Fin 66) .newest (.bound 1)))) }
   have sat n : φ.denote ρ n ↔ ∀ s, Rd_entry_d n s H →
       Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s ∧ Rt_coord_d (18 : Fin 66) s n := by
-    simp only [φ,e,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-      rd_entry0_sat_l hZF.1,Formula.satisfies_conj_iff,tg_raw_iteration_code_sat_l hZF,
-      rt_coord_sat_l hZF.1]
+    apply (UnarySchema.read_open _ _ ρ n).trans
+    simp only [e, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hZF.1,
+      Formula.satisfies_conj_iff, tg_raw_iteration_code_sat_l hZF, rt_coord_sat_l hZF.1]
     rfl
   have all : ∀ n, M.mem n ω → ∀ s, Rd_entry_d n s H →
       Tg_raw_iteration_code_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A s ∧ Rt_coord_d (18 : Fin 66) s n := by
@@ -247,11 +249,12 @@ theorem Tg_raw_iteration_run_d.span_l
     obtain ⟨v,code,_⟩ := coord
     exact (h.read_l hZF v hs code).tree.omega
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
-  let φ : UnarySchema 1 := { body := set[2] ⟪∀ s m,
+  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ s m,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,s,⌜(.bound 1 : Term 2)⌝ₛ) →
     ⌜(rt_coord_m (6 : Fin 66))⌝ₚ(s,m) → ⌜(.newest : Term 2)⌝ₛ ∈ m⟫ }
   have sat n : φ.denote ρ n ↔ ∀ s m, Rd_entry_d n s H → Rt_coord_d (6 : Fin 66) s m → M.mem n m := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    apply (UnarySchema.read_open _ _ ρ n).trans
+    simp only [Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ s m, Rd_entry_d n s H → Rt_coord_d (6 : Fin 66) s m → M.mem n m := by
     apply hw.induction

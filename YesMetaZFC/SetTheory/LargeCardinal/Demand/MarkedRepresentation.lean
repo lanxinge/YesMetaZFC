@@ -28,9 +28,9 @@ theorem Td_measured_projection_d.branch_l (CM : M.Models ZFC)
   let kp := ZF.modelsKP Z
   obtain ⟨N,_,sections,_,complete⟩ := h
   let ρ : Env M 6 := ⟨fun i => [N,x,D,Q,P,ω].get i,fun _ => x⟩
-  let φ : BinarySchema 6 := {body := (td_section_test_m (.bound 7) (.bound 6) (.bound 5)
+  let φ : BinarySchema 6 := {code := closedₛ (td_section_test_m (.bound 7) (.bound 6) (.bound 5)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat n E : φ.denote ρ n E ↔ Td_section_test_d ω P Q D x N n E := td_section_test_sat_l Z.1 ..
+  have sat n E : φ.denote ρ n E ↔ Td_section_test_d ω P Q D x N n E := readₛ td_section_test_sat_l Z.1 ..
   obtain ⟨C,E,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
     obtain ⟨R,hR⟩ := sections n nw
     exact ⟨R,(sat n R).mpr hR⟩)

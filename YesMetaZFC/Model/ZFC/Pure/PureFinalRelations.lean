@@ -147,14 +147,16 @@ theorem is_inductive_set (hℳ : Theory.Models ℳ theory) :
 theorem unbounded_subset (hℳ : Theory.Models ℳ theory) :
     unbounded_subset_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRoundTwoSentence hℳ _ rfl).mp
-  apply close_of_curried
+  apply close_of_curried (unbounded_subset_definition_instance
+    (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here))
   intro c b a
   exact PureRoundTwoSpecifications.round_one_definition hℳ .isUnboundedSubset (.cons a (.cons b (.cons c .nil)))
 
 theorem bounded_subset (hℳ : Theory.Models ℳ theory) :
     bounded_subset_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRoundTwoSentence hℳ _ rfl).mp
-  apply close_of_curried
+  apply close_of_curried (bounded_subset_definition_instance
+    (.fvar (.there (.there .here)) : SetOpenTerm [SetSort.set, SetSort.set, SetSort.set]) (.fvar (.there .here)) (.fvar .here))
   intro c b a
   exact PureRoundTwoSpecifications.round_one_definition hℳ .isBoundedSubset (.cons a (.cons b (.cons c .nil)))
 

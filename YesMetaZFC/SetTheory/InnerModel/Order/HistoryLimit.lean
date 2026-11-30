@@ -103,7 +103,7 @@ theorem js_limit_in_l (hM : M.Models KPi) {C a B R p : M.Domain} (hC : Rd_closed
     · exact h ▸ ⟨hEC, esub⟩
     · subst Z; exact ⟨hBC, fun _ h => h⟩
     · exact h ▸ ⟨hRC, rsub⟩)
-  have im : Formula.satisfies (((ρ.push X).push Y).push B) rw_state_s.image.matrix.body := by
+  have im : rw_state_s.image.matrix.toUnarySchema.denote ((ρ.push X).push Y) B := by
     apply (rw_state_s.image_matrix_l ρ X Y B).mpr
     constructor
     · intro x hx

@@ -56,12 +56,12 @@ theorem od_lt_initial_l (hZF : M.Models ZF) {x : M.Domain} (hx : Od_d x) :
     ∃ A, ∀ y, M.mem y A ↔ Od_lt_d I y x := by
   obtain ⟨q, hq⟩ := od_min_exists_l I hZF hx
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => q⟩
-  let φ : BinarySchema 0 := { body := od_min_m (𝒞 := 𝒞) (.bound 1) .newest }
-  let ψ : UnarySchema 0 := { body := .existsE (od_min_m (𝒞 := 𝒞) (.bound 1) .newest) }
-  have sat r y : φ.denote ρ r y ↔ Od_min_d I r y := od_min_sat_l I hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ od_min_m (𝒞 := 𝒞) (.bound 1) .newest }
+  let ψ : UnarySchema 0 := { code := closedₛ .existsE (od_min_m (𝒞 := 𝒞) (.bound 1) .newest) }
+  have sat r y : φ.denote ρ r y ↔ Od_min_d I r y := readₛ od_min_sat_l I hZF.1 _ _ _
   obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF ψ ρ q
   have hD r : M.mem r D ↔ M.mem r q ∧ ∃ y, Od_min_d I r y := by
-    simpa only [ψ, Formula.satisfies_exists_iff, od_min_sat_l I hZF.1,
+    simpa only [schema_read, ψ, Formula.satisfies_exists_iff, od_min_sat_l I hZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_zero_push] using hD' r
   obtain ⟨A, hA⟩ := ZF.exists_functionalImageOn hZF φ ρ D
     (fun r hr => ((hD r).mp hr).2.imp fun y hy => (sat r y).mpr hy)

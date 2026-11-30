@@ -33,8 +33,7 @@ theorem st_tuple_table_l (z : M.Models ZF) {c X R S Y : M.Domain}
       (.conj (st_conj_m (fun i => .mem (w i) (e x)))
         (lr_rel_m φ (e x) (Fin.lastCases (e y₀) (Fin.addCases w (fun i => e (p₀ i))))))
   let ψ : BinarySchema (n+m+1) := {
-    body := st_bind_m n body
-    freeClosed := st_bind_closed_l body (fun _ e w he hw =>
+    code := closedₛ[st_bind_closed_l body (fun _ e w he hw =>
       ⟨st_conj_closed_l _ (fun i => rd_entry0_m_freeClosed _ _ _ (he (a₀ i)) (hw i) (he s₀)),
         st_conj_closed_l _ (fun i => ⟨hw i,he x⟩),
         lr_rel_closed_l φ cl _ _ (he x) (by
@@ -43,7 +42,7 @@ theorem st_tuple_table_l (z : M.Models ZF) {c X R S Y : M.Domain}
           · simpa only [Fin.lastCases_last] using he y₀
           · refine Fin.addCases (fun j => ?_) (fun j => ?_) j
             · simpa only [Fin.lastCases_castSucc,Fin.addCases_left] using hw j
-            · simpa only [Fin.lastCases_castSucc,Fin.addCases_right] using he (p₀ j))⟩) }
+            · simpa only [Fin.lastCases_castSucc,Fin.addCases_right] using he (p₀ j))⟩)] st_bind_m n body }
   have read (a : Fin n → M.Domain) s y (ha : ∀ i, M.mem (a i) X)
       (sa : Wt_seq_d I a s) (hy : M.mem y Y) :
       ψ.denote σ s y ↔ Definitional.Semantics.satisfies Semantics.interpretation
@@ -87,6 +86,7 @@ theorem st_tuple_table_l (z : M.Models ZF) {c X R S Y : M.Domain}
         forall_congr' fun i => by rw [Formula.satisfies_mem_iff,hx]
       exact and_congr fst ⟨fun ⟨hv,h⟩ => ⟨typed.mp hv,(decode (typed.mp hv)).mp h⟩,
         fun ⟨hv,h⟩ => ⟨typed.mpr hv,(decode hv).mpr h⟩⟩)
+    simp only [schema_read, ψ]
     refine h.trans ⟨?_,?_⟩
     · rintro ⟨w,hw,wx,v⟩
       have eq : w = a := funext fun i => by

@@ -17,11 +17,11 @@ include hZF
 
 theorem rpull_exists_l (P z F U : M.Domain) : ∃ V, Rpull_d P z F U V := by
   let ρ : Env M 3 := ⟨fun i => [z,F,U].get i,fun _ => P⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪⌜(.newest : Term 4)⌝ₛ ≠ ⌜(.bound 1 : Term 4)⌝ₛ ∧
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪⌜(.newest : Term 4)⌝ₛ ≠ ⌜(.bound 1 : Term 4)⌝ₛ ∧
     (∃ x, ⌜entry_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,x,⌜(.bound 2 : Term 4)⌝ₛ) ∧ x ∈ ⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
   obtain ⟨V,members⟩ := ZF.separation_exists_d hZF φ ρ P
   refine ⟨V,fun p => (members p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
+  simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
     Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_exists_iff,Formula.satisfies_mem_iff,
     entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
   rfl

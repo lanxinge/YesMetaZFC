@@ -31,22 +31,22 @@ theorem cl_filtration_images_l (K : M.Models KP) {α D L Q G θ : M.Domain}
         ∃ X, M.mem X D ∧ ∃ j, M.mem j L ∧
           Rd_entry_d i X Q ∧ Rd_entry_d i j G ∧ Cl_image_slice_d X j θ A := by
   let φ : Delta0BinarySchema 5 := {
-    body := cl_filtration_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
-    delta0 := cl_filtration_row_delta_l .. }
+    code := closedₛ cl_filtration_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    delta0 := deltaₛ cl_filtration_row_delta_l .. }
   let ρ : Env M 5 := ⟨fun i => [D,L,Q,G,θ].get i,fun _ => θ⟩
   let ψ := S1_binary.of_delta0 φ
   have sat i A : ψ.schema.denote ρ i A ↔ Cl_filtration_row_d D L Q G θ i A :=
-    (S1_binary.of_delta0_sat_l φ ρ i A).trans (cl_filtration_row_sat_l K.1 ..)
+    (S1_binary.of_delta0_sat_l φ ρ i A).trans (readₛ cl_filtration_row_sat_l K.1 ..)
   have total i (h : M.mem i α) : ∃ A, ψ.schema.denote ρ i A := by
     obtain ⟨X,xD,ix⟩ := rows.2.1 i h
     obtain ⟨j,jL,ij⟩ := legs.2.1 i h
     let δ : Delta0UnarySchema 2 := {
-      body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-      delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+      code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+      delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
     let η : Env M 2 := ⟨Fin.cases X (fun _ => j),fun _ => θ⟩
     obtain ⟨A,cut⟩ := KP.separation_exists_d K δ η θ
     have read y : δ.toUnarySchema.denote η y ↔ ∃ x, M.mem x X ∧ Rd_entry_d x y j := by
-      simp only [δ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l K.1]
+      simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l K.1]
       rfl
     refine ⟨A,(sat i A).mpr ⟨X,xD,j,jL,ix,ij,fun y hy => ((cut y).mp hy).1,fun y hy => ?_⟩⟩
     exact (cut y).trans ((and_iff_right hy).trans (read y))
@@ -63,15 +63,15 @@ theorem cl_filtration_images_l (K : M.Models KP) {α D L Q G θ : M.Domain}
 /-- 满射的全部初段像也在原 KP 工作模型中形成一张实际表。 -/
 theorem cl_filtration_prefix_l (K : M.Models KP) (α θ p : M.Domain) :
     ∃ U F, Fn0_d α U F ∧ ∀ i A, Rd_entry_d i A F ↔ M.mem i α ∧ Cl_image_slice_d i p θ A := by
-  let φ : Delta0BinarySchema 0 := {body := Formula.extensionalEq (.bound 1) .newest,delta0 := .atom ..}
+  let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => p⟩
-  have id i y : φ.toBinarySchema.denote ρ i y ↔ i = y := Formula.satisfies_extensionalEq_iff_eq K.1 ..
+  have id i y : φ.toBinarySchema.denote ρ i y ↔ i = y := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
   obtain ⟨Q,qf,qread⟩ := co_bounded_graph_l K φ ρ (A := α) (B := α)
     (fun i hi => ⟨i,hi,(id i i).mpr rfl⟩) (fun i _ a b ha hb => ((id i a).mp ha).symm.trans ((id i b).mp hb))
   obtain ⟨L,hL⟩ := KP.exists_singleton K p
-  let ψ : Delta0BinarySchema 1 := {body := Formula.extensionalEq (.bound 2) .newest,delta0 := .atom ..}
+  let ψ : Delta0BinarySchema 1 := {code := closedₛ Formula.extensionalEq (.bound 2) .newest,delta0 := deltaₛ .atom ..}
   let η : Env M 1 := ⟨fun _ => p,fun _ => p⟩
-  have const i y : ψ.toBinarySchema.denote η i y ↔ p = y := Formula.satisfies_extensionalEq_iff_eq K.1 ..
+  have const i y : ψ.toBinarySchema.denote η i y ↔ p = y := readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
   obtain ⟨G,gf,gread⟩ := co_bounded_graph_l K ψ η (A := α) (B := L)
     (fun i _ => ⟨p,(hL p).mpr rfl,(const i p).mpr rfl⟩)
     (fun i _ a b ha hb => ((const i a).mp ha).symm.trans ((const i b).mp hb))
@@ -97,21 +97,23 @@ theorem cl_filtration_restrict_l (K : M.Models KP) (α θ R : M.Domain) :
     ∃ U F, Fn0_d α U F ∧ ∀ i A, Rd_entry_d i A F ↔ M.mem i α ∧
       ∀ y, M.mem y A ↔ M.mem y θ ∧ Rd_entry_d i y R := by
   let φ : Delta0BinarySchema 2 := {
-    body := cl_range_slice_m (.bound 2) (.bound 3) (.bound 1) .newest
-    delta0 := cl_range_slice_delta_l .. }
+    code := closedₛ cl_range_slice_m (.bound 2) (.bound 3) (.bound 1) .newest
+    delta0 := deltaₛ cl_range_slice_delta_l .. }
   let ρ : Env M 2 := ⟨Fin.cases R (fun _ => θ),fun _ => R⟩
   let ψ := S1_binary.of_delta0 φ
   have sat i A : ψ.schema.denote ρ i A ↔ ∀ y, M.mem y A ↔ M.mem y θ ∧ Rd_entry_d i y R := by
-    refine (S1_binary.of_delta0_sat_l φ ρ i A).trans ((cl_range_slice_sat_l K.1 ..).trans ?_)
+    apply (S1_binary.of_delta0_sat_l φ ρ i A).trans
+    apply (BinarySchema.read_open _ _ ρ i A).trans
+    refine (cl_range_slice_sat_l K.1 ..).trans ?_
     exact ⟨fun h y => ⟨fun hy => ⟨h.1 y hy,(h.2 y (h.1 y hy)).mp hy⟩,fun hy => (h.2 y hy.1).mpr hy.2⟩,
       fun h => ⟨fun y hy => ((h y).mp hy).1,fun y hy => (h y).trans (and_iff_right hy)⟩⟩
   have total i (_ : M.mem i α) : ∃ A, ψ.schema.denote ρ i A := by
     let δ : Delta0UnarySchema 2 := {
-      body := rd_entry0_m (.bound 1) .newest (.bound 2)
-      delta0 := rd_entry0_delta_l .. }
+      code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+      delta0 := deltaₛ rd_entry0_delta_l .. }
     let η : Env M 2 := ⟨Fin.cases i (fun _ => R),fun _ => R⟩
     obtain ⟨A,cut⟩ := KP.separation_exists_d K δ η θ
-    exact ⟨A,(sat i A).mpr fun y => (cut y).trans (and_congr_right fun _ => rd_entry0_sat_l K.1 ..)⟩
+    exact ⟨A,(sat i A).mpr fun y => (cut y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l K.1 ..)⟩
   have unique i (_ : M.mem i α) A B (hA : ψ.schema.denote ρ i A) (hB : ψ.schema.denote ρ i B) : A = B :=
     K.1.eq_of_same_members A B (fun y => ((sat i A).mp hA y).trans ((sat i B).mp hB y).symm)
   obtain ⟨U,hU⟩ := KP.s1_image_l K ψ ρ α total unique

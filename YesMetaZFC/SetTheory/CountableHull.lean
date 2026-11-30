@@ -41,10 +41,10 @@ theorem cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalLess
   let hZF := models_zf_l hZFC
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : BinarySchema 1 := {
-    body := .disj (Formula.extensionalEq .newest (.bound 1)) (.existsE
+    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1)) (.existsE
       (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (.mem (.bound 1) .newest))) }
   have hφ x y : φ.denote ρ x y ↔ y = x ∨ ∃ Y, M.PairMember I x Y F ∧ M.mem y Y := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
     rfl
   apply countable_cover_l I hZFC hω φ ρ ha
@@ -67,18 +67,18 @@ theorem cc_hull_l {A} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A 
     M.MemberSubset A N ∧ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω ∧ Cc_closed_d I F N := by
   let hZF := models_zf_l hZFC
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { body := cc_step_m 𝒞 (.bound 2) (.bound 1) .newest }
-  have hφ C D : φ.denote ρ C D ↔ Cc_step_d I F C D := cc_step_sat_l I _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ cc_step_m 𝒞 (.bound 2) (.bound 1) .newest }
+  have hφ C D : φ.denote ρ C D ↔ Cc_step_d I F C D := readₛ cc_step_sat_l I _ _ _ _
   have total C (hCP : M.mem C P) : ∃ D, φ.denote ρ C D := by
     let η := ρ.push C
     let ψ : UnarySchema 2 := {
-      body := .disj (.mem .newest (.bound 1)) (.existsE (.existsE
+      code := closedₛ .disj (.mem .newest (.bound 1)) (.existsE (.existsE
         (.conj (.mem (.bound 1) (.bound 3)) (.conj
           (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.mem (.bound 2) .newest))))) }
     obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η X
     refine ⟨D, (hφ C D).mpr (fun y => ?_)⟩
     rw [hD y]
-    simp only [ψ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_read, ψ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I]
     change (M.mem y X ∧ (M.mem y C ∨ ∃ x Y, M.mem x C ∧ M.PairMember I x Y F ∧ M.mem y Y)) ↔ _
     exact ⟨And.right, fun h => ⟨h.elim ((hP C).mp hCP y)
@@ -92,10 +92,10 @@ theorem cc_hull_l {A} (hA : M.MemberSubset A X) (ha : M.CardinalLessOrEqual I A 
     (hφ C D).mp ((hg C D).mp (hs i j C D hji hi hj)).2
   let η : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push ω
   let ψ : UnarySchema 2 := {
-    body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
+    code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
       (Formula.cardinalLessOrEqual 𝒞 .newest (.bound 2))) }
   have hψ i : ψ.denote η i ↔ ∀ C, M.PairMember I i C Q → M.CardinalLessOrEqual I C ω := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]
     rfl
   have count : ∀ i, M.mem i ω → ∀ C, M.PairMember I i C Q → M.CardinalLessOrEqual I C ω := by

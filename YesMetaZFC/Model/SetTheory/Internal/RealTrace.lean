@@ -46,7 +46,7 @@ def Rb_reals_d (P ω B : M.Domain) : Prop :=
 
 theorem rb_reals_l (hZF : M.Models ZF) (P ω : M.Domain) : ∃ B, Rb_reals_d P ω B := by
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := { body := fn0_m (.bound 1) (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ fn0_m (.bound 1) (.bound 1) .newest }
   obtain ⟨B,sep⟩ := ZF.separation_exists_d hZF φ ρ P
   refine ⟨B,fun x => (sep x).trans (and_congr_right fun _ => ?_)⟩
   exact fn0_sat_l hZF.1 (ρ.push x) (.bound 1) (.bound 1) .newest

@@ -18,24 +18,23 @@ def Cs_stage_d {n} (p : Cp_code (n + 1)) (ρ : Env M n) (a y : M.Domain) : Prop 
 
 def cs_stage_s {n} (p : Cp_code (n + 1)) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj ((rc_value_s jh_op_s).matrix_m Fin.elim0 (.bound 4) (.bound 1) .newest)
         (cp_cert_m p (Fin.cases (.bound 1) (fun i => .bound ⟨i.val + 5, by omega⟩)) (.bound 3) (.bound 2))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.conj ((rc_value_s jh_op_s).matrix.delta0.bind_l _) (cp_cert_delta_l ..))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj ((rc_value_s jh_op_s).matrix.delta0.bind_l _) (cp_cert_delta_l ..))) }
 
 theorem cs_stage_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) (a y : M.Domain) :
     (cs_stage_s p).schema.denote ρ a y ↔ Cs_stage_d p ρ a y := by
   let φ := rc_value_s jh_op_s
   let η : Env M 0 := ⟨Fin.elim0, ρ.free⟩
   have hj A : φ.schema.denote η a A ↔ Jh_value_d a A :=
-    Formula.closed_env_l _ φ.schema.freeClosed (funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))
+    Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.schema.code) (funext (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
   have h0 {d} (ν : Env M d) :
       (⟨fun i => (Fin.elim0 i : Term d).eval ν, ν.free⟩ : Env M 0) = ⟨Fin.elim0, ν.free⟩ := by
     rw [Env.mk.injEq]
     exact ⟨funext (fun i => Fin.elim0 i), rfl⟩
   rw [S1_binary.sat_l]
-  simp only [cs_stage_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, cs_stage_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     S1_binary.matrix_sat_l, cp_cert_sat_l hKP, cp_env_cons_l, h0]
   change (∃ T A, M.mem A T ∧ ∃ W, M.mem W T ∧
     φ.matrix_binary.toBinarySchema.denote (η.push a) A W ∧ Cp_cert_d p (ρ.push A) y T) ↔ _

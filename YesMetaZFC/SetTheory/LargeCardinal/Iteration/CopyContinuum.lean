@@ -27,9 +27,9 @@ theorem Ic_history_d.continuum_l (CM : M.Models ZFC)
   let hKP := ZF.modelsKP Z
   let diag := hist.diagram
   let ρ : Env M 4 := ⟨fun i => [ω,τ,G',H].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := ic_continuum_step_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ ic_continuum_step_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat i : φ.denote ρ i ↔ Ic_continuum_step_d Z H G' τ ω i :=
-    ic_continuum_step_sat_l Z Z (ρ.push i) ..
+    readₛ ic_continuum_step_sat_l Z Z (ρ.push i) ..
   have refl {j X A π z V α g} (atj : Ic_at_d H j X A π z V α) (cl : Ec_closed_d τ V)
       (jg : It_map_d G' j j g) : ∀ x, M.IsOrdinal x → M.CardinalLessOrEqual I x τ → Rd_entry_d x x g := by
     obtain ⟨_,_,jz,row⟩ := hist.row_l Z atj

@@ -26,8 +26,8 @@ include hZF
 theorem dense_family_l (Q T z : M.Domain) : ∃ D, ∀ E, M.mem E D ↔ Dense_set_d M Q T z E := by
   obtain ⟨P,power⟩ := ZF.exists_powerSet hZF Q
   let ρ : Env M 3 := ⟨fun i => [Q,T,z].get i,fun _ => Q⟩
-  let φ : UnarySchema 3 := { body := dense_set_m (.bound 1) (.bound 2) (.bound 3) .newest }
-  have sat E : φ.denote ρ E ↔ Dense_set_d M Q T z E := dense_set_sat_l M hZF.1 ..
+  let φ : UnarySchema 3 := { code := closedₛ dense_set_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  have sat E : φ.denote ρ E ↔ Dense_set_d M Q T z E := readₛ dense_set_sat_l M hZF.1 ..
   obtain ⟨D,read⟩ := ZF.separation_exists_d hZF φ ρ P
   exact ⟨D,fun E => (read E).trans ⟨fun h => (sat E).mp h.2,
     fun h => ⟨(power E).mpr (fun q hq => (h.1 q hq).1),(sat E).mpr h⟩⟩⟩
@@ -63,8 +63,8 @@ theorem sequence_filter_l {ω Q T D f : M.Domain} (O : Cond_order_d M Q T Q)
       Gset_d Q T Q D H ∧
       ∀ p q, M.mem p H → M.mem q H → ∃ i r, Entry_d M i r f ∧ Entry_d M r p T ∧ Entry_d M r q T := by
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
-  let φ : BinarySchema 1 := { body := entry_m .newest (.bound 1) (.bound 2) }
-  have sat p q : φ.denote ρ p q ↔ Entry_d M q p T := entry_sat_l M hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  have sat p q : φ.denote ρ p q ↔ Entry_d M q p T := readₛ entry_sat_l M hZF.1 ..
   have chain i j p q (ij : M.mem i j) (ip : Entry_d M i p f) (jq : Entry_d M j q f) : Entry_d M q p T :=
     (sat p q).mp (ZF.rel_chain_l I hZF φ ρ hw ff
       (fun p q r hp hq hr pq qr => (sat p r).mpr (O.trans r q p hr hq hp ((sat q r).mp qr) ((sat p q).mp pq)))
@@ -81,11 +81,11 @@ theorem sequence_filter_l {ω Q T D f : M.Domain} (O : Cond_order_d M Q T Q)
     · exact ⟨j,q,jq,chain i j p q ij ip jq,O.refl q (ff.output_mem_of_pairMember jq)⟩
     · exact ⟨i,p,ip,O.refl p (ff.output_mem_of_pairMember ip),chain j i q p ji jq ip⟩
   let η : Env M 2 := ⟨Fin.cases f (fun _ => T),fun _ => f⟩
-  let ψ : UnarySchema 2 := { body := set[3] ⟪∃ i q,
+  let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ i q,
     ⌜entry_m⌝ₚ(i,q,⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ⌜entry_m⌝ₚ(q,⌜(.newest : Term 3)⌝ₛ,⌜(.bound 2 : Term 3)⌝ₛ)⟫ }
   have spec p : ψ.denote η p ↔ ∃ i q, Entry_d M i q f ∧ Entry_d M q p T := by
-    simp only [UnarySchema.denote,ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨H,sep⟩ := ZF.separation_exists_d hZF ψ η Q
@@ -140,11 +140,11 @@ theorem countable_run_l {ω Q T X e p₀ : M.Domain} (O : Cond_order_d M Q T Q)
         Entry_d M q p T ∧ ∀ E, Entry_d M i E e → Dense_set_d M Q T Q E → M.mem q E := by
   let ρ : Env M 2 := ⟨fun i => [Q,T].get i,fun _ => Q⟩
   let φ : UnarySchema 4 := {
-    body := .conj (entry_m .newest (.bound 2) (.bound 4))
+    code := closedₛ .conj (entry_m .newest (.bound 2) (.bound 4))
       (.imp (dense_set_m (.bound 3) (.bound 4) (.bound 3) (.bound 1)) (.mem .newest (.bound 1))) }
   have sat p a q : φ.denote ((ρ.push p).push a) q ↔
       Entry_d M q p T ∧ (Dense_set_d M Q T Q a → M.mem q a) := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,entry_sat_l M hZF.1,dense_set_sat_l M hZF.1]
     rfl
   obtain ⟨f,ff,zero,step⟩ := dc.parameter_l I hZF hw φ ρ ef hp₀ (by
@@ -268,8 +268,8 @@ theorem gn_deadline_l {ω Q T e f : M.Domain} (hw : M.IsOmega ω) (ff : M.IsSetF
       Entry_d M q p T ∧ ∀ E, Entry_d M i E e → Dense_set_d M Q T Q E → M.mem q E) :
     ∃ u, Fn0_d ω ω u ∧ Gn_at_d Q T ω e f u := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  let φ : BinarySchema 0 := { body := Formula.isSuccessor .newest (.bound 1) }
-  have sat i k : φ.denote ρ i k ↔ M.SuccessorOf k i := Formula.satisfies_isSuccessor_iff ..
+  let φ : BinarySchema 0 := { code := closedₛ Formula.isSuccessor .newest (.bound 1) }
+  have sat i k : φ.denote ρ i k ↔ M.SuccessorOf k i := readₛ Formula.satisfies_isSuccessor_iff ..
   obtain ⟨u,fu,entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω)
     (fun i hi => (hw.1.2 i hi).imp fun k hk => (sat i k).mpr hk.1)
     (fun _ _ _ _ a b => ((sat ..).mp a).eq hZF.1 ((sat ..).mp b))
@@ -300,10 +300,10 @@ theorem gn_run_filter_l {ω X Q T e f u : M.Domain} (hw : M.IsOmega ω) (O : Con
   have fe := fn0_function_l (ZF.modelsKP hZF) fe
   obtain ⟨N,range⟩ := ZF.exists_range_of_setFunction hZF I fe.1 fe.2.1
   let ρ : Env M 2 := ⟨fun i => [Q,T].get i,fun _ => Q⟩
-  let φ : UnarySchema 2 := { body := dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ dense_set_m (.bound 1) (.bound 2) (.bound 1) .newest }
   obtain ⟨D,sep⟩ := ZF.separation_exists_d hZF φ ρ N
   have members E : M.mem E D ↔ M.mem E N ∧ Dense_set_d M Q T Q E :=
-    (sep E).trans (and_congr_right fun _ => dense_set_sat_l M hZF.1 ..)
+    (sep E).trans (and_congr_right fun _ => readₛ dense_set_sat_l M hZF.1 ..)
   obtain ⟨H,filter,gen,generated⟩ := sequence_filter_l hZF O hw (fn0_function_l (ZF.modelsKP hZF) ff)
     (fun i j p q succ ip jq => run.decreasing i j p q (ff.bound_l ip).1 (ff.bound_l jq).1 succ ip jq) (D := D) (by
       intro E hE
@@ -355,8 +355,8 @@ theorem gn_tree_exists_l {ω : M.Domain} (hw : M.IsOmega ω) (X Q T : M.Domain) 
   obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   let ρ : Env M 9 := ⟨fun i => [ω,X,Q,T,Y,d,h,l,r].get i,fun _ => ω⟩
   let φ : UnarySchema 9 := {
-    body := gn_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest }
-  have sat p : φ.denote ρ p ↔ Gn_word_d hZF ω X Q T Y d h l r p := gn_word_sat_l hZF ..
+    code := closedₛ gn_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest }
+  have sat p : φ.denote ρ p ↔ Gn_word_d hZF ω X Q T Y d h l r p := readₛ gn_word_sat_l hZF ..
   obtain ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ F
   have nodes p : M.mem p A ↔ Gn_word_d hZF ω X Q T Y d h l r p := by
     rw [sep p]

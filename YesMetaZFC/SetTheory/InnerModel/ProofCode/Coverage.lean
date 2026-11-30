@@ -28,10 +28,10 @@ theorem pc_closed_l (hM : M.Models KPi) (k : Rd_sym) {a b c x : M.Domain}
 theorem pc_rd_iter_l (hM : M.Models KPi) {U a Y : M.Domain}
     (hu : ∀ x, M.mem x U → Pc_coded_d x) (hy : Rd_iter_d U a Y) : ∀ x, M.mem x Y → Pc_coded_d x := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let ψ : UnarySchema 1 := { body := .forallE (.imp (rd_iter_m (.bound 2) (.bound 1) .newest)
+  let ψ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_iter_m (.bound 2) (.bound 1) .newest)
     (Formula.forallMem .newest (pc_coded_m .newest))) }
   have hψ b : ψ.denote (rd_seed_env_l U) b ↔ ∀ V, Rd_iter_d U b V → ∀ x, M.mem x V → Pc_coded_d x := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_iter_sat_l hKP.1, Formula.satisfies_forallMem_iff, pc_coded_sat_l hKP]
     rfl
   apply (hψ a).mp (hi ψ (rd_seed_env_l U) ?_ a) Y hy
@@ -46,11 +46,11 @@ theorem pc_rd_iter_l (hM : M.Models KPi) {U a Y : M.Domain}
 theorem pc_jh_cover_l (hM : M.Models KPi) {a Y : M.Domain} (ha : M.IsOrdinal a) (hy : Jh_value_d a Y) :
     ∀ x, M.mem x Y → Pc_coded_d x := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let ψ : UnarySchema 0 := { body := .imp (KP.ord0_m .newest) (.forallE
+  let ψ : UnarySchema 0 := { code := closedₛ .imp (KP.ord0_m .newest) (.forallE
     (.imp (jh_value_m (.bound 1) .newest) (Formula.forallMem .newest (pc_coded_m .newest)))) }
   have hψ b : ψ.denote (jh_env_l a) b ↔
       (M.IsOrdinal b → ∀ V, Jh_value_d b V → ∀ x, M.mem x V → Pc_coded_d x) := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
+    simp only [schema_eval, ψ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
       Formula.satisfies_forall_iff, jh_value_sat_l, Formula.satisfies_forallMem_iff, pc_coded_sat_l hKP]
     rfl
   apply (hψ a).mp (hi ψ (jh_env_l a) ?_ a) ha Y hy
@@ -69,10 +69,10 @@ theorem pc_jh_cover_l (hM : M.Models KPi) {a Y : M.Domain} (ha : M.IsOrdinal a) 
 theorem pc_eval_in_l_l (hM : M.Models KPi) {c x : M.Domain} (hx : Pc_eval_d c x) : L_d x := by
   obtain ⟨h, hx⟩ := hx
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let ψ : UnarySchema 0 := { body := .forallE (.forallE (.imp
+  let ψ : UnarySchema 0 := { code := closedₛ .forallE (.forallE (.imp
     (pc_rank_m (.bound 2) (.bound 1) .newest) (l_m .newest))) }
   have hψ n : ψ.denote (jh_env_l h) n ↔ ∀ c x, Pc_rank_d n c x → L_d x := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       pc_rank_formula_l hKP, l_sat_l hKP]
     rfl
   apply (hψ h).mp (hi ψ (jh_env_l h) ?_ h) c x hx

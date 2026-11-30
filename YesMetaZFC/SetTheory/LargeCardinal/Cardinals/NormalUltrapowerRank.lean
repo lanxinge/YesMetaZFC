@@ -56,14 +56,14 @@ theorem nu_level_member_l {r : Nu_rep_m I κ} (levels : Nu_level_d hZFC r) (f : 
       obtain ⟨α, ha⟩ := ZF.rk_exists_l I Z x
       exact ⟨x, α, hx, ha, (ZF.rk_mem_l I Z ha (levels ξ y hy)).mp hxy⟩
     let φ : BinarySchema 2 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (.mem (.bound 1) (.bound 3)) (.existsE (.conj
           (rd_entry0_m (.bound 2) .newest (.bound 3)) (rk_m (𝒞 := kpair_convention_l) .newest (.bound 1)))))
         (.conj (.neg (.mem (.bound 1) (.bound 3))) (Formula.extensionalEq .newest (.bound 1))) }
     let ρ : Env M 2 := ⟨Fin.cases f.graph (fun _ => A), fun _ => κ⟩
     have read ξ α : φ.denote ρ ξ α ↔
         (M.mem ξ A ∧ ∃ x, Rd_entry_d ξ x f.graph ∧ Rk_d I x α) ∨ (¬M.mem ξ A ∧ α = ξ) := by
-      simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, rd_entry0_sat_l Z.1,
         rk_sat_l I Z.1, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq Z.1]
       rfl

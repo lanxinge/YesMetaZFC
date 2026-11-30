@@ -20,23 +20,23 @@ def Nu_seed_d {κ : M.Domain} (A e : M.Domain) (f : Nu_rep_m I κ) : Prop :=
 /-- 每个截段唯一，故整张截段图由替换构造，无需选择。 -/
 theorem nu_seed_rep_l {κ A e : M.Domain} : ∃ f : Nu_rep_m I κ, Nu_seed_d hZF A e f := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF A
-  let φ : BinarySchema 2 := { body := .forallE (.iff (.mem .newest (.bound 1))
+  let φ : BinarySchema 2 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
     (.conj (.mem .newest (.bound 3)) (.existsE (.conj
       (rd_entry0_m (.bound 1) .newest (.bound 5)) (.mem .newest (.bound 3)))))) }
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => e), fun _ => κ⟩
   have read ξ y : φ.denote ρ ξ y ↔ ∀ x, M.mem x y ↔
       M.mem x A ∧ ∃ β, Rd_entry_d x β e ∧ M.mem β ξ := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       rd_entry0_sat_l hZF.1]
     rfl
   obtain ⟨f, hf, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := κ) (target := P)
     (fun ξ _ => by
-      let ψ : UnarySchema 2 := { body := .existsE (.conj
+      let ψ : UnarySchema 2 := { code := closedₛ .existsE (.conj
         (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))) }
       obtain ⟨y, hy⟩ := ZF.separation_exists_d hZF ψ ⟨Fin.cases ξ (fun _ => e), fun _ => κ⟩ A
       refine ⟨y, (read ξ y).mpr (fun x => (hy x).trans ?_)⟩
-      simp only [ψ, Formula.satisfies_exists_iff,
+      simp only [schema_read, ψ, Formula.satisfies_exists_iff,
         Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]
       rfl)
     (fun ξ _ y z hy hz => hZF.1.eq_of_same_members y z
@@ -49,7 +49,7 @@ theorem nu_tail_l {κ U β : M.Domain} (hκ : M.IsOrdinal κ)
     (hU : FilterZF.Maximal_d (ℳ := M) κ U) (hn : Ed_nonprincipal_d U)
     (hc : Ed_complete_d κ κ U) (hβ : M.mem β κ) :
     ∃ A, M.mem A U ∧ ∀ ξ, M.mem ξ A ↔ M.mem ξ κ ∧ M.mem β ξ := by
-  let φ : UnarySchema 1 := { body := .mem (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := .mem 1 0 }
   obtain ⟨A, ha⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => β, fun _ => κ⟩ κ
   have spec ξ : M.mem ξ A ↔ M.mem ξ κ ∧ M.mem β ξ := by simpa only [φ] using! ha ξ
   obtain ⟨B, hb⟩ := KP.difference_exists_d (ZF.modelsKP hZF) A κ
@@ -75,7 +75,7 @@ theorem nu_seed_member_l {κ U X A e : M.Domain}
       obtain ⟨hxA, β, hβ, hβξ⟩ := (seed ξ y hy x).mp hxy
       exact ⟨x, β, hx, hxA, hβ, hβξ⟩
     let φ : BinarySchema 3 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (.mem (.bound 1) (.bound 4)) (.existsE (.conj
           (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m .newest (.bound 1) (.bound 4)))))
         (.conj (.neg (.mem (.bound 1) (.bound 4))) (Formula.extensionalEq .newest (.bound 1))) }
@@ -83,7 +83,7 @@ theorem nu_seed_member_l {κ U X A e : M.Domain}
     have read ξ β : φ.denote ρ ξ β ↔
         (M.mem ξ B ∧ ∃ x, Rd_entry_d ξ x f.graph ∧ Rd_entry_d x β e) ∨
         (¬ M.mem ξ B ∧ β = ξ) := by
-      simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1,
         Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
       rfl

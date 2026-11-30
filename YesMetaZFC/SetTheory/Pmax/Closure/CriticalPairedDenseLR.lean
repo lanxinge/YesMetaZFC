@@ -104,16 +104,15 @@ theorem cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z : M.Domain} {w h z₀ B R
   obtain ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l L CM e ei ef P P'
   let ρ : Env N 8 := ⟨fun i => [w,z₀,P.c,P.k.val,P.J.val,P.a.val,U,V].get i,fun _ => p⟩
   let φ : UnarySchema 8 := {
-    body := cl_paired_pick_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 7) (.bound 8)
-    freeClosed := by
+    code := closedₛ[by
       simp only [cl_paired_pick_m,Definitional.Formula.FreeClosed]
       apply rt_bexists_closed_l _ _ rfl
       refine ⟨rt_tuple0_closed_l _ _ ?_ rfl,co_strength_check0_m_freeClosed _ (fun _ => rfl),
         cl_archive_shape_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl),
         cl_paired_in_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) }
+      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))] cl_paired_pick_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 7) (.bound 8) }
   obtain ⟨D,read⟩ := ZF.separation_exists_d L φ ρ B
-  have cut q := (read q).trans (and_congr_right fun _ => cl_paired_pick_sat_l k (ρ.push q)
+  have cut q := (read q).trans (and_congr_right fun _ => readₛ cl_paired_pick_sat_l k (ρ.push q)
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 7) (.bound 8))
   refine ⟨D,cut,fun r rp => ?_⟩
   obtain ⟨R'⟩ := (outer'.carrier (e r)).mp (mem.mpr rp.1)

@@ -13,7 +13,7 @@ theorem jh_index_injection_l (hM : M.Models KPi) {a B : M.Domain} (ha : M.IsOrdi
     ∃ G, M.IsSetInjectionFromTo (kp_pair_l (KPi.models_iff_l.mp hM).1) G a B := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have sat x Y : (rc_value_s jh_op_s).schema.denote (jh_env_l a) x Y ↔ Jh_value_d x Y :=
-    Formula.closed_env_l _ (rc_value_s jh_op_s).schema.freeClosed rfl
+    Iff.rfl
   obtain ⟨G, hf, he⟩ := s1_function_l hKP (rc_value_s jh_op_s) (jh_env_l a) a B
     (fun x _ => (jh_value_exists_l hM x).imp fun Y hy => (sat x Y).mpr hy)
     (fun x _ Y Z hy hz => jh_value_unique_l hM ((sat x Y).mp hy) ((sat x Z).mp hz))

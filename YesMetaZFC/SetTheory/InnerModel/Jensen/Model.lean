@@ -45,7 +45,7 @@ theorem l_model_separation_l (hM : M.Models KPi) {n} (φ : Delta0UnarySchema n)
   symm
   have h := l_model_delta_l hM φ.delta0 (ρ.push x)
   rw [image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ρ x] at h
-  exact h
+  simpa only [UnarySchema.denote_iff] using h
 
 theorem l_model_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n)
     (ρ : Env (l_model_l hM) n) (X : (l_model_l hM).Domain)
@@ -57,7 +57,7 @@ theorem l_model_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n)
     have h := l_model_delta_l hM φ.delta0 ((ρ.push x).push y)
     rw [image_env_push_l (M := l_model_l hM) (N := M) Subtype.val (ρ.push x) y,
       image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ρ x] at h
-    exact h
+    simpa only [BinarySchema.denote_iff] using h
   obtain ⟨Y, hy, hY⟩ := l_collection_l (M := M) hM φ (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) X.val (by
     intro x hx
     let z : (l_model_l hM).Domain := ⟨x, l_transitive_l hM X.property hx⟩

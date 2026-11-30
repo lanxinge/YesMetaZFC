@@ -148,9 +148,9 @@ theorem jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg : M.Domain} (hw : M
   obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   let ρ : Env M 15 := ⟨fun i => [ω,Y,As,Ag,ds,dg,hg,lg,a,b,c,d,l,r,C].get i,fun _ => ω⟩
   let φ : UnarySchema 15 := {
-    body := jt_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
+    code := closedₛ jt_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
       (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15) .newest }
-  have sat q : φ.denote ρ q ↔ Jt_word_d hZF ω Y As Ag ds dg hg lg a b c d l r C q := jt_word_sat_l hZF ..
+  have sat q : φ.denote ρ q ↔ Jt_word_d hZF ω Y As Ag ds dg hg lg a b c d l r C q := readₛ jt_word_sat_l hZF ..
   obtain ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ F
   have nodes q : M.mem q A ↔ Jt_word_d hZF ω Y As Ag ds dg hg lg a b c d l r C q := by
     rw [sep q]

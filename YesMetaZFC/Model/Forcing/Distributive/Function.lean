@@ -31,10 +31,10 @@ theorem distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M) B
   intro p hp
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push X
   let φ : BinarySchema 6 := {
-    body := .existsE (.conj (.mem .newest (.bound 3))
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
       (old_value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) (.bound 2) .newest)) }
   have hφ i q : φ.denote ρ i q ↔ ∃ x, M.mem x X ∧ Old_value_d M B R z b f q i x := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, old_value_sat_l hZF.1]
     rfl
   have hd i (hi : M.mem i ω) : Dense_d M B R z (φ.denote ρ i) p := by
@@ -49,10 +49,10 @@ theorem distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M) B
   have hqa := below_trans_l O ha.1 hq hp
   have hqb := below_trans_l O hb hqa ha
   let ψ : BinarySchema 7 := {
-    body := .conj (.mem .newest (.bound 3))
+    code := closedₛ .conj (.mem .newest (.bound 3))
       (old_value_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) (.bound 1) .newest) }
   have hψ i x : ψ.denote (ρ.push q) i x ↔ M.mem x X ∧ Old_value_d M B R z b f q i x := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       old_value_sat_l hZF.1]
     rfl
   obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ (ρ.push q)

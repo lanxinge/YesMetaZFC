@@ -88,11 +88,11 @@ theorem ft_fixed_set_l (hZF : M.Models ZF) (P m β a : M.Domain) : ∃ D,
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 3 := ⟨Fin.cases a (Fin.cases β (fun _ => m)), fun _ => P⟩
   let φ : UnarySchema 3 := {
-    body := .conj (ft_le_m .newest (.bound 1))
+    code := closedₛ .conj (ft_le_m .newest (.bound 1))
       (ft_fixed_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 2) .newest) }
   obtain ⟨D, sep⟩ := ZF.separation_exists_d hZF φ ρ P
   refine ⟨D, fun b => (sep b).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_conj_iff, ft_le_sat_l, ft_fixed_sat_l I hZF.1]
+  simp only [schema_read, φ, Formula.satisfies_conj_iff, ft_le_sat_l, ft_fixed_sat_l I hZF.1]
   rfl
 
 /-- 泛型实际命中大迹稠密集，给定旧条件与界后取得相应加强。 -/

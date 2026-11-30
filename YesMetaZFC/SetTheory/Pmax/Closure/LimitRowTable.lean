@@ -145,9 +145,9 @@ theorem cl_descending_limit_records_l {ω Ω z E : M.Domain}
     yd,ty,sy,zf,wb,tw,sv,zg,kf,kg,ap,aq,readκ,reada,inside⟩ :=
     cl_descending_archive_l CM wf hw zero hΩ P Q chain dom ip jq s.predecessor_mem step
   let φ : BinarySchema 5 := {
-    body := cl_initial_archive_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+    code := closedₛ cl_initial_archive_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨fun i => [ω,z,δ,a,E].get i,fun _ => E⟩
-  have sat i r : φ.denote ρ i r ↔ Cl_initial_archive_d ω z δ a E i r := cl_initial_archive_sat_l K ..
+  have sat i r : φ.denote ρ i r ↔ Cl_initial_archive_d ω z δ a E i r := readₛ cl_initial_archive_sat_l K ..
   have wj {j q} (jq : Rd_entry_d j q E) := (dom j).mpr ⟨q,jq⟩
   obtain ⟨A,F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
     obtain ⟨j,p,q,ip,jq,s,⟨P⟩,⟨Q⟩⟩ := row i iw
@@ -178,10 +178,9 @@ theorem cl_record_column_l {ω A F : M.Domain} (fn : M.IsSetFunctionFromTo I F �
     ∃ C, M.IsSetFunction I C ∧ M.IsDomainOf I ω C ∧ ∀ i y, Rd_entry_d i y C ↔ Cl_record_column_d k F i y := by
   obtain ⟨B,tr,ab,_⟩ := ZF.tc_exists_l I Z A
   let φ : BinarySchema 1 := {
-    body := cl_record_column_m k (.bound 2) (.bound 1) .newest
-    freeClosed := cl_record_column_m_freeClosed k _ _ _ rfl rfl rfl }
+    code := closedₛ[cl_record_column_m_freeClosed k _ _ _ rfl rfl rfl] cl_record_column_m k (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  have sat i y : φ.denote ρ i y ↔ Cl_record_column_d k F i y := cl_record_column_sat_l k Z.1 ..
+  have sat i y : φ.denote ρ i y ↔ Cl_record_column_d k F i y := readₛ cl_record_column_sat_l k Z.1 ..
   obtain ⟨C,cf,cr⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := B)
     (fun i iw => by
       obtain ⟨r,_,ir⟩ := fn.2.2 i iw

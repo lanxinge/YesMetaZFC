@@ -9,7 +9,7 @@ import YesMetaZFC.Model.FirstOrder.Soundness
 
 namespace YesMetaZFC.Model
 open Logic Logic.FirstOrder
-universe u v w x
+universe u v w x y
 
 namespace Ast
 variable {σ : Signature.{u, v, w}}
@@ -62,56 +62,99 @@ end
 
 end Ast
 
-namespace Native
-variable {σ : Signature.{u, v, w}}
+namespace Pointwise
+variable {σ : Signature.{u,v,w}} {V : Type y}
 
-/-- 默认背景：上下文中的映射是环境函数，量词遍历该结构的排序载体。 -/
-abbrev algebra (ℳ : Structure.{u, v, w, x} σ) :
-    Sem_algebra.{u, v, w, max u x, max u x} σ where
-  Tm b f s := Env ℳ b f → ℳ.Carrier s
-  Pr b f := Env ℳ b f → Prop
+/-- 对既定的项载体指定真值运算。代入自然性只用运算本身。 -/
+structure Pr_ops {σ : Signature.{u,v,w}} (D : σ.SortSymbol → Type (max u x)) (V : Type y) where
+  rel : (r : σ.RelSymbol) → Values D (σ.relDomain r) → V
+  eqv : ∀ {s}, D s → D s → V
+  bot : V
+  top : V
+  neg : V → V
+  conj : V → V → V
+  disj : V → V → V
+  imp : V → V → V
+  iff : V → V → V
+  all : ∀ s, (D s → V) → V
+  ex : ∀ s, (D s → V) → V
+
+variable (M : Structure.{u,v,w,x} σ) (L : Pr_ops (σ := σ) M.Carrier V)
+
+/-- 仍由公共 Sem_algebra.fm 解释各个构造子。 -/
+abbrev point_alg : Sem_algebra.{u,v,w,max u x,max u x y} σ where
+  Tm b f s := Env M b f → M.Carrier s
+  Pr b f := Env M b f → V
   bvar i ρ := ρ.boundVal i
   fvar i ρ := ρ.freeVal i
-  app a ts ρ := ℳ.funcInterp a (ts.map (fun _ t => t ρ))
-  rel r ts ρ := ℳ.relInterp r (ts.map (fun _ t => t ρ))
-  eq t t' ρ := t ρ = t' ρ
-  bot _ := False
-  top _ := True
-  neg p ρ := ¬ p ρ
-  conj p q ρ := p ρ ∧ q ρ
-  disj p q ρ := p ρ ∨ q ρ
-  imp p q ρ := p ρ → q ρ
-  iff p q ρ := p ρ ↔ q ρ
-  all _ p ρ := ∀ a, p (ρ.pushBound a)
-  ex _ p ρ := ∃ a, p (ρ.pushBound a)
-
-variable (ℳ : Structure.{u, v, w, x} σ)
+  app a ts ρ := M.funcInterp a (ts.map (fun _ t => t ρ))
+  rel r ts ρ := L.rel r (ts.map (fun _ t => t ρ))
+  eq t t' ρ := L.eqv (t ρ) (t' ρ)
+  bot _ := L.bot
+  top _ := L.top
+  neg p ρ := L.neg (p ρ)
+  conj p q ρ := L.conj (p ρ) (q ρ)
+  disj p q ρ := L.disj (p ρ) (q ρ)
+  imp p q ρ := L.imp (p ρ) (q ρ)
+  iff p q ρ := L.iff (p ρ) (q ρ)
+  all s p ρ := L.all s fun a => p (ρ.pushBound a)
+  ex s p ρ := L.ex s fun a => p (ρ.pushBound a)
 
 /-- 异质项值列逐点求值与 AST 装配交换。 -/
-theorem arguments_eval {b f ss} (ts : Values (Term σ b f) ss) (ρ : Env ℳ b f) :
+theorem arguments_eval (ℳ : Structure.{u,v,w,x} σ) {b f ss} (ts : Values (Term σ b f) ss) (ρ : Env ℳ b f) :
     (Ast.arguments ts).eval ρ = ts.map (fun _ t => t.eval ρ) := by
   induction ts with
   | nil => rfl
   | cons t ts h => exact congrArg (Values.cons (t.eval ρ)) h
 
-/-- 标准语法到任意原生结构的实际解释映射。 -/
-def interpretation : Sem_map (Ast.algebra σ) (algebra ℳ) where
+def term_map : Tm_map (Ast.algebra σ) (point_alg M L) where
   tm t ρ := t.eval ρ
-  fm φ ρ := Formula.satisfies ρ φ
   bvar_eq _ := rfl
   fvar_eq _ := rfl
   app_eq a ts := by
     funext ρ
-    change ℳ.funcInterp a ((Ast.arguments ts).eval ρ) = _
+    change M.funcInterp a ((Ast.arguments ts).eval ρ) = _
     rw [arguments_eval]
-    change _ = ℳ.funcInterp a _
+    change M.funcInterp a _ = M.funcInterp a _
     rw [Values.map_comp]
+
+theorem tm_eq {b f s} (t : Term σ b f s) (ρ : Env M b f) :
+    (point_alg M L).tm t ρ = t.eval ρ := by
+  have h := (term_map M L).tm_eval t
+  rw [Ast.tm_eq] at h
+  exact congrArg (fun k => k ρ) h.symm
+
+end Pointwise
+
+namespace Native
+variable {σ : Signature.{u,v,w}} (ℳ : Structure.{u,v,w,x} σ)
+
+abbrev prop_ops : Pointwise.Pr_ops (σ := σ) ℳ.Carrier Prop where
+  rel := ℳ.relInterp
+  eqv := Eq
+  bot := False
+  top := True
+  neg := Not
+  conj := And
+  disj := Or
+  imp p q := p → q
+  iff := Iff
+  all _ p := ∀ x, p x
+  ex _ p := ∃ x, p x
+
+abbrev algebra := Pointwise.point_alg ℳ (prop_ops ℳ)
+
+/-- 标准语法到任意原生结构的实际解释映射。 -/
+def interpretation : Sem_map (Ast.algebra σ) (algebra ℳ) where
+  toTm_map := Pointwise.term_map ℳ (prop_ops ℳ)
+  fm φ ρ := Formula.satisfies ρ φ
   rel_eq r ts := by
     funext ρ
     change ℳ.relInterp r ((Ast.arguments ts).eval ρ) = _
-    rw [arguments_eval]
+    rw [Pointwise.arguments_eval]
     change _ = ℳ.relInterp r _
     rw [Values.map_comp]
+    rfl
   eq_eq _ _ := rfl
   bot_eq := rfl
   top_eq := rfl
@@ -125,10 +168,8 @@ def interpretation : Sem_map (Ast.algebra σ) (algebra ℳ) where
 
 /-- 默认项解释精确恢复既有求值。 -/
 theorem tm_eq {b f s} (t : Term σ b f s) (ρ : Env ℳ b f) :
-    (algebra ℳ).tm t ρ = t.eval ρ := by
-  have h := (interpretation ℳ).toTm_map.tm_eval t
-  rw [Ast.tm_eq] at h
-  exact congrArg (fun t => t ρ) h.symm
+    (algebra ℳ).tm t ρ = t.eval ρ :=
+  Pointwise.tm_eq ℳ (prop_ops ℳ) t ρ
 
 /-- 默认公式解释逐公式恢复既有满足关系，包括全部量词。 -/
 theorem fm_eq {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :

@@ -13,7 +13,7 @@ local notation "I" => kp_pair_l K
 theorem sc_separation_schema_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (src : Smem_d I c X R)
     (sep : Sc_separation_d I ω X R) : Sep_schema_d (smdl_structure_l I (R := R) src.1.2.1) := by
   intro m φ ρ D
-  obtain ⟨_,n,F,r,v,p,num,read⟩ := source_compile_l I Z hw φ.body φ.freeClosed
+  obtain ⟨_,n,F,r,v,p,num,read⟩ := source_compile_l I Z hw φ.code.erase φ.code.closed
   have inj : Function.Injective v := fun i j e => Fin.ext (num_injective_l K (num i) (e.symm ▸ num j))
   have vw i := num_mem_l Z.1 hw (num i)
   obtain ⟨E,space⟩ := ZF.exists_functionSpace Z I ω X
@@ -22,6 +22,7 @@ theorem sc_separation_schema_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (src : 
   obtain ⟨A,aX,rows⟩ := sep E F n r (v 0) f D.val space p.2.1 p.2.2 (vw 0) ff D.property
   refine ⟨⟨A,aX⟩,fun x => (rows x.val x.property).trans (and_congr_right fun _ => ?_)⟩
   have value g (u : Senv_update_d I f (v 0) x.val g) : Ssat_d I X R E F n r g ↔ φ.denote ρ x := by
+    apply Iff.trans _ (UnarySchema.denote_iff φ ρ x).symm
     apply read X R src.1.2.1 E space g ((space g).mpr (u.function_l I ((space f).mp ff) (vw 0) x.property)) (ρ.push x)
     exact Fin.cases ((u.2 _ _).mpr (.inl ⟨rfl,rfl⟩)) (fun i =>
       (u.2 _ _).mpr (.inr ⟨fun e => Fin.succ_ne_zero i (inj e),params i.succ⟩))

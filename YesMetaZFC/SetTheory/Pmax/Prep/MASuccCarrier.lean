@@ -57,10 +57,10 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
   -- 1. 构造避开 `e₀` 的单射 `F' : P ↪ κ` (`p ↦ succ(F₀ p)`)
   let ρF' : Env M 1 := ⟨fun _ => F₀, fun _ => F₀⟩
   let φF' : BinarySchema 1 := {
-    body := .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 3))
+    code := closedₛ .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 3))
       (Formula.isSuccessor (.bound 1) .newest)) }
   have hφF' p s : φF'.denote ρF' p s ↔ ∃ α, M.PairMember I p α F₀ ∧ M.SuccessorOf s α := by
-    simp only [BinarySchema.denote, φF', Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φF', Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff]
     rfl
   obtain ⟨F', hF'Fn, hF'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φF' ρF' (source := P) (target := κ)
@@ -104,7 +104,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
   -- 3. 在 `κ` 上定义令 `e₀` 为顶元的序关系 `R'`，并验证预序与 ω-c.c.
   let ρR : Env M 3 := ((⟨fun _ => e₀, fun _ => e₀⟩ : Env M 1).push G).push R
   let φR : BinarySchema 3 := {
-    body := .disj (Formula.extensionalEq .newest (.bound 4))
+    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 4))
       (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 4)))
         (.conj (.neg (Formula.extensionalEq .newest (.bound 4)))
           (.existsE (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) (.bound 1) (.bound 5))
@@ -112,7 +112,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
               (entry_m (.bound 1) .newest (.bound 4)))))))) }
   have hφR α β : φR.denote ρR α β ↔
       β = e₀ ∨ (α ≠ e₀ ∧ β ≠ e₀ ∧ ∃ p q, M.PairMember I α p G ∧ M.PairMember I β q G ∧ Entry_d M p q R) := by
-    simp only [BinarySchema.denote, φR, Formula.satisfies_disj_iff,
+    simp only [schema_eval, φR, Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
       Formula.satisfies_orderedPairMem_iff I, entry_sat_l M hZF.1,
@@ -154,12 +154,12 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
       exact ZF.exists_inclusionInjection hZF I hsub
     · let ρA : Env M 2 := (⟨fun _ => G, fun _ => G⟩ : Env M 1).push A
       let φA : UnarySchema 2 := {
-        body := .existsE (.conj (.mem .newest (.bound 2))
+        code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
           (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 3))) }
       obtain ⟨A', hA'⟩ := ZF.separation_exists_d hZF φA ρA P
       have specA' p : M.mem p A' ↔ M.mem p P ∧ ∃ α, M.mem α A ∧ M.PairMember I α p G := by
         refine (hA' p).trans (and_congr_right fun _ => ?_)
-        simp only [φA, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+        simp only [schema_read, φA, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
           Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest, Term.eval_bound]
         rfl
       have hAntA' : Antichain_d M P R P A' := by
@@ -180,9 +180,9 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
         subst α₂
         exact hG.1.2 α₁ p₁ p₂ h1G h2G
       obtain ⟨J_A', hJ_A'⟩ := hCcc A' hAntA'
-      let φJ : BinarySchema 1 := { body := Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 2) }
+      let φJ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 2) }
       have hφJ α p : φJ.denote (⟨fun _ => G, fun _ => G⟩ : Env M 1) α p ↔ M.PairMember I α p G :=
-        Formula.satisfies_orderedPairMem_iff I _ _ _ _
+        readₛ Formula.satisfies_orderedPairMem_iff I _ _ _ _
       obtain ⟨J_AG, hJ_AG, hPairs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φJ
         (⟨fun _ => G, fun _ => G⟩ : Env M 1) (source := A) (target := A')
         (fun α _ => let ⟨p, _, hαp⟩ := hG.2.2 α (hA.1 α ‹_›).1; ⟨p, (hφJ α p).mpr hαp⟩)
@@ -203,14 +203,14 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
   obtain ⟨Powκ, hPowκ⟩ := ZF.exists_powerSet hZF κ
   let ρD : Env M 3 := ((⟨fun _ => G, fun _ => G⟩ : Env M 1).push e₀).push κ
   let φD : BinarySchema 3 := {
-    body := .forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
       (.conj (.mem .newest (.bound 3))
         (.conj (.neg (Formula.extensionalEq .newest (.bound 4)))
           (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 6))
             (.mem .newest (.bound 3))))))) }
   have hφD D D' : φD.denote ρD D D' ↔ ∀ α, M.mem α D' ↔
       M.mem α κ ∧ α ≠ e₀ ∧ ∃ p, M.PairMember I α p G ∧ M.mem p D := by
-    simp only [BinarySchema.denote, φD, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [schema_eval, φD, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
       Formula.satisfies_orderedPairMem_iff I]
@@ -218,12 +218,12 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
   obtain ⟨Ψ, hΨFn, hΨ⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φD ρD (source := 𝒟) (target := Powκ)
     (fun D _ => by
       let ψD : UnarySchema 4 := {
-        body := .conj (.neg (Formula.extensionalEq .newest (.bound 3)))
+        code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 3)))
           (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 5))
             (.mem .newest (.bound 2)))) }
       obtain ⟨D', hD'⟩ := ZF.separation_exists_d hZF ψD (ρD.push D) κ
       refine ⟨D', (hφD D D').mpr fun α => (hD' α).trans (and_congr_right fun _ => ?_)⟩
-      simp only [ψD, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+      simp only [schema_read, ψD, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
         Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
       rfl)
@@ -231,11 +231,11 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
       ((hφD D D₁).mp h1 α).trans ((hφD D D₂).mp h2 α).symm)
     (fun D D' _ h => (hPowκ D').mpr fun α hα => ((hφD D D').mp h α).mp hα |>.1)
   obtain ⟨𝒟₀, h𝒟₀⟩ := ZF.exists_range_of_setFunction hZF I hΨFn.1 hΨFn.2.1
-  let ψAll : UnarySchema 1 := { body := .neg (Formula.extensionalEq .newest (.bound 1)) }
+  let ψAll : UnarySchema 1 := { code := closedₛ .neg (Formula.extensionalEq .newest (.bound 1)) }
   obtain ⟨D_all, hD_all⟩ := ZF.separation_exists_d hZF ψAll (⟨fun _ => e₀, fun _ => e₀⟩ : Env M 1) κ
   have specAll α : M.mem α D_all ↔ M.mem α κ ∧ α ≠ e₀ := by
     refine (hD_all α).trans (and_congr_right fun _ => ?_)
-    simp only [ψAll, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
+    simp only [schema_read, ψAll, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
   obtain ⟨𝒟', h𝒟'⟩ := KP.exists_insert hKP 𝒟₀ D_all
   have hΨinto : M.IsSetFunctionFromTo I Ψ 𝒟 𝒟₀ :=
@@ -287,7 +287,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
   -- 5. 将 `F_κ` 推前并在 P 中向上封闭为滤子 `F`
   let ρFil : Env M 4 := (((⟨fun _ => F_κ, fun _ => F_κ⟩ : Env M 1).push e₀).push G).push R
   let φFil : UnarySchema 4 := {
-    body := .existsE (.conj (.mem .newest (.bound 5))
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 5))
       (.conj (.neg (Formula.extensionalEq .newest (.bound 4)))
         (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 4))
           (entry_m .newest (.bound 2) (.bound 3)))))) }
@@ -295,7 +295,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
   have specFil q : M.mem q F ↔ M.mem q P ∧
       ∃ α, M.mem α F_κ ∧ α ≠ e₀ ∧ ∃ p, M.PairMember I α p G ∧ Entry_d M p q R := by
     refine (hF q).trans (and_congr_right fun _ => ?_)
-    simp only [φFil, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_read, φFil, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_orderedPairMem_iff I, entry_sat_l M hZF.1,
       Definitional.Term.eval_newest, Term.eval_bound]
@@ -374,14 +374,13 @@ theorem ma_succ_from_kappa_carrier_l {E : Structure.{u}} (hE : E.Models ZFC)
   have hRN : E.mem R N := hAN R ((hA_mem R).mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
   have hp₀N : E.mem p₀ N := hAN p₀ ((hA_mem p₀).mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr rfl))))))
   -- 1. 取交偏序 `(P_N, R_N)`，大小不超过 `κ_E`
-  obtain ⟨P_N, hP_N⟩ := ZF.separation_exists_d hZF { body := .mem .newest (.bound 1) }
+  obtain ⟨P_N, hP_N⟩ := ZF.separation_exists_d hZF { code := .mem 0 1 }
     (⟨fun _ => N, fun _ => N⟩ : Env E 1) P
-  have specPN x : E.mem x P_N ↔ E.mem x P ∧ E.mem x N := (hP_N x).trans (and_congr_right fun _ => by
-    simp only [Formula.satisfies_mem_iff]; rfl)
+  have specPN x : E.mem x P_N ↔ E.mem x P ∧ E.mem x N := hP_N x
   obtain ⟨R_N, _, hR_N⟩ := ZF.exists_setRelationOn_of_denote hZF J
-    { body := entry_m (.bound 1) .newest (.bound 2) } (⟨fun _ => R, fun _ => R⟩ : Env E 1) P_N
+    { code := closedₛ entry_m (.bound 1) .newest (.bound 2) } (⟨fun _ => R, fun _ => R⟩ : Env E 1) P_N
   have specRN a b : Entry_d E a b R_N ↔ E.mem a P_N ∧ E.mem b P_N ∧ Entry_d E a b R :=
-    (hR_N a b).trans (and_congr_right fun _ => and_congr_right fun _ => entry_sat_l E hZF.1 _ _ _ _)
+    (hR_N a b).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ entry_sat_l E hZF.1 _ _ _ _)
   have hON : Cond_order_d E P_N R_N P_N :=
     ⟨fun a ha => (specRN a a).mpr ⟨ha, ha, O.refl a ((specPN a).mp ha).1⟩,
      fun a b c ha hb hc hab hbc => (specRN a c).mpr ⟨ha, hc, O.trans a b c
@@ -412,12 +411,12 @@ theorem ma_succ_from_kappa_carrier_l {E : Structure.{u}} (hE : E.Models ZFC)
         Env (smdl_structure_l J (R := S') hSubN.target.2.1) 1).push
         ⟨R, hRN⟩).push ⟨p, hpN⟩).push ⟨q, hqN⟩
     let φW : UnarySchema 4 := {
-      body := .conj (.mem .newest (.bound 4))
+      code := closedₛ .conj (.mem .newest (.bound 4))
         (.conj (.neg (Formula.extensionalEq .newest (.bound 4)))
           (.conj (entry_m .newest (.bound 2) (.bound 3)) (entry_m .newest (.bound 1) (.bound 3)))) }
     have hφW (x' : (smdl_structure_l J (R := T) hSubN.source.2.1).Domain) : φW.denote ρW x' ↔
         E.mem x'.val P ∧ x'.val ≠ P ∧ Entry_d E x'.val p R ∧ Entry_d E x'.val q R := by
-      simp only [UnarySchema.denote, φW, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+      simp only [schema_eval, φW, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
         Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hMSrcExt,
         entry_sat_l _ hMSrcExt, Definitional.Term.eval_newest, Term.eval_bound]
       refine and_congr (smem_member_l J hSubN.source hMem x' ⟨P, hSubN.subset P hPN⟩)
@@ -436,15 +435,15 @@ theorem ma_succ_from_kappa_carrier_l {E : Structure.{u}} (hE : E.Models ZFC)
   obtain ⟨PowN, hPowN⟩ := ZF.exists_powerSet hZF P_N
   let ρΨ : Env E 1 := ⟨fun _ => P_N, fun _ => P_N⟩
   let φΨ1 : BinarySchema 1 := {
-    body := .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 3)) (.mem .newest (.bound 2)))) }
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 3)) (.mem .newest (.bound 2)))) }
   have hφΨ D E₀ : φΨ1.denote ρΨ D E₀ ↔ ∀ x, E.mem x E₀ ↔ E.mem x P_N ∧ E.mem x D := by
-    simp only [BinarySchema.denote, φΨ1, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [schema_eval, φΨ1, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff]
     rfl
   obtain ⟨Ψ, hΨFn, hΨ⟩ := ZF.exists_setFunctionFromTo_of_denote hZF J φΨ1 ρΨ (source := 𝒟) (target := PowN)
     (fun D _ => by
-      obtain ⟨E₀, hE₀⟩ := ZF.separation_exists_d hZF { body := .mem .newest (.bound 1) } (⟨fun _ => D, fun _ => D⟩ : Env E 1) P_N
-      exact ⟨E₀, (hφΨ D E₀).mpr fun x => (hE₀ x).trans (and_congr_right fun _ => by simp only [Formula.satisfies_mem_iff]; rfl)⟩)
+      obtain ⟨E₀, hE₀⟩ := ZF.separation_exists_d hZF { code := .mem 0 1 } (⟨fun _ => D, fun _ => D⟩ : Env E 1) P_N
+      exact ⟨E₀, (hφΨ D E₀).mpr fun x => hE₀ x⟩)
     (fun D _ E₁ E₂ h1 h2 => hZF.1.eq_of_same_members E₁ E₂ fun x => ((hφΨ D E₁).mp h1 x).trans ((hφΨ D E₂).mp h2 x).symm)
     (fun D E₀ _ h => (hPowN E₀).mpr fun x hx => ((hφΨ D E₀).mp h x).mp hx |>.1)
   obtain ⟨𝒟_N, h𝒟_N⟩ := ZF.exists_range_of_setFunction hZF J hΨFn.1 hΨFn.2.1
@@ -476,12 +475,12 @@ theorem ma_succ_from_kappa_carrier_l {E : Structure.{u}} (hE : E.Models ZFC)
         Env (smdl_structure_l J (R := S') hSubN.target.2.1) 1).push
         ⟨R, hRN⟩).push ⟨D, hDN⟩).push ⟨p, hpN⟩
     let φW : UnarySchema 4 := {
-      body := .conj (.mem .newest (.bound 4))
+      code := closedₛ .conj (.mem .newest (.bound 4))
         (.conj (.neg (Formula.extensionalEq .newest (.bound 4)))
           (.conj (entry_m .newest (.bound 1) (.bound 3)) (.mem .newest (.bound 2)))) }
     have hφW (x' : (smdl_structure_l J (R := T) hSubN.source.2.1).Domain) : φW.denote ρW x' ↔
         E.mem x'.val P ∧ x'.val ≠ P ∧ Entry_d E x'.val p R ∧ E.mem x'.val D := by
-      simp only [UnarySchema.denote, φW, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+      simp only [schema_eval, φW, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
         Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hMSrcExt,
         entry_sat_l _ hMSrcExt, Definitional.Term.eval_newest, Term.eval_bound]
       refine and_congr (smem_member_l J hSubN.source hMem x' ⟨P, hSubN.subset P hPN⟩)
@@ -499,11 +498,11 @@ theorem ma_succ_from_kappa_carrier_l {E : Structure.{u}} (hE : E.Models ZFC)
   obtain ⟨F_N, hF_N, hMeet_N⟩ := ma_carrier_le_retract_l hE hωE hκE hMA ⟨p₀, (specPN p₀).mpr ⟨hp₀, hp₀N⟩⟩
     hON hCccN hPN_le hLeN hDenN
   let ρF : Env E 2 := (⟨fun _ => F_N, fun _ => F_N⟩ : Env E 1).push R
-  let φF : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 2))) }
+  let φF : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 2))) }
   obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF φF ρF P
   have specF q : E.mem q F ↔ E.mem q P ∧ ∃ p, E.mem p F_N ∧ Entry_d E p q R := by
     refine (hF q).trans (and_congr_right fun _ => ?_)
-    simp only [φF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_read, φF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       entry_sat_l E hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
     rfl
   refine ⟨F, ⟨fun q hq => ⟨((specF q).mp hq).1, fun he => KP.mem_irrefl_d hKP P (he ▸ ((specF q).mp hq).1)⟩,

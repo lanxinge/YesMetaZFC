@@ -219,7 +219,7 @@ theorem close_encode {free : SetContext} (input : SetOpenFormula free) :
   | nil => rfl
   | cons sort free ih =>
     cases sort
-    rw [List.length_cons, close, abstractTop_encode]
+    rw [List.length_cons, close, abstractTop_encode, Metatheory.Formula.forall_close_cons]
     exact ih (input.forallFreeTop SetSort.set)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxSubstitution

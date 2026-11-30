@@ -38,10 +38,10 @@ theorem kq_pair_table_l {ω : M.Domain} (hw : M.IsOmega ω) :
       ∀ a b k, Kq_pair_d L J a b k ↔ M.mem a ω ∧ M.mem b ω ∧ Oc_pair_d I a b k := by
   obtain ⟨L,prod⟩ := ZF.exists_cartesianProduct Z I ω ω
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  let φ : BinarySchema 0 := {body := .existsE (.existsE (.conj
+  let φ : BinarySchema 0 := {code := closedₛ .existsE (.existsE (.conj
     (kpair0_m (.bound 3) (.bound 1) .newest) (oc_pair_m (𝒞 := kpair_convention_l) (.bound 1) .newest (.bound 2))))}
   have sat p k : φ.denote ρ p k ↔ ∃ a b, KPair_d M p a b ∧ Oc_pair_d I a b k := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,
       oc_pair_sat_l I Z.1]
     rfl
   obtain ⟨J,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := L) (target := ω)
@@ -121,7 +121,7 @@ theorem kq_pair_fixed_l {ω X c R Y d S j L J : M.Domain}
       (Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest)))
     let ρ (p : M.Domain) : Env M 2 := ⟨Fin.cases ω (fun _ => p),fun _ => ω⟩
     have sat p : Formula.satisfies (ρ p) φ ↔ ∀ q, M.mem q p → ∃ a b, M.mem a ω ∧ M.mem b ω ∧ KPair_d M q a b := by
-      simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
+      simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1]
       exact forall_congr' fun q => forall_congr' fun h =>
         ⟨fun ⟨a,aw,b,bw,h⟩ => ⟨a,b,aw,bw,h⟩,fun ⟨a,b,aw,bw,h⟩ => ⟨a,aw,b,bw,h⟩⟩
     have move := smap_delta_l I Z hw trX trY src dst map φ (by decide)

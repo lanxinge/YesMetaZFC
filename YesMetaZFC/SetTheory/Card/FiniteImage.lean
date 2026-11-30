@@ -36,10 +36,10 @@ theorem finite_product_l {ω X Y W} (hω : M.IsOmega ω)
     (hw : M.IsCartesianProduct I W X Y) : Finite_d I ω W := by
   let ρ : Env M 2 := (⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push ω
   let φ : UnarySchema 2 := {
-    body := .forallE (.imp (Formula.isCartesianProduct 𝒞 .newest (.bound 1) (.bound 3))
+    code := closedₛ .forallE (.imp (Formula.isCartesianProduct 𝒞 .newest (.bound 1) (.bound 3))
       (finite_m 𝒞 (.bound 2) .newest)) }
   have sat A : φ.denote ρ A ↔ ∀ P, M.IsCartesianProduct I P A Y → Finite_d I ω P := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isCartesianProduct_iff I, finite_sat_l I hZF.1]; rfl
   apply (sat X).mp (finite_ind_l I hZF hω φ ρ ?_ ?_ X hx) W hw
   · intro A empty

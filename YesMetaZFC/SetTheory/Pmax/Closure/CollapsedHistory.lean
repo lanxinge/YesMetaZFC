@@ -14,11 +14,11 @@ theorem cl_cone_iso_l {ω β T N G d C S F c A R e : M.Domain}
     (target : Smdl_d I c A R) (iso : Smap_d I ω d c C A e) (onto : M.IsSetSurjectiveOnto I e C A) :
     ∃ F', It_cone_d I ω β N G c A R F' ∧ ∀ i g, Rd_entry_d i g F' ↔
       ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g := by
-  let φ : BinarySchema 2 := {body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (it_comp_m .newest (.bound 4) (.bound 1)))}
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => e),fun _ => e⟩
   have sat i g : φ.denote ρ i g ↔ ∃ f, Rd_entry_d i f F ∧ It_comp_d f e g := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,it_comp_sat_l Z.1]
     rfl
   have comp {i f d X S} (hf : Rd_entry_d i f F) (id : Rd_entry_d i d N) (src : Smdl_d I d X S) :

@@ -17,11 +17,11 @@ def Proj_below_d (C S D x p : M.Domain) : Prop :=
 theorem proj_below_defined_l (hE : Extensional M) (C S D x : M.Domain) :
     Defined_d M (Proj_below_d M C S D x) := by
   let ρ : Env M 4 := (((⟨fun _ => C, fun _ => C⟩ : Env M 1).push S).push D).push x
-  let φ : UnarySchema 4 := { body := .existsE (.existsE
+  let φ : UnarySchema 4 := { code := closedₛ .existsE (.existsE
     (.conj (.mem (.bound 1) (.bound 6)) (.conj (.mem (.bound 1) (.bound 4))
       (.conj (kpair_m (.bound 1) (.bound 2) .newest) (entry_m (.bound 1) (.bound 3) (.bound 5)))))) }
   refine ⟨4, φ, ρ, fun p => ?_⟩
-  simp only [UnarySchema.denote, φ, Proj_below_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_eval, φ, Proj_below_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, kpair_sat_l M hE, entry_sat_l M hE]
   rfl
 
@@ -49,10 +49,10 @@ theorem two_step_image_l (h : Two_step_d M B R z b A T W C S) (D : M.Domain) :
     ∃ F : (E).Domain, ∀ a : (E).Domain, a ∈ F ↔
       ∃ x p s, M.mem x C ∧ M.mem x D ∧ U p ∧ KPair_d M x p s ∧ Qval_d M B R z U s a := by
   let ρ : Env M 2 := (⟨fun _ => C, fun _ => C⟩ : Env M 1).push D
-  let φ : BinarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 4))
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 4))
     (.conj (.mem .newest (.bound 3)) (kpair_m .newest (.bound 1) (.bound 2)))) }
   have hφ s p : φ.denote ρ s p ↔ ∃ x, M.mem x C ∧ M.mem x D ∧ KPair_d M x p s := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, kpair_sat_l M hZF.1]
     rfl
   obtain ⟨f, hf, _, hfE⟩ := name_comp_l M hZF φ ρ B W (fun s hs => ⟨W, hs, h.closed⟩)

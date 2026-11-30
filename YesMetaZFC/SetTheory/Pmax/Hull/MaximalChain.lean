@@ -41,8 +41,8 @@ theorem mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
   have ne : o ≠ t := fun e => empty o (e.symm ▸ succ.predecessor_mem)
   obtain ⟨F,flags⟩ := KP.exists_pair kp o t
   let ρ : Env M 4 := ⟨fun i => [e,R,o,t].get i,fun _ => o⟩
-  let φ : BinarySchema 4 := {body := mb_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
-  have sat g v : φ.denote ρ g v ↔ Mb_step_d e R o t g v := mb_step_sat_l Z.1 ..
+  let φ : BinarySchema 4 := {code := closedₛ mb_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
+  have sat g v : φ.denote ρ g v ↔ Mb_step_d e R o t g v := readₛ mb_step_sat_l Z.1 ..
   have into : M.MapsSequencesInBelowInto I (φ.denote ρ) τ F := by
     intro g v _ h
     obtain ⟨_,_,_,_,hit | miss⟩ := (sat g v).mp h
@@ -87,11 +87,11 @@ theorem mb_chain_exists_l {A R : M.Domain} : ∃ B, Mb_chain_d A R B := by
     · intro yes
       exact (step.elim And.left (fun h => (h.2 (check.mpr yes)).elim)) ▸ iv
   let η : Env M 2 := ⟨Fin.cases e (fun _ => G),fun _ => t⟩
-  let ψ : UnarySchema 3 := {body := .existsE (.conj (rd_entry0_m .newest (.bound 1) (.bound 3))
+  let ψ : UnarySchema 3 := {code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 1) (.bound 3))
     (rd_entry0_m .newest (.bound 2) (.bound 4)))}
   let η' := η.push t
   have read a : ψ.denote η' a ↔ ∃ i, Rd_entry_d i a e ∧ Rd_entry_d i t G := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨B,sep⟩ := ZF.separation_exists_d Z ψ η' A
   have row a : M.mem a B ↔ M.mem a A ∧ ∃ i, Rd_entry_d i a e ∧ Rd_entry_d i t G :=

@@ -98,9 +98,9 @@ theorem Td_seed_table_d.sequence_l (CM : M.Models ZFC)
   have lw : M.mem l ω := ((fn0_function_l kp fs).2.1.eq Z.1 len.2.1).symm ▸ l'w
   have nw {n : M.Domain} (hn : M.mem n l) := hw.transitive kp l lw n hn
   let ρ : Env M 5 := ⟨fun k => [j,G',h,J,μ.Y].get k,fun _ => j⟩
-  let χ : BinarySchema 5 := { body := (td_seed_coordinate_m (.bound 6) (.bound 5) (.bound 4)
+  let χ : BinarySchema 5 := { code := closedₛ (td_seed_coordinate_m (.bound 6) (.bound 5) (.bound 4)
     (.bound 3) (.bound 2) (.bound 1) .newest) }
-  have sat n y : χ.denote ρ n y ↔ Td_seed_coordinate_d μ.Y J h G' j n y := td_seed_coordinate_sat_l Z ..
+  have sat n y : χ.denote ρ n y ↔ Td_seed_coordinate_d μ.Y J h G' j n y := readₛ td_seed_coordinate_sat_l Z ..
   have into n y (hn : M.mem n l) (ny : χ.denote ρ n y) : M.mem y U := by
     obtain ⟨k,r,w₀,D₀,f₀,u,a,i,g₀,ns,fr,rh,rw,cw,nu,ui,ig₀,fy⟩ := (sat n y).mp ny
     obtain ⟨n₀,k₀,D₁,f₁,u₀,a₀,i₀,X₀,A₀,π₀,z₀,W₀,α₀,b,β₀,ns₀,fr₀,cw₀,_,nu₀,ui₀,here,iz,

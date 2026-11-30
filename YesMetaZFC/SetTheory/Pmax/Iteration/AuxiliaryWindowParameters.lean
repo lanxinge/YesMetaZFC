@@ -20,12 +20,10 @@ theorem il_smem_exists_l {H : M.Domain} (nonempty : ∃ x, M.mem x H) :
     ∃ c R, Smem_d I c H R := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => H⟩
   let φ : Delta0BinarySchema 0 := {
-    body := .mem (.bound 1) .newest
+    code := .mem 1 0
     delta0 := .mem .. }
   obtain ⟨R,r⟩ := rw_rel_exists_l kp φ ρ H
-  have rel x y : Rd_entry_d x y R ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y :=
-    (r.entry_l kp).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      Formula.satisfies_mem_iff ((ρ.push x).push y) ..)
+  have rel x y : Rd_entry_d x y R ↔ M.mem x H ∧ M.mem y H ∧ M.mem x y := r.entry_l kp
   obtain ⟨c,pair⟩ := (I).total H R
   refine ⟨c,R,⟨pair,nonempty,?_,fun x y h => ⟨((rel x y).mp h).1,((rel x y).mp h).2.1⟩⟩,rel⟩
   intro p hp

@@ -199,12 +199,12 @@ theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d h
     exact kpair_unique_l M hZF.1 pair' pair ▸ hr'
   obtain ⟨Z, zt, hD, _⟩ := ZF.tc_exists_l I hZF D
   have collect (k : Fin 3) : ∃ C, ∀ x, M.mem x C ↔ Wi_union_d k H x := by
-    let φ : UnarySchema 1 := { body := wi_union_m k (.bound 1) .newest }
+    let φ : UnarySchema 1 := { code := closedₛ wi_union_m k (.bound 1) .newest }
     let ρ : Env M 1 := ⟨fun _ => H, fun _ => H⟩
     obtain ⟨C, cs⟩ := ZF.separation_exists_d hZF φ ρ Z
     refine ⟨C, fun x => (cs x).trans ?_⟩
     change (M.mem x Z ∧ φ.denote ρ x) ↔ _
-    rw [show φ.denote ρ x ↔ Wi_union_d k H x from wi_union_sat_l hZF.1 k ..]
+    rw [show φ.denote ρ x ↔ Wi_union_d k H x from readₛ wi_union_sat_l hZF.1 k ..]
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     obtain ⟨i, s, T, Q, G, P, hs, pack, hx⟩ := h
     have owned := pack.mem_l zt (zt D hD s (hist.function.bound_l hs).2)

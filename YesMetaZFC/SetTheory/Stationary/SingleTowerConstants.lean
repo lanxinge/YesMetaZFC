@@ -24,10 +24,10 @@ theorem ct_constant_table_l (ZE : E.Models ZF) (ei : Function.Injective e)
   let η : Env M 2 := ⟨Fin.cases D (fun _ => W),fun _ => W⟩
   let ψ : Formula 1 4 := .conj (fn0_m (.bound 2) (.bound 3) .newest)
     (Formula.forallMem (.bound 2) (rd_entry0_m .newest (.bound 2) (.bound 1)))
-  let φ : BinarySchema 2 := { body := ψ, freeClosed := by decide }
+  let φ : BinarySchema 2 := { code := closedₛ[by decide] ψ }
   have law x g : φ.denote η x g ↔ Fn0_d D W g ∧
       ∀ p, M.mem p D → Rd_entry_d p x g := by
-    simp only [φ,ψ,BinarySchema.denote,Formula.satisfies_conj_iff,fn0_sat_l Z.1,
+    simp only [φ,ψ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,
       Formula.satisfies_forallMem_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨B,bW,dB,tB⟩ := v_joint_bound_l I rW dW tW

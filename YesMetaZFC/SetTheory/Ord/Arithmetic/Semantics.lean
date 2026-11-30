@@ -208,7 +208,7 @@ theorem denote_ordinalAdditionOperator_iff
     (ordinalAdditionOperator 𝒞).denote
         env sequence output ↔
       ℳ.IsOrdinalAdditionStep 𝕀 (env.bound 0) sequence output := by
-  simp only [ordinalAdditionOperator, denote,
+  simp only [ordinalAdditionOperator, schema_eval,
     Structure.IsOrdinalAdditionStep,
     Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,
@@ -259,7 +259,7 @@ theorem denote_ordinalMultiplicationOperator_iff
     (ordinalMultiplicationOperator 𝒞).denote
         env sequence output ↔
       ℳ.IsOrdinalMultiplicationStep 𝕀 (env.bound 0) sequence output := by
-  simp only [ordinalMultiplicationOperator, denote,
+  simp only [ordinalMultiplicationOperator, schema_eval,
     Structure.IsOrdinalMultiplicationStep,
     Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
@@ -313,7 +313,7 @@ theorem denote_ordinalExponentiationOperator_iff
     (ordinalExponentiationOperator 𝒞).denote
         env sequence output ↔
       ℳ.IsOrdinalExponentiationStep 𝕀 (env.bound 0) sequence output := by
-  simp only [ordinalExponentiationOperator, denote,
+  simp only [ordinalExponentiationOperator, schema_eval,
     Structure.IsOrdinalExponentiationStep,
     Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_exists_iff,
@@ -379,9 +379,7 @@ theorem denote_setCoded_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (left right : ℳ.Domain) :
     (RelationSchema.setCoded 𝒞).denote env left right ↔
       ℳ.PairMember 𝕀 left right (env.bound 0) := by
-  change
-    Formula.satisfies ((env.push left).push right) (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2)) ↔
-      ℳ.PairMember 𝕀 left right (env.bound 0)
+  simp only [schema_eval, RelationSchema.setCoded]
   rw [Formula.satisfies_orderedPairMem_iff 𝕀]
   rfl
 end BinarySchema

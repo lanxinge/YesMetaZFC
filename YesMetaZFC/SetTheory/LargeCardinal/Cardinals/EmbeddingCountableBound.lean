@@ -51,16 +51,18 @@ theorem smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι κ
   have hzφ := owner.below z hzω
   let ρ : Env M 5 := ⟨Fin.cases σ (Fin.cases ι (Fin.cases κ (Fin.cases φ (fun _ => z)))), fun _ => z⟩
   let ψ : BinarySchema 5 := {
-    body := .disj (ec_count_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest)
+    code := closedₛ .disj (ec_count_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest)
       (.conj (.neg (Formula.existsMem (.bound 5)
         (ec_count_value_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest)))
         (Formula.extensionalEq .newest (.bound 6))) }
   have sat i y : ψ.denote ρ i y ↔ P i y ∨ (¬ (∃ v, M.mem v φ ∧ P i v) ∧ y = z) := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_disj_iff, ec_count_value_sat_l hZF.1,
+    simp only [ψ, schema_eval, Formula.satisfies_disj_iff, ec_count_value_sat_l hZF.1,
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨f, hfZ, hf, select⟩ := sc_uniform_source_l hZF owner.omega owner.transitive hn owner.theory ψ
-    (.disj (ec_count_value_delta_l ..) (.conj (.neg (.existsMem _ (ec_count_value_delta_l ..))) (.atom _ _ _)))
+    (by
+      simp only [schema_read, ψ]
+      exact .disj (ec_count_value_delta_l ..) (.conj (.neg (.existsMem _ (ec_count_value_delta_l ..))) (.atom _ _ _)))
     ρ (Fin.cases hσZ (Fin.cases hιZ (Fin.cases κZ (Fin.cases owner.cardinal_mem
       (fun _ => owner.transitive ω owner.omega_mem z hzω))))) owner.omega_mem owner.cardinal_mem (fun i _ => by
         by_cases hi : ∃ y, M.mem y φ ∧ P i y

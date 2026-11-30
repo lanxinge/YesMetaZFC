@@ -183,18 +183,18 @@ theorem cp_parse_some_l {n} {φ : Formula 1 n} (hd : φ.IsDelta0) (hc : φ.FreeC
       simp [hp]
 
 def cp_delta_l {n} (φ : Delta0UnarySchema n) : Cp_code (n + 1) :=
-  cp_test_code_l ((cp_parse_l φ.body).get (cp_parse_some_l φ.delta0 φ.freeClosed))
+  cp_test_code_l ((cp_parse_l φ.code.erase).get (cp_parse_some_l φ.delta0 φ.code.closed))
 
 theorem cp_delta_correct_l {M : Structure.{u}} (hKP : M.Models KP) {n} (φ : Delta0UnarySchema n) (ρ : Env M n)
     (x y : M.Domain) : Cp_eval_d (cp_delta_l φ) (ρ.push x) y ↔ Cp_bit_d (φ.toUnarySchema.denote ρ x) y := by
-  obtain ⟨p, hp, h⟩ := cp_parse_correct_l φ.delta0 φ.freeClosed
+  obtain ⟨p, hp, h⟩ := cp_parse_correct_l φ.delta0 φ.code.closed
   have he : cp_delta_l φ = cp_test_code_l p := by simp [cp_delta_l, hp]
-  rw [he]
+  rw [he, UnarySchema.denote_iff]
   exact cp_decide_iff_l hKP (h M hKP (ρ.push x)) y
 
 /-- Δ₀ 反向编译的往返性质是程序语法的相等，而不只是外延等价。 -/
 theorem cp_delta_roundtrip_l {n} (p : Cp_test (n + 1)) : cp_delta_l (cp_test_schema_l p) = cp_test_code_l p := by
-  simp only [cp_delta_l, cp_test_schema_l, cp_parse_test_l, Option.get_some]
+  simp only [cp_delta_l, cp_test_schema_l, Definitional.ClosedFormula.erase_of_open, cp_parse_test_l, Option.get_some]
 
 theorem cp_test_sat_l {M : Structure.{u}} (hKP : M.Models KP) {n} (p : Cp_test (n + 1))
     (ρ : Env M n) (x y : M.Domain) :

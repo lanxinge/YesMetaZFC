@@ -41,7 +41,7 @@ theorem selector_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S
   obtain ⟨X, hX⟩ := ZF.exists_cartesianProduct hZF I P S
   obtain ⟨Q, hQ⟩ := ZF.exists_powerSet hZF X
   let φ : UnarySchema 1 := {
-    body := .existsE (.conj (.mem .newest (.bound 2))
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
       (.conj (.existsE (.mem .newest (.bound 1)))
         (Formula.isCartesianRow 𝒞 (.bound 1) .newest .newest))) }
   let ρ : Env M 1 := ⟨fun _ => P, fun _ => P⟩
@@ -49,7 +49,7 @@ theorem selector_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S
   have ha a : M.mem a A ↔ M.mem a Q ∧ ∃ T, M.mem T P ∧
       (∃ x, M.mem x T) ∧ ∀ p, M.mem p a ↔ ∃ x, M.mem x T ∧ I.Codes p T x := by
     rw [hA a]
-    simp only [φ, Formula.satisfies_exists_iff,
+    simp only [schema_read, φ, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_isCartesianRow_iff I]
     rfl
   obtain ⟨C, hC⟩ := choice_set_l h A (by
@@ -97,12 +97,13 @@ set_predicate Enum_step_d / enum_step_body_m[𝒞] (S C a F x) in M using I :=
 end
 
 def enum_step_m (𝒞 : OrderedPairConvention) : BinarySchema 3 where
-  body := enum_step_body_m 𝒞 (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+  code := closedₛ enum_step_body_m 𝒞 (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
 theorem enum_step_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hE : Extensional M) (ρ : Env M 3) (F x : M.Domain) :
-    (enum_step_m 𝒞).denote ρ F x ↔ Enum_step_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) F x :=
-  enum_step_body_sat_l I hE ((ρ.push F).push x) _ _ _ _ _
+    (enum_step_m 𝒞).denote ρ F x ↔ Enum_step_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) F x := by
+  simp only [schema_read, enum_step_m]
+  exact enum_step_body_sat_l I hE ((ρ.push F).push x) _ _ _ _ _
 
 end Syntax
 
@@ -120,12 +121,12 @@ theorem ordinal_enum_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
     have hop : M.IsClassFunctionOnTransfiniteSequences I ((enum_step_m 𝒞).denote ρ) := by
       intro F _
       let φ : UnarySchema 1 := {
-        body := .neg (.existsE (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2))) }
+        code := closedₛ .neg (.existsE (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2))) }
       obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ (⟨fun _ => F, fun _ => F⟩ : Env M 1) S
       have ht : Rem_d I S F T := by
         intro x
         rw [hT x]
-        simp only [φ, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
+        simp only [schema_read, φ, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
           Formula.satisfies_orderedPairMem_iff I]
         rfl
       have hu {V} (hv : Rem_d I S F V) : V = T :=

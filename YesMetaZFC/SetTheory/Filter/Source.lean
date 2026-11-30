@@ -31,9 +31,9 @@ theorem source_sat_l {n} (ρ : Env M n) (X D B : Term n) : Formula.satisfies ρ 
 
 theorem source_field_exists_l (hKP : M.Models KP) {X D} (hc : Rd_closed_d X) (hD : M.mem D X) :
     ∃ B, Source_d X D B ∧ Field_d D B := by
-  let φ : Delta0UnarySchema 1 := { body := Formula.subset .newest (.bound 1), delta0 := .atom _ _ _ }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom _ _ _ }
   obtain ⟨B, hb⟩ := KP.separation_exists_d hKP φ ⟨fun _ => D, fun _ => D⟩ X
-  have hB : Source_d X D B := fun A => (hb A).trans (and_congr_right fun _ => Formula.satisfies_subset_iff ..)
+  have hB : Source_d X D B := fun A => (hb A).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)
   refine ⟨B, hB, ⟨fun A hA => ((hB A).mp hA).2, (hB D).mpr ⟨hD, fun _ h => h⟩, ?_, ?_⟩⟩
   · intro A hA
     obtain ⟨C, hC⟩ := KP.difference_exists_d hKP A D

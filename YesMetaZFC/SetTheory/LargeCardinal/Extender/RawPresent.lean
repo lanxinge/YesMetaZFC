@@ -382,9 +382,9 @@ theorem It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o C W
   let η : Env M 9 := ⟨Fin.cases r (Fin.cases k (Fin.cases Y (Fin.cases Γ (Fin.cases z
     (Fin.cases T (Fin.cases N (Fin.cases L (fun _ => ω)))))))), fun _ => N⟩
   let φ : BinarySchema 9 := {
-    body := er_eval_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    code := closedₛ er_eval_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat u E : φ.denote η u E ↔ Er_eval_d I ω L N T z Γ Y k r u E := er_eval_sat_l I hZF.1 ..
+  have sat u E : φ.denote η u E ↔ Er_eval_d I ω L N T z Γ Y k r u E := readₛ er_eval_sat_l I hZF.1 ..
   have total u (hu : M.mem u D₁) : ∃ E, φ.denote η u E := by
     let u' : N₀.Domain := ⟨u, ((ca u).mp hu).1⟩
     obtain ⟨α, m, α', d, f, index, code, _, fa, ds, hf, ff, pair⟩ := prepare u' ((ca u).mp hu).2

@@ -22,23 +22,23 @@ def Rt_source_d (X R D t P : M.Domain) : Prop := ∀ A, M.mem A P ↔
 
 theorem rt_trace_exists_l (hZF : M.Models ZF) (D t R B : M.Domain) : ∃ A, Rt_trace_d I D t R B A := by
   let ρ : Env M 3 := ⟨Fin.cases t (Fin.cases R (fun _ => B)), fun _ => D⟩
-  let φ : UnarySchema 3 := { body := .existsE (.conj
+  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
     (Formula.orderedPairMem 𝒞 .newest (.bound 4) (.bound 3))) }
   obtain ⟨A, spec⟩ := ZF.separation_exists_d hZF φ ρ D
   refine ⟨A, fun s => (spec s).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff I]; rfl
 
 theorem rt_source_exists_l (hZF : M.Models ZF) (X R D t : M.Domain) : ∃ P, Rt_source_d I X R D t P := by
   let ρ : Env M 4 := ⟨Fin.cases D (Fin.cases t (Fin.cases R (fun _ => X))), fun _ => X⟩
   let φ : UnarySchema 4 := {
-    body := Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4)
       (rt_trace_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1)) }
   obtain ⟨Q, power⟩ := ZF.exists_powerSet hZF D
   obtain ⟨P, spec⟩ := ZF.separation_exists_d hZF φ ρ Q
   have read A : φ.denote ρ A ↔ ∃ B, M.mem B X ∧ Rt_trace_d I D t R B A := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, rt_trace_sat_l I]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rt_trace_sat_l I]; rfl
   refine ⟨P, fun A => (spec A).trans ?_⟩
   exact ⟨fun h => (read A).mp h.2, fun h => ⟨(power A).mpr (fun s hs => h.elim fun _ hb => ((hb.2 s).mp hs).1),
     (read A).mpr h⟩⟩
@@ -79,11 +79,11 @@ theorem rt_measure_exists_l (hZF : M.Models ZF) (X R D t U : M.Domain) :
     ∃ V, ∀ A, M.mem A V ↔ ∃ B, M.mem B X ∧ M.PairMember I B U R ∧ Rt_trace_d I D t R B A := by
   let ρ : Env M 5 := ⟨Fin.cases U (Fin.cases t (Fin.cases R (Fin.cases D (fun _ => X)))), fun _ => X⟩
   let φ : UnarySchema 5 := {
-    body := Formula.existsMem (.bound 5)
+    code := closedₛ Formula.existsMem (.bound 5)
       (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 4))
       (rt_trace_m (𝒞 := 𝒞) (.bound 5) (.bound 3) (.bound 4) .newest (.bound 1))) }
   have read A : φ.denote ρ A ↔ ∃ B, M.mem B X ∧ M.PairMember I B U R ∧ Rt_trace_d I D t R B A := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, rt_trace_sat_l I]; rfl
   obtain ⟨Q, power⟩ := ZF.exists_powerSet hZF D
   obtain ⟨V, spec⟩ := ZF.separation_exists_d hZF φ ρ Q

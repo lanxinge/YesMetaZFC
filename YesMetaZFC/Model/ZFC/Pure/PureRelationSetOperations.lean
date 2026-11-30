@@ -22,12 +22,13 @@ def binaryUnionMember (ℳ : Structure.{0, 0, 0, x} ℒ) (left right element : C
   membership ℳ element left ∨ membership ℳ element right
 
 def binaryUnionSchema : Project.UnarySchema 2 where
-  body := .disj (.mem (.bound 0) (.bound 1)) (.mem (.bound 0) (.bound 2))
+  code := closedₛ .disj (.mem (.bound 0) (.bound 1)) (.mem (.bound 0) (.bound 2))
 theorem binaryUnionSchema_correct (_hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
-    Project.Formula.satisfies (env.push element) binaryUnionSchema.body ↔
+    binaryUnionSchema.denote env element ↔
       binaryUnionMember ℳ (env.bound 0) (env.bound 1) element := by
-  simp only [binaryUnionSchema,
+  apply (Project.UnarySchema.denote_iff binaryUnionSchema env element).trans
+  simp only [ClosedFormula.erase_of_open, binaryUnionSchema,
     Project.Formula.satisfies_disj_iff,
     Project.Formula.satisfies_mem_iff]
   rfl
@@ -47,13 +48,14 @@ def symmetricDifferenceMember (ℳ : Structure.{0, 0, 0, x} ℒ) (left right ele
     (membership ℳ element right ∧ ¬ membership ℳ element left)
 
 def symmetricDifferenceSchema : Project.UnarySchema 2 where
-  body := .disj (.conj (.mem (.bound 0) (.bound 1)) (.neg (.mem (.bound 0) (.bound 2))))
+  code := closedₛ .disj (.conj (.mem (.bound 0) (.bound 1)) (.neg (.mem (.bound 0) (.bound 2))))
     (.conj (.mem (.bound 0) (.bound 2)) (.neg (.mem (.bound 0) (.bound 1))))
 theorem symmetricDifferenceSchema_correct (_hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
-    Project.Formula.satisfies (env.push element) symmetricDifferenceSchema.body ↔
+    symmetricDifferenceSchema.denote env element ↔
       symmetricDifferenceMember ℳ (env.bound 0) (env.bound 1) element := by
-  simp only [symmetricDifferenceSchema,
+  apply (Project.UnarySchema.denote_iff symmetricDifferenceSchema env element).trans
+  simp only [ClosedFormula.erase_of_open, symmetricDifferenceSchema,
     Project.Formula.satisfies_conj_iff,
     Project.Formula.satisfies_disj_iff,
     Project.Formula.satisfies_neg_iff,
@@ -74,14 +76,15 @@ def relationConverseMember (ℳ : Structure.{0, 0, 0, x} ℒ) (relation element 
   ∃ left right, PureKuratowski.Code ℳ element left right ∧ PureKuratowski.PairMember ℳ right left relation
 
 def relationConverseSchema : Project.UnarySchema 1 where
-  body := .existsE <| .existsE <| .conj
+  code := closedₛ .existsE <| .existsE <| .conj
     (PureKuratowskiProject.convention.code (.bound 2) (.bound 1) (.bound 0))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 3))
 theorem relationConverseSchema_correct (hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
-    Project.Formula.satisfies (env.push element) relationConverseSchema.body ↔
+    relationConverseSchema.denote env element ↔
       relationConverseMember ℳ (env.bound 0) element := by
-  simp only [relationConverseSchema,
+  apply (Project.UnarySchema.denote_iff relationConverseSchema env element).trans
+  simp only [ClosedFormula.erase_of_open, relationConverseSchema,
     Project.Formula.satisfies_exists_iff,
     Project.Formula.satisfies_conj_iff,
     Project.Formula.satisfies_orderedPairMem_iff (PureKuratowskiProject.interpretation hℳ),
@@ -107,15 +110,16 @@ def relationCompositionMember (ℳ : Structure.{0, 0, 0, x} ℒ) (first second e
     PureKuratowski.PairMember ℳ left middle first ∧ PureKuratowski.PairMember ℳ middle right second
 
 def relationCompositionSchema : Project.UnarySchema 2 where
-  body := .existsE <| .existsE <| .existsE <| .conj
+  code := closedₛ .existsE <| .existsE <| .existsE <| .conj
     (PureKuratowskiProject.convention.code (.bound 3) (.bound 2) (.bound 1)) <| .conj
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 2) (.bound 0) (.bound 4))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 5))
 theorem relationCompositionSchema_correct (hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
-    Project.Formula.satisfies (env.push element) relationCompositionSchema.body ↔
+    relationCompositionSchema.denote env element ↔
       relationCompositionMember ℳ (env.bound 0) (env.bound 1) element := by
-  simp only [relationCompositionSchema,
+  apply (Project.UnarySchema.denote_iff relationCompositionSchema env element).trans
+  simp only [ClosedFormula.erase_of_open, relationCompositionSchema,
     Project.Formula.satisfies_exists_iff,
     Project.Formula.satisfies_conj_iff,
     Project.Formula.satisfies_orderedPairMem_iff (PureKuratowskiProject.interpretation hℳ),
@@ -153,14 +157,15 @@ def membershipRelationMember (ℳ : Structure.{0, 0, 0, x} ℒ) (source element 
     PureKuratowski.Code ℳ element left right ∧ membership ℳ left right
 
 def membershipRelationSchema : Project.UnarySchema 1 where
-  body := .existsE <| .existsE <| .conj (.mem (.bound 1) (.bound 3)) <|
+  code := closedₛ .existsE <| .existsE <| .conj (.mem (.bound 1) (.bound 3)) <|
     .conj (.mem (.bound 0) (.bound 3)) <| .conj
     (PureKuratowskiProject.convention.code (.bound 2) (.bound 1) (.bound 0)) (.mem (.bound 1) (.bound 0))
 theorem membershipRelationSchema_correct (hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
-    Project.Formula.satisfies (env.push element) membershipRelationSchema.body ↔
+    membershipRelationSchema.denote env element ↔
       membershipRelationMember ℳ (env.bound 0) element := by
-  simp only [membershipRelationSchema,
+  apply (Project.UnarySchema.denote_iff membershipRelationSchema env element).trans
+  simp only [ClosedFormula.erase_of_open, membershipRelationSchema,
     Project.Formula.satisfies_exists_iff,
     Project.Formula.satisfies_conj_iff,
     Project.Formula.satisfies_mem_iff,
@@ -185,13 +190,14 @@ def imageMember (ℳ : Structure.{0, 0, 0, x} ℒ) (function source element : Ca
   ∃ input, membership ℳ input source ∧ PureKuratowski.PairMember ℳ input element function
 
 def imageSchema : Project.UnarySchema 2 where
-  body := .existsE <| .conj (.mem (.bound 0) (.bound 3))
+  code := closedₛ .existsE <| .conj (.mem (.bound 0) (.bound 3))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 1) (.bound 2))
 theorem imageSchema_correct (hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
-    Project.Formula.satisfies (env.push element) imageSchema.body ↔
+    imageSchema.denote env element ↔
       imageMember ℳ (env.bound 0) (env.bound 1) element := by
-  simp only [imageSchema,
+  apply (Project.UnarySchema.denote_iff imageSchema env element).trans
+  simp only [ClosedFormula.erase_of_open, imageSchema,
     Project.Formula.satisfies_exists_iff,
     Project.Formula.satisfies_conj_iff,
     Project.Formula.satisfies_mem_iff,
@@ -217,13 +223,14 @@ def inductiveCoreMember (ℳ : Structure.{0, 0, 0, x} ℒ) (source element : Car
     ∀ inductiveSet, (Project.FirstOrderSemantics.reduct ℳ).IsInductive inductiveSet → membership ℳ element inductiveSet
 
 def inductiveCoreSchema : Project.UnarySchema 1 where
-  body := .conj (.mem (.bound 0) (.bound 1)) <| .forallE <|
+  code := closedₛ .conj (.mem (.bound 0) (.bound 1)) <| .forallE <|
     .imp (Project.Formula.isInductive (.bound 0)) (.mem (.bound 1) (.bound 0))
 theorem inductiveCoreSchema_correct (_hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1) (element : Carrier ℳ) :
-    Project.Formula.satisfies (env.push element) inductiveCoreSchema.body ↔
+    inductiveCoreSchema.denote env element ↔
       inductiveCoreMember ℳ (env.bound 0) element := by
-  simp only [inductiveCoreSchema,
+  apply (Project.UnarySchema.denote_iff inductiveCoreSchema env element).trans
+  simp only [ClosedFormula.erase_of_open, inductiveCoreSchema,
     Project.Formula.satisfies_forall_iff,
     Project.Formula.satisfies_conj_iff,
     Project.Formula.satisfies_imp_iff,

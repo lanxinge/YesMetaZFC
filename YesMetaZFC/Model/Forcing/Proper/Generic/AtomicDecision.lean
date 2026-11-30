@@ -23,13 +23,13 @@ set_predicate At_dec_d[M] / at_dec_m (B R z s t D) in M :=
 theorem at_dec_exists_l (hZF : M.Models ZF) (B R z s t : M.Domain) : ∃ D, At_dec_d M B R z s t D := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   let φ : UnarySchema 5 := {
-    body := .conj (.neg (Formula.extensionalEq .newest (.bound 3)))
+    code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 3)))
       (.disj (wit_m false (.bound 5) (.bound 4) (.bound 3) .newest (.bound 2) (.bound 1))
         (.forallE (.imp (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))
           (.neg (wit_m false (.bound 6) (.bound 5) (.bound 4) .newest (.bound 3) (.bound 2)))))) }
   have hφ p : φ.denote ρ p ↔ p ≠ z ∧
       (Wit_d M false B R z p s t ∨ Neg_d M B R z (fun q => Wit_d M false B R z q s t) p) := by
-    simp only [UnarySchema.denote, φ, Neg_d, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+    simp only [schema_eval, φ, Neg_d, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_disj_iff, wit_sat_l M hZF.1,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, below_sat_l M hZF.1]
     rfl
@@ -95,9 +95,10 @@ theorem selem_at_dec_l {d N S B R z s t} (hS : Ssub_d I c d H T N S) (he : Selem
     ⟨R, hS.subset R hR⟩).push ⟨z, hS.subset z hz⟩).push ⟨s, hS.subset s hsN⟩).push ⟨t, hS.subset t htN⟩
   let η : Env K 5 := ((((⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩ : Env K 1).push ⟨R, hR⟩).push
     ⟨z, hz⟩).push ⟨s, hsN⟩).push ⟨t, htN⟩
-  let φ : UnarySchema 5 := { body := at_dec_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ (D : A.Domain) : φ.denote ρ D ↔ At_dec_d M B R z s t D.val :=
-    (at_dec_sat_l (smem_ext_l I hS.source hT htr hZF.1) _ _ _ _ _ _ _).trans
+  let φ : UnarySchema 5 := { code := closedₛ at_dec_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ (D : A.Domain) : φ.denote ρ D ↔ At_dec_d M B R z s t D.val := by
+    apply (UnarySchema.read_open _ _ ρ D).trans
+    exact (at_dec_sat_l (smem_ext_l I hS.source hT htr hZF.1) _ _ _ _ _ _ _).trans
       (smem_at_dec_l hZFC hω hχ hωχ hH hS.source hT _ _ _ _ _ D hs ht)
   obtain ⟨D, hD⟩ := at_dec_exists_l hZF B R z s t
   have hDH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH (hS.subset B hB) D hD.1

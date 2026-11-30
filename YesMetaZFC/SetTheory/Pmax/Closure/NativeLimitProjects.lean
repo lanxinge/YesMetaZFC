@@ -15,20 +15,20 @@ theorem cl_native_limit_projects_l (k : W.Models KP) {ω α T Q G A p H R r Y : 
       ∀ i f, Rd_entry_d i f F ↔ W.mem i α ∧ It_project_d r i f := by
   let I := kp_pair_l k
   obtain ⟨D,qfn⟩ := d.family_kp_l k
-  let φ : BinarySchema 1 := {body := it_project_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ it_project_m (.bound 2) (.bound 1) .newest}
   let ρ : Env W 1 := ⟨fun _ => r,fun _ => r⟩
-  have sat i f : φ.denote ρ i f ↔ It_project_d r i f := it_project_sat_l k.1 ..
+  have sat i f : φ.denote ρ i f ↔ It_project_d r i f := readₛ it_project_sat_l k.1 ..
   obtain ⟨F,_,ff,read⟩ := uniform φ ρ α sub (by
     intro i hi
     obtain ⟨c,ic⟩ := (d.model_domain i).mp hi
     obtain ⟨X,S,sm⟩ := d.models i c ic
     let ψ : Delta0BinarySchema 3 := {
-      body := Formula.existsMem (.bound 2) (.conj (kpair0_m .newest (.bound 4) (.bound 2))
+      code := closedₛ Formula.existsMem (.bound 2) (.conj (kpair0_m .newest (.bound 4) (.bound 2))
         (rd_entry0_m .newest (.bound 1) (.bound 5)))
-      delta0 := .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)) }
+      delta0 := deltaₛ .existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)) }
     let η : Env W 3 := ⟨fun j => [A,i,r].get j,fun _ => A⟩
     have sat' x y : ψ.toBinarySchema.denote η x y ↔ ∃ a, W.mem a A ∧ KPair_d W a i x ∧ Rd_entry_d a y r := by
-      simp only [ψ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         kpair0_sat_l k.1,rd_entry0_sat_l k.1]
       rfl
     obtain ⟨f,fn,hf⟩ := co_bounded_graph_l k ψ η (A := X) (B := Y) (by

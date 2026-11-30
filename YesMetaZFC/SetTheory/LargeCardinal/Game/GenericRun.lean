@@ -113,13 +113,14 @@ theorem tg_round_set_l (p : Tg_params_d M.Domain) (X R : M.Domain) :
   obtain ⟨C, union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) p.ω R
   let ρ : Env M 8 := ⟨fun i => [p.ω, p.e, p.c, p.b, p.δ, p.A, X, R].get i, fun _ => p.ω⟩
   let φ : BinarySchema 8 := {
-    body := .conj (.mem .newest (.bound 9))
+    code := closedₛ .conj (.mem .newest (.bound 9))
       (tg_ready_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest) }
   have sat n h : φ.denote ρ n h ↔ M.mem h R ∧ Tg_ready_d hZF p X n h := by
-    have h := tg_ready_sat_l hZF ((ρ.push n).push h)
+    have ready := tg_ready_sat_l hZF ((ρ.push n).push h)
       (⟨.bound 2, .bound 3, .bound 3, .bound 5, .bound 4, .bound 6, .bound 7,
         .bound 3, .bound 3, .bound 3, .bound 3, .bound 3⟩ : Tg_params_d (Term 10)) (.bound 8) (.bound 1) .newest
-    exact and_congr Iff.rfl h
+    apply (BinarySchema.read_open _ _ ρ n h).trans
+    exact (Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_mem_iff ..) ready)
   obtain ⟨D, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
   refine ⟨D, rel.1, fun n h => (read n h).trans ?_⟩
   exact ⟨fun h => (sat n _).mp h.2.2, fun h =>
@@ -247,11 +248,11 @@ theorem Tg_setup_d.generic_states_l {p : Tg_params_d M.Domain} {X F L G O σ R a
     ∀ n h, Rd_entry_d n h H → ∃ n₀ h₀, e n₀ = n ∧ e h₀ = h ∧ M.mem h₀ R ∧ Tg_ready_d hM p X n₀ h₀ := by
   obtain ⟨B, rel, read⟩ := tg_round_set_l hM p X R
   let ρ : Env N 2 := ⟨fun i => [H, e B].get i, fun _ => H⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∀ h,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ h,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ, h, ⌜(.bound 1 : Term 3)⌝ₛ) →
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ, h, ⌜(.bound 2 : Term 3)⌝ₛ)⟫ }
   have sat n : φ.denote ρ n ↔ ∀ h, Rd_entry_d n h H → Rd_entry_d n h (e B) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hN.1, Definitional.Term.eval_weaken]; rfl
   have empty : ∀ x, ¬ N.mem x (e p.e) := fun x hx => (he p.e x).mp hx |>.elim fun y hy => setup.empty y hy.1
   have all : ∀ n, N.mem n (e p.ω) → ∀ h, Rd_entry_d n h H → Rd_entry_d n h (e B) := by

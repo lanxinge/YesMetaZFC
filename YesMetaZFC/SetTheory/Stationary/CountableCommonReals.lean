@@ -14,10 +14,10 @@ private theorem cc_compose_tables_l (z : M.Models ZF) {B Q D C T L : M.Domain}
       ∃ p, M.mem p C ∧ Rd_entry_d b p T ∧ Rd_entry_d p q L := by
   let σ : Env M 3 := ⟨fun i => [C,T,L].get i,fun _ => C⟩
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 2) (.conj
+    code := closedₛ Formula.existsMem (.bound 2) (.conj
       (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 5))) }
   have sat b q : φ.denote σ b q ↔ ∃ p, M.mem p C ∧ Rd_entry_d b p T ∧ Rd_entry_d p q L := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l z.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l z.1]
     rfl
   obtain ⟨A,sep⟩ := ZF.separation_exists_d z
     (UnarySchema.relationMember kpair_convention_l φ) σ D

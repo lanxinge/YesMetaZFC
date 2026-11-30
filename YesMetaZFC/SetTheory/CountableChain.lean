@@ -23,9 +23,9 @@ theorem cc_increasing_of_successor_l (hZF : M.Models ZF) {ω P Q} (hω : M.IsOme
     (hQ : M.IsSetFunctionFromTo I Q ω P)
     (hs : ∀ i j A B, M.SuccessorOf j i → M.PairMember I i A Q → M.PairMember I j B Q → M.MemberSubset A B) :
     Cc_increasing_d I Q := by
-  let φ : BinarySchema 0 := { body := Formula.subset (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.subset (.bound 1) .newest }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Q⟩
-  have hφ x y : φ.denote ρ x y ↔ M.MemberSubset x y := Formula.satisfies_subset_iff _ _ _
+  have hφ x y : φ.denote ρ x y ↔ M.MemberSubset x y := readₛ Formula.satisfies_subset_iff _ _ _
   have hm := rel_chain_l I hZF φ ρ hω hQ
     (fun x y z _ _ _ hx hy => (hφ x z).mpr (fun t ht => (hφ y z).mp hy t ((hφ x y).mp hx t ht)))
     (fun i j x y hj hx hy => (hφ x y).mpr (hs i j x y hj hx hy))
@@ -38,12 +38,12 @@ theorem cc_fseq_bound_l (hZF : M.Models ZF) {ω P Q N} (hω : M.IsOmega ω)
     ∃ j B, M.PairMember I j B Q ∧ M.IsSetFunctionFromTo I F n B := by
   let ρ : Env M 2 := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push N
   let φ : UnarySchema 2 := {
-    body := .forallE (.imp (Formula.isFunctionFromTo 𝒞 .newest (.bound 1) (.bound 2))
+    code := closedₛ .forallE (.imp (Formula.isFunctionFromTo 𝒞 .newest (.bound 1) (.bound 2))
       (.existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 5))
         (Formula.isFunctionFromTo 𝒞 (.bound 2) (.bound 3) .newest))))) }
   have hφ n : φ.denote ρ n ↔ ∀ F, M.IsSetFunctionFromTo I F n N →
       ∃ j B, M.PairMember I j B Q ∧ M.IsSetFunctionFromTo I F n B := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isFunctionFromTo_iff I hZF.1, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl

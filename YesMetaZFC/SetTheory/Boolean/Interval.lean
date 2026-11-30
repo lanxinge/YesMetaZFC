@@ -105,8 +105,8 @@ theorem Bi_d.complete_l (interval : Bi_d I B R u A) (source : Cba_d I B R z) : C
 
 theorem bi_exists_l (hZF : M.Models ZF) (B R u : M.Domain) (hu : M.mem u B) : ∃ A, Bi_d I B R u A := by
   let ρ : Env M 2 := ⟨Fin.cases R (fun _ => u),fun _ => R⟩
-  let φ : UnarySchema 2 := { body := Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 1) }
   obtain ⟨A,values⟩ := ZF.separation_exists_d hZF φ ρ B
-  exact ⟨A,hu,fun a => (values a).trans (and_congr_right fun _ => Formula.satisfies_orderedPairMem_iff I ..)⟩
+  exact ⟨A,hu,fun a => (values a).trans (and_congr_right fun _ => readₛ Formula.satisfies_orderedPairMem_iff I ..)⟩
 
 end YesMetaZFC.SetTheory.BooleanZF

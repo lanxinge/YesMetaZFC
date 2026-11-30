@@ -19,11 +19,10 @@ theorem exists_setFunctionFromTo_sep_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨P,pair⟩ := KP.kprod_exists_l kp X Y
   let e : Fin n → Term (n+3) := fun i => .bound ⟨i.val+3,by omega⟩
   let ψ : UnarySchema n := {
-    body := .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
-      (binary_pred_m φ e (.bound 1) .newest)))
-    freeClosed := by simp -implicitDefEqProofs [e,Definitional.Formula.FreeClosed] }
+    code := closedₛ[by simp -implicitDefEqProofs [e,Definitional.Formula.FreeClosed]] .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
+      (binary_pred_m φ e (.bound 1) .newest))) }
   have sat p : ψ.denote ρ p ↔ ∃ a b, KPair_d M p a b ∧ φ.denote ρ a b := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l kp.1,binary_pred_sat_l]
     cases ρ
     rfl

@@ -15,10 +15,10 @@ theorem fn0_inverse_l {A B F : M.Domain} (f : Fn0_d A B F)
     ∃ G, Fn0_d B A G ∧ ∀ b x, Rd_entry_d b x G ↔ Rd_entry_d x b F := by
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   let φ : Delta0BinarySchema 1 := {
-    body := rd_entry0_m .newest (.bound 1) (.bound 2)
-    delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    delta0 := deltaₛ rd_entry0_delta_l .. }
   have read b x : (S1_binary.of_delta0 φ).schema.denote ρ b x ↔ Rd_entry_d x b F :=
-    (S1_binary.of_delta0_sat_l ..).trans (rd_entry0_sat_l kp.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)
   obtain ⟨G,g,edge⟩ := s1_function_l kp (S1_binary.of_delta0 φ) ρ B A
     (fun b hb => (onto b hb).imp fun x bx => (read b x).mpr bx)
     (fun b _ x y hx hy => inj x y b ((read b x).mp hx) ((read b y).mp hy))
@@ -39,16 +39,16 @@ private theorem wc_numeric_matrix_l (ext : Extensional M)
       (∀ p, M.mem p R → ∃ i j, KPair_d M p i j) ∧ Wc_iso_d D R T g := by
   let ρ : Env M 3 := ⟨Fin.cases D (Fin.cases T (fun _ => g)),fun _ => g⟩
   let φ : Delta0UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
         (.conj (kpair0_m (.bound 4) (.bound 3) (.bound 2))
           (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 7))
             (.conj (rd_entry0_m (.bound 2) .newest (.bound 7)) (.mem (.bound 1) .newest)))))))
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..))))))) }
   have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i D ∧ ∃ j, M.mem j D ∧
       ∃ x, M.mem x T ∧ ∃ y, M.mem y T ∧ KPair_d M p i j ∧ Rd_entry_d i x g ∧ Rd_entry_d j y g ∧ M.mem x y := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l ext,rd_entry0_sat_l ext,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨R,hR⟩ := sep φ ρ P
@@ -106,11 +106,11 @@ theorem wc_numeric_from_surj_l (ext : Extensional M) (sep : Sep_schema_d M)
       ∀ i x, Rd_entry_d i x g ↔ M.mem x T ∧ Rd_entry_d i x f ∧ ∀ j, M.mem j i → ¬ Rd_entry_d j x f := by
   let ρ : Env M 2 := ⟨Fin.cases T (fun _ => f),fun _ => f⟩
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem (.bound 1)
       (.conj (rd_entry0_m (.bound 1) .newest (.bound 3))
         (Formula.forallMem (.bound 1) (.neg (rd_entry0_m .newest (.bound 1) (.bound 4))))) }
   have read i : φ.denote ρ i ↔ ∃ x, M.mem x T ∧ Rd_entry_d i x f ∧ ∀ j, M.mem j i → ¬ Rd_entry_d j x f := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,rd_entry0_sat_l ext]
     rfl
   obtain ⟨D,hD⟩ := sep φ ρ ω
@@ -119,10 +119,10 @@ theorem wc_numeric_from_surj_l (ext : Extensional M) (sep : Sep_schema_d M)
   have low i (hi : M.mem i D) := ((d i).mp hi).1
   let η : Env M 2 := ⟨Fin.cases D (fun _ => T),fun _ => f⟩
   let ψ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (kpair0_m (.bound 2) (.bound 1) .newest)) }
   have sat p : ψ.denote η p ↔ ∃ i, M.mem i D ∧ ∃ x, M.mem x T ∧ KPair_d M p i x := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,kpair0_sat_l ext]
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,kpair0_sat_l ext]
     rfl
   obtain ⟨g,hg⟩ := sep ψ η f
   have edge i x : Rd_entry_d i x g ↔ M.mem i D ∧ M.mem x T ∧ Rd_entry_d i x f := by
@@ -150,10 +150,10 @@ theorem wc_numeric_from_surj_l (ext : Extensional M) (sep : Sep_schema_d M)
       exact ff.2.2 i (low i hi) x (ff.bound_l a).2 y (ff.bound_l b).2 a b
   have onto x (xT : M.mem x T) : ∃ i, M.mem i D ∧ Rd_entry_d i x g := by
     let σ : Env M 2 := ⟨Fin.cases x (fun _ => f),fun _ => f⟩
-    let ψ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+    let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
     obtain ⟨A,hA⟩ := sep ψ σ ω
     have a i : M.mem i A ↔ M.mem i ω ∧ Rd_entry_d i x f :=
-      (hA i).trans (and_congr_right fun _ => rd_entry0_sat_l ext (σ.push i) ..)
+      (hA i).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l ext (σ.push i) ..)
     obtain ⟨i,hi,min⟩ := o.wellOrder.least A (fun j hj => ((a j).mp hj).1)
       ((sur x (sub x xT)).imp fun j hj => (a j).mpr hj)
     have iw := ((a i).mp hi).1

@@ -15,11 +15,13 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 set_predicate V_step_d / v_step_m[𝒞] (F V) in M using I :=
   ⟪∀ x, x ∈ V ↔ ∃ β W, Formula.satisfies_orderedPairMem_iff(β, W, F) ∧ x ⊆ W⟫
 
-def v_op_l (𝒞 : OrderedPairConvention) : BinarySchema 0 := { body := v_step_m 𝒞 (.bound 1) .newest }
+def v_op_l (𝒞 : OrderedPairConvention) : BinarySchema 0 := { code := closedₛ v_step_m 𝒞 (.bound 1) .newest }
 
 theorem v_op_denote_l (ρ : Env M 0) : (v_op_l 𝒞).denote ρ = V_step_d I := by
   funext F V
-  exact propext (v_step_sat_l I ((ρ.push F).push V) _ _)
+  exact propext (by
+    simp only [schema_read, v_op_l]
+    exact v_step_sat_l I ((ρ.push F).push V) _ _)
 
 set_predicate V_d / v_m[𝒞] (α V) in M using I, (v_op_l 𝒞), (fun _ : Fin 0 → M.Domain => V_step_d I), (v_op_denote_l I) :=
   ⟪Formula.satisfies_recursion_read_l(rowₛ[], α, V)⟫
@@ -54,10 +56,10 @@ theorem v_step_exists_l (hZF : M.Models ZF) {F δ} (hF : M.IsSetFunction I F) (h
   obtain ⟨P, hP⟩ := exists_powerSet hZF U
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : UnarySchema 1 := {
-    body := .existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
+    code := closedₛ .existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
       (Formula.subset (.bound 2) .newest))) }
   have hφ x : φ.denote ρ x ↔ ∃ β W, M.PairMember I β W F ∧ M.MemberSubset x W := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff]
     rfl
   obtain ⟨V, hV⟩ := separation_exists_d hZF φ ρ P

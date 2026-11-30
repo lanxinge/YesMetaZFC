@@ -23,10 +23,11 @@ theorem mb_h_branch_l {ω θ cf K c S : M.Domain} (hw : M.IsOmega ω)
   let η := (image_env_l (M := L) (N := M) Subtype.val ρ).push K
   let i (j : Fin (n+1)) : Term (n+2) := .bound (Fin.cases 0 (fun j => j.succ.succ) j)
   let φ : UnarySchema (n+1) := {
-    body := lr_rel_m T.body (.bound 1) i
-    freeClosed := lr_rel_closed_l _ T.freeClosed _ _ rfl (fun _ => rfl)}
-  have tRead (x : L.Domain) : φ.denote η x.val ↔ T.denote ρ x :=
-    lr_rel_decode_l I src.1 src.2 tr T.body T.freeClosed (ρ.push x) (η.push x.val) (.bound 1) i rfl
+    code := closedₛ[lr_rel_closed_l _ T.code.closed _ _ rfl (fun _ => rfl)] lr_rel_m T.code.erase (.bound 1) i}
+  have tRead (x : L.Domain) : φ.denote η x.val ↔ T.denote ρ x := by
+    rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
+    simp only [schema_read, φ]
+    exact lr_rel_decode_l I src.1 src.2 tr T.code.erase T.code.closed (ρ.push x) (η.push x.val) (.bound 1) i rfl
       (Fin.cases rfl (fun _ => rfl))
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z φ η K
   have sub : M.MemberSubset A K := fun x h => ((sep x).mp h).1
@@ -34,10 +35,11 @@ theorem mb_h_branch_l {ω θ cf K c S : M.Domain} (hw : M.IsOmega ω)
     (sep x.val).trans ((and_iff_right x.property).trans (tRead x))
   let j (k : Fin (n+2)) : Term (n+3) := .bound (Fin.cases 0 (Fin.cases 1 (fun k => k.succ.succ.succ)) k)
   let ψ (P : BinarySchema n) : BinarySchema (n+1) := {
-    body := lr_rel_m P.body (.bound 2) j
-    freeClosed := lr_rel_closed_l _ P.freeClosed _ _ rfl (fun _ => rfl)}
-  have read (P : BinarySchema n) (x y : L.Domain) : (ψ P).denote η x.val y.val ↔ P.denote ρ x y :=
-    lr_rel_decode_l I src.1 src.2 tr P.body P.freeClosed ((ρ.push x).push y) ((η.push x.val).push y.val) (.bound 2) j rfl
+    code := closedₛ[lr_rel_closed_l _ P.code.closed _ _ rfl (fun _ => rfl)] lr_rel_m P.code.erase (.bound 2) j}
+  have read (P : BinarySchema n) (x y : L.Domain) : (ψ P).denote η x.val y.val ↔ P.denote ρ x y := by
+    rw [BinarySchema.denote_iff, BinarySchema.denote_iff]
+    simp only [schema_read, ψ]
+    exact lr_rel_decode_l I src.1 src.2 tr P.code.erase P.code.closed ((ρ.push x).push y) ((η.push x.val).push y.val) (.bound 2) j rfl
       (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
   obtain ⟨R₀,_,rel⟩ := ZF.exists_setRelationOn_of_denote Z I (ψ R) η A
   have edge (x y : L.Domain) (hx : M.mem x.val A) (hy : M.mem y.val A) :

@@ -19,9 +19,9 @@ theorem la_wellordered_seed_choice_l {S μ f : M.Domain} (hS : M.TransitiveSet S
   have member y (hy : M.mem y S) : Ob_d A y := by
     obtain ⟨α,aμ,ya⟩ := inj.1.2.2 y hy
     let ρ : Env M 2 := ⟨Fin.cases α (fun _ => f),fun _ => f⟩
-    let φ : UnarySchema 2 := {body := Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2)}
+    let φ : UnarySchema 2 := {code := closedₛ Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 2)}
     exact ob_closed_l Z A φ ρ (Fin.cases (ob_ordinal_l Z A (oμ.mem aμ)) (fun _ => ofn)) (fun x => by
-      simp only [UnarySchema.denote, φ, Formula.satisfies_orderedPairMem_iff I]
+      simp only [schema_eval, φ, Formula.satisfies_orderedPairMem_iff I]
       exact ⟨fun xa => inj.2 x y α xa ya,fun eq => eq.symm ▸ ya⟩)
   obtain ⟨T,insert⟩ := KP.exists_insert K S S
   have seed : Hb_d A S := ⟨T,fun x hx y hy => (insert y).mpr (Or.inl

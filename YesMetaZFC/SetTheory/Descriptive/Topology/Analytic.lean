@@ -119,9 +119,9 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theorem an_collection_l (hZF : M.Models ZF) (ω A B J : M.Domain) : ∃ C, ∀ K, M.mem K C ↔ An_d I ω A B J K := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push B).push J
-  let φ : UnarySchema 4 := { body := an_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ an_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ P
-  refine ⟨C, fun K => ((hC K).trans (and_congr_right fun _ => an_sat_l I hZF.1 _ _ _ _ _ _)).trans
+  refine ⟨C, fun K => ((hC K).trans (and_congr_right fun _ => readₛ an_sat_l I hZF.1 _ _ _ _ _ _)).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain ⟨_, _, R, _, hk⟩ := h
   exact (hP K).mpr (fun x hx => ((hk x).mp hx).1)

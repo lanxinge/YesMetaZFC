@@ -14,24 +14,24 @@ theorem cl_least_ordinal_l (K : M.Models KP) {n : Nat} (φ : Delta0BinarySchema 
     (total : ∀ x, M.mem x X → ∃ y, M.mem y κ ∧ φ.toBinarySchema.denote ρ x y) :
     ∃ F, Fn0_d X κ F ∧ ∀ x y, Rd_entry_d x y F → φ.toBinarySchema.denote ρ x y := by
   let ψ : Delta0BinarySchema (n + 1) := {
-    body := .conj (.mem .newest (.bound 2)) (.conj
+    code := closedₛ .conj (.mem .newest (.bound 2)) (.conj
       (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 3,by omega⟩) (.bound 1) .newest)
       (Formula.forallMem .newest (.neg
         (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 4,by omega⟩) (.bound 2) .newest))))
-    delta0 := .conj (.mem ..) (.conj (φ.delta0.bind_l _) (.forallMem _ (.neg (φ.delta0.bind_l _)))) }
+    delta0 := deltaₛ .conj (.mem ..) (.conj (φ.delta0.bind_l _) (.forallMem _ (.neg (φ.delta0.bind_l _)))) }
   have read x y : ψ.toBinarySchema.denote (ρ.push κ) x y ↔
       M.mem y κ ∧ φ.toBinarySchema.denote ρ x y ∧ ∀ z, M.mem z y → ¬ φ.toBinarySchema.denote ρ x z := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_forallMem_iff,Formula.satisfies_neg_iff,binary_pred_sat_l]
     rfl
   obtain ⟨F,fn,spec⟩ := co_bounded_graph_l K ψ (ρ.push κ) (A := X) (B := κ) (fun x hx => by
     let χ : Delta0UnarySchema (n + 1) := {
-      body := binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 2,by omega⟩) (.bound 1) .newest
-      delta0 := φ.delta0.bind_l _ }
+      code := closedₛ binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 2,by omega⟩) (.bound 1) .newest
+      delta0 := deltaₛ φ.delta0.bind_l _ }
     obtain ⟨S,cut⟩ := KP.separation_exists_d K χ (ρ.push x) κ
     have sat y : M.mem y S ↔ M.mem y κ ∧ φ.toBinarySchema.denote ρ x y := by
       refine (cut y).trans (and_congr_right fun _ => ?_)
-      simp only [χ,binary_pred_sat_l]
+      simp only [schema_read, χ,binary_pred_sat_l]
       rfl
     obtain ⟨y,yκ,xy⟩ := total x hx
     obtain ⟨v,vS,min⟩ := ord.wellOrder.least S (fun u hu => ((sat u).mp hu).1) ⟨y,(sat y).mpr ⟨yκ,xy⟩⟩
@@ -63,15 +63,15 @@ private theorem cl_advance_l (K : M.Models KP) {κ F : M.Domain} (lim : M.IsLimi
     ∃ G, Fn0_d κ κ G ∧ ∀ γ δ, Rd_entry_d γ δ G →
       M.mem γ δ ∧ ∀ x y, M.mem x γ → Rd_entry_d x y F → M.mem y δ := by
   let ψ : Delta0BinarySchema 1 := {
-    body := rd_entry0_m (.bound 1) .newest (.bound 2)
-    delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  have entry x y : ψ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y F := rd_entry0_sat_l K.1 ..
+  have entry x y : ψ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y F := readₛ rd_entry0_sat_l K.1 ..
   let φ : Delta0BinarySchema 2 := {
-    body := cl_prefix_bound_m (.bound 2) (.bound 3) (.bound 1) .newest
-    delta0 := cl_prefix_bound_delta_l .. }
+    code := closedₛ cl_prefix_bound_m (.bound 2) (.bound 3) (.bound 1) .newest
+    delta0 := deltaₛ cl_prefix_bound_delta_l .. }
   let η : Env M 2 := ⟨Fin.cases κ (fun _ => F),fun _ => F⟩
-  have spec γ δ : φ.toBinarySchema.denote η γ δ ↔ Cl_prefix_bound_d κ F γ δ := cl_prefix_bound_sat_l K.1 ..
+  have spec γ δ : φ.toBinarySchema.denote η γ δ ↔ Cl_prefix_bound_d κ F γ δ := readₛ cl_prefix_bound_sat_l K.1 ..
   have total γ (γk : M.mem γ κ) : ∃ δ, M.mem δ κ ∧ φ.toBinarySchema.denote η γ δ := by
     obtain ⟨f,ff,read⟩ := co_bounded_graph_l K ψ ρ (A := γ) (B := κ)
       (fun i hi => (fn.2.1 i (lim.1.transitive γ γk i hi)).imp fun y h => ⟨h.1,(entry i y).mpr h.2⟩)
@@ -100,15 +100,15 @@ theorem cl_function_club_l (K : M.Models KP) (sep : Sep_schema_d M)
     ∃ C, Oc_club_d κ C ∧ ∀ α, M.mem α C ↔
       M.mem α κ ∧ M.IsLimitOrdinal α ∧ ∀ x y, M.mem x α → Rd_entry_d x y F → M.mem y α := by
   let φ : Delta0UnarySchema 2 := {
-    body := .conj (KP.limit0_m .newest) (Formula.forallMem .newest (Formula.forallMem (.bound 2)
+    code := closedₛ .conj (KP.limit0_m .newest) (Formula.forallMem .newest (Formula.forallMem (.bound 2)
       (.imp (rd_entry0_m (.bound 1) .newest (.bound 4)) (.mem .newest (.bound 2)))))
-    delta0 := .conj (KP.limit0_delta_l _) (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)))) }
+    delta0 := deltaₛ .conj (KP.limit0_delta_l _) (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem ..)))) }
   let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => F),fun _ => F⟩
   obtain ⟨C,read⟩ := KP.separation_exists_d K φ ρ κ
   have spec α : M.mem α C ↔ M.mem α κ ∧ M.IsLimitOrdinal α ∧
       ∀ x y, M.mem x α → Rd_entry_d x y F → M.mem y α := by
     refine (read α).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_conj_iff,KP.limit0_sat_l K,Formula.satisfies_forallMem_iff,
+    simp only [schema_read, φ,Formula.satisfies_conj_iff,KP.limit0_sat_l K,Formula.satisfies_forallMem_iff,
       Formula.satisfies_imp_iff,rd_entry0_sat_l K.1,Formula.satisfies_mem_iff]
     exact and_congr Iff.rfl
       ⟨fun h x y xa xy => h x xa y (fn.bound_l xy).2 xy,fun h x xa y _ xy => h x y xa xy⟩
@@ -159,13 +159,13 @@ theorem cl_inter_club_l (K : M.Models KP) (sep : Sep_schema_d M)
     (hc : Oc_club_d κ C) (hd : Oc_club_d κ D) :
     ∃ B, Oc_club_d κ B ∧ ∀ t, M.mem t B → M.mem t C ∧ M.mem t D := by
   let φ : Delta0BinarySchema 2 := {
-    body := .conj (.mem .newest (.bound 3)) (Formula.existsMem (.bound 2)
+    code := closedₛ .conj (.mem .newest (.bound 3)) (Formula.existsMem (.bound 2)
       (.conj (.mem (.bound 2) .newest) (.mem .newest (.bound 1))))
-    delta0 := .conj (.mem ..) (.existsMem _ (.conj (.mem ..) (.mem ..))) }
+    delta0 := deltaₛ .conj (.mem ..) (.existsMem _ (.conj (.mem ..) (.mem ..))) }
   let ρ : Env M 2 := ⟨Fin.cases C (fun _ => D),fun _ => C⟩
   have sat x y : φ.toBinarySchema.denote ρ x y ↔
       M.mem y D ∧ ∃ t, M.mem t C ∧ M.mem x t ∧ M.mem t y := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff]
     rfl
   obtain ⟨F,ff,read⟩ := cl_least_ordinal_l K φ ρ lim.1 (X := κ) (by

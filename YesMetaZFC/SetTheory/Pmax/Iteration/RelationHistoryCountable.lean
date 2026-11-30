@@ -39,16 +39,16 @@ theorem il_input_rows_countable_l {ω α T Q G z c X R κ J H : M.Domain}
     (sizeα : M.CardinalLessOrEqual I α ω) (sizeX : M.CardinalLessOrEqual I X ω) :
     ∀ i a Y S, M.mem i α → Rd_entry_d i a Q → Smdl_d I a Y S → M.CardinalLessOrEqual I Y ω := by
   let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => Q),fun _ => ω⟩
-  let φ : UnarySchema 2 := {body := il_row_count_m (.bound 1) (.bound 2) .newest}
+  let φ : UnarySchema 2 := {code := closedₛ il_row_count_m (.bound 1) (.bound 2) .newest}
   have read i : φ.denote ρ i ↔
       ∀ a Y S, Rd_entry_d i a Q → Smdl_d I a Y S → M.CardinalLessOrEqual I Y ω :=
-    il_row_count_sat_l kp (ρ.push i) ..
+    readₛ il_row_count_sat_l kp (ρ.push i) ..
   intro i a Y S hi ia ms
   apply (read i).mp ?_ a Y S ia ms
   obtain ⟨Bad,bad⟩ := ZF.separation_exists_d Z φ.neg ρ i
   refine (diag.order.ordinal.mem hi).inductionWithin (fun j => φ.denote ρ j) ⟨Bad,?_⟩ ?_
   · intro j
-    simpa only [UnarySchema.neg,UnarySchema.denote,Formula.satisfies_neg_iff] using bad j
+    simpa only [UnarySchema.neg,schema_eval,Formula.satisfies_neg_iff] using bad j
   · intro j ord hj ih
     have jα := hj.elim (fun eq => eq ▸ hi) (diag.order.ordinal.transitive i hi j)
     apply (read j).mpr

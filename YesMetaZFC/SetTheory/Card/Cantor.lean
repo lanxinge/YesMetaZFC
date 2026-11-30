@@ -13,21 +13,21 @@ namespace ZF
 /-- 从给定函数图中分离 Cantor 对角集的模式。 -/
 private def cantorDiagonalSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
-  body := .neg <| .existsE <| .conj (Definitional.Project.Formula.orderedPairMem
+  code := closedₛ .neg <| .existsE <| .conj (Definitional.Project.Formula.orderedPairMem
       𝒞 (.bound 1) (.bound 0) (.bound 2)) (.mem (.bound 1) (.bound 0))
 /-- 生成 `x ↦ ⟨x, {x}⟩` 函数图成员的模式。 -/
 private def singletonGraphSchema (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.BinarySchema 0 where
-  body := .existsE <| .conj (Definitional.Project.Formula.isSingleton (.bound 0) (.bound 2)) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
+  code := closedₛ .existsE <| .conj (Definitional.Project.Formula.isSingleton (.bound 0) (.bound 2)) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 /-- 对角模式恰好表达 `x ∉ f(x)`。 -/
 private theorem satisfies_cantorDiagonalSchema_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (value : ℳ.Domain) :
-    Definitional.Project.Formula.satisfies (env.push value) (cantorDiagonalSchema 𝒞).body ↔
+    (cantorDiagonalSchema 𝒞).denote env value ↔
       ¬ ∃ output,
           ℳ.PairMember 𝕀 value output (env.bound 0) ∧
           ℳ.mem value output := by
-  simp only [cantorDiagonalSchema,
+  simp only [schema_eval, cantorDiagonalSchema,
     Definitional.Project.Formula.satisfies_neg_iff,
     Definitional.Project.Formula.satisfies_exists_iff,
     Definitional.Project.Formula.satisfies_conj_iff,
@@ -46,7 +46,7 @@ private theorem denote_singletonGraphSchema_iff
         ℳ.IsSingletonOf singleton input ∧
           𝕀.Codes pair input singleton := by
   simp only [singletonGraphSchema,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_exists_iff,
     Definitional.Project.Formula.satisfies_conj_iff,
     Definitional.Project.Formula.satisfies_isSingleton_iff hExt,

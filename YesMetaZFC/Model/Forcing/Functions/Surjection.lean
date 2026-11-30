@@ -107,8 +107,8 @@ theorem onto_old_dense_l {a b T w f D X x : M.Domain} (name : Onto_name_d B R z 
   have nt := check_name_l M (check_range_l M hZF) hb check
   have edge := (rel_force_regular_l O hZF name.1.2.2.1 ns nv).1 q r hq.1 hr edge
   let η : Env M 2 := ⟨Fin.cases v (fun _ => f),fun _ => f⟩
-  let φ : UnarySchema 2 := { body := entry_m .newest (.bound 1) (.bound 2) }
-  have encoded : Forces_d M B R z φ.body (η.push s) r :=
+  let φ : UnarySchema 2 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  have encoded : Forces_d M B R z φ.code.erase (η.push s) r :=
     (force_entry_l hZF.1 (η.push s) r .newest (.bound 1) (.bound 2)).mpr edge
   have replaced := (forces_name_congr_l O hZF φ η (Fin.cases nv (fun _ => name.1.2.2.1))
     ns nt hr.1 hr.2.1 st).mp encoded

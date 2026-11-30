@@ -39,10 +39,10 @@ theorem coll_set_l (hZF : M.Models ZF) (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I X Y
   obtain ⟨K, hK⟩ := ZF.exists_powerSet hZF P
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y
-  let φ : UnarySchema 3 := { body := coll_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ coll_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ρ K
   have hφ p : φ.denote ρ p ↔ Coll_d I ω X Y p :=
-    coll_sat_l I hZF.1 (ρ.push p) (.bound 3) (.bound 2) (.bound 1) .newest
+    readₛ coll_sat_l I hZF.1 (ρ.push p) (.bound 3) (.bound 2) (.bound 1) .newest
   refine ⟨B, fun p => (hB p).trans ?_⟩
   change (M.mem p K ∧ φ.denote ρ p) ↔ _
   rw [hφ]
@@ -122,9 +122,9 @@ theorem coll_fresh_l (hZF : M.Models ZF) {ω X Y p} (hp : Coll_d I ω X Y p)
     exact fun h => hn ⟨x, hx, h⟩
   let ρ : Env M 1 := ⟨fun _ => p, fun _ => p⟩
   let φ : BinarySchema 1 := {
-    body := .conj (.mem .newest (.bound 2)) (.existsE (𝒞.code (.bound 1) (.bound 2) .newest)) }
+    code := closedₛ .conj (.mem .newest (.bound 2)) (.existsE (𝒞.code (.bound 1) (.bound 2) .newest)) }
   have hφ x q : φ.denote ρ x q ↔ M.mem q p ∧ ∃ y, I.Codes q x y := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, I.satisfies_code_iff]
     rfl
   obtain ⟨F, hF⟩ := ZF.exists_setInjectionFromTo_of_denote hZF I φ ρ (source := X) (target := p) (by
@@ -281,20 +281,18 @@ theorem collapse_names_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {w X Y
       Coll_names_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC))))
         B R z w X Y A T t := by
   let ρ : Env M 3 := ((⟨fun _ => w, fun _ => w⟩ : Env M 1).push X).push Y
-  let φ : UnarySchema 3 := ⟨.existsE (.existsE coll_names_body_m),
-    by simpa only [Definitional.Formula.FreeClosed] using coll_names_body_closed_l⟩
-  let ψ : UnarySchema 4 := ⟨.existsE coll_names_body_m,
-    by simpa only [Definitional.Formula.FreeClosed] using coll_names_body_closed_l⟩
-  let θ : UnarySchema 5 := ⟨coll_names_body_m, coll_names_body_closed_l⟩
+  let φ : UnarySchema 3 := ⟨closedₛ[by simpa only [Definitional.Formula.FreeClosed] using coll_names_body_closed_l] .existsE (.existsE coll_names_body_m)⟩
+  let ψ : UnarySchema 4 := ⟨closedₛ[by simpa only [Definitional.Formula.FreeClosed] using coll_names_body_closed_l] .existsE coll_names_body_m⟩
+  let θ : UnarySchema 5 := ⟨closedₛ[coll_names_body_closed_l] coll_names_body_m⟩
   have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hY (Fin.cases hX (fun _ => hw))
   have valid (N : SetTheory.Structure.{u}) (hN : N.Models ZFC) (η : Env N 3) :
-      Formula.satisfies η (.existsE φ.body) := by
+      Formula.satisfies η (.existsE φ.code.erase) := by
     have hZF := ZFC.models_zf_l hN
     let I := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hZF))
     obtain ⟨Q, D, h⟩ := coll_spec_exists_l hZF (η.bound 2) (η.bound 1) (η.bound 0)
     obtain ⟨o, ho⟩ := KP.exists_empty (ZF.modelsKP hZF)
     obtain ⟨hp, htop⟩ := coll_spec_top_l I h ho
-    simp only [φ, Formula.satisfies_exists_iff]
+    simp only [schema_read, φ, Formula.satisfies_exists_iff]
     refine ⟨D, Q, o, ?_⟩
     simp only [coll_names_body_m, Formula.satisfies_conj_iff, Formula.satisfies_bind]
     refine ⟨(coll_spec_sat_l I hN.1 _ _ _ _ _ _).mpr h, (preord_sat_l hN.1 _ _ _).mpr hp,
@@ -304,8 +302,8 @@ theorem collapse_names_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {w X Y
     exact fun hω => coll_spec_closed_l hN hω h
   obtain ⟨T, hT, hTN, ht⟩ := maximum_l O hZFC φ ρ hρ
   have hTφ p (hp : M.mem p B) (hz : p ≠ z) := (ht p hp hz).mp
-    (forces_valid_l O hZFC (.existsE φ.body)
-      (by simpa only [φ, Definitional.Formula.FreeClosed] using coll_names_body_closed_l) valid ρ hρ hp hz)
+    (forces_valid_l O hZFC (.existsE φ.code.erase)
+      (by simpa only [φ, schema_read, Definitional.Formula.FreeClosed] using coll_names_body_closed_l) valid ρ hρ hp hz)
   obtain ⟨A, hA, hAN, ha⟩ := maximum_l O hZFC ψ (ρ.push T) (Fin.cases hT hρ)
   have hAφ p hp hz := (ha p hp hz).mp (hTφ p hp hz)
   obtain ⟨t, ht, htN, hmax⟩ := maximum_l O hZFC θ ((ρ.push T).push A) (Fin.cases hA (Fin.cases hT hρ))
@@ -388,7 +386,7 @@ theorem collapse_names_unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {
     exact ⟨(Definitional.Formula.freeClosed_bind_iff_of_closed _ hel _).mpr coll_names_body_closed_l,
       (Definitional.Formula.freeClosed_bind_iff_of_closed _ her _).mpr coll_names_body_closed_l, hβ⟩
   have valid (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 9) : Formula.satisfies η φ := by
-    simp only [φ, Formula.satisfies_imp_iff, Formula.satisfies_bind]
+    simp only [schema_read, φ, Formula.satisfies_imp_iff, Formula.satisfies_bind]
     intro hl hr
     simp only [coll_names_body_m, Formula.satisfies_conj_iff, Formula.satisfies_bind] at hl hr
     let J := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
@@ -514,10 +512,10 @@ theorem collapse_surjection_l {X Y b} (hω : M.IsOmega ω) (hb : U b)
     exact ⟨hqB, fun heq => KP.mem_irrefl_d (ZF.modelsKP hZF) B (heq ▸ hqB), (hR q p).mpr ⟨hqB, hpp, hs⟩⟩
   obtain ⟨p₀, hp₀⟩ := hU.inhabited
   have input a (ha : M.mem a X) : ∃ p, U p ∧ ∃ c, Entry_d M a c p := by
-    let φ : UnarySchema 1 := { body := .existsE (entry_m (.bound 2) .newest (.bound 1)) }
+    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 2) .newest (.bound 1)) }
     let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
     have hφ p : φ.denote ρ p ↔ ∃ c, Entry_d M a c p := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
+      simp only [φ, schema_eval, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
       rfl
     apply generic_pick_l hZF hU ⟨1, φ, ρ, hφ⟩ hp₀
     intro p hpp
@@ -527,10 +525,10 @@ theorem collapse_surjection_l {X Y b} (hω : M.IsOmega ω) (hb : U b)
       obtain ⟨q, hq, hqp, hac⟩ := coll_extend_l J hZF hω ((hB p).mp hpp.1) ha hc hn
       exact ⟨q, hbelow hq hpp.1 hqp, c, hac⟩
   have output c (hc : M.mem c Y) : ∃ p, U p ∧ ∃ a, Entry_d M a c p := by
-    let φ : UnarySchema 1 := { body := .existsE (entry_m .newest (.bound 2) (.bound 1)) }
+    let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 2) (.bound 1)) }
     let ρ : Env M 1 := ⟨fun _ => c, fun _ => c⟩
     have hφ p : φ.denote ρ p ↔ ∃ a, Entry_d M a c p := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
+      simp only [φ, schema_eval, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
       rfl
     apply generic_pick_l hZF hU ⟨1, φ, ρ, hφ⟩ hp₀
     intro p hpp
@@ -637,12 +635,13 @@ set_predicate Coll_rule_d / coll_rule_m (ω X Y δ F G b D V) in M using I :=
 
 
 def coll_rule_s : BinarySchema 7 := {
-  body := coll_rule_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  code := closedₛ coll_rule_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
 
 theorem coll_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     (ρ : Env M 3) (δ F G b D V) : coll_rule_s.denote (row_rule_env_l ρ δ F G b) D V ↔
-      Coll_rule_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) δ F G b D V :=
-  coll_rule_sat_l I hE (((row_rule_env_l ρ δ F G b).push D).push V) _ _ _ _ _ _ _ _ _
+      Coll_rule_d I (ρ.bound 2) (ρ.bound 1) (ρ.bound 0) δ F G b D V := by
+  simp only [coll_rule_s, schema_read]
+  exact coll_rule_sat_l I hE (((row_rule_env_l ρ δ F G b).push D).push V) _ _ _ _ _ _ _ _ _
 
 end YesMetaZFC.Model.Forcing.Internal
 

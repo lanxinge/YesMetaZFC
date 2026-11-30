@@ -32,7 +32,7 @@ theorem jh_value_equation_l (hM : M.Models KPi) {a Y : M.Domain} (hy : Jh_value_
   let hKP := (KPi.models_iff_l.mp hM).1
   have hv b X : Rc_value_d jh_op_s (jh_env_l a) b X ↔ Jh_value_d b X :=
     (rc_value_sat_l hKP.1 ..).symm.trans
-      (Formula.closed_env_l _ (rc_value_s jh_op_s).schema.freeClosed rfl)
+      Iff.rfl
   obtain ⟨F, _, hf, he⟩ := rc_value_equation_l hM jh_op_s (jh_env_l a) (jh_op_unique_l hM _)
     ((rc_value_sat_l hKP.1 ..).mp hy)
   obtain ⟨R, P, hr, hp, hY⟩ := (jh_op_sat_l hM _ F Y).mp hf
@@ -74,10 +74,10 @@ theorem jh_step_transitive_l (hM : M.Models KPi) {X Y : M.Domain}
 
 theorem jh_value_transitive_l (hM : M.Models KPi) {a Y : M.Domain}
     (hy : Jh_value_d a Y) : M.TransitiveSet Y := by
-  let φ : UnarySchema 0 := { body := .forallE (.imp (jh_value_m (.bound 1) .newest)
+  let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (jh_value_m (.bound 1) .newest)
     (Formula.isTransitive .newest)) }
   have hφ b : φ.denote (jh_env_l a) b ↔ ∀ V, Jh_value_d b V → M.TransitiveSet V := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       jh_value_sat_l, Formula.satisfies_isTransitive_iff]; rfl
   apply (hφ a).mp ((KPi.models_iff_l.mp hM).2 φ (jh_env_l a) ?_ a) Y hy
   intro b ih

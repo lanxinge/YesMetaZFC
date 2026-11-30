@@ -13,17 +13,16 @@ variable {M : Structure.{u}}
 
 def pc_named_s : S1_binary 0 where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (pc_cert_m (.bound 1) (.bound 3)) (.conj (pc_at_m (.bound 1) (.bound 2) (.bound 5) .newest)
         (kpair0_m (.bound 4) (.bound 5) .newest)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (pc_cert_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (pc_cert_delta_l ..)
       (.conj (pc_at_delta_l ..) (kpair0_delta_l ..))))) }
 
 theorem pc_named_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c p : M.Domain) :
     pc_named_s.schema.denote ρ c p ↔ ∃ x, Pc_eval_d c x ∧ KPair_d M p c x := by
   rw [S1_binary.sat_l]
-  simp only [pc_named_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, pc_named_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     pc_cert_sat_l hKP, pc_at_sat_l hKP.1, kpair0_sat_l hKP.1]
   change (∃ T h, M.mem h T ∧ ∃ F, M.mem F T ∧ ∃ x, M.mem x T ∧ Pc_cert_d F T ∧ Pc_at_d F h c x ∧ KPair_d M p c x) ↔ _
   exact ⟨fun ⟨T, h, _, F, _, x, _, hf, hx, hp⟩ => ⟨x, ⟨h, T, F, hf, hx⟩, hp⟩,

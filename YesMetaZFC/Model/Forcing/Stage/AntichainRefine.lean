@@ -21,13 +21,13 @@ theorem antichain_refine_l (O : Cond_order_d M B R z) {p D A : M.Domain} (hp : M
       M.IsSetInjectionFromTo I F A C ∧ (∀ a c, Entry_d M a c F → Entry_d M c a R) := by
   classical
   let ρ : Env M 4 := ⟨fun i => [B,R,z,A].get i,fun _ => p⟩
-  let φ : UnarySchema 4 := { body := set[5] ⟪∀ a ∈ ⌜(.bound 4 : Term 5)⌝ₛ,
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪∀ a ∈ ⌜(.bound 4 : Term 5)⌝ₛ,
     ⌜cmp_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 2 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ,⌜(.newest : Term 5)⌝ₛ,a) →
       ⌜entry_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,a,⌜(.bound 2 : Term 5)⌝ₛ)⟫ }
   obtain ⟨E,members⟩ := ZF.separation_exists_d hZF φ ρ D
   have member c : M.mem c E ↔ M.mem c D ∧ ∀ a, M.mem a A → Cmp_d M B R z c a → Entry_d M c a R := by
     apply (members c).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,cmp_sat_l M hZFC.1,
+    simp only [schema_read, φ,Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,cmp_sat_l M hZFC.1,
       entry_sat_l M hZFC.1,Definitional.Term.eval_weaken]
     rfl
   have denseE : Dense_d M B R z (fun c => M.mem c E) p := by
@@ -46,8 +46,8 @@ theorem antichain_refine_l (O : Cond_order_d M B R z) {p D A : M.Domain} (hp : M
       exact (hit ⟨a,ha,s,below_trans_l O hq.1 hs hr,sa⟩).elim
   obtain ⟨C,antiC,bound,maximal⟩ := antichain_dense_l hZFC O hp denseE
   let η : Env M 1 := ⟨fun _ => R,fun _ => R⟩
-  let ψ : BinarySchema 1 := { body := entry_m .newest (.bound 1) (.bound 2) }
-  have sat a c : ψ.denote η a c ↔ Entry_d M c a R := entry_sat_l M hZFC.1 ..
+  let ψ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  have sat a c : ψ.denote η a c ↔ Entry_d M c a R := readₛ entry_sat_l M hZFC.1 ..
   obtain ⟨F,fn,values⟩ := ZFC.uniformize_formula_l I hZFC ψ η (X := A) (Y := C) (by
     intro a ha
     obtain ⟨c,hc,r,hr,rc⟩ := maximal a (below a ha)

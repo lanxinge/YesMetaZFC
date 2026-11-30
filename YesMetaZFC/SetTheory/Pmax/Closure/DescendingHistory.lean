@@ -249,9 +249,9 @@ theorem cl_chain_tail_l {ω z E n : M.Domain} (wf : WellFounded M.mem) (hw : M.I
       (∀ i j, Rd_entry_d i j H → M.mem n j) ∧
       (∀ i, M.mem i ω → ∃ k j, Rd_entry_d k j H ∧ M.mem i j) ∧
       ∀ i q, Rd_entry_d i q D ↔ ∃ j, Rd_entry_d i j H ∧ Rd_entry_d j q E := by
-  let φ : Delta0BinarySchema 0 := {body := KP.succ0_m .newest (.bound 1), delta0 := KP.succ0_delta_l ..}
+  let φ : Delta0BinarySchema 0 := {code := closedₛ KP.succ0_m .newest (.bound 1), delta0 := deltaₛ KP.succ0_delta_l ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  have sr i j : φ.toBinarySchema.denote ρ i j ↔ M.SuccessorOf j i := KP.succ0_sat_l Z.1 ..
+  have sr i j : φ.toBinarySchema.denote ρ i j ↔ M.SuccessorOf j i := readₛ KP.succ0_sat_l Z.1 ..
   obtain ⟨S,sf,read⟩ := co_bounded_graph_l K φ ρ (A := ω) (B := ω) (fun i iw => by
     obtain ⟨j,h,jw⟩ := hw.1.2 i iw
     exact ⟨j,jw,(sr i j).mpr h⟩) (fun i _ j k hj hk => ((sr i j).mp hj).eq Z.1 ((sr i k).mp hk))

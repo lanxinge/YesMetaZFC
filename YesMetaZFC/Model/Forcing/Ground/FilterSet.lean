@@ -73,10 +73,10 @@ theorem Smem_d.filter_pull_set_l {c X R : M.Domain}
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
   let ρ : Env M 2 := ⟨fun i => [F.val,K].get i,fun _ => K⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
     (entry_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 3))) }
   have sat p : φ.denote ρ p ↔ ∃ q, Entry_d M p q F.val ∧ M.mem q K := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       entry_sat_l M hZF.1,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨L,members⟩ := ZF.separation_exists_d hZF φ ρ B.val

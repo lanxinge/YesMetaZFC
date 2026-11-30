@@ -102,13 +102,14 @@ theorem cr_rank_stage_real_l (hE : E.Models ZF)
   let F₁ : (rt_model_l D nd).Domain := ⟨e F₀,cover _ ((image_member_l e inj full).mpr FT)⟩
   let H₁ : (rt_model_l D nd).Domain := ⟨H,hH⟩
   let σ : Env (rt_model_l D nd) 2 := ⟨Fin.cases H₁ (fun _ => F₁),fun _ => H₁⟩
-  let χ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
+  let χ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }
   obtain ⟨v,hv⟩ := ZF.separation_exists_d (ZFC.models_zf_l modelD) χ σ B₀
   have value x : E.mem x v.val ↔ E.mem x (e B) ∧ ∃ c, E.mem c H ∧ Rd_entry_d x c (e F₀) := by
-    have xa (hx : E.mem x D) := (hv ⟨x,hx⟩).trans (and_congr_right fun _ =>
-      (rt_model_delta_l td nd (.existsMem _ (rd_entry0_delta_l ..)) (σ.push ⟨x,hx⟩)).trans (by
-        simp only [Formula.satisfies_existsMem_iff,rd_entry0_sat_l hE.1]
-        rfl))
+    have xa (hx : E.mem x D) := (hv ⟨x,hx⟩).trans (and_congr_right fun _ => by
+      apply (UnarySchema.read_open _ _ σ ⟨x,hx⟩).trans
+      apply (rt_model_delta_l td nd (.existsMem _ (rd_entry0_delta_l ..)) (σ.push ⟨x,hx⟩)).trans
+      simp only [Formula.satisfies_existsMem_iff,rd_entry0_sat_l hE.1]
+      rfl)
     exact ⟨fun hx => (xa (td v.val v.property x hx)).mp hx,
       fun hx => (xa (td (e B) B₀.property x hx.1)).mpr hx⟩
   have accepts d (hd : M.mem d B) : E.mem (e d) v.val ↔ V.mem (l d) y := by

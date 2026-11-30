@@ -31,13 +31,13 @@ theorem cl_clip_cover_l {X κ A h z : M.Domain} (cover : Cl_kp_cover_d Z X)
   obtain ⟨P,prod⟩ := rd_fun_exists_l K .prod κ A A
   have pD := close .prod κ A A kD aD aD P prod
   let φ : Delta0UnarySchema 5 := {
-    body := cl_clip0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-    delta0 := cl_clip0_delta_l .. }
+    code := closedₛ cl_clip0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+    delta0 := deltaₛ cl_clip0_delta_l .. }
   let ρ : Env M 5 := ⟨fun j => [κ,A,h,B,z].get j,fun _ => z⟩
   obtain ⟨r,rD,cut⟩ := il_delta_separate_l Z src tr k φ ρ
     (Fin.cases kD (Fin.cases aD (Fin.cases hD (Fin.cases bD (Fin.cases (tr A aD z zA) (fun j => Fin.elim0 j)))))) pD
   have pair q : M.mem q r ↔ Cl_clip0_d q κ A h B z := by
-    have sat : φ.toUnarySchema.denote ρ q ↔ Cl_clip0_d q κ A h B z := cl_clip0_sat_l Z.1 ..
+    have sat : φ.toUnarySchema.denote ρ q ↔ Cl_clip0_d q κ A h B z := readₛ cl_clip0_sat_l Z.1 ..
     exact (cut q).trans ((and_congr_right fun _ => sat).trans ⟨And.right,fun t => by
       obtain ⟨i,ik,y,yk,tag,_⟩ := show Cl_clip0_d q κ A h B z from t
       exact ⟨(prod q).mpr ⟨i,y,ik,yk,tag⟩,t⟩⟩)
@@ -173,21 +173,21 @@ theorem cl_bounded_compare_l {X κ U R f g : M.Domain}
     obtain ⟨B,cut⟩ := rd_fun_exists_l K .diff κ A A
     exact ⟨A,B,sub A aD,sub B (close .diff κ A A kD aD aD B cut),read,cut⟩
   let lt : Delta0UnarySchema 3 := {
-    body := cl_less0_m .newest (.bound 1) (.bound 2) (.bound 3)
-    delta0 := .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
+    code := closedₛ cl_less0_m .newest (.bound 1) (.bound 2) (.bound 3)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..)))) }
   let eq : Delta0UnarySchema 3 := {
-    body := cl_equal0_m .newest (.bound 1) (.bound 2) (.bound 3)
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
+    code := closedₛ cl_equal0_m .newest (.bound 1) (.bound 2) (.bound 3)
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   obtain ⟨A,B,aX,bX,a,b⟩ := dec lt
   have readA i : M.mem i A ↔ M.mem i κ ∧ Cl_less0_d i κ f g :=
-    (a i).trans (and_congr_right fun _ => cl_less0_sat_l Z.1 ..)
+    (a i).trans (and_congr_right fun _ => readₛ cl_less0_sat_l Z.1 ..)
   rcases u.decides A B aX (fun i hi => ((a i).mp hi).1) bX b with aU | bU
   · exact .inr (.inl ⟨A,aU,fun i ia => by
       obtain ⟨_,x,xκ,y,yκ,ix,iy,xy⟩ := (readA i).mp ia
       exact ⟨x,toX x xκ,y,toX y yκ,ix,iy,(cl_mem_graph_l K Rmem).mpr ⟨toX x xκ,toX y yκ,xy⟩⟩⟩)
   · obtain ⟨E,F,eX,fX,e,d⟩ := dec eq
     have readE i : M.mem i E ↔ M.mem i κ ∧ Cl_equal0_d i κ f g :=
-      (e i).trans (and_congr_right fun _ => cl_equal0_sat_l Z.1 ..)
+      (e i).trans (and_congr_right fun _ => readₛ cl_equal0_sat_l Z.1 ..)
     rcases u.decides E F eX (fun i hi => ((e i).mp hi).1) fX d with eU | fU
     · exact .inl ⟨E,eU,fun i ie => by
         obtain ⟨_,x,xκ,ix,jx⟩ := (readE i).mp ie

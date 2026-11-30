@@ -43,12 +43,12 @@ theorem mc_congr_sat_l {n} (ρ : Env M n) : Formula.satisfies ρ mc_congr_m ↔
 theorem mc_value_kernel_l (hM : M.Models KPi) {X a b y : M.Domain} (hc : Mc_congr_d X)
     (ha : M.mem a X) (hb : M.mem b X) (h : Mc_value_d X a y) (g : Mc_value_d X b y) : Mc_same_d X a b := by
   let hE := (KPi.models_iff_l.mp hM).1.1
-  let φ : UnarySchema 1 := { body := (.forallE <| .forallE <| .imp (.mem (.bound 2) (.bound 3)) <|
+  let φ : UnarySchema 1 := { code := closedₛ (.forallE <| .forallE <| .imp (.mem (.bound 2) (.bound 3)) <|
     .imp (.mem (.bound 1) (.bound 3)) <| .imp (mc_value_m (.bound 3) (.bound 2) .newest) <|
       .imp (mc_value_m (.bound 3) (.bound 1) .newest) (mc_same_m (.bound 3) (.bound 2) (.bound 1))) }
   have sat a : φ.denote (mc_env_l X) a ↔
       ∀ b y, M.mem a X → M.mem b X → Mc_value_d X a y → Mc_value_d X b y → Mc_same_d X a b := by
-    simp only [UnarySchema.denote,φ,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [schema_eval,φ,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,mc_value_sat_l hE,mc_same_sat_l]; rfl
   apply (sat a).mp ((KPi.models_iff_l.mp hM).2 φ (mc_env_l X) ?_ a) b y ha hb h g
   intro a ih

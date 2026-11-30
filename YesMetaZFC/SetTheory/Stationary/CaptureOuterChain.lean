@@ -74,20 +74,20 @@ theorem co_sequence_l
     (increasing : ∀ i j δ ε, M.SuccessorOf j i → Rd_entry_d i δ η → Rd_entry_d j ε η → M.mem δ ε)
     {v₀ : Fin 3 → M.Domain} (initial : Co_state_d 𝕀 ω η T H v₀) (empty : ∀ x, ¬ M.mem x (v₀ 0)) :
     ∃ Q g r₀, Rt_tuple_d v₀ r₀ ∧ Co_run_d 𝕀 ω η T H g Q ∧ Rd_entry_d (v₀ 0) r₀ g := by
-  let φ : UnarySchema 4 := { body := co_code_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ co_code_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   let ρ : Env M 4 := ⟨fun i => [ω,η,T,H].get i,fun _ => ω⟩
   have read r : φ.denote ρ r ↔ ∃ v : Fin 3 → M.Domain, Rt_tuple_d v r ∧ Co_state_d 𝕀 ω η T H v :=
-    co_code_sat_l 𝕀 Z₀.1 ..
+    readₛ co_code_sat_l 𝕀 Z₀.1 ..
   obtain ⟨Q,member⟩ := ZF.separation_exists_d Z₀ φ ρ H
   have code r : M.mem r Q ↔ ∃ v : Fin 3 → M.Domain, Rt_tuple_d v r ∧ Co_state_d 𝕀 ω η T H v := by
     refine (member r).trans ?_
     change M.mem r H ∧ φ.denote ρ r ↔ _
     rw [read]
     exact ⟨And.right,fun ⟨v,t,s⟩ => ⟨co_code_mem_l hZFC hω regular above hH s t,v,t,s⟩⟩
-  let ψ : BinarySchema 2 := { body := co_edge_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest }
+  let ψ : BinarySchema 2 := { code := closedₛ co_edge_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ' : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
   have edge r s : ψ.denote ρ' r s ↔ ∃ v w : Fin 3 → M.Domain,
-      Rt_tuple_d v r ∧ Rt_tuple_d w s ∧ Co_link_d 𝕀 ω η v w := co_edge_sat_l 𝕀 Z₀.1 ..
+      Rt_tuple_d v r ∧ Rt_tuple_d w s ∧ Co_link_d 𝕀 ω η v w := readₛ co_edge_sat_l 𝕀 Z₀.1 ..
   obtain ⟨E,step,total⟩ := ZFC.uniformize_formula_l 𝕀 hZFC ψ ρ' (X := Q) (Y := Q) (by
     intro r hr
     obtain ⟨v,tuple,state⟩ := (code r).mp hr

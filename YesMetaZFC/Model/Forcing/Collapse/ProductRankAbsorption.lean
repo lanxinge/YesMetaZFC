@@ -41,14 +41,14 @@ theorem Ft_order_d.order_l {n b P D U : M.Domain} (tail : Ft_order_d hZF n b P D
 
 theorem ft_order_l (n b P : M.Domain) : ∃ D U, Ft_order_d hZF n b P D U := by
   let ρ : Env M 2 := ⟨fun i => [b,n].get i,fun _ => n⟩
-  let φ : UnarySchema 2 := { body := Formula.isRestriction kpair_convention_l (.bound 1) .newest (.bound 2) }
-  have sat p : φ.denote ρ p ↔ M.IsRestrictionOf I b p n := Formula.satisfies_isRestriction_iff I ..
+  let φ : UnarySchema 2 := { code := closedₛ Formula.isRestriction kpair_convention_l (.bound 1) .newest (.bound 2) }
+  have sat p : φ.denote ρ p ↔ M.IsRestrictionOf I b p n := readₛ Formula.satisfies_isRestriction_iff I ..
   obtain ⟨D,sep⟩ := ZF.separation_exists_d hZF φ ρ P
   let η : Env M 0 := ⟨Fin.elim0,fun _ => n⟩
-  let ψ : BinarySchema 0 := { body := fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let ψ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨U,_,entries⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η D
   exact ⟨D,U,fun p => (sep p).trans (and_congr_right fun _ => sat p),
-    fun p q => (entries p q).trans (and_congr_right fun _ => and_congr_right fun _ => fp_le_sat_l I ..)⟩
+    fun p q => (entries p q).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
 
 theorem Fp_prefix_d.tail_factor_l {ω A n C S P R W : M.Domain}
     (stage : Fp_prefix_d hZF ω A n C S) (product : Fp_product_d hZF ω A P R)
@@ -73,11 +73,11 @@ theorem Fp_prefix_d.tail_factor_l {ω A n C S P R W : M.Domain}
     obtain ⟨p,fp,joined⟩ := ft.join_l hZF ((stage.conditions q).mp hq) fb.domain cut
     exact ⟨p,(product.conditions p).mpr ⟨m,hm,fp⟩,joined⟩
   let ρ : Env M 1 := ⟨fun _ => n,fun _ => n⟩
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ q t,
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ q t,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,q,t) ∧
     ⌜ft_join_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,q,t,⌜(.newest : Term 3)⌝ₛ)⟫ }
   have sat v p : φ.denote ρ v p ↔ ∃ q t, KPair_d M v q t ∧ Ft_join_d n q t p := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,ft_join_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := J) (target := P)
@@ -272,7 +272,7 @@ theorem Prod_d.right_collapses_l {Q T P U C R b X Y a : M.Domain} (product : Pro
     (collapse : Psurj_d hZF P U P X Y) (ha : M.mem a C) : Collapses_d C R C a X Y := by
   obtain ⟨t,ct,nt,_⟩ := zf_check_l M hZF ha X
   obtain ⟨w,cw,nw,_⟩ := zf_check_l M hZF ha Y
-  let φ : Formula 1 2 := .existsE coll_surj_s.body
+  let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
   let α : Formula 1 12 :=
     .conj (cond_order_m (.bound 0) (.bound 1) (.bound 0))
     (.conj (cond_order_m (.bound 2) (.bound 3) (.bound 2))
@@ -295,7 +295,7 @@ theorem Prod_d.right_collapses_l {Q T P U C R b X Y a : M.Domain} (product : Pro
   let v : Fin 2 → Term 12 := Fin.cases (.bound 10) (fun _ => .bound 11)
   have names : ∀ i, Name_d M C ((v i).eval ρ) := Fin.cases nt (fun _ => nw)
   have nz : a ≠ C := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ ha)
-  have force := forces_of_generics_l φ coll_surj_s.freeClosed α hα v (.bound 4) (.bound 5) (.bound 4) (.bound 9)
+  have force := forces_of_generics_l φ coll_surj_s.code.closed α hα v (.bound 4) (.bound 5) (.bound 4) (.bound 9)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η K _ _ _ truth G generic accepted ξ values => by
       obtain ⟨O,L,product,hb,top,collapse,ct,cw⟩ := (raw N hN η).mp truth
       obtain ⟨j,checks,_,_⟩ := check_map_l K hN generic accepted
@@ -303,7 +303,7 @@ theorem Prod_d.right_collapses_l {Q T P U C R b X Y a : M.Domain} (product : Pro
       obtain ⟨f,fn,onto⟩ := product.right_surjection_l hN O L K hb top collapse generic j ground
       have eX := qval_unique_l (checks _ _ ct) (values 0)
       have eY := qval_unique_l (checks _ _ cw) (values 1)
-      apply (Formula.satisfies_exists_iff ξ coll_surj_s.body).mpr
+      apply (Formula.satisfies_exists_iff ξ coll_surj_s.code.erase).mpr
       refine ⟨f,(Formula.satisfies_conj_iff (ξ.push f) fn_body_m onto_body_m).mpr ⟨?_,?_⟩⟩
       · exact (Formula.satisfies_isFunctionFromTo_iff _ (extension_ext_l K hN generic) (ξ.push f) .newest (.bound 1) (.bound 2)).mpr
           (eX ▸ eY ▸ fn)
@@ -311,7 +311,7 @@ theorem Prod_d.right_collapses_l {Q T P U C R b X Y a : M.Domain} (product : Pro
     hZF ρ K names ha nz ((raw M hZF ρ).mpr ⟨O,L,product,hb,top,collapse,ct,cw⟩)
   -- 显式比较两个闭环境，避免为逐槽等式展开整个力迫递归。
   let η : Env M 2 := ⟨Fin.cases t (fun _ => w),fun _ => w⟩
-  have force' := (forces_env_l (B := C) (R := R) (z := C) hZF.1 φ coll_surj_s.freeClosed
+  have force' := (forces_env_l (B := C) (R := R) (z := C) hZF.1 φ coll_surj_s.code.closed
     ⟨fun i => (v i).eval ρ,ρ.free⟩ η (Fin.cases rfl (fun _ => rfl)) a).mp force
   exact ⟨a,t,w,ha,K.refl a ha,ct,cw,force'⟩
 
@@ -522,8 +522,8 @@ theorem Fp_prefix_d.first_map_l {ω A o one C S κ P U : M.Domain}
     have eq := fa.2 o α κ oα alphabet
     exact ⟨p,(space p).mpr ⟨n,hn,eq ▸ fp⟩,op⟩
   let ρ : Env M 1 := ⟨fun _ => o,fun _ => o⟩
-  let φ : BinarySchema 1 := { body := entry_m (.bound 2) .newest (.bound 1) }
-  have sat c p : φ.denote ρ c p ↔ Entry_d M o p c := entry_sat_l M hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 2) .newest (.bound 1) }
+  have sat c p : φ.denote ρ c p ↔ Entry_d M o p c := readₛ entry_sat_l M hZF.1 ..
   obtain ⟨F,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := P)
     (fun c hc => (row c hc).elim fun p hp => ⟨p,(sat c p).mpr hp.2⟩)
     (fun c hc p q hp hq => ((stage.conditions c).mp hc).function.2 o p q ((sat c p).mp hp) ((sat c q).mp hq))

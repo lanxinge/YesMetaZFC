@@ -23,10 +23,10 @@ theorem rs_cons_map_l (z : M.Models ZF) {ω B o n t : M.Domain}
   let kp := ZF.modelsKP z
   let I := kp_pair_l kp
   let ρ : Env M 3 := ⟨fun i => [ω,o,t].get i,fun _ => o⟩
-  let φ : BinarySchema 3 := {body := .existsE (.conj (cons_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 2) (.bound 5) .newest)
+  let φ : BinarySchema 3 := {code := closedₛ .existsE (.conj (cons_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 2) (.bound 5) .newest)
     (rs_pack_m (.bound 3) .newest (.bound 1)))}
   have sat x b : φ.denote ρ x b ↔ ∃ q, Cons_d I o x t q ∧ Rs_pack_d I ω q b := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       cons_sat_l I z.1,rs_pack_sat_l I z.1]
     rfl
   obtain ⟨f,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := B) (target := B)

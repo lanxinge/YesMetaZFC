@@ -35,10 +35,10 @@ theorem td_mark_tree_l {ω F L : M.Domain} (hw : M.IsOmega ω) :
   obtain ⟨Y,product⟩ := ZF.exists_cartesianProduct Z I F ω
   obtain ⟨B,words⟩ := ZF.fseq_space_exists_l I Z hw Y
   let ρ : Env M 1 := ⟨fun _ => L,fun _ => L⟩
-  let φ : UnarySchema 1 := { body := td_mark_word_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ td_mark_word_m (.bound 1) .newest }
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ B
   have nodes f : M.mem f D ↔ M.mem f B ∧ Td_mark_word_d Z L f :=
-    (sep f).trans (and_congr_right fun _ => td_mark_word_sat_l Z ..)
+    (sep f).trans (and_congr_right fun _ => readₛ td_mark_word_sat_l Z ..)
   have push {f t n u : M.Domain} (sub : M.MemberSubset t f) : Rd_entry_d n u t → Rd_entry_d n u f :=
     fun ⟨p,pair,h⟩ => ⟨p,pair,sub p h⟩
   refine ⟨Y,B,D,product,words,⟨fun f hf => ((nodes f).mp hf).1,?_⟩,nodes⟩
@@ -97,8 +97,8 @@ private theorem td_mark_input_l {ω A F L Y h : M.Domain} (hw : M.IsOmega ω)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vc qv
     exact sub
   let ρ : Env M 1 := ⟨fun _ => h,fun _ => h⟩
-  let φ : BinarySchema 1 := { body := td_mark_input_m (.bound 2) (.bound 1) .newest }
-  have sat k x : φ.denote ρ k x ↔ Td_mark_input_d h k x := td_mark_input_sat_l Z ..
+  let φ : BinarySchema 1 := { code := closedₛ td_mark_input_m (.bound 2) (.bound 1) .newest }
+  have sat k x : φ.denote ρ k x ↔ Td_mark_input_d h k x := readₛ td_mark_input_sat_l Z ..
   have push {p q k x : M.Domain} (sub : M.MemberSubset p q) (kx : Rd_entry_d k x p) : Rd_entry_d k x q :=
     kx.elim fun a h => ⟨a,h.1,sub a h.2⟩
   obtain ⟨f,ff,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := A)
@@ -207,8 +207,8 @@ theorem Td_mark_tree_d.prefix_codes_l {g : Fin 10 → M.Domain}
       Td_mark_trace_d Z (g 0) L h f B (U 0) (U 1) (U 2) (U 3) := by
   have hw := run.omega_l Z
   let ρ : Env M 2 := ⟨Fin.cases f (fun _ => J),fun _ => f⟩
-  let φ : BinarySchema 2 := { body := td_mark_splice_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat n u : φ.denote ρ n u ↔ Td_mark_splice_d Z f J n u := td_mark_splice_sat_l Z ..
+  let φ : BinarySchema 2 := { code := closedₛ td_mark_splice_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat n u : φ.denote ρ n u ↔ Td_mark_splice_d Z f J n u := readₛ td_mark_splice_sat_l Z ..
   have letter {v i k} (h : M.mem v N) (pair : KPair_d M v i k) : M.mem i (g 0) ∧ M.mem k (g 0) := by
     obtain ⟨i',hi,k',hk,pair'⟩ := (code.pair v).mp h
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair' pair

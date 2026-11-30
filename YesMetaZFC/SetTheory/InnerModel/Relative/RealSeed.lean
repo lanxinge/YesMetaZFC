@@ -44,8 +44,7 @@ theorem tc_real_reach_l (z : M.Models ZF) {ω A T : M.Domain} (hω : M.IsOmega �
     ∀ x, M.mem x T ↔ tc_real_reach_d M 4 x A := by
   let σ : Env M 1 := ⟨fun _ => A,fun _ => A⟩
   let φ : UnarySchema 1 := {
-    body := cr_reach_m 4 .newest (.bound 1)
-    freeClosed := cr_reach_free_l 4 _ _ rfl rfl }
+    code := closedₛ[cr_reach_free_l 4 _ _ rfl rfl] cr_reach_m 4 .newest (.bound 1) }
   obtain ⟨S,hS⟩ := ZF.separation_exists_d z φ σ T
   have read x : M.mem x S ↔ tc_real_reach_d M 4 x A := by
     apply (hS x).trans

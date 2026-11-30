@@ -16,8 +16,8 @@ theorem check_image_l (hZF : M.Models ZF) {b} (hb : M.mem b B) (A : M.Domain) :
     ∃ S, (∀ t, M.mem t S ↔ ∃ a, M.mem a A ∧ Check_d M b a t) ∧
       ∀ t, M.mem t S → Name_d M B t := by
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  let φ : BinarySchema 1 := { body := check_m (.bound 2) (.bound 1) .newest }
-  have hφ a t : φ.denote ρ a t ↔ Check_d M b a t := check_sat_l M hZF.1 ((ρ.push a).push t) (.bound 2) (.bound 1) .newest
+  let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) (.bound 1) .newest }
+  have hφ a t : φ.denote ρ a t ↔ Check_d M b a t := readₛ check_sat_l M hZF.1 ((ρ.push a).push t) (.bound 2) (.bound 1) .newest
   obtain ⟨S, hS⟩ := ZF.exists_functionalImageOn hZF φ ρ A (fun a _ => by
     obtain ⟨t, ht, _, _⟩ := zf_check_l M hZF hb a
     exact ⟨t, (hφ a t).mpr ht⟩) (fun a _ s t hs ht =>
@@ -49,10 +49,10 @@ theorem generic_function_l {X Y b} (hb : U b)
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF J X Y
   obtain ⟨S, hS, hs⟩ := check_image_l hZF (hU.proper b hb).1 P
   let φ : BinarySchema 1 := {
-    body := .existsE (.conj (check_m (.bound 3) .newest (.bound 2)) (.mem .newest (.bound 1))) }
+    code := closedₛ .existsE (.conj (check_m (.bound 3) .newest (.bound 2)) (.mem .newest (.bound 1))) }
   let ρ : Env M 1 := ⟨fun _ => b, fun _ => b⟩
   have hφ s p : φ.denote ρ s p ↔ ∃ a, Check_d M b a s ∧ M.mem a p := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       check_sat_l M hZF.1, Formula.satisfies_mem_iff]
     rfl
   obtain ⟨t, ht, _, hte⟩ := name_comp_l M hZF φ ρ B S hs

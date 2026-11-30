@@ -35,17 +35,16 @@ theorem function_names_l {B R z b D X : M.Domain} (O : Cond_order_d M B R z)
   obtain ⟨s,hs,ns,_⟩ := zf_check_l M hZF hb f
   obtain ⟨W,pool⟩ := name_pool_exists_l M hZF na ns
   let ρ : Env M 2 := (⟨fun _ => w,fun _ => w⟩ : Env M 1).push t
-  let φ : UnarySchema 2 := { body := fn_body_m,freeClosed := fn_body_closed_l }
+  let φ : UnarySchema 2 := { code := closedₛ[fn_body_closed_l] fn_body_m }
   have fallback p hp hz := check_function_force_l O hZF hb ht hw hs fn ⟨hp,hz,top p hp⟩
   let η := ((ρ.push B).push R).push z
   let e : Fin 3 → Term 6 := Fin.cases .newest (Fin.cases (.bound 4) (fun _ => .bound 5))
   let χ : UnarySchema 5 := {
-    body := force_all_m fn_body_m e (.bound 3) (.bound 2) (.bound 1)
-    freeClosed := force_all_closed_l _ _ _ _ _ fn_body_closed_l
-      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl }
+    code := closedₛ[force_all_closed_l _ _ _ _ _ fn_body_closed_l
+      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) rfl rfl rfl] force_all_m fn_body_m e (.bound 3) (.bound 2) (.bound 1) }
   have spec v : χ.denote η v ↔ ∀ p, M.mem p B → p ≠ z →
       Forces_d M B R z fn_body_m (fn_env_l t w v) p := by
-    rw [UnarySchema.denote,force_all_sat_l hZF.1]
+    rw [UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open,force_all_sat_l hZF.1]
     apply forall_congr'; intro p
     apply imp_congr_right; intro _
     apply imp_congr_right; intro _

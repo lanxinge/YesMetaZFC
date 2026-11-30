@@ -48,11 +48,11 @@ theorem td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀ : M.Domain}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) (base : Sfm_d I ω n₀ F₀) :
     ∃ m G u, Sbuild_d I ω n₀ F₀ m G u ∧ Td_any_d I ω A b n m G u := by
   let ρ : Env M 5 := ⟨fun i => [b,A,ω,n₀,F₀].get i,fun _ => ω⟩
-  let φ : UnarySchema 5 := { body := .existsE (.existsE (.existsE (.conj
+  let φ : UnarySchema 5 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (td_build_m (𝒞 := 𝒞) (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1) .newest)
       (td_any_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)))) }
   have sat k : φ.denote ρ k ↔ ∃ m G u, Sbuild_d I ω n₀ F₀ m G u ∧ Td_any_d I ω A b k m G u := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       td_build_sat_l I hZF.1,td_any_sat_l I hZF.1]
     rfl
   apply (sat n).mp
@@ -264,16 +264,16 @@ theorem tt_demand_node_query_l {ω e n l U D s k : M.Domain} (hω : M.IsOmega ω
     (hn : M.mem n ω) (hl : M.mem l n) (he : M.mem e l) (pool : Tt_pool_d I ω n U D)
     (hs : M.mem s U) (hk : M.mem k U) : ∃ q, Td_node_query_d I ω e n l U D s k q := by
   let ρ : Env M 2 := ⟨Fin.cases e (fun _ => ω),fun _ => ω⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
-  let ψ : UnarySchema 2 := { body := set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
+  let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪¬ (⌜(.newest : Term 3)⌝ₛ = ⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ¬ ⌜(gm_even_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ)⟫ }
   have ev i : φ.denote ρ i ↔ i ≠ e ∧ Gm_even_d I ω i := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,gm_even_sat_l I hZF.1]
     rfl
   have od i : ψ.denote ρ i ↔ i ≠ e ∧ ¬ Gm_even_d I ω i := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,gm_even_sat_l I hZF.1]
     rfl
   obtain ⟨O,hO⟩ := ZF.separation_exists_d hZF ψ ρ l

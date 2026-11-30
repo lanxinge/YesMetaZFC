@@ -69,10 +69,10 @@ theorem preord_order_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF) {Q T : 
         ∀ p, M.mem p Q → (Forces_d M Q T Q φ ρ p ↔ Forces_d M Q D Q φ ρ p) := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => T, fun _ => T⟩
-  let φ : BinarySchema 1 := { body := entry_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
   obtain ⟨D, _, hD⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ Q
   have hd p q : Entry_d M p q D ↔ M.mem p Q ∧ M.mem q Q ∧ Entry_d M p q T :=
-    (hD p q).trans (and_congr_right fun _ => and_congr_right fun _ => entry_sat_l M hZF.1 _ _ _ _)
+    (hD p q).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ entry_sat_l M hZF.1 _ _ _ _)
   have hc p q (hp : M.mem p Q) (hq : M.mem q Q) : Entry_d M p q T ↔ Entry_d M p q D :=
     ⟨fun he => (hd p q).mpr ⟨hp, hq, he⟩, fun he => ((hd p q).mp he).2.2⟩
   exact ⟨D, hd, {

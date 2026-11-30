@@ -41,14 +41,14 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
   obtain ⟨W, hW⟩ := exists_cartesianProduct hZF I κ κ
   let ρ : Env M 5 := ((((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push X).push e).push l
   let φ : BinarySchema 5 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 4)) (.existsE
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (.existsE
       (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 7)) (𝒞.code (.bound 1) (.bound 4) .newest))))
       (.conj (.neg (.mem (.bound 1) (.bound 4))) (.existsE
         (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 6)) (𝒞.code (.bound 1) (.bound 3) .newest)))) }
   have hφ x p : φ.denote ρ x p ↔
       (M.mem x X ∧ ∃ n, M.PairMember I x n F ∧ I.Codes p e n) ∨
       (¬ M.mem x X ∧ ∃ n, M.PairMember I x n G ∧ I.Codes p l n) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff]
     rfl

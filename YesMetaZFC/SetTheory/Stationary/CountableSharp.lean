@@ -58,16 +58,15 @@ theorem cr_sharp_name_l {P R b W : M.Domain} (names : ∀ τ, M.mem τ W → Nam
           E.mem x D ↔ (∃ s, M.mem s W ∧ Qval_d M P R b G s x) ∧
             Cr_sharp_d (preserves_zf_l O z gen) ω' A' δ' x := by
   let σ : Env M 3 := ⟨fun i => [ω,A,δ].get i, fun _ => ω⟩
-  let φ : UnarySchema 3 := { body := cr_sharp_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ cr_sharp_m (.bound 1) (.bound 2) (.bound 3) .newest }
   let ρ := ((σ.push P).push R).push b
   let v : Fin 4 → Term 8 := Fin.cases (.bound 1) (fun i => .bound ⟨i.val+5,by omega⟩)
   let ψ : BinarySchema 6 := {
-    body := force_at_m φ.body v (.bound 4) (.bound 3) (.bound 2) .newest
-    freeClosed := force_at_closed_l _ _ _ _ _ _ φ.freeClosed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl }
-  have read s p : ψ.denote ρ s p ↔ Forces_d M P R b φ.body (σ.push s) p := by
+    code := closedₛ[force_at_closed_l _ _ _ _ _ _ φ.code.closed (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl] force_at_m φ.code.erase v (.bound 4) (.bound 3) (.bound 2) .newest }
+  have read s p : ψ.denote ρ s p ↔ Forces_d M P R b φ.code.erase (σ.push s) p := by
     have he : (⟨fun i => (v i).eval ((ρ.push s).push p),((ρ.push s).push p).free⟩ : Env M 4) = σ.push s :=
       congrArg (fun a => (⟨a,σ.free⟩ : Env M 4)) (funext (Fin.cases rfl (fun _ => rfl)))
-    simp only [ψ,BinarySchema.denote,force_at_sat_l,he]
+    simp only [ψ,schema_eval,force_at_sat_l,he]
     rfl
   obtain ⟨τ,nt,marks,entries⟩ := name_comp_l M z ψ ρ P W names
   refine ⟨τ,nt,fun v hv => ?_,?_⟩
@@ -80,16 +79,17 @@ theorem cr_sharp_name_l {P R b W : M.Domain} (names : ∀ τ, M.mem τ W → Nam
     cases t with
     | bound i => exact Fin.cases wv (Fin.cases av (Fin.cases dv (fun j => Fin.elim0 j))) i
     | free _ => exact wv
-  have sat y : φ.denote η y ↔ Cr_sharp_d (preserves_zf_l O z gen) ω' A' δ' y := cr_sharp_sat_l _ _ _ _ _ _
+  have sat y : φ.denote η y ↔ Cr_sharp_d (preserves_zf_l O z gen) ω' A' δ' y := readₛ cr_sharp_sat_l _ _ _ _ _ _
   constructor
   · intro hx
     obtain ⟨s,p,sp,hp,sx⟩ := (qval_mem_l O z gen vD).mp hx
     obtain ⟨hs,_,ep⟩ := (entries s p).mp sp
-    exact ⟨⟨s,hs,sx⟩,(sat x).mp ((forcing_truth_l O z gen φ.body φ.freeClosed (σ.push s) (η.push x)
-      (env_val_push_l z env sx)).mp ⟨p,hp,(read s p).mp ep⟩)⟩
+    exact ⟨⟨s,hs,sx⟩,(sat x).mp ((UnarySchema.denote_iff φ η x).mpr
+      ((forcing_truth_l O z gen φ.code.erase φ.code.closed (σ.push s) (η.push x)
+        (env_val_push_l z env sx)).mp ⟨p,hp,(read s p).mp ep⟩))⟩
   · rintro ⟨⟨s,hs,sx⟩,h⟩
-    obtain ⟨p,hp,ep⟩ := (forcing_truth_l O z gen φ.body φ.freeClosed (σ.push s) (η.push x)
-      (env_val_push_l z env sx)).mpr ((sat x).mpr h)
+    obtain ⟨p,hp,ep⟩ := (forcing_truth_l O z gen φ.code.erase φ.code.closed (σ.push s) (η.push x)
+      (env_val_push_l z env sx)).mpr ((UnarySchema.denote_iff φ η x).mp ((sat x).mpr h))
     exact (qval_mem_l O z gen vD).mpr ⟨s,p,(entries s p).mpr ⟨hs,(gen.proper p hp).1,(read s p).mpr ep⟩,hp,sx⟩
 
 /-- 短层上的实际证书，所有域、码、蓝图集合和 club 枚举均在同一个背景中。 -/

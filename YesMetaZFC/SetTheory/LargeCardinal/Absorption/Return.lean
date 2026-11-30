@@ -134,7 +134,7 @@ theorem Ag_branch_d.product_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOme
   let ρ : Env N 9 := ⟨fun i => [p.Q,p.T,p.P,p.U,p.C,p.R,p.c,ω,p.N].get i,fun _ => p.C⟩
   let η : Env N' 9 := ⟨fun i => [r.w 1,r.w 2,r.w 3,r.w 4,r.w 5,r.w 6,r.w 8,r.w 0,r.w 9].get i,fun _ => r.w 5⟩
   have truth : Formula.satisfies ρ φ := by
-    simp only [φ,Formula.satisfies_conj_iff,prod_sat_l native,cond_order_sat_l native.1,Formula.satisfies_mem_iff,
+    simp only [schema_read, φ,Formula.satisfies_conj_iff,prod_sat_l native,cond_order_sat_l native.1,Formula.satisfies_mem_iff,
       Formula.satisfies_forallMem_iff,entry_sat_l N native.1,Formula.satisfies_exists_iff,
       check_sat_l N native.1,fn_name_sat_l native.1,Definitional.Term.eval_weaken]
     refine ⟨p.product,p.product_order,p.base_mem,p.top,A,p.t,p.w,p.check_omega,p.check_letters,?_⟩
@@ -150,7 +150,7 @@ theorem Ag_branch_d.product_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOme
   have result := (smap_source_l I hZF hw source.1 r.target.1 r.map φ
     (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,prod_m_freeClosed,cond_order_m_freeClosed,check_m_freeClosed])
     ρ η points).mp truth
-  simp only [φ,Formula.satisfies_conj_iff,prod_sat_l r.native,cond_order_sat_l r.native.1,Formula.satisfies_mem_iff,
+  simp only [schema_read, φ,Formula.satisfies_conj_iff,prod_sat_l r.native,cond_order_sat_l r.native.1,Formula.satisfies_mem_iff,
     Formula.satisfies_forallMem_iff,entry_sat_l N' r.native.1,Formula.satisfies_exists_iff,
     check_sat_l N' r.native.1,fn_name_sat_l r.native.1,Definitional.Term.eval_weaken] at result
   exact result
@@ -232,7 +232,7 @@ theorem Ag_branch_d.small_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega
   let ρ : Env N 4 := ⟨fun i => [p.Q,p.T,p.b,p.D].get i,fun _ => p.Q⟩
   let η : Env N' 4 := ⟨fun i => [r.w 1,r.w 2,r.w 7,r.w 12].get i,fun _ => r.w 1⟩
   have truth : Formula.satisfies ρ φ := by
-    simp only [φ,Formula.satisfies_conj_iff,cond_order_sat_l native.1,Formula.satisfies_mem_iff,
+    simp only [schema_read, φ,Formula.satisfies_conj_iff,cond_order_sat_l native.1,Formula.satisfies_mem_iff,
       Formula.satisfies_forallMem_iff,entry_sat_l N native.1,name_sat_l N native.1,Definitional.Term.eval_weaken]
     exact ⟨p.small_order,p.small_base,fun q hq => (p.small_edges q p.b).mpr
       ⟨hq,p.small_base,fun x hx => (p.empty x hx).elim⟩,
@@ -241,7 +241,7 @@ theorem Ag_branch_d.small_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega
     (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,cond_order_m_freeClosed,name_m_freeClosed])
     ρ η (Fin.cases (r.images 1) (Fin.cases (r.images 2)
       (Fin.cases (r.images 7) (Fin.cases (r.images 12) (fun i => Fin.elim0 i)))))).mp truth
-  simp only [φ,Formula.satisfies_conj_iff,cond_order_sat_l r.native.1,Formula.satisfies_mem_iff,
+  simp only [schema_read, φ,Formula.satisfies_conj_iff,cond_order_sat_l r.native.1,Formula.satisfies_mem_iff,
     Formula.satisfies_forallMem_iff,entry_sat_l N' r.native.1,name_sat_l N' r.native.1,Definitional.Term.eval_weaken] at transported
   exact transported
 
@@ -280,7 +280,7 @@ theorem Ag_branch_d.dense_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega
   let ρ : Env N 6 := ⟨fun i => [p.Q,p.T,p.P,p.U,p.b,p.D].get i,fun _ => p.Q⟩
   let η : Env N' 6 := ⟨fun i => [r.w 1,r.w 2,r.w 3,r.w 4,r.w 7,r.w 12].get i,fun _ => r.w 1⟩
   have truth : Formula.satisfies ρ φ := by
-    simp only [φ,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,cond_order_sat_l native.1,
+    simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,cond_order_sat_l native.1,
       check_sat_l N native.1,name_pool_sat_l N native.1,dn_family_sat_l native.1,Definitional.Term.eval_weaken]
     exact ⟨p.big_order,p.dp,p.du,p.Wd,p.check_big,p.check_order,p.dense_pool,p.dense_family⟩
   have transported := (smap_source_l I hZF hw source.1 r.target.1 r.map φ
@@ -288,7 +288,7 @@ theorem Ag_branch_d.dense_data_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega
       check_m_freeClosed,name_pool_m_freeClosed]) ρ η
     (Fin.cases (r.images 1) (Fin.cases (r.images 2) (Fin.cases (r.images 3)
       (Fin.cases (r.images 4) (Fin.cases (r.images 7) (Fin.cases (r.images 12) (fun i => Fin.elim0 i)))))))).mp truth
-  simp only [φ,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,cond_order_sat_l r.native.1,
+  simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.satisfies_exists_iff,cond_order_sat_l r.native.1,
     check_sat_l N' r.native.1,name_pool_sat_l N' r.native.1,dn_family_sat_l r.native.1,Definitional.Term.eval_weaken] at transported
   exact transported
 
@@ -373,8 +373,8 @@ theorem Ag_branch_d.big_filter_l {Ω c X R z Q G b f : M.Domain} (hw : M.IsOmega
   obtain ⟨O,_⟩ := r.dense_data_l hZF hw source native s
   have order := image_cond_order_l (ZF.modelsKP r.native) hZF.1 Subtype.val inj full O
   let ρ : Env M 1 := ⟨fun _ => (r.w 4).val,fun _ => (r.w 4).val⟩
-  let φ : BinarySchema 1 := { body := entry_m .newest (.bound 1) (.bound 2) }
-  have sat a q : φ.denote ρ a q ↔ Entry_d M q a (r.w 4).val := entry_sat_l M hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  have sat a q : φ.denote ρ a q ↔ Entry_d M q a (r.w 4).val := readₛ entry_sat_l M hZF.1 ..
   have chain i j a q (ij : M.mem i j) (ia : Entry_d M i a t) (jq : Entry_d M j q t) : Entry_d M q a (r.w 4).val :=
     (sat a q).mp (ZF.rel_chain_l I hZF φ ρ hw (fn0_function_l (ZF.modelsKP hZF) typed)
       (fun a q b ha hq hb aq qb => (sat a b).mpr (order.trans b q a hb hq ha ((sat q b).mp qb) ((sat a q).mp aq)))

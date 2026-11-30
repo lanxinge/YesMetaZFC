@@ -114,7 +114,7 @@ theorem unknown_tag_negative (tag : Nat) (inputs : Fin 3 → Code) (output : Cod
 theorem separation_positive {n : Nat}
     (schema : Project.UnarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(0))
-      (fun i => tree (one (ProjectEncode.formula (schema.body.rename
+      (fun i => tree (one (ProjectEncode.formula (schema.code.erase.rename
         BoundEmbedding.unaryUnderTwo)) i))
       (tree (ProjectEncode.formula (Axioms.Schema.separationCore schema)))) :=
   positive_at_tree .separation _ _ (separation_core schema)
@@ -123,8 +123,8 @@ theorem collection_positive {n : Nat}
     (schema : Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(1))
       (fun i => tree (two
-        (ProjectEncode.formula (schema.body.rename BoundEmbedding.binaryUnderOne))
-        (ProjectEncode.formula (schema.body.rename BoundEmbedding.binaryUnderTwo)) i))
+        (ProjectEncode.formula (schema.code.erase.rename BoundEmbedding.binaryUnderOne))
+        (ProjectEncode.formula (schema.code.erase.rename BoundEmbedding.binaryUnderTwo)) i))
       (tree (ProjectEncode.formula (Axioms.Schema.collectionCore schema)))) :=
   positive_at_tree .collection _ _ (collection_core schema)
 
@@ -132,9 +132,9 @@ theorem replacement_positive {n : Nat}
     (schema : Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(2))
       (fun i => tree (three
-        (ProjectEncode.formula (schema.body.rename Axioms.Schema.ReplacementEmbedding.firstOutput))
-        (ProjectEncode.formula (schema.body.rename Axioms.Schema.ReplacementEmbedding.secondOutput))
-        (ProjectEncode.formula (schema.body.rename Axioms.Schema.ReplacementEmbedding.imageBody)) i))
+        (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.firstOutput))
+        (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.secondOutput))
+        (ProjectEncode.formula (schema.code.erase.rename Axioms.Schema.ReplacementEmbedding.imageBody)) i))
       (tree (ProjectEncode.formula (Axioms.Schema.replacementCore schema)))) :=
   positive_at_tree .replacement _ _ (replacement_core schema)
 

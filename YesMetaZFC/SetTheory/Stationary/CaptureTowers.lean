@@ -65,12 +65,12 @@ theorem co_table_exists_l (hZFC : M.Models ZFC) {ω L η : M.Domain} (hω : M.Is
         Co_package_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω δ r := by
   let Z := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP Z)
-  let ψ : BinarySchema 2 := { body := .existsE (.conj
+  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj
     (rd_entry0_m (.bound 2) .newest (.bound 4))
     (co_package_m (𝒞 := kpair_convention_l) (.bound 3) .newest (.bound 1))) }
   let ρ : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
   have read i r : ψ.denote ρ i r ↔ ∃ δ, Rd_entry_d i δ η ∧ Co_package_d J ω δ r := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,co_package_sat_l J (ZF.modelsKP Z)]; rfl
   obtain ⟨B,T,table,choice⟩ := ZFC.collect_choice_l J hZFC ψ ρ ω (by
     intro i hi

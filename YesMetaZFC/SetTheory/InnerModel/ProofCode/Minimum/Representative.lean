@@ -31,10 +31,10 @@ theorem pm_min_exists_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ v,
   let ρ := jh_env_l x
   obtain ⟨F, hf⟩ := pn_eval_table_exists_l hM valid ρ
   let η := (ρ.push F).push x
-  let φ : Delta0UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2), delta0 := rd_entry0_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2), delta0 := deltaₛ rd_entry0_delta_l .. }
   obtain ⟨U, hu⟩ := KP.separation_exists_d hKP φ η S
   have hU v : M.mem v U ↔ M.mem v S ∧ Pn_eval_d v x := by
-    have sat : Formula.satisfies (η.push v) φ.body ↔ Rd_entry_d v x F := rd_entry0_sat_l hKP.1 _ _ _ _
+    have sat : φ.denote η v ↔ Rd_entry_d v x F := readₛ rd_entry0_sat_l hKP.1 _ _ _ _
     rw [hu v, sat, hf.entry_l hKP, pn_eval_sat_l hKP]
     exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨h.1, h⟩⟩
   have hwU := (hU w).mpr ⟨(hs w).mpr (Or.inr rfl), hw⟩

@@ -45,8 +45,8 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
     ((ds_restrict_iff_l I (fn0_function_l kp fa) bf.1).mpr ab).eq Z.1
       ((ds_restrict_iff_l I (fn0_function_l kp fr) bf.1).mpr rb)
   let ρ : Env M 4 := ⟨fun i => [b,P,H,X].get i,fun _ => X⟩
-  let φ : BinarySchema 4 := {body := (mh_eval_row_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat n A : φ.denote ρ n A ↔ Mh_eval_row_d X H P b n A := mh_eval_row_sat_l Z.1 ..
+  let φ : BinarySchema 4 := {code := closedₛ (mh_eval_row_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  have sat n A : φ.denote ρ n A ↔ Mh_eval_row_d X H P b n A := readₛ mh_eval_row_sat_l Z.1 ..
   obtain ⟨B,pow⟩ := ZF.exists_powerSet Z H
   obtain ⟨G,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := B) (by
     intro n nw

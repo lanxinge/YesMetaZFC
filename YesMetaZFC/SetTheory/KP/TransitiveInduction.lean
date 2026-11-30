@@ -16,12 +16,11 @@ theorem KP.transitive_induction_l (hKP : M.Models KP) {Γ : M.Domain} (trans : M
     ∀ x, M.mem x Γ → φ.toUnarySchema.denote ρ x := by
   classical
   let ψ : Delta0UnarySchema n := {
-    body := .neg φ.body
-    freeClosed := φ.freeClosed
+    code := .neg φ.code
     delta0 := .neg φ.delta0 }
   obtain ⟨B, sep⟩ := KP.separation_exists_d hKP ψ ρ Γ
   have bad x : M.mem x B ↔ M.mem x Γ ∧ ¬ φ.toUnarySchema.denote ρ x := by
-    simpa only [ψ, UnarySchema.denote, Formula.satisfies_neg_iff] using sep x
+    simpa only [ψ, schema_eval, Formula.satisfies_neg_iff] using sep x
   intro x hx
   apply Classical.byContradiction
   intro fail

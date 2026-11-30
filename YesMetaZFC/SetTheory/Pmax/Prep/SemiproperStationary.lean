@@ -205,7 +205,7 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
   -- 1. 由 `uniformize_formula_l` 为每个 `n ∈ ω` 选出目击 `Sp_semiproper_d` 的 club `C_n ∈ 𝒫(𝒫(W))`
   let ρC : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push cW).push W).push RW).push A_seq
   let φC : BinarySchema 6 := {
-    body := .existsE (.conj
+    code := closedₛ .existsE (.conj
       (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 3))
       (.conj (cc_club_m kpair_convention_l (.bound 8) (.bound 5) (.bound 1))
         (Formula.forallMem (.bound 1) (.imp (.mem (.bound 1) .newest)
@@ -214,7 +214,7 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
   have hφC n C : φC.denote ρC n C ↔
       ∃ A, M.PairMember I n A A_seq ∧ Cc_club_d I ω W C ∧
         ∀ X₀, M.mem X₀ C → M.mem A X₀ → ∃ Y₀, Sp_hull_ext_d I ω κ cW W RW A X₀ Y₀ := by
-    simp only [BinarySchema.denote, φC, ρC, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φC, ρC, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, cc_club_sat_l I hZF.1, Formula.satisfies_forallMem_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       sp_hull_ext_sat_l (kp_pair_l hKP) hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
@@ -290,13 +290,13 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
   obtain ⟨PowH, hPowH⟩ := ZF.exists_powerSet hZF H
   let ρG : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push T_inf).push K_inf).push X₀).push κ
   let φG : UnarySchema 5 := {
-    body := .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 5))
+    code := closedₛ .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 5))
       (.conj (fc_closed_m (𝒞 := kpair_convention_l) (.bound 5) (.bound 4) (.bound 3) .newest)
         (.conj (Formula.subset (.bound 2) .newest)
           (Formula.forallMem (.bound 1) (.iff (.mem .newest (.bound 1)) (.mem .newest (.bound 3)))))) }
   have hφG x : φG.denote ρG x ↔ M.CardinalLessOrEqual I x ω ∧ Fc_closed_d I ω T_inf K_inf x ∧
       M.MemberSubset X₀ x ∧ ∀ ξ, M.mem ξ κ → (M.mem ξ x ↔ M.mem ξ X₀) := by
-    simp only [UnarySchema.denote, φG, ρG, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φG, ρG, Formula.satisfies_conj_iff,
       Formula.satisfies_cardinalLessOrEqual_iff I hZF.1, fc_closed_sat_l I hZF.1,
       Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound]
@@ -309,12 +309,12 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
     (hXgood X₀).mpr ⟨hX₀_sub, hX₀_cnt, hX₀_closed, fun _ h => h, fun _ _ => Iff.rfl⟩
   let ρStep : Env M 2 := (⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push A_seq
   let φStep : UnarySchema 4 := {
-    body := .conj (Formula.subset (.bound 1) .newest)
+    code := closedₛ .conj (Formula.subset (.bound 1) .newest)
       (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) .newest (.bound 4))
         (sp_capture_m (.bound 5) .newest (.bound 1)))) }
   have hφStep n x y : φStep.denote ((ρStep.push n).push x) y ↔
       M.MemberSubset x y ∧ ∃ A, M.PairMember I n A A_seq ∧ Sp_capture_d κ A y := by
-    simp only [UnarySchema.denote, φStep, ρStep, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φStep, ρStep, Formula.satisfies_conj_iff,
       Formula.satisfies_subset_iff, Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I,
       sp_capture_sat_l, Definitional.Term.eval_newest, Term.eval_bound]
     rfl
@@ -350,13 +350,13 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
       M.PairMember I i B F_chain → M.PairMember I j C F_chain → M.MemberSubset B C := by
     let ρM : Env M 1 := ⟨fun _ => F_chain, fun _ => F_chain⟩
     let φM : UnarySchema 1 := {
-      body := .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound 3))
+      code := closedₛ .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound 3))
         (.imp (Formula.orderedPairMem kpair_convention_l (.bound 2) (.bound 1) (.bound 4))
           (.imp (Formula.orderedPairMem kpair_convention_l (.bound 3) .newest (.bound 4))
             (Formula.subset (.bound 1) .newest)))))) }
     have hφM j : φM.denote ρM j ↔ ∀ i B C, M.mem i j →
         M.PairMember I i B F_chain → M.PairMember I j C F_chain → M.MemberSubset B C := by
-      simp only [UnarySchema.denote, φM, ρM, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simp only [schema_eval, φM, ρM, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_subset_iff]
       rfl
     intro j hj

@@ -66,8 +66,8 @@ theorem tag_map_l {e U C : M.Domain}
     ∃ f, M.IsSetBijectionFromTo I f U C ∧
       ∀ x z, Rd_entry_d x z f ↔ M.mem x U ∧ KPair_d M z e x := by
   let ρ : Env M 1 := ⟨fun _ => e,fun _ => e⟩
-  let φ : BinarySchema 1 := { body := kpair0_m .newest (.bound 2) (.bound 1) }
-  have sat x z : φ.denote ρ x z ↔ KPair_d M z e x := kpair0_sat_l hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ kpair0_m .newest (.bound 2) (.bound 1) }
+  have sat x z : φ.denote ρ x z ↔ KPair_d M z e x := readₛ kpair0_sat_l hZF.1 ..
   obtain ⟨f,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := U) (target := C)
     (fun x _ => ((I).total e x).imp fun z hz => (sat x z).mpr hz)
     (fun x _ z t hz ht => (I).unique ((sat x z).mp hz) ((sat x t).mp ht))
@@ -81,11 +81,11 @@ theorem tag_graph_l {e U C n a : M.Domain}
     (row : ∀ z, M.mem z C ↔ ∃ x, M.mem x U ∧ KPair_d M z e x) (fa : Fn0_d n U a) :
     ∃ c, Fn0_d n C c ∧ Tag_graph_d e a c := by
   let ρ : Env M 2 := ⟨fun i => [a,e].get i,fun _ => a⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ x,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ x,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,x,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜kpair0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,⌜(.bound 3 : Term 4)⌝ₛ,x)⟫ }
   have sat i z : φ.denote ρ i z ↔ ∃ x, Rd_entry_d i x a ∧ KPair_d M z e x := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,kpair0_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   have af := fn0_function_l (ZF.modelsKP hZF) fa

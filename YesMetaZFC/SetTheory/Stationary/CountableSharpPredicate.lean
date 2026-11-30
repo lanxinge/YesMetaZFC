@@ -44,7 +44,7 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
   subst w
   obtain ⟨σ,_,σA⟩ := value_name_l A
   let ρ : Env M 5 := ⟨fun i => [ω,Q,T,z,σ].get i,fun _ => ω⟩
-  let φ : UnarySchema 5 := { body := set[6] ⟪∃ u t p,
+  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪∃ u t p,
     ⌜kpair0_m⌝ₚ(⌜(.bound 0 : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ,u) ∧
     ⌜kpair0_m⌝ₚ(u,t,p) ∧ p ∈ ⌜(.bound 2 : Term 6)⌝ₛ ∧
     ⌜name_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,t) ∧
@@ -53,7 +53,7 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
   have read a : M.mem a C ↔ M.mem a X ∧ ∃ u t p, KPair_d M a ω u ∧ KPair_d M u t p ∧
       M.mem p Q ∧ Name_d M Q t ∧ Mem_force_d M Q T z p t σ := by
     rw [cs a]
-    simp only [φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       kpair0_sat_l Z.1,name_sat_l M Z.1,mem_force_sat_l M Z.1]
     rfl
   have code {t p : M.Domain} (tX : M.mem t X) (pX : M.mem p X) :

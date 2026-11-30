@@ -30,23 +30,22 @@ theorem smdl_function_family_l {c X R D t : M.Domain} (model : Smdl_d I c X R) (
   have closed' : χ.FreeClosed := by simp -implicitDefEqProofs [χ]
   let ρ : Env M 5 := ⟨Fin.cases t (Fin.cases D (Fin.cases d.val (Fin.cases R (fun _ => X)))), fun _ => X⟩
   let ψ : UnarySchema 5 := {
-    body := Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
-      (.conj (rr_rel_m kpair_convention_l φ (.bound 7) (.bound 6) (Fin.cases .newest (Fin.cases (.bound 1) (fun _ => .bound 5))))
-        (Formula.forallMem (.bound 4) (Formula.forallMem (.bound 8) (Formula.forallMem (.bound 9)
-          (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 6))
-            (.iff (rd_entry0_m (.bound 2) .newest (.bound 5))
-              (rr_rel_m kpair_convention_l χ (.bound 10) (.bound 9) (Fin.cases .newest (Fin.cases (.bound 1) (fun _ => .bound 3)))))))))))
-    freeClosed := by
+    code := closedₛ[by
       simp only [Formula.existsMem, Formula.forallMem, Definitional.Formula.FreeClosed]
       refine ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩, ⟨?_, ⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩,
         ⟨⟨rfl, rfl⟩, ⟨?_, ⟨?_, ?_⟩⟩⟩⟩⟩⟩⟩⟩
       · exact rr_rel_closed_l kpair_convention_l φ closed _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
       · simp -implicitDefEqProofs
       · simp -implicitDefEqProofs
-      · exact rr_rel_closed_l kpair_convention_l χ closed' _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))) }
+      · exact rr_rel_closed_l kpair_convention_l χ closed' _ _ _ rfl rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))] Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
+      (.conj (rr_rel_m kpair_convention_l φ (.bound 7) (.bound 6) (Fin.cases .newest (Fin.cases (.bound 1) (fun _ => .bound 5))))
+        (Formula.forallMem (.bound 4) (Formula.forallMem (.bound 8) (Formula.forallMem (.bound 9)
+          (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 6))
+            (.iff (rd_entry0_m (.bound 2) .newest (.bound 5))
+              (rr_rel_m kpair_convention_l χ (.bound 10) (.bound 9) (Fin.cases .newest (Fin.cases (.bound 1) (fun _ => .bound 3))))))))))) }
   have sat g : ψ.denote ρ g ↔ ∃ B f : N.Domain, Fn0_d d B f ∧
       ∀ s (x y : N.Domain), Rd_entry_d s x.val t → (Rd_entry_d s y.val g ↔ Rd_entry_d x y f) := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1]
     have fn (B f : N.Domain) := (rr_rel_sat_l I model.2.1 φ closed
       ⟨Fin.cases f (Fin.cases B (fun _ => d)), fun _ => d⟩ (((ρ.push g).push B.val).push f.val)

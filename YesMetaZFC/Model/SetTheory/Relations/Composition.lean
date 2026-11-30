@@ -31,12 +31,12 @@ theorem sc_compose_raw_l {ω c' Y S : M.Domain}
   change (∀ p, N.mem p P → ∃ x, N.mem x A ∧ ∃ z, N.mem z C ∧ KPair_d N p x z) ∧
     (∀ x, N.mem x A → ∀ z, N.mem z C → True → ∃ p, N.mem p P ∧ KPair_d N p x z) at prod
   let η : Env N 5 := ⟨Fin.cases f (Fin.cases t (Fin.cases C (Fin.cases B (fun _ => A)))), fun _ => A⟩
-  let φ : UnarySchema 5 := { body := Formula.existsMem (.bound 5) (Formula.existsMem (.bound 4)
+  let φ : UnarySchema 5 := { code := closedₛ Formula.existsMem (.bound 5) (Formula.existsMem (.bound 4)
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 6)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (rd_entry0_m .newest (.bound 1) (.bound 4)))))) }
   have read p : φ.denote η p ↔ ∃ x, N.mem x A ∧ ∃ z, N.mem z C ∧ KPair_d N p x z ∧
       ∃ y, N.mem y B ∧ Rd_entry_d x y t ∧ Rd_entry_d y z f := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l en, rd_entry0_sat_l en]; rfl
   obtain ⟨q, identity, _⟩ := smap_identity_l I hZF (X := Y) (c := c') hω
   obtain ⟨g₀, hg, sep⟩ := sc_separate_raw_l I hZF hω model theory model identity φ η P

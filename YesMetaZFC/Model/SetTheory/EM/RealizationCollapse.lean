@@ -189,7 +189,7 @@ theorem bq_singleton_collapse_l
   let u : N.Domain := ⟨B,weak.point⟩
   have xB := (single x).mpr rfl
   let a : N.Domain := ⟨x,hBX x xB⟩
-  let ψ : UnarySchema 1 := {body := pair0_m .newest (.bound 1) (.bound 1)}
+  let ψ : UnarySchema 1 := {code := closedₛ pair0_m .newest (.bound 1) (.bound 1)}
   have one (y : N.Domain) : N.mem y u ↔ y = a := (single y.val).trans
     ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩
   exact bq_collapse_def_l z hw ord source tr hκX hBX weak family bp ind sub lκ (ja_ob_zfc_l native u cover)

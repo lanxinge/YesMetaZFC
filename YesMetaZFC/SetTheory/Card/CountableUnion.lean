@@ -22,10 +22,10 @@ theorem union_bound_l (hZFC : M.Models ZFC) {κ A U W : M.Domain}
   let hZF := models_zf_l hZFC
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I U κ
   obtain ⟨K, hK⟩ := ZF.exists_powerSet hZF P
-  let φ : BinarySchema 1 := { body := Formula.isInjectionFromTo 𝒞 .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.isInjectionFromTo 𝒞 .newest (.bound 1) (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   have hφ T j : φ.denote ρ T j ↔ M.IsSetInjectionFromTo I j T κ :=
-    Formula.satisfies_isInjectionFromTo_iff I hZF.1 ((ρ.push T).push j) .newest (.bound 1) (.bound 2)
+    readₛ Formula.satisfies_isInjectionFromTo_iff I hZF.1 ((ρ.push T).push j) .newest (.bound 1) (.bound 2)
   obtain ⟨G, hG, hg⟩ := uniformize_formula_l I hZFC φ ρ (X := A) (Y := K) (by
     intro T hT
     obtain ⟨j, hj⟩ := hc T hT
@@ -38,13 +38,13 @@ theorem union_bound_l (hZFC : M.Models ZFC) {κ A U W : M.Domain}
   have hg {T j} (h : M.PairMember I T j G) : M.IsSetInjectionFromTo I j T κ := (hφ T j).mp (hg T j h)
   let δ : Env M 2 := (⟨fun _ => f, fun _ => f⟩ : Env M 1).push G
   let ψ : BinarySchema 2 := {
-    body := .existsE (.existsE (.existsE (.existsE (.conj (𝒞.code (.bound 4) (.bound 3) (.bound 2))
+    code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj (𝒞.code (.bound 4) (.bound 3) (.bound 2))
       (.conj (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) (.bound 7))
         (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 6))
           (Formula.orderedPairMem 𝒞 (.bound 5) (.bound 2) .newest))))))) }
   have hψ x q : ψ.denote δ x q ↔ ∃ n k T j,
       I.Codes q n k ∧ M.PairMember I T n f ∧ M.PairMember I T j G ∧ M.PairMember I x k j := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]
     rfl
   obtain ⟨H, hH, hh⟩ := uniformize_formula_l I hZFC ψ δ (X := U) (Y := W) (by

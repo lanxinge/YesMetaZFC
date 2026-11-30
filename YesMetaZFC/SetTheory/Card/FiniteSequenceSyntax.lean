@@ -27,10 +27,10 @@ theorem KP.fseq_space_exists_l (kp : M.Models KP)
   obtain ⟨Q,hQ⟩ := power P
   let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => X),fun _ => X⟩
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (fn0_m .newest (.bound 3) (.bound 1))
-    delta0 := .existsMem _ (fn0_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (fn0_m .newest (.bound 3) (.bound 1))
+    delta0 := deltaₛ .existsMem _ (fn0_delta_l ..) }
   have read p : φ.toUnarySchema.denote ρ p ↔ ∃ n, M.mem n ω ∧ Fn0_d n X p := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,fn0_sat_l kp.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,fn0_sat_l kp.1]
     rfl
   obtain ⟨B,hB⟩ := KP.separation_exists_d kp φ ρ Q
   refine ⟨B,fun p => (hB p).trans ⟨?_,?_⟩⟩
@@ -67,12 +67,13 @@ def fseq_env_l (κ X S Q J : M.Domain) : Env M 5 :=
   ⟨Fin.cases J (Fin.cases Q (Fin.cases S (Fin.cases X (fun _ => κ)))), fun _ => κ⟩
 
 def fseq_step_s : BinarySchema 5 where
-  body := fseq_step_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+  code := closedₛ fseq_step_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
 
 theorem fseq_op_l (hE : Extensional M) (κ X S Q J : M.Domain) :
     (fseq_step_s (𝒞 := 𝒞)).denote (fseq_env_l κ X S Q J) = Fseq_step_d I κ X S Q J := by
   funext H K
   apply propext
+  simp only [schema_read, fseq_step_s]
   exact fseq_step_sat_l I hE _ _ _ _ _ _ _ _
 
 end YesMetaZFC.SetTheory

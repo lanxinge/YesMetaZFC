@@ -75,11 +75,11 @@ theorem Smap_d.layer_map_l {ω b B R u U S π C V H K f g : M.Domain}
     (hHK : Rd_entry_d H K π) : ∃ t, M.IsSetInjectionFromTo I t C V ∧ ∀ x y,
       Rd_entry_d x y t ↔ M.mem x C ∧ ∃ a b, Rd_entry_d x a f ∧ Rd_entry_d a b π ∧ Rd_entry_d y b g := by
   let ρ : Env M 3 := ⟨Fin.cases π (Fin.cases g (fun _ => f)), fun _ => C⟩
-  let φ : BinarySchema 3 := { body := .existsE (.existsE
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 6))
       (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m (.bound 2) .newest (.bound 5))))) }
   have read x y : φ.denote ρ x y ↔ ∃ a b, Rd_entry_d x a f ∧ Rd_entry_d a b π ∧ Rd_entry_d y b g := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   have unique x y z (hy : φ.denote ρ x y) (hz : φ.denote ρ x z) : y = z := by
     obtain ⟨a, b, ha, hab, hb⟩ := (read x y).mp hy
     obtain ⟨a', b', ha', hab', hb'⟩ := (read x z).mp hz

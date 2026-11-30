@@ -27,7 +27,7 @@ theorem fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
   have levels := fseq_numbering_l I hZF hω hωκ hS hW hQ hJ hH
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push H).push J
   let φ : BinarySchema 4 := {
-    body := .existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 3) (.bound 9)) (.conj
+    code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 3) (.bound 9)) (.conj
       (Formula.isFunctionFromTo 𝒞 (.bound 5) (.bound 3) (.bound 8)) (.conj
       (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 2) (.bound 7)) (.conj
       (Formula.orderedPairMem 𝒞 (.bound 5) (.bound 1) (.bound 2)) (.conj
@@ -36,7 +36,7 @@ theorem fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
   have hφ F z : φ.denote ρ F z ↔ ∃ n K t p,
       M.mem n ω ∧ M.IsSetFunctionFromTo I F n X ∧ M.PairMember I n K H ∧
         M.PairMember I F t K ∧ I.Codes p n t ∧ M.PairMember I p z J := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_isFunctionFromTo_iff I hZF.1,
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff]
     rfl

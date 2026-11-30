@@ -64,16 +64,16 @@ theorem dg_counter_l {ω : M.Domain} (hw : M.IsOmega ω) (U₁ U₂ x S : M.Doma
   obtain ⟨V,alphabet⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) U₁ U₂
   obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw V
   let ρ : Env M 6 := ⟨fun i => [ω,V,U₁,U₂,x,S].get i,fun _ => ω⟩
-  let φ : UnarySchema 6 := { body := dg_check_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
+  let φ : UnarySchema 6 := { code := closedₛ dg_check_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
   obtain ⟨L,ls⟩ := ZF.separation_exists_d hZF φ ρ F
   have checks h : M.mem h L ↔ M.mem h F ∧ Dg_check_d I ω V U₁ U₂ x S h :=
-    (ls h).trans (and_congr_right fun _ => dg_check_sat_l I hZF.1 ..)
+    (ls h).trans (and_congr_right fun _ => readₛ dg_check_sat_l I hZF.1 ..)
   obtain ⟨G,legal,_⟩ := cg_legal_l (ZF.modelsKP hZF) F L
-  let ψ : UnarySchema 1 := { body := .neg (gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest) }
+  let ψ : UnarySchema 1 := { code := closedₛ .neg (gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest) }
   obtain ⟨J,js⟩ := ZF.separation_exists_d hZF ψ ⟨fun _ => ω,fun _ => ω⟩ ω
   have turns n : M.mem n J ↔ M.mem n ω ∧ ¬ Gm_even_d I ω n := by
     apply (js n).trans (and_congr_right fun _ => ?_)
-    simp only [ψ,Formula.satisfies_neg_iff,gm_even_sat_l I hZF.1]
+    simp only [schema_read, ψ,Formula.satisfies_neg_iff,gm_even_sat_l I hZF.1]
     rfl
   obtain ⟨B,runs⟩ := ZF.exists_functionSpace hZF I ω V
   obtain ⟨W,O,payoff,complement,opened⟩ := cg_payoff_l hZF ω V F L J B
@@ -150,9 +150,9 @@ set_predicate Dg_first_win_d / dg_first_win_m (ω U₁ U₂ S x) in M using hZF,
 theorem dg_first_win_set_l (ω U₁ U₂ S B : M.Domain) :
     ∃ A, ∀ x, M.mem x A ↔ M.mem x B ∧ Dg_first_win_d hZF ω U₁ U₂ S x := by
   let ρ : Env M 4 := ⟨fun i => [ω,U₁,U₂,S].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := dg_first_win_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ dg_first_win_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   obtain ⟨A,read⟩ := ZF.separation_exists_d hZF φ ρ B
-  exact ⟨A,fun x => (read x).trans (and_congr_right fun _ => dg_first_win_sat_l hZF ..)⟩
+  exact ⟨A,fun x => (read x).trans (and_congr_right fun _ => readₛ dg_first_win_sat_l hZF ..)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -507,7 +507,7 @@ theorem Dg_counter_d.enumeration_strategy_l
   obtain ⟨o,_,ho⟩ := hw.1.1
   obtain ⟨a,ha,_⟩ := ef.2.1 o ho
   let ρ : Env M 4 := ⟨fun i => [ω,V,e,a].get i,fun _ => ω⟩
-  let φ : BinarySchema 4 := { body := set[6] ⟪∃ n ∈ ⌜(.bound 2 : Term 6)⌝ₛ,
+  let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪∃ n ∈ ⌜(.bound 2 : Term 6)⌝ₛ,
     ⌜fn0_m⌝ₚ(n,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 1 : Term 6)⌝ₛ) ∧
     ((∃ k ∈ ⌜(.bound 2 : Term 6)⌝ₛ,
       ⌜Formula.isOrdinalAddition kpair_convention_l⌝ₚ(n,k,k) ∧
@@ -517,7 +517,7 @@ theorem Dg_counter_d.enumeration_strategy_l
   have sat s y : φ.denote ρ s y ↔ ∃ n, M.mem n ω ∧ Fn0_d n V s ∧
       ((∃ k, M.mem k ω ∧ M.IsOrdinalAddition I n k k ∧ Rd_entry_d k y e) ∨
         (¬ Gm_even_d I ω n ∧ y = a)) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       fn0_sat_l hZF.1,Formula.satisfies_disj_iff,Formula.satisfies_isOrdinalAddition_iff I hZF.1,
       rd_entry0_sat_l hZF.1,Formula.satisfies_neg_iff,gm_even_sat_l I hZF.1,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
@@ -585,11 +585,11 @@ theorem Dg_counter_d.enumerated_play_l
   obtain ⟨h,hf,follows,opponent⟩ := cg_battle_l hZF (J := J) hw game.space win.1 strategyV
   obtain ⟨o,R,empty,control⟩ := game.control_l hZF hw win
   let ρ : Env M 2 := ⟨Fin.cases h (fun _ => R),fun _ => ω⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪∀ t,
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪∀ t,
     ⌜(Formula.isRestriction kpair_convention_l)⌝ₚ(t,⌜(.bound 1 : Term 3)⌝ₛ,⌜(.newest : Term 3)⌝ₛ) →
       t ∈ ⌜(.bound 2 : Term 3)⌝ₛ⟫ }
   have sat n : φ.denote ρ n ↔ ∀ t, M.IsRestrictionOf I t h n → M.mem t R := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_isRestriction_iff I,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
     rfl
   have all : ∀ n, M.mem n ω → ∀ t, M.IsRestrictionOf I t h n → M.mem t R := by
@@ -702,12 +702,12 @@ theorem Dg_counter_d.weave_run_l
     subst l'
     exact fh.1.2 l y z point point'
   let ρ : Env M 1 := ⟨fun _ => h,fun _ => h⟩
-  let φ : BinarySchema 1 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (Formula.isOrdinalAddition kpair_convention_l (.bound 1) (.bound 3) (.bound 3))
     (.conj (Formula.isSuccessor .newest (.bound 1))
       (Formula.orderedPairMem kpair_convention_l .newest (.bound 2) (.bound 4))))) }
   have sat i y : φ.denote ρ i y ↔ odd i y := by
-    simp only [φ,odd,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,odd,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_isOrdinalAddition_iff I hZF.1,Formula.satisfies_isSuccessor_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl

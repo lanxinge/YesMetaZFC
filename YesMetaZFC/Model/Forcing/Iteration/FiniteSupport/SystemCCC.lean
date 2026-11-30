@@ -34,17 +34,17 @@ theorem row_system_ccc_l (hZFC : M.Models ZFC) {γ F H e ω}
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push H).push ω
   let φ : UnarySchema 3 := {
-    body := .forallE (.forallE (.imp (entry_m (.bound 2) (.bound 1) (.bound 5))
+    code := closedₛ .forallE (.forallE (.imp (entry_m (.bound 2) (.bound 1) (.bound 5))
       (.imp (entry_m (.bound 2) .newest (.bound 4)) (ccc_m kpair_convention_l (.bound 3) (.bound 1) .newest (.bound 1))))) }
   have hφ δ : φ.denote ρ δ ↔ ∀ D V, Entry_d M δ D F → Entry_d M δ V H → Ccc_d M I ω D V D := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       entry_sat_l M hZF.1, ccc_sat_l I hZF.1]
     rfl
   intro δ D V hD hV
   apply (hφ δ).mp ?_ D V hD hV
   apply (h.conditions.1.mem ((h.conditions.2.2 δ).mpr ⟨D, hD⟩)).induction (fun β => φ.denote ρ β)
   · obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ.neg ρ δ
-    exact ⟨C, fun β => by simpa only [UnarySchema.denote, UnarySchema.neg, Formula.satisfies_neg_iff] using hC β⟩
+    exact ⟨C, fun β => by simpa only [schema_eval, UnarySchema.neg, Formula.satisfies_neg_iff] using hC β⟩
   · intro β hβ ih
     apply (hφ β).mpr
     intro D V hD hV

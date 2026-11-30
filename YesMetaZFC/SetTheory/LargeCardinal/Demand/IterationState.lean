@@ -140,10 +140,10 @@ theorem Td_game_d.raw_start_l
   have fixed x (hx : M.mem x X) : Rd_entry_d x x q := by
     obtain ⟨y,_,xy⟩ := map.1.1.2.2 x hx
     exact (tree.diagram.identity o q edge x y xy).symm ▸ xy
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨A₀,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
   have carrier x : M.mem x A₀ ↔ M.mem x X ∧ Rd_entry_d x p.A.val R :=
-    (as x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨D₀,cut⟩ := tg_root_cut_l hZF certificate.model rawRank rawLimit omegaLow
     letters carrier
   obtain ⟨t,slice⟩ := cut.identity_l hZF (ZF.modelsKP native) map.1.1.1 fixed p.e.property

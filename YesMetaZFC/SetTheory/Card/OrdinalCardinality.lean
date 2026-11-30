@@ -13,15 +13,15 @@ namespace ZF
 /-- 从给定序数的后继中分离与该序数等势的序数。 -/
 private def ordinalCardinalCandidate (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
-  body := .conj (Definitional.Project.Formula.isOrdinal (.bound 0)) (Definitional.Project.Formula.equinumerous 𝒞 (.bound 0) (.bound 1))
+  code := closedₛ .conj (Definitional.Project.Formula.isOrdinal (.bound 0)) (Definitional.Project.Formula.equinumerous 𝒞 (.bound 0) (.bound 1))
 /-- 序数基数候选模式的模型语义。 -/
 private theorem satisfies_ordinalCardinalCandidate_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (candidate : ℳ.Domain) :
-    Definitional.Project.Formula.satisfies (env.push candidate) (ordinalCardinalCandidate 𝒞).body ↔
+    (ordinalCardinalCandidate 𝒞).denote env candidate ↔
       ℳ.IsOrdinal candidate ∧
         ℳ.Equinumerous 𝕀 candidate (env.bound 0) := by
-  simp only [ordinalCardinalCandidate,
+  simp only [schema_read, ordinalCardinalCandidate,
     Definitional.Project.Formula.satisfies_conj_iff,
     Definitional.Project.Formula.satisfies_isOrdinal_iff,
     Definitional.Project.Formula.satisfies_equinumerous_iff 𝕀 hExt,

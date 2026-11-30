@@ -56,14 +56,14 @@ theorem ct_woodin_capture_l {ω δ V A J a : M.Domain} (hw : M.IsOmega ω) (wood
   obtain ⟨_,Xa,Sa,ua,statA⟩ := a₀.1
   have xaK := ft_support_rank_l I Z rankK aK ua
   let test : UnarySchema 3 := {
-    body := .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1))
+    code := closedₛ .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1))
       (.conj (Formula.existsMem (.bound 2) (ch_hit_m (.bound 3) (.bound 1) .newest))
         (set[4] ⟪∀ n e, ⌜rd_entry0_m⌝ₚ(n,e,⌜(.bound 3 : Term 4)⌝ₛ) →
           ⌜ch_capture_m⌝ₚ(e,⌜(.newest : Term 4)⌝ₛ)⟫)) }
   let ρ : Env M 3 := ⟨fun i => [ω,a,E].get i,fun _ => a⟩
   have sat x : test.denote ρ x ↔ M.CardinalLessOrEqual I x ω ∧
       (∃ t, M.mem t a ∧ Ch_hit_d a x t) ∧ ∀ n e, Rd_entry_d n e E → Ch_capture_d e x := by
-    simp only [test,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_cardinalLessOrEqual_iff I Z.1,
+    simp only [test,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_cardinalLessOrEqual_iff I Z.1,
       Formula.satisfies_existsMem_iff,ch_hit_sat_l,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,ch_capture_sat_l,Definitional.Term.eval_weaken]
     rfl
@@ -138,12 +138,12 @@ private theorem ct_capture_compatible_l {ω δ κ V K U c e b : M.Domain} (hw : 
   subst Y
   let ρ : Env M 3 := ⟨fun i => [U,c,e].get i,fun _ => e⟩
   let φ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 4)) (Formula.existsMem (.bound 3)
+    code := closedₛ .conj (.mem .newest (.bound 4)) (Formula.existsMem (.bound 3)
       (.conj (sp_inter_m (.bound 3) (.bound 2) .newest) (.conj (.mem (.bound 1) .newest)
         (Formula.existsMem (.bound 1) (ch_hit_m (.bound 2) (.bound 1) .newest))))) }
   have read z s : φ.denote ρ z s ↔ M.mem s e ∧ ∃ q, M.mem q c ∧ Sp_inter_d U z q ∧
       M.mem s q ∧ ∃ t, M.mem t s ∧ Ch_hit_d s q t := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff,sp_inter_sat_l,ch_hit_sat_l]
     rfl
   obtain ⟨f,hf,law⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := r) (Y := X) (by
@@ -215,7 +215,7 @@ theorem ct_generic_capture_l {ω δ V P R F A a : M.Domain} (hw : M.IsOmega ω)
     ∃ κ K c E U, M.mem κ δ ∧ V_d I κ K ∧ G c ∧ Ft_le_d c a ∧ M.IsUnionOf U c ∧
       M.MemberSubset K U ∧ M.IsSetFunctionFromTo I E ω U ∧
       ∀ n D e, Rd_entry_d n D F → Rd_entry_d n e E → Sp_inter_d D K e ∧ ∀ x, M.mem x c → Ch_capture_d e x := by
-  let φ : UnarySchema 4 := { body := set[5] ⟪⌜ft_le_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ) ∧ (∃ κ K E U,
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪⌜ft_le_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ) ∧ (∃ κ K E U,
     κ ∈ ⌜(.bound 1 : Term 5)⌝ₛ ∧ ⌜(v_m kpair_convention_l)⌝ₚ(κ,K) ∧
     ⌜Formula.isUnion⌝ₚ(U,⌜(.newest : Term 5)⌝ₛ) ∧ ⌜Formula.subset⌝ₚ(K,U) ∧
     ⌜(Formula.isFunctionFromTo kpair_convention_l)⌝ₚ(E,⌜(.bound 2 : Term 5)⌝ₛ,U) ∧
@@ -225,7 +225,7 @@ theorem ct_generic_capture_l {ω δ V P R F A a : M.Domain} (hw : M.IsOmega ω)
   have sat c : φ.denote ρ c ↔ Ft_le_d c a ∧ ∃ κ K E U, M.mem κ δ ∧ V_d I κ K ∧ M.IsUnionOf U c ∧
       M.MemberSubset K U ∧ M.IsSetFunctionFromTo I E ω U ∧
       ∀ n D e, Rd_entry_d n D F → Rd_entry_d n e E → Sp_inter_d D K e ∧ ∀ x, M.mem x c → Ch_capture_d e x := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
       v_sat_l I Z.1,Formula.satisfies_isUnion_iff,Formula.satisfies_subset_iff,Formula.satisfies_isFunctionFromTo_iff I Z.1,
       Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,Formula.satisfies_forallMem_iff,rd_entry0_sat_l Z.1,
       sp_inter_sat_l,ch_capture_sat_l,ft_le_sat_l,Definitional.Term.eval_weaken]

@@ -32,18 +32,18 @@ theorem power_injection_l (hZF : M.Models ZF) {X Y P Q F : M.Domain}
     (hP : M.IsPowerSetOf P X) (hQ : M.IsPowerSetOf Q Y) (hf : M.IsSetInjectionFromTo I F X Y) :
     M.CardinalLessOrEqual I P Q := by
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { body := .forallE (.iff (.mem .newest (.bound 1))
+  let φ : BinarySchema 1 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
     (Formula.existsMem (.bound 2) (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 4)))) }
   have sat A B : φ.denote ρ A B ↔ ∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ M.PairMember I x y F := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
   apply exists_setInjectionFromTo_of_denote hZF I φ ρ
   · intro A _
     let ψ : UnarySchema 2 := {
-      body := Formula.existsMem (.bound 1) (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3)) }
+      code := closedₛ Formula.existsMem (.bound 1) (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 3)) }
     obtain ⟨B, hb⟩ := separation_exists_d hZF ψ (ρ.push A) Y
     have read y : ψ.denote (ρ.push A) y ↔ ∃ x, M.mem x A ∧ M.PairMember I x y F := by
-      simp only [ψ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
+      simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
     exact ⟨B, (sat A B).mpr fun y => (hb y).trans ((and_congr_right fun _ => read y).trans
       ⟨And.right, fun h => ⟨h.elim fun _ hx => hf.1.output_mem_of_pairMember hx.2, h⟩⟩)⟩
   · intro A _ B C hb hc

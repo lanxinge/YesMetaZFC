@@ -12,10 +12,10 @@ variable {M : Structure.{u}}
 theorem ja_ordinal_subset_l (hM : M.Models KPi) {S a X : M.Domain}
     (hS : M.TransitiveSet S) (oa : M.IsOrdinal a) (hx : Ja_value_d S a X) : M.MemberSubset a X := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  let φ : UnarySchema 1 := { body := .imp (KP.ord0_m .newest) (.forallE
+  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.ord0_m .newest) (.forallE
     (.imp (ja_value_m (.bound 2) (.bound 1) .newest) (Formula.subset (.bound 1) .newest))) }
   have sat b : φ.denote (ja_env_l S) b ↔ (M.IsOrdinal b → ∀ Y, Ja_value_d S b Y → M.MemberSubset b Y) := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,KP.ord0_sat_l hKP,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,KP.ord0_sat_l hKP,
       Formula.satisfies_forall_iff,ja_value_sat_l,Formula.satisfies_subset_iff]
     rfl
   apply (sat a).mp ((KPi.models_iff_l.mp hM).2 φ (ja_env_l S) ?_ a) oa X hx
@@ -33,7 +33,7 @@ theorem ja_ordinal_subset_l (hM : M.Models KPi) {S a X : M.Domain}
   · obtain ⟨x,hx⟩ := ne
     let nb : Nonempty {x // M.mem x B} := ⟨⟨x,hx⟩⟩
     have tr := ja_transitive_l S hM hS hB
-    let ψ : UnarySchema 0 := { body := KP.ord0_m .newest }
+    let ψ : UnarySchema 0 := { code := closedₛ KP.ord0_m .newest }
     let z : Env (rt_model_l B nb) 0 := ⟨Fin.elim0,fun _ => ⟨x,hx⟩⟩
     obtain ⟨D,hD,read⟩ := rt_definable_l hKP closed bC BC tr nb ψ z
     have members v : M.mem v D ↔ M.mem v B ∧ M.IsOrdinal v := by

@@ -14,10 +14,10 @@ universe u
 private theorem np_rel_l {E : Structure.{u}} (hE : E.Models ZF) (S H : E.Domain) :
     ∃ R, Wf_rel_d S R ∧ ∀ a b, Rd_entry_d a b R ↔
       E.mem a S ∧ E.mem b S ∧ ∃ p, E.mem p H ∧ Entry_d E a p b := by
-  let φ : BinarySchema 1 := { body := Formula.existsMem (.bound 2) (rd_entry0_m (.bound 2) .newest (.bound 1)) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 2) .newest (.bound 1)) }
   let ρ : Env E 1 := ⟨fun _ => H, fun _ => H⟩
   have sat a b : φ.denote ρ a b ↔ ∃ p, E.mem p H ∧ Entry_d E a p b := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE.1]
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hE.1]
     rfl
   obtain ⟨R,_,hR⟩ := ZF.exists_setRelationOn_of_denote hE (kp_pair_l (ZF.modelsKP hE)) φ ρ S
   have read a b := (hR a b).trans (and_congr_right fun _ => and_congr_right fun _ => sat a b)
@@ -159,10 +159,10 @@ theorem np_labels_l {M : Structure.{u}} (hZF : M.Models ZF) {m V S : M.Domain}
   obtain ⟨α,A,hα,rankA,sub⟩ := (ZF.v_unfold_l I hZF rank S).mp hS
   have hA := ZF.v_mem_l I hZF rankA rank hα
   have trans := v_transitive_l I rankA
-  let φ : UnarySchema 1 := { body := Formula.existsMem (.bound 1) (.existsE (rd_entry0_m .newest (.bound 2) (.bound 1))) }
+  let φ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (.existsE (rd_entry0_m .newest (.bound 2) (.bound 1))) }
   let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
   have sat p : φ.denote ρ p ↔ ∃ t, M.mem t S ∧ ∃ s, Entry_d M s p t := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff,
       Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1]
     rfl
   obtain ⟨D,sep⟩ := ZF.separation_exists_d hZF φ ρ A
@@ -186,7 +186,7 @@ theorem np_small_support_l (hZF : M.Models ZF) {m V B t : M.Domain}
   have hX := ZF.v_mem_l I hZF rankX rank hβ
   have tr := v_transitive_l I rankX
   obtain ⟨S,htS,supp⟩ := name
-  let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := .mem 0 1 }
   let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
   obtain ⟨W,sep⟩ := ZF.separation_exists_d hZF φ ρ X
   have read a : M.mem a W ↔ M.mem a X ∧ M.mem a S := sep a

@@ -29,12 +29,12 @@ theorem co_pair_count_l (k : L.Models KP) {t ω X U f C H η : L.Domain}
     L.CardinalLessOrEqual (kp_pair_l k) η ω := by
   let I := kp_pair_l k
   let φ : Delta0BinarySchema 7 := {
-    body := co_pair_count0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest
-    delta0 := co_pair_count0_delta_l .. }
+    code := closedₛ co_pair_count0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest
+    delta0 := deltaₛ co_pair_count0_delta_l .. }
   let ψ := S1_binary.of_delta0 φ
   let ρ : Env L 7 := ⟨fun i => [t,ω,X,U,f,C,H].get i,fun _ => t⟩
   have read i n : ψ.schema.denote ρ i n ↔ Co_pair_count0_d t ω X U f C H i n :=
-    (S1_binary.of_delta0_sat_l φ ρ i n).trans (co_pair_count0_sat_l (hE := k.1) ..)
+    (S1_binary.of_delta0_sat_l φ ρ i n).trans (readₛ co_pair_count0_sat_l (hE := k.1) ..)
   have total i (iη : L.mem i η) : ∃ n, ψ.schema.denote ρ i n := by
     obtain ⟨p,pX,pi⟩ := order.2 i iη
     obtain ⟨a,aT,b,bt,tag⟩ := grid.1 p pX

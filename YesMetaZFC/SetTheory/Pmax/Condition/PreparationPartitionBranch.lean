@@ -21,10 +21,10 @@ theorem co_partition_captured_branch_l {ω κ J S F Y b : M.Domain}
     ∃ B, Id_part_branch_d ω F B := by
   let ρ : Env M 3 := ((⟨fun _ => F,fun _ => F⟩ : Env M 1).push Y).push b
   let φ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 3)) (.conj (.mem (.bound 2) .newest)
+    code := closedₛ .conj (.mem .newest (.bound 3)) (.conj (.mem (.bound 2) .newest)
       (.existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (.mem (.bound 1) .newest)))) }
   have read n A : φ.denote ρ n A ↔ M.mem A Y ∧ M.mem b A ∧ ∃ W, Rd_entry_d n W F ∧ M.mem A W := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, rd_entry0_sat_l Z.1]
     rfl
   have total n (hn : M.mem n ω) : ∃ A, φ.denote ρ n A := by

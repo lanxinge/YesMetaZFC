@@ -12,10 +12,10 @@ private theorem curry_prefix_l (hZF : M.Models ZF) {B C D x t : M.Domain}
   obtain ⟨S,hx,supp⟩ := n
   obtain ⟨H,hH,ht⟩ := c
   let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
-  let φ : UnarySchema 1 := {body := name_m (.bound 1) .newest}
+  let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
   obtain ⟨S',hs⟩ := ZF.separation_exists_d hZF φ ρ S
   have keep a : M.mem a S' ↔ M.mem a S ∧ Name_d M D a :=
-    (hs a).trans (and_congr_right fun _ => name_sat_l M hZF.1 ..)
+    (hs a).trans (and_congr_right fun _ => readₛ name_sat_l M hZF.1 ..)
   obtain ⟨J,cut⟩ := ZF.exists_restriction hZF (kp_pair_l (ZF.modelsKP hZF)) H S'
   refine ⟨J,⟨cut.1,?_⟩,(cut.2 x t).mpr ⟨(keep x).mpr ⟨hx,n'⟩,ht⟩⟩
   intro a b ab

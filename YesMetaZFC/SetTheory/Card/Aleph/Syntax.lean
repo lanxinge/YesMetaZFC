@@ -42,7 +42,7 @@ Aleph 递归算子。
 零步取 `ω`，序数后继步取基数后继，非序数后继输入统一取空集，极限步取值域之并。
 -/
 def alephOperator (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body :=
+  code := closedₛ
     .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1)) (Formula.extensionalEq (.bound 0) (.bound 2))) <|
       .disj (.existsE <| .conj (Formula.isSuccessorLengthSequenceWithLast 𝒞 (.bound 2) Term.newest) <|
           .disj (.conj (Formula.isOrdinal Term.newest) (Formula.isCardinalSuccessor 𝒞 (.bound 1) Term.newest)) (.conj (.neg <| Formula.isOrdinal Term.newest)

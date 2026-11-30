@@ -135,9 +135,9 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
     obtain ⟨c, D, W, _, hc, hm, hBD⟩ := ep_at_model_l hZF models (h.at_l (hH.bound_l hiu).2 hu)
     obtain ⟨n, hn, ha, _, funcs⟩ := ep_representatives_l I hZF.1 hF hc hm hBD
     exact ⟨(funcs f hf).1, n, hn, ha, (funcs f hf).2⟩
-  let choose : BinarySchema 1 := { body := .existsE (ee_rep_m (.bound 3) (.bound 2) .newest (.bound 1)) }
+  let choose : BinarySchema 1 := { code := closedₛ .existsE (ee_rep_m (.bound 3) (.bound 2) .newest (.bound 1)) }
   have cs i f : choose.denote ⟨fun _ => H, fun _ => H⟩ i f ↔ ∃ a, Ee_rep_d H i a f := by
-    simp only [choose, BinarySchema.denote, Formula.satisfies_exists_iff, ee_rep_sat_l hZF.1]; rfl
+    simp only [choose, schema_eval, Formula.satisfies_exists_iff, ee_rep_sat_l hZF.1]; rfl
   obtain ⟨G, hG, gs⟩ := dc_uniformize_formula_l hZF choose ⟨fun _ => H, fun _ => H⟩ hω hDC (X := X) (fun i hi => by
     obtain ⟨u, huA, hiu⟩ := hH.2.1 i hi
     obtain ⟨a, B, hu, hat⟩ := (h.nodes u).mp huA
@@ -149,11 +149,11 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
     obtain ⟨a, ha⟩ := (cs i f).mp (gs i f hif)
     exact ⟨a, f, hif, ha⟩
   -- N(i) 记录下一节点的支撑；它同时容纳本步下降的两个代表。
-  let next : BinarySchema 2 := { body := .existsE (.existsE (.conj (Formula.isSuccessor (.bound 1) (.bound 3))
+  let next : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (Formula.isSuccessor (.bound 1) (.bound 3))
     (.conj (rd_entry_m (.bound 1) .newest (.bound 5)) (rd_entry_m .newest (.bound 2) (.bound 4))))) }
   let ρ : Env M 2 := (⟨fun _ => H, fun _ => H⟩ : Env M 1).push p
   have ns i a : next.denote ρ i a ↔ ∃ m u, M.SuccessorOf m i ∧ Rd_entry_d m u H ∧ Rd_entry_d u a p := by
-    simp only [next, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [next, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_isSuccessor_iff, rd_entry_sat_l hZF.1]; rfl
   obtain ⟨N, hn, nn⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I next ρ (source := ω) (target := J)
     (fun i hi => by
@@ -175,7 +175,7 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
     fun n hh => ⟨n, hh.1, fn0_function_l (ZF.modelsKP hZF) hh.2.1⟩))
   -- 每条边直接选取所属测度中的见证集，避免把背景分离集误认为源内集合。
   let η := (((((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push L).push X).push R).push H).push G).push N).push F
-  let test : BinarySchema 8 := { body := .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
+  let test : BinarySchema 8 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
       (.conj (Formula.isSuccessor (.bound 6) (.bound 8))
         (.conj (ee_row_m (.bound 12) (.bound 11) (.bound 8) (.bound 5) (.bound 3))
           (.conj (ee_row_m (.bound 12) (.bound 11) (.bound 6) (.bound 4) (.bound 2))
@@ -187,7 +187,7 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
   have tests i E : test.denote η i E ↔ ∃ m a b f g c U, M.SuccessorOf m i ∧
       Ee_row_d H G i a f ∧ Ee_row_d H G m b g ∧ Rd_entry_d i c N ∧ Rd_entry_d c U F ∧
         M.mem E U ∧ Ee_constraint_d I κ L X R b g a f c E := by
-    simp only [test, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [test, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_isSuccessor_iff, ee_row_sat_l hZF.1, rd_entry_sat_l hZF.1,
       Formula.satisfies_mem_iff, ee_constraint_sat_l I hZF.1]; rfl
   obtain ⟨B, hb, bs⟩ := dc_uniformize_formula_l hZF test η hω hDC (X := V) (fun i hi => by
@@ -228,12 +228,12 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
     obtain ⟨k, _, hjk⟩ := hr.2.1 j (hra.1.bound_l hjx).1
     exact cover i c k x hic ((hra.value_l hr hnc hjk).mp hjx)
   let δ := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push L).push e).push t).push H).push G
-  let value : BinarySchema 7 := { body := .existsE (.existsE (.existsE (.conj
+  let value : BinarySchema 7 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (ee_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 2) (.bound 1)) (.conj
       (ec_eval_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 2) .newest)
       (rd_entry_m .newest (.bound 3) (.bound 1)))))) }
   have vs i x : value.denote δ i x ↔ ∃ a f r, Ee_row_d H G i a f ∧ Ec_eval_d ω κ L e t a r ∧ Rd_entry_d r x f := by
-    simp only [value, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [value, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       ee_row_sat_l hZF.1, ec_eval_sat_l hZF.1, rd_entry_sat_l hZF.1]; rfl
   obtain ⟨Y, hy, ys⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I value δ (source := ω) (target := X)
     (fun i hi => by

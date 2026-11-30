@@ -32,9 +32,9 @@ structure It_order_d (α T : M.Domain) : Prop where
 theorem It_order_d.root_l (hZF : M.Models ZF) {α T z : M.Domain} (h : It_order_d α T)
     (hz : ∀ x, ¬ M.mem x z) : ∀ i, M.mem i α → Rd_entry_d z i T := by
   let ρ : Env M 3 := ⟨Fin.cases α (Fin.cases z (fun _ => T)), fun _ => T⟩
-  let φ : UnarySchema 3 := { body := .imp (.mem .newest (.bound 1)) (rd_entry0_m (.bound 2) .newest (.bound 3)) }
+  let φ : UnarySchema 3 := { code := closedₛ .imp (.mem .newest (.bound 1)) (rd_entry0_m (.bound 2) .newest (.bound 3)) }
   have sat i : φ.denote ρ i ↔ M.mem i α → Rd_entry_d z i T := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1]; rfl
   intro i hi
   apply (sat i).mp (ZF.mem_ind_l M hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ ?_ i) hi
   intro i ih
@@ -72,12 +72,12 @@ theorem it_order_extend_l {α ξ T k : M.Domain} (h : It_order_d α T)
     (or_congr Iff.rfl ⟨hKP.1.eq_of_same_members i α, fun e => e ▸ fun _ => Iff.rfl⟩)
   let ρ : Env M 3 := ⟨Fin.cases α (Fin.cases k (fun _ => T)), fun _ => α⟩
   let φ : Delta0BinarySchema 3 := {
-    body := .disj (rd_entry0_m (.bound 1) .newest (.bound 4))
+    code := closedₛ .disj (rd_entry0_m (.bound 1) .newest (.bound 4))
       (.conj (Formula.extensionalEq .newest (.bound 2))
         (.disj (Formula.extensionalEq (.bound 1) (.bound 2)) (rd_entry0_m (.bound 1) (.bound 3) (.bound 4))))
-    delta0 := .disj (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (.disj (.atom _ _ _) (rd_entry0_delta_l ..))) }
+    delta0 := deltaₛ .disj (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (.disj (.atom _ _ _) (rd_entry0_delta_l ..))) }
   have sat i j : φ.toBinarySchema.denote ρ i j ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ Rd_entry_d i k T) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hKP.1, Formula.satisfies_extensionalEq_iff_eq hKP.1]; rfl
   obtain ⟨U, ur⟩ := rw_rel_exists_l hKP φ ρ β
   have us i j := ur.entry_l hKP (x := i) (y := j)
@@ -152,12 +152,12 @@ theorem it_linear_order_l (hKP : M.Models KP) {α : M.Domain} (ho : M.IsOrdinal 
     (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) ∧
     ∀ i j, M.mem j α → M.SuccessorOf j i → It_pred_d T i j := by
   let φ : Delta0BinarySchema 0 := {
-    body := .disj (Formula.extensionalEq (.bound 1) .newest) (.mem (.bound 1) .newest)
-    delta0 := .disj (.atom _ _ _) (.mem _ _) }
+    code := closedₛ .disj (Formula.extensionalEq (.bound 1) .newest) (.mem (.bound 1) .newest)
+    delta0 := deltaₛ .disj (.atom _ _ _) (.mem _ _) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => α⟩
   obtain ⟨T, ts⟩ := rw_rel_exists_l hKP φ ρ α
   have sat i j : φ.toBinarySchema.denote ρ i j ↔ i = j ∨ M.mem i j := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff,
       Formula.satisfies_extensionalEq_iff_eq hKP.1, Formula.satisfies_mem_iff]; rfl
   have read i j : Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j) :=
     (ts.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ => sat i j)
@@ -339,11 +339,11 @@ theorem It_branch_d.order_l (hKP : M.Models KP) {α T B : M.Domain}
     (h : It_order_d α T) (b : It_branch_d α T B) : ∃ L, Di_order_d B L ∧
       ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T := by
   let φ : Delta0BinarySchema 1 := {
-    body := rd_entry0_m (.bound 1) .newest (.bound 2), delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2), delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 1 := ⟨fun _ => T, fun _ => T⟩
   obtain ⟨L, ls⟩ := rw_rel_exists_l hKP φ ρ B
   have read i j : Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T :=
-    (ls.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ => rd_entry0_sat_l hKP.1 ..)
+    (ls.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l hKP.1 ..)
   refine ⟨L, ⟨fun i hi => (read i i).mpr ⟨hi, hi, h.refl i (b.subset i hi)⟩,
     fun i j k hij hjk => (read i k).mpr ⟨((read i j).mp hij).1, ((read j k).mp hjk).2.1,
       h.trans i j k ((read i j).mp hij).2.2 ((read j k).mp hjk).2.2⟩,

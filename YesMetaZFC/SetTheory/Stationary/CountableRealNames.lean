@@ -28,14 +28,13 @@ theorem ct_real_name_l (z : M.Models ZF) {Q D : M.Domain} {G : M.Domain → Prop
   let B : Term 6 := .bound 5
   let v : Term 6 := .newest
   let φ : UnarySchema 5 := {
-    body := set[6] ⟪∃ i j d t c,
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,w,B,v,a₀,X₀,f₀]] set[6] ⟪∃ i j d t c,
       i ∈ ⌜w⌝ₛ ∧ j ∈ ⌜w⌝ₛ ∧ ⌜kpair0_m⌝ₚ(d,i,j) ∧ ⌜check_m⌝ₚ(⌜a₀⌝ₛ,d,t) ∧
-      c ∈ ⌜B⌝ₛ ∧ ⌜kpair0_m⌝ₚ(⌜v⌝ₛ,t,c) ∧ ⌜ct_real_dec_m⌝ₚ(⌜a₀⌝ₛ,⌜X₀⌝ₛ,⌜f₀⌝ₛ,i,j,c)⟫
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,w,B,v,a₀,X₀,f₀] }
+      c ∈ ⌜B⌝ₛ ∧ ⌜kpair0_m⌝ₚ(⌜v⌝ₛ,t,c) ∧ ⌜ct_real_dec_m⌝ₚ(⌜a₀⌝ₛ,⌜X₀⌝ₛ,⌜f₀⌝ₛ,i,j,c)⟫ }
   have sat v : φ.denote σ v ↔ ∃ i j d t c,
       M.mem i ω ∧ M.mem j ω ∧ KPair_d M d i j ∧ Check_d M r.condition d t ∧
         M.mem c Q ∧ KPair_d M v t c ∧ Ct_real_dec_d I r i j c := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,kpair0_sat_l z.1,check_sat_l M z.1,Definitional.Term.eval_weaken]
     refine exists_congr fun i => exists_congr fun j => exists_congr fun d => exists_congr fun t => exists_congr fun c => ?_
     refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>

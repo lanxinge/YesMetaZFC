@@ -25,11 +25,12 @@ theorem mh_h_uniform_schema_l {ω θ ν K c S κ : M.Domain} (hw : M.IsOmega ω)
   let η := (image_env_l (M := L) (N := M) Subtype.val ρ).push K
   let j (k : Fin (n+2)) : Term (n+3) := .bound (Fin.cases 0 (Fin.cases 1 (fun k => k.succ.succ.succ)) k)
   let ψ : BinarySchema (n+1) := {
-    body := lr_rel_m φ.body (.bound 2) j
-    freeClosed := lr_rel_closed_l _ φ.freeClosed _ _ rfl (fun _ => rfl) }
-  have read (x y : L.Domain) : ψ.denote η x.val y.val ↔ φ.denote ρ x y :=
-    lr_rel_decode_l I src.1 src.2 tr φ.body φ.freeClosed ((ρ.push x).push y) ((η.push x.val).push y.val) (.bound 2) j rfl
-      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+    code := closedₛ[lr_rel_closed_l _ φ.code.closed _ _ rfl (fun _ => rfl)] lr_rel_m φ.code.erase (.bound 2) j }
+  have read (x y : L.Domain) : ψ.denote η x.val y.val ↔ φ.denote ρ x y := by
+    apply (BinarySchema.read_open _ _ η x.val y.val).trans
+    exact (lr_rel_decode_l I src.1 src.2 tr φ.code.erase φ.code.closed ((ρ.push x).push y)
+      ((η.push x.val).push y.val) (.bound 2) j rfl
+      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans (BinarySchema.denote_iff φ ρ x y).symm
   have small : M.MemberSubset A.val κ := fun x hx => by
     let y : L.Domain := ⟨x,tr A.val A.property x hx⟩
     exact (smem_member_l I src.1 src.2 y _).mp (sub y ((smem_member_l I src.1 src.2 y A).mpr hx))

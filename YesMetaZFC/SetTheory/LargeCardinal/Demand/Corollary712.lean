@@ -334,10 +334,10 @@ theorem Td_run_d.copy_sequence_l {g : Fin 10 → M.Domain} {X K r a f H o J₀ S
   have hw := run.omega_l hZF
   obtain ⟨t₀,quad₀⟩ := rd_quad_exists_l (ZF.modelsKP hZF) J₀ S₀ Q₀ G₀
   let η : Env M 2 := ⟨Fin.cases H (fun _ => g 0),fun _ => H⟩
-  let V : BinarySchema 2 := { body := td_copy_state_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  let φ : UnarySchema 4 := { body := ic_extend_m (.bound 1) .newest }
-  have valid i t : V.denote η i t ↔ Td_copy_state_d hZF (g 0) H i t := td_copy_state_sat_l hZF ..
-  have step i s t : φ.denote ((η.push i).push s) t ↔ Ic_extend_d s t := ic_extend_sat_l hZF.1 ..
+  let V : BinarySchema 2 := { code := closedₛ td_copy_state_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ ic_extend_m (.bound 1) .newest }
+  have valid i t : V.denote η i t ↔ Td_copy_state_d hZF (g 0) H i t := readₛ td_copy_state_sat_l hZF ..
+  have step i s t : φ.denote ((η.push i).push s) t ↔ Ic_extend_d s t := readₛ ic_extend_sat_l hZF.1 ..
   obtain ⟨D,F,fn,start,all,chain⟩ := ZFC.class_indexed_choice_l I hZFC V φ η hw empty
     ((valid o t₀).mpr ⟨r,run.recursion.2.1 o empty,v₀,J₀,S₀,Q₀,G₀,initial,quad₀,frame⟩) (by
       intro i j t hi succ ht
@@ -789,9 +789,9 @@ theorem Td_choice_d.strategy_l (h : Td_choice_d hZF g A r X D K)
     exact (h.step u a t p ((h.validate_l hZF zero empty run).rows n u nu).1 pair pt).1.real_unique_l
       hZF root.model real real'
   let ρ : Env M 5 := ⟨fun i => [g 0,X,K,r,a].get i,fun _ => g 0⟩
-  let φ : BinarySchema 5 := { body := (td_response_m (.bound 2) (.bound 3) (.bound 4)
+  let φ : BinarySchema 5 := { code := closedₛ (td_response_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 1) .newest) }
-  have sat s y : φ.denote ρ s y ↔ Td_response_d hZF (g 0) X K r a s y := td_response_sat_l hZF ..
+  have sat s y : φ.denote ρ s y ↔ Td_response_d hZF (g 0) X K r a s y := readₛ td_response_sat_l hZF ..
   obtain ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun s hs => (total s hs).imp fun y hy => (sat s y).mpr hy) (by
       intro s hs x y hx hy

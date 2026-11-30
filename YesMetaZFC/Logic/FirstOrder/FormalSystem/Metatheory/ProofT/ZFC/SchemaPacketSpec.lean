@@ -82,7 +82,7 @@ theorem separation_positive {n : Nat} (schema : Definitional.Project.UnarySchema
   apply positive_at_tree
   apply run_of_branch (8, .separation) (by simp [entries])
   apply (branch_spec 8 .separation _ _).mpr
-  exact ⟨n, ProjectEncode.formula schema.body, NatPacket.decode_encode _, SchemaKernelJoin.run_separation schema⟩
+  exact ⟨n, ProjectEncode.formula schema.code.erase, NatPacket.decode_encode _, SchemaKernelJoin.run_separation schema⟩
 
 theorem collection_positive {n : Nat} (schema : Definitional.Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition
@@ -91,6 +91,6 @@ theorem collection_positive {n : Nat} (schema : Definitional.Project.BinarySchem
   apply positive_at_tree
   apply run_of_branch (9, .collection) (by simp [entries])
   apply (branch_spec 9 .collection _ _).mpr
-  exact ⟨n, ProjectEncode.formula schema.body, NatPacket.decode_encode _, SchemaKernelJoin.run_collection schema⟩
+  exact ⟨n, ProjectEncode.formula schema.code.erase, NatPacket.decode_encode _, SchemaKernelJoin.run_collection schema⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaPacket

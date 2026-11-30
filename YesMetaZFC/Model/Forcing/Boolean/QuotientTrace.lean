@@ -26,13 +26,13 @@ theorem ropen_dense_sup_l {B R z C L V Γ E X : M.Domain}
     ∃ D, (∀ Y, M.mem Y D ↔ ∃ p, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ) ∧
       M.MemberSubset D L ∧ BooleanZF.Bsup_d I L V D X := by
   let ρ : Env M 3 := ⟨fun i => [E,X,Γ].get i,fun _ => E⟩
-  let φ : UnarySchema 3 := { body := .existsE (.conj (.mem .newest (.bound 2))
+  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
     (.conj (.mem .newest (.bound 3)) (entry_m .newest (.bound 1) (.bound 4)))) }
   obtain ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ L
   have image Y : M.mem Y D ↔ ∃ p, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ := by
     apply (members Y).trans
     have sat : φ.denote ρ Y ↔ ∃ p, M.mem p E ∧ M.mem p X ∧ Entry_d M p Y Γ := by
-      simp only [UnarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff,entry_sat_l M hZF.1]
       rfl
     apply (and_congr_right fun _ => sat).trans
@@ -74,12 +74,12 @@ theorem quotient_trace_l {B R z C L V d Γ Q T w K S e u A J P E X a : M.Domain}
       (∃ q, H q ∧ M.mem q b) ∧ Entry_d M Y X V := by
   obtain ⟨D,image,sub,sup⟩ := ropen_dense_sup_l hZF family order fn graph (projection.input_mem_of_pairMember xa) dense
   let ρ : Env M 2 := ⟨Fin.cases D (fun _ => P),fun _ => D⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 2)) (entry_m .newest (.bound 1) (.bound 3))) }
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2)) (entry_m .newest (.bound 1) (.bound 3))) }
   obtain ⟨F,members⟩ := ZF.separation_exists_d hZF φ ρ A
   have imageP b : M.mem b F ↔ ∃ Y, M.mem Y D ∧ Entry_d M Y b P := by
     apply (members b).trans
     have sat : φ.denote ρ b ↔ ∃ Y, M.mem Y D ∧ Entry_d M Y b P := by
-      simp only [UnarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff,entry_sat_l M hZF.1]
       rfl
     apply (and_congr_right fun _ => sat).trans

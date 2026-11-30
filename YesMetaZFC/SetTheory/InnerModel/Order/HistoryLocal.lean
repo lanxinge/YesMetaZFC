@@ -59,15 +59,14 @@ theorem js_here_sat_l (ρ : Env M 0) {n} (η : Env M n) (C a p : Term n) :
   simp only [js_wit_meaning_l ρ]
 
 def js_history_s : UnarySchema 0 where
-  body := .imp (KP.ord0_m .newest) <| .forallE <| .forallE <| .forallE <| .forallE <|
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .imp (KP.ord0_m .newest) <| .forallE <| .forallE <| .forallE <| .forallE <|
     .imp (js_state_m (.bound 4) .newest) <| .imp (kpair0_m .newest (.bound 2) (.bound 1)) <|
       .imp (.mem (.bound 2) (.bound 3)) <| .imp (Formula.isTransitive (.bound 3)) <|
         .imp (rd_closed_m (.bound 3)) (js_here_m (.bound 3) (.bound 4) .newest)
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
 theorem js_history_sat_l (hKP : M.Models KP) (ρ : Env M 0) (a : M.Domain) :
     js_history_s.denote ρ a ↔ (M.IsOrdinal a → ∀ C U R p, Js_state_d a p → KPair_d M p U R → M.mem U C →
       M.TransitiveSet C → Rd_closed_d C → Si_cert_d C (rc_value_s rw_op_s) ρ a p) := by
-  simp only [UnarySchema.denote, js_history_s, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
+  simp only [schema_eval, js_history_s, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
     Formula.satisfies_forall_iff, js_state_sat_l, kpair0_sat_l hKP.1, Formula.satisfies_mem_iff,
     Formula.satisfies_isTransitive_iff, rd_closed_sat_l hKP, js_here_sat_l ρ]; rfl
 

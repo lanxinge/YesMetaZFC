@@ -133,7 +133,7 @@ theorem ccc_subset_k_sq_tasks_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨PowP, hPowP⟩ := ZF.exists_powerSet hZF D_pool
   let ρT : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push D_η).push V_η).push G_pair).push t_sub).push D_pool
   let φT : BinarySchema 6 := {
-    body := ccc_task_fiber_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ ccc_task_fiber_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφT u W : φT.denote ρT u W ↔
       M.CardinalLessOrEqual I W ω ∧
       (∀ q, M.mem q W → M.mem q D_pool ∧ q ≠ D_η ∧
@@ -143,7 +143,7 @@ theorem ccc_subset_k_sq_tasks_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             ∃ g, M.PairMember I u g G_pair ∧ Mem_force_d M D_η V_η D_η a g t_sub) ∧
           Cmp_d M D_η V_η D_η p a) →
         ∃ q, M.mem q W ∧ Cmp_d M D_η V_η D_η p q) := by
-    simp only [BinarySchema.denote, φT, ρT]
+    simp only [schema_eval, φT, ρT]
     exact ccc_task_fiber_sat_l hZF.1 I ((ρT.push u).push W)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   obtain ⟨F_task, hF_fn, hF_spec⟩ := ZFC.uniformize_formula_l I hZFC φT ρT (X := K_sq) (Y := PowP) (by
@@ -151,14 +151,14 @@ theorem ccc_subset_k_sq_tasks_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨g, _, hug⟩ := hPair.2.2.1.1.1.2.2 u huK
     let ρA : Env M 5 := ((((⟨fun _ => D_η, fun _ => D_η⟩ : Env M 1).push V_η).push G_pair).push t_sub).push u
     let φA : UnarySchema 5 := {
-      body := .conj (.neg (Formula.extensionalEq .newest (.bound 5)))
+      code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 5)))
         (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 4))
           (mem_force_m (.bound 6) (.bound 5) (.bound 6) (.bound 1) .newest (.bound 3)))) }
     obtain ⟨A_u, hA_u⟩ := ZF.separation_exists_d hZF φA ρA D_pool
     have specA a : M.mem a A_u ↔ M.mem a D_pool ∧ a ≠ D_η ∧
         ∃ g', M.PairMember I u g' G_pair ∧ Mem_force_d M D_η V_η D_η a g' t_sub := by
       refine (hA_u a).trans (and_congr_right fun _ => ?_)
-      simp only [φA, ρA, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+      simp only [schema_read, φA, ρA, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff,
         Formula.satisfies_orderedPairMem_iff I, mem_force_sat_l M hZF.1,
         Definitional.Term.eval_newest, Term.eval_bound]
@@ -184,7 +184,7 @@ theorem ccc_subset_k_sq_tasks_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain ⟨p, hpG, hpf⟩ := (qval_mem_forcing_l O hZF hGη hge ht_val).mpr huT
       let ρH : Env M 6 := (((((⟨fun _ => D_η, fun _ => D_η⟩ : Env M 1).push V_η).push G_pair).push t_sub).push D_pool).push u
       let φH : UnarySchema 7 := {
-        body := hit_task_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+        code := closedₛ hit_task_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
       obtain ⟨D_hit, hD_hit⟩ := ZF.separation_exists_d hZF φH (ρH.push W) D_η
       have specHit r : M.mem r D_hit ↔ M.mem r D_η ∧
           ((∃ q, M.mem q W ∧ Entry_d M r q V_η) ∨
@@ -320,9 +320,9 @@ theorem ma_task_union_bound_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   · obtain ⟨q₀, hq₀⟩ := hUne
     let ρB : Env M 1 := ⟨fun _ => F', fun _ => F'⟩
     let φB : BinarySchema 1 := {
-      body := .existsE (.conj (entry_m (.bound 1) .newest (.bound 3)) (.mem (.bound 2) .newest)) }
+      code := closedₛ .existsE (.conj (entry_m (.bound 1) .newest (.bound 3)) (.mem (.bound 2) .newest)) }
     have hφB q β : φB.denote ρB q β ↔ ∃ B_β, Entry_d M β B_β F' ∧ M.mem q B_β := by
-      simp only [BinarySchema.denote, φB, ρB, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φB, ρB, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         entry_sat_l M hZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound]
       rfl
     obtain ⟨Idx, hIdx_fn, hIdx_spec⟩ := ZFC.uniformize_formula_l I hZFC φB ρB (X := U_τ) (Y := η) (by
@@ -818,7 +818,7 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨S_𝒟, hS_fn, hS_hit⟩ := ZF.injection_retract_l J hEZF hf_𝒟 (fun _ h => h) hD₀
     let ρPS : Env E 2 := (⟨fun _ => e_η κ, fun _ => e_η κ⟩ : Env E 1).push S_𝒟
     let φPS' : UnarySchema 2 := {
-      body := .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
+      code := closedₛ .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 5))
         (.conj (.mem (.bound 1) (.bound 5))
           (.conj (kpair_m (.bound 3) (.bound 2) (.bound 1))
             (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 4))
@@ -828,7 +828,7 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         ∃ ξ x D, E.mem ξ (e_η κ) ∧ E.mem x (e_η κ) ∧ KPair_d E u ξ x ∧
           E.PairMember J ξ D S_𝒟 ∧ E.mem x D := by
       refine (hP_S u).trans (and_congr_right fun _ => ?_)
-      simp only [φPS', ρPS, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_read, φPS', ρPS, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, kpair_sat_l E hE.1, Formula.satisfies_orderedPairMem_iff J, Term.eval_bound]
       rfl
     obtain ⟨τ, hτ_task, hτ_R⟩ :=
@@ -888,13 +888,13 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hξD := hS_hit D ξ_E hDξ
       obtain ⟨ξ, hξκ, rfl⟩ := (he_η κ ξ_E).mp hξκE
       let ρD : Env E_α 3 := ((⟨fun _ => e_α ξ, fun _ => e_α ξ⟩ : Env E_α 1).push (e_α F_𝒟)).push H_Gα
-      let φD : UnarySchema 3 := { body := ma_dx_alpha_m (.bound 3) (.bound 2) (.bound 1) .newest }
+      let φD : UnarySchema 3 := { code := closedₛ ma_dx_alpha_m (.bound 3) (.bound 2) (.bound 1) .newest }
       obtain ⟨D_ξ_α, hD_ξ_α⟩ := ZF.separation_exists_d hEαZF φD ρD (e_α κ)
       have specDξ x : E_α.mem x D_ξ_α ↔ E_α.mem x (e_α κ) ∧
           ∃ u W q, KPair_d E_α u (e_α ξ) x ∧ E_α.PairMember J_Eα u W (e_α F_𝒟) ∧
             E_α.mem q W ∧ E_α.mem q H_Gα := by
         refine (hD_ξ_α x).trans (and_congr_right fun _ => ?_)
-        simp only [φD, ρD, ma_dx_alpha_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_read, φD, ρD, ma_dx_alpha_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           kpair_sat_l E_α hE_α.1, Formula.satisfies_orderedPairMem_iff J_Eα,
           Formula.satisfies_mem_iff]
         rfl
@@ -964,7 +964,7 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨Prod₂, hProd₂⟩ := ZF.exists_cartesianProduct hZF I Prod₁ κ
     let ρP : Env M 5 := ((((⟨fun _ => e₀, fun _ => e₀⟩ : Env M 1).push D_sα).push B_α).push R_α).push F_two
     let φP : UnarySchema 5 := {
-      body := ma_pairs_α_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+      code := closedₛ ma_pairs_α_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
     obtain ⟨Pairs_α, hPairs_α⟩ := ZF.separation_exists_d hZF φP ρP Prod₂
     have specPairs w : M.mem w Pairs_α ↔ M.mem w Prod₂ ∧
         ∃ u q p ξ, KPair_d M w u ξ ∧ KPair_d M u q p ∧ M.mem q D_sα ∧ M.mem p B_α ∧
@@ -975,13 +975,13 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       simp only [ρP, Term.eval_bound]
       rfl
     let ρF : Env E 4 := (((⟨fun _ => H_Gη, fun _ => H_Gη⟩ : Env E 1).push (e_η κ)).push (e_η Pairs_α)).push R_set
-    let φF : UnarySchema 4 := { body := ma_flt_mem_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    let φF : UnarySchema 4 := { code := closedₛ ma_flt_mem_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
     obtain ⟨F_flt, hF_flt⟩ := ZF.separation_exists_d hEZF φF ρF (e_η κ)
     have specFlt y : E.mem y F_flt ↔ E.mem y (e_η κ) ∧
         ∃ q p x u w, E.mem q H_Gη ∧ E.mem p H_Gη ∧ E.mem x (e_η κ) ∧
           KPair_d E u q p ∧ KPair_d E w u x ∧ E.mem w (e_η Pairs_α) ∧ Entry_d E x y R_set := by
       refine (hF_flt y).trans (and_congr_right fun _ => ?_)
-      simp only [φF, ρF, ma_flt_mem_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_read, φF, ρF, ma_flt_mem_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, kpair_sat_l E hE.1, entry_sat_l E hE.1]
       rfl
     have hFlt_iff v₀ (hv₀κ : M.mem v₀ κ) :
@@ -1081,11 +1081,11 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     · obtain ⟨b₀, hb₀κ, hb₀_sec, hb₀D⟩ := hHit_D D hDD'
       exact ⟨e_η b₀, (hFlt_iff b₀ hb₀κ).mpr hb₀_sec, hb₀D⟩
   · let ρ0 : Env E 2 := (⟨fun _ => e_η e₀, fun _ => e_η e₀⟩ : Env E 1).push R_set
-    let φ0 : UnarySchema 2 := { body := entry_m (.bound 2) .newest (.bound 1) }
+    let φ0 : UnarySchema 2 := { code := closedₛ entry_m (.bound 2) .newest (.bound 1) }
     obtain ⟨F₀, hF₀⟩ := ZF.separation_exists_d hEZF φ0 ρ0 (e_η κ)
     have specF0 q : E.mem q F₀ ↔ E.mem q (e_η κ) ∧ Entry_d E (e_η e₀) q R_set := by
       refine (hF₀ q).trans (and_congr_right fun _ => ?_)
-      simp only [φ0, entry_sat_l E hE.1, Definitional.Term.eval_newest,
+      simp only [schema_read, φ0, entry_sat_l E hE.1, Definitional.Term.eval_newest,
         Term.eval_bound_one_push, Term.eval_bound_two_push]
       rfl
     refine ⟨F₀, ⟨fun q hq => ⟨((specF0 q).mp hq).1, fun he => KP.mem_irrefl_d hEKP (e_η κ) (he ▸ ((specF0 q).mp hq).1)⟩,

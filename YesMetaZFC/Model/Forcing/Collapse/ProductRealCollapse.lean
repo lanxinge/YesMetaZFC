@@ -122,10 +122,10 @@ theorem Fp_product_d.stage_l {ω A P R n U : M.Domain} (product : Fp_product_d h
     ∃ C S b, Fp_stage_d hZF ω A n C S b := by
   obtain ⟨C,T,stage⟩ := product.prefix_l hZF hn
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => n⟩
-  let φ : BinarySchema 0 := { body := fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ fp_le_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨S,rel,entries⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C
   have new : Fp_prefix_d hZF ω A n C S := ⟨stage.conditions,fun p q => (entries p q).trans
-    (and_congr_right fun _ => and_congr_right fun _ => fp_le_sat_l I ..)⟩
+    (and_congr_right fun _ => and_congr_right fun _ => readₛ fp_le_sat_l I ..)⟩
   obtain ⟨b,hb,top⟩ := new.top_l hZF hw hn fa
   exact ⟨C,S,b,new,rel.1,hb,top⟩
 
@@ -197,11 +197,11 @@ theorem Fp_aut_d.restrict_l {ω A P R F n C S b : M.Domain}
     (section₀.1 p).trans ((and_congr ⟨fun _ => (h.aut.domain p q pq).2,fun _ => (h.aut.domain p q pq).1⟩
       (h.lengths n p q pq)).trans (section₀.1 q).symm)
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := { body := entry_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ entry_m (.bound 1) .newest (.bound 2) }
   obtain ⟨G,rel,graph⟩ := ZF.exists_setRelationOn_of_denote hZF J φ ρ C
   have edges p q : Entry_d M p q G ↔ M.mem p C ∧ Entry_d M p q F := by
     apply (graph p q).trans
-    have sat : φ.denote ρ p q ↔ Entry_d M p q F := entry_sat_l M hZF.1 ..
+    have sat : φ.denote ρ p q ↔ Entry_d M p q F := readₛ entry_sat_l M hZF.1 ..
     rw [sat]
     exact ⟨fun ⟨hp,_,pq⟩ => ⟨hp,pq⟩,fun ⟨hp,pq⟩ => ⟨hp,(preserve pq).mp hp,pq⟩⟩
   have aut : Aut_d M C S C G := by
@@ -298,8 +298,8 @@ theorem rp_parts_l {ω A P R U : M.Domain} (hw : M.IsOmega ω)
       (∀ n s, Entry_d M n s F ↔ M.mem n ω ∧ Rp_part_d hZF ω A n s) ∧
       ∀ s, M.mem s D ↔ ∃ n, M.mem n ω ∧ Rp_part_d hZF ω A n s := by
   let ρ : Env M 2 := ⟨fun i => [ω,A].get i,fun _ => ω⟩
-  let φ : BinarySchema 2 := { body := rp_part_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat n s : φ.denote ρ n s ↔ Rp_part_d hZF ω A n s := rp_part_sat_l hZF ..
+  let φ : BinarySchema 2 := { code := closedₛ rp_part_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat n s : φ.denote ρ n s ↔ Rp_part_d hZF ω A n s := readₛ rp_part_sat_l hZF ..
   have total n (hn : M.mem n ω) : ∃ s, φ.denote ρ n s := by
     obtain ⟨C,S,b,stage⟩ := product.stage_l hZF hw hn fa
     obtain ⟨s,name⟩ := rn_exists_l hZF stage.member
@@ -491,13 +491,13 @@ theorem Fp_prefix_d.name_extend_l {ω A P R W n m C S D T τ : M.Domain} {G : M.
   have cP : M.MemberSubset C P := fun p hp => ((stage.product_read_l hZF product hn).1 p).mp hp |>.1
   have dP : M.MemberSubset D P := fun p hp => ((later.product_read_l hZF product hm).1 p).mp hp |>.1
   let ρ : Env M 2 := ⟨Fin.cases D (fun _ => R),fun _ => D⟩
-  let φ : BinarySchema 2 := { body := (.disj
+  let φ : BinarySchema 2 := { code := closedₛ (.disj
     (.conj (.mem .newest (.bound 2)) (entry_m .newest (.bound 1) (.bound 3)))
     (.conj (.neg (Formula.existsMem (.bound 2) (entry_m .newest (.bound 2) (.bound 4))))
       (Formula.extensionalEq .newest (.bound 1)))) }
   have sat p q : φ.denote ρ p q ↔ (M.mem q D ∧ Entry_d M q p R) ∨
       (¬ (∃ s, M.mem s D ∧ Entry_d M s p R)) ∧ q = p := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,entry_sat_l M hZF.1,Formula.satisfies_neg_iff,
       Formula.satisfies_existsMem_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl

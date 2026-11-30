@@ -22,10 +22,10 @@ theorem mh_eval_exists_l (hZF : M.Models ZF) (κ H X α : M.Domain) :
     ∃ Y, Mh_eval_d κ H X α Y := by
   let ρ : Env M 4 := ⟨Fin.cases α (Fin.cases X (Fin.cases H (fun _ => κ))), fun _ => H⟩
   let φ : UnarySchema 4 := {
-    body := Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 2)
       (.conj (fn0_m (.bound 5) (.bound 4) .newest) (rd_entry0_m (.bound 2) (.bound 1) .newest)) }
   have read y : φ.denote ρ y ↔ ∃ f, M.mem f X ∧ Fn0_d κ H f ∧ Rd_entry_d α y f := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1]
     rfl
   obtain ⟨Y, hY⟩ := ZF.separation_exists_d hZF φ ρ H
@@ -76,9 +76,10 @@ theorem mh_constant_mem_l {ω χ c d H R X S κ a : M.Domain}
   let N := smdl_structure_l I (R := S) sub.target.2.1
   let ρ : Env L 2 := ⟨Fin.cases ⟨a, sub.subset a ha⟩ (fun _ => ⟨κ, sub.subset κ hκ⟩), fun _ => ⟨a, sub.subset a ha⟩⟩
   let η : Env N 2 := ⟨Fin.cases ⟨a, ha⟩ (fun _ => ⟨κ, hκ⟩), fun _ => ⟨a, ha⟩⟩
-  let φ : UnarySchema 2 := { body := mh_const_m (.bound 2) (.bound 1) .newest }
-  have read (g : L.Domain) : φ.denote ρ g ↔ Mh_const_d κ a g.val :=
-    (smem_delta_image_l I model ht (mh_const_delta_l ..) (ρ.push g)).trans (mh_const_sat_l hZF.1 ..)
+  let φ : UnarySchema 2 := { code := closedₛ mh_const_m (.bound 2) (.bound 1) .newest }
+  have read (g : L.Domain) : φ.denote ρ g ↔ Mh_const_d κ a g.val := by
+    apply (UnarySchema.read_open _ _ ρ g).trans
+    exact (smem_delta_image_l I model ht (mh_const_delta_l ..) (ρ.push g)).trans (mh_const_sat_l hZF.1 ..)
   obtain ⟨g, hg⟩ := selem_witness_l I hZF hω sub elem φ ρ η (Fin.cases rfl (fun _ => rfl))
     ⟨⟨f, hfH⟩, (read ⟨f, hfH⟩).mpr hc⟩
   exact ⟨g.val, g.property, (read ⟨g.val, sub.subset g.val g.property⟩).mp hg⟩

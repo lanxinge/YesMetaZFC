@@ -12,7 +12,7 @@ universe u
 variable {M : Structure.{u}}
 
 def tf_lower_type_s : UnarySchema 7 where
-  body := set[8] ⟪∃ B, ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 5 : Term 8)⌝ₛ, B) ∧
+  code := closedₛ set[8] ⟪∃ B, ⌜v_m FlatPairing.convention⌝ₚ(⌜(.bound 5 : Term 8)⌝ₛ, B) ∧
     (∃ U ∈ ⌜(.bound 6 : Term 8)⌝ₛ, ∃ D ∈ ⌜(.bound 6 : Term 8)⌝ₛ,
       ⌜tt_constants0_m⌝ₚ(⌜(.bound 5 : Term 8)⌝ₛ, B, U) ∧
       ⌜tt_pool0_m⌝ₚ(⌜(.bound 7 : Term 8)⌝ₛ, ⌜(.bound 6 : Term 8)⌝ₛ, ⌜(.bound 4 : Term 8)⌝ₛ, U, D) ∧
@@ -64,7 +64,7 @@ private theorem tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν B U
     (pool : Tt_pool_d Q ω n.val U D) (hm : Smem_d Q c A.val R) (hn : M.mem n.val ω)
     (tuple : Fn0_d n.val A.val s) (point : M.mem δ.val A.val) (agree : Sx_graph_d Q K s h.val) :
     Formula.satisfies (⟨Fin.cases t (Fin.cases δ (Fin.cases h (Fin.cases A (Fin.cases n (Fin.cases τ
-      (Fin.cases C (fun _ => ⟨ω, hωY⟩))))))), fun _ => h⟩ : Env N 8) tf_lower_type_s.body ↔
+      (Fin.cases C (fun _ => ⟨ω, hωY⟩))))))), fun _ => h⟩ : Env N 8) tf_lower_type_s.code.erase ↔
         Tt_truth_d Q ω c n.val s δ.val D t.val := by
   let ρ : Env N 8 := ⟨Fin.cases t (Fin.cases δ (Fin.cases h (Fin.cases A (Fin.cases n (Fin.cases τ
     (Fin.cases C (fun _ => ⟨ω, hωY⟩))))))), fun _ => h⟩
@@ -88,7 +88,7 @@ private theorem tf_lower_type_values_l (C τ n A h δ t : (N).Domain) {ξ ν B U
     tf_query_source_l hZF hω hY hωY ((((ρ.push B').push U').push D').push p)
       (.bound 11) (.bound 7) (.bound 10) (.bound 8) (.bound 6) (.bound 5) .newest rfl
       hA hων hC hξ hωξ hm hn tuple point ua pool hp (ct D hdC p.val hp) agree
-  simp only [tf_lower_type_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, tf_lower_type_s, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_existsMem_iff, v_sat_l J (rt_model_ext_l hZF.1 ht ny),
     Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff]
   constructor
@@ -132,7 +132,7 @@ theorem tf_lower_type_source_l {d} (ρ : Env N d) (w C τ n A h δ t : Term d) (
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw))))))) i
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l tf_lower_type_s.body tf_lower_type_s.freeClosed env).trans
+  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l tf_lower_type_s.code.erase tf_lower_type_s.code.closed env).trans
     (tf_lower_type_values_l hZF hω hY hωY (C.eval ρ) (τ.eval ρ) (n.eval ρ) (A.eval ρ) (h.eval ρ) (δ.eval ρ) (t.eval ρ)
       hC hξ hωξ hτξ hA hων hτA hB constants pool hm hn tuple point agree))
 

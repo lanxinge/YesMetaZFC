@@ -27,12 +27,12 @@ theorem co_pool_trace_club_l (CM : M.Models ZFC) {ω κ K H F f C : M.Domain}
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
   let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases F (fun _ => f)),fun _ => F⟩
-  let φ : UnarySchema 5 := {body := co_pool_index_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest}
-  let ψ : UnarySchema 5 := {body := co_pool_index_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2)}
+  let φ : UnarySchema 5 := {code := closedₛ co_pool_index_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest}
+  let ψ : UnarySchema 5 := {code := closedₛ co_pool_index_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2)}
   have φread s ξ : φ.denote ((ρ.push s).push s) ξ ↔ Co_pool_index_d κ F f s ξ :=
-    co_pool_index_sat_l Z.1 (((ρ.push s).push s).push ξ) (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest
+    readₛ co_pool_index_sat_l Z.1 (((ρ.push s).push s).push ξ) (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest
   have ψread ξ s : ψ.denote ((ρ.push ξ).push ξ) s ↔ Co_pool_index_d κ F f s ξ :=
-    co_pool_index_sat_l Z.1 (((ρ.push ξ).push ξ).push s) (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2)
+    readₛ co_pool_index_sat_l Z.1 (((ρ.push ξ).push ξ).push s) (.bound 3) (.bound 4) (.bound 5) .newest (.bound 2)
   obtain ⟨C₀,c₀,lookup⟩ := ZFC.bw_club_l I CM hw club φ ρ
   obtain ⟨C₁,c₁,lift⟩ := ZFC.bw_club_l I CM hw c₀ ψ ρ
   refine ⟨C₁,c₁,fun X hX => ⟨(lookup X (lift X hX).1).1,fun x => ?_⟩⟩

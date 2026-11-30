@@ -123,10 +123,10 @@ theorem td_negative_game_l {ω : M.Domain} (hw : M.IsOmega ω) (X U₁ U₂ S : 
       ∀ f, M.mem f W ↔ M.mem f B ∧ Dg_first_win_d hZF ω U₁ U₂ S f := by
   obtain ⟨F,finite⟩ := ZF.fseq_space_exists_l I hZF hw X
   obtain ⟨B,runs⟩ := ZF.exists_functionSpace hZF I ω X
-  let φ : UnarySchema 1 := { body := gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
   obtain ⟨J,js⟩ := ZF.separation_exists_d hZF φ ⟨fun _ => ω,fun _ => ω⟩ ω
   have turns n : M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n :=
-    (js n).trans (and_congr_right fun _ => gm_even_sat_l I hZF.1 ..)
+    (js n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 ..)
   obtain ⟨W,payoff⟩ := dg_first_win_set_l hZF ω U₁ U₂ S B
   exact ⟨F,J,B,W,finite,runs,turns,payoff⟩
 

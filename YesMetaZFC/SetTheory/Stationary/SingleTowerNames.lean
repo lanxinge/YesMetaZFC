@@ -28,20 +28,20 @@ private theorem ct_value_tasks_l {ω V P R a b τ X t w : M.Domain} (O : Cond_or
   obtain ⟨A,power⟩ := ZF.exists_powerSet Z P
   let ρ : Env M 6 := ⟨fun i => [P,R,a,b,τ,X].get i,fun _ => P⟩
   let φ : BinarySchema 6 := {
-    body := .forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
       (ct_value_task_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 2) .newest)) }
   have sat n D : φ.denote ρ n D ↔ ∀ p, M.mem p D ↔ Ct_value_task_d P R a b τ X n p := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff,ct_value_task_sat_l Z.1]
     rfl
   obtain ⟨F,hF,read⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := ω) (Y := A) (by
     intro n _
     let η : Env M 7 := ρ.push n
     let ψ : UnarySchema 7 := {
-      body := ct_value_task_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
+      code := closedₛ ct_value_task_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
     obtain ⟨D,sep⟩ := ZF.separation_exists_d Z ψ η P
     have law p : M.mem p D ↔ Ct_value_task_d P R a b τ X n p :=
-      (sep p).trans ((and_congr_right fun _ => ct_value_task_sat_l Z.1 (η.push p) ..).trans
+      (sep p).trans ((and_congr_right fun _ => readₛ ct_value_task_sat_l Z.1 (η.push p) ..).trans
         ⟨And.right,fun h => ⟨h.1,h⟩⟩)
     exact ⟨D,(power D).mpr (fun p hp => ((law p).mp hp).1),(sat n D).mpr law⟩)
   have nz x (hx : M.mem x P) : x ≠ P := fun eq => KP.mem_irrefl_d (ZF.modelsKP Z) P (eq ▸ hx)
@@ -111,13 +111,13 @@ theorem ct_named_rows_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
   obtain ⟨o,oX,_⟩ := (ef X v).mp hv
   obtain ⟨B,bs⟩ := ZF.exists_functionSpace Z I ω X
   let φ : BinarySchema 7 := {
-    body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 9))
+    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 9))
       (.forallE (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3))
         (ct_row_value_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 2) (.bound 1) .newest))))) }
   let ρ : Env M 7 := ⟨fun j => [P,R,a,b,τ,o,H].get j,fun _ => o⟩
   have sat q f : φ.denote ρ q f ↔ ∃ h, Rd_entry_d q h H ∧ ∀ n x, Rd_entry_d n x f →
       ∃ d, Rd_entry_d n d h ∧ (Old_value_d M P R P b τ d n x ∨ (¬ Cmp_d M P R P d a) ∧ x = o) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,rd_entry0_sat_l Z.1,ct_row_value_sat_l Z.1]
     rfl
   obtain ⟨g,fg,rows⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := c) (Y := B) (by
@@ -125,9 +125,9 @@ theorem ct_named_rows_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
     obtain ⟨h,ht,qh⟩ := hH.2.2 q hq
     let η : Env M 7 := ⟨fun j => [P,R,a,b,τ,o,h].get j,fun _ => o⟩
     let ψ : BinarySchema 7 := {
-      body := ct_row_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
+      code := closedₛ ct_row_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
     have read n x : ψ.denote η n x ↔ ∃ d, Rd_entry_d n d h ∧
-        (Old_value_d M P R P b τ d n x ∨ (¬ Cmp_d M P R P d a) ∧ x = o) := ct_row_value_sat_l Z.1 ..
+        (Old_value_d M P R P b τ d n x ∨ (¬ Cmp_d M P R P d a) ∧ x = o) := readₛ ct_row_value_sat_l Z.1 ..
     obtain ⟨f,ff,entry⟩ := ZFC.uniformize_formula_l I zC ψ η (X := ω) (Y := X) (by
       intro n hn
       obtain ⟨d,_,nd⟩ := ((space h).mp ht).2.2 n hn
@@ -268,11 +268,11 @@ theorem ct_named_bounded_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
   obtain ⟨A,prod⟩ := ZF.exists_cartesianProduct Z I r.condition ω
   have sizeA := ZF.infinite_product_l I Z hw inf sizeC wν prod
   let ρ : Env M 1 := ⟨fun _ => r.graph,fun _ => r.graph⟩
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ z n h,
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ z n h,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,z,n) ∧
     ⌜rd_entry0_m⌝ₚ(z,h,⌜(.bound 2 : Term 3)⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(n,⌜(.newest : Term 3)⌝ₛ,h)⟫ }
   have sat p x : φ.denote ρ p x ↔ ∃ z n h, KPair_d M p z n ∧ Rd_entry_d z h r.graph ∧ Rd_entry_d n x h := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,rd_entry0_sat_l Z.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨F,fF,read⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := A) (Y := V) (by

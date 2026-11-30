@@ -75,10 +75,10 @@ theorem cp_selector_exists_l (hZFC : M.Models ZFC) {ω δ V : M.Domain} (hω : M
   obtain ⟨P,power⟩ := ZF.exists_powerSet Z V
   obtain ⟨Q,product⟩ := ZF.exists_cartesianProduct Z J P V
   let ρ : Env M 2 := ⟨Fin.cases V (fun _ => ω),fun _ => V⟩
-  let φ : UnarySchema 2 := { body := .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
     (ct_predense_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 3) (.bound 1)))) }
   have test p : φ.denote ρ p ↔ ∃ D a, KPair_d M p D a ∧ Ct_predense_d J ω V D := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,ct_predense_sat_l J Z.1]; rfl
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ Q
   have member p : M.mem p A ↔ ∃ D a, M.MemberSubset D V ∧ M.mem a V ∧
@@ -92,10 +92,10 @@ theorem cp_selector_exists_l (hZFC : M.Models ZFC) {ω δ V : M.Domain} (hω : M
     · rintro ⟨D,a,hD,ha,pair,dense⟩
       exact (sep p).mpr ⟨(product p).mpr ⟨D,(power D).mpr hD,a,ha,pair⟩,(test p).mpr ⟨D,a,pair,dense⟩⟩
   let η : Env M 2 := ⟨Fin.cases δ (fun _ => ω),fun _ => δ⟩
-  let ψ : BinarySchema 2 := { body := .existsE (.existsE (.conj (kpair0_m (.bound 3) (.bound 1) .newest)
+  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 3) (.bound 1) .newest)
     (cp_reply_m (𝒞 := kpair_convention_l) (.bound 5) (.bound 4) (.bound 1) .newest (.bound 2)))) }
   have reply p r : ψ.denote η p r ↔ ∃ D a, KPair_d M p D a ∧ Cp_reply_d J ω δ D a r := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,cp_reply_sat_l J (ZF.modelsKP Z)]; rfl
   obtain ⟨B,F,fn,select⟩ := ZFC.collect_choice_l J hZFC ψ η A (fun p hp => by
     obtain ⟨D,a,_,ha,pair,dense⟩ := (member p).mp hp

@@ -629,11 +629,13 @@ theorem collapse_hb_recover_l (hZF : M.Models ZF) (hZN : N.Models ZF) {A C R T F
   have hGI := image_collapse_graph_l e hi he (KP.exists_pair (ZF.modelsKP hZF)) hZN.1 hG
   have values a y (hay : Rd_entry_d a y G) : Ob_d A y := by
     let ρ : Env M 3 := ((⟨fun _ => C, fun _ => C⟩ : Env M 1).push R).push a
-    let φ : UnarySchema 3 := { body := wc_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let φ : UnarySchema 3 := { code := closedₛ wc_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
     have hy : Wc_value_d C R a y := ⟨G, hG, hay⟩
     exact ob_closed_l hZF A φ ρ (Fin.cases (hc a (hf.bound_l hay).1) (Fin.cases hR (fun _ => hC)))
-      (fun z => (wc_value_sat_l hZF.1 (ρ.push z) _ _ _ _).trans
-        ⟨fun hz => wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw hz hy, fun he => he.symm ▸ hy⟩)
+      (fun z => by
+        simp only [schema_read, φ]
+        exact (wc_value_sat_l hZF.1 (ρ.push z) _ _ _ _).trans
+          ⟨fun hz => wc_value_unique_l hZF.1 (ZF.separates_l hZF) hw hz hy, fun he => he.symm ▸ hy⟩)
   obtain ⟨a, hax⟩ := hx
   obtain ⟨b, hb, hba⟩ := (he C a).mp (fn.bound_l hax).1
   obtain ⟨y, hy, hby⟩ := hf.2.1 b hb

@@ -89,10 +89,10 @@ theorem res0_exists_l (hKP : M.Models KP) (F A Y : M.Domain) :
     ∃ R, Res0_d R F A Y := by
   let ρ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push Y
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest))
-    delta0 := .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest))
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
   have hφ p : φ.toUnarySchema.denote ρ p ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1]
+    simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1]
     rfl
   obtain ⟨R, hR⟩ := KP.separation_exists_d hKP φ ρ F
   have hr p : M.mem p R ↔ M.mem p F ∧ ∃ a, M.mem a A ∧ ∃ b, M.mem b Y ∧ KPair_d M p a b :=

@@ -21,10 +21,10 @@ include hZF in
 theorem v_ordinal_height_l {𝒞 : OrderedPairConvention} {J : 𝒞.Interpretation M} {δ X α : M.Domain}
     (hX : V_d J δ X) (hα : M.IsOrdinal α) (ha : M.mem α X) : M.mem α δ := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => δ⟩
-  let φ : UnarySchema 0 := { body := .forallE (.imp (v_m 𝒞 (.bound 1) .newest)
+  let φ : UnarySchema 0 := { code := closedₛ .forallE (.imp (v_m 𝒞 (.bound 1) .newest)
     (.forallE (.imp (KP.ord0_m .newest) (.imp (.mem .newest (.bound 1)) (.mem .newest (.bound 2)))))) }
   have sat β : φ.denote ρ β ↔ ∀ V, V_d J β V → ∀ γ, M.IsOrdinal γ → M.mem γ V → M.mem γ β := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       v_sat_l J hZF.1, KP.ord0_sat_l (ZF.modelsKP hZF), Formula.satisfies_mem_iff]; rfl
   apply (sat δ).mp (ZF.mem_ind_l M hZF I φ ρ ?_ δ) X hX α hα ha
   intro β ih
@@ -43,10 +43,10 @@ theorem v_small_range_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I ν �
   have hδ := hQ.isLimitOrdinal
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => Z), fun _ => F⟩
   let φ : BinarySchema 2 := {
-    body := Formula.existsMem (.bound 3) (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+    code := closedₛ Formula.existsMem (.bound 3) (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
       (rk_m (𝒞 := kpair_convention_l) .newest (.bound 1))) }
   have sat i α : φ.denote ρ i α ↔ ∃ x, M.mem x Z ∧ Rd_entry_d i x F ∧ Rk_d I x α := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rk_sat_l I hZF.1]; rfl
   obtain ⟨G, hg, spec⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := δ)
     (fun i hi => by

@@ -31,18 +31,18 @@ theorem closed_mstr_l (hω : M.IsOmega ω) (hc : Closed_d I B R z ω) {N p}
   obtain ⟨g, hg, hgr⟩ := ZF.injection_retract_l I hZF hG (fun _ h => h) hpN
   let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let θ : UnarySchema 3 := {
-    body := .conj (.mem .newest (.bound 3)) (.neg (Formula.extensionalEq .newest (.bound 1))) }
+    code := closedₛ .conj (.mem .newest (.bound 3)) (.neg (Formula.extensionalEq .newest (.bound 1))) }
   obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF θ ρ N
   have hA r : M.mem r A ↔ M.mem r N ∧ M.mem r B ∧ r ≠ z := by
-    simpa only [θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
+    simpa only [schema_read, θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZFC.1] using! hA r
   let φ : UnarySchema 6 := {
-    body := .conj (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))
+    code := closedₛ .conj (below_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))
       (.forallE (.imp (entry_m (.bound 3) .newest (.bound 4))
         (.imp (dense_set_m (.bound 7) (.bound 6) (.bound 5) .newest) (.mem (.bound 1) .newest)))) }
   have hφ i r q : φ.denote ((((ρ.push g).push i).push r)) q ↔
       Below_d M B R z q r ∧ ∀ D, Entry_d M i D g → Dense_set_d M B R z D → M.mem q D := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_conj_iff, below_sat_l M hZFC.1,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, below_sat_l M hZFC.1,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, entry_sat_l M hZFC.1,
       dense_set_sat_l M hZFC.1, Formula.satisfies_mem_iff]
     rfl

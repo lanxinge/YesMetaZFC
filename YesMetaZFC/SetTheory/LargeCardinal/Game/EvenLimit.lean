@@ -63,8 +63,8 @@ theorem Tg_sequence_d.control_const_l {ω c o C γ Z A D f B d N W P : M.Domain}
     have elem := cone.elementary (v 7) r (v 15) (v 0) (v 1) hr node (h.read_l hZF hs ps).1.model.1
     exact elem.1.1.1.2 _ x y hx (cone.commute (v 7) (w 7) k r l edge hr hl _ _ y (control a) hy)
   let η : Env M 0 := ⟨Fin.elim0, fun _ => F⟩
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
-  have eqv x y : φ.denote η x y ↔ x = y := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
+  have eqv x y : φ.denote η x y ↔ x = y := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   have all := ZF.rel_chain_l I hZF φ η tree.tree.omega (fn0_function_l (ZF.modelsKP hZF) ff)
     (fun _ _ _ _ _ _ hx hy => (eqv _ _).mpr (((eqv _ _).mp hx).trans ((eqv _ _).mp hy)))
     (fun i j x y succ hx hy => (eqv _ _).mpr (step i j x y succ hx hy))

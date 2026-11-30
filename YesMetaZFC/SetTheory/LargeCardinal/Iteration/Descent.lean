@@ -655,16 +655,16 @@ theorem it_cut_normalize_l {ω c T Q G E L A D o : M.Domain}
     obtain ⟨α, hα⟩ := (cuts.height_domain i).mp hi
     exact ⟨c, α, α, hc, hc, hα, hα, Or.inl rfl⟩
   let η : Env M 4 := ⟨Fin.cases ω (Fin.cases E (Fin.cases A (fun _ => Q))), fun _ => ω⟩
-  let B : BinarySchema 4 := { body := it_hold_m (.bound 5) (.bound 4) (.bound 1) .newest }
-  let φ : UnarySchema 6 := { body := set[7] ⟪
+  let B : BinarySchema 4 := { code := closedₛ it_hold_m (.bound 5) (.bound 4) (.bound 1) .newest }
+  let φ : UnarySchema 6 := { code := closedₛ set[7] ⟪
     (⌜(Term.newest : Term 7)⌝ₛ = ⌜(Term.bound 1 : Term 7)⌝ₛ ∧ (∃ p, ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 2 : Term 7)⌝ₛ, p, ⌜(Term.bound 4 : Term 7)⌝ₛ) ∧ (∀ x, ¬ x ∈ p))) ∨
     (⌜KP.succ0_m⌝ₚ(⌜(Term.newest : Term 7)⌝ₛ, ⌜(Term.bound 2 : Term 7)⌝ₛ) ∧
       (∃ p κ ρ F, ⌜rd_entry0_m⌝ₚ(⌜(Term.bound 2 : Term 7)⌝ₛ, p, ⌜(Term.bound 4 : Term 7)⌝ₛ) ∧ ⌜it_payload_m⌝ₚ(p, κ, ρ, F)))⟫ }
-  have valid i r : B.denote η i r ↔ It_hold_d Q A i r := it_hold_sat_l hZF.1 ..
+  have valid i r : B.denote η i r ↔ It_hold_d Q A i r := readₛ it_hold_sat_l hZF.1 ..
   have step i r s : φ.denote ((η.push i).push r) s ↔
       (s = r ∧ ∃ p, Rd_entry_d i p E ∧ ∀ x, ¬ M.mem x p) ∨
       (M.SuccessorOf s i ∧ ∃ p κ ρ F, Rd_entry_d i p E ∧ It_payload_d p κ ρ F) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, KP.succ0_sat_l hZF.1,
       rd_entry0_sat_l hZF.1, it_payload_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
@@ -837,8 +837,8 @@ theorem it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι : M.Domain}
   obtain ⟨S, seq⟩ := ZF.fseq_space_exists_l I hZF hω C
   obtain ⟨U, product⟩ := ZF.exists_cartesianProduct hZF I ω S
   let η : Env M 4 := ⟨Fin.cases C (Fin.cases L (Fin.cases D' (fun _ => ω))), fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := pn_state_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read s : φ.denote η s ↔ Pn_state_d hZF ω D' L C s := pn_state_sat_l hZF ..
+  let φ : UnarySchema 4 := { code := closedₛ pn_state_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have read s : φ.denote η s ↔ Pn_state_d hZF ω D' L C s := readₛ pn_state_sat_l hZF ..
   obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF φ η U
   have state s : M.mem s B ↔ Pn_state_d hZF ω D' L C s := by
     rw [bs s]
@@ -860,10 +860,10 @@ theorem it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι : M.Domain}
     obtain ⟨v, pv, pr⟩ := path
     exact (pv.mem_l M ct (pr.mem_l M ct (hist.function.bound_l hr).2).2).1
   -- 第一层基础：所有合法历史的末模型组成一个真实集合。
-  let ψ : UnarySchema 1 := { body := .existsMem (.bound 1) (pn_last_m .newest (.bound 1)) }
+  let ψ : UnarySchema 1 := { code := closedₛ Formula.existsMem (.bound 1) (pn_last_m .newest (.bound 1)) }
   let θ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
   have readP P : ψ.denote θ P ↔ ∃ s, M.mem s B ∧ Pn_last_d s P := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_existsMem_iff, pn_last_sat_l hZF.1]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, pn_last_sat_l hZF.1]; rfl
   obtain ⟨V, vs⟩ := ZF.separation_exists_d hZF ψ θ C
   have ps P : M.mem P V ↔ ∃ s, M.mem s B ∧ Pn_last_d s P := by
     refine (vs P).trans ?_
@@ -874,13 +874,13 @@ theorem it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι : M.Domain}
   obtain ⟨P, hP, minP⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF)
     ⟨P₀, (ps P₀).mpr ⟨s₀, (state s₀).mpr first, last₀⟩⟩
   -- 第二层基础：固定末模型后，原高度仍是已有高度列的一个子集。
-  let χ : UnarySchema 3 := { body := set[4] ⟪∃ s ∈ ⌜(Term.bound 2 : Term 4)⌝ₛ,
+  let χ : UnarySchema 3 := { code := closedₛ set[4] ⟪∃ s ∈ ⌜(Term.bound 2 : Term 4)⌝ₛ,
     ⌜pn_last_m⌝ₚ(s, ⌜(Term.bound 1 : Term 4)⌝ₛ) ∧
     (∃ n H, ⌜kpair_m⌝ₚ(s, n, H) ∧ ⌜rd_entry0_m⌝ₚ(n, ⌜(Term.newest : Term 4)⌝ₛ, ⌜(Term.bound 3 : Term 4)⌝ₛ))⟫ }
   let ξ : Env M 3 := ⟨Fin.cases P (Fin.cases B (fun _ => A)), fun _ => A⟩
   have readA α : χ.denote ξ α ↔ ∃ s, M.mem s B ∧ Pn_last_d s P ∧
       ∃ n H, KPair_d M s n H ∧ Rd_entry_d n α A := by
-    simp only [χ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_exists_iff, pn_last_sat_l hZF.1, kpair_sat_l M hZF.1, rd_entry0_sat_l hZF.1,
       Definitional.Term.eval_weaken]; rfl
   obtain ⟨W, ws⟩ := ZF.exists_range_of_setFunction hZF I cuts.heights cuts.height_domain

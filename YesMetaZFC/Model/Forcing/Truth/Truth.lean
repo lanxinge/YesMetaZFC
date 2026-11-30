@@ -144,7 +144,9 @@ theorem code_eq_l (hE : Extensional M) {n} (B R z : M.Domain) (s t : Term n)
   rfl
 
 theorem code_defined_l {n} (B R z : M.Domain) (φ : Formula 1 (n + 4)) (h : φ.FreeClosed) (ρ : Env M n) :
-    Defined_d M (Code_d M B R z φ ρ) := ⟨n + 3, ⟨φ, h⟩, ((ρ.push B).push R).push z, fun _ => Iff.rfl⟩
+    Defined_d M (Code_d M B R z φ ρ) :=
+    ⟨n + 3, ⟨closedₛ[h] φ⟩, ((ρ.push B).push R).push z, fun p =>
+      UnarySchema.read_open φ h (((ρ.push B).push R).push z) p⟩
 
 theorem forces_defined_l {a n} (B R z : M.Domain) (φ : Formula a n) (h : φ.FreeClosed) (ρ : Env M n) :
     Defined_d M (Forces_d M B R z φ ρ) := code_defined_l M B R z _ (force_code_closed_l φ h) ρ

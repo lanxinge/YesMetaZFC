@@ -56,11 +56,11 @@ theorem fs_swap_exists_l {ω X p q n s : M.Domain}
     (hp : Pfn_d I ω X p) (hq : Pfn_d I ω X q) (hs : M.IsSetFunctionFromTo I s n X) :
     ∃ t, M.IsSetFunctionFromTo I t n X ∧ Fs_swap_d p q s t := by
   let ρ : Env M 3 := ⟨fun i => [p,q,s].get i,fun _ => p⟩
-  let φ : BinarySchema 3 := { body := .existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj
     (entry_m (.bound 2) .newest (.bound 5))
     (fs_val_m (.bound 3) (.bound 4) (.bound 2) .newest (.bound 1))) }
   have sat i y : φ.denote ρ i y ↔ ∃ x, Entry_d M i x s ∧ Fs_val_d p q i x y := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       entry_sat_l M hZF.1,fs_val_sat_l hZF.1]
     rfl
   obtain ⟨t,ft,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := X)
@@ -118,8 +118,8 @@ theorem fseq_swap_l {ω X B R p q : M.Domain} (hw : M.IsOmega ω)
   have inverse := fun {n s t} (fs : M.IsSetFunctionFromTo I s n X) (h : Fs_swap_d p q s t) =>
     h.inverse_l hZF (pfn hp) (pfn hq) fs
   let ρ : Env M 2 := ⟨fun i => [p,q].get i,fun _ => p⟩
-  let φ : BinarySchema 2 := { body := fs_swap_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat s t : φ.denote ρ s t ↔ Fs_swap_d p q s t := fs_swap_sat_l hZF.1 ..
+  let φ : BinarySchema 2 := { code := closedₛ fs_swap_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat s t : φ.denote ρ s t ↔ Fs_swap_d p q s t := readₛ fs_swap_sat_l hZF.1 ..
   have pick s (hs : M.mem s B) : ∃ t, M.mem t B ∧ Fs_swap_d p q s t := by
     obtain ⟨n,hn,fs⟩ := (space s).mp hs
     obtain ⟨t,ft,st⟩ := swap fs
@@ -421,10 +421,10 @@ theorem fc_swap_exists_l {m s : M.Domain} (fs : Fp_at_d I ω A m s) :
       exact ⟨z,Or.inl ⟨rfl,yz⟩⟩
     · exact ⟨y,Or.inr ⟨ne,rfl⟩⟩
   let ρ : Env M 4 := ⟨fun j => [i,a,b,s].get j,fun _ => i⟩
-  let φ : BinarySchema 4 := { body := .existsE (.conj (entry_m (.bound 2) .newest (.bound 6))
+  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 6))
     (fc_row_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest (.bound 1))) }
   have sat k z : φ.denote ρ k z ↔ ∃ y, Entry_d M k y s ∧ Fc_row_d i a b k y z := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,fc_row_sat_l hZF.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,fc_row_sat_l hZF.1]
     rfl
   have total k (hk : M.mem k m) : ∃ z, φ.denote ρ k z := by
     obtain ⟨y,ky⟩ := (fs.domain k).mp hk
@@ -479,8 +479,8 @@ theorem fp_coordinate_swap_l {P R : M.Domain} (product : Fp_product_d hZF ω A P
       (∀ s t, Entry_d M s t F → Entry_d M t s F) ∧
       ∀ n, ¬ M.mem i n → Fp_tail_d I n P R F := by
   let ρ : Env M 3 := ⟨fun k => [i,a,b].get k,fun _ => i⟩
-  let φ : BinarySchema 3 := { body := fc_swap_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat s t : φ.denote ρ s t ↔ Fc_swap_d i a b s t := fc_swap_sat_l hZF.1 ..
+  let φ : BinarySchema 3 := { code := closedₛ fc_swap_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have sat s t : φ.denote ρ s t ↔ Fc_swap_d i a b s t := readₛ fc_swap_sat_l hZF.1 ..
   have pick s (hs : M.mem s P) : ∃ t, M.mem t P ∧ Fc_swap_d i a b s t := by
     obtain ⟨m,hm,fs⟩ := (product.conditions s).mp hs
     obtain ⟨t,ft,st⟩ := fc_swap_exists_l hZF fa alphabet pa pb fs
@@ -621,10 +621,10 @@ theorem Ft_row_d.inverse_l {i κ m s t : M.Domain} (iκ : Entry_d M i κ A)
 
 theorem ft_swap_exists_l {m s : M.Domain} (fs : Fp_at_d I ω A m s) : ∃ t, Fp_at_d I ω A m t ∧ Ft_swap_d n p q s t := by
   let ρ : Env M 4 := ⟨fun j => [n,p,q,s].get j,fun _ => n⟩
-  let φ : BinarySchema 4 := { body := .existsE (.conj (entry_m (.bound 2) .newest (.bound 6))
+  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 6))
     (ft_row_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) .newest (.bound 1))) }
   have sat i y : φ.denote ρ i y ↔ ∃ x, Entry_d M i x s ∧ Ft_row_d n p q i x y := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,ft_row_sat_l hZF.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,ft_row_sat_l hZF.1]
     rfl
   have total i (hi : M.mem i m) : ∃ y, φ.denote ρ i y := by
     obtain ⟨x,ix⟩ := (fs.domain i).mp hi
@@ -703,8 +703,8 @@ theorem fp_tail_swap_l {ω A P R p q n : M.Domain} (hw : M.IsOmega ω) (fa : M.I
   obtain ⟨l,hl,fp⟩ := (product.conditions p).mp hp
   obtain ⟨k,_,fq⟩ := (product.conditions q).mp hq
   let ρ : Env M 3 := ⟨fun i => [n,p,q].get i,fun _ => n⟩
-  let φ : BinarySchema 3 := { body := ft_swap_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have sat s t : φ.denote ρ s t ↔ Ft_swap_d n p q s t := ft_swap_sat_l hZF.1 ..
+  let φ : BinarySchema 3 := { code := closedₛ ft_swap_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have sat s t : φ.denote ρ s t ↔ Ft_swap_d n p q s t := readₛ ft_swap_sat_l hZF.1 ..
   have pick s (hs : M.mem s P) : ∃ t, M.mem t P ∧ Ft_swap_d n p q s t := by
     obtain ⟨m,hm,fs⟩ := (product.conditions s).mp hs
     obtain ⟨t,ft,st⟩ := ft_swap_exists_l hZF hw fa fp fq fs (n := n)

@@ -18,12 +18,12 @@ theorem inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V : M.Domain}
     ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual I V μ := by
   let hZF := models_zf_l hZFC
   let ρ : Env M 1 := ⟨fun _ => δ, fun _ => δ⟩
-  let φ : UnarySchema 1 := { body := .imp (.mem .newest (.bound 1)) (.forallE
+  let φ : UnarySchema 1 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE
     (.imp (v_m 𝒞 (.bound 1) .newest) (Formula.existsMem (.bound 2)
       (Formula.cardinalLessOrEqual 𝒞 (.bound 1) .newest)))) }
   have sat a : φ.denote ρ a ↔ M.mem a δ → ∀ W, V_d I a W →
       ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual I W μ := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, v_sat_l I hZF.1, Formula.satisfies_existsMem_iff,
       Formula.satisfies_cardinalLessOrEqual_iff I hZF.1]; rfl
   apply (sat α).mp (ZF.mem_ind_l M hZF I φ ρ ?_ α) hα V hV
@@ -31,10 +31,10 @@ theorem inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V : M.Domain}
   apply (sat a).mpr
   intro ha W hW
   let η : Env M 0 := ⟨Fin.elim0, fun _ => a⟩
-  let ψ : BinarySchema 0 := { body := .existsE (.conj (v_m 𝒞 (.bound 2) .newest)
+  let ψ : BinarySchema 0 := { code := closedₛ .existsE (.conj (v_m 𝒞 (.bound 2) .newest)
     (Formula.isPowerSet (.bound 1) .newest)) }
   have read β P : ψ.denote η β P ↔ ∃ U, V_d I β U ∧ M.IsPowerSetOf P U := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       v_sat_l I hZF.1, Formula.satisfies_isPowerSet_iff]; rfl
   have total β (hβ : M.mem β a) : ∃ P, ψ.denote η β P := by
     obtain ⟨U, hU⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I hW).mem hβ)

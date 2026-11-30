@@ -39,19 +39,19 @@ theorem l_separation_l (hM : M.Models KPi) {n} (φ : Delta0UnarySchema n) (ρ : 
 /-- 先收集前序数的层界，再在该层中分离序数；不预设 J 含全部序数。 -/
 theorem l_ordinal_l (hM : M.Models KPi) {a : M.Domain} (ha : M.IsOrdinal a) : L_d a := by
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let φ : UnarySchema 0 := { body := .imp (KP.ord0_m .newest) (l_m .newest) }
+  let φ : UnarySchema 0 := { code := closedₛ .imp (KP.ord0_m .newest) (l_m .newest) }
   have hφ b : φ.denote (jh_env_l a) b ↔ (M.IsOrdinal b → L_d b) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP, l_sat_l hKP,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP, l_sat_l hKP,
       Definitional.Term.eval_newest]
   apply (hφ a).mp (hi φ (jh_env_l a) ?_ a) ha
   intro b ih
   apply (hφ b).mpr
   intro hb
   obtain ⟨c, U, hc, hU⟩ := l_bound_l hM (fun x hx => (hφ x).mp (ih x hx) (hb.mem hx))
-  let ψ : Delta0UnarySchema 0 := { body := KP.ord0_m .newest, delta0 := KP.ord0_delta_l _ }
+  let ψ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   obtain ⟨D, hd, hD'⟩ := l_separation_l hM ψ (jh_env_l a) (fun i => Fin.elim0 i) (l_layer_l hM hc)
   have hD x : M.mem x D ↔ M.mem x U ∧ M.IsOrdinal x :=
-    (hD' x).trans (and_congr_right fun _ => KP.ord0_sat_l hKP _ _)
+    (hD' x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have ht : M.TransitiveSet D := fun x hx y hy => (hD y).mpr
     ⟨jh_value_transitive_l hM hc.2 x ((hD x).mp hx).1 y hy, ((hD x).mp hx).2.mem hy⟩
   have ho := KP.ordinal_of_transitive_l hKP ht (fun x hx => ((hD x).mp hx).2)

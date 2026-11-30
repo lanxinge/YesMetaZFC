@@ -45,13 +45,13 @@ theorem ng_operations_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n) (B R z b ω 
   classical
   let η := ((((((ρ.push B).push R).push z).push b).push ω).push X).push u
   let ψ : BinarySchema (n+7) := {
-    body := ng_dense_op_m φ (fun i => .bound ⟨i.val+9, by omega⟩)
+    code := closedₛ ng_dense_op_m φ (fun i => .bound ⟨i.val+9, by omega⟩)
       (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 3) (.bound 1) .newest }
   let χ : BinarySchema (n+7) := {
-    body := ng_select_op_m φ (fun i => .bound ⟨i.val+9, by omega⟩)
+    code := closedₛ ng_select_op_m φ (fun i => .bound ⟨i.val+9, by omega⟩)
       (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hψ k A : ψ.denote η k A ↔ Ng_dense_op_d φ ρ B R z b X k A := ng_dense_op_sat_l hZFC.1 _ _ _ _ _ _ _ _ _ _
-  have hχ k t : χ.denote η k t ↔ Ng_select_op_d I φ ρ B R z b ω X u k t := ng_select_op_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
+  have hψ k A : ψ.denote η k A ↔ Ng_dense_op_d φ ρ B R z b X k A := readₛ ng_dense_op_sat_l hZFC.1 _ _ _ _ _ _ _ _ _ _
+  have hχ k t : χ.denote η k t ↔ Ng_select_op_d I φ ρ B R z b ω X u k t := readₛ ng_select_op_sat_l I hZFC.1 _ _ _ _ _ _ _ _ _ _ _ _
   obtain ⟨K, hK, hk⟩ := ZFC.uniformize_formula_l I hZFC ψ η (X := D) (Y := X) (by
     intro k hk
     obtain ⟨l, _, f, _, hlf⟩ := (hD k).mp hk
@@ -76,7 +76,7 @@ theorem ng_rule_env_l (hE : Extensional M) {n} (φ : UnarySchema (n+3))
   intro _
   iterate 5 (apply exists_congr; intro)
   iterate 4 apply and_congr Iff.rfl
-  exact forces_env_l hE φ.body φ.freeClosed _ _
+  exact forces_env_l hE φ.code.erase φ.code.closed _ _
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl he)))) p
 
 omit hZFC in

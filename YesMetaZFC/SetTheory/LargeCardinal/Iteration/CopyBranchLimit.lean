@@ -94,9 +94,9 @@ theorem Ic_history_d.branch_limit_l {ω c T Q G E L H Q' G' o X A π z W α B : 
     exact (values.2 x v).trans ⟨fun ⟨t,xt,tv⟩ => ⟨t,xt,((res.2 t v).mp tv).2⟩,
       fun ⟨t,xt,tv⟩ => ⟨t,xt,(res.2 t v).mpr ⟨pm.1.1.output_mem_of_pairMember xt,tv⟩⟩⟩
   let ρ : Env M 2 := ⟨Fin.cases H (fun _ => P₂),fun _ => H⟩
-  let φ : BinarySchema 2 := { body := ic_branch_leg_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ ic_branch_leg_m (.bound 2) (.bound 3) (.bound 1) .newest }
   have sat i f : φ.denote ρ i f ↔ Ic_branch_leg_d H P₂ i f := by
-    exact ic_branch_leg_sat_l Z ..
+    exact readₛ ic_branch_leg_sat_l Z ..
   have total i (hi : M.mem i B) : ∃ f, φ.denote ρ i f := by
     obtain ⟨_,Xᵢ,Aᵢ,πᵢ,zᵢ,Wᵢ,αᵢ,atᵢ,_⟩ := hist.at_l Z (branch.subset i hi)
     obtain ⟨g,hg⟩ := (cone₂.domain i).mp hi

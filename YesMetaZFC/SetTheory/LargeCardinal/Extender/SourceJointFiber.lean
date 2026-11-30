@@ -121,17 +121,19 @@ theorem ec_source_meet_l {ω κ K X R L F S P A B n c U D : M.Domain}
   have ultra := family.at_l hZF.1 hU hc hD
   let ρ : Env M 9 := ⟨Fin.cases c (Fin.cases B (Fin.cases A (Fin.cases P (Fin.cases S
     (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω)))))))), fun _ => ω⟩
-  let φ : BinarySchema 9 := { body := Formula.forallMem (.bound 6) (Formula.forallMem (.bound 6)
+  let φ : BinarySchema 9 := { code := closedₛ Formula.forallMem (.bound 6) (Formula.forallMem (.bound 6)
     (.imp (rd_entry0_m (.bound 3) (.bound 1) (.bound 6)) (.imp (rd_entry0_m (.bound 3) .newest (.bound 5))
       (ec_ok0_m (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 1) (.bound 4) .newest (.bound 2))))) }
   have sat i s : φ.denote ρ i s ↔ ∀ a, M.mem a S → ∀ E, M.mem E P →
       Rd_entry_d i a A → Rd_entry_d i E B → Ec_ok0_d ω κ L K a c E s := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1, ec_ok0_sat_l hZF.1]; rfl
   have params : ∀ i, M.mem (ρ.bound i) X := Fin.cases hC (Fin.cases hBX (Fin.cases hAX (Fin.cases hP
     (Fin.cases hS (Fin.cases source.finite.mem_l (Fin.cases hL (Fin.cases source.cardinal_mem (fun _ => source.omega_mem))))))))
   obtain ⟨H, T, _, _, hh, spec⟩ := sc_separation_function_l hZF source.omega source.transitive model source.theory φ
-    (.forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (ec_ok0_delta_l ..))))) ρ params hN hDX
+    (by
+      simp only [schema_read, φ]
+      exact .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (ec_ok0_delta_l ..))))) ρ params hN hDX
   have row i Z a E (hiZ : Rd_entry_d i Z H) (hia : Rd_entry_d i a A) (hiE : Rd_entry_d i E B) s :
       M.mem s Z ↔ M.mem s D ∧ Ec_ok_d κ L a c E s := by
     obtain ⟨m, hm, ha⟩ := (seq a).mp (fa.bound_l hia).2
@@ -160,13 +162,17 @@ theorem ec_source_meet_l {ω κ K X R L F S P A B n c U D : M.Domain}
   obtain ⟨W, hWU, meet⟩ := finite_meet_l hZF source.omega ultra.base n hn H (hh.retarget_l member)
   let η := ρ.push n
   let ψ : UnarySchema 10 := {
-    body := ec_all0_m (.bound 10) (.bound 9) (.bound 8) (.bound 7)
+    code := closedₛ ec_all0_m (.bound 10) (.bound 9) (.bound 8) (.bound 7)
       (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) (.bound 2) .newest }
   obtain ⟨C, hCX, specC⟩ := sc_separate_source_l I hZF source.omega source.transitive model source.theory ψ
-    (ec_all0_delta_l ..) η (Fin.cases hN params) hDX
+    (by
+      simp only [schema_read, ψ]
+      exact ec_all0_delta_l ..) η (Fin.cases hN params) hDX
   have read s : M.mem s C ↔ M.mem s D ∧ Ec_all_d κ L A B n c s := (specC s).trans
-    (and_congr_right fun _ => (ec_all0_sat_l hZF.1 ..).trans
-      (ec_all0_iff_l (ZF.modelsKP hZF) (source.omega.transitive (ZF.modelsKP hZF)) source.below (source.finite_l (ZF.modelsKP hZF)) seq fa fb hn hc))
+    (and_congr_right fun _ => by
+      apply (UnarySchema.read_open _ _ η s).trans
+      exact (ec_all0_sat_l hZF.1 ..).trans
+        (ec_all0_iff_l (ZF.modelsKP hZF) (source.omega.transitive (ZF.modelsKP hZF)) source.below (source.finite_l (ZF.modelsKP hZF)) seq fa fb hn hc))
   refine ⟨C, hCX, ultra.upward W C hWU hCX (fun s hs => ((read s).mp hs).1) (fun s hs =>
     (read s).mpr ⟨ultra.base.bounds W hWU s hs, ?_⟩), read⟩
   intro i a E hi hia hiE
@@ -188,11 +194,13 @@ theorem ec_source_levels_l {ω κ K X R L F S P A B f : M.Domain}
   let ρ : Env M 9 := ⟨Fin.cases f (Fin.cases B (Fin.cases A (Fin.cases P (Fin.cases S
     (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω)))))))), fun _ => ω⟩
   let φ : BinarySchema 9 := {
-    body := ec_level_at_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    code := closedₛ ec_level_at_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat n s : φ.denote ρ n s ↔ Ec_level_at_d ω κ L K S P A B f n s := ec_level_at_sat_l hZF.1 ..
+  have sat n s : φ.denote ρ n s ↔ Ec_level_at_d ω κ L K S P A B f n s := readₛ ec_level_at_sat_l hZF.1 ..
   obtain ⟨H, T, hH, _, hh, spec⟩ := sc_separation_function_l hZF source.omega source.transitive model source.theory φ
-    (ec_level_at_delta_l ..) ρ (Fin.cases hfX (Fin.cases hBX (Fin.cases hAX (Fin.cases hP
+    (by
+      simp only [schema_read, φ]
+      exact ec_level_at_delta_l ..) ρ (Fin.cases hfX (Fin.cases hBX (Fin.cases hAX (Fin.cases hP
       (Fin.cases hS (Fin.cases source.finite.mem_l (Fin.cases hL (Fin.cases source.cardinal_mem (fun _ => source.omega_mem)))))))))
     source.omega_mem source.finite.mem_l
   have read n C (hnC : Rd_entry_d n C H) : Ec_level_d κ L A B f n C := by

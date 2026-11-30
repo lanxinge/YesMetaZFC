@@ -35,8 +35,8 @@ theorem sft_table_l (ω X R C J : M.Domain) :
     ∃ T, (∀ p, M.mem p T → ∃ a, M.mem a C ∧ ∃ s, M.mem s J ∧ KPair_d M p a s) ∧
       ∀ a s, Rd_entry_d a s T ↔ M.mem a C ∧ M.mem s J ∧ Sft_query_d I ω X R a s := by
   let ρ : Env M 3 := ⟨fun i => [ω,X,R].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {body := sft_query_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  have sat a s : φ.denote ρ a s ↔ Sft_query_d I ω X R a s := sft_query_sat_l I Z.1 ((ρ.push a).push s) ..
+  let φ : BinarySchema 3 := {code := closedₛ sft_query_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  have sat a s : φ.denote ρ a s ↔ Sft_query_d I ω X R a s := readₛ sft_query_sat_l I Z.1 ((ρ.push a).push s) ..
   obtain ⟨P,prod⟩ := KP.kprod_exists_l kp C J
   obtain ⟨T,hT⟩ := ZF.separation_exists_d Z (UnarySchema.relationMember kpair_convention_l φ) ρ P
   refine ⟨T,fun p hp => (prod p).mp ((hT p).mp hp).1,fun a s => ⟨?_,?_⟩⟩

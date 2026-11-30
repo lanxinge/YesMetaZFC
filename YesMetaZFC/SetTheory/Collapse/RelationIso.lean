@@ -23,11 +23,11 @@ theorem wc_value_injective_l (kp : M.Models KP) (sep : Sep_schema_d M) {X R a b 
     (hw : Wf_rel_d X R) (he : Wc_ext_d X R) (ha : M.mem a X) (hb : M.mem b X)
     (h : Wc_value_d X R a y) (g : Wc_value_d X R b y) : a = b := by
   let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push R
-  let φ : UnarySchema 2 := { body := .forallE (.forallE
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.forallE
     (.imp (.mem (.bound 1) (.bound 4)) (.imp (wc_value_m (.bound 4) (.bound 3) (.bound 2) .newest)
       (.imp (wc_value_m (.bound 4) (.bound 3) (.bound 1) .newest) (Formula.extensionalEq (.bound 2) (.bound 1)))))) }
   have sat a : φ.denote ρ a ↔ ∀ b y, M.mem b X → Wc_value_d X R a y → Wc_value_d X R b y → a = b := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, wc_value_sat_l kp.1, Formula.satisfies_extensionalEq_iff_eq kp.1]; rfl
   apply (sat a).mp (wf_rel_ind_sep_l sep hw φ ρ ?_ a ha) b y hb h g
   intro a ha ih

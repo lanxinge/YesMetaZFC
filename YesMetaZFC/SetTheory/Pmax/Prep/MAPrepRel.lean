@@ -103,7 +103,7 @@ private theorem ma_schedule_props_iff_l {M : Structure.{u}} (hE : Extensional M)
       and_congr Iff.rfl ⟨fun h δ α hδα => h δ α hδα, fun h δ α hδα => h δ α hδα⟩))
 
 private def ma_row_iter_m {d} (Φ A_κ G_pair T_triv ω e₀ sη F H : Term d) : Formula 1 d :=
-  (row_iteration_s ma_iter_rule_s false).body.bind
+  (row_iteration_s ma_iter_rule_s false).code.erase.bind
     (Fin.cases H (Fin.cases F (Fin.cases sη (Fin.cases e₀ (Fin.cases ω
       (Fin.cases T_triv (Fin.cases G_pair (Fin.cases A_κ (fun _ => Φ)))))))))
 
@@ -113,7 +113,7 @@ private theorem ma_row_iter_closed_l {d} (Φ A_κ G_pair T_triv ω e₀ sη F H 
     (h7 : sη.freeSupport = []) (h8 : F.freeSupport = []) (h9 : H.freeSupport = []) :
     (ma_row_iter_m Φ A_κ G_pair T_triv ω e₀ sη F H).FreeClosed := by
   refine (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr
-    (row_iteration_s ma_iter_rule_s false).freeClosed
+    (row_iteration_s ma_iter_rule_s false).code.closed
   intro i
   exact Fin.cases h9 (Fin.cases h8 (Fin.cases h7 (Fin.cases h6 (Fin.cases h5
     (Fin.cases h4 (Fin.cases h3 (Fin.cases h2 (fun _ => h1)))))))) i
@@ -131,7 +131,8 @@ private theorem ma_row_iter_sat_l {M : Structure.{u}} (hE : Extensional M)
   have hBind : Formula.satisfies ρ (ma_row_iter_m Φ A_κ G_pair T_triv ω e₀ sη F H) ↔
       (row_iteration_s ma_iter_rule_s false).denote σ (F.eval ρ) (H.eval ρ) := by
     rw [ma_row_iter_m, Formula.satisfies_bind]
-    refine Formula.closed_env_l _ (row_iteration_s ma_iter_rule_s false).freeClosed (funext fun i => ?_)
+    apply Iff.trans _ (BinarySchema.denote_iff _ σ (F.eval ρ) (H.eval ρ)).symm
+    refine Formula.closed_env_l _ (row_iteration_s ma_iter_rule_s false).code.closed (funext fun i => ?_)
     rcases i with ⟨k, hk⟩
     match k with
     | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 => rfl
@@ -243,7 +244,7 @@ private theorem bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
   · have hxne : x₀ ≠ e₀ := fun he => hfix (hG.1.1.1.2 e₀ y₀ e₀ hG_e0 (he ▸ hG_x0))
     let ρ : Env M 4 := (((⟨fun _ => G_bij, fun _ => G_bij⟩ : Env M 1).push e₀).push x₀).push y₀
     let φ : BinarySchema 4 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (Formula.extensionalEq (.bound 1) (.bound 4)) (Formula.extensionalEq .newest (.bound 4)))
         (.disj
           (.conj (Formula.extensionalEq (.bound 1) (.bound 3)) (Formula.extensionalEq .newest (.bound 2)))
@@ -252,7 +253,7 @@ private theorem bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
               (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 5))))) }
     have hφ p y : φ.denote ρ p y ↔
         (p = e₀ ∧ y = e₀) ∨ (p = x₀ ∧ y = y₀) ∨ (p ≠ e₀ ∧ p ≠ x₀ ∧ M.PairMember I p y G_bij) := by
-      simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff,
         Formula.satisfies_orderedPairMem_iff I, Term.eval_bound]
       rfl
@@ -478,11 +479,11 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
     intro A hA
     let ρB : Env W 2 := (⟨fun _ => F_swap, fun _ => F_swap⟩ : Env W 1).push A
     let φB : UnarySchema 2 := {
-      body := .existsE (.conj (.mem .newest (.bound 2)) (entry_m (.bound 1) .newest (.bound 3))) }
+      code := closedₛ .existsE (.conj (.mem .newest (.bound 2)) (entry_m (.bound 1) .newest (.bound 3))) }
     obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φB ρB D_dec
     have specB p : W.mem p B ↔ W.mem p D_dec ∧ ∃ y, W.mem y A ∧ Entry_d W p y F_swap := by
       refine (hB p).trans (and_congr_right fun _ => ?_)
-      simp only [φB, ρB, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_read, φB, ρB, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, entry_sat_l W hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
       rfl
     have hBA : Antichain_d W D_dec V_dec D_dec B := by
@@ -495,8 +496,8 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
       exact hDense_swap.embed.injective p₁ p₂ y₁ hpy₁ hpy₂
     obtain ⟨f_B, hf_B⟩ := hCCC_dec B hBA
     let ρG : Env W 1 := ⟨fun _ => F_swap, fun _ => F_swap⟩
-    let φG : BinarySchema 1 := { body := entry_m .newest (.bound 1) (.bound 2) }
-    have hφG x p : φG.denote ρG x p ↔ Entry_d W p x F_swap := entry_sat_l W hZF.1 _ _ _ _
+    let φG : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+    have hφG x p : φG.denote ρG x p ↔ Entry_d W p x F_swap := readₛ entry_sat_l W hZF.1 _ _ _ _
     obtain ⟨f_AB, hf_ABFn, hf_AB⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φG ρG
       (fun x hx => by
         obtain ⟨p, _, hpx⟩ := hFswap.2 x (hA.1 x hx).1
@@ -621,15 +622,15 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
       (hEN := hE_ma.1) (hPN := KP.exists_pair hEKP_ma) ψ ψ_inj ψ_mem_pair hg_eq.1
     exact ψ_grd η ▸ ZF.equinumerous_of_cardinalLessOrEqual hEZF_ma J_ma ⟨ψ f_eq, h1⟩ ⟨ψ g_eq, h2⟩
   let ρT : Env W 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env W 1).push K_sq).push D_dec
-  let φT : UnarySchema 3 := { body := ma_task_m kpair_convention_l (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φT : UnarySchema 3 := { code := closedₛ ma_task_m kpair_convention_l (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨T_sp_dec, hT_sp_dec⟩ := ZF.separation_exists_d hZF φT ρT T_sp
   have specT τ : W.mem τ T_sp_dec ↔ Ma_task_d I ω K_sq D_dec τ := by
     refine (hT_sp_dec τ).trans ⟨fun h => ?_, fun h => ?_⟩
-    · simp only [φT, ρT, ma_task_sat_l hZF.1 I, Definitional.Term.eval_newest, Term.eval_bound] at h
+    · simp only [schema_read, φT, ρT, ma_task_sat_l hZF.1 I, Definitional.Term.eval_newest, Term.eval_bound] at h
       exact h.2
     · refine ⟨(hTsp τ).mpr ⟨h.1, h.2.1, fun u S huS =>
         let hS := h.2.2 u S huS; ⟨fun x hx => ((hDdec x).mp (hS.1 x hx)).2, hS.2⟩⟩, ?_⟩
-      simp only [φT, ρT, ma_task_sat_l hZF.1 I, Definitional.Term.eval_newest, Term.eval_bound]
+      simp only [schema_read, φT, ρT, ma_task_sat_l hZF.1 I, Definitional.Term.eval_newest, Term.eval_bound]
       exact h
   have hCof_dec : ∀ τ γ, W.mem τ T_sp_dec → W.mem γ η → ∃ α, W.mem α η ∧ W.mem γ α ∧ Entry_d W α τ Φ :=
     fun τ γ hτ hγ => hCof τ γ ((hT_sp_dec τ).mp hτ).1 hγ

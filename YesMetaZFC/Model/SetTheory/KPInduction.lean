@@ -13,7 +13,7 @@ variable {M : Structure.{u}}
 theorem mi_core_sat_l {n} (φ : UnarySchema n) (ρ : Env M n) :
     Formula.satisfies ρ (Axioms.Schema.mi_core_m φ) ↔
       ((∀ x, (∀ y, M.mem y x → φ.denote ρ y) → φ.denote ρ x) → ∀ x, φ.denote ρ x) := by
-  simp only [Axioms.Schema.mi_core_m, UnarySchema.denote, Formula.satisfies_imp_iff,
+  simp only [Axioms.Schema.mi_core_m, schema_eval, Formula.satisfies_imp_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_forallMem_iff, Formula.satisfies_rename,
     Env.reindex_push_unaryUnderOne, Definitional.Term.eval_newest]
 

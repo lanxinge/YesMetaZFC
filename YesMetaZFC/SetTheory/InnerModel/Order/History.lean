@@ -14,10 +14,10 @@ universe u
 variable {M : Structure.{u}}
 
 theorem js_witness_prefix_l (hM : M.Models KPi) (ρ : Env M 0) {a p T : M.Domain}
-    (h : Formula.satisfies (((ρ.push a).push p).push T) (rc_value_s rw_op_s).matrix.body) :
+    (h : (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T) :
     ∃ G, M.mem G T ∧ ∃ w, M.mem w T ∧ Fn0_d a T G ∧
       (∀ b q, Rd_entry_d b q G ↔ M.mem b a ∧ Js_state_d b q) ∧
-      Formula.satisfies (((ρ.push G).push p).push w) rw_op_s.matrix.body := by
+      rw_op_s.matrix.toUnarySchema.denote ((ρ.push G).push p) w := by
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain ⟨A, F, hf, ha, hap⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp h
   obtain ⟨G, hGT, hg, hs⟩ := hf.step a ha

@@ -93,7 +93,7 @@ theorem sc_algebra_sat_l (hKP : M.Models KP) {X : M.Domain} (hX : M.TransitiveSe
         (Term.newest : Term 1).weaken.weaken .newest) ↔
         Rd_fun_d .fibers (η.bound 2).val (η.bound 1).val (η.bound 2).val (η.bound 0).val :=
     (rt_model_delta_l hX hx (rd_graph_delta_l ..) η).trans (rd_graph_sat_l hKP ..)
-  simp only [sc_algebra_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff,
+  simp only [schema_read, sc_algebra_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_imp_iff, pair, un, prod, total, graph, fibers]
   exact ⟨fun ⟨⟨hp, hu, hm, hc⟩, hf⟩ => ⟨fun a b ha hb => (hp ⟨a, ha⟩ ⟨b, hb⟩).elim fun p h => ⟨p.val, p.property, h⟩,
     fun a ha => (hu ⟨a, ha⟩).elim fun p h => ⟨p.val, p.property, h⟩,
@@ -111,9 +111,9 @@ theorem sc_choice_graph_l (hZFC : M.Models ZFC) {A B R : M.Domain}
     ∃ f, Fn0_d A B f ∧ M.MemberSubset f R := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 1 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
-  have sat a b : φ.denote ρ a b ↔ Rd_entry_d a b R := rd_entry0_sat_l hZF.1 ..
+  have sat a b : φ.denote ρ a b ↔ Rd_entry_d a b R := readₛ rd_entry0_sat_l hZF.1 ..
   obtain ⟨f, hf, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (fun a ha =>
     (ht a ha).imp fun b hb => ⟨hb.1, (sat a b).mpr hb.2⟩)
   refine ⟨f, fn0_of_function_l (ZF.modelsKP hZF) hf, fun p hp => ?_⟩

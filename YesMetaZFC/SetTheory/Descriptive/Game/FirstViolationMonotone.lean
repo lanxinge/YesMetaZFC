@@ -17,11 +17,11 @@ theorem cg_first_exists_l {ω A F L f : M.Domain} (hω : M.IsOmega ω) (space : 
     ∃ i p, M.mem p F ∧ M.MemberSubset p f ∧ Cg_first_d ω A F L i p := by
   classical
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push F).push L).push f
-  let φ : UnarySchema 5 := { body := set[6] ⟪⌜(.newest : Term 6)⌝ₛ ∈ ⌜(.bound 5 : Term 6)⌝ₛ ∧
+  let φ : UnarySchema 5 := { code := closedₛ set[6] ⟪⌜(.newest : Term 6)⌝ₛ ∈ ⌜(.bound 5 : Term 6)⌝ₛ ∧
     (∃ p ∈ ⌜(.bound 3 : Term 6)⌝ₛ, ⌜fn0_m⌝ₚ(⌜(.newest : Term 6)⌝ₛ, ⌜(.bound 4 : Term 6)⌝ₛ, p) ∧
       p ⊆ ⌜(.bound 1 : Term 6)⌝ₛ ∧ ¬ (p ∈ ⌜(.bound 2 : Term 6)⌝ₛ))⟫ }
   have sat n : φ.denote ρ n ↔ M.mem n ω ∧ ∃ p, M.mem p F ∧ Fn0_d n A p ∧ M.MemberSubset p f ∧ ¬ M.mem p L := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1, Formula.satisfies_subset_iff,
       Formula.satisfies_neg_iff, Definitional.Term.eval_weaken]
     rfl

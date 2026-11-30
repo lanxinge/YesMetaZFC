@@ -11,10 +11,10 @@ theorem omega_fn_bound_l (hZF : M.Models ZF) {ω E} (hω : M.IsOmega ω)
     (he : M.IsSetFunctionFromTo I E ω ω) : ∀ n, M.mem n ω →
       ∃ m, M.mem m ω ∧ ∀ i k, M.mem i n → M.PairMember I i k E → M.mem k m := by
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push E
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 2) (.forallE (.forallE
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (.forallE (.forallE
     (.imp (.mem (.bound 1) (.bound 3)) (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.mem .newest (.bound 2)))))) }
   have hp n : φ.denote ρ n ↔ ∃ m, M.mem m ω ∧ ∀ i k, M.mem i n → M.PairMember I i k E → M.mem k m := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_forall_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
   apply hω.induction
   · obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ ω
@@ -58,8 +58,8 @@ theorem rg_unique_l (hE : Extensional M) {B E f g} (h : Rg_d I B E f) (k : Rg_d 
 theorem rg_exists_l (hZF : M.Models ZF) {ω B E} (hB : Baire_d I ω B)
     (he : M.IsSetFunctionFromTo I E ω ω) : ∃ f, Rg_d I B E f := by
   let ρ : Env M 1 := ⟨fun _ => E, fun _ => E⟩
-  let φ : BinarySchema 1 := { body := re_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
-  have hp x y : φ.denote ρ x y ↔ Re_d I E x y := re_sat_l I _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ re_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  have hp x y : φ.denote ρ x y ↔ Re_d I E x y := readₛ re_sat_l I _ _ _ _
   obtain ⟨f, hf, ef⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := B)
     (fun x hx => (re_exists_l I hZF he ((hB.2 x).mp hx)).imp fun y h => (hp x y).mpr h.2)
     (fun _ _ _ _ h k => re_unique_l I hZF.1 ((hp _ _).mp h) ((hp _ _).mp k))
@@ -105,8 +105,8 @@ theorem row_unique_l (hE : Extensional M) {J i w x y} (h : Row_d I J i w x) (k :
 theorem row_index_l (hZF : M.Models ZF) {ω J i} (hJ : Npair_d I ω J) (hi : M.mem i ω) :
     ∃ E, M.IsSetFunctionFromTo I E ω ω ∧ ∀ j k, M.PairMember I j k E ↔ Np_d I J i j k := by
   let ρ : Env M 2 := (⟨fun _ => J, fun _ => J⟩ : Env M 1).push i
-  let φ : BinarySchema 2 := { body := np_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp j k : φ.denote ρ j k ↔ Np_d I J i j k := np_sat_l I _ _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ np_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp j k : φ.denote ρ j k ↔ Np_d I J i j k := readₛ np_sat_l I _ _ _ _ _
   obtain ⟨E, he, eqn⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω)
     (fun j hj => (np_total_l I hJ hi hj).imp fun k h => (hp j k).mpr h.2)
     (fun _ _ _ _ h k => np_unique_l I hJ ((hp _ _).mp h) ((hp _ _).mp k))
@@ -164,14 +164,14 @@ theorem array_encode_l (hZF : M.Models ZF) {ω B J D H} (hB : Baire_d I ω B) (h
   classical
   obtain ⟨z, _, hz⟩ := hB.1.1.1
   let ρ : Env M 4 := (((⟨fun _ => J, fun _ => J⟩ : Env M 1).push D).push H).push z
-  let φ : BinarySchema 4 := { body := .existsE (.existsE (.conj
+  let φ : BinarySchema 4 := { code := closedₛ .existsE (.existsE (.conj
     (np_m (𝒞 := 𝒞) (.bound 7) (.bound 1) .newest (.bound 3)) (.disj
     (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 6))
       (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 3) .newest)))
     (.conj (.neg (.mem (.bound 1) (.bound 6))) (Formula.extensionalEq (.bound 2) (.bound 4)))))) }
   have hp k v : φ.denote ρ k v ↔ ∃ i j, Np_d I J i j k ∧
       ((∃ x, M.PairMember I i x H ∧ M.PairMember I j v x) ∨ (¬ M.mem i D ∧ v = z)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, np_sat_l I, Formula.satisfies_disj_iff, Formula.satisfies_orderedPairMem_iff I,
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨w, hw, ew⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω)
@@ -216,9 +216,9 @@ theorem array_diag_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) : ∃ f, Cont_d I A B f ∧
       ∀ x w, M.PairMember I x w f → ∀ i, M.mem i ω → Row_d I J i w x := by
   let ρ : Env M 1 := ⟨fun _ => J, fun _ => J⟩
-  let φ : BinarySchema 1 := { body := .existsE (np_m (𝒞 := 𝒞) (.bound 3) .newest (.bound 1) (.bound 2)) }
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (np_m (𝒞 := 𝒞) (.bound 3) .newest (.bound 1) (.bound 2)) }
   have hp k j : φ.denote ρ k j ↔ ∃ i, Np_d I J i j k := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, np_sat_l I]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, np_sat_l I]; rfl
   obtain ⟨E, he, ee⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω)
     (fun k hk => (np_surj_l I hJ hk).elim fun i h => h.elim fun j h => ⟨j, (hp k j).mpr ⟨i, h.2.2⟩⟩)
     (fun _ _ _ _ h k => ((hp _ _).mp h).elim fun _ h => ((hp _ _).mp k).elim fun _ k => (np_injective_l I hJ h k).2)

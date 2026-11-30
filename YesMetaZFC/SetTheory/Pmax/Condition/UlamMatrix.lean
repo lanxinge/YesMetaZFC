@@ -18,10 +18,11 @@ local notation "I" => kp_pair_l K
 theorem co_ulam_injections_l {ω Ω : M.Domain} (hΩ : M.IsHartogsNumber I Ω ω)
     (uniform : Sc_uniform_schema_d M Ω) :
     ∃ B E, Fn0_d Ω B E ∧ ∀ β f, Rd_entry_d β f E → M.IsSetInjectionFromTo I f β ω := by
-  let φ : BinarySchema 1 := {body := co_inj0_m (.bound 1) (.bound 2) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ co_inj0_m (.bound 1) (.bound 2) .newest}
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  have sat β f : φ.denote ρ β f ↔ M.IsSetInjectionFromTo I f β ω :=
-    (co_inj0_sat_l K.1 ..).trans (co_inj0_iff_l K)
+  have sat β f : φ.denote ρ β f ↔ M.IsSetInjectionFromTo I f β ω := by
+    apply (BinarySchema.read_open _ _ ρ β f).trans
+    exact (co_inj0_sat_l K.1 ..).trans (co_inj0_iff_l K)
   obtain ⟨E,B,ef,read⟩ := uniform φ ρ Ω (fun _ h => h) (fun β bΩ => by
     obtain ⟨f,ff⟩ := (hΩ.2 β (hΩ.1.mem bΩ)).mp bΩ
     exact ⟨f,(sat β f).mpr ff⟩)
@@ -68,9 +69,9 @@ private theorem co_cell_exists_l {ω Ω J B E α : M.Domain} (wΩ : M.mem ω Ω)
         (fun e => ob.transitive a aβ n (e ▸ nw))⟩
   let ρ : Env M 3 := ⟨fun i => [B,E,α].get i,fun _ => E⟩
   let φ : Delta0BinarySchema 3 := {
-    body := co_cell_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := co_cell_entry_delta_l .. }
-  have sat β n : φ.toBinarySchema.denote ρ β n ↔ Co_cell_entry_d B E α β n := co_cell_entry_sat_l K.1 ..
+    code := closedₛ co_cell_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ co_cell_entry_delta_l .. }
+  have sat β n : φ.toBinarySchema.denote ρ β n ↔ Co_cell_entry_d B E α β n := readₛ co_cell_entry_sat_l K.1 ..
   obtain ⟨r,rf,rr⟩ := co_bounded_graph_l K φ ρ (A := T) (B := ω)
     (fun β βT => by
       obtain ⟨f,fB,bf⟩ := ef.2.1 β (tp.1 β βT)
@@ -113,8 +114,8 @@ theorem co_ulam_rows_l {ω Ω J P : M.Domain}
   obtain ⟨B,E,ef,rows⟩ := co_ulam_injections_l K hΩ uniform
   let ρ : Env M 5 := ⟨fun i => [ω,Ω,J,B,E].get i,fun _ => ω⟩
   let φ : BinarySchema 5 := {
-    body := co_cell_pack_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
-  have sat α p : φ.denote ρ α p ↔ Co_cell_pack_d ω Ω J B E α p := co_cell_pack_sat_l K.1 ..
+    code := closedₛ co_cell_pack_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+  have sat α p : φ.denote ρ α p ↔ Co_cell_pack_d ω Ω J B E α p := readₛ co_cell_pack_sat_l K.1 ..
   obtain ⟨F,D,ff,read⟩ := uniform φ ρ Ω (fun _ h => h) (fun α αΩ => by
     obtain ⟨n,S,nw,hs⟩ := co_cell_exists_l K wΩ lim ideal bounded normal αΩ ef rows
     obtain ⟨p,pair⟩ := (I).total n S
@@ -123,9 +124,9 @@ theorem co_ulam_rows_l {ω Ω J P : M.Domain}
   obtain ⟨T,tp,tt⟩ := co_tail_pos_l K lim ideal bounded wΩ
   let σ : Env M 3 := ⟨fun i => [F,D,P].get i,fun _ => F⟩
   let ψ : Delta0BinarySchema 3 := {
-    body := co_cell_num_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := co_cell_num_delta_l .. }
-  have val α n : ψ.toBinarySchema.denote σ α n ↔ Co_cell_num_d F D P α n := co_cell_num_sat_l K.1 ..
+    code := closedₛ co_cell_num_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ co_cell_num_delta_l .. }
+  have val α n : ψ.toBinarySchema.denote σ α n ↔ Co_cell_num_d F D P α n := readₛ co_cell_num_sat_l K.1 ..
   obtain ⟨r,rf,rr⟩ := co_bounded_graph_l K ψ σ (A := T) (B := ω)
     (fun α αT => by
       obtain ⟨p,pD,ap⟩ := ff.2.1 α (tp.1 α αT)
@@ -139,11 +140,11 @@ theorem co_ulam_rows_l {ω Ω J P : M.Domain}
     (fun α m αT am => (lim.1.mem (tp.1 α αT)).transitive ω ((tt α).mp αT).2 m (rf.bound_l am).2)
   let η : Env M 3 := ⟨fun i => [F,D,n].get i,fun _ => F⟩
   let τ : Delta0BinarySchema 3 := {
-    body := Formula.existsMem (.bound 3) (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+    code := closedₛ Formula.existsMem (.bound 3) (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
       (kpair0_m .newest (.bound 5) (.bound 1)))
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)) }
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)) }
   have read' α S : τ.toBinarySchema.denote η α S ↔ ∃ p, M.mem p D ∧ Rd_entry_d α p F ∧ KPair_d M p n S := by
-    simp only [τ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [τ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l K.1,kpair0_sat_l K.1]
     rfl
   have cell {α S} (e : τ.toBinarySchema.denote η α S) : Co_cell_d Ω J B E α n S := by

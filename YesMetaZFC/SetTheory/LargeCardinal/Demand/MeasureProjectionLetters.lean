@@ -39,8 +39,8 @@ theorem rq_proj_letters_l {ω P Q J : M.Domain}
   obtain ⟨V,new⟩ := ZF.exists_cartesianProduct Z I ω R
   let ρ : Env M 5 := ⟨fun i => [R,J,C,P,ω].get i,fun _ => ω⟩
   let φ : BinarySchema 5 := {
-    body := rq_proj_letter_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat u v : φ.denote ρ u v ↔ Rq_proj_letter_d ω P C J R u v := rq_proj_letter_sat_l Z.1 ..
+    code := closedₛ rq_proj_letter_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat u v : φ.denote ρ u v ↔ Rq_proj_letter_d ω P C J R u v := readₛ rq_proj_letter_sat_l Z.1 ..
   have decode {u v} (h : Rq_proj_letter_d ω P C J R u v) :
       ∃ a b c d s r, M.mem a ω ∧ M.mem b ω ∧ M.mem c P ∧ KPair_d M s a b ∧ Rd_entry_d s d J ∧
         KPair_d M u d c ∧ KPair_d M r b c ∧ KPair_d M v a r := by

@@ -56,10 +56,11 @@ theorem kq_norm_step_graph_l {ω L N F g j : M.Domain}
     ∃ h, Pf_map_d I ω F h ∧ ∀ r t n, Rd_entry_d r t h → M.mem n ω → Fn0_d n ω r →
       Kq_norm_step_d ω L N F g j n r t := by
   let ρ : Env M 6 := ⟨fun i => [ω,L,N,F,g,j].get i,fun _ => F⟩
-  let φ : BinarySchema 6 := {body := (Formula.existsMem (.bound 2) (kq_norm_step_m (.bound 3) (.bound 4)
+  let φ : BinarySchema 6 := {code := closedₛ (Formula.existsMem (.bound 2) (kq_norm_step_m (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest (.bound 2) (.bound 1)))}
-  have sat r t : φ.denote ρ r t ↔ ∃ n, M.mem n ω ∧ Kq_norm_step_d ω L N F g j n r t :=
-    (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun n => and_congr_right fun _ =>
+  have sat r t : φ.denote ρ r t ↔ ∃ n, M.mem n ω ∧ Kq_norm_step_d ω L N F g j n r t := by
+    apply (BinarySchema.read_open _ _ ρ r t).trans
+    exact (Formula.satisfies_existsMem_iff ..).trans (exists_congr fun n => and_congr_right fun _ =>
       kq_norm_step_sat_l Z.1 (((ρ.push r).push t).push n) ..)
   have decode {n x y r} := kq_pair_word_iff_l Z (n := n) (x := x) (y := y) (r := r) prod digits
   have length {n r t} (nw : M.mem n ω) (h : Kq_norm_step_d ω L N F g j n r t) : Fn0_d n ω t := by

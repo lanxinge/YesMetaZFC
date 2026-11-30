@@ -100,9 +100,9 @@ theorem smap_same_range_l {ω X C N Y b c d R S f i g k : M.Domain}
     Smap_d I ω b d X N i := by
   let ρ := (⟨fun _ => g, fun _ => g⟩ : Env M 1).push k
   let φ : BinarySchema 2 := {
-    body := .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 4)) (rd_entry_m (.bound 1) .newest (.bound 3))) }
+    code := closedₛ .existsE (.conj (rd_entry_m (.bound 2) .newest (.bound 4)) (rd_entry_m (.bound 1) .newest (.bound 3))) }
   have sat E z : φ.denote ρ E z ↔ ∃ y, Rd_entry_d E y g ∧ Rd_entry_d z y k := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1]; rfl
   obtain ⟨e, he, es⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := N)
     (fun E hE => by

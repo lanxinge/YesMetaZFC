@@ -184,13 +184,13 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
   -- 分离构造 `Y = { v ∈ H | ∃ f ∈ X, ∃ y ∈ Y₀, f : W → H ∧ (y, v) ∈ f }`
   let ρY : Env M 4 := (((⟨fun _ => X, fun _ => X⟩ : Env M 1).push Y₀).push W).push H
   let φY : UnarySchema 4 := {
-    body := .existsE (.existsE (.conj (.mem (.bound 1) (.bound 6))
+    code := closedₛ .existsE (.existsE (.conj (.mem (.bound 1) (.bound 6))
       (.conj (.mem .newest (.bound 5))
         (.conj (Formula.isFunctionFromTo kpair_convention_l (.bound 1) (.bound 4) (.bound 3))
           (Formula.orderedPairMem kpair_convention_l .newest (.bound 2) (.bound 1)))))) }
   have hφY v : φY.denote ρY v ↔ ∃ f y, M.mem f X ∧ M.mem y Y₀ ∧
       M.IsSetFunctionFromTo I f W H ∧ M.PairMember I y v f := by
-    simp only [UnarySchema.denote, φY, ρY, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φY, ρY, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_isFunctionFromTo_iff I hZF.1,
       Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest, Term.eval_bound]
     rfl
@@ -213,11 +213,11 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
     obtain ⟨Sx, hSx⟩ := KP.exists_singleton hKP x
     have hSxPair : Pair_d M Sx x x := fun z => (hSx z).trans ⟨Or.inl, fun h => h.elim id id⟩
     have hSxH := ZFC.h_pair_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hSxPair hxH hxH
-    let φS : UnarySchema 1 := { body := .forallE (.iff (.mem .newest (.bound 1)) (Formula.extensionalEq .newest (.bound 2))) }
+    let φS : UnarySchema 1 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (Formula.extensionalEq .newest (.bound 2))) }
     let ρSL : Env L 1 := ⟨fun _ => ⟨x, hxH⟩, fun _ => ⟨x, hxH⟩⟩
     let ρSQ : Env Q 1 := ⟨fun _ => ⟨x, hx⟩, fun _ => ⟨x, hx⟩⟩
     have hφS (S : L.Domain) : φS.denote ρSL S ↔ ∀ z, M.mem z H → (M.mem z S.val ↔ z = x) := by
-      simp only [UnarySchema.denote, φS, ρSL, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+      simp only [schema_eval, φS, ρSL, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hEL,
         Definitional.Term.eval_newest, Term.eval_bound]
       change (∀ z : L.Domain, L.mem z S ↔ z = ⟨x, hxH⟩) ↔ _
@@ -233,12 +233,13 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
     obtain ⟨fc, hfcFn, _⟩ := ZF.exists_constantFunction hZF I (source := W) hxS'
     have hfcH := ZFC.h_function_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hPack.core_mem
       (hfcFn.mono_target_l I hS'SubH)
-    let φc : UnarySchema 2 := { body := Formula.isFunctionFromTo kpair_convention_l .newest (.bound 1) (.bound 2) }
+    let φc : UnarySchema 2 := { code := closedₛ Formula.isFunctionFromTo kpair_convention_l .newest (.bound 1) (.bound 2) }
     let ρcL : Env L 2 := (⟨fun _ => ⟨S'.val, hSubX'.subset S'.val S'.property⟩,
       fun _ => ⟨S'.val, hSubX'.subset S'.val S'.property⟩⟩ : Env L 1).push ⟨W, hPack.core_mem⟩
     let ρcQ : Env Q 2 := (⟨fun _ => S', fun _ => S'⟩ : Env Q 1).push ⟨W, hWX⟩
-    have hφc (f : L.Domain) : φc.denote ρcL f ↔ M.IsSetFunctionFromTo I f.val W S'.val :=
-      (Formula.satisfies_isFunctionFromTo_iff (kpair_interpretation_l L hEL hPL) hEL _ _ _ _).trans
+    have hφc (f : L.Domain) : φc.denote ρcL f ↔ M.IsSetFunctionFromTo I f.val W S'.val := by
+      apply (UnarySchema.read_open _ _ ρcL f).trans
+      exact (Formula.satisfies_isFunctionFromTo_iff (kpair_interpretation_l L hEL hPL) hEL _ _ _ _).trans
         (smem_function_l I hPack.hmem.1 hPack.hmem.2 hHtr hZF.1 (KP.exists_pair hKP) hPL f _ _)
     obtain ⟨f, hf⟩ := selem_witness_l I hZF hPack.omega hSubX' heX φc ρcL ρcQ
       (Fin.cases rfl (fun _ => rfl)) ⟨⟨fc, hfcH⟩, (hφc ⟨fc, hfcH⟩).mpr hfcFn⟩
@@ -249,10 +250,10 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
     exact (hY x).mpr ⟨hxH, f.val, e₀, f.property, he₀Y₀, hfFn.mono_target_l I hS'SubH, he₀y'⟩
   -- 证明 `Y₀ ⊆ Y`：在 `L` 中见证包含自映射 `W → W`
   have hY₀Y : M.MemberSubset Y₀ Y := by
-    let φId0 : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+    let φId0 : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
     let ρId0 : Env M 0 := ⟨Fin.elim0, fun _ => W⟩
     have hφId0 a b : φId0.denote ρId0 a b ↔ a = b :=
-      Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
+      readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
     obtain ⟨f_id, hfidFn, hfidSpec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φId0 ρId0
       (source := W) (target := W)
       (fun w _ => ⟨w, (hφId0 w w).mpr rfl⟩)
@@ -261,13 +262,13 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
     have hfidH := ZFC.h_function_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi hPack.hset hPack.core_mem
       (hfidFn.mono_target_l I hW_sub_H)
     let φId : UnarySchema 1 := {
-      body := .conj (Formula.isFunctionFromTo kpair_convention_l .newest (.bound 1) (.bound 1))
+      code := closedₛ .conj (Formula.isFunctionFromTo kpair_convention_l .newest (.bound 1) (.bound 1))
         (Formula.forallMem (.bound 1) (entry_m .newest .newest (.bound 1))) }
     let ρIdL : Env L 1 := ⟨fun _ => ⟨W, hPack.core_mem⟩, fun _ => ⟨W, hPack.core_mem⟩⟩
     let ρIdQ : Env Q 1 := ⟨fun _ => ⟨W, hWX⟩, fun _ => ⟨W, hWX⟩⟩
     have hφId (f : L.Domain) : φId.denote ρIdL f ↔
         M.IsSetFunctionFromTo I f.val W W ∧ ∀ w, M.mem w W → Entry_d M w w f.val := by
-      simp only [UnarySchema.denote, φId, ρIdL, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φId, ρIdL, Formula.satisfies_conj_iff,
         Formula.satisfies_forallMem_iff, entry_sat_l L hEL,
         Definitional.Term.eval_newest, Term.eval_bound]
       refine and_congr
@@ -288,7 +289,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
   have hP_cnt := ZF.countable_product_l I hZF hPack.omega hX_cnt hExt.2.1 hP_XY
   have hY_cnt : M.CardinalLessOrEqual I Y ω := by
     let φE : BinarySchema 3 := {
-      body := .disj
+      code := closedₛ .disj
         (.existsE (.existsE (.conj (kpair_convention_l.code (.bound 3) (.bound 1) .newest)
           (.conj (Formula.isFunctionFromTo kpair_convention_l (.bound 1) (.bound 6) (.bound 5))
             (Formula.orderedPairMem kpair_convention_l .newest (.bound 2) (.bound 1))))))
@@ -299,7 +300,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
     have hφE q v : φE.denote ρE q v ↔
         (∃ f y, I.Codes q f y ∧ M.IsSetFunctionFromTo I f W H ∧ M.PairMember I y v f) ∨
         ((¬ ∃ f y, I.Codes q f y ∧ M.IsSetFunctionFromTo I f W H) ∧ v = e₀) := by
-      simp only [BinarySchema.denote, φE, ρE, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
+      simp only [schema_eval, φE, ρE, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
         Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, I.satisfies_code_iff,
         Formula.satisfies_isFunctionFromTo_iff I hZF.1, Formula.satisfies_orderedPairMem_iff I,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
@@ -355,7 +356,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       let ρQ : Env M 4 := (((⟨fun _ => s, fun _ => s⟩ : Env M 1).push X).push Y₀).push W
       let ρQ' : Env M 5 := ρQ.push H
       let φQ : BinarySchema 5 := {
-        body := .existsE (.existsE (.conj (kpair_convention_l.code (.bound 2) (.bound 1) .newest)
+        code := closedₛ .existsE (.existsE (.conj (kpair_convention_l.code (.bound 2) (.bound 1) .newest)
           (.conj (.mem (.bound 1) (.bound 7)) (.conj (.mem .newest (.bound 6))
             (.conj (Formula.isFunctionFromTo kpair_convention_l (.bound 1) (.bound 5) (.bound 4))
               (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 4) .newest (.bound 9))
@@ -363,7 +364,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       have hφQ j u' : φQ.denote ρQ' j u' ↔
           ∃ f y, I.Codes u' f y ∧ M.mem f X ∧ M.mem y Y₀ ∧ M.IsSetFunctionFromTo I f W H ∧
             ∃ v, M.PairMember I j v s ∧ M.PairMember I y v f := by
-        simp only [BinarySchema.denote, φQ, ρQ', ρQ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_eval, φQ, ρQ', ρQ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           I.satisfies_code_iff, Formula.satisfies_mem_iff, Formula.satisfies_isFunctionFromTo_iff I hZF.1,
           Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_newest, Term.eval_bound]
         rfl
@@ -376,10 +377,10 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       -- 投射出 `F_seq : n → X` 与 `y_seq : n → Y₀`
       let ρ1 : Env M 1 := ⟨fun _ => Qfn, fun _ => Qfn⟩
       let φF : BinarySchema 1 := {
-        body := .existsE (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) (.bound 1) (.bound 4))
+        code := closedₛ .existsE (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) (.bound 1) (.bound 4))
           (kpair_convention_l.code (.bound 1) (.bound 2) .newest))) }
       have hφF j f : φF.denote ρ1 j f ↔ ∃ u' y, M.PairMember I j u' Qfn ∧ I.Codes u' f y := by
-        simp only [BinarySchema.denote, φF, ρ1, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_eval, φF, ρ1, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
           Definitional.Term.eval_newest, Term.eval_bound]
         rfl
@@ -400,10 +401,10 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
           obtain ⟨f', hf'X, y', _, hu''⟩ := (hP_XY u').mp (hQfn.output_mem_of_pairMember hju')
           exact (I.injective hu' hu'').1 ▸ hf'X)
       let φY_seq : BinarySchema 1 := {
-        body := .existsE (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) (.bound 1) (.bound 4))
+        code := closedₛ .existsE (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 3) (.bound 1) (.bound 4))
           (kpair_convention_l.code (.bound 1) .newest (.bound 2)))) }
       have hφY_seq j y : φY_seq.denote ρ1 j y ↔ ∃ u' f, M.PairMember I j u' Qfn ∧ I.Codes u' f y := by
-        simp only [BinarySchema.denote, φY_seq, ρ1, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+        simp only [schema_eval, φY_seq, ρ1, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
           Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
           Definitional.Term.eval_newest, Term.eval_bound]
         rfl
@@ -507,7 +508,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       exact ZF.v_ordinal_mem_l I hZF hV₂ (hκσ₂ e₀ (hωκ e₀ he₀ω))
     let ρg : Env M 3 := ((⟨fun _ => f, fun _ => f⟩ : Env M 1).push V₂).push e₀
     let φg : BinarySchema 3 := {
-      body := .disj
+      code := closedₛ .disj
         (.conj (.mem .newest (.bound 3))
           (Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 4)))
         (.conj (Formula.extensionalEq .newest (.bound 2))
@@ -515,7 +516,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
             (.neg (.mem .newest (.bound 4)))))) }
     have hφg a b : φg.denote ρg a b ↔
         (M.mem b V₂ ∧ M.PairMember I a b f) ∨ (b = e₀ ∧ ∃ u', M.PairMember I a u' f ∧ ¬ M.mem u' V₂) := by
-      simp only [BinarySchema.denote, φg, ρg, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φg, ρg, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_exists_iff, Formula.satisfies_neg_iff,
         Definitional.Term.eval_newest, Term.eval_bound]
@@ -548,13 +549,13 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       ⟨V₁, hV₁H⟩).push ⟨V₂, hV₂H⟩
     let ρgQ : Env Q 3 := ((⟨fun _ => ⟨f, hfX⟩, fun _ => ⟨f, hfX⟩⟩ : Env Q 1).push ⟨V₁, hV₁X⟩).push ⟨V₂, hV₂X⟩
     let φg' : UnarySchema 3 := {
-      body := .conj (Formula.isFunctionFromTo kpair_convention_l .newest (.bound 2) (.bound 1))
+      code := closedₛ .conj (Formula.isFunctionFromTo kpair_convention_l .newest (.bound 2) (.bound 1))
         (Formula.forallMem (.bound 2) (Formula.forallMem (.bound 2)
           (.imp (entry_m (.bound 1) .newest (.bound 5)) (entry_m (.bound 1) .newest (.bound 2))))) }
     have hφg' (w : L.Domain) : φg'.denote ρgL w ↔
         M.IsSetFunctionFromTo I w.val V₁ V₂ ∧
           ∀ a b, M.mem a V₁ → M.mem b V₂ → Entry_d M a b f → Entry_d M a b w.val := by
-      simp only [UnarySchema.denote, φg', Formula.satisfies_conj_iff,
+      simp only [schema_eval, φg', Formula.satisfies_conj_iff,
         Formula.satisfies_isFunctionFromTo_iff (kpair_interpretation_l L hEL hPL) hEL,
         Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, entry_sat_l L hEL,
         Definitional.Term.eval_newest, Term.eval_bound]

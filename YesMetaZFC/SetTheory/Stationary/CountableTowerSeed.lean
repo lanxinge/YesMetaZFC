@@ -25,11 +25,11 @@ theorem ct_omega_fine_l (z : M.Models ZF) {ω X S A : M.Domain} (hw : M.IsOmega 
   obtain ⟨o,empty,ow⟩ := hw.1.1
   obtain ⟨i,oi,iw⟩ := hw.1.2 o ow
   let ρ : Env M 2 := ⟨fun i => [ω,o].get i,fun _ => ω⟩
-  let φ : BinarySchema 2 := { body := ct_nat_step_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ ct_nat_step_m (.bound 2) (.bound 3) (.bound 1) .newest }
   have read s y : φ.denote ρ s y ↔
       (∃ n, M.mem n ω ∧ Rd_entry_d o n s ∧ M.SuccessorOf y n) ∨
       (¬ ∃ n, M.mem n ω ∧ Rd_entry_d o n s) ∧ y = o := by
-    simp only [φ,ct_nat_step_m,BinarySchema.denote,Formula.satisfies_existsMem_iff,
+    simp only [φ,ct_nat_step_m,schema_eval,Formula.satisfies_existsMem_iff,
       Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq z.1,
       Formula.satisfies_conj_iff,KP.succ0_sat_l z.1,rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
@@ -73,10 +73,10 @@ theorem ct_omega_fine_l (z : M.Models ZF) {ω X S A : M.Domain} (hw : M.IsOmega 
     have os : Rd_entry_d o n s := (edge o n).mpr ⟨(oi o).mpr (Or.inr fun _ => Iff.rfl),rfl⟩
     have ps := (step s p).mpr ⟨(stat.1 s).mpr ⟨i,iw,fx⟩,(read s p).mpr (Or.inl ⟨n,nw,os,np⟩)⟩
     exact ⟨p,np,(cut p).mpr ⟨pw,closed i s p iw fs ps⟩⟩
-  let ψ : UnarySchema 1 := { body := Formula.subset (.bound 1) .newest }
+  let ψ : UnarySchema 1 := { code := closedₛ Formula.subset (.bound 1) .newest }
   obtain ⟨T,sep⟩ := ZF.separation_exists_d z ψ ⟨fun _ => ω,fun _ => X⟩ A
   have law a : M.mem a T ↔ M.mem a A ∧ M.MemberSubset ω a :=
-    (sep a).trans (and_congr_right fun _ => Formula.satisfies_subset_iff ..)
+    (sep a).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)
   have joint F (hF : M.IsSetFunctionFromTo I F S X) : ∃ a, M.mem a T ∧ Fs_closed_d I ω F a := by
     obtain ⟨a,ha,cF,cD⟩ := fs_joint_closed_l I z hw stat hF fn
     exact ⟨a,(law a).mpr ⟨ha,all (stat.2.1 a ha) cD⟩,cF⟩
@@ -199,12 +199,12 @@ theorem ct_generic_omega_l {ω δ V Q S : M.Domain} {G : M.Domain → Prop}
   obtain ⟨s,u,seed,iu,_,exactSeed,_⟩ := ct_generic_seed_l hZFC hw limit rank carrier order generic hwV
   obtain ⟨v,constant,rfl⟩ := iu
   let φ : UnarySchema 2 := {
-    body := .conj (ft_le_m .newest (.bound 1)) (Formula.forallMem .newest (Formula.subset (.bound 3) .newest)) }
+    code := closedₛ .conj (ft_le_m .newest (.bound 1)) (Formula.forallMem .newest (Formula.subset (.bound 3) .newest)) }
   let ρ : Env M 2 := ⟨Fin.cases s.condition (fun _ => ω),fun _ => ω⟩
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ Q
   have read T : M.mem T D ↔ M.mem T Q ∧ Ft_le_d T s.condition ∧ ∀ z, M.mem z T → M.MemberSubset ω z := by
     refine (sep T).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_conj_iff,ft_le_sat_l,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
+    simp only [schema_read, φ,Formula.satisfies_conj_iff,ft_le_sat_l,Formula.satisfies_forallMem_iff,Formula.satisfies_subset_iff]
     rfl
   obtain ⟨b,gb,bd⟩ := generic.meets s.condition s.generic D (by
     intro a ha

@@ -32,8 +32,8 @@ theorem it_vector_descent_l (CM : M.Models ZFC)
   have hw := root.omega
   have tr := root.transitive
   let ρ : Env M 4 := ⟨fun i => [F,H,G,o].get i,fun _ => ω⟩
-  let φ : BinarySchema 4 := { body := it_vvalue_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat i a : φ.denote ρ i a ↔ It_vvalue_d o G H F i a := it_vvalue_sat_l Z ((ρ.push i).push a) ..
+  let φ : BinarySchema 4 := { code := closedₛ it_vvalue_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat i a : φ.denote ρ i a ↔ It_vvalue_d o G H F i a := readₛ it_vvalue_sat_l Z ((ρ.push i).push a) ..
   have data i (hi : M.mem i ω) : ∃ c X S K k T' γ' C' R' θ' F' u D f v,
       Rd_entry_d i c Q ∧ Smem_d I c X S ∧ Ep_source_d I ω ω K X S ∧ Ec_closed_d τ X ∧
       It_map_d G o i k ∧ Rd_entry_d T T' k ∧ Rd_entry_d γ γ' k ∧ Rd_entry_d F F' k ∧

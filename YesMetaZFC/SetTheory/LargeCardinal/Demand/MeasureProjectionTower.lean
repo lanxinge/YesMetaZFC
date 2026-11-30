@@ -41,8 +41,8 @@ theorem Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t : M.Dom
           ∃ r, M.mem r B ∧ Fn0_d n Q r ∧ M.MemberSubset r a := by
   let tf := fn0_function_l K ft
   let ρ : Env M 4 := ⟨fun i => [G,N,t,A].get i,fun _ => t⟩
-  let φ : BinarySchema 4 := {body := rq_proj_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat n E : φ.denote ρ n E ↔ Rq_proj_at_d A t N G n E := rq_proj_at_sat_l Z.1 ..
+  let φ : BinarySchema 4 := {code := closedₛ rq_proj_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat n E : φ.denote ρ n E ↔ Rq_proj_at_d A t N G n E := readₛ rq_proj_at_sat_l Z.1 ..
   obtain ⟨L,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := V)
     (fun n nw => by
       obtain ⟨s,fs,st,_⟩ := ds_prefix_l I Z hw tf nw
@@ -88,9 +88,9 @@ theorem Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t : M.Dom
       ((rq_words_l Z).mp wY) ((rq_words_l Z).mp wY') tag tag' hE hF proj⟩
   · intro C E fe test
     let η : Env M 8 := ⟨fun i => [Q,P,E,L,G,N,t,A].get i,fun _ => t⟩
-    let ψ : BinarySchema 8 := {body := (rq_proj_test_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    let ψ : BinarySchema 8 := {code := closedₛ (rq_proj_test_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-    have sat n B : ψ.denote η n B ↔ Rq_proj_test_d A t N G L E P Q n B := rq_proj_test_sat_l Z.1 ..
+    have sat n B : ψ.denote η n B ↔ Rq_proj_test_d A t N G L E P Q n B := readₛ rq_proj_test_sat_l Z.1 ..
     have choose (n : M.Domain) (nw : M.mem n ω) : ∃ B, ψ.denote η n B := by
       obtain ⟨D,_,nD⟩ := fe.2.1 n nw
       obtain ⟨V,nV,dV⟩ := test n D nD

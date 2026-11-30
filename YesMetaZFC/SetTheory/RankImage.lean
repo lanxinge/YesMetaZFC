@@ -20,8 +20,8 @@ theorem rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
   classical
   obtain ⟨γ, hγ⟩ := rk_exists_l I hZF T
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => T⟩
-  let φ : BinarySchema 0 := { body := rk_m (𝒞 := 𝒞) (.bound 1) .newest }
-  have hφ x β : φ.denote ρ x β ↔ Rk_d I x β := rk_sat_l I hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ rk_m (𝒞 := 𝒞) (.bound 1) .newest }
+  have hφ x β : φ.denote ρ x β ↔ Rk_d I x β := readₛ rk_sat_l I hZF.1 _ _ _
   obtain ⟨F, hF, hf'⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := T) (target := γ)
     (fun x _ => (rk_exists_l I hZF x).elim fun β hβ => ⟨β, (hφ x β).mpr hβ⟩)
     (fun x _ α β ha hb => rk_unique_l I hZF.1 ((hφ x α).mp ha) ((hφ x β).mp hb))
@@ -34,11 +34,11 @@ theorem rk_image_l (hZF : M.Models ZF) {T} (hT : M.TransitiveSet T) :
     intro α hα β hβα
     have hβo := (hγ.ordinal I).mem (hAγ α hα) |>.mem hβα
     let η : Env M 1 := ⟨fun _ => β, fun _ => β⟩
-    let ψ : UnarySchema 1 := { body := .disj (Formula.extensionalEq .newest (.bound 1)) (.mem (.bound 1) .newest) }
+    let ψ : UnarySchema 1 := { code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1)) (.mem (.bound 1) .newest) }
     obtain ⟨D, hD'⟩ := separation_exists_d hZF ψ η A
     have hD δ : M.mem δ D ↔ M.mem δ A ∧ (δ = β ∨ M.mem β δ) := by
       rw [hD' δ]
-      simp only [ψ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
+      simp only [schema_read, ψ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
         Formula.satisfies_mem_iff]
       rfl
     obtain ⟨δ, hδ, hMin⟩ := (hγ.ordinal I).wellOrder.least D

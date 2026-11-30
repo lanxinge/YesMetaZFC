@@ -33,20 +33,20 @@ theorem cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmega �
       exact ⟨z, hz, hxz, (hβ.mem (hAβ z hz)).transitive x hxz y hyx⟩
   let ρ : Env M 3 := ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push a).push g
   let θ : UnarySchema 4 := {
-    body := .conj (.mem .newest (.bound 4)) (.conj (.mem (.bound 3) .newest)
+    code := closedₛ .conj (.mem .newest (.bound 4)) (.conj (.mem (.bound 3) .newest)
       (Formula.forallMem (.bound 1) (.forallE (.imp
         (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.mem .newest (.bound 2)))))) }
   have hθ i y : θ.denote (ρ.push i) y ↔ M.mem y A ∧ M.mem a y ∧
       ∀ j, M.mem j i → ∀ x, M.PairMember I j x g → M.mem x y := by
-    simp only [UnarySchema.denote, θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, θ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
   have total : ∀ i, M.mem i ω → ∃ y, θ.denote (ρ.push i) y := by
     apply hω.induction (fun i => ∃ y, θ.denote (ρ.push i) y)
-    · let φ : UnarySchema 3 := { body := .existsE θ.body }
+    · let φ : UnarySchema 3 := { code := .existsE θ.code }
       obtain ⟨C, hC⟩ := separation_exists_d hZF φ ρ ω
-      exact ⟨C, fun i => by simpa only [φ, Formula.satisfies_exists_iff] using! hC i⟩
+      exact ⟨C, fun i => by simpa only [schema_read, φ, Formula.satisfies_exists_iff] using! hC i⟩
     · intro e he
       obtain ⟨y, hy, hay⟩ := hn a ha
       exact ⟨y, (hθ e y).mpr ⟨hy, hay, fun j hj => (he j hj).elim⟩⟩
@@ -61,15 +61,14 @@ theorem cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmega �
       · exact hg.1.2 i x u hix ((hZF.1.eq_of_same_members k i hk) ▸ hku) ▸ hxz
   let e : Fin 4 → Term 6 := fun i => .bound ⟨i.val+2, by omega⟩
   let ψ : BinarySchema 3 := {
-    body := .conj θ.body (.forallE (.imp (pred_m θ e .newest) (Formula.subset (.bound 1) .newest)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, θ, e] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, θ, e]] .conj θ.code.erase (.forallE (.imp (pred_m θ e .newest) (Formula.subset (.bound 1) .newest))) }
   have hψ i y : ψ.denote ρ i y ↔ θ.denote (ρ.push i) y ∧
       ∀ z, θ.denote (ρ.push i) z → M.MemberSubset y z := by
     have he z : (⟨fun k => (e k).eval (((ρ.push i).push y).push z),
         (((ρ.push i).push y).push z).free⟩ : Env M 4) = ρ.push i := by
       rw [Env.mk.injEq]
       exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))), rfl⟩
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, pred_sat_l M, he]
     rfl
   have least i (hi : M.mem i ω) : ∃ y, ψ.denote ρ i y := by

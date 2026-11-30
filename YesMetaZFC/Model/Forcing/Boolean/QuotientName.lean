@@ -44,13 +44,13 @@ theorem qname_exists_l {Q c : M.Domain} (hc : M.mem c Q) (L d P : M.Domain) :
     ∃ τ, Qname_d Q c L d P τ := by
   obtain ⟨W,mem,names⟩ := check_image_l hZF hc L
   let ρ : Env M 4 := ⟨fun i => [c,L,d,P].get i,fun _ => c⟩
-  let φ : BinarySchema 4 := { body := set[6] ⟪
+  let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪
     ∃ x ∈ ⌜(.bound 3 : Term 6)⌝ₛ, x ≠ ⌜(.bound 4 : Term 6)⌝ₛ ∧ (∃ a,
       ⌜check_m⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,x,⌜(.bound 1 : Term 6)⌝ₛ) ∧
       ⌜entry_m⌝ₚ(x,a,⌜(.bound 5 : Term 6)⌝ₛ) ∧ ⌜(.bound 0 : Term 6)⌝ₛ ∈ a)⟫ }
   have sat t q : φ.denote ρ t q ↔ ∃ x a, M.mem x L ∧ x ≠ d ∧
       Check_d M c x t ∧ Entry_d M x a P ∧ M.mem q a := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
+    simp only [schema_eval,φ,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,check_sat_l M hZF.1,entry_sat_l M hZF.1,
       Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]

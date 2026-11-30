@@ -57,13 +57,13 @@ def nu_parameter_env_l {n : Nat} {κ : M.Domain} (r : Fin n → Nu_rep_m I κ) (
   ⟨fun i => (r i).graph, fun _ => o⟩
 
 def nu_point_schema_m {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed) : UnarySchema n where
-  body := nu_point_m φ (fun i => .bound i.succ) .newest
-  freeClosed := nu_point_closed_l φ hφ _ _ (fun _ => rfl) rfl
+  code := closedₛ[nu_point_closed_l φ hφ _ _ (fun _ => rfl) rfl] nu_point_m φ (fun i => .bound i.succ) .newest
 
 theorem nu_point_schema_sat_l {n : Nat} {κ : M.Domain} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     (r : Fin n → Nu_rep_m I κ) (o ξ : M.Domain) :
-    (nu_point_schema_m φ hφ).denote (nu_parameter_env_l hKP r o) ξ ↔ Nu_point_d hKP φ r o ξ :=
-  nu_point_sat_l hKP.1 _ _ _ _
+    (nu_point_schema_m φ hφ).denote (nu_parameter_env_l hKP r o) ξ ↔ Nu_point_d hKP φ r o ξ := by
+  simp only [nu_point_schema_m, schema_read]
+  exact nu_point_sat_l hKP.1 _ _ _ _
 
 def nu_witness_m {n d : Nat} (φ : Formula 0 (n+1)) (F : Fin n → Term d) (ξ x : Term d) : Formula 1 d :=
   st_bind_m n (fun _ p w => .conj
@@ -105,14 +105,14 @@ theorem nu_witness_sat_l {n d : Nat} (ρ : Env M d) (φ : Formula 0 (n+1))
   exact eq ▸ pure_raise_sat_l φ _
 
 def nu_witness_schema_m {n : Nat} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed) : BinarySchema n where
-  body := nu_witness_m φ (fun i => .bound i.succ.succ) (.bound 1) .newest
-  freeClosed := nu_witness_closed_l φ hφ _ _ _ (fun _ => rfl) rfl rfl
+  code := closedₛ[nu_witness_closed_l φ hφ _ _ _ (fun _ => rfl) rfl rfl] nu_witness_m φ (fun i => .bound i.succ.succ) (.bound 1) .newest
 
 theorem nu_witness_schema_sat_l {n : Nat} {κ : M.Domain} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
     (r : Fin n → Nu_rep_m I κ) (o ξ x : M.Domain) :
     (nu_witness_schema_m φ hφ).denote (nu_parameter_env_l hKP r o) ξ x ↔ ∃ w : Fin n → M.Domain,
       (∀ i, Rd_entry_d ξ (w i) (r i).graph) ∧
-        Definitional.Semantics.satisfies Semantics.interpretation (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) φ :=
-  nu_witness_sat_l hKP _ _ _ _ _
+        Definitional.Semantics.satisfies Semantics.interpretation (⟨Fin.cases x w, fun _ => o⟩ : Env M (n+1)) φ := by
+  simp only [nu_witness_schema_m, schema_read]
+  exact nu_witness_sat_l hKP _ _ _ _ _
 
 end YesMetaZFC.SetTheory.LargeCardinal

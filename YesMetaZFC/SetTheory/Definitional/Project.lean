@@ -55,17 +55,13 @@ namespace Term
   rfl
 end Term
 namespace Semantics
-private def argument {ℳ : Structure} (arguments : Fin 2 → ℳ.Domain) (index : Nat) (hIndex : index < 2) : ℳ.Domain :=
-  arguments ⟨index, hIndex⟩
+/-- 定义原子只读取自己的有限实参。 -/
+def atom_denote {M : Structure.{v}} : (r : CoreAtom) → (Fin (coreSignature.arity r) → M.Domain) → Prop
+  | .extensionalEq, a => ∀ x, M.mem x (a 0) ↔ M.mem x (a 1)
+  | .subset, a => ∀ x, M.mem x (a 0) → M.mem x (a 1)
+
 def interpretation : Interpretation.{0, v} coreSignature where
-  atom := fun {ℳ} symbol arguments _free =>
-    match symbol with
-    | .extensionalEq =>
-        ∀ value, ℳ.mem value (argument arguments 0 (by decide)) ↔
-          ℳ.mem value (argument arguments 1 (by decide))
-    | .subset =>
-        ∀ value, ℳ.mem value (argument arguments 0 (by decide)) →
-          ℳ.mem value (argument arguments 1 (by decide))
+  atom r a _ := atom_denote r a
 end Semantics
 def kernel : Kernel.{0, v} coreSignature where
   definitions := definitions
@@ -166,7 +162,7 @@ theorem satisfies_atom_extensionalEq_iff
         ℳ.mem value (Definitional.Term.eval env (arguments 0)) ↔
           ℳ.mem value (Definitional.Term.eval env (arguments 1)) := by
   simp [satisfies, Definitional.Semantics.satisfies,
-    Semantics.interpretation, Semantics.argument, TermVector.eval]
+    Semantics.interpretation, Semantics.atom_denote, TermVector.eval]
 /-- 任意参数向量上的子集原子语义。 -/
 theorem satisfies_atom_subset_iff
     {ℳ : Structure.{v}} {depth : Nat} (env : Env ℳ depth) (hStage : coreSignature.stage CoreAtom.subset < 1) (arguments : TermVector 2 depth) :
@@ -175,7 +171,7 @@ theorem satisfies_atom_subset_iff
         ℳ.mem value (Definitional.Term.eval env (arguments 0)) →
           ℳ.mem value (Definitional.Term.eval env (arguments 1)) := by
   simp [satisfies, Definitional.Semantics.satisfies,
-    Semantics.interpretation, Semantics.argument, TermVector.eval]
+    Semantics.interpretation, Semantics.atom_denote, TermVector.eval]
 @[deep_rfl 2000] theorem satisfies_extensionalEq_iff
     {ℳ : Structure.{v}} {depth : Nat} (env : Env ℳ depth) (left right : Term depth) :
     satisfies env (extensionalEq left right) ↔
@@ -184,7 +180,7 @@ theorem satisfies_atom_subset_iff
   cases left <;> cases right <;>
     simp [satisfies, extensionalEq, pairArguments,
     Definitional.Semantics.satisfies, TermVector.eval, TermVector.get,
-    Semantics.interpretation, Semantics.argument, Definitional.Term.eval]
+    Semantics.interpretation, Semantics.atom_denote, Definitional.Term.eval]
 /-- 在外延结构中，项目外延等同原子恰好解释为 Lean 对象相等。 -/
 theorem satisfies_extensionalEq_iff_eq
     {ℳ : Structure.{v}} (hExt : Extensional ℳ)
@@ -205,7 +201,7 @@ theorem satisfies_extensionalEq_iff_eq
   cases left <;> cases right <;>
     simp [satisfies, subset, pairArguments,
     Definitional.Semantics.satisfies, TermVector.eval, TermVector.get,
-    Semantics.interpretation, Semantics.argument, Definitional.Term.eval]
+    Semantics.interpretation, Semantics.atom_denote, Definitional.Term.eval]
 end Formula
 end Project
 end Definitional

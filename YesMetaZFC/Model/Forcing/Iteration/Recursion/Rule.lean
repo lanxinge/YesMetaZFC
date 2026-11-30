@@ -41,12 +41,13 @@ set_predicate Cohen_rule_d / cohen_rule_m (κ δ F H e D V) in M using I :=
 
 
 def cohen_rule_s : BinarySchema 5 := {
-  body := cohen_rule_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  code := closedₛ cohen_rule_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
 
 theorem cohen_rule_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     (ρ : Env M 1) (δ F H e D V) : cohen_rule_s.denote (row_rule_env_l ρ δ F H e) D V ↔
-      Cohen_rule_d I (ρ.bound 0) δ F H e D V :=
-  cohen_rule_sat_l I hE (((row_rule_env_l ρ δ F H e).push D).push V) _ _ _ _ _ _ _
+      Cohen_rule_d I (ρ.bound 0) δ F H e D V := by
+  simp only [cohen_rule_s, schema_read]
+  exact cohen_rule_sat_l I hE (((row_rule_env_l ρ δ F H e).push D).push V) _ _ _ _ _ _ _
 
 /-- 任意地模型添加量产生真实的规则实例；通用递归的规则输入允许读取全部历史。 -/
 theorem cohen_rule_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (k : Bool) (ρ : Env M 1) :

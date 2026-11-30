@@ -29,7 +29,7 @@ theorem ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : 
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push ω
   let φ : BinarySchema 4 := {
-    body := .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 2))
+    code := closedₛ .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 2))
       (.imp (dense_set_m (.bound 5) (.bound 4) (.bound 3) (.bound 1))
         (.conj (Formula.subset .newest (.bound 1)) (Formula.forallMem (.bound 5)
           (.imp (.neg (Formula.extensionalEq .newest (.bound 4))) (.existsE
@@ -37,7 +37,7 @@ theorem ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : 
   have hφ D Y : φ.denote ρ D Y ↔ M.CardinalLessOrEqual I Y ω ∧
       (Dense_set_d M B R z D → M.MemberSubset Y D ∧
         ∀ p, M.mem p B → p ≠ z → ∃ s, M.mem s Y ∧ Cmp_d M B R z p s) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff,
       Formula.satisfies_cardinalLessOrEqual_iff I hZF.1, Formula.satisfies_imp_iff,
       dense_set_sat_l M hZF.1, Formula.satisfies_subset_iff, Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,

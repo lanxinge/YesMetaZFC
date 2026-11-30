@@ -61,10 +61,9 @@ theorem Cl_limit_row_table_d.raw_rows_l {ω Ω z δ a E F N J X U R G c P C T k 
   have section_l i Y (iy : Rd_entry_d i Y N) :=
     cl_member_row_l Z cover base rel pool model kX (own iy) (info i Y iy).1 ⟨δ,(info i Y iy).2.1⟩
   let φ : BinarySchema 5 := {
-    body := cl_raw_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
-    freeClosed := cl_raw_row_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl }
+    code := closedₛ[cl_raw_row_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl] cl_raw_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨fun i => [δ,N,P,C,T].get i,fun _ => C⟩
-  have sat i S : φ.denote ρ i S ↔ Cl_raw_row_d δ N P C T i S := cl_raw_row_sat_l Z.1 ..
+  have sat i S : φ.denote ρ i S ↔ Cl_raw_row_d δ N P C T i S := readₛ cl_raw_row_sat_l Z.1 ..
   obtain ⟨_,D,fn,chosen⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
     obtain ⟨Y,iy⟩ := (h.models.2 i).mp iw
     obtain ⟨g,s,A,gs,constant,read,_,_⟩ := section_l i Y iy

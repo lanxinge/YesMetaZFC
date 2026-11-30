@@ -85,9 +85,9 @@ theorem cl_generic_ulam_l {ω Ω z p : M.Domain} {G : M.Domain → Prop} {j : M.
   have ωo : E.mem o (j Ω) := root.history.diagram.order.ordinal.transitive (j ω) wΩ o ow₀
   have distinct : o ≠ n := fun eq => KP.mem_irrefl_d K n (eq ▸ one.predecessor_mem)
   let σ : Env E 2 := ⟨Fin.cases o (fun _ => F'),fun _ => F'⟩
-  let ψ : BinarySchema 2 := {body := cl_ulam_column_m (.bound 1) (.bound 2) .newest (.bound 3)}
+  let ψ : BinarySchema 2 := {code := closedₛ cl_ulam_column_m (.bound 1) (.bound 2) .newest (.bound 3)}
   have read i S : ψ.denote σ i S ↔ ∃ p, KPair_d E p i o ∧ Rd_entry_d p S F' :=
-    cl_ulam_column_sat_l Z.1 ((σ.push i).push S) ..
+    readₛ cl_ulam_column_sat_l Z.1 ((σ.push i).push S) ..
   obtain ⟨f,ff,readF⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ σ (source := j Ω) (target := P')
     (fun i iΩ => by
       obtain ⟨p,pL,pair⟩ := grid i iΩ o ow₀

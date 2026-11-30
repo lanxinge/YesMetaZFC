@@ -32,8 +32,8 @@ theorem row_stage_ccc_l (hZFC : M.Models ZFC) {γ F H e ω δ P V}
   obtain ⟨R, hR⟩ := (h.relations.2.2 α).mp hαγ
   intro A ha
   let ρ : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-  let φ : BinarySchema 1 := { body := row_tail_bound_m (.bound 2) .newest (.bound 1) }
-  have hφ n p : φ.denote ρ n p ↔ Row_tail_bound_d I α p n := row_tail_bound_sat_l I hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ row_tail_bound_m (.bound 2) .newest (.bound 1) }
+  have hφ n p : φ.denote ρ n p ↔ Row_tail_bound_d I α p n := readₛ row_tail_bound_sat_l I hZF.1 _ _ _ _
   obtain ⟨f, hf⟩ := ZF.exists_identityBijection hZF I ω
   apply ZFC.countable_cover_l I hZFC hω φ ρ ⟨f, hf.1⟩
   · intro n hn D hD

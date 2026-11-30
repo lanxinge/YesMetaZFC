@@ -35,8 +35,7 @@ theorem il_weak_extension_code_l {c N R H : M.Domain} (ground : Smem_d I c N R)
   have closed : n.FreeClosed := by simp -implicitDefEqProofs [n]
   let η : Env M 2 := ⟨fun i => [N,Q.val].get i,fun _ => N⟩
   let φ : UnarySchema 2 := {
-    body := lr_rel_m n (.bound 1) (fun i => .bound (([2,0] : List (Fin 3)).get i))
-    freeClosed := lr_rel_closed_l n closed _ _ rfl (fun _ => rfl) }
+    code := closedₛ[lr_rel_closed_l n closed _ _ rfl (fun _ => rfl)] lr_rel_m n (.bound 1) (fun i => .bound (([2,0] : List (Fin 3)).get i)) }
   have sat (t : L.Domain) : φ.denote η t.val ↔ Name_d L Q t :=
     (lr_rel_decode_l I ground.1 ground.2 trans n closed
       (⟨fun i => [Q,t].get i,fun _ => t⟩ : Env L 2) (η.push t.val) (.bound 1)

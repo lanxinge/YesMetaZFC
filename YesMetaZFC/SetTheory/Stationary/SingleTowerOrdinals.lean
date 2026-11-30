@@ -81,9 +81,9 @@ theorem ct_ordinal_dominates_l
   let η : Env (E) 1 := ⟨fun _ => H,fun _ => H⟩
   let ψ : Formula 1 2 := .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2))
     (.neg (Formula.subset (.bound 1) .newest)))
-  let φ : UnarySchema 1 := { body := ψ, freeClosed := by decide }
+  let φ : UnarySchema 1 := { code := closedₛ[by decide] ψ }
   have law a : φ.denote η a ↔ ∃ y, Rd_entry_d a y H ∧ ¬ (E).MemberSubset a y := by
-    simp only [φ,ψ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l ZE.1,Formula.satisfies_neg_iff,Formula.satisfies_subset_iff]; rfl
   obtain ⟨F,sep⟩ := ZF.separation_exists_d ZE φ η (e β)
   have bound (a y : (E).Domain) (ay : Rd_entry_d a y H) : (E).MemberSubset a y := by

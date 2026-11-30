@@ -24,10 +24,10 @@ theorem tg_graph_union_l {ω N L G : M.Domain} (hw : M.IsOmega ω) (nt : M.Trans
   have ord := hw.isOrdinal (ZF.modelsKP hZF)
   have inc := ZF.cc_increasing_of_successor_l I hZF hw gf grow
   let ρ : Env M 1 := ⟨fun _ => L, fun _ => L⟩
-  let φ : UnarySchema 1 := { body := .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
     (Formula.subset (.bound 1) .newest)) }
   have sat i : φ.denote ρ i ↔ ∀ n, Rd_entry_d i n L → M.MemberSubset i n := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff]; rfl
   have lower i (hi : M.mem i ω) : ∀ n, Rd_entry_d i n L → M.MemberSubset i n := by
     apply hw.induction (fun i => ∀ n, Rd_entry_d i n L → M.MemberSubset i n) ?_ ?_ ?_ i hi

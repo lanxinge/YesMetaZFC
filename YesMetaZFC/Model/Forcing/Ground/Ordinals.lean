@@ -83,8 +83,8 @@ local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (Z
 theorem name_rank_graph_l (S : M.Domain) : ∃ A F,
     M.IsSetFunctionFromTo I F S A ∧ ∀ s α, Entry_d M s α F ↔ M.mem s S ∧ Rk_d I s α := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => S⟩
-  let φ : BinarySchema 0 := { body := rk_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
-  have hφ s α : φ.denote ρ s α ↔ Rk_d I s α := rk_sat_l I hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ rk_m (𝒞 := kpair_convention_l) (.bound 1) .newest }
+  have hφ s α : φ.denote ρ s α ↔ Rk_d I s α := readₛ rk_sat_l I hZF.1 _ _ _
   have total s (_ : M.mem s S) : ∃ α, φ.denote ρ s α :=
     (ZF.rk_exists_l I hZF s).elim fun α hα => ⟨α, (hφ s α).mpr hα⟩
   have unique s (_ : M.mem s S) α β (hα : φ.denote ρ s α) (hβ : φ.denote ρ s β) : α = β :=
@@ -117,8 +117,8 @@ theorem support_values_l {b S} (hb : M.mem b B) (hS : Supp_d M B S)
       ∀ x y, Entry_d E x y V ↔
       ∃ s, M.mem s S ∧ e s = x ∧ Qval_d M B R z U s y := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => S⟩
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
-  have hφ s t : φ.denote ρ s t ↔ t = s := Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
+  have hφ s t : φ.denote ρ s t ↔ t = s := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
   obtain ⟨F, hF, hf⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := S) (target := S)
     (fun s _ => ⟨s, (hφ s s).mpr rfl⟩)
     (fun s _ t v ht hv => ((hφ s t).mp ht).trans ((hφ s v).mp hv).symm)
@@ -181,14 +181,13 @@ theorem ordinal_name_bound_l {t α} {x : (E).Domain} (ht : Qval_d M B R z U t x)
   obtain ⟨V, _, hV⟩ := support_values_l hZF O hU hb hS e hv
   let ρ : Env E 3 := ((⟨fun _ => e S, fun _ => V⟩ : Env E 1).push (e F)).push V
   let φ : UnarySchema 3 := {
-    body := .imp (.mem .newest (.bound 3)) (.forallE (.forallE
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .imp (.mem .newest (.bound 3)) (.forallE (.forallE
       (.imp (entry_m (.bound 2) (.bound 1) (.bound 3))
         (.imp (entry_m (.bound 2) .newest (.bound 4))
-          (.imp (Formula.isOrdinal (.bound 1)) (Formula.subset (.bound 1) .newest))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+          (.imp (Formula.isOrdinal (.bound 1)) (Formula.subset (.bound 1) .newest)))))) }
   have hφ a : φ.denote ρ a ↔ (a ∈ e S → ∀ y β,
       Entry_d E a y V → Entry_d E a β (e F) → (E).IsOrdinal y → (E).MemberSubset y β) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, entry_sat_l E hE.1, Formula.satisfies_isOrdinal_iff,
       Formula.satisfies_subset_iff]
     rfl

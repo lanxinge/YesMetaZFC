@@ -31,7 +31,7 @@ def Maximal_d (A F : ℳ.Domain) : Prop :=
     Subset_d (ℳ := ℳ) F G → Subset_d (ℳ := ℳ) G F
 
 def principal_m : UnarySchema 1 where
-  body := Formula.subset (.bound 1) (.bound 0)
+  code := closedₛ Formula.subset (.bound 1) (.bound 0)
 
 /-- 主滤子作为内部幂集的可分离子集存在。 -/
 theorem principal_exists_d (hZF : ℳ.Models ZF) (A B : ℳ.Domain)
@@ -44,7 +44,7 @@ theorem principal_exists_d (hZF : ℳ.Models ZF) (A B : ℳ.Domain)
   have k : ∀ s, ℳ.mem s F ↔ Subset_d (ℳ := ℳ) s A ∧ Subset_d (ℳ := ℳ) B s := by
     intro s
     rw [hF, hP]
-    simp only [principal_m, Formula.satisfies_subset_iff, Term.eval_bound, Subset_d]
+    simp only [schema_eval, principal_m, Formula.satisfies_subset_iff, Term.eval_bound, Subset_d]
     rfl
   refine ⟨F, ⟨fun s hs => ((k s).mp hs).1, (k A).mpr ⟨fun _ hx => hx, h⟩,
     ?_, ?_⟩, k⟩
@@ -71,7 +71,7 @@ theorem inter_mem_d {A F s t r : ℳ.Domain} (hF : IsFilter_d (ℳ := ℳ) A F)
     (fun x hx => hF.1 s hs x ((hr x).mp hx).1)
 
 def generated_m : UnarySchema 2 where
-  body := .forallE (.imp (.conj (filter_m (.bound 3) (.bound 0))
+  code := closedₛ .forallE (.imp (.conj (filter_m (.bound 3) (.bound 0))
     (Formula.subset (.bound 2) (.bound 0))) (.mem (.bound 1) (.bound 0)))
 
 /-- 生成滤子由所有内部扩张滤子的交定义，覆盖任意内部生成族。 -/
@@ -86,7 +86,7 @@ theorem generated_exists_d (hZF : ℳ.Models ZF) (A S : ℳ.Domain)
       ∀ F, IsFilter_d (ℳ := ℳ) A F → Subset_d (ℳ := ℳ) S F → ℳ.mem s F := by
     intro s
     rw [hG, hP]
-    simp only [generated_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, generated_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, filter_sat_d, Formula.satisfies_subset_iff,
       Formula.satisfies_mem_iff, Term.eval_bound, Subset_d, and_imp]
     rfl

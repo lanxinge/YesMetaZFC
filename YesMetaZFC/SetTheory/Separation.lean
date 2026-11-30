@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Axioms.ZF
 import YesMetaZFC.Model.SetTheory.Theory
+import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy
 /-!
 # 分离模式的语义接口与常用集合构造
 本层先把任意一元公式模式的分离公理整理为稳定的语义接口；ZF 消费任意模式，KP
@@ -16,8 +17,8 @@ theorem separation_sat_iff_d {ℳ : Structure.{u}}
       ∀ source, ∃ subset, ∀ value,
         ℳ.mem value subset ↔
           ℳ.mem value source ∧
-            Definitional.Project.Formula.satisfies (env.push value) schema.body := by
-  simp only [separationCore,
+            schema.denote env value := by
+  simp only [Definitional.Project.UnarySchema.denote_iff, separationCore,
     Definitional.Project.Formula.satisfies_forall_iff,
     Definitional.Project.Formula.satisfies_exists_iff,
     Definitional.Project.Formula.satisfies_iff_iff,
@@ -41,12 +42,12 @@ end Axioms.Schema
 /-- 任意原公式在已有集合上的分离模式。 -/
 def Sep_schema_d (ℳ : Structure.{u}) : Prop :=
   ∀ {n} (φ : Definitional.Project.UnarySchema n) (ρ : Env ℳ n) (A : ℳ.Domain),
-    ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ Definitional.Project.Formula.satisfies (ρ.push x) φ.body
+    ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ φ.denote ρ x
 
 /-- 仅有界原公式的分离模式，可以在尚未验证完整 KP 的结构中使用。 -/
 def Sep0_schema_d (ℳ : Structure.{u}) : Prop :=
   ∀ {n} (φ : Definitional.Project.Delta0UnarySchema n) (ρ : Env ℳ n) (A : ℳ.Domain),
-    ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ Definitional.Project.Formula.satisfies (ρ.push x) φ.body
+    ∃ B, ∀ x, ℳ.mem x B ↔ ℳ.mem x A ∧ φ.toUnarySchema.denote ρ x
 
 theorem Sep_schema_d.bounded_l {ℳ : Structure.{u}} (h : Sep_schema_d ℳ) : Sep0_schema_d ℳ :=
   fun φ => h φ.toUnarySchema
@@ -58,7 +59,7 @@ theorem separation_exists_d {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF
     ∃ subset, ∀ value,
       ℳ.mem value subset ↔
         ℳ.mem value source ∧
-          Definitional.Project.Formula.satisfies (env.push value) schema.body := by
+          schema.denote env value := by
   have hSentence :=
     hZF.2 (Axioms.Schema.separation schema) (Axiom.separation schema) env.free
   have hCore :
@@ -78,7 +79,7 @@ theorem separation_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
     ∃ subset, ∀ value,
       ℳ.mem value subset ↔
         ℳ.mem value source ∧
-          Definitional.Project.Formula.satisfies (env.push value) schema.body := by
+          schema.toUnarySchema.denote env value := by
   have hSentence :=
     hKP.2 (Axioms.Schema.separation schema.toUnarySchema) (Axiom.separation schema) env.free
   have hCore :
@@ -90,7 +91,7 @@ theorem separation_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
       env schema.toUnarySchema).mp hCore source
 /-- 固定右参数后，从给定集合中分离出不属于右参数的元素。 -/
 def differenceSchema : Definitional.Project.Delta0UnarySchema 1 where
-  body := .neg (.mem (.bound 0) (.bound 1))
+  code := .neg (.mem 0 1)
   delta0 := .neg (.mem _ _)
 /-- KP 中任意两个集合都有差集。 -/
 theorem difference_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (left right : ℳ.Domain) :
@@ -104,12 +105,12 @@ theorem difference_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
   rcases KP.separation_exists_d hKP differenceSchema env right with
     ⟨difference, hDifference⟩
   refine ⟨difference, fun value => ?_⟩
-  simpa [differenceSchema, Definitional.Project.Formula.satisfies,
+  simpa [schema_eval, differenceSchema, Definitional.ClosedFormula.erase, Definitional.Project.Formula.satisfies,
     Definitional.Semantics.satisfies, Definitional.Term.eval, Env.push, env] using!
       hDifference value
 /-- 固定右参数后，从给定集合中分离出同时属于右参数的元素。 -/
 def intersectionSchema : Definitional.Project.Delta0UnarySchema 1 where
-  body := .mem (.bound 0) (.bound 1)
+  code := .mem 0 1
   delta0 := .mem _ _
 /-- KP 中任意两个集合都有交集。 -/
 theorem intersection_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (left right : ℳ.Domain) :
@@ -123,7 +124,7 @@ theorem intersection_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.
   rcases KP.separation_exists_d hKP intersectionSchema env left with
     ⟨intersection, hIntersection⟩
   refine ⟨intersection, fun value => ?_⟩
-  simpa [intersectionSchema, Definitional.Project.Formula.satisfies,
+  simpa [schema_eval, intersectionSchema, Definitional.ClosedFormula.erase, Definitional.Project.Formula.satisfies,
     Definitional.Semantics.satisfies, Definitional.Term.eval, Env.push, env] using!
       hIntersection value
 end KP

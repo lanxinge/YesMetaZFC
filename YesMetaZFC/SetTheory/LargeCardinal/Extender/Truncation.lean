@@ -56,7 +56,7 @@ theorem es_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
     ⟨Fin.cases i (Fin.cases f' (Fin.cases k (fun _ => A'))), fun _ => n⟩
     (Fin.cases (hc.fixed i (hc.ordinal.transitive n (small n hn) i (ha.bound_l hiα).1))
       (Fin.cases hjf (Fin.cases hc.image (fun _ => hjA))))
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff] at tr
   have hβα : M.mem β α := tr.mp (fun s hs x _ y _ hh => below s hs x y hh.1 hh.2)
     a haA β hβk α (hLk α (ha.bound_l hiα).2) ⟨haβ, hiα⟩
@@ -76,10 +76,10 @@ theorem es_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
   subst m'
   obtain ⟨H', _, hjH⟩ := hj.2.2 H (space m H hm hH)
   let ρ : Env M 4 := ⟨Fin.cases f (Fin.cases A (Fin.cases κ (fun _ => n))), fun _ => n⟩
-  let ψ : UnarySchema 4 := { body := en_graph_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 4 := { code := closedₛ en_graph_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨B, hs⟩ := ZF.separation_exists_d hZF ψ ρ H
   have spec s : M.mem s B ↔ M.mem s H ∧ En_graph_d n κ A f s :=
-    (hs s).trans (and_congr_right fun _ => en_graph_sat_l hZF.1 _ _ _ _ _ _)
+    (hs s).trans (and_congr_right fun _ => readₛ en_graph_sat_l hZF.1 _ _ _ _ _ _)
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF H
   have hBX := ht P (v_power_mem_l I hX hδ (space m H hm hH) hP) B
     ((hP B).mpr fun s hs => ((spec s).mp hs).1)
@@ -192,14 +192,14 @@ theorem es_atoms_l (hL : M.MemberSubset L k)
   have haD := es_seed_l I hZF hω h ht hY (hc.fixed n hnκ) hc.image hjD hD hL (hSY a hs) ha
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF D
   let φ : Delta0UnarySchema 3 := {
-    body := ea_test_m p (.bound 3) (.bound 2) (.bound 1) .newest
-    delta0 := ea_test_delta_l .. }
+    code := closedₛ ea_test_m p (.bound 3) (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ ea_test_delta_l .. }
   obtain ⟨T, _, spec, read⟩ := ed_separate_delta_l I hZF hω h ht hY hP (ht P (v_power_mem_l I hX hδ hDX hP))
     hjD haD hU φ ⟨Fin.cases r (Fin.cases i (fun _ => κ)), fun _ => n⟩
     ⟨Fin.cases r (Fin.cases i (fun _ => k)), fun _ => n⟩
     (Fin.cases (hc.fixed r (hc.ordinal.transitive n hnκ r (ha.bound_l hr).1))
       (Fin.cases (hc.fixed i (hc.ordinal.transitive n hnκ i (ha.bound_l hi).1)) (fun _ => hc.image)))
-  simp only [φ, UnarySchema.denote, ea_test_sat_l hZF.1] at spec read
+  simp only [φ, schema_eval, ea_test_sat_l hZF.1] at spec read
   exact ⟨T, fun s => (spec s).trans (and_congr_left fun _ => hD s),
     read.trans (ea_test_read_l p (ha.mono_target_l hL) hi hr)⟩
 
@@ -291,9 +291,9 @@ theorem ex_prefix_pull_l (hZF : M.Models ZF) {ω κ L F n m a b U V A : M.Domain
     ∃ Z, (∀ s, M.mem s Z ↔ Fn0_d m κ s ∧ ∃ t, M.mem t A ∧ M.MemberSubset t s) ∧
       (M.mem Z V ↔ M.mem A U) := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-  have sat i j : φ.denote ρ i j ↔ i = j := Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
+  have sat i j : φ.denote ρ i j ↔ i = j := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _
   obtain ⟨q, hq, qs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := m)
     (fun i _ => ⟨i, (sat i i).mpr rfl⟩) (fun i _ j k hj hk => ((sat i j).mp hj).symm.trans ((sat i k).mp hk))
     (fun i j hi hij => (sat i j).mp hij ▸ hnm i hi)
@@ -322,11 +322,11 @@ def Ex_bp_d (κ n i A B : M.Domain) : Prop := ∀ s, M.mem s B ↔ Fn0_d n κ s 
 theorem ex_bp_exists_l (hZF : M.Models ZF) (κ n i A : M.Domain) : ∃ B, Ex_bp_d κ n i A B := by
   obtain ⟨D, hD⟩ := ZF.exists_functionSpace hZF (kp_pair_l (ZF.modelsKP hZF)) n κ
   let ρ := (((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push n).push i).push A
-  let φ : UnarySchema 4 := { body := .existsE (ex_bp_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
+  let φ : UnarySchema 4 := { code := closedₛ .existsE (ex_bp_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   obtain ⟨B, hb⟩ := ZF.separation_exists_d hZF φ ρ D
   refine ⟨B, fun s => (hb s).trans (and_congr ?_ ?_)⟩
   · exact (hD s).trans ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩
-  · simp only [φ, Formula.satisfies_exists_iff, ex_bp_at_sat_l hZF.1]; rfl
+  · simp only [schema_read, φ, Formula.satisfies_exists_iff, ex_bp_at_sat_l hZF.1]; rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -347,11 +347,11 @@ theorem ex_bp_select_l (hZF : M.Models ZF) {κ n i A B D : M.Domain}
   obtain ⟨z, hz⟩ := hne
   let ρ := (((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push n).push i).push A).push B).push z
   let φ : BinarySchema 6 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 3))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 3))
       (ex_bp_at_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest))
       (.conj (.neg (.mem (.bound 1) (.bound 3))) (Formula.extensionalEq .newest (.bound 2))) }
   have sat s x : φ.denote ρ s x ↔ (M.mem s B ∧ Ex_bp_at_d κ n i A s x) ∨ (¬ M.mem s B ∧ x = z) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, ex_bp_at_sat_l hZF.1, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨f, hf, spec⟩ := ZF.ordinal_uniformize_l hZF φ ρ (D := D) hκ
@@ -485,10 +485,10 @@ theorem ex_value_trace_l {A A' B : M.Domain} (hjA : Rd_entry_d A A' j) (he : Ex_
     obtain ⟨D', _, hjD⟩ := hj.2.2 D hDX
     have haD := es_seed_l I hZF hω h ht hY (hc.fixed n hnκ) hc.image hjD hD hL (hSY a haS) ha
     obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF D
-    let φ : Delta0UnarySchema 1 := { body := .mem .newest (.bound 1), delta0 := .mem _ _ }
+    let φ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem _ _ }
     obtain ⟨T, _, spec, read⟩ := ed_separate_delta_l I hZF hω h ht hY hP (ht P (v_power_mem_l I hX hδ hDX hP))
       hjD haD hU φ ⟨fun _ => A, fun _ => A⟩ ⟨fun _ => A', fun _ => A'⟩ (fun _ => hjA)
-    simp only [φ, UnarySchema.denote, Formula.satisfies_mem_iff] at spec read
+    simp only [φ, schema_eval, Formula.satisfies_mem_iff] at spec read
     exact (he a).mpr ⟨haS, U, T, haU, read.mpr haA, fun s hs => ((spec s).mp hs).2⟩
 
 /-- 整张幂集算子等于原嵌入在有限支撑空间上的限制。 -/

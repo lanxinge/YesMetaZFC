@@ -32,9 +32,9 @@ theorem cl_tape_prefix_union_l {ω κ z E S F α : M.Domain}
     have col := write i r s v u w ir slot
     obtain ⟨_,_,tag,_,_⟩ := slot
     exact keep i s col v tag
-  let φ : BinarySchema 1 := {body := cl_tape_package_value_m (.bound 2) (.bound 1) .newest}
+  let φ : BinarySchema 1 := {code := closedₛ cl_tape_package_value_m (.bound 2) (.bound 1) .newest}
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  have sat t p : φ.denote ρ t p ↔ Cl_tape_package_value_d F t p := cl_tape_package_value_sat_l K.1 ..
+  have sat t p : φ.denote ρ t p ↔ Cl_tape_package_value_d F t p := readₛ cl_tape_package_value_sat_l K.1 ..
   obtain ⟨P,_,fn,read⟩ := uniform φ ρ α ακ (by
     intro i hi
     obtain ⟨r,ir⟩ := (tape.1.2.2 i).mp hi

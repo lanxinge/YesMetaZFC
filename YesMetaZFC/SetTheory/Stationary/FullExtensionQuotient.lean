@@ -38,13 +38,13 @@ theorem fe_quotient_relation_l (z : E.Models ZF) (q C B : E.Domain) :
       Rd_entry_d D F L ↔ E.mem D C ∧ E.mem F C ∧ ∃ x y,
         Rd_entry_d x D q ∧ Rd_entry_d y F q ∧ Rd_entry_d x y B := by
   let ρ : Env E 2 := ⟨Fin.cases B (fun _ => q),fun _ => C⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ x y,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ x y,
     ⌜rd_entry_m⌝ₚ(x,⌜Term.bound 1⌝ₛ,⌜Term.bound 3⌝ₛ) ∧
     ⌜rd_entry_m⌝ₚ(y,⌜Term.bound 0⌝ₛ,⌜Term.bound 3⌝ₛ) ∧
     ⌜rd_entry_m⌝ₚ(x,y,⌜Term.bound 2⌝ₛ)⟫ }
   have sat D F : φ.denote ρ D F ↔ ∃ x y,
       Rd_entry_d x D q ∧ Rd_entry_d y F q ∧ Rd_entry_d x y B := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry_sat_l z.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry_sat_l z.1]
     rfl
   obtain ⟨L,rel,law⟩ := ZF.exists_setRelationOn_of_denote z (kp_pair_l (ZF.modelsKP z)) φ ρ C
   exact ⟨L,rel,fun D F => (law D F).trans (and_congr_right fun _ => and_congr_right fun _ => sat D F)⟩

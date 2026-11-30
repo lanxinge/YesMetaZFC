@@ -36,12 +36,12 @@ theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z 
   let I := kp_pair_l K
   obtain ⟨W,pr⟩ := KP.kprod_exists_l K V V
   let φ : UnarySchema 4 := {
-    body := Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
+    code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
         (co_code_cond_m (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest))) }
   let ρ : Env M 4 := ⟨fun i => [ω,κ,B,V].get i,fun _ => V⟩
   have sat p : φ.denote ρ p ↔ ∃ s, M.mem s V ∧ ∃ F, M.mem F V ∧ KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l K.1,co_code_cond_sat_l K]
     rfl
   obtain ⟨P,hP⟩ := sep φ ρ W
@@ -55,17 +55,17 @@ theorem co_code_poset_l (K : M.Models KP) (sep : Sep_schema_d M) {ω κ B V Y Z 
       have fV := (pow F).mpr (fun i iF => (c.2.2.1 i iF).1)
       exact ⟨(pr p).mpr ⟨s,sV,F,fV,tag⟩,(sat p).mpr ⟨s,sV,F,fV,tag,c⟩⟩
   let ψ : Delta0BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
+    code := closedₛ Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
       (Formula.existsMem (.bound 7) (.conj (kpair0_m (.bound 5) (.bound 3) (.bound 2))
         (.conj (kpair0_m (.bound 4) (.bound 1) .newest)
           (co_code_extend_m (.bound 6) (.bound 7) (.bound 1) .newest (.bound 3) (.bound 2)))))))
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.conj (kpair0_delta_l ..) (co_code_extend_delta_l ..)))))) }
   let τ : Env M 3 := ⟨fun i => [Y,Z,V].get i,fun _ => V⟩
   have rel p q : ψ.toBinarySchema.denote τ p q ↔
       ∃ s, M.mem s V ∧ ∃ F, M.mem F V ∧ ∃ t, M.mem t V ∧ ∃ H, M.mem H V ∧
         KPair_d M p s F ∧ KPair_d M q t H ∧ Co_code_extend_d Y Z t H s F := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l K.1,co_code_extend_sat_l (hE := K.1)]
     rfl
   obtain ⟨R,hR⟩ := rw_rel_exists_l K ψ τ P

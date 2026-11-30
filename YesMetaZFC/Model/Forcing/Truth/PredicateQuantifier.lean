@@ -19,7 +19,7 @@ theorem pf_eval_congr_l {P S : M.Domain → Prop} {a : Prop}
 theorem pf_defined_guard_l (Z : M.Models ZF) {P S : M.Domain → Prop} (h : Defined_d M P)
     (e : ∀ p, M.mem p Q → (P p ↔ S p)) : Defined_d M (fun p => M.mem p Q ∧ S p) := by
   obtain ⟨D,ds⟩ := defined_set_l M Z h Q
-  let φ : UnarySchema 1 := {body := .mem .newest (.bound 1)}
+  let φ : UnarySchema 1 := {code := .mem 0 1}
   exact ⟨1,φ,⟨fun _ => D,fun _ => D⟩,fun p => (ds p).trans (and_congr_right (e p))⟩
 
 /-- 量词可以遍历局部名字。决定集与反例集只需在实际偏序上有地面分离公式。 -/

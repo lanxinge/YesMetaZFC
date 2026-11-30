@@ -24,12 +24,12 @@ theorem ccc_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.I
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF X
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push ω
   let φ : UnarySchema 4 := {
-    body := .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1))
+    code := closedₛ .conj (Formula.cardinalLessOrEqual kpair_convention_l .newest (.bound 1))
       (Formula.forallMem (.bound 4) (.imp (.neg (Formula.extensionalEq .newest (.bound 3)))
         (mstr_m (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest))) }
   have hφ N : φ.denote ρ N ↔ M.CardinalLessOrEqual I N ω ∧
       ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,
       Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, mstr_sat_l M hZF.1]
     rfl

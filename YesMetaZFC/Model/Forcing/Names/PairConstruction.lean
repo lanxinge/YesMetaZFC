@@ -75,8 +75,8 @@ variable {M : YesMetaZFC.SetTheory.Structure} {n : Nat} (φ : UnarySchema n)
 
 /-- 在同一条件上，若某个名称满足正文，则候选名称也满足正文。 -/
 set_predicate witness_native_d / witness_m (e:assign[n] B R z p t) in M satisfies witness_shape_l :=
-  ⟪name_sat_l(B, t) ∧ (∀ x, (name_sat_l(B, x) ∧ force_at_sat_l[φ.body] (consₛ(x, e), B, R, z, p)) →
-    force_at_sat_l[φ.body] (consₛ(t, e), B, R, z, p))⟫
+  ⟪name_sat_l(B, t) ∧ (∀ x, (name_sat_l(B, x) ∧ force_at_sat_l[φ.code.erase] (consₛ(x, e), B, R, z, p)) →
+    force_at_sat_l[φ.code.erase] (consₛ(t, e), B, R, z, p))⟫
 
 end
 
@@ -91,18 +91,18 @@ end
   have hv := hc t.weaken (by simpa using ht)
   simp only [witness_m, Definitional.Formula.FreeClosed]
   refine ⟨name_m_freeClosed _ _ hB ht, ⟨name_m_freeClosed _ _ (by simpa using hB) rfl, ?_⟩, ?_⟩
-  · exact force_at_closed_l _ _ _ _ _ _ φ.freeClosed hn (by simpa using hB) (by simpa using hR)
+  · exact force_at_closed_l _ _ _ _ _ _ φ.code.closed hn (by simpa using hB) (by simpa using hR)
       (by simpa using hz) (by simpa using hp)
-  · exact force_at_closed_l _ _ _ _ _ _ φ.freeClosed hv (by simpa using hB) (by simpa using hR)
+  · exact force_at_closed_l _ _ _ _ _ _ φ.code.closed hv (by simpa using hB) (by simpa using hR)
       (by simpa using hz) (by simpa using hp)
 
 theorem witness_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n m}
     (φ : UnarySchema n) (ρ : Env M m) (e : Fin n → Term m) (B R z p t : Term m) :
     Formula.satisfies ρ (witness_m φ e B R z p t) ↔
       Name_d M (B.eval ρ) (t.eval ρ) ∧ ∀ v, Name_d M (B.eval ρ) v →
-        Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ.body
+        Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ.code.erase
           ((⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M n).push v) (p.eval ρ) →
-        Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ.body
+        Forces_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ.code.erase
           ((⟨fun i => (e i).eval ρ, ρ.free⟩ : Env M n).push (t.eval ρ)) (p.eval ρ) := by
   simp only [witness_m, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, name_sat_l M hE, force_at_sat_l, Surface.sp_cons, args_cons_l,

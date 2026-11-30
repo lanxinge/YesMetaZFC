@@ -367,10 +367,10 @@ theorem Sc_bounded_omega_closed_d.image_l
   have et := ec.native_l Kp ny
   intro f ff inside
   let ρ : Env M 2 := ⟨Fin.cases f (fun _ => k), fun _ => ω⟩
-  let φ : BinarySchema 2 := { body := .existsE (.conj
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj
     (rd_entry0_m (.bound 2) .newest (.bound 3)) (rd_entry0_m (.bound 1) .newest (.bound 4))) }
   have read n x : φ.denote ρ n x ↔ ∃ y, Rd_entry_d n y f ∧ Rd_entry_d x y k := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ ρ (source := ω) (target := D)
     (fun n hn => by
       obtain ⟨y, _, hny⟩ := ff.2.1 n hn

@@ -25,41 +25,45 @@ theorem co_trace_stationary_meet_l {ω κ H c R Y d S b : M.Domain} (hw : M.IsOm
   let lift (v : V.Domain) : L.Domain := ⟨v.val,sub.subset v.val v.property⟩
   have inj : Function.Injective j := fun _ _ e => Subtype.ext e
   have full := smem_full_l I src tr
-  have pull {n} (φ : UnarySchema n) (δ : φ.body.IsDelta0) (ρ : Env V n) {u : M.Domain}
+  have pull {n} (φ : UnarySchema n) (δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase) (ρ : Env V n) {u : M.Domain}
       (hu : M.mem u H) (h : φ.denote (image_env_l (N := M) Subtype.val ρ) u) :
       ∃ u, M.mem u Y ∧ φ.denote (image_env_l (N := M) Subtype.val ρ) u := by
     let η := image_env_l lift ρ
-    have read (x : L.Domain) : φ.denote η x ↔ φ.denote (image_env_l (N := M) Subtype.val ρ) x.val :=
-      (delta0_image_l j inj full δ (η.push x)).trans
-        (Formula.closed_env_l φ.body φ.freeClosed (funext (Fin.cases rfl (fun _ => rfl))))
+    have read (x : L.Domain) : φ.denote η x ↔ φ.denote (image_env_l (N := M) Subtype.val ρ) x.val := by
+      apply (UnarySchema.denote_iff φ η x).trans
+      apply Iff.trans _ (UnarySchema.denote_iff φ (image_env_l (N := M) Subtype.val ρ) x.val).symm
+      exact (delta0_image_l j inj full δ (η.push x)).trans
+        (Formula.closed_env_l φ.code.erase φ.code.closed (funext (Fin.cases rfl (fun _ => rfl))))
     obtain ⟨v,hv⟩ := selem_witness_l I Z hw sub elem φ η ρ (fun _ => rfl) ⟨⟨u,hu⟩,(read ⟨u,hu⟩).mpr h⟩
     exact ⟨v.val,v.property,(read _).mp hv⟩
   have κH := sub.subset κ κY
   have at_club {C} (cY : M.mem C Y) (hc : Oc_club_d κ C) : M.mem b C := by
     have next β (βb : M.mem β b) : ∃ ξ, M.mem ξ b ∧ M.mem β ξ ∧ M.mem ξ C := by
       let ρ : Env V 2 := ⟨Fin.cases ⟨β,((trace β).mp βb).1⟩ (fun _ => ⟨C,cY⟩),fun _ => ⟨C,cY⟩⟩
-      let φ : UnarySchema 2 := {body := .conj (.mem (.bound 1) .newest) (.mem .newest (.bound 2))}
+      let φ : UnarySchema 2 := {code := closedₛ .conj (.mem (.bound 1) .newest) (.mem .newest (.bound 2))}
       obtain ⟨ξ,ξC,βξ⟩ := hc.2 β ((trace β).mp βb).2
       have sat : φ.denote (image_env_l (N := M) Subtype.val ρ) ξ := ⟨βξ,ξC⟩
       obtain ⟨a,ha,ab,ac⟩ := pull φ (.conj (.mem _ _) (.mem _ _)) ρ (tr C (sub.subset C cY) ξ ξC) sat
       exact ⟨a,(trace a).mpr ⟨ha,hc.1.1 a ac⟩,ab,ac⟩
     let ρ : Env V 1 := ⟨fun _ => ⟨C,cY⟩,fun _ => ⟨C,cY⟩⟩
-    let φ : UnarySchema 1 := {body := .mem .newest (.bound 1)}
+    let φ : UnarySchema 1 := {code := .mem 0 1}
     obtain ⟨ξ,ξC,_⟩ := hc.2 b bκ
     obtain ⟨a,ha,ac⟩ := pull φ (.mem _ _) ρ (tr C (sub.subset C cY) ξ ξC) (show
       φ.denote (image_env_l (N := M) Subtype.val ρ) ξ from ξC)
     exact hc.1.2 b bκ ⟨⟨a,(trace a).mpr ⟨ha,hc.1.1 a ac⟩,ac⟩,next⟩
   let ρ : Env V 3 := ⟨Fin.cases ⟨κ,κY⟩ (Fin.cases ⟨A,aY⟩ (fun _ => ⟨B,bY⟩)),fun _ => ⟨κ,κY⟩⟩
   let φ : UnarySchema 3 := {
-    body := .conj (oc_club_m (.bound 1) .newest)
+    code := closedₛ .conj (oc_club_m (.bound 1) .newest)
       (Formula.forallMem .newest (.neg (.conj (.mem .newest (.bound 3)) (.mem .newest (.bound 4))))) }
-  have δ : φ.body.IsDelta0 := .conj (oc_club_delta_l ..) (.forallMem _ (.neg (.conj (.mem _ _) (.mem _ _))))
+  have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+    simp only [schema_read, φ]
+    exact .conj (oc_club_delta_l ..) (.forallMem _ (.neg (.conj (.mem _ _) (.mem _ _))))
   have read C : φ.denote (image_env_l (N := M) Subtype.val ρ) C ↔
       Oc_club_d κ C ∧ ∀ x, M.mem x C → ¬ (M.mem x A ∧ M.mem x B) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_conj_iff, oc_club_sat_l, Formula.satisfies_forallMem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, oc_club_sat_l, Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff]
     rfl
-  let ψ : UnarySchema 2 := {body := .conj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))}
+  let ψ : UnarySchema 2 := {code := closedₛ .conj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))}
   let σ : Env M 2 := ⟨Fin.cases A (fun _ => B),fun _ => A⟩
   obtain ⟨D,hD⟩ := ZF.separation_exists_d Z ψ σ κ
   have spec x : M.mem x D ↔ M.mem x κ ∧ M.mem x A ∧ M.mem x B := (hD x).trans Iff.rfl

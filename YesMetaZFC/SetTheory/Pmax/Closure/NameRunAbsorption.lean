@@ -146,7 +146,7 @@ theorem co_pmax_name_run_value_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   obtain ⟨V,U,D,tables,read,dense⟩ :=
     co_pmax_name_cover_dense_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc ew ek ez ord outer name
   obtain ⟨p,gp⟩ := gen.inhabited
-  let ψ : UnarySchema 1 := {body := .mem .newest (.bound 1)}
+  let ψ : UnarySchema 1 := {code := .mem 0 1}
   let ρ : Env N 1 := ⟨fun _ => D,fun _ => D⟩
   have test q : ψ.denote ρ q ↔ (N).mem q D := Iff.rfl
   obtain ⟨q,gq,qd⟩ := generic_pick_l W gen ⟨1,ψ,ρ,test⟩ gp (dense p (gen.proper p gp).1)

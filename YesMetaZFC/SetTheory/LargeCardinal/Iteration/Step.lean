@@ -50,10 +50,10 @@ theorem it_next_maps_l {ω α T Q G k c X R d Y e t U : M.Domain}
       ∀ i j f, It_map_d H i j f ↔ It_next_d α k G e t i j f := by
   let ρ : Env M 5 := ⟨Fin.cases α (Fin.cases k (Fin.cases G (Fin.cases e (fun _ => t)))), fun _ => α⟩
   let φ : BinarySchema 5 := {
-    body := .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
+    code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
       (it_next_m (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest (.bound 2)))) }
   have sat r f : φ.denote ρ r f ↔ ∃ i j, KPair_d M r i j ∧ It_next_d α k G e t i j f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, it_next_sat_l (ZF.modelsKP hZF)]; rfl
   have total r (hr : M.mem r U) : ∃ f, φ.denote ρ r f := by
     obtain ⟨i, j, hp⟩ := rel r hr

@@ -81,9 +81,9 @@ theorem n0_in_inductive_l (hM : M.Models KPi) {I x : M.Domain} (hI : M.IsInducti
     (hx : KP.N0_d x) : M.mem x I := by
   obtain ⟨hKP, hi⟩ := models_iff_l.mp hM
   let ρ : Env M 1 := ⟨fun _ => I, fun _ => I⟩
-  let φ : UnarySchema 1 := { body := .imp (KP.n0_m .newest) (.mem .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ .imp (KP.n0_m .newest) (.mem .newest (.bound 1)) }
   have hφ a : φ.denote ρ a ↔ (KP.N0_d a → M.mem a I) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1, Formula.satisfies_mem_iff]
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1, Formula.satisfies_mem_iff]
     rfl
   apply (hφ x).mp (hi φ ρ ?_ x) hx
   intro a ih
@@ -98,11 +98,12 @@ theorem n0_in_inductive_l (hM : M.Models KPi) {I x : M.Domain} (hI : M.IsInducti
 theorem exists_omega_l (hM : M.Models KPi) : ∃ ω, M.IsOmega ω ∧ ∀ x, M.mem x ω ↔ KP.N0_d x := by
   let hKP := (models_iff_l.mp hM).1
   obtain ⟨I, hI⟩ := KP.exists_inductive hKP
-  let φ : Delta0UnarySchema 0 := { body := KP.n0_m .newest, delta0 := KP.n0_delta_l _ }
+  let φ : Delta0UnarySchema 0 := { code := closedₛ KP.n0_m .newest, delta0 := deltaₛ KP.n0_delta_l _ }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => I⟩
   obtain ⟨ω, hω'⟩ := KP.separation_exists_d hKP φ ρ I
   have hω x : M.mem x ω ↔ KP.N0_d x := by
-    rw [hω' x, show Formula.satisfies (ρ.push x) φ.body ↔ KP.N0_d x from KP.n0_sat_l hKP.1 _ _]
+    rw [hω' x]
+    simp only [schema_read, φ, KP.n0_sat_l hKP.1]
     exact ⟨And.right, fun h => ⟨n0_in_inductive_l hM hI h, h⟩⟩
   refine ⟨ω, ⟨⟨?_, ?_⟩, fun J hJ x hx => n0_in_inductive_l hM hJ ((hω x).mp hx)⟩, hω⟩
   · obtain ⟨e, he, _⟩ := hI.1
@@ -114,9 +115,9 @@ theorem exists_omega_l (hM : M.Models KPi) : ∃ ω, M.IsOmega ω ∧ ∀ x, M.m
 theorem n0_ordinal_l (hM : M.Models KPi) {x : M.Domain} (hx : KP.N0_d x) : M.IsOrdinal x := by
   obtain ⟨hKP, hi⟩ := models_iff_l.mp hM
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => x⟩
-  let φ : UnarySchema 0 := { body := .imp (KP.n0_m .newest) (Formula.isOrdinal .newest) }
+  let φ : UnarySchema 0 := { code := closedₛ .imp (KP.n0_m .newest) (Formula.isOrdinal .newest) }
   have hφ a : φ.denote ρ a ↔ (KP.N0_d a → M.IsOrdinal a) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.n0_sat_l hKP.1,
       Formula.satisfies_isOrdinal_iff, Definitional.Term.eval_newest]
   apply (hφ x).mp (hi φ ρ ?_ x) hx
   intro a ih

@@ -23,7 +23,7 @@ private theorem mh_replace_sat_l (ext : Extensional M) {n} (ρ : Env M n) (φ : 
       (ρ.push x).push y := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
-  simp only [Axioms.Schema.replacementCore,Formula.satisfies_imp_iff,Formula.satisfies_forall_iff,
+  simp only [BinarySchema.denote_iff, Axioms.Schema.replacementCore,Formula.satisfies_imp_iff,Formula.satisfies_forall_iff,
     Formula.satisfies_conj_iff,Formula.satisfies_extensionalEq_iff_eq ext,Formula.satisfies_exists_iff,
     Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,Formula.satisfies_rename,
     p₁,p₂,p₃]
@@ -31,7 +31,7 @@ private theorem mh_replace_sat_l (ext : Extensional M) {n} (ρ : Env M n) (φ : 
 
 /-- 原替换公理的所有 Σ₁ 实例，包含未处处定义的单值关系。 -/
 def Mh_sigma1_replacement_d (N : Structure) : Prop :=
-  ∀ {n} (φ : BinarySchema n), φ.body.IsSigma1 → N.SatisfiesSentence (Axioms.Schema.replacement φ)
+  ∀ {n} (φ : BinarySchema n), Formula.IsSigma1 φ.code.erase → N.SatisfiesSentence (Axioms.Schema.replacement φ)
 
 variable (CM : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l CM
@@ -51,8 +51,8 @@ theorem mh_h_sigma1_replacement_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
   let ρ : Env L n := ⟨b,f⟩
   apply (mh_replace_sat_l ext ρ φ).mpr
   intro unique a
-  let dom : UnarySchema n := {body := .existsE φ.body, freeClosed := φ.freeClosed}
-  have read x : dom.denote ρ x ↔ ∃ y, φ.denote ρ x y := Formula.satisfies_exists_iff _ _
+  let dom : UnarySchema n := {code := .existsE φ.code}
+  have read x : dom.denote ρ x ↔ ∃ y, φ.denote ρ x y := Iff.rfl
   obtain ⟨D,dd⟩ := mh_h_separation_l CM lim hK src dom ρ a
   obtain ⟨B,bb⟩ := mh_h_sigma1_collection_l CM hw lim wθ hK src φ sigma ρ D
     (fun x h => (read x).mp ((dd x).mp h).2)

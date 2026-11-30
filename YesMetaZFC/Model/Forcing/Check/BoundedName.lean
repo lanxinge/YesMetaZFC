@@ -39,9 +39,9 @@ private theorem checked_catalog_l (kp : M.Models KP) (sep : Sep_schema_d M) (ind
   obtain ⟨F,hF,Av⟩ := hv
   obtain ⟨S,vS,hS⟩ := nv
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => F),fun _ => A⟩
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3)) }
   have sat s : φ.denote ρ s ↔ ∃ a, M.mem a A ∧ Rd_entry_d a s F := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l kp.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l kp.1]
     rfl
   obtain ⟨K,hK⟩ := sep φ ρ S
   refine ⟨F,K,S,hF,hS,fun s hs => ((hK s).mp hs).1,fun s => (hK s).trans ?_,(hF.2 A v Av).1⟩
@@ -64,13 +64,12 @@ theorem check_subset_name_l (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _roo
   let η := (ρ.push A).push F
   let e : Fin n → Term (n+6) := fun i => .bound ⟨i.val+6,by omega⟩
   let ψ : UnarySchema (n+2) := {
-    body := .existsE (.existsE (Formula.existsMem (.bound 4)
+    code := closedₛ[by simp -implicitDefEqProofs [e,Definitional.Formula.FreeClosed]] .existsE (.existsE (Formula.existsMem (.bound 4)
       (.conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
-        (.conj (rd_entry0_m .newest (.bound 2) (.bound 4)) (binary_pred_m φ e .newest (.bound 1))))))
-    freeClosed := by simp -implicitDefEqProofs [e,Definitional.Formula.FreeClosed] }
+        (.conj (rd_entry0_m .newest (.bound 2) (.bound 4)) (binary_pred_m φ e .newest (.bound 1)))))) }
   have sat q : ψ.denote η q ↔ ∃ s p a, M.mem a A ∧
       KPair_d M q s p ∧ Rd_entry_d a s F ∧ φ.denote ρ a p := by
-    simp only [ψ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l kp.1,rd_entry0_sat_l kp.1,binary_pred_sat_l]
     cases ρ
     rfl
@@ -134,10 +133,10 @@ private theorem checked_subset_pool_l (kp : M.Models KP) (sep : Sep_schema_d M)
   · rintro ⟨⟨s,sv⟩,sub⟩
     let ρ : Env M 4 := ⟨fun n => [B,R,z,s].get n,fun _ => b⟩
     let φ : UnarySchema 4 := {
-      body := .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
+      code := closedₛ .existsE (.existsE (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
         (mem_force_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 1) (.bound 6)))) }
     have sat q : φ.denote ρ q ↔ ∃ a p, KPair_d M q a p ∧ Mem_force_d M B R z p a s := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
         kpair0_sat_l kp.1,mem_force_sat_l M kp.1]
       rfl
     obtain ⟨T,hT⟩ := sep φ ρ P
@@ -207,9 +206,9 @@ theorem check_subset_enum_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨P,hP⟩ := KP.kprod_exists_l kp ν A
   let ρ : Env M 7 := ⟨fun j => [B,R,z,b,ν,L,A].get j,fun _ => b⟩
   let φ : BinarySchema 7 := {
-    body := subset_slice_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
+    code := closedₛ subset_slice_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
   have sat w p : φ.denote ρ w p ↔ ∃ i, M.mem i ν ∧ ∃ x, M.mem x A ∧ KPair_d M w i x ∧
-      ∃ s, Rd_entry_d i s L ∧ Named_mem_d B R z b s x p := subset_slice_sat_l kp.1 ((ρ.push w).push p) ..
+      ∃ s, Rd_entry_d i s L ∧ Named_mem_d B R z b s x p := readₛ subset_slice_sat_l kp.1 ((ρ.push w).push p) ..
   obtain ⟨τ,S,sv,read⟩ := check_subset_name_l kp sep wf (A := P) g gb φ ρ
   let e := ground_map_l M wf
   have ei := ground_map_injective_l M wf kp.1

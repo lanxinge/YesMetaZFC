@@ -18,7 +18,7 @@ set_predicate All_eq_d / all_eq_m (B R z s t) in M :=
 
 
 def norm_pred_s : UnarySchema 4 := {
-  body := .conj (name_m (.bound 4) .newest) (all_eq_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)) }
+  code := closedₛ .conj (name_m (.bound 4) .newest) (all_eq_m (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1)) }
 
 def norm_env_l (B R z t : M.Domain) : Env M 4 :=
   ⟨(fun i => match i.val with | 0 => t | 1 => z | 2 => R | _ => B), fun _ => B⟩
@@ -35,7 +35,7 @@ def norm_args_l {n} (B R z t : Term n) (i : Fin 4) : Term n :=
 
 theorem norm_pred_sat_l (hE : Extensional M) (ρ : Env M 4) (s) :
     norm_pred_s.denote ρ s ↔ Name_d M (ρ.bound 3) s ∧ All_eq_d M (ρ.bound 3) (ρ.bound 2) (ρ.bound 1) s (ρ.bound 0) := by
-  simp only [UnarySchema.denote, norm_pred_s, Formula.satisfies_conj_iff, name_sat_l M hE, all_eq_sat_l M hE]
+  simp only [schema_eval, norm_pred_s, Formula.satisfies_conj_iff, name_sat_l M hE, all_eq_sat_l M hE]
   rfl
 
 private theorem norm_min_sat_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}

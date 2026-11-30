@@ -18,7 +18,7 @@ def Pi_build_d (w I : M.Domain) : Prop := ∃ a h c ω C B D,
 def pi_initial_s : S1_binary 0 where
   matrix := {
     -- 量词之后为 Wi,Wd,Wr,D,B,P,S,C,ω,c,h,α,T,I,w。
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <|
       Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <| Formula.existsMem (.bound 8) <|
       Formula.existsMem (.bound 9) <| Formula.existsMem (.bound 10) <| Formula.existsMem (.bound 11) <|
@@ -30,8 +30,7 @@ def pi_initial_s : S1_binary 0 where
                   .conj (rd_closure_s.matrix_m Fin.elim0 (.bound 11) (.bound 7) (.bound 2)) <|
                     .conj (pi_wit_m pg_filter_s (.bound 7) (.bound 4) (.bound 3) (.bound 1)) <|
                       .conj (.mem (.bound 14) (.bound 3)) (pi_wit_m pi_slice_s (.bound 14) (.bound 3) (.bound 13) .newest)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
         (.conj (rd_triple0_delta_l ..) (.conj (KP.ord0_delta_l _) (.conj (omega0_delta_l _)
           (.conj (KP.succ0_delta_l ..) (.conj (rd_graph_delta_l ..) (.conj (rd_graph_delta_l ..)
@@ -41,7 +40,7 @@ def pi_initial_s : S1_binary 0 where
 theorem pi_initial_build_l (hKP : M.Models KP) (ρ : Env M 0) (w I : M.Domain) :
     pi_initial_s.schema.denote ρ w I ↔ Pi_build_d w I := by
   rw [S1_binary.sat_l]
-  simp only [pi_initial_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, pi_initial_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rd_triple0_sat_l hKP.1, KP.ord0_sat_l hKP, omega0_sat_l hKP.1, KP.succ0_sat_l hKP.1, rd_graph_sat_l hKP,
     po_matrix_env_l rd_closure_s ρ, pi_wit_sat_l, Formula.satisfies_mem_iff]
   change (∃ T a, M.mem a T ∧ ∃ h, M.mem h T ∧ ∃ c, M.mem c T ∧ ∃ ω, M.mem ω T ∧ ∃ C, M.mem C T ∧

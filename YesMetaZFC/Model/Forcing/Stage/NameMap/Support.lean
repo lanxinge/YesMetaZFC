@@ -18,11 +18,11 @@ theorem nmap_support_name_l {P Q K x t : M.Domain}
   obtain ⟨H,graph,xt⟩ := map
   obtain ⟨V,range⟩ := check_range_l M hZF H
   let ρ : Env M 2 := ⟨Fin.cases S (fun _ => H),fun _ => x⟩
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 1) (entry_m .newest (.bound 1) (.bound 3)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (entry_m .newest (.bound 1) (.bound 3)) }
   obtain ⟨W,sep⟩ := ZF.separation_exists_d hZF φ ρ V
   have read y : M.mem y W ↔ ∃ s, M.mem s S ∧ Entry_d M s y H := by
     have sat : φ.denote ρ y ↔ ∃ s, M.mem s S ∧ Entry_d M s y H := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,entry_sat_l M hZF.1]
+      simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,entry_sat_l M hZF.1]
       rfl
     exact (sep y).trans ⟨fun h => sat.mp h.2,fun ⟨s,hs,sy⟩ => ⟨(range y).mpr ⟨s,sy⟩,sat.mpr ⟨s,hs,sy⟩⟩⟩
   refine ⟨W,(read t).mpr ⟨x,hx,xt⟩,?_⟩

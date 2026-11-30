@@ -11,15 +11,22 @@ namespace Project
 namespace UnarySchema
 /-- 当前序数存在以固定 `ω` 为底的有限 Cantor 正规形。 -/
 private def cantorNormalFormExistence (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := .existsE <| .existsE <| .existsE <| .existsE <|
-    Formula.isCantorNormalForm 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) Term.newest
+  code := closedₛ[Formula.isCantorNormalForm_freeClosed 𝒞 _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl]
+    .existsE <| .existsE <| .existsE <| .existsE <| Formula.isCantorNormalForm 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) Term.newest
 /-- 当前指数的 `ω` 幂严格越过固定序数。 -/
 private def ordinalExponentiationStrictUpperBound (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalExponentiation 𝒞
+  code := closedₛ[⟨Formula.isOrdinalExponentiation_freeClosed 𝒞 _ _ _ rfl rfl rfl, rfl, rfl⟩]
+    .existsE <| .conj (Formula.isOrdinalExponentiation 𝒞
       Term.newest (.bound 2) (.bound 1)) (.mem (.bound 3) Term.newest)
 /-- 当前序数的任意两套同上界 Cantor 正规形完全相等。 -/
 private def cantorNormalFormBelowUniqueness (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := .forallE <| .forallE <| .forallE <| .forallE <|
+  code := closedₛ[⟨⟨Formula.isCantorNormalFormBelow_freeClosed 𝒞 _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl,
+      Formula.isCantorNormalFormBelow_freeClosed 𝒞 _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl⟩,
+      (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
+      (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
+      (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
+      (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩⟩]
+    .forallE <| .forallE <| .forallE <| .forallE <|
     .forallE <| .forallE <| .forallE <| .forallE <|
     .forallE <| .imp (.conj (Formula.isCantorNormalFormBelow 𝒞 (.bound 10) (.bound 8) (.bound 9) (.bound 7) (.bound 6) (.bound 5) (.bound 4))
         (Formula.isCantorNormalFormBelow 𝒞 (.bound 10) (.bound 8) (.bound 9) (.bound 3) (.bound 2) (.bound 1) Term.newest)) <|
@@ -31,34 +38,36 @@ namespace Formula
 private theorem satisfies_cantorNormalFormExistence_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (α : ℳ.Domain) :
-    satisfies (env.push α) (UnarySchema.cantorNormalFormExistence 𝒞).body ↔
+    (UnarySchema.cantorNormalFormExistence 𝒞).denote env α ↔
       ∃ length exponents coefficients values,
         ℳ.IsCantorNormalForm 𝕀 (env.bound 0) α length
           exponents coefficients values := by
-  simp [UnarySchema.cantorNormalFormExistence,
-    satisfies_exists_iff,
+  unfold UnarySchema.cantorNormalFormExistence
+  apply (UnarySchema.read_open _ _ env α).trans
+  simp only [satisfies_exists_iff,
     satisfies_isCantorNormalForm_iff 𝕀 hExt,
     Term.eval_newest]
   rfl
 private theorem satisfies_ordinalExponentiationStrictUpperBound_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (candidate : ℳ.Domain) :
-    satisfies (env.push candidate) (UnarySchema.ordinalExponentiationStrictUpperBound
-          𝒞).body ↔
+    (UnarySchema.ordinalExponentiationStrictUpperBound
+          𝒞).denote env candidate ↔
       ∃ power,
         ℳ.IsOrdinalExponentiation 𝕀
             power (env.bound 0) candidate ∧
           ℳ.mem (env.bound 1) power := by
-  simp [UnarySchema.ordinalExponentiationStrictUpperBound,
-    satisfies_exists_iff, satisfies_conj_iff, satisfies_mem_iff,
+  unfold UnarySchema.ordinalExponentiationStrictUpperBound
+  apply (UnarySchema.read_open _ _ env candidate).trans
+  simp only [satisfies_exists_iff, satisfies_conj_iff, satisfies_mem_iff,
     satisfies_isOrdinalExponentiation_iff 𝕀 hExt,
     Term.eval_newest]
   rfl
 private theorem satisfies_cantorNormalFormBelowUniqueness_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (α : ℳ.Domain) :
-    satisfies (env.push α) (UnarySchema.cantorNormalFormBelowUniqueness
-          𝒞).body ↔
+    (UnarySchema.cantorNormalFormBelowUniqueness
+          𝒞).denote env α ↔
       ∀ bound
           firstLength firstExponents firstCoefficients firstValues
           secondLength secondExponents secondCoefficients secondValues, (ℳ.IsCantorNormalFormBelow 𝕀 (env.bound 0) bound α firstLength
@@ -69,8 +78,9 @@ private theorem satisfies_cantorNormalFormBelowUniqueness_iff
             firstExponents = secondExponents ∧
             firstCoefficients = secondCoefficients ∧
             firstValues = secondValues := by
-  simp [UnarySchema.cantorNormalFormBelowUniqueness,
-    satisfies_forall_iff, satisfies_imp_iff, satisfies_conj_iff,
+  unfold UnarySchema.cantorNormalFormBelowUniqueness
+  apply (UnarySchema.read_open _ _ env α).trans
+  simp only [satisfies_forall_iff, satisfies_imp_iff, satisfies_conj_iff,
     satisfies_isCantorNormalFormBelow_iff 𝕀 hExt,
     satisfies_extensionalEq_iff_eq hExt,
     Term.eval, Env.push, and_imp]
@@ -1488,13 +1498,8 @@ theorem cantorNormalForm_exists
         env α with
       ⟨counterexamples, hCounterexamples⟩
     refine ⟨counterexamples, fun current => ?_⟩
-    rw [hCounterexamples current]
-    simp [Definitional.Project.UnarySchema.neg, property,
-      Definitional.Project.Formula.satisfies_neg_iff,
-      Definitional.Project.Formula.satisfies_cantorNormalFormExistence_iff
-        𝕀 hZF.1 env current]
-    intro _
-    rfl
+    rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
+    exact and_congr_right fun _ => not_congr (Definitional.Project.Formula.satisfies_cantorNormalFormExistence_iff 𝕀 hZF.1 env current)
   · intro current hCurrent hPrevious
     by_cases hCurrentEmpty : ∀ value, ¬ ℳ.mem value current
     · exact exists_cantorNormalForm_of_empty
@@ -1581,13 +1586,8 @@ theorem cantorNormalFormBelow_unique
             𝒞).neg env α with
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current]
-      simp [Definitional.Project.UnarySchema.neg, property,
-        Definitional.Project.Formula.satisfies_neg_iff,
-        Definitional.Project.Formula.satisfies_cantorNormalFormBelowUniqueness_iff
-          𝕀 hZF.1 env current]
-      intro _
-      rfl
+      rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
+      exact and_congr_right fun _ => not_congr (Definitional.Project.Formula.satisfies_cantorNormalFormBelowUniqueness_iff 𝕀 hZF.1 env current)
     · intro current hCurrent hPrevious
       intro currentBound
           firstLength firstExponents firstCoefficients firstValues

@@ -151,9 +151,9 @@ theorem Cl_stage_columns_d.limit_rows_l {ω Ω z α T Qs Gs H As L E C : M.Domai
     obtain ⟨_,_,_,p,r,P,w,ip,_,_,tag,rec,y,u⟩ := links i ⟨l,lw⟩ s.predecessor_mem
     exact ⟨p,r,P,w,ip,tag,rec,y,u⟩
   let φ : BinarySchema 5 := {
-    body := cl_limit_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+    code := closedₛ cl_limit_code_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨fun i => [ω,z,β,a',E].get i,fun _ => z⟩
-  have sat i r : φ.denote ρ i r ↔ Cl_limit_code_d ω z β a' E i r := cl_limit_code_sat_l K ..
+  have sat i r : φ.denote ρ i r ↔ Cl_limit_code_d ω z β a' E i r := readₛ cl_limit_code_sat_l K ..
   obtain ⟨_,F',ff,cert⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
     obtain ⟨p,r,_,w,ip,tag,rec,_,_⟩ := archive ⟨i,iw⟩
     exact ⟨r,(sat i r).mpr ⟨p,w,ip,tag,rec⟩⟩)

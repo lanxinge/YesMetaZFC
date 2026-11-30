@@ -21,7 +21,7 @@ def Rw_lex_d (U R p q : M.Domain) : Prop := ∃ a, M.mem a U ∧ ∃ b, M.mem b 
     Po_lex_d (fun a b => Rd_entry_d a b R) a b c x y z
 
 def rw_lex_s : Delta0BinarySchema 2 where
-  body := Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
     Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <|
       .conj (rd_triple0_m (.bound 7) (.bound 5) (.bound 4) (.bound 3)) <|
         .conj (rd_triple0_m (.bound 6) (.bound 2) (.bound 1) .newest) <|
@@ -29,13 +29,12 @@ def rw_lex_s : Delta0BinarySchema 2 where
             .conj (Formula.extensionalEq (.bound 5) (.bound 2)) <|
               .disj (rd_entry0_m (.bound 4) (.bound 1) (.bound 9)) <|
                 .conj (Formula.extensionalEq (.bound 4) (.bound 1)) (rd_entry0_m (.bound 3) .newest (.bound 9))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+  delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (rd_triple0_delta_l ..) (.conj (rd_triple0_delta_l ..) (.disj (rd_entry0_delta_l ..)
       (.conj (.atom _ _ _) (.disj (rd_entry0_delta_l ..) (.conj (.atom _ _ _) (rd_entry0_delta_l ..))))))))))))
 theorem rw_lex_sat_l (hE : Extensional M) (ρ : Env M 2) (p q : M.Domain) :
     rw_lex_s.toBinarySchema.denote ρ p q ↔ Rw_lex_d (ρ.bound 0) (ρ.bound 1) p q := by
-  simp only [BinarySchema.denote, rw_lex_s, Rw_lex_d, Formula.satisfies_existsMem_iff,
+  simp only [schema_eval, rw_lex_s, Rw_lex_d, Formula.satisfies_existsMem_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, rd_triple0_sat_l hE,
     Formula.satisfies_extensionalEq_iff_eq hE, rd_entry0_sat_l hE]; rfl
 set_predicate Rw_lex_syntax_d / rw_lex_m (U R p q) in M satisfies rw_lex_anchor_read_l :=

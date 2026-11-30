@@ -113,7 +113,7 @@ theorem denote_alephOperator_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (sequence output : ℳ.Domain) :
     (alephOperator 𝒞).denote env sequence output ↔
       ℳ.IsAlephStep 𝕀 (env.bound 0) sequence output := by
-  simp only [alephOperator, denote,
+  simp only [schema_read, alephOperator,
     Structure.IsAlephStep,
     Structure.IsZeroSuccessorLimitStep,
     Structure.IsAlephSuccessorOperation,

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Axioms.ZF
 import YesMetaZFC.Model.SetTheory.Theory
+import YesMetaZFC.SetTheory.Definitional.Project.Hierarchy
 /-!
 # 收集模式的语义接口
 本层把 ZF 与 KP 的收集公理整理为模型内可直接消费的纸面语义。输入集合中的每个元素
@@ -15,13 +16,11 @@ theorem collection_sat_iff_d {ℳ : Structure.{u}}
     Definitional.Project.Formula.satisfies env (collectionCore schema) ↔
       ∀ source, (∀ input, ℳ.mem input source →
           ∃ output,
-            Definitional.Project.Formula.satisfies ((env.push input).push output)
-              schema.body) →
+            schema.denote env input output) →
         ∃ collection, ∀ input, ℳ.mem input source →
           ∃ output, ℳ.mem output collection ∧
-            Definitional.Project.Formula.satisfies ((env.push input).push output)
-              schema.body := by
-  simp only [collectionCore,
+            schema.denote env input output := by
+  simp only [Definitional.Project.BinarySchema.denote_iff, collectionCore,
     Definitional.Project.Formula.satisfies_forall_iff,
     Definitional.Project.Formula.satisfies_imp_iff,
     Definitional.Project.Formula.satisfies_forallMem_iff,
@@ -32,7 +31,7 @@ theorem collection_sat_iff_d {ℳ : Structure.{u}}
     have hAntecedent :
         ∀ input, ℳ.mem input source →
           ∃ output,
-            Definitional.Project.Formula.satisfies (((env.push source).push input).push output) (schema.body.rename
+            Definitional.Project.Formula.satisfies (((env.push source).push input).push output) (schema.code.erase.rename
                   BoundEmbedding.binaryUnderOne) := by
       intro input hInput
       rcases hTotal input hInput with ⟨output, hOutput⟩
@@ -49,8 +48,7 @@ theorem collection_sat_iff_d {ℳ : Structure.{u}}
   · intro h source hAntecedent
     have hTotal :
         ∀ input, ℳ.mem input source →
-          ∃ output,
-            Definitional.Project.Formula.satisfies ((env.push input).push output) schema.body := by
+          ∃ output, Definitional.Project.Formula.satisfies ((env.push input).push output) schema.code.erase := by
       intro input hInput
       rcases hAntecedent input hInput with ⟨output, hOutput⟩
       refine ⟨output, ?_⟩
@@ -70,12 +68,10 @@ theorem collection_exists_d {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF
     {parameterCount : Nat} (schema : Definitional.Project.BinarySchema parameterCount) (env : Env ℳ parameterCount) (source : ℳ.Domain)
     (hTotal : ∀ input, ℳ.mem input source →
       ∃ output,
-        Definitional.Project.Formula.satisfies ((env.push input).push output)
-          schema.body) :
+        schema.denote env input output) :
     ∃ collection, ∀ input, ℳ.mem input source →
       ∃ output, ℳ.mem output collection ∧
-        Definitional.Project.Formula.satisfies ((env.push input).push output)
-          schema.body := by
+        schema.denote env input output := by
   have hSentence :=
     hZF.2 (Axioms.Schema.collection schema) (Axiom.collection schema) env.free
   have hCore :
@@ -91,12 +87,10 @@ theorem collection_exists_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
     {parameterCount : Nat} (schema : Definitional.Project.Delta0BinarySchema parameterCount) (env : Env ℳ parameterCount) (source : ℳ.Domain)
     (hTotal : ∀ input, ℳ.mem input source →
       ∃ output,
-        Definitional.Project.Formula.satisfies ((env.push input).push output)
-          schema.body) :
+        schema.toBinarySchema.denote env input output) :
     ∃ collection, ∀ input, ℳ.mem input source →
       ∃ output, ℳ.mem output collection ∧
-        Definitional.Project.Formula.satisfies ((env.push input).push output)
-          schema.body := by
+        schema.toBinarySchema.denote env input output := by
   have hSentence :=
     hKP.2 (Axioms.Schema.collection schema.toBinarySchema) (Axiom.collection schema) env.free
   have hCore :

@@ -78,8 +78,8 @@ theorem mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k : M.Doma
     ⟨fun _ h => h,d,R₀,bs,be,ZF.exists_compositionInjection Z I gf jf,fun _ _ => Iff.rfl⟩
   obtain ⟨P₀,prod⟩ := ZF.exists_cartesianProduct Z I W A
   let ρ : Env M 5 := ⟨fun i => [A,W,F,Q,ω].get i,fun _ => A⟩
-  let φ : UnarySchema 5 := {body := mh_family_task_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat t : φ.denote ρ t ↔ Mh_family_task_d Z ω Q F W A t := mh_family_task_sat_l Z ..
+  let φ : UnarySchema 5 := {code := closedₛ mh_family_task_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat t : φ.denote ρ t ↔ Mh_family_task_d Z ω Q F W A t := readₛ mh_family_task_sat_l Z ..
   obtain ⟨J,sep⟩ := ZF.separation_exists_d Z φ ρ P₀
   obtain ⟨a,af⟩ := smallW
   have pμ := ZF.infinite_product_l I Z hw inf (ZF.exists_compositionInjection Z I af jf) smallA prod

@@ -26,11 +26,13 @@ theorem co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b : M.Domain}
   have hk : La_d K₀ K₀ := la_seed_l K₀ kpI
   have bLa := la_transitive_l K₀ kpI tc.1 hk (tc.1 B₀ tc.2.1 b bb)
   have BLa := la_transitive_l K₀ kpI tc.1 hk tc.2.1
-  let φ : Delta0UnarySchema 1 := {body := Formula.extensionalEq .newest (.bound 1),delta0 := .atom ..}
+  let φ : Delta0UnarySchema 1 := {code := closedₛ Formula.extensionalEq .newest (.bound 1),delta0 := deltaₛ .atom ..}
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
   obtain ⟨A,la,cut⟩ := la_separation_l K₀ kpI tc.1 φ ρ (fun _ => bLa) BLa
   have read x : M.mem x A ↔ M.mem x B₀ ∧ x = b := by
-    exact (cut x).trans (and_congr_right fun _ => Formula.satisfies_extensionalEq_iff_eq Z.1 ..)
+    exact (cut x).trans (and_congr_right fun _ => by
+      apply (UnarySchema.read_open _ _ ρ x).trans
+      exact Formula.satisfies_extensionalEq_iff_eq Z.1 (ρ.push x) .newest (.bound 1))
   have bA := (read b).mpr ⟨bb,rfl⟩
   obtain ⟨q,s,x,v,Q,code,lt⟩ := co_pmax_prepare_lr_l CM hw wf hΩ hΛ wΛ cof Λm meas
     baire tc la (fun x hx => ((read x).mp hx).1) zero P
@@ -123,8 +125,8 @@ theorem cl_nonincreasing_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E : M.Domain}
     · exact desc ji jq ip Q P
     · exact .inl (tail j q ij jq)
   let η : Env M 1 := ⟨fun _ => E,fun _ => E⟩
-  let φ : UnarySchema 1 := {body := cl_first_condition_m (.bound 1) .newest}
-  have sat i : φ.denote η i ↔ Cl_first_condition_d E i := cl_first_condition_sat_l Z.1 (η.push i) ..
+  let φ : UnarySchema 1 := {code := closedₛ cl_first_condition_m (.bound 1) .newest}
+  have sat i : φ.denote η i ↔ Cl_first_condition_d E i := readₛ cl_first_condition_sat_l Z.1 (η.push i) ..
   obtain ⟨B,hB⟩ := ZF.separation_exists_d Z φ η ω
   have read i : M.mem i B ↔ M.mem i ω ∧ Cl_first_condition_d E i :=
     (hB i).trans (and_congr_right fun _ => sat i)

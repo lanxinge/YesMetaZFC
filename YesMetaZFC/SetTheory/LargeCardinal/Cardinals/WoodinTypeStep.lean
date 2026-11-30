@@ -50,10 +50,10 @@ theorem Measurable_d.regular_l (hZF : M.Models ZF) {κ : M.Domain} (h : Measurab
   have fn := seq.isSetFunctionFromTo
   let ρ : Env M 2 := ⟨Fin.cases f (fun _ => κ), fun _ => κ⟩
   let φ : BinarySchema 2 := {
-    body := .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 4))
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 4))
       (.neg (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 4)) (.mem (.bound 1) .newest)))))) }
   have read i r : φ.denote ρ i r ↔ ∀ x, M.mem x r ↔ M.mem x κ ∧ ¬ ∃ α, M.PairMember I i α f ∧ M.mem x α := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
   have total i (hi : M.mem i μ) : ∃ r, φ.denote ρ i r ∧ M.mem r U := by
@@ -294,12 +294,12 @@ theorem woodin_marked_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨ω, X, hω, hX, all⟩ := woodin_rank_strength_l hZFC hd
   refine ⟨ω, X, hω, hX, fun A hA rel α hα => ?_⟩
-  let φ : UnarySchema 2 := { body := .disj (.mem .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 1)) }
+  let φ : UnarySchema 2 := { code := closedₛ .disj (.mem .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 1)) }
   let ρ : Env M 2 := ⟨Fin.cases α (fun _ => A), fun _ => A⟩
   obtain ⟨C, sep⟩ := ZF.separation_exists_d hZF φ ρ X
   have spec p : M.mem p C ↔ M.mem p A ∨ p = α := by
     have eq : φ.denote ρ p ↔ M.mem p A ∨ p = α := by
-      simp only [φ, UnarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
+      simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
     exact (sep p).trans ((and_congr_right fun _ => eq).trans
       ⟨And.right, fun hp => ⟨hp.elim (hA p) (fun he => he ▸ ZF.v_ordinal_mem_l I hZF hX hα), hp⟩⟩)

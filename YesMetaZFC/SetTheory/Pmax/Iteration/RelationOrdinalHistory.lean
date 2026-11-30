@@ -50,9 +50,9 @@ theorem il_diagram_ordinal_cofinal_l {ω α T Q G z κ J V c N R : M.Domain}
   have zγ := (d.model_domain z).mpr ⟨c,zc⟩
   let ρ : Env M 6 := ⟨fun n => [α,Q,G,z,N,R].get n,fun _ => z⟩
   let φ : UnarySchema 6 := {
-    body := il_root_cofinal_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
+    code := closedₛ il_root_cofinal_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest }
   have sat i : φ.denote ρ i ↔ Il_root_cofinal_d Z α Q G z N R i :=
-    il_root_cofinal_sat_l Z (ρ.push i) ..
+    readₛ il_root_cofinal_sat_l Z (ρ.push i) ..
   have all : ∀ i, φ.denote ρ i := ZF.mem_ind_l M Z I φ ρ (fun i ih => (sat i).mpr (by
     intro hi f b C T zf bi dst y hy yr
     have mf := d.elementary z i f c N R b C T zf zc bi src dst

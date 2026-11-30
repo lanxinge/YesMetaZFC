@@ -67,10 +67,9 @@ theorem Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
     exact ⟨η,hi,mem.mp (co_counted_below_height_l CM P h.2.2.2.1 count),
       p,a,D,J,b,⟨r,ir,tag⟩,ew ▸ coords⟩
   let φ : BinarySchema 2 := {
-    body := cl_name_height_at_m (.bound 2) (.bound 3) (.bound 1) .newest
-    freeClosed := cl_name_height_at_m_freeClosed _ _ _ _ rfl rfl rfl rfl }
+    code := closedₛ[cl_name_height_at_m_freeClosed _ _ _ _ rfl rfl rfl rfl] cl_name_height_at_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let σ : Env W 2 := ⟨Fin.cases Q.w (fun _ => F),fun _ => F⟩
-  have sat i η : φ.denote σ i η ↔ Cl_name_height_at_d Q.w F i η := cl_name_height_at_sat_l k ..
+  have sat i η : φ.denote σ i η ↔ Cl_name_height_at_d Q.w F i η := readₛ cl_name_height_at_sat_l k ..
   have lim := co_hartogs_omega_limit_l k Q.omega Q.height
   obtain ⟨h,V,fn,valid⟩ := co_branch_uniform_l k lim Q.circle.branch φ σ Q.k (fun _ h => h) (by
     intro i ik

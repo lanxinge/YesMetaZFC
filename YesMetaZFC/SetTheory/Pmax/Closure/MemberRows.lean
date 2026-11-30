@@ -21,11 +21,11 @@ theorem cl_member_row_l {X κ U R G c P C T A : M.Domain}
   obtain ⟨z,zA⟩ := ne
   obtain ⟨g,gX,gf,constant⟩ := cl_constant_cover_l Z cover kX aX
   obtain ⟨b,_,gb⟩ := model.map.projection.2.2 g ((pool g).mpr ⟨gX,gf⟩)
-  let ψ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   let ρ : Env M 2 := ⟨Fin.cases b (fun _ => T),fun _ => T⟩
   obtain ⟨D,cut⟩ := ZF.separation_exists_d Z ψ ρ C
   have below x : M.mem x D ↔ M.mem x C ∧ Rd_entry_d x b T :=
-    (cut x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+    (cut x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
   have sub : M.MemberSubset A X := by
     obtain ⟨D,_,_,ss,own,tr,_,_,_⟩ := cover [A] (by simpa using aX)
     exact fun t ht => ss t (tr A (own A (by simp)) t ht)

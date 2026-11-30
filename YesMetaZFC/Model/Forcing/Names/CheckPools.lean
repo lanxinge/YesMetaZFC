@@ -96,8 +96,8 @@ include hZF
 theorem ck_pools_l (B D : M.Domain) : ∃ U, ∀ t,
     M.mem t U ↔ ∃ b, M.mem b B ∧ Ck_bound_d B b D t := by
   let ρ : Env M 2 := ⟨fun i => [B,D].get i,fun _ => B⟩
-  let φ : BinarySchema 2 := { body := ck_pool_m (.bound 2) (.bound 1) (.bound 3) .newest }
-  have read b W : φ.denote ρ b W ↔ Ck_pool_d B b D W := ck_pool_sat_l hZF.1 ..
+  let φ : BinarySchema 2 := { code := closedₛ ck_pool_m (.bound 2) (.bound 1) (.bound 3) .newest }
+  have read b W : φ.denote ρ b W ↔ Ck_pool_d B b D W := readₛ ck_pool_sat_l hZF.1 ..
   obtain ⟨V,range⟩ := ZF.exists_functionalImageOn hZF φ ρ B
     (fun b hb => (ck_pool_exists_l hZF hb D).imp fun W hW => (read b W).mpr hW)
     (fun b _ W W' hW hW' => ((read b W).mp hW).unique_l hZF.1 ((read b W').mp hW'))

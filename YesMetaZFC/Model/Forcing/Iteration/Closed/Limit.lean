@@ -83,7 +83,7 @@ theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
       exact ⟨q, k.mem q hq, hpq, fun i r hir => (k.order q r hq (earlier hir)).mpr (hqf i r hir)⟩
     · -- 去掉旧前缀以下的支撑后仍然共尾，并保持原来的可数单射界。
       let η : Env M 1 := ⟨fun _ => α, fun _ => α⟩
-      let ψ : UnarySchema 1 := { body := .mem (.bound 1) .newest }
+      let ψ : UnarySchema 1 := { code := .mem 1 0 }
       obtain ⟨C', hC'⟩ := ZF.separation_exists_d hZF ψ η C
       have mem x : M.mem x C' ↔ M.mem x C ∧ M.mem α x := by
         simpa only [ψ, Formula.satisfies_mem_iff] using! hC' x

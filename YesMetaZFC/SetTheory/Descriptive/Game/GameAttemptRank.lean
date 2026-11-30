@@ -184,10 +184,10 @@ theorem cg_control_l (hZF : M.Models ZF) {b : Bool} {ω e X F L G J B W σ : M.D
     ∃ R, Cg_control_d (kp_pair_l (ZF.modelsKP hZF)) b ω e X F L G J σ R := by
   let K := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 3 := ⟨Fin.cases σ (Fin.cases J (fun _ => ω)), fun _ => ω⟩
-  let φ : UnarySchema 3 := { body := cg_follows_m b (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ cg_follows_m b (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨R, sep⟩ := ZF.separation_exists_d hZF φ ρ G
   have positions h : M.mem h R ↔ M.mem h G ∧ Cg_follows_d K b ω J σ h :=
-    (sep h).trans (and_congr Iff.rfl (cg_follows_sat_l K hZF.1 ..))
+    (sep h).trans (and_congr Iff.rfl (readₛ cg_follows_sat_l K hZF.1 ..))
   refine ⟨R, space, win.1, legal, (positions e).mpr ⟨root, ?_⟩, positions, ?_⟩
   · intro i _ _ h _ v hv
     exact (hv.elim fun p hp => he p hp.2).elim

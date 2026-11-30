@@ -35,11 +35,11 @@ theorem id_dual_of_filter_exists_l (hZF : M.Models ZF) (D F : M.Domain) :
     ∃ J, Id_dual_d D F J := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF D
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (.forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ Formula.existsMem (.bound 1) (.forallE (.iff (.mem .newest (.bound 1))
       (.conj (.mem .newest (.bound 4)) (.neg (.mem .newest (.bound 2)))))) }
   obtain ⟨J, hJ⟩ := ZF.separation_exists_d hZF φ (((⟨Fin.elim0, fun _ => D⟩ : Env M 0).push D).push F) P
   refine ⟨J, fun A => (hJ A).trans (and_congr (hP A) ?_)⟩
-  simp only [φ, Formula.satisfies_existsMem_iff, Formula.satisfies_forall_iff,
+  simp only [schema_read, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_neg_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
     Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push]
@@ -50,13 +50,13 @@ theorem id_dual_of_ideal_exists_l (hZF : M.Models ZF) {D J : M.Domain}
     ∃ F, (∀ B, M.mem B F → M.MemberSubset B D) ∧ Id_dual_d D F J := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF D
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (.forallE (.iff (.mem .newest (.bound 2))
+    code := closedₛ Formula.existsMem (.bound 1) (.forallE (.iff (.mem .newest (.bound 2))
       (.conj (.mem .newest (.bound 4)) (.neg (.mem .newest (.bound 1)))))) }
   obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF φ (((⟨Fin.elim0, fun _ => D⟩ : Env M 0).push D).push J) P
   have spec B : M.mem B F ↔ M.MemberSubset B D ∧ ∃ A, M.mem A J ∧
       ∀ x, M.mem x B ↔ M.mem x D ∧ ¬ M.mem x A := by
     refine (hF B).trans (and_congr (hP B) ?_)
-    simp only [φ, Formula.satisfies_existsMem_iff, Formula.satisfies_forall_iff,
+    simp only [schema_read, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push]
@@ -179,12 +179,12 @@ theorem id_dual_complete_l (hZF : M.Models ZF) {κ D U J : M.Domain}
   let I := kp_pair_l hKP
   intro δ F hδ hFn
   let φ : BinarySchema 2 := {
-    body := .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 4))
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1)) (.conj (.mem .newest (.bound 4))
       (.neg (.existsE (.conj (rd_entry0_m (.bound 3) .newest (.bound 4)) (.mem (.bound 1) .newest)))))) }
   let ρ : Env M 2 := ((⟨Fin.elim0, fun _ => D⟩ : Env M 0).push D).push F
   have sat i B : φ.denote ρ i B ↔ ∀ x, M.mem x B ↔
       M.mem x D ∧ ¬ ∃ A, Rd_entry_d i A F ∧ M.mem x A := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1, Definitional.Term.eval_newest,
       Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,

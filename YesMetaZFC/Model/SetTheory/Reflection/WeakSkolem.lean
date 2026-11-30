@@ -85,9 +85,9 @@ theorem wsk_exists_l (hZF : M.Models ZF) {ω X u : M.Domain} (hω : M.IsOmega ω
   obtain ⟨D, hD⟩ := ZF.exists_cartesianProduct hZF I T S
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push c).push X).push u
   let φ : BinarySchema 4 := {
-    body := wsk_choice_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ wsk_choice_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have read p x : φ.denote ρ p x ↔ Wsk_choice_d I ω c X u p x :=
-    wsk_choice_sat_l I hZF.1 _ _ _ _ _ _ _
+    readₛ wsk_choice_sat_l I hZF.1 _ _ _ _ _ _ _
   obtain ⟨K, hK, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := D) (target := X) (by
       intro p hp

@@ -114,11 +114,11 @@ theorem tg_histories_l (p : Tg_params_d M.Domain) {X : M.Domain} (hω : M.IsOmeg
   let q : Tg_params_d (Term 14) := ⟨.bound 13, .bound 12, .bound 11, .bound 10, .bound 9, .bound 8,
     .bound 7, .bound 6, .bound 5, .bound 4, .bound 3, .bound 2⟩
   let φ : UnarySchema 13 := {
-    body := tg_check_m q (.bound 1) .newest
-    freeClosed := by
-      exact tg_check_closed_l q _ _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl rfl }
+    code := closedₛ[by
+      exact tg_check_closed_l q _ _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl rfl] tg_check_m q (.bound 1) .newest }
   obtain ⟨L, sep⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨F, L, space, fun f => (sep f).trans (and_congr Iff.rfl ?_)⟩
+  apply (UnarySchema.read_open _ _ ρ f).trans
   exact tg_check_sat_l hZF (ρ.push f) q (.bound 1) .newest
 
 end YesMetaZFC.SetTheory.LargeCardinal

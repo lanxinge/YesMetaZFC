@@ -29,8 +29,8 @@ theorem il_cut_rows_l {ω α T Q G z c N R H : M.Domain} (hw : M.IsOmega ω)
     (hz : ∀ x, ¬ M.mem x z) (root : Rd_entry_d z c Q) (src : Smdl_d I c N R)
     (nonempty : ∃ x, Rd_entry_d x H R) : ∃ C, Il_cut_rows_d I α Q G z H C := by
   let ρ : Env M 4 := ⟨fun i => [Q,G,z,H].get i,fun _ => H⟩
-  let φ : BinarySchema 4 := {body := il_cut_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
-  have sat i d : φ.denote ρ i d ↔ Il_cut_row_d kp Q G z H i d := il_cut_row_sat_l kp ..
+  let φ : BinarySchema 4 := {code := closedₛ il_cut_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest}
+  have sat i d : φ.denote ρ i d ↔ Il_cut_row_d kp Q G z H i d := readₛ il_cut_row_sat_l kp ..
   have zα := (diag.model_domain z).mpr ⟨c,root⟩
   have total i (hi : M.mem i α) : ∃ d, φ.denote ρ i d := by
     obtain ⟨b,B,W,ib,dst⟩ := diag.model_l Z hi

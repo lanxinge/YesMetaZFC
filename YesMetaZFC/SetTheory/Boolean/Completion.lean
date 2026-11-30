@@ -30,10 +30,10 @@ set_predicate Cut_d / cut_m[𝒞] (B R I) in ℳ using 𝕀 satisfies cut_sat_d 
 end
 
 def closure_m (𝒞 : OrderedPairConvention) : UnarySchema 3 where
-  body := bound_m 𝒞 (.bound 3) (.bound 2) (.bound 1) (.bound 0)
+  code := closedₛ bound_m 𝒞 (.bound 3) (.bound 2) (.bound 1) (.bound 0)
 
 def completion_m (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := cut_m 𝒞 (.bound 2) (.bound 1) (.bound 0)
+  code := closedₛ cut_m 𝒞 (.bound 2) (.bound 1) (.bound 0)
 
 theorem closure_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
     (B R S : ℳ.Domain) : ∃ I, Cut_d 𝕀 B R I ∧
@@ -43,7 +43,7 @@ theorem closure_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
   have h : ∀ a, ℳ.mem a I ↔ ℳ.mem a B ∧ Bound_d 𝕀 B R S a := by
     intro a
     rw [hI]
-    simp only [closure_m, bound_sat_d 𝕀, Term.eval_bound]
+    simp only [schema_eval, closure_m, bound_sat_d 𝕀, Term.eval_bound]
     rfl
   refine ⟨I, ⟨fun a ha => ((h a).mp ha).1, fun a ha k => (h a).mpr ⟨ha, ?_⟩⟩, h⟩
   intro b hb hS
@@ -57,8 +57,8 @@ theorem completion_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models Z
   obtain ⟨K, hK⟩ := ZF.separation_exists_d hZF (completion_m 𝒞) e P
   refine ⟨K, fun I => ?_⟩
   rw [hK, hP]
-  have h : Formula.satisfies (e.push I) (completion_m 𝒞).body ↔ Cut_d 𝕀 B R I := by
-    simp only [completion_m, cut_sat_d 𝕀, Term.eval_bound]
+  have h : (completion_m 𝒞).denote e I ↔ Cut_d 𝕀 B R I := by
+    simp only [schema_eval, completion_m, cut_sat_d 𝕀, Term.eval_bound]
     rfl
   rw [h]
   exact ⟨fun k => k.2, fun k => ⟨k.1, k⟩⟩
@@ -93,7 +93,7 @@ structure Order_d (𝕀 : 𝒞.Interpretation ℳ) (B R : ℳ.Domain) : Prop whe
     ℳ.PairMember 𝕀 a b R → ℳ.PairMember 𝕀 b a R → a = b
 
 def principal_m (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 2)
+  code := closedₛ Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 2)
 
 theorem principal_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
     {B R : ℳ.Domain} {a : ℳ.Domain} (ha : ℳ.mem a B) :
@@ -103,7 +103,7 @@ theorem principal_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF
   have h : ∀ b, ℳ.mem b I ↔ ℳ.mem b B ∧ ℳ.PairMember 𝕀 b a R := by
     intro b
     rw [hI]
-    simp only [principal_m, Formula.satisfies_orderedPairMem_iff 𝕀, Term.eval_bound]
+    simp only [schema_eval, principal_m, Formula.satisfies_orderedPairMem_iff 𝕀, Term.eval_bound]
     rfl
   exact ⟨I, ⟨fun b hb => ((h b).mp hb).1, fun b hb k =>
     (h b).mpr ⟨hb, k a ha (fun c hc => ((h c).mp hc).2)⟩⟩, h⟩

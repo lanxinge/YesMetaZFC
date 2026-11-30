@@ -28,16 +28,16 @@ end RelationGraphEmbedding
 namespace BinarySchema
 /-- 恒等值关系。 -/
 def identityValue : BinarySchema 0 where
-  body := Formula.extensionalEq (.bound 1) (.bound 0)
+  code := closedₛ Formula.extensionalEq (.bound 1) (.bound 0)
 /-- 固定参数给出的常值关系。 -/
 def constantValue : BinarySchema 1 where
-  body := Formula.extensionalEq (.bound 0) (.bound 2)
+  code := closedₛ Formula.extensionalEq (.bound 0) (.bound 2)
 /-- 给定函数图的逆值关系。 -/
 def inverseValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 2)
+  code := closedₛ Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 2)
 /-- 两个函数图依次作用得到的复合值关系。 -/
 def compositionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 4))
+  code := closedₛ .existsE <| .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 3)) (Formula.orderedPairMem 𝒞 (.bound 0) (.bound 1) (.bound 4))
 /--
 把输入输出值关系提升为函数图成员关系。
 新模式的输出是编码对；存在量词绑定原值关系的输出。
@@ -45,7 +45,7 @@ def compositionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
 def functionGraph (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (schema : BinarySchema parameterCount) :
     BinarySchema parameterCount where
-  body := .existsE <| .conj (schema.body.rename FunctionGraphEmbedding.value) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
+  code := closedₛ .existsE <| .conj (schema.code.erase.rename FunctionGraphEmbedding.value) (𝒞.code (.bound 1) (.bound 2) (.bound 0))
 end BinarySchema
 namespace Formula
 /-- 恒等值关系的解释就是对象相等。 -/
@@ -53,7 +53,7 @@ theorem denote_identityValue_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 0) (input output : ℳ.Domain) :
     BinarySchema.identityValue.denote env input output ↔
       input = output := by
-  simp only [BinarySchema.identityValue, BinarySchema.denote,
+  simp only [BinarySchema.identityValue, schema_eval,
     Formula.satisfies_extensionalEq_iff_eq hExt,
     Term.eval_bound_zero_push, Term.eval_bound_one_push]
 /-- 常值关系的解释就是输出等于固定参数。 -/
@@ -61,7 +61,7 @@ theorem denote_constantValue_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
     BinarySchema.constantValue.denote env input output ↔
       output = env.bound 0 := by
-  simp only [BinarySchema.constantValue, BinarySchema.denote,
+  simp only [BinarySchema.constantValue, schema_eval,
     Formula.satisfies_extensionalEq_iff_eq hExt,
     Term.eval_bound_zero_push, Term.eval_bound_two_push]
   rfl
@@ -70,7 +70,7 @@ theorem denote_inverseValue_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
     (BinarySchema.inverseValue 𝒞).denote env input output ↔
       ℳ.PairMember 𝕀 output input (env.bound 0) := by
-  simp only [BinarySchema.inverseValue, BinarySchema.denote,
+  simp only [BinarySchema.inverseValue, schema_eval,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]
@@ -82,7 +82,7 @@ theorem denote_compositionValue_iff
       ∃ middle,
         ℳ.PairMember 𝕀 input middle (env.bound 0) ∧
           ℳ.PairMember 𝕀 middle output (env.bound 1) := by
-  simp only [BinarySchema.compositionValue, BinarySchema.denote,
+  simp only [BinarySchema.compositionValue, schema_eval,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -106,7 +106,7 @@ theorem denote_functionGraph_iff
       ∃ output,
         schema.denote env input output ∧
           𝕀.Codes pair input output := by
-  simp only [BinarySchema.functionGraph, BinarySchema.denote,
+  simp only [BinarySchema.functionGraph, schema_eval,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     𝕀.satisfies_code_iff, Term.eval_bound_zero_push,
     Term.eval_bound_one_push, Term.eval_bound_two_push]
@@ -125,10 +125,10 @@ namespace UnarySchema
 def relationMember (𝒞 : OrderedPairConvention)
     {parameterCount : Nat} (schema : BinarySchema parameterCount) :
     UnarySchema parameterCount where
-  body := .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) (.bound 0)) (schema.body.rename RelationGraphEmbedding.value)
+  code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) (.bound 0)) (schema.code.erase.rename RelationGraphEmbedding.value)
 /-- 从关系集合中筛出第一坐标属于固定源集的有序对。 -/
 def restrictionMember (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) Term.newest) (.mem (.bound 1) (.bound 3))
+  code := closedₛ .existsE <| .existsE <| .conj (𝒞.code (.bound 2) (.bound 1) Term.newest) (.mem (.bound 1) (.bound 3))
 end UnarySchema
 namespace Formula
 private theorem reindex_relationGraphValue
@@ -145,11 +145,11 @@ private theorem reindex_relationGraphValue
 theorem satisfies_relationMember_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {parameterCount : Nat} (schema : BinarySchema parameterCount) (env : Env ℳ parameterCount) (pair : ℳ.Domain) :
-    satisfies (env.push pair) (UnarySchema.relationMember 𝒞 schema).body ↔
+    (UnarySchema.relationMember 𝒞 schema).denote env pair ↔
       ∃ left right,
         𝕀.Codes pair left right ∧
           schema.denote env left right := by
-  simp only [UnarySchema.relationMember, satisfies_exists_iff,
+  simp only [schema_eval, UnarySchema.relationMember, satisfies_exists_iff,
     satisfies_conj_iff, 𝕀.satisfies_code_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push]
@@ -168,11 +168,11 @@ theorem satisfies_relationMember_iff
 /-- 限制成员模式恰好筛出第一坐标属于固定源集的编码对。 -/
 theorem satisfies_restrictionMember_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (env : Env ℳ 1) (pair : ℳ.Domain) :
-    satisfies (env.push pair) (UnarySchema.restrictionMember 𝒞).body ↔
+    (UnarySchema.restrictionMember 𝒞).denote env pair ↔
       ∃ input output,
         𝕀.Codes pair input output ∧
           ℳ.mem input (env.bound 0) := by
-  simp only [UnarySchema.restrictionMember,
+  simp only [schema_eval, UnarySchema.restrictionMember,
     satisfies_exists_iff, satisfies_conj_iff,
     satisfies_mem_iff, 𝕀.satisfies_code_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,

@@ -146,10 +146,10 @@ theorem co_pmax_dense_height_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   intro α hα
   have aΩ : M.mem (e α) (e k) := mem.mpr hα
   let ρ : Env N 2 := ⟨fun i => [w,α].get i,fun _ => α⟩
-  let φ : UnarySchema 2 := {body := co_above_height_m (.bound 1) (.bound 2) .newest}
+  let φ : UnarySchema 2 := {code := closedₛ co_above_height_m (.bound 1) (.bound 2) .newest}
   obtain ⟨D,hD⟩ := ZF.separation_exists_d W φ ρ B
   have read p : N.mem p D ↔ N.mem p B ∧ Co_above_height_d w α p :=
-    (hD p).trans (and_congr_right fun _ => co_above_height_sat_l L (ρ.push p) ..)
+    (hD p).trans (and_congr_right fun _ => readₛ co_above_height_sat_l L (ρ.push p) ..)
   have highCode p : N.mem p D ↔ ∃ Q : Co_pmax_condition_d W w k z₀ p, N.mem α Q.k.val := by
     constructor
     · intro dp
@@ -172,9 +172,11 @@ theorem co_pmax_dense_height_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   refine ⟨D,highCode,fun p _ q qp => extend q qp.1,?_⟩
   intro G generic p hp
   let η : Env N 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
-  let ψ : UnarySchema 3 := {body := .conj (rd_entry0_m .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3))}
-  have desc q : ψ.denote η q ↔ Entry_d N q p R ∧ N.mem q D :=
-    and_congr (rd_entry0_sat_l W.1 (η.push q) ..) Iff.rfl
+  let ψ : UnarySchema 3 := {code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3))}
+  have desc q : ψ.denote η q ↔ Entry_d N q p R ∧ N.mem q D := by
+    apply (UnarySchema.read_open _ _ η q).trans
+    apply (Formula.satisfies_conj_iff ..).trans
+    exact and_congr (rd_entry0_sat_l W.1 (η.push q) ..) Iff.rfl
   exact generic_pick_l W generic ⟨3,ψ,η,desc⟩ hp (fun q qp => by
     obtain ⟨r,rq,rd⟩ := extend q qp.1
     exact ⟨r,rq,inner.order.trans r q p rq.1 qp.1 (generic.proper p hp).1 rq.2.2 qp.2.2,rd⟩)

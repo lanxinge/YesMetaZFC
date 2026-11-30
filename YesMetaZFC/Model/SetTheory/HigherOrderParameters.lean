@@ -26,7 +26,7 @@ theorem pred_def_on_iff_trace_l (sep : Sep_schema_d M) {A : M.Domain} {P : M.Dom
     obtain ⟨B, hB⟩ := sep φ ρ A
     exact ⟨B, fun x => (hB x).trans (and_congr_right (h x))⟩
   · rintro ⟨B, h⟩
-    let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+    let φ : UnarySchema 1 := { code := .mem 0 1 }
     let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
     refine ⟨1, φ, ρ, fun x hx => ?_⟩
     exact (h x).trans ⟨And.right, fun hp => ⟨hx, hp⟩⟩
@@ -55,11 +55,11 @@ theorem fn_def_on_iff_graph_l (Z : M.Models ZF)
       ⟨fun ⟨hx, hy⟩ => ⟨hx, (h x hx y).mp hy⟩, fun ⟨hx, hy⟩ => ⟨hx, (h x hx y).mpr hy⟩⟩⟩
   · rintro ⟨B, F, _, read⟩
     let φ : BinarySchema 1 := {
-      body := Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
+      code := closedₛ Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2) }
     let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
     refine ⟨1, φ, ρ, fun x hx y => ?_⟩
     have pred : φ.denote ρ x y ↔ M.PairMember I x y F :=
-      Formula.satisfies_orderedPairMem_iff I ((ρ.push x).push y) _ _ _
+      readₛ Formula.satisfies_orderedPairMem_iff I ((ρ.push x).push y) _ _ _
     exact pred.trans ((read x y).trans ⟨fun ⟨_, h⟩ => h, fun h => ⟨hx, h⟩⟩)
 
 open Internal

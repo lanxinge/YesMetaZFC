@@ -31,16 +31,16 @@ theorem sft_fseq_iff_l {ω X J : M.Domain} (hw : M.IsOmega ω) :
   · rintro ⟨⟨o,oj,empty⟩,typed,step⟩
     let ρ : Env M 2 := ⟨Fin.cases X (fun _ => J),fun _ => X⟩
     let φ : UnarySchema 2 := {
-      body := .forallE (.imp (fn0_m (.bound 1) (.bound 2) .newest) (.mem .newest (.bound 3))) }
+      code := closedₛ .forallE (.imp (fn0_m (.bound 1) (.bound 2) .newest) (.mem .newest (.bound 3))) }
     have spec n : φ.denote ρ n ↔ ∀ f, Fn0_d n X f → M.mem f J := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+      simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
         fn0_sat_l Z.1,Formula.satisfies_mem_iff]
       rfl
     have all n (nw : M.mem n ω) : φ.denote ρ n := by
       obtain ⟨D,bad⟩ := ZF.separation_exists_d Z φ.neg ρ n
       refine ((hw.isOrdinal kp).mem nw).inductionWithin (fun m => φ.denote ρ m) ⟨D,?_⟩ ?_
       · intro m
-        simpa only [UnarySchema.neg,UnarySchema.denote,Formula.satisfies_neg_iff] using bad m
+        simpa only [UnarySchema.neg,schema_eval,Formula.satisfies_neg_iff] using bad m
       · intro m _ hm ih
         apply (spec m).mpr
         intro f ff

@@ -167,10 +167,10 @@ theorem tg_root_cut_l {c X R w γ B a A : M.Domain}
     (omega : Rd_entry_d w B R) (alphabet : Rd_entry_d a B R)
     (letters : ∀ x, M.mem x A ↔ M.mem x X ∧ Rd_entry_d x a R) :
     ∃ D, Tg_root_cut_d I c X R w γ B a D A := by
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨D,ds⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases B (fun _ => R),fun _ => X⟩ X
   exact ⟨D,model,rank,limit,omega,alphabet,
-    fun x => (ds x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..),letters⟩
+    fun x => (ds x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..),letters⟩
 
 /-- 原切片的向下闭包只读取给定秩证书及原生 KP。 -/
 theorem Tg_root_cut_d.down_l {c X R w γ B a D A : M.Domain}
@@ -246,10 +246,10 @@ theorem Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R C q
       obtain ⟨y',_,hxy'⟩ := slice.injection.1.2.2 x (low x hx)
       exact function.2 x y' y (slice.root x y' hxy') hxy ▸ hxy'
     · exact slice.root x y
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨E,es⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases b (fun _ => R),fun _ => X⟩ X
   have carrier y : M.mem y E ↔ M.mem y X ∧ Rd_entry_d y b R :=
-    (es y).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (es y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨f,rest⟩ := ZF.exists_restriction hZF I q A
   have restrict : M.IsRestrictionOf I f t A :=
     ⟨rest.1,fun x y => (rest.2 x y).trans (and_congr_right fun hx => graph x y hx)⟩

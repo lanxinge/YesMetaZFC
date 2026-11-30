@@ -11,10 +11,10 @@ variable {M : Structure.{u}}
 private theorem il_ord_bound_l (kp : M.Models KP) (B : M.Domain) :
     ∃ η, M.IsOrdinal η ∧ ∀ x, M.mem x B → M.IsOrdinal x → M.mem x η := by
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => B⟩
-  let φ : Delta0UnarySchema 0 := {body := KP.ord0_m .newest,delta0 := KP.ord0_delta_l _}
+  let φ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
   obtain ⟨A,sep⟩ := KP.separation_exists_d kp φ ρ B
   have elements x : M.mem x A ↔ M.mem x B ∧ M.IsOrdinal x :=
-    (sep x).trans (and_congr_right fun _ => KP.ord0_sat_l kp (ρ.push x) .newest)
+    (sep x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l kp (ρ.push x) .newest)
   obtain ⟨β,un⟩ := KP.exists_union kp A
   have ob := Structure.IsOrdinal.of_union kp un (fun x hx => ((elements x).mp hx).2)
   obtain ⟨η,oη,s⟩ := KP.ordinal_successor_l kp ob

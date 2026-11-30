@@ -42,10 +42,9 @@ theorem mh_projection_set_l {ω θ K c R N d S j Q T F Q' T' A A' : M.Domain}
   have tK := map.1.1.output_mem_of_pairMember tj
   let ξ : Env M 3 := ⟨fun i => [ω,Q,T].get i,fun _ => ω⟩
   let ψ : UnarySchema 3 := {
-    body := mh_projection_m (.bound 1) (.bound 2) (.bound 3) .newest
-    freeClosed := mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl }
+    code := closedₛ[mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl] mh_projection_m (.bound 1) (.bound 2) (.bound 3) .newest }
   have sat x : ψ.denote ξ x ↔ Tp_projection_d I ω ω Q F T x :=
-    mh_projection_sat_l Z (ξ.push x) (.bound 1) (.bound 2) (.bound 3) .newest hw space
+    readₛ mh_projection_sat_l Z (ξ.push x) (.bound 1) (.bound 2) (.bound 3) .newest hw space
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z ψ ξ A
   have sub : M.MemberSubset D A := fun x h => ((sep x).mp h).1
   have dK := ZF.h_subsets_l I Z lim hK aK D sub

@@ -85,11 +85,10 @@ theorem bc_edges_encode_l (hZF : M.Models ZF) {ω r : M.Domain} (hω : M.IsOmega
     ⌜(oc_pair_m (𝒞 := kpair_convention_l))⌝ₚ(n,y,⌜(.bound 1 : Term 5)⌝ₛ) ∧
       ⌜rd_entry0_m⌝ₚ(n,y,⌜(.bound 4 : Term 5)⌝ₛ)⟫
   let φ : BinarySchema 3 := {
-    body := .disj (.conj χ (KP.succ0_m .newest (.bound 1)))
-      (.conj (.neg χ) (Formula.extensionalEq .newest (.bound 3)))
-    freeClosed := by simp -implicitDefEqProofs [χ,Definitional.Formula.FreeClosed] }
+    code := closedₛ[by simp -implicitDefEqProofs [χ,Definitional.Formula.FreeClosed]] .disj (.conj χ (KP.succ0_m .newest (.bound 1)))
+      (.conj (.neg χ) (Formula.extensionalEq .newest (.bound 3))) }
   have sat k v : φ.denote ρ k v ↔ (active k ∧ M.SuccessorOf v k) ∨ (¬ active k ∧ v = z) := by
-    simp only [φ,χ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,χ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_existsMem_iff,oc_pair_sat_l I hZF.1,rd_entry0_sat_l hZF.1,KP.succ0_sat_l hZF.1,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
     rfl
@@ -197,10 +196,10 @@ theorem bc_decode_l (hKP : M.Models KP) {ω X E b : M.Domain} (valid : Bc_valid_
     ∃ r, Bc_graph_d ω X E b r := by
   let ρ : Env M 4 := ⟨fun i => [ω,X,E,b].get i,fun _ => ω⟩
   let φ : Delta0BinarySchema 4 := {
-    body := bc_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-    delta0 := bc_entry_delta_l .. }
+    code := closedₛ bc_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    delta0 := deltaₛ bc_entry_delta_l .. }
   have sat n y : (S1_binary.of_delta0 φ).schema.denote ρ n y ↔ Bc_entry_d ω X E b n y :=
-    (S1_binary.of_delta0_sat_l ..).trans (bc_entry_sat_l hKP.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ bc_entry_sat_l hKP.1 ..)
   obtain ⟨r,fr,edge⟩ := s1_function_l hKP (.of_delta0 φ) ρ ω ω
     (fun n hn => (valid n hn).imp fun y hy => (sat n y).mpr hy.2.1)
     (fun n hn y v hy hv => by
@@ -258,9 +257,9 @@ theorem bc_edges_decode_l {ω : M.Domain} (hw : M.IsOmega ω) (b : M.Domain) :
   obtain ⟨X,product⟩ := ZF.exists_cartesianProduct hZF I ω ω
   obtain ⟨η,E,square⟩ := oc_square_exists_l hZF (hw.isOrdinal (ZF.modelsKP hZF)) product
   let ρ : Env M 4 := ⟨fun i => [ω,X,E,b].get i,fun _ => ω⟩
-  let φ : BinarySchema 4 := { body := bc_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+  let φ : BinarySchema 4 := { code := closedₛ bc_entry_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   obtain ⟨R,rel,edges⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ ω
-  have sat n y : φ.denote ρ n y ↔ Bc_entry_d ω X E b n y := bc_entry_sat_l hZF.1 ..
+  have sat n y : φ.denote ρ n y ↔ Bc_entry_d ω X E b n y := readₛ bc_entry_sat_l hZF.1 ..
   refine ⟨R,rel,fun n y => (edges n y).trans ?_⟩
   exact (and_congr_right fun _ => and_congr_right fun _ => sat n y).trans
     ((Iff.intro (fun h => h.2.2) (fun h => ⟨h.1,h.2.1,h⟩)).trans (bc_entry_pair_l hZF square))
@@ -277,16 +276,16 @@ def Wo_read_d (J : kpair_convention_l.Interpretation M) (ω b D R : M.Domain) : 
 theorem wo_decode_l {ω : M.Domain} (hw : M.IsOmega ω) (b : M.Domain) : ∃ D R, Wo_read_d I ω b D R := by
   obtain ⟨U,rel,edges⟩ := bc_edges_decode_l hZF hw b
   let ρ : Env M 1 := ⟨fun _ => U,fun _ => U⟩
-  let φ : UnarySchema 1 := { body := rd_entry0_m .newest .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := closedₛ rd_entry0_m .newest .newest (.bound 1) }
   obtain ⟨D,sep⟩ := ZF.separation_exists_d hZF φ ρ ω
   have diag i : M.mem i D ↔ Rd_entry_d i i U := by
-    have sat : φ.denote ρ i ↔ Rd_entry_d i i U := rd_entry0_sat_l hZF.1 ..
+    have sat : φ.denote ρ i ↔ Rd_entry_d i i U := readₛ rd_entry0_sat_l hZF.1 ..
     exact (sep i).trans ((and_congr_right fun _ => sat).trans ⟨And.right,fun h => ⟨(rel.2 i i h).1,h⟩⟩)
   let ψ : BinarySchema 1 := {
-    body := .conj (Formula.extensionalNe (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+    code := closedₛ .conj (Formula.extensionalNe (.bound 1) .newest) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
   obtain ⟨R,rr,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ D
   have sat i j : ψ.denote ρ i j ↔ i ≠ j ∧ Rd_entry_d i j U := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.extensionalNe,
+    simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.extensionalNe,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,rd_entry0_sat_l hZF.1]
     rfl
   exact ⟨D,R,U,rel,edges,diag,rr.1,fun i j => (graph i j).trans
@@ -308,11 +307,11 @@ theorem wo_encode_l {ω D R : M.Domain} (hw : M.IsOmega ω) (sub : M.MemberSubse
     ∃ b, Bc_binary_d ω b ∧ Wo_read_d I ω b D R := by
   let ρ : Env M 2 := ⟨fun i => [D,R].get i,fun _ => ω⟩
   let φ : BinarySchema 2 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 1) .newest))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 1) .newest))
       (rd_entry0_m (.bound 1) .newest (.bound 3)) }
   obtain ⟨U,ur,graph⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ ω
   have sat i j : φ.denote ρ i j ↔ (M.mem i D ∧ i = j) ∨ Rd_entry_d i j R := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,rd_entry0_sat_l hZF.1]
     rfl
   have edges i j : Rd_entry_d i j U ↔ (M.mem i D ∧ i = j) ∨ Rd_entry_d i j R := by

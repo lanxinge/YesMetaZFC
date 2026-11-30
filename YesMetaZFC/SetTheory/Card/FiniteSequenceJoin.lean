@@ -28,12 +28,12 @@ theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
   obtain ⟨k, hk, _⟩ := ordinalAddition_existsUnique hZF I n mo
   let ρ : Env M 4 := ⟨Fin.cases n (Fin.cases m (Fin.cases f (fun _ => g))), fun _ => A⟩
   let φ : BinarySchema 4 := {
-    body := .disj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.existsE
+    code := closedₛ .disj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.existsE
       (.conj (.mem .newest (.bound 4)) (.conj (Formula.isOrdinalAddition 𝒞 (.bound 2) (.bound 3) .newest)
         (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 6))))) }
   have sat i x : φ.denote ρ i x ↔ M.PairMember I i x f ∨
       ∃ j, M.mem j m ∧ M.IsOrdinalAddition I i n j ∧ M.PairMember I j x g := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_disj_iff, Formula.satisfies_orderedPairMem_iff I,
+    simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_orderedPairMem_iff I,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_isOrdinalAddition_iff I hZF.1]
     rfl

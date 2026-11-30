@@ -128,13 +128,13 @@ private theorem check_apply_mix_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   let ρ₀ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let ρ : Env M 6 := ((ρ₀.push b).push f).push τ
   let φ : BinarySchema 6 := {
-    body := .existsE (.existsE (.existsE (.conj (entry_m (.bound 2) (.bound 1) (.bound 6))
+    code := closedₛ .existsE (.existsE (.existsE (.conj (entry_m (.bound 2) (.bound 1) (.bound 6))
       (.conj (check_m (.bound 7) (.bound 2) .newest) (.conj (check_m (.bound 7) (.bound 1) (.bound 4))
         (.conj (below_m (.bound 10) (.bound 9) (.bound 8) (.bound 3) (.bound 7))
           (eq_force_m (.bound 10) (.bound 9) (.bound 8) (.bound 3) (.bound 5) .newest))))))) }
   have hφ t p : φ.denote ρ t p ↔ ∃ x y s, Entry_d M x y f ∧ Check_d M b x s ∧ Check_d M b y t ∧
       Below_d M B R z p b ∧ Eq_force_d M B R z p τ s := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       entry_sat_l M hZF.1, check_sat_l M hZF.1, below_sat_l M hZF.1, eq_force_sat_l M hZF.1]
     rfl
   have hn t (ht : M.mem t W) : Name_d M B t := ⟨W, ht, hW.closed⟩
@@ -183,13 +183,13 @@ theorem check_apply_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b f X Y τ
   have hσd := mem_force_left_l O hZF htn hσ hdn (eq_force_symm_l hZF hσ htn hσt)
     (check_mem_force_l O hZF hb hyt hd hrq.1 hrb.2.2 hy)
   have hst := check_rel_force_l O hZF hb hF hxs hyt hrb hxy
-  let φ : UnarySchema 2 := { body := rel_at_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rel_at_m .newest (.bound 1) (.bound 2) }
   let ρ := ord_env_l M t F
   have hτt := (force_rel_at_l M hZF.1 (ρ.push τ) r .newest (.bound 1) (.bound 2)).mp
     ((forces_name_congr_l O hZF φ ρ (Fin.cases htn (fun _ => hFn)) hsn hτ hrq.1 hrq.2.1
       (eq_force_symm_l hZF hτ hsn hτs)).mp
         ((force_rel_at_l M hZF.1 (ρ.push s) r .newest (.bound 1) (.bound 2)).mpr hst))
-  let ψ : UnarySchema 2 := { body := rel_at_m (.bound 1) .newest (.bound 2) }
+  let ψ : UnarySchema 2 := { code := closedₛ rel_at_m (.bound 1) .newest (.bound 2) }
   let η := ord_env_l M τ F
   have hτσ := (force_rel_at_l M hZF.1 (η.push σ) r (.bound 1) .newest (.bound 2)).mp
     ((forces_name_congr_l O hZF ψ η (Fin.cases hτ (fun _ => hFn)) htn hσ hrq.1 hrq.2.1

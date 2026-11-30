@@ -15,10 +15,10 @@ theorem Mc_map_d.canonical_l (hM : M.Models KPi) {X B F a y : M.Domain}
     (h : Mc_map_d X B F) (hb : M.TransitiveSet B) (hp : Rd_entry_d a y F) : Mc_value_d X a y := by
   let hE := (KPi.models_iff_l.mp hM).1.1
   let ρ := (mc_env_l X).push F
-  let φ : UnarySchema 2 := { body := (.forallE <| .imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+  let φ : UnarySchema 2 := { code := closedₛ (.forallE <| .imp (rd_entry0_m (.bound 1) .newest (.bound 2))
     (mc_value_m (.bound 3) (.bound 1) .newest)) }
   have sat a : φ.denote ρ a ↔ (∀ y, Rd_entry_d a y F → Mc_value_d X a y) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hE, mc_value_sat_l hE]; rfl
   apply (sat a).mp ((KPi.models_iff_l.mp hM).2 φ ρ ?_ a) y hp
   intro a ih

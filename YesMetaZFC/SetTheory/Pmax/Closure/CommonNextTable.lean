@@ -81,11 +81,11 @@ theorem Cl_limit_row_table_d.next_table_l
     exact ⟨p,s,root,w,ip,hc,sw,tuple,new,wy,wL,fun Y' iy' => h.models.1.2 i Y Y' iy iy' ▸ leg,
       r,v,old,record,rs⟩
   let φ : BinarySchema 10 := {
-    body := cl_next_record_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    code := closedₛ cl_next_record_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest }
   let ρ : Env M 10 := ⟨fun i => [ω,z,δ,a,β,a',E,N',J',j].get i,fun _ => a⟩
   have sat i s : φ.denote ρ i s ↔ Cl_next_record_d ω z δ a β a' E N' J' j i s :=
-    cl_next_record_sat_l K ..
+    readₛ cl_next_record_sat_l K ..
   obtain ⟨_,F',ff,chosen⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
     obtain ⟨Y,_,iy⟩ := nn.2.2 i iw
     obtain ⟨L,_,il⟩ := jj.2.2 i iw
@@ -119,9 +119,9 @@ theorem Cl_limit_row_table_d.next_table_l
       obtain ⟨aW,trace,count⟩ := links i l A W S T il ia is lw lt
       obtain ⟨p,s,_,w,ip,hc,sw,tuple,cert,wy,wL,_,_⟩ := archive il ia is lw lt
       exact ⟨aW,trace,count,p,s,w,ip,hc,sw,tuple,cert,wy,wL⟩
-  let ψ : BinarySchema 3 := {body := cl_next_leg_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  let ψ : BinarySchema 3 := {code := closedₛ cl_next_leg_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
   let η : Env M 3 := ⟨fun i => [N,N',j].get i,fun _ => j⟩
-  have satLeg i f : ψ.denote η i f ↔ Cl_next_leg_d N N' j i f := cl_next_leg_sat_l Z.1 ..
+  have satLeg i f : ψ.denote η i f ↔ Cl_next_leg_d N N' j i f := readₛ cl_next_leg_sat_l Z.1 ..
   obtain ⟨_,H,hH,legs⟩ := ZFC.collect_choice_l I CM ψ η ω (fun i iw => by
     obtain ⟨Y,iy⟩ := (h.models.2 i).mp iw
     obtain ⟨A,_,ia⟩ := nn.2.2 i iw

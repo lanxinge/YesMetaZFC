@@ -14,20 +14,20 @@ set_option autoImplicit false
 
 namespace ProjectDecode
 theorem unarySchema_encode_of_decode {n : Nat} {input : Tree} {schema : Project.UnarySchema n}
-    (h : unarySchema n input = some schema) : ProjectEncode.formula schema.body = input := by
+    (h : unarySchema n input = some schema) : ProjectEncode.formula schema.code.erase = input := by
   obtain ⟨body, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
   have hClosed := (SchemaBody.decode_spec _ _ _ hBody).1
   simp only [dif_pos hClosed, Option.some.injEq] at hResult
   cases hResult
-  exact (SchemaBody.decode_spec _ _ _ hBody).2
+  simpa only [ClosedFormula.erase_of_open] using (SchemaBody.decode_spec _ _ _ hBody).2
 
 theorem binarySchema_encode_of_decode {n : Nat} {input : Tree} {schema : Project.BinarySchema n}
-    (h : binarySchema n input = some schema) : ProjectEncode.formula schema.body = input := by
+    (h : binarySchema n input = some schema) : ProjectEncode.formula schema.code.erase = input := by
   obtain ⟨body, hBody, hResult⟩ := Option.bind_eq_some_iff.mp h
   have hClosed := (SchemaBody.decode_spec _ _ _ hBody).1
   simp only [dif_pos hClosed, Option.some.injEq] at hResult
   cases hResult
-  exact (SchemaBody.decode_spec _ _ _ hBody).2
+  simpa only [ClosedFormula.erase_of_open] using (SchemaBody.decode_spec _ _ _ hBody).2
 end ProjectDecode
 
 theorem zfc_base_axiom_encode_of_decode {input : Tree} {certificate : ZFCAxiomCertificate}

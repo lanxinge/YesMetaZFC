@@ -14,23 +14,23 @@ namespace Project
 namespace BinarySchema
 /-- 输出 `left + input` 的直接关系模式。 -/
 private def naturalAdditionLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := Formula.isOrdinalAddition 𝒞 (.bound 0) (.bound 2) (.bound 1)
+  code := closedₛ Formula.isOrdinalAddition 𝒞 (.bound 0) (.bound 2) (.bound 1)
 /-- 输出 `input + left` 的直接关系模式。 -/
 private def naturalAdditionRight (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := Formula.isOrdinalAddition 𝒞 (.bound 0) (.bound 1) (.bound 2)
+  code := closedₛ Formula.isOrdinalAddition 𝒞 (.bound 0) (.bound 1) (.bound 2)
 /-- 输出 `left * input` 的直接关系模式。 -/
 private def naturalMultiplicationLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 2) (.bound 1)
+  code := closedₛ Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 2) (.bound 1)
 /-- 输出 `input * left` 的直接关系模式。 -/
 private def naturalMultiplicationRight (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 1) (.bound 2)
+  code := closedₛ Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 1) (.bound 2)
 /-- `successor * input` 与 `predecessor * input + input` 的关系模式。 -/
 private def naturalMultiplicationSuccessorAdd (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 3) (.bound 2)) (Formula.isOrdinalAddition 𝒞 (.bound 1) Term.newest (.bound 2))
 /-- 固定后继左因子的乘法关系模式。 -/
 private def naturalMultiplicationAtSuccessor (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 3) (.bound 1)
+  code := closedₛ Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 3) (.bound 1)
 end BinarySchema
 namespace UnarySchema
 /--
@@ -38,14 +38,14 @@ namespace UnarySchema
 使 `prime ∣ factor * multiplier`。该模式供 Euclid 引理的最小乘数论证复用。
 -/
 private def natPrimeMultiplier (𝒞 : OrderedPairConvention) : UnarySchema 3 where
-  body := .conj (.existsE <| .mem (.bound 0) (.bound 1)) (.existsE <| .conj (Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 3) (.bound 1)) (.conj
+  code := closedₛ .conj (.existsE <| .mem (.bound 0) (.bound 1)) (.existsE <| .conj (Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 3) (.bound 1)) (.conj
         (.mem (.bound 4) (.bound 2)) (.existsE <| .conj (.mem (.bound 0) (.bound 3)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 5) (.bound 0)))))
 /--
 固定自然数 `base` 与素数 `prime` 后，筛出所有指数 `exponent`，
 使 `prime ∣ base ^ exponent`。
 -/
 private def natPrimePowerExponent (𝒞 : OrderedPairConvention) : UnarySchema 3 where
-  body := .existsE <| .conj (Formula.isOrdinalExponentiation 𝒞 (.bound 0) (.bound 4) (.bound 1)) (.conj (.mem (.bound 3) (.bound 2)) (.existsE <| .conj
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalExponentiation 𝒞 (.bound 0) (.bound 4) (.bound 1)) (.conj (.mem (.bound 3) (.bound 2)) (.existsE <| .conj
         (.mem (.bound 0) (.bound 3)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 4) (.bound 0))))
 end UnarySchema
 end Project
@@ -58,7 +58,7 @@ private theorem naturalAdditionLeft_denote_iff
         env input output ↔
       ℳ.IsOrdinalAddition 𝕀 output (env.bound 0) input := by
   simp only [Definitional.Project.BinarySchema.naturalAdditionLeft,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_isOrdinalAddition_iff
       𝕀 hZF.1]
   rfl
@@ -69,7 +69,7 @@ private theorem naturalAdditionRight_denote_iff
         env input output ↔
       ℳ.IsOrdinalAddition 𝕀 output input (env.bound 0) := by
   simp only [Definitional.Project.BinarySchema.naturalAdditionRight,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_isOrdinalAddition_iff
       𝕀 hZF.1]
   rfl
@@ -80,7 +80,7 @@ private theorem naturalMultiplicationLeft_denote_iff
         env input output ↔
       ℳ.IsOrdinalMultiplication 𝕀 output (env.bound 0) input := by
   simp only [Definitional.Project.BinarySchema.naturalMultiplicationLeft,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
       𝕀 hZF.1]
   rfl
@@ -91,7 +91,7 @@ private theorem naturalMultiplicationRight_denote_iff
         env input output ↔
       ℳ.IsOrdinalMultiplication 𝕀 output input (env.bound 0) := by
   simp only [Definitional.Project.BinarySchema.naturalMultiplicationRight,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
       𝕀 hZF.1]
   rfl
@@ -106,7 +106,7 @@ private theorem naturalMultiplicationSuccessorAdd_denote_iff
         ℳ.IsOrdinalAddition 𝕀
           output previous input := by
   simp only [Definitional.Project.BinarySchema.naturalMultiplicationSuccessorAdd,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_exists_iff,
     Definitional.Project.Formula.satisfies_conj_iff,
     Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
@@ -126,7 +126,7 @@ private theorem naturalMultiplicationAtSuccessor_denote_iff
         env input output ↔
       ℳ.IsOrdinalMultiplication 𝕀 output (env.bound 1) input := by
   simp only [Definitional.Project.BinarySchema.naturalMultiplicationAtSuccessor,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_isOrdinalMultiplication_iff
       𝕀 hZF.1]
   rfl
@@ -140,7 +140,7 @@ private theorem natPrimeMultiplier_denote_iff
             product (env.bound 1) multiplier ∧
           ℳ.IsNaturalDivisor 𝕀 (env.bound 0) (env.bound 2) product := by
   simp only [Definitional.Project.UnarySchema.natPrimeMultiplier,
-    Definitional.Project.UnarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_conj_iff,
     Definitional.Project.Formula.satisfies_exists_iff,
     Definitional.Project.Formula.satisfies_mem_iff,
@@ -159,7 +159,7 @@ private theorem natPrimePowerExponent_denote_iff
           power (env.bound 2) exponent ∧
         ℳ.IsNaturalDivisor 𝕀 (env.bound 0) (env.bound 1) power := by
   simp only [Definitional.Project.UnarySchema.natPrimePowerExponent,
-    Definitional.Project.UnarySchema.denote,
+    schema_eval,
     Definitional.Project.Formula.satisfies_conj_iff,
     Definitional.Project.Formula.satisfies_exists_iff,
     Definitional.Project.Formula.satisfies_mem_iff,

@@ -16,13 +16,12 @@ variable {M : Structure.{u}}
 def Rw_fun_d (k : Rd_sym) (U p x : M.Domain) : Prop := ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧
   Rd_triple_d p a b c ∧ Rd_fun_d k a b c x
 def rw_fun_s (k : Rd_sym) : Delta0BinarySchema 1 where
-  body := Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 2) <| Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
     .conj (rd_triple0_m (.bound 4) (.bound 2) (.bound 1) .newest) (rd_graph_m k (.bound 2) (.bound 1) .newest (.bound 3))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..) (rd_graph_delta_l ..))))
+  delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_triple0_delta_l ..) (rd_graph_delta_l ..))))
 theorem rw_fun_sat_l (hKP : M.Models KP) (k : Rd_sym) (ρ : Env M 1) (p x : M.Domain) :
     (rw_fun_s k).toBinarySchema.denote ρ p x ↔ Rw_fun_d k (ρ.bound 0) p x := by
-  simp only [BinarySchema.denote, rw_fun_s, Rw_fun_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_eval, rw_fun_s, Rw_fun_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rd_triple0_sat_l hKP.1, rd_graph_sat_l hKP]; rfl
 variable (k : Rd_sym) in
 set_predicate Rw_fun_syntax_d / rw_fun_m (U p x) in M satisfies rw_fun_anchor_read_l :=
@@ -62,9 +61,9 @@ theorem rw_min_exists_l (hKP : M.Models KP) {U R P x : M.Domain} {k}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp : Rw_domain_d U P)
     (hx : ∃ p, M.mem p P ∧ Rw_fun_d k U p x) : ∃ p, Rw_min_d k U R P p x := by
   let ρ : Env M 2 := (⟨fun _ => U, fun _ => U⟩ : Env M 1).push x
-  let φ : Delta0UnarySchema 2 := { body := rw_fun_m k (.bound 2) .newest (.bound 1), delta0 := rw_fun_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ rw_fun_m k (.bound 2) .newest (.bound 1), delta0 := deltaₛ rw_fun_delta_l .. }
   obtain ⟨X, hX⟩ := KP.separation_exists_d hKP φ ρ P
-  have spec p : M.mem p X ↔ M.mem p P ∧ Rw_fun_d k U p x := (hX p).trans (and_congr_right fun _ => rw_fun_formula_l hKP _ _ _ _ _)
+  have spec p : M.mem p X ↔ M.mem p P ∧ Rw_fun_d k U p x := (hX p).trans (and_congr_right fun _ => readₛ rw_fun_formula_l hKP _ _ _ _ _)
   obtain ⟨p, hpX, hm⟩ := rw_lex_min_l hKP hr (fun p hpX => (hp p).mp ((spec p).mp hpX).1)
     (hx.imp (fun p h => (spec p).mpr h))
   refine ⟨p, ((spec p).mp hpX).1, ((spec p).mp hpX).2, fun q hq hqp hqx => ?_⟩

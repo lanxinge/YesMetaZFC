@@ -29,10 +29,10 @@ theorem tn_names_exists_l (hZF : M.Models ZF) (n U : M.Domain) : ∃ N, Tn_names
   obtain ⟨m, hm⟩ := KP.exists_successor (ZF.modelsKP hZF) n
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I U U
   obtain ⟨B, hB⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) m P
-  let φ : UnarySchema 2 := { body := tn_name_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ tn_name_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases U (fun _ => n), fun _ => n⟩
   obtain ⟨N, sep⟩ := ZF.separation_exists_d hZF φ ρ B
-  have sat a : φ.denote ρ a ↔ Tn_name_d n U a := tn_name_sat_l hZF.1 ..
+  have sat a : φ.denote ρ a ↔ Tn_name_d n U a := readₛ tn_name_sat_l hZF.1 ..
   refine ⟨N, fun a => (sep a).trans ((and_congr_right fun _ => sat a).trans ⟨And.right, fun ha => ⟨?_, ha⟩⟩)⟩
   rcases ha with ha | ha | ⟨x, hx, code⟩
   · exact (hB a).mpr (Or.inl ((hm a).mpr (Or.inl ha)))
@@ -86,11 +86,11 @@ theorem tn_assign_exists_l (hZF : M.Models ZF) {n s δ U Z N b e : M.Domain}
     ∃ r, Tn_assign_d n s δ e r ∧ Fn0_d b Z r := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have hf := fn0_function_l (ZF.modelsKP hZF) he
-  let φ : BinarySchema 4 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (tn_value_m (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))) }
   let ρ : Env M 4 := ⟨Fin.cases e (Fin.cases δ (Fin.cases s (fun _ => n))), fun _ => n⟩
   have sat i x : φ.denote ρ i x ↔ ∃ a, Rd_entry_d i a e ∧ Tn_value_d n s δ a x := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, tn_value_sat_l hZF.1]; rfl
   have total i (hi : M.mem i b) : ∃ x, M.mem x Z ∧ φ.denote ρ i x := by
     obtain ⟨a, ha, hia⟩ := hf.2.2 i hi
@@ -309,14 +309,14 @@ theorem tm_quote_l {e ν n P Z A s : M.Domain} (he : ∀ x, ¬ M.mem x e)
   have fn := fn0_function_l (ZF.modelsKP hZF) tuple
   have empty : Fn0_d e A e := ⟨fun p hp => (he p hp).elim,
     fun i hi => (he i hi).elim, fun i hi => (he i hi).elim⟩
-  let φ : BinarySchema 3 := { body := set[5] ⟪∃ x,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ x,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, x, ⌜(.bound 2 : Term 5)⌝ₛ) ∧
     ((x = ⌜(.bound 3 : Term 5)⌝ₛ ∧ ⌜(.newest : Term 5)⌝ₛ = ⌜(.bound 4 : Term 5)⌝ₛ) ∨
       (¬ (x = ⌜(.bound 3 : Term 5)⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ, x, x)))⟫ }
   let ρ : Env M 3 := ⟨Fin.cases s (Fin.cases ν (fun _ => e)), fun _ => e⟩
   have read i a : φ.denote ρ i a ↔ ∃ x, Rd_entry_d i x s ∧
       ((x = ν ∧ a = e) ∨ (x ≠ ν ∧ KPair_d M a x x)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, kpair0_sat_l hZF.1]
     rfl

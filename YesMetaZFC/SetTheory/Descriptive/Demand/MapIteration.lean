@@ -34,11 +34,11 @@ theorem iv_unique_l (hZF : M.Models ZF) {ω X F a n b c} (hω : M.IsOmega ω)
   obtain ⟨H, hH, hb⟩ := h
   obtain ⟨G, hG, hc⟩ := k
   let ρ : Env M 2 := (⟨fun _ => H, fun _ => H⟩ : Env M 1).push G
-  let φ : UnarySchema 2 := { body := .forallE (.forallE (.imp
+  let φ : UnarySchema 2 := { code := closedₛ .forallE (.forallE (.imp
     (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 4)) (.imp
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (Formula.extensionalEq (.bound 1) .newest)))) }
   have hp n : φ.denote ρ n ↔ ∀ x y, M.PairMember I n x H → M.PairMember I n y G → x = y := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   have all : ∀ n, M.mem n ω → ∀ x y, M.PairMember I n x H → M.PairMember I n y G → x = y := by
     apply hω.induction

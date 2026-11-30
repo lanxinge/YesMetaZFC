@@ -61,10 +61,10 @@ theorem sc_rows_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hf :
     sc_node_exists_l I hZF hω hP hQ (sfm_node_mem_l I hZF hω hP hQ
       (hω.transitive (ZF.modelsKP hZF) n hf.1 i hi) (hf.2.2 i c hic))
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  let φ : BinarySchema 1 := { body := .existsE (.conj
+  let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3)) (sc_node_m (𝒞 := 𝒞) .newest (.bound 1))) }
   have sat i z : φ.denote ρ i z ↔ ∃ c, M.PairMember I i c F ∧ Sc_node_d I c z := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, sc_node_sat_l I hZF.1]
     rfl
   obtain ⟨G, hg, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := ω) (by
@@ -157,8 +157,8 @@ theorem sc_num_tables_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ C N 
       (∀ z, M.mem z N ↔ ∃ a, Sc_num_d I ω a z) := by
   obtain ⟨C, hC⟩ := scode_exists_l I hZF hω
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : BinarySchema 1 := { body := sc_num_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
-  have sat a z : φ.denote ρ a z ↔ Sc_num_d I ω a z := sc_num_sat_l I hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ sc_num_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  have sat a z : φ.denote ρ a z ↔ Sc_num_d I ω a z := readₛ sc_num_sat_l I hZF.1 _ _ _ _
   have total a (ha : M.mem a C) : ∃ z, φ.denote ρ a z := by
     obtain ⟨n, F, k, ha⟩ := (hC a).mp ha
     exact (sc_num_exists_l I hZF hω ha).imp fun z hz => (sat a z).mpr hz

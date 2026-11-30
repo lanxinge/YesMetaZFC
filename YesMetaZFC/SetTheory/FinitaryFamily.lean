@@ -22,14 +22,14 @@ theorem fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
   have hCount := countable_product_l I hZF hω hO hT hW
   let ρ : Env M 1 := ⟨fun _ => O, fun _ => O⟩
   let φ : BinarySchema 1 := {
-    body := .existsE (.existsE (.existsE (.existsE (.existsE
+    code := closedₛ .existsE (.existsE (.existsE (.existsE (.existsE
       (.conj (𝒞.code (.bound 6) (.bound 4) (.bound 3))
         (.conj (𝒞.code (.bound 4) (.bound 2) (.bound 1))
           (.conj (𝒞.code .newest (.bound 1) (.bound 3))
             (Formula.orderedPairMem 𝒞 .newest (.bound 5) (.bound 2))))))))) }
   have hφ x y : φ.denote ρ x y ↔ ∃ l s K t p,
       I.Codes x l s ∧ I.Codes l K t ∧ I.Codes p t s ∧ M.PairMember I p y K := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I]
     rfl
   obtain ⟨L, hL, hl⟩ := exists_setFunctionFromTo_of_denote hZF I φ ρ (source := E) (target := H) (by

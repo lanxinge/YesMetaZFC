@@ -50,9 +50,9 @@ theorem mh_zip_node_mem_l {ω χ H c R Y d S P Q n s r t : M.Domain}
       exact ⟨p,(pair p).mpr ⟨a,aw,b,bp,pab⟩,pab,(zip i p).mpr ⟨a,b,h.1,h.2,pab⟩⟩
   let ρ : Env M 5 := ⟨fun i => [ω,P,Q,s,r].get i,fun _ => ω⟩
   let φ : Delta0UnarySchema 5 := {
-    body := mh_zip_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := mh_zip_node_delta_l .. }
-  have read v : φ.toUnarySchema.denote ρ v ↔ Mh_zip_node_d ω P Q s r v := mh_zip_node_sat_l Z.1 ..
+    code := closedₛ mh_zip_node_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := deltaₛ mh_zip_node_delta_l .. }
+  have read v : φ.toUnarySchema.denote ρ v ↔ Mh_zip_node_d ω P Q s r v := readₛ mh_zip_node_sat_l Z.1 ..
   obtain ⟨v,vY,same⟩ := mh_delta_witness_l I Z hw tr model sub elem φ ρ
     (Fin.cases wY (Fin.cases pY (Fin.cases qY (Fin.cases sY (Fin.cases rY (fun i => Fin.elim0 i))))))
     tH ((read t).mpr law)

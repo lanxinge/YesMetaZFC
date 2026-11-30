@@ -156,10 +156,10 @@ theorem Tg_anchor_d.alphabet_l {γ Bγ X R p A a : M.Domain}
       obtain ⟨z,_,hxz⟩ := layer.injection.1.2.2 x (layer.transitive A hA x hx)
       exact function.2 x z y (fixed x z hxz) hxy ▸ hxz
     · exact fixed x y
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨L,spec⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases a (fun _ => R),fun _ => X⟩ X
   have carrier y : M.mem y L ↔ M.mem y X ∧ Rd_entry_d y a R :=
-    (spec y).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (spec y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨t,rest⟩ := ZF.exists_restriction hZF I p A
   have cut : M.IsRestrictionOf I t s A :=
     ⟨rest.1,fun x y => (rest.2 x y).trans (and_congr_right fun hx => graph x y hx)⟩

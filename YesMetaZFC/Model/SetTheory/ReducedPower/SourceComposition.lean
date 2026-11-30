@@ -19,14 +19,16 @@ theorem sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
     (ht : Fn0_d A B t) (hf : Fn0_d B X f) : ∃ g, Sfun_d X A g ∧ Cp0_d A B X t f g := by
   let ρ : Env M 3 := ⟨Fin.cases f (Fin.cases t (fun _ => B)), fun _ => B⟩
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 3))) }
   have sat v x : φ.denote ρ v x ↔ ∃ w, M.mem w B ∧ Rd_entry_d v w t ∧ Rd_entry_d w x f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]
     rfl
   obtain ⟨C, hC, bound⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hfX
   obtain ⟨g, hg, hgf, hs⟩ := sc_uniform_source_l hZF hω hX hm theory φ
-    (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hfX (Fin.cases htX (fun _ => hB))) hA hC
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hfX (Fin.cases htX (fun _ => hB))) hA hC
     (fun v hv => by
       obtain ⟨w, hw, hvw⟩ := ht.2.1 v hv
       obtain ⟨x, _, hwx⟩ := hf.2.1 w hw
@@ -45,9 +47,9 @@ theorem rs_pullback_family_l {ω c X R A B t F G} (hω : M.IsOmega ω)
       ∀ f g, M.PairMember I f g K ↔ M.mem f F ∧ M.mem g G ∧ Cp0_d A B X t f g := by
   let ρ : Env M 5 := ⟨Fin.cases G (Fin.cases t (Fin.cases X (Fin.cases B (fun _ => A)))), fun _ => A⟩
   let φ : BinarySchema 5 := {
-    body := .conj (.mem .newest (.bound 2)) (cp0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest) }
+    code := closedₛ .conj (.mem .newest (.bound 2)) (cp0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 1) .newest) }
   have sat f g : φ.denote ρ f g ↔ M.mem g G ∧ Cp0_d A B X t f g := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cp0_sat_l hZF.1]
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, cp0_sat_l hZF.1]
     rfl
   obtain ⟨K, hK, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := G)
     (fun f hf => by

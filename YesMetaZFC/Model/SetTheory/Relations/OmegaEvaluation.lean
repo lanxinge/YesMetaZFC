@@ -22,7 +22,7 @@ theorem Sc_uniform_d.formula_l {ω X R : M.Domain} (hω : M.IsOmega ω) (nx : �
     (total : ∀ x, (smdl_structure_l I (R := R) nx).mem x D → ∃ y, φ.denote ρ x y) :
     ∃ F B : (smdl_structure_l I (R := R) nx).Domain, Fn0_d D B F ∧
       ∀ x y, Rd_entry_d x y F → φ.denote ρ x y := by
-  obtain ⟨z, n, G, r, v, program, hv, compile⟩ := source_compile_l I hZF hω φ.body φ.freeClosed
+  obtain ⟨z, n, G, r, v, program, hv, compile⟩ := source_compile_l I hZF hω φ.code.erase φ.code.closed
   have hi k := num_mem_l hZF.1 hω (hv k)
   have inj : Function.Injective v := fun i j h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hv i) (h.symm ▸ hv j))
   obtain ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
@@ -35,6 +35,7 @@ theorem Sc_uniform_d.formula_l {ω X R : M.Domain} (hω : M.IsOmega ω) (nx : �
     obtain ⟨b, bx, hb⟩ := senv_update_exists_l I hZF ((hE a).mp ha) (hi (Fin.succ 0)) x.property
     obtain ⟨c, cy, hc⟩ := senv_update_exists_l I hZF hb (hi 0) y.property
     apply (sbin_value_l I hZF.1 bx cy).trans
+    apply Iff.trans _ (BinarySchema.denote_iff φ ρ x y).symm
     apply compile X R nx E hE c ((hE c).mpr hc) ((ρ.push x).push y)
     refine Fin.cases ((cy.2 (v 0) y.val).mpr (Or.inl ⟨rfl, rfl⟩)) (Fin.cases ?_ ?_)
     · exact (cy.2 (v (Fin.succ 0)) x.val).mpr (Or.inr ⟨ne, (bx.2 (v (Fin.succ 0)) x.val).mpr (Or.inl ⟨rfl, rfl⟩)⟩)
@@ -86,15 +87,14 @@ theorem Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀ z�
     (Fin.cases X (Fin.cases R (Fin.cases Y (fun _ => S))))))), fun _ => s⟩
   let v : Fin 10 → Term 10 := Term.bound
   let φ : BinarySchema 8 := {
-    body := set[10] ⟪∃ E d b a F,
+    code := closedₛ[by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed]] set[10] ⟪∃ E d b a F,
     ⌜rd_entry0_m⌝ₚ(⌜(v 1)⌝ₛ, E, ⌜(v 2)⌝ₛ) ∧ b ∈ ⌜(v 3)⌝ₛ ∧
     ⌜(rf_fun_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(v 6)⌝ₛ, ⌜(v 7)⌝ₛ, d, ⌜(v 0)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(b, a, ⌜(v 4)⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜(v 0)⌝ₛ, F, ⌜(v 5)⌝ₛ) ∧
-    ⌜(rf_val_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(v 8)⌝ₛ, ⌜(v 9)⌝ₛ, a, E, F)⟫
-    freeClosed := by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed] }
+    ⌜(rf_val_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(v 8)⌝ₛ, ⌜(v 9)⌝ₛ, a, E, F)⟫ }
   have read n f : φ.denote ρ n f ↔ ∃ E d b a F, Rd_entry_d n E s ∧ M.mem b B ∧
       Rf_fun_d I X R d f ∧ Rd_entry_d b a u ∧ Rd_entry_d f F j ∧ Rf_val_d I Y S a E F := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1, rf_fun_sat_l I, rf_val_sat_l I,
       Definitional.Term.eval_weaken]; rfl
   obtain ⟨G, fG, select⟩ := dc_uniformize_formula_l hZF φ ρ hω hDC (X := X) (fun n hn => by
@@ -103,15 +103,14 @@ theorem Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀ z�
     exact ⟨f, ff.mem_l I, (read n f).mpr ⟨E, d, b, a, F, hnE, hb, ff, hba, hfF, val⟩⟩)
   let v : Fin 11 → Term 11 := Term.bound
   let ψ : BinarySchema 9 := {
-    body := set[11] ⟪∃ E f d a F,
+    code := closedₛ[by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed]] set[11] ⟪∃ E f d a F,
     ⌜rd_entry0_m⌝ₚ(⌜(v 1)⌝ₛ, E, ⌜(v 3)⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜(v 1)⌝ₛ, f, ⌜(v 2)⌝ₛ) ∧
     ⌜(rf_fun_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(v 7)⌝ₛ, ⌜(v 8)⌝ₛ, d, f) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(v 0)⌝ₛ, a, ⌜(v 5)⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(f, F, ⌜(v 6)⌝ₛ) ∧
-    ⌜(rf_val_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(v 9)⌝ₛ, ⌜(v 10)⌝ₛ, a, E, F)⟫
-    freeClosed := by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed] }
+    ⌜(rf_val_m (𝒞 := kpair_convention_l))⌝ₚ(⌜(v 9)⌝ₛ, ⌜(v 10)⌝ₛ, a, E, F)⟫ }
   have row n b : ψ.denote (ρ.push G) n b ↔ ∃ E f d a F, Rd_entry_d n E s ∧ Rd_entry_d n f G ∧
       Rf_fun_d I X R d f ∧ Rd_entry_d b a u ∧ Rd_entry_d f F j ∧ Rf_val_d I Y S a E F := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rf_fun_sat_l I, rf_val_sat_l I, Definitional.Term.eval_weaken]; rfl
   obtain ⟨b, fb, rows⟩ := dc_uniformize_formula_l hZF ψ (ρ.push G) hω hDC (X := B) (fun n hn => by
     obtain ⟨f, _, hnf⟩ := fG.2.1 n hn
@@ -143,13 +142,12 @@ theorem Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀ z�
   let ε : Env N 2 := ⟨Fin.cases A₀ (fun _ => G'), fun _ => w⟩
   let v : Fin 4 → Term 4 := Term.bound
   let χ : BinarySchema 2 := {
-    body := set[4] ⟪∃ a f,
+    code := closedₛ[by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed]] set[4] ⟪∃ a f,
     ⌜rd_entry0_m⌝ₚ(⌜(v 1)⌝ₛ, a, ⌜(v 2)⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(⌜(v 1)⌝ₛ, f, ⌜(v 3)⌝ₛ) ∧
-    ⌜rd_entry0_m⌝ₚ(a, ⌜(v 0)⌝ₛ, f)⟫
-    freeClosed := by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed] }
+    ⌜rd_entry0_m⌝ₚ(a, ⌜(v 0)⌝ₛ, f)⟫ }
   have sat (x y : N.Domain) : χ.denote ε x y ↔ ∃ a f : N.Domain,
       Rd_entry_d x a A₀ ∧ Rd_entry_d x f G' ∧ Rd_entry_d a y f := by
-    simp only [χ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [χ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l en, Definitional.Term.eval_weaken]; rfl
   have total (x : N.Domain) (hx : N.mem x w) : ∃ y : N.Domain, χ.denote ε x y := by
     obtain ⟨n, hn, hnx⟩ := (next.image x.val).mp hx

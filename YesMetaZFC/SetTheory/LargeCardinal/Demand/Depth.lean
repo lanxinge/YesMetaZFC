@@ -77,10 +77,10 @@ theorem Td_depth_d.step_l {Ω X R Y S U V d F E j : M.Domain}
   obtain ⟨d',succ,hd'⟩ := hΩ.1.2 d old.natural
   obtain ⟨D',product'⟩ := ZF.exists_cartesianProduct hZF I d' Ω
   let φ : BinarySchema 5 := {
-    body := td_depth_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+    code := closedₛ td_depth_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨fun i => [Ω,d,F,E,j].get i,fun _ => d⟩
   have sat p y : φ.denote ρ p y ↔ Td_depth_next_d Ω d F E j p y :=
-    td_depth_next_sat_l hZF.1 ..
+    readₛ td_depth_next_sat_l hZF.1 ..
   have total p (hp : M.mem p D') : ∃ y, φ.denote ρ p y := by
     obtain ⟨i,hi,e,he,pair⟩ := (product' p).mp hp
     have entry : ∃ x, M.mem x X ∧

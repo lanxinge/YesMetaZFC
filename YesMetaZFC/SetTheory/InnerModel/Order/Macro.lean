@@ -75,7 +75,7 @@ theorem js_hull_access_l (hM : M.Models KPi) {U C : M.Domain} (hu : Js_rep_d U) 
   let ρ := js_env_l C
   obtain ⟨D, hd⟩ := KP.separation_exists_d hKP js_access_s (ρ.push C) C
   have dm x : M.mem x D ↔ M.mem x C ∧ Js_access_d C x :=
-    (hd x).trans (and_congr_right fun _ => js_access_sat_l hM hC hc ρ x)
+    (hd x).trans (and_congr_right fun _ => readₛ js_access_sat_l hM hC hc ρ x)
   have dc : Rd_closed_d D := fun k x y z hx hy hz v hv => (dm v).mpr
     ⟨hC k x y z ((dm x).mp hx).1 ((dm y).mp hy).1 ((dm z).mp hz).1 v hv,
       js_access_rud_l hM hC k ((dm x).mp hx).2 ((dm y).mp hy).2 ((dm z).mp hz).2 hv⟩
@@ -96,10 +96,10 @@ set_predicate existing Js_rep_d / js_rep_m (C) in M using hKP, hKP.1 :=
 theorem jh_order_rep_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a)
     (h : Jh_value_d a C) : Js_rep_d C := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  let φ : UnarySchema 0 := { body := (.imp (KP.ord0_m .newest)
+  let φ : UnarySchema 0 := { code := closedₛ (.imp (KP.ord0_m .newest)
     (.forallE (.imp (jh_value_m (.bound 1) .newest) (js_rep_m .newest)))) }
   have sat b : φ.denote (js_env_l a) b ↔ (M.IsOrdinal b → ∀ C, Jh_value_d b C → Js_rep_d C) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
       Formula.satisfies_forall_iff, jh_value_sat_l, js_rep_sat_l hKP]; rfl
   apply (sat a).mp ((KPi.models_iff_l.mp hM).2 φ (js_env_l a) ?_ a) ha C h
   intro a ih

@@ -34,23 +34,24 @@ theorem il_recode_successors_l {ω α T Q G z E N K κ J H c X R c' X' V r ι κ
   have new := il_recode_diagram_l Z hw diag rows arrows
   have start := (rows.read_model z c').mpr ⟨r,ι,zr,pack⟩
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
-  let φ : UnarySchema 0 := {body := .existsE (KP.succ0_m (.bound 1) .newest)}
+  let φ : UnarySchema 0 := {code := closedₛ .existsE (KP.succ0_m (.bound 1) .newest)}
   obtain ⟨D,dom⟩ := ZF.separation_exists_d Z φ ρ α
   have sdom i : M.mem i D ↔ M.mem i α ∧ ∃ k, M.SuccessorOf i k :=
-    (dom i).trans (and_congr_right fun _ => (Formula.satisfies_exists_iff ..).trans
-      (exists_congr fun _ => KP.succ0_sat_l Z.1 ..))
+    (dom i).trans (and_congr_right fun _ => by
+      simp only [schema_read, φ, Formula.satisfies_exists_iff, KP.succ0_sat_l Z.1]
+      rfl)
   let η : Env M 2 := ⟨Fin.cases E (fun _ => H),fun _ => z⟩
-  let ψ : BinarySchema 2 := {body := il_recode_filter_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  have spec i l : ψ.denote η i l ↔ Il_recode_filter_d E H i l := il_recode_filter_sat_l Z.1 ..
+  let ψ : BinarySchema 2 := {code := closedₛ il_recode_filter_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  have spec i l : ψ.denote η i l ↔ Il_recode_filter_d E H i l := readₛ il_recode_filter_sat_l Z.1 ..
   have total i (iD : M.mem i D) : ∃ l, ψ.denote η i l := by
     obtain ⟨iα,k,s⟩ := (sdom i).mp iD
     have kα := diag.order.ordinal.transitive i iα k s.predecessor_mem
     obtain ⟨m,Y,S,p,d,Y',S',π,row⟩ := rows.node_l Z diag kα
     obtain ⟨h,ih,read⟩ := steps.2 i k iα s
     let ζ : Env M 2 := ⟨Fin.cases h (fun _ => π),fun _ => z⟩
-    let χ : UnarySchema 2 := {body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))}
+    let χ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))}
     have r₀ y : χ.denote ζ y ↔ ∃ x, M.mem x h ∧ Rd_entry_d x y π := by
-      simp only [χ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
+      simp only [χ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
       rfl
     obtain ⟨l,sep⟩ := ZF.separation_exists_d Z χ ζ Y'
     have rs y : M.mem y l ↔ ∃ x, M.mem x h ∧ Rd_entry_d x y π :=

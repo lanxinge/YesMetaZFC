@@ -47,10 +47,10 @@ theorem mh_nonanalytic_height_l {ω Ω N γ Γ Y F T B A J D : M.Domain} (hw : M
   · obtain ⟨y₀,yΓ⟩ := ne
     let ρ : Env M 1 := ⟨fun _ => g,fun _ => ω⟩
     let φ : BinarySchema 1 := {
-      body := .disj (rd_entry0_m .newest (.bound 1) (.bound 2))
+      code := closedₛ .disj (rd_entry0_m .newest (.bound 1) (.bound 2))
         (.neg (.existsE (rd_entry0_m .newest (.bound 2) (.bound 3)))) }
     have sat b y : φ.denote ρ b y ↔ Rd_entry_d y b g ∨ ¬ ∃ v, Rd_entry_d v b g := by
-      simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,
+      simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,
         Formula.satisfies_exists_iff,rd_entry0_sat_l Z.1]
       rfl
     obtain ⟨h,fh,get⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := ω) (Y := Γ) (fun b _ => by

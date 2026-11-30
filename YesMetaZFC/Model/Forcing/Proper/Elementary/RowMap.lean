@@ -97,9 +97,10 @@ theorem selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} (h�
   let ρ₀ : Env L 1 := ⟨fun _ => ⟨α, hSub.subset α hα⟩, fun _ => ⟨α, hSub.subset α hα⟩⟩
   let ρ : Env L 4 := ((ρ₀.push ⟨t, hSub.subset t ht⟩).push ⟨C, hSub.subset C hC⟩).push ⟨D, hSub.subset D hD⟩
   let η : Env Q 4 := (((⟨fun _ => ⟨α, hα⟩, fun _ => ⟨α, hα⟩⟩ : Env Q 1).push ⟨t, ht⟩).push ⟨C, hC⟩).push ⟨D, hD⟩
-  let φ : UnarySchema 4 := { body := row_map_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ (F : L.Domain) : φ.denote ρ F ↔ Row_map_d M α t C D F.val :=
-    (row_map_sat_l (smem_ext_l I hSub.source hJ htr hZF.1) _ _ _ _ _ _).trans
+  let φ : UnarySchema 4 := { code := closedₛ row_map_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ (F : L.Domain) : φ.denote ρ F ↔ Row_map_d M α t C D F.val := by
+    apply (UnarySchema.read_open _ _ ρ F).trans
+    exact (row_map_sat_l (smem_ext_l I hSub.source hJ htr hZF.1) _ _ _ _ _ _).trans
       (smem_row_map_l I hSub.source hJ htr _ _ _ _ F)
   obtain ⟨F', hF'⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) ⟨⟨F, hFH⟩, (hφ _).mpr hF⟩

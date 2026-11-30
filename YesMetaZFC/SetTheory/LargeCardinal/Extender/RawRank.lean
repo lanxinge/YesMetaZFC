@@ -124,8 +124,8 @@ theorem er_components_l {ω c X R c' Y S q H N κ L F Γ k : M.Domain}
     ∃ Z Q, Fn0_d J Q Z ∧ ∀ a o, Rd_entry_d a o Z → Er_component_d I ω κ L Y S F k a o := by
   let η : Env M 7 := ⟨Fin.cases k (Fin.cases F (Fin.cases S (Fin.cases Y (Fin.cases L (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
   let φ : BinarySchema 7 := {
-    body := er_component_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat a o : φ.denote η a o ↔ Er_component_d I ω κ L Y S F k a o := er_component_sat_l I hZF.1 ..
+    code := closedₛ er_component_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat a o : φ.denote η a o ↔ Er_component_d I ω κ L Y S F k a o := readₛ er_component_sat_l I hZF.1 ..
   have total a (ha : M.mem a J) : ∃ o, φ.denote η a o := by
     obtain ⟨n, hn, fa, _⟩ := indices a ha
     obtain ⟨U, haU⟩ := family.total n a hn fa
@@ -735,8 +735,8 @@ theorem Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k J 
   have key := fn0_of_function_l (ZF.modelsKP hZF) fk.1
   -- 同一有界池的每个节点取得唯一原关系极限值，故可直接替换成实际求值图。
   let η : Env M 5 := ⟨Fin.cases r (Fin.cases k (Fin.cases Y (Fin.cases Γ (fun _ => κ)))), fun _ => κ⟩
-  let φ : BinarySchema 5 := { body := er_value_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat u E : φ.denote η u E ↔ Er_value_d κ Γ Y k r u E := er_value_sat_l hZF.1 ..
+  let φ : BinarySchema 5 := { code := closedₛ er_value_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat u E : φ.denote η u E ↔ Er_value_d κ Γ Y k r u E := readₛ er_value_sat_l hZF.1 ..
   have total u (hu : M.mem u D₁) : ∃ E, φ.denote η u E := by
     obtain ⟨n, a, D, f, _, ha, fa, ds, hf, ff, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
     have hfΓ := rank.relation_mem_l owner.transitive hΓ hγ (domain n a D ha fa ds) hB₀ hf ff.1

@@ -38,10 +38,10 @@ theorem it_ordinal_limit_l {ω T Q G B : M.Domain} (hw : M.IsOmega ω)
   obtain ⟨L,A,p,H,R,q,_,C,V,ls,s,_,limit,_⟩ := it_branch_data_l Z hw d br ⟨i,hi⟩
   let fn := fn0_function_l (ZF.modelsKP Z) limit.projection
   let ρ : Env M 3 := ⟨fun j => [q,Q,B].get j,fun _ => q⟩
-  let φ : UnarySchema 3 := {body := it_oc_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 3 := {code := closedₛ it_oc_m (.bound 3) (.bound 2) (.bound 1) .newest}
   obtain ⟨O,spec⟩ := ZF.separation_exists_d Z φ ρ C
   have read a : M.mem a O ↔ ∃ i x, It_ov_d B Q q i x a := by
-    have sat : φ.denote ρ a ↔ ∃ i x, It_ov_d B Q q i x a := it_oc_sat_l Z (ρ.push a) ..
+    have sat : φ.denote ρ a ↔ ∃ i x, It_ov_d B Q q i x a := readₛ it_oc_sat_l Z (ρ.push a) ..
     exact (spec a).trans ⟨fun h => sat.mp h.2,fun h => by
       have aC : M.mem a C := by
         obtain ⟨i,x,_,_,_,u,_,v⟩ := h
@@ -158,10 +158,10 @@ theorem It_ordinal_trace_d.bad_range_l {ω B Q G f q O V : M.Domain} (hw : M.IsO
   obtain ⟨_,ff⟩ := trace.1
   let F := fn0_function_l (ZF.modelsKP Z) ff
   let ρ : Env M 2 := ⟨Fin.cases q (fun _ => f),fun _ => f⟩
-  let φ : UnarySchema 2 := {body := it_ot_value_m (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 2 := {code := closedₛ it_ot_value_m (.bound 2) (.bound 1) .newest}
   obtain ⟨A,spec⟩ := ZF.separation_exists_d Z φ ρ O
   have read a : M.mem a A ↔ M.mem a O ∧ It_ot_value_d f q a :=
-    (spec a).trans (and_congr_right fun _ => it_ot_value_sat_l Z.1 (ρ.push a) ..)
+    (spec a).trans (and_congr_right fun _ => readₛ it_ot_value_sat_l Z.1 (ρ.push a) ..)
   have project {n u} (nu : Rd_entry_d n u f) : ∃ i x a, It_ov_d B Q q i x a ∧ KPair_d M u i x ∧ Rd_entry_d u a q := by
     obtain ⟨i,x,c,X,R,hi,p,ord,hc,cp,hx⟩ := trace.2.1 n u nu
     obtain ⟨a,ha⟩ := lim.value i x hi ord ⟨c,X,R,hc,cp,hx⟩

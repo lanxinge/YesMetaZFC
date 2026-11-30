@@ -172,8 +172,8 @@ theorem ep_components_l {ω κ K L X R F J : M.Domain}
       ∀ a c, Rd_entry_d a c Z → Ep_component_d Kp ω κ L X S F a c := by
   let ρ := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push L).push X).push S).push F
   let φ : BinarySchema 6 := {
-    body := ep_component_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat a c : φ.denote ρ a c ↔ Ep_component_d Kp ω κ L X S F a c := ep_component_sat_l Kp hZF.1 _ _ _ _ _ _ _ _ _
+    code := closedₛ ep_component_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat a c : φ.denote ρ a c ↔ Ep_component_d Kp ω κ L X S F a c := readₛ ep_component_sat_l Kp hZF.1 _ _ _ _ _ _ _ _ _
   have total a (ha : M.mem a J) : ∃ c, φ.denote ρ a c := by
     obtain ⟨n, hn, hna⟩ := hJ a ha
     obtain ⟨U, haU⟩ := hF.total n a hn hna
@@ -306,11 +306,11 @@ theorem ep_two_values_l {κ n z o a b : M.Domain} (hne : z ≠ o)
   classical
   let ρ : Env M 3 := ⟨Fin.cases z (Fin.cases a (fun _ => b)), fun _ => z⟩
   let φ : BinarySchema 3 := {
-    body := .disj
+    code := closedₛ .disj
       (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
       (.conj (.neg (Formula.extensionalEq (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 4))) }
   have sat i x : φ.denote ρ i x ↔ (i = z ∧ x = a) ∨ (i ≠ z ∧ x = b) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨s, hs, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := n) (target := κ)
     (fun i _ => by
@@ -364,15 +364,17 @@ theorem ep_relation_code_l {ω κ K X R T : M.Domain}
   obtain ⟨D, hDX, hD⟩ := source.space_l hZF hnω
   obtain ⟨c, hc⟩ := source.code
   let ρ : Env M 4 := ⟨Fin.cases z (Fin.cases o (Fin.cases κ (fun _ => T))), fun _ => z⟩
-  let φ : UnarySchema 4 := { body := Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
+  let φ : UnarySchema 4 := { code := closedₛ Formula.existsMem (.bound 3) (Formula.existsMem (.bound 4)
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 2))
       (.conj (rd_entry0_m (.bound 4) .newest (.bound 2)) (rd_entry0_m (.bound 1) .newest (.bound 6))))) }
   have sat s : φ.denote ρ s ↔ ∃ a, M.mem a κ ∧ ∃ b, M.mem b κ ∧
       Rd_entry_d z a s ∧ Rd_entry_d o b s ∧ Rd_entry_d a b T := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨C, hCX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
     ρ (Fin.cases (source.transitive ω source.omega_mem z hzω)
       (Fin.cases (source.transitive ω source.omega_mem o hoω) (Fin.cases source.cardinal_mem (fun _ => hT)))) hDX
   have code s : M.mem s C ↔ M.mem s D ∧ ∃ a, M.mem a κ ∧ ∃ b, M.mem b κ ∧
@@ -397,19 +399,21 @@ theorem Ea_subset_d.relation_l {ω κ K X R K' Y S T : M.Domain}
   have hzY := target.transitive ω target.omega_mem z hzω
   have hoY := target.transitive ω target.omega_mem o hoω
   let η : Env M 3 := ⟨Fin.cases z (Fin.cases o (fun _ => κ)), fun _ => z⟩
-  let ψ : BinarySchema 3 := { body := ep_binary_pair_m (.bound 4) (.bound 2) (.bound 3) (.bound 1) .newest }
+  let ψ : BinarySchema 3 := { code := closedₛ ep_binary_pair_m (.bound 4) (.bound 2) (.bound 3) (.bound 1) .newest }
   have read s p : ψ.denote η s p ↔ ∃ a, M.mem a κ ∧ ∃ b, M.mem b κ ∧
-      Rd_entry_d z a s ∧ Rd_entry_d o b s ∧ KPair_d M p a b := ep_binary_pair_sat_l hZF.1 ..
+      Rd_entry_d z a s ∧ Rd_entry_d o b s ∧ KPair_d M p a b := readₛ ep_binary_pair_sat_l hZF.1 ..
   obtain ⟨B, hBY, product⟩ := (target.algebra_l (ZF.modelsKP hZF)).product κ κ target.cardinal_mem target.cardinal_mem
   let ξ : Env M 4 := ⟨Fin.cases z (Fin.cases o (Fin.cases κ (fun _ => C))), fun _ => z⟩
   let χ : UnarySchema 4 := {
-    body := Formula.existsMem (.bound 4)
+    code := closedₛ Formula.existsMem (.bound 4)
       (ep_binary_pair_m (.bound 4) (.bound 2) (.bound 3) .newest (.bound 1)) }
   have decoded p : χ.denote ξ p ↔ ∃ s, M.mem s C ∧ ψ.denote η s p := by
-    simp only [χ, UnarySchema.denote, Formula.satisfies_existsMem_iff, ep_binary_pair_sat_l hZF.1]
+    simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, ep_binary_pair_sat_l hZF.1]
     exact exists_congr fun s => and_congr_right fun _ => (read s p).symm
   obtain ⟨Q, hQY, qs⟩ := sc_separate_source_l I hZF target.omega target.transitive hd target.theory
-    χ (.existsMem _ (ep_binary_pair_delta_l ..)) ξ
+    χ (by
+      simp only [schema_read, χ]
+      exact .existsMem _ (ep_binary_pair_delta_l ..)) ξ
     (Fin.cases hzY (Fin.cases hoY (Fin.cases target.cardinal_mem (fun _ => hCY)))) hBY
   have eq : Q = T := hZF.1.eq_of_same_members Q T (fun p => by
     rw [qs p, decoded p]
@@ -442,13 +446,15 @@ theorem Ep_source_d.membership_relation_l {ω κ K Z W c A R : M.Domain}
   obtain ⟨c₀, hc⟩ := source.code
   let ρ : Env M 1 := ⟨fun _ => A, fun _ => A⟩
   let φ : UnarySchema 1 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.mem (.bound 1) .newest))) }
   have sat p : φ.denote ρ p ↔ ∃ x, M.mem x A ∧ ∃ y, M.mem y A ∧ KPair_d M p x y ∧ M.mem x y := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
   obtain ⟨Q, hQZ, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
-    (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.mem _ _)))) ρ (fun _ => hA) hPZ
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.mem _ _)))) ρ (fun _ => hA) hPZ
   have eq : Q = R := hZF.1.eq_of_same_members Q R (fun p => ⟨fun hp => by
     obtain ⟨x, hx, y, hy, hpair, hxy⟩ := (sat p).mp ((spec p).mp hp).2
     obtain ⟨q, hq, hqR⟩ := (hm.2 x y).mpr ⟨hx, hy, hxy⟩
@@ -484,17 +490,19 @@ theorem ep_transitive_code_l {ω κ K X R A B F : M.Domain} (source : Ep_source_
   obtain ⟨P, hPX, hP⟩ := source.square_l hZF hAX
   let ρ : Env M 3 := ⟨Fin.cases A (Fin.cases C (fun _ => F)), fun _ => A⟩
   let φ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (Formula.existsMem (.bound 4) (Formula.existsMem (.bound 5)
         (.conj (kpair0_m (.bound 4) (.bound 3) (.bound 2))
           (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 7))
             (.conj (rd_entry0_m (.bound 2) .newest (.bound 7)) (.mem (.bound 1) .newest))))))) }
   have sat p : φ.denote ρ p ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b A ∧ ∃ x, M.mem x C ∧ ∃ y, M.mem y C ∧
       KPair_d M p a b ∧ Rd_entry_d a x F ∧ Rd_entry_d b y F ∧ M.mem x y := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
   obtain ⟨T, hTX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
-    (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem _ _))))))))
     ρ (Fin.cases hAX (Fin.cases hCX (fun _ => hF))) hPX
   refine ⟨T, hTX, fun p hp => (hP p).mp ((spec p).mp hp).1,
@@ -544,7 +552,7 @@ theorem ep_product_index_l {ω κ K X R A B D f g : M.Domain}
   obtain ⟨c, code⟩ := source.code
   let ρ : Env M 9 := ⟨Fin.cases A (Fin.cases B (Fin.cases f (Fin.cases g
     (Fin.cases κ (Fin.cases z (Fin.cases o (Fin.cases K (fun _ => q)))))))), fun _ => ω⟩
-  let φ : BinarySchema 9 := { body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
+  let φ : BinarySchema 9 := { code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
     (Formula.existsMem (.bound 8) (Formula.existsMem (.bound 9) (Formula.existsMem (.bound 13)
       (.conj (kpair0_m (.bound 6) (.bound 4) (.bound 3))
         (.conj (rd_entry0_m (.bound 4) (.bound 2) (.bound 9))
@@ -555,10 +563,12 @@ theorem ep_product_index_l {ω κ K X R A B D f g : M.Domain}
   have read u i : φ.denote ρ u i ↔ ∃ a, M.mem a A ∧ ∃ b, M.mem b B ∧
       ∃ x, M.mem x κ ∧ ∃ y, M.mem y κ ∧ ∃ s, M.mem s K ∧ KPair_d M u a b ∧
         Rd_entry_d a x f ∧ Rd_entry_d b y g ∧ Rd_entry_d z x s ∧ Rd_entry_d o y s ∧ Rd_entry_d s i q := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨e, he, fn, select⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory φ
-    (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))))) ρ
     (Fin.cases hA (Fin.cases hB (Fin.cases hf (Fin.cases hg (Fin.cases source.cardinal_mem
@@ -633,35 +643,41 @@ theorem ec_source_cover_l {ω κ K X R L S A : M.Domain} (source : Ep_source_d (
       exact hf.1.2 j x y hjx hjy
   let ρ : Env M 6 := ⟨Fin.cases A (Fin.cases S (Fin.cases t (Fin.cases o (Fin.cases z (fun _ => ω))))), fun _ => ω⟩
   let φ : BinarySchema 6 := {
-    body := .disj (.conj (fn0_m (.bound 5) (.bound 7) (.bound 1)) (rd_entry0_m (.bound 6) .newest (.bound 1)))
+    code := closedₛ .disj (.conj (fn0_m (.bound 5) (.bound 7) (.bound 1)) (rd_entry0_m (.bound 6) .newest (.bound 1)))
       (.conj (fn0_m (.bound 4) (.bound 7) (.bound 1)) (Formula.existsMem (.bound 7) (Formula.existsMem (.bound 8)
         (Formula.existsMem (.bound 5) (.conj (rd_entry0_m (.bound 9) (.bound 2) (.bound 4))
           (.conj (rd_entry0_m (.bound 8) (.bound 1) (.bound 4))
             (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (rd_entry0_m (.bound 1) (.bound 3) .newest)))))))) }
-  have delta : φ.body.IsDelta0 := .disj (.conj (fn0_delta_l ..) (rd_entry0_delta_l ..))
-    (.conj (fn0_delta_l ..) (.existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
-      (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))
+  have delta : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+    simp only [schema_read, φ]
+    exact .disj (.conj (fn0_delta_l ..) (rd_entry0_delta_l ..))
+      (.conj (fn0_delta_l ..) (.existsMem _ (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
+        (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))))
   have sat k x : φ.denote ρ k x ↔ value k x := by
-    simp only [φ, BinarySchema.denote, value, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, value, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1, rd_entry0_sat_l hZF.1]; rfl
   let e : Fin 8 → Fin 9 := Fin.cases 0 (Fin.cases 1 (fun i => i.succ.succ.succ))
   let e' : Fin 8 → Fin 10 := Fin.cases 0 (Fin.cases 2 (fun i => i.succ.succ.succ.succ))
   let η := ρ.push L
   let ψ : BinarySchema 7 := {
-    body := .disj (φ.body.rename e) (.conj (.neg (Formula.existsMem (.bound 2) (φ.body.rename e')))
-      (Formula.extensionalEq .newest (.bound 7)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (φ.code.erase.rename e) (.conj (.neg (Formula.existsMem (.bound 2) (φ.code.erase.rename e')))
+      (Formula.extensionalEq .newest (.bound 7))) }
   have read k x : ψ.denote η k x ↔ value k x ∨ ((¬ ∃ y, M.mem y L ∧ value k y) ∧ x = z) := by
-    have point : Formula.satisfies ((η.push k).push x) (φ.body.rename e) ↔ value k x :=
-      (Formula.satisfies_rename ..).trans ((Formula.closed_env_l φ.body φ.freeClosed
-        (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))).trans (sat k x))
-    have point' y : Formula.satisfies (((η.push k).push x).push y) (φ.body.rename e') ↔ value k y :=
-      (Formula.satisfies_rename ..).trans ((Formula.closed_env_l φ.body φ.freeClosed
-        (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))).trans (sat k y))
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    have point : Formula.satisfies ((η.push k).push x) (φ.code.erase.rename e) ↔ value k x :=
+      (Formula.satisfies_rename ..).trans ((Formula.closed_env_l φ.code.erase φ.code.closed
+        (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))).trans
+           ((BinarySchema.denote_iff φ ρ k x).symm.trans (sat k x)))
+    have point' y : Formula.satisfies (((η.push k).push x).push y) (φ.code.erase.rename e') ↔ value k y :=
+      (Formula.satisfies_rename ..).trans ((Formula.closed_env_l φ.code.erase φ.code.closed
+        (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))).trans
+           ((BinarySchema.denote_iff φ ρ k y).symm.trans (sat k y)))
+    apply (BinarySchema.read_open _ _ η k x).trans
+    simp only [Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_neg_iff, Formula.satisfies_existsMem_iff, point, point', Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨F, hFX, ff, select⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory ψ
-    (.disj (delta.rename_l e) (.conj (.neg (.existsMem _ (delta.rename_l e'))) (.atom ..))) η
+    (by
+      simp only [schema_read, ψ]
+      exact .disj (delta.rename_l e) (.conj (.neg (.existsMem _ (delta.rename_l e'))) (.atom ..))) η
     (Fin.cases hL (Fin.cases hA (Fin.cases hS (Fin.cases (source.transitive ω source.omega_mem t htω)
       (Fin.cases (source.transitive ω source.omega_mem o hoω) (Fin.cases (source.transitive ω source.omega_mem z hzω)
         (fun _ => source.omega_mem))))))) small.finite.mem_l hL (fun k _ => by
@@ -694,10 +710,12 @@ theorem ec_source_cover_l {ω κ K X R L S A : M.Domain} (source : Ep_source_d (
     source.omega_mem hι (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (source.omega.isOrdinal (ZF.modelsKP hZF)) index)
     (ff.retarget_l (fun k x hkx => (range x).mpr ⟨k, hkx⟩)) (fun x hx => ((range x).mp hx).imp fun k hk => ⟨(ff.bound_l hk).1, hk⟩)
   obtain ⟨j', hj', inj⟩ := cj.restrict_l hZF source.omega source.transitive code source.theory hC source.omega_mem hj
-  let equal : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+  let equal : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ε : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩
-  have eqs a b : equal.denote ε a b ↔ a = b := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
-  obtain ⟨i, hi, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory equal (.atom ..)
+  have eqs a b : equal.denote ε a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  obtain ⟨i, hi, fi, is⟩ := sc_uniform_source_l hZF source.omega source.transitive code source.theory equal (by
+    simp only [schema_read, equal]
+    exact .atom ..)
     ε (fun k => Fin.elim0 k) source.omega_mem hC (fun x hx => ⟨x, omega x hx, (eqs x x).mpr rfl⟩)
   have ii : M.IsSetInjectionFromTo I i ω C := ⟨fn0_function_l (ZF.modelsKP hZF) fi,
     fun a b x ha hb => ((eqs a x).mp (is a x ha)).trans ((eqs b x).mp (is b x hb)).symm⟩
@@ -730,7 +748,7 @@ theorem ep_indices_map_l {ω X R Y S c d σ L L' J J' : M.Domain}
     (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) (.iff (.mem ..) (ei_delta_l ..))
     ⟨Fin.cases J (Fin.cases L (fun _ => ω)), fun _ => ω⟩
     ⟨Fin.cases J' (Fin.cases L' (fun _ => ω)), fun _ => ω⟩ (Fin.cases hJ (Fin.cases hL (fun _ => ωσ)))
-  simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, ei_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, ei_sat_l hZF.1] at tr
   have read := tr.mp (fun a _ => indices a)
   exact fun a => ⟨fun ha => (read a (hY J' (hσ.1.1.output_mem_of_pairMember hJ) a ha)).mp ha, fun ha => by
     obtain ⟨n, hnω, fn, inj⟩ := ha
@@ -749,7 +767,7 @@ theorem ep_space_map_l {ω μ μ' κ κ' K K' X R Y S c d π n D D' : M.Domain}
     (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) (.iff (.mem _ _) (fn0_delta_l ..))
     ⟨Fin.cases D (Fin.cases κ (fun _ => n)), fun _ => n⟩
     ⟨Fin.cases D' (Fin.cases κ' (fun _ => n)), fun _ => n⟩ (Fin.cases hD (Fin.cases hκ (fun _ => fixed)))
-  simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, fn0_sat_l hZF.1] at tr
   have read := tr.mp (fun f _ => space f)
   intro f
   exact ⟨fun hf => (read f (target.transitive D' (hπ.1.1.output_mem_of_pairMember hD) f hf)).mp hf,
@@ -911,13 +929,15 @@ theorem Ep_source_d.tree_edges_l {ω κ K X R A J T : M.Domain}
   obtain ⟨P, hPX, hp⟩ := source.square_l hZF hT
   obtain ⟨c, hc⟩ := source.code
   let ρ : Env M 3 := ⟨Fin.cases T (Fin.cases ω (fun _ => A)), fun _ => T⟩
-  let φ : UnarySchema 3 := { body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+  let φ : UnarySchema 3 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (tb_step_m (.bound 4) (.bound 5) .newest (.bound 1)))) }
   have sat p : φ.denote ρ p ↔ ∃ t, M.mem t T ∧ ∃ s, M.mem s T ∧ KPair_d M p t s ∧ Tb_step_d ω A s t := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hZF.1, tb_step_sat_l hZF.1]; rfl
   obtain ⟨E, hEX, spec⟩ := sc_separate_source_l I hZF source.omega source.transitive hc source.theory φ
-    (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (tb_step_delta_l ..))))
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (tb_step_delta_l ..))))
     ρ (Fin.cases hT (Fin.cases source.omega_mem (fun _ => hA))) hPX
   refine ⟨E, hEX, fun p he => (hp p).mp ((spec p).mp he).1 |>.elim fun t ht => ht.2.elim fun s hs => ⟨t, s, hs.2⟩, ?_⟩
   intro s t
@@ -952,13 +972,15 @@ theorem Ep_source_d.tree_branch_l {ω κ K X R A J T f : M.Domain}
   obtain ⟨c, hc⟩ := source.code
   -- 收集节点列的全部前缀，允许下降链从非空节点开始。
   let ρ : Env M 3 := ⟨Fin.cases ω (Fin.cases T (fun _ => G)), fun _ => ω⟩
-  let φ : UnarySchema 3 := { body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+  let φ : UnarySchema 3 := { code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
     (.conj (rd_entry0_m (.bound 1) .newest (.bound 5)) (Formula.subset (.bound 2) .newest))) }
   have sat s : φ.denote ρ s ↔ ∃ i, M.mem i ω ∧ ∃ q, M.mem q T ∧ Rd_entry_d i q G ∧ M.MemberSubset s q := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff]; rfl
   obtain ⟨P, hPX, spec⟩ := sc_separate_source_l I hZF hω source.transitive hc source.theory φ
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom _ _ _))))
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom _ _ _))))
     ρ (Fin.cases source.omega_mem (Fin.cases hT (fun _ => hGX))) hJX
   have read s : M.mem s P ↔ M.mem s J ∧ ∃ i, M.mem i ω ∧ ∃ q, M.mem q T ∧ Rd_entry_d i q G ∧ M.MemberSubset s q :=
     (spec s).trans (and_congr_right fun _ => sat s)
@@ -994,11 +1016,13 @@ theorem Ep_source_d.tree_branch_l {ω κ K X R A J T f : M.Domain}
   let η : Env M 3 := ⟨Fin.cases P (Fin.cases ω (fun _ => A)), fun _ => P⟩
   -- 先用无死节点性得到每个长度的前缀，再在源内逐坐标收集同一条枝。
   let ψ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 2)) (tb_step_m (.bound 3) (.bound 4) (.bound 1) .newest) }
+    code := closedₛ .conj (.mem .newest (.bound 2)) (tb_step_m (.bound 3) (.bound 4) (.bound 1) .newest) }
   have choose s t : ψ.denote η s t ↔ M.mem t P ∧ Tb_step_d ω A s t := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, tb_step_sat_l hZF.1]; rfl
+    simp only [ψ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, tb_step_sat_l hZF.1]; rfl
   obtain ⟨F, _, hF, select⟩ := sc_uniform_source_l hZF hω source.transitive hc source.theory ψ
-    (.conj (.mem _ _) (tb_step_delta_l ..)) η (Fin.cases hPX (Fin.cases source.omega_mem (fun _ => hA))) hPX
+    (by
+      simp only [schema_read, ψ]
+      exact .conj (.mem _ _) (tb_step_delta_l ..)) η (Fin.cases hPX (Fin.cases source.omega_mem (fun _ => hA))) hPX
     hPX (fun s hs => (pruned s hs).imp fun t ht => ⟨ht.1, (choose s t).mpr ht⟩)
   have fnF := fn0_function_l (ZF.modelsKP hZF) hF
   obtain ⟨z, hz, hzω⟩ := hω.1.1
@@ -1018,12 +1042,14 @@ theorem Ep_source_d.tree_branch_l {ω κ K X R A J T f : M.Domain}
       exact htm.1.2 i x y (fn.1.2 n s t hs ht ▸ hx) hy
     · exact htm.1.2 i x y (hx.elim fun p hp => ⟨p, hp.1, inc n m s t e hs ht p hp.2⟩) hy
     · exact hsn.1.2 i x y hx (hy.elim fun p hp => ⟨p, hp.1, inc m n t s e ht hs p hp.2⟩)
-  let ξ : BinarySchema 3 := { body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
+  let ξ : BinarySchema 3 := { code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 4)
     (.conj (rd_entry0_m (.bound 1) .newest (.bound 6)) (rd_entry0_m (.bound 3) (.bound 2) .newest))) }
   have value i x : ξ.denote ρ i x ↔ ∃ n, M.mem n ω ∧ ∃ s, M.mem s T ∧ Rd_entry_d n s G ∧ Rd_entry_d i x s := by
-    simp only [ξ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [ξ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨g, hgX, hg, val⟩ := sc_uniform_source_l hZF hω source.transitive hc source.theory ξ
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
+    (by
+      simp only [schema_read, ξ]
+      exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))
     ρ (Fin.cases source.omega_mem (Fin.cases hT (fun _ => hGX))) source.omega_mem hA (fun i hi => by
       obtain ⟨j, hj, hjω⟩ := hω.1.2 i hi
       obtain ⟨p, hp, hpn, _⟩ := path j hjω

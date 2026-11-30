@@ -18,10 +18,10 @@ theorem rc_local_restrict_l (hKP : M.Models KP) {C A F T D : M.Domain} (hC : Rd_
     exact hx.elim (fun e => e ▸ hD) (fun e => e ▸ rd_transitive_enclosed_l hKP hC hTC h.trans))
   let η : Env M 2 := ⟨Fin.cases T (fun _ => D), fun _ => D⟩
   let ψ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest))
-    delta0 := .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
+    code := closedₛ Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (kpair0_m (.bound 2) (.bound 1) .newest))
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (kpair0_delta_l ..)) }
   have sat p : ψ.toUnarySchema.denote η p ↔ ∃ a, M.mem a D ∧ ∃ y, M.mem y T ∧ KPair_d M p a y := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1]; rfl
+    simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, kpair0_sat_l hKP.1]; rfl
   obtain ⟨G, hGC, hg⟩ := rd_separation_l hKP hC hc hUC hu ψ η
     (Fin.cases (hL T (by simp)) (fun _ => hL D (by simp))) (tu F h.graph)
   have gm p : M.mem p G ↔ M.mem p F ∧ ∃ a, M.mem a D ∧ ∃ y, M.mem y T ∧ KPair_d M p a y :=

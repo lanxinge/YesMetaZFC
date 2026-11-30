@@ -63,8 +63,8 @@ theorem curry_second_name_l (h : Two_step_d M B R z b A T W C S)
   have name {y u} (hu : Curry_d M B C y u) : Name_d M B u := curry_name_l M hZF coeff hu
   obtain ⟨W₀, hxW, hW⟩ := hx
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
-  let φ : BinarySchema 2 := { body := curry_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ y u : φ.denote ρ y u ↔ Curry_d M B C y u := curry_sat_l M hZF.1 ((ρ.push y).push u) _ _ _ _
+  let φ : BinarySchema 2 := { code := closedₛ curry_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ y u : φ.denote ρ y u ↔ Curry_d M B C y u := readₛ curry_sat_l M hZF.1 ((ρ.push y).push u) _ _ _ _
   obtain ⟨D, hD'⟩ := ZF.exists_functionalImageOn hZF φ ρ W₀ (fun y _ => by
     obtain ⟨u, hu⟩ := curry_exists_l M hZF B C y
     exact ⟨u, (hφ y u).mpr hu⟩)
@@ -73,8 +73,8 @@ theorem curry_second_name_l (h : Two_step_d M B R z b A T W C S)
     rw [hD' u]
     exact exists_congr fun y => and_congr_right fun _ => hφ y u
   let δ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
-  let ψ : BinarySchema 0 := { body := .truth }
-  have hψ u p : ψ.denote δ u p := (Formula.satisfies_truth_iff _).mpr True.intro
+  let ψ : BinarySchema 0 := { code := .truth }
+  have hψ u p : ψ.denote δ u p := True.intro
   obtain ⟨Z, hZ, _, hZE⟩ := name_comp_l M hZF ψ δ B D (fun u hu => by
     obtain ⟨y, _, hyu⟩ := (hD u).mp hu
     exact name hyu)

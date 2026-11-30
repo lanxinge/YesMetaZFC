@@ -23,10 +23,10 @@ theorem uc_closed_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     ∃ C, Cl_d A B C ∧ ∀ q, M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q := by
   classical
   let ρ : Env M 5 := ((((⟨fun _ => A, fun _ => A⟩ : Env M 1).push B).push J).push E).push z
-  let φ : UnarySchema 5 := { body := uc_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ uc_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ B
   have hC q : M.mem q C ↔ M.mem q B ∧ Uc_d I A B J E z q :=
-    (hC' q).trans (and_congr_right fun _ => uc_sat_l I _ _ _ _ _ _ _)
+    (hC' q).trans (and_congr_right fun _ => readₛ uc_sat_l I _ _ _ _ _ _ _)
   obtain ⟨U, hU⟩ := cm_exists_l (ZF.modelsKP hZF) B C
   refine ⟨C, ⟨fun q hq => ((hC q).mp hq).1, U, hU, ⟨fun q hq => ((hU q).mp hq).1, ?_⟩⟩, hC⟩
   intro q hq
@@ -63,10 +63,10 @@ theorem universal_closed_data_l (hZF : M.Models ZF) {ω A B J E z} (hB : Baire_d
   obtain ⟨T, _, body⟩ := (closed_tree_l (ZF.modelsKP hZF)).mp hk
   let ρ : Env M 3 := ((⟨fun _ => T, fun _ => T⟩ : Env M 1).push z).push o
   let φ : BinarySchema 3 := {
-    body := .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.extensionalEq .newest (.bound 2)))
+    code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.extensionalEq .newest (.bound 2)))
       (.conj (.neg (.mem (.bound 1) (.bound 4))) (Formula.extensionalEq .newest (.bound 3))) }
   have hp s v : φ.denote ρ s v ↔ (M.mem s T ∧ v = o) ∨ (¬ M.mem s T ∧ v = z) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, Formula.satisfies_neg_iff]; rfl
   obtain ⟨G, hg, eg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := ω)
     (fun s _ => by

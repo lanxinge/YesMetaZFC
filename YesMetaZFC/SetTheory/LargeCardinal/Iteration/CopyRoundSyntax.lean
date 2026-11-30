@@ -86,14 +86,15 @@ theorem Ic_history_d.height_set_l {ω T Q G E L m H S Q' G' n N R σ : M.Domain}
   let η : Env M 6 := ⟨Fin.cases n (Fin.cases σ (Fin.cases R
     (Fin.cases N (Fin.cases Q (fun _ => H))))), fun _ => N⟩
   let φ : BinarySchema 6 := {
-    body := ic_height_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+    code := closedₛ ic_height_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat i l : φ.denote η i l ↔ Ic_height_d I H Q N R σ n i l := by
-    simp only [φ, BinarySchema.denote, ic_height_sat_l (ZF.modelsKP hZF)]; rfl
-  let ψ : UnarySchema 6 := { body := .existsE φ.body }
+    apply (BinarySchema.read_open _ _ η i l).trans
+    simp only [ic_height_sat_l (ZF.modelsKP hZF)]
+    rfl
+  let ψ : UnarySchema 6 := { code := .existsE φ.code }
   obtain ⟨A, ha⟩ := ZF.separation_exists_d hZF ψ η n
-  have domain i : M.mem i A ↔ M.mem i n ∧ ∃ l, φ.denote η i l :=
-    (ha i).trans (and_congr_right fun _ => Formula.satisfies_exists_iff (η.push i) φ.body)
+  have domain i : M.mem i A ↔ M.mem i n ∧ ∃ l, φ.denote η i l := ha i
   have total i (hi : M.mem i A) := ((domain i).mp hi).2
   have single i (_ : M.mem i A) l l' (hl : φ.denote η i l) (hl' : φ.denote η i l') : l = l' :=
     hist.height_unique_l hZF hω qf ((sat i l).mp hl) ((sat i l').mp hl')

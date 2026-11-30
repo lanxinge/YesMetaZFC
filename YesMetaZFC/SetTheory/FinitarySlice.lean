@@ -26,8 +26,8 @@ theorem ZF.fc_slice_l (hZF : M.Models ZF) {ω X S T D G i} (hω : M.IsOmega ω)
     (∀ k x, M.PairMember I k x K ↔ M.mem k D ∧ Fc_slice_d I ω G i k x) ∧
     ∀ N, M.mem i N → Fc_closed_d I ω T G N → Fc_closed_d I ω T K N := by
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push G).push i
-  let φ : BinarySchema 3 := { body := fc_slice_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ k x : φ.denote ρ k x ↔ Fc_slice_d I ω G i k x := fc_slice_sat_l I hZF.1 _ _ _ _ _ _
+  let φ : BinarySchema 3 := { code := closedₛ fc_slice_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ k x : φ.denote ρ k x ↔ Fc_slice_d I ω G i k x := readₛ fc_slice_sat_l I hZF.1 _ _ _ _ _ _
   have total k (hk : M.mem k D) : ∃ x, φ.denote ρ k x := by
     obtain ⟨l, hl, f, hf, hlf⟩ := (hD k).mp hk
     obtain ⟨n, hn, hf⟩ := (hS f).mp hf

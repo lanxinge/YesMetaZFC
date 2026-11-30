@@ -18,11 +18,11 @@ namespace Project
 namespace BinarySchema
 /-- 在两个不交分量上分别使用给定函数图的值关系。 -/
 def disjointUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 4 where
-  body := .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2))) (.conj (.mem (.bound 1) (.bound 5))
+  code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 2))) (.conj (.mem (.bound 1) (.bound 5))
       (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 0) (.bound 3)))
 /-- 分别映射两个坐标的笛卡尔积值关系。 -/
 def cartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .existsE <| .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 5) (.bound 3) (.bound 2)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 6)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 0) (.bound 7)) (𝒞.code (.bound 4) (.bound 1) (.bound 0))
@@ -31,32 +31,32 @@ def cartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
 的位置。
 -/
 def ordinalMultiplicationValue (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := .existsE <| .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 4) (.bound 2) (.bound 1)) <|
     .conj (Formula.isOrdinalMultiplication 𝒞 (.bound 0) (.bound 5) (.bound 1)) (Formula.isOrdinalAddition 𝒞 (.bound 3) (.bound 0) (.bound 2))
 /--
 把后继中新加入的点送到零，把自然数整体后移一位，其余元素保持不变。
 -/
 def successorAbsorptionValue : BinarySchema 3 where
-  body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 0) (.bound 4))) <|
+  code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq (.bound 0) (.bound 4))) <|
     .disj (.conj (.mem (.bound 1) (.bound 3)) (Formula.isSuccessor (.bound 0) (.bound 1))) <|
       .conj (.neg <| Formula.extensionalEq (.bound 1) (.bound 2)) <|
         .conj (.neg <| .mem (.bound 1) (.bound 3)) (Formula.extensionalEq (.bound 0) (.bound 1))
 /-- 交换坐标后分别应用给定双射的笛卡尔积值关系。 -/
 def swappedCartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .existsE <| .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 5) (.bound 3) (.bound 2)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 0) (.bound 6)) <|
     .conj (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 7)) (𝒞.code (.bound 4) (.bound 1) (.bound 0))
 /-- 把 `((a, b), c)` 重括号为 `(a, (b, c))`。 -/
 def associateCartesianProductValue (𝒞 : OrderedPairConvention) : BinarySchema 0 where
-  body := .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
+  code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <| .existsE <|
     .conj (𝒞.code (.bound 1) (.bound 4) (.bound 3)) <|
     .conj (𝒞.code (.bound 6) (.bound 1) (.bound 2)) <|
     .conj (𝒞.code (.bound 0) (.bound 3) (.bound 2)) (𝒞.code (.bound 5) (.bound 4) (.bound 0))
 /-- 把左结合的二元标签编码重括号为右结合编码。 -/
 def associateTaggedUnionValue (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .disj (.existsE <| .existsE <|
+  code := closedₛ .disj (.existsE <| .existsE <|
       .conj (𝒞.code (.bound 3) (.bound 4) (.bound 1)) <|
       .conj (𝒞.code (.bound 1) (.bound 4) (.bound 0)) (𝒞.code (.bound 2) (.bound 4) (.bound 0))) <|
     .disj (.existsE <| .existsE <| .existsE <|
@@ -73,7 +73,7 @@ theorem denote_disjointUnionValue_iff
     (BinarySchema.disjointUnionValue 𝒞).denote env input output ↔ (ℳ.mem input (env.bound 2) ∧
         ℳ.PairMember 𝕀 input output (env.bound 0)) ∨ (ℳ.mem input (env.bound 3) ∧
         ℳ.PairMember 𝕀 input output (env.bound 1)) := by
-  simp only [BinarySchema.disjointUnionValue, BinarySchema.denote,
+  simp only [BinarySchema.disjointUnionValue, schema_eval,
     Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
@@ -90,7 +90,7 @@ theorem denote_cartesianProductValue_iff
           ℳ.PairMember 𝕀 sourceLeft targetLeft (env.bound 0) ∧
           ℳ.PairMember 𝕀 sourceRight targetRight (env.bound 1) ∧
           𝕀.Codes output targetLeft targetRight := by
-  simp only [BinarySchema.cartesianProductValue, BinarySchema.denote,
+  simp only [BinarySchema.cartesianProductValue, schema_eval,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     𝕀.satisfies_code_iff,
@@ -110,7 +110,7 @@ theorem denote_ordinalMultiplicationValue_iff
             block (env.bound 0) right ∧
           ℳ.IsOrdinalAddition 𝕀 output block left := by
   simp only [BinarySchema.ordinalMultiplicationValue,
-    BinarySchema.denote, Formula.satisfies_exists_iff,
+    schema_eval, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff, 𝕀.satisfies_code_iff,
     Formula.satisfies_isOrdinalMultiplication_iff 𝕀 hExt,
     Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
@@ -125,7 +125,7 @@ theorem denote_successorAbsorptionValue_iff
         ℳ.SuccessorOf output input) ∨ (input ≠ env.bound 0 ∧
         ¬ ℳ.mem input (env.bound 1) ∧ output = input) := by
   simp only [BinarySchema.successorAbsorptionValue,
-    BinarySchema.denote, Formula.satisfies_disj_iff,
+    schema_eval, Formula.satisfies_disj_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
     Formula.satisfies_mem_iff,
     Formula.satisfies_isSuccessor_iff,
@@ -144,7 +144,7 @@ theorem denote_swappedCartesianProductValue_iff
           ℳ.PairMember 𝕀 sourceRight targetLeft (env.bound 1) ∧
           𝕀.Codes output targetLeft targetRight := by
   simp only [BinarySchema.swappedCartesianProductValue,
-    BinarySchema.denote, Formula.satisfies_exists_iff,
+    schema_eval, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff 𝕀,
     𝕀.satisfies_code_iff,
@@ -164,7 +164,7 @@ theorem denote_associateCartesianProductValue_iff
           𝕀.Codes rightPair middle right ∧
           𝕀.Codes output left rightPair := by
   simp only [BinarySchema.associateCartesianProductValue,
-    BinarySchema.denote, Formula.satisfies_exists_iff,
+    schema_eval, Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,
     𝕀.satisfies_code_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -187,7 +187,7 @@ theorem denote_associateTaggedUnionValue_iff
           𝕀.Codes innerOutput (env.bound 1) value ∧
           𝕀.Codes output (env.bound 1) innerOutput) := by
   simp only [BinarySchema.associateTaggedUnionValue,
-    BinarySchema.denote, Formula.satisfies_disj_iff,
+    schema_eval, Formula.satisfies_disj_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     𝕀.satisfies_code_iff,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,

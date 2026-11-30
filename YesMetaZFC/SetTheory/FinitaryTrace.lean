@@ -34,10 +34,10 @@ theorem fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsOmeg
     exact ⟨N, hn, count (hn.2.2.2.2 L (fun x hx => hBL x ((hB x).mpr (Or.inl hx)))
       (fun x hx => hBL x ((hB x).mpr (Or.inr hx))) hcL) (hC₀.members L hL).2⟩
   let ρ : Env M 6 := (((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push H).push T).push K).push A).push X
-  let φ : UnarySchema 6 := { body := .existsE (fc_trace_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5)
+  let φ : UnarySchema 6 := { code := closedₛ .existsE (fc_trace_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   have hφ Y : φ.denote ρ Y ↔ ∃ N, Fc_trace_d I ω H T K A X Y N := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, fc_trace_sat_l I hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, fc_trace_sat_l I hZF.1]
     rfl
   obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ C₁
   have hC Y : M.mem Y C ↔ M.mem Y C₁ ∧ ∃ N, Fc_trace_d I ω H T K A X Y N :=
@@ -56,10 +56,10 @@ theorem fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsOmeg
     have hYC₁ := hC₁.closed f Y hf₁ hm hu
     -- 为每项取唯一最小闭包，得到真实函数图；不使用任意外部见证序列。
     let ψ : BinarySchema 7 := {
-      body := .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
+      code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
         (fc_trace_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest (.bound 1))) }
     have hψ i N : ψ.denote (ρ.push f) i N ↔ ∃ B, M.PairMember I i B f ∧ Fc_trace_d I ω H T K A X B N := by
-      simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_orderedPairMem_iff I, fc_trace_sat_l I hZF.1]
       rfl
     obtain ⟨g, hg, eg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ (ρ.push f) (source := ω) (target := C₀) (by

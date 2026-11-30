@@ -56,9 +56,9 @@ def formula {depth : Nat} : Project.Formula 1 depth → Tree
   | mem left right =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.term _ (term left)).bind (fun l => (ProjectDecode.term _ (term right)).bind (fun r => some (Definitional.Formula.mem (σ := Project.coreSignature) (availableStage := 1) l r))) = _
+      change (ProjectDecode.term _ (term left)).bind (fun l => (ProjectDecode.term _ (term right)).bind (fun r => some (Definitional.Formula.mem (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
       rw [term_roundtrip left hClosed.1]
-      change (ProjectDecode.term _ (term right)).bind (fun r => some (Definitional.Formula.mem (σ := Project.coreSignature) (availableStage := 1) left r)) = _
+      change (ProjectDecode.term _ (term right)).bind (fun r => some (Definitional.Formula.mem (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
       rw [term_roundtrip right hClosed.2]
       rfl
   | atom symbol hStage args =>
@@ -75,60 +75,60 @@ def formula {depth : Nat} : Project.Formula 1 depth → Tree
   | neg body ih =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.neg (σ := Project.coreSignature) (availableStage := 1) b)) = _
+      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.neg (σ := Project.coreSignature) (scope := .named) (availableStage := 1) b)) = _
       rw [ih hClosed]; rfl
   | conj left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.conj (σ := Project.coreSignature) (availableStage := 1) l r))) = _
+      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.conj (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
       rw [ihLeft hClosed.1]
-      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.conj (σ := Project.coreSignature) (availableStage := 1) left r)) = _
+      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.conj (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
       rw [ihRight hClosed.2]; rfl
   | disj left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.disj (σ := Project.coreSignature) (availableStage := 1) l r))) = _
+      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.disj (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
       rw [ihLeft hClosed.1]
-      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.disj (σ := Project.coreSignature) (availableStage := 1) left r)) = _
+      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.disj (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
       rw [ihRight hClosed.2]; rfl
   | imp left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.imp (σ := Project.coreSignature) (availableStage := 1) l r))) = _
+      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.imp (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
       rw [ihLeft hClosed.1]
-      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.imp (σ := Project.coreSignature) (availableStage := 1) left r)) = _
+      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.imp (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
       rw [ihRight hClosed.2]; rfl
   | iff left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.iff (σ := Project.coreSignature) (availableStage := 1) l r))) = _
+      change (ProjectDecode.formula _ (formula left)).bind (fun l => (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.iff (σ := Project.coreSignature) (scope := .named) (availableStage := 1) l r))) = _
       rw [ihLeft hClosed.1]
-      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.iff (σ := Project.coreSignature) (availableStage := 1) left r)) = _
+      change (ProjectDecode.formula _ (formula right)).bind (fun r => some (Definitional.Formula.iff (σ := Project.coreSignature) (scope := .named) (availableStage := 1) left r)) = _
       rw [ihRight hClosed.2]; rfl
   | forallE body ih =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.forallE (σ := Project.coreSignature) (availableStage := 1) b)) = _
+      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.forallE (σ := Project.coreSignature) (scope := .named) (availableStage := 1) b)) = _
       rw [ih hClosed]; rfl
   | existsE body ih =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       rw [formula, ProjectDecode.formula.eq_def]
-      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.existsE (σ := Project.coreSignature) (availableStage := 1) b)) = _
+      change (ProjectDecode.formula _ (formula body)).bind (fun b => some (Definitional.Formula.existsE (σ := Project.coreSignature) (scope := .named) (availableStage := 1) b)) = _
       rw [ih hClosed]; rfl
 
 @[simp] theorem unary_roundtrip {count : Nat} (schema : Project.UnarySchema count) :
-    ProjectDecode.unarySchema count (formula schema.body) = some schema := by
+    ProjectDecode.unarySchema count (formula schema.code.erase) = some schema := by
   unfold ProjectDecode.unarySchema
-  rw [formula_roundtrip schema.body schema.freeClosed]
-  change (if h : schema.body.FreeClosed then some ⟨schema.body, h⟩ else none) = some schema
-  rw [dif_pos schema.freeClosed]
+  rw [formula_roundtrip schema.code.erase schema.code.closed]
+  change (if h : schema.code.erase.FreeClosed then some ⟨closedₛ[h] schema.code.erase⟩ else none) = some schema
+  rw [dif_pos schema.code.closed, ClosedFormula.of_open_erase]
 
 @[simp] theorem binary_roundtrip {count : Nat} (schema : Project.BinarySchema count) :
-    ProjectDecode.binarySchema count (formula schema.body) = some schema := by
+    ProjectDecode.binarySchema count (formula schema.code.erase) = some schema := by
   unfold ProjectDecode.binarySchema
-  rw [formula_roundtrip schema.body schema.freeClosed]
-  change (if h : schema.body.FreeClosed then some ⟨schema.body, h⟩ else none) = some schema
-  rw [dif_pos schema.freeClosed]
+  rw [formula_roundtrip schema.code.erase schema.code.closed]
+  change (if h : schema.code.erase.FreeClosed then some ⟨closedₛ[h] schema.code.erase⟩ else none) = some schema
+  rw [dif_pos schema.code.closed, ClosedFormula.of_open_erase]
 end ProjectEncode
 
 def zfc_base_axiom_encode : ZFCAxiomCertificate → Tree
@@ -140,8 +140,8 @@ def zfc_base_axiom_encode : ZFCAxiomCertificate → Tree
   | .infinity => leaf 5
   | .foundation => leaf 6
   | .choice => leaf 7
-  | @ZFCAxiomCertificate.separation count schema => .node 8 [leaf count, ProjectEncode.formula schema.body]
-  | @ZFCAxiomCertificate.collection count schema => .node 9 [leaf count, ProjectEncode.formula schema.body]
+  | @ZFCAxiomCertificate.separation count schema => .node 8 [leaf count, ProjectEncode.formula schema.code.erase]
+  | @ZFCAxiomCertificate.collection count schema => .node 9 [leaf count, ProjectEncode.formula schema.code.erase]
 
 @[simp] theorem zfc_base_axiom_roundtrip (certificate : ZFCAxiomCertificate) :
     zfc_base_axiom_decode (zfc_base_axiom_encode certificate) = some certificate := by
@@ -155,11 +155,11 @@ def zfc_base_axiom_encode : ZFCAxiomCertificate → Tree
   | foundation => rfl
   | choice => rfl
   | separation schema =>
-      change (ProjectDecode.unarySchema _ (ProjectEncode.formula schema.body)).bind (fun s => some (ZFCAxiomCertificate.separation s)) = _
+      change (ProjectDecode.unarySchema _ (ProjectEncode.formula schema.code.erase)).bind (fun s => some (ZFCAxiomCertificate.separation s)) = _
       rw [ProjectEncode.unary_roundtrip]
       rfl
   | collection schema =>
-      change (ProjectDecode.binarySchema _ (ProjectEncode.formula schema.body)).bind (fun s => some (ZFCAxiomCertificate.collection s)) = _
+      change (ProjectDecode.binarySchema _ (ProjectEncode.formula schema.code.erase)).bind (fun s => some (ZFCAxiomCertificate.collection s)) = _
       rw [ProjectEncode.binary_roundtrip]
       rfl
 

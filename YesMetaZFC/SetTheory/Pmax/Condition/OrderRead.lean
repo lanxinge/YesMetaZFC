@@ -116,9 +116,9 @@ theorem co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P : M.Doma
     subst a' L'
     exact step
   have all j : Co_read_end_d Z ω N G j := by
-    let φ : UnarySchema 3 := {body := co_read_end_m (.bound 1) (.bound 2) (.bound 3) .newest}
+    let φ : UnarySchema 3 := {code := closedₛ co_read_end_m (.bound 1) (.bound 2) (.bound 3) .newest}
     let ρ : Env M 3 := ⟨fun i => [ω,N,G].get i,fun _ => ω⟩
-    have sat j : φ.denote ρ j ↔ Co_read_end_d Z ω N G j := co_read_end_sat_l Z ..
+    have sat j : φ.denote ρ j ↔ Co_read_end_d Z ω N G j := readₛ co_read_end_sat_l Z ..
     apply (sat j).mp (ZF.mem_ind_l M Z I φ ρ ?_ j)
     intro j ih
     apply (sat j).mpr
@@ -178,10 +178,10 @@ theorem co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P : M.Doma
           fun k v kv => ident k v ((arr k k v).mp kv).2,
           fun k l m v u w kl lm km => compose k l m v u w
             ((arr k l v).mp kl).2 ((arr l m u).mp lm).2 ((arr k m w).mp km).2⟩
-      let ψ : BinarySchema 2 := {body := it_map_m (.bound 2) (.bound 1) (.bound 3) .newest}
+      let ψ : BinarySchema 2 := {code := closedₛ it_map_m (.bound 2) (.bound 1) (.bound 3) .newest}
       let η : Env M 2 := ⟨Fin.cases G (fun _ => j),fun _ => G⟩
       have read k v : ψ.denote η k v ↔ It_map_d G k j v := by
-        simp only [ψ,BinarySchema.denote,it_map_sat_l Z.1]
+        simp only [ψ,schema_eval,it_map_sat_l Z.1]
         rfl
       obtain ⟨F,fn,rows⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := j) (target := B)
         (fun k kj => (map (lin k j jα kj)).imp fun v hv => (read k v).mpr hv)

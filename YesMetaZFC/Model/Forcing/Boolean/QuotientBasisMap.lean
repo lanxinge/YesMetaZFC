@@ -52,11 +52,11 @@ theorem Qb_d.map_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
     have ZX := (order Z X hZ (fn.output_mem_of_pairMember aX)).mp ((entry Z X V).mpr ((relation (j Z) (j X)).mp hr.2.2).2.2)
     have ZY := (order Z Y hZ (fn.output_mem_of_pairMember bY)).mp ((entry Z Y V).mpr ((relation (j Z) (j Y)).mp ry).2.2)
     let ρ : Env M 3 := ⟨fun i => [R,a,b].get i,fun _ => R⟩
-    let φ : UnarySchema 3 := { body := .conj (entry_m .newest (.bound 2) (.bound 1)) (entry_m .newest (.bound 3) (.bound 1)) }
+    let φ : UnarySchema 3 := { code := closedₛ .conj (entry_m .newest (.bound 2) (.bound 1)) (entry_m .newest (.bound 3) (.bound 1)) }
     obtain ⟨E,members⟩ := ZF.separation_exists_d hM φ ρ C
     have read r : M.mem r E ↔ M.mem r C ∧ Entry_d M r a R ∧ Entry_d M r b R := by
       apply (members r).trans (and_congr_right fun _ => ?_)
-      simp only [φ,Formula.satisfies_conj_iff,entry_sat_l M hM.1]; rfl
+      simp only [schema_read, φ,Formula.satisfies_conj_iff,entry_sat_l M hM.1]; rfl
     obtain ⟨s,W,sE,_,sW,WD⟩ := trace E Z hr.1 (by
       intro r rz
       have pos := ((family Z).mp hZ).1.1 r rz

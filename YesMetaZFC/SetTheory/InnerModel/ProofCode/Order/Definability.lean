@@ -16,28 +16,27 @@ theorem po_matrix_env_l (φ : S1_binary 0) (ρ : Env M 0) {n} (η : Env M n) (x 
     Formula.satisfies η (φ.matrix_m Fin.elim0 x y w) ↔
       φ.matrix_binary.toBinarySchema.denote (ρ.push (x.eval η)) (y.eval η) (w.eval η) := by
   rw [S1_binary.matrix_sat_l]
-  exact Formula.closed_env_l _ φ.matrix.freeClosed
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) φ.matrix.code)
+    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
 
 def pn_lt_s : S1_binary 0 where
   -- 存在量词之后的槽位为 W,d,m,b,c,h,a,T,w,v；W 只验证最后的树比较。
   matrix := {
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
         .conj (rd_triple0_m (.bound 9) (.bound 6) (.bound 5) (.bound 4)) <|
           .conj (rd_triple0_m (.bound 8) (.bound 3) (.bound 2) (.bound 1)) <|
             .disj (.mem (.bound 6) (.bound 3)) <| .conj (Formula.extensionalEq (.bound 6) (.bound 3)) <|
               .disj (.mem (.bound 5) (.bound 2)) <| .conj (Formula.extensionalEq (.bound 5) (.bound 2))
                 (po_lt_s.matrix_m Fin.elim0 (.bound 4) (.bound 1) .newest)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (rd_triple0_delta_l ..) (.conj (rd_triple0_delta_l ..) (.disj (.mem _ _)
         (.conj (.atom _ _ _) (.disj (.mem _ _) (.conj (.atom _ _ _) (po_lt_s.matrix.delta0.bind_l _))))))))))))) }
 
 theorem pn_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v w : M.Domain) :
     pn_lt_s.schema.denote ρ v w ↔ Pn_lt_d v w := by
   rw [S1_binary.sat_l]
-  simp only [pn_lt_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_triple0_sat_l hKP.1,
+  simp only [schema_read, pn_lt_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_triple0_sat_l hKP.1,
     Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hKP.1, po_matrix_env_l po_lt_s ρ]
   change (∃ T a, M.mem a T ∧ ∃ h, M.mem h T ∧ ∃ c, M.mem c T ∧ ∃ b, M.mem b T ∧ ∃ m, M.mem m T ∧
     ∃ d, M.mem d T ∧ ∃ W, M.mem W T ∧ Rd_triple_d v a h c ∧ Rd_triple_d w b m d ∧
@@ -70,14 +69,13 @@ theorem pn_lt_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (v w : Term n) :
 
 def pn_not_lt_s : S1_binary 0 where
   matrix := {
-    body := .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (pn_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .disj (.atom _ _ _) (pn_lt_s.matrix.delta0.bind_l _) }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (pn_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
+    delta0 := deltaₛ .disj (.atom _ _ _) (pn_lt_s.matrix.delta0.bind_l _) }
 
 theorem pn_not_lt_sat_l (hKP : M.Models KP) (ρ : Env M 0) (v w : M.Domain) :
     pn_not_lt_s.schema.denote ρ v w ↔ v = w ∨ Pn_lt_d w v := by
   rw [S1_binary.sat_l]
-  simp only [pn_not_lt_s, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hKP.1, po_matrix_env_l pn_lt_s ρ]
+  simp only [schema_read, pn_not_lt_s, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hKP.1, po_matrix_env_l pn_lt_s ρ]
   change (∃ T, v = w ∨ pn_lt_s.matrix_binary.toBinarySchema.denote (ρ.push w) v T) ↔ _
   exact ⟨fun ⟨T, h⟩ => h.elim Or.inl (fun h => Or.inr ((pn_lt_sat_l hKP ρ w v).mp ((pn_lt_s.sat_l ρ w v).mpr ⟨T, h⟩))),
     fun h => h.elim (fun he => ⟨v, Or.inl he⟩) (fun h =>

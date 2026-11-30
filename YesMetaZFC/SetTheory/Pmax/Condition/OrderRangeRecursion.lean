@@ -61,11 +61,11 @@ private theorem co_range_prefix_agree_l {W Θ z B α β G H : M.Domain}
     ∀ i, M.mem i β → ∀ y, M.mem y W → (Rd_entry_d i y G ↔ Rd_entry_d i y H) := by
   let ρ : Env M 4 := ⟨fun n => [β,W,G,H].get n,fun _ => z⟩
   let φ : UnarySchema 4 := {
-    body := .imp (.mem .newest (.bound 1)) (Formula.forallMem (.bound 2)
+    code := closedₛ .imp (.mem .newest (.bound 1)) (Formula.forallMem (.bound 2)
       (.iff (rd_entry0_m (.bound 1) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5)))) }
   have sat i : φ.denote ρ i ↔
       ∀ _ : M.mem i β, ∀ y, M.mem y W → (Rd_entry_d i y G ↔ Rd_entry_d i y H) := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,rd_entry0_sat_l Z.1]
     rfl
   intro i
@@ -94,19 +94,21 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
   let b : N.Domain := ⟨B,bE⟩
   let ρ : Env N 4 := ⟨fun i => [w,θ,o,b].get i,fun _ => o⟩
   let ψ : Delta0BinarySchema 4 := {
-    body := co_range_prefix_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-    delta0 := co_range_prefix_delta_l .. }
-  have native (i g : N.Domain) : ψ.toBinarySchema.denote ρ i g ↔ Co_range_prefix_d W Θ z B i.val g.val :=
-    (smem_delta_image_l I srcE trE ψ.delta0 ((ρ.push i).push g)).trans
-      (co_range_prefix_sat_l kp (image_env_l Subtype.val ((ρ.push i).push g)) ..)
+    code := closedₛ co_range_prefix_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    delta0 := deltaₛ co_range_prefix_delta_l .. }
+  have native (i g : N.Domain) : ψ.toBinarySchema.denote ρ i g ↔ Co_range_prefix_d W Θ z B i.val g.val := by
+    apply (BinarySchema.denote_iff ψ.toBinarySchema ρ i g).trans
+    apply (smem_delta_image_l I srcE trE ψ.delta0 ((ρ.push i).push g)).trans
+    simp only [ψ, schema_read]
+    exact co_range_prefix_sat_l kp (image_env_l Subtype.val ((ρ.push i).push g)) ..
   let ξ : Env M 6 := ⟨fun i => [E,α,W,Θ,z,B].get i,fun _ => z⟩
   let χ : UnarySchema 6 := {
-    body := .imp (KP.ord0_m .newest) (.imp (Formula.subset .newest (.bound 2))
+    code := closedₛ .imp (KP.ord0_m .newest) (.imp (Formula.subset .newest (.bound 2))
       (.imp (.mem .newest (.bound 1)) (Formula.existsMem (.bound 1)
         (co_range_prefix_m (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest)))) }
   have sat i : χ.denote ξ i ↔ M.IsOrdinal i → M.MemberSubset i α → M.mem i E →
       ∃ g, M.mem g E ∧ Co_range_prefix_d W Θ z B i g := by
-    simp only [χ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,
+    simp only [χ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,KP.ord0_sat_l kp,co_range_prefix_sat_l kp]
     rfl
   obtain ⟨P,prod⟩ := rd_fun_exists_l kp .prod α W W
@@ -126,16 +128,16 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
       obtain ⟨g,gu,h⟩ := collect j₀ ((mem j₀ a).mpr ji)
       exact ⟨g.val,(mem g U).mp gu,(native j₀ g).mp h⟩
     let δ : Delta0UnarySchema 6 := {
-      body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+      code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
         (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 8)
           (.conj (co_range_prefix_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 2) .newest)
             (co_range_value_m (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest (.bound 2) (.bound 1))))))
-      delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _
+      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _
         (.conj (co_range_prefix_delta_l ..) (co_range_value_delta_l ..))))) }
     let η : Env M 6 := ⟨fun n => [i,W,Θ,z,B,U.val].get n,fun _ => z⟩
     have read p : δ.toUnarySchema.denote η p ↔ ∃ j, M.mem j i ∧ ∃ y, M.mem y W ∧ KPair_d M p j y ∧
         ∃ g, M.mem g U.val ∧ Co_range_prefix_d W Θ z B j g ∧ Co_range_value_d W Θ z B g j y := by
-      simp only [δ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+      simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         kpair0_sat_l Z.1,co_range_prefix_sat_l kp,co_range_value_sat_l kp]
       rfl
     obtain ⟨F,fE,cut⟩ := il_delta_separate_l Z srcE trE kE δ η
@@ -203,13 +205,13 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
   obtain ⟨U,prod⟩ := rd_fun_exists_l kp .prod α W W
   let ρ : Env M 4 := ⟨fun q => [α,W,G,l].get q,fun _ => l⟩
   let φ : UnarySchema 4 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (.existsE (.existsE
         (.conj (it_map_m (.bound 7) (.bound 3) (.bound 8) (.bound 1))
           (rd_entry0_m .newest (.bound 2) (.bound 1))))))) }
   have sat p : φ.denote ρ p ↔ ∃ i, M.mem i α ∧ ∃ y, M.mem y W ∧ KPair_d M p i y ∧
       ∃ f x, It_map_d G i l f ∧ Rd_entry_d x y f := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l Z.1,it_map_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨A,cut⟩ := ZF.separation_exists_d Z φ ρ U
@@ -345,14 +347,14 @@ theorem co_strength_range_table_row_l {ω α T Q G i l a Y S b W V f A e E L : M
     M.mem Y E ∧ M.mem f E := by
   have tail := diag.elementary i l f a Y S b W V is ia lb row.1 last.1
   let φ : Delta0UnarySchema 2 := {
-    body := rd_entry0_m (.bound 1) .newest (.bound 2)
-    delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2)
+    delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ : Env M 2 := ⟨Fin.cases i (fun _ => A),fun _ => A⟩
   obtain ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ
     (Fin.cases iE (Fin.cases aE (fun n => Fin.elim0 n))) wE
   have range : M.IsRangeOf I C f := by
     intro y
-    have eq : φ.toUnarySchema.denote ρ y ↔ Rd_entry_d i y A := rd_entry0_sat_l Z.1 ..
+    have eq : φ.toUnarySchema.denote ρ y ↔ Rd_entry_d i y A := readₛ rd_entry0_sat_l Z.1 ..
     constructor
     · intro yC
       obtain ⟨_,g,x,ig,xy⟩ := (read i y).mp (eq.mp ((cut y).mp yC).2)

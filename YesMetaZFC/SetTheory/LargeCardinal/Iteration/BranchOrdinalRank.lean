@@ -80,9 +80,10 @@ private theorem it_rank_hit_code_l {c X R x α : M.Domain} (m : Smem_d I c X R) 
 private theorem it_rank_at_exists_l {c X R x α : M.Domain} (m : Smem_d I c X R) (tr : M.TransitiveSet X)
     (ha : M.mem α X) (hit : It_rank_hit_d X x α) : ∃ a, M.mem a X ∧ It_rank_at_d X x a := by
   let ρ : Env M 3 := ⟨Fin.cases x (Fin.cases R (fun _ => X)),fun _ => x⟩
-  let φ : UnarySchema 3 := {body := it_rank_hit_code_m (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat a : φ.denote ρ a ↔ M.mem a X ∧ It_rank_hit_d X x a :=
-    (it_rank_hit_code_sat_l Z (ρ.push a) ..).trans (it_rank_hit_code_l Z m tr)
+  let φ : UnarySchema 3 := {code := closedₛ it_rank_hit_code_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat a : φ.denote ρ a ↔ M.mem a X ∧ It_rank_hit_d X x a := by
+    apply (UnarySchema.read_open _ _ ρ a).trans
+    exact (it_rank_hit_code_sat_l Z (ρ.push a) ..).trans (it_rank_hit_code_l Z m tr)
   have oa : M.IsOrdinal α := hit.elim fun _ h => h.2.1.ordinal_l h.1
   obtain ⟨a,_,ha',least⟩ := ZF.ordinal_min_l Z φ ρ oa ((sat α).mpr ⟨ha,hit⟩)
   obtain ⟨hax,h⟩ := (sat a).mp ha'
@@ -207,12 +208,12 @@ theorem It_ladder_d.ordinal_l {ω T Q G B H D f : M.Domain} (hw : M.IsOmega ω)
       exact ⟨ha,r,fun b hb low => least b hb ((h b).mpr ⟨tr a ha b hb,low⟩)⟩,
       fun ⟨ha,r,least⟩ => ⟨(h a).mpr ⟨ha,r⟩,fun b hb low => least b hb ((h b).mp low).2⟩⟩
   let ρ : Env M 2 := ⟨Fin.cases f (fun _ => Q),fun _ => f⟩
-  let φ : BinarySchema 2 := {body := .existsE (.conj
+  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj
     (rd_entry0_m (.bound 2) .newest (.bound 3)) (it_ord_tag_m (.bound 4) .newest (.bound 1)))}
   have sat n v : φ.denote ρ n v ↔ ∃ u i x a c X R,
       Rd_entry_d n u f ∧ KPair_d M u i x ∧ KPair_d M v i a ∧ Rd_entry_d i c Q ∧
       KPair_d M c X R ∧ M.mem a X ∧ It_rank_at_d X x a := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,it_ord_tag_sat_l Z,It_ord_tag_d]
     constructor
     · rintro ⟨u,nu,i,x,a,c,X,R,up,vp,hc,cp,h,least⟩
@@ -295,9 +296,9 @@ theorem It_bad_table_d.ordinal_l (CM : M.Models ZFC) {ω T Q G : M.Domain}
   let J := kp_pair_l (ZF.modelsKP Z)
   obtain ⟨B,_,F,_,bad,ff,_,_,_,_,witness⟩ := table
   let ρ : Env M 3 := ⟨fun i => [G,Q,ω].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {body := it_ordinal_trace_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest}
+  let φ : BinarySchema 3 := {code := closedₛ it_ordinal_trace_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest}
   have sat b g : φ.denote ρ b g ↔ It_ordinal_trace_d ω b Q G g :=
-    it_ordinal_trace_sat_l Z ((ρ.push b).push g) ..
+    readₛ it_ordinal_trace_sat_l Z ((ρ.push b).push g) ..
   have total b (hb : M.mem b B) : ∃ g, φ.denote ρ b g := by
     obtain ⟨u,_,bu⟩ := ff.2.2 b hb
     obtain ⟨_,_,_,_,_,_,_,_,_,ladder,climb,_⟩ := witness b u bu

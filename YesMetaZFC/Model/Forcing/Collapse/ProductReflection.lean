@@ -79,9 +79,9 @@ theorem fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K : M.Domain} (hw : M.
 theorem fp_ready_filter_l (hZF : M.Models ZF) (n H P : M.Domain) :
     ∃ K, ∀ d, M.mem d K ↔ M.mem d P ∧ Fp_ready_d I n H d := by
   let ρ : Env M 2 := ⟨fun i => [n,H].get i,fun _ => H⟩
-  let φ : UnarySchema 2 := { body := fp_ready_m (𝒞 := 𝒞) (.bound 1) (.bound 2) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ fp_ready_m (𝒞 := 𝒞) (.bound 1) (.bound 2) .newest }
   obtain ⟨K,members⟩ := ZF.separation_exists_d hZF φ ρ P
-  exact ⟨K,fun d => (members d).trans (and_congr_right fun _ => fp_ready_sat_l I ..)⟩
+  exact ⟨K,fun d => (members d).trans (and_congr_right fun _ => readₛ fp_ready_sat_l I ..)⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 

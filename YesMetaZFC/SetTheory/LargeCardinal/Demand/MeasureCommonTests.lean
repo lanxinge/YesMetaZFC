@@ -40,16 +40,16 @@ theorem rq_common_table_l (CM : M.Models ZFC)
     ∃ K₀ C' F, Rq_common_table_d Z ω P Q T x B G U_t K K₀ C' F := by
   let kp := ZF.modelsKP Z
   let ξ : Env M 0 := ⟨Fin.elim0,fun _ => K⟩
-  let ψ : UnarySchema 0 := {body := Formula.existsMem .newest (Formula.extensionalEq .newest .newest)}
+  let ψ : UnarySchema 0 := {code := closedₛ Formula.existsMem .newest (Formula.extensionalEq .newest .newest)}
   obtain ⟨K₀,sep⟩ := ZF.separation_exists_d Z ψ ξ K
   have dom t : M.mem t K₀ ↔ M.mem t K ∧ ∃ v, M.mem v t := by
     apply (sep t).trans
-    simp only [ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_extensionalEq_iff_eq Z.1]
+    simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_extensionalEq_iff_eq Z.1]
     exact and_congr_right fun _ => ⟨fun ⟨v,h,_⟩ => ⟨v,h⟩,fun ⟨v,h⟩ => ⟨v,h,True.intro⟩⟩
   let ρ : Env M 8 := ⟨fun i => [U_t,G,B,x,T,Q,P,ω].get i,fun _ => x⟩
-  let φ : BinarySchema 8 := {body := (rq_common_row_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+  let φ : BinarySchema 8 := {code := closedₛ (rq_common_row_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat t D : φ.denote ρ t D ↔ Rq_common_row_d ω P Q T x B G U_t t D := rq_common_row_sat_l Z ..
+  have sat t D : φ.denote ρ t D ↔ Rq_common_row_d ω P Q T x B G U_t t D := readₛ rq_common_row_sat_l Z ..
   obtain ⟨C',F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
     obtain ⟨tk,p,pt⟩ := (dom t).mp ht
     obtain ⟨tl,cand⟩ := (nodes t).mp tk

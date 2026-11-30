@@ -24,12 +24,12 @@ theorem ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
     (px : Fe_collapse_d Z order generic e W q f p x)
     (py : Fe_collapse_d Z order generic e W' q' f' p y) : x = y := by
   let η : Env E 3 := ⟨fun i => [q,q',f'].get i,fun _ => q⟩
-  let φ : BinarySchema 3 := { body := set[5] ⟪∃ t d,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ t d,
     ⌜rd_entry0_m⌝ₚ(t,⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 2 : Term 5)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(t,d,⌜(.bound 3 : Term 5)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(d,⌜(.newest : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ)⟫ }
   have sat a z : φ.denote η a z ↔ ∃ t d, Rd_entry_d t a q ∧ Rd_entry_d t d q' ∧ Rd_entry_d d z f' := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l ZE.1,Definitional.Term.eval_weaken]
     rfl
   have decode {a z} (h : φ.denote η a z) :

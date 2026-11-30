@@ -435,19 +435,20 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
       obtain ⟨a,rfl⟩ := (smallRange Y).mp yD
       obtain ⟨V,_,pV⟩ := common a
       let body : UnarySchema 1 := {
-        body := fn0_m (.bound 1) (.bound 1) .newest
-        freeClosed := fn0_m_freeClosed _ _ _ rfl rfl rfl }
+        code := closedₛ[fn0_m_freeClosed _ _ _ rfl rfl rfl] fn0_m (.bound 1) (.bound 1) .newest }
       let ξ : Env F 1 := ⟨fun _ => k w,fun _ => k w⟩
       obtain ⟨B,hB⟩ := native.2.2.1 body ξ (k V)
       obtain ⟨b,hb⟩ := cover V B (fun x h => ((hB x).mp h).1)
       have read (x : F.Domain) : body.denote ξ x ↔ Fn0_d ω ω (l x) := by
         let η := image_env_l l₁ (ξ.push x)
         let ζ := image_env_l (M := F') (N := M) Subtype.val η
-        have sat := (truth₁ body.body (ξ.push x)).trans (smem_delta_image_l I native₁ tr₁ (fn0_delta_l ..) η)
-        have val : Formula.satisfies ζ body.body ↔
+        apply (UnarySchema.read_open _ _ ξ x).trans
+        apply (truth₁ (fn0_m (.bound 1) (.bound 1) .newest) (ξ.push x)).trans
+        apply (smem_delta_image_l I native₁ tr₁ (fn0_delta_l (.bound 1) (.bound 1) .newest) η).trans
+        have val : Formula.satisfies ζ (fn0_m (.bound 1) (.bound 1) .newest) ↔
             Fn0_d (l₁ (k (e (v₀ 1)))).val (l₁ (k (e (v₀ 1)))).val (l x) :=
           fn0_sat_l Z.1 ζ (.bound 1) (.bound 1) .newest
-        exact sat.trans (by simpa only [ww] using val)
+        simpa only [ww] using val
       refine ⟨l B,(smallRange _).mpr ⟨b,congrArg l hb⟩,fun x => ?_⟩
       constructor
       · intro h
@@ -466,17 +467,18 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
       obtain ⟨p,rfl⟩ := (lr A).mp aN
       obtain ⟨t,rfl⟩ := (lr T).mp tN
       let φ : UnarySchema 3 := {
-        body := mh_projection_m (.bound 1) (.bound 2) (.bound 3) .newest
-        freeClosed := mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl }
+        code := closedₛ[mh_projection_closed_l _ _ _ _ rfl rfl rfl rfl] mh_projection_m (.bound 1) (.bound 2) (.bound 3) .newest }
       let ρ : Env F 3 := ⟨fun i => [k (e (v₀ 1)),p,t].get i,fun _ => t⟩
       obtain ⟨B,hB⟩ := native.2.2.1 φ ρ (k a)
       obtain ⟨b,hb⟩ := cover a B (fun x h => ((hB x).mp h).1)
       have read (x : F.Domain) : φ.denote ρ x ↔ ∃ g, M.mem g N₁ ∧ Mh_branch_d ω (l p) (l t) (l x) g := by
         let η := image_env_l l₁ (ρ.push x)
-        have h : Formula.satisfies η φ.body ↔
+        apply (UnarySchema.read_open _ _ ρ x).trans
+        apply (truth₁ (mh_projection_m (.bound 1) (.bound 2) (.bound 3) .newest) (ρ.push x)).trans
+        have h : Formula.satisfies η (mh_projection_m (.bound 1) (.bound 2) (.bound 3) .newest) ↔
             ∃ g, M.mem g N₁ ∧ Mh_branch_d (l₁ (k (e (v₀ 1)))).val (l p) (l t) (l x) g :=
           mh_projection_model_l Z native₁ tr₁ η (.bound 1) (.bound 2) (.bound 3) .newest
-        exact (truth₁ φ.body (ρ.push x)).trans (by simpa only [ww] using h)
+        simpa only [ww] using h
       refine ⟨l B,(smallRange _).mpr ⟨b,congrArg l hb⟩,fun x => ⟨?_,?_⟩⟩
       · intro h
         obtain ⟨r,rB,rfl⟩ := (lf B x).mp h

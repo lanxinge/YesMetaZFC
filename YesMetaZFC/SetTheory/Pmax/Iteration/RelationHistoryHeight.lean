@@ -49,14 +49,13 @@ local notation "I" => kp_pair_l K
 theorem il_height_edges_exists_l {ω X R g : M.Domain} (inj : M.IsSetInjectionFromTo I g X ω) :
     ∃ O, Il_height_edges0_d K ω X R g O := by
   let φ : Delta0BinarySchema 3 := {
-    body := il_height_edge0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    freeClosed := il_height_edge0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
-    delta0 := il_height_edge0_delta_l .. }
+    code := closedₛ[il_height_edge0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] il_height_edge0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ il_height_edge0_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [X,R,g].get i,fun _ => X⟩
   obtain ⟨O,read⟩ := rw_rel_exists_l K φ ρ ω
   refine ⟨O,(co_inj0_iff_l K).mpr inj,read.bounded_l,fun a aω b bω => ?_⟩
   have sat : φ.toBinarySchema.denote ρ a b ↔ Il_height_edge0_d K X R g a b :=
-    il_height_edge0_sat_l K _ (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    readₛ il_height_edge0_sat_l K _ (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
   exact (read.entry_l K).trans ((and_iff_right aω).trans ((and_iff_right bω).trans sat))
 
 /-- 编号单射把数值边的下降还原为原生行的成员下降。 -/

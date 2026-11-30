@@ -385,13 +385,13 @@ theorem Tg_iteration_code_d.choice_l {ω c X₀ R₀ w₀ z₀ o C₀ S₀ γ B�
     ∃ X D K, Tg_iteration_choice_d hZF ω c o C₀ S₀ γ Bγ A r X D K := by
   have hw : M.IsOmega ω := initial.elim fun _ h => h.2.tree.omega
   let ρ : Env M 8 := ⟨fun i => [ω,c,o,C₀,S₀,γ,Bγ,A].get i,fun _ => ω⟩
-  let V : UnarySchema 8 := { body := (tg_iteration_code_m (.bound 1) (.bound 2) (.bound 3)
+  let V : UnarySchema 8 := { code := closedₛ (tg_iteration_code_m (.bound 1) (.bound 2) (.bound 3)
     (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest) }
-  let φ : UnarySchema 10 := { body := tg_iteration_edge_m (.bound 3) (.bound 4) (.bound 1) (.bound 2) .newest }
+  let φ : UnarySchema 10 := { code := closedₛ tg_iteration_edge_m (.bound 3) (.bound 4) (.bound 1) (.bound 2) .newest }
   have valid s : V.denote ρ s ↔ Tg_iteration_code_d hZF ω c o C₀ S₀ γ Bγ A s :=
-    tg_iteration_code_sat_l hZF ..
+    readₛ tg_iteration_code_sat_l hZF ..
   have action s x t : φ.denote ((ρ.push s).push x) t ↔ Tg_iteration_edge_d hZF ω c x s t :=
-    tg_iteration_edge_sat_l hZF ..
+    readₛ tg_iteration_edge_sat_l hZF ..
   obtain ⟨X,D,K,member,product,function,steps⟩ := ZFC.class_response_l I hZFC V φ ρ (a := r) hw (by
     intro s x hs hx
     obtain ⟨t,next,edge⟩ := ((valid s).mp hs).advance_l hZFC root numbers letters hx
@@ -449,7 +449,7 @@ theorem Tg_iteration_choice_d.validate_l {ω c o C₀ S₀ γ Bγ A r X D K a f 
     Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H := by
   have hw : M.IsOmega ω := h.initial.elim fun _ h => h.2.tree.omega
   let ρ : Env M 9 := ⟨fun i => [ω,c,o,C₀,S₀,γ,Bγ,A,H].get i,fun _ => ω⟩
-  let φ : UnarySchema 9 := { body := set[10] ⟪∀ s,
+  let φ : UnarySchema 9 := { code := closedₛ set[10] ⟪∀ s,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 10)⌝ₛ,s,⌜(.bound 9 : Term 10)⌝ₛ) →
     ⌜tg_iteration_code_m⌝ₚ(⌜(.bound 1 : Term 10)⌝ₛ,⌜(.bound 2 : Term 10)⌝ₛ,⌜(.bound 3 : Term 10)⌝ₛ,
       ⌜(.bound 4 : Term 10)⌝ₛ,⌜(.bound 5 : Term 10)⌝ₛ,⌜(.bound 6 : Term 10)⌝ₛ,
@@ -457,7 +457,7 @@ theorem Tg_iteration_choice_d.validate_l {ω c o C₀ S₀ γ Bγ A r X D K a f 
     ⌜(rt_coord_m (27 : Fin 75))⌝ₚ(s,⌜(.newest : Term 10)⌝ₛ)⟫ }
   have sat n : φ.denote ρ n ↔ ∀ s, Rd_entry_d n s H →
       Tg_iteration_code_d hZF ω c o C₀ S₀ γ Bγ A s ∧ Rt_coord_d (27 : Fin 75) s n := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,Formula.satisfies_conj_iff,tg_iteration_code_sat_l hZF,
       rt_coord_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ s, Rd_entry_d n s H →
@@ -615,10 +615,10 @@ theorem Tg_iteration_choice_d.strategy_l {ω c o C₀ S₀ γ Bγ A r X D K a F 
     (ha : M.mem a A) (space : Fseq_space_d I ω A F) : ∃ σ, Fn0_d F A σ ∧
       ∀ s y, Rd_entry_d s y σ ↔ M.mem s F ∧ Tg_iteration_response_d hZF ω X K r a s y := by
   let ρ : Env M 5 := ⟨fun i => [ω,X,K,r,a].get i,fun _ => ω⟩
-  let φ : BinarySchema 5 := { body := (tg_iteration_response_m (.bound 2) (.bound 3) (.bound 4)
+  let φ : BinarySchema 5 := { code := closedₛ (tg_iteration_response_m (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 1) .newest) }
   have sat s y : φ.denote ρ s y ↔ Tg_iteration_response_d hZF ω X K r a s y :=
-    tg_iteration_response_sat_l hZF ..
+    readₛ tg_iteration_response_sat_l hZF ..
   obtain ⟨σ,fn,values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := F) (target := A) (by
     intro s hs
     obtain ⟨n,hn,fs⟩ := (space s).mp hs
@@ -704,11 +704,11 @@ theorem Tg_iteration_run_d.span_l (h : Tg_iteration_run_d hZF ω c o C₀ S₀ �
     obtain ⟨v,code,_⟩ := coord
     exact (h.read_l hZF v hs code).tree.omega
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
-  let φ : UnarySchema 1 := { body := set[2] ⟪∀ s m,
+  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ s m,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,s,⌜(.bound 1 : Term 2)⌝ₛ) →
     ⌜(rt_coord_m (6 : Fin 75))⌝ₚ(s,m) → ⌜(.newest : Term 2)⌝ₛ ∈ m⟫ }
   have sat n : φ.denote ρ n ↔ ∀ s m, Rd_entry_d n s H → Rt_coord_d (6 : Fin 75) s m → M.mem n m := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]; rfl
   have all : ∀ n, M.mem n ω → ∀ s m, Rd_entry_d n s H → Rt_coord_d (6 : Fin 75) s m → M.mem n m := by
     apply hw.induction
@@ -953,8 +953,8 @@ theorem Tg_iteration_run_d.copy_history_l
     ∀ i s (v : Fin 75 → M.Domain), Rd_entry_d i s H → Rt_tuple_d v s →
       M.MemberSubset (v 20) J ∧ M.MemberSubset (v 22) Qw ∧ M.MemberSubset (v 23) Gw := by
   let ρ : Env M 1 := ⟨fun _ => H,fun _ => H⟩
-  let φ : BinarySchema 1 := { body := tg_copy_record_m (.bound 2) (.bound 1) .newest }
-  have sat n t : φ.denote ρ n t ↔ Tg_copy_record_d H n t := tg_copy_record_sat_l hZF.1 ..
+  let φ : BinarySchema 1 := { code := closedₛ tg_copy_record_m (.bound 2) (.bound 1) .newest }
+  have sat n t : φ.denote ρ n t ↔ Tg_copy_record_d H n t := readₛ tg_copy_record_sat_l hZF.1 ..
   have total n (hn : M.mem n ω) : ∃ t, φ.denote ρ n t := by
     obtain ⟨s,_,hs⟩ := h.recursion.1.2.1 n hn
     obtain ⟨v,code,_⟩ := (h.rows n s hs).1

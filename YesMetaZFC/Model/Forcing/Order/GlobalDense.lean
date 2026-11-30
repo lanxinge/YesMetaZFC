@@ -21,14 +21,14 @@ theorem dense_globalize_kp_l (kp : M.Models KP) {B R z p D : M.Domain} (O : Cond
       (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
   let ρ : Env M 5 := ⟨fun i => [B,R,z,p,D].get i,fun _ => B⟩
   let φ : Delta0UnarySchema 5 := {
-    body := gd_refine_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-    delta0 := .conj (.neg (.atom _ _ _)) (.disj (.neg (.existsMem _ (.conj (.neg (.atom _ _ _))
+    code := closedₛ gd_refine_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+    delta0 := deltaₛ .conj (.neg (.atom _ _ _)) (.disj (.neg (.existsMem _ (.conj (.neg (.atom _ _ _))
       (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) (.conj (rd_entry0_delta_l ..) (.mem _ _))) }
   have sat q : φ.toUnarySchema.denote ρ q ↔ q ≠ z ∧ (¬ Cmp_d M B R z q p ∨ Entry_d M q p R ∧ M.mem q D) := by
     have same : (∃ r, M.mem r B ∧ r ≠ z ∧ Entry_d M r q R ∧ Entry_d M r p R) ↔ Cmp_d M B R z q p :=
       ⟨fun ⟨r,hr,nz,rq,rp⟩ => ⟨r,⟨hr,nz,rq⟩,rp⟩,fun ⟨r,rq,rp⟩ => ⟨r,rq.1,rq.2.1,rq.2.2,rp⟩⟩
     have read : φ.toUnarySchema.denote ρ q ↔ Gd_refine_d B R z p D q :=
-      gd_refine_sat_l kp.1 (ρ.push q) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+      readₛ gd_refine_sat_l kp.1 (ρ.push q) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
     exact read.trans (and_congr Iff.rfl (or_congr (not_congr same) Iff.rfl))
   obtain ⟨E,sep⟩ := KP.separation_exists_d kp φ ρ B
   have members q := (sep q).trans (and_congr_right fun _ => sat q)

@@ -131,8 +131,8 @@ theorem co_scheduled_history_l {ω Ω z c X R κ J P S : M.Domain}
       ∃ r, Rd_entry_d Ω r F ∧ Rt_tuple_d (fun i : Fin 6 => [γ,T,Q,G,H,E].get i) r := by
   let ρ : Env M 7 := ⟨fun i => [ω,Ω,z,c,κ,J,S].get i,fun _ => z⟩
   let φ : BinarySchema 7 := {
-    body := co_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
-  have read F r : φ.denote ρ F r ↔ Co_next_d Z ω Ω z c κ J S F r := co_next_sat_l Z kp ((ρ.push F).push r) ..
+    code := closedₛ co_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 1) .newest }
+  have read F r : φ.denote ρ F r ↔ Co_next_d Z ω Ω z c κ J S F r := readₛ co_next_sat_l Z kp ((ρ.push F).push r) ..
   obtain ⟨γ,F,T,Q,G,H,E,hγ,run,hist,last⟩ := co_scheduled_history_schema_l CM hw limΩ zero root count φ ρ
     (fun _ _ _ => True) (fun F r => (read F r).trans ⟨fun h => ⟨h,fun _ _ _ _ => True.intro⟩,And.left⟩)
     (fun _ _ => True.intro) (by

@@ -19,10 +19,10 @@ def lr_queries_l : {n : Nat} → (φ : Formula 1 n) → φ.FreeClosed → Lr_fam
     exact lr_queries_l φ hh.1 ++ lr_queries_l ψ hh.2
   | _, .existsE φ, h => by
     have hh : φ.FreeClosed := by simpa only [Definitional.Formula.FreeClosed] using h
-    exact ⟨_, ⟨φ, hh⟩⟩ :: lr_queries_l φ hh
+    exact ⟨_, ⟨closedₛ[hh] φ⟩⟩ :: lr_queries_l φ hh
   | _, .forallE φ, h => by
     have hh : φ.FreeClosed := by simpa only [Definitional.Formula.FreeClosed] using h
-    exact ⟨_, ({ body := φ, freeClosed := hh } : UnarySchema _).neg⟩ :: lr_queries_l φ hh
+    exact ⟨_, ({ code := closedₛ[hh] φ } : UnarySchema _).neg⟩ :: lr_queries_l φ hh
 
 def lr_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n → Term d) → Formula 1 d
   | _, _, .falsum, _, _ => .falsum
@@ -143,19 +143,23 @@ theorem lr_reflect_core_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) {X : M.
     simp only [lr_rel_m, Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff, hl, hr]
   case existsE φ ih =>
-    have hc := h ⟨_, ⟨φ, hφ⟩⟩ (List.mem_cons_self ..)
+    have hc := h ⟨_, ⟨closedₛ[hφ] φ⟩⟩ (List.mem_cons_self ..)
     have tr x (hx : M.mem x X) := ih hφ (fun q hq => h q (List.mem_cons_of_mem _ hq))
       (ρ.push x) (θ.push x) T.weaken (Fin.cases .newest (fun i => (e i).weaken))
       (by simpa using hT) (Fin.cases rfl (fun i => (Definitional.Term.eval_weaken θ x (e i)).trans (he i))) (Fin.cases hx hρ)
     rw [lr_rel_m, Formula.satisfies_exists_iff, Formula.satisfies_existsMem_iff, hT]
     constructor
     · intro hx
-      obtain ⟨x, hxX, hx⟩ := hc ρ hρ hx
-      exact ⟨x, hxX, (tr x hxX).mp hx⟩
+      obtain ⟨x, hx⟩ := hx
+      obtain ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (UnarySchema.read_open φ hφ ρ x).mpr hx⟩
+      exact ⟨y, hyX, (tr y hyX).mp ((UnarySchema.read_open φ hφ ρ y).mp hy)⟩
     · exact fun ⟨x, hxX, hx⟩ => ⟨x, (tr x hxX).mpr hx⟩
   case forallE φ ih =>
     classical
-    have hc := h ⟨_, ({ body := φ, freeClosed := hφ } : UnarySchema _).neg⟩ (List.mem_cons_self ..)
+    let ψ : UnarySchema _ := ⟨closedₛ[hφ] φ⟩
+    have hc := h ⟨_, ψ.neg⟩ (List.mem_cons_self ..)
+    have read x : ψ.neg.denote ρ x ↔ ¬ Formula.satisfies (ρ.push x) φ :=
+      (UnarySchema.denote_neg ψ ρ x).trans (not_congr (UnarySchema.read_open φ hφ ρ x))
     have tr x (hx : M.mem x X) := ih hφ (fun q hq => h q (List.mem_cons_of_mem _ hq))
       (ρ.push x) (θ.push x) T.weaken (Fin.cases .newest (fun i => (e i).weaken))
       (by simpa using hT) (Fin.cases rfl (fun i => (Definitional.Term.eval_weaken θ x (e i)).trans (he i))) (Fin.cases hx hρ)
@@ -163,8 +167,8 @@ theorem lr_reflect_core_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) {X : M.
     refine ⟨fun hx x hxX => (tr x hxX).mp (hx x), fun hx x => ?_⟩
     apply Classical.byContradiction
     intro hn
-    obtain ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (Formula.satisfies_neg_iff _ _).mpr hn⟩
-    exact (Formula.satisfies_neg_iff _ _).mp hy ((tr y hyX).mpr (hx y hyX))
+    obtain ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (read x).mpr hn⟩
+    exact (read y).mp hy ((tr y hyX).mpr (hx y hyX))
 
 def Lr_reflect_d {n} (φ : Formula 1 n) (X : M.Domain) : Prop := ∀ ρ : Env M n,
   (∀ i, M.mem (ρ.bound i) X) → (Formula.satisfies ρ φ ↔

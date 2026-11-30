@@ -45,14 +45,13 @@ theorem Ep_alphabet_d.bound_l (z : M.Models ZF) {ω B A o p μ : M.Domain}
   let b₀ : Term 6 := .bound 4
   let w₀ : Term 6 := .bound 5
   let φ : BinarySchema 4 := {
-    body := set[6] ⟪∃ a ξ,
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,x,y,o₀,p₀,b₀,w₀]] set[6] ⟪∃ a ξ,
       (⌜kpair0_m⌝ₚ(⌜x⌝ₛ,⌜o₀⌝ₛ,a) ∧ ⌜rd_entry0_m⌝ₚ(a,ξ,⌜b₀⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜y⌝ₛ,⌜o₀⌝ₛ,ξ)) ∨
-      (⌜kpair0_m⌝ₚ(⌜x⌝ₛ,⌜p₀⌝ₛ,a) ∧ ⌜rd_entry0_m⌝ₚ(a,ξ,⌜w₀⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜y⌝ₛ,⌜p₀⌝ₛ,ξ))⟫
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,x,y,o₀,p₀,b₀,w₀] }
+      (⌜kpair0_m⌝ₚ(⌜x⌝ₛ,⌜p₀⌝ₛ,a) ∧ ⌜rd_entry0_m⌝ₚ(a,ξ,⌜w₀⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜y⌝ₛ,⌜p₀⌝ₛ,ξ))⟫ }
   have read x y : φ.denote σ x y ↔ ∃ a ξ,
       (KPair_d M x o a ∧ Rd_entry_d a ξ b ∧ KPair_d M y o ξ) ∨
       (KPair_d M x p a ∧ Rd_entry_d a ξ w ∧ KPair_d M y p ξ) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_disj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_disj_iff,
       Formula.satisfies_conj_iff,kpair0_sat_l z.1,rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
   have same {x y y' tag a a' ξ ξ' : M.Domain} {f : M.Domain}
@@ -120,10 +119,10 @@ theorem Ep_inst_d.exists_l (z : M.Models ZF) {ω B A o p w s m n X : M.Domain}
     ∃ t, M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP z)) t m X ∧ Ep_inst_d o p w s t := by
   let I := kp_pair_l (ZF.modelsKP z)
   let σ : Env M 4 := ⟨fun i => [o,p,w,s].get i,fun _ => o⟩
-  let φ : BinarySchema 4 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 5))
+  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 5))
     (ep_read_m (.bound 3) (.bound 4) (.bound 6) .newest (.bound 1))) }
   have read i x : φ.denote σ i x ↔ ∃ a, Rd_entry_d i a w ∧ Ep_read_d o p s a x := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l z.1,ep_read_sat_l z.1]
     rfl
   obtain ⟨t,fn,spec⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := m) (target := X) (by
@@ -172,14 +171,13 @@ theorem ep_abstract_l (z : M.Models ZF) {ω B A o p s t m n X : M.Domain}
   let p₀ : Term 7 := .bound 5
   let s₀ : Term 7 := .bound 6
   let φ : BinarySchema 5 := {
-    body := set[7] ⟪∃ x, ⌜rd_entry0_m⌝ₚ(⌜i₀⌝ₛ,x,⌜t₀⌝ₛ) ∧
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,i₀,a₀,t₀,B₀,o₀,p₀,s₀]] set[7] ⟪∃ x, ⌜rd_entry0_m⌝ₚ(⌜i₀⌝ₛ,x,⌜t₀⌝ₛ) ∧
       ((x ∈ ⌜B₀⌝ₛ ∧ ⌜kpair0_m⌝ₚ(⌜a₀⌝ₛ,⌜o₀⌝ₛ,x)) ∨
-        (x ∉ ⌜B₀⌝ₛ ∧ (∃ j, ⌜rd_entry0_m⌝ₚ(j,x,⌜s₀⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜a₀⌝ₛ,⌜p₀⌝ₛ,j))))⟫
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,i₀,a₀,t₀,B₀,o₀,p₀,s₀] }
+        (x ∉ ⌜B₀⌝ₛ ∧ (∃ j, ⌜rd_entry0_m⌝ₚ(j,x,⌜s₀⌝ₛ) ∧ ⌜kpair0_m⌝ₚ(⌜a₀⌝ₛ,⌜p₀⌝ₛ,j))))⟫ }
   have read i a : φ.denote σ i a ↔ ∃ x, Rd_entry_d i x t ∧
       ((M.mem x B ∧ KPair_d M a o x) ∨
         (¬M.mem x B ∧ ∃ j, Rd_entry_d j x s ∧ KPair_d M a p j)) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,kpair0_sat_l z.1,
       rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
     rfl

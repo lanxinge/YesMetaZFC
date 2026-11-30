@@ -36,8 +36,8 @@ theorem Ka_rank_d.no_overlap_l {ω P Q F G T U D α H x : M.Domain}
   obtain ⟨f,ff,bf,xf⟩ := pos
   let ρ : Env M 6 := ⟨fun i => [P,Q,T,U,f,g].get i,fun _ => ω⟩
   let φ : BinarySchema 6 := {
-    body := ka_branch_node_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
-  have sat n p : φ.denote ρ n p ↔ Ka_branch_node_d P Q T U f g n p := ka_branch_node_sat_l Z.1 ..
+    code := closedₛ ka_branch_node_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest }
+  have sat n p : φ.denote ρ n p ↔ Ka_branch_node_d P Q T U f g n p := readₛ ka_branch_node_sat_l Z.1 ..
   obtain ⟨J,fj,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := D)
     (fun n nw => by
       obtain ⟨s,st,rs⟩ := (tree_branch_l I Z hw space ff).mp bf n nw

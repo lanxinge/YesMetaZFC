@@ -58,22 +58,22 @@ theorem Csurj_d.value_l {B R z i X Y : M.Domain} (h : Csurj_d hZF B R z i X Y)
     let J := kpair_interpretation_l E (extension_ext_l O hZF generic) (internal_pair_l O hZF generic)
     ∃ f, E.IsSetFunctionFromTo J f (j X) (j Y) ∧ E.IsSetSurjectiveOnto J f (j X) (j Y) := by
   have input x (hx : M.mem x X) : ∃ p, G p ∧ ∃ s y, Entry_d M i s p ∧ Entry_d M x y s := by
-    let φ : UnarySchema 2 := { body := .existsE (.existsE (.conj
+    let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj
       (entry_m (.bound 3) (.bound 1) (.bound 2)) (entry_m (.bound 4) .newest (.bound 1)))) }
     let ρ : Env M 2 := ⟨fun a => [i,x].get a,fun _ => x⟩
     have sat p : φ.denote ρ p ↔ ∃ s y, Entry_d M i s p ∧ Entry_d M x y s := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
+      simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
     exact generic_pick_l hZF generic ⟨2,φ,ρ,sat⟩ hb (fun p hp => h.input x hx p hp.1 hp.2.1)
   obtain ⟨f,fn,graph⟩ := generic_coordinate_l hZF O generic hb
     (fun p hp => h.blocks p (generic.proper p hp).1) (fun p hp => h.rows p (generic.proper p hp).1)
     (fun p hp => h.function p (generic.proper p hp).1) h.order input j inj full checks
   refine ⟨f,fn,fun y hy => ?_⟩
   obtain ⟨a,ha,rfl⟩ := (full Y y).mp hy
-  let φ : UnarySchema 2 := { body := .existsE (.existsE (.conj
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.conj
     (entry_m (.bound 3) (.bound 1) (.bound 2)) (entry_m .newest (.bound 4) (.bound 1)))) }
   let ρ : Env M 2 := ⟨fun k => [i,a].get k,fun _ => a⟩
   have sat p : φ.denote ρ p ↔ ∃ s x, Entry_d M i s p ∧ Entry_d M x a s := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,entry_sat_l M hZF.1]; rfl
   obtain ⟨p,hp,s,x,is,xa⟩ := generic_pick_l hZF generic ⟨2,φ,ρ,sat⟩ hb
     (fun p hp => h.output a ha p hp.1 hp.2.1)
   exact ⟨j x,(image_member_l j inj full).mpr ((h.function p (generic.proper p hp).1 s is).2 x a xa).1,
@@ -83,7 +83,7 @@ theorem Csurj_d.collapse_l {B R z i X Y a : M.Domain} (h : Csurj_d hZF B R z i X
     (O : Cond_order_d M B R z) (ha : M.mem a B) (nz : a ≠ z) : Collapses_d B R z a X Y := by
   obtain ⟨T,hT,nT,_⟩ := zf_check_l M hZF ha X
   obtain ⟨w,hw,nw,_⟩ := zf_check_l M hZF ha Y
-  let φ : Formula 1 2 := .existsE coll_surj_s.body
+  let φ : Formula 1 2 := .existsE coll_surj_s.code.erase
   let α : Formula 1 9 := .conj (csurj_m (.bound 0) (.bound 1) (.bound 2) (.bound 8) (.bound 3) (.bound 4))
     (.conj (check_m (.bound 5) (.bound 3) (.bound 6)) (check_m (.bound 5) (.bound 4) (.bound 7)))
   have hα : α.FreeClosed := by simp -implicitDefEqProofs [α,Definitional.Formula.FreeClosed]
@@ -94,21 +94,21 @@ theorem Csurj_d.collapse_l {B R z i X Y a : M.Domain} (h : Csurj_d hZF B R z i X
   let ρ : Env M 9 := ⟨fun k => [B,R,z,X,Y,a,T,w,i].get k,fun _ => w⟩
   let e : Fin 2 → Term 9 := Fin.cases (.bound 6) (fun _ => .bound 7)
   have names : ∀ k, Name_d M B ((e k).eval ρ) := Fin.cases nT (fun _ => nw)
-  have force := forces_of_generics_l φ coll_surj_s.freeClosed α hα e (.bound 0) (.bound 1) (.bound 2) (.bound 5)
+  have force := forces_of_generics_l φ coll_surj_s.code.closed α hα e (.bound 0) (.bound 1) (.bound 2) (.bound 5)
     (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl rfl (fun N hN η L _ _ _ hraw G generic accepted ξ values => by
       obtain ⟨h,checkT,checkW⟩ := (raw N hN η).mp hraw
       obtain ⟨j,checks,full,inj⟩ := check_map_l L hN generic accepted
       obtain ⟨f,fn,onto⟩ := h.value_l hN L generic accepted j inj full checks
       have eqT := qval_unique_l (checks _ _ checkT) (values 0)
       have eqW := qval_unique_l (checks _ _ checkW) (values 1)
-      apply (Formula.satisfies_exists_iff ξ coll_surj_s.body).mpr
+      apply (Formula.satisfies_exists_iff ξ coll_surj_s.code.erase).mpr
       refine ⟨f,(Formula.satisfies_conj_iff (ξ.push f) fn_body_m onto_body_m).mpr ⟨?_,?_⟩⟩
       · exact (Formula.satisfies_isFunctionFromTo_iff _ (extension_ext_l L hN generic) (ξ.push f) .newest (.bound 1) (.bound 2)).mpr
           (eqT ▸ eqW ▸ fn)
       · exact (Formula.satisfies_isSurjectiveOnto_iff _ (ξ.push f) .newest (.bound 1) (.bound 2)).mpr (eqT ▸ eqW ▸ onto))
     hZF ρ O names ha nz ((raw M hZF ρ).mpr ⟨h,hT,hw⟩)
   let σ : Env M 2 := ⟨Fin.cases T (fun _ => w),fun _ => w⟩
-  have force' := (forces_env_l (B := B) (R := R) (z := z) hZF.1 φ coll_surj_s.freeClosed
+  have force' := (forces_env_l (B := B) (R := R) (z := z) hZF.1 φ coll_surj_s.code.closed
     ⟨fun k => (e k).eval ρ,ρ.free⟩ σ (Fin.cases rfl (fun _ => rfl)) a).mp force
   exact ⟨a,T,w,ha,O.refl a ha,hT,hw,force'⟩
 
@@ -269,11 +269,11 @@ theorem fp_ground_comparison_l (stage : Fp_prefix_d hZF ω A m C S)
         (Gval_d N Q T Q (fun p => M.mem (k p) K)) (Gval_d N C S C H) := by
   obtain ⟨a,Γ,ha,reg,small,iso⟩ := stage.comparison_l hN hw hn hm succ fa alphabet hκ bound space L order generic
   let ρ : Env M 3 := ⟨fun i => [k Γ,k m,F].get i,fun _ => F⟩
-  let φ : UnarySchema 3 := { body := .existsE (.conj
+  let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
     (entry_m (.bound 1) .newest (.bound 2))
     (fp_ready_m (𝒞 := kpair_convention_l) (.bound 3) (.bound 4) .newest)) }
   have sat p : φ.denote ρ p ↔ ∃ q, Entry_d M p q (k Γ) ∧ Fp_ready_d J (k m) F q := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       entry_sat_l M hM.1,fp_ready_sat_l J]
     rfl
   obtain ⟨K,members⟩ := ZF.separation_exists_d hM φ ρ (k Q)

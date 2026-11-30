@@ -32,9 +32,11 @@ theorem il_limit_descent_pull_l {ω α T Q G δ μ b Y S f : M.Domain} (hw : M.I
   have lim : M.IsLimitOrdinal δ := sequence.isLimitOrdinal
   let ρ : Env M 3 := ⟨Fin.cases G (Fin.cases f (fun _ => δ)),fun _ => δ⟩
   let φ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 4)) (il_desc_stage_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest) }
-  have sat i k : φ.denote ρ i k ↔ M.mem k δ ∧ Il_desc_stage_d G f δ i k :=
-    and_congr Iff.rfl (il_desc_stage_sat_l Z.1 ..)
+    code := closedₛ .conj (.mem .newest (.bound 4)) (il_desc_stage_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest) }
+  have sat i k : φ.denote ρ i k ↔ M.mem k δ ∧ Il_desc_stage_d G f δ i k := by
+    apply (BinarySchema.read_open _ _ ρ i k).trans
+    simp only [Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, il_desc_stage_sat_l Z.1]
+    rfl
   obtain ⟨F,fn₀,read⟩ := ZF.ordinal_uniformize_l Z φ ρ (D := ω) lim.1
     (fun i iw => by
       obtain ⟨y,yY,iy⟩ := down.1.2.1 i iw
@@ -49,10 +51,10 @@ theorem il_limit_descent_pull_l {ω α T Q G δ μ b Y S f : M.Domain} (hw : M.I
   obtain ⟨p,kp₀⟩ := diag.map_l Z (linear k δ δα kδ)
   have mp := diag.elementary k δ p c X R b Y S kp₀ kc db src dst
   let η : Env M 2 := ⟨Fin.cases f (fun _ => p),fun _ => δ⟩
-  let ψ : BinarySchema 2 := {body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let ψ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (rd_entry0_m (.bound 1) .newest (.bound 4)))}
   have spec i x : ψ.denote η i x ↔ ∃ y, Rd_entry_d i y f ∧ Rd_entry_d x y p := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨g,gg,vals⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := ω) (target := X)
     (fun i iw => by

@@ -34,14 +34,14 @@ theorem row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
         M.mem i j → M.IsRestrictionOf I p q α := by
     let ρ : Env M 5 := ((((⟨fun _ => i, fun _ => i⟩ : Env M 1).push α).push p).push A).push Q
     let φ : UnarySchema 5 := {
-      body := .forallE (.forallE (.forallE (.forallE
+      code := closedₛ .forallE (.forallE (.forallE (.forallE
         (.imp (entry_m (.bound 4) (.bound 3) (.bound 5))
           (.imp (entry_m (.bound 4) (.bound 2) (.bound 6))
             (.imp (kpair_m (.bound 3) (.bound 1) .newest) (.imp (.mem (.bound 9) (.bound 4))
               (Formula.isRestriction kpair_convention_l (.bound 7) (.bound 1) (.bound 8))))))))) }
     have hφ j : φ.denote ρ j ↔ ∀ y β q σ, Entry_d M j y Q → Entry_d M j β A → KPair_d M y q σ →
         M.mem i j → M.IsRestrictionOf I p q α := by
-      simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+      simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
         entry_sat_l M hZF.1, kpair_sat_l M hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_isRestriction_iff I]
       rfl
     apply hω.induction (fun j => ∀ y β q σ, Entry_d M j y Q → Entry_d M j β A → KPair_d M y q σ →

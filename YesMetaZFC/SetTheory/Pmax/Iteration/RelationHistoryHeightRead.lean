@@ -17,12 +17,11 @@ theorem il_height_address_l (kp : M.Models KP) {ω P A E S k t : M.Domain}
     ∃ J, M.IsSetFunctionFromTo (kp_pair_l kp) J P ω ∧
       ∀ a b i, Ab_address0_d P J a b i ↔ ∃ p, M.mem p P ∧ KPair_d M p a b ∧ Nr_tag_coord_d A k t p i := by
   let φ : Delta0BinarySchema 3 := {
-    body := nr_tag_coord_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    freeClosed := nr_tag_coord_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl
-    delta0 := nr_tag_coord_delta_l .. }
+    code := closedₛ[nr_tag_coord_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] nr_tag_coord_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ nr_tag_coord_delta_l .. }
   let ρ : Env M 3 := ⟨fun i => [A,k,t].get i,fun _ => A⟩
   have sat p i : φ.toBinarySchema.denote ρ p i ↔ Nr_tag_coord_d A k t p i :=
-    nr_tag_coord_sat_l (hE := kp.1) ..
+    readₛ nr_tag_coord_sat_l (hE := kp.1) ..
   obtain ⟨J,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := P) (B := ω) (by
     intro p pP
     obtain ⟨r,tag⟩ := (kp_pair_l kp).total t p

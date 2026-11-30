@@ -13,7 +13,7 @@ namespace Project
 namespace BinarySchema
 /-- 固定左坐标后，把右坐标映到相应有序对编码。 -/
 def orderedPairWithLeft (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := 𝒞.code (.bound 0) (.bound 2) (.bound 1)
+  code := closedₛ 𝒞.code (.bound 0) (.bound 2) (.bound 1)
 end BinarySchema
 namespace Formula
 /-- `row` 恰好由固定左坐标与右集合各元素组成的有序对编码构成。 -/
@@ -30,7 +30,7 @@ theorem denote_orderedPairWithLeft_iff
         env right pair ↔
       𝕀.Codes pair (env.bound 0) right := by
   simp [Definitional.Project.BinarySchema.orderedPairWithLeft,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     𝕀.satisfies_code_iff]
   rfl
 /-- 笛卡尔积行公式与纸面逐坐标语义一致。 -/
@@ -50,7 +50,7 @@ end Formula
 namespace BinarySchema
 /-- 固定右集合后，把每个左坐标映到其笛卡尔积行。 -/
 def cartesianRow (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body := Definitional.Project.Formula.isCartesianRow 𝒞 (.bound 0) (.bound 1) (.bound 2)
+  code := closedₛ Definitional.Project.Formula.isCartesianRow 𝒞 (.bound 0) (.bound 1) (.bound 2)
 end BinarySchema
 namespace Formula
 /-- 笛卡尔积行模式的 schema 解释。 -/
@@ -61,7 +61,7 @@ theorem denote_cartesianRow_iff
         ∃ rightValue, ℳ.mem rightValue (env.bound 0) ∧
           𝕀.Codes pair left rightValue := by
   simpa [Definitional.Project.BinarySchema.cartesianRow,
-    Definitional.Project.BinarySchema.denote,
+    schema_eval,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
     Term.eval_bound_two_push] using!
       satisfies_isCartesianRow_iff 𝕀 ((env.push left).push row) (.bound 0) (.bound 1) (.bound 2)

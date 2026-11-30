@@ -52,10 +52,10 @@ private theorem ordinal_succ_mem_limit_l {κ γ : M.Domain} (hKP : M.Models KP)
 /-- 把 Kuratowski 编码函数图转写为当前有序对解释下的集合函数。 -/
 theorem fn0_to_interp_l (hZF : M.Models ZF) {A B F : M.Domain} (hF : Fn0_d A B F) :
     ∃ G, M.IsSetFunctionFromTo I G A B ∧ ∀ a b, M.PairMember I a b G ↔ Rd_entry_d a b F := by
-  let φ : BinarySchema 1 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
   let ρ : Env M 1 := (⟨Fin.elim0, fun _ => F⟩ : Env M 0).push F
   have hφ a b : φ.denote ρ a b ↔ Rd_entry_d a b F := by
-    simp only [BinarySchema.denote, φ, rd_entry0_sat_l hZF.1, Term.eval_bound_one_push,
+    simp only [schema_eval, φ, rd_entry0_sat_l hZF.1, Term.eval_bound_one_push,
       Term.eval_bound_two_push, Definitional.Term.eval_newest]
     rfl
   obtain ⟨G, hG, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := B)
@@ -74,11 +74,10 @@ theorem zf_least_in_ordinal_l (hZF : M.Models ZF) {k : Nat}
   have hKP := ZF.modelsKP hZF
   let J := kp_pair_l hKP
   let ψ : BinarySchema (k + 1) := {
-    body := .conj (.mem .newest (.bound 2)) (.conj
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj (.mem .newest (.bound 2)) (.conj
       (binary_pred_m φ (fun i => .bound ⟨i.val + 3, by omega⟩) (.bound 1) .newest)
       (Formula.forallMem .newest (.neg
-        (binary_pred_m φ (fun i => .bound ⟨i.val + 4, by omega⟩) (.bound 2) .newest))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+        (binary_pred_m φ (fun i => .bound ⟨i.val + 4, by omega⟩) (.bound 2) .newest)))) }
   have hψ x y : ψ.denote (ρ.push κ) x y ↔
       M.mem y κ ∧ φ.denote ρ x y ∧ ∀ z, M.mem z y → ¬ φ.denote ρ x z := by
     have env₁ : (⟨fun i : Fin k => (Term.bound ⟨i.val + 3, by omega⟩ : Term (k + 3)).eval
@@ -88,23 +87,22 @@ theorem zf_least_in_ordinal_l (hZF : M.Models ZF) {k : Nat}
         (⟨fun i : Fin k => (Term.bound ⟨i.val + 4, by omega⟩ : Term (k + 4)).eval
           ((((ρ.push κ).push x).push y).push z), ((((ρ.push κ).push x).push y).push z).free⟩ : Env M k) = ρ := by
       cases ρ; rfl
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff, binary_pred_sat_l,
       Definitional.Term.eval_newest, Term.eval_bound_two_push, Term.eval_bound_one_push, env₁, env₂]
     rfl
   obtain ⟨G, hG, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF J ψ (ρ.push κ) (source := X) (target := κ)
     (fun x hx => by
       let χ : UnarySchema (k + 1) := {
-        body := binary_pred_m φ (fun i => .bound ⟨i.val + 2, by omega⟩) (.bound 1) .newest
-        freeClosed := binary_pred_closed_l φ (fun i => .bound ⟨i.val + 2, by omega⟩)
-          (.bound 1) .newest (fun _ => rfl) rfl rfl }
+        code := closedₛ[binary_pred_closed_l φ (fun i => .bound ⟨i.val + 2, by omega⟩)
+          (.bound 1) .newest (fun _ => rfl) rfl rfl] binary_pred_m φ (fun i => .bound ⟨i.val + 2, by omega⟩) (.bound 1) .newest }
       obtain ⟨S, hS⟩ := ZF.separation_exists_d hZF χ (ρ.push x) κ
       have hs y : M.mem y S ↔ M.mem y κ ∧ φ.denote ρ x y := by
         have env₀ : (⟨fun i : Fin k => (Term.bound ⟨i.val + 2, by omega⟩ : Term (k + 2)).eval
             ((ρ.push x).push y), ((ρ.push x).push y).free⟩ : Env M k) = ρ := by
           cases ρ; rfl
         refine (hS y).trans (and_congr_right fun _ => ?_)
-        simp only [χ, binary_pred_sat_l, Definitional.Term.eval_newest, Term.eval_bound_one_push, env₀]
+        simp only [schema_read, χ, binary_pred_sat_l, Definitional.Term.eval_newest, Term.eval_bound_one_push, env₀]
         rfl
       obtain ⟨y, hyκ, hy⟩ := ht x hx
       obtain ⟨y₀, hy₀, hmin⟩ := hκ.wellOrder.least S (fun z hz => ((hs z).mp hz).1)
@@ -174,22 +172,22 @@ theorem oc_fn_club_l (hZF : M.Models ZF) {ω κ F : M.Domain}
       M.mem α κ ∧ M.IsLimitOrdinal α ∧ ∀ ξ η, M.mem ξ α → Rd_entry_d ξ η F → M.mem η α := by
   have hKP := ZF.modelsKP hZF
   let φC : UnarySchema 1 := {
-    body := .conj (KP.limit0_m .newest) (Formula.forallMem .newest
+    code := closedₛ .conj (KP.limit0_m .newest) (Formula.forallMem .newest
       (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem .newest (.bound 2))))) }
   let ρC : Env M 1 := (⟨Fin.elim0, fun _ => F⟩ : Env M 0).push F
   obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φC ρC κ
   have spec α : M.mem α C ↔ M.mem α κ ∧ M.IsLimitOrdinal α ∧
       ∀ ξ η, M.mem ξ α → Rd_entry_d ξ η F → M.mem η α := by
     refine (hC α).trans (and_congr_right fun _ => ?_)
-    simp only [φC, Formula.satisfies_conj_iff, KP.limit0_sat_l hKP, Formula.satisfies_forallMem_iff,
+    simp only [schema_read, φC, Formula.satisfies_conj_iff, KP.limit0_sat_l hKP, Formula.satisfies_forallMem_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push]
     exact and_congr Iff.rfl ⟨fun h ξ η hξ => h ξ hξ η, fun h ξ hξ η => h ξ η hξ⟩
-  let φS : BinarySchema 1 := { body := oc_step_cond_m (.bound 2) (.bound 1) .newest }
+  let φS : BinarySchema 1 := { code := closedₛ oc_step_cond_m (.bound 2) (.bound 1) .newest }
   have hφS γ δ : φS.denote ρC γ δ ↔
       M.mem γ δ ∧ ∀ ξ η, (M.mem ξ γ ∨ ξ = γ) → Rd_entry_d ξ η F → M.mem η δ := by
-    simp only [BinarySchema.denote, φS, oc_step_cond_sat_l hZF.1, Definitional.Term.eval_newest,
+    simp only [schema_eval, φS, oc_step_cond_sat_l hZF.1, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push]
     rfl
   obtain ⟨G₀, hG₀, readG₀⟩ := zf_least_in_ordinal_l hZF φS ρC hκ.isCardinal.1
@@ -245,11 +243,11 @@ theorem oc_inter_club_l (hZF : M.Models ZF) {ω κ C₀ C₁ : M.Domain}
     ∃ C, Oc_club_d κ C ∧ ∀ α, M.mem α C ↔ M.mem α C₀ ∧ M.mem α C₁ := by
   obtain ⟨C, hC⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) C₀ C₁
   let φ : BinarySchema 2 := {
-    body := .conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 3)
+    code := closedₛ .conj (.mem .newest (.bound 2)) (Formula.existsMem (.bound 3)
       (.conj (.mem (.bound 2) .newest) (.mem .newest (.bound 1)))) }
   let ρ : Env M 2 := ((⟨Fin.elim0, fun _ => C₀⟩ : Env M 0).push C₀).push C₁
   have hφ β α : φ.denote ρ β α ↔ M.mem α C₁ ∧ ∃ γ, M.mem γ C₀ ∧ M.mem β γ ∧ M.mem γ α := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_existsMem_iff, Definitional.Term.eval_newest, Term.eval_bound_one_push,
       Term.eval_bound_two_push, Term.eval_bound_three_push]
     rfl
@@ -300,32 +298,32 @@ theorem oc_diagonal_club_l (hZF : M.Models ZF) {ω κ P H : M.Domain}
       M.mem α κ ∧ ∀ ξ A, M.mem ξ α → Rd_entry_d ξ A H → M.mem α A := by
   have hKP := ZF.modelsKP hZF
   let φD : UnarySchema 1 := {
-    body := Formula.forallMem .newest (.forallE
+    code := closedₛ Formula.forallMem .newest (.forallE
       (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem (.bound 2) .newest))) }
   let ρH : Env M 1 := (⟨Fin.elim0, fun _ => H⟩ : Env M 0).push H
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φD ρH κ
   have spec α : M.mem α D ↔ M.mem α κ ∧ ∀ ξ A, M.mem ξ α → Rd_entry_d ξ A H → M.mem α A := by
     refine (hD α).trans (and_congr_right fun _ => ?_)
-    simp only [φD, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
+    simp only [schema_read, φD, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push]
     exact ⟨fun h ξ A hξ => h ξ hξ A, fun h ξ hξ A => h ξ A hξ⟩
-  let φS : BinarySchema 1 := { body := oc_diag_cond_m (.bound 2) (.bound 1) .newest }
+  let φS : BinarySchema 1 := { code := closedₛ oc_diag_cond_m (.bound 2) (.bound 1) .newest }
   have hφS γ δ : φS.denote ρH γ δ ↔ M.mem γ δ ∧
       ∀ ξ A, (M.mem ξ γ ∨ ξ = γ) → Rd_entry_d ξ A H →
         ∃ η, M.mem η A ∧ M.mem γ η ∧ M.mem η δ := by
-    simp only [BinarySchema.denote, φS, oc_diag_cond_sat_l hZF.1, Definitional.Term.eval_newest,
+    simp only [schema_eval, φS, oc_diag_cond_sat_l hZF.1, Definitional.Term.eval_newest,
       Term.eval_bound_one_push, Term.eval_bound_two_push]
     rfl
   obtain ⟨F, hF, readF⟩ := zf_least_in_ordinal_l hZF φS ρH hκ.isCardinal.1 (fun γ hγ => by
     obtain ⟨s, hsκ, hs⟩ := ordinal_succ_mem_limit_l hKP hκ.isLimitOrdinal hγ
     let ψ : BinarySchema 2 := {
-      body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
+      code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
         (.conj (.mem (.bound 1) .newest) (.mem (.bound 3) (.bound 1)))) }
     let ρψ : Env M 2 := ρH.push γ
     have hψ ξ η : ψ.denote ρψ ξ η ↔ ∃ A, Rd_entry_d ξ A H ∧ M.mem η A ∧ M.mem γ η := by
-      simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
         Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
         Term.eval_bound_four_push]
@@ -394,25 +392,25 @@ theorem oc_small_inter_club_l (hZF : M.Models ZF) {ω κ δ P H : M.Domain}
   have hKP := ZF.modelsKP hZF
   by_cases hne : ∃ ξ₀, M.mem ξ₀ δ
   · let φC : UnarySchema 2 := {
-      body := Formula.forallMem (.bound 2) (.forallE
+      code := closedₛ Formula.forallMem (.bound 2) (.forallE
         (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (.mem (.bound 2) .newest))) }
     let ρC : Env M 2 := ((⟨Fin.elim0, fun _ => H⟩ : Env M 0).push δ).push H
     obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF φC ρC κ
     have spec α : M.mem α C ↔ M.mem α κ ∧ ∀ ξ A, Rd_entry_d ξ A H → M.mem α A := by
       refine (hC' α).trans (and_congr_right fun _ => ?_)
-      simp only [φC, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
+      simp only [schema_read, φC, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
         Formula.satisfies_imp_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff,
         Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
         Term.eval_bound_three_push]
       exact ⟨fun h ξ A hξA => h ξ (hH.bound_l hξA).1 A hξA, fun h ξ _ A hξA => h ξ A hξA⟩
     obtain ⟨P', hP'⟩ := KP.exists_insert hKP P κ
     let φH' : BinarySchema 3 := {
-      body := .disj (.conj (.mem (.bound 1) (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
+      code := closedₛ .disj (.conj (.mem (.bound 1) (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 3)))
         (.conj (.neg (.mem (.bound 1) (.bound 4))) (Formula.extensionalEq .newest (.bound 2))) }
     let ρH' : Env M 3 := (((⟨Fin.elim0, fun _ => H⟩ : Env M 0).push δ).push H).push κ
     have hφH' ξ A : φH'.denote ρH' ξ A ↔
         (M.mem ξ δ ∧ Rd_entry_d ξ A H) ∨ (¬ M.mem ξ δ ∧ A = κ) := by
-      simp only [BinarySchema.denote, φH', Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φH', Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, Definitional.Term.eval_newest,
         Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,

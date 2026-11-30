@@ -14,25 +14,24 @@ variable {M : Structure.{u}}
 def Js_initial_cert_d (ρ : Env M 0) (T x I : M.Domain) : Prop :=
   ∃ a, M.mem a T ∧ ∃ p, M.mem p T ∧ ∃ U, M.mem U T ∧ ∃ R, M.mem R T ∧
     M.IsOrdinal a ∧ KPair_d M p U R ∧
-    Formula.satisfies (((ρ.push a).push p).push T) (rc_value_s rw_op_s).matrix.body ∧
+    (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T ∧
     M.mem x U ∧ Js_pred_d U R x I
 
 def js_initial_s : S1_binary 0 where
   matrix := {
     -- 量词后的槽位为 R,U,p,a,T,I,x；完整输出 I 由双向有界成员条件核验。
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
         (.conj (KP.ord0_m (.bound 3)) (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
           (.conj (js_wit_m (.bound 3) (.bound 2) (.bound 4))
             (.conj (.mem (.bound 6) (.bound 1)) (js_pred_m (.bound 1) .newest (.bound 6) (.bound 5)))))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (KP.ord0_delta_l _) (.conj (kpair0_delta_l ..) (.conj (js_wit_delta_l ..)
         (.conj (.mem _ _) (js_pred_delta_l ..)))))))) }
 
 theorem js_initial_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (x I T : M.Domain) :
-    Formula.satisfies (((ρ.push x).push I).push T) js_initial_s.matrix.body ↔ Js_initial_cert_d ρ T x I := by
-  simp only [js_initial_s, Js_initial_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    js_initial_s.matrix.toUnarySchema.denote ((ρ.push x).push I) T ↔ Js_initial_cert_d ρ T x I := by
+  simp only [schema_read, js_initial_s, Js_initial_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     KP.ord0_sat_l hKP, kpair0_sat_l hKP.1, js_wit_sat_l ρ, Formula.satisfies_mem_iff, js_pred_sat_l hKP.1]; rfl
 
 theorem Js_initial_cert_d.sound_l (hM : M.Models KPi) {ρ : Env M 0} {T x I : M.Domain}
@@ -70,10 +69,13 @@ theorem js_initial_local_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d 
   let hKP := (KPi.models_iff_l.mp hM).1
   let η := image_env_l Subtype.val ρ
   have matrix (T : (rt_model_l C hn).Domain) :
-      Formula.satisfies (((ρ.push x).push I).push T) js_initial_s.matrix.body ↔ Js_initial_cert_d η T.val x.val I.val := by
+      js_initial_s.matrix.toUnarySchema.denote ((ρ.push x).push I) T ↔ Js_initial_cert_d η T.val x.val I.val := by
+    rw [UnarySchema.denote_iff]
     apply (rt_model_delta_l hc hn js_initial_s.matrix.delta0 _).trans
-    apply Iff.trans ?_ (js_initial_matrix_l hKP η x.val I.val T.val)
-    exact Formula.closed_env_l _ js_initial_s.matrix.freeClosed
+    have read := js_initial_matrix_l hKP η x.val I.val T.val
+    rw [UnarySchema.denote_iff] at read
+    apply Iff.trans ?_ read
+    exact Formula.closed_env_l _ js_initial_s.matrix.code.closed
       (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
   rw [S1_binary.sat_l]; simp only [matrix]
   refine ⟨fun ⟨_, h⟩ => h.sound_l hM, fun hi => ?_⟩

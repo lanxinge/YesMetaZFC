@@ -27,9 +27,9 @@ theorem td_thread_tree_l {ω Y C A H : M.Domain} (hw : M.IsOmega ω)
           ∃ p, M.mem p Q ∧ Fn0_d n Y p ∧ M.MemberSubset p f) := by
   let kp := ZF.modelsKP Z
   let ξ : Env M 4 := ⟨fun i => [A,C,Y,ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := {body := (td_thread_node_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
+  let φ : UnarySchema 4 := {code := closedₛ (td_thread_node_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z φ ξ H
-  have sat t : φ.denote ξ t ↔ Td_thread_node_d ω Y C A t := td_thread_node_sat_l Z ..
+  have sat t : φ.denote ξ t ↔ Td_thread_node_d ω Y C A t := readₛ td_thread_node_sat_l Z ..
   have read t : M.mem t D ↔ Td_thread_node_d ω Y C A t :=
     (sep t).trans ⟨fun h => (sat t).mp h.2,fun h => by
       obtain ⟨l,lw,fn,checks⟩ := h

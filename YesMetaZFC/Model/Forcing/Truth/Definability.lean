@@ -89,12 +89,12 @@ theorem subset_order_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) (B : M.
     (∀ p q, Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p) ∧ Cond_order_d M B R B ∧
       (∀ v, M.mem v R → ∃ p q, KPair_d M v p q) := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let φ : BinarySchema 0 := { body := .subset .newest (.bound 1) }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.subset .newest (.bound 1) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
   obtain ⟨R, hGraph, hR⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ B
   have hr p q : Entry_d M p q R ↔ M.mem p B ∧ M.mem q B ∧ M.MemberSubset q p :=
     (hR p q).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      Formula.satisfies_subset_iff ((ρ.push p).push q) .newest (.bound 1))
+      readₛ Formula.satisfies_subset_iff ((ρ.push p).push q) .newest (.bound 1))
   refine ⟨R, hr, ?_, hGraph.1⟩
   exact {
     refl := fun p hp => (hr p p).mpr ⟨hp, hp, fun _ h => h⟩
@@ -206,14 +206,13 @@ theorem defined_decide_l (hE : Extensional M) {P : M.Domain → Prop}
   obtain ⟨n, φ, ρ, hφ⟩ := h
   let e : Fin n → Term (n + 4) := fun i => .bound ⟨i.val + 4, by omega⟩
   let ψ : UnarySchema (n + 3) := {
-    body := .disj (pred_m φ e (.bound 0))
-      (neg_pred_m φ e (.bound 3) (.bound 2) (.bound 1) (.bound 0))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e] }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e]] .disj (pred_m φ e (.bound 0))
+      (neg_pred_m φ e (.bound 3) (.bound 2) (.bound 1) (.bound 0)) }
   let η := ((ρ.push B).push R).push z
   refine ⟨n + 3, ψ, η, fun p => ?_⟩
   have he : (⟨fun i => (e i).eval (η.push p), (η.push p).free⟩ : Env M n) = ρ := by
     cases ρ; rfl
-  simp only [UnarySchema.denote, ψ, Formula.satisfies_disj_iff, pred_sat_l M,
+  simp only [schema_read, ψ, Formula.satisfies_disj_iff, pred_sat_l M,
     neg_pred_sat_l M hE, he]
   change (φ.denote ρ p ∨ Neg_d M B R z (φ.denote ρ) p) ↔ _
   exact or_congr (hφ p) (forall_congr' fun q => imp_congr_right fun _ => not_congr (hφ q))
@@ -222,7 +221,7 @@ theorem eq_force_defined_l (hE : Extensional M) (B R z s t : M.Domain) :
     Defined_d M (fun p => Eq_force_d M B R z p s t) := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   let φ : UnarySchema 5 :=
-    { body := eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
+    { code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
   exact ⟨5, φ, ρ, fun p => eq_force_sat_l M hE (ρ.push p)
     (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1)⟩
 
@@ -230,7 +229,7 @@ theorem mem_force_defined_l (hE : Extensional M) (B R z s t : M.Domain) :
     Defined_d M (fun p => Mem_force_d M B R z p s t) := by
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push s).push t
   let φ : UnarySchema 5 :=
-    { body := mem_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
+    { code := closedₛ mem_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1) }
   exact ⟨5, φ, ρ, fun p => mem_force_sat_l M hE (ρ.push p)
     (.bound 5) (.bound 4) (.bound 3) (.bound 0) (.bound 2) (.bound 1)⟩
 

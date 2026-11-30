@@ -17,18 +17,17 @@ def Rw_state_d (p q : M.Domain) : Prop := ∃ U R V S,
 def rw_state_s : S1_binary 0 where
   matrix := {
     -- 量词后的槽位为 W,S,V,R,U,T,q,p。
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ[by
+      have h : (rw_successor_s.matrix_m (Fin.cases (.bound 3) (fun _ => .bound 1))
+          (.bound 4) (.bound 2) .newest : Formula 1 8).FreeClosed :=
+        S1_binary.matrix_closed_l _ _ _ _ _ (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl
+      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, h]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
         .conj (rp_proj_m false (.bound 7) (.bound 4)) <|
           .conj (rp_proj_m true (.bound 7) (.bound 3)) <|
             .conj (rw_successor_s.matrix_m (Fin.cases (.bound 3) (fun _ => .bound 1)) (.bound 4) (.bound 2) .newest)
               (kpair0_m (.bound 6) (.bound 2) (.bound 1))
-    freeClosed := by
-      have h : (rw_successor_s.matrix_m (Fin.cases (.bound 3) (fun _ => .bound 1))
-          (.bound 4) (.bound 2) .newest : Formula 1 8).FreeClosed :=
-        S1_binary.matrix_closed_l _ _ _ _ _ (Fin.cases rfl (fun _ => rfl)) rfl rfl rfl
-      simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, h]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (rp_proj_delta_l ..) (.conj (rp_proj_delta_l ..)
         (.conj (rw_successor_s.matrix.delta0.bind_l _) (kpair0_delta_l ..)))))))) }
 
@@ -37,15 +36,15 @@ def Rw_state_cert_d (T p q : M.Domain) : Prop := ∃ U, M.mem U T ∧ ∃ R, M.m
     Rw_successor_cert_d W U R V S ∧ KPair_d M q V S
 
 theorem rw_state_matrix_l (hKP : M.Models KP) (ρ : Env M 0) (p q T : M.Domain) :
-    Formula.satisfies (((ρ.push p).push q).push T) rw_state_s.matrix.body ↔ Rw_state_cert_d T p q := by
-  simp only [rw_state_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    rw_state_s.matrix.toUnarySchema.denote ((ρ.push p).push q) T ↔ Rw_state_cert_d T p q := by
+  simp only [schema_read, rw_state_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     rp_proj_sat_l hKP.1, kpair0_sat_l hKP.1, rw_successor_matrix_formula_l hKP]
   rfl
 
 theorem rw_state_sat_l (hKP : M.Models KP) (ρ : Env M 0) (p q : M.Domain) :
     rw_state_s.schema.denote ρ p q ↔ Rw_state_d p q := by
   rw [S1_binary.sat_l]
-  simp only [rw_state_matrix_l hKP]
+  simp only [schema_read, rw_state_matrix_l hKP]
   constructor
   · rintro ⟨_, U, _, R, _, V, _, S, _, W, _, hu, hr, hw, hq⟩
     exact ⟨U, R, V, S, hu, hr, rw_successor_cert_sound_l hw, hq⟩

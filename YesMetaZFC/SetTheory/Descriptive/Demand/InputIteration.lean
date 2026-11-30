@@ -44,13 +44,13 @@ theorem gi_exists_l {ω A X D K r a f : M.Domain} (hw : M.IsOmega ω)
     · exact ⟨a,ha,Or.inr ⟨h,rfl⟩⟩
   obtain ⟨E,ep⟩ := ZF.exists_cartesianProduct hZF I ω X
   let ρ : Env M 4 := ⟨fun i => [ω,a,f,K].get i,fun _ => ω⟩
-  let φ : BinarySchema 4 := { body := set[6] ⟪∃ i s x p,
+  let φ : BinarySchema 4 := { code := closedₛ set[6] ⟪∃ i s x p,
     ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 6)⌝ₛ,i,s) ∧
     ⌜(gi_input_m b)⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,i,x) ∧
     ⌜kpair_m⌝ₚ(p,s,x) ∧ ⌜rd_entry0_m⌝ₚ(p,⌜(.newest : Term 6)⌝ₛ,⌜(.bound 5 : Term 6)⌝ₛ)⟫ }
   have sat q t : φ.denote ρ q t ↔ ∃ i s x p, (I).Codes q i s ∧ Gi_input_d hZF b ω a f i x ∧
       (I).Codes p s x ∧ Rd_entry_d p t K := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,gi_input_sat_l hZF b,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have fk := fn0_function_l (ZF.modelsKP hZF) fn
   obtain ⟨L,lf,ls⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := E) (target := X) (by
@@ -83,12 +83,12 @@ theorem Gi_d.agree_l {ω X K r a f g H G n : M.Domain} (hw : M.IsOmega ω)
     (same : ∀ i, M.mem i n → ∀ x, Gi_input_d hZF b ω a f i x ↔ Gi_input_d hZF b ω a g i x) :
     ∀ s t, Rd_entry_d n s H → Rd_entry_d n t G → s = t := by
   let ρ : Env M 3 := ⟨fun i => [n,H,G].get i,fun _ => n⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪(⌜(.newest : Term 4)⌝ₛ ∈ ⌜(.bound 1 : Term 4)⌝ₛ ∨
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪(⌜(.newest : Term 4)⌝ₛ ∈ ⌜(.bound 1 : Term 4)⌝ₛ ∨
     ⌜(.newest : Term 4)⌝ₛ = ⌜(.bound 1 : Term 4)⌝ₛ) → ∀ s t,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,s,⌜(.bound 2 : Term 4)⌝ₛ) →
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,t,⌜(.bound 3 : Term 4)⌝ₛ) → s = t⟫ }
   have sat i : φ.denote ρ i ↔ (M.mem i n ∨ i = n) → ∀ s t, Rd_entry_d i s H → Rd_entry_d i t G → s = t := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_forall_iff,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]; rfl
   have hf := fn0_function_l (ZF.modelsKP hZF) h.1
   have gf := fn0_function_l (ZF.modelsKP hZF) g'.1

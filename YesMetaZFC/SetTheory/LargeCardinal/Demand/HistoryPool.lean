@@ -26,9 +26,9 @@ theorem td_history_table_l (CM : M.Models ZFC) {ω A r X D K a F : M.Domain}
     (root : M.mem r X) (ha : M.mem a A) (space : Fseq_space_d I ω A F) :
     ∃ S L, Td_history_table_d Z ω X K r a A F S L := by
   let ρ : Env M 5 := ⟨fun i => [ω,X,K,r,a].get i,fun _ => r⟩
-  let φ : BinarySchema 5 := { body := (td_history_eval_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+  let φ : BinarySchema 5 := { code := closedₛ (td_history_eval_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
     (.bound 6) (.bound 1) .newest) }
-  have sat f s : φ.denote ρ f s ↔ Td_history_eval_d Z (ω) X K r a f s := td_history_eval_sat_l Z ..
+  have sat f s : φ.denote ρ f s ↔ Td_history_eval_d Z (ω) X K r a f s := readₛ td_history_eval_sat_l Z ..
   have total f (hf : M.mem f F) : ∃ s, φ.denote ρ f s := by
     obtain ⟨n,hn,fn⟩ := (space f).mp hf
     obtain ⟨H,run⟩ := gi_exists_l Z (b := true) hw prod response root ha fn.1
@@ -165,8 +165,8 @@ theorem Td_choice_d.history_models_l (CM : M.Models ZFC) {g : Fin 10 → M.Domai
     obtain ⟨p,pc,yp⟩ := (kpair_union_l M pair Y).mpr (.inl rfl)
     exact tr Y (tr p (tr c cU p pc) Y yp) x xy
   let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
-  let φ : UnarySchema 1 := { body := td_pool_member_m (.bound 1) .newest }
-  have sat x : φ.denote ρ x ↔ Td_pool_member_d S x := td_pool_member_sat_l Z ..
+  let φ : UnarySchema 1 := { code := closedₛ td_pool_member_m (.bound 1) .newest }
+  have sat x : φ.denote ρ x ↔ Td_pool_member_d S x := readₛ td_pool_member_sat_l Z ..
   obtain ⟨V,sep⟩ := ZF.separation_exists_d Z φ ρ U
   have mem x : M.mem x V ↔ ∃ s, M.mem s S ∧ ∃ i, Td_state_model_d s i x :=
     (sep x).trans ⟨fun h => (sat x).mp h.2,fun ⟨s,hs,i,h⟩ => ⟨inside s i x hs h,(sat x).mpr ⟨s,hs,i,h⟩⟩⟩
@@ -175,8 +175,8 @@ theorem Td_choice_d.history_models_l (CM : M.Models ZFC) {g : Fin 10 → M.Domai
   obtain ⟨id,ident⟩ := ZF.exists_identityBijection Z I (g 0)
   have countJ := ZF.countable_product_l I Z hw (table.countable aω) ⟨id,ident.1⟩ prod
   let η : Env M 0 := ⟨Fin.elim0,fun _ => S⟩
-  let ψ : BinarySchema 0 := { body := td_pool_entry_m (.bound 1) .newest }
-  have read p x : ψ.denote η p x ↔ Td_pool_entry_d p x := td_pool_entry_sat_l Z ..
+  let ψ : BinarySchema 0 := { code := closedₛ td_pool_entry_m (.bound 1) .newest }
+  have read p x : ψ.denote η p x ↔ Td_pool_entry_d p x := readₛ td_pool_entry_sat_l Z ..
   apply ZFC.countable_cover_l I CM hw ψ η countJ (X := V)
   · intro p hp C fibers
     obtain ⟨s,hs,i,iw,pair⟩ := (prod p).mp hp

@@ -18,10 +18,10 @@ set_predicate Mt_d / mt_m (n U F C) in M :=
 theorem finite_meet_l (hZF : M.Models ZF) {ω D U : M.Domain} (hω : M.IsOmega ω) (hU : Base_d D U) :
     ∀ n, M.mem n ω → ∀ F, Fn0_d n U F → ∃ C, Mt_d n U F C := by
   let ρ : Env M 1 := ⟨fun _ => U, fun _ => U⟩
-  let φ : UnarySchema 1 := { body := .forallE (.imp (fn0_m (.bound 1) (.bound 2) .newest)
+  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (fn0_m (.bound 1) (.bound 2) .newest)
     (.existsE (mt_m (.bound 2) (.bound 3) (.bound 1) .newest))) }
   have sat n : φ.denote ρ n ↔ ∀ F, Fn0_d n U F → ∃ C, Mt_d n U F C := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       fn0_sat_l hZF.1, Formula.satisfies_exists_iff, mt_sat_l hZF.1]; rfl
   apply hω.induction (fun n => ∀ F, Fn0_d n U F → ∃ C, Mt_d n U F C)
   · obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ ω

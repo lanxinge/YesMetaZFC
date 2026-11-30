@@ -23,10 +23,10 @@ private theorem it_cut_min_l {O V A x : M.Domain} (lin : M.IsSetCodedLinearOrder
     (sub : M.MemberSubset A O) (hx : M.mem x A) (good : It_wp_d O V x) :
     ∃ y, M.mem y A ∧ ∀ a, M.mem a A → ¬ Rd_entry_d a y V := by
   let ρ : Env M 2 := ⟨Fin.cases x (fun _ => V),fun _ => x⟩
-  let φ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   obtain ⟨B,spec⟩ := ZF.separation_exists_d Z φ ρ A
   have read a : M.mem a B ↔ M.mem a A ∧ Rd_entry_d a x V :=
-    (spec a).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 (ρ.push a) ..)
+    (spec a).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 (ρ.push a) ..)
   by_cases nonempty : ∃ a, M.mem a B
   · obtain ⟨y,hy,least⟩ := good B nonempty (fun a ha =>
       ⟨sub a ((read a).mp ha).1,((read a).mp ha).2⟩)
@@ -40,12 +40,12 @@ theorem It_ordinal_trace_d.cut_l {ω B Q G f q O V : M.Domain} (hw : M.IsOmega �
     (trace : It_ordinal_trace_d ω B Q G f) (lim : It_ordinal_limit_d Z B Q G q O V) :
     ∃ W D, It_ordinal_cut_d O V W D := by
   let ρ : Env M 2 := ⟨Fin.cases V (fun _ => O),fun _ => O⟩
-  let φ : UnarySchema 2 := {body := it_wp_m (.bound 2) (.bound 1) .newest}
-  have sat x : φ.denote ρ x ↔ It_wp_d O V x := it_wp_sat_l Z (ρ.push x) ..
+  let φ : UnarySchema 2 := {code := closedₛ it_wp_m (.bound 2) (.bound 1) .newest}
+  have sat x : φ.denote ρ x ↔ It_wp_d O V x := readₛ it_wp_sat_l Z (ρ.push x) ..
   obtain ⟨W,ws⟩ := ZF.separation_exists_d Z φ ρ O
   obtain ⟨D,ds⟩ := ZF.separation_exists_d Z φ.neg ρ O
   have read x : M.mem x D ↔ M.mem x O ∧ ¬ It_wp_d O V x :=
-    (ds x).trans (and_congr_right fun _ => (Formula.satisfies_neg_iff ..).trans (not_congr (sat x)))
+    (ds x).trans (and_congr_right fun _ => not_congr (sat x))
   obtain ⟨A,sub,⟨a,ha⟩,descending⟩ := trace.bad_range_l Z hw lim
   have no : ¬ It_wp_d O V a := fun p => by
     obtain ⟨b,hb,least⟩ := it_cut_min_l Z lim.linear sub ha p
@@ -84,15 +84,15 @@ theorem It_ordinal_cut_d.minima_l {B Q G q O V W D : M.Domain}
     ∃ A F, M.IsSetFunctionFromTo I F B A ∧
       ∀ i x, Rd_entry_d i x F ↔ M.mem i B ∧ It_omin_d B Q q D i x := by
   let ρ : Env M 4 := ⟨fun i => [D,q,Q,B].get i,fun _ => B⟩
-  let φ : BinarySchema 4 := {body := it_omin_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat i x : φ.denote ρ i x ↔ It_omin_d B Q q D i x := it_omin_sat_l Z ((ρ.push i).push x) ..
+  let φ : BinarySchema 4 := {code := closedₛ it_omin_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat i x : φ.denote ρ i x ↔ It_omin_d B Q q D i x := readₛ it_omin_sat_l Z ((ρ.push i).push x) ..
   have ordinal {i x} (bad : It_ob_d B Q q D i x) : M.IsOrdinal x := bad.elim fun _ h => h.2.2.1
   have total i (hi : M.mem i B) : ∃ x, φ.denote ρ i x := by
     obtain ⟨a,ha⟩ := cut.nonempty
     obtain ⟨x,b,xb,ab⟩ := lim.cofinal i hi a ((cut.bad a).mp ha).1
     have hit : It_ob_d B Q q D i x := ⟨b,cut.up a b ha ((lim.carrier b).mpr ⟨i,x,xb⟩) ab,xb⟩
-    let ψ : UnarySchema 5 := {body := it_ob_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-    have read y : ψ.denote (ρ.push i) y ↔ It_ob_d B Q q D i y := it_ob_sat_l Z ((ρ.push i).push y) ..
+    let ψ : UnarySchema 5 := {code := closedₛ it_ob_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+    have read y : ψ.denote (ρ.push i) y ↔ It_ob_d B Q q D i y := readₛ it_ob_sat_l Z ((ρ.push i).push y) ..
     obtain ⟨y,_,hy,my⟩ := ZF.ordinal_min_l Z ψ (ρ.push i) (ordinal hit) ((read x).mpr hit)
     exact ⟨y,(sat i y).mpr ⟨(read y).mp hy,fun z hz zr => my z hz ((read z).mpr zr)⟩⟩
   have unique i a b (ha : φ.denote ρ i a) (hb : φ.denote ρ i b) : a = b := by

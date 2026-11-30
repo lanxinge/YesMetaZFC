@@ -44,7 +44,7 @@ theorem sm_inter_l (Z : M.Models ZF) {κ D U μ k F : M.Domain}
   let I := kp_pair_l (ZF.modelsKP Z)
   let ρ : Env M 4 := ⟨fun i => [B,k,F,D].get i,fun _ => B⟩
   let φ : BinarySchema 4 := {
-    body := .disj
+    code := closedₛ .disj
       (Formula.existsMem (.bound 2) (.conj
         (rd_entry0_m .newest (.bound 2) (.bound 4))
         (rd_entry0_m .newest (.bound 1) (.bound 5))))
@@ -53,7 +53,7 @@ theorem sm_inter_l (Z : M.Models ZF) {κ D U μ k F : M.Domain}
   have read i A : φ.denote ρ i A ↔
       (∃ p, M.mem p B ∧ Rd_entry_d p i k ∧ Rd_entry_d p A F) ∨
       (¬ ∃ p, M.mem p B ∧ Rd_entry_d p i k) ∧ A = D := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq Z.1,
       rd_entry0_sat_l Z.1]
     rfl

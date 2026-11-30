@@ -38,13 +38,13 @@ theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨z,hz,zw⟩ := hw.1.1
   let ρ : Env M 2 := ⟨Fin.cases a (fun _ => z),fun _ => z⟩
   let φ : UnarySchema 2 := {
-    body := .existsE <| .existsE <| .existsE <| .existsE <|
+    code := closedₛ .existsE <| .existsE <| .existsE <| .existsE <|
       .conj (kp_succ_run_m (.bound 5) (.bound 6) (.bound 3) (.bound 2) (.bound 1)) <|
         .conj (KP.succ0_m (.bound 3) (.bound 4)) <|
           .conj (KP.succ0_m (.bound 2) .newest) (rd_entry0_m (.bound 4) .newest (.bound 1)) }
   have stage n : φ.denote ρ n ↔ ∃ d U F v, Kp_succ_run_d a z d U F ∧
       M.SuccessorOf d n ∧ M.SuccessorOf U v ∧ Rd_entry_d n v F := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kp_succ_run_sat_l kp, KP.succ0_sat_l kp.1,rd_entry0_sat_l kp.1]
     rfl
   have stages n (hn : M.mem n ω) :
@@ -102,12 +102,12 @@ theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
         have ex := ff.1.2 n x v ix nv
         exact ex.symm ▸ Uv
   let χ : UnarySchema 2 := {
-    body := .forallE <| .forallE <|
+    code := closedₛ .forallE <| .forallE <|
       .imp (kp_succ_value_m (.bound 3) (.bound 4) (.bound 2) (.bound 1)) <|
         .imp (kp_succ_value_m (.bound 3) (.bound 4) (.bound 2) .newest) <|
           Formula.extensionalEq (.bound 1) .newest }
   have agree n : χ.denote ρ n ↔ ∀ v w, Kp_succ_value_d a z n v → Kp_succ_value_d a z n w → v = w := by
-    simp only [χ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [χ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       kp_succ_value_sat_l kp,Formula.satisfies_extensionalEq_iff_eq kp.1]
     rfl
   have uniq n (hn : M.mem n ω) : ∀ v w, Kp_succ_value_d a z n v → Kp_succ_value_d a z n w → v = w := by
@@ -135,15 +135,15 @@ theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain ⟨d,U,F,v,run,dn,_,nv⟩ := stages n hn
     exact ⟨v,d,U,F,run,dn.predecessor_mem,nv⟩
   let ψ : S1_binary 2 := ⟨{
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       .conj (kp_succ_run_m (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest) <|
         .conj (.mem (.bound 5) (.bound 2)) (rd_entry0_m (.bound 5) (.bound 4) .newest)
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _
       (.conj (kp_succ_run_delta_l ..) (.conj (.mem ..) (rd_entry0_delta_l ..))))) }⟩
-  have matrix n v W : Formula.satisfies (((ρ.push n).push v).push W) ψ.matrix.body ↔
+  have matrix n v W : ψ.matrix.toUnarySchema.denote ((ρ.push n).push v) W ↔
       ∃ d, M.mem d W ∧ ∃ U, M.mem U W ∧ ∃ F, M.mem F W ∧
         Kp_succ_run_d a z d U F ∧ M.mem n d ∧ Rd_entry_d n v F := by
-    simp only [ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kp_succ_run_sat_l kp,
+    simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kp_succ_run_sat_l kp,
       Formula.satisfies_mem_iff,rd_entry0_sat_l kp.1]
     rfl
   obtain ⟨B,collect⟩ := KP.s1_collection_l kp ψ ρ ω (fun n hn => by
@@ -157,11 +157,11 @@ theorem kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
     exact (uniq n hn v w nv ⟨d,U,F,r,nd,nw⟩).symm ▸ wB
   let η := ρ.push ω
   let σ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) <| kp_succ_value_m (.bound 3) (.bound 4) .newest (.bound 1) }
+    code := closedₛ Formula.existsMem (.bound 1) <| kp_succ_value_m (.bound 3) (.bound 4) .newest (.bound 1) }
   obtain ⟨D,hD⟩ := sep σ η B
   have values v : M.mem v D ↔ ∃ n, M.mem n ω ∧ Kp_succ_value_d a z n v := by
     have sat : σ.denote η v ↔ ∃ n, M.mem n ω ∧ Kp_succ_value_d a z n v := by
-      simp only [σ,UnarySchema.denote,Formula.satisfies_existsMem_iff,kp_succ_value_sat_l kp]
+      simp only [σ,schema_eval,Formula.satisfies_existsMem_iff,kp_succ_value_sat_l kp]
       rfl
     exact ((hD v).trans (and_congr_right fun _ => sat)).trans
       ⟨And.right,fun ⟨n,hn,nv⟩ => ⟨cap n hn v nv,n,hn,nv⟩⟩

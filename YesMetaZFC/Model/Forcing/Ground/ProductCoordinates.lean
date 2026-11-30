@@ -37,16 +37,16 @@ theorem fp_coords_l (X P G : M.Domain) {n : M.Domain} (on : M.IsOrdinal n) :
     ∃ F, M.IsSequenceOfLength I F n ∧
       ∀ i K, Rd_entry_d i K F ↔ M.mem i n ∧ Fp_coord_d X P G i K := by
   let ρ : Env M 3 := ⟨fun k => [X,P,G].get k,fun _ => X⟩
-  let φ : BinarySchema 3 := { body := fp_coord_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have read i K : φ.denote ρ i K ↔ Fp_coord_d X P G i K := fp_coord_sat_l hM.1 ..
+  let φ : BinarySchema 3 := { code := closedₛ fp_coord_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have read i K : φ.denote ρ i K ↔ Fp_coord_d X P G i K := readₛ fp_coord_sat_l hM.1 ..
   have total i : ∃ K, φ.denote ρ i K := by
     let η : Env M 3 := ⟨fun k => [P,G,i].get k,fun _ => i⟩
-    let ψ : UnarySchema 3 := { body := set[4] ⟪
+    let ψ : UnarySchema 3 := { code := closedₛ set[4] ⟪
       (∃ q ∈ ⌜(.bound 1 : Term 4)⌝ₛ, ⌜rd_entry0_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ,q)) ∧
       (∃ p ∈ ⌜(.bound 2 : Term 4)⌝ₛ, ∃ b, ⌜rd_entry0_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ,b,p) ∧ ⌜(.newest : Term 4)⌝ₛ ⊆ b)⟫ }
     obtain ⟨K,members⟩ := ZF.separation_exists_d hM ψ η X
     refine ⟨K,(read i K).mpr (fun a => (members a).trans (and_congr_right fun _ => ?_))⟩
-    simp only [ψ,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
+    simp only [schema_read, ψ,Formula.satisfies_conj_iff,Formula.satisfies_existsMem_iff,
       Formula.satisfies_exists_iff,rd_entry0_sat_l hM.1,Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
     exact and_congr_right fun _ =>
       ⟨fun ⟨p,hp,b,edge,sub⟩ => ⟨p,b,hp,edge,sub⟩,fun ⟨p,b,hp,edge,sub⟩ => ⟨p,hp,b,edge,sub⟩⟩

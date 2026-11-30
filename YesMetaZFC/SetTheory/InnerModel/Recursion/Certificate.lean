@@ -54,16 +54,15 @@ def Rc_value_d {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) : Prop :=
 
 def rc_value_s {n} (φ : S1_binary n) : S1_binary n where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (rc_cert_m φ (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) .newest (.bound 2))
         (.conj (.mem (.bound 4) (.bound 1)) (rd_entry0_m (.bound 4) (.bound 3) .newest))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.conj (rc_cert_delta_l ..) (.conj (.mem _ _) (rd_entry0_delta_l ..)))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rc_cert_delta_l ..) (.conj (.mem _ _) (rd_entry0_delta_l ..)))) }
 
 theorem rc_matrix_sat_l (hE : Extensional M) {n} (φ : S1_binary n) (ρ : Env M n) (x y T : M.Domain) :
-    Formula.satisfies (((ρ.push x).push y).push T) (rc_value_s φ).matrix.body ↔
+    (rc_value_s φ).matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔
       ∃ A F, Rc_cert_d φ ρ A F T ∧ M.mem x A ∧ Rd_entry_d x y F := by
-  simp only [rc_value_s,
+  simp only [schema_read, rc_value_s,
     Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rc_cert_sat_l hE, Formula.satisfies_mem_iff,
     rd_entry0_sat_l hE]
   change (∃ A, M.mem A T ∧ ∃ F, M.mem F T ∧ Rc_cert_d φ ρ A F T ∧ M.mem x A ∧ Rd_entry_d x y F) ↔ _

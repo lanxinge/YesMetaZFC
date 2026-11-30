@@ -33,18 +33,18 @@ theorem positive_at_tree (kind : SchemaTemplate.Kind) (n : Nat) (input output : 
 
 theorem separation_positive {n : Nat} (schema : Definitional.Project.UnarySchema n) :
     Derives intrinsic_zfc_theory [] (condition .separation (numₘ(n))
-      (tree (ProjectEncode.formula schema.body)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.separation schema)))) :=
+      (tree (ProjectEncode.formula schema.code.erase)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.separation schema)))) :=
   positive_at_tree .separation n _ _ (run_separation schema)
 
 theorem collection_positive {n : Nat} (schema : Definitional.Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition .collection (numₘ(n))
-      (tree (ProjectEncode.formula schema.body)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.collection schema)))) :=
+      (tree (ProjectEncode.formula schema.code.erase)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.collection schema)))) :=
   positive_at_tree .collection n _ _ (run_collection schema)
 
 /-- 替换的独立模式接口，不改变 ZFC 原公理证书的构造子。 -/
 theorem replacement_positive {n : Nat} (schema : Definitional.Project.BinarySchema n) :
     Derives intrinsic_zfc_theory [] (condition .replacement (numₘ(n))
-      (tree (ProjectEncode.formula schema.body)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.replacement schema)))) :=
+      (tree (ProjectEncode.formula schema.code.erase)) (IntrinsicQuotation.quote (project_sentence (Axioms.Schema.replacement schema)))) :=
   positive_at_tree .replacement n _ _ (run_replacement schema)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaKernelJoin

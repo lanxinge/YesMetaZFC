@@ -32,10 +32,10 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
   have ff := smem_full_l I src tr
   have fm {a b : L.Domain} : M.mem (f a) (f b) ↔ L.mem a b := image_member_l f fi ff
   let ρ : Env M 1 := ⟨fun _ => P,fun _ => V⟩
-  let φ : UnarySchema 1 := { body := name_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ name_m (.bound 1) .newest }
   obtain ⟨W,sep⟩ := ZF.separation_exists_d z φ ρ V
   have pool s : M.mem s W ↔ M.mem s V ∧ Name_d M P s :=
-    (sep s).trans (and_congr_right fun _ => name_sat_l M z.1 (ρ.push s) (.bound 1) .newest)
+    (sep s).trans (and_congr_right fun _ => readₛ name_sat_l M z.1 (ρ.push s) (.bound 1) .newest)
   refine ⟨W,fun s hs => ((pool s).mp hs).1,fun s hs => ((pool s).mp hs).2,?_⟩
   intro R' b G O gen E w A J wval real tasks t ht
   let zE := preserves_zf_l O z gen

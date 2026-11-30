@@ -16,8 +16,8 @@ theorem nr_bit_column_l (ext : Extensional M) (sep : Sep0_schema_d M)
     ∃ T, ∀ p, M.mem p T ↔ M.mem p C ∧ Nr_tag_value_d A k f t p one := by
   let ρ : Env M 6 := ⟨fun i => [E,A,k,f,t,one].get i,fun _ => C⟩
   let φ : Delta0UnarySchema 6 := {
-    body := nr_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := .existsMem _ (.conj (nr_tag_coord_delta_l ..) (rd_entry0_delta_l ..)) }
+    code := closedₛ nr_bit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+    delta0 := deltaₛ .existsMem _ (.conj (nr_tag_coord_delta_l ..) (rd_entry0_delta_l ..)) }
   obtain ⟨T,hT⟩ := sep φ ρ C
   refine ⟨T,fun p => (hT p).trans (and_congr_right fun _ => ?_)⟩
   refine (nr_bit_sat_l ext (ρ.push p) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest).trans ?_
@@ -38,8 +38,8 @@ theorem nr_function_column_l (ext : Extensional M) (sep : Sep0_schema_d M)
       (Rd_entry_d q v W ↔ Nr_tag_value_d A k f t q v) := by
   let ρ : Env M 7 := ⟨fun i => [ω,E,A,k,f,t,C].get i,fun _ => C⟩
   let φ : Delta0UnarySchema 7 := {
-    body := nr_function_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    code := closedₛ nr_function_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (nr_tag_coord_delta_l ..) (rd_entry0_delta_l ..))))) }
   obtain ⟨W,hW⟩ := sep φ ρ P
   have row p : M.mem p W ↔ Nr_function_pair_d ω E A k f t C p := by

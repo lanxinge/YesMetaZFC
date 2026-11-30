@@ -62,9 +62,9 @@ theorem check_image_exists_l {M : Structure.{u}} (hZF : M.Models ZF) (e X : M.Do
   obtain ⟨B₀, hB₀⟩ := hP e e
   have heB : M.mem e B₀ := (hB₀ e).mpr (Or.inl rfl)
   let ρ : Env M 1 := ⟨fun _ => e, fun _ => e⟩
-  let φ : BinarySchema 1 := { body := check_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ check_m (.bound 2) (.bound 1) .newest }
   have hφ ξ s : φ.denote ρ ξ s ↔ Check_d M e ξ s := by
-    simp only [BinarySchema.denote, φ, check_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
+    simp only [schema_eval, φ, check_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound]
     rfl
   obtain ⟨C_chk, hC⟩ := ZF.exists_functionalImage hZF φ ρ X
     (fun ξ _ => let ⟨s, hs, _, _⟩ := zf_check_l M hZF heB ξ; ⟨s, (hφ ξ s).mpr hs⟩)
@@ -110,10 +110,10 @@ theorem check_pair_name_pool_l {M : Structure.{u}} (hZF : M.Models ZF) {B e P_ch
       Name_d M B T := by
   let hKP := ZF.modelsKP hZF
   let φ : BinarySchema 2 := {
-    body := .conj (.mem (.bound 1) .newest) (supp_m (.bound 3) .newest) }
+    code := closedₛ .conj (.mem (.bound 1) .newest) (supp_m (.bound 3) .newest) }
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push P_chk
   have hφ π S : φ.denote ρ π S ↔ M.mem π S ∧ Supp_d M B S := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       supp_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound_one_push,
       Term.eval_bound_three_push, Term.eval_bound_two_push]
     rfl
@@ -122,11 +122,11 @@ theorem check_pair_name_pool_l {M : Structure.{u}} (hZF : M.Models ZF) {B e P_ch
     have hN : Name_d M B π := check_name_l M (check_range_l M hZF) heB hx
     obtain ⟨S, hSπ, hSupp⟩ := hN
     exact ⟨S, (hφ π S).mpr ⟨hSπ, hSupp⟩⟩)
-  let ψ : UnarySchema 1 := { body := supp_m (.bound 1) .newest }
+  let ψ : UnarySchema 1 := { code := closedₛ supp_m (.bound 1) .newest }
   obtain ⟨𝒞, h𝒞⟩ := ZF.separation_exists_d hZF ψ (⟨fun _ => B, fun _ => B⟩ : Env M 1) C₀
   have spec𝒞 S : M.mem S 𝒞 ↔ M.mem S C₀ ∧ Supp_d M B S :=
     (h𝒞 S).trans (and_congr_right fun _ => by
-      simp only [ψ, supp_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound_one_push]
+      simp only [schema_read, ψ, supp_sat_l M hZF.1, Definitional.Term.eval_newest, Term.eval_bound_one_push]
       rfl)
   obtain ⟨U, hU⟩ := KP.exists_union hKP 𝒞
   have hPS π (hπ : M.mem π P_chk) : M.mem π U := by
@@ -177,7 +177,7 @@ theorem finite_subsets_card_le_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interp
     (ZF.exists_inclusionInjection hZF I (fun _ h => h)) hS_seq
   let ρ : Env M 4 := (((⟨fun _ => η, fun _ => η⟩ : Env M 1).push S_seq).push J).push G
   let φ : BinarySchema 4 := {
-    body := .conj (.mem .newest (.bound 5))
+    code := closedₛ .conj (.mem .newest (.bound 5))
       (.conj (.existsE (.conj (.mem .newest (.bound 5))
           (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 4))
             (has_img_m 𝒞 (.bound 2) (.bound 3) .newest))))
@@ -189,7 +189,7 @@ theorem finite_subsets_card_le_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interp
         ∀ y, (∃ i, M.PairMember I i y f) ↔ ∃ x, M.mem x S ∧ M.PairMember I x y G) ∧
       ∀ β, M.mem β α → ¬ ∃ f, M.mem f S_seq ∧ M.PairMember I f β J ∧
         ∀ y, (∃ i, M.PairMember I i y f) ↔ ∃ x, M.mem x S ∧ M.PairMember I x y G := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I,
       has_img_sat_l I, Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -206,7 +206,7 @@ theorem finite_subsets_card_le_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interp
         · obtain ⟨a₀, ha₀⟩ := hSne
           let δ : Env M 4 := (((⟨fun _ => G, fun _ => G⟩ : Env M 1).push g).push S).push a₀
           let ψ : BinarySchema 4 := {
-            body := .disj
+            code := closedₛ .disj
               (.existsE (.conj (.mem .newest (.bound 4))
                 (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 5))
                   (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 6)))))
@@ -216,7 +216,7 @@ theorem finite_subsets_card_le_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interp
           have hψ k y : ψ.denote δ k y ↔
               (∃ x, M.mem x S ∧ M.PairMember I x k g ∧ M.PairMember I x y G) ∨
               ((¬ ∃ x, M.mem x S ∧ M.PairMember I x k g) ∧ M.PairMember I a₀ y G) := by
-            simp only [BinarySchema.denote, ψ, δ, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
+            simp only [schema_eval, ψ, δ, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
               Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I,
               Formula.satisfies_neg_iff, Definitional.Term.eval_newest,
               Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
@@ -265,14 +265,14 @@ theorem finite_subsets_card_le_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interp
       obtain ⟨α₀, hα₀η, hfα₀⟩ := hJ.1.2.2 f hfSeq
       let ρA : Env M 4 := (((⟨fun _ => η, fun _ => η⟩ : Env M 1).push S_seq).push J).push G
       let φA : UnarySchema 5 := {
-        body := .existsE (.conj (.mem .newest (.bound 5))
+        code := closedₛ .existsE (.conj (.mem .newest (.bound 5))
           (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 4))
             (has_img_m 𝒞 (.bound 2) (.bound 3) .newest))) }
       obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF φA (ρA.push S) η
       have hA_iff β : M.mem β A ↔ M.mem β η ∧ ∃ f, M.mem f S_seq ∧ M.PairMember I f β J ∧
           ∀ y, (∃ i, M.PairMember I i y f) ↔ ∃ x, M.mem x S ∧ M.PairMember I x y G := by
         refine (hA β).trans (and_congr_right fun _ => ?_)
-        simp only [φA, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+        simp only [schema_read, φA, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
           Formula.satisfies_orderedPairMem_iff I, has_img_sat_l I, Definitional.Term.eval_newest,
           Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
           Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push]
@@ -340,10 +340,10 @@ theorem b_dec_equinumerous_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
   -- 下界：单元素部分函数 `ξ ↦ {(ξ, c₀)}` 给出 `η ↪ B_dec`
   let ρSing : Env M 1 := ⟨fun _ => c₀, fun _ => c₀⟩
   let φSing : BinarySchema 1 := {
-    body := .existsE (.conj (𝒞.code .newest (.bound 2) (.bound 3))
+    code := closedₛ .existsE (.conj (𝒞.code .newest (.bound 2) (.bound 3))
       (.forallE (.iff (.mem .newest (.bound 2)) (Formula.extensionalEq .newest (.bound 1))))) }
   have hφSing ξ p : φSing.denote ρSing ξ p ↔ ∃ a, I.Codes a ξ c₀ ∧ ∀ z, M.mem z p ↔ z = a := by
-    simp only [BinarySchema.denote, φSing, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φSing, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
@@ -460,13 +460,13 @@ theorem ma_dec_rel_exists_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} (
     (B G_pair τ : M.Domain) : ∃ T, Ma_dec_rel_d I B G_pair τ T := by
   let IK := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let φCol : BinarySchema 0 := {
-    body := .disj (.existsE (𝒞.code (.bound 2) .newest (.bound 1)))
+    code := closedₛ .disj (.existsE (𝒞.code (.bound 2) .newest (.bound 1)))
       (.conj (.neg (.existsE (.existsE (𝒞.code (.bound 3) (.bound 1) .newest))))
         (Formula.extensionalEq .newest (.bound 1))) }
   let ρ0 : Env M 0 := ⟨Fin.elim0, fun _ => B⟩
   have hCol_iff w π : φCol.denote ρ0 w π ↔
       (∃ u, I.Codes w u π) ∨ ((¬ ∃ u π', I.Codes w u π') ∧ π = w) := by
-    simp only [BinarySchema.denote, φCol, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
+    simp only [schema_eval, φCol, Formula.satisfies_disj_iff, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       I.satisfies_code_iff, Definitional.Term.eval_newest, Term.eval_bound_one_push,
       Term.eval_bound_two_push, Term.eval_bound_three_push]
@@ -480,7 +480,7 @@ theorem ma_dec_rel_exists_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} (
   obtain ⟨Prod, hProd⟩ := ZF.exists_cartesianProduct hZF IK Ran B
   let ρSep : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push G_pair).push τ
   let φSep : UnarySchema 3 := {
-    body := .existsE (.existsE (.existsE (.existsE
+    code := closedₛ .existsE (.existsE (.existsE (.existsE
       (.conj (kpair_m (.bound 4) (.bound 2) .newest)
         (.conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 2) (.bound 6))
           (.conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 5))
@@ -490,7 +490,7 @@ theorem ma_dec_rel_exists_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} (
   have hSep_iff : φSep.denote ρSep v ↔
       ∃ u π S p, KPair_d M v π p ∧ M.PairMember I u π G_pair ∧ M.PairMember I u S τ ∧
         M.mem p S ∧ M.mem p B := by
-    simp only [UnarySchema.denote, φSep, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φSep, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push, Term.eval_bound_five_push,
@@ -571,7 +571,7 @@ theorem ma_step_rel_exists_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} 
   obtain ⟨Prod, hProd⟩ := ZF.exists_cartesianProduct hZF IK D_π B
   let ρSep : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push e).push A_κ).push T_dec).push T_triv
   let φSep : UnarySchema 6 := {
-    body := ma_step_body_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ ma_step_body_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φSep ρSep Prod
   refine ⟨T, T_dec, hDec, fun v => (hT v).trans ?_⟩
   have hSep_iff : φSep.denote ρSep v ↔
@@ -580,7 +580,7 @@ theorem ma_step_rel_exists_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention} 
             Forces_d M B R B (ma_good_m (.bound 1) (.bound 2) .newest) (top_env_l A_κ T_dec e) p) ∨
          ((∃ q, Entry_d M π q T_triv ∧ Entry_d M p q R) ∧
             Forces_d M B R B (.neg (ma_good_m (.bound 1) (.bound 2) .newest)) (top_env_l A_κ T_dec e) p)) := by
-    dsimp only [UnarySchema.denote, φSep]
+    simp only [schema_eval, φSep]
     rw [ma_step_body_sat_l hZF.1]
     simp only [Definitional.Term.eval_newest, Term.eval_bound_zero_push,
       Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,

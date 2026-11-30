@@ -52,9 +52,9 @@ theorem il_rank_reindex_l (ext : Extensional M) (sep : Sep0_schema_d M)
     ∃ G, Il_rank_num_d D R E S G := by
   let ρ : Env M 7 := ⟨fun i => [D,E,I,T,F,h,k].get i,fun _ => P⟩
   let φ : Delta0UnarySchema 7 := {
-    body := il_rank_reindex_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ il_rank_reindex_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))) }
   let r x j := ∃ i, M.mem i I ∧ ∃ a, M.mem a T ∧ Rd_entry_d x i F ∧ Rd_entry_d i a h ∧ Rd_entry_d j a k
@@ -70,7 +70,7 @@ theorem il_rank_reindex_l (ext : Extensional M) (sep : Sep0_schema_d M)
     have ab := old.function.2.2 i hi a ha b hb ia (im.symm ▸ mb)
     exact new.injective j hj l hl a ha ja (ab.symm ▸ lb)
   obtain ⟨G,hG,read⟩ := il_graph_separate_l (r := r) (D := D) (E := E) sep pair φ ρ
-    (fun p => il_rank_reindex_row_sat_l ext (ρ.push p)
+    (fun p => readₛ il_rank_reindex_row_sat_l ext (ρ.push p)
       (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest)
     (fun x j p hx hj c => (square p).mpr ⟨x,dw x hx,j,ew j hj,c⟩) ht hu
   refine ⟨G,hG,fun x hx y hy j hj l hl xy xj yl => ?_⟩
@@ -94,9 +94,9 @@ theorem il_anchor_reindex_l (ext : Extensional M) (sep : Sep0_schema_d M)
       (Rd_entry_d j x G ↔ Rd_entry_d i x F) := by
   let ρ : Env M 7 := ⟨fun i => [D,E,I,T,F,h,k].get i,fun _ => P⟩
   let φ : Delta0UnarySchema 7 := {
-    body := il_anchor_reindex_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ il_anchor_reindex_row_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) .newest
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
         (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))) }
   let r j x := ∃ i, M.mem i I ∧ ∃ a, M.mem a T ∧ Rd_entry_d i x F ∧ Rd_entry_d i a h ∧ Rd_entry_d j a k
@@ -112,7 +112,7 @@ theorem il_anchor_reindex_l (ext : Extensional M) (sep : Sep0_schema_d M)
     have il := old.injective i hi l hl a ha ia (ab.symm ▸ lb)
     exact anchor.1.2.2 i hi x hx y hy ix (il.symm ▸ ly)
   obtain ⟨G,hG,read⟩ := il_graph_separate_l (r := r) (D := E) (E := D) sep pair φ ρ
-    (fun p => il_anchor_reindex_row_sat_l ext (ρ.push p)
+    (fun p => readₛ il_anchor_reindex_row_sat_l ext (ρ.push p)
       (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest)
     (fun j x p hj hx c => (square p).mpr ⟨j,ew j hj,x,dw x hx,c⟩) ht hu
   have value i j a x (ia : Rd_entry_d i a h) (ja : Rd_entry_d j a k) :

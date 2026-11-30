@@ -19,13 +19,13 @@ private theorem flat_image_l (hZF : M.Models ZF) (B R z C H x : M.Domain) : ∃ 
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I A C
   let ρ : Env M 5 := ((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push H).push x
   let φ : BinarySchema 5 := {
-    body := .existsE (.existsE (.existsE (.conj (entry_path_m 3 (.bound 5) (.bound 2))
+    code := closedₛ .existsE (.existsE (.existsE (.conj (entry_path_m 3 (.bound 5) (.bound 2))
       (.conj (kpair_m (.bound 3) (.bound 1) .newest)
         (.conj (rel_force_m (.bound 9) (.bound 8) (.bound 7) (.bound 5) (.bound 1) (.bound 2) .newest)
           (entry_m (.bound 2) (.bound 4) (.bound 6))))))) }
   have hφ u c : φ.denote ρ u c ↔ ∃ a p s, Entry_path_d M 3 x a ∧ KPair_d M c p s ∧
       Rel_force_d M B R z x p a s ∧ Entry_d M a u H := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       entry_path_sat_l hZF.1, kpair_sat_l M hZF.1, rel_force_sat_l M hZF.1, entry_sat_l M hZF.1]
     rfl
   obtain ⟨t, ht⟩ := ZF.separation_exists_d hZF (UnarySchema.relationMember kpair_convention_l φ) ρ P
@@ -46,19 +46,19 @@ private theorem flat_collect_l (hZF : M.Models ZF) (B R z C x : M.Domain)
   obtain ⟨A, hA⟩ := entry_path_set_l M hZF 3 x
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push C
   let φ : BinarySchema 4 := {
-    body := .conj (flat_graph_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)
+    code := closedₛ .conj (flat_graph_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest)
       (.existsE (entry_m (.bound 2) .newest (.bound 1))) }
   have hφ a H : φ.denote ρ a H ↔ Flat_graph_d M B R z C H ∧ ∃ t, Entry_d M a t H := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       flat_graph_sat_l M hZF.1, entry_sat_l M hZF.1]
     rfl
   obtain ⟨D₀, hd⟩ := ZF.collection_exists_d hZF φ ρ A (fun a ha => by
     obtain ⟨t, H, hH, ht⟩ := h a ((hA a).mp ha)
     exact ⟨H, (hφ a H).mpr ⟨hH, t, ht⟩⟩)
-  let ψ : UnarySchema 4 := { body := flat_graph_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 4 := { code := closedₛ flat_graph_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF ψ ρ D₀
   have hD H : M.mem H D ↔ M.mem H D₀ ∧ Flat_graph_d M B R z C H :=
-    (hD' H).trans (and_congr_right fun _ => flat_graph_sat_l M hZF.1 (ρ.push H) _ _ _ _ _)
+    (hD' H).trans (and_congr_right fun _ => readₛ flat_graph_sat_l M hZF.1 (ρ.push H) _ _ _ _ _)
   refine ⟨D, fun H hH => ((hD H).mp hH).2, fun a ha => ?_⟩
   obtain ⟨H, hH, hφH⟩ := hd a ((hA a).mpr ha)
   obtain ⟨hH', t, ht⟩ := (hφ a H).mp hφH
@@ -69,9 +69,9 @@ theorem flat_exists_l (hZF : M.Models ZF) (B R z C x : M.Domain) : ∃ t, Flat_d
   let hI : Mem_ind_d M := check_ind_l M hZF
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push C
   let φ : UnarySchema 4 := {
-    body := .existsE (flat_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
+    code := closedₛ .existsE (flat_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   have hφ x : φ.denote ρ x ↔ ∃ t, Flat_d M B R z C x t := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, flat_sat_l M hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, flat_sat_l M hZF.1]
     rfl
   apply (hφ x).mp
   apply entry_path_ind_l hZF.1 hI 3 (by decide) φ ρ

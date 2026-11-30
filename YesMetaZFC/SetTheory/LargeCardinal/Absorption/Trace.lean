@@ -79,13 +79,13 @@ theorem ag_game_l {ω Q T : M.Domain} (hw : M.IsOmega ω) (X : M.Domain) (O : Co
   obtain ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw A
   let η : Env M 5 := ⟨fun i => [ω,X,Q,T,D].get i,fun _ => ω⟩
   let ψ : UnarySchema 5 := {
-    body := ag_pos_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
+    code := closedₛ ag_pos_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
   obtain ⟨R,read⟩ := ZF.separation_exists_d hZF ψ η F
   have full : M.mem Q D := (dense Q).mpr
     ⟨fun _q hq => ⟨hq,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hq)⟩,
       fun q hq nz => ⟨q,below_refl_l O hq nz,hq⟩⟩
   exact ⟨D,P,A,F,R,⟨fun E => (dense E).mp,full,pair,alphabet,space,fun s =>
-    (read s).trans (and_congr_right fun _ => ag_pos_sat_l I hZF.1 ..)⟩,dense⟩
+    (read s).trans (and_congr_right fun _ => readₛ ag_pos_sat_l I hZF.1 ..)⟩,dense⟩
 
 theorem Ag_game_d.tree_l {ω X Q T D P A F R : M.Domain}
     (game : Ag_game_d hZF ω X Q T D P A F R) : Tree_d F R :=
@@ -333,13 +333,13 @@ theorem Ag_game_d.enumeration_strategy_l {ω X Q T D P A F R e : M.Domain}
         M.SuccessorOf n j → Rd_entry_d h d τ → Rd_entry_d k d e := by
   obtain ⟨O,own⟩ := gm_turns_l hZF false ω A R
   let ρ : Env M 3 := ⟨fun i => [ω,A,e].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := { body := set[5] ⟪∃ n k j,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ n k j,
     n ∈ ⌜(.bound 2 : Term 5)⌝ₛ ∧ ⌜fn0_m⌝ₚ(n,⌜(.bound 3 : Term 5)⌝ₛ,⌜(.bound 1 : Term 5)⌝ₛ) ∧
     k ∈ ⌜(.bound 2 : Term 5)⌝ₛ ∧ ⌜(Formula.isOrdinalAddition kpair_convention_l)⌝ₚ(j,k,k) ∧
     ⌜Formula.isSuccessor⌝ₚ(n,j) ∧ ⌜rd_entry0_m⌝ₚ(k,⌜(.newest : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ)⟫ }
   have sat h d : φ.denote ρ h d ↔ ∃ n k j, M.mem n ω ∧ Fn0_d n A h ∧
       M.mem k ω ∧ M.IsOrdinalAddition I j k k ∧ M.SuccessorOf n j ∧ Rd_entry_d k d e := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,fn0_sat_l hZF.1,Formula.satisfies_isOrdinalAddition_iff I hZF.1,
       Formula.satisfies_isSuccessor_iff,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
@@ -437,11 +437,11 @@ theorem Ag_game_d.coordinates_l {ω X Q T D P A F R f : M.Domain}
         KPair_d M a y p → Rd_entry_d k y x ∧ Rd_entry_d k p q := by
   have rules := game.branch_rules_l hZF hw ff branch
   let ρ : Env M 1 := ⟨fun _ => f,fun _ => f⟩
-  let φ : BinarySchema 1 := { body := set[3] ⟪∃ n,
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪∃ n,
     ⌜(Formula.isOrdinalAddition kpair_convention_l)⌝ₚ(n,⌜(.bound 1 : Term 3)⌝ₛ,⌜(.bound 1 : Term 3)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(n,⌜(.newest : Term 3)⌝ₛ,⌜(.bound 2 : Term 3)⌝ₛ)⟫ }
   have sat k a : φ.denote ρ k a ↔ ∃ n, M.IsOrdinalAddition I n k k ∧ Rd_entry_d n a f := by
-    simp only [BinarySchema.denote,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_eval,φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_isOrdinalAddition_iff I hZF.1,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨g,fg,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := P)

@@ -32,10 +32,10 @@ theorem ch_countable_subset_l (hwX : M.mem ω X) {A : M.Domain} (hAX : M.mem A X
   have hfH := ZFC.h_relation_l hZFC hω regular above hH (sub.subset A hAX) (sub.subset ω hwX) ff.1
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => ω),fun _ => A⟩
   let φ : Delta0UnarySchema 2 := {
-    body := .conj (fn0_m (.bound 1) (.bound 2) .newest) (sc_index_m (.bound 2) (.bound 1) .newest)
-    delta0 := .conj (fn0_delta_l ..) (sc_index_delta_l ..) }
+    code := closedₛ .conj (fn0_m (.bound 1) (.bound 2) .newest) (sc_index_m (.bound 2) (.bound 1) .newest)
+    delta0 := deltaₛ .conj (fn0_delta_l ..) (sc_index_delta_l ..) }
   have read g : φ.toUnarySchema.denote ρ g ↔ Fn0_d A ω g ∧ Sc_index_d ω A g := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,fn0_sat_l Z.1,sc_index_sat_l (ZF.modelsKP Z)]; rfl
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,sc_index_sat_l (ZF.modelsKP Z)]; rfl
   obtain ⟨g,hgX,hg⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem φ ρ
     (Fin.cases hAX (fun _ => hwX)) hfH
     ((read f).mpr ⟨ff,Sc_index_d.of_injection_l (ZF.modelsKP Z) (hω.isOrdinal (ZF.modelsKP Z)) fn⟩)
@@ -44,11 +44,12 @@ theorem ch_countable_subset_l (hwX : M.mem ω X) {A : M.Domain} (hAX : M.mem A X
   obtain ⟨n,hn,an⟩ := gf.2.1 a ha
   have hnX := mh_natural_mem_l hZFC hω regular above hH model sub elem hn
   let σ : Env M 2 := ⟨Fin.cases n (fun _ => g),fun _ => a⟩
-  let ψ : Delta0UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := rd_entry0_delta_l ..}
+  let ψ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
+  have entry x : ψ.denote σ x ↔ Rd_entry_d x n g := readₛ rd_entry0_sat_l Z.1 ..
   obtain ⟨b,hbX,hb⟩ := mh_delta_witness_l I Z hω (ZF.h_transitive_l I Z hH) model sub elem ψ σ
     (Fin.cases hnX (fun _ => hgX)) ((ZF.h_transitive_l I Z hH) A (sub.subset A hAX) a ha)
-    ((rd_entry0_sat_l Z.1 ..).mpr an)
-  have bn : Rd_entry_d b n g := (rd_entry0_sat_l Z.1 ..).mp hb
+    ((entry a).mpr an)
+  have bn : Rd_entry_d b n g := (entry b).mp hb
   exact gi.injective b (gf.bound_l bn).1 a ha n hn bn an ▸ hbX
 
 /-- Skolem 图在 X 中时，X 对这张图的全部有限元运算闭合。 -/

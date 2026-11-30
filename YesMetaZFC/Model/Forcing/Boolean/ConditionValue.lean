@@ -13,10 +13,10 @@ theorem ropen_condition_hit_l {p C : M.Domain} (hp : M.mem p B) (hz : p ≠ z)
     {G : M.Domain → Prop} (generic : Generic_d M B R z G) :
     (∃ q, G q ∧ M.mem q C) ↔ G p := by
   let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => B⟩
-  let φ : UnarySchema 4 := { body := below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
+  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
   obtain ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ B
   have read q : M.mem q D ↔ Below_d M B R z q p :=
-    ((members q).trans (and_congr_right fun _ => below_sat_l M hZF.1 ..)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
+    ((members q).trans (and_congr_right fun _ => readₛ below_sat_l M hZF.1 ..)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩
   obtain ⟨V,regular,values⟩ := ropen_closure_l hZF O D
   have pV := (values p).mpr ⟨hp,hz,fun q hq => ⟨q,below_refl_l O hq.1 hq.2.1,(read q).mpr hq⟩⟩
   constructor

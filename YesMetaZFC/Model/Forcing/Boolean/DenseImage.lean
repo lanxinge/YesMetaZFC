@@ -14,13 +14,13 @@ include hZF
 theorem Dmap_d.ropen_image_l {P R z Q S w F V : M.Domain} (h : Dmap_d P R z Q S w F)
     (L : Cond_order_d M Q S w) (regular : Ropen_d P R z V) : ∃ U, Ropen_d Q S w U ∧ Rpull_d P z F U V := by
   let ρ : Env M 4 := ⟨fun i => [S,w,F,V].get i,fun _ => Q⟩
-  let φ : UnarySchema 4 := { body := set[5] ⟪⌜(.newest : Term 5)⌝ₛ ≠ ⌜(.bound 2 : Term 5)⌝ₛ ∧
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪⌜(.newest : Term 5)⌝ₛ ≠ ⌜(.bound 2 : Term 5)⌝ₛ ∧
     (∃ p ∈ ⌜(.bound 4 : Term 5)⌝ₛ, ∃ y, ⌜entry_m⌝ₚ(p,y,⌜(.bound 3 : Term 5)⌝ₛ) ∧
       ⌜entry_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,y,⌜(.bound 1 : Term 5)⌝ₛ))⟫ }
   obtain ⟨D,members⟩ := ZF.separation_exists_d hZF φ ρ Q
   have member x : M.mem x D ↔ M.mem x Q ∧ x ≠ w ∧ ∃ p y, M.mem p V ∧ Entry_d M p y F ∧ Entry_d M x y S := by
     apply (members x).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
+    simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.extensionalNe,Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_existsMem_iff,Formula.satisfies_exists_iff,
       entry_sat_l M hZF.1,Definitional.Term.eval_weaken]
     exact and_congr_right fun _ => ⟨fun ⟨p,hp,y,py,xy⟩ => ⟨p,y,hp,py,xy⟩,

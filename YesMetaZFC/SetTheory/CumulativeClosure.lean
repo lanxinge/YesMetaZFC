@@ -17,10 +17,10 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 theorem ZF.v_ordinal_subset_l (hZF : M.Models ZF) {α V} (hV : V_d I α V) : M.MemberSubset α V := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => α⟩
-  let φ : UnarySchema 0 := { body := .imp (Formula.isOrdinal .newest) (.forallE
+  let φ : UnarySchema 0 := { code := closedₛ .imp (Formula.isOrdinal .newest) (.forallE
     (.imp (v_m 𝒞 (.bound 1) .newest) (Formula.subset (.bound 1) .newest))) }
   have sat a : φ.denote ρ a ↔ (M.IsOrdinal a → ∀ W, V_d I a W → M.MemberSubset a W) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_isOrdinal_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_isOrdinal_iff,
       Formula.satisfies_forall_iff, v_sat_l I hZF.1, Formula.satisfies_subset_iff]
     rfl
   apply (sat α).mp ((mem_ind_l M hZF I) φ ρ ?_ α) (v_ordinal_l I hV) V hV
@@ -57,11 +57,11 @@ theorem KP.v_ordinal_subset_l (hKP : M.Models KP) {α V : M.Domain}
     (root W).mpr ⟨β, W, hβW, fun _ h => h⟩
   let ρ : Env M 2 := ⟨Fin.cases F (fun _ => V), fun _ => α⟩
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 2) (.conj (InnerModel.rd_entry0_m (.bound 1) .newest (.bound 2))
+    code := closedₛ Formula.existsMem (.bound 2) (.conj (InnerModel.rd_entry0_m (.bound 1) .newest (.bound 2))
       (.neg (Formula.subset (.bound 1) .newest)))
-    delta0 := .existsMem _ (.conj (InnerModel.rd_entry0_delta_l ..) (.neg (.atom ..))) }
+    delta0 := deltaₛ .existsMem _ (.conj (InnerModel.rd_entry0_delta_l ..) (.neg (.atom ..))) }
   have read β : φ.toUnarySchema.denote ρ β ↔ ∃ W, M.mem W V ∧ M.PairMember J β W F ∧ ¬ M.MemberSubset β W := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       InnerModel.rd_entry0_sat_l hKP.1, Formula.satisfies_neg_iff, Formula.satisfies_subset_iff]; rfl
   obtain ⟨B, sep⟩ := KP.separation_exists_d hKP φ ρ α
   have bad β := (sep β).trans (and_congr_right fun _ => read β)
@@ -95,10 +95,10 @@ theorem v_subset_mem_l {δ V A B : M.Domain} (hV : V_d I δ V)
 /-- 秩层已包含其成员的全部实际子集；一次 KP 分离即可构造完整幂集。 -/
 theorem v_power_exists_l (hKP : M.Models KP) {δ V x : M.Domain}
     (hV : V_d I δ V) (hx : M.mem x V) : ∃ P, M.IsPowerSetOf P x := by
-  let φ : Delta0UnarySchema 1 := { body := Formula.subset .newest (.bound 1), delta0 := .atom .. }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom .. }
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   obtain ⟨P, spec⟩ := KP.separation_exists_d hKP φ ρ V
-  have read A : Formula.satisfies (ρ.push A) φ.body ↔ M.MemberSubset A x := Formula.satisfies_subset_iff ..
+  have read A : Formula.satisfies (ρ.push A) φ.code.erase ↔ M.MemberSubset A x := Formula.satisfies_subset_iff ..
   exact ⟨P, fun A => (spec A).trans ((and_congr_right fun _ => read A).trans
     ⟨And.right, fun sub => ⟨v_subset_mem_l I hV hx sub, sub⟩⟩)⟩
 
@@ -186,9 +186,9 @@ theorem v_fspace_exists_l (hKP : M.Models KP) {δ V D A : M.Domain}
   obtain ⟨R, hR, cover⟩ := v_relation_cover_l I hV hδ hY
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => D), fun _ => D⟩
   let φ : Delta0UnarySchema 2 := {
-    body := InnerModel.fn0_m (.bound 2) (.bound 1) .newest
-    delta0 := InnerModel.fn0_delta_l .. }
-  have read f : φ.toUnarySchema.denote ρ f ↔ InnerModel.Fn0_d D A f := InnerModel.fn0_sat_l hKP.1 ..
+    code := closedₛ InnerModel.fn0_m (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ InnerModel.fn0_delta_l .. }
+  have read f : φ.toUnarySchema.denote ρ f ↔ InnerModel.Fn0_d D A f := readₛ InnerModel.fn0_sat_l hKP.1 ..
   obtain ⟨G, spec⟩ := KP.separation_exists_d hKP φ ρ R
   refine ⟨G, v_subset_mem_l I hV hR (fun f hf => ((spec f).mp hf).1), fun f =>
     (spec f).trans ((and_congr_right fun _ => read f).trans ⟨And.right, fun hf => ⟨?_, hf⟩⟩)⟩

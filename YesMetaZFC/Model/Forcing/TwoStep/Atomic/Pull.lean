@@ -67,10 +67,10 @@ theorem curry_forces_eq_pull_l {x y c p s u v} (hx : Name_d M C x) (hy : Name_d 
     (KP.exists_union (ZF.modelsKP hZF)) hx hy
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push A).push T).push C
   let φ : BinarySchema 7 := {
-    body := curry_pull_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ curry_pull_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨F, hF⟩ := rel_separation_l hZF φ ρ C Z
   have hf q a d : Rel_d M F q a d ↔ M.mem q C ∧ M.mem a Z ∧ M.mem d Z ∧ Curry_pull_d M B R z A T C q a d := by
-    simpa only [BinarySchema.denote, φ, curry_pull_sat_l hZF.1] using! hF q a d
+    simpa only [schema_eval, φ, curry_pull_sat_l hZF.1] using! hF q a d
   have symm {q a d} (had : Rel_d M F q a d) : Rel_d M F q d a := by
     obtain ⟨hq, ha, hd, had⟩ := (hf q a d).mp had
     exact (hf q d a).mpr ⟨hq, hd, ha, curry_pull_symm_l had⟩

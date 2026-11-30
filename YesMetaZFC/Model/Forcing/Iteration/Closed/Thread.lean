@@ -50,13 +50,13 @@ theorem row_cl_thread_l {ω δ F G b β D V f A α B R p}
     (h.links ξ₀ β B₀ R₀ D V hB₀ hR₀ hD hV (hA.1.1.transitive.memberSubset hξ₀β))
     (hPast ξ₀ hξ₀β α B R B₀ R₀ (ha b ξ₀ hξ₀) hB hR hB₀ hR₀) hf hp hpf
   let ρ : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push f).push A
-  let θ : BinarySchema 4 := { body := row_cl_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let θ : BinarySchema 4 := { code := closedₛ row_cl_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let φ : UnarySchema 6 := {
-    body := .existsE (.conj (entry_m (.bound 3) .newest (.bound 4))
+    code := closedₛ .existsE (.conj (entry_m (.bound 3) .newest (.bound 4))
       (Formula.isRestriction kpair_convention_l (.bound 2) (.bound 1) .newest)) }
-  have hθ i q : θ.denote ρ i q ↔ Row_cl_at_d I F G f A i q := row_cl_at_sat_l I hZFC.1 _ _ _ _ _ _ _
+  have hθ i q : θ.denote ρ i q ↔ Row_cl_at_d I F G f A i q := readₛ row_cl_at_sat_l I hZFC.1 _ _ _ _ _ _ _
   have hφ i q r : φ.denote ((ρ.push i).push q) r ↔ ∃ ξ, Entry_d M i ξ A ∧ M.IsRestrictionOf I q r ξ := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       entry_sat_l M hZFC.1, Formula.satisfies_isRestriction_iff I]
     rfl
   obtain ⟨X, Q, hQ, hz, hv, hs⟩ := ZFC.class_indexed_choice_l I hZFC θ φ ρ hω h.empty

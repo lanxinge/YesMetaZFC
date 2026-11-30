@@ -39,10 +39,10 @@ theorem ropen_sat_l {d} (ρ : Env M d) (B R z V : Term d) :
 theorem ropen_family_l (B R z : M.Domain) : ∃ K, ∀ V, M.mem V K ↔ Ropen_d B R z V := by
   obtain ⟨P,power⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 3 := ⟨fun i => [B,R,z].get i,fun _ => B⟩
-  let φ : UnarySchema 3 := { body := ropen_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ ropen_m (.bound 1) (.bound 2) (.bound 3) .newest }
   obtain ⟨K,members⟩ := ZF.separation_exists_d hZF φ ρ P
   refine ⟨K,fun V => (members V).trans ?_⟩
-  have sat : φ.denote ρ V ↔ Ropen_d B R z V := ropen_sat_l hZF ..
+  have sat : φ.denote ρ V ↔ Ropen_d B R z V := readₛ ropen_sat_l hZF ..
   exact ⟨fun h => sat.mp h.2,fun h => ⟨(power V).mpr (fun p hp => (h.1 p hp).1),sat.mpr h⟩⟩
 
 theorem ropen_inter_l {B R z A C : M.Domain} (left : Ropen_d B R z A) (right : Ropen_d B R z C) :
@@ -66,13 +66,13 @@ theorem Ropen_d.empty_l {B R z V : M.Domain} (O : Cond_order_d M B R z)
 theorem ropen_closure_l {B R z : M.Domain} (O : Cond_order_d M B R z) (U : M.Domain) :
     ∃ V, Ropen_d B R z V ∧ ∀ p, M.mem p V ↔ M.mem p B ∧ p ≠ z ∧ Dense_d M B R z (fun q => M.mem q U) p := by
   let ρ : Env M 4 := ⟨fun i => [B,R,z,U].get i,fun _ => B⟩
-  let φ : UnarySchema 4 := { body := set[5] ⟪⌜(.newest : Term 5)⌝ₛ ≠ ⌜(.bound 3 : Term 5)⌝ₛ ∧
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪⌜(.newest : Term 5)⌝ₛ ≠ ⌜(.bound 3 : Term 5)⌝ₛ ∧
     (∀ q, ⌜below_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 2 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ,q,⌜(.newest : Term 5)⌝ₛ) →
       ∃ r, ⌜below_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 2 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ,r,q) ∧ r ∈ ⌜(.bound 4 : Term 5)⌝ₛ)⟫ }
   obtain ⟨V,values⟩ := ZF.separation_exists_d hZF φ ρ B
   have read p : M.mem p V ↔ M.mem p B ∧ p ≠ z ∧ Dense_d M B R z (fun q => M.mem q U) p := by
     apply (values p).trans (and_congr_right fun _ => ?_)
-    simp only [φ,Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
+    simp only [schema_read, φ,Formula.extensionalNe,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_conj_iff,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_exists_iff,below_sat_l M hZF.1,Formula.satisfies_mem_iff,Definitional.Term.eval_weaken]
     rfl

@@ -24,21 +24,23 @@ private theorem kc_relation_native_l {X c R ω L f g b : M.Domain}
   let N := smdl_structure_l I (R := R) src.1.2.1
   let ρ : Env N 3 := ⟨fun i => [⟨f,fX⟩,⟨g,gX⟩,⟨b,bX⟩].get i,fun _ => ⟨b,bX⟩⟩
   let φ : UnarySchema 3 := {
-    body := kc_bit_m (.bound 1) (.bound 2) (.bound 3) .newest .newest
-    freeClosed := kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl }
-  obtain ⟨D,dX,hD⟩ := kq_separate_delta_l Z src tr sep φ (kc_bit_delta_l ..) ρ ⟨ω,wX⟩
+    code := closedₛ[kc_bit_closed_l _ _ _ _ _ rfl rfl rfl rfl rfl] kc_bit_m (.bound 1) (.bound 2) (.bound 3) .newest .newest }
+  obtain ⟨D,dX,hD⟩ := kq_separate_delta_l Z src tr sep φ (by
+    simp only [schema_read, φ]
+    exact kc_bit_delta_l ..) ρ ⟨ω,wX⟩
   let σ : Env N 4 := ρ.push ⟨ω,wX⟩
   let ψ : UnarySchema 4 := {
-    body := kc_relation_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
-    freeClosed := kc_relation_pair_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl }
+    code := closedₛ[kc_relation_pair_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl] kc_relation_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   obtain ⟨S,sX,hS⟩ := kq_separate_delta_l Z src tr sep ψ
-    (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kc_edge_delta_l ..)))) σ ⟨L,lX⟩
+    (by
+      simp only [schema_read, ψ]
+      exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kc_edge_delta_l ..)))) σ ⟨L,lX⟩
   let η : Env M 3 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   let ξ : Env M 4 := image_env_l (Subtype.val : N.Domain → M.Domain) σ
   have hd i : φ.denote η i ↔ Kc_bit_d f g b i i :=
-    kc_bit_sat_l Z.1 (η.push i) (.bound 1) (.bound 2) (.bound 3) .newest .newest
+    readₛ kc_bit_sat_l Z.1 (η.push i) (.bound 1) (.bound 2) (.bound 3) .newest .newest
   have hs e : ψ.denote ξ e ↔ Kc_relation_pair_d ω f g b e :=
-    kc_relation_pair_sat_l Z.1 (ξ.push e) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
+    readₛ kc_relation_pair_sat_l Z.1 (ξ.push e) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest
   have ends {i j} (h : Kc_bit_d f g b i j) : M.mem i ω ∧ M.mem j ω := by
     obtain ⟨k,ki,kj,_⟩ := kc_bit_rows_l.mp h
     exact ⟨(ff.bound_l ki).2,(fg.bound_l kj).2⟩
@@ -223,15 +225,15 @@ theorem kc_index_native_l {X c R ω L J : M.Domain}
         ∃ b, M.mem b ω ∧ (if right then Kq_pair_d L J b a k else Kq_pair_d L J a b k)) :
       M.mem F X := by
     let φ : UnarySchema 3 := {
-      body := kc_column_m right (.bound 1) (.bound 2) (.bound 3) .newest
-      freeClosed := by
-        cases right <;> simp -implicitDefEqProofs [kc_column_m,Definitional.Formula.FreeClosed,kq_pair_m] }
-    have δ : φ.body.IsDelta0 := by
-      cases right <;> exact .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kq_pair_delta_l ..))))
+      code := closedₛ[by
+        cases right <;> simp -implicitDefEqProofs [kc_column_m,Definitional.Formula.FreeClosed,kq_pair_m]] kc_column_m right (.bound 1) (.bound 2) (.bound 3) .newest }
+    have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
+      cases right <;> simp only [schema_read, φ, kc_column_m, Bool.false_eq_true, if_false, if_true] <;>
+        exact .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kq_pair_delta_l ..))))
     obtain ⟨D,dX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
     have read p : φ.denote η p ↔ ∃ k, M.mem k ω ∧ ∃ a, M.mem a ω ∧ ∃ b, M.mem b ω ∧
         KPair_d M p k a ∧ (if right then Kq_pair_d L J b a k else Kq_pair_d L J a b k) := by
-      cases right <;> simp only [φ,UnarySchema.denote,kc_column_m,if_false,if_true,Bool.false_eq_true,
+      cases right <;> simp only [φ,schema_eval,kc_column_m,if_false,if_true,Bool.false_eq_true,
         Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,kq_pair_sat_l Z.1] <;> rfl
     have eq : D = F := Z.1.eq_of_same_members _ _ fun p => by
       constructor

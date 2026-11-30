@@ -14,16 +14,20 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def od_s : UnarySchema 0 := { body := od_in_m (𝒞 := kpair_convention_l) .newest }
+def od_s : UnarySchema 0 := { code := closedₛ od_in_m (𝒞 := kpair_convention_l) .newest }
 
 set_predicate Od_d / od_m (x) in M :=
   ⟪pred_anchor_l[od_s] (rowₛ[], x, x)⟫
 
 theorem od_denote_l (ρ : Env M 0) (x : M.Domain) : od_s.denote ρ x ↔ Od_d x :=
-  Formula.closed_env_l _ od_s.freeClosed (funext (Fin.cases rfl (fun i => Fin.elim0 i)))
+  Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) od_s.code)
+    (funext (Fin.cases rfl (fun i => i.elim0))))
 
 theorem od_internal_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {x} :
-    Od_d x ↔ Od_in_d I x := od_in_sat_l I hE _ _
+    Od_d x ↔ Od_in_d I x := by
+  apply (od_denote_l ⟨Fin.elim0, fun _ => x⟩ x).symm.trans
+  simp only [schema_read, od_s]
+  exact od_in_sat_l I hE _ _
 
 /-- 任意 ZF 模型中的内部 OD，恰为原语言序数参数唯一可定义的对象。 -/
 theorem od_iff_external_l (hZF : M.Models ZF) {x : M.Domain} : Od_d x ↔ Od_ext_d x := by
@@ -38,9 +42,9 @@ theorem od_of_unique_l (hZF : M.Models ZF) {d} (φ : UnarySchema d) (ρ : Env M 
   (od_iff_external_l hZF).mpr ⟨d, φ, ρ, hρ, hx⟩
 
 theorem od_ordinal_l (hZF : M.Models ZF) {x} (hx : M.IsOrdinal x) : Od_d x := by
-  let φ : UnarySchema 1 := { body := Formula.extensionalEq .newest (.bound 1) }
+  let φ : UnarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   exact od_of_unique_l hZF φ (⟨fun _ => x, fun _ => x⟩ : Env M 1) (fun _ => hx)
-    (fun y => Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
+    (fun y => readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 _ _ _)
 
 theorem od_parameter_free_l (hZF : M.Models ZF) (φ : UnarySchema 0) (ρ : Env M 0)
     {x} (hx : ∀ y, φ.denote ρ y ↔ y = x) : Od_d x :=
@@ -62,9 +66,10 @@ theorem od_rel_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) 
     (hM : Internal.Smem_d I c X R) (hT : M.TransitiveSet X) {d} (ρ : Env M d) (T t : Term d)
     (x : (Internal.smdl_structure_l I (R := R) hM.1.2.1).Domain)
     (hX : T.eval ρ = X) (hx : t.eval ρ = x.val) :
-    Formula.satisfies ρ (lr_rel_m od_s.body T (fun _ => t)) ↔ Od_d x := by
+    Formula.satisfies ρ (lr_rel_m od_s.code.erase T (fun _ => t)) ↔ Od_d x := by
   let η : Env (Internal.smdl_structure_l I (R := R) hM.1.2.1) 0 := ⟨Fin.elim0, fun _ => x⟩
-  exact lr_rel_decode_l I hM.1 hM.2 hT od_s.body od_s.freeClosed (η.push x) ρ T (fun _ => t)
-    hX (Fin.cases hx (fun i => Fin.elim0 i))
+  exact (lr_rel_decode_l I hM.1 hM.2 hT od_s.code.erase od_s.code.closed (η.push x) ρ T (fun _ => t)
+    hX (Fin.cases hx (fun i => i.elim0))).trans
+      ((UnarySchema.denote_iff od_s η x).symm.trans (od_denote_l η x))
 
 end YesMetaZFC.SetTheory.InnerModel

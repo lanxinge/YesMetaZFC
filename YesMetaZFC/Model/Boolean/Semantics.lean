@@ -34,35 +34,20 @@ abbrev Env (𝔹 : BA_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B) :=
 
 variable (𝔹 : CB_alg B) (ℳ : BV_str.{u, v, w, x, y} σ B)
 
-abbrev algebra : Sem_algebra.{u, v, w, max u x, max u x y} σ where
-  Tm b f s := Env 𝔹.toBA_alg ℳ b f → ℳ.Carrier s
-  Pr b f := Env 𝔹.toBA_alg ℳ b f → B
-  bvar i ρ := ρ.boundVal i
-  fvar i ρ := ρ.freeVal i
-  app a ts ρ := ℳ.funcInterp a (ts.map (fun _ t => t ρ))
-  rel r ts ρ := ℳ.relv r (ts.map (fun _ t => t ρ))
-  eq t t' ρ := ℳ.eqv (t ρ) (t' ρ)
-  bot _ := 𝔹.bot
-  top _ := 𝔹.top
-  neg p ρ := 𝔹.neg (p ρ)
-  conj p q ρ := 𝔹.meet (p ρ) (q ρ)
-  disj p q ρ := 𝔹.join (p ρ) (q ρ)
-  imp p q ρ := 𝔹.imp (p ρ) (q ρ)
-  iff p q ρ := 𝔹.iff (p ρ) (q ρ)
-  all _ p ρ := 𝔹.iInf (fun a => p (ρ.pushBound a))
-  ex _ p ρ := 𝔹.iSup (fun a => p (ρ.pushBound a))
+abbrev bool_ops : Pointwise.Pr_ops (σ := σ) ℳ.Carrier B where
+  rel := ℳ.relv
+  eqv := ℳ.eqv
+  bot := 𝔹.bot
+  top := 𝔹.top
+  neg := 𝔹.neg
+  conj := 𝔹.meet
+  disj := 𝔹.join
+  imp := 𝔹.imp
+  iff := 𝔹.iff
+  all _ := 𝔹.iInf
+  ex _ := 𝔹.iSup
 
-def term_map : Tm_map (Ast.algebra σ) (algebra 𝔹 ℳ) where
-  tm t ρ := t.eval ρ
-  bvar_eq := (Native.interpretation (top_structure 𝔹.toBA_alg ℳ)).bvar_eq
-  fvar_eq := (Native.interpretation (top_structure 𝔹.toBA_alg ℳ)).fvar_eq
-  app_eq := (Native.interpretation (top_structure 𝔹.toBA_alg ℳ)).app_eq
-
-theorem tm_eq {b f s} (t : Term σ b f s) (ρ : Env 𝔹.toBA_alg ℳ b f) :
-    (algebra 𝔹 ℳ).tm t ρ = t.eval ρ := by
-  have h := (term_map 𝔹 ℳ).tm_eval t
-  rw [Ast.tm_eq] at h
-  exact congrArg (fun t => t ρ) h.symm
+abbrev algebra := Pointwise.point_alg (top_structure 𝔹.toBA_alg ℳ) (bool_ops 𝔹 ℳ)
 
 theorem args_eq {b f ss} (ts : Arguments σ b f ss) (ρ : Env 𝔹.toBA_alg ℳ b f) :
     ((algebra 𝔹 ℳ).args ts).map (fun _ t => t ρ) = ts.eval ρ := by
@@ -71,7 +56,7 @@ theorem args_eq {b f ss} (ts : Arguments σ b f ss) (ρ : Env 𝔹.toBA_alg ℳ 
   | cons t ts =>
       change Values.cons ((algebra 𝔹 ℳ).tm t ρ) (((algebra 𝔹 ℳ).args ts).map (fun _ t => t ρ)) =
         Values.cons (t.eval ρ) (ts.eval ρ)
-      rw [tm_eq, args_eq ts ρ]
+      rw [Pointwise.tm_eq, args_eq ts ρ]
 
 abbrev value {b f} (φ : Formula σ b f) (ρ : Env 𝔹.toBA_alg ℳ b f) : B := (algebra 𝔹 ℳ).fm φ ρ
 
@@ -93,49 +78,16 @@ end
 theorem value_equal {b f s} (t t' : Term σ b f s) (ρ : Env 𝔹.toBA_alg ℳ b f) :
     value 𝔹 ℳ (.equal t t') ρ = ℳ.eqv (t.eval ρ) (t'.eval ρ) := by
   change ℳ.eqv ((algebra 𝔹 ℳ).tm t ρ) ((algebra 𝔹 ℳ).tm t' ρ) = _
-  rw [tm_eq, tm_eq]
+  rw [Pointwise.tm_eq, Pointwise.tm_eq]
 
 theorem value_rel {b f} (r : σ.RelSymbol) (ts : Arguments σ b f (σ.relDomain r))
     (ρ : Env 𝔹.toBA_alg ℳ b f) : value 𝔹 ℳ (.rel r ts) ρ = ℳ.relv r (ts.eval ρ) := by
   change ℳ.relv r (((algebra 𝔹 ℳ).args ts).map (fun _ t => t ρ)) = _
   rw [args_eq]
 
-/-- 标准代入在布尔背景中的完整作用，复用原环境提升与公共代入定理。 -/
-def substitution : Sem_substitution (algebra 𝔹 ℳ) where
-  tm θ t ρ := t (ρ.pullback θ)
-  fm θ p ρ := p (ρ.pullback θ)
-  bvar_eq θ i := by funext ρ; rw [tm_eq]; cases θ <;> rfl
-  fvar_eq θ i := by funext ρ; rw [tm_eq]; cases θ <;> rfl
-  app_eq θ a ts := by
-    funext ρ
-    change ℳ.funcInterp a _ = ℳ.funcInterp a _
-    rw [Values.map_comp]
-  rel_eq θ r ts := by
-    funext ρ
-    change ℳ.relv r _ = ℳ.relv r _
-    rw [Values.map_comp]
-  eq_eq _ _ _ := rfl
-  bot_eq _ := rfl
-  top_eq _ := rfl
-  neg_eq _ _ := rfl
-  conj_eq _ _ _ := rfl
-  disj_eq _ _ _ := rfl
-  imp_eq _ _ _ := rfl
-  iff_eq _ _ _ := rfl
-  all_eq θ s p := by
-    funext ρ
-    apply congrArg 𝔹.iInf
-    funext a
-    exact congrArg p (FirstOrder.Env.pullback_liftBound ρ θ s a).symm
-  ex_eq θ s p := by
-    funext ρ
-    apply congrArg 𝔹.iSup
-    funext a
-    exact congrArg p (FirstOrder.Env.pullback_liftBound ρ θ s a).symm
-
 theorem value_substitute {b f b' f'} (θ : Substitution σ b f b' f') (φ : Formula σ b f)
     (ρ : Env 𝔹.toBA_alg ℳ b' f') : value 𝔹 ℳ (φ.substitute θ) ρ = value 𝔹 ℳ φ (ρ.pullback θ) :=
-  congrArg (fun p => p ρ) ((substitution 𝔹 ℳ).fm_eval θ φ)
+  congrArg (fun p => p ρ) ((Pointwise.pull (top_structure 𝔹.toBA_alg ℳ) (bool_ops 𝔹 ℳ)).fm_eval θ φ)
 
 end BV_str
 

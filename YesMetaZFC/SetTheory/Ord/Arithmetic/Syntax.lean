@@ -53,7 +53,7 @@ namespace BinarySchema
 参数布局为：index `1` 是此前序列，index `0` 是本步输出，index `2` 是 `alpha`。
 -/
 def ordinalAdditionOperator (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body :=
+  code := closedₛ
     .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1)) (Formula.extensionalEq (.bound 0) (.bound 2))) <|
       .disj (.existsE <|
           .conj (Formula.isSuccessorLengthSequenceWithLast 𝒞 (.bound 2) Term.newest) (Formula.isSuccessor (.bound 1) Term.newest))
@@ -78,7 +78,7 @@ namespace BinarySchema
 当 `alpha` 是序数时，第二分支精确恢复文献定义。
 -/
 def ordinalMultiplicationOperator (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body :=
+  code := closedₛ
     .disj (.conj (.neg <| Formula.isOrdinal (.bound 2)) (Formula.isEmpty (.bound 0))) <|
       .conj (Formula.isOrdinal (.bound 2)) <|
         .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1)) (Formula.isEmpty (.bound 0))) <|
@@ -103,7 +103,7 @@ namespace BinarySchema
 后继步使用已经定义的序数乘法关系 `(alpha ^ beta) * alpha`。
 -/
 def ordinalExponentiationOperator (𝒞 : OrderedPairConvention) : BinarySchema 1 where
-  body :=
+  code := closedₛ
     .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1)) (Formula.isOrdinalOne (.bound 0))) <|
       .disj (.existsE <|
           .conj (Formula.isSuccessorLengthSequenceWithLast 𝒞 (.bound 2) Term.newest) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) Term.newest (.bound 3)))

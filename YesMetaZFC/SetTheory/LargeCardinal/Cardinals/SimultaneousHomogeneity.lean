@@ -24,7 +24,7 @@ theorem mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F : M.Domain
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨V, Q, _, hQ, tables⟩ := mh_iteration_l hZF hω hκ hU normal hS hP
   let φ : BinarySchema 3 := {
-    body := .existsE (.existsE (.existsE
+    code := closedₛ .existsE (.existsE (.existsE
       (.conj (rd_entry0_m (.bound 4) (.bound 2) (.bound 6))
         (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 7))
           (.conj (rd_entry0_m (.bound 4) .newest (.bound 5))
@@ -32,7 +32,7 @@ theorem mh_simultaneous_l (hZF : M.Models ZF) {ω κ U S P μ J e A F : M.Domain
   let ρ : Env M 3 := ⟨Fin.cases F (Fin.cases A (fun _ => Q)), fun _ => U⟩
   have sat i H : φ.denote ρ i H ↔ ∃ n C R,
       Rd_entry_d i n A ∧ Rd_entry_d n C Q ∧ Rd_entry_d i R F ∧ Rd_entry_d R H C := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]
     rfl
   have aSingle := (fn0_function_l (ZF.modelsKP hZF) arity).1.2

@@ -285,19 +285,19 @@ private theorem cl_archive_column_sat_l (kp : M.Models KP) {d} (ρ : Env M d)
 
 /-- 同一个档案坐标公式可在 ZF 背景或原弱条件内作统一收集。 -/
 def cl_chain_archive_schema_l (k : Fin 19) : BinarySchema 6 where
-  body := cl_archive_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest k
-  freeClosed := by
+  code := closedₛ[by
     simp only [cl_archive_column_m,Definitional.Formula.FreeClosed]
     apply rt_bexists_closed_l _ _ rfl
     refine ⟨rt_tuple0_closed_l _ _ ?_ rfl,co_strength_check0_m_freeClosed _ (fun _ => rfl),
       cl_archive_shape_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl),
       (Formula.extensionalEq_freeClosed_iff ..).mpr ⟨rfl,rfl⟩⟩
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
+    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))] cl_archive_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest k
 
 theorem cl_chain_archive_schema_sat_l (kp : M.Models KP) (k : Fin 19) (ρ : Env M 6) (q y : M.Domain) :
     (cl_chain_archive_schema_l k).denote ρ q y ↔ ∃ v,
-      Cl_chain_archive_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) q v ∧ v k = y :=
-  cl_archive_column_sat_l kp ((ρ.push q).push y) (.bound 2) (.bound 3) (.bound 4)
+      Cl_chain_archive_d (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) q v ∧ v k = y := by
+  apply (BinarySchema.read_open _ _ ρ q y).trans
+  exact cl_archive_column_sat_l kp ((ρ.push q).push y) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest k
 
 /-- 在档案的实际存在性和该列唯一性下，ZF 收集整张原函数图。 -/

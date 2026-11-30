@@ -17,21 +17,20 @@ def Pm_build_d (ρ : Env M 0) (v x : M.Domain) : Prop := ∃ I F,
 
 def pm_min_s : S1_binary 0 where
   matrix := {
-    body := Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest <| Formula.existsMem (.bound 1) <| Formula.existsMem (.bound 2) <|
       Formula.existsMem (.bound 3) <| Formula.existsMem (.bound 4) <|
         .conj (pi_initial_s.matrix_m Fin.elim0 (.bound 6) (.bound 4) (.bound 2)) <|
           .conj ((sg_table_s pn_eval_s).matrix_m Fin.elim0 (.bound 4) (.bound 3) (.bound 1)) <|
             .conj (pn_eval_s.matrix_m Fin.elim0 (.bound 6) (.bound 7) .newest)
               (Formula.forallMem (.bound 4) (.neg (rd_entry0_m .newest (.bound 8) (.bound 4))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
       (.conj (pi_initial_s.matrix.delta0.bind_l _) (.conj ((sg_table_s pn_eval_s).matrix.delta0.bind_l _)
         (.conj (pn_eval_s.matrix.delta0.bind_l _) (.forallMem _ (.neg (rd_entry0_delta_l ..)))))))))) }
 
 theorem pm_min_build_l (hKP : M.Models KP) (ρ : Env M 0) (x v : M.Domain) :
     pm_min_s.schema.denote ρ x v ↔ Pm_build_d ρ v x := by
   rw [S1_binary.sat_l]
-  simp only [pm_min_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, pm_min_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     po_matrix_env_l pi_initial_s ρ, po_matrix_env_l (sg_table_s pn_eval_s) ρ, po_matrix_env_l pn_eval_s ρ,
     Formula.satisfies_forallMem_iff, Formula.satisfies_neg_iff, rd_entry0_sat_l hKP.1]
   change (∃ T I, M.mem I T ∧ ∃ F, M.mem F T ∧ ∃ Wi, M.mem Wi T ∧ ∃ Wf, M.mem Wf T ∧ ∃ Wv, M.mem Wv T ∧

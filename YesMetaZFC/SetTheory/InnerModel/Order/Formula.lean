@@ -54,18 +54,17 @@ theorem rw_image_sat_l (hKP : M.Models KP) {n} (ρ : Env M n) (k : Rd_sym) (U P 
       (fun x hx => ⟨x, (h x).mpr ⟨p, hpP, hx⟩, hx⟩)⟩
 
 def rw_table_s {n} (φ : Delta0BinarySchema n) : Delta0BinarySchema n where
-  body := .conj (Formula.forallMem .newest (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .conj (Formula.forallMem .newest (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
       (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 5, by omega⟩) (.bound 1) .newest)))))
     (Formula.forallMem (.bound 1) (Formula.forallMem (.bound 2)
       (.imp (binary_pred_m φ.toBinarySchema (fun i => .bound ⟨i.val + 4, by omega⟩) (.bound 1) .newest)
         (rd_entry0_m (.bound 1) .newest (.bound 2)))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .conj (.forallMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.bind_l _)))))
+  delta0 := deltaₛ .conj (.forallMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.bind_l _)))))
     (.forallMem _ (.forallMem _ (.imp (φ.delta0.bind_l _) (rd_entry0_delta_l ..))))
 theorem rw_table_sat_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X S : M.Domain) :
     (rw_table_s φ).toBinarySchema.denote ρ X S ↔ Rw_rel_d (φ.toBinarySchema.denote ρ) X S := by
-  simp only [BinarySchema.denote, rw_table_s, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
+  simp only [schema_read, rw_table_s, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_existsMem_iff, Formula.satisfies_imp_iff, kpair0_sat_l hKP.1, rd_entry0_sat_l hKP.1, binary_pred_sat_l]
   change ((∀ p, M.mem p S → ∃ x, M.mem x X ∧ ∃ y, M.mem y X ∧ KPair_d M p x y ∧ φ.toBinarySchema.denote ρ x y) ∧
     ∀ x, M.mem x X → ∀ y, M.mem y X → φ.toBinarySchema.denote ρ x y → Rd_entry_d x y S) ↔ _

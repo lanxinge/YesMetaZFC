@@ -35,11 +35,11 @@ theorem fs_function_extend_l (hZF : M.Models ZF) {ω X Y S T F : M.Domain}
       (Structure.IsSequenceOfLength.empty I empty).2.2,fun i hi => (empty i hi).elim⟩
   obtain ⟨u,hu,_⟩ := fn.2.2 o ((space o).mpr ⟨o,ho,ff⟩)
   let ρ : Env M 3 := ⟨Fin.cases S (Fin.cases F (fun _ => u)),fun _ => u⟩
-  let φ : BinarySchema 3 := {body := (.disj
+  let φ : BinarySchema 3 := {code := closedₛ (.disj
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
     (.conj (.neg (.mem (.bound 1) (.bound 2))) (Formula.extensionalEq .newest (.bound 4))))}
   have sat s x : φ.denote ρ s x ↔ M.PairMember I s x F ∨ (¬ M.mem s S ∧ x = u) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_orderedPairMem_iff I,
+    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_orderedPairMem_iff I,
       Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   obtain ⟨H,hH,read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := T) (target := Y)

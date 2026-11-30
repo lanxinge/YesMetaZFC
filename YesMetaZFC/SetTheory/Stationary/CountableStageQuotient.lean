@@ -70,11 +70,11 @@ theorem fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
       have edge := (restrict x y).mpr ⟨hx,hy⟩
       exact ⟨y,(image y).mpr ⟨x,edge⟩,edge⟩
   let ρ : Env E 1 := ⟨fun _ => L,fun _ => B⟩
-  let φ : BinarySchema 1 := { body := rd_entry0_m (.bound 1) .newest (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2) }
   obtain ⟨L',relation,read⟩ := ZF.exists_setRelationOn_of_denote hE J φ ρ B
   have lr x y : Rd_entry_d x y L' ↔ E.mem x B ∧ E.mem y B ∧ Rd_entry_d x y L := by
     exact (read x y).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      rd_entry0_sat_l hE.1 ((ρ.push x).push y) (.bound 1) .newest (.bound 2))
+      readₛ rd_entry0_sat_l hE.1 ((ρ.push x).push y) (.bound 1) .newest (.bound 2))
   refine ⟨A',q',L',⟨reps,fn,image,?_,?_,?_⟩,restrict,lr⟩
   · intro p hp
     obtain ⟨x,y,code⟩ := relation.1 p hp

@@ -90,10 +90,10 @@ theorem gs_setup_l (hZF : M.Models ZF) {ω T : M.Domain} (hw : M.IsOmega ω)
       ∀ n, M.mem n ω → (M.mem n V ↔ Gm_even_d I ω n) := by
   obtain ⟨E,index⟩ := gs_number_exists_l I hZF hw space
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : UnarySchema 1 := { body := gm_even_m (𝒞 := 𝒞) (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ gm_even_m (𝒞 := 𝒞) (.bound 1) .newest }
   obtain ⟨V,sep⟩ := ZF.separation_exists_d hZF φ ρ ω
   have read n : M.mem n V ↔ M.mem n ω ∧ Gm_even_d I ω n :=
-    (sep n).trans (and_congr_right fun _ => gm_even_sat_l I hZF.1 _ _ _)
+    (sep n).trans (and_congr_right fun _ => readₛ gm_even_sat_l I hZF.1 _ _ _)
   exact ⟨E,V,index,fun n hn => ((read n).mp hn).1,fun n hn => (read n).trans (and_iff_right hn)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -167,10 +167,10 @@ theorem gs_parity_iff_l (hZF : M.Models ZF) {ω V : M.Domain} (hw : M.IsOmega ω
   constructor
   · intro h
     let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => V),fun _ => ω⟩
-    let φ : UnarySchema 2 := { body := (.iff (.mem .newest (.bound 2))
+    let φ : UnarySchema 2 := { code := closedₛ (.iff (.mem .newest (.bound 2))
       (gm_even_m (𝒞 := kpair_convention_l) (.bound 1) .newest)) }
     have sat n : φ.denote ρ n ↔ (M.mem n V ↔ Gm_even_d I ω n) := by
-      simp only [φ,UnarySchema.denote,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,gm_even_sat_l I hZF.1]; rfl
+      simp only [φ,schema_eval,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,gm_even_sat_l I hZF.1]; rfl
     obtain ⟨A,ha⟩ := ZF.separation_exists_d hZF φ ρ ω
     apply hw.induction _ ⟨A,fun n => (ha n).trans (and_congr_right fun _ => sat n)⟩
     · intro z hz

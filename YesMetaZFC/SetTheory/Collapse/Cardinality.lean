@@ -15,13 +15,13 @@ theorem Mc_iso_d.pull_injection_l (hKP : M.Models KP) {X B F A G : M.Domain} (h 
     ∃ H, M.IsSetInjectionFromTo (kp_pair_l hKP) H A X := by
   let ρ : Env M 3 := ⟨Fin.cases B (Fin.cases G (fun _ => F)), fun _ => B⟩
   let δ : Delta0BinarySchema 3 := {
-    body := Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
+    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
       (rd_entry0_m (.bound 1) .newest (.bound 5)))
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   let φ := S1_binary.of_delta0 δ
   have sat a x : φ.schema.denote ρ a x ↔ ∃ b, M.mem b B ∧ Rd_entry_d a b G ∧ Rd_entry_d x b F := by
     rw [S1_binary.of_delta0_sat_l]
-    simp only [BinarySchema.denote, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hKP.1]; rfl
+    simp only [schema_eval, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hKP.1]; rfl
   obtain ⟨H, hf, he⟩ := s1_function_l hKP φ ρ A X (by
     intro a ha
     obtain ⟨b, hb, hab⟩ := hg.1.2.2 a ha

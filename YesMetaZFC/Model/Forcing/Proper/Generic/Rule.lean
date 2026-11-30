@@ -19,13 +19,13 @@ variable (hE : Extensional M) {n : Nat} (φ : UnarySchema (n+3)) in
 set_predicate Ng_rule_d / ng_rule_m (ρ:assign[n] B R z b l f p t) in M using hE :=
   ⟪name_sat_l(B, t) ∧ ∃ a i c d s, kpair_sat_l(l, a, i) ∧ check_sat_l(b, a, c) ∧
     check_sat_l(b, i, d) ∧ nseq_sat_l(B, b, f, s) ∧
-    force_at_sat_l[φ.body] (consₛ(t, consₛ(s, consₛ(d, consₛ(c, ρ)))), B, R, z, p)⟫
+    force_at_sat_l[φ.code.erase] (consₛ(t, consₛ(s, consₛ(d, consₛ(c, ρ)))), B, R, z, p)⟫
 
 theorem ng_rule_decode_l (hZF : M.Models ZF) {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
     {B R z b l f p t a i c d s} (hl : KPair_d M l a i)
     (hc : Check_d M b a c) (hd : Check_d M b i d) (hs : Nseq_d M B b f s) :
     Ng_rule_d φ ρ B R z b l f p t ↔ Name_d M B t ∧
-      Forces_d M B R z φ.body ((((ρ.push c).push d).push s).push t) p := by
+      Forces_d M B R z φ.code.erase ((((ρ.push c).push d).push s).push t) p := by
   have row : (⟨Surface.sp_cons t (Surface.sp_cons s (Surface.sp_cons d (Surface.sp_cons c ρ.bound))),
       ρ.free⟩ : Env M (n+4)) = (((ρ.push c).push d).push s).push t := by
     rw [Env.mk.injEq]
@@ -56,19 +56,19 @@ theorem ng_rule_decide_exists_l (hZF : M.Models ZF) {n} (φ : UnarySchema (n+3))
     (ρ : Env M n) (B R z b X l f : M.Domain) : ∃ D, Ng_rule_decide_d φ ρ B R z b X l f D := by
   let η := (((((((ρ.push B).push R).push z).push b).push X).push l).push f)
   let ψ : UnarySchema (n+7) := {
-    body := ng_rule_has_m φ (fun i => .bound ⟨i.val+8, by omega⟩)
+    code := closedₛ ng_rule_has_m φ (fun i => .bound ⟨i.val+8, by omega⟩)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hψ p : ψ.denote η p ↔ Ng_rule_has_d φ ρ B R z b X l f p := by
-    have h := ng_rule_has_sat_l hZF.1 φ (η.push p) (fun i => .bound ⟨i.val+8, by omega⟩)
+    simp only [schema_read, ψ]
+    exact ng_rule_has_sat_l hZF.1 φ (η.push p) (fun i => .bound ⟨i.val+8, by omega⟩)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-    exact h
   obtain ⟨k, χ, δ, hχ⟩ := defined_decide_l M hZF.1 ⟨n+7, ψ, η, hψ⟩ B R z
   let θ : UnarySchema (k+1) := {
-    body := .conj (.neg (Formula.extensionalEq .newest (.bound 1)))
+    code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 1)))
       (pred_m χ (fun i => .bound ⟨i.val+2, by omega⟩) .newest) }
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF θ (δ.push z) B
   refine ⟨D, fun p => (hD p).trans (and_congr_right fun _ => ?_)⟩
-  simp only [θ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+  simp only [schema_read, θ, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
     Formula.satisfies_extensionalEq_iff_eq hZF.1, pred_sat_l M]
   exact and_congr Iff.rfl (hχ p)
 

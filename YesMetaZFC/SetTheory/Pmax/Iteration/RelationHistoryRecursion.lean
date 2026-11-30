@@ -33,12 +33,12 @@ theorem il_history_lift_l
   let op := Il_lift_next_d Z ω γ T Q G V z κ J c m D
   let ρ : Env M 12 := ⟨fun j => [ω,γ,T,Q,G,V,z,κ,J,c,m,D].get j,fun _ => z⟩
   let φ : BinarySchema 12 := {
-    body := il_lift_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+    code := closedₛ il_lift_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
       (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 1) .newest }
   have syntax_eq : φ.denote ρ = op := by
     funext H r
     apply propext
-    exact il_lift_next_sat_l Z (ZF.modelsKP Z) ((ρ.push H).push r) ..
+    exact readₛ il_lift_next_sat_l Z (ZF.modelsKP Z) ((ρ.push H).push r) ..
   have zγ := (fixed.model_domain z).mpr ⟨d,zd⟩
   have kN := sub.subset κ kD
   have jN := sub.subset J jD

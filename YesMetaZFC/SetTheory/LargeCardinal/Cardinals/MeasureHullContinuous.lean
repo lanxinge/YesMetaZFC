@@ -29,9 +29,9 @@ theorem mc_continuous_l (hZF : M.Models ZF) {κ H P B F : M.Domain}
       ∀ j X, M.IsLimitOrdinal j → M.PairMember I j X C →
         ∀ x, M.mem x X ↔ ∃ i Y, M.mem i j ∧ M.PairMember I i Y C ∧ M.mem x Y := by
   let φ : BinarySchema 3 := {
-    body := mc_drive_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ mc_drive_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 3 := ⟨Fin.cases F (Fin.cases B (fun _ => P)), fun _ => B⟩
-  have sat g y : φ.denote ρ g y ↔ Mc_drive_d I P B F g y := mc_drive_sat_l I hZF.1 ..
+  have sat g y : φ.denote ρ g y ↔ Mc_drive_d I P B F g y := readₛ mc_drive_sat_l I hZF.1 ..
   have follow x : ∃ y, Mc_follow_d I P B F x y ∧ ∀ z, Mc_follow_d I P B F x z → z = y := by
     by_cases hx : M.mem x P
     · obtain ⟨y, _, edge⟩ := hF.2.2 x hx

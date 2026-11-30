@@ -19,15 +19,15 @@ theorem fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X : M
   obtain ⟨D, hD⟩ := exists_cartesianProduct hZF I ω X
   obtain ⟨U, hU⟩ := exists_powerSet hZF D
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X
-  let φ : UnarySchema 2 := { body := .existsE (.conj (.mem .newest (.bound 3))
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 3))
     (Formula.isFunctionFromTo 𝒞 (.bound 1) .newest (.bound 2))) }
   have hφ F : φ.denote ρ F ↔ ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo I F n X := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_isFunctionFromTo_iff I hZF.1]
     rfl
   obtain ⟨S, hS⟩ := separation_exists_d hZF φ ρ U
   refine ⟨S, fun F => (hS F).trans ?_⟩
-  rw [show Formula.satisfies (ρ.push F) φ.body ↔ _ from hφ F]
+  rw [hφ F]
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
   obtain ⟨n, hn, hF⟩ := h
   apply (hU F).mpr
@@ -42,10 +42,10 @@ theorem fseq_step_exists_l (hZF : M.Models ZF) (κ X S Q J H : M.Domain) :
   obtain ⟨U, hU⟩ := KP.exists_unionOfTwo (modelsKP hZF) S κ
   let ρ := (fseq_env_l κ X S Q J).push H
   let φ : BinarySchema 6 := {
-    body := .conj (.mem (.bound 1) (.bound 5)) (.conj (.mem .newest (.bound 7))
+    code := closedₛ .conj (.mem (.bound 1) (.bound 5)) (.conj (.mem .newest (.bound 7))
       (fseq_at_m (𝒞 := 𝒞) (.bound 6) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)) }
   have hφ F z : φ.denote ρ F z ↔ M.mem F S ∧ M.mem z κ ∧ Fseq_at_d I X Q J H F z := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       fseq_at_sat_l I hZF.1]
     rfl
   obtain ⟨K, hK, hk⟩ := exists_setRelationOn_of_denote hZF I φ ρ U

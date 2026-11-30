@@ -29,10 +29,10 @@ theorem min_mem_defined_l (hE : Extensional M) (B R z F κ t : M.Domain) :
     Defined_d M (fun p => ∃ s, Min_mem_d M B R z F κ p s t) := by
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F).push κ).push t
   let φ : UnarySchema 6 := {
-    body := .existsE (min_mem_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+    code := closedₛ .existsE (min_mem_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 1) .newest (.bound 2)) }
   refine ⟨6, φ, ρ, fun p => ?_⟩
-  simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, min_mem_sat_l M hE]
+  simp only [schema_eval, φ, Formula.satisfies_exists_iff, min_mem_sat_l M hE]
   rfl
 
 variable {M} {B R z : M.Domain} (O : Cond_order_d M B R z)
@@ -56,11 +56,11 @@ theorem min_mem_dense_l (hZF : M.Models ZF) {F κ p i s t}
   intro q hq
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F).push q).push t
   let φ : UnarySchema 6 := {
-    body := poss_mem_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1) }
+    code := closedₛ poss_mem_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest (.bound 1) }
   obtain ⟨J, hJ⟩ := ZF.separation_exists_d hZF φ ρ κ
   have hj j : M.mem j J ↔ M.mem j κ ∧ Poss_mem_d M B R z F q j t := by
     rw [hJ j]
-    simp only [φ, poss_mem_sat_l M hZF.1]
+    simp only [schema_read, φ, poss_mem_sat_l M hZF.1]
     rfl
   have hiJ := (hj i).mpr ⟨hi, s, his, q, below_refl_l O hq.1 hq.2.1,
     (regular_mem_l O s t).1 p q hm.1 hq hm⟩
@@ -143,9 +143,9 @@ theorem member_maximum_l {A} (hA : Name_d M B A) : ∃ t, Name_d M B t ∧
   obtain ⟨κ, F, hκ, hf, hsur⟩ := ZFC.ordinal_enum_l hZFC I W
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F).push κ).push A
   let φ : BinarySchema 6 := {
-    body := min_mem_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1) (.bound 2) }
+    code := closedₛ min_mem_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) .newest (.bound 1) (.bound 2) }
   have hφ s p : φ.denote ρ s p ↔ Min_mem_d M B R z F κ p s A :=
-    min_mem_sat_l M hZF.1 ((ρ.push s).push p) _ _ _ _ _ _ _ _
+    readₛ min_mem_sat_l M hZF.1 ((ρ.push s).push p) _ _ _ _ _ _ _ _
   obtain ⟨t, ht, _, hm⟩ := mixing_l O hZF φ ρ hW (by
     intro p q s t r _ _ hs _ hp hq hrp hrq
     have he := min_mem_compat_l O hZF.1 hκ hf.1.2 hrp hrq ((hφ s p).mp hp) ((hφ t q).mp hq)
@@ -203,7 +203,7 @@ private theorem predicate_name_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) 
 private theorem maximum_raw_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {n}
     (φ : UnarySchema n) (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) :
     ∃ t, Name_d M B t ∧ ∀ p, M.mem p B → p ≠ z →
-      (Forces_d M B R z (.existsE φ.body) ρ p ↔ Forces_d M B R z φ.body (ρ.push t) p) := by
+      (Forces_d M B R z (.existsE φ.code.erase) ρ p ↔ Forces_d M B R z φ.code.erase (ρ.push t) p) := by
   classical
   let hZF := ZFC.models_zf_l hZFC
   obtain ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
@@ -221,9 +221,9 @@ private theorem maximum_raw_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {
     cases v with
     | free i => exact hη (.free i)
     | bound i => exact Fin.cases ht (fun i => hη (.bound i)) i
-  have hr := forces_regular_l O hZF φ.body (η.push t) hηt
+  have hr := forces_regular_l O hZF φ.code.erase (η.push t) hηt
   refine ⟨t, ht, fun p hp hz => ?_⟩
-  have hm : Forces_d M B R z (.existsE φ.body) η p ↔ Forces_d M B R z φ.body (η.push t) p := by
+  have hm : Forces_d M B R z (.existsE φ.code.erase) η p ↔ Forces_d M B R z φ.code.erase (η.push t) p := by
     constructor
     · intro hex
       apply hr.2 p hp hz
@@ -232,13 +232,13 @@ private theorem maximum_raw_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {
       obtain ⟨s, hsa⟩ := hPool r hqr.1 v hv hφ
       have hsN := (name_entry_l M hA hsa).1
       have hmem := hmax r s (mem_force_entry_l O hZF hqr.1 hsN hqr.1 hsa (O.refl r hqr.1))
-      refine ⟨r, hqr, predicate_name_l O hZF φ.body η hη ?_ hqr.1 hqr.2.1 ht hmem⟩
+      refine ⟨r, hqr, predicate_name_l O hZF φ.code.erase η hη ?_ hqr.1 hqr.2.1 ht hmem⟩
       intro a b hab
       exact ⟨(name_entry_l M hA hab).1, (name_entry_l M hA hab).2, hSound a b hab⟩
     · exact forces_exists_intro_l O hZF.1 ht hr.1 hp
-  exact (forces_env_l hZF.1 (.existsE φ.body)
-    (by simpa only [Definitional.Formula.FreeClosed] using φ.freeClosed) ρ η (fun _ => rfl) p).trans
-    (hm.trans (forces_env_l hZF.1 φ.body φ.freeClosed (ρ.push t) (η.push t) (fun _ => rfl) p).symm)
+  exact (forces_env_l hZF.1 (.existsE φ.code.erase)
+    (by simpa only [Definitional.Formula.FreeClosed] using φ.code.closed) ρ η (fun _ => rfl) p).trans
+    (hm.trans (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).symm)
 
 /-- 最大值名称直接返回规范固定点，供后继名称与递归装配统一使用。 -/
 theorem maximum_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {n}
@@ -246,7 +246,7 @@ theorem maximum_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {n}
     ∃ t, Name_d M B t ∧
       Norm_name_d M (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) B R z t t ∧
       ∀ p, M.mem p B → p ≠ z →
-        (Forces_d M B R z (.existsE φ.body) ρ p ↔ Forces_d M B R z φ.body (ρ.push t) p) := by
+        (Forces_d M B R z (.existsE φ.code.erase) ρ p ↔ Forces_d M B R z φ.code.erase (ρ.push t) p) := by
   have hZF := ZFC.models_zf_l hZFC
   obtain ⟨t, ht, hMax⟩ := maximum_raw_l O hZFC φ ρ hρ
   obtain ⟨q, _, hNorm, hq, he⟩ := norm_name_exists_l O hZF ht
@@ -272,8 +272,8 @@ theorem name_pool_maximum_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {n}
     (φ : UnarySchema n) (ρ : Env M n) (i : Fin n) (hρ : ∀ j, Name_d M B (ρ.bound j))
     {t W} (hW : Name_pool_d M B (ρ.bound i) t W) :
     ∃ s, M.mem s W ∧ ∀ p, M.mem p B → p ≠ z →
-      (Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.body)) ρ p ↔
-        Mem_force_d M B R z p s (ρ.bound i) ∧ Forces_d M B R z φ.body (ρ.push s) p) := by
+      (Forces_d M B R z (.existsE (.conj (.mem .newest (Term.bound i).weaken) φ.code.erase)) ρ p ↔
+        Mem_force_d M B R z p s (ρ.bound i) ∧ Forces_d M B R z φ.code.erase (ρ.push s) p) := by
   let hZF := ZFC.models_zf_l hZFC
   let η : Env M n := ⟨ρ.bound, fun _ => ρ.bound i⟩
   have hη : ∀ a : Term n, Name_d M B (a.eval η) := by
@@ -282,10 +282,7 @@ theorem name_pool_maximum_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {n}
     | free _ => exact hρ i
     | bound j => exact hρ j
   let χ : UnarySchema n := {
-    body := .conj (.mem .newest (Term.bound i).weaken) φ.body
-    freeClosed := by
-      simp only [Definitional.Formula.FreeClosed]
-      exact ⟨⟨rfl, rfl⟩, φ.freeClosed⟩ }
+    code := .conj (.mem 0 i.succ) φ.code }
   obtain ⟨v, hv, _, hMax⟩ := maximum_l O hZFC χ η hρ
   obtain ⟨s, hsW, hRep⟩ := name_pool_represent_l O hZF hW hv
   have hs : Name_d M B s := ⟨W, hsW, hW.closed⟩
@@ -295,17 +292,17 @@ theorem name_pool_maximum_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {n}
     | free j => exact hη (.free j)
     | bound j => exact Fin.cases hs (fun j => hη (.bound j)) j
   refine ⟨s, hsW, fun p hp hz => ?_⟩
-  have hm : Forces_d M B R z (.existsE χ.body) η p ↔ Forces_d M B R z χ.body (η.push s) p := by
+  have hm : Forces_d M B R z (.existsE χ.code.erase) η p ↔ Forces_d M B R z χ.code.erase (η.push s) p := by
     constructor
     · intro hex
       have hvχ := (hMax p hp hz).mp hex
       have hvA := (forces_mem_l hZF.1 _ _ _ p).mp ((forces_conj_l _ _ _ p).mp hvχ).1
       exact (forces_name_congr_l O hZF χ η hρ hv hs hp hz
         (eq_force_symm_l hZF hs hv (hRep p hvA))).mp hvχ
-    · exact forces_exists_intro_l O hZF.1 hs (forces_regular_l O hZF χ.body _ hηs).1 hp
-  have hc := (forces_env_l hZF.1 (.existsE χ.body)
-    (by simpa only [Definitional.Formula.FreeClosed] using χ.freeClosed) ρ η (fun _ => rfl) p).trans
-    (hm.trans (forces_env_l hZF.1 χ.body χ.freeClosed (ρ.push s) (η.push s) (fun _ => rfl) p).symm)
+    · exact forces_exists_intro_l O hZF.1 hs (forces_regular_l O hZF χ.code.erase _ hηs).1 hp
+  have hc := (forces_env_l hZF.1 (.existsE χ.code.erase)
+    (by simpa only [Definitional.Formula.FreeClosed] using χ.code.closed) ρ η (fun _ => rfl) p).trans
+    (hm.trans (forces_env_l hZF.1 χ.code.erase χ.code.closed (ρ.push s) (η.push s) (fun _ => rfl) p).symm)
   exact hc.trans ((forces_conj_l _ _ _ p).trans
     (and_congr (forces_mem_l hZF.1 _ _ _ p) Iff.rfl))
 

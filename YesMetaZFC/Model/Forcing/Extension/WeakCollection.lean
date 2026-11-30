@@ -6,6 +6,7 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SmallGraph
 universe u v
 variable {M : Structure.{u}}
+attribute [local implicit_reducible] Formula.existsMem
 
 private def fb_cert_m {n m} (φ : BinarySchema n) (e : Fin n → Term m)
     (B R z D s q W : Term m) : Formula 1 m :=
@@ -13,7 +14,7 @@ private def fb_cert_m {n m} (φ : BinarySchema n) (e : Fin n → Term m)
     (.conj (.mem (.bound 2) (.bound 1)) (.conj (Formula.subset D.weaken.weaken.weaken (.bound 1))
       (.conj (fb_support_m B.weaken.weaken.weaken (.bound 1))
         (.conj (fb_eq_table_m B.weaken.weaken.weaken R.weaken.weaken.weaken z.weaken.weaken.weaken (.bound 1) .newest)
-          (fb_at_m φ.body (Fin.cases (.bound 2) (Fin.cases s.weaken.weaken.weaken
+          (fb_at_m φ.code.erase (Fin.cases (.bound 2) (Fin.cases s.weaken.weaken.weaken
             (fun i => (e i).weaken.weaken.weaken))) B.weaken.weaken.weaken R.weaken.weaken.weaken
             z.weaken.weaken.weaken (.bound 1) .newest q.weaken.weaken.weaken)))))))
 
@@ -41,14 +42,14 @@ private theorem fb_cert_closed_l {n m} (φ : BinarySchema n) (e : Fin n → Term
 private def Fb_cert_d {n} (φ : BinarySchema n) (ρ : Env M n) (B R z D s q W : M.Domain) : Prop :=
   ∃ w, M.mem w W ∧ ∃ S, M.mem S W ∧ ∃ F, M.mem F W ∧
     M.mem w S ∧ M.MemberSubset D S ∧ Fb_support_d M B S ∧ Fb_eq_table_d M B R z S F ∧
-      Fb_code_d M B R z S F (fb_code_m φ.body) ((ρ.push s).push w) q
+      Fb_code_d M B R z S F (fb_code_m φ.code.erase) ((ρ.push s).push w) q
 
 private theorem fb_cert_sat_l {n m} (ext : Extensional M) (φ : BinarySchema n) (η : Env M m)
     (e : Fin n → Term m) (B R z D s q W : Term m) :
     Formula.satisfies η (fb_cert_m φ e B R z D s q W) ↔
       Fb_cert_d φ ⟨fun i => (e i).eval η,η.free⟩ (B.eval η) (R.eval η) (z.eval η) (D.eval η)
         (s.eval η) (q.eval η) (W.eval η) := by
-  simp only [fb_cert_m,Fb_cert_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+  simp only [schema_read, fb_cert_m,Fb_cert_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff,Formula.satisfies_subset_iff,fb_support_sat_l M ext,fb_eq_table_sat_l M ext,
     fb_at_sat_l,Definitional.Term.eval_newest,Definitional.Term.eval_weaken,
     Term.eval_bound_one_push,Term.eval_bound_two_push]
@@ -65,7 +66,7 @@ private theorem fb_cert_sat_l {n m} (ext : Extensional M) (φ : BinarySchema n) 
     · change (e i).weaken.weaken.weaken.eval (((η.push w).push S).push F) = (e i).eval η
       simp only [Definitional.Term.eval_weaken]
   change ((_ : Prop) ∧ (_ : Prop) ∧ (_ : Prop) ∧ (_ : Prop) ∧
-      Fb_code_d M (B.eval η) (R.eval η) (z.eval η) S F (fb_code_m φ.body)
+      Fb_code_d M (B.eval η) (R.eval η) (z.eval η) S F (fb_code_m φ.code.erase)
         ⟨fun i => (a i).eval (((η.push w).push S).push F),η.free⟩ (q.eval η)) ↔ _
   rw [he]
   rfl
@@ -120,33 +121,32 @@ theorem val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
   let η₀ : Env E n := ⟨η.bound,fun _ => A⟩
   let δ := (((ρ.push D).push B).push R).push z
   let ψ : Delta0BinarySchema (n+4) := {
-    body := Formula.existsMem (.bound 5) (Formula.existsMem (.bound 5)
+    code := closedₛ[by
+      simp -implicitDefEqProofs [Formula.existsMem,Definitional.Formula.FreeClosed,fb_cert_closed_l]] Formula.existsMem (.bound 5) (Formula.existsMem (.bound 5)
       (Formula.existsMem (.bound 2)
         (.conj (kpair0_m (.bound 4) (.bound 2) (.bound 1))
           (.conj (fb_below_m (.bound 7) (.bound 6) (.bound 5) .newest (.bound 1))
             (fb_cert_m φ.toBinarySchema (fun i => .bound ⟨i.val+9,by omega⟩)
               (.bound 7) (.bound 6) (.bound 5) (.bound 8) (.bound 2) .newest (.bound 3))))))
-    freeClosed := by
-      simp -implicitDefEqProofs [Formula.existsMem,Definitional.Formula.FreeClosed,fb_cert_closed_l]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.conj (fb_below_delta_l ..) (fb_cert_delta_l ..))))) }
   have sat x W : ψ.toBinarySchema.denote δ x W ↔ ∃ s, M.mem s D ∧ ∃ p, M.mem p B ∧
       ∃ q, M.mem q W ∧ KPair_d M x s p ∧ Below_d M B R z q p ∧ Fb_cert_d φ.toBinarySchema ρ B R z D s q W := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l kp.1,fb_below_sat_l kp.1,fb_cert_sat_l kp.1]
     rfl
   obtain ⟨P,hP⟩ := KP.kprod_exists_l kp D B
-  let χ : UnarySchema (n+4) := {body := .existsE ψ.body,freeClosed := ψ.toBinarySchema.freeClosed}
+  let χ : UnarySchema (n+4) := {code := .existsE ψ.code}
   obtain ⟨L,cut⟩ := sep χ δ P
   have eligible x : M.mem x L ↔ M.mem x P ∧ ∃ W, ψ.toBinarySchema.denote δ x W :=
-    (cut x).trans (and_congr_right fun _ => Formula.satisfies_exists_iff ..)
+    cut x
   obtain ⟨C,covers⟩ := KP.collection_exists_d kp ψ δ L
     (fun x hx => ((eligible x).mp hx).2)
   obtain ⟨W,uW⟩ := KP.exists_union kp C
-  let σ : Delta0UnarySchema 1 := {body := fb_support_m (.bound 1) .newest,delta0 := fb_support_delta_l ..}
+  let σ : Delta0UnarySchema 1 := {code := closedₛ fb_support_m (.bound 1) .newest,delta0 := deltaₛ fb_support_delta_l ..}
   obtain ⟨K,cutK⟩ := KP.separation_exists_d kp σ ⟨fun _ => B,fun _ => B⟩ W
   have family S : M.mem S K ↔ M.mem S W ∧ Fb_support_d M B S :=
-    (cutK S).trans (and_congr_right fun _ => fb_support_sat_l M kp.1 ..)
+    (cutK S).trans (and_congr_right fun _ => readₛ fb_support_sat_l M kp.1 ..)
   obtain ⟨J,uJ⟩ := KP.exists_union kp K
   have sJ : Supp_d M B J := by
     intro s hs p hp
@@ -173,15 +173,15 @@ theorem val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     | bound i => exact Fin.cases wy (Fin.cases sx ha) i
     | free _ => exact tA
   have readTruth (y : (E).Domain) :
-      φ.toBinarySchema.denote η x y ↔ Formula.satisfies ((η₀.push x).push y) φ.body := by
-    exact Formula.closed_env_l φ.body φ.toBinarySchema.freeClosed rfl
+      φ.toBinarySchema.denote η x y ↔ Formula.satisfies ((η₀.push x).push y) φ.code.erase := by
+    exact BinarySchema.denote_iff φ.toBinarySchema η₀ x y
   have evaluate {w S F : M.Domain} {y : (E).Domain}
       (wS : M.mem w S) (sub : M.MemberSubset D S) (supp : Fb_support_d M B S)
       (tab : Fb_eq_table_d M B R z S F) (wy : Val_d M B U w y.val) :
-      Eval_d M B R z U (Fb_code_d M B R z S F (fb_code_m φ.body) ((ρ.push s).push w))
-        (Formula.satisfies ((η₀.push x).push y) φ.body) := by
+      Eval_d M B R z U (Fb_code_d M B R z S F (fb_code_m φ.code.erase) ((ρ.push s).push w))
+        (Formula.satisfies ((η₀.push x).push y) φ.code.erase) := by
     apply fb_delta_eval_l O kp sep g wf like empty ((fb_support_iff_l M).mp supp) tab
-      φ.body φ.toBinarySchema.freeClosed φ.delta0 ((ρ.push s).push w) ((η₀.push x).push y) ?_ (truthEnv wy)
+      φ.code.erase φ.toBinarySchema.code.closed φ.delta0 ((ρ.push s).push w) ((η₀.push x).push y) ?_ (truthEnv wy)
     intro v
     cases v with
     | bound i => exact Fin.cases wS (Fin.cases (sub s sIn) (fun i => sub _ (aD i))) i
@@ -198,14 +198,13 @@ theorem val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
   obtain ⟨r,hr,force⟩ := ev.2.mpr ((readTruth y).mp xy)
   let γ := (δ.push s).push C
   let ω : UnarySchema (n+6) := {
-    body := Formula.existsMem (.bound 1)
+    code := closedₛ[by
+      simp -implicitDefEqProofs [Formula.existsMem,Definitional.Formula.FreeClosed,fb_cert_closed_l]] Formula.existsMem (.bound 1)
       (fb_cert_m φ.toBinarySchema (fun i => .bound ⟨i.val+8,by omega⟩)
-        (.bound 6) (.bound 5) (.bound 4) (.bound 7) (.bound 3) (.bound 1) .newest)
-    freeClosed := by
-      simp -implicitDefEqProofs [Formula.existsMem,Definitional.Formula.FreeClosed,fb_cert_closed_l] }
+        (.bound 6) (.bound 5) (.bound 4) (.bound 7) (.bound 3) (.bound 1) .newest) }
   have win : Defined_d M (fun q => ∃ Z, M.mem Z C ∧ Fb_cert_d φ.toBinarySchema ρ B R z D s q Z) := by
     refine ⟨n+6,ω,γ,fun q => ?_⟩
-    simp only [ω,UnarySchema.denote,Formula.satisfies_existsMem_iff,fb_cert_sat_l kp.1]
+    simp only [ω,schema_eval,Formula.satisfies_existsMem_iff,fb_cert_sat_l kp.1]
     rfl
   obtain ⟨q,hq,Z,zC,hZ⟩ := generic_pick_sep_l sep g win hr (by
     intro p hp

@@ -94,9 +94,9 @@ theorem mb_def_rel_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (src : Smdl_d I c
   obtain ⟨F,n,r,i,j,f,p,hr,hi,hj,hf,read⟩ := sbin_compile_l Z hw src space ψ ρ
   let η : Env M 9 := ⟨fun k => [X,R,E,F,n,r,i,j,f].get k,fun _ => X⟩
   let φ : BinarySchema 9 := {
-    body := sbin_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest }
-  have sat x y : φ.denote η x y ↔ Sbin_d I X R E F n r i j f x y := sbin_sat_l I Z.1 ..
+  have sat x y : φ.denote η x y ↔ Sbin_d I X R E F n r i j f x y := readₛ sbin_sat_l I Z.1 ..
   obtain ⟨U,_,u⟩ := ZF.exists_setRelationOn_of_denote Z I φ η X
   have edge x (hx : M.mem x X) y (hy : M.mem y X) : Rd_entry_d x y U ↔ Sbin_d I X R E F n r i j f x y :=
     (u x y).trans ⟨fun h => (sat x y).mp h.2.2,fun h => ⟨hx,hy,(sat x y).mpr h⟩⟩
@@ -171,13 +171,14 @@ theorem mb_branch_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
   constructor
   · intro test m t s h ρ levels
     let t₂ : BinarySchema m := {
-      body := t.body.rename Fin.succ
-      freeClosed := (Definitional.Formula.freeClosed_rename _ _).mpr t.freeClosed }
+      code := t.code.reindex Fin.succ }
     obtain ⟨T,dt,nt⟩ := mb_def_rel_l Z hw src.1 t₂ ρ
     obtain ⟨S,ds,ns⟩ := mb_def_rel_l Z hw src.1 s ρ
     obtain ⟨H,dh,nh⟩ := mb_def_rel_l Z hw src.1 h ρ
-    have node (x : L.Domain) : Rd_entry_d x.val x.val T ↔ t.denote ρ x :=
-      (nt x x).trans (Formula.satisfies_rename ((ρ.push x).push x) Fin.succ t.body)
+    have node (x : L.Domain) : Rd_entry_d x.val x.val T ↔ t.denote ρ x := by
+      rw [nt, BinarySchema.denote_iff, UnarySchema.denote_iff]
+      simp only [t₂, Definitional.ClosedFormula.erase_reindex]
+      exact Formula.satisfies_rename ((ρ.push x).push x) Fin.succ t.code.erase
     obtain ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t s h ρ node ns nh
     obtain ⟨B,bX,hB⟩ := test T S H dt ds dh (read.mpr levels)
     exact ⟨⟨B,bX⟩,(chain ⟨B,bX⟩).mp hB⟩
@@ -190,29 +191,38 @@ theorem mb_branch_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
     let e₁ (i : Fin b) := (i.natAdd a).castAdd d
     let e₂ (i : Fin d) := i.natAdd (a+b)
     let t₀ : UnarySchema (a+b+d) := {
-      body := binary_pred_m t (fun i => .bound (e₀ i).succ) .newest .newest
-      freeClosed := binary_pred_closed_l t _ _ _ (fun _ => rfl) rfl rfl }
+      code := closedₛ[binary_pred_closed_l t _ _ _ (fun _ => rfl) rfl rfl] binary_pred_m t (fun i => .bound (e₀ i).succ) .newest .newest }
     let s₀ : BinarySchema (a+b+d) := {
-      body := binary_pred_m s (fun i => .bound (e₁ i).succ.succ) (.bound 1) .newest
-      freeClosed := binary_pred_closed_l s _ _ _ (fun _ => rfl) rfl rfl }
+      code := closedₛ[binary_pred_closed_l s _ _ _ (fun _ => rfl) rfl rfl] binary_pred_m s (fun i => .bound (e₁ i).succ.succ) (.bound 1) .newest }
     let h₀ : BinarySchema (a+b+d) := {
-      body := binary_pred_m h (fun i => .bound (e₂ i).succ.succ) (.bound 1) .newest
-      freeClosed := binary_pred_closed_l h _ _ _ (fun _ => rfl) rfl rfl }
+      code := closedₛ[binary_pred_closed_l h _ _ _ (fun _ => rfl) rfl rfl] binary_pred_m h (fun i => .bound (e₂ i).succ.succ) (.bound 1) .newest }
     have node (x : L.Domain) : Rd_entry_d x.val x.val T ↔ t₀.denote ξ x := by
-      refine (nt x x).trans ((binary_pred_sat_l t (ξ.push x) ..).trans ?_).symm
-      exact Formula.closed_env_l t.body t.freeClosed (funext (Fin.cases rfl (Fin.cases rfl fun i => by
+      apply (nt x x).trans
+      symm
+      simp only [schema_read, t₀, binary_pred_sat_l]
+      apply Iff.of_eq
+      apply congrArg (Definitional.ClosedFormula.denote (M := L) t.code)
+      exact funext (Fin.cases rfl (Fin.cases rfl fun i => by
         change ξ.bound (e₀ i) = ρ.bound i
-        simp only [ξ,e₀,Fin.addCases_left])))
+        simp only [ξ,e₀,Fin.addCases_left]))
     have rel (x y : L.Domain) : Rd_entry_d x.val y.val S ↔ s₀.denote ξ x y := by
-      refine (ns x y).trans ((binary_pred_sat_l s ((ξ.push x).push y) ..).trans ?_).symm
-      exact Formula.closed_env_l s.body s.freeClosed (funext (Fin.cases rfl (Fin.cases rfl fun i => by
+      apply (ns x y).trans
+      symm
+      simp only [schema_read, s₀, binary_pred_sat_l]
+      apply Iff.of_eq
+      apply congrArg (Definitional.ClosedFormula.denote (M := L) s.code)
+      exact funext (Fin.cases rfl (Fin.cases rfl fun i => by
         change ξ.bound (e₁ i) = η.bound i
-        simp only [ξ,e₁,Fin.addCases_left,Fin.addCases_right])))
+        simp only [ξ,e₁,Fin.addCases_left,Fin.addCases_right]))
     have height (x y : L.Domain) : Rd_entry_d x.val y.val H ↔ h₀.denote ξ x y := by
-      refine (nh x y).trans ((binary_pred_sat_l h ((ξ.push x).push y) ..).trans ?_).symm
-      exact Formula.closed_env_l h.body h.freeClosed (funext (Fin.cases rfl (Fin.cases rfl fun i => by
+      apply (nh x y).trans
+      symm
+      simp only [schema_read, h₀, binary_pred_sat_l]
+      apply Iff.of_eq
+      apply congrArg (Definitional.ClosedFormula.denote (M := L) h.code)
+      exact funext (Fin.cases rfl (Fin.cases rfl fun i => by
         change ξ.bound (e₂ i) = ζ.bound i
-        simp only [ξ,e₂,Fin.addCases_right])))
+        simp only [ξ,e₂,Fin.addCases_right]))
     obtain ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t₀ s₀ h₀ ξ node rel height
     obtain ⟨B,hB⟩ := branch t₀ s₀ h₀ ξ (read.mp levels)
     exact ⟨B.val,B.property,(chain B).mpr hB⟩

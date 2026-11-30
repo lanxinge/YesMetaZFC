@@ -94,10 +94,10 @@ theorem wc_graph0_sat_l (hE : Extensional M) {n} (ρ : Env M n) (X R F : Term n)
 /-- 实际隶属关系给出任意载体上的内部良基关系实例。 -/
 theorem wf_membership_l (hZF : M.Models ZF) (X : M.Domain) : ∃ R, Wf_rel_d X R ∧
     ∀ a b, Rd_entry_d a b R ↔ M.mem a X ∧ M.mem b X ∧ M.mem a b := by
-  let φ : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := .mem 1 0 }
   obtain ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ⟨Fin.elim0, fun _ => X⟩ X
   have hR a b : Rd_entry_d a b R ↔ M.mem a X ∧ M.mem b X ∧ M.mem a b := by
-    simpa only [φ, BinarySchema.denote, Formula.satisfies_mem_iff] using! hr a b
+    simpa only [φ, schema_eval, Formula.satisfies_mem_iff] using! hr a b
   refine ⟨R, fun Y _ hn => ?_, hR⟩
   obtain ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) hn
   exact ⟨a, ha, fun b hb hr => hm b hb ((hR b a).mp hr).2.2⟩
@@ -110,7 +110,7 @@ theorem wf_rel_ind_sep_l (sep : Sep_schema_d M) {X R} (hw : Wf_rel_d X R) {n}
   classical
   obtain ⟨Y, hY⟩ := sep φ.neg ρ X
   have hy a : M.mem a Y ↔ M.mem a X ∧ ¬ φ.denote ρ a := by
-    simpa only [UnarySchema.neg, UnarySchema.denote, Formula.satisfies_neg_iff] using hY a
+    simpa only [UnarySchema.neg, schema_eval, Formula.satisfies_neg_iff] using hY a
   intro a ha
   apply Classical.byContradiction
   intro hn

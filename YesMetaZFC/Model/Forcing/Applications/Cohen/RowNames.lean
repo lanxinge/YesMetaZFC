@@ -33,8 +33,8 @@ include hZF
 
 theorem cr_name_exists_l (hb : M.mem b B) (i : M.Domain) : ∃ t, Cr_name_d M B b ω l i t := by
   let ρ : Env M 4 := (((⟨fun _ => b, fun _ => b⟩ : Env M 1).push ω).push l).push i
-  let φ : BinarySchema 4 := { body := cr_entry_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ s p : φ.denote ρ s p ↔ Cr_entry_d M b ω l i s p := cr_entry_sat_l hZF.1 _ _ _ _ _ _ _
+  let φ : BinarySchema 4 := { code := closedₛ cr_entry_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ s p : φ.denote ρ s p ↔ Cr_entry_d M b ω l i s p := readₛ cr_entry_sat_l hZF.1 _ _ _ _ _ _ _
   obtain ⟨S, hS, hs⟩ := check_image_l hZF hb ω
   obtain ⟨t, nt, _, ht⟩ := name_comp_l M hZF φ ρ B S hs
   refine ⟨t, nt, fun s p => (ht s p).trans ⟨?_, ?_⟩⟩
@@ -51,8 +51,8 @@ theorem cr_family_name_l (hb : M.mem b B) (κ : M.Domain) :
     ∃ A, Name_d M B A ∧ ∀ t p, Entry_d M t p A ↔ p = b ∧
       ∃ i, M.mem i κ ∧ Cr_name_d M B b ω l i t := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push b).push ω).push l
-  let φ : BinarySchema 4 := { body := cr_name_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ i t : φ.denote ρ i t ↔ Cr_name_d M B b ω l i t := cr_name_sat_l hZF.1 _ _ _ _ _ _ _
+  let φ : BinarySchema 4 := { code := closedₛ cr_name_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ i t : φ.denote ρ i t ↔ Cr_name_d M B b ω l i t := readₛ cr_name_sat_l hZF.1 _ _ _ _ _ _ _
   obtain ⟨S, hS⟩ := ZF.exists_functionalImageOn hZF φ ρ κ
     (fun i _ => (cr_name_exists_l (ω := ω) (l := l) hZF hb i).elim fun t ht => ⟨t, (hφ i t).mpr ht⟩)
     (fun i _ s t hs ht => cr_name_unique_l hZF ((hφ i s).mp hs) ((hφ i t).mp ht))

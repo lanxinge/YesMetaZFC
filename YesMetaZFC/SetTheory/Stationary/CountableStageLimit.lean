@@ -20,11 +20,11 @@ theorem fe_stage_family_l (hE : E.Models ZF) {A C q J D F : E.Domain}
       ∃ Q, Rd_entry_d i Q F ∧ Fe_stage_d V A q Q X := by
   let I := kp_pair_l (ZF.modelsKP hE)
   obtain ⟨B,power⟩ := ZF.exists_powerSet hE C
-  let φ : BinarySchema 4 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 6))
+  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 6))
     (fe_stage_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 1))) }
   let ρ : Env E 4 := ⟨fun i => [V,A,q,F].get i,fun _ => V⟩
   have read i X : φ.denote ρ i X ↔ ∃ Q, Rd_entry_d i Q F ∧ Fe_stage_d V A q Q X := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hE.1,fe_stage_sat_l hE.1]; rfl
   obtain ⟨T,table,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hE I φ ρ (source := J) (target := B) (by
     intro i hi

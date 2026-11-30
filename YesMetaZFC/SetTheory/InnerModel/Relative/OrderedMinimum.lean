@@ -78,8 +78,9 @@ include ei ef
 private theorem ja_order_s1_image_l {n} (φ : S1_binary n) (ρ : Env M n) {a p : M.Domain}
     (h : φ.schema.denote ρ a p) : φ.schema.denote (image_env_l e ρ) (e a) (e p) := by
   obtain ⟨w,hw⟩ := (φ.sat_l ρ a p).mp h
-  refine (φ.sat_l (image_env_l e ρ) (e a) (e p)).mpr ⟨e w,?_⟩
-  simpa only [image_env_push_l] using (delta0_image_l e ei ef φ.matrix.delta0 (((ρ.push a).push p).push w)).mp hw
+  refine (φ.sat_l (image_env_l e ρ) (e a) (e p)).mpr ⟨e w,(UnarySchema.denote_iff φ.matrix.toUnarySchema _ _).mpr ?_⟩
+  have hw' := (UnarySchema.denote_iff φ.matrix.toUnarySchema _ w).mp hw
+  simpa only [image_env_push_l] using (delta0_image_l e ei ef φ.matrix.delta0 (((ρ.push a).push p).push w)).mp hw'
 
 theorem ja_order_value_image_l {s a U R : M.Domain} (h : Ja_order_value_d s a U R) :
     Ja_order_value_d (e s) (e a) (e U) (e R) := by
@@ -93,7 +94,7 @@ theorem ja_order_least_image_l {n} (φ : Delta0UnarySchema n) {p : Env M n} {S s
     (h : Ja_order_least_d φ.toUnarySchema p S s x) :
     Ja_order_least_d φ.toUnarySchema (image_env_l e p) (e S) (e s) (e x) := by
   have sat y : φ.toUnarySchema.denote p y ↔ φ.toUnarySchema.denote (image_env_l e p) (e y) := by
-    simpa only [UnarySchema.denote,image_env_push_l] using
+    simpa only [schema_eval,image_env_push_l] using
       delta0_image_l e ei ef φ.delta0 (p.push y)
   obtain ⟨xp,a,b,U,R,oa,ob,u,r,xU,min⟩ := h
   refine ⟨(sat x).mp xp,e a,e b,e U,e R,
@@ -148,7 +149,8 @@ theorem ja_order_least_in_la_l (wf : WellFounded M.mem) (tr : M.TransitiveSet S)
   have sat (z : (E).Domain) : φ.toUnarySchema.denote ρ z ↔ φ.toUnarySchema.denote (image_env_l e ρ) z.val := by
     have q := la_model_delta_l S K tr φ.delta0 (ρ.push z)
     rw [image_env_push_l (M := E) (N := M) Subtype.val ρ z] at q
-    exact q
+    exact (UnarySchema.denote_iff φ.toUnarySchema ρ z).trans
+      (q.trans (UnarySchema.denote_iff φ.toUnarySchema (image_env_l e ρ) z.val).symm)
   have yU : (E).mem y U₀ := show M.mem x U₀.val from eqU.symm ▸ xU
   refine ⟨y,rfl,(sat y).mpr test,a₀,b₀,U₀,R₀,ord a₀ oa,ord b₀ ob,j₀,u₁,yU,?_⟩
   intro z zU zp zy

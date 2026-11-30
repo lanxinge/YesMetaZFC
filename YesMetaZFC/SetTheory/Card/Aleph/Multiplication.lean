@@ -15,17 +15,17 @@ namespace ZF
 /-- “当前无限基数对自乘封闭”的一参数分离模式。 -/
 private def infiniteCardinalSelfMultiplicationAt (𝒞 : Definitional.Project.OrderedPairConvention) :
     Definitional.Project.UnarySchema 1 where
-  body := .imp (Definitional.Project.Formula.isInfiniteCardinal 𝒞 (.bound 1) (.bound 0)) (Definitional.Project.Formula.isCardinalMultiplication 𝒞
+  code := closedₛ .imp (Definitional.Project.Formula.isInfiniteCardinal 𝒞 (.bound 1) (.bound 0)) (Definitional.Project.Formula.isCardinalMultiplication 𝒞
       (.bound 0) (.bound 0) (.bound 0))
 /-- 无限基数自乘封闭模式的模型语义。 -/
 private theorem satisfies_infiniteCardinalSelfMultiplicationAt_iff
     {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (cardinal : ℳ.Domain) :
-    Definitional.Project.Formula.satisfies (env.push cardinal) (infiniteCardinalSelfMultiplicationAt 𝒞).body ↔
+    (infiniteCardinalSelfMultiplicationAt 𝒞).denote env cardinal ↔
       (ℳ.IsInfiniteCardinal 𝕀 (env.bound 0) cardinal →
         ℳ.IsCardinalMultiplication 𝕀
           cardinal cardinal cardinal) := by
-  simp only [infiniteCardinalSelfMultiplicationAt,
+  simp only [schema_read, infiniteCardinalSelfMultiplicationAt,
     Definitional.Project.Formula.satisfies_imp_iff,
     Definitional.Project.Formula.satisfies_isInfiniteCardinal_iff
       𝕀 hExt,
@@ -359,8 +359,7 @@ theorem infiniteCardinal_selfMultiplication
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun current => ?_⟩
       rw [hCounterexamples current]
-      simp only [Definitional.Project.UnarySchema.neg,
-        Definitional.Project.Formula.satisfies_neg_iff,
+      simp only [Definitional.Project.UnarySchema.denote_neg,
         satisfies_infiniteCardinalSelfMultiplicationAt_iff
           𝕀 hZF.1 env current]
       change (ℳ.mem current κ ∧

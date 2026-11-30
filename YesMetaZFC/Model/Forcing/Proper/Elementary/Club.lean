@@ -35,11 +35,11 @@ theorem selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
     obtain ⟨E, hE⟩ := KP.exists_empty (ZF.modelsKP hZF)
     obtain ⟨a, haC, _⟩ := hC.unbounded E (fun x hx => (hE x hx).elim)
       (ZF.exists_inclusionInjection hZF I (fun x hx => (hE x hx).elim))
-    let φ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+    let φ : UnarySchema 1 := { code := .mem 0 1 }
     let ρ : Env L 1 := ⟨fun _ => c', fun _ => c'⟩
     let η : Env Q 1 := ⟨fun _ => ⟨C, hCN⟩, fun _ => ⟨C, hCN⟩⟩
     have hφ (a : L.Domain) : φ.denote ρ a ↔ M.mem a.val C := by
-      simpa only [UnarySchema.denote, φ, Formula.satisfies_mem_iff] using! cmem a
+      simpa only [schema_eval, φ, Formula.satisfies_mem_iff] using! cmem a
     obtain ⟨a', ha'⟩ := selem_witness_l I hZF hω hS he φ ρ η (fun _ => rfl)
       ⟨⟨a, hHtr C c'.property a haC⟩, (hφ _).mpr haC⟩
     exact ⟨a'.val, (ha a'.val).mpr ⟨(hφ _).mp ha', a'.property⟩⟩
@@ -54,10 +54,10 @@ theorem selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
     let ρ : Env L 3 := ((⟨fun _ => c', fun _ => c'⟩ : Env L 1).push ⟨a, hS.subset a haN⟩).push ⟨b, hS.subset b hbN⟩
     let η : Env Q 3 := ((⟨fun _ => ⟨C, hCN⟩, fun _ => ⟨C, hCN⟩⟩ : Env Q 1).push ⟨a, haN⟩).push ⟨b, hbN⟩
     let φ : UnarySchema 3 := {
-      body := .conj (.mem .newest (.bound 3))
+      code := closedₛ .conj (.mem .newest (.bound 3))
         (.conj (Formula.subset (.bound 2) .newest) (Formula.subset (.bound 1) .newest)) }
     have hφ (v : L.Domain) : φ.denote ρ v ↔ M.mem v.val C ∧ M.MemberSubset a v.val ∧ M.MemberSubset b v.val := by
-      simp only [UnarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff]
+      simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff]
       exact and_congr (cmem v) (and_congr (smem_subset_l I hS.source hM.2 hHtr _ v) (smem_subset_l I hS.source hM.2 hHtr _ v))
     obtain ⟨v', hv'⟩ := selem_witness_l I hZF hω hS he φ ρ η (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
       ⟨⟨v, hHtr C c'.property v hvC⟩, (hφ _).mpr ⟨hvC,
@@ -76,9 +76,9 @@ theorem selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
         (ZF.countable_insert_l I hZF hω (ZF.exists_inclusionInjection hZF I (fun y hy => (hE y hy).elim)) hY)
       let ρ : Env L 2 := (⟨fun _ => c', fun _ => c'⟩ : Env L 1).push ⟨x, hS.subset x hxN⟩
       let η : Env Q 2 := (⟨fun _ => ⟨C, hCN⟩, fun _ => ⟨C, hCN⟩⟩ : Env Q 1).push ⟨x, hxN⟩
-      let φ : UnarySchema 2 := { body := .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
+      let φ : UnarySchema 2 := { code := closedₛ .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
       have hφ (v : L.Domain) : φ.denote ρ v ↔ M.mem v.val C ∧ M.mem x v.val := by
-        simp only [UnarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
+        simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
         exact and_congr (cmem v) (smem_member_l I hS.source hM.2 ⟨x, hS.subset x hxN⟩ v)
       obtain ⟨v', hv'⟩ := selem_witness_l I hZF hω hS he φ ρ η (Fin.cases rfl (fun _ => rfl))
         ⟨⟨v, hHtr C c'.property v hvC⟩, (hφ _).mpr ⟨hvC, hYv x ((hY x).mpr (Or.inr rfl))⟩⟩

@@ -18,15 +18,14 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 def schema {parameters : SortContext ℒ} (body : Formula ℒ [] (setSort :: setSort :: parameters)) :
     Project.BinarySchema parameters.length where
-  body := Project.FromFirstOrder.translate (bound := []) (free := setSort :: setSort :: parameters)
-    (depth := parameters.length + 2) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
-  freeClosed := Project.FromFirstOrder.freeClosed _ _ body
+  code := Project.FromFirstOrder.translate (b := []) (f := setSort :: setSort :: parameters)
+    (d := parameters.length + 2) (fun {_} entry => nomatch entry) (fun {_} entry => entry.position) body
 
 theorem schema_correct (hℳ : Theory.Models ℳ theory) {parameters : SortContext ℒ}
     (body : Formula ℒ [] (setSort :: setSort :: parameters)) (args : Values ℳ.Carrier parameters)
     (input output default : Carrier ℳ) :
     (schema body).denote (parameterEnv args default) input output ↔ body.satisfies (templateEnv (.cons output (.cons input args))) := by
-  change Project.Formula.satisfies (((parameterEnv args default).push input).push output) (schema body).body ↔ _
+  change ClosedFormula.denote (M := Project.FirstOrderSemantics.reduct ℳ) (schema body).code (((parameterEnv args default).push input).push output).bound ↔ _
   rw [← parameter_cons,← parameter_cons]
   exact Project.FromFirstOrder.correct (project_models hℳ).1 body _ _ _ _
     (fun entry => nomatch entry) (parameter_lookup (.cons output (.cons input args)) default)

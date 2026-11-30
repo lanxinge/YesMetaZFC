@@ -12,11 +12,11 @@ namespace Project
 namespace BinarySchema
 /-- `right ↦ left + (middle + right)` 的类关系。 -/
 private def ordinalAdditionLeftAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalAddition 𝒞
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalAddition 𝒞 (.bound 1) (.bound 3) Term.newest)
 /-- `right ↦ (left + middle) + right` 的类关系。 -/
 private def ordinalAdditionRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalAddition 𝒞
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 3) (.bound 4)) (Formula.isOrdinalAddition 𝒞 (.bound 1) Term.newest (.bound 2))
 private theorem denote_ordinalAdditionLeftAssociated_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
@@ -26,7 +26,7 @@ private theorem denote_ordinalAdditionLeftAssociated_iff
           middleRight (env.bound 1) right ∧
         ℳ.IsOrdinalAddition 𝕀
           result (env.bound 0) middleRight := by
-  simp only [ordinalAdditionLeftAssociated, denote,
+  simp only [schema_read, ordinalAdditionLeftAssociated,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -41,7 +41,7 @@ private theorem denote_ordinalAdditionRightAssociated_iff
           leftMiddle (env.bound 0) (env.bound 1) ∧
         ℳ.IsOrdinalAddition 𝕀
           result leftMiddle right := by
-  simp only [ordinalAdditionRightAssociated, denote,
+  simp only [schema_read, ordinalAdditionRightAssociated,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
     Term.eval_bound_zero_push, Term.eval_bound_one_push,
@@ -50,11 +50,11 @@ private theorem denote_ordinalAdditionRightAssociated_iff
   rfl
 /-- `right ↦ left * (middle + right)` 的类关系。 -/
 private def ordinalMultiplicationAdditionLeft (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalAddition 𝒞
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 3) Term.newest)
 /-- `right ↦ left * middle + left * right` 的类关系。 -/
 private def ordinalMultiplicationAdditionRight (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 3) (.bound 4)) <|
     .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
         Term.newest (.bound 4) (.bound 3)) (Formula.isOrdinalAddition 𝒞 (.bound 2) (.bound 1) Term.newest)
@@ -67,7 +67,7 @@ private theorem denote_ordinalMultiplicationAdditionLeft_iff
           middleRight (env.bound 1) right ∧
         ℳ.IsOrdinalMultiplication 𝕀
           result (env.bound 0) middleRight := by
-  simp only [ordinalMultiplicationAdditionLeft, denote,
+  simp only [schema_read, ordinalMultiplicationAdditionLeft,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
     Formula.satisfies_isOrdinalMultiplication_iff
@@ -88,7 +88,7 @@ private theorem denote_ordinalMultiplicationAdditionRight_iff
             leftRight (env.bound 0) right ∧
           ℳ.IsOrdinalAddition 𝕀
             result leftMiddle leftRight := by
-  simp only [ordinalMultiplicationAdditionRight, denote,
+  simp only [schema_read, ordinalMultiplicationAdditionRight,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinalAddition_iff 𝕀 hExt,
     Formula.satisfies_isOrdinalMultiplication_iff
@@ -99,11 +99,11 @@ private theorem denote_ordinalMultiplicationAdditionRight_iff
   rfl
 /-- `right ↦ left * (middle * right)` 的类关系。 -/
 private def ordinalMultiplicationLeftAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 4) (.bound 2)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) (.bound 3) Term.newest)
 /-- `right ↦ (left * middle) * right` 的类关系。 -/
 private def ordinalMultiplicationRightAssociated (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 3) (.bound 4)) (Formula.isOrdinalMultiplication 𝒞 (.bound 1) Term.newest (.bound 2))
 private theorem denote_ordinalMultiplicationLeftAssociated_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (right result : ℳ.Domain) :
@@ -114,7 +114,7 @@ private theorem denote_ordinalMultiplicationLeftAssociated_iff
           middleRight (env.bound 1) right ∧
         ℳ.IsOrdinalMultiplication 𝕀
           result (env.bound 0) middleRight := by
-  simp only [ordinalMultiplicationLeftAssociated, denote,
+  simp only [schema_read, ordinalMultiplicationLeftAssociated,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinalMultiplication_iff
       𝕀 hExt,
@@ -131,7 +131,7 @@ private theorem denote_ordinalMultiplicationRightAssociated_iff
           leftMiddle (env.bound 0) (env.bound 1) ∧
         ℳ.IsOrdinalMultiplication 𝕀
           result leftMiddle right := by
-  simp only [ordinalMultiplicationRightAssociated, denote,
+  simp only [schema_read, ordinalMultiplicationRightAssociated,
     Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOrdinalMultiplication_iff
       𝕀 hExt,

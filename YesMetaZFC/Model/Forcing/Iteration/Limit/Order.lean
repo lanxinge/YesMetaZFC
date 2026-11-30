@@ -33,17 +33,17 @@ theorem row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
     exact (hZ v).mpr ⟨a, (hY a).mpr ⟨B, (hX B).mpr ⟨α, hB⟩, ha⟩, hva⟩
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF Z
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push σ).push F
-  let φ : UnarySchema 3 := { body := row_lim_m k (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ row_lim_m k (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF φ ρ P
   have hD p : M.mem p D ↔ Row_lim_d I k ω σ F p := by
     refine (hD' p).trans ?_
-    rw [row_lim_sat_l I hZF.1]
+    simp only [schema_read, φ, row_lim_sat_l I hZF.1]
     exact ⟨And.right, fun hp => ⟨(hP p).mpr (bounded p hp), hp⟩⟩
   let η : Env M 1 := ⟨fun _ => H, fun _ => H⟩
-  let ψ : BinarySchema 1 := { body := row_lim_le_m (.bound 2) (.bound 1) .newest }
+  let ψ : BinarySchema 1 := { code := closedₛ row_lim_le_m (.bound 2) (.bound 1) .newest }
   obtain ⟨V, hGraph, hV'⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ η D
   have hV p q : Entry_d M p q V ↔ M.mem p D ∧ M.mem q D ∧ Row_lim_le_d I H p q :=
-    (hV' p q).trans (and_congr_right fun _ => and_congr_right fun _ => row_lim_le_sat_l I hZF.1 _ _ _ _)
+    (hV' p q).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ row_lim_le_sat_l I hZF.1 _ _ _ _)
   have pre {p α B a} (hp : M.mem p D) (hB : Entry_d M α B F) (ha : M.IsRestrictionOf I a p α) : M.mem a B :=
     row_lim_prefix_l I hZF.1 ((hD p).mp hp) hB ha
   have stage α R (hR : Entry_d M α R H) : ∃ B, Entry_d M α B F ∧ Row_stage_d M α B R e := by

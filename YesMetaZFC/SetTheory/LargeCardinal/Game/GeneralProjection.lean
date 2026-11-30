@@ -136,12 +136,12 @@ private theorem tg_vr_upper_l {Z α V U : M.Domain} (trans : M.TransitiveSet Z)
     exact (ZF.v_unfold_l I hZF hK x).mpr
       ⟨δ,Q,hδ,hQ,fun y hy => prev δ hδ H point Q hQ y (sub y hy)⟩
   let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F),fun _ => α⟩
-  let φ : UnarySchema 2 := { body := set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 1 : Term 3)⌝ₛ →
+  let φ : UnarySchema 2 := { code := closedₛ set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 1 : Term 3)⌝ₛ →
     ∀ H, ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,H,⌜(.bound 2 : Term 3)⌝ₛ) →
       ∀ K, ⌜(v_m kpair_convention_l)⌝ₚ(⌜(.newest : Term 3)⌝ₛ,K) → H ⊆ K⟫ }
   have sat β : φ.denote ρ β ↔ M.mem β α → ∀ H, Rd_entry_d β H F →
       ∀ K, V_d I β K → M.MemberSubset H K := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff,rd_entry0_sat_l hZF.1,v_sat_l I hZF.1,
       Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
     rfl
@@ -546,10 +546,10 @@ theorem tg_control_normal_strategy_l
       ∀ f, Fn0_d Ω Aext f → Gm_follows_d I false Ω σ₀ f →
         Tg_gp_d hZF Ω o c Aext Y.val T.val p.S.val f := by
   classical
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨Aext,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
   have letters x : M.mem x Aext ↔ M.mem x X ∧ Rd_entry_d x p.A.val R :=
-    (as x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   by_cases well : Wf_rel_d X R
   · obtain ⟨source,trans⟩ := normal well
     have eq : Aext = p.A.val := hZF.1.eq_of_same_members Aext p.A.val fun x => (letters x).trans
@@ -728,10 +728,10 @@ theorem Tg_game_d.normalize_strategy_l
       ((tree_sat_l ζ (.bound 1) .newest).mpr closed))
   obtain ⟨Anew,o,J,σ₀,targetLetters,empty,finite,strategy,runs⟩ :=
     tg_control_normal_strategy_l hZFC hΩ cert normal control' finite' closed'
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨Aold,as⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases p.A.val (fun _ => R),fun _ => X⟩ X
   have letters x : M.mem x Aold ↔ M.mem x X ∧ Rd_entry_d x p.A.val R :=
-    (as x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+    (as x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
   obtain ⟨b,rest⟩ := ZF.exists_restriction hZF I τ Aold
   have bf := rest.isSetFunctionFromTo bij.1.1 (fun x hx => ((letters x).mp hx).1)
   have image x y (xy : Rd_entry_d x y b) : M.mem y Anew := by

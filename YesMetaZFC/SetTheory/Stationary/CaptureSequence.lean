@@ -86,20 +86,20 @@ theorem cs_sequence_l
       (∀ i r, Rd_entry_d i r g → ∃ v : Fin 4 → M.Domain, Rt_tuple_d v r ∧ Cs_state_d 𝕀 ω V H F v) ∧
       ∀ i j r s (v w : Fin 4 → M.Domain), M.SuccessorOf j i → Rd_entry_d i r g → Rd_entry_d j s g →
         Rt_tuple_d v r → Rt_tuple_d w s → Cs_link_d 𝕀 ω V v w := by
-  let φ : UnarySchema 4 := { body := cs_code_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ cs_code_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
   let ρ : Env M 4 := ⟨fun i => [ω,V,H,F].get i,fun _ => ω⟩
   have read r : φ.denote ρ r ↔ ∃ v : Fin 4 → M.Domain, Rt_tuple_d v r ∧ Cs_state_d 𝕀 ω V H F v :=
-    cs_code_sat_l 𝕀 Z₀.1 ..
+    readₛ cs_code_sat_l 𝕀 Z₀.1 ..
   obtain ⟨Q,member⟩ := ZF.separation_exists_d Z₀ φ ρ H
   have code r : M.mem r Q ↔ ∃ v : Fin 4 → M.Domain, Rt_tuple_d v r ∧ Cs_state_d 𝕀 ω V H F v := by
     refine (member r).trans ?_
     change M.mem r H ∧ φ.denote ρ r ↔ _
     rw [read]
     exact ⟨And.right,fun ⟨v,t,s⟩ => ⟨cs_code_mem_l hZFC hω regular above hH s t,v,t,s⟩⟩
-  let ψ : BinarySchema 2 := { body := cs_edge_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest }
+  let ψ : BinarySchema 2 := { code := closedₛ cs_edge_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest }
   let η : Env M 2 := ⟨fun i => [ω,V].get i,fun _ => ω⟩
   have edge r s : ψ.denote η r s ↔ ∃ v w : Fin 4 → M.Domain,
-      Rt_tuple_d v r ∧ Rt_tuple_d w s ∧ Cs_link_d 𝕀 ω V v w := cs_edge_sat_l 𝕀 Z₀.1 ..
+      Rt_tuple_d v r ∧ Rt_tuple_d w s ∧ Cs_link_d 𝕀 ω V v w := readₛ cs_edge_sat_l 𝕀 Z₀.1 ..
   obtain ⟨T,step,total⟩ := ZFC.uniformize_formula_l 𝕀 hZFC ψ η (X := Q) (Y := Q) (by
     intro r hr
     obtain ⟨v,tuple,state⟩ := (code r).mp hr

@@ -32,10 +32,10 @@ theorem row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     · exact (hc.1.1.mem (hA.output_mem_of_pairMember hk)).transitive.memberSubset hlt
   have coh := row_pr_coherent_l hZF hω h hA inc hQ hv hs
   let η : Env M 1 := ⟨fun _ => j, fun _ => j⟩
-  let θ : UnarySchema 1 := { body := .disj (.mem (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest) }
+  let θ : UnarySchema 1 := { code := closedₛ .disj (.mem (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest) }
   obtain ⟨L, hL'⟩ := ZF.separation_exists_d hZF θ η ω
   have hL i : M.mem i L ↔ M.mem i ω ∧ (M.mem j i ∨ j = i) := by
-    simpa only [θ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1] using! hL' i
+    simpa only [schema_read, θ, Formula.satisfies_disj_iff, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1] using! hL' i
   obtain ⟨A', ha⟩ := ZF.exists_restriction hZF I A L
   have hA' := ha.isSetFunctionFromTo hA (fun i hi => ((hL i).mp hi).1)
   obtain ⟨J, hJ⟩ := ZF.exists_range_of_setFunction hZF I hA'.1 hA'.2.1
@@ -68,11 +68,11 @@ theorem row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
     · exact pick i hiω (Or.inr rfl) (Or.inl hji)
   let ρ : Env M 3 := ((⟨fun _ => L, fun _ => L⟩ : Env M 1).push A).push Q
   let φ : BinarySchema 3 := {
-    body := .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 7))
+    code := closedₛ .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound 7))
       (.conj (entry_m (.bound 2) (.bound 4) (.bound 6))
         (.conj (entry_m (.bound 2) (.bound 1) (.bound 5)) (kpair_m (.bound 1) (.bound 3) .newest)))))) }
   have hφ α p : φ.denote ρ α p ↔ ∃ i x τ, M.mem i L ∧ Entry_d M i α A ∧ Entry_d M i x Q ∧ KPair_d M x p τ := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, entry_sat_l M hZF.1, kpair_sat_l M hZF.1]
     rfl
   have total α (hα : M.mem α J) : ∃ p, φ.denote ρ α p := by

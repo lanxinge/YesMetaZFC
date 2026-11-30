@@ -21,10 +21,10 @@ theorem fresh_rows_l (hZFC : M.Models ZFC) {ω p} (hω : M.IsOmega ω)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 2 := (⟨fun _ => i, fun _ => i⟩ : Env M 1).push j
   let φ : BinarySchema 2 := {
-    body := .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
+    code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 2) (.bound 1) .newest)
       (.disj (kpair_m (.bound 1) (.bound 5) (.bound 3)) (kpair_m (.bound 1) (.bound 4) (.bound 3))))) }
   have hφ n s : φ.denote ρ n s ↔ ∃ a c, KPair_d M s a c ∧ (KPair_d M a i n ∨ KPair_d M a j n) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, kpair_sat_l M hZF.1]
     rfl
   obtain ⟨n, hn, hf⟩ := ZFC.finite_avoid_l I hZFC hω hp φ ρ (by
@@ -45,10 +45,10 @@ theorem fn_input_l {B R ω X Y : M.Domain} {U : M.Domain → Prop}
     (hY : ∃ y, M.mem y Y) {a} (ha : M.mem a X) : ∃ p, U p ∧ ∃ y, Entry_d M a y p := by
   classical
   obtain ⟨p₀, hp₀⟩ := hU.inhabited
-  let φ : UnarySchema 1 := { body := .existsE (entry_m (.bound 2) .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 2) .newest (.bound 1)) }
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
   have hφ p : φ.denote ρ p ↔ ∃ y, Entry_d M a y p := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, entry_sat_l M hZF.1]
     rfl
   apply generic_pick_l hZF hU ⟨1, φ, ρ, hφ⟩ hp₀
   intro p hp
@@ -75,9 +75,9 @@ theorem rows_split_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o l)
     {i j} (hi : M.mem i κ) (hj : M.mem j κ) (hne : i ≠ j) : ∃ p, U p ∧ Split_d M ω i j o l p := by
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push i).push j).push o).push l
-  let φ : UnarySchema 5 := { body := split_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ split_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨p₀, hp₀⟩ := hU.inhabited
-  apply generic_pick_l hZF hU ⟨5, φ, ρ, fun p => split_sat_l hZF.1 (ρ.push p) _ _ _ _ _ _⟩ hp₀
+  apply generic_pick_l hZF hU ⟨5, φ, ρ, fun p => readₛ split_sat_l hZF.1 (ρ.push p) _ _ _ _ _ _⟩ hp₀
   intro p hp
   have hpF := (hB p).mp hp.1
   obtain ⟨n, hn, hnew⟩ := fresh_rows_l hZFC hω hpF.2 i j
@@ -110,9 +110,9 @@ theorem row_diagonal_l (hP : M.IsCartesianProduct I P κ ω) (hY : Pair_d M Y o 
   classical
   let hZF := ZFC.models_zf_l hZFC
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push i).push A).push o).push l
-  let φ : UnarySchema 5 := { body := diagonal_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ diagonal_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨p₀, hp₀⟩ := hU.inhabited
-  apply generic_pick_l hZF hU ⟨5, φ, ρ, fun p => diagonal_sat_l hZF.1 (ρ.push p) _ _ _ _ _ _⟩ hp₀
+  apply generic_pick_l hZF hU ⟨5, φ, ρ, fun p => readₛ diagonal_sat_l hZF.1 (ρ.push p) _ _ _ _ _ _⟩ hp₀
   intro p hp
   have hpF := (hB p).mp hp.1
   obtain ⟨n, hn, hnew⟩ := fresh_rows_l hZFC hω hpF.2 i i

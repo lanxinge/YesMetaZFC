@@ -25,13 +25,13 @@ theorem cr_rank_trace_l (hE : E.Models ZF)
     ∃ T, E.MemberSubset T D ∧ ∀ x, E.mem x T ↔
       ∃ p, (N).mem p t ∧ Cr_rank_copy_d hZFC h e q j F p x := by
   let σ : Env E 6 := ⟨fun i => [e B,e W,A,q,j,F].get i,fun _ => A⟩
-  let φ : UnarySchema 6 := { body := set[7] ⟪∃ f a c y,
+  let φ : UnarySchema 6 := { code := closedₛ set[7] ⟪∃ f a c y,
     f ∈ ⌜(Term.bound 3)⌝ₛ ∧ a ∈ ⌜(Term.bound 2)⌝ₛ ∧ ⌜fn0_m⌝ₚ(a,⌜(Term.bound 1)⌝ₛ,f) ∧
     ⌜rd_entry0_m⌝ₚ(f,c,⌜(Term.bound 4)⌝ₛ) ∧ ⌜rd_entry0_m⌝ₚ(y,c,⌜(Term.bound 5)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(y,⌜(Term.bound 0)⌝ₛ,⌜(Term.bound 6)⌝ₛ)⟫ }
   have read x : φ.denote σ x ↔ ∃ f a c y, E.mem f A ∧ E.mem a (e W) ∧ Fn0_d a (e B) f ∧
       Rd_entry_d f c q ∧ Rd_entry_d y c j ∧ Rd_entry_d y x F := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,fn0_sat_l hE.1,rd_entry0_sat_l hE.1]
     rfl
   obtain ⟨T,hT⟩ := ZF.separation_exists_d hE φ σ D

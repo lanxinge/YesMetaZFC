@@ -21,13 +21,13 @@ theorem jc_rud_macro_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C)
   let hKP := (KPi.models_iff_l.mp hM).1
   obtain ⟨b, R, hb, hr⟩ := h
   obtain ⟨a, V, ha, hCV⟩ := (js_value_constructible_l hM hb hr).1
-  let φ : UnarySchema 0 := { body := (.imp (KP.ord0_m .newest) <| .forallE <|
+  let φ : UnarySchema 0 := { code := closedₛ (.imp (KP.ord0_m .newest) <| .forallE <|
     .imp (jh_value_m (.bound 1) .newest) <| .forallE <| .forallE <| .forallE <|
       .imp (KP.ord0_m (.bound 2)) <| .imp (js_value_m (.bound 2) (.bound 1) .newest) <|
         .imp (rd_closed_m (.bound 1)) <| .imp (.mem (.bound 1) (.bound 3)) (jc_level_m (.bound 1))) }
   have sat a : φ.denote (js_env_l C) a ↔ (M.IsOrdinal a → ∀ V, Jh_value_d a V →
       ∀ b D S, M.IsOrdinal b → Js_value_d b D S → Rd_closed_d D → M.mem D V → Jc_level_d D) := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, KP.ord0_sat_l hKP,
       Formula.satisfies_forall_iff, jh_value_sat_l, js_value_sat_l hKP.1, rd_closed_sat_l hKP,
       Formula.satisfies_mem_iff, jc_level_sat_l hKP]; rfl
   apply (sat a).mp ((KPi.models_iff_l.mp hM).2 φ (js_env_l C) ?_ a) ha.1 V ha.2 b C R hb hr hC hCV

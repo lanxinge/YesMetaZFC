@@ -154,12 +154,12 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
     have ct' := image_check_l Subtype.val ni nf (ZF.modelsKP ZN) Z.1 ct
     exact (jY _).mpr ⟨y,qval_unique_l (vals t y ty) (ec a t.val ct')⟩
   let ρ : Env E 4 := ⟨fun a => [e ω,H,e B,F].get a,fun _ => F⟩
-  let φ : UnarySchema 4 := { body := cr_target_hit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) }
+  let φ : UnarySchema 4 := { code := closedₛ cr_target_hit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) }
   obtain ⟨U,us⟩ := ZF.separation_exists_d ZE φ ρ Y
   have spec x : E.mem x U ↔ E.mem x Y ∧ ∃ t p a d, E.mem p H ∧ E.mem a (e B) ∧
       KPair_d E a (e ω) d ∧ KPair_d E d t p ∧ Entry_d E t x F := by
     rw [us x]
-    simp only [φ,cr_target_hit_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_read, φ,cr_target_hit_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff,kpair0_sat_l ZE.1,rd_entry0_sat_l ZE.1]
     rfl
   have uspec x : E.mem x U ↔ E.mem x Y ∧ ∃ t p, Entry_d E (e t) x F ∧ G p ∧ Wd_budget_d B ω t p := by
@@ -284,12 +284,12 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
   let E₀ := extension_l M₀ ZM Q₀ T₀ z₀' (G ∘ Subtype.val)
   let E₁ := extension_l N₀ ZN Q' T' z' (G ∘ Subtype.val)
   let ρ : Env E 3 := ⟨fun u => [F',e i,F].get u,fun _ => F⟩
-  let φ : BinarySchema 3 := { body := set[5] ⟪∃ t s,
+  let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ t s,
     ⌜rd_entry0_m⌝ₚ(t,⌜(.bound 1 : Term 5)⌝ₛ,⌜(.bound 2 : Term 5)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(t,s,⌜(.bound 3 : Term 5)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(s,⌜(.bound 0 : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ)⟫ }
   have sat x y : φ.denote ρ x y ↔ ∃ t s, Entry_d E t x F' ∧ Entry_d E t s (e i) ∧ Entry_d E s y F := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZE.1]
     rfl
   have compose (a : E₀.Domain) : φ.denote ρ (j₀ a) (j (l a)) := by
     obtain ⟨t,_,ta⟩ := value_name_l a

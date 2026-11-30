@@ -27,7 +27,7 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
   obtain ⟨X, hx⟩ := ZF.exists_cartesianProduct hZF I T D
   have count := ZF.countable_product_l I hZF hω hc ⟨E, he⟩ hx
   let ρ : Env M 3 := ((⟨fun _ => R, fun _ => R⟩ : Env M 1).push z).push o
-  let φ : BinarySchema 3 := { body := .existsE (.existsE (.existsE (.existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.conj
     (𝒞.code (.bound 5) (.bound 3) (.bound 1)) (.conj (𝒞.code (.bound 4) (.bound 2) .newest)
     (.disj (.conj (Formula.extensionalEq (.bound 1) (.bound 6)) (.conj
       (Formula.extensionalEq .newest (.bound 7)) (rd_entry_m (.bound 3) (.bound 2) (.bound 8))))
@@ -35,7 +35,7 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
       (Formula.extensionalEq (.bound 1) (.bound 7)) (Formula.extensionalEq .newest (.bound 6)))))))))) }
   have hp p q : φ.denote ρ p q ↔ ∃ a b i j, I.Codes p a i ∧ I.Codes q b j ∧
       ((i = o ∧ j = z ∧ Rd_entry_d a b R) ∨ (a = b ∧ i = z ∧ j = o)) := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1, rd_entry_sat_l hZF.1]; rfl
   obtain ⟨Q, _, eqn⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ X
   have edge {p q a b i j} (pp : I.Codes p a i) (qq : I.Codes q b j) :
@@ -51,12 +51,12 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     (hx p).mpr ⟨a, ha, i, hi, pp⟩
   have wf : Wf_rel_d X Q := by
     intro Y sub hn
-    let ψ : UnarySchema 1 := { body := .existsE (.existsE (.conj
+    let ψ : UnarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
       (𝒞.code .newest (.bound 2) (.bound 1)) (.mem .newest (.bound 3)))) }
     let η : Env M 1 := ⟨fun _ => Y, fun _ => Y⟩
     obtain ⟨C, hc'⟩ := ZF.separation_exists_d hZF ψ η T
     have ec a : M.mem a C ↔ M.mem a T ∧ ∃ i p, I.Codes p a i ∧ M.mem p Y := by
-      simpa only [ψ, UnarySchema.denote, Formula.satisfies_exists_iff,
+      simpa only [ψ, schema_eval, Formula.satisfies_exists_iff,
         Formula.satisfies_conj_iff, I.satisfies_code_iff, Formula.satisfies_mem_iff] using! hc' a
     obtain ⟨p, hpY⟩ := hn
     obtain ⟨a, ha, i, _, pp⟩ := (hx p).mp (sub p hpY)
@@ -81,10 +81,10 @@ theorem wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
   have select i (hi : M.mem i D) : ∃ H, M.IsSetFunctionFromTo I H T κ ∧
       ∀ a α, M.PairMember I a α H ↔ M.mem a T ∧ ∃ p, I.Codes p a i ∧ M.PairMember I p α F := by
     let η : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push i
-    let ψ : BinarySchema 2 := { body := .existsE (.conj (𝒞.code .newest (.bound 2) (.bound 3))
+    let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj (𝒞.code .newest (.bound 2) (.bound 3))
       (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 4))) }
     have ep a α : ψ.denote η a α ↔ ∃ p, I.Codes p a i ∧ M.PairMember I p α F := by
-      simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
     obtain ⟨H, hh, eh⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := T) (target := κ) (by
       intro a ha

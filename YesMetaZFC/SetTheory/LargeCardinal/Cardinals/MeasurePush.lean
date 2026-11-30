@@ -11,11 +11,11 @@ variable {M : Structure.{u}}
 theorem ed_pull_l (hZF : M.Models ZF) (X f A : M.Domain) :
     ∃ B, FilterZF.Pull_d X f A B := by
   let φ : UnarySchema 2 := {
-    body := Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
+    code := closedₛ Formula.existsMem (.bound 2) (rd_entry0_m (.bound 1) .newest (.bound 2)) }
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ
     ⟨Fin.cases f (fun _ => A), fun _ => X⟩ X
   refine ⟨B, fun x => (hB x).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]
+  simp only [schema_read, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1]
   rfl
 
 /-- 全幂集上的实际推前方程，源和目标各用其原载体。 -/
@@ -36,13 +36,13 @@ theorem ed_push_measure_l (hZF : M.Models ZF) {X Y U f : M.Domain}
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF Y
   obtain ⟨Q, hQ⟩ := ZF.exists_powerSet hZF X
   let φ : UnarySchema 3 := {
-    body := Formula.existsMem (.bound 2) (FilterZF.pull_m (.bound 4) (.bound 2) (.bound 1) .newest) }
+    code := closedₛ Formula.existsMem (.bound 2) (FilterZF.pull_m (.bound 4) (.bound 2) (.bound 1) .newest) }
   obtain ⟨V, hV⟩ := ZF.separation_exists_d hZF φ
     ⟨Fin.cases f (Fin.cases U (fun _ => X)), fun _ => X⟩ P
   have spec : Ed_push_d X Y U f V := by
     intro A
     refine (hV A).trans ?_
-    simp only [hP A, φ, Formula.satisfies_existsMem_iff,
+    simp only [schema_read, hP A, φ, Formula.satisfies_existsMem_iff,
       FilterZF.pull_sat_l hZF.1]
     rfl
   have up {A B C D} (hAB : M.MemberSubset A B)
@@ -112,12 +112,12 @@ theorem ed_push_complete_l (hZF : M.Models ZF) {X Y L U f V : M.Domain}
     (h : Ed_push_d X Y U f V) (hc : Ed_complete_d L X U) : Ed_complete_d L Y V := by
   intro μ hμ F hF
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : BinarySchema 3 := { body := .existsE (.conj
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj
     (rd_entry0_m (.bound 2) .newest (.bound 5))
     (FilterZF.pull_m (.bound 3) (.bound 4) .newest (.bound 1))) }
   let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases f (fun _ => F)), fun _ => X⟩
   have sat i B : φ.denote ρ i B ↔ ∃ A, Rd_entry_d i A F ∧ FilterZF.Pull_d X f A B := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, FilterZF.pull_sat_l hZF.1]
     rfl
   -- 逆像唯一，所以替换公理直接给出整列逆像；此处不调用选择公理。
@@ -135,11 +135,11 @@ theorem ed_push_complete_l (hZF : M.Models ZF) {X Y L U f V : M.Domain}
       obtain ⟨A, hiA, hB⟩ := (sat i B).mp hB
       exact (h.member_l hZF.1 ((h A).mp (hF.bound_l hiA).2).1 hB).mp (hF.bound_l hiA).2)
   obtain ⟨E, hEU, hE⟩ := hc μ hμ G (fn0_of_function_l (ZF.modelsKP hZF) hG)
-  let ψ : UnarySchema 3 := { body := ed_all_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 3 := { code := closedₛ ed_all_m (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF ψ
     ⟨Fin.cases F (Fin.cases V (fun _ => μ)), fun _ => Y⟩ Y
   have ha x : M.mem x A ↔ M.mem x Y ∧ Ed_all_d μ V F x :=
-    (hA x).trans (and_congr_right fun _ => ed_all_sat_l hZF.1 ..)
+    (hA x).trans (and_congr_right fun _ => readₛ ed_all_sat_l hZF.1 ..)
   obtain ⟨B, hB⟩ := ed_pull_l hZF X f A
   refine ⟨A, (h.member_l hZF.1 (fun x hx => ((ha x).mp hx).1) hB).mpr
     (hU.2.2.1 E B hEU ?_ (fun x hx => ((hB x).mp hx).1)), ha⟩

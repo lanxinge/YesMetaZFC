@@ -18,23 +18,22 @@ def Row_iteration_d (I : kpair_convention_l.Interpretation M) (k : Bool) (ω e :
 
 /-- 完整迭代本身也由原公式表示，供后续保持定理在模型内量化与归纳。 -/
 def row_iteration_s {n} (φ : BinarySchema (n+4)) (k : Bool) : BinarySchema (n+3) := {
-  body := .conj (row_system_m (.bound 2) (.bound 1) .newest (.bound 3))
-    (.conj (row_system_supp_m k (.bound 4) (.bound 1))
-      (.existsE (.conj (row_history_m .newest (.bound 2) (.bound 1))
-        (Formula.isRecursiveSequence kpair_convention_l (row_op_s φ k)
-          (Definitional.TermVector.boundParameters (n+2) 4) .newest (.bound 3)))))
-  freeClosed := by
+  code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
     exact ⟨row_system_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
       row_system_supp_m_freeClosed _ _ _ rfl rfl, row_history_m_freeClosed _ _ _ rfl rfl rfl,
-      Formula.isRecursiveSequence_freeClosed _ _ _ _ _ (Definitional.TermVector.boundParameters_freeClosed _ _) rfl rfl⟩ }
+      Formula.isRecursiveSequence_freeClosed _ _ _ _ _ (Definitional.TermVector.boundParameters_freeClosed _ _) rfl rfl⟩] .conj (row_system_m (.bound 2) (.bound 1) .newest (.bound 3))
+    (.conj (row_system_supp_m k (.bound 4) (.bound 1))
+      (.existsE (.conj (row_history_m .newest (.bound 2) (.bound 1))
+        (Formula.isRecursiveSequence kpair_convention_l (row_op_s φ k)
+          (Definitional.TermVector.boundParameters (n+2) 4) .newest (.bound 3))))) }
 
 theorem row_iteration_denote_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M) {n}
     (φ : BinarySchema (n+4)) (ρ : Env M n) (k : Bool) (ω e α F H) :
     (row_iteration_s φ k).denote ((row_op_env_l ρ ω e).push α) F H ↔ Row_iteration_d I k ω e φ ρ α F H := by
   have ho : (row_op_s φ k).denote (row_op_env_l ρ ω e) = Row_op_d I k ω e φ ρ :=
     funext fun S => funext fun c => propext (row_op_denote_l I hE φ ρ k ω e S c)
-  simp only [row_iteration_s, BinarySchema.denote, Row_iteration_d, Formula.satisfies_conj_iff,
+  simp only [row_iteration_s, schema_eval, Row_iteration_d, Formula.satisfies_conj_iff,
     row_system_sat_l I hE, row_system_supp_sat_l I hE, Formula.satisfies_exists_iff,
     row_history_sat_l hE, Formula.satisfies_isRecursiveSequence_iff I hE,
     Definitional.TermVector.evalEnv_boundParameters_four, ho]

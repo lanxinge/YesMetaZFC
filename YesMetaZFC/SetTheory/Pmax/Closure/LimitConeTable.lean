@@ -94,12 +94,12 @@ theorem Cl_stage_columns_d.cones_l {ω Ω z α T Qs Gs H As L E : M.Domain}
     (ef : M.IsSetFunction I E) :
     ∃ C, Cl_limit_cones_d K ω α Qs Gs C := by
   let φ : BinarySchema 4 := {
-    body := cl_cone_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ cl_cone_column_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   let ρ : Env M 4 := ⟨fun i => [ω,α,Qs,Gs].get i,fun _ => ω⟩
   have sat i r : φ.denote ρ i r ↔ ∃ Q G, ∃ v : Fin 4 → M.Domain, Rd_entry_d i Q Qs ∧ Rd_entry_d i G Gs ∧
       Rt_tuple_d v r ∧ M.TransitiveSet (v 1) ∧ Smem_d I (v 0) (v 1) (v 2) ∧
         It_cone_d I ω α Q G (v 0) (v 1) (v 2) (v 3) := by
-    simp only [φ,BinarySchema.denote,cl_cone_column_sat_l CM,Cl_cone_column_d]
+    simp only [φ,schema_eval,cl_cone_column_sat_l CM,Cl_cone_column_d]
     rfl
   obtain ⟨_,C,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun i iw => by
     obtain ⟨l,s,lw⟩ := hw.1.2 i iw

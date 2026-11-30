@@ -17,8 +17,8 @@ theorem h_small_closed_l (hZFC : M.Models ZFC) {ω χ H A μ} (hω : M.IsOmega �
     (hA : M.MemberSubset A H) (hμ : M.mem μ χ) (ha : M.CardinalLessOrEqual I A μ) : M.mem A H := by
   have hZF := models_zf_l hZFC
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => A⟩
-  let φ : BinarySchema 0 := { body := tc_m (.bound 1) .newest }
-  have hφ x T : φ.denote ρ x T ↔ Tc_d (M := M) x T := tc_sat_l _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ tc_m (.bound 1) .newest }
+  have hφ x T : φ.denote ρ x T ↔ Tc_d (M := M) x T := readₛ tc_sat_l _ _ _
   have total x : ∃ T, φ.denote ρ x T := (ZF.tc_exists_l I hZF x).elim fun T hT => ⟨T, (hφ x T).mpr hT⟩
   have unique x S T (hS : φ.denote ρ x S) (hT : φ.denote ρ x T) : S = T :=
     tc_unique_l hZF.1 ((hφ x S).mp hS) ((hφ x T).mp hT)

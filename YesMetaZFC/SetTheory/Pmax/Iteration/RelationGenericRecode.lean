@@ -31,10 +31,10 @@ theorem il_ideal_generic_iso_l {ω c X R d Y S π κ ζ J J' H : M.Domain}
   let L := smdl_structure_l I (R := R) mx.2.1
   let K := smdl_structure_l I (R := S) my.2.1
   let ρ : Env M 2 := ⟨Fin.cases H (fun _ => π),fun _ => H⟩
-  let φ : UnarySchema 2 := {body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))}
+  let φ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))}
   obtain ⟨H',sep⟩ := ZF.separation_exists_d Z φ ρ Y
   have pred y : φ.denote ρ y ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y π := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,rd_entry0_sat_l Z.1]
     rfl
   have values y : M.mem y H' ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y π :=
     ((sep y).trans (and_congr_right fun _ => pred y)).trans

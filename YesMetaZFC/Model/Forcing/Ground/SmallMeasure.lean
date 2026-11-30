@@ -39,13 +39,13 @@ theorem sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : 
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
   obtain ⟨P,power⟩ := ZF.exists_powerSet ZE (e D)
-  let ψ : UnarySchema 1 := { body := sm_basis_m (.bound 1) .newest }
+  let ψ : UnarySchema 1 := { code := closedₛ sm_basis_m (.bound 1) .newest }
   let σ : Env E 1 := ⟨fun _ => e U,fun _ => e U⟩
   obtain ⟨V,sep⟩ := ZF.separation_exists_d ZE ψ σ P
   have basis X : (E).mem X V ↔ (E).MemberSubset X (e D) ∧
       ∃ A, M.mem A U ∧ (E).MemberSubset (e A) X := by
     have sat : ψ.denote σ X ↔ ∃ A, (E).mem A (e U) ∧ (E).MemberSubset A X := by
-      simp only [ψ,sm_basis_m,UnarySchema.denote,Formula.satisfies_existsMem_iff,
+      simp only [ψ,sm_basis_m,schema_eval,Formula.satisfies_existsMem_iff,
         Formula.satisfies_subset_iff,Definitional.Term.eval_weaken]
       rfl
     exact (sep X).trans (and_congr (power X) (sat.trans
@@ -84,20 +84,20 @@ theorem sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : 
       exact (trace a).mpr ⟨p,hp,hit a ha⟩
     · let ρ : Env M 3 := ⟨fun i => [b,t,U].get i,fun _ => b⟩
       let φ : BinarySchema 3 := {
-        body := .disj (sm_large_m (.bound 2) (.bound 3) (.bound 4) (.bound 1))
+        code := closedₛ .disj (sm_large_m (.bound 2) (.bound 3) (.bound 4) (.bound 1))
           (Formula.forallMem .newest (.neg (sm_hit_m (.bound 3) (.bound 4) (.bound 2) .newest))) }
       have read p A : φ.denote ρ p A ↔ L p ∨ (∀ a, M.mem a A → ¬ Sm_hit_d b t p a) := by
-        simp only [φ,BinarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_forallMem_iff,
+        simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_forallMem_iff,
           Formula.satisfies_neg_iff, sm_large_sat_l Z.1,sm_hit_sat_l Z.1,L]
         rfl
       obtain ⟨Q,qpower⟩ := ZF.exists_powerSet Z D
       obtain ⟨F,hF,law⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := B) (Y := U) (by
         intro p _
-        let θ : UnarySchema 3 := { body := sm_hit_m (.bound 1) (.bound 2) (.bound 3) .newest }
+        let θ : UnarySchema 3 := { code := closedₛ sm_hit_m (.bound 1) (.bound 2) (.bound 3) .newest }
         let τ : Env M 3 := ⟨fun i => [b,t,p].get i,fun _ => b⟩
         obtain ⟨A,hA⟩ := ZF.separation_exists_d Z θ τ D
         have spec a : M.mem a A ↔ M.mem a D ∧ Sm_hit_d b t p a :=
-          (hA a).trans (and_congr_right fun _ => sm_hit_sat_l Z.1 ..)
+          (hA a).trans (and_congr_right fun _ => readₛ sm_hit_sat_l Z.1 ..)
         obtain ⟨C,hC⟩ := KP.difference_exists_d K A D
         rcases FilterZF.maximal_decides_d K qpower ultra (fun a ha => ((spec a).mp ha).1) hC
           with aU | cU

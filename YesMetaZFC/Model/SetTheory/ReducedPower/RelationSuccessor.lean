@@ -25,8 +25,8 @@ theorem rc_code_constants_l {ω c Y S d E : M.Domain} (context : Pe_context_d I 
   have en := context.1.native_l I context.2.1.2.1
   have hd := context.2.2.2.1
   let ρ : Env M 3 := ⟨Fin.cases d (Fin.cases S (fun _ => Y)), fun _ => d⟩
-  let φ : BinarySchema 3 := { body := rf_const_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read x f : φ.denote ρ x f ↔ Rf_const_d hZF Y S d x f := rf_const_sat_l hZF ..
+  let φ : BinarySchema 3 := { code := closedₛ rf_const_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have read x f : φ.denote ρ x f ↔ Rf_const_d hZF Y S d x f := readₛ rf_const_sat_l hZF ..
   obtain ⟨K, fn, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := Y)
     (fun x hx => (context.2.2.2.2 x hx).imp fun f hf => (read x f).mpr hf)
     (fun x hx f g hf hg => by
@@ -58,9 +58,9 @@ theorem rc_constant_embedding_l {ω c' Y S D t P U o G p C T : M.Domain}
   have en := ext.native_l I source.2.1
   obtain ⟨K, hK, codes⟩ := rc_code_constants_l hZF context
   let ρ : Env M 2 := ⟨Fin.cases G (fun _ => D), fun _ => D⟩
-  let φ : BinarySchema 2 := { body := .conj (.mem .newest (.bound 2)) (rs_const_m (.bound 3) (.bound 1) .newest) }
+  let φ : BinarySchema 2 := { code := closedₛ .conj (.mem .newest (.bound 2)) (rs_const_m (.bound 3) (.bound 1) .newest) }
   have read x f : φ.denote ρ x f ↔ M.mem f G ∧ Rs_const_d D x f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rs_const_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rs_const_sat_l hZF.1]; rfl
   obtain ⟨L, hL, constants⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := G)
     (fun x hx => by
       obtain ⟨f, hf, hxf⟩ := hK.2.2 x hx

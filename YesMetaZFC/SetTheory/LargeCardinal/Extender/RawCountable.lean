@@ -111,13 +111,13 @@ theorem er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R : M.Dom
     (ZF.countable_product_l I hZF hω cn (ZF.countable_product_l I hZF hω cn cy prod₂) prod₁) prod₀
   let ρ : Env M 6 := ⟨Fin.cases r (Fin.cases k (Fin.cases S (Fin.cases Y (Fin.cases T (fun _ => N))))), fun _ => N⟩
   let φ : BinarySchema 6 := {
-    body := er_count_repr_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
+    code := closedₛ er_count_repr_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat v E : φ.denote ρ v E ↔ Er_count_repr_d I N T Y S k r v E := er_count_repr_sat_l I hZF.1 ..
-  let ψ : UnarySchema 6 := { body := .existsE φ.body, freeClosed := φ.freeClosed }
+  have sat v E : φ.denote ρ v E ↔ Er_count_repr_d I N T Y S k r v E := readₛ er_count_repr_sat_l I hZF.1 ..
+  let ψ : UnarySchema 6 := { code := .existsE φ.code }
   obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF ψ ρ H₀
   have legal v : M.mem v B ↔ M.mem v H₀ ∧ ∃ E, φ.denote ρ v E := by
-    simpa only [ψ, UnarySchema.denote, Formula.satisfies_exists_iff] using! bs v
+    simpa only [ψ, schema_eval, Formula.satisfies_exists_iff] using! bs v
   have bound {v E} (he : Er_count_repr_d I N T Y S k r v E) : M.mem E H := by
     obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
       _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := he

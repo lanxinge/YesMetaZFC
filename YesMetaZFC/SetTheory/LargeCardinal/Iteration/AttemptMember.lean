@@ -393,18 +393,18 @@ theorem ja_node_of_l {ω α T Q G E Y W z π k c X R d j : M.Domain}
     (root : ∀ x y, Rd_entry_d x y π → ∃ f v, It_map_d G z k f ∧ Rd_entry_d x v f ∧ Rd_entry_d v y j) :
     ∃ P, Ja_node_d I ω T Q G E Y W z π k P ∧
       ∀ i p, Rd_entry_d i p P → ∀ a y, Rd_entry_d a y p ↔ M.mem a k ∧ Ja_value_d G E k j i a y := by
-  let θ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let θ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF θ ⟨Fin.cases k (fun _ => T), fun _ => k⟩ α
   have pred i : M.mem i B ↔ Rd_entry_d i k T := by
     have b : M.mem i B ↔ M.mem i α ∧ Rd_entry_d i k T := by
-      simpa only [θ, UnarySchema.denote, rd_entry0_sat_l hZF.1] using! bs i
+      simpa only [θ, schema_eval, rd_entry0_sat_l hZF.1] using! bs i
     exact b.trans ⟨And.right, fun hi => ⟨(h.order.bound i k hi).1, hi⟩⟩
   obtain ⟨S, space⟩ := ZF.exists_functionSpace hZF I k Y
-  let φ : BinarySchema 5 := { body := ja_lift_m (.bound 4) (.bound 5) (.bound 2) (.bound 6) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 5 := { code := closedₛ ja_lift_m (.bound 4) (.bound 5) (.bound 2) (.bound 6) (.bound 3) (.bound 1) .newest }
   let ρ : Env M 5 := ⟨Fin.cases k (Fin.cases Y (Fin.cases G (Fin.cases E (fun _ => j)))), fun _ => k⟩
   have sat i p : φ.denote ρ i p ↔ Fn0_d k Y p ∧
       ∀ a y, Rd_entry_d a y p ↔ M.mem a k ∧ Ja_value_d G E k j i a y := by
-    exact ja_lift_sat_l hZF.1 ..
+    exact readₛ ja_lift_sat_l hZF.1 ..
   have full i b A V e f (hb : Rd_entry_d i b Q) (ma : Smdl_d I b A V)
       (he : Rd_entry_d i e E) (hf : It_map_d G i k f) :
       ∃ v, Smap_d I ω b d A Y v ∧ It_comp_d f j v ∧ ∀ a y,
@@ -538,11 +538,11 @@ theorem ja_space_l {ω T Q G E Y W z π : M.Domain}
   obtain ⟨D, hd⟩ := ZF.exists_cartesianProduct hZF I₀ ω S
   obtain ⟨V, hv⟩ := ZF.exists_powerSet hZF D
   obtain ⟨U, hu⟩ := ZF.exists_cartesianProduct hZF I₀ ω V
-  let φ : UnarySchema 9 := { body := (ja_cell_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let φ : UnarySchema 9 := { code := closedₛ (ja_cell_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest) }
   let ρ : Env M 9 := ⟨Fin.cases ω (Fin.cases T (Fin.cases Q (Fin.cases G (Fin.cases E
     (Fin.cases Y (Fin.cases W (Fin.cases z (fun _ => π)))))))), fun _ => ω⟩
-  have sat s : φ.denote ρ s ↔ Ja_cell_d I₀ ω T Q G E Y W z π s := ja_cell_sat_l hZF _ _ _ _ _ _ _ _ _ _ _ hω
+  have sat s : φ.denote ρ s ↔ Ja_cell_d I₀ ω T Q G E Y W z π s := readₛ ja_cell_sat_l hZF _ _ _ _ _ _ _ _ _ _ _ hω
   have bound s (snode : Ja_cell_d I₀ ω T Q G E Y W z π s) : M.mem s U := by
     obtain ⟨k, P, hp, node⟩ := snode
     refine (hu s).mpr ⟨k, node.length, P, (hv P).mpr ?_, hp⟩
@@ -557,11 +557,13 @@ theorem ja_space_l {ω T Q G E Y W z π : M.Domain}
   obtain ⟨A, ha⟩ := ZF.separation_exists_d hZF φ ρ U
   have nodes s : M.mem s A ↔ Ja_cell_d I₀ ω T Q G E Y W z π s :=
     (ha s).trans ⟨fun h => (sat s).mp h.2, fun h => ⟨bound s h, (sat s).mpr h⟩⟩
-  let ψ : BinarySchema 1 := { body := ja_extend_m (.bound 2) .newest (.bound 1) }
-  obtain ⟨R, hr, rs⟩ := ZF.exists_setRelationOn_of_denote hZF I₀ ψ ⟨fun _ => T, fun _ => T⟩ A
+  let ψ : BinarySchema 1 := { code := closedₛ ja_extend_m (.bound 2) .newest (.bound 1) }
+  let η : Env M 1 := ⟨fun _ => T, fun _ => T⟩
+  obtain ⟨R, hr, rs⟩ := ZF.exists_setRelationOn_of_denote hZF I₀ ψ η A
+  have read s t : ψ.denote η t s ↔ Ja_extend_d T s t := readₛ ja_extend_sat_l hZF.1 ..
   exact ⟨A, R, nodes, hr.1, fun s t => (rs t s).trans
-    ⟨fun h => ⟨h.2.1, h.1, (ja_extend_sat_l hZF.1 ..).mp h.2.2⟩,
-      fun h => ⟨h.2.1, h.1, (ja_extend_sat_l hZF.1 ..).mpr h.2.2⟩⟩⟩
+    ⟨fun h => ⟨h.2.1, h.1, (read s t).mp h.2.2⟩,
+      fun h => ⟨h.2.1, h.1, (read s t).mpr h.2.2⟩⟩⟩
 
 /-- 扩展的传递性同时使用树序传递性与中间节点的全部前驱行。 -/
 theorem ja_extend_trans_l {ω T Q G E Y W z π s t u : M.Domain} (h : It_order_d ω T)
@@ -688,7 +690,7 @@ theorem Ep_source_d.ja_node_l {ω κ K Z S : M.Domain}
       (rt_model_delta_l source.transitive nz (at_prescribed_delta_l n A B e τ p) η).trans (at_prescribed_sat_l hZF.1 ..)
   have rows (hk : M.mem (k.eval ρ).val ω) : Formula.satisfies ρ (ja_rows_m w Q E Y W k P) ↔
       Ja_rows_d I ω (Q.eval ρ).val (E.eval ρ).val (Y.eval ρ).val (W.eval ρ).val (k.eval ρ).val (P.eval ρ).val := by
-    simp only [ja_rows_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_read, ja_rows_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, ent, pair, fn, coh, source.ja_elementary_l hZF nz,
       Definitional.Term.eval_weaken, hw, hk]
     constructor
@@ -723,7 +725,7 @@ theorem Ep_source_d.ja_node_l {ω κ K Z S : M.Domain}
         ⟨g, owned⟩ ⟨u, ux.1⟩ ⟨v, vy.1⟩ ⟨x, ux.2⟩ ⟨y, vy.2⟩ ⟨a, ua.2⟩ ⟨b, vb.2⟩ hi hj he hf hg hux hvy hxy hua hvb)
     · exact fun h i j p q e f g u v x y a b hi hj he hf hg hux hvy hxy hua hvb =>
         Subtype.ext (h i.val j.val p.val q.val e.val f.val g.val u.val v.val x.val y.val a.val b.val hi hj he hf hg hux hvy hxy hua hvb)
-  simp only [ja_node_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+  simp only [schema_read, ja_node_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_isFunction_iff J (rt_model_ext_l hZF.1 source.transitive nz), funs,
     Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_exists_iff,
     Formula.satisfies_imp_iff, ent, pair, pre, Definitional.Term.eval_weaken, commute]
@@ -760,7 +762,7 @@ theorem Ep_source_d.ja_cell_l {ω κ K Z S : M.Domain}
       KPair_d M (p.eval η).val (x.eval η).val (y.eval η).val := by
     simpa only [eval_image_env_l (M := rt_model_l Z nz) (N := M) Subtype.val] using
       (rt_model_delta_l source.transitive nz (kpair0_delta_l p x y) η).trans (kpair0_sat_l hZF.1 ..)
-  simp only [ja_cell_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, ja_cell_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     pair, source.ja_node_l hZF nz, Definitional.Term.eval_weaken, hw]
   exact ⟨fun ⟨k, P, hp, node⟩ => ⟨k.val, P.val, hp, node⟩, fun ⟨k, P, hp, node⟩ =>
     let owned := hp.mem_l M source.transitive (s.eval ρ).property
@@ -782,7 +784,7 @@ theorem ja_extend_relative_l (hE : Extensional M) {Z : M.Domain} (hZ : M.Transit
       M.MemberSubset (x.eval η).val (y.eval η).val := by
     simpa only [Formula.subset, Structure.MemberSubset, eval_image_env_l (M := rt_model_l Z nz) (N := M) Subtype.val] using
       (rt_model_delta_l hZ nz (.atom ..) η).trans (Formula.satisfies_subset_iff _ x y)
-  simp only [ja_extend_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, pair,
+  simp only [schema_read, ja_extend_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, pair,
     Formula.satisfies_mem_iff, entry, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, sub,
     Definitional.Term.eval_weaken]
   constructor
@@ -845,7 +847,7 @@ theorem Ja_space_d.image_l {ω κ K X R μ K' Y S c d j : M.Domain}
         Rd_entry_d (s.eval ζ).val (t.eval ζ).val (f.eval ζ).val := by
       simpa only [eval_image_env_l (M := rt_model_l Z nz) (N := M) Subtype.val] using
         (rt_model_delta_l src.transitive nz (rd_entry0_delta_l s t f) ζ).trans (rd_entry0_sat_l hZF.1 ..)
-    simp only [φ, a, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [schema_read, φ, a, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, src.ja_cell_l hZF nz, ja_extend_relative_l hZF.1 src.transitive nz,
       entry, Definitional.Term.eval_weaken, Term.eval_bound, hw]
     rfl
@@ -876,13 +878,15 @@ theorem Ja_node_d.member_l {ω κ K Z S T Q G E Y W z π k P : M.Domain}
   have hk := source.transitive ω source.omega_mem k node.length
   obtain ⟨m, hs, hm⟩ := source.omega.1.2 k node.length
   let ρ : Env M 2 := ⟨Fin.cases k (fun _ => T), fun _ => k⟩
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨c, code⟩ := source.code
   obtain ⟨D, hD, ds⟩ := sc_separate_source_l I hZF source.omega source.transitive code source.theory
-    φ (rd_entry0_delta_l ..) ρ (Fin.cases hk (fun _ => hT)) (source.transitive ω source.omega_mem m hm)
+    φ (by
+      simp only [schema_read, φ]
+      exact rd_entry0_delta_l ..) ρ (Fin.cases hk (fun _ => hT)) (source.transitive ω source.omega_mem m hm)
   have dom i : M.mem i D ↔ Rd_entry_d i k T := by
     have spec : M.mem i D ↔ M.mem i m ∧ Rd_entry_d i k T :=
-      (ds i).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)
+      (ds i).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
     exact spec.trans ⟨And.right, fun hi => ⟨(hs i).mpr ((diagram.order.forward i k hi).elim
       (fun e => Or.inr (e ▸ fun _ => Iff.rfl)) Or.inl), hi⟩⟩
   have fn : M.IsSetFunctionFromTo I P D Z := ⟨node.function,
@@ -925,7 +929,7 @@ theorem Ja_space_d.full_image_l {ω κ K X R μ K' Y S c d j : M.Domain}
     (Formula.existsMem (.bound 2) (kpair0_m (.bound 2) .newest (.bound 1))))
   have read (θ : Env M 2) : Formula.satisfies θ φ ↔ ∀ p, M.mem p (θ.bound 1) →
       ∃ s, M.mem s (θ.bound 0) ∧ ∃ t, M.mem t (θ.bound 0) ∧ KPair_d M p t s := by
-    simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
+    simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1]; rfl
   let a (θ : Env M 11) : Env M 2 := ⟨Fin.cases (θ.bound 9) (fun _ => θ.bound 10), fun _ => ω⟩
   have tr := smap_delta_l I hZF source.omega source.transitive target.transitive hm hn hj φ
     (by simp -implicitDefEqProofs [φ])

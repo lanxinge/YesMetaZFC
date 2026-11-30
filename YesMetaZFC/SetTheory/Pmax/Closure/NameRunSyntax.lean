@@ -102,15 +102,15 @@ set_predicate Cl_name_run_step_d / cl_name_run_step_m (ω K z A f g o t S p₀ F
 
 /-- 递归只使用在模型内部可直接求值的一条公式。 -/
 def cl_name_run_schema_l : BinarySchema 10 where
-  body := cl_name_run_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+  code := closedₛ[cl_name_run_step_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl] cl_name_run_step_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
     (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 1) .newest
-  freeClosed := cl_name_run_step_m_freeClosed _ _ _ _ _ _ _ _ _ _ _ _
-    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
 
 theorem cl_name_run_schema_sat_l (ρ : Env M 10) (F r : M.Domain) :
     cl_name_run_schema_l.denote ρ F r ↔ Cl_name_run_step_d k (ρ.bound 0) (ρ.bound 1)
       (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8)
-      (ρ.bound 9) F r :=
-  cl_name_run_step_sat_l k (ρ.push F |>.push r) ..
+      (ρ.bound 9) F r := by
+  simp only [cl_name_run_schema_l, schema_read]
+  exact cl_name_run_step_sat_l k (ρ.push F |>.push r) ..
 
 end YesMetaZFC.SetTheory.Pmax

@@ -57,7 +57,7 @@ theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
       · rintro ⟨_, x, hsx, hxA⟩
         exact ((id s x).mp hsx).2 ▸ ((hm.2 x A).mp hxA).2.2
     · rintro ⟨B, hB, trace⟩
-      let ψ : UnarySchema 1 := { body := .mem .newest (.bound 1) }
+      let ψ : UnarySchema 1 := { code := .mem 0 1 }
       let ε : Env M 1 := ⟨fun _ => B, fun _ => B⟩
       obtain ⟨A', hA', sep⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem ..) ε (fun _ => hB) hD
       have eq : A = A' := by

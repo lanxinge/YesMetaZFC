@@ -12,6 +12,13 @@ namespace YesMetaZFC.Automation
 open Lean Meta Elab Command Term
 open SetTheory Definitional
 
+/-- 模式的开放读法，用于同时展开一元、二元模式和已检查的开放输入。 -/
+register_simp_attr schema_eval
+register_simp_attr schema_read
+
+private def namedFormula (t : Expr) := t.isAppOfArity ``Definitional.Formula 4 &&
+  t.getAppArgs[1]!.isConstOf ``Var_scope.named
+
 private def closedPremise? (arg : Expr) : MetaM (Option Expr) := do
   let type ← whnf (← inferType arg)
   if type.isForall && !type.bindingBody!.hasLooseBVars then
@@ -25,7 +32,7 @@ private def closedPremise? (arg : Expr) : MetaM (Option Expr) := do
       (← mkListLit (mkConst ``FreeVarId) []))
   if type.isAppOf ``TermVector then
     return some (← mkAppM ``TermVector.FreeClosed #[arg])
-  if type.isAppOf ``Definitional.Formula then
+  if namedFormula type then
     return some (← mkAppM ``Definitional.Formula.FreeClosed #[arg])
   return none
 
@@ -39,7 +46,7 @@ elab_rules : command
       liftTermElabM do
         let info ← getConstInfo source
         let type ← forallTelescope info.type fun args result => do
-          unless (← whnf result).isAppOf ``Definitional.Formula do
+          unless namedFormula (← whnf result) do
             throwError "derive_free_closed 要求返回 Definitional.Formula 的构造"
           let conclusion ← mkAppM ``Definitional.Formula.FreeClosed
             #[mkAppN (mkConst source (info.levelParams.map Level.param)) args]

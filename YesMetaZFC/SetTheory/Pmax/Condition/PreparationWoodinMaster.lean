@@ -27,7 +27,7 @@ theorem co_woodin_bad_master_false_l
     (HX : M.mem H A) (μX : M.mem μ A) (sX : M.mem s A) (αX : M.mem α A)
     (nμ : Ng_name_d M B₀ H μ) (ns : Name_d M B₀ s) (nα : Name_d M B₀ α)
     (nν : Name_d M C ν) (nσ : Name_d M C σ) (nτ : Name_d M P τ) (rC : M.mem r C)
-    (cat : Forces_d M B₀ R₀ B₀ co_bad_catalog_s.body ((co_bad_catalog_env_l w k μ α).push s) b)
+    (cat : Forces_d M B₀ R₀ B₀ co_bad_catalog_s.code.erase ((co_bad_catalog_env_l w k μ α).push s) b)
     (proj : Forces_d M C J C co_bad_proj_m (co_bad_proj_env_l k μ s ν σ) r)
     (qr : Below_d M P Q P q r)
     (hit : Forces_d M P Q P (ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2) : Formula 1 3)

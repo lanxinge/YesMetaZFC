@@ -26,7 +26,7 @@ theorem h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
     ∃ s, M.mem s H ∧ Name_d M B s ∧ Eq_force_d M B R z p s t := by
   let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push T).push H
   let φ : UnarySchema 6 := {
-    body := .imp (name_m (.bound 6) .newest) (.forallE (.imp
+    code := closedₛ .imp (name_m (.bound 6) .newest) (.forallE (.imp
       (.conj (below_m (.bound 7) (.bound 6) (.bound 5) .newest (.bound 4))
         (mem_force_m (.bound 7) (.bound 6) (.bound 5) .newest (.bound 1) (.bound 3)))
       (.existsE (.conj (.mem .newest (.bound 3)) (.conj (name_m (.bound 8) .newest)
@@ -34,7 +34,7 @@ theorem h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
   have hφ t : φ.denote ρ t ↔ Name_d M B t → ∀ p,
       Below_d M B R z p b ∧ Mem_force_d M B R z p t T →
         ∃ s, M.mem s H ∧ Name_d M B s ∧ Eq_force_d M B R z p s t := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_imp_iff, Formula.satisfies_forall_iff,
+    simp only [schema_eval, φ, Formula.satisfies_imp_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_exists_iff, Formula.satisfies_mem_iff,
       name_sat_l M hZF.1, below_sat_l M hZF.1, mem_force_sat_l M hZF.1, eq_force_sat_l M hZF.1]
     rfl
@@ -52,12 +52,12 @@ theorem h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
       (ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hν) hDν hG hGA)
     let δ := (((ρ.push t).push p).push f).push G
     let ψ : BinarySchema 10 := {
-      body := .existsE (.existsE (.conj (kpair_m .newest (.bound 1) (.bound 2))
+      code := closedₛ .existsE (.existsE (.conj (kpair_m .newest (.bound 1) (.bound 2))
         (.conj (entry_m .newest (.bound 3) (.bound 4))
           (hchild_m (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 5) (.bound 7)
             (.bound 6) (.bound 1) (.bound 2) (.bound 3))))) }
     have hψ s q : ψ.denote δ s q ↔ ∃ i k, KPair_d M k i q ∧ Entry_d M k s G ∧ Hchild_d M B R z b f t p i q s := by
-      simp only [BinarySchema.denote, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         kpair_sat_l M hZF.1, entry_sat_l M hZF.1, hchild_sat_l hZF.1]
       rfl
     obtain ⟨s, hsN, hsraw, hs⟩ := name_comp_l M hZF ψ δ B A hAN

@@ -19,13 +19,13 @@ private theorem ck_bound_hereditary_l {ω κ H P b D τ : M.Domain}
   have xH := ZFC.h_product_l zC hw reg above hH dH pH prod
   obtain ⟨μ,hμ,small⟩ := ZF.hmem_size_l I Z ((hH X).mp xH)
   let ρ : Env M 1 := ⟨fun _ => b,fun _ => b⟩
-  let φ : BinarySchema 1 := {body := set[3] ⟪∃ s p d,
+  let φ : BinarySchema 1 := {code := closedₛ set[3] ⟪∃ s p d,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 3)⌝ₛ,s,p) ∧
     ⌜kpair0_m⌝ₚ(⌜(.newest : Term 3)⌝ₛ,d,p) ∧
     ⌜check_m⌝ₚ(⌜(.bound 2 : Term 3)⌝ₛ,d,s)⟫}
   have sat v w : φ.denote ρ v w ↔ ∃ s p d,
       KPair_d M v s p ∧ KPair_d M w d p ∧ Check_d M b d s := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,check_sat_l M Z.1,Definitional.Term.eval_weaken]
     rfl
   have complete v (hv : M.mem v τ) : ∃ w, M.mem w X ∧ φ.denote ρ v w := by
@@ -61,10 +61,10 @@ theorem ck_bound_small_l {ω κ H P b D τ : M.Domain}
     (name : Ck_bound_d P b D τ) : M.mem τ H := by
   let ρ : Env M 2 := ⟨fun i => [b,H].get i,fun _ => b⟩
   let φ : UnarySchema 2 := {
-    body := .imp (.mem .newest (.bound 2))
+    code := closedₛ .imp (.mem .newest (.bound 2))
       (.forallE (.imp (check_m (.bound 2) (.bound 1) .newest) (.mem .newest (.bound 3)))) }
   have sat x : φ.denote ρ x ↔ M.mem x H → ∀ t, Check_d M b x t → M.mem t H := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_forall_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_forall_iff,
       Formula.satisfies_mem_iff,check_sat_l M Z.1]
     rfl
   have tr := ZF.h_transitive_l I Z hH

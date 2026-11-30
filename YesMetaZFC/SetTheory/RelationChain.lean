@@ -20,13 +20,12 @@ theorem rel_chain_of_l (ext : Extensional M) (sep : Sep_schema_d M) {n} (φ : Bi
     ∀ i j x y, M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y := by
   let e : Fin n → Term (n+5) := fun k => .bound ⟨k.val+5, by omega⟩
   let ψ : UnarySchema (n+1) := {
-    body := .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound 3))
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e]] .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound 3))
       (.imp (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 1) (.bound 4))
-        (.imp (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 4)) (binary_pred_m φ e (.bound 1) .newest))))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, e] }
+        (.imp (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 4)) (binary_pred_m φ e (.bound 1) .newest)))))) }
   have hψ j : ψ.denote (ρ.push Q) j ↔ ∀ i x y,
       M.mem i j → M.PairMember I i x Q → M.PairMember I j y Q → φ.denote ρ x y := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_orderedPairMem_iff I, binary_pred_sat_l]
     rfl
   have all : ∀ j, M.mem j ω → ∀ i x y,

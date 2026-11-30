@@ -29,7 +29,7 @@ theorem rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W : M.Domain}
   let kp := ZF.modelsKP Z
   obtain ⟨D,space⟩ := ZF.exists_functionSpace Z I ω U_t
   let ρ : Env M 5 := ⟨fun i => [x,T,Q,P,ω].get i,fun _ => x⟩
-  let φ : UnarySchema 5 := {body := rq_candidate_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  let φ : UnarySchema 5 := {code := closedₛ rq_candidate_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   obtain ⟨B,sep⟩ := ZF.separation_exists_d Z φ ρ D
   have branches N : M.mem N B ↔ Fn0_d ω U_t N ∧ Branch_d L K N := by
     refine (sep N).trans (?_ : (M.mem N D ∧ _) ↔ _)
@@ -52,8 +52,8 @@ theorem rq_bad_tests_l (CM : M.Models ZFC) {ω P Q T x U_t L K W : M.Domain}
     have e : Rd_entry_d n U N := ⟨p,pr,hp⟩
     exact (prod p).mpr ⟨n,fn.input_mem_of_pairMember e,U,fn.output_mem_of_pairMember e,pr⟩))
   let ξ : Env M 2 := ⟨Fin.cases P (fun _ => ω),fun _ => ω⟩
-  let ψ : BinarySchema 2 := {body := rq_bad_test_m (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat N A : ψ.denote ξ N A ↔ Rq_bad_test_d ω P N A := rq_bad_test_sat_l Z.1 ..
+  let ψ : BinarySchema 2 := {code := closedₛ rq_bad_test_m (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat N A : ψ.denote ξ N A ↔ Rq_bad_test_d ω P N A := readₛ rq_bad_test_sat_l Z.1 ..
   obtain ⟨C,G,fn,read⟩ := ZFC.collect_choice_l I CM ψ ξ B (fun N hB => by
     obtain ⟨fn,path⟩ := (branches N).mp hB
     have bad : ¬ Rq_thread_complete_d ω P N :=
@@ -92,9 +92,9 @@ theorem Rq_bad_tests_d.inter_l (CM : M.Models ZFC)
     · exact oκ.transitive τ τκ μ low
     · exact (ZF.cardinal_not_le_member_l I Z card high (ZF.exists_compositionInjection Z I bij.1 bi)).elim
   let ρ : Env M 5 := ⟨fun i => [G,X,t,U,n].get i,fun _ => X⟩
-  let φ : BinarySchema 5 := {body := (rq_branch_test_at_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
+  let φ : BinarySchema 5 := {code := closedₛ (rq_branch_test_at_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest)}
-  have sat N E : φ.denote ρ N E ↔ Rq_branch_test_at_d n U t X G N E := rq_branch_test_at_sat_l Z.1 ..
+  have sat N E : φ.denote ρ N E ↔ Rq_branch_test_at_d n U t X G N E := readₛ rq_branch_test_at_sat_l Z.1 ..
   obtain ⟨C',F,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ B (fun N nb => by
     obtain ⟨A,_,na⟩ := bad.function.2.2 N nb
     obtain ⟨D,fa⟩ := (bad.witness N A na).1

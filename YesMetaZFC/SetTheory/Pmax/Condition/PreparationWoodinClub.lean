@@ -24,7 +24,7 @@ theorem co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D : M.Domain}
   obtain ⟨C₀,all,read₀⟩ := ZFC.cc_all_l I CM hw K
   let ρ : Env M 2 := ⟨Fin.cases H (fun _ => D),fun _ => H⟩
   let φ : UnarySchema 2 :=
-    {body := Formula.existsMem (.bound 2) (co_shell_intersect_m (.bound 1) (.bound 2) .newest)}
+    {code := closedₛ Formula.existsMem (.bound 2) (co_shell_intersect_m (.bound 1) (.bound 2) .newest)}
   obtain ⟨C,read⟩ := ZF.separation_exists_d Z φ ρ C₀
   have spec X : M.mem X C ↔ M.MemberSubset X K ∧ M.CardinalLessOrEqual I X ω ∧
       ∃ Y, M.mem Y D ∧ Co_shell_intersect_d X H Y := by
@@ -51,10 +51,11 @@ theorem co_shell_club_pull_l (CM : M.Models ZFC) {ω H K D : M.Domain}
   · intro f X ff inc un
     let σ : Env M 2 := ⟨Fin.cases f (fun _ => H),fun _ => H⟩
     let ψ : BinarySchema 2 :=
-      {body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+      {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
         (co_shell_intersect_m .newest (.bound 4) (.bound 1)))}
-    have sat a Y : ψ.denote σ a Y ↔ ∃ s, Rd_entry_d a s f ∧ Co_shell_intersect_d s H Y :=
-      (Formula.satisfies_exists_iff _ _).trans (exists_congr fun s =>
+    have sat a Y : ψ.denote σ a Y ↔ ∃ s, Rd_entry_d a s f ∧ Co_shell_intersect_d s H Y := by
+      apply (BinarySchema.read_open _ _ σ a Y).trans
+      exact (Formula.satisfies_exists_iff _ _).trans (exists_congr fun s =>
         (Formula.satisfies_conj_iff _ _ _).trans (and_congr
           (rd_entry0_sat_l Z.1 _ _ _ _) (co_shell_intersect_sat_l _ _ _ _)))
     obtain ⟨g,fg,edges⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ σ (source := ω) (target := D)
@@ -165,9 +166,9 @@ theorem co_woodin_shell_selection_club_l {ω δ L A R B V N S F i δ' H H' K D �
     ZF.exists_inclusionInjection Z I (fun x hx => (hu x hx).elim)
   obtain ⟨C₁,c₁,r₁⟩ := cc_club_above_l I Z hw c₀ tK (ZF.countable_insert_l I Z hw uω hT)
   let ρ : Env M 1 := ⟨fun _ => i,fun _ => i⟩
-  let φ : UnarySchema 3 := {body := rd_entry0_m (.bound 2) .newest (.bound 3)}
+  let φ : UnarySchema 3 := {code := closedₛ rd_entry0_m (.bound 2) .newest (.bound 3)}
   have read x y : φ.denote ((ρ.push x).push x) y ↔ Rd_entry_d x y i :=
-    rd_entry0_sat_l Z.1 _ (.bound 2) .newest (.bound 3)
+    readₛ rd_entry0_sat_l Z.1 _ (.bound 2) .newest (.bound 3)
   obtain ⟨C,c,r⟩ := ZFC.bw_club_l I CM hw c₁ φ ρ
   refine ⟨C,c,fun X XC => ?_⟩
   obtain ⟨x₀,seed⟩ := (r₁ X).mp (r X XC).1

@@ -36,9 +36,9 @@ theorem mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N : M.Domain}
     (growth : ∀ i j X Y, M.SuccessorOf j i → M.PairMember I i X C → M.PairMember I j Y C → Mc_growth_d κ X Y)
     (union : Cc_union_d I C N) : ∃ q, Sp_inter_d κ N q ∧ M.Equinumerous I q κ := by
   let hZF := ZFC.models_zf_l hZFC
-  let φ : BinarySchema 2 := { body := mc_jump_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ mc_jump_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases C (fun _ => κ), fun _ => κ⟩
-  have sat i α : φ.denote ρ i α ↔ Mc_jump_d I κ C i α := mc_jump_sat_l I ..
+  have sat i α : φ.denote ρ i α ↔ Mc_jump_d I κ C i α := readₛ mc_jump_sat_l I ..
   obtain ⟨f, hf, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := κ) (Y := κ) (by
     intro i hi
     obtain ⟨j, succ⟩ := KP.exists_successor (ZF.modelsKP hZF) i

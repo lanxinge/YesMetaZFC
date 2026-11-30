@@ -22,11 +22,13 @@ private theorem er_unique_l (z : M.Models ZF) {C X k : M.Domain}
   obtain ⟨c⟩ := (rt_model_l C nc).nonempty
   let ρ : Env (rt_model_l C nc) n := ⟨fun j => ⟨a j,kf.input_mem_of_pairMember (ha j)⟩,fun _ => c⟩
   let τ : Env (rt_model_l X nx) n := ⟨p,fun _ => x⟩
-  have h : Formula.satisfies τ (.existsE φ.body) := ⟨x,(unique x).mpr rfl⟩
-  obtain ⟨b,bh⟩ := (Formula.satisfies_exists_iff ρ φ.body).mp ((elem (.existsE φ.body) φ.freeClosed ρ τ ha).mpr h)
+  have h : Formula.satisfies τ (.existsE φ.code.erase) :=
+    (Formula.satisfies_exists_iff τ _).mpr ⟨x,(UnarySchema.denote_iff φ τ x).mp ((unique x).mpr rfl)⟩
+  obtain ⟨b,bh⟩ := (Formula.satisfies_exists_iff ρ φ.code.erase).mp ((elem (.existsE φ.code.erase) φ.code.closed ρ τ ha).mpr h)
   obtain ⟨y,hy,by₀⟩ := kf.2.2 b.val b.property
-  have eu := (unique ⟨y,hy⟩).mp ((elem φ.body φ.freeClosed (ρ.push b) (τ.push ⟨y,hy⟩)
-    (Fin.cases by₀ ha)).mp bh)
+  have eu := (unique ⟨y,hy⟩).mp ((UnarySchema.denote_iff φ τ ⟨y,hy⟩).mpr
+    ((elem φ.code.erase φ.code.closed (ρ.push b) (τ.push ⟨y,hy⟩)
+      (Fin.cases by₀ ha)).mp bh))
   exact ⟨b.val,congrArg Subtype.val eu ▸ by₀⟩
 
 /-- 实数生成元、其函数图和自然数成分全在同一个取值像中。因而坍塌逐点固定 TC({B})，
@@ -55,17 +57,19 @@ theorem er_real_seed_value_l (z : M.Models ZF) {ω B S C X k : M.Domain}
     er_unique_l z kf.1 elem φ p cover x unique
   have nat x (hx : M.mem x ω) : P x := by
     obtain ⟨n,hn⟩ := standard x hx
-    let ψ : UnarySchema 0 := { body := pc_num_m n .newest, freeClosed := pc_num_closed_l n .newest rfl }
+    let ψ : UnarySchema 0 := { code := closedₛ[pc_num_closed_l n .newest rfl] pc_num_m n .newest }
     let y : N.Domain := ⟨x,tr ω ωX x hx⟩
     refine pull ψ Fin.elim0 (fun j => Fin.elim0 j) y (fun v => ?_)
+    apply (UnarySchema.read_open _ _ (⟨Fin.elim0,fun _ => y⟩ : Env N 0) v).trans
     exact (rt_model_delta_l tr nx (pc_num_delta_l n (.newest : Term 1)) ((⟨Fin.elim0,fun _ => y⟩ : Env N 0).push v)).trans
       ((pc_num_sat_l z.1 n _ .newest).trans ⟨fun h => Subtype.ext (num_unique_l z.1 h hn),fun e => e.symm ▸ hn⟩)
   have pair {a d p : M.Domain} (ha : M.mem a X) (hd : M.mem d X) (hp : M.mem p X)
       (h : Pair_d M p a d) (pa : P a) (pd : P d) : P p := by
     let v : N.Domain := ⟨p,hp⟩
     let u : Fin 2 → N.Domain := Fin.cases ⟨a,ha⟩ (fun _ => ⟨d,hd⟩)
-    let ψ : UnarySchema 2 := { body := pair0_m .newest (.bound 1) (.bound 2) }
+    let ψ : UnarySchema 2 := { code := closedₛ pair0_m .newest (.bound 1) (.bound 2) }
     refine pull ψ u (Fin.cases pa (fun _ => pd)) v (fun y => ?_)
+    apply (UnarySchema.read_open _ _ (⟨u,fun _ => v⟩ : Env N 2) y).trans
     exact (rt_model_delta_l tr nx (pair0_delta_l (.newest : Term 3) (.bound 1) (.bound 2))
       ((⟨u,fun _ => v⟩ : Env N 2).push y)).trans ((pair0_sat_l z.1 _ .newest (.bound 1) (.bound 2)).trans
         ⟨fun h' => Subtype.ext (z.1.eq_of_same_members y.val p (fun x => (h' x).trans (h x).symm)),fun e => e.symm ▸ h⟩)
@@ -101,9 +105,10 @@ theorem er_real_seed_value_l (z : M.Models ZF) {ω B S C X k : M.Domain}
   have ne : ∃ x, N.mem x b := nonempty.elim fun r hr => ⟨⟨r,tr B BX r hr⟩,hr⟩
   have same := tc_unique_l z.1 tc (real_tc_image_l (ZF.modelsKP zX) z.1 e (fun _ _ eq => Subtype.ext eq) full
     (ow.transitive (ZF.modelsKP zX)) realN ne ts)
-  have lead : P S := same.symm ▸ pull ({ body := tc_m (.bound 1) .newest } : UnarySchema 1)
-    (fun _ => b) (fun _ => base) s (fun y => (tc_sat_l ..).trans
-      ⟨fun h => tc_unique_l zX.1 h ts,fun e => e.symm ▸ ts⟩)
+  have lead : P S := same.symm ▸ pull ({ code := closedₛ tc_m (.bound 1) .newest } : UnarySchema 1)
+    (fun _ => b) (fun _ => base) s (fun y => by
+      simp only [schema_read]
+      exact (tc_sat_l ..).trans ⟨fun h => tc_unique_l zX.1 h ts,fun e => e.symm ▸ ts⟩)
   obtain ⟨T,insert⟩ := KP.exists_insert (ZF.modelsKP z) S S
   have tT : M.TransitiveSet T := fun x hx y hy => (insert y).mpr (Or.inl (((insert x).mp hx).elim
     (fun h => tc.1 x h y hy) (fun eq => eq ▸ hy)))
@@ -128,15 +133,17 @@ theorem er_real_seed_l (z : M.Models ZF) {ω B S C X k : M.Domain}
   let w : N.Domain := ⟨ω,ωX⟩
   let b : N.Domain := ⟨B,BX⟩
   let J := kp_pair_l (ZF.modelsKP zX)
-  have omega : ∃ a, Rd_entry_d a ω k := er_unique_l z kf.1 elem { body := Formula.isOmega .newest }
-    Fin.elim0 (fun j => Fin.elim0 j) w (fun y =>
-      (Formula.satisfies_isOmega_iff ..).trans ⟨fun h => zX.1.eq_of_same_members y w
-        (fun t => ⟨h.2 w space.1.1 t,space.1.2 y h.1 t⟩),fun e => e.symm ▸ space.1⟩)
+  have omega : ∃ a, Rd_entry_d a ω k := er_unique_l z kf.1 elem { code := closedₛ Formula.isOmega .newest }
+    Fin.elim0 (fun j => Fin.elim0 j) w (fun y => by
+      simp only [schema_read]
+      exact (Formula.satisfies_isOmega_iff ..).trans ⟨fun h => zX.1.eq_of_same_members y w
+          (fun t => ⟨h.2 w space.1.1 t,space.1.2 y h.1 t⟩),fun e => e.symm ▸ space.1⟩)
   have base : ∃ a, Rd_entry_d a B k := er_unique_l z kf.1 elem
-    ({ body := Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 1) } : UnarySchema 1)
-    (fun _ => w) (fun _ => omega) b (fun y =>
-      (Formula.satisfies_isFunctionSpace_iff J zX.1 ..).trans ⟨fun h => zX.1.eq_of_same_members y b
-        (fun x => (h x).trans (space.2 x).symm),fun e => e.symm ▸ space.2⟩)
+    ({ code := closedₛ Formula.isFunctionSpace kpair_convention_l .newest (.bound 1) (.bound 1) } : UnarySchema 1)
+    (fun _ => w) (fun _ => omega) b (fun y => by
+      simp only [schema_read]
+      exact (Formula.satisfies_isFunctionSpace_iff J zX.1 ..).trans ⟨fun h => zX.1.eq_of_same_members y b
+          (fun x => (h x).trans (space.2 x).symm),fun e => e.symm ▸ space.2⟩)
   obtain ⟨r,hr⟩ := ZF.exists_identityBijection zX J w
   exact er_real_seed_value_l z tc hw realFn tr trC ωX BX zX kf km elem standard reals base
     ⟨r.val,(space.2 r).mpr hr.1.1⟩
@@ -160,8 +167,8 @@ theorem er_singleton_seed_l (z : M.Models ZF) {ω x B S C X k : M.Domain}
   have one (y : N.Domain) : N.mem y b ↔ y = a := (single y.val).trans
     ⟨fun e => Subtype.ext e,fun e => congrArg Subtype.val e⟩
   have base : ∃ a, Rd_entry_d a B k := er_unique_l z kf.1 elem
-    ({body := pair0_m .newest (.bound 1) (.bound 1)} : UnarySchema 1) (fun _ => a) (fun _ => value) b
-    (ja_singleton_parameter_l zX.1 one (fun _ => b))
+    ({code := closedₛ pair0_m .newest (.bound 1) (.bound 1)} : UnarySchema 1) (fun _ => a) (fun _ => value) b
+    (fun y => readₛ ja_singleton_parameter_l zX.1 one (fun _ => b) y)
   exact er_real_seed_value_l z tc hw (fun y hy => (single y).mp hy ▸ real) tr trC ωX BX zX kf km elem standard
     (fun y hy => (single y).mp hy ▸ value) base ⟨x,xB⟩
 

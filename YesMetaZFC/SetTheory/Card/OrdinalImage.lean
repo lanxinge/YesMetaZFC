@@ -23,20 +23,23 @@ theorem ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdin
   obtain ⟨G, hG⟩ := hA
   let ρ : Env M 3 := ((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push G).push F
   let φ : BinarySchema 3 := {
-    body := .conj (.mem .newest (.bound 4)) (.conj (ord_image_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)
+    code := closedₛ .conj (.mem .newest (.bound 4)) (.conj (ord_image_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)
       (.forallE (.imp (ord_image_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) .newest) (.neg (.mem .newest (.bound 1)))))) }
   have hφ x n : φ.denote ρ x n ↔ M.mem n κ ∧ Ord_image_d I G F x n ∧
       ∀ m, Ord_image_d I G F x m → ¬ M.mem m n := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       ord_image_sat_l I, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff]
     rfl
   apply ZF.exists_setInjectionFromTo_of_denote hZF I φ ρ
   · intro x hx
     let η : Env M 3 := ((⟨fun _ => G, fun _ => G⟩ : Env M 1).push F).push x
-    let ψ : UnarySchema 3 := { body := ord_image_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+    let ψ : UnarySchema 3 := { code := closedₛ ord_image_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
     obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF ψ η κ
     have hd n : M.mem n D ↔ M.mem n κ ∧ Ord_image_d I G F x n :=
-      (hD n).trans (and_congr_right fun _ => ord_image_sat_l I _ _ _ _ _)
+      by
+        rw [hD n]
+        simp only [schema_eval, ψ, ord_image_sat_l I]
+        rfl
     obtain ⟨a, ha, hax⟩ := hs x hx
     obtain ⟨n, hn, han⟩ := hG.1.2.2 a ha
     obtain ⟨m, hm, hmin⟩ := hκ.wellOrder.least D (fun i hi => ((hd i).mp hi).1)

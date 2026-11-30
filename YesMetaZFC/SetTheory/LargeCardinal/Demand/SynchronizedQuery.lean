@@ -103,11 +103,11 @@ private theorem td_sync_tree_l {ω H Y F : M.Domain} (hw : M.IsOmega ω)
     (alphabet : M.IsCartesianProduct I Y ω H) (space : Fseq_space_d I ω Y F) :
     ∃ T, Td_sync_tree_d Z ω μ p H Y F T := by
   let ρ : Env M 7 := ⟨fun i => [ω,μ.L,p.ζ,p.τ,p.J,p.N,p.E].get i,fun _ => ω⟩
-  let φ : UnarySchema 7 := { body := (td_sync_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+  let φ : UnarySchema 7 := { code := closedₛ (td_sync_word_m (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) .newest) }
   obtain ⟨T,sep⟩ := ZF.separation_exists_d Z φ ρ F
   have read w : M.mem w T ↔ M.mem w F ∧ Td_sync_word_d Z ω μ.L p.ζ p.τ p.J p.N p.E w :=
-    (sep w).trans (and_congr_right fun _ => td_sync_word_sat_l Z ..)
+    (sep w).trans (and_congr_right fun _ => readₛ td_sync_word_sat_l Z ..)
   refine ⟨T,aux,alphabet,space,⟨fun w h => ((read w).mp h).1,?_⟩,read⟩
   intro w wt v vf sub
   obtain ⟨l,lw,fv⟩ := (space v).mp vf

@@ -17,10 +17,10 @@ theorem antichain_dense_l (O : Cond_order_d M B R z) {p D : M.Domain} (hp : M.me
       Antichain_d M B R z A ∧ (∀ a, M.mem a A → M.mem a D ∧ Below_d M B R z a p) ∧
       ∀ q, Below_d M B R z q p → ∃ a, M.mem a A ∧ Cmp_d M B R z q a := by
   let ρ : Env M 4 := ⟨fun i => [B,R,z,p].get i,fun _ => p⟩
-  let φ : UnarySchema 4 := { body := below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
+  let φ : UnarySchema 4 := { code := closedₛ below_m (.bound 1) (.bound 2) (.bound 3) .newest (.bound 4) }
   obtain ⟨E,members⟩ := ZF.separation_exists_d hZF φ ρ D
   have member a : M.mem a E ↔ M.mem a D ∧ Below_d M B R z a p :=
-    (members a).trans (and_congr_right fun _ => below_sat_l M hZFC.1 ..)
+    (members a).trans (and_congr_right fun _ => readₛ below_sat_l M hZFC.1 ..)
   obtain ⟨A,sub,antichain,maximal⟩ := antichain_subset_l hZFC O E
   refine ⟨A,antichain,fun a ha => (member a).mp (sub a ha),fun q hq => ?_⟩
   obtain ⟨r,hr,rd⟩ := dense q hq

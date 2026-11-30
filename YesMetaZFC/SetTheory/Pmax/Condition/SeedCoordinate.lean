@@ -23,10 +23,12 @@ private theorem co_restrict_inside_l {D c R κ A f : M.Domain} (tr : M.Transitiv
   let g : L.Domain := ⟨f,fD⟩
   have mem := smem_member_l I src.1 src.2
   have entry := image_entry_iff_l e (fun _ _ h => Subtype.ext h) (smem_full_l I src tr) (KP.exists_pair kD) Z.1
-  let δ : Delta0BinarySchema 1 := {body := rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := rd_entry0_delta_l ..}
+  let δ : Delta0BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
   let ρ : Env L 1 := ⟨fun _ => g,fun _ => a⟩
-  have read x y : (S1_binary.of_delta0 δ).schema.denote ρ x y ↔ Rd_entry_d x.val y.val f :=
-    (S1_binary.of_delta0_sat_l ..).trans ((rd_entry0_sat_l kD.1 ..).trans (entry x y g))
+  have read x y : (S1_binary.of_delta0 δ).schema.denote ρ x y ↔ Rd_entry_d x.val y.val f := by
+    apply (S1_binary.of_delta0_sat_l δ ρ x y).trans
+    apply (BinarySchema.read_open _ _ ρ x y).trans
+    exact (rd_entry0_sat_l kD.1 ..).trans (entry x y g)
   obtain ⟨r,rf,rows⟩ := s1_function_l kD (.of_delta0 δ) ρ a k (fun x hx => by
     obtain ⟨y,yD,xy⟩ := ff.2.1 x.val (aκ x.val ((mem x a).mp hx))
     exact ⟨⟨y,yD⟩,(read x ⟨y,yD⟩).mpr xy⟩)

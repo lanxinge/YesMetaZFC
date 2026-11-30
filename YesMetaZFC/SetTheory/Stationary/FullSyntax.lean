@@ -64,8 +64,8 @@ theorem Fs_stationary_d.union_l (hZF : M.Models ZF) {ω X S A : M.Domain} (hω :
 /-- 直接分离回归函数的一个实际纤维。 -/
 theorem fs_fiber_exists_l (hZF : M.Models ZF) (A f x : M.Domain) :
     ∃ T, ∀ a, M.mem a T ↔ M.mem a A ∧ M.PairMember I a x f := by
-  let φ : UnarySchema 2 := { body := Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 2) }
   obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases x (fun _ => f), fun _ => A⟩ A
-  exact ⟨T, fun a => (hT a).trans (and_congr_right fun _ => Formula.satisfies_orderedPairMem_iff I ..)⟩
+  exact ⟨T, fun a => (hT a).trans (and_congr_right fun _ => readₛ Formula.satisfies_orderedPairMem_iff I ..)⟩
 
 end YesMetaZFC.SetTheory.Stationary

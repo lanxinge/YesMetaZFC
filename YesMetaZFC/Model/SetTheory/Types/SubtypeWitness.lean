@@ -45,12 +45,12 @@ theorem tp_permute_l {ω m A π g : M.Domain} (hω : M.IsOmega ω) (hm : M.mem m
     (hp : M.IsSetBijectionFromTo Q π m m) (hg : M.IsSetFunctionFromTo K g ω A) :
     ∃ h, M.IsSetFunctionFromTo K h m A ∧ Tp_perm_d K m A π g h := by
   let ρ : Env M 3 := ⟨Fin.cases π (Fin.cases g (fun _ => ω)), fun _ => g⟩
-  let φ : BinarySchema 3 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 3 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (fp_entry0_m (.bound 5) .newest (.bound 1) (.bound 4))) }
   have sat i x : φ.denote ρ i x ↔ ∃ j, Rd_entry_d i j π ∧ M.PairMember K j x g := by
     have entry j := fp_entry0_sat_l (ZF.models_kpi_l hZF) (((ρ.push i).push x).push j)
       (.bound 5) .newest (.bound 1) (.bound 4) hω
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1,
       entry]
     rfl
   obtain ⟨h, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF K φ ρ
@@ -108,7 +108,7 @@ theorem ts_guard_source_l {Y : M.Domain} (ht : M.TransitiveSet Y) (ny : Nonempty
   rfl
 
 def ts_below_s : UnarySchema 7 where
-  body := set[8] ⟪⌜ts_guard_m⌝ₚ(⌜(.bound 7 : Term 8)⌝ₛ, ⌜(.bound 6 : Term 8)⌝ₛ,
+  code := closedₛ set[8] ⟪⌜ts_guard_m⌝ₚ(⌜(.bound 7 : Term 8)⌝ₛ, ⌜(.bound 6 : Term 8)⌝ₛ,
     ⌜(.bound 5 : Term 8)⌝ₛ, ⌜(.bound 3 : Term 8)⌝ₛ) ∧
     ⌜(.bound 4 : Term 8)⌝ₛ ⊆ ⌜(.bound 3 : Term 8)⌝ₛ ∧
     (∃ ν A C g h π, ⌜v_m FlatPairing.convention⌝ₚ(ν, A) ∧
@@ -147,7 +147,7 @@ private theorem ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D : M.Dom
     (hκ : M.IsLimitOrdinal κ.val) (hτ : M.IsLimitOrdinal τ.val) (hτκ : M.mem τ.val κ.val) (hm : M.mem m.val ω)
     (hB : V_d Q τ.val B) (constants : ∀ x, M.mem x U ↔ M.mem x B ∨ x = τ.val) (pool : Tt_pool_d Q ω m.val U D) :
     Formula.satisfies (⟨Fin.cases p (Fin.cases w (Fin.cases δ (Fin.cases m (Fin.cases n (Fin.cases τ
-      (Fin.cases κ (fun _ => ⟨ω, hωY⟩))))))), fun _ => p⟩ : Env N 8) ts_below_s.body ↔
+      (Fin.cases κ (fun _ => ⟨ω, hωY⟩))))))), fun _ => p⟩ : Env N 8) ts_below_s.code.erase ↔
         M.MemberSubset n.val m.val ∧ Ts_below_d hZF ω δ.val m.val U D w.val n.val p.val η := by
   let ρ : Env N 8 := ⟨Fin.cases p (Fin.cases w (Fin.cases δ (Fin.cases m (Fin.cases n (Fin.cases τ
     (Fin.cases κ (fun _ => ⟨ω, hωY⟩))))))), fun _ => p⟩
@@ -172,7 +172,8 @@ private theorem ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D : M.Dom
     ⟨fun h i hi => h ⟨i, ht n.val n.property i hi⟩ hi, fun h i hi => h i.val hi⟩
   have guard : Formula.satisfies ρ (ts_guard_m (.bound 7) (.bound 6) (.bound 5) (.bound 3)) :=
     (ts_guard_source_l ht ny (ZF.modelsKP hZF) ρ _ _ _ _).mpr ⟨hκ, hτ, hτκ, hm⟩
-  simp only [ts_below_s, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
+  rw [ts_below_s, Definitional.ClosedFormula.erase_of_open]
+  simp only [Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
     Formula.satisfies_exists_iff, v_sat_l J (rt_model_ext_l hZF.1 ht ny), Formula.satisfies_mem_iff,
     Formula.satisfies_isFunctionFromTo_iff J (rt_model_ext_l hZF.1 ht ny), fs_code_sat_l J (rt_model_ext_l hZF.1 ht ny),
     rt_bijection_formula_l ht ny hZF.1 (KP.exists_pair (ZF.modelsKP hZF))]
@@ -226,17 +227,19 @@ theorem ts_below_source_l {d} (ρ : Env N d) (v κ τ n m δ w p : Term d) (hv :
     funext i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hv))))))) i
-  exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l ts_below_s.body ts_below_s.freeClosed env).trans
-    (ts_below_values_l hZF hω hY hωY (κ.eval ρ) (τ.eval ρ) (n.eval ρ) (m.eval ρ) (δ.eval ρ) (w.eval ρ) (p.eval ρ)
-      hκ hτ hτκ hm hB constants pool))
+  apply (Formula.satisfies_bind ρ _ ts_below_s.code.erase).trans
+  apply (Formula.closed_env_l ts_below_s.code.erase ts_below_s.code.closed env).trans
+  exact ts_below_values_l hZF hω hY hωY (κ.eval ρ) (τ.eval ρ) (n.eval ρ) (m.eval ρ) (δ.eval ρ) (w.eval ρ) (p.eval ρ)
+    hκ hτ hτκ hm hB constants pool
 
 theorem ts_below_guard_l {Y : M.Domain} (ht : M.TransitiveSet Y) (ne : Nonempty {x // M.mem x Y})
     (hKP : M.Models KP) {d} (ρ : Env (rt_model_l Y ne) d) (v κ τ n m δ w p : Term d)
     (h : Formula.satisfies ρ (ts_below_m v κ τ n m δ w p)) :
     M.IsLimitOrdinal (κ.eval ρ).val ∧ M.IsLimitOrdinal (τ.eval ρ).val ∧
       M.mem (τ.eval ρ).val (κ.eval ρ).val ∧ M.mem (m.eval ρ).val (v.eval ρ).val := by
-  have h := (Formula.satisfies_bind _ _ _).mp h
-  exact (ts_guard_source_l ht ne hKP _ (.bound 7) (.bound 6) (.bound 5) (.bound 3)).mp h.1
+  have ht₀ := (Formula.satisfies_bind ρ _ ts_below_s.code.erase).mp h
+  rw [ts_below_s, Definitional.ClosedFormula.erase_of_open, Formula.satisfies_conj_iff] at ht₀
+  exact (ts_guard_source_l ht ne hKP _ (.bound 7) (.bound 6) (.bound 5) (.bound 3)).mp ht₀.1
 
 theorem Ts_below_d.mono_l {ω δ m U D w n p η θ : M.Domain} (h : Ts_below_d hZF ω δ m U D w n p η)
     (sub : M.MemberSubset η θ) : Ts_below_d hZF ω δ m U D w n p θ := by
@@ -308,9 +311,9 @@ theorem ts_at_self_l {ω ν A c R n s δ U D w : M.Domain} (hω : M.IsOmega ω)
     (show Rd_entry_d i x s ↔ Rd_entry_d i x f from
       ⟨fun hx => (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) n type.finite i hi, Or.inl ⟨hi, hx⟩⟩,
         fun hx => ((fill.2 i x).mp hx).2.elim And.right (fun h => (h.1 hi).elim)⟩).trans (agree i x).symm
-  let φ : BinarySchema 0 := { body := Formula.extensionalEq .newest (.bound 1) }
+  let φ : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => n⟩
-  have sat i j : φ.denote ρ i j ↔ j = i := Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
+  have sat i j : φ.denote ρ i j ↔ j = i := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..
   obtain ⟨π, fn, entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Q φ ρ (source := n) (target := n)
     (fun i _ => ⟨i, (sat i i).mpr rfl⟩)
     (fun i _ x y hx hy => ((sat i x).mp hx).trans ((sat i y).mp hy).symm)

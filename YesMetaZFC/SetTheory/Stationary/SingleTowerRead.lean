@@ -40,20 +40,20 @@ theorem ct_capture_read_l {ω δ V P R F A a : M.Domain} (hw : M.IsOmega ω)
     ct_generic_capture_l zC hw woodin rank carrier order generic ga fn predense
   obtain ⟨T,space⟩ := ZF.exists_functionSpace Z I ω U
   let ψ : BinarySchema 2 := {
-    body := .forallE (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
+    code := closedₛ .forallE (.forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 2))
       (ct_selected_m (.bound 4) (.bound 3) (.bound 1) .newest))) }
   let ρ : Env M 2 := ⟨fun _ => E,fun _ => E⟩
   have read z h : ψ.denote ρ z h ↔ ∀ n b, Rd_entry_d n b h → M.mem b z ∧
       ∃ e, Rd_entry_d n e E ∧ M.mem b e ∧ ∃ t, M.mem t b ∧ Ch_hit_d b z t := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       rd_entry0_sat_l Z.1,ct_selected_sat_l Z.1]
     rfl
   obtain ⟨H,hH,rows⟩ := ZFC.uniformize_formula_l I zC ψ ρ (X := c) (Y := T) (by
     intro z hz
     let η : Env M 2 := ⟨Fin.cases z (fun _ => E),fun _ => z⟩
-    let φ : BinarySchema 2 := { body := ct_selected_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let φ : BinarySchema 2 := { code := closedₛ ct_selected_m (.bound 3) (.bound 2) (.bound 1) .newest }
     have sel n b : φ.denote η n b ↔ M.mem b z ∧
-        ∃ e, Rd_entry_d n e E ∧ M.mem b e ∧ ∃ t, M.mem t b ∧ Ch_hit_d b z t := ct_selected_sat_l Z.1 ..
+        ∃ e, Rd_entry_d n e E ∧ M.mem b e ∧ ∃ t, M.mem t b ∧ Ch_hit_d b z t := readₛ ct_selected_sat_l Z.1 ..
     obtain ⟨h,ht,entries⟩ := ZFC.uniformize_formula_l I zC φ η (X := ω) (Y := U) (by
       intro n hn
       obtain ⟨D,_,nD⟩ := fn.2.2 n hn
@@ -72,11 +72,11 @@ theorem ct_capture_read_l {ω δ V P R F A a : M.Domain} (hw : M.IsOmega ω)
   intro n D nD
   have hn := fn.input_mem_of_pairMember nD
   let η : Env M 2 := ⟨Fin.cases n (fun _ => H),fun _ => n⟩
-  let φ : BinarySchema 2 := { body := set[4] ⟪∃ h,
+  let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ h,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,h,⌜(.bound 3 : Term 4)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,⌜(.newest : Term 4)⌝ₛ,h)⟫ }
   have sat q b : φ.denote η q b ↔ ∃ h, Rd_entry_d q h H ∧ Rd_entry_d n b h := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l Z.1,
       Definitional.Term.eval_weaken]
     rfl
   obtain ⟨v,hv,vs⟩ := ZFC.uniformize_formula_l I zC φ η (X := c) (Y := U) (by

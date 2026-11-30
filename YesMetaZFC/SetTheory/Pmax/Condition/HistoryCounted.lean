@@ -68,13 +68,13 @@ private theorem co_succ_count_inside_l {c E L ω X Y κ j H R e : M.Domain}
   obtain ⟨P,hP⟩ := rd_fun_exists_l K₀ .prod X Y Y
   have pE := il_kp_rudimentary_l Z src tr K .prod X Y Y xE yE yE P hP
   let φ : Delta0UnarySchema 4 := {
-    body := co_succ_count0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-    delta0 := co_succ_count0_delta_l .. }
+    code := closedₛ co_succ_count0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    delta0 := deltaₛ co_succ_count0_delta_l .. }
   let ρ : Env M 4 := ⟨fun i => [X,Y,κ,j].get i,fun _ => X⟩
   obtain ⟨D,dE,cut⟩ := il_delta_separate_l Z src tr K φ ρ
     (Fin.cases xE (Fin.cases yE (Fin.cases kE (Fin.cases jE (fun i => Fin.elim0 i))))) pE
   have pair p : M.mem p D ↔ Co_succ_count0_d p X Y κ j := by
-    have sat : φ.toUnarySchema.denote ρ p ↔ Co_succ_count0_d p X Y κ j := co_succ_count0_sat_l Z.1 ..
+    have sat : φ.toUnarySchema.denote ρ p ↔ Co_succ_count0_d p X Y κ j := readₛ co_succ_count0_sat_l Z.1 ..
     exact (cut p).trans ((and_congr_right fun _ => sat).trans ⟨And.right,
       fun h => ⟨(hP p).mpr (by obtain ⟨f,fx,y,yy,tag,_⟩ := h; exact ⟨f,y,fx,yy,tag⟩),h⟩⟩)
   have read f y : Rd_entry_d f y D ↔ Co_succ_eval0_d X Y κ j f y := by
@@ -118,10 +118,10 @@ theorem co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g : M.Domain
     obtain ⟨rfl,rfl⟩ := smdl_unique_l I old ((co_member0_iff_l K₀).mp m).2.1
     exact ⟨dB,vB,sub⟩
   let φ : Delta0BinarySchema 3 := {
-    body := co_row_inj0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
-    delta0 := co_row_inj0_delta_l .. }
+    code := closedₛ co_row_inj0_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest
+    delta0 := deltaₛ co_row_inj0_delta_l .. }
   let ρ : Env M 3 := ⟨fun j => [B,N,ω].get j,fun _ => B⟩
-  have sat k e : φ.toBinarySchema.denote ρ k e ↔ Co_row_inj0_d B N ω k e := co_row_inj0_sat_l Z.1 ..
+  have sat k e : φ.toBinarySchema.denote ρ k e ↔ Co_row_inj0_d B N ω k e := readₛ co_row_inj0_sat_l Z.1 ..
   obtain ⟨V,VE,hs⟩ := il_delta_collect_l Z src tr K φ ρ
     (Fin.cases bE (Fin.cases nE (Fin.cases wE (fun x => Fin.elim0 x)))) iE (by
     intro k ki
@@ -133,13 +133,13 @@ theorem co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g : M.Domain
   obtain ⟨P,hP⟩ := rd_fun_exists_l K₀ .prod i V V
   have pE := close .prod i V V iE VE VE P hP
   let ψ : Delta0UnarySchema 5 := {
-    body := co_row_pick0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-    delta0 := co_row_pick0_delta_l .. }
+    code := closedₛ co_row_pick0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+    delta0 := deltaₛ co_row_pick0_delta_l .. }
   let η : Env M 5 := ⟨fun j => [i,V,B,N,ω].get j,fun _ => B⟩
   obtain ⟨Q,qE,cut⟩ := il_delta_separate_l Z src tr K ψ η
     (Fin.cases iE (Fin.cases VE (Fin.cases bE (Fin.cases nE (Fin.cases wE (fun j => Fin.elim0 j)))))) pE
   have q p : M.mem p Q ↔ Co_row_pick0_d p i V B N ω := by
-    have h : ψ.toUnarySchema.denote η p ↔ Co_row_pick0_d p i V B N ω := co_row_pick0_sat_l Z.1 ..
+    have h : ψ.toUnarySchema.denote η p ↔ Co_row_pick0_d p i V B N ω := readₛ co_row_pick0_sat_l Z.1 ..
     exact (cut p).trans ((and_congr_right fun _ => h).trans ⟨And.right,fun t => by
       obtain ⟨j,ji,e,eV,tag,_⟩ := show Co_row_pick0_d p i V B N ω from t
       exact ⟨(hP p).mpr ⟨j,e,ji,eV,tag⟩,t⟩⟩)
@@ -160,15 +160,15 @@ theorem co_limit_count_inside_l {c E L ω ν U C α T N G B i d Y R g : M.Domain
   obtain ⟨A,hA⟩ := rd_fun_exists_l K₀ .prod U Y Y
   have aE := close .prod U Y Y uE yE yE A hA
   let χ : Delta0UnarySchema 9 := {
-    body := co_limit_count0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
+    code := closedₛ co_limit_count0_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
-    delta0 := co_limit_count0_delta_l .. }
+    delta0 := deltaₛ co_limit_count0_delta_l .. }
   let ξ : Env M 9 := ⟨fun j => [Y,i,ν,U,B,V,G,g,H].get j,fun _ => B⟩
   obtain ⟨F,fE,cut'⟩ := il_delta_separate_l Z src tr K χ ξ
     (Fin.cases yE (Fin.cases iE (Fin.cases vE (Fin.cases uE (Fin.cases bE (Fin.cases VE
       (Fin.cases gE (Fin.cases g₀E (Fin.cases hE (fun j => Fin.elim0 j)))))))))) aE
   have f p : M.mem p F ↔ Co_limit_count0_d p Y i ν U B V G g H := by
-    have h : χ.toUnarySchema.denote ξ p ↔ Co_limit_count0_d p Y i ν U B V G g H := co_limit_count0_sat_l Z.1 ..
+    have h : χ.toUnarySchema.denote ξ p ↔ Co_limit_count0_d p Y i ν U B V G g H := readₛ co_limit_count0_sat_l Z.1 ..
     exact (cut' p).trans ((and_congr_right fun _ => h).trans ⟨And.right,
       fun t => by
         obtain ⟨n,nU,y,yY,tag,_⟩ := show Co_limit_count0_d p Y i ν U B V G g H from t

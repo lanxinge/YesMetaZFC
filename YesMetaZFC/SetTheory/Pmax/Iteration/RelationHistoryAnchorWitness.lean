@@ -28,8 +28,8 @@ theorem il_anchor_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
   · intro h
     let ρ : Env M 5 := ⟨fun i => [E,S,D,F,P].get i,fun _ => E⟩
     let φ : Delta0UnarySchema 5 := {
-      body := il_anchor_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
-      delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.existsMem _
+      code := closedₛ il_anchor_pair_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest
+      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (.existsMem _
         (.conj (kpair0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))))) }
     obtain ⟨T,hT⟩ := sep φ ρ Q
     have row q : M.mem q T ↔ Il_anchor_pair_d E S D F P q := by

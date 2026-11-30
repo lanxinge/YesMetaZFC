@@ -57,12 +57,12 @@ theorem it_comp_exists_kp_l (K : M.Models KP) {B f g : M.Domain}
     (bf : ∀ {x y}, Rd_entry_d x y f → M.mem x B ∧ M.mem y B)
     (bg : ∀ {x y}, Rd_entry_d x y g → M.mem x B ∧ M.mem y B) : ∃ h, It_comp_d f g h := by
   let φ : Delta0BinarySchema 3 := {
-    body := Formula.existsMem (.bound 3) <| .conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+    code := closedₛ Formula.existsMem (.bound 3) <| .conj (rd_entry0_m (.bound 2) .newest (.bound 3))
       (rd_entry0_m .newest (.bound 1) (.bound 5))
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
   let ρ : Env M 3 := ⟨fun i => [f,B,g].get i,fun _ => B⟩
   have sat x z : φ.toBinarySchema.denote ρ x z ↔ ∃ y, M.mem y B ∧ Rd_entry_d x y f ∧ Rd_entry_d y z g := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l K.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l K.1]
     rfl
   obtain ⟨h,law⟩ := rw_rel_exists_l K φ ρ B
   exact ⟨h,(it_comp0_iff_l bf bg).mp ⟨law.bounded_l,fun x hx z hz =>

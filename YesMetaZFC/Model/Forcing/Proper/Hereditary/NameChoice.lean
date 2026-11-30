@@ -35,7 +35,7 @@ theorem hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 9 := ((((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push f).push t).push p).push H).push u
   let φ : BinarySchema 9 := {
-    body := .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
+    code := closedₛ .existsE (.existsE (.conj (kpair_m (.bound 3) (.bound 1) .newest)
       (.disj (hchild_m (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7)
         (.bound 6) (.bound 1) .newest (.bound 2))
         (.conj (.neg (.existsE (.conj (.mem .newest (.bound 6))
@@ -45,7 +45,7 @@ theorem hchild_choice_l (hZFC : M.Models ZFC) {B R z b f t p H u D μ}
   have hφ k s : φ.denote ρ k s ↔ ∃ i q, KPair_d M k i q ∧
       (Hchild_d M B R z b f t p i q s ∨
         ((¬ ∃ v, M.mem v H ∧ Hchild_d M B R z b f t p i q v) ∧ s = u)) := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
       kpair_sat_l M hZFC.1, hchild_sat_l hZFC.1, Formula.satisfies_extensionalEq_iff_eq hZFC.1]
     rfl

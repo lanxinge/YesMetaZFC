@@ -101,7 +101,7 @@ theorem td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain) :
   obtain ⟨ν,succ⟩ := KP.exists_successor (ZF.modelsKP hZF) p.ν
   obtain ⟨C,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) D₃ ν
   let ρ : Env M 9 := ⟨fun i => [p.ω,p.e,p.δ,p.S,p.ν,X,Z,U₁,U₂].get i,fun _ => p.ω⟩
-  let φ : BinarySchema 9 := { body := set[11] ⟪∃ v k a b,
+  let φ : BinarySchema 9 := { code := closedₛ set[11] ⟪∃ v k a b,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 11)⌝ₛ,v,k,a,b) ∧
     ⌜td_level_key_m⌝ₚ(⌜(.bound 2 : Term 11)⌝ₛ,⌜(.bound 3 : Term 11)⌝ₛ,
       ⌜(.bound 4 : Term 11)⌝ₛ,⌜(.bound 5 : Term 11)⌝ₛ,⌜(.bound 6 : Term 11)⌝ₛ,
@@ -109,7 +109,7 @@ theorem td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain) :
       ⌜(.bound 10 : Term 11)⌝ₛ,v,k,a,b,⌜(.newest : Term 11)⌝ₛ)⟫ }
   have sat q α : φ.denote ρ q α ↔
       ∃ v k a b, Rd_quad_d q v k a b ∧ Td_level_key_d hZF p X Z U₁ U₂ v k a b α := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_quad_sat_l hZF.1,td_level_key_read_l hZF,Td_level_key_native_d,Td_level_key_d,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ C

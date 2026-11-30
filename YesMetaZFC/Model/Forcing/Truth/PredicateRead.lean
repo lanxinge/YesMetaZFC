@@ -40,9 +40,9 @@ theorem pf_read_defined_l {n} (ω Q T z : (Sp).Domain) {φ : Formula 1 (n+5)} (f
   let η : Env M (n+4) := (((image_env_l Subtype.val ρ).push ω.val).push Q.val).push T.val |>.push z.val
   let a : Fin (n+5) → Term (n+7) := Fin.cases .newest (fun i => .bound ⟨i.val+3,by omega⟩)
   let ψ : UnarySchema (n+6) := {
-    body := rr_truth_m (𝒞 := kpair_convention_l) φ (.bound 1) (.bound 2) a
-    freeClosed := rr_truth_closed_l _ fc _ _ a rfl rfl (Fin.cases rfl fun _ => rfl) }
+    code := closedₛ[rr_truth_closed_l _ fc _ _ a rfl rfl (Fin.cases rfl fun _ => rfl)] rr_truth_m (𝒞 := kpair_convention_l) φ (.bound 1) (.bound 2) a }
   refine ⟨n+6,ψ,(η.push R).push X,fun p => ?_⟩
+  apply (UnarySchema.read_open _ _ ((η.push R).push X) p).trans
   refine (rr_truth_sat_l I (((η.push R).push X).push p) φ fc (.bound 1) (.bound 2) a).trans ?_
   have eq : (fun i => (a i).eval (((η.push R).push X).push p)) = (η.push p).bound :=
     funext (Fin.cases rfl fun _ => rfl)

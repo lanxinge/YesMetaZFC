@@ -129,8 +129,8 @@ theorem smdl_exists_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M 
 theorem smdl_membership_l (hZF : M.Models ZF) {X} (hX : ∃ x, M.mem x X) :
     ∃ c R, Smdl_d I c X R ∧ ∀ x y,
       M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y := by
-  let φ : BinarySchema 0 := { body := .mem (.bound 1) .newest }
-  simpa only [BinarySchema.denote, φ, Formula.satisfies_mem_iff,
+  let φ : BinarySchema 0 := { code := .mem 1 0 }
+  simpa only [schema_eval, φ, Formula.satisfies_mem_iff,
     Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_zero_push] using
     smdl_exists_l I hZF φ ⟨Fin.elim0, fun _ => X⟩ hX
 
@@ -166,13 +166,13 @@ theorem qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_map_
   let I := kp_pair_l K
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => E),fun _ => A⟩
   let φ : Delta0BinarySchema 2 := {
-    body := .conj (Formula.subset .newest (.bound 2)) (Formula.forallMem (.bound 2)
+    code := closedₛ .conj (Formula.subset .newest (.bound 2)) (Formula.forallMem (.bound 2)
       (.iff (.mem .newest (.bound 1)) (rd_entry0_m (.bound 2) .newest (.bound 4))))
-    delta0 := .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (rd_entry0_delta_l ..))) }
+    delta0 := deltaₛ .conj (.atom ..) (.forallMem _ (.iff (.mem ..) (rd_entry0_delta_l ..))) }
   let ψ := S1_binary.of_delta0 φ
   have bounded x B : φ.toBinarySchema.denote ρ x B ↔
       M.MemberSubset B A ∧ ∀ y, M.mem y A → (M.mem y B ↔ Rd_entry_d x y E) := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,
       Formula.satisfies_forallMem_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l K.1]
     rfl
   have sat x B : ψ.schema.denote ρ x B ↔ Qt_class_d A E x B :=
@@ -180,10 +180,10 @@ theorem qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_map_
       ⟨fun hy => ⟨sub y hy,(read y (sub y hy)).mp hy⟩,fun ⟨hy,xy⟩ => (read y hy).mpr xy⟩,
       fun h => ⟨fun y hy => ((h y).mp hy).1,fun y hy => (h y).trans (and_iff_right hy)⟩⟩)
   have total x (_ : M.mem x A) : ∃ B, ψ.schema.denote ρ x B := by
-    let θ : Delta0UnarySchema 2 := {body := rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := rd_entry0_delta_l ..}
+    let θ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
     let η : Env M 2 := ⟨Fin.cases x (fun _ => E),fun _ => A⟩
     obtain ⟨B,read⟩ := KP.separation_exists_d K θ η A
-    exact ⟨B,(sat x B).mpr fun y => (read y).trans (and_congr_right fun _ => rd_entry0_sat_l K.1 ..)⟩
+    exact ⟨B,(sat x B).mpr fun y => (read y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l K.1 ..)⟩
   have unique x B C (hb : Qt_class_d A E x B) (hc : Qt_class_d A E x C) : B = C :=
     K.1.eq_of_same_members B C fun y => (hb y).trans (hc y).symm
   obtain ⟨q,hq⟩ := KP.s1_graph_l K ψ ρ A total
@@ -233,10 +233,10 @@ theorem qt_descend_l (hZF : M.Models ZF) {A q C Y f : M.Domain} (hq : Fn0_d A C 
       ∀ k, Fn0_d C Y k → (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y k) → k = g := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 2 := (⟨fun _ => q, fun _ => q⟩ : Env M 1).push f
-  let φ : BinarySchema 2 := { body := .existsE (.conj (rd_entry_m .newest (.bound 2) (.bound 4))
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry_m .newest (.bound 2) (.bound 4))
     (rd_entry_m .newest (.bound 1) (.bound 3))) }
   have sat B y : φ.denote ρ B y ↔ ∃ x, Rd_entry_d x B q ∧ Rd_entry_d x y f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry_sat_l hZF.1]; rfl
   obtain ⟨g, hg, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := C) (target := Y)
     (fun B hB => by

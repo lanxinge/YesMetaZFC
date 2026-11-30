@@ -202,10 +202,10 @@ theorem il_succ_critical_read_l {ω c X R κ J H b Y S j₀ : M.Domain}
   have aH := (filter A).mp aU
   let A₀ : L.Domain := ⟨A,gen.2.1 A aH⟩
   obtain ⟨_,W,g₀,gf,chart⟩ := ((rc_family_native_l I src.1.2.1 kp.1 d f).mp family g).mp gF
-  let φ : Delta0BinarySchema 1 := {body := rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := rd_entry0_delta_l ..}
+  let φ : Delta0BinarySchema 1 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
   let ρ : Env L 1 := ⟨fun _ => g₀,fun _ => A₀⟩
   have sat i x : (S1_binary.of_delta0 φ).schema.denote ρ i x ↔ Rd_entry_d i x g₀ :=
-    (S1_binary.of_delta0_sat_l ..).trans (rd_entry0_sat_l kp.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)
   have reads (i x : L.Domain) (iA : L.mem i A₀) (ix : Rd_entry_d i x g₀) :
       Rd_entry_d i.val x.val g ∧ M.mem x.val i.val := by
     have ii := (coord i.val i.val).mpr ⟨ultra.base.bounds A aU i.val ((mem i A₀).mp iA),rfl⟩

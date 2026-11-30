@@ -41,7 +41,7 @@ private theorem countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models Z
   · obtain ⟨c₀, hc₀⟩ := hne
     obtain ⟨inj, hinj⟩ := hCω
     let φ : BinarySchema 3 := {
-      body := .disj (.conj (.mem .newest (.bound 2))
+      code := closedₛ .disj (.conj (.mem .newest (.bound 2))
           (Formula.orderedPairMem kpair_convention_l .newest (.bound 1) (.bound 4)))
         (.conj (.neg (.existsE (.conj (.mem .newest (.bound 3))
             (Formula.orderedPairMem kpair_convention_l .newest (.bound 2) (.bound 5)))))
@@ -50,7 +50,7 @@ private theorem countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Models Z
     have hφ n c : φ.denote ρ n c ↔
         (M.mem c C ∧ M.PairMember I c n inj) ∨
         ((¬ ∃ c', M.mem c' C ∧ M.PairMember I c' n inj) ∧ c = c₀) := by
-      simp only [BinarySchema.denote, φ, ρ, Formula.satisfies_disj_iff,
+      simp only [schema_eval, φ, ρ, Formula.satisfies_disj_iff,
         Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
         Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_neg_iff,
         Formula.satisfies_exists_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
@@ -118,10 +118,10 @@ theorem ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
   have hCardE := (ccc_infinite_cardinal_l O hZFC hU hω hc hInf hb e hi he hv).1
   have hκLimE := image_limitOrdinal_l hZF.1 e hi he (internal_foundation_l O hZF hU)
     hκ.isLimitOrdinal
-  let φId : BinarySchema 0 := { body := Formula.extensionalEq (.bound 1) .newest }
+  let φId : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ρId : Env E 0 := ⟨Fin.elim0, fun _ => e κ⟩
   have hφId x y : φId.denote ρId x y ↔ x = y := by
-    simp only [BinarySchema.denote, φId, Formula.satisfies_extensionalEq_iff_eq hE.1,
+    simp only [schema_eval, φId, Formula.satisfies_extensionalEq_iff_eq hE.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push]
     rfl
   obtain ⟨idE, hidE, hidRead⟩ := ZF.exists_setFunctionFromTo_of_denote hE I_E φId ρId
@@ -225,10 +225,10 @@ theorem ccc_club_ground_l {M : Structure.{u}} {B R z : M.Domain}
   have hωE := image_omega_l (hEN := hE.1) e hi he hZF (internal_foundation_l O hZF hU) hω
     (fun T => KP.difference_exists_d hEKP T (e ω))
   have hωκE : E.mem (e ω) (e κ) := (image_member_l e hi he).mpr hωκ
-  let φC : BinarySchema 1 := { body := .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
+  let φC : BinarySchema 1 := { code := closedₛ .conj (.mem .newest (.bound 2)) (.mem (.bound 1) .newest) }
   let ρC : Env E 1 := (⟨Fin.elim0, fun _ => C_E⟩ : Env E 0).push C_E
   have hφC α β : φC.denote ρC α β ↔ E.mem β C_E ∧ E.mem α β := by
-    simp only [BinarySchema.denote, φC, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φC, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push]
     rfl
   obtain ⟨f_E, hf_E, readf⟩ := zf_least_in_ordinal_l hE φC ρC hκE.isCardinal.1 (fun α hα => by
@@ -236,14 +236,14 @@ theorem ccc_club_ground_l {M : Structure.{u}} {B R z : M.Domain}
     exact ⟨β, hCE.1.1 β hβ, (hφC α β).mpr ⟨hβ, hαβ⟩⟩)
   obtain ⟨P, K, hP, hK, hKcov⟩ := ccc_fn_cover_l O hZFC hU hc hb e hi he hv hf_E
   let φg : BinarySchema 1 := {
-    body := .conj (.mem (.bound 1) .newest) (.existsE (.conj
+    code := closedₛ .conj (.mem (.bound 1) .newest) (.existsE (.conj
       (rd_entry0_m (.bound 2) .newest (.bound 3))
       (Formula.forallMem .newest (.disj (Formula.extensionalEq .newest (.bound 2))
         (.mem .newest (.bound 2)))))) }
   let ρg : Env M 1 := (⟨Fin.elim0, fun _ => K⟩ : Env M 0).push K
   have hφg α γ : φg.denote ρg α γ ↔
       M.mem α γ ∧ ∃ C, Rd_entry_d α C K ∧ ∀ ξ, M.mem ξ C → ξ = γ ∨ M.mem ξ γ := by
-    simp only [BinarySchema.denote, φg, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φg, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_forallMem_iff,
       Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push,

@@ -23,11 +23,11 @@ theorem l_model_power_l (hZF : M.Models ZF)
   obtain ⟨D, hd⟩ := jl_trace_l hZF P
   obtain ⟨a, U, ha, hu⟩ := l_bound_l hM (fun x hx => ((hd x).mp hx).2)
   let W : N.Domain := ⟨U, l_layer_l hM ha⟩
-  let φ : Delta0UnarySchema 1 := { body := Formula.subset .newest (.bound 1), delta0 := .atom _ _ _ }
+  let φ : Delta0UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1), delta0 := deltaₛ .atom _ _ _ }
   let ρ := rd_seed_env_l (M := N) X
   obtain ⟨Q, hq⟩ := l_model_separation_l hM φ ρ W
   have hq' (x : N.Domain) : N.mem x Q ↔ N.mem x W ∧ N.MemberSubset x X :=
-    (hq x).trans (and_congr_right fun _ => Formula.satisfies_subset_iff _ _ _)
+    (hq x).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff _ _ _)
   exact ⟨Q, fun x => (hq' x).trans ⟨And.right,
     fun hx => ⟨hu x.val ((hd x.val).mpr ⟨(hp x.val).mpr ((sub x).mp hx), x.property⟩), hx⟩⟩⟩
 

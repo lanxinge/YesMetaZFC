@@ -76,18 +76,18 @@ theorem fseq_output_extend_l {x p : M.Domain} (hx : M.mem x X) (hp : M.mem p F) 
 theorem fseq_generic_input_l (inh : ∃ x, M.mem x X) {i : M.Domain} (hi : M.mem i ω) :
     ∃ p, G p ∧ ∃ y, Entry_d M i y p := by
   obtain ⟨p,hp⟩ := generic.inhabited
-  let φ : UnarySchema 1 := { body := .existsE (entry_m (.bound 2) .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m (.bound 2) .newest (.bound 1)) }
   let ρ : Env M 1 := ⟨fun _ => i,fun _ => i⟩
   have sat p : φ.denote ρ p ↔ ∃ y, Entry_d M i y p := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,entry_sat_l M hZF.1]; rfl
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,entry_sat_l M hZF.1]; rfl
   exact generic_pick_l hZF generic ⟨1,φ,ρ,sat⟩ hp (fun _ hq => fseq_input_extend_l hZF hw space order inh hi hq.1)
 
 theorem fseq_generic_output_l {x : M.Domain} (hx : M.mem x X) : ∃ p, G p ∧ ∃ i, Entry_d M i x p := by
   obtain ⟨p,hp⟩ := generic.inhabited
-  let φ : UnarySchema 1 := { body := .existsE (entry_m .newest (.bound 2) (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (entry_m .newest (.bound 2) (.bound 1)) }
   let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
   have sat p : φ.denote ρ p ↔ ∃ i, Entry_d M i x p := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,entry_sat_l M hZF.1]; rfl
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,entry_sat_l M hZF.1]; rfl
   exact generic_pick_l hZF generic ⟨1,φ,ρ,sat⟩ hp (fun _ hq => fseq_output_extend_l hZF hw space order hx hq.1)
 
 local notation "N" => extension_l M hZF F R F G
@@ -222,7 +222,7 @@ theorem fseq_dense_names_l {ω κ B R : M.Domain} (hw : M.IsOmega ω)
       (∀ p q, Entry_d M p q S ↔ M.mem p F ∧ M.mem q F ∧ M.MemberSubset q p) ∧
       (∀ x, ¬ M.mem x b) ∧ M.mem b B ∧ Check_d M b F A ∧ Check_d M b S T ∧ Name_pool_d M B A A W ∧
       (∀ s, M.mem s D ↔ M.mem s W ∧ ∀ p, M.mem p B → p ≠ B →
-        Forces_d M B R B dn_s.body ((ord_env_l M A T).push s) p) ∧
+        Forces_d M B R B dn_s.code.erase ((ord_env_l M A T).push s) p) ∧
       ∀ U, Generic_d M B R B U → ∀ C V K : (extension_l M hZF B R B U).Domain,
         Qval_d M B R B U A C → Qval_d M B R B U T V →
         Dense_set_d (extension_l M hZF B R B U) C V C K →
@@ -348,7 +348,7 @@ theorem fseq_dense_names_code_l {ω κ δ B R : M.Domain} (hw : M.IsOmega ω)
       (∀ x, ¬ M.mem x b) ∧ M.mem b B ∧ Check_d M b F A ∧ Check_d M b S T ∧ Name_pool_d M B A A W ∧
       M.IsPowerSetOf P δ ∧ M.CardinalLessOrEqual I W P ∧ M.CardinalLessOrEqual I D P ∧ M.mem A D ∧
       (∀ s, M.mem s D ↔ M.mem s W ∧ ∀ p, M.mem p B → p ≠ B →
-        Forces_d M B R B dn_s.body ((ord_env_l M A T).push s) p) ∧
+        Forces_d M B R B dn_s.code.erase ((ord_env_l M A T).push s) p) ∧
       ∀ U, Generic_d M B R B U → ∀ C V K : (extension_l M hZF B R B U).Domain,
         Qval_d M B R B U A C → Qval_d M B R B U T V →
         Dense_set_d (extension_l M hZF B R B U) C V C K →

@@ -74,12 +74,12 @@ theorem Cbh_d.adjoint_value_l {A R z B S w F b : M.Domain} (h : Cbh_d I A R z B 
   obtain ⟨n,bn⟩ := K.imp b w hb K.bot_mem
   let ρ : Env M 3 := ⟨fun i => [F,S,n].get i,fun _ => F⟩
   let φ : UnarySchema 3 := {
-    body := .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
+    code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
       (Formula.orderedPairMem 𝒞 .newest (.bound 4) (.bound 3))) }
   obtain ⟨N,mem⟩ := ZF.separation_exists_d hZF φ ρ A
   have members a : M.mem a N ↔ M.mem a A ∧ ∃ y, M.PairMember I a y F ∧ M.PairMember I y n S := by
     rw [mem]
-    simp only [φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I]
     rfl
   have sub : M.MemberSubset N A := fun a ha => ((members a).mp ha).1
@@ -108,8 +108,8 @@ theorem Cbh_d.adjoint_l {A R z B S w F : M.Domain} (h : Cbh_d I A R z B S w F)
       ∀ b a, M.PairMember I b a P ↔ Badj_d I A R B S F b a := by
   let ρ : Env M 5 := ⟨fun i => [A,R,B,S,F].get i,fun _ => A⟩
   let φ : BinarySchema 5 := {
-    body := badj_m 𝒞 (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
-  have sat b a : φ.denote ρ b a ↔ Badj_d I A R B S F b a := badj_sat_l I ..
+    code := closedₛ badj_m 𝒞 (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest }
+  have sat b a : φ.denote ρ b a ↔ Badj_d I A R B S F b a := readₛ badj_sat_l I ..
   obtain ⟨P,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := B) (target := A)
     (fun b hb => (h.adjoint_value_l I hZF L K hb).imp fun a ha => (sat b a).mpr ha)
     (fun _ _ _ _ ha hc => ((sat _ _).mp ha).unique_l I L.order h.function ((sat _ _).mp hc))

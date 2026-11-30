@@ -38,10 +38,10 @@ theorem Cr_good_club_d.points_l {ω χ α₀ X α c R : M.Domain}
     ((sing a).mp ha).symm ▸ oω)
   obtain ⟨P,pair⟩ := ZF.exists_cartesianProduct Z I O T
   let ρ : Env M 2 := ⟨Fin.cases o (fun _ => f),fun _ => f⟩
-  let φ : BinarySchema 2 := {body := .existsE (.conj
+  let φ : BinarySchema 2 := {code := closedₛ .existsE (.conj
     (kpair0_m (.bound 2) (.bound 3) .newest) (rd_entry0_m .newest (.bound 1) (.bound 4))) }
   have sat p x : φ.denote ρ p x ↔ ∃ s, KPair_d M p o s ∧ Rd_entry_d s x f := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   have row {p x : M.Domain} (hx : φ.denote ρ p x) : M.mem x X := by

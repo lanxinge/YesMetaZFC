@@ -107,13 +107,13 @@ theorem Ft_eval_d.correct_l {ω ν X R E F n b T r f p : M.Domain} (hω : M.IsOm
   obtain ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
   let ρ : Env M 8 := ⟨Fin.cases T (Fin.cases b (Fin.cases n (Fin.cases F
     (Fin.cases E (Fin.cases R (Fin.cases X (fun _ => ω))))))), fun _ => X⟩
-  let φ : UnarySchema 8 := { body := .forallE (.forallE (.imp (.mem (.bound 1) (.bound 7)) (.imp
+  let φ : UnarySchema 8 := { code := closedₛ .forallE (.forallE (.imp (.mem (.bound 1) (.bound 7)) (.imp
     (fs_code_m (𝒞 := FlatPairing.convention) (.bound 10) (.bound 9) (.bound 1) (.bound 4) .newest) (.iff
     (Formula.orderedPairMem FlatPairing.convention (.bound 2) .newest (.bound 3))
     (ssat_m (𝒞 := FlatPairing.convention) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 2) (.bound 1)))))) }
   have sat s : φ.denote ρ s ↔ ∀ g q, M.mem g E → Fs_code_d J ω X g b q →
       (M.PairMember J s q T ↔ Ssat_d J X R E F n s g) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, fs_code_sat_l J hZF.1, Formula.satisfies_iff_iff,
       Formula.satisfies_orderedPairMem_iff J, ssat_sat_l J hZF.1]; rfl
   apply (sat r).mp (sfm_induction_l J hZF hF φ ρ ?_ hr) f p hf hp
@@ -132,13 +132,13 @@ theorem ft_eval_rank_l {ω ν μ X Y R E F n b : M.Domain} (hω : M.IsOmega ω)
   obtain ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
   let ρ : Env M 7 := ⟨Fin.cases b (Fin.cases n (Fin.cases F (Fin.cases E
     (Fin.cases R (Fin.cases X (fun _ => ω)))))), fun _ => X⟩
-  let φ : BinarySchema 7 := { body := .conj (.mem (.bound 1) (.bound 3)) (.existsE (.conj
+  let φ : BinarySchema 7 := { code := closedₛ .conj (.mem (.bound 1) (.bound 3)) (.existsE (.conj
     (.mem .newest (.bound 6)) (.conj
     (fs_code_m (𝒞 := FlatPairing.convention) (.bound 9) (.bound 8) .newest (.bound 3) (.bound 1))
     (ssat_m (𝒞 := FlatPairing.convention) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest)))) }
   have sat r p : φ.denote ρ r p ↔ M.mem r n ∧
       ∃ f, M.mem f E ∧ Fs_code_d J ω X f b p ∧ Ssat_d J X R E F n r f := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff, fs_code_sat_l J hZF.1, ssat_sat_l J hZF.1]; rfl
   obtain ⟨T, hT, val⟩ := ZF.exists_setRelationOn_of_denote hZF J φ ρ X
   have read r p : M.PairMember J r p T ↔ M.mem r n ∧

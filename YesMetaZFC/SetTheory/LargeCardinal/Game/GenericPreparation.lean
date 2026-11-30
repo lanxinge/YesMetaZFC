@@ -58,13 +58,13 @@ theorem tg_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain) (�
   let a : Tg_params_d (Term 23) := ⟨.bound 1, .bound 2, .bound 3, .bound 4, .bound 5, .bound 6,
     .bound 7, .bound 8, .bound 9, .bound 10, .bound 11, .bound 12⟩
   let φ : UnarySchema 22 := {
-    body := tg_dense_hit_m a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
-      (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
-    freeClosed := by
+    code := closedₛ[by
       apply tg_dense_hit_fields_m_freeClosed
       · exact a.values_closed_l (by simp [a, Tg_params_d.closed_l])
-      all_goals rfl }
+      all_goals rfl] tg_dense_hit_m a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
+      (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest }
   refine ⟨22, φ, ρ, fun q => ?_⟩
+  apply (UnarySchema.read_open _ _ ρ q).trans
   exact tg_dense_hit_sat_l hZF (ρ.push q) a (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17)
     (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) .newest
 

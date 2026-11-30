@@ -25,19 +25,19 @@ theorem ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain ⟨κ, F, hκ, hF, honto⟩ := ZFC.ordinal_enum_l hZFC I A
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F
-  let φ : BinarySchema 4 := { body := .existsE (.conj (entry_m (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 4 := { code := closedₛ .existsE (.conj (entry_m (.bound 2) .newest (.bound 3))
     (.conj (below_m (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest)
       (Formula.forallMem (.bound 2) (.forallE (.imp (entry_m (.bound 1) .newest (.bound 5))
         (.neg (cmp_m (.bound 8) (.bound 7) (.bound 6) (.bound 3) .newest))))))) }
   have hφ i r : φ.denote ρ i r ↔ ∃ p, Entry_d M i p F ∧ Below_d M B R z r p ∧
       ∀ j, M.mem j i → ∀ q, Entry_d M j q F → ¬ Cmp_d M B R z r q := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       entry_sat_l M hZF.1, below_sat_l M hZF.1, Formula.satisfies_forallMem_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_neg_iff, cmp_sat_l M hZF.1]
     rfl
-  obtain ⟨J, hJ'⟩ := ZF.separation_exists_d hZF ({ body := .existsE φ.body } : UnarySchema 4) ρ κ
+  obtain ⟨J, hJ'⟩ := ZF.separation_exists_d hZF ({ code := .existsE φ.code } : UnarySchema 4) ρ κ
   have hJ i : M.mem i J ↔ M.mem i κ ∧ ∃ r, φ.denote ρ i r := by
-    simpa only [UnarySchema.denote, Formula.satisfies_exists_iff, BinarySchema.denote] using hJ' i
+    simpa only [schema_eval, Formula.satisfies_exists_iff, schema_eval] using hJ' i
   obtain ⟨G, hG, hg⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := J) (Y := B) (by
     intro i hi
     obtain ⟨r, hr⟩ := ((hJ i).mp hi).2
@@ -94,12 +94,12 @@ theorem ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A}
     hF.output_mem_of_pairMember ((hK.2 i p).mp hi).2,
     ZF.exists_compositionInjection hZF I hg hf, fun p hp hpa => ?_⟩
   let η : Env M 5 := ρ.push p
-  let ψ : UnarySchema 5 := { body := .existsE (.conj (entry_m (.bound 1) .newest (.bound 3))
+  let ψ : UnarySchema 5 := { code := closedₛ .existsE (.conj (entry_m (.bound 1) .newest (.bound 3))
     (cmp_m (.bound 6) (.bound 5) (.bound 4) (.bound 2) .newest)) }
   obtain ⟨T, hT'⟩ := ZF.separation_exists_d hZF ψ η κ
   have hT i : M.mem i T ↔ M.mem i κ ∧ ∃ q, Entry_d M i q F ∧ Cmp_d M B R z p q := by
     rw [hT' i]
-    simp only [ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, ψ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       entry_sat_l M hZF.1, cmp_sat_l M hZF.1]
     rfl
   obtain ⟨a, ha, hpa⟩ := hpa
@@ -136,8 +136,8 @@ theorem ccc_family_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A K}
     obtain ⟨p, hp⟩ := (hX a).mp ha
     exact ⟨hK.output_mem_of_pairMember hp, hz p a hp⟩)
   let ρ : Env M 1 := ⟨fun _ => K, fun _ => K⟩
-  let φ : BinarySchema 1 := { body := entry_m .newest (.bound 1) (.bound 2) }
-  have hφ a p : φ.denote ρ a p ↔ Entry_d M p a K := entry_sat_l M hZF.1 _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ entry_m .newest (.bound 1) (.bound 2) }
+  have hφ a p : φ.denote ρ a p ↔ Entry_d M p a K := readₛ entry_sat_l M hZF.1 _ _ _ _
   obtain ⟨G, hG, hg⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := D) (Y := A) (by
     intro a ha
     obtain ⟨p, hp⟩ := (hX a).mp (hdX a ha)

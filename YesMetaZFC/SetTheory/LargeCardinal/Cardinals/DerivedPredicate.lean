@@ -23,11 +23,11 @@ set_predicate Ed_trace_d / ed_trace_m (j a B U) in M using I :=
 
 theorem ed_trace_exists_l (hZF : M.Models ZF) (j a B : M.Domain) : ∃ U, Ed_trace_d I j a B U := by
   let ρ : Env M 2 := ⟨Fin.cases j (fun _ => a), fun _ => a⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)) (.mem (.bound 3) .newest)) }
   obtain ⟨U, hU⟩ := ZF.separation_exists_d hZF φ ρ B
   refine ⟨U, fun s => (hU s).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
   rfl
 
@@ -92,7 +92,7 @@ theorem ed_boolean_l (p : Bool) {D D' s s' t t' r r'}
     ⟨Fin.cases r (Fin.cases t (Fin.cases s (fun _ => D))), fun _ => D⟩
     ⟨Fin.cases r' (Fin.cases t' (Fin.cases s' (fun _ => D'))), fun _ => D'⟩
     (Fin.cases hr (Fin.cases ht (Fin.cases hs (fun _ => hD))))
-  cases p <;> simp only [φ, Bool.false_eq_true, ↓reduceIte, Formula.satisfies_forallMem_iff,
+  cases p <;> simp only [schema_read, φ, Bool.false_eq_true, ↓reduceIte, Formula.satisfies_forallMem_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
     Definitional.Term.eval_newest] at tr ⊢ <;> exact tr
 
@@ -169,16 +169,16 @@ theorem ed_separate_delta_l (hZF : M.Models ZF) {ω X C Y E j D D' P a U}
   obtain ⟨A', _, hjA⟩ := hj.2.2 A hAX
   let e : Fin (n + 1) → Fin (n + 3) := Fin.cases 0 (fun i => ⟨i.val + 3, by omega⟩)
   let ψ : Formula 1 (n + 2) := Formula.forallMem .newest
-    (.iff (.mem .newest (.bound 2)) (φ.body.rename e))
+    (.iff (.mem .newest (.bound 2)) (φ.code.erase.rename e))
   have eq (ρ : Env M n) A D s : (((ρ.push A).push D).push s).reindex e = ρ.push s := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl (fun _ => rfl)), rfl⟩
   have sat (ρ : Env M n) A D : Formula.satisfies ((ρ.push A).push D) ψ ↔
       ∀ s, M.mem s D → (M.mem s A ↔ φ.toUnarySchema.denote ρ s) := by
     simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
-      Formula.satisfies_mem_iff, Formula.satisfies_rename, eq]; rfl
+      Formula.satisfies_mem_iff, Formula.satisfies_rename, eq, UnarySchema.denote_iff]; rfl
   have tr := spred_delta_l I hZF hω h hX hY ψ
-    (by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed, φ.freeClosed])
+    (by simp -implicitDefEqProofs [ψ, Definitional.Formula.FreeClosed, φ.code.closed])
     (.forallMem _ (.iff (.mem _ _) (φ.delta0.rename_l e))) ((ρ.push A).push D) ((η.push A').push D')
     (Fin.cases hjD (Fin.cases hjA hp))
   have read := (sat η A' D').mp (tr.mp ((sat ρ A D).mpr fun s hd => (hs s).trans
@@ -270,7 +270,7 @@ theorem ed_constant_value_l (hZF : M.Models ZF) {ω X A Y B j D a f x y z : M.Do
   have tr := spred_delta_l I hZF hω h hX hY φ (by simp -implicitDefEqProofs [φ])
     (.forallMem _ (rd_entry0_delta_l ..)) ⟨Fin.cases f (Fin.cases x (fun _ => D)), fun _ => D⟩
     ⟨Fin.cases f' (Fin.cases z (fun _ => D')), fun _ => D'⟩ (Fin.cases hjf (Fin.cases hx (fun _ => hjD)))
-  simp only [φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l hZF.1] at tr
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l hZF.1] at tr
   exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 a y z haf (tr.mp hs a (ff.bound_l haf).1)
 
 theorem ed_evaluation_atoms_l (hZF : M.Models ZF) {ω X A Y B j D D' a U P c R f g y z : M.Domain}
@@ -293,17 +293,16 @@ theorem ed_evaluation_atoms_l (hZF : M.Models ZF) {ω X A Y B j D D' a U P c R f
   have atom (b : Bool) :
       (∃ V, M.mem V U ∧ ∀ v, M.mem v V → Rp_atom_d I b X R f g v) ↔ (if b then y = z else M.mem y z) := by
     let φ : Delta0UnarySchema 4 := {
-      body := Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
+      code := closedₛ[by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 4) (Formula.existsMem (.bound 4)
         (.conj (rd_entry0_m (.bound 2) (.bound 1) (.bound 4)) (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
           (if b then Formula.extensionalEq (.bound 1) .newest else .mem (.bound 1) .newest))))
-      freeClosed := by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-      delta0 := .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
+      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..)
         (by cases b; exact .mem _ _; exact .atom _ _ _)))) }
     let ρ := (((⟨fun _ => C, fun _ => C⟩ : Env M 1).push E).push f).push g
     let η := (((⟨fun _ => C', fun _ => C'⟩ : Env M 1).push E').push f').push g'
     have read (ρ : Env M 4) v : φ.toUnarySchema.denote ρ v ↔ ∃ x, M.mem x (ρ.bound 3) ∧ ∃ t, M.mem t (ρ.bound 2) ∧
         Rd_entry_d v x (ρ.bound 1) ∧ Rd_entry_d v t (ρ.bound 0) ∧ (if b then x = t else M.mem x t) := by
-      cases b <;> simp only [φ, Bool.false_eq_true, ↓reduceIte, UnarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+      cases b <;> simp only [φ, Bool.false_eq_true, ↓reduceIte, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
         rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1] <;> rfl
     have source v : φ.toUnarySchema.denote ρ v ↔ Rp_atom_d I b X R f g v := by
       rw [read]
@@ -381,12 +380,12 @@ theorem ed_predicate_trace_l {ω c X A R d Y B S j f g H f' g' H' : M.Domain}
       spred_core_closed_l _ (source_core_closed_l _ (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])), by simp⟩)
     ρ η (Fin.cases hf (Fin.cases hg (fun _ => hH)))
   have source : Formula.satisfies ρ φ := by
-    simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
+    simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
       read hx hX _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)), read hx hX _ (.mem _ _),
       Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]
     exact fun u v w huv => trace u.val v.val w.val u.property v.property w.property huv.1 huv.2
   have target := tr.mp source
-  simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
+  simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
     read hy hY _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)), read hy hY _ (.mem _ _),
     Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff] at target
   exact fun u v w hu hv hw huv huw => target ⟨u, hu⟩ ⟨v, hv⟩ ⟨w, hw⟩ ⟨huv, huw⟩
@@ -407,10 +406,10 @@ theorem ed_predicate_evaluation_l {ω c X A R d Y B S j D D' a U P f g y z : M.D
   have ff := (spred_function_l I hZF hω h hX hY hD hjC hjf).mp hf
   have gg := (spred_function_l I hZF hω h hX hY hD hjE hjg).mp hg
   let ρ := (((⟨fun _ => X, fun _ => X⟩ : Env M 1).push R).push f).push g
-  let φ : UnarySchema 4 := { body := rp_atom_m (𝒞 := kpair_convention_l) false (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ rp_atom_m (𝒞 := kpair_convention_l) false (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨H, hs⟩ := ZF.separation_exists_d hZF φ ρ D
   have spec v : M.mem v H ↔ M.mem v D ∧ Rp_atom_d I false X R f g v :=
-    (hs v).trans (and_congr_right fun _ => rp_atom_sat_l I hZF.1 false ..)
+    (hs v).trans (and_congr_right fun _ => readₛ rp_atom_sat_l I hZF.1 false ..)
   have hHX := hPX H ((hP H).mpr fun v hv => ((spec v).mp hv).1)
   obtain ⟨H', _, hjH⟩ := hj.1.1.2.2 H hHX
   have tr := ed_predicate_trace_l hZF hω hx hy hj hX hY hjf hjg hjH (fun u v w _ hv hw huv huw =>

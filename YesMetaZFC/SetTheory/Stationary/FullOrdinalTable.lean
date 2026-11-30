@@ -55,9 +55,9 @@ theorem Fo_code_d.rank_l {m V β f : M.Domain} (code : Fo_code_d hZF β f)
 theorem fo_table_exists_l {m V : M.Domain} (limit : M.IsLimitOrdinal m) (rank : V_d I m V) :
     ∃ T, M.IsSetFunctionFromTo I T m V ∧ ∀ β f,
       M.PairMember I β f T ↔ M.mem β m ∧ Fo_code_d hZF β f := by
-  let φ : BinarySchema 0 := { body := fo_code_m (.bound 1) .newest }
+  let φ : BinarySchema 0 := { code := closedₛ fo_code_m (.bound 1) .newest }
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => m⟩
-  have read β f : φ.denote ρ β f ↔ Fo_code_d hZF β f := fo_code_sat_l hZF ..
+  have read β f : φ.denote ρ β f ↔ Fo_code_d hZF β f := readₛ fo_code_sat_l hZF ..
   obtain ⟨T, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (source := m) (target := V) (fun β hβ => by
       obtain ⟨A, power⟩ := ZF.exists_powerSet hZF β

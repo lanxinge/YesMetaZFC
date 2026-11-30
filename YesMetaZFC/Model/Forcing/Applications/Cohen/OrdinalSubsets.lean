@@ -16,13 +16,13 @@ local notation "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (Z
 theorem cohen_presentation_od_l {κ B R} (hκ : M.IsOrdinal κ) (h : Cohen_spec_d I κ B R) :
     Od_d B ∧ Od_d R := by
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
-  let φ : UnarySchema 1 := { body := .existsE (cohen_m (.bound 2) (.bound 1) .newest) }
-  let ψ : UnarySchema 1 := { body := .existsE (cohen_m (.bound 2) .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (cohen_m (.bound 2) (.bound 1) .newest) }
+  let ψ : UnarySchema 1 := { code := closedₛ .existsE (cohen_m (.bound 2) .newest (.bound 1)) }
   have hφ X : φ.denote ρ X ↔ X = B := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, cohen_sat_l I hZF.1]
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, cohen_sat_l I hZF.1]
     exact ⟨fun ⟨T, ht⟩ => (cohen_spec_unique_l I hZF.1 ht h).1, fun he => he.symm ▸ ⟨R, h⟩⟩
   have hψ T : ψ.denote ρ T ↔ T = R := by
-    simp only [ψ, UnarySchema.denote, Formula.satisfies_exists_iff, cohen_sat_l I hZF.1]
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, cohen_sat_l I hZF.1]
     exact ⟨fun ⟨X, hx⟩ => (cohen_spec_unique_l I hZF.1 hx h).2, fun he => he.symm ▸ ⟨B, h⟩⟩
   exact ⟨od_of_unique_l hZF φ ρ (fun _ => hκ) hφ, od_of_unique_l hZF ψ ρ (fun _ => hκ) hψ⟩
 

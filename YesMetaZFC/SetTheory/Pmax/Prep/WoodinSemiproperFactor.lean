@@ -306,12 +306,12 @@ theorem lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     exact ⟨b, (hi_α hsEq) ▸ hqs, hEb.symm⟩
   let ρInd : Env E_T 3 := ((⟨Fin.elim0, fun _ => e_comb S⟩ : Env E_T 0).push (e_comb S)).push W₁ |>.push W₂
   let φInd : UnarySchema 3 := {
-    body := .imp (.mem .newest (.bound 3)) (.forallE (.forallE
+    code := closedₛ .imp (.mem .newest (.bound 3)) (.forallE (.forallE
       (.imp (.conj (entry_m (.bound 2) (.bound 1) (.bound 4)) (entry_m (.bound 2) .newest (.bound 3)))
         (Definitional.Project.Formula.extensionalEq (.bound 1) .newest)))) }
   have hInd_sat z : φInd.denote ρInd z ↔
       (E_T.mem z (e_comb S) → ∀ u₁ u₂, Entry_d E_T z u₁ W₁ → Entry_d E_T z u₂ W₂ → u₁ = u₂) := by
-    simp only [UnarySchema.denote, φInd, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [schema_eval, φInd, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, Formula.satisfies_conj_iff, entry_sat_l E_T hET_ZF.1,
       Formula.satisfies_extensionalEq_iff_eq hET_ZF.1, Definitional.Term.eval_newest,
       Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,

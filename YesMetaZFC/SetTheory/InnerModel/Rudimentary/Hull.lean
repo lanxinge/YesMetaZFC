@@ -11,10 +11,9 @@ def Rd_closure_d (U C : M.Domain) : Prop := ∃ ω, Omega0_d ω ∧ Rd_iter_d U 
 
 def rd_closure_s : S1_binary 0 where
   matrix := {
-    body := Formula.existsMem .newest (.conj (omega0_m .newest)
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem .newest (.conj (omega0_m .newest)
       ((rc_value_s rd_iter_op_s).matrix_m (fun _ => .bound 3) .newest (.bound 2) (.bound 1)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.conj (omega0_delta_l _)
+    delta0 := deltaₛ .existsMem _ (.conj (omega0_delta_l _)
       ((rc_value_s rd_iter_op_s).matrix.delta0.bind_l _)) }
 
 theorem rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C : M.Domain) :
@@ -23,9 +22,9 @@ theorem rd_closure_sat_l (hE : Extensional M) (ρ : Env M 0) (U C : M.Domain) :
       ((⟨fun _ => U, ρ.free⟩ : Env M 1).push ω) C T ↔
       ∃ A F, Rc_cert_d rd_iter_op_s (rd_seed_env_l U) A F T ∧ M.mem ω A ∧ Rd_entry_d ω C F := by
     apply Iff.trans ?_ (rc_matrix_sat_l hE rd_iter_op_s (rd_seed_env_l U) ω C T)
-    exact Formula.closed_env_l _ (rc_value_s rd_iter_op_s).matrix.freeClosed rfl
+    rfl
   rw [S1_binary.sat_l]
-  simp only [rd_closure_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, rd_closure_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     omega0_sat_l hE, S1_binary.matrix_sat_l]
   change (∃ T ω, M.mem ω T ∧ Omega0_d ω ∧
     (rc_value_s rd_iter_op_s).matrix_binary.toBinarySchema.denote

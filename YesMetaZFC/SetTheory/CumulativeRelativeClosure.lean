@@ -99,11 +99,11 @@ theorem Vr_d.ordinal_height_l {Z α V γ : M.Domain} (hZ : M.TransitiveSet Z) (h
     obtain ⟨δ, hδ, U, _, hδU, xu⟩ := (eqn ξ (hZ W hW ξ hxW)).mp hxW
     exact ordinal_down_l (ZF.modelsKP hZF) hx hb (fun η hη => ih δ hδ U hδU η (hx.mem hη) (xu η hη)) hδ
   let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F), fun _ => α⟩
-  let φ : UnarySchema 2 := { body := .imp (.mem .newest (.bound 1)) (.forallE
+  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE
     (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (.forallE
       (.imp (.mem .newest (.bound 1)) (.imp (KP.ord0_m .newest) (.mem .newest (.bound 2))))))) }
   have sat β : φ.denote ρ β ↔ M.mem β α → ∀ W, Rd_entry_d β W F → ∀ ξ, M.mem ξ W → M.IsOrdinal ξ → M.mem ξ β := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, KP.ord0_sat_l (ZF.modelsKP hZF)]; rfl
   have all β (hβ : M.mem β α) : ∀ W, Rd_entry_d β W F → ∀ ξ, M.IsOrdinal ξ → M.mem ξ W → M.mem ξ β := by
     have proof := ZF.mem_ind_l M hZF I φ ρ (fun δ ih => (sat δ).mpr (fun hδ W hd ξ hx hoξ =>

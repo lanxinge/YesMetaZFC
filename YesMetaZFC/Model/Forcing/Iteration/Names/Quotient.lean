@@ -26,12 +26,12 @@ theorem row_quot_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (α D N : M
   obtain ⟨X, hX, hn⟩ := check_image_l hZF hb D
   let ρ : Env M 4 := (((⟨fun _ => α, fun _ => α⟩ : Env M 1).push b).push D).push N
   let φ : BinarySchema 4 := {
-    body := .existsE (.conj (.mem .newest (.bound 4)) (.conj (.mem .newest (.bound 3))
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 4)) (.conj (.mem .newest (.bound 3))
       (.conj (Formula.isRestriction kpair_convention_l (.bound 1) .newest (.bound 6))
         (check_m (.bound 5) .newest (.bound 2))))) }
   have hφ v a : φ.denote ρ v a ↔
       ∃ r, M.mem r D ∧ M.mem r N ∧ M.IsRestrictionOf I a r α ∧ Check_d M b r v := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_isRestriction_iff I, check_sat_l M hZF.1]
     rfl
   obtain ⟨K, hK, _, he⟩ := name_comp_l M hZF φ ρ B X hn

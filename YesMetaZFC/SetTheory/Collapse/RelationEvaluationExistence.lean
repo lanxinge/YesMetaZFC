@@ -70,9 +70,9 @@ theorem wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
   classical
   let η := ((ρ.push X).push R).push Y
   let ψ : UnarySchema (n+3) := {
-    body := wfr_m (𝒞 := 𝒞) φ (Definitional.TermVector.boundParameters n 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ wfr_m (𝒞 := 𝒞) φ (Definitional.TermVector.boundParameters n 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hp H : ψ.denote η H ↔ Wfr_d I φ ρ X R Y H := by
-    simp only [ψ, η, UnarySchema.denote, wfr_sat_l I ext, Definitional.TermVector.evalEnv_boundParameters_four]; rfl
+    simp only [ψ, η, schema_eval, wfr_sat_l I ext, Definitional.TermVector.evalEnv_boundParameters_four]; rfl
   obtain ⟨C, hC'⟩ := sep ψ η Q
   have hC H : M.mem H C ↔ Wfr_d I φ ρ X R Y H := ((hC' H).trans
     (and_congr_right fun _ => hp H)).trans ⟨And.right, fun h => ⟨(hQ H).mpr (fun p hp => by
@@ -108,10 +108,10 @@ theorem wf_bounded_recursion_ops_l (ext : Extensional M) (sep : Sep_schema_d M)
     exact ⟨h.1, h.2.1, fun b hb hba => (ready b hb hba).imp fun _ hv => hv.2,
       (hu a H G c d h.1 hH.1 fn eqn h.2.2.2 hd).symm ▸ hd⟩
   have total : ∀ a, M.mem a X → ∃ c, M.PairMember I a c G := by
-    let θ : UnarySchema 1 := { body := .existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)) }
+    let θ : UnarySchema 1 := { code := closedₛ .existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)) }
     let δ : Env M 1 := ⟨fun _ => G, fun _ => G⟩
     have hp a : θ.denote δ a ↔ ∃ c, M.PairMember I a c G := by
-      simp only [θ, UnarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
+      simp only [θ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
     have all := wf_rel_ind_sep_l sep hw θ δ (fun a ha ih => (hp a).mpr (by
       by_cases hn : ∃ c, M.PairMember I a c G
       · exact hn

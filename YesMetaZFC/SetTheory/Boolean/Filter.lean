@@ -40,11 +40,11 @@ set_predicate Ideal_d / ideal_m[𝒞] (B R z I) in ℳ using 𝕀 satisfies idea
 end
 
 def generated_filter_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
-  body := .forallE (.imp (.conj (filter_m 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 0))
+  code := closedₛ .forallE (.imp (.conj (filter_m 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 0))
     (Formula.subset (.bound 2) (.bound 0))) (.mem (.bound 1) (.bound 0)))
 
 def generated_ideal_m (𝒞 : OrderedPairConvention) : UnarySchema 4 where
-  body := .forallE (.imp (.conj (ideal_m 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 0))
+  code := closedₛ .forallE (.imp (.conj (ideal_m 𝒞 (.bound 5) (.bound 4) (.bound 3) (.bound 0))
     (Formula.subset (.bound 2) (.bound 0))) (.mem (.bound 1) (.bound 0)))
 
 theorem generated_filter_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
@@ -58,7 +58,7 @@ theorem generated_filter_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Mo
       ∀ F, Filter_d 𝕀 B R t F → Subset_d (ℳ := ℳ) S F → ℳ.mem a F := by
     intro a
     rw [hG]
-    simp only [generated_filter_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_read, generated_filter_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, filter_sat_d 𝕀, Formula.satisfies_subset_iff,
       Formula.satisfies_mem_iff, Term.eval_bound, Subset_d, and_imp]
     rfl
@@ -82,7 +82,7 @@ theorem generated_ideal_exists_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Mod
       ∀ I, Ideal_d 𝕀 B R z I → Subset_d (ℳ := ℳ) S I → ℳ.mem a I := by
     intro a
     rw [hG]
-    simp only [generated_ideal_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_read, generated_ideal_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_conj_iff, ideal_sat_d 𝕀, Formula.satisfies_subset_iff,
       Formula.satisfies_mem_iff, Term.eval_bound, Subset_d, and_imp]
     rfl

@@ -20,18 +20,17 @@ private def cl_raw_value_terms_l : Fin 6 → Term 13 :=
   fun i => [.bound 10,.bound 2,.bound 11,.newest,.bound 5,.bound 1].get i
 
 private def cl_tag_eval_l : BinarySchema 6 := {
-  body := .conj (.mem .newest (.bound 7)) <| .existsE <| .existsE <|
-    .conj (kpair0_m (.bound 3) (.bound 1) .newest) <|
-      Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <|
-        .conj (rd_entry0_m (.bound 2) (.bound 4) (.bound 7)) <|
-          .conj (rd_entry0_m .newest (.bound 3) (.bound 7))
-            (rr_rel_m kpair_convention_l cl_raw_value_m (.bound 8) (.bound 9) cl_raw_value_terms_l)
-  freeClosed := by
+  code := closedₛ[by
     refine ⟨⟨rfl,rfl⟩,kpair0_m_freeClosed _ _ _ rfl rfl rfl,?_⟩
     refine ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,⟨rfl,rfl⟩,rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,
       rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,?_⟩
     exact rr_rel_closed_l kpair_convention_l cl_raw_value_m cl_raw_value_closed_l _ _ _ rfl rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))) }
+      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))))] .conj (.mem .newest (.bound 7)) <| .existsE <| .existsE <|
+    .conj (kpair0_m (.bound 3) (.bound 1) .newest) <|
+      Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <| Formula.existsMem (.bound 7) <|
+        .conj (rd_entry0_m (.bound 2) (.bound 4) (.bound 7)) <|
+          .conj (rd_entry0_m .newest (.bound 3) (.bound 7))
+            (rr_rel_m kpair_convention_l cl_raw_value_m (.bound 8) (.bound 9) cl_raw_value_terms_l) }
 
 private theorem cl_tag_eval_sat_l {W R e C : M.Domain} (ne : ∃ x, M.mem x W)
     (kp : (smdl_structure_l I (R := R) ne).Models KP)
@@ -56,7 +55,7 @@ private theorem cl_tag_eval_sat_l {W R e C : M.Domain} (ne : ∃ x, M.mem x W)
       (it_map0_sat_l kp.1 ρ' (.bound 0) (.bound 1) (.bound 2) (.bound 5))
       (rd_entry0_sat_l kp.1 ρ' (.bound 3) (.bound 4) (.bound 5)))
   change cl_tag_eval_l.denote ρ u y ↔ _
-  simp only [cl_tag_eval_l,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
+  simp only [cl_tag_eval_l,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
   constructor
   · rintro ⟨hy,i,x,tag,k,kw,f,fw,a,aw,ki,ax,sat⟩

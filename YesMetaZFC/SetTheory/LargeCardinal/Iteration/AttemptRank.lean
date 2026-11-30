@@ -34,19 +34,19 @@ theorem ja_path_l {ω T Q G E Y W z π A R g : M.Domain} (hω : M.IsOmega ω)
     (h : It_order_d ω T) (space : Ja_space_d I ω T Q G E Y W z π A R)
     (fg : Fn0_d ω A g) (desc : Wf_desc_d R g) : ∃ B, Ja_path_d ω T g B := by
   have gf := fn0_function_l (ZF.modelsKP hZF) fg
-  let φ : BinarySchema 1 := { body := ja_extend_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ ja_extend_m (.bound 2) (.bound 1) .newest }
   let η : Env M 1 := ⟨fun _ => T, fun _ => T⟩
-  have sat s t : φ.denote η s t ↔ Ja_extend_d T s t := ja_extend_sat_l hZF.1 ..
+  have sat s t : φ.denote η s t ↔ Ja_extend_d T s t := readₛ ja_extend_sat_l hZF.1 ..
   have chain n m s t (hnm : M.mem n m) (hs : Rd_entry_d n s g) (ht : Rd_entry_d m t g) : Ja_extend_d T s t :=
     (sat s t).mp (ZF.rel_chain_l I hZF φ η hω gf
       (fun s t u hs ht hu st tu => (sat s u).mpr (ja_extend_trans_l hZF h
         ((space.nodes s).mp hs) ((space.nodes t).mp ht) ((space.nodes u).mp hu) ((sat s t).mp st) ((sat t u).mp tu)))
       (fun n m s t hm hs ht => (sat s t).mpr ((space.edges s t).mp (desc n m s t hm hs ht)).2.2) n m s t hnm hs ht)
-  let ψ : BinarySchema 1 := { body := .existsE (.existsE (.conj
+  let ψ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair_m (.bound 1) (.bound 2) .newest))) }
   let ρ : Env M 1 := ⟨fun _ => g, fun _ => g⟩
   have psat n k : ψ.denote ρ n k ↔ ∃ s P, Rd_entry_d n s g ∧ KPair_d M s k P := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair_sat_l M hZF.1]; rfl
   obtain ⟨f, ff, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := ω) (target := ω)
     (fun n hn => by
@@ -83,11 +83,11 @@ theorem ja_path_l {ω T Q G E Y W z π A R g : M.Domain} (hω : M.IsOmega ω)
       · exact (no ⟨n, k, hk, hik⟩).elim
     exact ZF.omega_not_le_finite_l I hZF hω l hlω
       ⟨f, fn0_function_l (ZF.modelsKP hZF) ((fn0_of_function_l (ZF.modelsKP hZF) ff).retarget_l bound), inject⟩
-  let χ : UnarySchema 2 := { body := ja_seen_m (.bound 1) (.bound 2) .newest }
+  let χ : UnarySchema 2 := { code := closedₛ ja_seen_m (.bound 1) (.bound 2) .newest }
   obtain ⟨B, bs⟩ := ZF.separation_exists_d hZF χ ⟨Fin.cases T (fun _ => g), fun _ => g⟩ ω
   have seen i : M.mem i B ↔ Ja_seen_d T g i := by
     have read : M.mem i B ↔ M.mem i ω ∧ Ja_seen_d T g i := by
-      simpa only [χ, UnarySchema.denote, ja_seen_sat_l hZF.1] using! bs i
+      simpa only [χ, schema_eval, ja_seen_sat_l hZF.1] using! bs i
     exact read.trans ⟨And.right, fun ⟨n, s, k, P, hs, hp, hik⟩ =>
       ⟨(h.bound i k hik).1, n, s, k, P, hs, hp, hik⟩⟩
   have compare i j (hi : M.mem i B) (hj : M.mem j B) : Rd_entry_d i j T ∨ Rd_entry_d j i T := by
@@ -181,9 +181,9 @@ theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
         (((path.chain n m s t hnm hs ht).read_l hp hq).2.2 i p q hr hr')
     · exact (eq (row n s k P p hs hp hr) hav hau
         (((path.chain m n t s hmn ht hs).read_l hq hp).2.2 i q p hr' hr)).symm
-  let φ : BinarySchema 2 := { body := ja_observe_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ ja_observe_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases g (fun _ => i), fun _ => i⟩
-  have sat a y : φ.denote ρ a y ↔ Ja_observe_d g i a y := ja_observe_sat_l hZF.1 ..
+  have sat a y : φ.denote ρ a y ↔ Ja_observe_d g i a y := readₛ ja_observe_sat_l hZF.1 ..
   obtain ⟨v, fv, vs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := Y)
     (fun a ha => (total a ha).imp fun y hy => (sat a y).mpr hy)
     (fun a _ u v hu hv => unique a u v ((sat a u).mp hu) ((sat a v).mp hv))
@@ -195,9 +195,9 @@ theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
       obtain ⟨n, s, k, P, p, hs, hp, hr, hay⟩ := h
       exact ⟨hω.transitive (ZF.modelsKP hZF) k (space.node_l hZF (fg.bound_l hs).2 hp).length a
         ((row n s k P p hs hp hr).bound_l hay).1, (sat a y).mpr ⟨n, s, k, P, p, hs, hp, hr, hay⟩⟩⟩
-  let ψ : BinarySchema 1 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let ψ : BinarySchema 1 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   let η : Env M 1 := ⟨fun _ => e, fun _ => e⟩
-  have psat x n : ψ.denote η x n ↔ Rd_entry_d n x e := rd_entry0_sat_l hZF.1 ..
+  have psat x n : ψ.denote η x n ↔ Rd_entry_d n x e := readₛ rd_entry0_sat_l hZF.1 ..
   obtain ⟨ι, fι, sect⟩ := ZF.ordinal_uniformize_l hZF ψ η (hω.isOrdinal (ZF.modelsKP hZF))
     (fun x hx => ((en.rows i e c X V he hc mx.1).2 x hx).elim fun n hn => ⟨n, (psat x n).mpr hn.2⟩)
     (fun x n _ hn => (enum.bound_l ((psat x n).mp hn)).1)
@@ -279,9 +279,9 @@ theorem ja_decode_l {ω T Q G E Y W z π A R g B d : M.Domain}
     (my : Smdl_d I d Y W) (space : Ja_space_d I ω T Q G E Y W z π A R)
     (fg : Fn0_d ω A g) (path : Ja_path_d ω T g B) :
     ∃ P, It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B Q G d Y W P ∧ ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ Ja_leg_d E g i f := by
-  let φ : BinarySchema 2 := { body := ja_leg_m (.bound 2) (.bound 3) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ ja_leg_m (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => g), fun _ => g⟩
-  have sat i f : φ.denote ρ i f ↔ Ja_leg_d E g i f := ja_leg_sat_l hZF.1 ..
+  have sat i f : φ.denote ρ i f ↔ Ja_leg_d E g i f := readₛ ja_leg_sat_l hZF.1 ..
   have total i (hi : M.mem i B) : ∃ f, φ.denote ρ i f := by
     obtain ⟨c, X, V, hc, mx⟩ := h.model_l hZF (path.branch.subset i hi)
     obtain ⟨e, he⟩ := (en.domain i).mp (path.branch.subset i hi)

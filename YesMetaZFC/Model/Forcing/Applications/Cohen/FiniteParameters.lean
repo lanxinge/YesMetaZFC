@@ -81,15 +81,14 @@ private theorem cr_seq_sat_l (Z : M.Models ZF) {d k} (ρ : Env M d)
       Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using rows i
 
 def cr_read_s (k : Nat) : BinarySchema (k+2) where
-  body := .existsE (.conj (.existsE (.existsE (.conj
-    (cr_seq_m (fun i : Fin k => .bound ⟨i.val+7, by omega⟩) (.bound 4) (.bound 1))
-    (.conj (kpair_m .newest (.bound 4) (.bound 1)) (ob_eval_m (.bound 6) .newest (.bound 2))))))
-    (entry_m (.bound 3) (.bound 1) .newest))
-  freeClosed := by
+  code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
     exact ⟨⟨cr_seq_closed_l _ _ _ (fun _ => rfl) rfl rfl,
       kpair_m_freeClosed _ _ _ rfl rfl rfl, ob_eval_m_freeClosed _ _ _ rfl rfl rfl⟩,
-      entry_m_freeClosed _ _ _ rfl rfl rfl⟩
+      entry_m_freeClosed _ _ _ rfl rfl rfl⟩] .existsE (.conj (.existsE (.existsE (.conj
+    (cr_seq_m (fun i : Fin k => .bound ⟨i.val+7, by omega⟩) (.bound 4) (.bound 1))
+    (.conj (kpair_m .newest (.bound 4) (.bound 1)) (ob_eval_m (.bound 6) .newest (.bound 2))))))
+    (entry_m (.bound 3) (.bound 1) .newest))
 
 private theorem cr_read_sat_l (Z : M.Models ZF) {k}
     (v : Fin k → M.Domain) (q ξ A x : M.Domain) :
@@ -97,7 +96,7 @@ private theorem cr_read_sat_l (Z : M.Models ZF) {k}
       ∃ f s p, ((∃ a, Num_d k a ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP Z)) s a A) ∧
         (∀ i, ∃ b, Num_d i.val b ∧ Entry_d M b (v i) s)) ∧
         KPair_d M p A s ∧ Ob_eval_d (kp_pair_l (ZF.modelsKP Z)) q p f ∧ Entry_d M ξ x f := by
-  simp only [cr_read_s, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [cr_read_s, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     cr_seq_sat_l Z, kpair_sat_l M Z.1, ob_eval_sat_l (kp_pair_l (ZF.modelsKP Z)) Z.1, entry_sat_l M Z.1]
   simp only [Definitional.Term.eval, Env.push, fin_cases]
   exact exists_congr fun f => ⟨fun ⟨⟨s, p, h⟩, e⟩ => ⟨s, p, h.1, h.2.1, h.2.2, e⟩,

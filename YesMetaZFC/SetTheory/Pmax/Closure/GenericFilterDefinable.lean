@@ -79,21 +79,26 @@ theorem cl_lpowerset_filter_l {ω Ω z μ P S H NS B A : M.Domain}
   let b : N.Domain := ⟨B,bL⟩
   let ρ : Env N 6 := ⟨fun i => [⟨H,hL⟩,⟨ω,la_ordinal_l S K₀ seed.1 (hw.isOrdinal K)⟩,
     ⟨z,la_ordinal_l S K₀ seed.1 oz⟩,⟨Ω,la_ordinal_l S K₀ seed.1 hΩ.1⟩,⟨A,aL⟩,⟨NS,nL⟩].get i,fun _ => b⟩
+  let p : Formula 1 7 := cl_recovery_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
+  have closed : p.FreeClosed := by
+    refine ⟨⟨rfl,rfl⟩,rt_bexists_closed_l _ _ rfl ?_⟩
+    refine ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,
+      cl_record0_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl ?_⟩
+    refine Fin.lastCases rfl (fun i => ?_)
+    simp only [Fin.lastCases_castSucc]
+    rfl
+  have h₀ : p.IsDelta0 := cl_recovery_delta_l ..
   let φ : Delta0UnarySchema 6 := {
-    body := cl_recovery_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest
-    delta0 := cl_recovery_delta_l ..
-    freeClosed := by
-      refine ⟨⟨rfl,rfl⟩,rt_bexists_closed_l _ _ rfl ?_⟩
-      refine ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,
-        cl_record0_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl ?_⟩
-      refine Fin.lastCases rfl (fun i => ?_)
-      simp only [Fin.lastCases_castSucc]
-      rfl }
+    code := closedₛ[closed] p
+    delta0 := by
+      rw [Definitional.ClosedFormula.erase_of_open]
+      exact h₀ }
   obtain ⟨G,read⟩ := KP.separation_exists_d k φ ρ b
-  have cut r : φ.toUnarySchema.denote ρ r ↔ Cl_end_certificate_d Z ω Ω z (e r) μ A NS :=
-    (delta0_image_l e ei full φ.delta0 (ρ.push r)).trans
-      (cl_recovery_sat_l Z (image_env_l e (ρ.push r)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-        .newest (ZF.h_transitive_l I Z layer) layer)
+  have cut r : φ.toUnarySchema.denote ρ r ↔ Cl_end_certificate_d Z ω Ω z (e r) μ A NS := by
+    apply (UnarySchema.read_open p closed ρ r).trans
+    apply (delta0_image_l e ei full h₀ (ρ.push r)).trans
+    exact cl_recovery_sat_l Z (image_env_l e (ρ.push r)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+      .newest (ZF.h_transitive_l I Z layer) layer
   refine ⟨e G,G.property,fun x => ?_⟩
   constructor
   · intro hx

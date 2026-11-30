@@ -52,20 +52,19 @@ theorem js_min_l (hM : M.Models KPi) {X : M.Domain} (hX : ∀ x, M.mem x X → L
 
 def js_not_less_s : S1_binary 0 where
   matrix := {
-    body := .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .disj (.atom _ _ _) (js_less_s.matrix.delta0.bind_l _) }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
+    delta0 := deltaₛ .disj (.atom _ _ _) (js_less_s.matrix.delta0.bind_l _) }
 
 theorem js_not_less_sat_l (hE : Extensional M) (ρ : Env M 0) (x y : M.Domain) :
     js_not_less_s.schema.denote ρ x y ↔ x = y ∨ js_less_s.schema.denote ρ y x := by
   have matrix T : Formula.satisfies (((ρ.push x).push y).push T)
       (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest) ↔
-      Formula.satisfies (((ρ.push y).push x).push T) js_less_s.matrix.body := by
+      js_less_s.matrix.toUnarySchema.denote ((ρ.push y).push x) T := by
     rw [S1_binary.matrix_sat_l]
-    exact Formula.closed_env_l _ js_less_s.matrix.freeClosed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+    exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) js_less_s.matrix.code)
+      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
   rw [S1_binary.sat_l, S1_binary.sat_l]
-  simp only [js_not_less_s, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE]
+  simp only [schema_read, js_not_less_s, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE]
   change (∃ T, x = y ∨ Formula.satisfies (((ρ.push x).push y).push T)
     (js_less_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)) ↔ _
   simp only [matrix]

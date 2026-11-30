@@ -9,13 +9,12 @@ variable {M : Structure.{u}}
 
 def lo_not_lt_s : S1_binary 0 where
   matrix := {
-    body := .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (lo_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .disj (.atom _ _ _) (lo_lt_s.matrix.delta0.bind_l _) }
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .disj (Formula.extensionalEq (.bound 2) (.bound 1)) (lo_lt_s.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest)
+    delta0 := deltaₛ .disj (.atom _ _ _) (lo_lt_s.matrix.delta0.bind_l _) }
 theorem lo_not_lt_sat_l (hM : M.Models KPi) (ρ : Env M 0) (x y : M.Domain) :
     lo_not_lt_s.schema.denote ρ x y ↔ x = y ∨ Lo_lt_d y x := by
   rw [S1_binary.sat_l]
-  simp only [lo_not_lt_s, Formula.satisfies_disj_iff,
+  simp only [schema_read, lo_not_lt_s, Formula.satisfies_disj_iff,
     Formula.satisfies_extensionalEq_iff_eq (KPi.models_iff_l.mp hM).1.1, po_matrix_env_l lo_lt_s ρ]
   change (∃ T, x = y ∨ lo_lt_s.matrix_binary.toBinarySchema.denote (ρ.push y) x T) ↔ _
   exact ⟨fun ⟨T, h⟩ => h.elim Or.inl (fun h => Or.inr ((lo_lt_sat_l hM ρ y x).mp ((lo_lt_s.sat_l ρ y x).mpr ⟨T, h⟩))),

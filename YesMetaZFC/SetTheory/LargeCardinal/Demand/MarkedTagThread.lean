@@ -33,10 +33,10 @@ theorem Td_tag_measure_pool_d.thread_l (CM : M.Models ZFC)
       ∀ n Q, Rd_entry_d n Q E → ∃ r, M.mem r Q ∧ Fn0_d n P r ∧ M.MemberSubset r b := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 10 := ⟨fun i => [E,t,h,U₀,F,P,B,A,L,o].get i,fun _ => o⟩
-  let φ : BinarySchema 10 := {body := (td_tag_pull_test_m (.bound 11) (.bound 10) (.bound 9)
+  let φ : BinarySchema 10 := {code := closedₛ (td_tag_pull_test_m (.bound 11) (.bound 10) (.bound 9)
     (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   have sat n R : φ.denote ρ n R ↔ Td_tag_pull_test_d o L A B P F U₀ h t E n R :=
-    td_tag_pull_test_sat_l Z.1 ..
+    readₛ td_tag_pull_test_sat_l Z.1 ..
   obtain ⟨C₀,A₀,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (by
     intro n nw
     obtain ⟨Q,_,nQ⟩ := tests.2.1 n nw
@@ -108,10 +108,10 @@ theorem Td_tag_measure_pool_d.tower_l (CM : M.Models ZFC)
           ∃ r, M.mem r Q ∧ Fn0_d n P r ∧ M.MemberSubset r b := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 5 := ⟨fun i => [G,t,h,A,L].get i,fun _ => L⟩
-  let φ : BinarySchema 5 := {body := (td_tag_tower_entry_m (.bound 6) (.bound 5)
+  let φ : BinarySchema 5 := {code := closedₛ (td_tag_tower_entry_m (.bound 6) (.bound 5)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   have sat n U : φ.denote ρ n U ↔ Td_tag_tower_entry_d L A h t G n U :=
-    td_tag_tower_entry_sat_l Z.1 ..
+    readₛ td_tag_tower_entry_sat_l Z.1 ..
   let tf := fn0_function_l kp ft
   obtain ⟨N,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := ω) (target := U_t)
     (fun n nw => by

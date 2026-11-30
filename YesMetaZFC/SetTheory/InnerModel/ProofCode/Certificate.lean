@@ -45,15 +45,14 @@ def Pc_rank_d (h c x : M.Domain) : Prop := ∃ T F, Pc_cert_d F T ∧ Pc_at_d F 
 
 def pc_rank_s : S1_binary 1 where
   matrix := {
-    body := Formula.existsMem .newest (.conj (pc_cert_m .newest (.bound 1))
+    code := closedₛ Formula.existsMem .newest (.conj (pc_cert_m .newest (.bound 1))
       (pc_at_m .newest (.bound 4) (.bound 3) (.bound 2)))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..)) }
+    delta0 := deltaₛ .existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..)) }
 
 theorem pc_rank_sat_l (hKP : M.Models KP) (ρ : Env M 1) (c x : M.Domain) :
     pc_rank_s.schema.denote ρ c x ↔ Pc_rank_d (ρ.bound 0) c x := by
   rw [S1_binary.sat_l]
-  simp only [pc_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pc_cert_sat_l hKP, pc_at_sat_l hKP.1]
+  simp only [schema_read, pc_rank_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pc_cert_sat_l hKP, pc_at_sat_l hKP.1]
   change (∃ T F, M.mem F T ∧ Pc_cert_d F T ∧ Pc_at_d F (ρ.bound 0) c x) ↔ _
   exact ⟨fun ⟨T, F, _, hf, hx⟩ => ⟨T, F, hf, hx⟩, fun ⟨T, F, hf, hx⟩ => ⟨T, F, hf.graph, hf, hx⟩⟩
 
@@ -68,15 +67,14 @@ def Pc_eval_d (c x : M.Domain) : Prop := ∃ h, Pc_rank_d h c x
 
 def pc_eval_s : S1_binary 0 where
   matrix := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1)
+    code := closedₛ Formula.existsMem .newest (Formula.existsMem (.bound 1)
       (.conj (pc_cert_m .newest (.bound 2)) (pc_at_m .newest (.bound 1) (.bound 4) (.bound 3))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (pc_cert_delta_l ..) (pc_at_delta_l ..))) }
 
 theorem pc_eval_sat_l (hKP : M.Models KP) (ρ : Env M 0) (c x : M.Domain) :
     pc_eval_s.schema.denote ρ c x ↔ Pc_eval_d c x := by
   rw [S1_binary.sat_l]
-  simp only [pc_eval_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pc_cert_sat_l hKP, pc_at_sat_l hKP.1]
+  simp only [schema_read, pc_eval_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, pc_cert_sat_l hKP, pc_at_sat_l hKP.1]
   change (∃ T h, M.mem h T ∧ ∃ F, M.mem F T ∧ Pc_cert_d F T ∧ Pc_at_d F h c x) ↔ _
   exact ⟨fun ⟨T, h, _, F, _, hf, hx⟩ => ⟨h, T, F, hf, hx⟩,
     fun ⟨h, T, F, hf, hx⟩ => ⟨T, h, (hf.at_l hx).1, F, hf.graph, hf, hx⟩⟩

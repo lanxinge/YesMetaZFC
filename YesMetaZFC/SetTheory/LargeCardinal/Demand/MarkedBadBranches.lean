@@ -129,8 +129,8 @@ theorem td_bad_mark_set_l {ω L' : M.Domain} {μ : Td_mark_context_m M}
     (lf : M.IsSetFunction I L') : ∃ D, Td_bad_marks_d Z ω L' D μ := by
   obtain ⟨A,space⟩ := ZF.exists_functionSpace Z I ω μ.Y
   let ρ : Env M 4 := ⟨fun i => [μ.T,μ.B,L',ω].get i,fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := td_bad_mark_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat h : φ.denote ρ h ↔ Td_bad_mark_d Z ω L' μ.B μ.T h := td_bad_mark_sat_l Z ..
+  let φ : UnarySchema 4 := { code := closedₛ td_bad_mark_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat h : φ.denote ρ h ↔ Td_bad_mark_d Z ω L' μ.B μ.T h := readₛ td_bad_mark_sat_l Z ..
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z φ ρ A
   have mem h := (sep h).trans (and_congr (space h) (sat h))
   refine ⟨D,⟨fun h hh => ⟨((mem h).mp hh).1,((mem h).mp hh).2.1⟩,?_⟩⟩
@@ -165,8 +165,8 @@ theorem Td_bad_marks_d.descents_l (CM : M.Models ZFC)
     ∃ A' F θ, Td_bad_descents_d Z ω L' D A' F θ μ := by
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
   let ρ : Env M 1 := ⟨fun _ => L',fun _ => L'⟩
-  let ψ : BinarySchema 1 := { body := td_mark_descent_m (.bound 2) (.bound 1) .newest }
-  have sat h a : ψ.denote ρ h a ↔ Td_mark_descent_d L' h a := td_mark_descent_sat_l Z ..
+  let ψ : BinarySchema 1 := { code := closedₛ td_mark_descent_m (.bound 2) (.bound 1) .newest }
+  have sat h a : ψ.denote ρ h a ↔ Td_mark_descent_d L' h a := readₛ td_mark_descent_sat_l Z ..
   have total h (hh : M.mem h D) : ∃ a, ψ.denote ρ h a := by
     obtain ⟨fh,path⟩ := bad.path h hh
     obtain ⟨f,B,U,H,Q',G',tree,levels,tr,hist,root,cut⟩ := p.marked_run_l Z CM work empty fh path
@@ -230,8 +230,8 @@ theorem Td_bad_descents_d.root_bound_l (CM : M.Models ZFC)
   have lf := work.pool.elim fun _ ⟨_,_,_,_,_,table⟩ => table.function.1
   obtain ⟨K,pk⟩ := ZF.exists_cartesianProduct Z I D ω
   let ρ : Env M 3 := ⟨fun i => [o,F,L'].get i,fun _ => o⟩
-  let φ : BinarySchema 3 := { body := td_mark_root_test_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have sat u a : φ.denote ρ u a ↔ Td_mark_root_test_d L' F o u a := td_mark_root_test_sat_l Z Z ..
+  let φ : BinarySchema 3 := { code := closedₛ td_mark_root_test_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have sat u a : φ.denote ρ u a ↔ Td_mark_root_test_d L' F o u a := readₛ td_mark_root_test_sat_l Z Z ..
   obtain ⟨H,hH,test⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := K) (Y := η) (by
     intro u hu
     obtain ⟨h,hh,i,iw,pair⟩ := (pk u).mp hu

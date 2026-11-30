@@ -39,10 +39,10 @@ theorem bh_badset_exists_l (hZF : M.Models ZF) (ω κ K U E : M.Domain) :
     ∃ A, Bh_badset_d I ω κ K U E A := by
   obtain ⟨P,power⟩ := ZF.exists_powerSet hZF U
   let ρ : Env M 5 := ⟨Fin.cases E (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω)))),fun _ => U⟩
-  let φ : UnarySchema 5 := { body := bh_bad_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ bh_bad_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨A,sep⟩ := ZF.separation_exists_d hZF φ ρ P
   refine ⟨A,fun Z => (sep Z).trans ?_⟩
-  have read : φ.denote ρ Z ↔ Bh_bad_d I ω κ K U E Z := bh_bad_sat_l I hZF.1 ..
+  have read : φ.denote ρ Z ↔ Bh_bad_d I ω κ K U E Z := readₛ bh_bad_sat_l I hZF.1 ..
   exact (and_congr_right fun _ => read).trans ⟨And.right,fun h => ⟨(power Z).mpr (h.1.subset_l I),h⟩⟩
 
 /-- 整个坏壳集合的秩界只需载体位于极限窗口。 -/

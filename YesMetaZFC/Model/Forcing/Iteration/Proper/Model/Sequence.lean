@@ -22,10 +22,10 @@ theorem mstr_dense_sequence_l (hZF : M.Models ZF) {ω N D V}
       ∀ X, M.mem X N → Dense_set_d M D V D X → ∃ i, M.mem i ω ∧ Entry_d M i X E := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 2 := (⟨fun _ => D, fun _ => D⟩ : Env M 1).push V
-  let φ : UnarySchema 2 := { body := dense_set_m (.bound 2) (.bound 1) (.bound 2) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ dense_set_m (.bound 2) (.bound 1) (.bound 2) .newest }
   obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ N
   have mem X : M.mem X C ↔ M.mem X N ∧ Dense_set_d M D V D X :=
-    (hC X).trans (and_congr_right fun _ => dense_set_sat_l M hZF.1 _ _ _ _ _)
+    (hC X).trans (and_congr_right fun _ => readₛ dense_set_sat_l M hZF.1 _ _ _ _ _)
   have hDC : M.mem D C := (mem D).mpr ⟨hD,
     (fun p hp => ⟨hp, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) D (he ▸ hp)⟩),
     fun p hp hn => ⟨p, ⟨hp, hn, L.refl p hp⟩, hp⟩⟩

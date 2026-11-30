@@ -22,16 +22,16 @@ set_predicate Ng_name_d / ng_name_m (B N t) in M :=
 
 theorem ng_source_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ S, Ng_source_d M B N S := by
   let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  let φ : UnarySchema 1 := { body := name_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ name_m (.bound 1) .newest }
   obtain ⟨S, hS⟩ := ZF.separation_exists_d hZF φ ρ N
-  exact ⟨S, fun s => (hS s).trans (and_congr_right fun _ => name_sat_l M hZF.1 _ _ _)⟩
+  exact ⟨S, fun s => (hS s).trans (and_congr_right fun _ => readₛ name_sat_l M hZF.1 _ _ _)⟩
 
 theorem ng_name_exists_l (hZF : M.Models ZF) (B N : M.Domain) : ∃ t, Ng_name_d M B N t := by
   obtain ⟨S, hS⟩ := ng_source_exists_l M hZF B N
-  let φ : BinarySchema 0 := { body := .truth }
+  let φ : BinarySchema 0 := { code := .truth }
   obtain ⟨t, ht, _, he⟩ := name_comp_l M hZF φ ⟨Fin.elim0, fun _ => B⟩ B S (fun s hs => ((hS s).mp hs).2)
   refine ⟨t, ht, fun s p => (he s p).trans ?_⟩
-  simp only [BinarySchema.denote, φ, Formula.satisfies_truth_iff, and_true, hS s]
+  simp only [schema_eval, φ, Formula.satisfies_truth_iff, and_true, hS s]
   exact and_assoc
 
 theorem ng_name_unique_l (hE : Extensional M) {B N s t} (hs : Ng_name_d M B N s) (ht : Ng_name_d M B N t) : s = t := by

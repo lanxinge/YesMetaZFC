@@ -78,9 +78,9 @@ theorem ep_homogeneous_l (z : M.Models ZF) {ω κ c X B u U H₀ μ T C : M.Doma
   obtain ⟨P,power⟩ := ZF.exists_powerSet z S
   let θ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
   let ψ : BinarySchema 0 := {
-    body := set[2] ⟪∃ b h n l w, ⌜ep_task_m⌝ₚ(⌜(.bound 1 : Term 2)⌝ₛ,b,h,n,⌜(.newest : Term 2)⌝ₛ,l,w)⟫ }
+    code := closedₛ set[2] ⟪∃ b h n l w, ⌜ep_task_m⌝ₚ(⌜(.bound 1 : Term 2)⌝ₛ,b,h,n,⌜(.newest : Term 2)⌝ₛ,l,w)⟫ }
   have ar j k : ψ.denote θ j k ↔ ∃ b h n l w, Ep_task_d j b h n k l w := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_exists_iff,ep_task_sat_l z.1,Definitional.Term.eval_weaken]
+    simp only [ψ,schema_eval,Formula.satisfies_exists_iff,ep_task_sat_l z.1,Definitional.Term.eval_weaken]
     rfl
   obtain ⟨K,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote z I ψ θ (source := J) (target := ω) (by
     intro j hj
@@ -96,7 +96,7 @@ theorem ep_homogeneous_l (z : M.Models ZF) {ω κ c X B u U H₀ μ T C : M.Doma
     exact (task.unique_l ta).2.2.2.1 ▸ hk)
   let σ : Env M 7 := ⟨fun i => [ω,κ,c,X,u,o,p].get i,fun _ => ω⟩
   let φ : BinarySchema 7 := {
-    body := ep_test_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
+    code := closedₛ ep_test_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
       (.bound 7) (.bound 8) (.bound 1) .newest }
   obtain ⟨F,col,readCol⟩ := mh_defined_colors_l z (J := J) power φ σ
   obtain ⟨H₁,hH₁,all⟩ := mh_simultaneous_l z hw ord measure.ultra measure.normal measure.complete
@@ -108,6 +108,7 @@ theorem ep_homogeneous_l (z : M.Models ZF) {ω κ c X B u U H₀ μ T C : M.Doma
       (hn : M.mem n ω) (add : M.IsOrdinalAddition I m h n) :
       φ.denote σ j s ↔ ((d = o ∧ Ep_reg_d I ω c X u o p l w h s) ∨
         (d ≠ o ∧ Ep_eq_d I ω κ c X u o p l w h n m s)) := by
+    apply (BinarySchema.read_open _ _ σ j s).trans
     refine (ep_test_sat_l I z.1 ((σ.push j).push s) ..).trans ⟨?_,?_⟩
     · rintro ⟨d',h',n',k',l',w',m',task',add',result⟩
       obtain ⟨rfl,rfl,rfl,rfl,rfl,rfl⟩ := task.unique_l task'

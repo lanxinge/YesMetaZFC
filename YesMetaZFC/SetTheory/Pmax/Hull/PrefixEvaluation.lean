@@ -23,13 +23,13 @@ theorem mh_eval_prefix_l {ω χ c d H R X S P n m D E a b A B : M.Domain}
     ((fn0_function_l kp fp).mono_target_l I (tr D (sub.subset D dX)))
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => D),fun _ => E⟩
   let φ : Delta0UnarySchema 2 := {
-    body := .conj (fn0_m (.bound 1) (.bound 2) .newest)
+    code := closedₛ .conj (fn0_m (.bound 1) (.bound 2) .newest)
       (Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3)
         (.imp (Formula.subset .newest (.bound 1)) (rd_entry0_m (.bound 1) .newest (.bound 2)))))
-    delta0 := .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.imp (.atom ..) (rd_entry0_delta_l ..)))) }
+    delta0 := deltaₛ .conj (fn0_delta_l ..) (.forallMem _ (.forallMem _ (.imp (.atom ..) (rd_entry0_delta_l ..)))) }
   have read u : φ.toUnarySchema.denote ρ u ↔ Fn0_d E D u ∧
       ∀ v, M.mem v E → ∀ w, M.mem w D → M.MemberSubset w v → Rd_entry_d v w u := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,fn0_sat_l Z.1,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,fn0_sat_l Z.1,
       Formula.satisfies_forallMem_iff,Formula.satisfies_imp_iff,Formula.satisfies_subset_iff,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨q,qX,rq⟩ := mh_delta_witness_l I Z hw tr model sub elem φ ρ (Fin.cases eX (fun _ => dX)) pH

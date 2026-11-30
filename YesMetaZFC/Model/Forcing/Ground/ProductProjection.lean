@@ -191,10 +191,10 @@ theorem Df_family_d.image_l (hZF : M.Models ZF) {Ω c X R c' X' R' j : M.Domain}
   let ρ : Env N 3 := ⟨fun i => [P,T,E].get i,fun _ => P⟩
   let η : Env N' 3 := ⟨fun i => [P',T',E₀].get i,fun _ => P'⟩
   have sourceRead : Formula.satisfies ρ φ ↔ ∀ D, N.mem D E ↔ Dense_set_d N P T P D := by
-    simp only [φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,dense_set_sat_l N native.1]
+    simp only [schema_read, φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,dense_set_sat_l N native.1]
     rfl
   have targetRead : Formula.satisfies η φ ↔ ∀ D, N'.mem D E₀ ↔ Dense_set_d N' P' T' P' D := by
-    simp only [φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,dense_set_sat_l N' native'.1]
+    simp only [schema_read, φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,dense_set_sat_l N' native'.1]
     rfl
   have moved := smap_source_l I hZF hΩ source.1 target.1 map φ
     (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,dense_set_m_freeClosed]) ρ η
@@ -279,11 +279,11 @@ theorem fp_filter_project_sat_l (hE : Extensional M) {n} (ρ : Env M n) (C T H K
 theorem fp_filter_project_l (hKP : M.Models KP) (C T H : M.Domain) : ∃ K, Fp_filter_project_d C T H K := by
   let ρ : Env M 2 := ⟨fun k => [H,T].get k,fun _ => H⟩
   let φ : Delta0UnarySchema 2 := {
-    body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-    delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+    code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+    delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
   obtain ⟨K,sep⟩ := KP.separation_exists_d hKP φ ρ C
   refine ⟨K,fun q => (sep q).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hKP.1]
+  simp only [schema_read, φ,Formula.satisfies_existsMem_iff,rd_entry0_sat_l hKP.1]
   rfl
 
 theorem Fp_filter_project_d.unique_l (hM : Extensional M) {C T H K L : M.Domain}

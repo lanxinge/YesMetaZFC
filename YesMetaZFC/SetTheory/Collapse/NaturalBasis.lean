@@ -40,18 +40,18 @@ theorem mc_nat_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω z c s : Term n)
 theorem mc_nat_exists_l (hKP : M.Models KP) {ω : M.Domain} (hω : M.IsOmega ω) :
     ∃ z c s, Mc_nat_d ω z c s := by
   obtain ⟨z,hz,hzω⟩ := hω.1.1
-  let δ : Delta0BinarySchema 1 := { body := Formula.extensionalEq .newest (.bound 2), delta0 := .atom _ _ _ }
+  let δ : Delta0BinarySchema 1 := { code := closedₛ Formula.extensionalEq .newest (.bound 2), delta0 := deltaₛ .atom _ _ _ }
   let ρ : Env M 1 := ⟨fun _ => z,fun _ => z⟩
   have zero n y : (S1_binary.of_delta0 δ).schema.denote ρ n y ↔ y = z :=
-    (S1_binary.of_delta0_sat_l ..).trans (Formula.satisfies_extensionalEq_iff_eq hKP.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ Formula.satisfies_extensionalEq_iff_eq hKP.1 ..)
   obtain ⟨c,hc,ec⟩ := s1_function_l hKP (.of_delta0 δ) ρ ω ω
     (fun n _ => ⟨z,(zero n z).mpr rfl⟩)
     (fun n _ a b ha hb => ((zero n a).mp ha).trans ((zero n b).mp hb).symm)
     (fun n _ y hy => ((zero n y).mp hy).symm ▸ hzω)
-  let ε : Delta0BinarySchema 0 := { body := KP.succ0_m .newest (.bound 1), delta0 := KP.succ0_delta_l .. }
+  let ε : Delta0BinarySchema 0 := { code := closedₛ KP.succ0_m .newest (.bound 1), delta0 := deltaₛ KP.succ0_delta_l .. }
   let η : Env M 0 := ⟨Fin.elim0,fun _ => z⟩
   have succ n y : (S1_binary.of_delta0 ε).schema.denote η n y ↔ M.SuccessorOf y n :=
-    (S1_binary.of_delta0_sat_l ..).trans (KP.succ0_sat_l hKP.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ KP.succ0_sat_l hKP.1 ..)
   obtain ⟨s,hs,es⟩ := s1_function_l hKP (.of_delta0 ε) η ω ω
     (fun n hn => (hω.1.2 n hn).imp fun y hy => (succ n y).mpr hy.1)
     (fun n _ a b ha hb => Structure.SuccessorOf.eq hKP.1 ((succ n a).mp ha) ((succ n b).mp hb))
@@ -96,8 +96,8 @@ theorem Mc_map_d.naturals_l (hKP : M.Models KP) {Q B F ω z c s C S : M.Domain}
     obtain ⟨n,m,nm,_,em⟩ := lift basis.constant ec (hc one hoω) ne
     exact ((basis.constant_entry n m).mp nm).2 ▸ em
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : Delta0UnarySchema 1 := { body := rd_entry0_m .newest .newest (.bound 1), delta0 := rd_entry0_delta_l .. }
-  have sat n : φ.toUnarySchema.denote ρ n ↔ Rd_entry_d n n F := rd_entry0_sat_l hKP.1 ..
+  let φ : Delta0UnarySchema 1 := { code := closedₛ rd_entry0_m .newest .newest (.bound 1), delta0 := deltaₛ rd_entry0_delta_l .. }
+  have sat n : φ.toUnarySchema.denote ρ n ↔ Rd_entry_d n n F := readₛ rd_entry0_sat_l hKP.1 ..
   obtain ⟨D,hd⟩ := KP.separation_exists_d hKP φ ρ ω
   have all : ∀ n, M.mem n ω → Rd_entry_d n n F := hω.induction _
     ⟨D,fun n => (hd n).trans (and_congr_right fun _ => sat n)⟩

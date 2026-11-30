@@ -24,10 +24,10 @@ theorem nmap_eq_pull_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   obtain ⟨W, hxW, hyW, hW⟩ := name_support_l M hPair (KP.exists_union (ZF.modelsKP hZF)) hx hy
   let ρ : Env M 5 := ((((⟨fun _ => R, fun _ => R⟩ : Env M 1).push Q).push S).push w).push F
   let φ : BinarySchema 6 := {
-    body := eq_pull_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+    code := closedₛ eq_pull_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨K, hK⟩ := rel_separation_l hZF φ ρ P W
   have hk u a b : Rel_d M K u a b ↔ M.mem u P ∧ M.mem a W ∧ M.mem b W ∧ Eq_pull_d M R Q S w F u a b := by
-    simpa only [BinarySchema.denote, φ, eq_pull_sat_l M hZF.1] using! hK u a b
+    simpa only [schema_eval, φ, eq_pull_sat_l M hZF.1] using! hK u a b
   have symm {u a b} (hab : Rel_d M K u a b) : Rel_d M K u b a := by
     obtain ⟨hu, ha, hb, v, x, y, hax, hby, he, hr⟩ := (hk u a b).mp hab
     exact (hk u b a).mpr ⟨hu, hb, ha, v, y, x, hby, hax,

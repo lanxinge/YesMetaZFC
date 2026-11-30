@@ -166,10 +166,10 @@ theorem sr_compile_at_l (hZF : M.Models ZF) {ω F n b : M.Domain}
     (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) (hb : M.mem b ω) :
     ∃ m G T, Sr_state_d I ω b F n m G T := by
   let ρ : Env M 4 := ⟨Fin.cases n (Fin.cases F (Fin.cases b (fun _ => ω))), fun _ => ω⟩
-  let φ : UnarySchema 4 := { body := .imp (Formula.subset .newest (.bound 1)) (.existsE (.existsE (.existsE
+  let φ : UnarySchema 4 := { code := closedₛ .imp (Formula.subset .newest (.bound 1)) (.existsE (.existsE (.existsE
     (sr_state_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 3) (.bound 2) (.bound 1) .newest)))) }
   have sat k : φ.denote ρ k ↔ (M.MemberSubset k n → ∃ m G T, Sr_state_d I ω b F k m G T) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff,
       Formula.satisfies_exists_iff, sr_state_sat_l I hZF.1]; rfl
   have build : ∀ k, M.mem k ω → M.MemberSubset k n → ∃ m G T, Sr_state_d I ω b F k m G T := by
     apply hω.induction
@@ -219,12 +219,12 @@ theorem Sr_state_d.correct_l (hZF : M.Models ZF) {ω b F n m G T X R Y S H E D r
   obtain ⟨W, hW⟩ := seval_exists_l I hZF Y S D G h.program.2.1.1
   let ρ : Env M 13 := ⟨Fin.cases H (Fin.cases T (Fin.cases G (Fin.cases m (Fin.cases n (Fin.cases F (Fin.cases D
     (Fin.cases E (Fin.cases S (Fin.cases Y (Fin.cases R (Fin.cases X (fun _ => b)))))))))))), fun _ => X⟩
-  let φ : UnarySchema 13 := { body := .forallE (.imp
+  let φ : UnarySchema 13 := { code := closedₛ .forallE (.imp
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
     (sr_row_m (𝒞 := 𝒞) (.bound 14) (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 2) (.bound 9) (.bound 8)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest)) }
   have sat k : φ.denote ρ k ↔ ∀ v, M.PairMember I k v T → Sr_row_d I b X R Y S H E D F n m G k v := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, sr_row_sat_l I hZF.1]; rfl
   apply (sat r).mp (sfm_induction_l I hZF hF φ ρ ?_ hr) u hru
   intro r hr ih

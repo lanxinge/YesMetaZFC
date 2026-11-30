@@ -101,14 +101,14 @@ theorem Ab_run_d.birth_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
     exact rt_tuple_inj_l wr vr ▸ timing.index
   have hl := ((run.queues b r₀ v₀ start tuple₀).birth.enumeration.function.bound_l enumerated).1
   let ρ : Env M 4 := ⟨fun k => [F,b,p,E].get k,fun _ => F⟩
-  let φ : UnarySchema 4 := { body := set[5] ⟪∀ r B σ,
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪∀ r B σ,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 0 : Term 5)⌝ₛ,r,⌜(.bound 1 : Term 5)⌝ₛ) →
     ⌜(rt_coord_m (17 : Fin 26))⌝ₚ(r,B) → ⌜(rt_coord_m (3 : Fin 26))⌝ₚ(r,σ) →
     ⌜(.bound 2 : Term 5)⌝ₛ ∈ ⌜(.bound 0 : Term 5)⌝ₛ → ∃ Z,
       ⌜rd_entry0_m⌝ₚ(⌜(.bound 3 : Term 5)⌝ₛ,Z,B) ∧ ⌜rd_entry0_m⌝ₚ(Z,⌜(.bound 4 : Term 5)⌝ₛ,σ)⟫ }
   have read j : φ.denote ρ j ↔ ∀ r B σ, Rd_entry_d j r F → Rt_coord_d (17 : Fin 26) r B →
       Rt_coord_d (3 : Fin 26) r σ → M.mem b j → ∃ Z, Rd_entry_d p Z B ∧ Rd_entry_d Z E σ := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl
@@ -234,9 +234,9 @@ theorem Ab_limit_d.generic_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
     exact ⟨p,leg.1.1.output_mem_of_pairMember ap,
       (lim.returns.member_l I hZF lim.omega lim.model run.target pz lim.product_image).mpr pc,pz⟩
   let ρ : Env M 2 := ⟨fun k => [σ,H₀].get k,fun _ => σ⟩
-  let φ : UnarySchema 2 := { body := .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 3))) }
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 3))) }
   have read p : φ.denote ρ p ↔ ∃ z, Rd_entry_d p z σ ∧ M.mem z H₀ := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hZF.1,Formula.satisfies_mem_iff]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l hZF.1,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨H,sep⟩ := ZF.separation_exists_d hZF φ ρ Q
   have members p := (sep p).trans (and_congr_right fun _ => read p)

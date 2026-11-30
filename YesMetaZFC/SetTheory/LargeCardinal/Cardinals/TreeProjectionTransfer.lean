@@ -19,9 +19,9 @@ def Tp_left_d (Y A d : M.Domain) : Prop := M.IsSetFunctionFromTo I d Y A ∧
 theorem tp_left_l (hZF : M.Models ZF) {Y A Γ : M.Domain}
     (pair : M.IsCartesianProduct I Y A Γ) : ∃ d, Tp_left_d I Y A d := by
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => Y⟩
-  let φ : BinarySchema 0 := { body := .existsE (kpair_convention_l.code (.bound 2) (.bound 1) .newest) }
+  let φ : BinarySchema 0 := { code := closedₛ .existsE (kpair_convention_l.code (.bound 2) (.bound 1) .newest) }
   have sat v a : φ.denote ρ v a ↔ ∃ z, (I).Codes v a z := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, I.satisfies_code_iff]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, I.satisfies_code_iff]; rfl
   obtain ⟨d, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Y) (target := A)
     (fun v hv => ((pair v).mp hv).elim fun a ha => ⟨a, (sat v a).mpr
       (ha.2.elim fun z hz => ⟨z, hz.2⟩)⟩)
@@ -96,15 +96,14 @@ theorem np_decode_function_l
   let I := kp_pair_l (ZF.modelsKP hZF)
   let ρ : Env M 2 := ⟨fun i => [J, ω].get i, fun _ => J⟩
   let φ : BinarySchema 2 := {
-    body := Definitional.Formula.existsE (Definitional.Formula.existsE
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Definitional.Formula.existsE (Definitional.Formula.existsE
       (.conj (.mem (.bound 1) (.bound 5))
         (.conj (.mem .newest (.bound 5))
           (.conj (np_m (𝒞 := kpair_convention_l) (.bound 4) (.bound 1) .newest (.bound 3))
-            (kpair_convention_l.code (.bound 2) (.bound 1) .newest)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+            (kpair_convention_l.code (.bound 2) (.bound 1) .newest))))) }
   have sat v p : φ.denote ρ v p ↔
       ∃ a b, M.mem a ω ∧ M.mem b ω ∧ Np_d I J a b v ∧ I.Codes p a b := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, np_m, Np_d,
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff,
       Definitional.Term.eval_weaken, Definitional.Term.eval_newest]

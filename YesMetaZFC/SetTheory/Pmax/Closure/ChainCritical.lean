@@ -23,18 +23,20 @@ private theorem cl_row_heights_l (F : M.Domain) :
     ∃ H, ∀ θ, M.mem θ H ↔ ∃ i D, Rd_entry_d i D F ∧
       ∀ x, M.mem x θ ↔ M.mem x D ∧ M.IsOrdinal x := by
   obtain ⟨R,range⟩ := rd_fun_exists_l K .range F F F
-  let φ : Delta0BinarySchema 0 := {body := cl_ord_height_m (.bound 1) .newest,delta0 := cl_ord_height_delta_l ..}
+  let φ : Delta0BinarySchema 0 := {code := closedₛ cl_ord_height_m (.bound 1) .newest,delta0 := deltaₛ cl_ord_height_delta_l ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => F⟩
   let ψ := S1_binary.of_delta0 φ
   have sat D θ : ψ.schema.denote ρ D θ ↔ ∀ x, M.mem x θ ↔ M.mem x D ∧ M.IsOrdinal x := by
-    refine (S1_binary.of_delta0_sat_l φ ρ D θ).trans ((cl_ord_height_sat_l K ..).trans ?_)
+    apply (S1_binary.of_delta0_sat_l φ ρ D θ).trans
+    apply (BinarySchema.read_open _ _ ρ D θ).trans
+    refine (cl_ord_height_sat_l K ..).trans ?_
     exact ⟨fun h x => ⟨fun hx => ⟨h.1 x hx,(h.2 x (h.1 x hx)).mp hx⟩,
       fun ⟨xd,ox⟩ => (h.2 x xd).mpr ox⟩,
       fun h => ⟨fun x hx => ((h x).mp hx).1,fun x xd => (h x).trans (and_iff_right xd)⟩⟩
   obtain ⟨H,hH⟩ := KP.s1_image_l K ψ ρ R (fun D _ => by
-    let χ : Delta0UnarySchema 0 := {body := KP.ord0_m .newest,delta0 := KP.ord0_delta_l _}
+    let χ : Delta0UnarySchema 0 := {code := closedₛ KP.ord0_m .newest,delta0 := deltaₛ KP.ord0_delta_l _}
     obtain ⟨θ,cut⟩ := KP.separation_exists_d K χ ρ D
-    exact ⟨θ,(sat D θ).mpr fun x => (cut x).trans (and_congr_right fun _ => KP.ord0_sat_l K ..)⟩)
+    exact ⟨θ,(sat D θ).mpr fun x => (cut x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l K ..)⟩)
     (fun D _ s t hs ht => Z.1.eq_of_same_members s t
       (fun x => ((sat D s).mp hs x).trans ((sat D t).mp ht x).symm))
   refine ⟨H,fun θ => (hH θ).trans ⟨?_,?_⟩⟩

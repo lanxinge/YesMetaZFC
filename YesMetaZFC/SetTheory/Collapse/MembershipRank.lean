@@ -19,11 +19,11 @@ private theorem rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
       intro hb
       obtain ⟨T,tr,aT⟩ := KPi.transitive_cover_l (KPi.models_iff_l.mpr ⟨K,fun _ _ s x => wf.induction x s⟩) a
       let φ : UnarySchema 1 := {
-        body := .disj (Formula.extensionalEq .newest (.bound 1))
+        code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1))
           (Formula.existsMem (.bound 1) (rk_in_closure_m (.bound 1) .newest)) }
       let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
       have read x : φ.denote ρ x ↔ x = a ∨ ∃ y, M.mem y a ∧ Rk_in_closure_d x y := by
-        simp only [φ,UnarySchema.denote,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq K.1,
+        simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq K.1,
           Formula.satisfies_existsMem_iff,rk_in_closure_sat_l]
         rfl
       obtain ⟨D,cut⟩ := sep φ ρ T
@@ -53,13 +53,13 @@ theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
     ∃ θ F, M.IsOrdinal θ ∧ Fn0_d T θ F ∧ M.IsSetSurjectiveOnto (kp_pair_l K) F T θ ∧
       ∀ x y ξ η, Rd_entry_d x ξ F → Rd_entry_d y η F → Relation.TransGen M.mem x y → M.mem ξ η := by
   obtain ⟨P,prod⟩ := KP.kprod_exists_l K T T
-  let φ : UnarySchema 1 := {body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+  let φ : UnarySchema 1 := {code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
       (.conj (.neg (Formula.extensionalEq (.bound 1) .newest)) (rk_in_closure_m (.bound 1) .newest))))}
   let ρ : Env M 1 := ⟨fun _ => T,fun _ => T⟩
   have read q : φ.denote ρ q ↔ ∃ x, M.mem x T ∧ ∃ y, M.mem y T ∧
       KPair_d M q x y ∧ x ≠ y ∧ Rk_in_closure_d x y := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l K.1,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq K.1,rk_in_closure_sat_l]
     rfl
   obtain ⟨R,cut⟩ := sep φ ρ P

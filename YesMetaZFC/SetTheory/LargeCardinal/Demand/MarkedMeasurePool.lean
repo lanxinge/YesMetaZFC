@@ -189,9 +189,9 @@ theorem Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
     exact ⟨F₀,k,D₀,P₁,K,R,row,fun F₁ h => row.eq_l Z hw kw' tab.function.1
       hist.diagram cut (fun _ h => h) nk ft nv vq h,ft,measure.words,measure.ultra,complete,high,sec,measure.concentrated⟩
   let ξ : Env M 5 := ⟨fun i => [Y,J,μ.Y,L',o].get i,fun _ => o⟩
-  let φ : BinarySchema 5 := { body := (td_measure_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
+  let φ : BinarySchema 5 := { code := closedₛ (td_measure_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest) }
-  have sat s U : φ.denote ξ s U ↔ Td_measure_row_d Z o L' μ.Y J Y s U := td_measure_row_sat_l Z ..
+  have sat s U : φ.denote ξ s U ↔ Td_measure_row_d Z o L' μ.Y J Y s U := readₛ td_measure_row_sat_l Z ..
   obtain ⟨B,G,fn,rows⟩ := ZFC.collect_choice_l I CM φ ξ S (fun s hs => by
     obtain ⟨U,_,_,_,_,_,row,_⟩ := build s hs
     exact ⟨U,(sat s U).mpr row⟩)

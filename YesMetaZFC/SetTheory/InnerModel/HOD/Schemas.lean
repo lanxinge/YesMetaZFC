@@ -17,14 +17,14 @@ theorem ha_model_separation_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} 
   let η := (image_env_l (N := M) Subtype.val ρ).push A
   let e : Fin (n+1) → Term (n+2) := Fin.cases .newest (fun i => .bound ⟨i.val+2, by omega⟩)
   let ψ : UnarySchema (n+1) := {
-    body := ha_rel_m k φ.body (.bound 1) e
-    freeClosed := ha_rel_closed_l k _ φ.freeClosed _ _ rfl (Fin.cases rfl (fun _ => rfl)) }
+    code := closedₛ[ha_rel_closed_l k _ φ.code.closed _ _ rfl (Fin.cases rfl (fun _ => rfl))] ha_rel_m k φ.code.erase (.bound 1) e }
   obtain ⟨Y, hy, hY⟩ := oa_separation_l hZF k A ψ η
     (Fin.cases (oa_parameter_l hZF k A) (fun i => ha_oa_l (ρ.bound i).property)) (ha_oa_l X.property)
   have hHY : Ha_d k A Y := ha_of_members_l hZF hy (fun x hx => ha_trans_l X.property ((hY x).mp hx).1)
   refine ⟨⟨Y, hHY⟩, fun x => (hY x.val).trans (and_congr_right fun _ => ?_)⟩
-  exact ha_rel_sat_l hZF k A φ.body φ.freeClosed (ρ.push x) (η.push x.val) (.bound 1) e
-    rfl (Fin.cases rfl (fun _ => rfl))
+  apply (UnarySchema.read_open _ _ η x.val).trans
+  exact (ha_rel_sat_l hZF k A φ.code.erase φ.code.closed (ρ.push x) (η.push x.val) (.bound 1) e
+    rfl (Fin.cases rfl (fun _ => rfl))).trans (UnarySchema.denote_iff φ ρ x).symm
 
 theorem ha_model_collection_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (φ : BinarySchema n)
     (ρ : Env (ha_model_l hZF k A) n) (X : (ha_model_l hZF k A).Domain)
@@ -34,19 +34,18 @@ theorem ha_model_collection_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} 
   let η := (image_env_l (N := M) Subtype.val ρ).push A
   let e : Fin (n+2) → Term (n+3) := Fin.cases .newest (Fin.cases (.bound 1) (fun i => .bound ⟨i.val+3, by omega⟩))
   let ψ : BinarySchema (n+1) := {
-    body := .conj (ha_m k (.bound 2) .newest) (ha_rel_m k φ.body (.bound 2) e)
-    freeClosed := by
+    code := closedₛ[by
       simp only [Definitional.Formula.FreeClosed]
       exact ⟨ha_closed_l k _ _ rfl rfl,
-        ha_rel_closed_l k _ φ.freeClosed _ _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩ }
+        ha_rel_closed_l k _ φ.code.closed _ _ rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))⟩] .conj (ha_m k (.bound 2) .newest) (ha_rel_m k φ.code.erase (.bound 2) e) }
   have sat x y : ψ.denote η x y ↔ Ha_d k A y ∧
-      Formula.satisfies ((η.push x).push y) (ha_rel_m k φ.body (.bound 2) e) := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_conj_iff, ha_sat_l hZF.1]
+      Formula.satisfies ((η.push x).push y) (ha_rel_m k φ.code.erase (.bound 2) e) := by
+    simp only [schema_eval, ψ, Formula.satisfies_conj_iff, ha_sat_l hZF.1]
     rfl
   have tr (x y : (ha_model_l hZF k A).Domain) :
-      Formula.satisfies ((η.push x.val).push y.val) (ha_rel_m k φ.body (.bound 2) e) ↔ φ.denote ρ x y :=
-    ha_rel_sat_l hZF k A φ.body φ.freeClosed ((ρ.push x).push y) ((η.push x.val).push y.val)
-      (.bound 2) e rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))
+      Formula.satisfies ((η.push x.val).push y.val) (ha_rel_m k φ.code.erase (.bound 2) e) ↔ φ.denote ρ x y :=
+    (ha_rel_sat_l hZF k A φ.code.erase φ.code.closed ((ρ.push x).push y) ((η.push x.val).push y.val)
+      (.bound 2) e rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))).trans (BinarySchema.denote_iff φ ρ x y).symm
   obtain ⟨B, hB⟩ := ZF.collection_exists_d hZF ψ η X.val (fun x hx => by
     let z : (ha_model_l hZF k A).Domain := ⟨x, ha_trans_l X.property hx⟩
     obtain ⟨y, hy⟩ := ht z hx

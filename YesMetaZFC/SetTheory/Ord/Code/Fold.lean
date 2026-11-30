@@ -21,13 +21,15 @@ set_predicate Oc_step_d / oc_step_m (F H c) in M using I :=
   ⟪(∃ b a, Oc_read_d(F, H, b, a) ∧ Oc_pair_d(b, a, c)) ∨ ¬ (∃ b' a', Oc_read_d(F, H, b', a')) ∧
     Formula.satisfies_isEmpty_iff(c)⟫
 
-def oc_step_s : BinarySchema 1 := { body := oc_step_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+def oc_step_s : BinarySchema 1 := { code := closedₛ oc_step_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
 def oc_env_l (F : M.Domain) : Env M 1 := ⟨fun _ => F, fun _ => F⟩
 
 theorem oc_step_op_l (hE : Extensional M) (ρ : Env M 1) :
     (oc_step_s (𝒞 := 𝒞)).denote ρ = Oc_step_d I (ρ.bound 0) := by
   funext H c
-  exact propext (oc_step_sat_l I hE ((ρ.push H).push c) (.bound 2) (.bound 1) .newest)
+  exact propext (by
+    simp only [schema_read, oc_step_s]
+    exact oc_step_sat_l I hE ((ρ.push H).push c) (.bound 2) (.bound 1) .newest)
 
 section
 variable (hE : Extensional M)

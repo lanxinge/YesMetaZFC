@@ -90,15 +90,15 @@ theorem af_rule_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
   let t : Fin (n+m) → Term (m+1+1+n) := Fin.addCases v params
   let f : Term (m+1+1+n) := rt_lift_m n .newest
   let χ : Delta0UnarySchema (m+1) := {
-    body := rt_bexists_m n (.bound 1) (.conj (φ.bind t) (af_reads_m v f q))
-    freeClosed := rt_bexists_closed_l _ _ rfl
+    code := closedₛ[rt_bexists_closed_l _ _ rfl
       ⟨(Definitional.Formula.freeClosed_bind_iff_of_closed _ (fun i =>
            Fin.addCases (motive := fun j => (t j).freeSupport = [])
              (fun j => by simp only [t,Fin.addCases_left]; rfl)
              (fun j => by simp only [t,Fin.addCases_right]; rfl) i) φ).mpr hc,
-        af_reads_closed_l v f (fun _ => rfl) rfl q⟩
-    delta0 := rt_bexists_delta_l _ (.conj (hd.bind_l t) (af_reads_delta_l v f q)) }
+        af_reads_closed_l v f (fun _ => rfl) rfl q⟩] rt_bexists_m n (.bound 1) (.conj (φ.bind t) (af_reads_m v f q))
+    delta0 := deltaₛ rt_bexists_delta_l _ (.conj (hd.bind_l t) (af_reads_delta_l v f q)) }
   have read s : χ.toUnarySchema.denote ρ s ↔ Af_reject_d U a φ q s := by
+    apply (UnarySchema.read_open _ _ ρ s).trans
     refine (rt_bexists_sat_l (ρ.push s) (.bound 1) _).trans (exists_congr fun w => and_congr_right fun _ => ?_)
     let η := rt_push_d (ρ.push s) n w
     have fresh (i : Fin n) : (v i).eval η = w i := rt_push_new_l (ρ.push s) w i
@@ -168,10 +168,10 @@ theorem af_rules_forbidden_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
   induction rules with
   | nil =>
     let ρ : Env M 0 := ⟨Fin.elim0,fun _ => L⟩
-    let φ : Delta0UnarySchema 0 := {body := .falsum,delta0 := .falsum}
+    let φ : Delta0UnarySchema 0 := {code := .falsum,delta0 := .falsum}
     obtain ⟨B,hB⟩ := sep φ ρ L
     have empty s (h : M.mem s B) : False :=
-      (Formula.satisfies_falsum_iff ..).mp ((hB s).mp h).2
+      ((hB s).mp h).2
     exact ⟨B,fun s => ⟨fun hs => (empty s hs).elim,fun ⟨_,r,hr,_⟩ => (List.not_mem_nil hr).elim⟩⟩
   | cons r rs ih =>
     obtain ⟨B,hB,_⟩ := af_rule_forbidden_l (U := r.carrier) ext sep hw ord space
@@ -179,12 +179,12 @@ theorem af_rules_forbidden_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain ⟨C,hC⟩ := ih
     let ρ : Env M 2 := ⟨Fin.cases B (fun _ => C),fun _ => L⟩
     let φ : Delta0UnarySchema 2 := {
-      body := .disj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))
-      delta0 := .disj (.mem ..) (.mem ..) }
+      code := closedₛ .disj (.mem .newest (.bound 1)) (.mem .newest (.bound 2))
+      delta0 := deltaₛ .disj (.mem ..) (.mem ..) }
     obtain ⟨T,hT⟩ := sep φ ρ L
     have row s : M.mem s T ↔ M.mem s B ∨ M.mem s C := by
-      have sat : Formula.satisfies (ρ.push s) φ.body ↔ M.mem s B ∨ M.mem s C := by
-        simp only [φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff]
+      have sat : Formula.satisfies (ρ.push s) φ.code.erase ↔ M.mem s B ∨ M.mem s C := by
+        simp only [schema_read, φ,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff]
         rfl
       exact (hT s).trans ((and_congr_right fun _ => sat).trans
         ⟨And.right,fun h => ⟨h.elim (fun hb => ((hB s).mp hb).1) (fun hc => ((hC s).mp hc).1),h⟩⟩)

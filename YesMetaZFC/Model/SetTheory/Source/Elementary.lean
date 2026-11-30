@@ -44,12 +44,14 @@ theorem selem_witness_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω
     (hρη : ∀ i, (ρ.bound i).val = (η.bound i).val)
     (he : ∃ x, φ.denote ρ x) : ∃ x : {x // M.mem x N},
       φ.denote ρ ⟨x.val, hS.subset x.val x.property⟩ := by
-  have he' := (selem_source_l I hZF hω hS h (.existsE φ.body)
-    (by simpa only [Definitional.Formula.FreeClosed] using φ.freeClosed) ρ η hρη).mp
-    ((Formula.satisfies_exists_iff ρ φ.body).mpr he)
-  obtain ⟨x, hx⟩ := (Formula.satisfies_exists_iff η φ.body).mp he'
-  exact ⟨x, (selem_source_l I hZF hω hS h φ.body φ.freeClosed
-    (ρ.push ⟨x.val, hS.subset x.val x.property⟩) (η.push x) (Fin.cases rfl hρη)).mpr hx⟩
+  let p : Definitional.ClosedFormula coreSignature 1 n := .existsE φ.code
+  have he' := (selem_source_l I hZF hω hS h p.erase p.closed ρ η hρη).mp
+    ((Definitional.ClosedFormula.denote_iff p ρ).mp he)
+  obtain ⟨x, hx⟩ := (Definitional.ClosedFormula.denote_iff p η).mpr he'
+  let y : (smdl_structure_l I (R := R) hS.source.2.1).Domain := ⟨x.val, hS.subset x.val x.property⟩
+  refine ⟨x, (UnarySchema.denote_iff φ ρ y).mpr ?_⟩
+  exact (selem_source_l I hZF hω hS h φ.code.erase φ.code.closed
+    (ρ.push y) (η.push x) (Fin.cases rfl hρη)).mpr ((UnarySchema.denote_iff φ η x).mp hx)
 
 /-- 两个存在见证依次回拉，保持其在大结构中的同一二元原公式。 -/
 theorem selem_binary_witness_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsOmega ω)
@@ -59,14 +61,11 @@ theorem selem_binary_witness_l (hZF : M.Models ZF) {ω c d X R N S} (hω : M.IsO
     (hρη : ∀ i, (ρ.bound i).val = (η.bound i).val) (he : ∃ x y, φ.denote ρ x y) :
     ∃ x y : {x // M.mem x N}, φ.denote ρ ⟨x.val, hS.subset x.val x.property⟩ ⟨y.val, hS.subset y.val y.property⟩ := by
   let ψ : UnarySchema n := {
-    body := .existsE φ.body
-    freeClosed := by simpa only [Definitional.Formula.FreeClosed] using φ.freeClosed }
-  let θ : UnarySchema (n+1) := { body := φ.body, freeClosed := φ.freeClosed }
-  obtain ⟨x, hx⟩ := selem_witness_l I hZF hω hS h ψ ρ η hρη (by
-    obtain ⟨x, y, hxy⟩ := he
-    exact ⟨x, (Formula.satisfies_exists_iff _ _).mpr ⟨y, hxy⟩⟩)
+    code := .existsE φ.code }
+  let θ : UnarySchema (n+1) := { code := φ.code }
+  obtain ⟨x, hx⟩ := selem_witness_l I hZF hω hS h ψ ρ η hρη he
   obtain ⟨y, hy⟩ := selem_witness_l I hZF hω hS h θ (ρ.push ⟨x.val, hS.subset x.val x.property⟩) (η.push x)
-    (Fin.cases rfl hρη) ((Formula.satisfies_exists_iff _ _).mp hx)
+    (Fin.cases rfl hρη) hx
   exact ⟨x, y, hy⟩
 
 end YesMetaZFC.SetTheory.Internal

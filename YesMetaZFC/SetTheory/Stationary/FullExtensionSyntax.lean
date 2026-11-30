@@ -72,9 +72,9 @@ theorem fe_compare_read_l (hZF : M.Models ZF) {G : M.Domain → Prop}
 theorem fe_comparison_set_l (hZF : M.Models ZF) (k : Bool) (V P f g : M.Domain) : ∃ D,
     ∀ a, M.mem a D ↔ M.mem a P ∧ Fe_compare_d k V a f g := by
   let ρ : Env M 3 := ⟨Fin.cases g (Fin.cases f (fun _ => V)), fun _ => P⟩
-  let φ : UnarySchema 3 := { body := fe_compare_m k (.bound 3) .newest (.bound 2) (.bound 1) }
+  let φ : UnarySchema 3 := { code := closedₛ fe_compare_m k (.bound 3) .newest (.bound 2) (.bound 1) }
   obtain ⟨D, sep⟩ := ZF.separation_exists_d hZF φ ρ P
-  exact ⟨D, fun a => (sep a).trans (and_congr_right fun _ => fe_compare_sat_l hZF k ..)⟩
+  exact ⟨D, fun a => (sep a).trans (and_congr_right fun _ => readₛ fe_compare_sat_l hZF k ..)⟩
 
 def Fe_table_d (k : Bool) (V P J W Q T : M.Domain) : Prop :=
   (∀ w, M.mem w W ↔ ∃ f, M.mem f J ∧ ∃ g, M.mem g J ∧ KPair_d M w f g) ∧
@@ -104,10 +104,10 @@ theorem fe_table_exists_l (hZF : M.Models ZF) (k : Bool) (V P J : M.Domain) :
   obtain ⟨W, product⟩ := ZF.exists_cartesianProduct hZF I J J
   obtain ⟨Q, power⟩ := ZF.exists_powerSet hZF P
   let ρ : Env M 2 := ⟨Fin.cases P (fun _ => V), fun _ => V⟩
-  let φ : BinarySchema 2 := { body := fe_table_value_m k (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ fe_table_value_m k (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat w D : φ.denote ρ w D ↔ ∀ a,
       M.mem a D ↔ M.mem a P ∧ ∃ f g, KPair_d M w f g ∧ Fe_compare_d k V a f g :=
-    fe_table_value_sat_l hZF k ..
+    readₛ fe_table_value_sat_l hZF k ..
   have total w (hw : M.mem w W) : ∃ D, φ.denote ρ w D := by
     obtain ⟨f, _, g, _, code⟩ := (product w).mp hw
     obtain ⟨D, read⟩ := fe_comparison_set_l hZF k V P f g
@@ -132,9 +132,9 @@ theorem fe_selected_relation_l (hZF : M.Models ZF) (A H T : M.Domain) : ∃ R,
     M.IsSetRelationOn (kp_pair_l (ZF.modelsKP hZF)) R A ∧ ∀ f g,
       Rd_entry_d f g R ↔ M.mem f A ∧ M.mem g A ∧ Fe_selected_d H T f g := by
   let ρ : Env M 2 := ⟨Fin.cases T (fun _ => H), fun _ => A⟩
-  let φ : BinarySchema 2 := { body := fe_selected_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ fe_selected_m (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨R, rel, read⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ A
   exact ⟨R, rel, fun f g => (read f g).trans
-    (and_congr_right fun _ => and_congr_right fun _ => fe_selected_sat_l hZF.1 ..)⟩
+    (and_congr_right fun _ => and_congr_right fun _ => readₛ fe_selected_sat_l hZF.1 ..)⟩
 
 end YesMetaZFC.SetTheory.Stationary

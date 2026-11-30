@@ -72,7 +72,7 @@ theorem row_step_master_l {B R e A T W p μ v}
     ⟨hm.1, hm.2.1, h.top p hm.1⟩ hvA
   have hsN : Name_d M B s := ⟨W, hs, hStep.closed⟩
   let ρ : Env M 3 := ((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push μ
-  let φ : UnarySchema 3 := { body := mstr_body_m, freeClosed := mstr_body_closed_l }
+  let φ : UnarySchema 3 := { code := closedₛ[mstr_body_closed_l] mstr_body_m }
   have hA : Name_d M B A := ⟨W, hStep.root, hStep.closed⟩
   have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hμ.1 (Fin.cases hT (fun _ => hA))
   have hsM := (forces_name_congr_l h.order hZF φ ρ hρ hv hsN hm.1 hm.2.1
@@ -92,11 +92,11 @@ theorem row_step_lower_master_l {B R e A T W r a u p μ}
     (k : Row_repr_d M α t C S D V) (L : Cond_order_d M D V D) (hT : Name_d M B T)
     (hr : M.mem r D) (ha : M.mem a B) (har : Row_append_d M α t a u r) (hpa : Entry_d M p a R)
     (hm : Mstr_d M B R B N p) (hμ : Ng_name_d M B N μ)
-    (hex : Forces_d M B R B (.existsE (.conj (.mem .newest (.bound 4)) mstr_lower_s.body))
+    (hex : Forces_d M B R B (.existsE (.conj (.mem .newest (.bound 4)) mstr_lower_s.code.erase))
       (mstr_env_l A T μ u) p) :
     ∃ s q, Name_d M B s ∧ Row_append_d M α t p s q ∧ M.mem q D ∧ Entry_d M q r V ∧
       M.IsRestrictionOf I p q α ∧ Mstr_d M D V D N q ∧
-      Forces_d M B R B mstr_lower_s.body ((mstr_env_l A T μ u).push s) p := by
+      Forces_d M B R B mstr_lower_s.code.erase ((mstr_env_l A T μ u).push s) p := by
   obtain ⟨x, hx, a', u', hxa, har'⟩ := (k.conditions r).mp hr
   have ha' := ((two_step_mem_l hStep hxa).mp hx).2.1.1
   have hα := KP.mem_irrefl_d (ZF.modelsKP hZF) α

@@ -433,11 +433,11 @@ theorem ab_original_run_l {Ω c X R cY Y S π G : M.Domain} (hΩ : M.IsOmega Ω)
     exact header
   let x := v 13
   let ρ : Env M 8 := ⟨fun k => [Ω,cY,Y,S,G,F,B,x].get k,fun _ => Ω⟩
-  let V : BinarySchema 8 := { body := (ab_original_record_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
+  let V : BinarySchema 8 := { code := closedₛ (ab_original_record_m (.bound 2) (.bound 3) (.bound 4) (.bound 5)
     (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest) }
-  let φ : UnarySchema 10 := { body := ab_original_step_m (.bound 3) (.bound 1) .newest (.bound 10) }
-  have valid i r : V.denote ρ i r ↔ Ab_original_record_d hZF Ω cY Y S G F B x i r := ab_original_record_sat_l hZF ..
-  have move i r s : φ.denote ((ρ.push i).push r) s ↔ Ab_original_step_d hZF Ω r s x := ab_original_step_sat_l hZF ..
+  let φ : UnarySchema 10 := { code := closedₛ ab_original_step_m (.bound 3) (.bound 1) .newest (.bound 10) }
+  have valid i r : V.denote ρ i r ↔ Ab_original_record_d hZF Ω cY Y S G F B x i r := readₛ ab_original_record_sat_l hZF ..
+  have move i r s : φ.denote ((ρ.push i).push r) s ↔ Ab_original_step_d hZF Ω r s x := readₛ ab_original_step_sat_l hZF ..
   obtain ⟨Z,H,fn,start,rows,steps⟩ := ZFC.class_indexed_choice_l I hZFC V φ ρ hΩ empty
     ((valid o r₀).mpr ⟨v,tuple,original,vB,index,rfl⟩) (by
       intro i j r _ succ old
@@ -808,21 +808,21 @@ theorem ab_relative_run_l {ω T α V d Q P c R π : M.Domain} {n m}
   have firstReal := values o (initial_fn.input_mem_of_pairMember first)
   have initial₀ := initial o r₀ first
   let ρ : Env M 8 := ⟨fun k => [P,ω,cY.val,Y.val,S.val,e,t,H].get k,fun _ => P⟩
-  let A : BinarySchema 8 := { body := (.conj (.existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 8))
+  let A : BinarySchema 8 := { code := closedₛ (.conj (.existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 8))
     (ab_relative_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) .newest (.bound 1))))
     (.imp (.mem (.bound 1) (.bound 8)) (rd_entry0_m (.bound 1) .newest (.bound 9)))) }
-  let φ : UnarySchema 10 := { body := .existsE (.existsE (.conj (Formula.isSuccessor (.bound 1) (.bound 4))
+  let φ : UnarySchema 10 := { code := closedₛ .existsE (.existsE (.conj (Formula.isSuccessor (.bound 1) (.bound 4))
     (.conj (rd_entry0_m (.bound 1) .newest (.bound 10))
       (ab_relative_step_m (.bound 5) (.bound 6) (.bound 3) (.bound 2) .newest)))) }
   have valid i r : A.denote ρ i r ↔
       (∃ x, Rd_entry_d i x e ∧ Ab_relative_d P ω cY.val Y.val S.val i x r) ∧
         (M.mem i t → Rd_entry_d i r H) := by
-    simp only [A,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [A,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,ab_relative_sat_l,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff]
     rfl
   have move i r s : φ.denote ((ρ.push i).push r) s ↔
       ∃ j x, M.SuccessorOf j i ∧ Rd_entry_d j x e ∧ Ab_relative_step_d P ω r s x := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       Formula.satisfies_isSuccessor_iff,rd_entry0_sat_l hZF.1,ab_relative_step_sat_l]
     rfl
   obtain ⟨_,F,fn,start,rows,steps⟩ := ZFC.class_indexed_choice_l I hZFC A φ ρ hw empty

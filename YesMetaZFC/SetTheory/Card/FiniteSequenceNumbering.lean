@@ -70,13 +70,12 @@ theorem fseq_numbering_l (hZF : M.Models ZF) {ω κ X S W Q J H}
       ∃ A, M.IsFunctionSpace I A n X ∧ M.IsSetInjectionFromTo I K A κ := by
   let ρ : Env M 3 := ((⟨fun _ => H, fun _ => H⟩ : Env M 1).push X).push κ
   let φ : UnarySchema 3 := {
-    body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.existsE
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, Formula.isFunctionSpace]] .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 4)) (.existsE
       (.conj (Formula.isFunctionSpace 𝒞 .newest (.bound 2) (.bound 4))
-        (Formula.isInjectionFromTo 𝒞 (.bound 1) .newest (.bound 3)))))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, Formula.isFunctionSpace] }
+        (Formula.isInjectionFromTo 𝒞 (.bound 1) .newest (.bound 3))))) }
   have hφ n : φ.denote ρ n ↔ ∀ K, M.PairMember I n K H →
       ∃ A, M.IsFunctionSpace I A n X ∧ M.IsSetInjectionFromTo I K A κ := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_isFunctionSpace_iff I hZF.1, Formula.satisfies_isInjectionFromTo_iff I hZF.1]
     rfl

@@ -152,11 +152,11 @@ theorem Tg_raw_request_d.continue_checked_l
   have oldImages : ∀ i : Fin 2, ∃ x, Rd_entry_d ([s,t].get i).val.val x b ∧
       Rd_entry_d x (ρ.bound ([40,41].get i)).val.val j₁ :=
     Fin.cases ⟨vs₀ 40,is,oldPoints 40⟩ (Fin.cases ⟨vs₀ 41,it,oldPoints 41⟩ (fun i => Fin.elim0 i))
-  obtain ⟨_,_,restart⟩ := first.raw_restart_link_l hZF mn mp hN hP request.context savedP.context
+  have restart := (first.raw_restart_link_l hZF mn mp hN hP request.context savedP.context
     nc nd ι ψ ρ ε ζ πp εr v₂ a₂ s t a issued roundP recovered oldPlay' queryPlay oldGraph oldSize oldLabels
     coords queryPoints labelDomain (eqr 8) (eqr 9) (eqr 2) (eqr 19)
     ⟨γ,slice.rank.1⟩ ⟨Vγ,slice.rank.2.1⟩ (ν.bound 1).val Pκ rankγ rankκ
-    (fun x hx => lower x.val hx) lowShort lowLabels oldImages lowSquare₁
+    (fun x hx => lower x.val hx) lowShort lowLabels oldImages lowSquare₁).2.2
   refine ⟨wp,ηp,Cp,L₂.val,W₂.val,r₂,saved₂,(fun i => (ρ₂.bound i).val.val),(fun i => (ρ.bound i).val.val),
     code₂,oldPoints,restart,base₂,cofinal₂,name₂,?_⟩
   -- 同一第二 cert 只解包一次，完整回答与目标请求也各生产一次。
@@ -166,15 +166,18 @@ theorem Tg_raw_request_d.continue_checked_l
     restrict₃,endpoint₃,layer₃,pred₃,ε₃,transport⟩ := image.return_reply_l hZF tree.omega root mp ownerZF
       savedP.context nd ρ₂ round₂ hw₂ (fun i => (ι.bound i).val.val) request₂ first ft₁ restrict₁ inverse
       α β L₂ W₂ X K R' F c' d' Y RY j κ' A' D' u' hα hβ hκ limitα rankβ above₂ cert₂
-  have used := image
-  obtain ⟨_,_,_,κL,τL,rankW,hQW,_,_,_,_,_,_,_,_,_,_,_,_,_,replyData⟩ := used
-  have huW : Pn.mem (ρ₂.bound 11).val W₂ := v_subset_mem_l (kp_pair_l hP) rankW hQW replyData.1
-  exact transport.continue_finish_l hZF request root cut tree hm qn mn qr prior
+  have κL : Pn.mem (ρ₂.bound 21).val L₂ := image.2.2.2.1
+  have τL : Pn.mem (ρ₂.bound 15).val L₂ := image.2.2.2.2.1
+  have hQW : Pn.mem (ρ₂.bound 12).val W₂ := image.2.2.2.2.2.2.1
+  have huW : Pn.mem (ρ₂.bound 11).val W₂ := by
+    obtain ⟨_,_,_,_,_,rankW,_,_,_,_,_,_,_,_,_,_,_,_,_,_,reply⟩ := image
+    exact v_subset_mem_l (kp_pair_l hP) rankW hQW reply.1
+  exact Tg_raw_reply_transport_d.continue_finish_l hZF request root cut tree hm qn mn qr prior
     tree₁ extension₁ node₁ root₁ lf₁ levels₁ (fun i μ hi => (entries₁ i μ).mpr (Or.inl hi)) critical₁
     mp hN ownerZF L₂ W₂ κ' A' D' u' B₃ saved₂ numbersP rootMapP nc nd ι ρ₂ eq issued round₂ hw₂
     code₂ base₂ cofinal₂ name₂ first roots₁ inverse point highτ slice sliceP iVγ omegaP lower₂
     (ψ.bound 5).val queryPlay lowShort shortPoint mt certificateZ embed₂ rootMapZ rootGraph payload₂ extend₂
-    second Kκ rankKκ lowSquare₂ κL τL hQW huW transB₃ carrier₃ ft₃ restrict₃ endpoint₃ layer₃ pred₃ ε₃
+    second Kκ rankKκ lowSquare₂ κL τL hQW huW transB₃ carrier₃ ft₃ restrict₃ endpoint₃ layer₃ pred₃ ε₃ transport
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

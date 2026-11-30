@@ -47,7 +47,7 @@ namespace Project
 namespace UnarySchema
 /-- 当前加法值的成员由左初段或更早的加法值给出。 -/
 private def ordinalAdditionMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := .forallE <| .imp (Formula.isOrdinalAddition 𝒞
+  code := closedₛ .forallE <| .imp (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 2) (.bound 1)) <|
     .forallE <| .iff (.mem Term.newest (.bound 1)) <|
       .disj (.mem Term.newest (.bound 3)) <|
@@ -55,7 +55,7 @@ private def ordinalAdditionMembership (𝒞 : OrderedPairConvention) : UnarySche
           Formula.isOrdinalAddition 𝒞 (.bound 1) (.bound 4) Term.newest
 /-- 当前乘法值的成员按右参数分解为唯一块中的加法余项。 -/
 private def ordinalMultiplicationMembership (𝒞 : OrderedPairConvention) : UnarySchema 1 where
-  body := .forallE <| .imp (Formula.isOrdinalMultiplication 𝒞
+  code := closedₛ .forallE <| .imp (Formula.isOrdinalMultiplication 𝒞
       Term.newest (.bound 2) (.bound 1)) <|
     .forallE <| .iff (.mem Term.newest (.bound 1)) <|
       Formula.existsMem (.bound 2) <| .existsE <|
@@ -64,11 +64,11 @@ private def ordinalMultiplicationMembership (𝒞 : OrderedPairConvention) : Una
             Formula.isOrdinalAddition 𝒞 (.bound 3) (.bound 1) Term.newest)
 /-- 当前候选满足固定目标不大于对应的加法值。 -/
 private def ordinalAdditionUpperBound (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := .existsE <| .conj (Formula.isOrdinalAddition 𝒞
+  code := closedₛ .existsE <| .conj (Formula.isOrdinalAddition 𝒞
       Term.newest (.bound 2) (.bound 1)) (.disj (Formula.extensionalEq (.bound 3) Term.newest) (.mem (.bound 3) Term.newest))
 /-- 当前候选的后继乘法块严格越过固定被除数。 -/
 private def ordinalMultiplicationUpperBlock (𝒞 : OrderedPairConvention) : UnarySchema 2 where
-  body := .existsE <| .conj (Formula.isSuccessor Term.newest (.bound 1)) <|
+  code := closedₛ .existsE <| .conj (Formula.isSuccessor Term.newest (.bound 1)) <|
     .existsE <| .conj (Formula.isOrdinalMultiplication 𝒞
         Term.newest (.bound 3) (.bound 1)) (.mem (.bound 4) Term.newest)
 end UnarySchema
@@ -76,7 +76,7 @@ namespace Formula
 private theorem satisfies_ordinalAdditionMembership_iff
     {ℳ : Structure.{u}}
     {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (right : ℳ.Domain) :
-    satisfies (env.push right) (UnarySchema.ordinalAdditionMembership 𝒞).body ↔
+    (UnarySchema.ordinalAdditionMembership 𝒞).denote env right ↔
       ∀ sum,
         ℳ.IsOrdinalAddition 𝕀
             sum (env.bound 0) right →
@@ -86,7 +86,7 @@ private theorem satisfies_ordinalAdditionMembership_iff
                 ∃ index, ℳ.mem index right ∧
                   ℳ.IsOrdinalAddition 𝕀
                     value (env.bound 0) index := by
-  simp only [UnarySchema.ordinalAdditionMembership,
+  simp only [schema_read, UnarySchema.ordinalAdditionMembership,
     satisfies_forall_iff, satisfies_imp_iff, satisfies_iff_iff,
     satisfies_mem_iff, satisfies_disj_iff, satisfies_existsMem_iff,
     satisfies_isOrdinalAddition_iff 𝕀 hExt,
@@ -97,7 +97,7 @@ private theorem satisfies_ordinalAdditionMembership_iff
 private theorem satisfies_ordinalMultiplicationMembership_iff
     {ℳ : Structure.{u}}
     {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (right : ℳ.Domain) :
-    satisfies (env.push right) (UnarySchema.ordinalMultiplicationMembership 𝒞).body ↔
+    (UnarySchema.ordinalMultiplicationMembership 𝒞).denote env right ↔
       ∀ product,
         ℳ.IsOrdinalMultiplication 𝕀
             product (env.bound 0) right →
@@ -110,7 +110,7 @@ private theorem satisfies_ordinalMultiplicationMembership_iff
                   ∃ remainder, ℳ.mem remainder (env.bound 0) ∧
                     ℳ.IsOrdinalAddition 𝕀
                       value block remainder := by
-  simp only [UnarySchema.ordinalMultiplicationMembership,
+  simp only [schema_read, UnarySchema.ordinalMultiplicationMembership,
     satisfies_forall_iff, satisfies_imp_iff, satisfies_iff_iff,
     satisfies_mem_iff, satisfies_existsMem_iff, satisfies_exists_iff,
     satisfies_conj_iff,
@@ -124,11 +124,11 @@ private theorem satisfies_ordinalMultiplicationMembership_iff
 private theorem satisfies_ordinalAdditionUpperBound_iff
     {ℳ : Structure.{u}}
     {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (candidate : ℳ.Domain) :
-    satisfies (env.push candidate) (UnarySchema.ordinalAdditionUpperBound 𝒞).body ↔
+    (UnarySchema.ordinalAdditionUpperBound 𝒞).denote env candidate ↔
       ∃ sum,
         ℳ.IsOrdinalAddition 𝕀
             sum (env.bound 0) candidate ∧ (env.bound 1 = sum ∨ ℳ.mem (env.bound 1) sum) := by
-  simp only [UnarySchema.ordinalAdditionUpperBound,
+  simp only [schema_read, UnarySchema.ordinalAdditionUpperBound,
     satisfies_exists_iff, satisfies_conj_iff, satisfies_disj_iff,
     satisfies_mem_iff,
     satisfies_isOrdinalAddition_iff 𝕀 hExt,
@@ -140,14 +140,14 @@ private theorem satisfies_ordinalAdditionUpperBound_iff
 private theorem satisfies_ordinalMultiplicationUpperBlock_iff
     {ℳ : Structure.{u}}
     {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 2) (candidate : ℳ.Domain) :
-    satisfies (env.push candidate) (UnarySchema.ordinalMultiplicationUpperBlock 𝒞).body ↔
+    (UnarySchema.ordinalMultiplicationUpperBlock 𝒞).denote env candidate ↔
       ∃ successor,
         ℳ.SuccessorOf successor candidate ∧
           ∃ product,
             ℳ.IsOrdinalMultiplication 𝕀
                 product (env.bound 0) successor ∧
               ℳ.mem (env.bound 1) product := by
-  simp only [UnarySchema.ordinalMultiplicationUpperBlock,
+  simp only [schema_read, UnarySchema.ordinalMultiplicationUpperBlock,
     satisfies_exists_iff, satisfies_conj_iff, satisfies_mem_iff,
     satisfies_isSuccessor_iff,
     satisfies_isOrdinalMultiplication_iff 𝕀 hExt,
@@ -188,13 +188,9 @@ theorem ordinalAddition_mem_iff
           env right with
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current]
-      simp [Definitional.Project.UnarySchema.neg, property,
-        Definitional.Project.Formula.satisfies_neg_iff,
-        Definitional.Project.Formula.satisfies_ordinalAdditionMembership_iff
-          𝕀 hZF.1]
-      intro _
-      rfl
+      rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
+      exact and_congr_right fun _ => not_congr
+        (Definitional.Project.Formula.satisfies_ordinalAdditionMembership_iff 𝕀 hZF.1 env current)
     · intro current hCurrent hPrevious currentSum hCurrentSum member
       rcases hCurrent.classify hZF.1 with
         hEmpty | hSuccessor | hLimit
@@ -649,13 +645,9 @@ theorem ordinalMultiplication_mem_iff
           env right with
         ⟨counterexamples, hCounterexamples⟩
       refine ⟨counterexamples, fun current => ?_⟩
-      rw [hCounterexamples current]
-      simp [Definitional.Project.UnarySchema.neg, property,
-        Definitional.Project.Formula.satisfies_neg_iff,
-        Definitional.Project.Formula.satisfies_ordinalMultiplicationMembership_iff
-          𝕀 hZF.1]
-      intro _
-      rfl
+      rw [hCounterexamples current, Definitional.Project.UnarySchema.denote_neg]
+      exact and_congr_right fun _ => not_congr
+        (Definitional.Project.Formula.satisfies_ordinalMultiplicationMembership_iff 𝕀 hZF.1 env current)
     · intro current hCurrent hPrevious currentProduct
         hCurrentProduct member
       rcases hCurrent.classify hZF.1 with

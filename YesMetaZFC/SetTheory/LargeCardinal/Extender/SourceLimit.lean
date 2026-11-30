@@ -47,7 +47,7 @@ theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
   let ρ : Env M 13 := ⟨Fin.cases P (Fin.cases s (Fin.cases D (Fin.cases G (Fin.cases F (Fin.cases R (Fin.cases V
     (Fin.cases J (Fin.cases B (Fin.cases L (Fin.cases K (Fin.cases κ (fun _ => ω)))))))))))), fun _ => ω⟩
   let φ : BinarySchema 13 := {
-    body := Formula.existsMem (.bound 14) (.conj (KP.succ0_m .newest (.bound 2))
+    code := closedₛ Formula.existsMem (.bound 14) (.conj (KP.succ0_m .newest (.bound 2))
       (Formula.existsMem (.bound 5) (Formula.existsMem (.bound 6)
         (.conj (rd_entry0_m (.bound 4) (.bound 1) (.bound 6)) (.conj (rd_entry0_m (.bound 2) .newest (.bound 6))
           (Formula.existsMem (.bound 12) (Formula.existsMem (.bound 6) (.conj (kpair0_m (.bound 5) (.bound 1) .newest)
@@ -56,10 +56,12 @@ theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
   have sat i p : φ.denote ρ i p ↔ ∃ j, M.mem j ω ∧ M.SuccessorOf j i ∧ ∃ u, M.mem u D ∧ ∃ v, M.mem v D ∧
       Rd_entry_d i u s ∧ Rd_entry_d j v s ∧ ∃ c, M.mem c J ∧ ∃ E, M.mem E P ∧
         KPair_d M p c E ∧ Eb_witness_d ω κ L B J K V R F G v u c E := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       KP.succ0_sat_l hZF.1, rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1, eb_witness_sat_l hZF.1]; rfl
   obtain ⟨H, hH, hf, select⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory φ
-    (.existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
+    (by
+      simp only [schema_read, φ]
+      exact .existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (eb_witness_delta_l ..))))))))))
     ρ (Fin.cases hP (Fin.cases hs (Fin.cases hD (Fin.cases hG (Fin.cases hF (Fin.cases hR (Fin.cases hV
       (Fin.cases hJ (Fin.cases hB (Fin.cases hL (Fin.cases source.finite.mem_l (Fin.cases source.cardinal_mem (fun _ => source.omega_mem)))))))))))))
@@ -73,25 +75,29 @@ theorem eb_source_constraints_l {ω κ K X R₀ L B J G V R F D s : M.Domain}
       exact ⟨p, (product p).mpr ⟨c, hc, E, ep, hp⟩, (sat i p).mpr
         ⟨j, hj, hji, u, hu, v, hv, hiu, hjv, c, hc, E, ep, hp, a, ha, f, hff, b, hb, g, hg, vp, up, U, hU, hcU, hE, constraint⟩⟩)
   let η : Env M 3 := ⟨Fin.cases H (Fin.cases T (fun _ => P)), fun _ => P⟩
-  let ψ : BinarySchema 3 := { body := Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
+  let ψ : BinarySchema 3 := { code := closedₛ Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) (.bound 2) .newest))) }
   have first i c : ψ.denote η i c ↔ ∃ p, M.mem p T ∧ ∃ E, M.mem E P ∧ Rd_entry_d i p H ∧ KPair_d M p c E := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1]; rfl
   obtain ⟨A, hA, fa, firsts⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory ψ
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) η
+    (by
+      simp only [schema_read, ψ]
+      exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) η
     (Fin.cases hH (Fin.cases hT (fun _ => hP))) source.omega_mem hJ (fun i hi => by
       obtain ⟨p, hp, hip⟩ := hf.2.1 i hi
       obtain ⟨c, hc, E, hE, pair⟩ := (product p).mp hp
       exact ⟨c, hc, (first i c).mpr ⟨p, hp, E, hE, hip, pair⟩⟩)
   let ε : Env M 3 := ⟨Fin.cases H (Fin.cases T (fun _ => J)), fun _ => J⟩
-  let χ : BinarySchema 3 := { body := Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
+  let χ : BinarySchema 3 := { code := closedₛ Formula.existsMem (.bound 3) (Formula.existsMem (.bound 5)
     (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4)) (kpair0_m (.bound 1) .newest (.bound 2)))) }
   have second i E : χ.denote ε i E ↔ ∃ p, M.mem p T ∧ ∃ c, M.mem c J ∧ Rd_entry_d i p H ∧ KPair_d M p c E := by
-    simp only [χ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [χ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, kpair0_sat_l hZF.1]; rfl
   obtain ⟨C, hC, fc, seconds⟩ := sc_uniform_source_l hZF source.omega source.transitive model source.theory χ
-    (.existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) ε
+    (by
+      simp only [schema_read, χ]
+      exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)))) ε
     (Fin.cases hH (Fin.cases hT (fun _ => hJ))) source.omega_mem hP (fun i hi => by
       obtain ⟨p, hp, hip⟩ := hf.2.1 i hi
       obtain ⟨c, hc, E, hE, pair⟩ := (product p).mp hp
@@ -174,11 +180,11 @@ theorem eb_desc_realize_l (hZF : M.Models ZF) {ω κ L X B J K P G D V R F s A C
   let ρ : Env M 8 := ⟨Fin.cases s (Fin.cases D (Fin.cases B (Fin.cases e (Fin.cases h
     (Fin.cases L (Fin.cases κ (fun _ => ω))))))), fun _ => ω⟩
   let φ : BinarySchema 8 := {
-    body := Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 3)
       (.conj (rd_entry0_m (.bound 2) .newest (.bound 3)) (.conj (.mem (.bound 1) (.bound 5))
         (eb_eval_m (.bound 10) (.bound 9) (.bound 8) (.bound 6) (.bound 7) .newest (.bound 1)))) }
   have sat i x : φ.denote ρ i x ↔ ∃ u, M.mem u D ∧ Rd_entry_d i u s ∧ M.mem x B ∧ Eb_eval_d ω κ L e h u x := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff, eb_eval_sat_l hZF.1]; rfl
   obtain ⟨v, vf, values⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ (source := ω) (target := B)
     (fun i hi => by
@@ -231,9 +237,9 @@ theorem ep_bounded_desc_l {ω κ K L X R₀ R F J O Z A p T S q C W g B R' : M.D
     eb_graph_l hZF source power family system limit hL hF hB hR relation
   let ρ : Env M 3 := ⟨Fin.cases C (Fin.cases g (fun _ => e)), fun _ => C⟩
   let φ : BinarySchema 3 := {
-    body := Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5))) }
+    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (rd_entry0_m (.bound 1) .newest (.bound 5))) }
   have sat i u : φ.denote ρ i u ↔ ∃ E, M.mem E C ∧ Rd_entry_d i E g ∧ Rd_entry_d u E e := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
+    simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1]; rfl
   obtain ⟨f, hf, select⟩ := dc_uniformize_formula_l hZF φ ρ source.omega hDC (X := D) (fun i hi => by
     obtain ⟨E, he, hiE⟩ := fn.2.1 i hi
     obtain ⟨n, a, Y, f, hn, ha, hna, space, hfx, hfn, value⟩ := bounded i E hiE
@@ -260,11 +266,11 @@ theorem ep_source_desc_l {ω κ K L X R F J O Z A p T S q c C W g : M.Domain}
       M.mem s X ∧ Fn0_d ω D s ∧ Wf_desc_d Q s := by
   obtain ⟨B, hB, _, bounded⟩ := ep_desc_bound_l hZF source cover family system limit model elementary fn desc
   obtain ⟨b, code⟩ := source.code
-  let membership : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let membership : BinarySchema 0 := { code := .mem 1 0 }
   obtain ⟨R', hR, _, rel⟩ := sc_relation_source_l hZF source.omega source.transitive code source.theory membership (.mem ..)
     ⟨Fin.elim0, fun _ => B⟩ (fun i => Fin.elim0 i) hB hB
   have read x y : Rd_entry_d x y R' ↔ M.mem x B ∧ M.mem y B ∧ M.mem x y :=
-    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Formula.satisfies_mem_iff ..)
+    (rel x y).trans (and_congr_right fun _ => and_congr_right fun _ => Iff.rfl)
   have relation x y (hx : M.mem x B) (hy : M.mem y B) : Rd_entry_d x y R' ↔ Rd_entry_d x y R :=
     ⟨fun h => (code.2 x y).mpr ⟨source.transitive B hB x hx, source.transitive B hB y hy, ((read x y).mp h).2.2⟩,
       fun h => (read x y).mpr ⟨hx, hy, ((code.2 x y).mp h).2.2⟩⟩

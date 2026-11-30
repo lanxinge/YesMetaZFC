@@ -38,27 +38,27 @@ theorem co_ordinal_bounded_choice_l (K : M.Models KP) {A B R ν e : M.Domain}
     (total : ∀ x, M.mem x A → ∃ y, M.mem y B ∧ Rd_entry_d x y R) :
     ∃ F, Fn0_d A B F ∧ M.MemberSubset F R := by
   let δ : Delta0BinarySchema 4 := {
-    body := .conj (rd_entry0_m (.bound 1) .newest (.bound 2)) <|
+    code := closedₛ .conj (rd_entry0_m (.bound 1) .newest (.bound 2)) <|
       Formula.existsMem (.bound 4) <| .conj (rd_entry0_m .newest (.bound 1) (.bound 4)) <|
       Formula.forallMem .newest <| Formula.forallMem (.bound 7) <|
       .imp (rd_entry0_m (.bound 1) .newest (.bound 6)) (.neg (rd_entry0_m (.bound 4) .newest (.bound 5)))
-    delta0 := .conj (rd_entry0_delta_l ..) <| .existsMem _ <| .conj (rd_entry0_delta_l ..) <|
+    delta0 := deltaₛ .conj (rd_entry0_delta_l ..) <| .existsMem _ <| .conj (rd_entry0_delta_l ..) <|
       .forallMem _ <| .forallMem _ <| .imp (rd_entry0_delta_l ..) (.neg (rd_entry0_delta_l ..)) }
   let ρ : Env M 4 := ⟨fun i => [R,e,ν,B].get i,fun _ => R⟩
   have read x y : δ.toBinarySchema.denote ρ x y ↔ Rd_entry_d x y R ∧
       ∃ i, M.mem i ν ∧ Rd_entry_d i y e ∧ ∀ j, M.mem j i → ∀ z, M.mem z B → Rd_entry_d j z e → ¬ Rd_entry_d x z R := by
-    simp only [δ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,
+    simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_conj_iff,Formula.satisfies_imp_iff,Formula.satisfies_neg_iff,rd_entry0_sat_l K.1]
     rfl
   obtain ⟨F,fn,spec⟩ := co_bounded_graph_l K δ ρ (A := A) (B := B) (by
     intro x xA
     let ψ : Delta0UnarySchema 4 := {
-      body := Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3))
+      code := closedₛ Formula.existsMem (.bound 1) (.conj (rd_entry0_m (.bound 1) .newest (.bound 3))
         (rd_entry0_m (.bound 4) .newest (.bound 5)))
-      delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
+      delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)) }
     let η : Env M 4 := ⟨fun i => [B,e,x,R].get i,fun _ => R⟩
     have sat i : ψ.toUnarySchema.denote η i ↔ ∃ y, M.mem y B ∧ Rd_entry_d i y e ∧ Rd_entry_d x y R := by
-      simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l K.1]
+      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l K.1]
       rfl
     obtain ⟨U,u⟩ := KP.separation_exists_d K ψ η ν
     obtain ⟨y,yB,xy⟩ := total x xA
@@ -97,13 +97,13 @@ theorem co_hartogs_omega_limit_l (K : M.Models KP) {ω κ : M.Domain}
   obtain ⟨s,os,sa⟩ := KP.ordinal_successor_l K (hk.1.mem aκ)
   obtain ⟨f,ff⟩ := (hk.2 a (hk.1.mem aκ)).mp aκ
   let δ : Delta0BinarySchema 4 := {
-    body := .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
+    code := closedₛ .disj (.conj (Formula.extensionalEq (.bound 1) (.bound 2)) (Formula.extensionalEq .newest (.bound 3)))
       (Formula.existsMem (.bound 5) (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (KP.succ0_m (.bound 1) .newest)))
-    delta0 := .disj (.conj (.atom ..) (.atom ..)) (.existsMem _ (.conj (rd_entry0_delta_l ..) (KP.succ0_delta_l ..))) }
+    delta0 := deltaₛ .disj (.conj (.atom ..) (.atom ..)) (.existsMem _ (.conj (rd_entry0_delta_l ..) (KP.succ0_delta_l ..))) }
   let ρ : Env M 4 := ⟨fun i => [a,z,f,ω].get i,fun _ => z⟩
   have read x y : δ.toBinarySchema.denote ρ x y ↔ (x = a ∧ y = z) ∨
       ∃ n, M.mem n ω ∧ Rd_entry_d x n f ∧ M.SuccessorOf y n := by
-    simp only [δ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_disj_iff,
+    simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_disj_iff,
       Formula.satisfies_conj_iff,Formula.satisfies_extensionalEq_iff_eq K.1,rd_entry0_sat_l K.1,KP.succ0_sat_l K.1]
     rfl
   have no x n (xn : Rd_entry_d x n f) (xa : x = a) : False :=
@@ -135,10 +135,10 @@ theorem co_hartogs_omega_limit_l (K : M.Models KP) {ω κ : M.Domain}
 theorem co_branch_uniform_l (K : M.Models KP) {κ : M.Domain} (lim : M.IsLimitOrdinal κ)
     (branch : Mb_branch_schema_d M κ) : Sc_uniform_schema_d M κ := by
   intro n φ ρ A sub total
-  let ψ : Delta0BinarySchema 0 := {body := Formula.extensionalEq (.bound 1) .newest,delta0 := .atom ..}
+  let ψ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq (.bound 1) .newest,delta0 := deltaₛ .atom ..}
   let η : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
   have read x y : ψ.toBinarySchema.denote η x y ↔ x = y :=
-    Formula.satisfies_extensionalEq_iff_eq K.1 ..
+    readₛ Formula.satisfies_extensionalEq_iff_eq K.1 ..
   obtain ⟨e,ef,edge⟩ := co_bounded_graph_l K ψ η (A := A) (B := κ)
     (fun x hx => ⟨x,sub x hx,(read x x).mpr rfl⟩)
     (fun x _ y z xy xz => ((read x y).mp xy).symm.trans ((read x z).mp xz))

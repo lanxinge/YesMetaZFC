@@ -45,12 +45,12 @@ theorem Kc_iso_d.child_l {ω z f g b D Y F x j c a : M.Domain}
 theorem Kc_iso_d.cover_kp_l (kp : M.Models KP) {ω z f g b D T F x : M.Domain}
     (h : Kc_iso_d ω z f g b D T F x) : ∃ e, Kc_cover_d ω T e x := by
   let δ : Delta0BinarySchema 1 := {
-    body := rd_entry0_m .newest (.bound 1) (.bound 2)
-    delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    delta0 := deltaₛ rd_entry0_delta_l .. }
   let φ := S1_binary.of_delta0 δ
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   have sat a i : φ.schema.denote ρ a i ↔ Rd_entry_d i a F :=
-    (S1_binary.of_delta0_sat_l ..).trans (rd_entry0_sat_l kp.1 ..)
+    (S1_binary.of_delta0_sat_l ..).trans (readₛ rd_entry0_sat_l kp.1 ..)
   obtain ⟨e,ef,read⟩ := s1_function_l kp φ ρ T ω
     (fun a ha => (h.2.2.2.2.2.1 a ha).imp fun i hi => (sat a i).mpr hi.2)
     (fun a ha i j hi hj => by
@@ -123,10 +123,10 @@ theorem kc_root_index_l {ω z T h x : M.Domain} (zw : M.mem z ω) (cover : Kc_co
     (.conj (rd_entry0_m (.bound 2) .newest (.bound 6))
       (kc_swap_m (.bound 4) (.bound 5) .newest (.bound 1)))
   let φ : BinarySchema 4 := {
-    body := body
-    freeClosed := by simp -implicitDefEqProofs [body,kc_swap_m,Definitional.Formula.FreeClosed]}
+    code := closedₛ[by simp -implicitDefEqProofs [body,kc_swap_m,Definitional.Formula.FreeClosed]] body}
   have sat a i : φ.denote ρ a i ↔ ∃ j, M.mem j ω ∧ Rd_entry_d a j h ∧ Kc_swap_d z t j i := by
-    simp only [φ,body,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    apply (BinarySchema.read_open _ _ ρ a i).trans
+    simp only [body, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,kc_swap_sat_l Z.1]
     rfl
   have fn := fn0_function_l kp cover.2.2.1
@@ -175,10 +175,10 @@ theorem kc_object_encode_l {ω z f g T h x : M.Domain} (hw : M.IsOmega ω) (zw :
     ∃ b D F, Bc_binary_d ω b ∧ Kc_iso_d ω z f g b D T F x := by
   obtain ⟨_,D,F,_,sub,bij,zx,_⟩ := kc_root_index_l Z zw cover
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
-  let φ : BinarySchema 1 := {body := .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
+  let φ : BinarySchema 1 := {code := closedₛ .existsE (.existsE (.conj (rd_entry0_m (.bound 3) (.bound 1) (.bound 4))
     (.conj (rd_entry0_m (.bound 2) .newest (.bound 4)) (.mem (.bound 1) .newest))))}
   have sat i j : φ.denote ρ i j ↔ ∃ a c, Rd_entry_d i a F ∧ Rd_entry_d j c F ∧ M.mem a c := by
-    simp only [φ,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l Z.1,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D

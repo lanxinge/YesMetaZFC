@@ -19,9 +19,9 @@ set_predicate Ot_tail_d / ot_tail_m (ω n ν) in M using I :=
 theorem ZF.ot_tail_exists_l (hZF : M.Models ZF) {ω ν : M.Domain} (hω : M.IsOmega ω) (hν : M.IsOrdinal ν) :
     ∃ n, Ot_tail_d I ω n ν := by
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let φ : UnarySchema 1 := { body := .existsE (ot_tail_m (𝒞 := 𝒞) (.bound 2) .newest (.bound 1)) }
+  let φ : UnarySchema 1 := { code := closedₛ .existsE (ot_tail_m (𝒞 := 𝒞) (.bound 2) .newest (.bound 1)) }
   have sat v : φ.denote ρ v ↔ ∃ n, Ot_tail_d I ω n v := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_exists_iff, ot_tail_sat_l I hZF.1]
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, ot_tail_sat_l I hZF.1]
     rfl
   apply hν.induction (fun v => ∃ n, Ot_tail_d I ω n v)
   · obtain ⟨D, cut⟩ := ZF.separation_exists_d hZF φ.neg ρ ν

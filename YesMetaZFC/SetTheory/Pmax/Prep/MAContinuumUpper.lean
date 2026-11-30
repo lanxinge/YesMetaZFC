@@ -178,21 +178,21 @@ theorem ma_ccc_continuum_upper_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     (fun a => (gval_check_map_l O hZF hG hb e hv a (e a)).mpr rfl)
   let ρΨ : Env E 3 := ((⟨fun _ => e ω, fun _ => e ω⟩ : Env E 1).push (e P)).push H_G
   let φΨ : BinarySchema 3 := {
-    body := .forallE (.iff (.mem .newest (.bound 1))
+    code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
       (.conj (.mem .newest (.bound 5)) (ccc_real_wit_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) .newest))) }
   have hφΨ T' S : φΨ.denote ρΨ T' S ↔ ∀ n', E.mem n' S ↔
       E.mem n' (e ω) ∧ ∃ r q k, E.PairMember J n' r T' ∧ E.mem k (e ω) ∧
         E.PairMember J k q r ∧ E.mem q (e P) ∧ q ≠ e P ∧ E.mem q H_G := by
-    simp only [BinarySchema.denote, φΨ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+    simp only [schema_eval, φΨ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, ccc_real_wit_sat_l hE.1 J]
     rfl
   obtain ⟨Ψ, hΨ_fn, hΨ_spec⟩ := ZF.exists_setFunctionFromTo_of_denote hEZF J φΨ ρΨ
     (source := e T_sp) (target := Pow_ω)
     (fun T' _ => by
-      let ψ : UnarySchema 4 := { body := ccc_real_wit_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+      let ψ : UnarySchema 4 := { code := closedₛ ccc_real_wit_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
       obtain ⟨S, hS⟩ := ZF.separation_exists_d hEZF ψ (ρΨ.push T') (e ω)
       refine ⟨S, (hφΨ T' S).mpr fun n' => (hS n').trans (and_congr_right fun _ => ?_)⟩
-      simp only [ψ, ccc_real_wit_sat_l hE.1 J, Definitional.Term.eval_newest,
+      simp only [schema_read, ψ, ccc_real_wit_sat_l hE.1 J, Definitional.Term.eval_newest,
         Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
         Term.eval_bound_four_push]
       rfl)
@@ -204,24 +204,24 @@ theorem ma_ccc_continuum_upper_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨τ, _, hτ⟩ := value_name_l X
     let ρG : Env M 4 := (((⟨fun _ => P, fun _ => P⟩ : Env M 1).push R).push b).push τ
     let φG : BinarySchema 4 := {
-      body := ccc_good_r_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+      code := closedₛ ccc_good_r_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
     have hφG n r : φG.denote ρG n r ↔
         ∃ c, Check_d M b n c ∧
           (∀ k q, M.PairMember I k q r → q = P ∨ (M.mem q P ∧ q ≠ P ∧ Mem_force_d M P R P q c τ)) ∧
           (∀ p, M.mem p P → (∃ a, M.mem a P ∧ a ≠ P ∧ Mem_force_d M P R P a c τ ∧ Cmp_d M P R P p a) →
             ∃ k q, M.PairMember I k q r ∧ q ≠ P ∧ Cmp_d M P R P p q) :=
-      ccc_good_r_sat_l hZF.1 I _ _ _ _ _ _ _
+      readₛ ccc_good_r_sat_l hZF.1 I _ _ _ _ _ _ _
     obtain ⟨T_X, hT_fn, hT_spec⟩ := ZFC.uniformize_formula_l I hZFC φG ρG (X := ω) (Y := A_sp) (by
       intro n _
       obtain ⟨c, hc, _, _⟩ := zf_check_l M hZF (hG.proper b hb).1 n
       let ρA : Env M 4 := (((⟨fun _ => P, fun _ => P⟩ : Env M 1).push R).push τ).push c
       let φA : UnarySchema 4 := {
-        body := .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+        code := closedₛ .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
           (mem_force_m (.bound 4) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 2)) }
       obtain ⟨A_n, hA_n⟩ := ZF.separation_exists_d hZF φA ρA P
       have hAn_spec q : M.mem q A_n ↔ M.mem q P ∧ q ≠ P ∧ Mem_force_d M P R P q c τ := by
         refine (hA_n q).trans (and_congr_right fun _ => ?_)
-        simp only [φA, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+        simp only [schema_read, φA, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
           Formula.satisfies_extensionalEq_iff_eq hZF.1, mem_force_sat_l M hZF.1]
         rfl
       obtain ⟨D_n, hDn_sub, ⟨g, hg⟩, hDn_pred⟩ :=
@@ -261,13 +261,13 @@ theorem ma_ccc_continuum_upper_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hpP := hG.proper p hpG
       let ρH : Env M 5 := ((((⟨fun _ => P, fun _ => P⟩ : Env M 1).push R).push τ).push c).push r
       let φH : UnarySchema 5 := {
-        body := ccc_hit_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+        code := closedₛ ccc_hit_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
       obtain ⟨D_hit, hD_hit⟩ := ZF.separation_exists_d hZF φH ρH P
       have specHit u : M.mem u D_hit ↔ M.mem u P ∧
           ((∃ k q, M.PairMember I k q r ∧ q ≠ P ∧ Below_d M P R P u q) ∨
            ∀ a, M.mem a P → a ≠ P → Mem_force_d M P R P a c τ → ¬ Cmp_d M P R P u a) := by
         refine (hD_hit u).trans (and_congr_right fun _ => ?_)
-        simp only [φH, ccc_hit_sat_l hZF.1 I, Definitional.Term.eval_newest, Term.eval_bound_one_push,
+        simp only [schema_read, φH, ccc_hit_sat_l hZF.1 I, Definitional.Term.eval_newest, Term.eval_bound_one_push,
           Term.eval_bound_two_push, Term.eval_bound_three_push, Term.eval_bound_four_push,
           Term.eval_bound_five_push]
         rfl

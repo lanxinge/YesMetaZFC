@@ -12,19 +12,19 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-def jl_successor_s : UnarySchema 1 := { body := KP.succ0_m .newest (.bound 1) }
-def jl_stage_s : UnarySchema 1 := { body := jh_value_m (.bound 1) .newest }
-def jl_certificate_s : UnarySchema 1 := { body := l0_m .newest (.bound 1) }
+def jl_successor_s : UnarySchema 1 := { code := closedₛ KP.succ0_m .newest (.bound 1) }
+def jl_stage_s : UnarySchema 1 := { code := closedₛ jh_value_m (.bound 1) .newest }
+def jl_certificate_s : UnarySchema 1 := { code := closedₛ l0_m .newest (.bound 1) }
 def jl_cut_queries_l : Lr_family := [⟨1, jl_successor_s⟩, ⟨1, jl_stage_s⟩, ⟨1, jl_certificate_s⟩]
 
 theorem jl_cut_l (hM : M.Models KPi) {V : M.Domain} (ht : M.TransitiveSet V)
     (he : ∃ e, (∀ x, ¬ M.mem x e) ∧ M.mem e V) (hc : Lr_step_d jl_cut_queries_l V V) :
     ∃ a U, J_d a U ∧ ∀ x, M.mem x U ↔ M.mem x V ∧ L_d x := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  let φ : Delta0UnarySchema 0 := { body := KP.ord0_m .newest, delta0 := KP.ord0_delta_l _ }
+  let φ : Delta0UnarySchema 0 := { code := closedₛ KP.ord0_m .newest, delta0 := deltaₛ KP.ord0_delta_l _ }
   obtain ⟨a, ha'⟩ := KP.separation_exists_d hKP φ (jh_env_l V) V
   have ha b : M.mem b a ↔ M.mem b V ∧ M.IsOrdinal b :=
-    (ha' b).trans (and_congr_right fun _ => KP.ord0_sat_l hKP _ _)
+    (ha' b).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l hKP _ _)
   have hta : M.TransitiveSet a := fun b hb c hcb =>
     (ha c).mpr ⟨ht b ((ha b).mp hb).1 c hcb, ((ha b).mp hb).2.mem hcb⟩
   have hoa := KP.ordinal_of_transitive_l hKP hta (fun b hb => ((ha b).mp hb).2)
@@ -42,9 +42,12 @@ theorem jl_cut_l (hM : M.Models KPi) {V : M.Domain} (ht : M.TransitiveSet V)
   have stage b (hb : M.mem b V) : ∃ Y, M.mem Y V ∧ Jh_value_d b Y := by
     obtain ⟨Y, hy⟩ := jh_value_exists_l hM b
     let ρ := rd_seed_env_l b
+    have read y : jl_stage_s.denote ρ y ↔ Jh_value_d b y := by
+      simp only [schema_read, jl_stage_s]
+      exact jh_value_sat_l (ρ.push y) (.bound 1) .newest
     obtain ⟨Z, hz, hp⟩ := hc ⟨1, jl_stage_s⟩ (by simp [jl_cut_queries_l]) ρ (fun _ => hb)
-      ⟨Y, (jh_value_sat_l (ρ.push Y) (.bound 1) .newest).mpr hy⟩
-    exact ⟨Z, hz, (jh_value_sat_l (ρ.push Z) (.bound 1) .newest).mp hp⟩
+      ⟨Y, (read Y).mpr hy⟩
+    exact ⟨Z, hz, (read Z).mp hp⟩
   obtain ⟨U, hu⟩ := jh_value_exists_l hM a
   refine ⟨a, U, ⟨hoa, hu⟩, fun x => ?_⟩
   constructor
@@ -56,21 +59,22 @@ theorem jl_cut_l (hM : M.Models KPi) {V : M.Domain} (ht : M.TransitiveSet V)
   · rintro ⟨hxV, hx⟩
     obtain ⟨T, hT⟩ := (l_witness_l hKP.1 x).mp hx
     let ρ := rd_seed_env_l x
+    have read w : jl_certificate_s.denote ρ w ↔ L0_d w x := by
+      simp only [schema_read, jl_certificate_s]
+      exact l0_sat_l hKP (ρ.push w) .newest (.bound 1)
     obtain ⟨W, hwV, hp⟩ := hc ⟨1, jl_certificate_s⟩ (by simp [jl_cut_queries_l]) ρ (fun _ => hxV)
-      ⟨T, (l0_sat_l hKP (ρ.push T) .newest (.bound 1)).mpr hT⟩
-    obtain ⟨b, Y, hb, _, ho, hxY, A, F, hf, hA, hF⟩ :=
-      (l0_sat_l hKP (ρ.push W) .newest (.bound 1)).mp hp
+      ⟨T, (read T).mpr hT⟩
+    obtain ⟨b, Y, hb, _, ho, hxY, A, F, hf, hA, hF⟩ := (read W).mp hp
     exact (jh_limit_l hM hl hu x).mpr ⟨b, (ha b).mpr ⟨ht W hwV b hb, ho⟩, Y,
       (rc_value_sat_l hKP.1 ..).mpr ⟨W, A, F, hf, hA, hF⟩, hxY⟩
 
 def jl_query_s {n} (φ : UnarySchema n) : UnarySchema n := {
-  body := .conj (l_m .newest) (l_rel_m φ.body)
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.freeClosed] }
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.code.closed]] .conj (l_m .newest) (l_rel_m φ.code.erase) }
 def jl_queries_l (Φ : Lr_family) : Lr_family := Φ.map (fun q => ⟨q.1, jl_query_s q.2⟩)
 
 theorem jl_query_sat_l (hKP : M.Models KP) {n} (φ : UnarySchema n) (ρ : Env M n) (x : M.Domain) :
-    (jl_query_s φ).denote ρ x ↔ L_d x ∧ Formula.satisfies (ρ.push x) (l_rel_m φ.body) := by
-  simp only [jl_query_s, UnarySchema.denote, Formula.satisfies_conj_iff, l_sat_l hKP,
+    (jl_query_s φ).denote ρ x ↔ L_d x ∧ Formula.satisfies (ρ.push x) (l_rel_m φ.code.erase) := by
+  simp only [jl_query_s, schema_eval, Formula.satisfies_conj_iff, l_sat_l hKP,
     Definitional.Term.eval_newest]
 
 theorem jl_step_transfer_l (hM : M.Models KPi) {V : M.Domain} {U : (l_model_l hM).Domain}
@@ -78,10 +82,10 @@ theorem jl_step_transfer_l (hM : M.Models KPi) {V : M.Domain} {U : (l_model_l hM
     (hc : Lr_step_d (jl_queries_l Φ) V V) : Lr_step_d (M := l_model_l hM) Φ U U := by
   intro q hq ρ hρ hx
   let η := image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ
-  have tr (x : (l_model_l hM).Domain) : q.2.denote ρ x ↔ Formula.satisfies (η.push x.val) (l_rel_m q.2.body) := by
-    have h := l_rel_sat_l hM q.2.body (ρ.push x)
+  have tr (x : (l_model_l hM).Domain) : q.2.denote ρ x ↔ Formula.satisfies (η.push x.val) (l_rel_m q.2.code.erase) := by
+    have h := l_rel_sat_l hM q.2.code.erase (ρ.push x)
     rw [image_env_push_l (M := l_model_l hM) (N := M) Subtype.val ρ x] at h
-    exact h
+    exact (UnarySchema.denote_iff q.2 ρ x).trans h
   obtain ⟨x, hx⟩ := hx
   obtain ⟨y, hyV, hy⟩ := hc ⟨q.1, jl_query_s q.2⟩ (List.mem_map.mpr ⟨q, hq, rfl⟩) η
     (fun i => ((hcut _).mp (hρ i)).1)

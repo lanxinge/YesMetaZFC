@@ -63,10 +63,10 @@ theorem il_frames_union_l {ω α T C : M.Domain} (order : It_order_d α T) (h : 
           (It_map_d (U 1) i j f ↔ It_map_d (v 3) i j f) ∧ (It_map_d (U 3) i j f ↔ It_map_d (v 5) i j f) := by
   obtain ⟨B,bt,hC,_⟩ := ZF.tc_exists_l I Z C
   have collect (a : Fin 6) : ∃ U, ∀ x, M.mem x U ↔ Il_column_member_d a C x := by
-    let φ : UnarySchema 1 := {body := il_column_member_m a (.bound 1) .newest}
+    let φ : UnarySchema 1 := {code := closedₛ il_column_member_m a (.bound 1) .newest}
     let ρ : Env M 1 := ⟨fun _ => C,fun _ => C⟩
     obtain ⟨U,us⟩ := ZF.separation_exists_d Z φ ρ B
-    have sem x : φ.denote ρ x ↔ Il_column_member_d a C x := il_column_member_sat_l a (hE := Z.1) ..
+    have sem x : φ.denote ρ x ↔ Il_column_member_d a C x := readₛ il_column_member_sat_l a (hE := Z.1) ..
     refine ⟨U,fun x => (us x).trans ((and_congr_right fun _ => sem x).trans ⟨And.right,fun q => ⟨?_,q⟩⟩)⟩
     obtain ⟨v,r,hr,code,hx⟩ := q
     exact bt _ (Rt_tuple_d.members_l code bt (bt C hC r hr) (ι a)) x hx

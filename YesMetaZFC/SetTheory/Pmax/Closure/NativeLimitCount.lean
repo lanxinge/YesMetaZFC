@@ -26,9 +26,9 @@ theorem cl_native_limit_count_l (K : M.Models KP) {ω κ ν α Q A p R P J V : M
     (count : ∀ i c, Rd_entry_d i c Q → ∃ X S, KPair_d M c X S ∧ M.CardinalLessOrEqual (kp_pair_l K) X ω) :
     M.CardinalLessOrEqual (kp_pair_l K) A ν := by
   obtain ⟨a,afn⟩ := choice
-  let φ : BinarySchema 2 := {body := cl_limit_count_pick_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  let φ : BinarySchema 2 := {code := closedₛ cl_limit_count_pick_m (.bound 2) (.bound 3) (.bound 1) .newest}
   let ρ : Env M 2 := ⟨Fin.cases ω (fun _ => Q),fun _ => ω⟩
-  have sat i f : φ.denote ρ i f ↔ Cl_limit_count_pick_d ω Q i f := cl_limit_count_pick_sat_l K ..
+  have sat i f : φ.denote ρ i f ↔ Cl_limit_count_pick_d ω Q i f := readₛ cl_limit_count_pick_sat_l K ..
   obtain ⟨F,E,ff,read⟩ := uniform φ ρ α sub (fun i hi => by
     obtain ⟨c,_,ic⟩ := qfn.2.1 i hi
     obtain ⟨X,S,tag,f,hf⟩ := count i c ic
@@ -38,16 +38,16 @@ theorem cl_native_limit_count_l (K : M.Models KP) {ω κ ν α Q A p R P J V : M
     obtain ⟨c,X,S,ic,tag,hf⟩ := (sat i f).mp (read i f edge)
     exact ⟨c,X,S,ic,tag,(co_inj0_iff_l K).mp hf⟩
   let ψ : Delta0BinarySchema 9 := {
-    body := cl_limit_index_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
+    code := closedₛ cl_limit_index_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
       (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
-    delta0 := by
+    delta0 := deltaₛ by
       unfold cl_limit_index_m
       iterate 6 apply Formula.IsDelta0.existsMem
       exact .conj (kpair0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <|
         .conj (rd_entry0_delta_l ..) <| .conj (kpair0_delta_l ..) (rd_entry0_delta_l ..) }
   let η : Env M 9 := ⟨fun i => [α,V,ω,E,P,a,F,J,ν].get i,fun _ => α⟩
   have spec t y : ψ.toBinarySchema.denote η t y ↔ Cl_limit_index_d α V ω E P a F J ν t y :=
-    cl_limit_index_sat_l K.1 ..
+    readₛ cl_limit_index_sat_l K.1 ..
   have single {t u y z} (h : Cl_limit_index_d α V ω E P a F J ν t y)
       (g : Cl_limit_index_d α V ω E P a F J ν u z)
       (eq : t = u ∨ y = z) : t = u ∧ y = z := by

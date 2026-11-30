@@ -23,12 +23,11 @@ theorem sc_cut_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q : M.Domain}
       (M.PairMember I x Q S ↔ M.PairMember I x D S ∧
         if k then M.PairMember I x B S else ¬ M.PairMember I x B S) := by
   let φ : UnarySchema 1 := {
-    body := if k then .mem .newest (.bound 1) else .neg (.mem .newest (.bound 1))
-    freeClosed := by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+    code := closedₛ[by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] if k then .mem .newest (.bound 1) else .neg (.mem .newest (.bound 1)) }
   obtain ⟨Q, hQ, cut⟩ := sc_separate_raw_l I hZF hω hm theory model hq φ
     ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩ ⟨D, hD⟩
   refine ⟨Q, hQ, fun x hx => ?_⟩
-  cases k <;> simpa only [φ, Bool.false_eq_true, ↓reduceIte, UnarySchema.denote,
+  cases k <;> simpa only [φ, Bool.false_eq_true, ↓reduceIte, schema_eval,
     Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
     Definitional.Term.eval, Definitional.Term.newest, Env.push, fin_cases, smdl_structure_l] using cut ⟨x, hx⟩
 
@@ -47,14 +46,14 @@ theorem Smap_d.subsets_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q B H : M.Doma
   let η : Env (smdl_structure_l I (R := S) model.2.1) 1 := ⟨fun _ => ⟨H, hH⟩, fun _ => ⟨H, hH⟩⟩
   have valid : Formula.satisfies ρ φ := by
     apply (smem_formula_l I hm ⟨⟨B, hB⟩⟩ φ ⟨ρ.bound, ρ.free⟩).mp
-    simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
+    simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Formula.satisfies_mem_iff]
     intro a ha b sub
     exact closed a.val b.val ha b.property (fun x hx => sub ⟨x, hX b.val b.property x hx⟩ hx)
   have moved := (smap_source_l I hZF hω hm.1 model hq φ
     (by simp -implicitDefEqProofs [φ, Formula.forallMem, Definitional.Formula.FreeClosed])
     ρ η (fun _ => hBH)).mp valid
-  simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
+  simp only [schema_read, φ, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
     Formula.satisfies_imp_iff, Formula.satisfies_subset_iff, Formula.satisfies_mem_iff] at moved
   exact fun a b ha hb h sub => moved ⟨a, ha⟩ h ⟨b, hb⟩ (fun x => sub x.val x.property)
 

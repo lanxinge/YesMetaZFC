@@ -24,11 +24,11 @@ theorem dg_closed_l (hZF : M.Models ZF) {ω B A J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) :
     ∃ D U, Dg_d I B J D ∧ Cm_d B D U ∧ Open_d A B U := by
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push J
-  let φ : UnarySchema 2 := { body := Formula.existsMem (.bound 2) (rp_m (𝒞 := 𝒞) (.bound 2) .newest .newest (.bound 1)) }
+  let φ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 2) (rp_m (𝒞 := 𝒞) (.bound 2) .newest .newest (.bound 1)) }
   obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF φ ρ B
   have hD : Dg_d I B J D := by
     intro t
-    simpa only [φ, Formula.satisfies_existsMem_iff, rp_sat_l I] using! hD' t
+    simpa only [schema_read, φ, Formula.satisfies_existsMem_iff, rp_sat_l I] using! hD' t
   obtain ⟨U, hU⟩ := cm_exists_l (ZF.modelsKP hZF) B D
   refine ⟨D, U, hD, hU, ⟨fun t ht => ((hU t).mp ht).1, fun t ht => ?_⟩⟩
   obtain ⟨htB, htD⟩ := (hU t).mp ht
@@ -55,8 +55,8 @@ theorem dg_prefix_graph_l (hZF : M.Models ZF) {ω A J}
     (hA : Fseq_space_d I ω ω A) (hJ : Npair_d I ω J) : ∃ H, M.IsSetFunctionFromTo I H A A ∧
       ∀ s t, M.PairMember I s t H ↔ M.mem s A ∧ Rp_d I J s s t := by
   let ρ : Env M 1 := ⟨fun _ => J, fun _ => J⟩
-  let φ : BinarySchema 1 := { body := rp_m (𝒞 := 𝒞) (.bound 2) (.bound 1) (.bound 1) .newest }
-  have hp s t : φ.denote ρ s t ↔ Rp_d I J s s t := rp_sat_l I _ _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ rp_m (𝒞 := 𝒞) (.bound 2) (.bound 1) (.bound 1) .newest }
+  have hp s t : φ.denote ρ s t ↔ Rp_d I J s s t := readₛ rp_sat_l I _ _ _ _ _
   obtain ⟨H, hH, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := A) (target := A)
     (by
       intro s hs
@@ -336,28 +336,28 @@ theorem separation_relation_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Baire
       ∀ q r, Rd_entry_d q r R ↔ M.mem q X ∧ M.mem r X ∧ Cp_d I ω J r ∧ Step_d I ω r q := by
   classical
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J).push T).push U
-  let φ : UnarySchema 4 := { body := stn_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ stn_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨X, hX'⟩ := ZF.separation_exists_d hZF φ ρ A
   have hX r : M.mem r X ↔ Stn_d I ω J T U r := ((hX' r).trans
-    (and_congr_right fun _ => stn_sat_l I hZF.1 _ _ _ _ _ _)).trans ⟨And.right,
+    (and_congr_right fun _ => readₛ stn_sat_l I hZF.1 _ _ _ _ _ _)).trans ⟨And.right,
       fun h => ⟨h.elim fun a h => h.elim fun b h => (fp_type_l I hZF hA hJ h.1).1, h⟩⟩
   have xt := stn_tree_l I hZF hA hJ hT.1 hU.1 hX
   let η : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J
-  let ψ : UnarySchema 2 := { body := cp_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 2 := { code := closedₛ cp_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest }
   obtain ⟨Q, hQ'⟩ := ZF.separation_exists_d hZF ψ η X
   have hQ r : M.mem r Q ↔ Stn_d I ω J T U r ∧ Cp_d I ω J r :=
-    (hQ' r).trans (and_congr (hX r) (cp_sat_l I hZF.1 _ _ _ _))
+    (hQ' r).trans (and_congr (hX r) (readₛ cp_sat_l I hZF.1 _ _ _ _))
   have qt : Tree_d A Q := ⟨fun r hr => xt.1 r ((hX r).mpr ((hQ r).mp hr).1), fun r hr q hq hqr =>
     (hQ q).mpr ⟨(hX q).mp (xt.2 r ((hX r).mpr ((hQ r).mp hr).1) q hq hqr),
       cp_prefix_l I hZF hA hJ hq ((hQ r).mp hr).2 hqr⟩⟩
   obtain ⟨S, hs⟩ := tree_edges_l I hZF ω Q
   have wf := tree_wf_of_no_branch_l I hZF hB hA ha qt hs (stn_no_branch_l I hZF hB hA hJ hT hU hKL hQ)
   let θ : BinarySchema 2 := {
-    body := .conj (cp_m (𝒞 := 𝒞) (.bound 3) (.bound 2) .newest)
+    code := closedₛ .conj (cp_m (𝒞 := 𝒞) (.bound 3) (.bound 2) .newest)
       (step_m (𝒞 := 𝒞) (.bound 3) .newest (.bound 1)) }
   obtain ⟨R, _, hR⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) θ η X
   have er q r : Rd_entry_d q r R ↔ M.mem q X ∧ M.mem r X ∧ Cp_d I ω J r ∧ Step_d I ω r q := by
-    simpa only [θ, BinarySchema.denote, Formula.satisfies_conj_iff, cp_sat_l I hZF.1, step_sat_l I hZF.1] using! hR q r
+    simpa only [θ, schema_eval, Formula.satisfies_conj_iff, cp_sat_l I hZF.1, step_sat_l I hZF.1] using! hR q r
   refine ⟨X, R, hX, ?_, er⟩
   intro V hVX ⟨r, hr⟩
   by_cases terminal : ∃ q, M.mem q V ∧ ¬ Cp_d I ω J q
@@ -416,8 +416,8 @@ theorem sr_exists_l (hZF : M.Models ZF) {ω A J U E G b a} (hω : M.IsOmega ω)
       Bsat_d I ω A A c x ↔ ∀ v q d, M.mem v U → Step_d I ω b v →
         Fp_d I ω J q a v → M.PairMember I q d G → Bsat_d I ω A A d x := by
   let ρ : Env M 7 := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J).push U).push E).push G).push b).push a
-  let φ : BinarySchema 7 := { body := se_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp i d : φ.denote ρ i d ↔ Se_d I ω J U E G b a i d := se_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
+  let φ : BinarySchema 7 := { code := closedₛ se_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp i d : φ.denote ρ i d ↔ Se_d I ω J U E G b a i d := readₛ se_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
   obtain ⟨H, hf, pair⟩ := bf_defined_l I hZF φ ρ (by
     intro i c d hc hd
     obtain ⟨v, q, _, _, ⟨_, _, _, _, hq⟩, hi, hc⟩ := (hp i c).mp hc
@@ -447,8 +447,8 @@ theorem sm_exists_l (hZF : M.Models ZF) {ω A J T U E G a b} (hω : M.IsOmega ω
       Bsat_d I ω A A c x ↔ ∃ u, M.mem u T ∧ Step_d I ω a u ∧
         ∀ v q d, M.mem v U → Step_d I ω b v → Fp_d I ω J q u v → M.PairMember I q d G → Bsat_d I ω A A d x := by
   let ρ : Env M 8 := (((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J).push T).push U).push E).push G).push a).push b
-  let φ : BinarySchema 8 := { body := so_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp i d : φ.denote ρ i d ↔ So_d I ω J T U E G a b i d := so_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _ _
+  let φ : BinarySchema 8 := { code := closedₛ so_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp i d : φ.denote ρ i d ↔ So_d I ω J T U E G a b i d := readₛ so_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _ _
   have row u (hu : M.mem u T) (hs : Step_d I ω a u) := sr_exists_l I hZF hω hA he hG hU (bound u · · · hu hs)
   obtain ⟨H, hf, pair⟩ := bf_defined_l I hZF φ ρ (by
     intro i c d hc hd
@@ -513,8 +513,8 @@ theorem separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Bair
   obtain ⟨E, he⟩ := ha
   obtain ⟨C, hC⟩ := bcode_universe_l I hZF ω A A
   let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J).push T).push U).push E
-  let φ : BinarySchema 6 := { body := sc_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp G r c : φ.denote (ρ.push G) r c ↔ Sc_d I ω J T U E G r c := sc_sat_l I hZF.1 _ _ _ _ _ _ _ _ _
+  let φ : BinarySchema 6 := { code := closedₛ sc_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp G r c : φ.denote (ρ.push G) r c ↔ Sc_d I ω J T U E G r c := readₛ sc_sat_l I hZF.1 _ _ _ _ _ _ _ _ _
   have child {r a b q u v} (hr : M.mem r X) (cp : Cp_d I ω J r) (pr : Fp_d I ω J r a b)
       (hu : M.mem u T) (su : Step_d I ω a u) (hv : M.mem v U) (sv : Step_d I ω b v)
       (pq : Fp_d I ω J q u v) : M.mem q X ∧ Rd_entry_d q r R := by
@@ -605,12 +605,12 @@ theorem separation_code_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Baire_d I
   classical
   obtain ⟨X, R, E, G, hX, hw, er, he, hg, total, step⟩ := separation_recursion_l I hZF hB hA ha hJ hT hU hKL
   let ρ : Env M 7 := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push B).push J).push T).push U).push G
-  let φ : UnarySchema 7 := { body := .forallE (.forallE (.forallE (.imp
+  let φ : UnarySchema 7 := { code := closedₛ .forallE (.forallE (.forallE (.imp
     (fp_m (𝒞 := 𝒞) (.bound 10) (.bound 7) (.bound 3) (.bound 2) (.bound 1)) (.imp
     (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 4))
     (bsep_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 2) (.bound 1) .newest))))) }
   have hp r : φ.denote ρ r ↔ ∀ a b c, Fp_d I ω J r a b → M.PairMember I r c G → Bsep_d I ω A B J T U a b c := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       fp_sat_l I hZF.1, Formula.satisfies_orderedPairMem_iff I, bsep_sat_l I hZF.1]; rfl
   have all := wf_rel_ind_l hZF hw φ ρ (fun r hr ih => (hp r).mpr (by
     intro a b c pr hc x hx

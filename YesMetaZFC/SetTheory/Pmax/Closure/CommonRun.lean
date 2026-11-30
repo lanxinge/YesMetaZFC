@@ -41,10 +41,10 @@ theorem cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P Q 
   let I := kp_pair_l K
   obtain ⟨S,prod⟩ := KP.kprod_exists_l K ω Q
   let φ : Delta0BinarySchema 5 := {
-    body := cl_run_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
-    delta0 := cl_run_pick_delta_l .. }
+    code := closedₛ cl_run_pick_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    delta0 := deltaₛ cl_run_pick_delta_l .. }
   let ρ : Env M 5 := ⟨fun i => [ω,X,Q,κ,e].get i,fun _ => ω⟩
-  have sat s n : φ.toBinarySchema.denote ρ s n ↔ Cl_run_pick_d ω X Q κ e s n := cl_run_pick_sat_l K.1 ..
+  have sat s n : φ.toBinarySchema.denote ρ s n ↔ Cl_run_pick_d ω X Q κ e s n := readₛ cl_run_pick_sat_l K.1 ..
   obtain ⟨G,gf,choose⟩ := cl_least_ordinal_l K φ ρ (X := S) (hw.isOrdinal K) (fun s hs => by
     obtain ⟨i,iw,p,pQ,tag⟩ := (prod s).mp hs
     obtain ⟨a,aX,ia⟩ := ef.2.1 i iw
@@ -54,10 +54,10 @@ theorem cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P Q 
     exact ⟨n,(ef.bound_l nq).1,(sat s n).mpr
       ⟨i,iw,p,pQ,a,aX,q,(pos q).mpr ⟨qP,qj⟩,tag,ia,nq,sub,task⟩⟩)
   let ψ : Delta0BinarySchema 4 := {
-    body := cl_run_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-    delta0 := cl_run_next_delta_l .. }
+    code := closedₛ cl_run_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    delta0 := deltaₛ cl_run_next_delta_l .. }
   let η : Env M 4 := ⟨fun i => [ω,Q,e,G].get i,fun _ => ω⟩
-  have step s t : ψ.toBinarySchema.denote η s t ↔ Cl_run_next_d ω Q e G s t := cl_run_next_sat_l K ..
+  have step s t : ψ.toBinarySchema.denote η s t ↔ Cl_run_next_d ω Q e G s t := readₛ cl_run_next_sat_l K ..
   obtain ⟨T,tf,values⟩ := co_bounded_graph_l K ψ η (A := S) (B := S) (fun s hs => by
     obtain ⟨n,nw,sn⟩ := gf.2.1 s hs
     obtain ⟨i,iw,p,pQ,a,aX,q,qQ,sp,ia,nq,sub,task⟩ := (sat s n).mp (choose s n sn)
@@ -86,13 +86,13 @@ theorem cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P Q 
   obtain ⟨s₀,tag₀⟩ := I.total z p₀
   obtain ⟨h,hf,zero,iterate⟩ := kp_iterate_l K sep hw empty ((prod s₀).mpr ⟨z,zw,p₀,pQ,tag₀⟩) tf
   let χ : Delta0BinarySchema 2 := {
-    body := Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
+    code := closedₛ Formula.existsMem (.bound 2) (.conj (rd_entry0_m (.bound 2) .newest (.bound 4))
       (kpair0_m .newest (.bound 2) (.bound 1)))
-    delta0 := .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)) }
+    delta0 := deltaₛ .existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..)) }
   let ξ : Env M 2 := ⟨Fin.cases S (fun _ => h),fun _ => h⟩
   have atStage i p : χ.toBinarySchema.denote ξ i p ↔
       ∃ s, M.mem s S ∧ Rd_entry_d i s h ∧ KPair_d M s i p := by
-    simp only [χ,BinarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [χ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l K.1,kpair0_sat_l K.1]
     rfl
   have point i p (ip : χ.toBinarySchema.denote ξ i p) : M.mem p Q := by
@@ -103,12 +103,12 @@ theorem cl_common_run_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J P Q 
   have clock i (iw : M.mem i ω) : ∃ p, M.mem p Q ∧ χ.toBinarySchema.denote ξ i p := by
     refine hw.induction (fun i => ∃ p, M.mem p Q ∧ χ.toBinarySchema.denote ξ i p) ?_ ?_ ?_ i iw
     · let φ : Delta0UnarySchema 3 := {
-        body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+        code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
           (.conj (rd_entry0_m (.bound 2) .newest (.bound 5)) (kpair0_m .newest (.bound 2) (.bound 1))))
-        delta0 := .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))) }
+        delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (kpair0_delta_l ..))) }
       let ρ : Env M 3 := ξ.push Q
       have sat j : φ.toUnarySchema.denote ρ j ↔ ∃ p, M.mem p Q ∧ χ.toBinarySchema.denote ξ j p := by
-        simp only [φ,χ,UnarySchema.denote,BinarySchema.denote,Formula.satisfies_existsMem_iff,
+        simp only [φ,χ,schema_eval,schema_eval,Formula.satisfies_existsMem_iff,
           Formula.satisfies_conj_iff,rd_entry0_sat_l K.1,kpair0_sat_l K.1]
         rfl
       obtain ⟨A,cut⟩ := KP.separation_exists_d K φ ρ ω

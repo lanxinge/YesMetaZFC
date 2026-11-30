@@ -67,10 +67,10 @@ theorem nb_agree_l (hZF : M.Models ZF) {ω A T R N F E z x w V} (hω : M.IsOmega
   classical
   let ρ : Env M 4 := (((⟨fun _ => E, fun _ => E⟩ : Env M 1).push w).push z).push V
   let φ : UnarySchema 4 := {
-    body := .forallE (.imp (nv_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 1) .newest)
+    code := closedₛ .forallE (.imp (nv_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 1) .newest)
       (.iff (.mem (.bound 1) (.bound 2)) (.neg (Formula.extensionalEq .newest (.bound 3))))) }
   have hp a : φ.denote ρ a ↔ ∀ v, Nv_d I E w a v → (M.mem a V ↔ v ≠ z) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       nv_sat_l I, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   have all := wf_rel_ind_l hZF hc.wf φ ρ (fun a ha ih => (hp a).mpr (by
@@ -141,10 +141,10 @@ set_predicate Nj_d / nj_m (R E V a j) in M using I :=
 theorem nj_exists_l (hZF : M.Models ZF) {ω T R E V a} (he : M.IsSetFunctionFromTo I E T ω)
     (h : ∃ b, M.mem b T ∧ Rd_entry_d b a R ∧ M.mem b V) : ∃ j, Nj_d I R E V a j := by
   let ρ : Env M 4 := (((⟨fun _ => R, fun _ => R⟩ : Env M 1).push E).push V).push a
-  let φ : UnarySchema 4 := { body := ch_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ ch_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF φ ρ ω
   have hD j : M.mem j D ↔ Ch_d I R E V a j := ((hD' j).trans
-    (and_congr_right fun _ => ch_sat_l I hZF.1 _ _ _ _ _ _)).trans
+    (and_congr_right fun _ => readₛ ch_sat_l I hZF.1 _ _ _ _ _ _)).trans
       ⟨And.right, fun h => ⟨h.elim fun _ h => he.output_mem_of_pairMember h.2.2, h⟩⟩
   obtain ⟨b, hb, hba, hbV⟩ := h
   obtain ⟨i, _, hbi⟩ := he.2.2 b hb
@@ -173,8 +173,8 @@ theorem nw_real_l (hZF : M.Models ZF) {ω T R N F E V z x} (hω : M.IsOmega ω)
   classical
   obtain ⟨o, ho, hoω⟩ := hω.1.2 z hzω
   let ρ : Env M 7 := ((((((⟨fun _ => R, fun _ => R⟩ : Env M 1).push N).push F).push E).push V).push z).push o
-  let φ : BinarySchema 7 := { body := nw_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hp a v : φ.denote ρ a v ↔ Nw_d I R N F E V z o a v := nw_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
+  let φ : BinarySchema 7 := { code := closedₛ nw_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hp a v : φ.denote ρ a v ↔ Nw_d I R N F E V z o a v := readₛ nw_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
   have typed {a j} (h : Nj_d I R E V a j) := h.1.elim fun _ h => he.1.output_mem_of_pairMember h.2.2
   obtain ⟨G, hg, eg⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := T) (target := ω)
     (by
@@ -377,10 +377,10 @@ theorem nc_closed_l (hZF : M.Models ZF) {ω A B J T R N F} (hB : Baire_d I ω B)
     ∃ C, Cl_d A B C ∧ ∀ p, M.mem p C ↔ M.mem p B ∧ Nc_d I B J T R N F E z p := by
   classical
   let ρ : Env M 8 := (((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push J).push T).push R).push N).push F).push E).push z
-  let φ : UnarySchema 8 := { body := nc_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 8 := { code := closedₛ nc_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨C, hC'⟩ := ZF.separation_exists_d hZF φ ρ B
   have hC p : M.mem p C ↔ M.mem p B ∧ Nc_d I B J T R N F E z p :=
-    (hC' p).trans (and_congr_right fun _ => nc_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _)
+    (hC' p).trans (and_congr_right fun _ => readₛ nc_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _)
   obtain ⟨U, hU⟩ := cm_exists_l (ZF.modelsKP hZF) B C
   refine ⟨C, ⟨fun p hp => ((hC p).mp hp).1, U, hU, ⟨fun p hp => ((hU p).mp hp).1, ?_⟩⟩, hC⟩
   intro p hp

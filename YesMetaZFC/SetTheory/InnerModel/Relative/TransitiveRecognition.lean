@@ -13,8 +13,10 @@ private theorem ja_s1_up_l {M : Structure.{u}} {C : M.Domain} (tr : M.Transitive
     s.schema.denote ρ a b → s.schema.denote (image_env_l Subtype.val ρ) a.val b.val := by
   rw [S1_binary.sat_l,S1_binary.sat_l]
   rintro ⟨w,hw⟩
-  exact ⟨w.val,by simpa only [@image_env_push_l (rt_model_l C nc) M Subtype.val]
-    using (rt_model_delta_l tr nc s.matrix.delta0 _).mp hw⟩
+  refine ⟨w.val,(UnarySchema.denote_iff s.matrix.toUnarySchema _ _).mpr ?_⟩
+  have hw' := (UnarySchema.denote_iff s.matrix.toUnarySchema _ w).mp hw
+  simpa only [@image_env_push_l (rt_model_l C nc) M Subtype.val] using
+    (rt_model_delta_l tr nc s.matrix.delta0 _).mp hw'
 
 private theorem ja_jh_up_l {M : Structure.{u}} {C : M.Domain} (tr : M.TransitiveSet C)
     (nc : Nonempty {x // M.mem x C}) (hm : M.Models KP) (hc : (rt_model_l C nc).Models KP)
@@ -162,10 +164,10 @@ theorem ja_transitive_recognition_l {M : Structure.{u}} (hZF : M.Models ZF) {C :
     ∃ α Y, M.IsOrdinal α ∧ (∀ x, M.mem x α ↔ M.mem x C ∧ M.IsOrdinal x) ∧
       Ja_value_d S.val α Y ∧ (Y = C ↔ ∀ x : (rt_model_l C nc).Domain, La_d S x) := by
   let kp := ZF.modelsKP hZF
-  obtain ⟨α,sep⟩ := ZF.separation_exists_d hZF ({ body := KP.ord0_m .newest } : UnarySchema 0)
+  obtain ⟨α,sep⟩ := ZF.separation_exists_d hZF ({ code := closedₛ KP.ord0_m .newest } : UnarySchema 0)
     ⟨Fin.elim0, fun _ => C⟩ C
   have read x : M.mem x α ↔ M.mem x C ∧ M.IsOrdinal x :=
-    (sep x).trans (and_congr_right fun _ => KP.ord0_sat_l kp ..)
+    (sep x).trans (and_congr_right fun _ => readₛ KP.ord0_sat_l kp ..)
   have ord : M.IsOrdinal α := KP.ordinal_of_transitive_l kp
     (fun x hx y hy => (read y).mpr ⟨tr x ((read x).mp hx).1 y hy,((read x).mp hx).2.mem hy⟩)
     fun x hx => ((read x).mp hx).2

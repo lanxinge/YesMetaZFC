@@ -12,11 +12,11 @@ namespace Project
 namespace BinarySchema
 /-- 忽略固定参数、把每个输入映到自身的恒等类关系。 -/
 private def ordinalIdentity : BinarySchema 1 where
-  body := Formula.extensionalEq (.bound 1) (.bound 0)
+  code := closedₛ Formula.extensionalEq (.bound 1) (.bound 0)
 private theorem denote_ordinalIdentity_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ) (env : Env ℳ 1) (input output : ℳ.Domain) :
     ordinalIdentity.denote env input output ↔ input = output := by
-  simp only [ordinalIdentity, denote,
+  simp only [schema_read, ordinalIdentity,
     Formula.satisfies_extensionalEq_iff_eq hExt,
     Term.eval_bound_zero_push, Term.eval_bound_one_push]
 end BinarySchema

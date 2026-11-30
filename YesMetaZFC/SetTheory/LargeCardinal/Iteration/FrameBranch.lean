@@ -33,12 +33,11 @@ theorem It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin 
       M.SuccessorOf (v (idx 6)) (v (idx 7))) :
     ∃ B, It_branch_d ω (U 0) B ∧ ∀ x, M.mem x B ↔ Tg_even_d (idx 7) f (U 0) x := by
   let φ : UnarySchema 2 := {
-    body := (tg_even0_m (idx 7)).bind (fun i => [.bound 1,.bound 2,.newest].get i)
-    freeClosed := (Definitional.Formula.freeClosed_bind_iff_of_closed _
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _).mpr (tg_even0_closed_l _) }
+    code := closedₛ[(Definitional.Formula.freeClosed_bind_iff_of_closed _
+      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) _).mpr (tg_even0_closed_l _)] (tg_even0_m (idx 7)).bind (fun i => [.bound 1,.bound 2,.newest].get i) }
   let η : Env M 2 := ⟨fun i => [f,U 0].get i,fun _ => f⟩
   have sat x : φ.denote η x ↔ Tg_even_d (idx 7) f (U 0) x := by
-    rw [UnarySchema.denote,Formula.satisfies_bind,tg_even0_sat_l hZF.1]; rfl
+    rw [UnarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open,Formula.satisfies_bind,tg_even0_sat_l hZF.1]; rfl
   obtain ⟨B,bs⟩ := ZF.separation_exists_d hZF φ η ω
   have bound {x} (hx : Tg_even_d (idx 7) f (U 0) x) : M.mem x ω := by
     obtain ⟨v,_,_,_,_,edge⟩ := hx

@@ -28,14 +28,14 @@ theorem Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model
     obtain ⟨w,wr,code,ret,_⟩ := run.columns_l hZF.1 model trans ir
     exact rt_tuple_inj_l wr vr ▸ ⟨code,ret⟩
   let ρ : Env M 3 := ⟨fun k => [F,b,E].get k,fun _ => F⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪∀ r C σ,
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪∀ r C σ,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 0 : Term 4)⌝ₛ,r,⌜(.bound 1 : Term 4)⌝ₛ) →
     ⌜(rt_coord_m a)⌝ₚ(r,C) → ⌜(rt_coord_m (3 : Fin 26))⌝ₚ(r,σ) →
     (⌜(.bound 2 : Term 4)⌝ₛ = ⌜(.bound 0 : Term 4)⌝ₛ ∨ ⌜(.bound 2 : Term 4)⌝ₛ ∈ ⌜(.bound 0 : Term 4)⌝ₛ) →
     ⌜rd_entry0_m⌝ₚ(C,⌜(.bound 3 : Term 4)⌝ₛ,σ)⟫ }
   have read j : φ.denote ρ j ↔ ∀ r C σ, Rd_entry_d j r F → Rt_coord_d a r C → Rt_coord_d (3 : Fin 26) r σ →
       (b = j ∨ M.mem b j) → Rd_entry_d C E σ := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       rd_entry0_sat_l hZF.1,rt_coord_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl

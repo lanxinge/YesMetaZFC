@@ -48,18 +48,20 @@ theorem s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y : M.Domain}
   let ζ : Env (rt_model_l B hnB) 2 :=
     ⟨Fin.cases ⟨Z, hZB⟩ (fun _ => ⟨A, haB⟩), fun _ => ⟨A, haB⟩⟩
   have hlocal : ∃ t, φ.matrix.toUnarySchema.denote η t := by
-    refine ⟨⟨T, hTU⟩, (rt_model_delta_l htU hs.target_nonempty_l φ.matrix.delta0 (η.push ⟨T, hTU⟩)).mpr ?_⟩
-    exact (Formula.closed_env_l _ φ.matrix.freeClosed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))).mpr hT
+    refine ⟨⟨T, hTU⟩, (UnarySchema.denote_iff φ.matrix.toUnarySchema η _).mpr ?_⟩
+    apply (rt_model_delta_l htU hs.target_nonempty_l φ.matrix.delta0 (η.push ⟨T, hTU⟩)).mpr
+    exact (Formula.closed_env_l _ φ.matrix.code.closed
+      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))).mpr
+        ((UnarySchema.denote_iff φ.matrix.toUnarySchema _ T).mp hT)
   have small := (hs.witness _ _ φ.matrix ξ η (fun i => by cases i using Fin.cases <;> rfl)).mpr hlocal
-  have moved := (hf.formula_l hs.nonempty hnB (.existsE φ.matrix.body) φ.schema.freeClosed ξ ζ
-    (Fin.cases hYZ (fun _ => hAa))).mp ((Formula.satisfies_exists_iff ξ φ.matrix.body).mpr small)
-  obtain ⟨t, ht⟩ := (Formula.satisfies_exists_iff ζ φ.matrix.body).mp moved
+  have moved := (hf.formula_l hs.nonempty hnB (.existsE φ.matrix.code.erase) φ.schema.code.closed ξ ζ
+    (Fin.cases hYZ (fun _ => hAa))).mp ((Definitional.ClosedFormula.denote_iff φ.schema.code ξ).mp small)
+  obtain ⟨t, ht⟩ := (Formula.satisfies_exists_iff ζ φ.matrix.code.erase).mp moved
   have hz : φ.schema.denote ρ A Z := by
     apply (φ.sat_l ρ A Z).mpr
-    refine ⟨t.val, ?_⟩
+    refine ⟨t.val, (UnarySchema.denote_iff φ.matrix.toUnarySchema _ t.val).mpr ?_⟩
     have hh := (rt_model_delta_l htB hnB φ.matrix.delta0 (ζ.push t)).mp ht
-    exact (Formula.closed_env_l _ φ.matrix.freeClosed
+    exact (Formula.closed_env_l _ φ.matrix.code.closed
       (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))).mp hh
   have eq := hu Z hz
   subst Z

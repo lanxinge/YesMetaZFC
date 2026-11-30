@@ -616,9 +616,9 @@ structure Td_winner_d (b : Bool) (ω A Y F T Z G S H J B W σ : M.Domain) : Prop
 theorem tp_payoff_l (ω A Y F T B : M.Domain) :
     ∃ W, ∀ x, M.mem x W ↔ M.mem x B ∧ Tp_projection_d I ω A Y F T x := by
   let ρ : Env M 5 := ⟨fun i => [ω, A, Y, F, T].get i, fun _ => ω⟩
-  let φ : UnarySchema 5 := { body := tp_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
+  let φ : UnarySchema 5 := { code := closedₛ tp_projection_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest }
   obtain ⟨W, read⟩ := ZF.separation_exists_d hZF φ ρ B
-  exact ⟨W, fun x => (read x).trans (and_congr_right fun _ => tp_projection_sat_l I hZF.1 ..)⟩
+  exact ⟨W, fun x => (read x).trans (and_congr_right fun _ => readₛ tp_projection_sat_l I hZF.1 ..)⟩
 
 theorem td_winner_l {ω A Γ Y F T Λ Z G S : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (pair : M.IsCartesianProduct I Y A Γ) (space : Fseq_space_d I ω Y F) (tree : Tree_d F T)

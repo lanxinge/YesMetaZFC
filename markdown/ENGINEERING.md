@@ -20,7 +20,7 @@
 
 ### 2.1 公式与模式模板的自由变量闭合性（`derive_free_closed`）
 - **自动生成闭合性引理**：在定义集合论公式缩写 `f` 后，使用 `derive_free_closed f`（实现见 [DeriveFreeClosed.lean](../YesMetaZFC/Tactic/DeriveFreeClosed.lean)）可自动生成定理 `f_freeClosed` 并注册为 `@[simp]` 规则。该命令仅将 `f` 展开一层并组合子项/子公式的已有闭合性引理，生成的证明项经 Lean 内核完整校验。
-- **模式模板封装**：[Hierarchy/Syntax.lean](../YesMetaZFC/SetTheory/Definitional/Project/Hierarchy/Syntax.lean) 中的 `UnarySchema`、`BinarySchema` 与 `Delta0` 模板在构造时自动填充 `.freeClosed` 证书。调用方应直接消费结构中的 `.freeClosed` 字段，以及边界定理 `OrderedPairConvention.code_freeClosed` 和 `BinarySchema.instantiate_freeClosed`，避免在证明中反复展开底层序数或基数定义。
+- **公式模式**　[Hierarchy/Syntax.lean](../YesMetaZFC/SetTheory/Definitional/Project/Hierarchy/Syntax.lean) 中的一元、二元和 Δ₀ 模式以有限坐标保存正文。直接组合闭模式时使用 `.code`。具名公式可用 `closedₛ` 在闭合证明下进入模式。需要作开放项替换时使用 `.code.erase`，其闭合性由 `.code.closed` 给出。模型中的模式命题使用 `.denote`。
 - **全称闭包与环境回拉**：全称闭包的语义转换复用 [ModelClosure.lean](../YesMetaZFC/Model/Interpretation/ModelClosure.lean) 的 `close_of_curried`；参数代入后的环境等式复用 [RelationalEnvironment.lean](../YesMetaZFC/Model/Interpretation/RelationalEnvironment.lean) 的 `pullback_arguments` 与 `pullback_free_arguments`。
 
 ### 2.2 理论包含关系自动化（`theory_inclusion` / `derive_theory_subset`）

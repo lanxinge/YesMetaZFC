@@ -48,9 +48,11 @@ structure Sp_projection_d (X P Q f : M.Domain) : Prop where
 
 theorem sp_projection_exists_l (hZF : M.Models ZF) {X P : M.Domain}
     (hP : M.IsPowerSetOf P X) (Q : M.Domain) : ∃ f, Sp_projection_d I X P Q f := by
-  let φ : BinarySchema 1 := { body := sp_inter_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ sp_inter_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
-  have read z t : φ.denote ρ z t ↔ Sp_inter_d X z t := sp_inter_sat_l ..
+  have read z t : φ.denote ρ z t ↔ Sp_inter_d X z t := by
+    simp only [schema_eval, φ]
+    exact sp_inter_sat_l ..
   obtain ⟨f, hf, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Q) (target := P)
     (fun z _ => (sp_inter_exists_l (ZF.modelsKP hZF) X z).imp fun t ht => (read z t).mpr ht)
     (fun z _ s t hs ht => ((read z s).mp hs).unique_l hZF.1 ((read z t).mp ht))
@@ -111,10 +113,10 @@ set_predicate Sp_lift_d / sp_lift_m (X Q A B) in M :=
 
 theorem sp_lift_exists_l (hZF : M.Models ZF) (X Q A : M.Domain) : ∃ B, Sp_lift_d X Q A B := by
   let φ : UnarySchema 2 := {
-    body := .existsE (.conj (.mem .newest (.bound 3)) (sp_inter_m (.bound 2) (.bound 1) .newest)) }
+    code := closedₛ .existsE (.conj (.mem .newest (.bound 3)) (sp_inter_m (.bound 2) (.bound 1) .newest)) }
   obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases X (fun _ => A), fun _ => X⟩ Q
   refine ⟨B, fun z => (hB z).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, sp_inter_sat_l]
   rfl
 
@@ -168,9 +170,11 @@ theorem sp_condition_projection_l (hZF : M.Models ZF) (X A B : M.Domain)
     (total : ∀ z, M.mem z B → ∃ t, M.mem t A ∧ Sp_inter_d X z t) :
     ∃ g, M.IsSetFunctionFromTo I g B A ∧
       ∀ z t, M.PairMember I z t g ↔ M.mem z B ∧ Sp_inter_d X z t := by
-  let φ : BinarySchema 1 := { body := sp_inter_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ sp_inter_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => X, fun _ => X⟩
-  have read z t : φ.denote ρ z t ↔ Sp_inter_d X z t := sp_inter_sat_l ..
+  have read z t : φ.denote ρ z t ↔ Sp_inter_d X z t := by
+    simp only [schema_eval, φ]
+    exact sp_inter_sat_l ..
   obtain ⟨g, hg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ
     (fun z hz => (total z hz).imp fun t ht => (read z t).mpr ht.2)
     (fun z _ s t hs ht => ((read z s).mp hs).unique_l hZF.1 ((read z t).mp ht))

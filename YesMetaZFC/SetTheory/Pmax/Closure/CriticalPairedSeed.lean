@@ -92,10 +92,10 @@ theorem cl_paired_cert_hchi_l {ω Ω χ K j A B γ π D U V : M.Domain}
   have πK := ZFC.h_function_l CM hw reg wχ layer ΩK
     (bij.1.1.mono_target_l I (ZF.h_transitive_l I Z layer γ γK))
   let q : Env M 4 := ⟨fun i => [γ,π,U,V].get i,fun _ => D⟩
-  let φ : BinarySchema 4 := { body := cl_paired_row_m (.bound 1) .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5) }
+  let φ : BinarySchema 4 := { code := closedₛ cl_paired_row_m (.bound 1) .newest (.bound 2) (.bound 3) (.bound 4) (.bound 5) }
   have read i a : φ.denote q i a ↔ ∃ s : Fin 4 → M.Domain, Rt_tuple_d s a ∧
       Cl_slice0_d i γ π (s 1) (s 2) (s 0) (s 3) ∧ (M.mem i U ↔ M.mem (s 0) V) := by
-    exact cl_paired_row_sat_l kp ((q.push i).push a) ..
+    exact readₛ cl_paired_row_sat_l kp ((q.push i).push a) ..
   obtain ⟨T,f,fn,mark⟩ := ZFC.collect_choice_l I CM φ q D (fun i iD => by
     obtain ⟨t,⟨S,R,F,slice⟩,bit⟩ := compare i iD
     let s : Fin 4 → M.Domain := fun h => [t,S,R,F].get h

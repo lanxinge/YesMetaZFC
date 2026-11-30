@@ -23,8 +23,8 @@ theorem npair_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ J, Np
   have hc := ZF.countable_product_l I hZF hω ⟨E, hE.1⟩ ⟨E, hE.1⟩ hW
   obtain ⟨z, _, hz⟩ := hω.1.1
   let ρ : Env M 1 := ⟨fun _ => z, fun _ => z⟩
-  let φ : BinarySchema 1 := { body := 𝒞.code .newest (.bound 1) (.bound 2) }
-  have hp i p : φ.denote ρ i p ↔ I.Codes p i z := I.satisfies_code_iff _ _ _ _
+  let φ : BinarySchema 1 := { code := closedₛ 𝒞.code .newest (.bound 1) (.bound 2) }
+  have hp i p : φ.denote ρ i p ↔ I.Codes p i z := readₛ I.satisfies_code_iff _ _ _ _
   obtain ⟨F, hF⟩ := ZF.exists_setInjectionFromTo_of_denote hZF I φ ρ (source := ω) (target := W)
     (fun i _ => (I.total i z).imp fun p h => (hp i p).mpr h)
     (fun i _ p q h k => I.unique ((hp i p).mp h) ((hp i q).mp k))
@@ -98,11 +98,11 @@ theorem rp_exists_l (hZF : M.Models ZF) {ω J D x y} (hJ : Npair_d I ω J)
     ∃ t, M.IsSetFunctionFromTo I t D ω ∧ Rp_d I J x y t := by
   let ρ : Env M 3 := ((⟨fun _ => J, fun _ => J⟩ : Env M 1).push x).push y
   let φ : BinarySchema 3 := {
-    body := .existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 5))
+    code := closedₛ .existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 5))
       (.conj (Formula.orderedPairMem 𝒞 (.bound 3) .newest (.bound 4))
         (np_m (𝒞 := 𝒞) (.bound 6) (.bound 1) .newest (.bound 2))))) }
   have hp i v : φ.denote ρ i v ↔ ∃ a b, M.PairMember I i a x ∧ M.PairMember I i b y ∧ Np_d I J a b v := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, np_sat_l I]; rfl
   obtain ⟨t, ht, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := ω)
     (by
@@ -126,13 +126,12 @@ theorem rp_decode_l (hZF : M.Models ZF) {ω J D t} (hJ : Npair_d I ω J)
     ∃ x y, M.IsSetFunctionFromTo I x D ω ∧ M.IsSetFunctionFromTo I y D ω ∧ Rp_d I J x y t := by
   let ρ : Env M 2 := (⟨fun _ => J, fun _ => J⟩ : Env M 1).push t
   let φ (b : Bool) : BinarySchema 2 := {
-    body := .existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4))
+    code := closedₛ[by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 3) (.bound 1) (.bound 4))
       (np_m (𝒞 := 𝒞) (.bound 5) (if b then .newest else .bound 2)
-        (if b then .bound 2 else .newest) (.bound 1))))
-    freeClosed := by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+        (if b then .bound 2 else .newest) (.bound 1)))) }
   have hp b i a : (φ b).denote ρ i a ↔ ∃ v c, M.PairMember I i v t ∧
       Np_d I J (if b then c else a) (if b then a else c) v := by
-    cases b <;> simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    cases b <;> simp only [φ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I, np_sat_l I,
       Bool.false_eq_true, ↓reduceIte] <;> rfl
   have build (b : Bool) : ∃ x, M.IsSetFunctionFromTo I x D ω ∧ ∀ i a,
@@ -242,10 +241,10 @@ theorem rp_graph_l (hZF : M.Models ZF) {ω B J} (hB : Baire_d I ω B) (hJ : Npai
   obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I B B
   let ρ : Env M 1 := ⟨fun _ => J, fun _ => J⟩
   let φ : BinarySchema 1 := {
-    body := .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
+    code := closedₛ .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
       (rp_m (𝒞 := 𝒞) (.bound 4) (.bound 1) .newest (.bound 2)))) }
   have hp p t : φ.denote ρ p t ↔ ∃ x y, I.Codes p x y ∧ Rp_d I J x y t := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, rp_sat_l I]; rfl
   obtain ⟨F, hF, he⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := P) (target := B)
     (by

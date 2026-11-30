@@ -48,12 +48,12 @@ private theorem tc_prefix_bound_unique_l {α P s X Y : M.Domain}
   exact Z.1.eq_of_same_members X Y fun x => (hx x).trans (gy x).symm
 
 private def tc_layer_s (Φ : Lr_family) : BinarySchema 2 := {
-  body := .existsE (.conj (tc_prefix_bound_m (𝒞 := 𝒞) (.bound 3) (.bound 4) (.bound 2) .newest)
+  code := closedₛ .existsE (.conj (tc_prefix_bound_m (𝒞 := 𝒞) (.bound 3) (.bound 4) (.bound 2) .newest)
     (lr_next_m (𝒞 := 𝒞) Φ .newest (.bound 1))) }
 
 private theorem tc_layer_denote_l (hE : Extensional M) (Φ : Lr_family) (ρ : Env M 2) (s Y : M.Domain) :
     (tc_layer_s (𝒞 := 𝒞) Φ).denote ρ s Y ↔ ∃ X, Tc_prefix_bound_d I (ρ.bound 0) (ρ.bound 1) s X ∧ Lr_next_d I Φ X Y := by
-  simp only [tc_layer_s,BinarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+  simp only [tc_layer_s,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     tc_prefix_bound_sat_l I,lr_next_sat_l I hE]
   rfl
 
@@ -70,7 +70,7 @@ theorem ZF.transfinite_choice_layers_l {n} {ω α a : M.Domain} (hw : M.IsOmega 
   obtain ⟨P,_,p⟩ := ZF.finite_params_l I Z hw u
   have aP : M.mem a P := (p a).mpr ⟨0,rfl⟩
   have parP i : M.mem (ρ.bound i) P := (p _).mpr ⟨i.succ,rfl⟩
-  let ψ : UnarySchema (n+1) := ⟨φ.body,φ.freeClosed⟩
+  let ψ : UnarySchema (n+1) := ⟨φ.code⟩
   let Φ : Lr_family := [⟨n+1,ψ⟩]
   let η : Env M 2 := ⟨Fin.cases α (fun _ => P),fun _ => P⟩
   have read s Y : (tc_layer_s (𝒞 := 𝒞) Φ).denote η s Y ↔
@@ -139,14 +139,14 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
   let η : Env M (n+4) := (((ρ.push a).push K).push Q).push α
   let e : Fin n → Term (n+6) := fun i => .bound ⟨i.val+6,by omega⟩
   let ψ : BinarySchema (n+4) := {
-    body := tc_pick_m (𝒞 := 𝒞) φ e (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-    freeClosed := tc_pick_m_freeClosed φ e _ _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl rfl }
+    code := closedₛ[tc_pick_m_freeClosed φ e _ _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl rfl] tc_pick_m (𝒞 := 𝒞) φ e (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   have read s y : ψ.denote η s y ↔ Tc_pick_d I φ ρ α Q K a s y := by
     have env : (⟨fun i => (e i).eval ((η.push s).push y),((η.push s).push y).free⟩ : Env M n) = ρ := rfl
+    simp only [schema_read, ψ]
     exact (tc_pick_sat_l I Z.1 φ ((η.push s).push y) e (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest).trans
       (by change Tc_pick_d I φ _ α Q K a s y ↔ _; rw [env])
   have chosen s Y : ∃ A, Tc_candidate_d (M := M) φ ρ Y s A := by
-    let χ : UnarySchema (n+1) := ⟨φ.body,φ.freeClosed⟩
+    let χ : UnarySchema (n+1) := ⟨φ.code⟩
     obtain ⟨A,hA⟩ := ZF.separation_exists_d Z χ (ρ.push s) Y
     exact ⟨A,hA⟩
   have length_eq {s i j} (si : M.IsSequenceOfLength I s i) (sj : M.IsSequenceOfLength I s j) : i = j :=
@@ -196,11 +196,11 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
   have good : ∀ i, M.mem i α → Tc_row_ok_d I φ ρ F i := by
     let g : Fin n → Term (n+2) := fun j => .bound ⟨j.val+2,by omega⟩
     let χ : UnarySchema (n+1) := {
-      body := .neg (tc_row_ok_m (𝒞 := 𝒞) φ g (.bound 1) .newest)
-      freeClosed := tc_row_ok_m_freeClosed φ g _ _ (fun _ => rfl) rfl rfl }
+      code := closedₛ[tc_row_ok_m_freeClosed φ g _ _ (fun _ => rfl) rfl rfl] .neg (tc_row_ok_m (𝒞 := 𝒞) φ g (.bound 1) .newest) }
     obtain ⟨C,hC⟩ := ZF.separation_exists_d Z χ (ρ.push F) α
-    have sat i : χ.denote (ρ.push F) i ↔ ¬ Tc_row_ok_d I φ ρ F i :=
-      (Formula.satisfies_neg_iff ..).trans (not_congr (tc_row_ok_sat_l I φ ((ρ.push F).push i) g (.bound 1) .newest))
+    have sat i : χ.denote (ρ.push F) i ↔ ¬ Tc_row_ok_d I φ ρ F i := by
+      simp only [schema_read, χ, Formula.satisfies_neg_iff]
+      exact not_congr (tc_row_ok_sat_l I φ ((ρ.push F).push i) g (.bound 1) .newest)
     have bad i : M.mem i C ↔ M.mem i α ∧ ¬ Tc_row_ok_d I φ ρ F i := (hC i).trans (and_congr_right fun _ => sat i)
     intro j hj
     apply Classical.byContradiction

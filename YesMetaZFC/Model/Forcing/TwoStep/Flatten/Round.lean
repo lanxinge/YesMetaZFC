@@ -54,8 +54,8 @@ theorem flat_round_force_l {x f t p} (hx : Name_d M B x) (hf : Flat_d M B R z C 
     (ht : Curry_d M B C f t) (hp : Below_d M B R z p b) : Round_force_d M B R z A T p x t := by
   let ρ : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push A).push T).push C
   let φ : UnarySchema 7 := {
-    body := flat_round_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ x : φ.denote ρ x ↔ Flat_round_d M B R z b A T C x := flat_round_sat_l hZF.1 (ρ.push x) _ _ _ _ _ _ _ _
+    code := closedₛ flat_round_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ x : φ.denote ρ x ↔ Flat_round_d M B R z b A T C x := readₛ flat_round_sat_l hZF.1 (ρ.push x) _ _ _ _ _ _ _ _
   have hall := entry_path_ind_l hZF.1 (check_ind_l M hZF) 3 (by decide) φ ρ (fun x ih => (hφ x).mpr
     (flat_round_global_step_l O hZF h L hT (fun y hy => (hφ y).mp (ih y hy))))
   exact (hφ x).mp (hall x) hx f t p ⟨hf, ht, hp⟩

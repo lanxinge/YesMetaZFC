@@ -76,8 +76,8 @@ theorem gh_hull_l {ω c X R u C S T D K H B : M.Domain}
   obtain ⟨C₀,all,_⟩ := ZFC.cc_all_l I hZFC hw X
   obtain ⟨C₁,closed,read⟩ := ZFC.fc_club_refine_l I hZFC hw skolem.params skolem.domain skolem.graph countT all
   let ρ : Env M 3 := ⟨fun i => [Q.val,V.val,H].get i,fun _ => H⟩
-  let φ : UnarySchema 5 := { body := gh_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) (.bound 1) .newest }
-  have sat p a q : φ.denote ((ρ.push p).push a) q ↔ Gh_step_d Q.val V.val H p a q := gh_step_sat_l hZF.1 ..
+  let φ : UnarySchema 5 := { code := closedₛ gh_step_m (.bound 3) (.bound 4) (.bound 5) (.bound 2) (.bound 1) .newest }
+  have sat p a q : φ.denote ((ρ.push p).push a) q ↔ Gh_step_d Q.val V.val H p a q := readₛ gh_step_sat_l hZF.1 ..
   obtain ⟨C₂,club,witness⟩ := ZFC.bw_club_l I hZFC hw closed φ ρ
   obtain ⟨N,hN,inside⟩ := club.unbounded B sub count
   have bounds := club.members N hN
@@ -244,9 +244,9 @@ theorem Gh_model_d.collapse_l {ω c X R N d S Q T H : M.Domain} (hw : M.IsOmega 
   let t : A.Domain := ⟨T,h.order_mem⟩
   let ρ : Env M 2 := ⟨fun i => [F,H].get i,fun _ => F⟩
   let φ : UnarySchema 2 := {
-    body := .existsE (.conj (rd_entry0_m .newest (.bound 1) (.bound 2)) (.mem .newest (.bound 3))) }
+    code := closedₛ .existsE (.conj (rd_entry0_m .newest (.bound 1) (.bound 2)) (.mem .newest (.bound 3))) }
   have read x : φ.denote ρ x ↔ ∃ a, Rd_entry_d a x F ∧ M.mem a H := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨G,sep⟩ := ZF.separation_exists_d hZF φ ρ B

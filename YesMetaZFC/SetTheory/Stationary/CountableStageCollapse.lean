@@ -28,12 +28,13 @@ theorem ct_table_value_l (z : M.Models ZF) (zE : E.Models ZF)
     (B C F : M.Domain) :
     ∃ Y, E.MemberSubset Y (e B) ∧ ∀ x, E.mem (e x) Y ↔
       M.mem x B ∧ ∃ p, (M.mem p C ∧ G p) ∧ Rd_entry_d x p F := by
-  let φ : UnarySchema 3 := { body := ct_hit_table_m (.bound 1) (.bound 2) (.bound 3) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ ct_hit_table_m (.bound 1) (.bound 2) (.bound 3) .newest }
   let ρ : Env E 3 := ⟨fun i => [H,e C,e F].get i,fun _ => H⟩
   obtain ⟨Y,sep⟩ := ZF.separation_exists_d zE φ ρ (e B)
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
   have em {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   refine ⟨Y,fun x hx => ((sep x).mp hx).1,fun x => (sep (e x)).trans (and_congr em ?_)⟩
+  apply (UnarySchema.read_open _ _ ρ (e x)).trans
   apply (ct_hit_table_sat_l zE.1 ..).trans
   constructor
   · rintro ⟨p,hp,hc,v⟩
@@ -60,23 +61,23 @@ private theorem ct_eval_array_l (z : E.Models ZF) {H B C N : E.Domain} :
   let I := kp_pair_l (ZF.modelsKP z)
   obtain ⟨Y,pow⟩ := ZF.exists_powerSet z B
   let φ : BinarySchema 3 := {
-    body := .conj (Formula.subset .newest (.bound 3)) (ct_eval_table_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest) }
+    code := closedₛ .conj (Formula.subset .newest (.bound 3)) (ct_eval_table_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest) }
   let ρ : Env E 3 := ⟨fun i => [H,B,C].get i,fun _ => H⟩
   have sat t x : φ.denote ρ t x ↔ ∀ a, E.mem a x ↔
       E.mem a B ∧ ∃ p, E.mem p H ∧ E.mem p C ∧ Rd_entry_d a p t := by
     have iff₀ : φ.denote ρ t x ↔ E.MemberSubset x B ∧
         ∀ a, E.mem a B → (E.mem a x ↔ ∃ p, E.mem p H ∧ E.mem p C ∧ Rd_entry_d a p t) := by
-      simp only [φ,BinarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,ct_eval_table_sat_l z.1]
+      simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_subset_iff,ct_eval_table_sat_l z.1]
       rfl
     exact iff₀.trans ⟨fun ⟨sub,read⟩ a => ⟨fun ha => ⟨sub a ha,(read a (sub a ha)).mp ha⟩,
       fun ⟨ha,h⟩ => (read a ha).mpr h⟩,fun read => ⟨fun a ha => ((read a).mp ha).1,
       fun a ha => (read a).trans (and_iff_right ha)⟩⟩
   obtain ⟨F,funF,law⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := N) (target := Y) (by
     intro t _
-    let ψ : UnarySchema 3 := { body := ct_hit_table_m (.bound 1) (.bound 2) (.bound 3) .newest }
+    let ψ : UnarySchema 3 := { code := closedₛ ct_hit_table_m (.bound 1) (.bound 2) (.bound 3) .newest }
     let σ : Env E 3 := ⟨fun i => [H,C,t].get i,fun _ => H⟩
     obtain ⟨x,sep⟩ := ZF.separation_exists_d z ψ σ B
-    exact ⟨x,(sat t x).mpr fun a => (sep a).trans (and_congr_right fun _ => ct_hit_table_sat_l z.1 ..)⟩)
+    exact ⟨x,(sat t x).mpr fun a => (sep a).trans (and_congr_right fun _ => readₛ ct_hit_table_sat_l z.1 ..)⟩)
     (fun t _ x y hx hy => z.1.eq_of_same_members x y (fun a => ((sat t x).mp hx a).trans (((sat t y).mp hy a).symm)))
     (fun t x _ hx => (pow x).mpr (fun a ha => (((sat t x).mp hx a).mp ha).1))
   exact ⟨Y,F,pow,funF,fun t x tx => (sat t x).mp ((law t x).mp tx).2⟩

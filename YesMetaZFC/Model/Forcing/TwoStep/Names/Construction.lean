@@ -27,17 +27,17 @@ private theorem curry_image_l (hZF : M.Models ZF) (B C H x : M.Domain)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   let ρ : Env M 1 := ⟨fun _ => C, fun _ => C⟩
   let φ : UnarySchema 1 := {
-    body := .existsE (.existsE (.existsE (.existsE
+    code := closedₛ .existsE (.existsE (.existsE (.existsE
       (.conj (kpair_m (.bound 4) (.bound 3) (.bound 2))
         (.conj (.mem (.bound 2) (.bound 5)) (kpair_m (.bound 2) (.bound 1) .newest)))))) }
   have hφ v : φ.denote ρ v ↔ ∃ a c p s, KPair_d M v a c ∧ M.mem c C ∧ KPair_d M c p s := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, kpair_sat_l M hZF.1]
     rfl
   obtain ⟨D, hD⟩ := ZF.separation_exists_d hZF φ ρ x
   let η : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push H
-  let ψ : BinarySchema 2 := { body := curry_wit_m (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hψ v w : ψ.denote η v w ↔ Curry_wit_d M B H v w := curry_wit_sat_l M hZF.1 ((η.push v).push w) _ _ _ _
+  let ψ : BinarySchema 2 := { code := closedₛ curry_wit_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hψ v w : ψ.denote η v w ↔ Curry_wit_d M B H v w := readₛ curry_wit_sat_l M hZF.1 ((η.push v).push w) _ _ _ _
   obtain ⟨t, ht⟩ := ZF.exists_functionalImageOn hZF ψ η D (fun v hv => by
     obtain ⟨hvx, hvc⟩ := (hD v).mp hv
     obtain ⟨a, c, p, s, hac, _, hcp⟩ := (hφ v).mp hvc
@@ -74,19 +74,19 @@ private theorem curry_collect_l (hZF : M.Models ZF) (B C x : M.Domain)
   obtain ⟨A, hA⟩ := entry_domain_l M hZF x
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
   let φ : BinarySchema 2 := {
-    body := .conj (curry_graph_m (.bound 3) (.bound 2) .newest) (.existsE (entry_m (.bound 2) .newest (.bound 1))) }
+    code := closedₛ .conj (curry_graph_m (.bound 3) (.bound 2) .newest) (.existsE (entry_m (.bound 2) .newest (.bound 1))) }
   have hφ a H : φ.denote ρ a H ↔ Curry_graph_d M B C H ∧ ∃ t, Entry_d M a t H := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
       curry_graph_sat_l M hZF.1, entry_sat_l M hZF.1]
     rfl
   obtain ⟨D₀, hd⟩ := ZF.collection_exists_d hZF φ ρ A (fun a ha => by
     obtain ⟨c, hac⟩ := (hA a).mp ha
     obtain ⟨t, H, hH, ht⟩ := h a c hac
     exact ⟨H, (hφ a H).mpr ⟨hH, t, ht⟩⟩)
-  let ψ : UnarySchema 2 := { body := curry_graph_m (.bound 2) (.bound 1) .newest }
+  let ψ : UnarySchema 2 := { code := closedₛ curry_graph_m (.bound 2) (.bound 1) .newest }
   obtain ⟨D, hD'⟩ := ZF.separation_exists_d hZF ψ ρ D₀
   have hD H : M.mem H D ↔ M.mem H D₀ ∧ Curry_graph_d M B C H :=
-    (hD' H).trans (and_congr_right fun _ => curry_graph_sat_l M hZF.1 (ρ.push H) _ _ _)
+    (hD' H).trans (and_congr_right fun _ => readₛ curry_graph_sat_l M hZF.1 (ρ.push H) _ _ _)
   refine ⟨D, fun H hH => ((hD H).mp hH).2, fun a c hac => ?_⟩
   obtain ⟨H, hH, hφH⟩ := hd a ((hA a).mpr ⟨c, hac⟩)
   obtain ⟨hH', t, ht⟩ := (hφ a H).mp hφH
@@ -95,9 +95,9 @@ private theorem curry_collect_l (hZF : M.Models ZF) (B C x : M.Domain)
 theorem curry_exists_l (hZF : M.Models ZF) (B C x : M.Domain) : ∃ t, Curry_d M B C x t := by
   let hI : Mem_ind_d M := check_ind_l M hZF
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
-  let φ : UnarySchema 2 := { body := .existsE (curry_m (.bound 3) (.bound 2) (.bound 1) .newest) }
+  let φ : UnarySchema 2 := { code := closedₛ .existsE (curry_m (.bound 3) (.bound 2) (.bound 1) .newest) }
   have hφ x : φ.denote ρ x ↔ ∃ t, Curry_d M B C x t := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_exists_iff, curry_sat_l M hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_exists_iff, curry_sat_l M hZF.1]
     rfl
   apply (hφ x).mp
   apply entry_ind_l hI φ ρ
@@ -119,9 +119,9 @@ theorem curry_name_l (hZF : M.Models ZF) {B C : M.Domain}
     {x t} (h : Curry_d M B C x t) : Name_d M B t := by
   let ρ : Env M 2 := (⟨fun _ => B, fun _ => B⟩ : Env M 1).push C
   let φ : UnarySchema 2 := {
-    body := .forallE (.imp (curry_m (.bound 3) (.bound 2) (.bound 1) .newest) (name_m (.bound 3) .newest)) }
+    code := closedₛ .forallE (.imp (curry_m (.bound 3) (.bound 2) (.bound 1) .newest) (name_m (.bound 3) .newest)) }
   have hφ x : φ.denote ρ x ↔ ∀ t, Curry_d M B C x t → Name_d M B t := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       curry_sat_l M hZF.1, name_sat_l M hZF.1]
     rfl
   have hall := entry_ind_l (check_ind_l M hZF) φ ρ (fun x ih => (hφ x).mpr (by

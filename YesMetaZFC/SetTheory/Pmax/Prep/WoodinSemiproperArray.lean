@@ -74,7 +74,18 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let ρXi : Env M 9 := (⟨Fin.elim0, fun _ => B_η⟩ : Env M 0) |>.push B_η |>.push R_η |>.push e₀
     |>.push p₀ |>.push κ |>.push α_F |>.push c_n |>.push A_perp |>.push K_perp
   let φXi : BinarySchema 9 := {
-    body := .conj (lcoll_nice_sub_m (.bound 8) (.bound 6) (.bound 10) .newest)
+    code := closedₛ[⟨lcoll_nice_sub_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
+      (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, ⟨rfl, rfl⟩,
+        check_m_freeClosed _ _ _ rfl rfl rfl, check_m_freeClosed _ _ _ rfl rfl rfl,
+        kpair_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+        force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl⟩,
+      (Formula.forallMem_freeClosed _ _).mpr ⟨rfl,
+        check_m_freeClosed _ _ _ rfl rfl rfl, check_m_freeClosed _ _ _ rfl rfl rfl,
+        below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+        force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl,
+        entry_m_freeClosed _ _ _ rfl rfl rfl, cmp_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩,
+      ⟨⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩⟩,
+       ⟨⟨rfl, rfl⟩, (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩⟩⟩⟩] .conj (lcoll_nice_sub_m (.bound 8) (.bound 6) (.bound 10) .newest)
       (.existsE (.conj (Formula.forallMem (.bound 0) (.existsE (.existsE (.existsE (.existsE
           (.conj (.mem (.bound 3) (.bound 12))
           (.conj (check_m (.bound 14) (.bound 3) (.bound 2))
@@ -97,19 +108,7 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
               (.forallE (.iff (.mem .newest (.bound 2))
                 (.disj (.mem .newest (.bound 1)) (.mem .newest (.bound 4))))))
             (.imp (.neg (.forallE (.neg (.mem .newest (.bound 3)))))
-              (Formula.extensionalEq (.bound 1) .newest))))))
-    freeClosed := ⟨lcoll_nice_sub_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
-      (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, ⟨rfl, rfl⟩,
-        check_m_freeClosed _ _ _ rfl rfl rfl, check_m_freeClosed _ _ _ rfl rfl rfl,
-        kpair_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-        force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl⟩,
-      (Formula.forallMem_freeClosed _ _).mpr ⟨rfl,
-        check_m_freeClosed _ _ _ rfl rfl rfl, check_m_freeClosed _ _ _ rfl rfl rfl,
-        below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-        force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl,
-        entry_m_freeClosed _ _ _ rfl rfl rfl, cmp_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩,
-      ⟨⟨⟨rfl, rfl⟩, ⟨⟨rfl, rfl⟩, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩⟩⟩,
-       ⟨⟨rfl, rfl⟩, (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩⟩⟩⟩ }
+              (Formula.extensionalEq (.bound 1) .newest)))))) }
   have hXiSpec ξ τ : φXi.denote ρXi ξ τ ↔
       Lcoll_nice_sub_d M e₀ κ B_η τ ∧
       ∃ P_ξ,
@@ -123,7 +122,7 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         ((∀ x, ¬ M.mem x ξ) → ∀ w, M.mem w τ ↔ M.mem w P_ξ ∨ M.mem w K_perp) ∧
         (¬ (∀ x, ¬ M.mem x ξ) → τ = P_ξ) := by
     dsimp only [φXi]
-    rw [BinarySchema.denote, Formula.satisfies_conj_iff, lcoll_nice_sub_sat_l hZF.1]
+    rw [BinarySchema.denote_iff, YesMetaZFC.SetTheory.Definitional.ClosedFormula.erase_of_open, Formula.satisfies_conj_iff, lcoll_nice_sub_sat_l hZF.1]
     refine and_congr Iff.rfl ?_
     rw [Formula.satisfies_exists_iff]
     refine exists_congr fun P_ξ => ?_
@@ -175,7 +174,17 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     let ρAl : Env M 7 := (⟨Fin.elim0, fun _ => B_η⟩ : Env M 0) |>.push B_η |>.push R_η |>.push e₀
       |>.push p₀ |>.push α_F |>.push c_n |>.push c_ξ
     let φAl : BinarySchema 7 := {
-      body := .existsE (.existsE (.conj (check_m (.bound 8) (.bound 3) (.bound 1))
+      code := closedₛ[⟨check_m_freeClosed _ _ _ rfl rfl rfl,
+        (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, ⟨rfl, rfl⟩,
+          (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
+          below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+          force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl⟩,
+        antichain_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
+        ⟨⟨rfl, rfl⟩, (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
+          below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+          force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl,
+          ⟨rfl, rfl⟩, cmp_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩,
+        ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩] .existsE (.existsE (.conj (check_m (.bound 8) (.bound 3) (.bound 1))
         (.conj (Formula.forallMem .newest
             (.conj (.mem .newest (.bound 11))
               (.conj (.neg (Formula.extensionalEq .newest (.bound 11)))
@@ -193,18 +202,7 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
                   (.existsE (.conj (.mem .newest (.bound 2))
                     (cmp_m (.bound 12) (.bound 11) (.bound 12) (.bound 1) .newest))))))))
               (.forallE (.iff (.mem .newest (.bound 3))
-                (.existsE (.conj (.mem .newest (.bound 2)) (kpair_m (.bound 1) (.bound 3) .newest))))))))))
-      freeClosed := ⟨check_m_freeClosed _ _ _ rfl rfl rfl,
-        (Formula.forallMem_freeClosed _ _).mpr ⟨rfl, ⟨rfl, rfl⟩,
-          (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
-          below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-          force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl⟩,
-        antichain_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
-        ⟨⟨rfl, rfl⟩, (Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
-          below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-          force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl,
-          ⟨rfl, rfl⟩, cmp_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩,
-        ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩ }
+                (.existsE (.conj (.mem .newest (.bound 2)) (kpair_m (.bound 1) (.bound 3) .newest)))))))))) }
     have hAlSpec α P : φAl.denote ρAl α P ↔
         ∃ c_α A_α, Check_d M e₀ α c_α ∧
           (∀ q, M.mem q A_α → M.mem q B_η ∧ q ≠ B_η ∧ Below_d M B_η R_η B_η q p₀ ∧
@@ -217,7 +215,7 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             ∃ a, M.mem a A_α ∧ Cmp_d M B_η R_η B_η q a) ∧
           ∀ w, M.mem w P ↔ ∃ q, M.mem q A_α ∧ KPair_d M w c_α q := by
       dsimp only [φAl]
-      simp only [BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         check_sat_l M hZF.1, Formula.satisfies_forallMem_iff, Formula.satisfies_forall_iff,
         Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, Formula.satisfies_neg_iff,
         Formula.satisfies_extensionalEq_iff_eq hZF.1, below_sat_l M hZF.1, force_at_sat_l,
@@ -243,21 +241,19 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain ⟨c_α, hcα, _, _⟩ := zf_check_l M hZF he₀B α
       let ρD : Env M 8 := ρAl.push c_α
       let φD : UnarySchema 8 := {
-        body := .conj (.neg (Formula.extensionalEq .newest (.bound 8)))
+        code := closedₛ[⟨(Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
+          below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+          force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl⟩] .conj (.neg (Formula.extensionalEq .newest (.bound 8)))
           (.conj (below_m (.bound 8) (.bound 7) (.bound 8) .newest (.bound 5))
             (force_at_m arr_mem_m
               (arr_term4_d (.bound 1) (.bound 2) (.bound 3) (.bound 4))
-              (.bound 8) (.bound 7) (.bound 8) .newest))
-        freeClosed := ⟨(Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
-          below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-          force_at_closed_l _ _ _ _ _ _ arr_mem_m_freeClosed (arr_term4_closed_l rfl rfl rfl rfl) rfl rfl rfl rfl⟩ }
+              (.bound 8) (.bound 7) (.bound 8) .newest)) }
       obtain ⟨D_α, hDα⟩ := ZF.separation_exists_d hZF φD ρD B_η
       have hDαSpec q : M.mem q D_α ↔ M.mem q B_η ∧ q ≠ B_η ∧ Below_d M B_η R_η B_η q p₀ ∧
           Forces_d M B_η R_η B_η arr_mem_m
             (arr_env4_d c_α c_ξ c_n α_F (fun _ => B_η)) q := by
         refine (hDα q).trans (and_congr_right fun _ => ?_)
-        dsimp only [φD]
-        simp only [Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+        simp only [schema_read, φD, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
           Formula.satisfies_extensionalEq_iff_eq hZF.1, below_sat_l M hZF.1, force_at_sat_l,
           ρD, ρAl, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
           Term.eval_bound_one_push, Term.eval_bound_two_push, Term.eval_bound_three_push,
@@ -271,9 +267,9 @@ private theorem arr_row_build_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hAless := lcoll_eta_cc_l hZFC hω hωη hκ hκη hRegη hStrη hVη hColη hAanti
       obtain ⟨μ_α, hμαη, hAleq⟩ := ZF.ordinal_small_bound_l I hZF hRegη.isCardinal.1 hAless
       let ρPair : Env M 1 := (⟨Fin.elim0, fun _ => c_α⟩ : Env M 0).push c_α
-      let ψPair : BinarySchema 1 := { body := kpair_m .newest (.bound 2) (.bound 1) }
+      let ψPair : BinarySchema 1 := { code := closedₛ kpair_m .newest (.bound 2) (.bound 1) }
       have hψPair q w : ψPair.denote ρPair q w ↔ KPair_d M w c_α q := by
-        simp only [BinarySchema.denote, ψPair, ρPair, kpair_sat_l M hZF.1,
+        simp only [schema_eval, ψPair, ρPair, kpair_sat_l M hZF.1,
           Definitional.Term.eval_newest, Term.eval_bound_zero_push,
           Term.eval_bound_one_push, Term.eval_bound_two_push]
       obtain ⟨P_α, hPα⟩ := ZF.exists_functionalImageOn hZF ψPair ρPair A_α
@@ -484,15 +480,13 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   -- 1. 构造与 `p₀` 不相容的极大反链 `A_perp`
   let ρAp : Env M 3 := (⟨Fin.elim0, fun _ => B_η⟩ : Env M 0) |>.push B_η |>.push R_η |>.push p₀
   let φAp : UnarySchema 3 := {
-    body := .conj (.neg (Formula.extensionalEq .newest (.bound 3)))
-      (.neg (cmp_m (.bound 3) (.bound 2) (.bound 3) .newest (.bound 1)))
-    freeClosed := ⟨(Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
-      cmp_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩ }
+    code := closedₛ[⟨(Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
+      cmp_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩] .conj (.neg (Formula.extensionalEq .newest (.bound 3)))
+      (.neg (cmp_m (.bound 3) (.bound 2) (.bound 3) .newest (.bound 1))) }
   obtain ⟨D_perp, hDperp⟩ := ZF.separation_exists_d hZF φAp ρAp B_η
   have hDperpSpec a : M.mem a D_perp ↔ M.mem a B_η ∧ a ≠ B_η ∧ ¬ Cmp_d M B_η R_η B_η a p₀ := by
     refine (hDperp a).trans (and_congr_right fun _ => ?_)
-    dsimp only [φAp]
-    simp only [Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
+    simp only [schema_read, φAp, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
       Formula.satisfies_extensionalEq_iff_eq hZF.1, cmp_sat_l M hZF.1, ρAp,
       Definitional.Term.eval_newest, Term.eval_bound_zero_push, Term.eval_bound_one_push,
       Term.eval_bound_two_push, Term.eval_bound_three_push]
@@ -511,14 +505,13 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   -- 2. 将 `{⟨c_α, a⟩ | α ∈ κ ∧ a ∈ A_perp}` 打包成 `K_perp ∈ V_η`
   let ρPerp : Env M 2 := (⟨Fin.elim0, fun _ => A_perp⟩ : Env M 0) |>.push e₀ |>.push A_perp
   let φPerp : BinarySchema 2 := {
-    body := .existsE (.conj (check_m (.bound 4) (.bound 2) .newest)
+    code := closedₛ[⟨check_m_freeClosed _ _ _ rfl rfl rfl, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩] .existsE (.conj (check_m (.bound 4) (.bound 2) .newest)
       (.forallE (.iff (.mem .newest (.bound 2))
-        (.existsE (.conj (.mem .newest (.bound 5)) (kpair_m (.bound 1) (.bound 2) .newest))))))
-    freeClosed := ⟨check_m_freeClosed _ _ _ rfl rfl rfl, ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩ }
+        (.existsE (.conj (.mem .newest (.bound 5)) (kpair_m (.bound 1) (.bound 2) .newest)))))) }
   have hPerpSpec α P : φPerp.denote ρPerp α P ↔
       ∃ s, Check_d M e₀ α s ∧ ∀ w, M.mem w P ↔ ∃ a, M.mem a A_perp ∧ KPair_d M w s a := by
     dsimp only [φPerp]
-    simp only [BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       check_sat_l M hZF.1, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff, kpair_sat_l M hZF.1, ρPerp, Definitional.Term.eval_newest,
       Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
@@ -526,9 +519,9 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain ⟨F_perp, hFperp, hFperpSpec⟩ := ZFC.uniformize_formula_l I hZFC φPerp ρPerp (X := κ) (Y := V_η) (fun α hα => by
     obtain ⟨s, hs, _, _⟩ := zf_check_l M hZF he₀B α
     let ρPair : Env M 1 := (⟨Fin.elim0, fun _ => s⟩ : Env M 0).push s
-    let ψPair : BinarySchema 1 := { body := kpair_m .newest (.bound 2) (.bound 1) }
+    let ψPair : BinarySchema 1 := { code := closedₛ kpair_m .newest (.bound 2) (.bound 1) }
     have hψPair a w : ψPair.denote ρPair a w ↔ KPair_d M w s a := by
-      simp only [BinarySchema.denote, ψPair, ρPair, kpair_sat_l M hZF.1,
+      simp only [schema_eval, ψPair, ρPair, kpair_sat_l M hZF.1,
         Definitional.Term.eval_newest, Term.eval_bound_zero_push,
         Term.eval_bound_one_push, Term.eval_bound_two_push]
     obtain ⟨P_α, hPα⟩ := ZF.exists_functionalImageOn hZF ψPair ρPair A_perp
@@ -622,7 +615,13 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let ρT : Env M 8 := (⟨Fin.elim0, fun _ => B_η⟩ : Env M 0) |>.push B_η |>.push R_η |>.push e₀
     |>.push p₀ |>.push κ |>.push η |>.push α_F |>.push A_perp
   let φT : BinarySchema 8 := {
-    body := .existsE (.conj (check_m (.bound 8) (.bound 2) .newest)
+    code := closedₛ[⟨check_m_freeClosed _ _ _ rfl rfl rfl,
+      Formula.isFunction_freeClosed _ _ rfl, Formula.isDomain_freeClosed _ _ _ rfl rfl,
+      (Formula.forallMem_freeClosed _ _).mpr ⟨rfl,
+        entry_m_freeClosed _ _ _ rfl rfl rfl, lcoll_nice_sub_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩,
+      arr_sound_m_freeClosed _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl,
+      arr_comp_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
+      arr_top_cover_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩] .existsE (.conj (check_m (.bound 8) (.bound 2) .newest)
       (.conj (Formula.isFunction kpair_convention_l (.bound 1))
       (.conj (Formula.isDomain kpair_convention_l (.bound 5) (.bound 1))
       (.conj (Formula.forallMem (.bound 5) (.forallE (.imp (entry_m (.bound 1) .newest (.bound 3))
@@ -631,14 +630,7 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           (.bound 4) .newest (.bound 1) (.bound 3))
       (.conj (arr_comp_m (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
           (.bound 4) .newest (.bound 1))
-        (arr_top_cover_m (.bound 8) (.bound 6) (.bound 5) (.bound 3) (.bound 1))))))))
-    freeClosed := ⟨check_m_freeClosed _ _ _ rfl rfl rfl,
-      Formula.isFunction_freeClosed _ _ rfl, Formula.isDomain_freeClosed _ _ _ rfl rfl,
-      (Formula.forallMem_freeClosed _ _).mpr ⟨rfl,
-        entry_m_freeClosed _ _ _ rfl rfl rfl, lcoll_nice_sub_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩,
-      arr_sound_m_freeClosed _ _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl,
-      arr_comp_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
-      arr_top_cover_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩ }
+        (arr_top_cover_m (.bound 8) (.bound 6) (.bound 5) (.bound 3) (.bound 1)))))))) }
   have hTSpec n F_n : φT.denote ρT n F_n ↔
       ∃ c_n, Check_d M e₀ n c_n ∧
         M.IsSetFunction I F_n ∧ M.IsDomainOf I η F_n ∧
@@ -655,7 +647,7 @@ theorem ns_nice_array_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         (M.mem e₀ η ∧ ∃ τ₀, Entry_d M e₀ τ₀ F_n ∧
           ∀ α, M.mem α κ → ∀ c_α, Check_d M e₀ α c_α → ∀ a, M.mem a A_perp → Entry_d M c_α a τ₀) := by
     dsimp only [φT]
-    simp only [BinarySchema.denote, Formula.satisfies_exists_iff]
+    simp only [schema_eval, Formula.satisfies_exists_iff]
     refine exists_congr fun c_n => ?_
     simp only [Formula.satisfies_conj_iff, check_sat_l M hZF.1,
       Formula.satisfies_isFunction_iff I hZF.1, Formula.satisfies_isDomain_iff I,

@@ -51,10 +51,10 @@ theorem fn_set_l (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Fn_d I ω X Y
   obtain ⟨P, hP⟩ := exists_cartesianProduct hZF I X Y
   obtain ⟨K, hK⟩ := exists_powerSet hZF P
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y
-  let φ : UnarySchema 3 := { body := fn_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ fn_m 𝒞 (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨B, hB⟩ := separation_exists_d hZF φ ρ K
   refine ⟨B, fun p => (hB p).trans ?_⟩
-  rw [fn_sat_l I hZF.1]
+  simp only [schema_read, φ, fn_sat_l I hZF.1]
   refine ⟨And.right, fun h => ⟨(hK p).mpr ?_, h⟩⟩
   intro a ha
   obtain ⟨x, y, hxy⟩ := h.1.1.1 a ha

@@ -14,9 +14,10 @@ theorem ob_product_l (A : M.Domain) {X Y P} (hX : Ob_d A X) (hY : Ob_d A Y)
     (hP : M.IsCartesianProduct I P X Y) : Ob_d A P := by
   let ρ : Env M 2 := (⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push X
   let φ : UnarySchema 2 := {
-    body := Formula.isCartesianProduct kpair_convention_l .newest (.bound 1) (.bound 2) }
-  exact ob_closed_l hZF A φ ρ (Fin.cases hX (fun _ => hY)) (fun Q =>
-    (Formula.satisfies_isCartesianProduct_iff I _ _ _ _).trans
+    code := closedₛ Formula.isCartesianProduct kpair_convention_l .newest (.bound 1) (.bound 2) }
+  exact ob_closed_l hZF A φ ρ (Fin.cases hX (fun _ => hY)) (fun Q => by
+    simp only [schema_read, φ]
+    exact (Formula.satisfies_isCartesianProduct_iff I _ _ _ _).trans
       ⟨fun hQ => hZF.1.eq_of_same_members Q P (fun p => (hQ p).trans (hP p).symm),
         fun he => he.symm ▸ hP⟩)
 
@@ -30,7 +31,7 @@ theorem ob_relation_l (A : M.Domain) {n} (φ : BinarySchema n) (ρ : Env M n)
     (fun i => oa_bracket_l.mpr (hρ i)) (oa_bracket_l.mpr (ob_product_l hZF A hC hC hP))
   have mem p : M.mem p R ↔ ∃ a, M.mem a C ∧ ∃ b, M.mem b C ∧
       KPair_d M p a b ∧ φ.denote ρ a b := by
-    rw [hr p, hP p, UnarySchema.denote, Formula.satisfies_relationMember_iff I]
+    rw [hr p, hP p, Formula.satisfies_relationMember_iff I]
     constructor
     · rintro ⟨⟨a, ha, b, hb, hp⟩, c, d, hq, hcd⟩
       obtain ⟨rfl, rfl⟩ := (I).injective hp hq

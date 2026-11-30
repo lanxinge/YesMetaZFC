@@ -60,14 +60,14 @@ theorem It_pnice_d.active_prefix_l {ω c T Q G E L n ρ : M.Domain}
     obtain ⟨b,X,R,hb,model,trans,_,_⟩ := nice.exactness i p κ μ F hp pay
     exact nice.tree.diagram.model_function.2 i b a hb ha ▸ ⟨X,R,model,trans⟩
   let η : Env M 1 := ⟨fun _ => Q,fun _ => Q⟩
-  let φ : UnarySchema 1 := { body := set[2] ⟪∀ i a,
+  let φ : UnarySchema 1 := { code := closedₛ set[2] ⟪∀ i a,
     (i = ⌜(.newest : Term 2)⌝ₛ ∨ i ∈ ⌜(.newest : Term 2)⌝ₛ) →
     ⌜rd_entry0_m⌝ₚ(i,a,⌜(.bound 1 : Term 2)⌝ₛ) →
       (∃ X R, ⌜(smem_m (𝒞 := kpair_convention_l))⌝ₚ(a,X,R) ∧ ⌜Formula.isTransitive⌝ₚ(X)) ∨
       ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 2)⌝ₛ,a,⌜(.bound 1 : Term 2)⌝ₛ)⟫ }
   have sat j : φ.denote η j ↔ ∀ i a, (i = j ∨ M.mem i j) → Rd_entry_d i a Q →
       normal a ∨ Rd_entry_d j a Q := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
+    simp only [φ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,Formula.satisfies_mem_iff,
       Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,smem_sat_l I,
       Formula.satisfies_isTransitive_iff,rd_entry0_sat_l hZF.1]; rfl

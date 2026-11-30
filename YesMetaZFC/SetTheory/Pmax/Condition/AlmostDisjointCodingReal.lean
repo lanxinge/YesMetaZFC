@@ -28,12 +28,12 @@ theorem co_code_filter_real_l {ω κ B V Y Z P R A H : M.Domain}
     (filter : Poset_filter_d M P R P H) (meet : ∀ D, M.mem D A → ∃ p, M.mem p H ∧ M.mem p D) :
     ∃ y, Co_code_real_d ω B Z y := by
   let φ : Delta0UnarySchema 2 := {
-    body := co_code_real_member0_m (.bound 1) (.bound 2) .newest
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.mem ..)))) }
+    code := closedₛ co_code_real_member0_m (.bound 1) (.bound 2) .newest
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.mem ..)))) }
   let ρ : Env M 2 := ⟨fun i => [V,H].get i,fun _ => H⟩
   obtain ⟨y,hy⟩ := KP.separation_exists_d K φ ρ ω
   have read m : M.mem m y ↔ M.mem m ω ∧ Co_code_real_member0_d V H m :=
-    (hy m).trans (and_congr_right fun _ => co_code_real_member0_sat_l (hE := K.1) (ρ.push m) (.bound 1) (.bound 2) .newest)
+    (hy m).trans (and_congr_right fun _ => readₛ co_code_real_member0_sat_l (hE := K.1) (ρ.push m) (.bound 1) (.bound 2) .newest)
   have hit i (iκ : M.mem i κ) n (nw : M.mem n ω) :
       ∃ p s F, M.mem p H ∧ KPair_d M p s F ∧ Co_code_cond_d K ω κ B s F ∧ Co_code_hit0_d B Y Z i n s F := by
     obtain ⟨D,dA,task⟩ := tasks i iκ n nw

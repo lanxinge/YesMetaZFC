@@ -22,17 +22,14 @@ structure S1_binary (n : Nat) where
   matrix : Delta0UnarySchema (n + 2)
 
 def S1_binary.matrix_binary {n} (φ : S1_binary n) : Delta0BinarySchema (n + 1) where
-  body := φ.matrix.body
-  freeClosed := φ.matrix.freeClosed
+  code := φ.matrix.code
   delta0 := φ.matrix.delta0
 
 def S1_binary.schema {n} (φ : S1_binary n) : BinarySchema n where
-  body := .existsE φ.matrix.body
-  freeClosed := by simpa only [Definitional.Formula.FreeClosed] using φ.matrix.freeClosed
+  code := .existsE φ.matrix.code
 
 theorem S1_binary.sat_l {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
-    φ.schema.denote ρ x y ↔ ∃ w, Formula.satisfies (((ρ.push x).push y).push w) φ.matrix.body := by
-  simp only [S1_binary.schema, BinarySchema.denote, Formula.satisfies_exists_iff]
+    φ.schema.denote ρ x y ↔ ∃ w, φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := Iff.rfl
 
 def S1_binary.matrix_m {n d} (φ : S1_binary n) (e : Fin n → Term d) (x y w : Term d) : Formula 1 d :=
   binary_pred_m φ.matrix_binary.toBinarySchema (Fin.cases x e) y w
@@ -56,25 +53,25 @@ theorem S1_binary.matrix_sat_l {n d} (φ : S1_binary n) (η : Env M d) (e : Fin 
 /-- 闭合矩阵只依赖代入的有限行；用项的值指定自由赋值。 -/
 theorem S1_binary.matrix_anchor_l {n d} (φ : S1_binary n) (ρ : Env M d) (e : Fin n → Term d)
     (a b W o : Term d) :
-    Formula.satisfies ρ (φ.matrix_m e a b W) ↔ Formula.satisfies
-      (((((⟨fun i => (e i).eval ρ, fun _ => o.eval ρ⟩ : Env M n).push (a.eval ρ)).push (b.eval ρ)).push (W.eval ρ)))
-      φ.matrix.body :=
-  (φ.matrix_sat_l ρ e a b W).trans (Formula.closed_env_l _ φ.matrix.freeClosed rfl)
-
+    Formula.satisfies ρ (φ.matrix_m e a b W) ↔
+      φ.matrix.toUnarySchema.denote
+        (((⟨fun i => (e i).eval ρ, fun _ => o.eval ρ⟩ : Env M n).push (a.eval ρ)).push (b.eval ρ))
+        (W.eval ρ) :=
+  φ.matrix_sat_l ρ e a b W
 
 /-- 每条 Δ₀ 关系都有实际 Σ₁ 表示；见证槽仅作存在量化。 -/
 def S1_binary.of_delta0 {n} (φ : Delta0BinarySchema n) : S1_binary n where
   matrix := {
-    body := φ.body.weaken
-    freeClosed := by simpa only [Definitional.Formula.freeClosed_weaken] using φ.freeClosed
-    delta0 := φ.delta0.rename_l Fin.succ }
+    code := φ.code.reindex Fin.succ
+    delta0 := by rw [ClosedFormula.erase_reindex]; exact φ.delta0.rename_l Fin.succ }
 
 theorem S1_binary.of_delta0_sat_l {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (x y : M.Domain) :
     (S1_binary.of_delta0 φ).schema.denote ρ x y ↔ φ.toBinarySchema.denote ρ x y := by
   rw [S1_binary.sat_l]
-  have hw (w : M.Domain) : Formula.satisfies (((ρ.push x).push y).push w) φ.body.weaken ↔
+  simp only [of_delta0, UnarySchema.denote_iff, ClosedFormula.erase_reindex]
+  have hw (w : M.Domain) : Formula.satisfies (((ρ.push x).push y).push w) φ.code.erase.weaken ↔
       φ.toBinarySchema.denote ρ x y := by
-    rw [Definitional.Formula.weaken, Formula.satisfies_rename]
+    rw [BinarySchema.denote_iff, Definitional.Formula.weaken, Formula.satisfies_rename]
     rfl
   exact ⟨fun ⟨w, h⟩ => (hw w).mp h, fun h => ⟨x, (hw x).mpr h⟩⟩
 
@@ -86,19 +83,18 @@ namespace KP
 theorem s1_collection_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y) :
     ∃ B, ∀ x, M.mem x X → ∃ y, M.mem y B ∧ ∃ w, M.mem w B ∧
-      Formula.satisfies (((ρ.push x).push y).push w) φ.matrix.body := by
+      φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
   let e : Fin (n + 3) → Fin (n + 4) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val + 3, by omega⟩))
   let ψ : Delta0BinarySchema n := {
-    body := Formula.existsMem .newest (Formula.existsMem (.bound 1) (φ.matrix.body.rename e))
-    freeClosed := by simp -implicitDefEqProofs [φ.matrix.freeClosed]
-    delta0 := .existsMem _ (.existsMem _ (φ.matrix.delta0.rename_l e)) }
+    code := closedₛ[by simp -implicitDefEqProofs [φ.matrix.code.closed]] Formula.existsMem .newest (Formula.existsMem (.bound 1) (φ.matrix.code.erase.rename e))
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (φ.matrix.delta0.rename_l e)) }
   have he x v y w : ((((ρ.push x).push v).push y).push w).reindex e =
       ((ρ.push x).push y).push w := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
   have hψ x v : ψ.toBinarySchema.denote ρ x v ↔ ∃ y, M.mem y v ∧ ∃ w, M.mem w v ∧
-      Formula.satisfies (((ρ.push x).push y).push w) φ.matrix.body := by
-    simp only [BinarySchema.denote, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
+      φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
+    simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
   obtain ⟨C, hC⟩ := collection_exists_d hKP ψ ρ X (by
     intro x hx
@@ -120,12 +116,11 @@ theorem d1_separation_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n)
     ∃ Y, ∀ x, M.mem x Y ↔ M.mem x X ∧ ∃ w, φ.toBinarySchema.denote ρ x w := by
   classical
   let θ : Delta0BinarySchema n := {
-    body := .disj φ.body ψ.body
-    freeClosed := by simpa only [Definitional.Formula.FreeClosed] using And.intro φ.freeClosed ψ.freeClosed
-    delta0 := .disj φ.delta0 ψ.delta0 }
+    code := closedₛ[by simpa only [Definitional.Formula.FreeClosed] using And.intro φ.code.closed ψ.code.closed] .disj φ.code.erase ψ.code.erase
+    delta0 := deltaₛ .disj φ.delta0 ψ.delta0 }
   have ht x w : θ.toBinarySchema.denote ρ x w ↔
       φ.toBinarySchema.denote ρ x w ∨ ψ.toBinarySchema.denote ρ x w := by
-    simp only [BinarySchema.denote, θ, Formula.satisfies_disj_iff]
+    simp only [schema_eval, θ, Formula.satisfies_disj_iff]
   obtain ⟨B, hB⟩ := collection_exists_d hKP θ ρ X (by
     intro x hx
     by_cases h : ∃ w, φ.toBinarySchema.denote ρ x w
@@ -134,15 +129,14 @@ theorem d1_separation_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n)
       exact ⟨w, (ht x w).mpr (Or.inr hw)⟩)
   let e : Fin (n + 2) → Fin (n + 3) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val + 3, by omega⟩))
   let δ : Delta0UnarySchema (n + 1) := {
-    body := Formula.existsMem (.bound 1) (φ.body.rename e)
-    freeClosed := by simp -implicitDefEqProofs [φ.freeClosed]
-    delta0 := .existsMem _ (φ.delta0.rename_l e) }
+    code := closedₛ[by simp -implicitDefEqProofs [φ.code.closed]] Formula.existsMem (.bound 1) (φ.code.erase.rename e)
+    delta0 := deltaₛ .existsMem _ (φ.delta0.rename_l e) }
   have he x w : (((ρ.push B).push x).push w).reindex e = (ρ.push x).push w := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
   have hδ x : δ.toUnarySchema.denote (ρ.push B) x ↔
       ∃ w, M.mem w B ∧ φ.toBinarySchema.denote ρ x w := by
-    simp only [UnarySchema.denote, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
+    simp only [schema_eval, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
   obtain ⟨Y, hY⟩ := separation_exists_d hKP δ (ρ.push B) X
   refine ⟨Y, fun x => (hY x).trans ?_⟩
@@ -161,16 +155,15 @@ theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X 
   let e : Fin (n + 3) → Fin (n + 5) :=
     Fin.cases 0 (Fin.cases 2 (Fin.cases 1 (fun i => ⟨i.val + 5, by omega⟩)))
   let ψ : Delta0UnarySchema (n + 2) := {
-    body := Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (φ.matrix.body.rename e))
-    freeClosed := by simp -implicitDefEqProofs [φ.matrix.freeClosed]
-    delta0 := .existsMem _ (.existsMem _ (φ.matrix.delta0.rename_l e)) }
+    code := closedₛ[by simp -implicitDefEqProofs [φ.matrix.code.closed]] Formula.existsMem (.bound 2) (Formula.existsMem (.bound 2) (φ.matrix.code.erase.rename e))
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (φ.matrix.delta0.rename_l e)) }
   let η := (ρ.push X).push B
   have he y x w : (((η.push y).push x).push w).reindex e = ((ρ.push x).push y).push w := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))), rfl⟩
   have hψ y : ψ.toUnarySchema.denote η y ↔ ∃ x, M.mem x X ∧ ∃ w, M.mem w B ∧
-      Formula.satisfies (((ρ.push x).push y).push w) φ.matrix.body := by
-    simp only [UnarySchema.denote, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
+      φ.matrix.toUnarySchema.denote ((ρ.push x).push y) w := by
+    simp only [schema_eval, ψ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
     rfl
   obtain ⟨Y, hY⟩ := separation_exists_d hKP ψ η B
   refine ⟨Y, fun y => (hY y).trans ?_⟩

@@ -109,7 +109,7 @@ theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · rintro (⟨a,ha,rfl⟩ | rfl)
       · exact ⟨a,(hA a).mpr (.inl ha),rfl⟩
       · exact ⟨C,(hA C).mpr (.inr rfl),rfl⟩
-  let φ : Delta0BinarySchema 0 := {body := .mem (.bound 1) .newest,delta0 := Formula.IsDelta0.mem ..}
+  let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := Formula.IsDelta0.mem ..}
   obtain ⟨D,hD⟩ := rw_rel_exists_l kp φ ⟨Fin.elim0,fun _ => ν⟩ ν
   have rel i j : Rd_entry_d (M := E) i j (e D) ↔ E.mem i (e ν) ∧ E.mem j (e ν) ∧ E.mem i j := by
     constructor
@@ -144,8 +144,8 @@ theorem il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   obtain ⟨P,prod⟩ := product C ν
   let I := kpair_interpretation_l E ext pair
   let ρ : Env E 1 := ⟨fun _ => F,fun _ => F⟩
-  let ψ : BinarySchema 1 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
-  have sat x i : ψ.denote ρ x i ↔ Rd_entry_d i x F := rd_entry0_sat_l ext ((ρ.push x).push i) ..
+  let ψ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
+  have sat x i : ψ.denote ρ x i ↔ Rd_entry_d i x F := readₛ rd_entry0_sat_l ext ((ρ.push x).push i) ..
   obtain ⟨G,hG⟩ := sepE (UnarySchema.relationMember kpair_convention_l ψ) ρ (e P)
   have code p : E.mem p G ↔ ∃ x, E.mem x (e C) ∧ ∃ i, E.mem i (e ν) ∧ KPair_d E p x i ∧ Rd_entry_d i x F := by
     rw [hG p,prod p,Formula.satisfies_relationMember_iff I ψ ρ p]

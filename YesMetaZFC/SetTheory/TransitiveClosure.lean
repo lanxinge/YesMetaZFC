@@ -22,10 +22,10 @@ theorem tc_unique_l (hE : Extensional M) {x S T} (h : Tc_d (M := M) x S) (k : Tc
 theorem tc_within_l (sep : Sep_schema_d M) {x V : M.Domain}
     (trans : M.TransitiveSet V) (hxV : M.mem x V) : ∃ T, Tc_d (M := M) x T := by
   let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  let φ : UnarySchema 1 := { body := .forallE (.imp (Formula.isTransitive .newest)
+  let φ : UnarySchema 1 := { code := closedₛ .forallE (.imp (Formula.isTransitive .newest)
     (.imp (.mem (.bound 2) .newest) (.mem (.bound 1) .newest))) }
   have hφ y : φ.denote ρ y ↔ ∀ A, M.TransitiveSet A → M.mem x A → M.mem y A := by
-    simp only [UnarySchema.denote, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    simp only [schema_eval, φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_isTransitive_iff, Formula.satisfies_mem_iff]
     rfl
   obtain ⟨T, hT'⟩ := sep φ ρ V

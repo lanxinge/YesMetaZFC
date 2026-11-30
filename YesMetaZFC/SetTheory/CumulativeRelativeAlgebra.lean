@@ -51,10 +51,10 @@ theorem Vr_d.ordinal_subset_l {Z α V : M.Domain} (hZ : M.TransitiveSet Z) (hV :
     obtain ⟨W, _, p, hp, hpf⟩ := hf.2.1 β hβ
     exact (hp.mem_l M hZ (hZ F hF p hpf)).1
   let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F), fun _ => α⟩
-  let φ : UnarySchema 2 := { body := .imp (.mem .newest (.bound 1)) (.forallE
+  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE
     (.imp (rd_entry0_m (.bound 1) .newest (.bound 3)) (Formula.subset (.bound 1) .newest))) }
   have sat β : φ.denote ρ β ↔ M.mem β α → ∀ W, Rd_entry_d β W F → M.MemberSubset β W := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff]; rfl
   have all β (hβ : M.mem β α) : ∀ W, Rd_entry_d β W F → M.MemberSubset β W := by
     apply (sat β).mp (ZF.mem_ind_l M hZF I φ ρ ?_ β) hβ
@@ -77,11 +77,11 @@ theorem Vr_d.subset_l {Z α U V : M.Domain} (tr : M.TransitiveSet Z) (uZ : M.mem
   have fn := (cert U uZ).2.1
   have ord := v_ordinal_l I rank
   let ρ : Env M 2 := ⟨Fin.cases α (fun _ => F),fun _ => α⟩
-  let φ : UnarySchema 2 := { body := .imp (.mem .newest (.bound 1)) (.forallE (.forallE
+  let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE (.forallE
     (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 4)) (.imp
       (v_m kpair_convention_l (.bound 2) .newest) (Formula.subset (.bound 1) .newest))))) }
   have sat β : φ.denote ρ β ↔ M.mem β α → ∀ A W, Rd_entry_d β A F → V_d I β W → M.MemberSubset A W := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,Formula.satisfies_forall_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,Formula.satisfies_forall_iff,
       rd_entry0_sat_l hZF.1,v_sat_l I hZF.1,Formula.satisfies_subset_iff]
     rfl
   have step {β A W} (br : V_d I β W) (aZ : M.mem A Z)
@@ -126,11 +126,11 @@ theorem vc_history_eq_l {Z α β B C F G : M.Domain} (hZ : M.TransitiveSet Z)
       M.mem U Z ∧ ∀ t, M.mem t Z → Vc_step_d δ C G U t) :
     ∀ δ, M.mem δ β → ∀ U U', Rd_entry_d δ U F → Rd_entry_d δ U' G → U = U' := by
   let ρ : Env M 3 := ⟨Fin.cases β (Fin.cases F (fun _ => G)), fun _ => β⟩
-  let φ : UnarySchema 3 := { body := .imp (.mem .newest (.bound 1)) (.forallE (.forallE
+  let φ : UnarySchema 3 := { code := closedₛ .imp (.mem .newest (.bound 1)) (.forallE (.forallE
     (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 4)) (.imp
       (rd_entry0_m (.bound 2) .newest (.bound 5)) (Formula.extensionalEq (.bound 1) .newest))))) }
   have sat δ : φ.denote ρ δ ↔ M.mem δ β → ∀ U U', Rd_entry_d δ U F → Rd_entry_d δ U' G → U = U' := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
   intro δ hδ
   apply (sat δ).mp (ZF.mem_ind_l M hZF I φ ρ ?_ δ) hδ

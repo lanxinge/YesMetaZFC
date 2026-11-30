@@ -42,10 +42,10 @@ theorem ng_operation_lift_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
     · exact h
     · obtain ⟨x, ⟨t, htX, htx⟩, hφ⟩ := hex
       have hEnv := env_val_push_l hZF hη htx
-      obtain ⟨r, hr, htφ⟩ := (forcing_truth_l O hZF hU φ.body φ.freeClosed _ _ hEnv).mpr hφ
+      obtain ⟨r, hr, htφ⟩ := (forcing_truth_l O hZF hU φ.code.erase φ.code.closed _ _ hEnv).mpr ((UnarySchema.denote_iff φ η x).mp hφ)
       obtain ⟨v, hv, hvp, hvr⟩ := hU.directed p r hpU hr
       have hv' := hU.proper v hv
-      have htφv := (forces_regular_l O hZF φ.body _ (fun a => qval_name_l (hEnv a))).1
+      have htφv := (forces_regular_l O hZF φ.code.erase _ (fun a => qval_name_l (hEnv a))).1
         r v (hU.proper r hr).1 ⟨hv'.1, hv'.2, hvr⟩ htφ
       exact (h v ⟨hv'.1, hv'.2, hvp⟩ ⟨t, htX,
         (ng_rule_decode_l hZF φ ρ hla hc hd hs).mpr ⟨qval_name_l htx, htφv⟩⟩).elim
@@ -66,7 +66,8 @@ theorem ng_operation_lift_l {n} (φ : UnarySchema (n+3)) (ρ : Env M n)
       exact (hn ⟨v, hv, f, p, hEnd, hv'⟩).elim
   obtain ⟨htName, htφ⟩ := (ng_rule_decode_l hZF φ ρ hla hc hd hs).mp ht
   obtain ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) htName
-  exact ⟨y, ⟨t, htN, hy⟩, (forcing_truth_l O hZF hU φ.body φ.freeClosed _ _
-    (env_val_push_l hZF hη hy)).mp ⟨p, hpU, htφ⟩⟩
+  exact ⟨y, ⟨t, htN, hy⟩, (UnarySchema.denote_iff φ η y).mpr
+    ((forcing_truth_l O hZF hU φ.code.erase φ.code.closed _ _
+      (env_val_push_l hZF hη hy)).mp ⟨p, hpU, htφ⟩)⟩
 
 end YesMetaZFC.Model.Forcing.Internal

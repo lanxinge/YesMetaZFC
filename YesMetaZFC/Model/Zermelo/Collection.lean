@@ -206,14 +206,14 @@ def sc_collection {n} (φ : Project.BinarySchema n) :
 def sc_collect {n} (φ : Project.BinarySchema n) (r i w : V.{u})
     (ρ : Env.{u} (Project.fo_bound_context n) []) (a : V.{u}) : V.{u} :=
   V.sep w (fun y => ¬¬∃ x, x ∈ i ∧ x ∈ a ∧
-    sc_sat (Project.fo_formula φ.body φ.freeClosed) r ((ρ.pushBound x).pushBound y))
+    sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y))
 
 theorem sc_collect_mem {n} (φ : Project.BinarySchema n) (r i w : V.{u})
     (ρ : Env.{u} (Project.fo_bound_context n) []) (a y : V.{u}) :
     y ∈ sc_collect φ r i w ρ a ↔ y ∈ w ∧ ¬¬∃ x, x ∈ i ∧ x ∈ a ∧
-      sc_sat (Project.fo_formula φ.body φ.freeClosed) r ((ρ.pushBound x).pushBound y) :=
+      sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) :=
   V.sep_mem w y _ (fun e h => st_use h (fun ⟨x, hx, ha, hr⟩ => nn_in ⟨x, hx, ha,
-    (sat_congr (gl_form (Project.fo_formula φ.body φ.freeClosed))
+    (sat_congr (gl_form (Project.fo_formula φ.code.erase φ.code.closed))
       (ρ := (((ρ.pushBound x).pushBound _).pushFree r))
       (τ := (((ρ.pushBound x).pushBound _).pushFree r))
       ⟨(fun j => match j with | .here => e | .there _ => V.eq_refl _),
@@ -227,9 +227,9 @@ theorem sc_collect_bound {n} (φ : Project.BinarySchema n) (r i w : V.{u})
 /-- 交付同一个已构造的池中的见证，不在使用处重新建立整个收集对象。 -/
 theorem sc_collect_use {n} (φ : Project.BinarySchema n) (r i w : V.{u})
     (ρ : Env.{u} (Project.fo_bound_context n) []) (a x : V.{u}) (hx : x ∈ i) (ha : x ∈ a)
-    (h : ¬¬∃ y, y ∈ w ∧ sc_sat (Project.fo_formula φ.body φ.freeClosed) r ((ρ.pushBound x).pushBound y)) :
+    (h : ¬¬∃ y, y ∈ w ∧ sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y)) :
     ¬¬∃ y, y ∈ w ∧ y ∈ sc_collect φ r i w ρ a ∧
-      sc_sat (Project.fo_formula φ.body φ.freeClosed) r ((ρ.pushBound x).pushBound y) :=
+      sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) :=
   st_use h (fun ⟨y, hy, hp⟩ => nn_in ⟨y, hy,
     (sc_collect_mem φ r i w ρ a y).mpr ⟨hy, nn_in ⟨x, hx, ha, hp⟩⟩, hp⟩)
 
@@ -254,11 +254,11 @@ theorem sc_collection_valid {n} (φ : Project.BinarySchema n) (r i j w e : V.{u}
   intro a ha h
   let c := sc_collect φ r i w ρ a
   have hc : c ∈ e := he _ (sc_collect_bound φ r i w ρ a)
-  have e₁ x y := sc_pbind φ.body φ.freeClosed (.bound ∘ BoundEmbedding.binaryUnderOne)
+  have e₁ x y := sc_pbind φ.code.erase φ.code.closed (.bound ∘ BoundEmbedding.binaryUnderOne)
     (fun _ => rfl) r (((ρ.pushBound a).pushBound x).pushBound y)
     ((ρ.pushBound x).pushBound y)
     (fun i => fin_cases rfl (fun i => fin_cases rfl (fun _ => rfl) i) i)
-  have e₂ x y := sc_pbind φ.body φ.freeClosed (.bound ∘ BoundEmbedding.binaryUnderTwo)
+  have e₂ x y := sc_pbind φ.code.erase φ.code.closed (.bound ∘ BoundEmbedding.binaryUnderTwo)
     (fun _ => rfl) r ((((ρ.pushBound a).pushBound c).pushBound x).pushBound y)
     ((ρ.pushBound x).pushBound y)
     (fun i => fin_cases rfl (fun i => fin_cases rfl (fun _ => rfl) i) i)
@@ -268,7 +268,7 @@ theorem sc_collection_valid {n} (φ : Project.BinarySchema n) (r i j w e : V.{u}
   have hxi := hi a ha x hx hxa
   have hp := (sc_extra _ ((((ρ.pushBound a).pushBound x).pushFree r).pushFree w) i j e).mp (h x hxi hxa)
   apply (sc_extra _ (((((ρ.pushBound a).pushBound c).pushBound x).pushFree r).pushFree w) i j e).mpr
-  have hp : ¬¬∃ y, y ∈ w ∧ sc_sat (Project.fo_formula φ.body φ.freeClosed) r ((ρ.pushBound x).pushBound y) :=
+  have hp : ¬¬∃ y, y ∈ w ∧ sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) :=
     st_use hp (fun ⟨y, hy, hr⟩ => nn_in ⟨y, hy,
       (e₁ x y).mp ((sat_weaken _ ((((ρ.pushBound a).pushBound x).pushBound y).pushFree r) w).mp hr)⟩)
   exact st_use (sc_collect_use φ r i w ρ a x hxi hxa hp) (fun ⟨y, hy, hcy, k⟩ => nn_in ⟨y, hy, hcy,

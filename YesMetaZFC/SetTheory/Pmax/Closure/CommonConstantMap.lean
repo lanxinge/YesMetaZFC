@@ -56,12 +56,12 @@ theorem cl_constant_map_native_l (K₀ : M.Models KP) {δ X U G P C T V e : M.Do
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e := by
   let I₀ := kp_pair_l K₀
   let φ : Delta0BinarySchema 5 := {
-    body := cl_const_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
-    delta0 := .existsMem _ (.conj (.existsMem _ (.conj (rd_entry0_delta_l ..) (.forallMem _ (rd_entry0_delta_l ..))))
+    code := closedₛ cl_const_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    delta0 := deltaₛ .existsMem _ (.conj (.existsMem _ (.conj (rd_entry0_delta_l ..) (.forallMem _ (rd_entry0_delta_l ..))))
       (rd_entry0_delta_l ..)) }
   let ρ : Env M 5 := ⟨fun i => [δ,G,P,C,e].get i,fun _ => δ⟩
   have sat x y : φ.toBinarySchema.denote ρ x y ↔ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e := by
-    have read : φ.toBinarySchema.denote ρ x y ↔ Cl_const_value_d δ G P C e x y := cl_const_value_sat_l K₀.1 ..
+    have read : φ.toBinarySchema.denote ρ x y ↔ Cl_const_value_d δ G P C e x y := readₛ cl_const_value_sat_l K₀.1 ..
     exact read.trans ⟨fun ⟨q,_,xq,qy⟩ => ⟨q,xq,qy⟩,
       fun ⟨q,xq,qy⟩ => ⟨q,(iso.function.bound_l qy).1,xq,qy⟩⟩
   obtain ⟨j,jf,tab⟩ := co_bounded_graph_l K₀ φ ρ (A := X) (B := V)

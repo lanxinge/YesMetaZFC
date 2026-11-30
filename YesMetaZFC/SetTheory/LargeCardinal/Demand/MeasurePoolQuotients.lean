@@ -23,8 +23,8 @@ theorem rq_pool_quotients_l (CM : M.Models ZFC) {ω P θ U_t : M.Domain}
     ∃ C J, Rq_pool_quotients_d Z ω P θ U_t C J := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [θ,P,ω].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {body := rq_pool_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat U c : φ.denote ρ U c ↔ Rq_pool_row_d ω P θ U c := rq_pool_row_sat_l Z ..
+  let φ : BinarySchema 3 := {code := closedₛ rq_pool_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat U c : φ.denote ρ U c ↔ Rq_pool_row_d ω P θ U c := readₛ rq_pool_row_sat_l Z ..
   obtain ⟨C,J,fn,graph⟩ := ZFC.collect_choice_l I CM φ ρ U_t (fun U u_t => by
     obtain ⟨n,X,nw,xx,u,cc⟩ := pool U u_t
     obtain ⟨G,δ,q,h⟩ := rq_ordinal_quotient_l Z hw (ZFC.dc_l I CM hw) oθ ne u cc
@@ -84,8 +84,8 @@ theorem rq_common_labels_l (CM : M.Models ZFC)
     ∃ S B, Rq_common_labels_d U_t θ K₀ J S B := by
   let kp := ZF.modelsKP Z
   let ρ : Env M 3 := ⟨fun i => [A,J,U_t].get i,fun _ => ω⟩
-  let φ : BinarySchema 3 := {body := rq_common_label_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
-  have sat t a : φ.denote ρ t a ↔ Rq_common_label_row_d U_t J A t a := rq_common_label_row_sat_l Z.1 ..
+  let φ : BinarySchema 3 := {code := closedₛ rq_common_label_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  have sat t a : φ.denote ρ t a ↔ Rq_common_label_row_d U_t J A t a := readₛ rq_common_label_row_sat_l Z.1 ..
   obtain ⟨S,B,fn,law⟩ := ZFC.collect_choice_l I CM φ ρ K₀ (fun t ht => by
     obtain ⟨tk,p,pt⟩ := (dom t).mp ht
     obtain ⟨tl,cand⟩ := (nodes t).mp tk

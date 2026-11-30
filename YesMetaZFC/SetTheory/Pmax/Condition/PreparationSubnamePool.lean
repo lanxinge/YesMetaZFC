@@ -29,9 +29,9 @@ theorem co_ng_subname_l {B R z V μ τ : M.Domain} (O : Cond_order_d M B R z)
     ∃ t, M.MemberSubset t μ ∧ Qval_d M B R z G t Y := by
   let ρ : Env M 4 := ⟨Fin.cases B (Fin.cases R (Fin.cases z (fun _ => τ))),fun _ => B⟩
   let φ : BinarySchema 4 := {
-    body := mem_force_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5) }
+    code := closedₛ mem_force_m (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5) }
   have read a p : φ.denote ρ a p ↔ Mem_force_d M B R z p a τ :=
-    mem_force_sat_l M Z.1 ((ρ.push a).push p) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5)
+    readₛ mem_force_sat_l M Z.1 ((ρ.push a).push p) (.bound 2) (.bound 3) (.bound 4) .newest (.bound 1) (.bound 5)
   obtain ⟨S,hS⟩ := ng_source_exists_l M Z B V
   obtain ⟨t,nt,mem,entry⟩ := name_comp_l M Z φ ρ B S (fun a h => ((hS a).mp h).2)
   have tμ : M.MemberSubset t μ := by

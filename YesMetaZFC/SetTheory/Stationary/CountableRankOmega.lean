@@ -34,10 +34,10 @@ theorem cr_rank_omega_point_l (hE : E.Models ZF)
   let nd : Nonempty {x // E.mem x D} := ⟨⟨y₀,yD⟩⟩
   have fixed : ∀ x, E.mem x (e ω) → Rd_entry_d x x H := by
     apply hw.induction (fun x => Rd_entry_d x x H)
-    · let φ : UnarySchema 1 := { body := rd_entry0_m .newest .newest (.bound 1) }
+    · let φ : UnarySchema 1 := { code := closedₛ rd_entry0_m .newest .newest (.bound 1) }
       let τ : Env E 1 := ⟨fun _ => H,fun _ => H⟩
       obtain ⟨Y,hY⟩ := ZF.separation_exists_d hE φ τ (e ω)
-      exact ⟨Y,fun x => (hY x).trans (and_congr_right fun _ => rd_entry0_sat_l hE.1 ..)⟩
+      exact ⟨Y,fun x => (hY x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hE.1 ..)⟩
     · intro x hx
       obtain ⟨o,empty,ho⟩ := h.omega.1.1
       have eq : e o = x := hE.1.eq_of_same_members _ _ fun z =>

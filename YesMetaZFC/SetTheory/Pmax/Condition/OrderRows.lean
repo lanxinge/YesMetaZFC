@@ -100,12 +100,12 @@ theorem co_strength_joint_rows_l {ω α T N G l b W S A c E R : M.Domain}
     obtain ⟨d,Y,V,id,trY,sm⟩ := stage i iα
     obtain ⟨f,hf⟩ := arrow i iα
     have tail := diag.elementary i l f d Y V b W S hf id lb sm.1 last.1
-    let φ : Delta0UnarySchema 2 := {body := rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := rd_entry0_delta_l ..}
+    let φ : Delta0UnarySchema 2 := {code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2),delta0 := deltaₛ rd_entry0_delta_l ..}
     let ρ : Env M 2 := ⟨Fin.cases i (fun _ => A),fun _ => i⟩
     obtain ⟨C,cE,cut⟩ := il_delta_separate_l Z src trE k φ ρ
       (Fin.cases (trE α aE i iα) (Fin.cases AE (fun j => Fin.elim0 j))) wE
     have rows y : M.mem y C ↔ M.mem y W ∧ Rd_entry_d i y A :=
-      (cut y).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 ..)
+      (cut y).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 ..)
     have range : M.IsRangeOf I C f := by
       intro y
       constructor
@@ -153,11 +153,11 @@ theorem co_strength_joint_rows_l {ω α T N G l b W S A c E R : M.Domain}
     obtain ⟨rfl,rfl⟩ := co_trace_row0_unique_l Z cert cert'
     exact ⟨di,fi⟩
   let ψ : Delta0BinarySchema 2 := {
-    body := Formula.existsMem .newest (co_trace_box0_m (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest)
-    delta0 := .existsMem _ (co_trace_box0_delta_l ..) }
+    code := closedₛ Formula.existsMem .newest (co_trace_box0_m (.bound 3) (.bound 4) (.bound 2) (.bound 1) .newest)
+    delta0 := deltaₛ .existsMem _ (co_trace_box0_delta_l ..) }
   let η : Env M 2 := ⟨Fin.cases W (fun _ => A),fun _ => A⟩
   have spec i t : ψ.toBinarySchema.denote η i t ↔ ∃ p, M.mem p t ∧ Co_trace_box0_d W A i t p := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_existsMem_iff,co_trace_box0_sat_l kp]
+    simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,co_trace_box0_sat_l kp]
     rfl
   obtain ⟨D,dE,collect⟩ := il_delta_collect_l Z src trE k ψ η (Fin.cases wE (Fin.cases AE (fun n => Fin.elim0 n))) aE
     (fun i iα => by
@@ -168,14 +168,14 @@ theorem co_strength_joint_rows_l {ω α T N G l b W S A c E R : M.Domain}
   obtain ⟨P,prod⟩ := rd_fun_exists_l kp .prod α U U
   have pE := close .prod α U U aE uE uE P prod
   let δ : Delta0UnarySchema 5 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 5)
         (co_trace_box0_m (.bound 7) (.bound 8) (.bound 2) .newest (.bound 1)))))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (co_trace_box0_delta_l ..)))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.existsMem _ (co_trace_box0_delta_l ..)))) }
   let ρ : Env M 5 := ⟨fun j => [α,U,D,W,A].get j,fun _ => A⟩
   have sat v : δ.toUnarySchema.denote ρ v ↔ ∃ i, M.mem i α ∧ ∃ p, M.mem p U ∧ KPair_d M v i p ∧
       ∃ t, M.mem t D ∧ Co_trace_box0_d W A i t p := by
-    simp only [δ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [δ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,co_trace_box0_sat_l kp]
     rfl
   obtain ⟨J,jE,cut⟩ := il_delta_separate_l Z src trE k δ ρ
@@ -282,15 +282,15 @@ theorem co_strength_edge_inside_l {ω α T N G l b W S J c E R : M.Domain}
   have pE := il_kp_rudimentary_l Z src trE k .prod X Y X xE yE xE P prod
   have same := co_strength_edge_factor_l Z diag ig if₀ jh ia jd lb old new last
   let φ : Delta0UnarySchema 5 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 5)
         (.conj (rd_entry0_m (.bound 2) .newest (.bound 7)) (rd_entry0_m (.bound 1) .newest (.bound 8))))))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))))) }
   let ρ : Env M 5 := ⟨fun i => [X,Y,W,f,h].get i,fun _ => f⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ x, M.mem x X ∧ ∃ y, M.mem y Y ∧ KPair_d M p x y ∧
       ∃ z, M.mem z W ∧ Rd_entry_d x z f ∧ Rd_entry_d y z h := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨B,bE,cut⟩ := il_delta_separate_l Z src trE k φ ρ
@@ -331,16 +331,16 @@ theorem co_strength_model_table_inside_l {ω α T N G l J c E R : M.Domain}
   obtain ⟨P,prod⟩ := rd_fun_exists_l kp .prod α B α
   have pE := close .prod α B α aE bE aE P prod
   let φ : Delta0UnarySchema 4 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (Formula.existsMem (.bound 5)
         (Formula.existsMem (.bound 5) (.conj (kpair0_m (.bound 1) (.bound 2) .newest)
           (rd_entry0_m (.bound 3) (.bound 1) (.bound 8)))))))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..)
       (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..)))))) }
   let ρ : Env M 4 := ⟨fun n => [α,B,U,J].get n,fun _ => J⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i α ∧ ∃ d, M.mem d B ∧ KPair_d M p i d ∧
       ∃ u, M.mem u U ∧ ∃ f, M.mem f B ∧ KPair_d M u d f ∧ Rd_entry_d i u J := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨D,dE,cut⟩ := il_delta_separate_l Z src trE k φ ρ
@@ -372,14 +372,14 @@ theorem co_strength_order_inside_l {α T c E R : M.Domain}
   obtain ⟨P,prod⟩ := rd_fun_exists_l kp .prod α α α
   have pE := il_kp_rudimentary_l Z src trE k .prod α α α aE aE aE P prod
   let φ : Delta0UnarySchema 1 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
         (.disj (.mem (.bound 1) .newest) (Formula.extensionalEq (.bound 1) .newest))))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.disj (.mem ..) (.atom ..)))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (.disj (.mem ..) (.atom ..)))) }
   let ρ : Env M 1 := ⟨fun _ => α,fun _ => α⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ i, M.mem i α ∧ ∃ j, M.mem j α ∧ KPair_d M p i j ∧
       (M.mem i j ∨ i = j) := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,Formula.satisfies_disj_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_extensionalEq_iff_eq Z.1]
     rfl

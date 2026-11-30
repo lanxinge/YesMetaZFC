@@ -28,12 +28,12 @@ theorem mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C : M.Doma
     ∀ i, M.mem i κ → Mc_stage_d I ω κ c H R V B C i := by
   let hZF := ZFC.models_zf_l hZFC
   let φ : UnarySchema 8 := {
-    body := .imp (.mem .newest (.bound 7))
+    code := closedₛ .imp (.mem .newest (.bound 7))
       (mc_stage_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   let ρ : Env M 8 := ⟨Fin.cases C (Fin.cases B (Fin.cases V (Fin.cases R
     (Fin.cases H (Fin.cases c (Fin.cases κ (fun _ => ω))))))), fun _ => H⟩
   have sat i : φ.denote ρ i ↔ (M.mem i κ → Mc_stage_d I ω κ c H R V B C i) := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, mc_stage_sat_l I hZF.1]
     rfl
   intro i hi

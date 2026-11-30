@@ -92,11 +92,11 @@ theorem rd_fiber_exists_l (hKP : M.Models KP) (R y : M.Domain) : ∃ D, Rd_fiber
   obtain ⟨T, hT⟩ := KP.exists_union hKP S
   let ρ : Env M 2 := (⟨fun _ => R, fun _ => R⟩ : Env M 1).push y
   let φ : Delta0UnarySchema 2 := {
-    body := rd_entry0_m .newest (.bound 1) (.bound 2)
-    delta0 := rd_entry0_delta_l .. }
+    code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)
+    delta0 := deltaₛ rd_entry0_delta_l .. }
   obtain ⟨D, hD⟩ := KP.separation_exists_d hKP φ ρ T
   refine ⟨D, fun x => (hD x).trans ?_⟩
-  rw [show Formula.satisfies (ρ.push x) φ.body ↔ Rd_entry_d x y R from rd_entry0_sat_l hKP.1 _ _ _ _]
+  simp only [schema_eval, φ, rd_entry0_sat_l hKP.1]
   exact ⟨And.right, fun h => ⟨(rd_entry_bound_l hS hT h).1, h⟩⟩
 
 /-- Jensen 的 F₈：全部第二坐标纤维组成实际集合，且包含空纤维。 -/
@@ -104,9 +104,11 @@ theorem rd_fibers_exists_l (hKP : M.Models KP) (R Y : M.Domain) :
     ∃ W, ∀ D, M.mem D W ↔ ∃ y, M.mem y Y ∧ Rd_fiber_d R y D := by
   let ρ : Env M 1 := ⟨fun _ => R, fun _ => R⟩
   let φ : Delta0BinarySchema 1 := {
-    body := rd_fiber0_m (.bound 2) (.bound 1) .newest
-    delta0 := rd_fiber0_delta_l .. }
-  have hφ y D : φ.toBinarySchema.denote ρ y D ↔ Rd_fiber_d R y D := rd_fiber0_sat_l hKP.1 _ _ _ _
+    code := closedₛ rd_fiber0_m (.bound 2) (.bound 1) .newest
+    delta0 := deltaₛ rd_fiber0_delta_l .. }
+  have hφ y D : φ.toBinarySchema.denote ρ y D ↔ Rd_fiber_d R y D := by
+    simp only [schema_eval, φ]
+    exact rd_fiber0_sat_l hKP.1 _ _ _ _
   simpa only [hφ] using KP.d0_image_l hKP φ ρ Y
     (fun y _ => (rd_fiber_exists_l hKP R y).imp (fun D hD => (hφ y D).mpr hD))
     (fun y _ D E hD hE => hKP.1.eq_of_same_members D E
@@ -132,16 +134,15 @@ private theorem mixed_exists_l (hKP : M.Models KP) (k : Bool) (X R z : M.Domain)
   obtain ⟨B, hB⟩ := rd_triples_exists_l hKP U U U
   let ρ : Env M 3 := ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push R).push U
   let φ : Delta0UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
+    code := closedₛ[by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2) (Formula.existsMem (.bound 3)
       (.conj (if k then .conj (.mem .newest (.bound 6)) (rd_entry0_m (.bound 2) (.bound 1) (.bound 5))
         else .conj (.mem (.bound 1) (.bound 6)) (rd_entry0_m (.bound 2) .newest (.bound 5)))
         (rd_triple0_m (.bound 3) (.bound 2) (.bound 1) .newest))))
-    freeClosed := by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-    delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.conj
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.conj
       (by cases k <;> exact .conj (.mem _ _) (rd_entry0_delta_l ..)) (rd_triple0_delta_l ..)))) }
   have hφ t : φ.toUnarySchema.denote ρ t ↔ ∃ a, M.mem a U ∧ ∃ b, M.mem b U ∧ ∃ c, M.mem c U ∧
       (if k then M.mem c X ∧ Rd_entry_d a b R else M.mem b X ∧ Rd_entry_d a c R) ∧ Rd_triple_d t a b c := by
-    cases k <;> simp only [UnarySchema.denote, φ, Bool.false_eq_true, ↓reduceIte, Formula.satisfies_existsMem_iff,
+    cases k <;> simp only [schema_eval, φ, Bool.false_eq_true, ↓reduceIte, Formula.satisfies_existsMem_iff,
       Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hKP.1, rd_triple0_sat_l hKP.1] <;> rfl
   obtain ⟨W, hW⟩ := KP.separation_exists_d hKP φ ρ B
   refine ⟨W, fun t => (hW t).trans ?_⟩
@@ -208,10 +209,10 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
     obtain ⟨T, hT⟩ := KP.exists_union hKP S
     let ρ : Env M 2 := (⟨fun _ => x, fun _ => x⟩ : Env M 1).push T
     let φ : Delta0UnarySchema 2 := {
-      body := Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
-      delta0 := .existsMem _ (rd_entry0_delta_l ..) }
+      code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m .newest (.bound 1) (.bound 3))
+      delta0 := deltaₛ .existsMem _ (rd_entry0_delta_l ..) }
     have hφ t : φ.toUnarySchema.denote ρ t ↔ ∃ a, M.mem a T ∧ Rd_entry_d a t x := by
-      simp only [UnarySchema.denote, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]
+      simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hKP.1]
       rfl
     obtain ⟨w, hw⟩ := KP.separation_exists_d hKP φ ρ T
     refine ⟨w, fun t => (hw t).trans ?_⟩
@@ -223,12 +224,12 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
     obtain ⟨B, hB⟩ := KP.kprod_exists_l hKP x x
     let ρ : Env M 1 := ⟨fun _ => x, fun _ => x⟩
     let φ : Delta0UnarySchema 1 := {
-      body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+      code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
         (.conj (.mem (.bound 1) .newest) (kpair0_m (.bound 2) (.bound 1) .newest)))
-      delta0 := .existsMem _ (.existsMem _ (.conj (.mem _ _) (kpair0_delta_l ..))) }
+      delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (.mem _ _) (kpair0_delta_l ..))) }
     have hφ t : φ.toUnarySchema.denote ρ t ↔
         ∃ a, M.mem a x ∧ ∃ b, M.mem b x ∧ M.mem a b ∧ KPair_d M t a b := by
-      simp only [UnarySchema.denote, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, φ, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, kpair0_sat_l hKP.1]
       rfl
     obtain ⟨w, hw⟩ := KP.separation_exists_d hKP φ ρ B

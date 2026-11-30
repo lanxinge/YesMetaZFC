@@ -38,7 +38,8 @@ theorem core_semantics (𝒩 : Structure.{0,0,0,x} S) (source candidate : 𝒩.C
 
 theorem inductive_core (hℳ : Theory.Models ℳ theory) :
     inductive_core_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  apply close_of_curried
+  apply close_of_curried (body := inductive_core_definition_instance
+    (.fvar (.there .here) : SetOpenTerm [SetSort.set, SetSort.set]) (.fvar .here))
   intro candidate source
   intro _
   apply ((PureCompletedStage.realizes hℳ).function .inductiveCore (.cons source .nil) candidate).symm.trans

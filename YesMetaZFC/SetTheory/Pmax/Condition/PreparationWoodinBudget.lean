@@ -40,9 +40,9 @@ private theorem co_joint_budget_l {ω η F₀ F₂ F₃ ν : M.Domain}
     · exact ⟨a,aη,.inl rfl,.inr ba⟩
   let ρ : Env M 4 := ⟨Fin.cases F₀ (Fin.cases F₂ (Fin.cases F₃ (fun _ => ν))),fun _ => ν⟩
   let φ : BinarySchema 4 := {
-    body := co_joint_budget_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+    code := closedₛ co_joint_budget_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
   have sat ξ ζ : φ.denote ρ ξ ζ ↔ Co_joint_budget_d I F₀ F₂ F₃ ν ξ ζ :=
-    co_joint_budget_sat_l I Z.1 ((ρ.push ξ).push ζ) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    readₛ co_joint_budget_sat_l I Z.1 ((ρ.push ξ).push ζ) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
   obtain ⟨F,fn,read⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := η) (Y := η) (fun ξ ξη => by
     obtain ⟨a,aη,ea⟩ := f₀.2.2 ξ ξη
     obtain ⟨b,bη,eb⟩ := f₂.2.2 ξ ξη

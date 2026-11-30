@@ -55,9 +55,9 @@ theorem mh_h_coded_uniform_l {ω θ cf κ H c R : M.Domain} (hw : M.IsOmega ω)
   intro E F n r i j f A _ _ _ _ _ _ _ aH sub total
   let ρ : Env M 9 := ⟨fun x => [f,j,i,r,n,F,E,R,H].get x,fun _ => H⟩
   let φ : BinarySchema 9 := {
-    body := sbin_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
+    code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read x y : φ.denote ρ x y ↔ Sbin_d I H R E F n r i j f x y := sbin_sat_l I Z.1 ..
+  have read x y : φ.denote ρ x y ↔ Sbin_d I H R E F n r i j f x y := readₛ sbin_sat_l I Z.1 ..
   obtain ⟨g,fn,select⟩ := ZFC.uniformize_formula_l I CM φ ρ (X := A) (Y := H)
     (fun x hx => (total x hx).imp fun y hy => ⟨hy.1,(read x y).mpr hy.2⟩)
   have size := ZF.exists_inclusionInjection Z I sub

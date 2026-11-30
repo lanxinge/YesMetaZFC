@@ -12,9 +12,9 @@ local notation "I" => kp_pair_l K
 /-- KP 中的恒等图已足以证明自然数的 Hartogs 高度严格超过自然数集。 -/
 theorem cl_omega_below_hartogs_l (kp : M.Models KP) {ω k : M.Domain}
     (hw : M.IsOmega ω) (height : M.IsHartogsNumber (kp_pair_l kp) k ω) : M.mem ω k := by
-  let φ : Delta0BinarySchema 0 := {body := Formula.extensionalEq .newest (.bound 1),delta0 := .atom ..}
+  let φ : Delta0BinarySchema 0 := {code := closedₛ Formula.extensionalEq .newest (.bound 1),delta0 := deltaₛ .atom ..}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => ω⟩
-  have sat x y : φ.toBinarySchema.denote ρ x y ↔ y = x := Formula.satisfies_extensionalEq_iff_eq kp.1 ..
+  have sat x y : φ.toBinarySchema.denote ρ x y ↔ y = x := readₛ Formula.satisfies_extensionalEq_iff_eq kp.1 ..
   obtain ⟨f,fn,read⟩ := co_bounded_graph_l kp φ ρ (A := ω) (B := ω)
     (fun x hx => ⟨x,hx,(sat x x).mpr rfl⟩)
     (fun x _ y t xy xt => ((sat x y).mp xy).trans ((sat x t).mp xt).symm)

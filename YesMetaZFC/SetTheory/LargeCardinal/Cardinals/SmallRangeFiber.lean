@@ -21,9 +21,9 @@ set_predicate Mf_value_d / mf_value_m (κ U f c) in M :=
   ⟪∃ E ∈ U, Mf_fiber_d(κ, f, c, E)⟫
 
 theorem mf_fiber_exists_l (hZF : M.Models ZF) (κ f c : M.Domain) : ∃ E, Mf_fiber_d κ f c E := by
-  let φ : UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2) }
+  let φ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain ⟨E, he⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases c (fun _ => f), fun _ => κ⟩ κ
-  exact ⟨E, fun x => (he x).trans (and_congr_right fun _ => rd_entry0_sat_l hZF.1 ..)⟩
+  exact ⟨E, fun x => (he x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)⟩
 
 /-- 两个大纤维的共同点强制其常值相同；这里只用真滤子的有限交。 -/
 theorem Mf_value_d.unique_l {κ U A f c d : M.Domain} (hU : FilterZF.IsFilter_d (ℳ := M) κ U)
@@ -50,11 +50,11 @@ theorem nm_small_fiber_l (hZF : M.Models ZF) {κ σ U A ν e f : M.Domain}
     apply Classical.byContradiction
     intro none
     obtain ⟨P, hp⟩ := ZF.exists_powerSet hZF κ
-    let φ : BinarySchema 2 := { body := .forallE (.iff (.mem .newest (.bound 1))
+    let φ : BinarySchema 2 := { code := closedₛ .forallE (.iff (.mem .newest (.bound 1))
       (.conj (.mem .newest (.bound 4)) (.neg (rd_entry0_m .newest (.bound 2) (.bound 3))))) }
     let ρ : Env M 2 := ⟨Fin.cases f (fun _ => κ), fun _ => κ⟩
     have sat c C : φ.denote ρ c C ↔ ∀ x, M.mem x C ↔ M.mem x κ ∧ ¬ Rd_entry_d x c f := by
-      simp only [φ, BinarySchema.denote, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
+      simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, rd_entry0_sat_l hZF.1]
       rfl
     have total c (hcA : M.mem c A) : ∃ C, M.mem C U ∧ φ.denote ρ c C := by
@@ -98,9 +98,9 @@ theorem nm_joint_fiber_l (hZF : M.Models ZF) {κ σ U A J Q μ ν j a : M.Domain
   let I := kp_pair_l (ZF.modelsKP hZF)
   have function f (hf : M.mem f J) : Fn0_d κ A f :=
     fn0_of_function_l (ZF.modelsKP hZF) ((space f).mp (sub f hf))
-  let φ : BinarySchema 2 := { body := mf_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 2 := { code := closedₛ mf_value_m (.bound 3) (.bound 2) (.bound 1) .newest }
   let ρ : Env M 2 := ⟨Fin.cases U (fun _ => κ), fun _ => κ⟩
-  have sat f c : φ.denote ρ f c ↔ Mf_value_d κ U f c := mf_value_sat_l hZF.1 ..
+  have sat f c : φ.denote ρ f c ↔ Mf_value_d κ U f c := readₛ mf_value_sat_l hZF.1 ..
   obtain ⟨C, hC, read⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := J) (target := A)
     (fun f hf => by
       obtain ⟨c, E, _, hEU, he, _⟩ := nm_small_fiber_l hZF hU complete hν smallA (function f hf)
@@ -113,11 +113,11 @@ theorem nm_joint_fiber_l (hZF : M.Models ZF) {κ σ U A J Q μ ν j a : M.Domain
   have fc := fn0_of_function_l (ZF.modelsKP hZF) hC
   have value f c (hfc : Rd_entry_d f c C) : Mf_value_d κ U f c := (sat f c).mp ((read f c).mp hfc).2
   -- 由已构造的常值表读取精确纤维；纤维集合自身的唯一性再次免除选择。
-  let ψ : BinarySchema 2 := { body := .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
+  let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (mf_fiber_m (.bound 4) (.bound 2) .newest (.bound 1))) }
   let η : Env M 2 := ⟨Fin.cases C (fun _ => κ), fun _ => κ⟩
   have fiber f B : ψ.denote η f B ↔ ∃ c, Rd_entry_d f c C ∧ Mf_fiber_d κ f c B := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_exists_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff, rd_entry0_sat_l hZF.1, mf_fiber_sat_l hZF.1]
     rfl
   obtain ⟨T, hT, trace⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η (source := J) (target := U)
@@ -160,10 +160,10 @@ theorem nm_source_fibers_l (hZF : M.Models ZF) {κ U A X μ ν j a : M.Domain}
       ∀ x, M.mem x E ↔ M.mem x κ ∧ ∀ f c, Rd_entry_d f c C → Rd_entry_d x c f := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨Q, space⟩ := ZF.exists_functionSpace hZF I κ A
-  let φ : UnarySchema 2 := { body := fn0_m (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ fn0_m (.bound 2) (.bound 1) .newest }
   obtain ⟨J, hJ⟩ := ZF.separation_exists_d hZF φ ⟨Fin.cases A (fun _ => κ), fun _ => κ⟩ X
   have spec f : M.mem f J ↔ M.mem f X ∧ Fn0_d κ A f :=
-    (hJ f).trans (and_congr_right fun _ => fn0_sat_l hZF.1 ..)
+    (hJ f).trans (and_congr_right fun _ => readₛ fn0_sat_l hZF.1 ..)
   have subX : M.MemberSubset J X := fun f hf => ((spec f).mp hf).1
   have subQ : M.MemberSubset J Q := fun f hf =>
     (space f).mpr (fn0_function_l (ZF.modelsKP hZF) ((spec f).mp hf).2)

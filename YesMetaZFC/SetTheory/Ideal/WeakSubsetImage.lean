@@ -27,11 +27,11 @@ theorem il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
   have im := image_product_l j ji jf (hEM := kp.1) (hPM := KP.exists_pair kp)
     (hEN := kn.1) (hPN := KP.exists_pair kn) hP
   let ρ : Env N 4 := ⟨fun i => [j B,j R,j z,t].get i,fun _ => t⟩
-  let φ : UnarySchema 4 := {body := .existsE (.existsE
+  let φ : UnarySchema 4 := {code := closedₛ .existsE (.existsE
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest)
       (mem_force_m (.bound 3) (.bound 4) (.bound 5) .newest (.bound 1) (.bound 6)))) }
   have sat p : φ.denote ρ p ↔ ∃ a r, KPair_d N p a r ∧ Mem_force_d N (j B) (j R) (j z) r a t := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l kn.1,mem_force_sat_l N kn.1]
     rfl
   obtain ⟨A,hA⟩ := sepn φ ρ (j P)

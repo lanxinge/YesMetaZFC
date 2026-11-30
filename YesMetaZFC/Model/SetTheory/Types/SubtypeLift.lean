@@ -18,10 +18,10 @@ def Tm_table_d (ω B : M.Domain) : Prop := M.IsSetRelationOn I B ω ∧
   ∀ z w, M.PairMember I z w B ↔ Tm_code_d I ω z w
 
 theorem tm_table_exists_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) : ∃ B, Tm_table_d I ω B := by
-  let φ : BinarySchema 1 := { body := tm_code_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ tm_code_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   obtain ⟨B, hB, val⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ ω
-  have read z w : φ.denote ρ z w ↔ Tm_code_d I ω z w := tm_code_sat_l I hZF.1 ..
+  have read z w : φ.denote ρ z w ↔ Tm_code_d I ω z w := readₛ tm_code_sat_l I hZF.1 ..
   refine ⟨B, hB, fun z w => (val z w).trans ⟨fun h => (read z w).mp h.2.2, ?_⟩⟩
   intro h
   have zw := h.natural_l I hZF hω

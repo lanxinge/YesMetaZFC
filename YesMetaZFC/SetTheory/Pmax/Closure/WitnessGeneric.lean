@@ -101,10 +101,10 @@ theorem cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
   obtain ⟨D,read,dense⟩ := dense
   let ρ : Env N 3 := ⟨fun i => [R,p,D].get i,fun _ => p⟩
   let φ : UnarySchema 3 := {
-    body := .conj (rd_entry0_m .newest (.bound 2) (.bound 1))
+    code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 1))
       (.conj (.neg (Formula.extensionalEq (.bound 2) .newest)) (.mem .newest (.bound 3))) }
   have sat q : φ.denote ρ q ↔ Entry_d N q p R ∧ p ≠ q ∧ N.mem q D := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_conj_iff,rd_entry0_sat_l W.1,
+    simp only [φ,schema_eval,Formula.satisfies_conj_iff,rd_entry0_sat_l W.1,
       Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq W.1,Formula.satisfies_mem_iff]
     rfl
   obtain ⟨q,gq,qp,ne,qd⟩ := generic_pick_l W gen ⟨3,φ,ρ,sat⟩ gp (fun r rp => by

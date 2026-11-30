@@ -26,10 +26,10 @@ theorem co_lcoll_prefix_l {ω κ δ Λ B R P Q p : M.Domain}
     ∃ v, M.mem v B ∧ Co_lcoll_prefix_d δ p v ∧
       ∀ u, Below_d M B R B u v → ∃ r, Below_d M P Q P r p ∧ Below_d M P Q P r u := by
   let ρ : Env M 1 := ⟨fun _ => δ,fun _ => δ⟩
-  let φ : UnarySchema 1 := {body := co_lcoll_coordinate_m (.bound 1) .newest}
+  let φ : UnarySchema 1 := {code := closedₛ co_lcoll_coordinate_m (.bound 1) .newest}
   obtain ⟨v,hv⟩ := ZF.separation_exists_d Z φ ρ p
   have cut : Co_lcoll_prefix_d δ p v :=
-    fun x => (hv x).trans (and_congr_right fun _ => co_lcoll_coordinate_sat_l Z.1 (ρ.push x) (.bound 1) .newest)
+    fun x => (hv x).trans (and_congr_right fun _ => readₛ co_lcoll_coordinate_sat_l Z.1 (ρ.push x) (.bound 1) .newest)
   have vsub : M.MemberSubset v p := fun x h => ((cut x).mp h).1
   have pc := (whole.1 p).mp pP
   have vB : M.mem v B := by

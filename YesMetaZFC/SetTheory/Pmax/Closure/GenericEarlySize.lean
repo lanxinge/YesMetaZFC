@@ -67,8 +67,8 @@ theorem Co_generic_root_d.early_cover_sequence_l {ω Ω z p : M.Domain} {j : M.D
     ∃ S, Fn0_d (j Ω) C S ∧ ∀ i v, Rd_entry_d i v S → Cl_early_row_d (j ω) Q F H i v := by
   let K := ZF.modelsKP Z
   let ρ : Env E 5 := ⟨Fin.cases (j ω) (Fin.cases Q (Fin.cases F (Fin.cases H (fun _ => g)))),fun _ => C⟩
-  let φ : BinarySchema 5 := {body := cl_early_number_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest}
-  have read i n : φ.denote ρ i n ↔ Cl_early_number_d (j ω) Q F H g i n := cl_early_number_sat_l K ((ρ.push i).push n) ..
+  let φ : BinarySchema 5 := {code := closedₛ cl_early_number_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest}
+  have read i n : φ.denote ρ i n ↔ Cl_early_number_d (j ω) Q F H g i n := readₛ cl_early_number_sat_l K ((ρ.push i).push n) ..
   have wC := ZF.h_ordinal_l I Z lim layer wμ
   obtain ⟨r,fn,spec⟩ := ZF.ordinal_uniformize_l Z φ ρ lim.1 (D := j Ω) (fun i iΩ => by
     obtain ⟨D,tr,⟨f,ff⟩,charts,arrows,filters⟩ := root.early_cover_l W Z ji jf P iΩ
@@ -83,8 +83,8 @@ theorem Co_generic_root_d.early_cover_sequence_l {ω Ω z p : M.Domain} {j : M.D
       (fun l f li h => arrows l li f (it_map0_iff_l.mp h)),filters⟩⟩)
     (fun i n _ h => ((read i n).mp h).elim fun _ z => num.1.output_mem_of_pairMember z.1)
   let τ : Env E 2 := ⟨Fin.cases r (fun _ => g),fun _ => C⟩
-  let ψ : BinarySchema 2 := {body := cl_early_lookup_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  have lookup i p : ψ.denote τ i p ↔ Cl_early_lookup_d r g i p := cl_early_lookup_sat_l Z.1 ((τ.push i).push p) ..
+  let ψ : BinarySchema 2 := {code := closedₛ cl_early_lookup_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  have lookup i p : ψ.denote τ i p ↔ Cl_early_lookup_d r g i p := readₛ cl_early_lookup_sat_l Z.1 ((τ.push i).push p) ..
   obtain ⟨S,ff,edge⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ τ (source := j Ω) (target := C)
     (fun i ii => by
       obtain ⟨n,_,in'⟩ := fn.2.1 i ii
@@ -121,11 +121,11 @@ theorem cl_early_cover_union_l {ω Ω U Q F H S : E.Domain}
   let K := ZF.modelsKP Z
   obtain ⟨V,tc⟩ := ZF.tc_exists_l I Z S
   let ρ : Env E 1 := ⟨fun _ => S,fun _ => S⟩
-  let ψ : UnarySchema 1 := {body := .existsE (cl_early_member_m (.bound 2) .newest (.bound 1))}
+  let ψ : UnarySchema 1 := {code := closedₛ .existsE (cl_early_member_m (.bound 2) .newest (.bound 1))}
   obtain ⟨D,read⟩ := ZF.separation_exists_d Z ψ ρ V
   have cover x : E.mem x D ↔ ∃ i, Cl_early_member_d S i x := by
     have h : ψ.denote ρ x ↔ ∃ i, Cl_early_member_d S i x := by
-      simp only [ψ,UnarySchema.denote,Formula.satisfies_exists_iff,cl_early_member_sat_l Z.1]
+      simp only [ψ,schema_eval,Formula.satisfies_exists_iff,cl_early_member_sat_l Z.1]
       rfl
     refine (read x).trans ((and_congr_right fun _ => h).trans ⟨And.right,fun a => ⟨?_,a⟩⟩)
     obtain ⟨i,p,B,f,ip,tag,xB⟩ := a
@@ -137,8 +137,8 @@ theorem cl_early_cover_union_l {ω Ω U Q F H S : E.Domain}
     obtain ⟨C,g,tag',trans,_⟩ := rows i p ip
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E tag tag'
     exact (cover y).mpr ⟨i,p,B,f,ip,tag,trans x xB y yx⟩
-  let φ : BinarySchema 1 := {body := cl_early_member_m (.bound 2) .newest (.bound 1)}
-  have sat x i : φ.denote ρ x i ↔ Cl_early_member_d S i x := cl_early_member_sat_l Z.1 ((ρ.push x).push i) ..
+  let φ : BinarySchema 1 := {code := closedₛ cl_early_member_m (.bound 2) .newest (.bound 1)}
+  have sat x i : φ.denote ρ x i ↔ Cl_early_member_d S i x := readₛ cl_early_member_sat_l Z.1 ((ρ.push x).push i) ..
   obtain ⟨r,fn,represent⟩ := ZF.ordinal_uniformize_l Z φ ρ hΩ.1 (D := D)
     (fun x xD => ((cover x).mp xD).imp fun i h => (sat x i).mpr h)
     (fun x i _ h => by
@@ -150,8 +150,8 @@ theorem cl_early_cover_union_l {ω Ω U Q F H S : E.Domain}
   obtain ⟨f₀,idω⟩ := ZF.exists_identityBijection Z I ω
   have wΩ := (hΩ.2 ω (hw.isOrdinal K)).mpr ⟨f₀,idω.1⟩
   let σ : Env E 2 := ⟨Fin.cases S (fun _ => r),fun _ => D⟩
-  let θ : BinarySchema 2 := {body := cl_early_address_m (.bound 2) (.bound 3) (.bound 1) .newest}
-  have addr x q : θ.denote σ x q ↔ Cl_early_address_d S r x q := cl_early_address_sat_l Z.1 ((σ.push x).push q) ..
+  let θ : BinarySchema 2 := {code := closedₛ cl_early_address_m (.bound 2) (.bound 3) (.bound 1) .newest}
+  have addr x q : θ.denote σ x q ↔ Cl_early_address_d S r x q := readₛ cl_early_address_sat_l Z.1 ((σ.push x).push q) ..
   have full {i p B f} (ip : Rd_entry_d i p S) (tag : KPair_d E p B f) : E.IsSetInjectionFromTo I f B ω := by
     obtain ⟨C,g,tag',_,inj,_⟩ := rows i p ip
     obtain ⟨rfl,rfl⟩ := kpair_injective_l E tag tag'

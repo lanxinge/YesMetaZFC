@@ -52,13 +52,13 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
   let I := kpair_interpretation_l M ext pair
   let ρ : Env M 5 := ⟨fun j => [C,R,μ,L,d].get j,fun _ => d⟩
   let φ : BinarySchema 6 := {
-    body := wre_next_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest }
+    code := closedₛ wre_next_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 2) (.bound 1) .newest }
   have sat F i x : φ.denote (ρ.push F) i x ↔ Wre_next_d C R μ L d F i x :=
-    wre_next_sat_l ext (((ρ.push F).push i).push x) ..
+    readₛ wre_next_sat_l ext (((ρ.push F).push i).push x) ..
   have live (F i : M.Domain) : ∃ Y, ∀ x, M.mem x Y ↔ Wre_live_d C F i x := by
     let η : Env M 3 := ⟨fun j => [C,F,i].get j,fun _ => d⟩
-    let ψ : UnarySchema 3 := {body := wre_live_m (.bound 1) (.bound 2) (.bound 3) .newest}
-    have rd x : ψ.denote η x ↔ Wre_live_d C F i x := wre_live_sat_l ext (η.push x) ..
+    let ψ : UnarySchema 3 := {code := closedₛ wre_live_m (.bound 1) (.bound 2) (.bound 3) .newest}
+    have rd x : ψ.denote η x ↔ Wre_live_d C F i x := readₛ wre_live_sat_l ext (η.push x) ..
     obtain ⟨Y,hY⟩ := sep ψ η C
     exact ⟨Y,fun x => ((hY x).trans (and_congr_right fun _ => rd x)).trans ⟨And.right,fun h => ⟨h.1,h⟩⟩⟩
   have total F i : ∃ x, M.mem x A ∧ φ.denote (ρ.push F) i x := by
@@ -117,10 +117,10 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
       · exact (bad x hx ⟨hx,fun j ji je => no ⟨j,nu.transitive i (fn.input_mem_of_pairMember e) j ji,je⟩⟩).elim
     let η : Env M 3 := ⟨fun j => [ν,F,K].get j,fun _ => d⟩
     let ψ : UnarySchema 3 := {
-      body := Formula.existsMem (.bound 1)
+      code := closedₛ Formula.existsMem (.bound 1)
         (.conj (rd_entry0_m .newest (.bound 1) (.bound 3)) (.neg (rd_entry0_m .newest (.bound 1) (.bound 4)))) }
     have rd y : ψ.denote η y ↔ ∃ i, M.mem i ν ∧ Rd_entry_d i y F ∧ ¬ Rd_entry_d i y K := by
-      simp only [ψ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+      simp only [ψ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
         Formula.satisfies_neg_iff,rd_entry0_sat_l ext]
       rfl
     obtain ⟨Y,hY⟩ := sep ψ η C

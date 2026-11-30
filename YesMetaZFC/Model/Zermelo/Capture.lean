@@ -74,10 +74,10 @@ theorem cp_set_lift (f : Nat → Bool) : V.eq (gl_lift (cp_set.{u} f)) (cp_set f
 
 private theorem cp_body_lift {n} (φ : Project.BinarySchema n) (r : V.{u})
     (ρ : Env.{u} (Project.fo_bound_context n) []) (x y : V.{u}) :
-    sc_sat (Project.fo_formula φ.body φ.freeClosed) (gl_lift r)
+    sc_sat (Project.fo_formula φ.code.erase φ.code.closed) (gl_lift r)
       (((gl_env ρ).pushBound (gl_lift x)).pushBound (gl_lift y)) ↔
-    sc_sat (Project.fo_formula φ.body φ.freeClosed) r ((ρ.pushBound x).pushBound y) := by
-  apply Iff.trans ?_ (gl_abs (Project.fo_formula φ.body φ.freeClosed) r
+    sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) := by
+  apply Iff.trans ?_ (gl_abs (Project.fo_formula φ.code.erase φ.code.closed) r
     ((ρ.pushBound x).pushBound y))
   apply sat_congr
   constructor
@@ -149,10 +149,10 @@ theorem cp_collect_lift {n} (φ : Project.BinarySchema n) (r i w : V.{u})
 theorem cp_collect_congr {n} (φ : Project.BinarySchema n) (r i w a : V.{u})
     (ρ τ : Env.{u} (Project.fo_bound_context n) []) (h : Env_rel ρ τ) :
     V.eq (sc_collect φ r i w ρ a) (sc_collect φ r i w τ a) := by
-  have k x y : sc_sat (Project.fo_formula φ.body φ.freeClosed) r ((ρ.pushBound x).pushBound y) ↔
-      sc_sat (Project.fo_formula φ.body φ.freeClosed) r ((τ.pushBound x).pushBound y) := by
+  have k x y : sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) ↔
+      sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((τ.pushBound x).pushBound y) := by
     have e := env_push (s := SetSort.set) (env_push (s := SetSort.set) h (V.eq_refl x)) (V.eq_refl y)
-    exact sat_congr (gl_form (Project.fo_formula φ.body φ.freeClosed))
+    exact sat_congr (gl_form (Project.fo_formula φ.code.erase φ.code.closed))
       ⟨e.1, fun j => match j with | .here => V.eq_refl _ | .there j => nomatch j⟩
   apply V.ext
   intro y

@@ -23,7 +23,7 @@ theorem cl_club_complement_ideal_l (K : M.Models KP) {κ J C A : M.Domain}
     (comp : ∀ i, M.mem i A ↔ M.mem i κ ∧ ¬ M.mem i C) :
     M.mem A J := by
   classical
-  let φ : Delta0UnarySchema 0 := {body := Formula.existsMem .newest .truth,delta0 := .existsMem _ .truth}
+  let φ : Delta0UnarySchema 0 := {code := closedₛ Formula.existsMem .newest .truth,delta0 := deltaₛ .existsMem _ .truth}
   let ρ : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
   obtain ⟨B,cut⟩ := KP.separation_exists_d K φ ρ A
   have read i : M.mem i B ↔ M.mem i A ∧ ∃ j, M.mem j i := by
@@ -34,10 +34,10 @@ theorem cl_club_complement_ideal_l (K : M.Models KP) {κ J C A : M.Domain}
     apply Classical.byContradiction
     intro nJ
     let ψ : Delta0BinarySchema 1 := {
-      body := cl_club_gap_m (.bound 2) (.bound 1) .newest
-      delta0 := cl_club_gap_delta_l .. }
+      code := closedₛ cl_club_gap_m (.bound 2) (.bound 1) .newest
+      delta0 := deltaₛ cl_club_gap_delta_l .. }
     let η : Env M 1 := ⟨fun _ => C,fun _ => C⟩
-    have sat i t : ψ.toBinarySchema.denote η i t ↔ Cl_club_gap_d C i t := cl_club_gap_sat_l ..
+    have sat i t : ψ.toBinarySchema.denote η i t ↔ Cl_club_gap_d C i t := readₛ cl_club_gap_sat_l ..
     obtain ⟨f,fn,value⟩ := cl_least_ordinal_l K ψ η (X := B) lim.1 (fun i iB => by
       have ik := bsub i iB
       have no : ¬ Oc_acc_d C i := fun acc => ((comp i).mp ((read i).mp iB).1).2 (club.1.2 i ik acc)

@@ -16,18 +16,17 @@ set_predicate Js_wit_syntax_d / js_wit_m (a p T) in M satisfies js_wit_anchor_re
   ⟪S1_binary.matrix_anchor_l[(rc_value_s rw_op_s)] (rowₛ[], a, p, T, a)⟫
 theorem js_wit_delta_l {n} (a p T : Term n) : (js_wit_m a p T).IsDelta0 := (rc_value_s rw_op_s).matrix.delta0.bind_l _
 theorem js_wit_sat_l (ρ : Env M 0) {n} (η : Env M n) (a p T : Term n) :
-    Formula.satisfies η (js_wit_m a p T) ↔ Formula.satisfies
-      (((ρ.push (a.eval η)).push (p.eval η)).push (T.eval η)) (rc_value_s rw_op_s).matrix.body := by
+    Formula.satisfies η (js_wit_m a p T) ↔ (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push (a.eval η)).push (p.eval η)) (T.eval η) := by
   rw [js_wit_m, S1_binary.matrix_sat_l]
-  exact Formula.closed_env_l _ (rc_value_s rw_op_s).matrix.freeClosed
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
+  exact Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s rw_op_s).matrix.code)
+    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
 
 def Js_seen_d (ρ : Env M 0) (B a p : M.Domain) : Prop := M.IsOrdinal a ∧ M.mem a B ∧ M.mem p B ∧
-  ∃ T, M.mem T B ∧ Formula.satisfies (((ρ.push a).push p).push T) (rc_value_s rw_op_s).matrix.body
+  ∃ T, M.mem T B ∧ (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T
 theorem js_wit_meaning_l (ρ : Env M 0) (a p T : M.Domain) :
-    Js_wit_syntax_d a p T ↔ Formula.satisfies (((ρ.push a).push p).push T) (rc_value_s rw_op_s).matrix.body :=
-  Formula.closed_env_l _ (rc_value_s rw_op_s).matrix.freeClosed
-    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
+    Js_wit_syntax_d a p T ↔ (rc_value_s rw_op_s).matrix.toUnarySchema.denote ((ρ.push a).push p) T :=
+  Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s rw_op_s).matrix.code)
+    (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))
 
 set_predicate Js_seen_fields_d / js_seen_m (B a p) in M satisfies js_seen_read_l :=
   ⟪KP.ord0_sat_l(a) ∧ a ∈ B ∧ p ∈ B ∧ (∃ T ∈ B, Js_wit_syntax_d(a, p, T))⟫
@@ -74,28 +73,25 @@ theorem js_seen_step_in_l (hM : M.Models KPi) {ρ : Env M 0} {B a p q : M.Domain
     (js_coherence_l hM h.1 ⟨p, h.state_l, hp⟩).1 hp ⟨T, hTB, hf.trans, hRT⟩ hq ρ
 
 def js_indices_s : Delta0UnarySchema 1 where
-  body := Formula.existsMem (.bound 1) (js_seen_m (.bound 2) (.bound 1) .newest)
-  freeClosed := by simp -implicitDefEqProofs
-  delta0 := .existsMem _ (js_seen_delta_l ..)
+  code := closedₛ[by simp -implicitDefEqProofs] Formula.existsMem (.bound 1) (js_seen_m (.bound 2) (.bound 1) .newest)
+  delta0 := deltaₛ .existsMem _ (js_seen_delta_l ..)
 def js_values_s : Delta0UnarySchema 1 where
-  body := Formula.existsMem (.bound 1) (js_seen_m (.bound 2) .newest (.bound 1))
-  freeClosed := by simp -implicitDefEqProofs
-  delta0 := .existsMem _ (js_seen_delta_l ..)
+  code := closedₛ[by simp -implicitDefEqProofs] Formula.existsMem (.bound 1) (js_seen_m (.bound 2) .newest (.bound 1))
+  delta0 := deltaₛ .existsMem _ (js_seen_delta_l ..)
 def js_rows_s : Delta0UnarySchema 1 where
-  body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
     (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (js_seen_m (.bound 3) (.bound 1) .newest)))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (js_seen_delta_l ..)))
+  delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (js_seen_delta_l ..)))
 theorem js_indices_sat_l (hKP : M.Models KP) (ρ : Env M 0) (B a : M.Domain) :
     js_indices_s.toUnarySchema.denote (ρ.push B) a ↔ ∃ p, M.mem p B ∧ Js_seen_d ρ B a p := by
-  simp only [UnarySchema.denote, js_indices_s, Formula.satisfies_existsMem_iff, js_seen_sat_l hKP ρ]; rfl
+  simp only [schema_eval, js_indices_s, Formula.satisfies_existsMem_iff, js_seen_sat_l hKP ρ]; rfl
 theorem js_values_sat_l (hKP : M.Models KP) (ρ : Env M 0) (B p : M.Domain) :
     js_values_s.toUnarySchema.denote (ρ.push B) p ↔ ∃ a, M.mem a B ∧ Js_seen_d ρ B a p := by
-  simp only [UnarySchema.denote, js_values_s, Formula.satisfies_existsMem_iff, js_seen_sat_l hKP ρ]; rfl
+  simp only [schema_eval, js_values_s, Formula.satisfies_existsMem_iff, js_seen_sat_l hKP ρ]; rfl
 theorem js_rows_sat_l (hKP : M.Models KP) (ρ : Env M 0) (B r : M.Domain) :
     js_rows_s.toUnarySchema.denote (ρ.push B) r ↔
       ∃ a, M.mem a B ∧ ∃ p, M.mem p B ∧ KPair_d M r a p ∧ Js_seen_d ρ B a p := by
-  simp only [UnarySchema.denote, js_rows_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+  simp only [schema_eval, js_rows_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
     kpair0_sat_l hKP.1, js_seen_sat_l hKP ρ]; rfl
 
 end YesMetaZFC.SetTheory.InnerModel

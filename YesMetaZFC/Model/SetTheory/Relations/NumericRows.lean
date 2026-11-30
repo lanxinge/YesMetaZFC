@@ -190,10 +190,9 @@ theorem nr_truth_table_l (ext : Extensional M) (sep : Sep0_schema_d M)
   let ψ := nr_native_m φ (rt_lift_m (n+1) w) (rt_lift_m (n+1) d) (rt_lift_m (n+1) r)
     (fun i => v i.castSucc)
   let χ : Delta0UnarySchema 3 := {
-    body := rt_bexists_m (n+1) w (.conj (rt_tuple0_m v (rt_lift_m (n+1) .newest)) ψ)
-    freeClosed := rt_bexists_closed_l _ _ rfl
-      ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,nr_native_closed_l φ _ _ _ _ rfl rfl rfl (fun _ => rfl)⟩
-    delta0 := rt_bexists_delta_l _ (.conj (rt_tuple0_delta_l ..) (nr_native_delta_l ..)) }
+    code := closedₛ[rt_bexists_closed_l _ _ rfl
+      ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) rfl,nr_native_closed_l φ _ _ _ _ rfl rfl rfl (fun _ => rfl)⟩] rt_bexists_m (n+1) w (.conj (rt_tuple0_m v (rt_lift_m (n+1) .newest)) ψ)
+    delta0 := deltaₛ rt_bexists_delta_l _ (.conj (rt_tuple0_delta_l ..) (nr_native_delta_l ..)) }
   have read p : χ.toUnarySchema.denote ρ p ↔ ∃ e : Rt_env ω n,
       Rt_tuple_d (fun i => (e i).val) p ∧
         φ.denote (fun x => M.mem x ω) (fun x => M.mem x D) (fun x y => Rd_entry_d x y R)
@@ -214,6 +213,7 @@ theorem nr_truth_table_l (ext : Extensional M) (sep : Sep0_schema_d M)
           (rt_lift_m (n+1) w) (rt_lift_m (n+1) d) (rt_lift_m (n+1) r)
           (fun i => v i.castSucc)
         simpa only [coord,rt_lift_eval_l,ww,dd,rr] using h
+    apply (UnarySchema.read_open _ _ ρ p).trans
     refine (rt_bexists_sat_l (ρ.push p) w _).trans ⟨?_,?_⟩
     · rintro ⟨a,ha,h⟩
       exact ⟨fun i => ⟨a i,ha i⟩,(body a).mp h⟩

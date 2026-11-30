@@ -80,11 +80,11 @@ theorem Et_flat_d.ordinal_bound_l (z : M.Models ZF)
   obtain ⟨m,hm,params⟩ := (terms.params s).mp hs
   let σ : Env M 2 := ⟨fun i => [e,B].get i,fun _ => e⟩
   let ψ : UnarySchema 2 := {
-    body := .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.neg (.mem .newest (.bound 3)))) }
+    code := closedₛ .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2)) (.neg (.mem .newest (.bound 3)))) }
   obtain ⟨F,sep⟩ := ZF.separation_exists_d z ψ σ F₀
   have read j : M.mem j F ↔ M.mem j F₀ ∧ ∃ y, Rd_entry_d j y e ∧ ¬ M.mem y B := by
     refine (sep j).trans (and_congr_right fun _ => ?_)
-    simp only [ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
+    simp only [schema_read, ψ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
       Formula.satisfies_mem_iff,rd_entry0_sat_l z.1]
     rfl
   have subF : M.MemberSubset F F₀ := fun j hj => ((read j).mp hj).1

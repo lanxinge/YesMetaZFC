@@ -16,12 +16,11 @@ theorem l_collection_l (hM : M.Models KPi) {n} (φ : Delta0BinarySchema n) (ρ :
     ∃ Y, L_d Y ∧ ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ φ.toBinarySchema.denote ρ x y := by
   let hKP := (KPi.models_iff_l.mp hM).1
   let ψ : S1_binary n := { matrix := {
-    body := .conj φ.body.weaken (l0_m .newest (.bound 1))
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.freeClosed]
-    delta0 := .conj (φ.delta0.rename_l Fin.succ) (l0_delta_l ..) } }
-  have hψ x y T : Formula.satisfies (((ρ.push x).push y).push T) ψ.matrix.body ↔
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.code.closed]] .conj φ.code.erase.weaken (l0_m .newest (.bound 1))
+    delta0 := deltaₛ .conj (φ.delta0.rename_l Fin.succ) (l0_delta_l ..) } }
+  have hψ x y T : ψ.matrix.toUnarySchema.denote ((ρ.push x).push y) T ↔
       φ.toBinarySchema.denote ρ x y ∧ L0_d T y := by
-    simp only [ψ, Formula.satisfies_conj_iff, Definitional.Formula.weaken, Formula.satisfies_rename, l0_sat_l hKP]
+    simp only [schema_read, BinarySchema.denote_iff, ψ, Formula.satisfies_conj_iff, Definitional.Formula.weaken, Formula.satisfies_rename, l0_sat_l hKP]
     rfl
   obtain ⟨B, hB⟩ := KP.s1_collection_l hKP ψ ρ X (by
     intro x hx

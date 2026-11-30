@@ -80,11 +80,11 @@ theorem row_pr_order_l {ω δ F G b β D V N A Z E X Q C T}
         ((row_rel_force_l hZF t.order s.order k hpm.1 hn hσ hτ).mp hστ)⟩
   let ρ : Env M 5 := ⟨Fin.cases D (Fin.cases V (Fin.cases b (Fin.cases C (fun _ => T)))), fun _ => b⟩
   let φ : BinarySchema 5 := {
-    body := .conj (step_named_m (.bound 2) (.bound 3) (.bound 2) (.bound 4) (.bound 5) (.bound 1))
+    code := closedₛ .conj (step_named_m (.bound 2) (.bound 3) (.bound 2) (.bound 4) (.bound 5) (.bound 1))
       (.conj (step_named_m (.bound 2) (.bound 3) (.bound 2) (.bound 4) (.bound 5) .newest)
         (step_le_m (.bound 2) (.bound 3) (.bound 2) (.bound 6) .newest (.bound 1))) }
   have hφ x y : φ.denote ρ x y ↔ Step_named_d M D V D b C x ∧ Step_named_d M D V D b C y ∧ Step_le_d M D V D T y x := by
-    simp only [BinarySchema.denote, φ, Formula.satisfies_conj_iff, step_named_sat_l M hZF.1, step_le_sat_l M hZF.1]
+    simp only [schema_eval, φ, Formula.satisfies_conj_iff, step_named_sat_l M hZF.1, step_le_sat_l M hZF.1]
     rfl
   have chain := ZF.rel_chain_l I hZF φ ρ hω hQ (by
     intro x y z _ _ _ hxy hyz

@@ -14,10 +14,10 @@ theorem il_cut_exists_l {c N R m : M.Domain} (src : Smdl_d I c N R)
     (nonempty : ∃ x, Rd_entry_d x m R) :
     ∃ D d S, Ssub_d I c d N R D S ∧ ∀ x, M.mem x D ↔ Rd_entry_d x m R := by
   let ρ : Env M 2 := ⟨Fin.cases m (fun _ => R),fun _ => m⟩
-  let φ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   obtain ⟨A,sep⟩ := ZF.separation_exists_d Z φ ρ N
   have cut x : M.mem x A ↔ Rd_entry_d x m R :=
-    ((sep x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 (ρ.push x) .newest (.bound 1) (.bound 2))).trans
+    ((sep x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 (ρ.push x) .newest (.bound 1) (.bound 2))).trans
       ⟨And.right,fun e => ⟨(src.2.2.2 x m e).1,e⟩⟩
   obtain ⟨d,S,sub⟩ := smdl_substructure_l I Z src
     (fun x hx => (src.2.2.2 x m ((cut x).mp hx)).1) (nonempty.imp fun x h => (cut x).mpr h)
@@ -57,10 +57,10 @@ theorem il_domain_coordinates_l {c N R κ : M.Domain} (src : Smdl_d I c N R) :
     ∃ E t, (∀ x, M.mem x E ↔ Rd_entry_d x κ R) ∧ Fn0_d E N t ∧
       ∀ x y, Rd_entry_d x y t ↔ M.mem x E ∧ x = y := by
   let ρ : Env M 2 := ⟨Fin.cases κ (fun _ => R),fun _ => κ⟩
-  let φ : UnarySchema 2 := {body := rd_entry0_m .newest (.bound 1) (.bound 2)}
+  let φ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   obtain ⟨E,sep⟩ := ZF.separation_exists_d Z φ ρ N
   have cut x : M.mem x E ↔ Rd_entry_d x κ R :=
-    ((sep x).trans (and_congr_right fun _ => rd_entry0_sat_l Z.1 (ρ.push x) .newest (.bound 1) (.bound 2))).trans
+    ((sep x).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l Z.1 (ρ.push x) .newest (.bound 1) (.bound 2))).trans
       ⟨And.right,fun e => ⟨(src.2.2.2 x κ e).1,e⟩⟩
   let ξ : Env M 0 := ⟨Fin.elim0,fun _ => κ⟩
   let ψ : BinarySchema 0 := BinarySchema.identityValue

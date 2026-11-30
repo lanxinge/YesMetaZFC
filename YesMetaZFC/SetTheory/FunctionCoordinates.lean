@@ -19,12 +19,11 @@ theorem function_coords_l (hZF : M.Models ZF) {X C Y Z F}
       ∀ i c y z, M.PairMember I i c F → I.Codes c y z → M.PairMember I i (if k then z else y) G := by
     let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
     let ψ : BinarySchema 1 := {
-      body := .existsE (.existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 4) (.bound 2) (.bound 5))
+      code := closedₛ[by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (.existsE (.existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 4) (.bound 2) (.bound 5))
         (.conj (𝒞.code (.bound 2) (.bound 1) .newest)
-          (Formula.extensionalEq (.bound 3) (if k then .newest else .bound 1))))))
-      freeClosed := by cases k <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed] }
+          (Formula.extensionalEq (.bound 3) (if k then .newest else .bound 1)))))) }
     have hψ i v : ψ.denote ρ i v ↔ ∃ c y z, M.PairMember I i c F ∧ I.Codes c y z ∧ v = (if k then z else y) := by
-      cases k <;> simp only [ψ, BinarySchema.denote, Bool.false_eq_true, ↓reduceIte,
+      cases k <;> simp only [ψ, schema_eval, Bool.false_eq_true, ↓reduceIte,
         Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I,
         I.realizes, Formula.satisfies_extensionalEq_iff_eq hZF.1] <;> rfl
     obtain ⟨G, hG, hg⟩ := exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := X)

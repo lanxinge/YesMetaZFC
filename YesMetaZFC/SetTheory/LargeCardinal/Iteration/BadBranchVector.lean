@@ -38,12 +38,12 @@ theorem It_desc_table_d.vectors_l (CM : M.Models ZFC)
       ∃ D f, Fn0_d D θ f ∧ (∀ b, M.mem b D ↔ M.mem b B ∧ M.mem i b) ∧
         ∀ b a, Rd_entry_d b a f ↔ M.mem b D ∧ It_vector_read_d F i b a := by
     let ρ : Env M 1 := ⟨fun _ => i,fun _ => i⟩
-    let φ : UnarySchema 1 := { body := .mem (.bound 1) .newest }
+    let φ : UnarySchema 1 := { code := .mem 1 0 }
     obtain ⟨D,dom⟩ := ZF.separation_exists_d Z φ ρ B
     let η : Env M 2 := ⟨Fin.cases i (fun _ => F),fun _ => i⟩
-    let ψ : BinarySchema 2 := { body := it_vector_read_m (.bound 3) (.bound 2) (.bound 1) .newest }
+    let ψ : BinarySchema 2 := { code := closedₛ it_vector_read_m (.bound 3) (.bound 2) (.bound 1) .newest }
     have sat b a : ψ.denote η b a ↔ It_vector_read_d F i b a :=
-      it_vector_read_sat_l Z ((η.push b).push a) ..
+      readₛ it_vector_read_sat_l Z ((η.push b).push a) ..
     obtain ⟨f,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I ψ η (source := D) (target := θ)
       (fun b db => by
         obtain ⟨bB,ib⟩ := (dom b).mp db
@@ -68,9 +68,9 @@ theorem It_desc_table_d.vectors_l (CM : M.Models ZFC)
     obtain ⟨_,h,bh,ia⟩ := (read b a).mp ba
     exact (law b h bh).1.2.1 i a ia
   let ξ : Env M 3 := ⟨fun i => [F,θ,B].get i,fun _ => F⟩
-  let χ : BinarySchema 3 := { body := it_vector_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let χ : BinarySchema 3 := { code := closedₛ it_vector_row_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have reads i u : χ.denote ξ i u ↔ It_vector_row_d B θ F i u :=
-    it_vector_row_sat_l Z Z ((ξ.push i).push u) ..
+    readₛ it_vector_row_sat_l Z Z ((ξ.push i).push u) ..
   obtain ⟨C,H,hH,rows⟩ := ZFC.collect_choice_l I CM χ ξ ω (by
     intro i _
     obtain ⟨D,f,fn,dom,read⟩ := vector i

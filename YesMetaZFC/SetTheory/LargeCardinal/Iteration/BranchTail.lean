@@ -161,9 +161,9 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 theorem it_projects_l {B r : M.Domain} (total : ∀ i, M.mem i B → ∃ f, It_project_d r i f) :
     ∃ P, M.IsSetFunction I P ∧ M.IsDomainOf I B P ∧
       ∀ i f, Rd_entry_d i f P ↔ M.mem i B ∧ It_project_d r i f := by
-  let φ : BinarySchema 1 := { body := it_project_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ it_project_m (.bound 2) (.bound 1) .newest }
   let ρ : Env M 1 := ⟨fun _ => r, fun _ => r⟩
-  have sat i f : φ.denote ρ i f ↔ It_project_d r i f := it_project_sat_l hZF.1 ..
+  have sat i f : φ.denote ρ i f ↔ It_project_d r i f := readₛ it_project_sat_l hZF.1 ..
   have ht i hi := (total i hi).imp (fun f hf => (sat i f).mpr hf)
   have unique i f g (hf : φ.denote ρ i f) (hg : φ.denote ρ i g) : f = g :=
     ((sat i f).mp hf).unique_l hZF.1 ((sat i g).mp hg)
@@ -230,11 +230,11 @@ theorem It_cone_d.fixed_l {ω α T Q G b o c X R d N W P K : M.Domain}
   have kt := basic.1
   have low := basic.2.1
   let ρ : Env M 3 := ⟨Fin.cases K (Fin.cases o (fun _ => P)), fun _ => K⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪⌜(.newest : Term 4)⌝ₛ ∈ ⌜(.bound 1 : Term 4)⌝ₛ →
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪⌜(.newest : Term 4)⌝ₛ ∈ ⌜(.bound 1 : Term 4)⌝ₛ →
     ∀ r y, ⌜rd_entry0_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,r,⌜(.bound 3 : Term 4)⌝ₛ) →
       ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,y,r) → y = ⌜(.newest : Term 4)⌝ₛ⟫ }
   have sat x : φ.denote ρ x ↔ M.mem x K → ∀ r y, Rd_entry_d o r P → Rd_entry_d x y r → y = x := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forall_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
   have fixed x (hx : M.mem x K) r y (hr : Rd_entry_d o r P) (xy : Rd_entry_d x y r) : y = x := by
@@ -535,8 +535,8 @@ theorem It_embedding_d.record_values_l (hZF : M.Models ZF) {n} (b a : Fin (n+1))
     obtain ⟨c,X,R,node,model,_⟩ := nodes i s v hs ps
     exact (cone.elementary (v b) j c X R hj node model).1.1.1.2 _ x y hx hy
   let η : Env M 2 := ⟨fun i => [f,P].get i,fun _ => f⟩
-  let φ : BinarySchema 2 := { body := tg_limit_value_m b a (.bound 2) (.bound 3) (.bound 1) .newest }
-  have sat i x : φ.denote η i x ↔ Tg_limit_value_d b a f P i x := tg_limit_value_sat_l hZF.1 ..
+  let φ : BinarySchema 2 := { code := closedₛ tg_limit_value_m b a (.bound 2) (.bound 3) (.bound 1) .newest }
+  have sat i x : φ.denote η i x ↔ Tg_limit_value_d b a f P i x := readₛ tg_limit_value_sat_l hZF.1 ..
   obtain ⟨F,ff,fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η
     (fun i hi => (total i hi).imp fun x hx => (sat i x).mpr hx)
     (fun i _ x y hx hy => unique i x y ((sat i x).mp hx) ((sat i y).mp hy)) (by
@@ -586,9 +586,9 @@ theorem It_tag_d.wf_l (hZF : M.Models ZF) {B Q A p R D H : M.Domain}
   obtain ⟨u, hu⟩ := hn
   obtain ⟨_, _, c, _, _, hc, _, _⟩ := h.label_l (indexed u hu)
   obtain ⟨X, S, model, wx⟩ := models i c (h.projection.bound_l (indexed u hu)).2 hc
-  let φ : BinarySchema 1 := { body := kpair_m (.bound 1) (.bound 2) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ kpair_m (.bound 1) (.bound 2) .newest }
   let ρ : Env M 1 := ⟨fun _ => i, fun _ => i⟩
-  have sat a x : φ.denote ρ a x ↔ KPair_d M a i x := kpair_sat_l M hZF.1 ..
+  have sat a x : φ.denote ρ a x ↔ KPair_d M a i x := readₛ kpair_sat_l M hZF.1 ..
   obtain ⟨f, hf, fs⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := Z) (target := X)
     (fun a ha => by
       obtain ⟨x, hx, _⟩ := h.label_l (indexed a ha)
@@ -731,15 +731,15 @@ theorem It_branch_d.successor_sequence_l {ω T B z : M.Domain} (hw : M.IsOmega �
     exact ⟨y, hy, le.elim (fun eq => eq ▸ succ.predecessor_mem)
       (fun h => (ord.mem (branch.subset y hy)).transitive j h x succ.predecessor_mem)⟩
   let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-  let φ : BinarySchema 1 := { body := set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 2 : Term 3)⌝ₛ ∧
+  let φ : BinarySchema 1 := { code := closedₛ set[3] ⟪⌜(.newest : Term 3)⌝ₛ ∈ ⌜(.bound 2 : Term 3)⌝ₛ ∧
     ⌜(.bound 1 : Term 3)⌝ₛ ∈ ⌜(.newest : Term 3)⌝ₛ ∧
     (∀ y ∈ ⌜(.bound 2 : Term 3)⌝ₛ, ⌜(.bound 1 : Term 3)⌝ₛ ∈ y → ⌜(.newest : Term 3)⌝ₛ ⊆ y)⟫ }
   have sat x y : φ.denote ρ x y ↔ M.mem y B ∧ M.mem x y ∧
       ∀ v, M.mem v B → M.mem x v → M.MemberSubset y v := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
+    simp only [φ, schema_eval, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_subset_iff]; rfl
   have least x (hx : M.mem x B) : ∃ y, φ.denote ρ x y := by
-    let ψ : UnarySchema 1 := { body := .mem (.bound 1) .newest }
+    let ψ : UnarySchema 1 := { code := .mem 1 0 }
     let η : Env M 1 := ⟨fun _ => x, fun _ => x⟩
     obtain ⟨C, spec⟩ := ZF.separation_exists_d hZF ψ η B
     have read v : M.mem v C ↔ M.mem v B ∧ M.mem x v := spec v
@@ -770,7 +770,7 @@ theorem It_branch_d.successor_sequence_l {ω T B z : M.Domain} (hw : M.IsOmega �
     · have ky := (pk.2 k).mpr (Or.inr (order.refl k (ord.transitive y (branch.subset y hyB) k pk.1)))
       exact (KP.mem_irrefl_d (ZF.modelsKP hZF) k (least k (branch.down k y ky hyB) xk k pk.1)).elim
   let η : Env M 0 := ⟨Fin.elim0, fun _ => F⟩
-  let ψ : BinarySchema 0 := { body := .mem (.bound 1) .newest }
+  let ψ : BinarySchema 0 := { code := .mem 1 0 }
   have inc := ZF.rel_chain_l I hZF ψ η hw ff
     (fun x y z _ _ hz xy yz => (ord.mem (branch.subset z hz)).transitive y yz x xy)
     (fun i j x y succ hx hy => (step i j x y succ hx hy).2.1)
@@ -813,11 +813,11 @@ theorem It_branch_d.successor_range_l {ω T B z F : M.Domain} (hw : M.IsOmega ω
     (step : ∀ i j x y, M.SuccessorOf j i → Rd_entry_d i x F → Rd_entry_d j y F → It_pred_d T x y) :
     ∀ y, M.mem y B → (z = y ∨ M.mem z y) → ∃ i, Rd_entry_d i y F := by
   let ρ : Env M 3 := ⟨fun i => [B,z,F].get i,fun _ => F⟩
-  let φ : UnarySchema 3 := { body := set[4] ⟪⌜(.newest : Term 4)⌝ₛ ∈ ⌜(.bound 1 : Term 4)⌝ₛ →
+  let φ : UnarySchema 3 := { code := closedₛ set[4] ⟪⌜(.newest : Term 4)⌝ₛ ∈ ⌜(.bound 1 : Term 4)⌝ₛ →
     (⌜(.bound 2 : Term 4)⌝ₛ = ⌜(.newest : Term 4)⌝ₛ ∨ ⌜(.bound 2 : Term 4)⌝ₛ ∈ ⌜(.newest : Term 4)⌝ₛ) →
     ∃ i, ⌜rd_entry0_m⌝ₚ(i,⌜(.newest : Term 4)⌝ₛ,⌜(.bound 3 : Term 4)⌝ₛ)⟫ }
   have sat y : φ.denote ρ y ↔ M.mem y B → (z = y ∨ M.mem z y) → ∃ i, Rd_entry_d i y F := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
+    simp only [φ,schema_eval,Formula.satisfies_imp_iff,Formula.satisfies_mem_iff,
       Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff,rd_entry0_sat_l hZF.1,Definitional.Term.eval_weaken]
     rfl

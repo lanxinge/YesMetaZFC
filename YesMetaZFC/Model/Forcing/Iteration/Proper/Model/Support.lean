@@ -51,10 +51,11 @@ theorem selem_coord_l (hZF : M.Models ZF) {ω χ H c T d N S p D}
   let Q := smdl_structure_l I (R := S) hSub.target.2.1
   let ρ : Env L 1 := ⟨fun _ => ⟨p, hSub.subset p hp⟩, fun _ => ⟨p, hSub.subset p hp⟩⟩
   let η : Env Q 1 := ⟨fun _ => ⟨p, hp⟩, fun _ => ⟨p, hp⟩⟩
-  let φ : UnarySchema 1 := { body := coord_m (.bound 1) .newest }
+  let φ : UnarySchema 1 := { code := closedₛ coord_m (.bound 1) .newest }
   have htr := ZF.h_transitive_l I hZF hH
-  have hφ (a : L.Domain) : φ.denote ρ a ↔ Coord_d M p a.val :=
-    (coord_sat_l L (smem_ext_l I hSub.source hT htr hZF.1) _ _ _).trans
+  have hφ (a : L.Domain) : φ.denote ρ a ↔ Coord_d M p a.val := by
+    apply (UnarySchema.read_open _ _ ρ a).trans
+    exact (coord_sat_l L (smem_ext_l I hSub.source hT htr hZF.1) _ _ _).trans
       (smem_coord_l I hSub.source hT htr _ a)
   obtain ⟨U, μ, hU, hμ, hu⟩ := (hH p).mp (hSub.subset p hp)
   have hDH := (hH D).mpr (ZF.hmem_of_subset_l I hZF hχ hU.1 (fun i hi => by

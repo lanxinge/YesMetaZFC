@@ -25,7 +25,7 @@ theorem row_recursive_good_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {
   apply hRec.1.1.induction (fun β => ψ.denote η β)
   · obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF ψ.neg η α
     refine ⟨C, fun β => ?_⟩
-    simpa only [UnarySchema.denote, UnarySchema.neg, Formula.satisfies_neg_iff] using hC β
+    simpa only [schema_eval, UnarySchema.neg, Formula.satisfies_neg_iff] using hC β
   · intro β hβ ih
     apply (row_invariant_sat_l I hZF.1 φ ρ k ω e β).mpr
     intro T hT

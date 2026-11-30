@@ -23,20 +23,24 @@ private theorem co_bounded_table_inside_l {c E R D F : M.Domain}
   obtain ⟨P,prod⟩ := rd_fun_exists_l kp .prod D U U
   have pE := il_kp_rudimentary_l Z src tr k .prod D U U dE uE uE P prod
   let e : Fin (n+2) → Fin (n+5) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val + 5,by omega⟩))
+  let body : Formula 1 (n+3) := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (φ.code.erase.rename e)))
+  have c : body.FreeClosed := ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,kpair0_m_freeClosed _ _ _ rfl rfl rfl,
+    (Definitional.Formula.freeClosed_rename e φ.code.erase).mpr φ.code.closed⟩
   let δ : Delta0UnarySchema (n+2) := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
-      (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (φ.body.rename e)))
-    freeClosed := ⟨⟨rfl,rfl⟩,⟨rfl,rfl⟩,kpair0_m_freeClosed _ _ _ rfl rfl rfl,
-      (Definitional.Formula.freeClosed_rename e φ.body).mpr φ.freeClosed⟩
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.rename_l e))) }
+    code := closedₛ[c] body
+    delta0 := by
+      rw [Definitional.ClosedFormula.erase_of_open]
+      exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.rename_l e))) }
   let η := (ρ.push U).push D
   have env p x y : (((η.push p).push x).push y).reindex e = (ρ.push x).push y := by
     rw [Env.mk.injEq]
     exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))),rfl⟩
   have sat p : δ.toUnarySchema.denote η p ↔ ∃ x, M.mem x D ∧ ∃ y, M.mem y U ∧ KPair_d M p x y ∧
       φ.toBinarySchema.denote ρ x y := by
-    simp only [δ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,Formula.satisfies_rename,env]
+    apply (UnarySchema.read_open _ _ η p).trans
+    simp only [body, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, kpair0_sat_l Z.1,
+      Formula.satisfies_rename, env, BinarySchema.denote_iff]
     rfl
   obtain ⟨B,bE,cut⟩ := il_delta_separate_l Z src tr k δ η (Fin.cases dE (Fin.cases uE params)) pE
   have eq : B = F := Z.1.eq_of_same_members B F fun p => ⟨fun pb => by
@@ -153,10 +157,10 @@ theorem co_strength_arrow_table_inside_l {ω α T N G l b W S J c E R : M.Domain
       M.mem i α ∧ Rd_entry_d i d N ∧ It_map_d G i l f) : M.mem G E := by
   obtain ⟨B,bE,rows,decode⟩ := co_tail_rows_l Z diag hα linear tr src k jE read
   let φ : Delta0BinarySchema 4 := {
-    body := co_edge_read0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
-    delta0 := co_edge_read0_delta_l .. }
+    code := closedₛ co_edge_read0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest
+    delta0 := deltaₛ co_edge_read0_delta_l .. }
   let ρ : Env M 4 := ⟨fun i => [α,W,J,B].get i,fun _ => B⟩
-  have spec r g : φ.toBinarySchema.denote ρ r g ↔ Co_edge_read0_d α W J B r g := co_edge_read0_sat_l Z.1 ..
+  have spec r g : φ.toBinarySchema.denote ρ r g ↔ Co_edge_read0_d α W J B r g := readₛ co_edge_read0_sat_l Z.1 ..
   have owned := co_strength_edge_inside_l Z diag hα linear lb last tr src k wE jE read
   refine co_bounded_table_inside_l Z tr src k tE diag.map_function diag.map_domain φ ρ
     (Fin.cases aE (Fin.cases wE (Fin.cases jE (Fin.cases bE (fun i => Fin.elim0 i))))) ?_ ?_
@@ -276,23 +280,23 @@ theorem co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R κ
     · rintro ⟨sub,y,_,rxy,ay⟩
       exact (seed x y ((row.power x).mpr ⟨xy,sub⟩) rxy).mp ay
   let σ : Delta0UnarySchema 0 := {
-    body := Formula.existsMem .newest (KP.succ0_m (.bound 1) .newest)
-    delta0 := .existsMem _ (KP.succ0_delta_l ..) }
+    code := closedₛ Formula.existsMem .newest (KP.succ0_m (.bound 1) .newest)
+    delta0 := deltaₛ .existsMem _ (KP.succ0_delta_l ..) }
   let ξ : Env M 0 := ⟨Fin.elim0,fun _ => α⟩
   obtain ⟨D,dE,sep⟩ := il_delta_separate_l Z src tr k σ ξ (fun i => Fin.elim0 i) aE
   have ds i : M.mem i D ↔ M.mem i α ∧ ∃ t, M.SuccessorOf i t := by
     refine (sep i).trans (and_congr_right fun _ => ?_)
     have sat : σ.toUnarySchema.denote ξ i ↔ ∃ t, M.mem t i ∧ M.SuccessorOf i t := by
-      simp only [σ,UnarySchema.denote,Formula.satisfies_existsMem_iff,KP.succ0_sat_l Z.1]
+      simp only [σ,schema_eval,Formula.satisfies_existsMem_iff,KP.succ0_sat_l Z.1]
       rfl
     exact sat.trans ⟨fun ⟨t,_,h⟩ => ⟨t,h⟩,fun ⟨t,h⟩ => ⟨t,h.predecessor_mem,h⟩⟩
   have dom : M.IsDomainOf I D H := fun i => (ds i).trans ⟨fun ⟨iα,t,h⟩ =>
     (steps.2 i t iα h).imp fun _ p => p.1,fun ⟨U,iu⟩ => shape i U iu⟩
   let φ : Delta0BinarySchema 5 := {
-    body := co_filter_read0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
-    delta0 := co_filter_read0_delta_l .. }
+    code := closedₛ co_filter_read0_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest
+    delta0 := deltaₛ co_filter_read0_delta_l .. }
   let ρ : Env M 5 := ⟨fun n => [W,Θ,A,J,B].get n,fun _ => B⟩
-  have spec i U : φ.toBinarySchema.denote ρ i U ↔ Co_filter_read0_d W Θ A J B i U := co_filter_read0_sat_l Z.1 ..
+  have spec i U : φ.toBinarySchema.denote ρ i U ↔ Co_filter_read0_d W Θ A J B i U := readₛ co_filter_read0_sat_l Z.1 ..
   refine co_bounded_table_inside_l Z tr src k dE steps.1 dom φ ρ
     (Fin.cases wE (Fin.cases θE (Fin.cases AE (Fin.cases jE (Fin.cases bE (fun i => Fin.elim0 i)))))) ?_ ?_
   · intro i U iD

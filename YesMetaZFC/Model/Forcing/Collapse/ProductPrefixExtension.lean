@@ -13,10 +13,10 @@ local notation "I" => kp_pair_l (ZF.modelsKP z)
 private theorem fp_cut_table_l {ω A n m C R D S : M.Domain}
     (small : Fp_prefix_d z ω A n C R) (big : Fp_prefix_d z ω A m D S) (nm : M.MemberSubset n m) :
     ∃ K, M.IsSetFunctionFromTo I K D C ∧ ∀ p q, Rd_entry_d p q K ↔ M.mem p D ∧ M.IsRestrictionOf I q p n := by
-  let φ : BinarySchema 1 := { body := Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
+  let φ : BinarySchema 1 := { code := closedₛ Formula.isRestriction kpair_convention_l .newest (.bound 1) (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => n,fun _ => n⟩
   have sat p q : φ.denote ρ p q ↔ M.IsRestrictionOf I q p n :=
-    Formula.satisfies_isRestriction_iff I ..
+    readₛ Formula.satisfies_isRestriction_iff I ..
   obtain ⟨K,f,law⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := D) (target := C)
     (fun p hp => by
       obtain ⟨q,cut,_⟩ := ((big.conditions p).mp hp).restrict_l z nm
@@ -35,10 +35,10 @@ private theorem fp_cut_dense_l {ω A n m C R D S K : M.Domain}
     ∃ q a, Entry_d M q p S ∧ M.mem q Y ∧ Rd_entry_d q a K ∧ H a := by
   let ρ : Env M 4 := ⟨fun i => [Y,p,S,K].get i,fun _ => p⟩
   let φ : UnarySchema 4 := {
-    body := Formula.existsMem (.bound 1) (.conj
+    code := closedₛ Formula.existsMem (.bound 1) (.conj
       (rd_entry0_m .newest (.bound 3) (.bound 4)) (rd_entry0_m .newest (.bound 1) (.bound 5))) }
   have sat a : φ.denote ρ a ↔ ∃ q, M.mem q Y ∧ Entry_d M q p S ∧ Rd_entry_d q a K := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l z.1]
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l z.1]
     rfl
   obtain ⟨J,j⟩ := ZF.separation_exists_d z φ ρ C
   obtain ⟨a,ga,aj⟩ := g.meets c gc J (by
@@ -87,11 +87,11 @@ theorem Fp_prefix_d.extend_in_l {ω A n m C R B S Y : M.Domain}
   have ee := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) ZE.1
   obtain ⟨L,_,cuts⟩ := fp_cut_table_l z small big nm
   let ρ : Env E 2 := ⟨fun i => [e L,H].get i,fun _ => H⟩
-  let φ : UnarySchema 2 := { body := fp_cut_hit_m (.bound 1) (.bound 2) .newest }
+  let φ : UnarySchema 2 := { code := closedₛ fp_cut_hit_m (.bound 1) (.bound 2) .newest }
   obtain ⟨U,u⟩ := ZF.separation_exists_d ZE φ ρ (e B)
   have inU x : E.mem x U ↔ E.mem x (e B) ∧ ∃ a, E.mem a H ∧ Rd_entry_d x a (e L) := by
     apply (u x).trans
-    simp only [φ,fp_cut_hit_m,Formula.satisfies_existsMem_iff,
+    simp only [schema_read, φ,fp_cut_hit_m,Formula.satisfies_existsMem_iff,
       rd_entry0_sat_l ZE.1,Definitional.Term.eval_weaken]
     rfl
   have pU := (inU (e p)).mpr ⟨em.mpr pB,e c,hc,(ee p c L).mp ((cuts p c).mpr ⟨pB,cut⟩)⟩
@@ -105,9 +105,9 @@ theorem Fp_prefix_d.extend_in_l {ω A n m C R B S Y : M.Domain}
     obtain ⟨n,hn,xn⟩ := fi.1.2.2 x hx
     exact ⟨n,hn,back x n xn⟩
   let σ : Env E 1 := ⟨fun _ => e S,fun _ => e S⟩
-  let χ : UnarySchema 3 := { body := .conj (rd_entry0_m .newest (.bound 2) (.bound 3)) (.mem .newest (.bound 1)) }
+  let χ : UnarySchema 3 := { code := closedₛ .conj (rd_entry0_m .newest (.bound 2) (.bound 3)) (.mem .newest (.bound 1)) }
   have sat x D y : χ.denote ((σ.push x).push D) y ↔ Entry_d E y x (e S) ∧ E.mem y D := by
-    simp only [χ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l ZE.1]
+    simp only [χ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,rd_entry0_sat_l ZE.1]
     rfl
   obtain ⟨f,hf,zero,step⟩ := dc.parameter_l J ZE hw χ σ fg pU (by
     intro x D hx hD

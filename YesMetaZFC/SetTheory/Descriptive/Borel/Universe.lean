@@ -121,10 +121,10 @@ theorem bdual_exists_l (hZF : M.Models ZF) {ω A S H} (hω : M.IsOmega ω)
         ¬ ∀ i c, M.PairMember I i c H → Bsat_d I ω A S c x := by
   classical
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push H
-  let φ : BinarySchema 2 := { body := .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
+  let φ : BinarySchema 2 := { code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
     (bneg_m (𝒞 := 𝒞) (.bound 4) .newest (.bound 1))) }
   have hp i d : φ.denote ρ i d ↔ ∃ c, M.PairMember I i c H ∧ Bneg_d I ω c d := by
-    simp only [φ, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, bneg_sat_l I hZF.1]; rfl
   obtain ⟨D, _, hD⟩ := family_domain_l I hZF (fun i c hc => (hH.2 i c hc).1)
   have total i (hi : M.mem i D) : ∃ d, φ.denote ρ i d :=
@@ -204,17 +204,17 @@ theorem bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
     ∃ c, Bcode_d I ω A S c ∧ Bden_d I ω A S B c U := by
   obtain ⟨J, hJ⟩ := hs
   let η : Env M 0 := ⟨Fin.elim0, fun _ => S⟩
-  let φ : BinarySchema 0 := { body := bbasic_m (𝒞 := 𝒞) (.bound 1) .newest }
-  have hp s c : φ.denote η s c ↔ Bbasic_d I s c := bbasic_sat_l I hZF.1 _ _ _
+  let φ : BinarySchema 0 := { code := closedₛ bbasic_m (𝒞 := 𝒞) (.bound 1) .newest }
+  have hp s c : φ.denote η s c ↔ Bbasic_d I s c := readₛ bbasic_sat_l I hZF.1 _ _ _
   obtain ⟨C, hC⟩ := ZF.exists_functionalImageOn hZF φ η S
     (fun s _ => (bbasic_exists_l I (ZF.modelsKP hZF) s).imp fun c h => (hp s c).mpr h)
     (fun s _ c d hc hd => bbasic_unique_l I hZF.1 ((hp s c).mp hc) ((hp s d).mp hd))
   let ρ : Env M 4 := (((⟨fun _ => S, fun _ => S⟩ : Env M 1).push J).push B).push U
   let ψ : BinarySchema 4 := {
-    body := Formula.existsMem (.bound 5) (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 5))
+    code := closedₛ Formula.existsMem (.bound 5) (.conj (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 5))
       (.conj (bcover_m (.bound 4) (.bound 3) .newest) (bbasic_m (𝒞 := 𝒞) .newest (.bound 1)))) }
   have hψ i c : ψ.denote ρ i c ↔ ∃ s, M.mem s S ∧ M.PairMember I s i J ∧ Bcover_d B U s ∧ Bbasic_d I s c := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [ψ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, bcover_sat_l, bbasic_sat_l I hZF.1]; rfl
   obtain ⟨W, hW⟩ := KP.exists_unionOfTwo (ZF.modelsKP hZF) ω C
   obtain ⟨H, hH, he⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ W
@@ -293,9 +293,9 @@ theorem borel_collection_l (hZF : M.Models ZF) (ω A S B : M.Domain) :
     ∃ C, ∀ K, M.mem K C ↔ Borel_d I ω A S B K := by
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push S).push B
-  let φ : UnarySchema 4 := { body := borel_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ borel_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ P
-  refine ⟨C, fun K => ((hC K).trans (and_congr_right fun _ => borel_sat_l I hZF.1 _ _ _ _ _ _)).trans
+  refine ⟨C, fun K => ((hC K).trans (and_congr_right fun _ => readₛ borel_sat_l I hZF.1 _ _ _ _ _ _)).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain ⟨c, _, hk⟩ := h
   exact (hP K).mpr (fun x hx => ((hk x).mp hx).1)
@@ -347,9 +347,9 @@ theorem bcode_universe_l (hZF : M.Models ZF) (ω A S : M.Domain) :
   obtain ⟨L, hL⟩ := ZF.exists_cartesianProduct hZF I Q U
   obtain ⟨K, hK⟩ := ZF.exists_cartesianProduct hZF I P L
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push S
-  let φ : UnarySchema 3 := { body := bcode_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 3 := { code := closedₛ bcode_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ K
-  refine ⟨C, fun c => ((hC c).trans (and_congr_right fun _ => bcode_sat_l I hZF.1 _ _ _ _ _)).trans
+  refine ⟨C, fun c => ((hC c).trans (and_congr_right fun _ => readₛ bcode_sat_l I hZF.1 _ _ _ _ _)).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain ⟨T, R, N, F, ⟨p, q, hc, hp, hq⟩, ht⟩ := h
   have hR : M.mem R Q := (hQ R).mpr (fun r hr => by

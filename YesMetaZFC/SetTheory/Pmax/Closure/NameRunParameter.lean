@@ -29,11 +29,10 @@ theorem Co_prepared_q_d.name_run_parameter_l {ω Ω A z X p₀ u x E : M.Domain}
   have pull {F : W.Domain} {i p : M.Domain} (ip : Rd_entry_d i p (e F)) :=
     cl_image_entry_pull_l K k e ei full ip
   let φ : UnarySchema 2 := {
-    body := cl_name_param_member_m (.bound 1) (.bound 2) .newest
-    freeClosed := cl_name_param_member_m_freeClosed _ _ _ rfl rfl rfl }
+    code := closedₛ[cl_name_param_member_m_freeClosed _ _ _ rfl rfl rfl] cl_name_param_member_m (.bound 1) (.bound 2) .newest }
   let ρ : Env W 2 := ⟨Fin.cases Q.k (fun _ => C),fun _ => C⟩
   have sat x : φ.denote ρ x ↔ Cl_name_param_member_d Q.k C x :=
-    cl_name_param_member_sat_l k.1 ..
+    readₛ cl_name_param_member_sat_l k.1 ..
   have sep : Sep_schema_d W := Co_zf_core_d.separates_l Q.circle.core
   obtain ⟨b,bread⟩ := sep φ ρ Q.k
   obtain ⟨q,tag⟩ := Q.code

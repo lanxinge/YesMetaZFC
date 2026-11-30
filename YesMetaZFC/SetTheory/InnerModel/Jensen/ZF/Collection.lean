@@ -12,9 +12,9 @@ variable {M : Structure.{u}}
 
 theorem jl_trace_l (hZF : M.Models ZF) (B : M.Domain) :
     ∃ D, ∀ x, M.mem x D ↔ M.mem x B ∧ L_d x := by
-  let φ : UnarySchema 0 := { body := l_m .newest }
+  let φ : UnarySchema 0 := { code := closedₛ l_m .newest }
   obtain ⟨D, hd⟩ := ZF.separation_exists_d hZF φ (jh_env_l B) B
-  exact ⟨D, fun x => (hd x).trans (and_congr_right fun _ => l_sat_l (ZF.modelsKP hZF) _ _)⟩
+  exact ⟨D, fun x => (hd x).trans (and_congr_right fun _ => readₛ l_sat_l (ZF.modelsKP hZF) _ _)⟩
 
 theorem l_model_full_collection_l (hZF : M.Models ZF) {n} (φ : BinarySchema n)
     (ρ : Env (l_model_l (ZF.models_kpi_l hZF)) n)
@@ -27,17 +27,16 @@ theorem l_model_full_collection_l (hZF : M.Models ZF) {n} (φ : BinarySchema n)
   let N := l_model_l hM
   let η := image_env_l (M := N) (N := M) Subtype.val ρ
   let ψ : BinarySchema n := {
-    body := .conj (l_m .newest) (l_rel_m φ.body)
-    freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.freeClosed] }
-  have hψ x y : ψ.denote η x y ↔ L_d y ∧ Formula.satisfies ((η.push x).push y) (l_rel_m φ.body) := by
-    simp only [ψ, BinarySchema.denote, Formula.satisfies_conj_iff, l_sat_l (ZF.modelsKP hZF),
+    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, φ.code.closed]] .conj (l_m .newest) (l_rel_m φ.code.erase) }
+  have hψ x y : ψ.denote η x y ↔ L_d y ∧ Formula.satisfies ((η.push x).push y) (l_rel_m φ.code.erase) := by
+    simp only [ψ, schema_eval, Formula.satisfies_conj_iff, l_sat_l (ZF.modelsKP hZF),
       Definitional.Term.eval_newest]
   have tr (x y : N.Domain) : φ.denote ρ x y ↔
-      Formula.satisfies ((η.push x.val).push y.val) (l_rel_m φ.body) := by
-    have h := l_rel_sat_l hM φ.body ((ρ.push x).push y)
+      Formula.satisfies ((η.push x.val).push y.val) (l_rel_m φ.code.erase) := by
+    have h := l_rel_sat_l hM φ.code.erase ((ρ.push x).push y)
     rw [image_env_push_l (M := N) (N := M) Subtype.val (ρ.push x) y,
       image_env_push_l (M := N) (N := M) Subtype.val ρ x] at h
-    exact h
+    exact (BinarySchema.denote_iff φ ρ x y).trans h
   obtain ⟨B, hB⟩ := ZF.collection_exists_d hZF ψ η X.val (by
     intro x hx
     let z : N.Domain := ⟨x, l_transitive_l hM X.property hx⟩

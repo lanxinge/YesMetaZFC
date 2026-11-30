@@ -48,18 +48,18 @@ theorem row_pr_family_l (hZFC : M.Models ZFC) {δ F G b}
     ∃ U, Row_pr_family_d (kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) δ F G b U := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  let θ : UnarySchema 1 := { body := .existsE (.conj (.mem .newest (.bound 2)) (Formula.isSuccessor .newest (.bound 1))) }
+  let θ : UnarySchema 1 := { code := closedₛ .existsE (.conj (.mem .newest (.bound 2)) (Formula.isSuccessor .newest (.bound 1))) }
   obtain ⟨J, hJ⟩ := ZF.separation_exists_d hZF θ ⟨fun _ => δ, fun _ => δ⟩ δ
   have mem α : M.mem α J ↔ ∃ β, M.mem β δ ∧ M.SuccessorOf β α := by
     have ht : θ.denote (⟨fun _ => δ, fun _ => δ⟩ : Env M 1) α ↔ ∃ β, M.mem β δ ∧ M.SuccessorOf β α := by
-      simp only [UnarySchema.denote, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+      simp only [schema_eval, θ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff]
       rfl
     exact (hJ α).trans ((and_congr_right fun _ => ht).trans
       ⟨And.right, fun ⟨β, hβ, hβα⟩ => ⟨h.conditions.1.transitive β hβ α hβα.predecessor_mem, β, hβ, hβα⟩⟩)
   let ρ : Env M 3 := ((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b
-  let φ : BinarySchema 3 := { body := row_pr_pick_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have hφ α x : φ.denote ρ α x ↔ Row_pr_pick_d (M := M) F G b α x := row_pr_pick_sat_l hZF.1 _ _ _ _ _ _
+  let φ : BinarySchema 3 := { code := closedₛ row_pr_pick_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have hφ α x : φ.denote ρ α x ↔ Row_pr_pick_d (M := M) F G b α x := readₛ row_pr_pick_sat_l hZF.1 _ _ _ _ _ _
   obtain ⟨X, U, hU, hu⟩ := ZFC.collect_choice_l I hZFC φ ρ J (by
     intro α hα
     obtain ⟨β, hβ, hβα⟩ := (mem α).mp hα

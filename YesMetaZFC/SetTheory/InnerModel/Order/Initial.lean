@@ -49,7 +49,7 @@ theorem js_initial_in_l (hM : M.Models KPi) {C x : M.Domain} (hC : Rd_closed_d C
   obtain ⟨p, hp, hpUR⟩ := hu
   obtain ⟨T, hTC, ht, hpT, _⟩ := js_state_in_l hM hC hc (js_env_l x) ha hp hpUR hUC
   have bounds := po_pair_bound_l ht hpT hpUR
-  let φ : Delta0UnarySchema 2 := { body := rd_entry0_m .newest (.bound 1) (.bound 2), delta0 := rd_entry0_delta_l .. }
+  let φ : Delta0UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2), delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ := ((js_env_l x).push R).push x
   obtain ⟨I, hIC, hi⟩ := rd_separation_l hKP hC hc hTC ht φ ρ
     (Fin.cases (ht U bounds.1 x hx) (Fin.cases bounds.2 (fun i => Fin.elim0 i))) bounds.1

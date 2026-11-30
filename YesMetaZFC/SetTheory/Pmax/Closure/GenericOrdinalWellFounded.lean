@@ -37,9 +37,9 @@ theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmeg
     ∃ O, (∀ b, M.mem b O ↔ M.mem b Y ∧ ∃ i x, Co_terminal_ord_rep_d P i x b) ∧ Wf_rel_d O S := by
   let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
   let φ : UnarySchema 1 := {
-    body := .existsE (.existsE (co_terminal_ord_rep_m (.bound 3) (.bound 1) .newest (.bound 2))) }
+    code := closedₛ .existsE (.existsE (co_terminal_ord_rep_m (.bound 3) (.bound 1) .newest (.bound 2))) }
   have sat b : φ.denote ρ b ↔ ∃ i x, Co_terminal_ord_rep_d P i x b := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_exists_iff,co_terminal_ord_rep_sat_l Z.1]
+    simp only [φ,schema_eval,Formula.satisfies_exists_iff,co_terminal_ord_rep_sat_l Z.1]
     rfl
   obtain ⟨O,read⟩ := ZF.separation_exists_d Z φ ρ Y
   have spec b := (read b).trans (and_congr_right fun _ => sat b)
@@ -64,8 +64,8 @@ theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmeg
     exact bound V ((sing V).mpr rfl) x (tc.1 X XV x (em.1.1.input_mem_of_pairMember xb)) ox
   let σ : Env M 3 := ⟨fun i => [P,A,S].get i,fun _ => A⟩
   let ψ : BinarySchema 3 := {
-    body := co_ordinal_pre_stage_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have psi a i : ψ.denote σ a i ↔ Co_ordinal_pre_stage_d P A S a i := co_ordinal_pre_stage_sat_l Z.1 ..
+    code := closedₛ co_ordinal_pre_stage_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have psi a i : ψ.denote σ a i ↔ Co_ordinal_pre_stage_d P A S a i := readₛ co_ordinal_pre_stage_sat_l Z.1 ..
   obtain ⟨F,fn,sel⟩ := ZF.ordinal_uniformize_l Z ψ σ (D := A) diag.order.ordinal
     (fun a ha => by
       obtain ⟨b,hb,ba⟩ := next a ha
@@ -76,8 +76,8 @@ theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmeg
       exact inStage if')
   let η : Env M 4 := ⟨fun i => [P,A,S,F].get i,fun _ => F⟩
   let χ : BinarySchema 4 := {
-    body := co_ordinal_pre_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
-  have chi a x : χ.denote η a x ↔ Co_ordinal_pre_value_d P A S F a x := co_ordinal_pre_value_sat_l Z.1 ..
+    code := closedₛ co_ordinal_pre_value_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
+  have chi a x : χ.denote η a x ↔ Co_ordinal_pre_value_d P A S F a x := readₛ co_ordinal_pre_value_sat_l Z.1 ..
   obtain ⟨U',funU,selU⟩ := ZF.ordinal_uniformize_l Z χ η (D := A) ord
     (fun a ha => by
       obtain ⟨i,_,ai⟩ := fn.2.1 a ha
@@ -88,8 +88,8 @@ theorem co_terminal_ordinal_wf_l {ω Ω T Q G d Y S P : M.Domain} (hw : M.IsOmeg
       exact xθ r)
   let ξ : Env M 3 := ⟨fun i => [P,F,U'].get i,fun _ => A⟩
   let ζ : BinarySchema 3 := {
-    body := co_ordinal_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
-  have zeta a b : ζ.denote ξ a b ↔ Co_ordinal_next_d P F U' a b := co_ordinal_next_sat_l Z.1 ..
+    code := closedₛ co_ordinal_next_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest }
+  have zeta a b : ζ.denote ξ a b ↔ Co_ordinal_next_d P F U' a b := readₛ co_ordinal_next_sat_l Z.1 ..
   have chosen a (ha : M.mem a A) : ∃ b, M.mem b A ∧ Rd_entry_d b a S ∧ ζ.denote ξ a b := by
     obtain ⟨x,_,ax⟩ := funU.2.1 a ha
     obtain ⟨i,ai,b,hb,ba,r⟩ := (chi a x).mp (selU a x ax)

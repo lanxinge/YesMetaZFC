@@ -40,11 +40,11 @@ theorem two_step_generic_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_
   have liftD (D : M.Domain) : ∃ F, ∀ x, M.mem x F ↔ M.mem x C ∧
       ∃ p s, KPair_d M x p s ∧ M.mem p D := by
     let ρ : Env M 1 := ⟨fun _ => D, fun _ => D⟩
-    let φ : UnarySchema 1 := { body := .existsE (.existsE
+    let φ : UnarySchema 1 := { code := closedₛ .existsE (.existsE
       (.conj (kpair_m (.bound 2) (.bound 1) .newest) (.mem (.bound 1) (.bound 3)))) }
     obtain ⟨F, hF⟩ := ZF.separation_exists_d hZF φ ρ C
     refine ⟨F, fun x => (hF x).trans (and_congr_right fun _ => ?_)⟩
-    simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, Formula.satisfies_mem_iff]
     rfl
   refine ⟨?_, ?_, ?_, ?_, ?_⟩

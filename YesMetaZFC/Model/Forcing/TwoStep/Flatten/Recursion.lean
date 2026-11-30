@@ -23,9 +23,9 @@ end
 theorem flat_unique_l (hE : Extensional M) (hI : Mem_ind_d M) (B R z C x : M.Domain) :
     ∀ s t, Flat_d M B R z C x s → Flat_d M B R z C x t → s = t := by
   let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push C
-  let φ : UnarySchema 4 := { body := flat_unique_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  let φ : UnarySchema 4 := { code := closedₛ flat_unique_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ x : φ.denote ρ x ↔ ∀ s t, Flat_d M B R z C x s ∧ Flat_d M B R z C x t → s = t := by
-    simp only [UnarySchema.denote, φ, flat_unique_m, Formula.satisfies_forall_iff,
+    simp only [schema_eval, φ, flat_unique_m, Formula.satisfies_forall_iff,
       Formula.satisfies_imp_iff, Formula.satisfies_conj_iff, flat_sat_l M hE,
       Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     rfl

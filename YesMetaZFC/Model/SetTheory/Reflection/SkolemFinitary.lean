@@ -33,13 +33,13 @@ theorem Ssk_d.reserve_l {ω c X R u C S T D K f : M.Domain}
           (by exact fun h => h))⟩
   let ρ : Env M 3 := ⟨Fin.cases t (Fin.cases f (fun _ => K)),fun _ => K⟩
   let ψ : BinarySchema 3 := {
-    body := .disj
+    code := closedₛ .disj
       (.existsE (.conj (kpair0_m (.bound 2) (.bound 3) .newest) (rd_entry0_m .newest (.bound 1) (.bound 4))))
       (.conj (.neg (.existsE (kpair0_m (.bound 2) (.bound 3) .newest)))
         (rd_entry0_m (.bound 1) .newest (.bound 4))) }
   have sat p x : ψ.denote ρ p x ↔ (∃ s, KPair_d M p t s ∧ Rd_entry_d s x f) ∨
       ((¬ ∃ s, KPair_d M p t s) ∧ Rd_entry_d p x K) := by
-    simp only [ψ,BinarySchema.denote,Formula.satisfies_disj_iff,
+    simp only [ψ,schema_eval,Formula.satisfies_disj_iff,
       Formula.satisfies_conj_iff,Formula.satisfies_neg_iff,
       Formula.satisfies_exists_iff,kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl

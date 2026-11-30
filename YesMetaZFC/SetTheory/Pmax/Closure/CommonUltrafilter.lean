@@ -16,11 +16,10 @@ theorem cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J p 
     ∃ U, M.mem p U ∧ M.MemberSubset U X ∧ Sf_ultra_d X κ U ∧ Cl_normal_d X κ U ∧
       ∀ A, M.mem A J → ¬ M.mem A U := by
   obtain ⟨P,power,field⟩ := source_field_exists_l K id.closed id.critical_mem
-  let φ : Delta0UnarySchema 1 := {body := .neg (.mem .newest (.bound 1)),delta0 := .neg (.mem ..)}
+  let φ : Delta0UnarySchema 1 := {code := .neg (.mem 0 1),delta0 := .neg (.mem ..)}
   let ρ : Env M 1 := ⟨fun _ => J,fun _ => J⟩
   obtain ⟨Q,cut⟩ := KP.separation_exists_d K φ ρ P
-  have pos A : M.mem A Q ↔ M.mem A P ∧ ¬ M.mem A J :=
-    (cut A).trans (and_congr_right fun _ => (Formula.satisfies_neg_iff ..).trans (not_congr (Formula.satisfies_mem_iff ..)))
+  have pos A : M.mem A Q ↔ M.mem A P ∧ ¬ M.mem A J := cut A
   have pQ := (pos p).mpr ⟨(power p).mpr ⟨pX,pPos.1⟩,pPos.2⟩
   have kQ := (pos κ).mpr ⟨field.top,id.proper⟩
   obtain ⟨e,ef,enum⟩ := co_stage_enum_kp_l K count pX
@@ -28,15 +27,15 @@ theorem cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J p 
     exact (enum a ax).imp fun _ h => h.2
   obtain ⟨f,ff,first,step⟩ := cl_common_run_l K sep hw id power field pos ef onto pQ
   let ψ : Delta0UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (rd_entry0_m (.bound 1) .newest (.bound 5)) (Formula.subset .newest (.bound 2))))
-    delta0 := .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.atom ..))) }
   let η : Env M 3 := ⟨fun i => [ω,Q,f].get i,fun _ => p⟩
   obtain ⟨U,u⟩ := KP.separation_exists_d K ψ η Q
   have read A : M.mem A U ↔ M.mem A Q ∧ ∃ i, M.mem i ω ∧ ∃ B, M.mem B Q ∧
       Rd_entry_d i B f ∧ M.MemberSubset B A := by
     refine (u A).trans (and_congr_right fun _ => ?_)
-    simp only [ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l K.1,
+    simp only [schema_read, ψ,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l K.1,
       Formula.satisfies_subset_iff]
     rfl
   have includes {i q} (iq : Rd_entry_d i q f) : M.mem q U :=
@@ -48,9 +47,9 @@ theorem cl_common_ultra_l (K : M.Models KP) (sep : Sep_schema_d M) {ω X κ J p 
   have uP {A} (au : M.mem A U) := ((pos A).mp (uQ au)).1
   have inSource : M.MemberSubset U X := fun A au => ((power A).mp (uP au)).1
   have avoid A (aj : M.mem A J) (au : M.mem A U) : False := ((pos A).mp (uQ au)).2 aj
-  let χ : BinarySchema 0 := {body := Formula.subset .newest (.bound 1)}
+  let χ : BinarySchema 0 := {code := closedₛ Formula.subset .newest (.bound 1)}
   let ξ : Env M 0 := ⟨Fin.elim0,fun _ => p⟩
-  have sat A B : χ.denote ξ A B ↔ M.MemberSubset B A := Formula.satisfies_subset_iff ..
+  have sat A B : χ.denote ξ A B ↔ M.MemberSubset B A := readₛ Formula.satisfies_subset_iff ..
   have chain i j A B (ij : M.mem i j) (iA : Rd_entry_d i A f) (jB : Rd_entry_d j B f) : M.MemberSubset B A :=
     (sat A B).mp (ZF.rel_chain_of_l (kp_pair_l K) K.1 sep χ ξ hw (fn0_function_l K ff)
       (fun A B C _ _ _ ba cb => (sat A C).mpr fun x hx => (sat A B).mp ba x ((sat B C).mp cb x hx))

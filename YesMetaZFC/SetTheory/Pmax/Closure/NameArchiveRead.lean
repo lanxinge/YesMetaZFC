@@ -36,7 +36,7 @@ private theorem cl_name_range_move_l {ω c d X R Y S C C' T T' j : M.Domain}
       (smem_delta_image_l I sb tr (rd_entry0_delta_l ..) _).trans (rd_entry0_sat_l Z.1 ..)
     have mem := smem_member_l I sb.1 sb.2
     change Formula.satisfies ρ φ ↔ _
-    simp only [φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
+    simp only [schema_read, φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,entry]
     refine ⟨fun h y => ⟨fun yA => ?_,fun ⟨x,xy⟩ => ?_⟩,fun h y => ⟨fun yA => ?_,fun ⟨x,xy⟩ => ?_⟩⟩
     · let v : L.Domain := ⟨y,tr A aB y yA⟩
@@ -64,17 +64,17 @@ private theorem cl_name_complement_move_l {ω c d X R Y S κ κ' E E' F F' j : M
     (compl : ∀ α, M.mem α F ↔ M.mem α κ ∧ ¬ M.mem α E) :
     ∀ α, M.mem α F' ↔ M.mem α κ' ∧ ¬ M.mem α E' := by
   let φ : Delta0UnarySchema 2 := {
-    body := .conj (Formula.forallMem .newest (.conj (.mem .newest (.bound 2)) (.neg (.mem .newest (.bound 3)))))
+    code := closedₛ .conj (Formula.forallMem .newest (.conj (.mem .newest (.bound 2)) (.neg (.mem .newest (.bound 3)))))
       (Formula.forallMem (.bound 1) (.imp (.neg (.mem .newest (.bound 3))) (.mem .newest (.bound 1))))
-    delta0 := .conj (.forallMem _ (.conj (.mem ..) (.neg (.mem ..)))) (.forallMem _ (.imp (.neg (.mem ..)) (.mem ..))) }
+    delta0 := deltaₛ .conj (.forallMem _ (.conj (.mem ..) (.neg (.mem ..)))) (.forallMem _ (.imp (.neg (.mem ..)) (.mem ..))) }
   let env (F κ E : M.Domain) : Env M 3 := ⟨Fin.cases F (Fin.cases κ (fun _ => E)),fun _ => F⟩
-  have sat F κ E : Formula.satisfies (env F κ E) φ.body ↔
+  have sat F κ E : Formula.satisfies (env F κ E) φ.code.erase ↔
       ∀ α, M.mem α F ↔ M.mem α κ ∧ ¬ M.mem α E := by
-    simp only [φ,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
+    simp only [schema_read, φ,Formula.satisfies_conj_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,Formula.satisfies_imp_iff]
     exact ⟨fun ⟨a,b⟩ x => ⟨a x,fun h => b x h.1 h.2⟩,
       fun h => ⟨fun x => (h x).mp,fun x xκ xe => (h x).mpr ⟨xκ,xe⟩⟩⟩
-  exact (sat F' κ' E').mp ((smap_delta_l I Z hw tx ty sx sy map φ.body φ.freeClosed φ.delta0
+  exact (sat F' κ' E').mp ((smap_delta_l I Z hw tx ty sx sy map φ.code.erase φ.code.closed φ.delta0
     (env F κ E) (env F' κ' E') (Fin.cases ff (Fin.cases kk (fun _ => ee)))).mp ((sat F κ E).mpr compl))
 
 /-- 对每个实际加强档案，像条件族的所有自环都在原加强图中。

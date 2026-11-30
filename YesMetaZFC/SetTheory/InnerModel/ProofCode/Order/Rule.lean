@@ -23,7 +23,7 @@ def Po_step_d (T : M.Domain) (R : M.Domain → M.Domain → Prop) (c d : M.Domai
 
 def po_node_s (k : Rd_sym) : Delta0BinarySchema 3 where
   -- 参数为 (高度,历史,集合界)；六个局部变量依次是左右两棵树的三个子码。
-  body := Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
+  code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] Formula.existsMem (.bound 4) <| Formula.existsMem (.bound 5) <| Formula.existsMem (.bound 6) <|
     Formula.existsMem (.bound 7) <| Formula.existsMem (.bound 8) <| Formula.existsMem (.bound 9) <|
       .conj (pc_node_m k (.bound 10) (.bound 7) (.bound 5) (.bound 4) (.bound 3)) <|
         .conj (pc_node_m k (.bound 10) (.bound 6) (.bound 2) (.bound 1) .newest) <|
@@ -32,8 +32,7 @@ def po_node_s (k : Rd_sym) : Delta0BinarySchema 3 where
               .disj (pc_read_m (.bound 9) (.bound 8) (.bound 4) (.bound 1)) <|
                 .conj (Formula.extensionalEq (.bound 4) (.bound 1))
                   (pc_read_m (.bound 9) (.bound 8) (.bound 3) .newest)
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-  delta0 := .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
+  delta0 := deltaₛ .existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _ (.existsMem _
     (.conj (pc_node_delta_l ..) (.conj (pc_node_delta_l ..) (.disj (pc_read_delta_l ..)
       (.conj (.atom _ _ _) (.disj (pc_read_delta_l ..) (.conj (.atom _ _ _) (pc_read_delta_l ..))))))))))))
 
@@ -59,7 +58,7 @@ theorem po_step_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T F h c d : Term 
         ∃ x, M.mem x (T.eval ρ) ∧ ∃ y, M.mem y (T.eval ρ) ∧ ∃ z, M.mem z (T.eval ρ) ∧
           Pc_node_d k (T.eval ρ) (c.eval ρ) a b e ∧ Pc_node_d k (T.eval ρ) (d.eval ρ) x y z ∧
             Po_lex_d (Pc_read_d (F.eval ρ) (h.eval ρ)) a b e x y z := by
-    simp only [BinarySchema.denote, po_node_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
+    simp only [schema_eval, po_node_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
       pc_node_sat_l hE, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hE, pc_read_sat_l hE]
     rfl
   exact ⟨fun ⟨k, _, hk⟩ => ⟨k, (hs k).mp hk⟩, fun ⟨k, hk⟩ => ⟨k, rd_menu_mem_l k, (hs k).mpr hk⟩⟩

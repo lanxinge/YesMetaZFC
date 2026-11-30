@@ -142,9 +142,9 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
     obtain ⟨c, D, W, _, hc, hm, hBD⟩ := ep_at_model_l hZF models (h.at_l (hH.bound_l hiu).2 hu)
     obtain ⟨n, hn, ha, _, funcs⟩ := ep_representatives_l I hZF.1 (hF.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) X) hc hm hBD
     exact ⟨(funcs f hf).1, n, hn, ha, (funcs f hf).2⟩
-  let choose : BinarySchema 1 := { body := .existsE (ee_rep_m (.bound 3) (.bound 2) .newest (.bound 1)) }
+  let choose : BinarySchema 1 := { code := closedₛ .existsE (ee_rep_m (.bound 3) (.bound 2) .newest (.bound 1)) }
   have cs i f : choose.denote ⟨fun _ => H, fun _ => H⟩ i f ↔ ∃ a, Ee_rep_d H i a f := by
-    simp only [choose, BinarySchema.denote, Formula.satisfies_exists_iff, ee_rep_sat_l hZF.1]; rfl
+    simp only [choose, schema_eval, Formula.satisfies_exists_iff, ee_rep_sat_l hZF.1]; rfl
   obtain ⟨G, hG, gs⟩ := dc_uniformize_formula_l hZF choose ⟨fun _ => H, fun _ => H⟩ hω hDC (X := X) (fun i hi => by
     obtain ⟨u, huA, hiu⟩ := hH.2.1 i hi
     obtain ⟨a, B, hu, hat⟩ := (h.nodes u).mp huA
@@ -156,11 +156,11 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
     obtain ⟨a, ha⟩ := (cs i f).mp (gs i f hif)
     exact ⟨a, f, hif, ha⟩
   -- N(i) 记录下一节点的支撑；它同时容纳本步下降的两个代表。
-  let next : BinarySchema 2 := { body := .existsE (.existsE (.conj (Formula.isSuccessor (.bound 1) (.bound 3))
+  let next : BinarySchema 2 := { code := closedₛ .existsE (.existsE (.conj (Formula.isSuccessor (.bound 1) (.bound 3))
     (.conj (rd_entry_m (.bound 1) .newest (.bound 5)) (rd_entry_m .newest (.bound 2) (.bound 4))))) }
   let ρ : Env M 2 := (⟨fun _ => H, fun _ => H⟩ : Env M 1).push p
   have ns i a : next.denote ρ i a ↔ ∃ m u, M.SuccessorOf m i ∧ Rd_entry_d m u H ∧ Rd_entry_d u a p := by
-    simp only [next, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [next, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_isSuccessor_iff, rd_entry_sat_l hZF.1]; rfl
   obtain ⟨N, hn, nn⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I next ρ (source := ω) (target := J)
     (fun i hi => by
@@ -183,8 +183,8 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
     fun n hh => ⟨n, hh.1, fn0_function_l (ZF.modelsKP hZF) hh.2.1⟩))
   let η := ((((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push L).push X).push R).push H).push G).push N
   let test : BinarySchema 7 := {
-    body := ee_test_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have tests i s : test.denote η i s ↔ Ee_test_d I κ L X R H G N i s := ee_test_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
+    code := closedₛ ee_test_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
+  have tests i s : test.denote η i s ↔ Ee_test_d I κ L X R H G N i s := readₛ ee_test_sat_l I hZF.1 _ _ _ _ _ _ _ _ _ _
   -- 分离并收集精确真值集 B(i)，由公共后继分量的关系证书证明 B(i) 属于对应测度。
   obtain ⟨P, _, B, hb, bs⟩ := ZF.fiber_function_l I hZF test η ω K
   have sets i E (hiE : Rd_entry_d i E B) s : M.mem s E ↔ M.mem s K ∧ Ee_test_d I κ L X R H G N i s :=
@@ -228,12 +228,12 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
     obtain ⟨k, _, hjk⟩ := hr.2.1 j (hra.1.bound_l hjx).1
     exact cover i c k x hic ((hra.value_l hr hnc hjk).mp hjx)
   let δ := ((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push κ).push L).push e).push t).push H).push G
-  let value : BinarySchema 7 := { body := .existsE (.existsE (.existsE (.conj
+  let value : BinarySchema 7 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (ee_row_m (.bound 6) (.bound 5) (.bound 4) (.bound 2) (.bound 1)) (.conj
       (ec_eval_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 2) .newest)
       (rd_entry_m .newest (.bound 3) (.bound 1)))))) }
   have vs i x : value.denote δ i x ↔ ∃ a f r, Ee_row_d H G i a f ∧ Ec_eval_d ω κ L e t a r ∧ Rd_entry_d r x f := by
-    simp only [value, BinarySchema.denote, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+    simp only [value, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       ee_row_sat_l hZF.1, ec_eval_sat_l hZF.1, rd_entry_sat_l hZF.1]; rfl
   obtain ⟨Y, hy, ys⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I value δ (source := ω) (target := X)
     (fun i hi => by

@@ -69,6 +69,7 @@ theorem symmetric_semantics (𝒩 : Structure.{0,0,0,x} S) (a b output : 𝒩.Ca
 
 theorem converse (hℳ : Theory.Models ℳ theory) :
     relation_converse_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
+  unfold relation_converse_definition_axiom
   apply close_of_curried
   intro output a
   intro hRelation
@@ -83,6 +84,7 @@ theorem converse (hℳ : Theory.Models ℳ theory) :
 
 theorem composition (hℳ : Theory.Models ℳ theory) :
     relation_composition_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
+  unfold relation_composition_definition_axiom
   apply close_of_curried
   intro output b a
   intro _
@@ -107,6 +109,7 @@ theorem composition (hℳ : Theory.Models ℳ theory) :
 
 theorem membership_relation (hℳ : Theory.Models ℳ theory) :
     membership_relation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
+  unfold membership_relation_definition_axiom
   apply close_of_curried
   intro output a
   intro _
@@ -119,6 +122,7 @@ theorem membership_relation (hℳ : Theory.Models ℳ theory) :
 
 theorem image (hℳ : Theory.Models ℳ theory) :
     image_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
+  unfold image_definition_axiom
   apply close_of_curried
   intro output subset target source function
   intro hMapping hSubset
@@ -131,6 +135,7 @@ theorem image (hℳ : Theory.Models ℳ theory) :
 
 theorem symmetric_difference (hℳ : Theory.Models ℳ theory) :
     symmetric_difference_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
+  unfold symmetric_difference_definition_axiom
   apply close_of_curried
   intro output b a
   exact ((PureCompletedStage.realizes hℳ).function .symmetricDifference (.cons a (.cons b .nil)) output).symm.trans

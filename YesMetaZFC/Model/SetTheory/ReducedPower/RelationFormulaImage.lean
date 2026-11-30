@@ -34,10 +34,10 @@ theorem rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j : M.Domain}
   have hωw i := num_mem_l hZF.1 hω (hw i)
   have inj : Function.Injective w := fun i k h => Fin.ext (num_injective_l (ZF.modelsKP hZF) (hw i) (h.symm ▸ hw k))
   let ε : Env M 3 := ⟨Fin.cases Y (Fin.cases S (fun _ => d.val)), fun _ => Y⟩
-  let ψ : UnarySchema 3 := { body := rf_fun_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
+  let ψ : UnarySchema 3 := { code := closedₛ rf_fun_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
   obtain ⟨H, sep⟩ := ZF.separation_exists_d hZF ψ ε Y
   have codes a : M.mem a H ↔ M.mem a Y ∧ Rf_fun_d I Y S d.val a :=
-    (sep a).trans (and_congr Iff.rfl (rf_fun_sat_l I ..))
+    (sep a).trans (and_congr Iff.rfl (readₛ rf_fun_sat_l I ..))
   obtain ⟨B₀, hB₀⟩ := model.code.2.1
   obtain ⟨g₀, hg₀⟩ := (model.map.range B₀).mp hB₀
   obtain ⟨_, f₀, ff₀, _⟩ := (family g₀).mp (model.map.projection.input_mem_of_pairMember hg₀)

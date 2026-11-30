@@ -68,9 +68,9 @@ theorem Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
     ((s k).mp km).elim ((hw.isOrdinal kp).mem nw).transitive.memberSubset
       (fun e y hy => (e y).mp hy)
   let ρ : Env M 6 := ⟨fun i => [U,X,t,F,U_t,P].get i,fun _ => n⟩
-  let φ : BinarySchema 6 := {body := (rq_prefix_pull_m (.bound 7) (.bound 6) (.bound 5)
+  let φ : BinarySchema 6 := {code := closedₛ (rq_prefix_pull_m (.bound 7) (.bound 6) (.bound 5)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat k E : φ.denote ρ k E ↔ Rq_prefix_pull_d P U_t F t X U k E := rq_prefix_pull_sat_l Z.1 ..
+  have sat k E : φ.denote ρ k E ↔ Rq_prefix_pull_d P U_t F t X U k E := readₛ rq_prefix_pull_sat_l Z.1 ..
   obtain ⟨H,J,jf,table⟩ := ZFC.collect_choice_l I CM φ ρ m (fun k km => by
     have kw := hw.transitive kp m mw k km
     obtain ⟨l,b,lw⟩ := hw.1.2 k kw
@@ -98,10 +98,10 @@ theorem Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
     (jf.2.2 k km).imp fun E h => ⟨(read h.2).1,h.2⟩⟩
   obtain ⟨A,aU,sub⟩ := FilterZF.finite_meet_l Z hw u.base_l m mw J all
   let ξ : Env M 5 := ⟨fun i => [t,F,K₀,U_t,P].get i,fun _ => n⟩
-  let ψ : UnarySchema 5 := {body := rq_prefix_hit_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
+  let ψ : UnarySchema 5 := {code := closedₛ rq_prefix_hit_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest}
   obtain ⟨D,sep⟩ := ZF.separation_exists_d Z ψ ξ X
   have val v : M.mem v D ↔ M.mem v X ∧ Rq_prefix_hit_d P U_t K₀ F t v :=
-    (sep v).trans (and_congr_right fun _ => rq_prefix_hit_sat_l Z.1 (ξ.push v) ..)
+    (sep v).trans (and_congr_right fun _ => readₛ rq_prefix_hit_sat_l Z.1 (ξ.push v) ..)
   refine ⟨D,u.2.2.1 A D aU (fun v va => (val v).mpr ⟨u.1 A aU v va,?_⟩)
     (fun v vd => ((val v).mp vd).1),val⟩
   intro r _ rt l k S fr b rs

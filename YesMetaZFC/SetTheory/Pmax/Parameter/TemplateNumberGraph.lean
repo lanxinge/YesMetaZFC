@@ -46,18 +46,19 @@ theorem kq_number_graph_l {V H D : M.Domain} {n : Nat} (t r : Fin n → M.Domain
   induction n with
   | zero =>
     let ρ : Env M 2 := ⟨fun i => [V,H].get i,fun _ => V⟩
-    let φ : BinarySchema 2 := {body := kq_old_link_m (.bound 2) (.bound 3) (.bound 1) .newest}
+    let φ : BinarySchema 2 := {code := closedₛ kq_old_link_m (.bound 2) (.bound 3) (.bound 1) .newest}
     obtain ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote Z I φ ρ D
-    have sat a b : φ.denote ρ a b ↔ Kq_old_link_d V H a b := kq_old_link_sat_l Z.1 ..
+    have sat a b : φ.denote ρ a b ↔ Kq_old_link_d V H a b := readₛ kq_old_link_sat_l Z.1 ..
     exact ⟨R,rel,fun a b => (read a b).trans (and_congr_right fun _ => and_congr_right fun _ =>
       (sat a b).trans ⟨Or.inl,fun h => h.elim id (fun ⟨i,_⟩ => Fin.elim0 i)⟩)⟩
   | succ n ih =>
     obtain ⟨S,_,old⟩ := ih (fun i => t i.succ) (fun i => r i.succ)
     let ρ : Env M 5 := ⟨fun i => [S,V,H,r 0,t 0].get i,fun _ => V⟩
-    let φ : BinarySchema 5 := {body := (.disj (rd_entry0_m (.bound 1) .newest (.bound 2))
+    let φ : BinarySchema 5 := {code := closedₛ (.disj (rd_entry0_m (.bound 1) .newest (.bound 2))
       (.conj (Formula.extensionalEq .newest (.bound 6))
         (kq_slot_link_m (.bound 3) (.bound 4) (.bound 5) (.bound 1))))}
     have sat a b : φ.denote ρ a b ↔ Rd_entry_d a b S ∨ b = t 0 ∧ Kq_slot_link_d V H (r 0) a := by
+      apply (BinarySchema.read_open _ _ ρ a b).trans
       exact (Formula.satisfies_disj_iff ..).trans (or_congr (rd_entry0_sat_l Z.1 ..)
         ((Formula.satisfies_conj_iff ..).trans (and_congr (Formula.satisfies_extensionalEq_iff_eq Z.1 ..)
           (kq_slot_link_sat_l Z.1 ..))))

@@ -39,10 +39,10 @@ theorem Td_choice_d.copy_pool_l (CM : M.Models ZFC) {g : Fin 10 → M.Domain}
   obtain ⟨q,pair⟩ := (I).total r t
   have hq : Td_copy_pair_d Z g X q := ⟨r,t,pair,choice.member,choice.initial,initial⟩
   let ρ : Env M 12 := ⟨Fin.cases X (Fin.cases K g),fun _ => q⟩
-  let V : UnarySchema 12 := { body := td_copy_pair_m (fun i => .bound ⟨i.val+3,by omega⟩) (.bound 1) .newest }
-  let ψ : UnarySchema 14 := { body := td_copy_reply_m (.bound 4) (.bound 2) (.bound 1) .newest }
-  have valid u : V.denote ρ u ↔ Td_copy_pair_d Z g X u := td_copy_pair_sat_l Z ..
-  have reply u x w : ψ.denote ((ρ.push u).push x) w ↔ Td_copy_reply_d K u x w := td_copy_reply_sat_l Z ..
+  let V : UnarySchema 12 := { code := closedₛ td_copy_pair_m (fun i => .bound ⟨i.val+3,by omega⟩) (.bound 1) .newest }
+  let ψ : UnarySchema 14 := { code := closedₛ td_copy_reply_m (.bound 4) (.bound 2) (.bound 1) .newest }
+  have valid u : V.denote ρ u ↔ Td_copy_pair_d Z g X u := readₛ td_copy_pair_sat_l Z ..
+  have reply u x w : ψ.denote ((ρ.push u).push x) w ↔ Td_copy_reply_d K u x w := readₛ td_copy_reply_sat_l Z ..
   obtain ⟨V₀,D₀,J,hqV,prod,fn,step⟩ := ZFC.class_response_l I CM V ψ ρ (a := q) hw (by
     intro u x hu hx
     obtain ⟨s,t,us,sX,ss,v,H,S,Q,G,code,quad,frame⟩ := (valid u).mp hu
@@ -75,9 +75,9 @@ private theorem Td_copy_response_d.aligned_l {g : Fin 10 → M.Domain}
     (orig : Gi_d Z true (g 0) X K r a f H) (copy : Gi_d Z true (g 0) V J q a f G) :
     ∀ i, M.mem i (g 0) → Td_copy_aligned_d Z g X H G i := by
   let ρ : Env M 13 := ⟨Fin.cases X (Fin.cases H (Fin.cases G g)),fun _ => H⟩
-  let φ : UnarySchema 13 := { body := (td_copy_aligned_m (fun i => .bound ⟨i.val+4,by omega⟩)
+  let φ : UnarySchema 13 := { code := closedₛ (td_copy_aligned_m (fun i => .bound ⟨i.val+4,by omega⟩)
     (.bound 1) (.bound 2) (.bound 3) .newest) }
-  have sat i : φ.denote ρ i ↔ Td_copy_aligned_d Z g X H G i := td_copy_aligned_sat_l Z ..
+  have sat i : φ.denote ρ i ↔ Td_copy_aligned_d Z g X H G i := readₛ td_copy_aligned_sat_l Z ..
   have ofn := fn0_function_l (ZF.modelsKP Z) orig.1
   have cfn := fn0_function_l (ZF.modelsKP Z) copy.1
   apply hw.induction (Td_copy_aligned_d Z g X H G)
@@ -152,8 +152,8 @@ theorem Td_copy_pool_d.history_l (CM : M.Models ZFC) {g : Fin 10 → M.Domain}
     (fun _ _ e => ff.output_mem_of_pairMember e)
   have aligned := resp.aligned_l Z kf ff.1 hw run.recursion copied
   let ρ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
-  let φ : BinarySchema 1 := { body := td_copy_project_m (.bound 2) (.bound 1) .newest }
-  have sat i b : φ.denote ρ i b ↔ Td_copy_project_d G i b := td_copy_project_sat_l Z ..
+  let φ : BinarySchema 1 := { code := closedₛ td_copy_project_m (.bound 2) (.bound 1) .newest }
+  have sat i b : φ.denote ρ i b ↔ Td_copy_project_d G i b := readₛ td_copy_project_sat_l Z ..
   have total i (hi : M.mem i (g 0)) : ∃ b, φ.denote ρ i b := by
     obtain ⟨w,_,iw⟩ := copied.1.2.1 i hi
     obtain ⟨s,_,is⟩ := run.recursion.1.2.1 i hi

@@ -57,17 +57,17 @@ theorem co_strength_range_inside_l {ω κ D c R P H J a Y T k b W V s r e E L : 
     root.power_mem root.ideal_mem root.limit root.theory root.uniform root.power root.bounded
     root.ideal root.normal trY dst step trW last tail fixed comp
   let φ : Delta0UnarySchema 4 := {
-    body := Formula.existsMem (.bound 1) (.conj
+    code := closedₛ Formula.existsMem (.bound 1) (.conj
       (Formula.existsMem (.bound 2) (fn0_m (.bound 4) .newest (.bound 1)))
       (Formula.existsMem (.bound 5) (.conj (rd_entry0_m (.bound 1) .newest (.bound 5))
         (rd_entry0_m (.bound 4) (.bound 2) .newest))))
-    delta0 := .existsMem _ (.conj (.existsMem _ (fn0_delta_l ..))
+    delta0 := deltaₛ .existsMem _ (.conj (.existsMem _ (fn0_delta_l ..))
       (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))) }
   let ρ : Env M 4 := ⟨fun i => [D,κ,r,W].get i,fun _ => W⟩
   have read y : φ.toUnarySchema.denote ρ y ↔
       ∃ f, M.mem f D ∧ (∃ B, M.mem B D ∧ Fn0_d κ B f) ∧ ∃ F, M.mem F W ∧
         Rd_entry_d f F r ∧ Rd_entry_d κ y F := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       fn0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨C,cE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ
@@ -156,12 +156,12 @@ theorem co_strength_range_collapse_l {ω a Y T b W V s e E L C : M.Domain}
   obtain ⟨P,pairs⟩ := rd_fun_exists_l kp .prod Y C C
   have pE := close .prod Y C C yE cE cE P pairs
   let φ : Delta0UnarySchema 3 := {
-    body := Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
+    code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 3)
       (.conj (kpair0_m (.bound 2) (.bound 1) .newest) (rd_entry0_m .newest (.bound 1) (.bound 5))))
-    delta0 := .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))) }
   let ρ : Env M 3 := ⟨fun i => [Y,C,f].get i,fun _ => f⟩
   have sat p : φ.toUnarySchema.denote ρ p ↔ ∃ x, M.mem x Y ∧ ∃ y, M.mem y C ∧ KPair_d M p x y ∧ Rd_entry_d y x f := by
-    simp only [φ,UnarySchema.denote,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
+    simp only [φ,schema_eval,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l Z.1,rd_entry0_sat_l Z.1]
     rfl
   obtain ⟨g,gE,cut⟩ := il_delta_separate_l Z srcE trE kE φ ρ
@@ -220,10 +220,10 @@ theorem co_strength_image_next_l {ω κ D c R P H J a Y T k b W V s r A B Θ : M
     let η : Env U 2 := ⟨Fin.cases d (fun _ => F₀),fun _ => F₀⟩
     let φ : Formula 1 2 := .existsE (fn0_m (.bound 1) .newest (.bound 2))
     have read₀ : Formula.satisfies ρ φ ↔ ∃ C, Fn0_d c C f₀ := by
-      simp only [φ,Formula.satisfies_exists_iff,fn0_sat_l root.kp.1]
+      simp only [schema_read, φ,Formula.satisfies_exists_iff,fn0_sat_l root.kp.1]
       rfl
     have read₁ : Formula.satisfies η φ ↔ ∃ C, Fn0_d d C F₀ := by
-      simp only [φ,Formula.satisfies_exists_iff,fn0_sat_l kW.1]
+      simp only [schema_read, φ,Formula.satisfies_exists_iff,fn0_sat_l kW.1]
       rfl
     have first := (rf_fun_native_l I root.model.1.2.1 root.kp.1 c f₀).symm.trans
       (rf_fun_mem_l I Z.1 root.transitive root.model root.kappa_mem)

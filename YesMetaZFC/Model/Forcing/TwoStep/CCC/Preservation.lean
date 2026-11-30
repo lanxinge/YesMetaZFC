@@ -33,7 +33,7 @@ theorem two_step_ccc_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
   · obtain ⟨t, g, ht, hg, hi⟩ := step_index_l hZF h (fun x hx => (hd.1 x hx).1)
     obtain ⟨w, hw, hwn, _⟩ := zf_check_l M hZF h.base ω
     have hcount := step_index_forces_countable_l O hZF h hT hP hC hd ht hg hi hω hw hwn hb
-    let φ : UnarySchema 2 := { body := inj_body_m, freeClosed := inj_body_closed_l }
+    let φ : UnarySchema 2 := { code := closedₛ[inj_body_closed_l] inj_body_m }
     obtain ⟨f, hf, _, hmax⟩ := maximum_l O hZFC φ (ord_env_l M t w) (Fin.cases ht (fun _ => hwn))
     have hinj : Inj_name_d M B R z b t w f := ⟨ht, hwn, hf, (hmax b h.base hb).mp hcount⟩
     apply ccc_name_cover_l O hZFC hω h.base hc hinj hw

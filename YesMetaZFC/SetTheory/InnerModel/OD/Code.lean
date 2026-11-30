@@ -38,17 +38,24 @@ theorem od_eval_range_l (hZF : M.Models ZF) {x} : Od_in_d I x ↔ ∃ q, Od_eval
 
 /-- 每个 OD 对象都由这一条固定原公式和一个序数参数唯一指定。 -/
 def od_eval_s (𝒞 : OrderedPairConvention) : UnarySchema 1 := {
-  body := od_eval_m (𝒞 := 𝒞) (.bound 1) .newest }
+  code := closedₛ od_eval_m (𝒞 := 𝒞) (.bound 1) .newest }
+
+theorem od_eval_denote_l (hE : Extensional M) (ρ : Env M 1) (x : M.Domain) :
+    (od_eval_s 𝒞).denote ρ x ↔ Od_eval_d I (ρ.bound 0) x := by
+  simp only [schema_read, od_eval_s]
+  exact od_eval_sat_l I hE (ρ.push x) (.bound 1) .newest
 
 theorem od_one_parameter_l (hZF : M.Models ZF) {x} : Od_in_d I x ↔
     ∃ q, M.IsOrdinal q ∧ ∀ y, (od_eval_s 𝒞).denote (⟨fun _ => q, fun _ => q⟩ : Env M 1) y ↔ y = x := by
+  have read q y : (od_eval_s 𝒞).denote (⟨fun _ => q, fun _ => q⟩ : Env M 1) y ↔ Od_eval_d I q y :=
+    od_eval_denote_l I hZF.1 ⟨fun _ => q, fun _ => q⟩ y
   constructor
   · intro h
     obtain ⟨q, hq⟩ := (od_eval_range_l I hZF).mp h
     refine ⟨q, od_eval_ordinal_l I hZF hq, fun y => ?_⟩
-    exact (od_eval_sat_l I hZF.1 _ _ _).trans
+    exact (read q y).trans
       ⟨fun hy => od_eval_unique_l I hZF hy hq, fun he => he.symm ▸ hq⟩
   · rintro ⟨q, _, h⟩
-    exact (od_eval_range_l I hZF).mpr ⟨q, (od_eval_sat_l I hZF.1 _ _ _).mp ((h x).mpr rfl)⟩
+    exact (od_eval_range_l I hZF).mpr ⟨q, (read q x).mp ((h x).mpr rfl)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

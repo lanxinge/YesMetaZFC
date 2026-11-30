@@ -90,11 +90,11 @@ theorem ssep_exists_l (hZF : M.Models ZF) (X R E F n r i f D : M.Domain) :
   let ρ : Env M 8 := ⟨Fin.cases f (Fin.cases i (Fin.cases r (Fin.cases n (Fin.cases F
     (Fin.cases E (Fin.cases R (fun _ => X))))))), fun _ => X⟩
   let φ : UnarySchema 8 := {
-    body := .existsE (.conj (senv_update_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest)
+    code := closedₛ .existsE (.conj (senv_update_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest)
       (ssat_m (𝒞 := 𝒞) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) .newest)) }
   obtain ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ D
   refine ⟨A, fun x => (hA x).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
+  simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     senv_update_sat_l I hZF.1, ssat_sat_l I hZF.1]
   rfl
 

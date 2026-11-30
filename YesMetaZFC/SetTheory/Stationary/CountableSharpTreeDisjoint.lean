@@ -17,14 +17,14 @@ private def tp_sync_d (C d e l r B : M.Domain) : Prop := ∀ w, M.mem w B ↔ M.
 include z in
 private theorem tp_sync_l (C d e l r : M.Domain) : ∃ B, tp_sync_d C d e l r B := by
   let ρ : Env M 4 := ⟨fun i => [d,e,l,r].get i,fun _ => C⟩
-  let φ : UnarySchema 4 := { body := set[5] ⟪∃ p q a,
+  let φ : UnarySchema 4 := { code := closedₛ set[5] ⟪∃ p q a,
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,p,⌜(.bound 1 : Term 5)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(⌜(.newest : Term 5)⌝ₛ,q,⌜(.bound 2 : Term 5)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(p,a,⌜(.bound 3 : Term 5)⌝ₛ) ∧
     ⌜rd_entry0_m⌝ₚ(q,a,⌜(.bound 4 : Term 5)⌝ₛ)⟫ }
   obtain ⟨B,sep⟩ := ZF.separation_exists_d z φ ρ C
   refine ⟨B,fun w => (sep w).trans (and_congr_right fun _ => ?_)⟩
-  simp only [φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
+  simp only [schema_read, φ,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
     rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
   rfl
 

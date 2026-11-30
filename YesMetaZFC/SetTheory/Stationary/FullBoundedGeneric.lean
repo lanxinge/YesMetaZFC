@@ -35,7 +35,7 @@ include hω rank carrier order generic measurable hE inj full quot iso
 theorem fe_bounded_generic_l {D : M.Domain} (hD : M.mem D V) :
     ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y := by
   let ρ : Env M 1 := ⟨fun _ => P,fun _ => P⟩
-  let φ : UnarySchema 1 := {body := .mem .newest (.bound 1)}
+  let φ : UnarySchema 1 := {code := .mem 0 1}
   obtain ⟨D₀,readD⟩ := ZF.separation_exists_d Z φ ρ D
   have readD : ∀ a, M.mem a D₀ ↔ M.mem a D ∧ M.mem a P := readD
   have hD₀ := v_subset_mem_l I rank hD (fun a ha => ((readD a).mp ha).1)

@@ -45,8 +45,8 @@ theorem il_cut_diagram_l {ω α T Q G z c N R H : M.Domain}
     exact ⟨(Formula.satisfies_isTransitive_iff η .newest).mp
       (tr.mp ((Formula.satisfies_isTransitive_iff ρ .newest).mpr trans)),f₀.extensional_l Z hw src dst ex⟩
   let ρ : Env M 4 := ⟨fun i => [ω,C,G,z].get i,fun _ => H⟩
-  let φ : BinarySchema 4 := {body := il_cut_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
-  have sat r l : φ.denote ρ r l ↔ Il_cut_edge_d kp ω C G r l := il_cut_edge_sat_l kp ..
+  let φ : BinarySchema 4 := {code := closedₛ il_cut_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
+  have sat r l : φ.denote ρ r l ↔ Il_cut_edge_d kp ω C G r l := readₛ il_cut_edge_sat_l kp ..
   have total r (rt : M.mem r T) : ∃ l, φ.denote ρ r l := by
     obtain ⟨i,j,ij⟩ := diag.order.relation r rt
     obtain ⟨hi,hj⟩ := diag.order.bound i j ⟨r,ij,rt⟩

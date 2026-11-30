@@ -34,13 +34,13 @@ theorem KP.v_compare_l {α β V W : M.Domain} (h : V_d I α V) (k : V_d I β W)
       exact (p t).mpr ⟨ε, he, A, ha, ea, (prev ε he A A' ea ha').symm ▸ ta'⟩
   let ρ : Env M 4 := ⟨Fin.cases B (Fin.cases C (Fin.cases F (fun _ => G))), fun _ => α⟩
   let φ : Delta0UnarySchema 4 := {
-    body := Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3) (.imp
+    code := closedₛ Formula.forallMem (.bound 1) (Formula.forallMem (.bound 3) (.imp
       (rd_entry0_m (.bound 2) (.bound 1) (.bound 5)) (.imp
         (rd_entry0_m (.bound 2) .newest (.bound 6)) (Formula.extensionalEq (.bound 1) .newest))))
-    delta0 := .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
+    delta0 := deltaₛ .forallMem _ (.forallMem _ (.imp (rd_entry0_delta_l ..) (.imp (rd_entry0_delta_l ..) (.atom ..)))) }
   have read δ : φ.toUnarySchema.denote ρ δ ↔ ∀ P, M.mem P B → ∀ Q, M.mem Q C →
       Rd_entry_d δ P F → Rd_entry_d δ Q G → P = Q := by
-    simp only [φ, UnarySchema.denote, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
+    simp only [φ, schema_eval, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hKP.1, Formula.satisfies_extensionalEq_iff_eq hKP.1]; rfl
   have all := KP.transitive_induction_l hKP (v_ordinal_l I h).transitive φ ρ (by
     intro δ hδ ih

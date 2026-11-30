@@ -23,11 +23,11 @@ theorem pc_tarski_l (V : M.Domain → N.Domain → Prop)
     · intro h p pa
       by_cases pb : N.mem p b
       · exact pb
-      · let ψ : UnarySchema 2 := { body := .conj (.mem .newest (.bound 1)) (.neg (.mem .newest (.bound 2))) }
+      · let ψ : UnarySchema 2 := { code := closedₛ .conj (.mem .newest (.bound 1)) (.neg (.mem .newest (.bound 2))) }
         let σ : Env M 2 := ⟨Fin.cases x (fun _ => y),fun _ => x⟩
         let ξ : Env N 2 := ⟨Fin.cases a (fun _ => b),fun _ => a⟩
         have read v : ψ.denote ξ v ↔ N.mem v a ∧ ¬N.mem v b := by
-          simp only [ψ,UnarySchema.denote,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff]
+          simp only [ψ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,Formula.satisfies_neg_iff]
           rfl
         obtain ⟨t,v,tv,hv⟩ := witness ψ σ ξ (Fin.cases xa (fun _ => yb)) ⟨p,(read p).mpr ⟨pa,pb⟩⟩
         have v' := (read v).mp hv
@@ -68,17 +68,22 @@ theorem pc_tarski_l (V : M.Domain → N.Domain → Prop)
       obtain ⟨a,xa⟩ := total x
       exact ⟨a,(ih closed (ρ.push x) (τ.push a) (Fin.cases xa par)).mp h⟩
     · intro h
-      obtain ⟨x,a,xa,ha⟩ := witness ⟨φ,closed⟩ ρ τ par h
-      exact ⟨x,(ih closed (ρ.push x) (τ.push a) (Fin.cases xa par)).mpr ha⟩
+      let ψ : UnarySchema _ := ⟨closedₛ[closed] φ⟩
+      have read y : ψ.denote τ y ↔ Formula.satisfies (τ.push y) φ := by simp only [schema_eval, ψ]
+      obtain ⟨x,a,xa,ha⟩ := witness ψ ρ τ par (h.imp fun a ha => (read a).mpr ha)
+      exact ⟨x,(ih closed (ρ.push x) (τ.push a) (Fin.cases xa par)).mpr ((read a).mp ha)⟩
   | forallE φ ih =>
     simp only [Formula.satisfies_forall_iff]
     constructor
     · intro h a
       apply Classical.byContradiction
       intro bad
-      obtain ⟨x,b,xb,hb⟩ := witness ⟨.neg φ,closed⟩ ρ τ par
-        ⟨a,(Formula.satisfies_neg_iff ..).mpr bad⟩
-      exact (Formula.satisfies_neg_iff ..).mp hb
+      let ψ : UnarySchema _ := ⟨.neg (closedₛ[closed] φ)⟩
+      have read y : ψ.denote τ y ↔ ¬ Formula.satisfies (τ.push y) φ := by
+        simp only [ψ, schema_eval, Definitional.ClosedFormula.erase, Definitional.ClosedFormula.erase_of_open,
+          Formula.satisfies_neg_iff]
+      obtain ⟨x,b,xb,hb⟩ := witness ψ ρ τ par ⟨a,(read a).mpr bad⟩
+      exact (read b).mp hb
         ((ih closed (ρ.push x) (τ.push b) (Fin.cases xb par)).mp (h x))
     · intro h x
       obtain ⟨a,xa⟩ := total x

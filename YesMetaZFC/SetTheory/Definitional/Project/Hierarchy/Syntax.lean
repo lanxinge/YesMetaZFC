@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Definitional.Project.Syntax
+import YesMetaZFC.SetTheory.Definitional.ClosedFormula
 
 /-!
 # 项目公式层级与 schema 的纯语法层
@@ -42,27 +43,28 @@ inductive IsDelta0 : {depth : Nat} → Formula 1 depth → Prop where
 
 end Formula
 
+/-- 将开放正文的有界性证书搬到已经闭合的同一正文。 -/
+macro "deltaₛ " h:term : term => `(by
+  simp only [ClosedFormula.erase_of_open] <;> exact $h)
+
 /-- 一元项目公式模式；index `0` 是元素，后续 index 是参数。 -/
 structure UnarySchema (parameterCount : Nat) where
-  body : Formula 1 (parameterCount + 1)
-  freeClosed : body.FreeClosed := by simp -implicitDefEqProofs [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed]
+  code : ClosedFormula coreSignature 1 (parameterCount + 1)
 
 /-- 带 `Delta0` 证据的一元项目公式模式。 -/
 structure Delta0UnarySchema (parameterCount : Nat)
     extends UnarySchema parameterCount where
-  delta0 : body.IsDelta0
+  delta0 : Formula.IsDelta0 code.erase
 
 /-- 二元项目公式模式；index `0` 是输出，index `1` 是输入，后续 index 是参数。 -/
 structure BinarySchema (parameterCount : Nat) where
-  body : Formula 1 (parameterCount + 2)
-  freeClosed : body.FreeClosed := by simp -implicitDefEqProofs [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed]
+  code : ClosedFormula coreSignature 1 (parameterCount + 2)
 
 /-- 带 `Delta0` 证据的二元项目公式模式。 -/
 structure Delta0BinarySchema (parameterCount : Nat)
     extends BinarySchema parameterCount where
-  delta0 : body.IsDelta0
+  delta0 : Formula.IsDelta0 code.erase
 
-attribute [simp] UnarySchema.freeClosed BinarySchema.freeClosed
 
 end Project
 end Definitional
