@@ -77,7 +77,8 @@ python scripts/lean_cache.py build --native
 
 ## 4. 持续集成（CI）与构建缓存验证
 
-GitHub Actions 工作流（`.github/workflows/lean_action_ci.yml`）在 **Linux x86-64、Linux ARM64、Windows x86-64、macOS Intel、macOS Apple Silicon** 五个平台上执行统一的全源与原生构建：
+GitHub Actions 工作流（`.github/workflows/lean_action_ci.yml`）在 **Linux x86-64 和 ARM64** 上执行全源与原生构建。
+
 1. 编译全部独立 Lean 模块及原生静态/动态库（`--wfail` 零警告门禁）；
 2. 生成 `lean` 与 `full` 两类预编译缓存归档，并在干净环境中实际执行解包恢复与 `lake --no-build` 校验；
-3. 主分支五个平台全部通过后，自动发布与当前提交 SHA 严格绑定的 `cache-<commit>` Release（详见 [CACHE.md](CACHE.md)）。
+3. 主分支的两种 Linux 架构均通过后，自动发布与当前提交 SHA 严格绑定的 `cache-<commit>` Release（详见 [CACHE.md](CACHE.md)）。

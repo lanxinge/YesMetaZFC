@@ -233,6 +233,8 @@ class PublishTests(unittest.TestCase):
                 (self.directory / (name + ".json")).write_text(json.dumps(metadata))
 
     def test_incomplete_collection_is_not_published(self):
+        self.collection()
+        (self.directory / "YesMetaZFC-aarch64-unknown-linux-gnu-lean.tar.gz.json").unlink()
         with patch.dict(os.environ, self.environment), patch.object(subprocess, "check_output", return_value="a" * 40), patch.object(subprocess, "run") as gh:
             with self.assertRaisesRegex(ValueError, "不完整"):
                 publish_cache.publish(self.directory)
@@ -252,36 +254,23 @@ class PublishTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "主分支"):
                 publish_cache.publish(self.directory)
 
-    def test_versioned_darwin_targets_are_published_without_renaming(self):
-        targets = publish_cache.PLATFORMS - {"x86_64-apple-darwin", "aarch64-apple-darwin"}
-        targets |= {"x86_64-apple-darwin24.6.0", "arm64-apple-darwin24.6.0"}
+    def test_publishes_both_linux_architectures_and_profiles(self):
+        targets = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu")
         self.collection(targets)
         responses = [subprocess.CompletedProcess([], code, "") for code in (1, 0, 0, 0)]
         with patch.dict(os.environ, self.environment), patch.object(subprocess, "check_output", return_value="a" * 40), patch.object(subprocess, "run", side_effect=responses) as gh:
             publish_cache.publish(self.directory)
             upload = gh.call_args_list[2].args[0]
             self.assertEqual(upload[2], "upload")
-            self.assertIn(str(self.directory / "YesMetaZFC-arm64-apple-darwin24.6.0.tar.gz"), upload)
-            self.assertIn(str(self.directory / "YesMetaZFC-x86_64-apple-darwin24.6.0-lean.tar.gz"), upload)
+            archives = [f"YesMetaZFC-{target}{suffix}.tar.gz"
+                        for target in targets for suffix in ("-lean", "")]
+            assets = [*archives, *(name + ".json" for name in archives), "SHA256SUMS"]
+            self.assertCountEqual(upload[6:-1], [str(self.directory / name) for name in assets])
 
-    def test_aliases_cannot_supply_duplicate_platform_caches(self):
+    def test_non_linux_target_is_rejected(self):
         self.collection(publish_cache.PLATFORMS | {"arm64-apple-darwin24.6.0"})
         with patch.dict(os.environ, self.environment), patch.object(subprocess, "check_output", return_value="a" * 40), patch.object(subprocess, "run") as gh:
             with self.assertRaisesRegex(ValueError, "重复或未知"):
-                publish_cache.publish(self.directory)
-            gh.assert_not_called()
-
-    def test_two_profiles_must_use_the_same_exact_darwin_target(self):
-        self.collection()
-        old = self.directory / "YesMetaZFC-aarch64-apple-darwin.tar.gz.json"
-        metadata = json.loads(old.read_text())
-        metadata["target"] = "arm64-apple-darwin24.6.0"
-        metadata["archive"] = cache.archive_name(metadata, "full")
-        (self.directory / "YesMetaZFC-aarch64-apple-darwin.tar.gz").rename(self.directory / metadata["archive"])
-        old.unlink()
-        (self.directory / (metadata["archive"] + ".json")).write_text(json.dumps(metadata))
-        with patch.dict(os.environ, self.environment), patch.object(subprocess, "check_output", return_value="a" * 40), patch.object(subprocess, "run") as gh:
-            with self.assertRaisesRegex(ValueError, "目标不一致"):
                 publish_cache.publish(self.directory)
             gh.assert_not_called()
 

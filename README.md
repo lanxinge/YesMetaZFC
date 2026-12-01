@@ -118,7 +118,7 @@ YesMetaZFC 在 Lean 4 中系统发展一阶逻辑、公理集合论与元数学�
 
 ### 1. 获取预编译缓存（推荐）
 
-CI 为 Linux（x86-64 / ARM64）、Windows（x86-64）和 macOS（Intel / Apple Silicon）构建并发布按提交匹配的编译缓存。安装好 Lean 工具链与 Python 3.11+ 后，在项目根目录运行：
+CI 仅为 Linux x86-64 和 ARM64 发布与提交匹配的编译缓存。在这两种架构上安装 Lean 工具链与 Python 3.11+ 后，可在项目根目录下载缓存。
 
 ```bash
 # 下载编辑与证明开发所需的 olean 缓存

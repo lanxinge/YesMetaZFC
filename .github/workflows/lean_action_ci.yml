@@ -31,24 +31,13 @@ jobs:
     needs: cache-tests
     name: Build ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    # macOS 原生冷构建已有约 110 分钟的记录，另留打包与恢复时间。
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-22.04
-            threads: 4
-          - os: ubuntu-22.04-arm
-            threads: 4
-          - os: windows-2022
-            threads: 4
-          - os: macos-15-intel
-            threads: 4
-          - os: macos-15
-            threads: 2
+        os: [ubuntu-22.04, ubuntu-22.04-arm]
     env:
-      LEAN_NUM_THREADS: ${{ matrix.threads }}
+      LEAN_NUM_THREADS: '4'
     defaults:
       run:
         shell: bash
@@ -73,10 +62,6 @@ jobs:
           lint: 'false'
           use-mathlib-cache: 'false'
           use-github-cache: 'false'
-      # 将 Git Bash 路径转换为 Windows 原生进程能识别的路径。
-      - name: Export native Windows Elan path
-        if: runner.os == 'Windows'
-        run: cygpath -w "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build all modules and native targets
         run: python scripts/lean_cache.py build --native
       # 先保留成功的真实构建；后续打包故障不再丢失全部编译进度。
@@ -123,7 +108,6 @@ jobs:
           pattern: lean-cache-*
           path: tmp/release-cache
           merge-multiple: true
-      # 所有平台完成真实恢复验证后，才将同一提交的完整集合公开。
       - name: Publish immutable commit snapshot
         env:
           GH_TOKEN: ${{ github.token }}

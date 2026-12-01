@@ -119,7 +119,7 @@ The project is pinned to **Lean 4.33.1** (see [lean-toolchain](lean-toolchain)).
 
 ### 1. Download Prebuilt Caches (Recommended)
 
-CI builds and publishes per-commit caches for Linux (x86-64 / ARM64), Windows (x86-64), and macOS (Intel / Apple Silicon). With the Lean toolchain and Python 3.11+ installed, run from the repository root:
+CI publishes per-commit build caches for Linux x86-64 and ARM64 only. On either architecture, install the Lean toolchain and Python 3.11+, then run the following commands from the repository root.
 
 ```bash
 # Fetch olean caches for interactive editing and proof development
