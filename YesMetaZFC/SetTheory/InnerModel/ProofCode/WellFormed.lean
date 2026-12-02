@@ -90,8 +90,9 @@ theorem ps_rank_formula_l (hKP : M.Models KP) {n} (ρ : Env M n) (h c : Term n) 
 theorem ps_eval_total_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) : ∃ x, Pc_eval_d c x := by
   obtain ⟨h, hc⟩ := hc
   obtain ⟨hKP, hi⟩ := KPi.models_iff_l.mp hM
-  let ψ : UnarySchema 0 := { code := closedₛ .forallE (.imp (ps_rank_m (.bound 1) .newest)
-    (.existsE (pc_eval_m (.bound 1) .newest))) }
+  let ψ : UnarySchema 0 := {
+    code := closedₛ[⟨ps_rank_m_freeClosed _ _ rfl rfl, pc_eval_m_freeClosed _ _ rfl rfl⟩]
+      .forallE (.imp (ps_rank_m (.bound 1) .newest) (.existsE (pc_eval_m (.bound 1) .newest))) }
   have hψ n : ψ.denote (jh_env_l h) n ↔ ∀ c, Ps_rank_d n c → ∃ x, Pc_eval_d c x := by
     simp only [schema_eval, ψ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       ps_rank_formula_l hKP, Formula.satisfies_exists_iff, pc_eval_formula_l hKP]

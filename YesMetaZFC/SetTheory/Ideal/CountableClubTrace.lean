@@ -347,11 +347,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     let φN : UnarySchema 1 := { code := .mem 0 1 }
     obtain ⟨B, hB⟩ := ZF.separation_exists_d hZF φN
       ((⟨Fin.elim0, fun _ => κ⟩ : Env M 0).push κ) N
-    have specB ξ : M.mem ξ B ↔ M.mem ξ N ∧ M.mem ξ κ := by
-      refine (hB ξ).trans (and_congr_right fun _ => ?_)
-      simp only [schema_read, φN, Formula.satisfies_mem_iff, Definitional.Term.eval_newest,
-        Term.eval_bound_one_push]
-      rfl
+    have specB ξ : M.mem ξ B ↔ M.mem ξ N ∧ M.mem ξ κ := hB ξ
     obtain ⟨gB, hgB⟩ := ZF.exists_inclusionInjection hZF I
       (show M.MemberSubset B N from fun ξ hξ => ((specB ξ).mp hξ).1)
     obtain ⟨gN, hgN⟩ := (hK.members N hNK).2

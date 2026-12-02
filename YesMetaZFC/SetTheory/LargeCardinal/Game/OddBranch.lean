@@ -446,9 +446,12 @@ theorem Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L H b
     have eD : (ε.bound 16).val = (ι.bound 31).val := request 16
     have eu : (ε.bound 18).val = (ι.bound 25).val := request 17
     have digitZero : (ρ.bound 40).val = (ι.bound 1).val := congrArg Subtype.val digitZero
-    have rules := (Formula.satisfies_conj_iff ..).mp state.control |>.2.2.1
-    simp only [tg_rules_fields_m] at rules
-    have empty₀ := (Formula.satisfies_forallMem_iff ..).mp rules.2.1
+    -- 沿控制记录的合取逐层取出规则中的空集条款。
+    have h := ((Formula.satisfies_conj_iff ..).mp state.control).2
+    have h := ((Formula.satisfies_conj_iff ..).mp h).2
+    have rules := ((Formula.satisfies_conj_iff ..).mp h).1
+    have h := ((Formula.satisfies_conj_iff ..).mp rules).2
+    have empty₀ := (Formula.satisfies_forallMem_iff ..).mp ((Formula.satisfies_conj_iff ..).mp h).1
     have he : ∀ z, ¬ M.mem z (ι.bound 1).val := fun z hz => empty₀ ⟨z,fs.transitive _ (ι.bound 1).property z hz⟩ hz
     have lowS : M.mem (ρ.bound 40).val Z := digitZero.symm ▸
       rankZ.transitive_l source.source.transitive hZ ω hωZ _

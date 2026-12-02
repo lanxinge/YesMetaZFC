@@ -140,10 +140,7 @@ theorem oc_tail_club_l (hKP : M.Models KP) {κ γ : M.Domain}
     ∃ C, Oc_club_d κ C ∧ ∀ α, M.mem α C ↔ M.mem α κ ∧ M.mem γ α := by
   let φ : Delta0UnarySchema 1 := { code := .mem 1 0, delta0 := .mem _ _ }
   obtain ⟨C, hC⟩ := KP.separation_exists_d hKP φ ⟨fun _ => γ, fun _ => γ⟩ κ
-  have spec α : M.mem α C ↔ M.mem α κ ∧ M.mem γ α := by
-    refine (hC α).trans (and_congr_right fun _ => ?_)
-    simp only [φ, Formula.satisfies_mem_iff, Term.eval_bound_one_push, Definitional.Term.eval_newest]
-    rfl
+  have spec α : M.mem α C ↔ M.mem α κ ∧ M.mem γ α := hC α
   refine ⟨C, ⟨⟨fun α hα => ((spec α).mp hα).1, fun α hακ ⟨⟨ξ, hξα, hξC⟩, _⟩ => ?_⟩, fun β hβ => ?_⟩, spec⟩
   · exact (spec α).mpr ⟨hακ, (hκ.1.mem hακ).transitive ξ hξα γ ((spec ξ).mp hξC).2⟩
   · rcases hκ.1.wellOrder.linear.compare β hβ γ hγ with hsame | hβγ | hγβ

@@ -55,8 +55,9 @@ theorem l_internal_constructible_l (hM : M.Models KPi) (x : (l_model_l hM).Domai
 
 theorem vl_sat_l (hKP : M.Models KP) (f : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, f⟩ : Env M 0) Axioms.vl_axiom.formula ↔ ∀ x : M.Domain, L_d x := by
-  simp only [Axioms.vl_axiom, Sentence.ofFormula, Formula.satisfies_forall_iff,
-    l_sat_l hKP, Definitional.Term.eval_newest]
+  let ρ : Env M 0 := ⟨Fin.elim0, f⟩
+  exact (Formula.satisfies_forall_iff ρ (l_m .newest)).trans
+    (forall_congr' fun x => l_sat_l hKP (ρ.push x) .newest)
 
 theorem l_model_vl_l (hM : M.Models KPi) : (l_model_l hM).SatisfiesSentence Axioms.vl_axiom := by
   rw [Structure.satisfiesSentence_iff]

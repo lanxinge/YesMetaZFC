@@ -10,8 +10,8 @@ import YesMetaZFC.SetTheory.Axioms.ZF
 namespace YesMetaZFC.SetTheory
 open Definitional.Project
 
-def Axioms.vl_axiom : Sentence := Sentence.ofFormula
-  (.forallE (InnerModel.l_m .newest)) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed])
+def Axioms.vl_axiom : Sentence :=
+  Sentence.forallClosure (InnerModel.l_m (.newest : Term 1)) (InnerModel.l_m_freeClosed _ rfl)
 
 namespace KPL
 inductive Axiom : Definitional.Project.Theory where
