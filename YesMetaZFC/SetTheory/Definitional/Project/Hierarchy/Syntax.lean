@@ -41,11 +41,17 @@ inductive IsDelta0 : {depth : Nat} → Formula 1 depth → Prop where
       {body : Formula 1 (depth + 1)} :
       IsDelta0 body → IsDelta0 (existsMem set body)
 
+/-- 通过擦除等式，把原正文的 Δ₀ 证书搬到闭合公式。 -/
+theorem IsDelta0.of_open_l {d} {p : Formula 1 d} (h : IsDelta0 p) (c : p.FreeClosed) :
+    IsDelta0 ((ClosedFormula.of_open p c).erase) :=
+  (ClosedFormula.erase_of_open p c).symm ▸ h
+
 end Formula
 
-/-- 将开放正文的有界性证书搬到已经闭合的同一正文。 -/
+/-- 从证书目标读出原正文，再在原正文上核验有界性。 -/
 macro "deltaₛ " h:term : term => `(by
-  simp only [ClosedFormula.erase_of_open] <;> exact $h)
+  apply Formula.IsDelta0.of_open_l
+  exact $h)
 
 /-- 一元项目公式模式；index `0` 是元素，后续 index 是参数。 -/
 structure UnarySchema (parameterCount : Nat) where

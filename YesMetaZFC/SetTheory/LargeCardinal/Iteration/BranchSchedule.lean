@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.BranchTail
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.ExternalFunctionSection
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CountableLimit
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 内部共尾枝序列的 host 读取
 
@@ -24,7 +25,7 @@ theorem standard_num_eq_internal_l {hZF0 : M.Models ZF}
     {ω : M.Domain} (hω : M.IsOmega ω) (wf : _root_.WellFounded M.mem)
     (x : M.Domain) (hx : M.mem x ω) :
     ∃ k, internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k = x := by
-  obtain ⟨k, hk⟩ := standard_num_l hZF0 hω wf x hx
+  obtain ⟨k, hk⟩ := std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply x) hx
   have heq : x = internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k :=
     num_unique_l hZF0.1 (k := k) (x := x)
       (y := internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k) hk
@@ -78,13 +79,13 @@ noncomputable def Bk_countable.omega_l {M : Structure} (hZF : M.Models ZF)
   enum k := ⟨internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k,
     num_mem_l hZF.1 hω (internal_num_spec_l (M := M)
       (hKP := ZF.modelsKP hZF) k)⟩
-  pick n := Classical.choose (standard_num_l hZF hω wf n.1 n.2)
+  pick n := Classical.choose (std_of_acc_l (ZF.modelsKP hZF) hω (wf.apply n.1) n.2)
   pick_spec n := by
     apply Subtype.ext
     exact num_unique_l hZF.1
       (internal_num_spec_l (M := M) (hKP := ZF.modelsKP hZF)
-        (Classical.choose (standard_num_l hZF hω wf n.1 n.2)))
-      (Classical.choose_spec (standard_num_l hZF hω wf n.1 n.2))
+        (Classical.choose (std_of_acc_l (ZF.modelsKP hZF) hω (wf.apply n.1) n.2)))
+      (Classical.choose_spec (std_of_acc_l (ZF.modelsKP hZF) hω (wf.apply n.1) n.2))
 
 theorem It_branch_d.host_successor_sequence_l
     (hZF : M.Models ZF) {ω T B z : M.Domain} (hw : M.IsOmega ω)
@@ -134,13 +135,13 @@ noncomputable def Bk_countable.internal_omega_l
   enum k := ⟨internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k,
     num_mem_l hZF0.1 hω (internal_num_spec_l (M := M)
       (hKP := ZF.modelsKP hZF0) k)⟩
-  pick x := Classical.choose (standard_num_l hZF0 hω _wf x.1 x.2)
+  pick x := Classical.choose (std_of_acc_l (ZF.modelsKP hZF0) hω (_wf.apply x.1) x.2)
   pick_spec x := by
     apply Subtype.ext
-    have hk := Classical.choose_spec (standard_num_l hZF0 hω _wf x.1 x.2)
+    have hk := Classical.choose_spec (std_of_acc_l (ZF.modelsKP hZF0) hω (_wf.apply x.1) x.2)
     exact num_unique_l hZF0.1
       (internal_num_spec_l (M := M) (hKP := ZF.modelsKP hZF0)
-        (Classical.choose (standard_num_l hZF0 hω _wf x.1 x.2))) hk
+        (Classical.choose (std_of_acc_l (ZF.modelsKP hZF0) hω (_wf.apply x.1) x.2))) hk
 
 /-! 任意内部 `ω` 到 `α` 的满射都给出 α 的外部枚举。 -/
 noncomputable def Bk_countable.of_internal_surjection_l
@@ -159,14 +160,14 @@ noncomputable def Bk_countable.of_internal_surjection_l
   pick x :=
     let n := Classical.choose (onto x.1 x.2)
     let hn := (Classical.choose_spec (onto x.1 x.2)).1
-    Classical.choose (standard_num_l hZF0 hω wf n hn)
+    Classical.choose (std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply n) hn)
   pick_spec x := by
     let n := Classical.choose (onto x.1 x.2)
     have hn : M.mem n ω := (Classical.choose_spec (onto x.1 x.2)).1
     have hnx : M.PairMember (kp_pair_l (ZF.modelsKP hZF0)) n x.1 e :=
       (Classical.choose_spec (onto x.1 x.2)).2
-    let k := Classical.choose (standard_num_l hZF0 hω wf n hn)
-    have hkn : Num_d k n := Classical.choose_spec (standard_num_l hZF0 hω wf n hn)
+    let k := Classical.choose (std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply n) hn)
+    have hkn : Num_d k n := Classical.choose_spec (std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply n) hn)
     have ek : internal_num_l (M := M) (hKP := ZF.modelsKP hZF0) k = n :=
       num_unique_l hZF0.1 (internal_num_spec_l (M := M)
         (hKP := ZF.modelsKP hZF0) k) hkn

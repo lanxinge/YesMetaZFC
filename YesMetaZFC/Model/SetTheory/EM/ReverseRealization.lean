@@ -134,7 +134,7 @@ theorem bq_reverse_l {ω κ c X R B L V C S T D K C₀ T₀ P A F : M.Domain}
     (hw : M.IsOmega ω) (source : Smem_d I c X R) (tr : M.TransitiveSet X)
     (weak : Wsk_d I ω c X B C S T D K) (flat : Et_flat_d I ω c X B V C₀ T₀ P A F)
     (seeds : ∀ y, M.mem y V → M.mem y B ∨ M.mem y L) (sub : M.MemberSubset L κ)
-    (standard : ∀ j, M.mem j ω → ∃ k, Num_d k j) {t x : M.Domain} (tx : Rd_entry_d t x F) :
+    (standard : Omega_std_d ω) {t x : M.Domain} (tx : Rd_entry_d t x F) :
     ∃ s : Bq_term_m I ω B κ T L, Wt_eval_d I K bp_seed_l (St_realize_m I s.val) x := by
   classical
   let G := {y // M.mem y B} ⊕ {y // M.mem y κ}

@@ -19,6 +19,7 @@
 | **Henkin 构造与一阶强完备性** | `YesMetaZFC.Model.Henkin` | [Henkin.lean](Henkin.lean) |
 | **关系解释、阶段扩张、模型闭包与跨阶段传输** | `YesMetaZFC.Model.Interpretation` | [Interpretation.lean](Interpretation.lean) |
 | **集合论隶属结构、Lévy 反射与内部模型编码** | `YesMetaZFC.Model.SetTheory` | [SetTheory.lean](SetTheory.lean) |
+| **非标准集合论模型、标准初段与内部后继轨迹** | `YesMetaZFC.Model.SetTheory.Nonstandard` | [Nonstandard.lean](SetTheory/Nonstandard.lean) · [StandardCut.lean](SetTheory/Nonstandard/StandardCut.lean) |
 | **原生小图 ZFC 模型与一致性证明** | `YesMetaZFC.Model.SmallGraph` | [SmallGraph.lean](SmallGraph.lean) |
 | **通用布尔值一阶语义及二值原生对应** | `YesMetaZFC.Model.Boolean.Native` | [Boolean/Native.lean](Boolean/Native.lean) |
 | **任意完备布尔代数上的标准布尔值 ZFC 模型** | `YesMetaZFC.Model.Boolean` | [Boolean/ZFC.lean](Boolean/ZFC.lean) |

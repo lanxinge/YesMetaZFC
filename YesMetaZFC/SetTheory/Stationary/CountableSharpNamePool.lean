@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharp
 import YesMetaZFC.Model.Forcing.Ground.RankRealNames
 import YesMetaZFC.Model.Forcing.Ground.Ordinals
 import YesMetaZFC.SetTheory.InnerModel.ProofCode.Syntax
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # sharp 全任务的实际低秩名称池 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -14,7 +15,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP z)
 /-- 小秩模型中的实数检查子集名字、有限配对和检查名字共同覆盖所有 sharp 任务。
     池由地面分离形成，故在选择 H 之前就已固定。 -/
 theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
-    (hw : M.IsOmega ω) (std : ∀ x, M.mem x ω → ∃ n, Num_d n x)
+    (hw : M.IsOmega ω) (std : Omega_std_d ω)
     (rank : V_d I θ V) (lim : M.IsLimitOrdinal θ) (src : Smem_d I c V R)
     (native : (smdl_structure_l I (R := R) src.1.2.1).Models ZF) (wV : M.mem ω V) (pV : M.mem P V) :
     ∃ W, M.MemberSubset W V ∧ (∀ s, M.mem s W → Name_d M P s) ∧
@@ -52,8 +53,8 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
     (fun T => KP.difference_exists_d (ZF.modelsKP zE) T (e ω))
   have hnum {x : M.Domain} {n : Nat} (hn : Num_d n x) : Num_d n (e x) := by
     let σ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-    exact (pc_num_sat_l zE.1 n (image_env_l e σ) .newest).mp
-      ((delta0_image_l e ei ef (pc_num_delta_l n (.newest : Term 1)) σ).mp ((pc_num_sat_l z.1 n σ .newest).mpr hn))
+    exact (num0_sat_l zE.1 n (image_env_l e σ) .newest).mp
+      ((delta0_image_l e ei ef (num0_delta_l n (.newest : Term 1)) σ).mp ((num0_sat_l z.1 n σ .newest).mpr hn))
   have ck (a : L.Domain) : ∃ s : L.Domain, Qval_d M P R' b G s.val (e a.val) := by
     obtain ⟨s,hs⟩ := check_exists_l L native.1 (check_ind_l L native) (check_ops_l L native) p₀ a
     exact ⟨s,ec a.val s.val (image_check_l f fi ff (ZF.modelsKP native) z.1 hs)⟩
@@ -270,16 +271,7 @@ theorem cr_sharp_transport_rank_l {N : Structure.{v}} {F : Structure.{w}} (zN : 
   let E := extension_l M z P R b G
   have V₀V := ZF.v_mem_l I z small rank θμ
   have wV := v_transitive_l I rank V₀ V₀V w w₀V
-  have nums x (h : Acc M.mem x) : M.mem x w → ∃ n, Num_d n x := by
-    induction h with
-    | intro x _ ih =>
-      intro hx
-      by_cases ne : ∃ p, M.mem p x
-      · obtain ⟨p,hp,succ⟩ := Structure.IsOmega.exists_predecessor_of_mem_of_nonempty z hw hx ne
-        obtain ⟨n,hn⟩ := ih p succ.predecessor_mem hp
-        exact ⟨n+1,p,hn,succ⟩
-      · exact ⟨0,fun p hp => ne ⟨p,hp⟩⟩
-  have std x (hx : M.mem x w) := nums x ((acc.inv wV).inv hx) hx
+  have std := (std_omega_acc_iff_l (ZF.modelsKP z) hw).mp (acc.inv wV)
   obtain ⟨W,WV₀,names,cover⟩ := cr_task_name_pool_l z hw std small lim₀ src₀ native₀ w₀V p₀V
   have WV := v_subset_mem_l I rank V₀V WV₀
   obtain ⟨H₁T,g₁T⟩ := cr_capture_sharp_club_l z zF rank lim src native PV acc O gen e base i ii fi j fj hH hits tr HT fixed zt δμ right

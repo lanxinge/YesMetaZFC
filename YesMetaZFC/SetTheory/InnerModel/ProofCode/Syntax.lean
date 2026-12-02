@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.Jensen.Class
-import YesMetaZFC.Model.SetTheory.Internal.Quotient
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut.Numeral
 import YesMetaZFC.SetTheory.InnerModel.Order.Coordinates
 import YesMetaZFC.SetTheory.Notation.Predicate
 
@@ -23,43 +23,19 @@ theorem pc_tag_pos_l (k : Rd_sym) : 0 < pc_tag_l k := by cases k <;> decide
 theorem pc_tag_inj_l {k l : Rd_sym} (h : pc_tag_l k = pc_tag_l l) : k = l := by
   cases k <;> cases l <;> simp_all [pc_tag_l]
 
-def pc_num_m : Nat → {n : Nat} → Term n → Formula 1 n
-  | 0, _, x => Formula.forallMem x .falsum
-  | k+1, _, x => Formula.existsMem x (.conj (pc_num_m k .newest) (KP.succ0_m x.weaken .newest))
-
-@[simp] theorem pc_num_closed_l (k : Nat) {n} (x : Term n) (hx : x.freeSupport = []) :
-    (pc_num_m k x).FreeClosed := by
-  induction k generalizing n with
-  | zero => simp -implicitDefEqProofs [pc_num_m, Definitional.Formula.FreeClosed, hx]
-  | succ k ih => simp -implicitDefEqProofs [pc_num_m, Definitional.Formula.FreeClosed, ih, hx]
-
-theorem pc_num_delta_l (k : Nat) {n} (x : Term n) : (pc_num_m k x).IsDelta0 := by
-  induction k generalizing n with
-  | zero => exact .forallMem _ .falsum
-  | succ k ih => exact .existsMem _ (.conj (ih _) (KP.succ0_delta_l ..))
-
-theorem pc_num_sat_l (hE : Extensional M) (k : Nat) {n} (ρ : Env M n) (x : Term n) :
-    Formula.satisfies ρ (pc_num_m k x) ↔ Num_d k (x.eval ρ) := by
-  induction k generalizing n with
-  | zero => simp only [pc_num_m, Num_d, Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff]
-  | succ k ih =>
-    simp only [pc_num_m, Num_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      ih, KP.succ0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-    exact ⟨fun ⟨a, _, ha, hs⟩ => ⟨a, ha, hs⟩, fun ⟨a, ha, hs⟩ => ⟨a, hs.predecessor_mem, ha, hs⟩⟩
-
 set_predicate Pc_leaf_d / pc_leaf_m (T c a) in M :=
-  ⟪∃ e ∈ T, pc_num_sat_l[0] (e) ∧ kpair0_sat_l(c, e, a)⟫
+  ⟪∃ e ∈ T, num0_sat_l[0] (e) ∧ kpair0_sat_l(c, e, a)⟫
 
 theorem pc_leaf_delta_l {n} (T c a : Term n) : (pc_leaf_m T c a).IsDelta0 :=
-  .existsMem _ (.conj (pc_num_delta_l ..) (kpair0_delta_l ..))
+  .existsMem _ (.conj (num0_delta_l ..) (kpair0_delta_l ..))
 
 variable (k : Rd_sym) in
 set_predicate Pc_node_d / pc_node_m (T c a b d) in M satisfies pc_node_read_l :=
-  ⟪∃ t ∈ T, ∃ v ∈ T, pc_num_sat_l[pc_tag_l k] (t) ∧ rd_triple0_sat_l(v, a, b, d) ∧
+  ⟪∃ t ∈ T, ∃ v ∈ T, num0_sat_l[pc_tag_l k] (t) ∧ rd_triple0_sat_l(v, a, b, d) ∧
     kpair0_sat_l(c, t, v)⟫
 
 theorem pc_node_delta_l {n} (T : Term n) (k : Rd_sym) (c a b d : Term n) : (pc_node_m k T c a b d).IsDelta0 :=
-  .existsMem _ (.existsMem _ (.conj (pc_num_delta_l ..) (.conj (rd_triple0_delta_l ..) (kpair0_delta_l ..))))
+  .existsMem _ (.existsMem _ (.conj (num0_delta_l ..) (.conj (rd_triple0_delta_l ..) (kpair0_delta_l ..))))
 
 theorem pc_node_sat_l (hE : Extensional M) {n} (ρ : Env M n) (T : Term n) (k : Rd_sym) (c a b d : Term n) :
     Formula.satisfies ρ (pc_node_m k T c a b d) ↔ Pc_node_d k (T.eval ρ) (c.eval ρ) (a.eval ρ) (b.eval ρ) (d.eval ρ) := by

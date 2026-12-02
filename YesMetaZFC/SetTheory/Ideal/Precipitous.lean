@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Ideal.QuotientOrder
 import YesMetaZFC.SetTheory.Collapse.RelationRank
 import YesMetaZFC.SetTheory.Collapse.RelationSequence
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.MeasureNormalization
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # Precipitous 理想、正规超滤对偶与无分支树秩函数
 
@@ -24,35 +25,6 @@ private theorem eval_bound_eight_push {M : Structure.{u}} {d : Nat} (ρ : Env M 
 
 private theorem eval_bound_nine_push {M : Structure.{u}} {d : Nat} (ρ : Env M (d + 10)) :
     (Term.bound 9 : Term (d + 10)).eval ρ = ρ.bound 9 := rfl
-
-private theorem successor_inj_l (hE : Extensional M) {ω j₁ j₂ k : M.Domain}
-    (hω : M.IsOrdinal ω) (hj₁ : M.mem j₁ ω) (hj₂ : M.mem j₂ ω)
-    (h₁ : M.SuccessorOf k j₁) (h₂ : M.SuccessorOf k j₂) : j₁ = j₂ := by
-  have hj₂k := (h₂ j₂).mpr (Or.inr fun _ => Iff.rfl)
-  have hj₁k := (h₁ j₁).mpr (Or.inr fun _ => Iff.rfl)
-  rcases (h₁ j₂).mp hj₂k with hj₂₁ | hs₂₁
-  · rcases (h₂ j₁).mp hj₁k with hj₁₂ | hs₁₂
-    · exact False.elim ((hω.mem hj₁).wellOrder.linear.irrefl j₂ hj₂₁
-        ((hω.mem hj₂).transitive j₁ hj₁₂ j₂ hj₂₁))
-    · exact (hE.eq_of_same_members j₁ j₂ hs₁₂)
-  · exact (hE.eq_of_same_members j₂ j₁ hs₂₁).symm
-
-private theorem omega_zero_or_succ_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω) :
-    ∀ k, M.mem k ω → (∀ z, ¬ M.mem z k) ∨ ∃ m, M.mem m ω ∧ M.SuccessorOf k m := by
-  let φ : UnarySchema 1 := {
-    code := closedₛ .disj (.forallE (.neg (.mem .newest (.bound 1))))
-      (.existsE (.conj (.mem .newest (.bound 2)) (Formula.isSuccessor (.bound 1) .newest))) }
-  let ρ : Env M 1 := (⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω
-  have hφ k : φ.denote ρ k ↔ (∀ z, ¬ M.mem z k) ∨ ∃ m, M.mem m ω ∧ M.SuccessorOf k m := by
-    simp only [schema_eval, φ, ρ, Formula.satisfies_disj_iff, Formula.satisfies_forall_iff,
-      Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, Formula.satisfies_exists_iff,
-      Formula.satisfies_conj_iff, Formula.satisfies_isSuccessor_iff,
-      Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_two_push]
-    rfl
-  intro k hk
-  refine (hφ k).mp (hω.induction (fun x => φ.denote ρ x) (ZF.separation_exists_d hZF φ ρ ω)
-    (fun z hz => (hφ z).mpr (Or.inl hz))
-    (fun m hm _ s hsm => (hφ s).mpr (Or.inr ⟨m, hm, hsm⟩)) k hk)
 
 /-- ω 长度的一列逐渐细化的 `S` 以下 J-分割：对每个 `n ∈ ω`，`F(n)` 是 `S` 的 `J`-分割，
 且当 `m = succ n` 时，`F(m)` 的每一项都包含于 `F(n)` 的某一项。 -/
@@ -377,7 +349,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       (fun n hn => ((specSω n).mp hn).1) hSω_ne
     obtain ⟨hn₀ω, d', hd', hdesc', u₀, x₀, A₀, p₀, ho_u₀, hkp_p₀, hkp_u₀⟩ := (specSω n₀).mp hn₀S
     have hu₀T : M.mem u₀ T := (hd'.bound_l ho_u₀).2
-    rcases omega_zero_or_succ_l hZF hω n₀ hn₀ω with hn₀_empty | ⟨m, hmω, hn₀m⟩
+    rcases Internal.omega_cases_l (ZF.modelsKP hZF) hω hn₀ω with hn₀_empty | ⟨m, hmω, hn₀m⟩
     · have hn₀o : n₀ = o := hZF.1.eq_of_same_members n₀ o fun z => iff_of_false (hn₀_empty z) (ho z)
       subst n₀
       let φInd : UnarySchema 2 := {
@@ -504,7 +476,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
       obtain ⟨d'', hd'', read_d''⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φShift ρShift
         (source := ω) (target := T)
         (fun k hk => by
-          rcases omega_zero_or_succ_l hZF hω k hk with hk0 | ⟨j, hjω, hkj⟩
+          rcases Internal.omega_cases_l hKP hω hk with hk0 | ⟨j, hjω, hkj⟩
           · exact ⟨u_prev, (hφShift k u_prev).mpr (Or.inl ⟨hk0, rfl⟩)⟩
           · obtain ⟨u, _, hju⟩ := hd'.2.1 j hjω
             exact ⟨u, (hφShift k u).mpr (Or.inr ⟨j, hjω, hkj, hju⟩)⟩)
@@ -514,7 +486,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
           · exact h₁.2.trans h₂.2.symm
           · exact False.elim (h₁.1 j₂ (hkj₂.predecessor_mem))
           · exact False.elim (h₂.1 j₁ (hkj₁.predecessor_mem))
-          · have heq := successor_inj_l hZF.1 (hω.isOrdinal hKP) hj₁ω hj₂ω hkj₁ hkj₂
+          · have heq := Structure.SuccessorOf.predecessor_eq hZF.1 (hω.members_areOrdinals hKP j₁ hj₁ω) hkj₁ hkj₂
             subst j₂
             exact hd'.2.2 j₁ hj₁ω u₁ (hd'.bound_l hju₁).2 u₂ (hd'.bound_l hju₂).2 hju₁ hju₂)
         (fun k u _ h => by
@@ -530,7 +502,8 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
         have hkv_s := (hφShift k v).mp ((read_d'' k v).mp hkv).2
         rcases hkv_s with hk0 | ⟨j, hjω, hkj, hjv⟩
         · exact False.elim (hk0.1 i hki.predecessor_mem)
-        · have hij : i = j := successor_inj_l hZF.1 (hω.isOrdinal hKP) hiω hjω hki hkj
+        · have hij : i = j := Structure.SuccessorOf.predecessor_eq hZF.1
+            (hω.members_areOrdinals hKP i hiω) hki hkj
           subst j
           rcases hiu_s with ⟨hi0, rfl⟩ | ⟨j', hj'ω, hij', hj'u⟩
           · have hio : i = o := hZF.1.eq_of_same_members i o fun z => iff_of_false (hi0 z) (ho z)

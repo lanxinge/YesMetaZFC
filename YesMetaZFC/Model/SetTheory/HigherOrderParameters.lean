@@ -1,5 +1,5 @@
 import YesMetaZFC.Model.SetTheory.CountableGround
-import YesMetaZFC.Model.SetTheory.Internal.Quotient
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut.Numeral
 import YesMetaZFC.SetTheory.Choice
 
 /-! # 元层谓词与函数的内部表示

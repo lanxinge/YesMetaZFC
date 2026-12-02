@@ -22,7 +22,7 @@ theorem cr_sharp_short_l {b w r t S X c H g R J d U δ μ : M.Domain}
     (nspace : Baire_d (kp_pair_l (ZF.modelsKP zX)) (⟨w,hwX⟩ : (rt_model_l X nx).Domain) ⟨r,hrX⟩)
     (code : ∀ x : (rt_model_l X nx).Domain, Op_d (⟨r,hrX⟩ : (rt_model_l X nx).Domain) x)
     (sX : (rt_model_l X nx).Domain) (sXS : sX.val = S) (all : ∀ x, La_d sX x)
-    (std : ∀ x, M.mem x w → ∃ n, Num_d n x) : Cr_sharp_club_d Z₀ w r δ d := by
+    (std : Omega_std_d w) : Cr_sharp_club_d Z₀ w r δ d := by
   let kp := ZF.modelsKP Z₀
   have ot := inc.1.1.1
   have ord := ja_ordinal_subset_l (ZF.models_kpi_l Z₀) tc.1 ot level
@@ -52,7 +52,7 @@ theorem cr_baire_source_short_l {ω m W B S X c R H J d f U δ μ : M.Domain}
     (bp : Bp_set_d I₀ ω c X B B H J d) (ind : Mc_indiscernible_d I₀ ω c X B B H)
     (ready : Ep_ready_d I₀ ω m c X B B H) (en : M.IsSetBijectionFromTo I₀ f m H)
     (inc : M.IsIncreasingOrdinalSequence I₀ f m) (measure : Nm_measure_d m U) (large : M.mem H U)
-    (std : ∀ x, M.mem x ω → ∃ n, Num_d n x) (δm : M.mem δ m) (wδ : M.mem ω δ)
+    (std : Omega_std_d ω) (δm : M.mem δ m) (wδ : M.mem ω δ)
     (reg : M.IsRegularCardinal I₀ δ) (μδ : M.mem μ δ) (small : M.CardinalLessOrEqual I₀ B μ) :
     Cr_sharp_club_d Z₀ ω B δ d := by
   obtain ⟨_,above,regular,strong,_⟩ := measurable_fully_jonsson_l hZFC hb.1 meas

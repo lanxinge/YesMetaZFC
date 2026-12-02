@@ -1,25 +1,11 @@
 import YesMetaZFC.SetTheory.Ideal.WeakSuccessorChoice
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 从实际命名坏子集生成下降列名称 -/
 namespace YesMetaZFC.SetTheory.Ideal
 open Definitional.Project InnerModel Model.Forcing.Internal Model.SmallGraph
 universe u
 variable {M : Structure.{u}}
-
-private theorem il_zero_or_succ_l (kp : M.Models KP) (sep : Sep_schema_d M) {ω z : M.Domain}
-    (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) : ∀ n, M.mem n ω →
-      n = z ∨ ∃ i, M.mem i ω ∧ M.SuccessorOf n i := by
-  let ρ : Env M 2 := ⟨Fin.cases z (fun _ => ω),fun _ => ω⟩
-  let φ : UnarySchema 2 := {
-    code := closedₛ .disj (Formula.extensionalEq .newest (.bound 1))
-      (Formula.existsMem (.bound 2) (Formula.isSuccessor (.bound 1) .newest)) }
-  have sat n : φ.denote ρ n ↔ n = z ∨ ∃ i, M.mem i ω ∧ M.SuccessorOf n i := by
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq kp.1,
-      Formula.satisfies_existsMem_iff,Formula.satisfies_isSuccessor_iff]
-    rfl
-  refine fun n hn => (sat n).mp (hw.induction (φ.denote ρ) (sep φ ρ ω) ?_ ?_ n hn)
-  · exact fun x hx => (sat x).mpr (.inl (kp.1.eq_of_same_members x z (fun y => iff_of_false (hx y) (hz y))))
-  · exact fun i hi _ n s => (sat n).mpr (.inr ⟨i,hi,s⟩)
 
 private theorem il_append_l (kp : M.Models KP) {n m C F a : M.Domain}
     (s : M.SuccessorOf m n) (f : Fn0_d n C F) (aC : M.mem a C) :
@@ -94,7 +80,7 @@ theorem il_descent_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
     image_kpair_l (N := E) i full
   have ow := hw.isOrdinal kp
   obtain ⟨z,hz,zw⟩ := hw.1.1
-  have pred := il_zero_or_succ_l kp sep hw hz
+  have pred n := SetTheory.Internal.omega_cases_eq_l kp hw hz (x := n)
   have total n : M.mem n ω → ∃ f p, U p ∧ M.mem f C ∧ i f ∈ Y ∧ Il_trace_d Q R b τ T ν L ω C z a n f p := by
     induction n using wf.induction with
     | h n ih =>

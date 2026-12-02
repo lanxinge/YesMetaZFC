@@ -38,7 +38,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 /-- 先由地面测度选定实数 sharp。将它的塔像放到指定检查高度，
     由塔扩张的精确实数集和序数界读取短层证书。 -/
 theorem ct_sharp_compare_l {ω δ V P R θ W α ν m : M.Domain} (hw : M.IsOmega ω)
-    (std : ∀ x, M.mem x ω → ∃ n, Num_d n x)
+    (std : Omega_std_d ω)
     (woodin : Woodin_d I δ) (rank : V_d I δ V) (carrier : Ct_carrier_d I ω V P)
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a P ∧ M.mem b P ∧ Ft_le_d (M := M) a b)
     (δθ : M.mem δ θ) (rW : V_d I θ W) (wθ : M.mem ω θ)

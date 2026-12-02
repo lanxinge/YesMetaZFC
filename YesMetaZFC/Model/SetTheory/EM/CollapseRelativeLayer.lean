@@ -171,7 +171,7 @@ theorem Ep_height_d.relative_collapse_l
     (space : Baire_d (kp_pair_l (ZF.modelsKP zX)) (⟨ω,ωX⟩ : (rt_model_l X nx).Domain) ⟨B,weak.point⟩)
     (code : ∀ x : (rt_model_l X nx).Domain, Op_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) x)
     (sX : (rt_model_l X nx).Domain) (sXS : sX.val = S) (all : ∀ x, La_d sX x)
-    (standard : ∀ j, M.mem j ω → ∃ k, Num_d k j) :
+    (standard : Omega_std_d ω) :
     ∃ L V C₀ T₁ P₀ A₀ f₀ E₀ q Q₀ v R₀ C f k j,
       Bp_initial_d I e δ L ∧ Et_flat_d I ω c X B V C₀ T₁ P₀ A₀ f₀ ∧
       Et_quotient_d A₀ f₀ X R E₀ q Q₀ v R₀ ∧ Wc_iso_d Q₀ R₀ C f ∧ Ja_value_d S δ C ∧

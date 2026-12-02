@@ -59,7 +59,7 @@ variable (zC : M.Models ZFC)
 /-- 两个合格高度从同一实际对称实数并读取同一测度蓝图。
     顶条件的等价逐码成立，包括不在任务域里的码。 -/
 theorem cr_top_height_l {ω η P R W σ ρ κ δ₀ δ₁ : M.Domain}
-    (hw : M.IsOmega ω) (std : ∀ x, M.mem x ω → ∃ n, Num_d n x)
+    (hw : M.IsOmega ω) (std : Omega_std_d ω)
     (heights : M.IsSetFunctionFromTo I η ω W) (product : Fp_product_d Z ω η P R)
     (name : Rp_name_d Z ω η P σ) (hρκ : M.mem ρ κ)
     (bound : ∀ i a, Entry_d M i a η → M.MemberSubset a ρ) (meas : Measurable_d I κ)

@@ -1,0 +1,9 @@
+{"plugins": [],
+ "package": "herbrandCollectionNotes",
+ "options": {},
+ "name": "HerbrandCollection.LastConflict",
+ "isModule": false,
+ "importArts":
+ {"HerbrandCollection":
+  [["E:\\Lean\\YesMetaZFC\\temp\\.lake\\build\\lib\\lean\\HerbrandCollection.olean"]]},
+ "dynlibs": []}

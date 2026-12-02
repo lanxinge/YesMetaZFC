@@ -90,9 +90,7 @@ theorem cl_lpowerset_filter_l {ω Ω z μ P S H NS B A : M.Domain}
   have h₀ : p.IsDelta0 := cl_recovery_delta_l ..
   let φ : Delta0UnarySchema 6 := {
     code := closedₛ[closed] p
-    delta0 := by
-      rw [Definitional.ClosedFormula.erase_of_open]
-      exact h₀ }
+    delta0 := deltaₛ h₀ }
   obtain ⟨G,read⟩ := KP.separation_exists_d k φ ρ b
   have cut r : φ.toUnarySchema.denote ρ r ↔ Cl_end_certificate_d Z ω Ω z (e r) μ A NS := by
     apply (UnarySchema.read_open p closed ρ r).trans

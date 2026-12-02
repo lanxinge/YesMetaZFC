@@ -90,7 +90,7 @@ theorem mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
       (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
     (K : M.IsSetInjectionFromTo I k C X)
-    (hw : M.IsOmega ω) (standard : ∀ i, M.mem i ω → ∃ j, Num_d j i)
+    (hw : M.IsOmega ω) (standard : Omega_std_d ω)
     (hu : Rd_entry_d u u k) (fix : ∀ x, M.mem x B → Rd_entry_d x x k)
     (hn : M.mem n ω) (hm : M.mem m ω) (hp : M.IsSetFunctionFromTo I p m B)
     (hs : M.IsSetFunctionFromTo I s n C) (ht : M.IsSetFunctionFromTo I t n X)
@@ -147,7 +147,7 @@ theorem bp_elementary_rebase_l
       (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
     (kf : M.IsSetInjectionFromTo I k C X)
     (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
-    (hw : M.IsOmega ω) (standard : ∀ i, M.mem i ω → ∃ n, Num_d n i)
+    (hw : M.IsOmega ω) (standard : Omega_std_d ω)
     (hu : Rd_entry_d u u k) (fix : ∀ x, M.mem x B → Rd_entry_d x x k)
     (hκ : M.IsOrdinal κ) (hH : M.MemberSubset H κ)
     (hD : Bp_set_d I ω d X B u H J D) (ind : Mc_indiscernible_d I ω d X B u H)

@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpHeight
 import YesMetaZFC.SetTheory.Stationary.CountableSharpOuterLong
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 由真实共同泛型构造同一个 sharp -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -175,16 +176,7 @@ theorem cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
   have ωH := moved wW ωδ
   have μH := moved μW (belowδ μξ)
   have δH : V_H.mem (k δ) (k m) := (image_member_l k ki kf).mpr δm
-  have nums x (hx' : Acc M.mem x) : M.mem x ω → ∃ n, Num_d n x := by
-    induction hx' with
-    | intro x _ ih =>
-      intro hx
-      by_cases ne : ∃ p, M.mem p x
-      · obtain ⟨p,hp,succ⟩ := Structure.IsOmega.exists_predecessor_of_mem_of_nonempty Z h.omega hx ne
-        obtain ⟨n,hn⟩ := ih p succ.predecessor_mem hp
-        exact ⟨n+1,p,hn,succ⟩
-      · exact ⟨0,fun p hp => ne ⟨p,hp⟩⟩
-  have std x (hx : M.mem x ω) := nums x ((acc.inv wW).inv hx) hx
+  have std := (std_omega_acc_iff_l (ZF.modelsKP Z) h.omega).mp (acc.inv wW)
   have acE a (ha : Acc M.mem a) : Acc E.mem (e a) := by
     induction ha with
     | intro a _ ih =>

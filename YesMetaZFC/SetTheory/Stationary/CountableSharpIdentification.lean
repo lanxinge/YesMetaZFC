@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSystem
 import YesMetaZFC.Model.Forcing.Extension.Generic
 import YesMetaZFC.Model.Forcing.Ground.Regularity
 import YesMetaZFC.SetTheory.Stationary.CountableSharpAbsoluteness
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 从上方塔和共同坍缩构造原地面 SH12 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -41,7 +42,7 @@ theorem sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S : M.Domain}
       (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
     exact eq ▸ hm
   have ωW := ZF.v_ordinal_mem_l I Z rank wm
-  have std := cr_omega_standard_l Z hw (acc.inv ωW)
+  have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv ωW)
   have μm := reg.isCardinal.1.transitive α αm μ μa
   obtain ⟨B,T,carrier,order,O,_⟩ := ft_rank_exists_l Z hw reg.isLimitOrdinal rank
   obtain ⟨U,a,pow,cond,compatible,ctx⟩ := sh14_context_l zC hw fn woodin inc empty initial low lim rK

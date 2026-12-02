@@ -1,0 +1,5 @@
+name = "herbrandCollectionNotes"
+defaultTargets = ["HerbrandCollection"]
+
+[[lean_lib]]
+name = "HerbrandCollection"

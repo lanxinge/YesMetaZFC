@@ -1,25 +1,15 @@
 import YesMetaZFC.Model.SetTheory.Internal.Support
-import YesMetaZFC.Model.Forcing.Collapse.WeakFinite
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+import YesMetaZFC.Model.SetTheory.Relations.CollectCode
 import YesMetaZFC.SetTheory.Definitional.Project.ClosedEnv
 
 /-! # 良基背景中，实际内部程序的原语言还原 -/
 namespace YesMetaZFC.SetTheory.Internal
-open Definitional.Project InnerModel Model.Forcing.Internal
+open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}} (Z : M.Models ZF)
 local notation "K" => ZF.modelsKP Z
 local notation "I" => kp_pair_l K
-
-private theorem wf_omega_numeral_l (kp : M.Models KP) (wf : WellFounded M.mem) {ω : M.Domain} (hw : M.IsOmega ω) :
-    ∀ x, M.mem x ω → ∃ k : Nat, Num_d k x := by
-  intro x
-  induction x using wf.induction with
-  | h x ih =>
-    intro hx
-    rcases wfc_omega_cases_l kp hw x hx with h | ⟨y,hy,succ⟩
-    · exact ⟨0,h⟩
-    · obtain ⟨k,hk⟩ := ih y succ.predecessor_mem hy
-      exact ⟨k+1,y,hk,succ⟩
 
 /-- 每个实际程序在良基背景中还原为一个原公式，所有根与完整赋值共用该公式。
     归纳使用背景的良基性，解码的集合结构无需良基。 -/
@@ -34,19 +24,13 @@ theorem sfm_decompile_l (wf : WellFounded M.mem) {ω F n r : M.Domain} (hw : M.I
           (Ssat_d I X R E F n r f ↔ Formula.satisfies ρ φ) := by
   classical
   obtain ⟨b,hb,bound⟩ := sbound_exists_l I Z hw program
-  obtain ⟨d,hd⟩ := wf_omega_numeral_l K wf hw b hb
+  obtain ⟨d,hd⟩ := std_of_acc_l K hw (wf.apply b) hb
   obtain ⟨v,numeral⟩ := Classical.axiomOfChoice (fun i : Fin d => num_exists_l K i.val)
   have inj : Function.Injective v := fun i j eq => Fin.ext (num_injective_l K (numeral i) (eq.symm ▸ numeral j))
   have vw i := num_mem_l Z.1 hw (numeral i)
   have coord a (ha : M.mem a b) : ∃ i, v i = a := by
-    obtain ⟨k,hk⟩ := wf_omega_numeral_l K wf hw a (hw.transitive K b hb a ha)
-    have kd : k < d := by
-      apply Classical.byContradiction
-      intro h
-      rcases Nat.eq_or_lt_of_le (Nat.le_of_not_gt h) with eq | lt
-      · exact KP.mem_irrefl_d K b ((num_unique_l Z.1 (eq ▸ hd) hk).symm ▸ ha)
-      · exact KP.mem_irrefl_d K b ((hw.members_areOrdinals K b hb).transitive a ha b (num_lt_l Z.1 hd hk lt))
-    exact ⟨⟨k,kd⟩,num_unique_l Z.1 (numeral ⟨k,kd⟩) hk⟩
+    obtain ⟨i,hi⟩ := (num_members_l Z.1 hd).mp ha
+    exact ⟨i,num_unique_l Z.1 (numeral i) hi⟩
   refine ⟨d,v,?_⟩
   have all (r : M.Domain) (hr : M.mem r n) : ∃ φ : Formula 1 d,
       φ.FreeClosed ∧ ∀ X R E c f (model : Smdl_d I c X R), Rf_ext_d I X R →

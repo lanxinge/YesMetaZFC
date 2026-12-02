@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Descriptive.Tree.TreeTail
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 任意字母表上的无限列首项拼接
 
@@ -9,17 +10,6 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (hZF : M.Models ZF)
 include hZF
-
-omit I in
-theorem omega_zero_or_succ_l {ω z j : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) (hj : M.mem j ω) :
-    j = z ∨ ∃ i, M.mem i ω ∧ M.SuccessorOf j i := by
-  classical
-  by_cases eq : j = z
-  · exact Or.inl eq
-  apply Or.inr
-  apply hw.exists_predecessor_of_mem_of_nonempty hZF hj
-  exact Classical.byContradiction (fun no => eq (hZF.1.eq_of_same_members j z fun x =>
-    iff_of_false (fun hx => no ⟨x, hx⟩) (hz x)))
 
 theorem Cons_d.successor_l {ω z a f g i j x : M.Domain} (hw : M.IsOmega ω) (hz : ∀ v, ¬ M.mem v z)
     (hi : M.mem i ω) (sj : M.SuccessorOf j i) (h : Cons_d I z a f g) : M.PairMember I j x g ↔ M.PairMember I i x f := by
@@ -42,7 +32,7 @@ theorem cons_omega_l {ω X z a f : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬
       Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff]; rfl
   obtain ⟨g, fg, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := X) (by
     intro j hj
-    rcases omega_zero_or_succ_l hZF hw hz hj with rfl | ⟨i, hi, sj⟩
+    rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz hj with rfl | ⟨i, hi, sj⟩
     · exact ⟨a, (sat _ a).mpr (Or.inl ⟨rfl, rfl⟩)⟩
     · obtain ⟨x, _, ix⟩ := ff.2.2 i hi
       exact ⟨x, (sat j x).mpr (Or.inr ⟨i, ix, sj⟩)⟩) (by
@@ -87,7 +77,7 @@ theorem tail_omega_l {ω X z f : M.Domain} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M
     (fun i x _ ix => ((sat i x).mp ix).elim fun _ h => ff.output_mem_of_pairMember h.2)
   refine ⟨a, g, ha, fg, ff.1.1, fun j x => ⟨?_, ?_⟩⟩
   · intro jx
-    rcases omega_zero_or_succ_l hZF hw hz (ff.input_mem_of_pairMember jx) with rfl | ⟨i, hi, sj⟩
+    rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz (ff.input_mem_of_pairMember jx) with rfl | ⟨i, hi, sj⟩
     · exact Or.inl ⟨rfl, ff.1.2 _ x a jx za⟩
     · exact Or.inr ⟨i, (graph i x).mpr ⟨hi, (sat i x).mpr ⟨j, sj, jx⟩⟩, sj⟩
   · rintro (⟨rfl, rfl⟩ | ⟨i, ix, sj⟩)

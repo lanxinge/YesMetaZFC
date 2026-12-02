@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalSharpNSCompare
 import YesMetaZFC.Model.SetTheory.ProjectReflection
 import YesMetaZFC.Model.Forcing.Extension.Generic
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 后一不可分辨元与规范函数在地面俱乐部上相同 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -51,7 +52,7 @@ theorem Cl_e1_input_d.generic_agree_l {ω Ω κ c X B e H R j K₀ ℓ θ γ C �
     ZF.exists_inclusionInjection Z I (fun _ h => h)⟩ hΩ
   have oκ := normal.1.1.1.1
   have oγ := normal.1.1.2 θ (jb.1.1.input_mem_of_pairMember θγ) γ θγ
-  have standard := cr_omega_standard_l Z hw (wf.apply ω)
+  have standard := (std_omega_acc_iff_l K hw).mp (wf.apply ω)
   obtain ⟨hU,s,f,g,native,diag,fr,gr,_,os,seed,_,of,og,G,gt,grange,gm⟩ :=
     cl_ns_raw_functions_l CM hw hΩ reg wΩ club oγ πb ns pos order gen
   have pair : Cl_ns_em_pair_d CM hU ω B κ j θ ℓ γ s f := by

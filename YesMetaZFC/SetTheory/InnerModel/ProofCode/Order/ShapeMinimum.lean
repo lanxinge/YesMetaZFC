@@ -28,7 +28,7 @@ theorem po_top_min_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ c, M.mem c X �
     · exact ⟨e, (proj c e).mpr ⟨a, (po_pair_bound_l ht (xt c hc) hp).2, hp⟩,
         KPi.n0_ordinal_l hM (KP.n0_empty_l he)⟩
     · exact ⟨t, (proj c t).mpr ⟨p, (po_pair_bound_l ht (xt c hc) hp).2, hp⟩,
-        KPi.n0_ordinal_l hM (po_num_natural_l hKP.1 hn)⟩
+        KPi.n0_ordinal_l hM (num_natural_l hKP.1 hn)⟩
   have unique c (_ : M.mem c X) a b ha hb := po_proj_unique_l false ((proj c a).mp ha) ((proj c b).mp hb)
   obtain ⟨t, U, hU, hUn, hm⟩ := po_minfiber_l hKP (po_proj_s false) ρ X
     (fun c hc => (total c hc).imp (fun _ h => h.1)) unique (R := M.mem) (by

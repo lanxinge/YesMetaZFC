@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.ExternalBookkeeping
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.CountableCover
 import YesMetaZFC.Model.SetTheory.CountableGround
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 外部 host 函数的显式 section
 
@@ -17,26 +18,6 @@ theorem countable_ground_bk_l :
       M.Models ZFC ∧ _root_.WellFounded M.mem := by
   obtain ⟨M, hZFC, wf, e, he⟩ := SetTheory.countable_ground_l
   exact ⟨M, ⟨Bk_countable.of_surjective e he⟩, hZFC, wf⟩
-
-/-! 外部良基性把模型内 `ω` 的每个成员标准化为有限数码。
-
-这一点只使用 `ZF` 的“非空自然数有前驱”分类和外部 `mem` 良基性，
-不把任意模型的内部 `ω` 误当作标准 ω。 -/
-theorem standard_num_l {M : Structure} (hZF0 : M.Models ZF)
-    {ω : M.Domain} (hω : M.IsOmega ω) (_wf : _root_.WellFounded M.mem) :
-    ∀ x, M.mem x ω → ∃ k, Num_d k x := by
-  intro x
-  induction x using _wf.induction with
-  | h x ih =>
-      intro hxω
-      by_cases hne : ∃ y, M.mem y x
-      · obtain ⟨p, hpω, hsp⟩ :=
-          Structure.IsOmega.exists_predecessor_of_mem_of_nonempty
-            hZF0 hω hxω hne
-        have hpmem : M.mem p x := hsp.predecessor_mem
-        obtain ⟨k, hk⟩ := ih p hpmem hpω
-        exact ⟨k + 1, p, hk, hsp⟩
-      · exact ⟨0, fun y hy => hne ⟨y, hy⟩⟩
 
 noncomputable def ext_eval_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretation M}
     {F X Y : M.Domain} (function : M.IsSetFunctionFromTo I F X Y)
@@ -64,7 +45,7 @@ theorem ext_internal_num_spec_l {hKP : M.Models KP} (k : Nat) :
     Num_d k (ext_internal_num_l (M := M) (hKP := hKP) k) :=
   Classical.choose_spec (num_exists_l (M := M) hKP k)
 
-/-! 外部读取内部 ω-共尾序列。`standard_num_l` 把内部索引归约到标准自然数，
+/-! 外部读取内部 ω-共尾序列。标准初段接口把可达的内部索引读成宿主自然数，
 再由函数图唯一性把对应值读成 host 序列。 -/
 theorem cofinal_host_sequence_l {M : Structure} (hZF0 : M.Models ZF)
     {ω α F : M.Domain} (hω : M.IsOmega ω)
@@ -93,7 +74,7 @@ theorem cofinal_host_sequence_l {M : Structure} (hZF0 : M.Models ZF)
     obtain ⟨value, hvalueRange, hivalue⟩ := (hUnion i).mp hi
     obtain ⟨index, hindex⟩ := (hRange value).mp hvalueRange
     have hindexω := ff.input_mem_of_pairMember hindex
-    obtain ⟨k, hk⟩ := standard_num_l hZF0 hω wf index hindexω
+    obtain ⟨k, hk⟩ := std_of_acc_l (ZF.modelsKP hZF0) hω (wf.apply index) hindexω
     have hnum : Num_d k (ext_internal_num_l (M := M)
         (hKP := ZF.modelsKP hZF0) k) := ext_internal_num_spec_l (M := M)
       (hKP := ZF.modelsKP hZF0) k

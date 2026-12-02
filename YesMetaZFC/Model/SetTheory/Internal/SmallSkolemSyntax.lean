@@ -182,29 +182,6 @@ set_predicate_rule ssk_entry := rd_entry0_sat_l
 set_predicate_rule ssk_pair := kpair0_sat_l
 set_predicate_rule ssk_eq := Formula.satisfies_extensionalEq_iff_eq
 
-def num0_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
-  | 0, _, x => Formula.forallMem x .falsum
-  | k+1, _, x => Formula.existsMem x (.conj (num0_m k .newest) (KP.succ0_m x.weaken .newest))
-
-@[simp] theorem num0_closed_l (k : Nat) {n} (x : Term n) (hx : x.freeSupport = []) : (num0_m k x).FreeClosed := by
-  induction k generalizing n with
-  | zero => simp -implicitDefEqProofs [num0_m, Definitional.Formula.FreeClosed, hx]
-  | succ k ih => simp -implicitDefEqProofs [num0_m, Definitional.Formula.FreeClosed, hx, ih]
-
-theorem num0_delta_l (k : Nat) {n} (x : Term n) : (num0_m k x).IsDelta0 := by
-  induction k generalizing n with
-  | zero => exact .forallMem _ .falsum
-  | succ k ih => exact .existsMem _ (.conj (ih _) (KP.succ0_delta_l ..))
-
-theorem num0_sat_l (hE : Extensional M) (k : Nat) {n} (ρ : Env M n) (x : Term n) :
-    Formula.satisfies ρ (num0_m k x) ↔ Num_d k (x.eval ρ) := by
-  induction k generalizing n with
-  | zero => simp only [num0_m, Num_d, Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff]
-  | succ k ih =>
-    simp only [num0_m, Num_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
-      ih, KP.succ0_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-    exact ⟨fun ⟨y, _, hy⟩ => ⟨y, hy⟩, fun ⟨y, hy, hs⟩ => ⟨y, hs.predecessor_mem, hy, hs⟩⟩
-
 def sop0_m (k : Nat) {n} (c i j : Term n) : Formula 1 n :=
   Formula.existsMem c (Formula.existsMem .newest (Formula.existsMem c.weaken.weaken
     (Formula.existsMem .newest (.conj (num0_m k .newest) (.conj

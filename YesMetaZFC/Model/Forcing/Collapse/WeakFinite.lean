@@ -5,6 +5,7 @@ import YesMetaZFC.SetTheory.InnerModel.Recursion.FunctionGraph
 import YesMetaZFC.SetTheory.InnerModel.Recursion.Composition
 import YesMetaZFC.Model.SetTheory.ProjectBounded
 import YesMetaZFC.Model.Forcing.Ground.Collapse
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # KP 加幂集中的有限初段坍缩 -/
 namespace YesMetaZFC.Model.Forcing.Internal
@@ -13,23 +14,6 @@ universe u
 variable {M : Structure.{u}} (kp : M.Models KP)
 local notation "I" => kp_pair_l kp
 include kp
-
-/-- KP 内的全部自然数逐个是零或某个内部自然数的后继。 -/
-theorem wfc_omega_cases_l {ω : M.Domain} (hw : M.IsOmega ω) :
-    ∀ n, M.mem n ω → (∀ x, ¬ M.mem x n) ∨ ∃ j, M.mem j ω ∧ M.SuccessorOf n j := by
-  let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
-  let φ : Delta0UnarySchema 1 := {
-    code := closedₛ .disj (Formula.forallMem .newest .falsum)
-      (Formula.existsMem (.bound 1) (KP.succ0_m (.bound 1) .newest))
-    delta0 := deltaₛ .disj (.forallMem _ .falsum) (.existsMem _ (KP.succ0_delta_l ..)) }
-  have sat n : φ.toUnarySchema.denote ρ n ↔ (∀ x, ¬ M.mem x n) ∨ ∃ j, M.mem j ω ∧ M.SuccessorOf n j := by
-    simp only [φ,schema_eval,Formula.satisfies_disj_iff,Formula.satisfies_forallMem_iff,
-      Formula.satisfies_falsum_iff,Formula.satisfies_existsMem_iff,KP.succ0_sat_l kp.1]
-    rfl
-  have all := hw.induction (fun n => φ.toUnarySchema.denote ρ n)
-    (KP.separation_exists_d kp φ ρ ω) (fun n hn => (sat n).mpr (.inl hn))
-    (fun n hn _ s hs => (sat s).mpr (.inr ⟨n,hn,hs⟩))
-  exact fun n hn => (sat n).mp (all n hn)
 
 /-- 原有限初段条件族由 ω×X 的一个幂集分离。顺序仍为反向包含。 -/
 theorem wfc_order_l {ω X : M.Domain}
@@ -175,7 +159,7 @@ theorem image_finite_function_weak_pull_l {N : Structure.{v}} (ext : Extensional
     induction n using wf.induction with
     | h n ih =>
       intro nw f values
-      rcases wfc_omega_cases_l kp hω n nw with zero | ⟨i,iw,s⟩
+      rcases SetTheory.Internal.omega_cases_l kp hω nw with zero | ⟨i,iw,s⟩
       · have p : Fn0_d n X n := ⟨fun a ha => (zero a ha).elim,fun a ha => (zero a ha).elim,
           fun a ha => (zero a ha).elim⟩
         exact ⟨n,p,fun a x ax => (zero a (p.bound_l ax).1).elim⟩

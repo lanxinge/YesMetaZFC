@@ -19,20 +19,6 @@ variable {M : Structure.{u}} (zC : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l zC
 local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
 
-/-- 外部可达的内部 ω 的每个元素都有有限后继码。 -/
-theorem cr_omega_standard_l (z : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω)
-    (acc : Acc M.mem ω) : ∀ x, M.mem x ω → ∃ n, Num_d n x := by
-  have num {x : M.Domain} (a : Acc M.mem x) : M.mem x ω → ∃ n, Num_d n x := by
-    induction a with
-    | intro x _ ih =>
-      intro h
-      by_cases ne : ∃ y, M.mem y x
-      · obtain ⟨y,hy,s⟩ := hw.exists_predecessor_of_mem_of_nonempty z h ne
-        obtain ⟨n,hn⟩ := ih y s.predecessor_mem hy
-        exact ⟨n+1,y,hn,s⟩
-      · exact ⟨0,fun y hy => ne ⟨y,hy⟩⟩
-  exact fun x hx => num (acc.inv hx) hx
-
 /-- 同一完整标准语言的原蓝图项，在每个实际序数长度上严格降低实际序数秩。 -/
 def Cr_long_d (ω B : M.Domain) (P : M.Domain → Prop) : Prop :=
   ∃ C T, Scode_d I ω C ∧ M.IsCartesianProduct I T C ω ∧
@@ -66,7 +52,7 @@ def Cr_real_terms_d (z : M.Models ZF) (ω B S κ D : M.Domain) : Prop :=
 /-- 在选定比较高度以前，由同一正规测度生成一份蓝图和完整项域。
     每个满足大小界的正则高度都从这份蓝图得到短层证书。 -/
 theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
-    (hw : M.IsOmega ω) (std : ∀ x, M.mem x ω → ∃ n, Num_d n x)
+    (hw : M.IsOmega ω) (std : Omega_std_d ω)
     (tc : Tc_d B S) (real : ∀ x, La_d S x → (Fn0_d ω ω x ↔ M.mem x B))
     (meas : Measurable_d I κ) (hμ : M.mem μ κ) (small : M.CardinalLessOrEqual I B μ) :
     ∃ D, Cr_long_d zC ω B (fun a => M.mem a D) ∧
@@ -174,7 +160,7 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
 
 /-- 相对类的实数恰为 B 时，选定正则高度上的短层证书与全长度项秩共用一份蓝图。 -/
 theorem cr_measured_sharp_l {ω B S κ δ μ : M.Domain}
-    (hw : M.IsOmega ω) (std : ∀ x, M.mem x ω → ∃ n, Num_d n x)
+    (hw : M.IsOmega ω) (std : Omega_std_d ω)
     (tc : Tc_d B S) (real : ∀ x, La_d S x → (Fn0_d ω ω x ↔ M.mem x B))
     (meas : Measurable_d I κ) (hδ : M.mem δ κ) (above : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
     (hμ : M.mem μ δ) (small : M.CardinalLessOrEqual I B μ) :
@@ -185,7 +171,7 @@ theorem cr_measured_sharp_l {ω B S κ δ μ : M.Domain}
 /-- 在同一个 ZFC 模型内，从可测基数实际构造全部实数的 sharp。
     全部实数及其大小界由该模型重新计算。 -/
 theorem cr_baire_sharp_l {ω κ : M.Domain} (hw : M.IsOmega ω)
-    (std : ∀ x, M.mem x ω → ∃ n, Num_d n x) (meas : Measurable_d I κ) :
+    (std : Omega_std_d ω) (meas : Measurable_d I κ) :
     ∃ B μ D, Baire_d I ω B ∧ M.mem μ κ ∧ M.CardinalLessOrEqual I B μ ∧
       Cr_long_d zC ω B (fun a => M.mem a D) ∧
       ∀ δ, M.mem δ κ → M.mem ω δ → M.IsRegularCardinal I δ → M.mem μ δ → Cr_sharp_club_d Z ω B δ D := by
@@ -272,18 +258,16 @@ theorem cr_small_measure_l {ω P R d μ κ : M.Domain} (hw : M.IsOmega ω)
 private theorem cr_standard_image_l {N : Structure.{u}} (ZM : Extensional M) (ZN : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {ω : M.Domain} (std : ∀ x, M.mem x ω → ∃ n, Num_d n x) :
-    ∀ x, N.mem x (e ω) → ∃ n, Num_d n x := by
+    {ω : M.Domain} (std : Omega_std_d ω) :
+    Omega_std_d (M := N) (e ω) := by
   intro x hx
   obtain ⟨a,ha,rfl⟩ := (ef ω x).mp hx
   obtain ⟨n,hn⟩ := std a ha
-  let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
-  exact ⟨n,(pc_num_sat_l ZN n (image_env_l e ρ) .newest).mp
-    ((delta0_image_l e ei ef (pc_num_delta_l n (.newest : Term 1)) ρ).mp ((pc_num_sat_l ZM n ρ .newest).mpr hn))⟩
+  exact ⟨n,image_num_l e ei ef ZM ZN hn⟩
 
 /-- 小扩张中直接生产包含全部新增实数参数的测度 sharp，不先选择对称实数并。 -/
 theorem cr_small_baire_sharp_l {ω P R μ κ : M.Domain} (hw : M.IsOmega ω)
-    (std : ∀ x, M.mem x ω → ∃ n, Num_d n x)
+    (std : Omega_std_d ω)
     (O : Cond_order_d M P R P) (hμ : M.mem μ κ) (small : M.CardinalLessOrEqual I P μ)
     (meas : Measurable_d I κ) {G : M.Domain → Prop} (gen : Generic_d M P R P G)
     (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
@@ -304,7 +288,7 @@ theorem cr_small_baire_sharp_l {ω P R μ κ : M.Domain} (hw : M.IsOmega ω)
 
 /-- 原对称实数并名字给出固定的完整蓝图，所有合格的比较高度使用这一份蓝图。 -/
 theorem cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
-    (name : Rp_name_d Z ω A P σ) (hw : M.IsOmega ω) (std : ∀ x, M.mem x ω → ∃ n, Num_d n x)
+    (name : Rp_name_d Z ω A P σ) (hw : M.IsOmega ω) (std : Omega_std_d ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d Z ω A P R)
     {G : M.Domain → Prop} (gen : Generic_d M P R P G)
     (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)
@@ -340,7 +324,7 @@ theorem cr_symmetric_sharp_family_l {ω A P R W σ ρ κ : M.Domain}
 
 /-- 对称实数并在指定高度上的短层 sharp 及其外部全长度良基性证书。 -/
 theorem cr_symmetric_sharp_l {ω A P R W σ ρ κ : M.Domain}
-    (name : Rp_name_d Z ω A P σ) (hw : M.IsOmega ω) (std : ∀ x, M.mem x ω → ∃ n, Num_d n x)
+    (name : Rp_name_d Z ω A P σ) (hw : M.IsOmega ω) (std : Omega_std_d ω)
     (fa : M.IsSetFunctionFromTo I A ω W) (product : Fp_product_d Z ω A P R)
     {G : M.Domain → Prop} (gen : Generic_d M P R P G)
     (e : M.Domain → (extension_l M Z P R P G).Domain) (ei : Function.Injective e)

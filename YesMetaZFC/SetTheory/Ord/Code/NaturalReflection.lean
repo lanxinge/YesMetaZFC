@@ -1,6 +1,8 @@
 import YesMetaZFC.SetTheory.Ord.Code.SquareCertificate
 import YesMetaZFC.SetTheory.Ord.Code.NaturalBound
-import YesMetaZFC.Model.Forcing.Collapse.WeakFinite
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
+import YesMetaZFC.Model.Forcing.Ground.Collapse
+import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Construction
 
 /-! # 自然数方块的有限证书下传到传递 KP 模型 -/
 namespace YesMetaZFC.SetTheory
@@ -33,15 +35,18 @@ theorem finite_list_image_l {A : Type u} {B : Type v} (P : A → B → Prop) (L 
 /-- 外部良基时，每个内部自然数的成员由实际有限表完整列出。 -/
 theorem kp_natural_list_l (K : M.Models KP) (wf : WellFounded M.mem) {ω : M.Domain} (hw : M.IsOmega ω) :
     ∀ t, M.mem t ω → ∃ L : List M.Domain, ∀ v, M.mem v t ↔ v ∈ L := by
-  intro t
-  induction t using wf.induction with
-  | h t ih =>
-    intro tω
-    rcases wfc_omega_cases_l K hw t tω with zero | ⟨a,aω,succ⟩
-    · exact ⟨[],fun _ => iff_of_false (zero _) List.not_mem_nil⟩
-    · obtain ⟨L,h⟩ := ih a succ.predecessor_mem aω
-      exact ⟨a :: L,fun v => ((succ v).trans (or_congr (h v)
+  have list {k : Nat} {t : M.Domain} (ht : Internal.Num_d k t) :
+      ∃ L : List M.Domain, ∀ v, M.mem v t ↔ v ∈ L := by
+    induction k generalizing t with
+    | zero => exact ⟨[],fun v => iff_of_false (ht v) List.not_mem_nil⟩
+    | succ k ih =>
+      obtain ⟨a,ha,hs⟩ := ht
+      obtain ⟨L,h⟩ := ih ha
+      exact ⟨a :: L,fun v => ((hs v).trans (or_congr (h v)
         ⟨K.1.eq_of_same_members v a,fun e => e ▸ fun _ => Iff.rfl⟩)).trans or_comm |>.trans List.mem_cons.symm⟩
+  intro t ht
+  obtain ⟨_, h⟩ := Internal.std_of_acc_l K hw (wf.apply t) ht
+  exact list h
 
 private theorem oc_finite_set_down_l (k : N.Models KP) (e : N.Domain → M.Domain)
     (full : ∀ a p, M.mem p (e a) ↔ ∃ b, N.mem b a ∧ e b = p) (L : List M.Domain)

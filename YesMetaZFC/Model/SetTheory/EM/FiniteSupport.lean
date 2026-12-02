@@ -235,16 +235,6 @@ theorem wt_support_unique_l {α : M.Domain} (hα : M.IsOrdinal α)
 open Definitional.Project
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private theorem fs_num_lt_l (hKP : M.Models KP) {ω a b : M.Domain} (hω : M.IsOmega ω)
-    {i j : Nat} (ha : Num_d i a) (hb : Num_d j b) (hab : M.mem a b) : i < j := by
-  rcases Nat.lt_trichotomy i j with lt | eq | gt
-  · exact lt
-  · have eq := num_unique_l hKP.1 (eq ▸ ha) hb
-    exact (KP.mem_irrefl_d hKP b (eq ▸ hab)).elim
-  · have hba := num_lt_l hKP.1 hb ha gt
-    have hao := hω.members_areOrdinals hKP a (num_mem_l hKP.1 hω ha)
-    exact (KP.mem_irrefl_d hKP a (hao.transitive b hba a hab)).elim
-
 /-- 严格递增的外部有限元组实际产生内部序列，其索引与数码完全对应。 -/
 theorem wt_increasing_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M.IsOmega ω)
     (hα : M.IsOrdinal α) {n : Nat} (b : Fin n → M.Domain) (sub : ∀ i, M.mem (b i) α)
@@ -261,7 +251,7 @@ theorem wt_increasing_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M
   · intro i _ j _ hij x y hx hy
     obtain ⟨p, hp, rfl⟩ := (hs.entries i x).mp hx
     obtain ⟨q, hq, rfl⟩ := (hs.entries j y).mp hy
-    exact inc p q (fs_num_lt_l hKP hω hp hq hij)
+    exact inc p q ((num_lt_iff_l hKP hp hq).mp hij)
 
 /-- 已构造的外部有限支撑产生实际内部递增列，供全公式不可分辨性直接读取。 -/
 theorem wt_support_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M.IsOmega ω)

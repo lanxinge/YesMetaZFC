@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpShellContradiction
 import YesMetaZFC.SetTheory.Stationary.SingleTowerSharp
 import YesMetaZFC.Model.Forcing.Extension.Generic
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # R1a 的地面有限元好壳函数 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -42,7 +43,7 @@ theorem cr_good_club_countable_l {ω η B S L o κ P R δ Vδ χ V X c RX α₀ 
   intro ZH ZF₀ e el fixed ew ea
   have wm := meas.1.1.transitive α αm ω wa
   have χκ := (v_ordinal_l I rK).transitive δ δκ χ χδ
-  have std := cr_omega_standard_l Z hw (acc.inv wm)
+  have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv wm)
   have wκ := (v_ordinal_l I rK).transitive χ χκ ω wχ
   obtain ⟨_,_,_,_,regκ,strκ,_,_⟩ := seq.woodin o κ row
   obtain ⟨ν,να,f,sizeK⟩ := ZFC.inaccessible_level_small_l I CM hw wa regα strα κa rK

@@ -118,7 +118,7 @@ theorem cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R : M.
     (fr : ∀ i b, Rd_entry_d i b f.graph ↔ M.mem i Ω ∧ Cl_ind_next_d C i b)
     (win : Ep_ordinal_windows_d Z ω c X B B κ e j)
     (src : Ep_window_source_d Z ω c X B κ e H R₀) (smallB : M.CardinalLessOrEqual I B ω)
-    (standard : ∀ n, M.mem n ω → ∃ m, Num_d m n)
+    (standard : Omega_std_d ω)
     (sumℓ : M.IsOrdinalAddition I ℓ Ω ω) (ℓκ : M.mem ℓ κ) (θℓ : M.mem θ₀ ℓ) (s₀ : M.SuccessorOf θ₀ Ω)
     (seed : let N := nu_pred_structure_l I hU Z
       N.IsOrdinal (nu_pred_class_l I hU s) ∧

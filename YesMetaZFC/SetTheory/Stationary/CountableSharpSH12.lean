@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpIdentification
 import YesMetaZFC.SetTheory.Stationary.CountableSharpForce
 import YesMetaZFC.SetTheory.Stationary.CountableSharpShortSyntax
 import YesMetaZFC.Model.SetTheory.ProjectReflection
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # SH12 在任意实际背景中的决定集与全内部长度项秩 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -148,7 +149,7 @@ theorem Sh12_budget_d.sharp_l (zC : M.Models ZFC) {ω η L ρ m W P R σ A α μ
     exact fun r hr => eq.symm ▸ ((bp r).mp hr).1
   let I₀ := kp_pair_l (ZF.modelsKP Z)
   have wW := ZF.v_ordinal_mem_l I₀ Z b.rank (b.measurable.1.1.transitive α b.αm ω b.above)
-  have std := cr_omega_standard_l Z b.omega (acc.inv wW)
+  have std := (std_omega_acc_iff_l (ZF.modelsKP Z) b.omega).mp (acc.inv wW)
   obtain ⟨S₀,tc⟩ := ZF.tc_exists_l I₀ Z A
   have real x (_ : Relative.La_d S₀ x) : Fn0_d ω ω x ↔ M.mem x A :=
     ⟨fun h => (b.reals.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),

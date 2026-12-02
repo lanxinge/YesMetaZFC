@@ -29,9 +29,7 @@ private theorem co_bounded_table_inside_l {c E R D F : M.Domain}
     (Definitional.Formula.freeClosed_rename e φ.code.erase).mpr φ.code.closed⟩
   let δ : Delta0UnarySchema (n+2) := {
     code := closedₛ[c] body
-    delta0 := by
-      rw [Definitional.ClosedFormula.erase_of_open]
-      exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.rename_l e))) }
+    delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (φ.delta0.rename_l e))) }
   let η := (ρ.push U).push D
   have env p x y : (((η.push p).push x).push y).reindex e = (ρ.push x).push y := by
     rw [Env.mk.injEq]

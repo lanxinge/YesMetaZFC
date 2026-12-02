@@ -42,7 +42,7 @@ theorem er_real_seed_value_l (z : M.Models ZF) {ω B S C X k : M.Domain}
     (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
       (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
-    (standard : ∀ n, M.mem n ω → ∃ j, Num_d j n)
+    (standard : Omega_std_d ω)
     (reals : ∀ x, M.mem x B → ∃ a, Rd_entry_d a x k) (base : ∃ a, Rd_entry_d a B k)
     (nonempty : ∃ x, M.mem x B) :
     Rd_entry_d S S k ∧ ∀ x, M.mem x S → Rd_entry_d x x k := by
@@ -57,12 +57,12 @@ theorem er_real_seed_value_l (z : M.Models ZF) {ω B S C X k : M.Domain}
     er_unique_l z kf.1 elem φ p cover x unique
   have nat x (hx : M.mem x ω) : P x := by
     obtain ⟨n,hn⟩ := standard x hx
-    let ψ : UnarySchema 0 := { code := closedₛ[pc_num_closed_l n .newest rfl] pc_num_m n .newest }
+    let ψ : UnarySchema 0 := { code := closedₛ[num0_closed_l n .newest rfl] num0_m n .newest }
     let y : N.Domain := ⟨x,tr ω ωX x hx⟩
     refine pull ψ Fin.elim0 (fun j => Fin.elim0 j) y (fun v => ?_)
     apply (UnarySchema.read_open _ _ (⟨Fin.elim0,fun _ => y⟩ : Env N 0) v).trans
-    exact (rt_model_delta_l tr nx (pc_num_delta_l n (.newest : Term 1)) ((⟨Fin.elim0,fun _ => y⟩ : Env N 0).push v)).trans
-      ((pc_num_sat_l z.1 n _ .newest).trans ⟨fun h => Subtype.ext (num_unique_l z.1 h hn),fun e => e.symm ▸ hn⟩)
+    exact (rt_model_delta_l tr nx (num0_delta_l n (.newest : Term 1)) ((⟨Fin.elim0,fun _ => y⟩ : Env N 0).push v)).trans
+      ((num0_sat_l z.1 n _ .newest).trans ⟨fun h => Subtype.ext (num_unique_l z.1 h hn),fun e => e.symm ▸ hn⟩)
   have pair {a d p : M.Domain} (ha : M.mem a X) (hd : M.mem d X) (hp : M.mem p X)
       (h : Pair_d M p a d) (pa : P a) (pd : P d) : P p := by
     let v : N.Domain := ⟨p,hp⟩
@@ -126,7 +126,7 @@ theorem er_real_seed_l (z : M.Models ZF) {ω B S C X k : M.Domain}
     (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
       (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
-    (standard : ∀ n, M.mem n ω → ∃ j, Num_d j n)
+    (standard : Omega_std_d ω)
     (reals : ∀ x, M.mem x B → ∃ a, Rd_entry_d a x k) :
     Rd_entry_d S S k ∧ ∀ x, M.mem x S → Rd_entry_d x x k := by
   let N := rt_model_l X nx
@@ -158,7 +158,7 @@ theorem er_singleton_seed_l (z : M.Models ZF) {ω x B S C X k : M.Domain}
     (km : ∀ a b x y, Rd_entry_d a x k → Rd_entry_d b y k → (M.mem a b ↔ M.mem x y))
     (elem : ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ (ρ : Env (rt_model_l C nc) n) (τ : Env (rt_model_l X nx) n),
       (∀ i, Rd_entry_d (ρ.bound i).val (τ.bound i).val k) → (Formula.satisfies ρ φ ↔ Formula.satisfies τ φ))
-    (standard : ∀ n, M.mem n ω → ∃ j, Num_d j n) (value : ∃ a, Rd_entry_d a x k) :
+    (standard : Omega_std_d ω) (value : ∃ a, Rd_entry_d a x k) :
     Rd_entry_d S S k ∧ ∀ x, M.mem x S → Rd_entry_d x x k := by
   let N := rt_model_l X nx
   have xB := (single x).mpr rfl

@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Iteration.AuxiliaryReferences
 import YesMetaZFC.SetTheory.Ideal.WeakRank
 import YesMetaZFC.SetTheory.Collapse.RelationLeastDescent
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 旧载体上的真实外部失败在辅助扩张内已有下降图 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -93,7 +94,7 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have oz : ∀ x, ¬ E.mem x (e z) := fun x h => ((full z x).mp h).elim fun a ha => zero a ha.1
     have pred x (hx : E.mem x (e ω)) : x = e z ∨ ∃ i, E.mem i (e ω) ∧ E.SuccessorOf x i := by
       obtain ⟨n,nw,rfl⟩ := (full ω x).mp hx
-      rcases wfc_omega_cases_l kp hw n nw with o | ⟨i,iw,s⟩
+      rcases SetTheory.Internal.omega_cases_l kp hw nw with o | ⟨i,iw,s⟩
       · exact .inl (congrArg e (kp.1.eq_of_same_members n z (fun x => iff_of_false (o x) (zero x))))
       · exact .inr ⟨e i,mem.mpr iw,image_successor_l (hEN := ext) e ei full kp.1 s⟩
     let φ : Delta0BinarySchema 0 := {code := .mem 1 0,delta0 := .mem ..}

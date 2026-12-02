@@ -1,6 +1,6 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.PrefixArchive
 import YesMetaZFC.SetTheory.Pmax.Closure.PrefixEndpoint
-import YesMetaZFC.Model.Forcing.Collapse.WeakFinite
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 import YesMetaZFC.SetTheory.KP.Iteration
 
 /-! # 原严格下降链的完整普通迭代 -/
@@ -266,7 +266,7 @@ theorem cl_chain_tail_l {ω z E n : M.Domain} (wf : WellFounded M.mem) (hw : M.I
     induction j using wf.induction with
     | h j ih =>
       intro jw i ij x y ix jy
-      rcases wfc_omega_cases_l K hw j jw with e | ⟨k,kw,sk⟩
+      rcases SetTheory.Internal.omega_cases_l K hw jw with e | ⟨k,kw,sk⟩
       · exact (e i ij).elim
       · obtain ⟨u,_,ku⟩ := hf.2.1 k kw
         have uy := lift sk ku jy
@@ -341,7 +341,7 @@ theorem cl_descending_archive_l {ω Ω z p q E i₀ i₁ : M.Domain}
     induction j using wf.induction with
     | h j ih =>
       intro i r s ij ir js R S
-      rcases wfc_omega_cases_l K hw j ((dom j).mpr ⟨s,js⟩) with e | ⟨k,kw,sk⟩
+      rcases SetTheory.Internal.omega_cases_l K hw ((dom j).mpr ⟨s,js⟩) with e | ⟨k,kw,sk⟩
       · exact (e i ij).elim
       · rcases (sk i).mp ij with ik | eq
         · obtain ⟨q,kq⟩ := (dom k).mp kw

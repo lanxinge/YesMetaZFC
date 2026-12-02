@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalSharpNSCompare
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 同一个 NS 原始商中的真实短项模型和规范函数 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -66,12 +67,12 @@ theorem cl_ns_short_read_l {ω Ω x B S κ J Q R : M.Domain} {U : M.Domain → P
     obtain ⟨V,vv,chart⟩ := win ℓ (jb.1.1.input_mem_of_pairMember ℓη) ll
     obtain ⟨b,P,g,θb,pp,bj,gm⟩ := chart θ θℓ γ θγ
     have raw := cl_ns_em_window_l CM hU hw reg wΩ meas.1.1 (jb.1.1.input_mem_of_pairMember ΩΩ)
-      jb normal small Cread diag fr win src smallB (cr_omega_standard_l Z hw (wf.apply ω)) sum
+      jb normal small Cread diag fr win src smallB ((std_omega_acc_iff_l K hw).mp (wf.apply ω)) sum
       (jb.1.1.input_mem_of_pairMember ℓη) θℓ succ ⟨os,seed⟩ ns pos order gen
     exact ⟨X₀,d,R₀,e,H₀,V,b,P,g,src,θb,vv,pp,bj,gm,raw⟩
   let N := nu_pred_structure_l I hU Z
   let nZ := ZFC.models_zf_l native
-  obtain ⟨_,ft,fl,fm⟩ := cl_ns_em_cut_l CM hU (cr_omega_standard_l Z hw (wf.apply ω))
+  obtain ⟨_,ft,fl,fm⟩ := cl_ns_em_cut_l CM hU ((std_omega_acc_iff_l K hw).mp (wf.apply ω))
     (jb.1.1.input_mem_of_pairMember ℓη) charts
   have eqfg := cl_cut_eq_l nZ.1 wf of.transitive og.transitive fl hr ft
     (fun x hx => (ht x hx).imp fun _ h => h.2) fm hm

@@ -4,6 +4,7 @@ import YesMetaZFC.Model.SetTheory.EM.BlueprintQuotient
 import YesMetaZFC.Model.SetTheory.EM.BlueprintTailSupport
 import YesMetaZFC.Model.SetTheory.EM.InternalOrdinalHeight
 import YesMetaZFC.Model.SetTheory.EM.CollapseRelativeLayer
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 实际 B_N 的外部 EM 商在相对构造层中取值 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -31,24 +32,23 @@ local notation "N" => cr_structure_l hZFC h
 local notation "NZ" => ZFC.models_zf_l (cr_models_zfc_l hZFC h)
 local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (cr_models_zfc_l hZFC h)))
 
-/-- 标准化只使用外层的实际 ω 副本的可达性。
-    每次前驱都经原秩段的满成员对应搬运，无须假定整个背景良基。 -/
+/-- 用秩段的满成员对应拉回 ω 副本的可达性，再读取标准初段。 -/
 theorem Cr_rank_iso_d.omega_standard_l {e : M.Domain → E.Domain} {q j f D v : E.Domain}
     {b w : (N).Domain} (rel : Cr_rank_iso_d hZFC h e q j f D b) (tb : (N).TransitiveSet b)
     (hw : (N).IsOmega w) (wv : Cr_rank_copy_d hZFC h e q j f w v) (acc : Acc E.mem v) :
-    ∀ p, (N).mem p w → ∃ n, Num_d n p := by
+    Omega_std_d (M := N) w := by
   have wb := (rel.left w).mpr ⟨v,wv⟩
-  have step x (a : Acc E.mem x) : ∀ p, Cr_rank_copy_d hZFC h e q j f p x → (N).mem p w → ∃ n, Num_d n p := by
+  have K := ZF.modelsKP NZ
+  have step x (a : Acc E.mem x) : ∀ p, Cr_rank_copy_d hZFC h e q j f p x → (N).mem p w → Acc (N).mem p := by
     induction a with
     | intro x _ ih =>
       intro p px pw
-      by_cases ne : ∃ r, (N).mem r p
-      · obtain ⟨r,rw,s⟩ := Structure.IsOmega.exists_predecessor_of_mem_of_nonempty NZ hw pw ne
-        obtain ⟨y,ry⟩ := (rel.left r).mp (tb w wb r rw)
-        obtain ⟨n,hn⟩ := ih y ((rel.compare r p y x ry px).2.mp s.predecessor_mem) r ry rw
-        exact ⟨n+1,r,hn,s⟩
-      · exact ⟨0,fun r rp => ne ⟨r,rp⟩⟩
-  intro p pw
+      refine .intro p (fun r rp => ?_)
+      have rw := hw.transitive K p pw r rp
+      obtain ⟨y,ry⟩ := (rel.left r).mp (tb w wb r rw)
+      exact ih y ((rel.compare r p y x ry px).2.mp rp) r ry rw
+  apply (std_omega_acc_iff_l K hw).mp
+  refine .intro w (fun p pw => ?_)
   obtain ⟨x,px⟩ := (rel.left p).mp (tb w wb p pw)
   exact step x (acc.inv ((rel.compare p w x v px wv).2.mp pw)) p px pw
 

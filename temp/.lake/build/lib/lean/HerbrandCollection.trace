@@ -1,0 +1,30 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["9af4e63fd9869879.olean"],
+  "m": false,
+  "i": "acd9d15149e94734.ilean",
+  "c": "5deebb6c535ad8c7.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=E:\\Lean\\YesMetaZFC\\temp\\.lake\\build\\lib\\lean c:\\Users\\蓝洵\\.elan\\toolchains\\leanprover--lean4---v4.33.1\\bin\\lean.exe E:\\Lean\\YesMetaZFC\\temp\\HerbrandCollection.lean -o E:\\Lean\\YesMetaZFC\\temp\\.lake\\build\\lib\\lean\\HerbrandCollection.olean -i E:\\Lean\\YesMetaZFC\\temp\\.lake\\build\\lib\\lean\\HerbrandCollection.ilean -c E:\\Lean\\YesMetaZFC\\temp\\.lake\\build\\ir\\HerbrandCollection.c --setup E:\\Lean\\YesMetaZFC\\temp\\.lake\\build\\ir\\HerbrandCollection.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["herbrandCollectionNotes/HerbrandCollection:extraDep",
+     [["@herbrandCollectionNotes:extraDep", "00000000000006bb"]]],
+    ["imports", "00000000000006bb"]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.33.1, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+   "0051240b7c23c453"],
+  ["E:\\Lean\\YesMetaZFC\\temp\\HerbrandCollection.lean", "8daef9b55d82596f"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: HerbrandCollection", "95c64ac773056f5c"],
+  ["Package.id?: (some herbrandCollectionNotes)", "f56fc1cd89bd0472"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "2f1a1e7a04ea1158"}

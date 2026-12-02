@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharpTargetPredicate
 import YesMetaZFC.Model.Forcing.Truth.PredicateCode
 import YesMetaZFC.Model.Forcing.Ground.Inaccessible
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 实际小泛型扩张保持 Woodin 高度 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -39,18 +40,10 @@ theorem cr_small_woodin_l {ω δ X Q T z b : M.Domain}
   have ωE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
     (fun x => KP.difference_exists_d (ZF.modelsKP ZE) x (e ω))
   have em {a b : M.Domain} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
-  have nat {a : M.Domain} (ha : Acc M.mem a) : M.mem a ω → ∃ n, Num_d n a := by
-    induction ha with
-    | intro a _ ih =>
-      intro aw
-      by_cases ne : ∃ b, M.mem b a
-      · obtain ⟨b,bw,s⟩ := hw.exists_predecessor_of_mem_of_nonempty Z aw ne
-        obtain ⟨n,hn⟩ := ih b s.predecessor_mem bw
-        exact ⟨n+1,b,hn,s⟩
-      · exact ⟨0,fun b hb => ne ⟨b,hb⟩⟩
-  have std y (hy : E.mem y (e ω)) : ∃ n, Num_d n y := by
+  have std : Omega_std_d (e ω) := by
+    intro y hy
     obtain ⟨x,xω,rfl⟩ := (ef ω y).mp hy
-    obtain ⟨n,hn⟩ := nat ((ad.inv wδ).inv xω) xω
+    obtain ⟨n,hn⟩ := std_of_acc_l (ZF.modelsKP Z) hw ((ad.inv wδ).inv xω) xω
     exact ⟨n,image_num_l e ei ef Z.1 ZE.1 hn⟩
   obtain ⟨X',rX⟩ := ZF.v_exists_l J ZE regE.isCardinal.1
   refine ⟨e ω,X',ωE,em.mpr wδ,regE,strongE,rX,fun A sa => ?_⟩

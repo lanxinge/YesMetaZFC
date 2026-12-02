@@ -2,6 +2,7 @@ import YesMetaZFC.Model.Forcing.Applications.Cohen.FiniteParameters
 import YesMetaZFC.Model.Forcing.Ground.Ordinals
 import YesMetaZFC.Model.SetTheory.CountableGround
 import YesMetaZFC.Model.SetTheory.ProjectSoundness
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # Cohen 扩张中选择公理的反模型
 取整个 Cohen 行族 A，使用现有的 HOD(A) 模型定理。若 A 有序数枚举，则该图的
@@ -19,19 +20,6 @@ end YesMetaZFC.SetTheory
 namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
-
-private theorem omega_num_l {M : Structure.{u}} (Z : M.Models ZF) {ω : M.Domain}
-    (hω : M.IsOmega ω) (acc : Acc M.mem ω) : ∀ x, M.mem x ω → ∃ n, Num_d n x := by
-  have num {x : M.Domain} (ax : Acc M.mem x) : M.mem x ω → ∃ n, Num_d n x := by
-    induction ax with
-    | intro x _ ih =>
-      intro xω
-      by_cases ne : ∃ y, M.mem y x
-      · obtain ⟨y, yω, s⟩ := hω.exists_predecessor_of_mem_of_nonempty Z xω ne
-        obtain ⟨n, ny⟩ := ih y s.predecessor_mem yω
-        exact ⟨n+1, y, ny, s⟩
-      · exact ⟨0, fun y yx => ne ⟨y, yx⟩⟩
-  exact fun x xω => num (acc.inv xω) xω
 
 /-- 以小图模型的可数初等子模型作为地模型，构造实际的 Project 反模型。 -/
 theorem cohen_no_choice_l :
@@ -64,7 +52,7 @@ theorem cohen_no_choice_l :
       intro b ba
       obtain ⟨b, bb, rfl⟩ := (he a b).mp ba
       exact ih b bb
-  have std := omega_num_l ZE hΩ (acc ω (wf.apply ω))
+  have std := (SetTheory.Internal.std_omega_acc_iff_l (ZF.modelsKP ZE) hΩ).mp (acc ω (wf.apply ω))
   obtain ⟨A, nA, aA⟩ := cr_family_name_l (ω := ω) (l := l) ZF₀ hoB ω
   obtain ⟨C, hC⟩ := name_value_l (R := R) (z := B) (U := U) nA
   have members {x : E.Domain} : E.mem x C ↔

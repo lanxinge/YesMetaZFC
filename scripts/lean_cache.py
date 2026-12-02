@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 import hashlib
 import json
 import os
@@ -41,18 +42,33 @@ def sources(root: Path) -> list[Path]:
 
 
 def build_all(root: Path, kind: str, *, no_build: bool = False) -> None:
-    modules = [p.relative_to(root).with_suffix("").as_posix().replace("/", ".")
+    targets = ["+" + p.relative_to(root).with_suffix("").as_posix().replace("/", ".")
                for p in sources(root)]
     options = ["--wfail", *(["--no-build"] if no_build else []), "build"]
-    print(f"{'验证缓存' if no_build else '构建'}：{len(modules)} 个 Lean 模块", flush=True)
-    # 所有独立模块都进入检查；分批避免 Windows 命令行长度限制。
-    for start in range(0, len(modules), 128):
-        batch = modules[start:start + 128]
-        run(root, "lake", *options, *batch)
-        if kind == "full":
-            run(root, "lake", *options, *(f"+{module}:o" for module in batch))
+    print(f"{'验证缓存' if no_build else '构建'}：{len(targets)} 个 Lean 模块", flush=True)
+    # 对象目标已经依赖本模块的 leanArts；静态库和共享库仍使用原来的库入口。
     if kind == "full":
-        run(root, "lake", *options, *NATIVE_TARGETS)
+        targets = [*NATIVE_TARGETS, *(f"{m}:o" for m in targets)]
+    # 同一 Lake 进程共享依赖图。Windows 为 elan 转发后的命令留出空间；
+    # Unix 的 ARG_MAX 则由参数和环境共同占用。
+    if os.name == "nt":
+        budget = 30_000
+        overhead = 3  # 分隔符及可能的双引号
+    else:
+        env_size = sum(len(k) + len(v) + 10 for k, v in os.environb.items())
+        budget = os.sysconf("SC_ARG_MAX") - env_size - 8192
+        overhead = 9  # 终止符和参数指针
+    batch = []
+    size = 0
+    for target in targets:
+        # UTF-8 字节数也是 Windows 命令行所需 UTF-16 单元数的上界。
+        cost = len(os.fsencode(target)) + overhead
+        if batch and size + cost > budget:
+            run(root, "lake", *options, *batch)
+            batch, size = [], 0
+        batch.append(target)
+        size += cost
+    run(root, "lake", *options, *batch)
 
 
 def identity(root: Path) -> dict:
@@ -89,7 +105,8 @@ def sha256(path: Path) -> str:
 
 def confined(path: Path, root: Path) -> Path:
     resolved = path.resolve()
-    if not resolved.is_relative_to(root.resolve()) or resolved == root.resolve():
+    base = root.resolve()
+    if not resolved.is_relative_to(base) or resolved == base:
         raise ValueError(f"路径超出工作区：{path}")
     return resolved
 
@@ -185,10 +202,9 @@ def validate_metadata(info: dict, metadata: dict, kind: str) -> None:
         raise ValueError("缓存清单缺少源码状态")
 
 
-def safe_members(bundle: tarfile.TarFile, kind: str) -> list[tarfile.TarInfo]:
-    members = bundle.getmembers()
+def safe_members(bundle: tarfile.TarFile, kind: str) -> Iterator[tarfile.TarInfo]:
     names: set[str] = set()
-    for member in members:
+    for member in bundle:
         path = PurePosixPath(member.name)
         if (path.is_absolute() or ".." in path.parts or ":" in member.name
                 or "\\" in member.name or not path.parts
@@ -198,7 +214,7 @@ def safe_members(bundle: tarfile.TarFile, kind: str) -> list[tarfile.TarInfo]:
         if name in names:
             raise ValueError(f"缓存包含重复路径：{member.name}")
         names.add(name)
-    return members
+        yield member
 
 
 def restore_cache(root: Path, archive: Path, metadata: dict, kind: str) -> None:
@@ -210,23 +226,30 @@ def restore_cache(root: Path, archive: Path, metadata: dict, kind: str) -> None:
     build = confined(lake / "build", root)
     if (lake / "build").is_symlink():
         raise ValueError("构建目录是符号链接，不能替换")
-    # 先检查整个归档，再在工作区内的独立目录解包；失败时保留原有缓存。
+    # 按 tar 顺序校验并解到独立目录，避免为枚举成员额外解压一遍 gzip。
     with tempfile.TemporaryDirectory(prefix="cache-restore-", dir=lake) as temporary:
         stage = confined(Path(temporary), root)
         incoming, backup = stage / "incoming", stage / "previous"
         incoming.mkdir()
+        files = unpacked_bytes = 0
+        directories: set[Path] = set()
         with tarfile.open(archive, "r:gz") as bundle:
-            members = safe_members(bundle, kind)
-            if (len(members) != metadata["files"]
-                    or sum(m.size for m in members) != metadata["unpacked_bytes"]):
-                raise ValueError("缓存文件清单与归档内容不一致")
-            for member in members:
+            for member in safe_members(bundle, kind):
+                files += 1
+                unpacked_bytes += member.size
+                if files > metadata["files"] or unpacked_bytes > metadata["unpacked_bytes"]:
+                    raise ValueError("缓存文件清单与归档内容不一致")
                 path = confined(incoming / member.name, incoming)
-                path.parent.mkdir(parents=True, exist_ok=True)
+                parent = path.parent
+                if parent not in directories:
+                    parent.mkdir(parents=True, exist_ok=True)
+                    directories.add(parent)
                 with bundle.extractfile(member) as source, path.open("wb") as destination:
                     shutil.copyfileobj(source, destination)
                 path.chmod(member.mode & 0o777)
                 os.utime(path, (member.mtime, member.mtime))
+        if (files, unpacked_bytes) != (metadata["files"], metadata["unpacked_bytes"]):
+            raise ValueError("缓存文件清单与归档内容不一致")
         existed = build.exists()
         if existed:
             os.replace(confined(build, root), confined(backup, root))

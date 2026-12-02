@@ -88,10 +88,11 @@ class CacheTests(unittest.TestCase):
 
     def test_rejects_duplicate_members(self):
         entry = ("lib/lean/A.olean", b"x", tarfile.REGTYPE)
-        archive, _ = self.archive([entry, entry])
-        with tarfile.open(archive) as bundle:
+        archive, metadata = self.archive([entry, entry])
+        with patch.object(cache, "identity", return_value=self.info):
             with self.assertRaisesRegex(ValueError, "重复"):
-                cache.safe_members(bundle, "lean")
+                cache.restore_cache(self.root, archive, metadata, "lean")
+        self.assertEqual((self.build / "existing").read_bytes(), b"keep me")
 
     def test_rejects_wrong_inventory(self):
         archive, metadata = self.archive()
@@ -126,6 +127,25 @@ class CacheTests(unittest.TestCase):
         for name in ("ir/A.c.o", "ir/A.c.o.export", "lib/libYesMetaZFC.a", "bin/example_tool"):
             self.assertFalse(cache.selected(PurePosixPath(name), "lean"), name)
             self.assertTrue(cache.selected(PurePosixPath(name), "full"), name)
+
+    def test_windows_build_batches_keep_all_targets_and_fit_the_command_line(self):
+        modules = ["YesMetaZFC", *(f"YesMetaZFC.Independent.LongModuleName{i}" for i in range(900))]
+        paths = [self.root.joinpath(*m.split(".")).with_suffix(".lean") for m in modules]
+        for kind in ("lean", "full"):
+            with self.subTest(kind=kind), patch.object(cache, "sources", return_value=paths), \
+                    patch.object(cache.os, "name", "nt"), patch.object(cache, "run") as run:
+                cache.build_all(self.root, kind, no_build=True)
+                self.assertGreater(run.call_count, 1)
+                targets = []
+                for call in run.call_args_list:
+                    root, *args = call.args
+                    self.assertEqual(root, self.root)
+                    self.assertEqual(args[:4], ["lake", "--wfail", "--no-build", "build"])
+                    self.assertLess(len(subprocess.list2cmdline(args).encode("utf-16-le")) // 2, 32767)
+                    targets.extend(args[4:])
+                expected = (cache.NATIVE_TARGETS + [f"+{m}:o" for m in modules] if kind == "full"
+                            else [f"+{m}" for m in modules])
+                self.assertEqual(targets, expected)
 
     def test_download_rejects_dirty_manifest_before_fetching_archive(self):
         _, metadata = self.archive()

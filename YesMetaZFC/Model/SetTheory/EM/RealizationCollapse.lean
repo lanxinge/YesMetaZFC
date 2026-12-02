@@ -26,7 +26,7 @@ theorem bq_collapse_def_l
         ∃ s : Bq_term_m I ω B κ T L, Wt_eval_d I K bp_seed_l (St_realize_m I s.val) x.val)
     (forward : ∀ (s : Bq_term_m I ω B κ T L) x,
       Wt_eval_d I K bp_seed_l (St_realize_m I s.val) x → ∃ t, Rd_entry_d t x f₀)
-    (standard : ∀ j, M.mem j ω → ∃ k, Num_d k j)
+    (standard : Omega_std_d ω)
     (flat : Et_flat_d I ω c X B V C₀ T₀ P₀ D₀ f₀)
     (seeds : ∀ x, M.mem x V ↔ M.mem x B ∨ M.mem x L)
     (quo : Et_quotient_d D₀ f₀ X R E q Q₀ v R₀) :
@@ -145,7 +145,7 @@ theorem bq_collapse_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A F L V C₀
     (ωX : M.mem ω X) {nx : Nonempty {x // M.mem x X}} (native : (rt_model_l X nx).Models ZF)
     (space : Baire_d (kp_pair_l (ZF.modelsKP native)) (⟨ω,ωX⟩ : (rt_model_l X nx).Domain) ⟨B,weak.point⟩)
     (cover : ∀ x : (rt_model_l X nx).Domain, Op_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) x)
-    (standard : ∀ j, M.mem j ω → ∃ k, Num_d k j)
+    (standard : Omega_std_d ω)
     (flat : Et_flat_d I ω c X B V C₀ T₀ P₀ D₀ f₀) (seeds : ∀ x, M.mem x V ↔ M.mem x B ∨ M.mem x L)
     (quo : Et_quotient_d D₀ f₀ X R E q Q₀ v R₀) :
     ∃ C f k, Wc_iso_d Q₀ R₀ C f ∧
@@ -173,7 +173,7 @@ theorem bq_singleton_collapse_l
     (sub : M.MemberSubset L H) (lκ : M.MemberSubset L κ) (single : ∀ y, M.mem y B ↔ y = x)
     {nx : Nonempty {x // M.mem x X}} (native : (rt_model_l X nx).Models ZF)
     (cover : ∀ y : (rt_model_l X nx).Domain, Ob_d (⟨B,weak.point⟩ : (rt_model_l X nx).Domain) y)
-    (standard : ∀ j, M.mem j ω → ∃ k, Num_d k j)
+    (standard : Omega_std_d ω)
     (flat : Et_flat_d I ω c X B V C₀ T₀ P₀ D₀ f₀) (seeds : ∀ x, M.mem x V ↔ M.mem x B ∨ M.mem x L)
     (quo : Et_quotient_d D₀ f₀ X R E q Q₀ v R₀) :
     ∃ C f k, Wc_iso_d Q₀ R₀ C f ∧

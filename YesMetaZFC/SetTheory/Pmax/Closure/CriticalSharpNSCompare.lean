@@ -116,7 +116,7 @@ private theorem cl_ns_formula_const_l {ω a l F k : M.Domain} {w q : (N).Domain}
 /-- 同一内部源内的两个递增赋值给出相同的项成员关系。
     两张真实序数图把该比较送到 γ 和后继代表的全部前驱。 -/
 theorem cl_ns_em_cut_l {ω B κ j θ ℓ γ : M.Domain} {s f : Nu_rep_m I Ω}
-    (std : ∀ n, M.mem n ω → ∃ m, Num_d m n) (ℓκ : M.mem ℓ κ)
+    (std : Omega_std_d ω) (ℓκ : M.mem ℓ κ)
     (chart : Cl_ns_em_pair_d CM hU ω B κ j θ ℓ γ s f) :
     ∃ L : M.Domain → (N).Domain → Prop,
       (∀ x, M.mem x γ → ∃ q, L x q) ∧

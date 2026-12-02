@@ -7,21 +7,6 @@ open Definitional.Project Internal
 universe u
 variable {M : Structure.{u}}
 
-theorem po_num_natural_l (hE : Extensional M) {k x} (hx : Num_d (M := M) k x) : KP.N0_d x := by
-  induction k generalizing x with
-  | zero => exact KP.n0_empty_l hx
-  | succ k ih => obtain ⟨y, hy, hs⟩ := hx; exact KP.n0_succ_l hE (ih hy) hs
-
-theorem po_num_lt_l (hKP : M.Models KP) {i j a b} (ha : Num_d (M := M) i a) (hb : Num_d j b) :
-    M.mem a b ↔ i < j := by
-  have trans {k x} (hx : Num_d (M := M) k x) : M.TransitiveSet x := (po_num_natural_l hKP.1 hx).1
-  refine ⟨fun h => ?_, num_lt_l hKP.1 ha hb⟩
-  rcases Nat.lt_trichotomy i j with hij | he | hji
-  · exact hij
-  · subst j
-    exact (KP.mem_irrefl_d hKP b (num_unique_l hKP.1 ha hb ▸ h)).elim
-  · exact (KP.mem_irrefl_d hKP a (trans ha b (num_lt_l hKP.1 hb ha hji) a h)).elim
-
 theorem po_leaf_mono_l {T U c a : M.Domain} (ht : M.MemberSubset T U) : Pc_leaf_d T c a → Pc_leaf_d U c a :=
   fun ⟨e, he, h⟩ => ⟨e, ht e he, h⟩
 
@@ -34,7 +19,7 @@ private theorem tag_l (hKP : M.Models KP) {i j : Nat} {c d t s a b t' s' x y : M
     (hx : KPair_d M c t' x) (hy : KPair_d M d s' y) (h : M.mem t' s') : i < j := by
   obtain ⟨rfl, _⟩ := kpair_injective_l M hx hc
   obtain ⟨rfl, _⟩ := kpair_injective_l M hy hd
-  exact (po_num_lt_l hKP ht hs).mp h
+  exact (num_lt_iff_l hKP ht hs).mp h
 
 theorem po_leaf_iff_l (hM : M.Models KPi) {A B c d a b : M.Domain}
     (hc : Pc_leaf_d A c a) (hd : Pc_leaf_d B d b) : Po_lt_d c d ↔ M.mem a b := by

@@ -75,7 +75,7 @@ theorem pf_ssat_standard_l (Z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I
 
 /-- 实际图在所有有限带谓词公式上初等时，在标准自然数上的整个内部码域也初等。 -/
 theorem pf_smap_l (Z : M.Models ZF) {ω c d X Y R S j : M.Domain} (hw : M.IsOmega ω)
-    (std : ∀ a, M.mem a ω → ∃ k, Num_d k a)
+    (std : Omega_std_d ω)
     (s : Smdl_d I c X R) (t : Smdl_d I d Y S) (hj : M.IsSetInjectionFromTo I j X Y)
     (e : (smdl_structure_l I (R := R) s.2.1).Domain → (smdl_structure_l I (R := S) t.2.1).Domain)
     (graph : ∀ x, M.PairMember I x.val (e x).val j)
@@ -118,7 +118,7 @@ private theorem pf_spred_image_l {c X A R : M.Domain}
 
 /-- 在标准自然数上，以实际图构造完整的内部带谓词初等证书。 -/
 theorem pf_spred_l (Z : M.Models ZF) {ω X A Y B j : M.Domain} (hw : M.IsOmega ω)
-    (std : ∀ a, M.mem a ω → ∃ k, Num_d k a)
+    (std : Omega_std_d ω)
     (sa : M.MemberSubset A X) (sb : M.MemberSubset B Y)
     (nx : Nonempty {x // M.mem x X}) (ny : Nonempty {y // M.mem y Y})
     (hj : M.IsSetInjectionFromTo I j X Y)

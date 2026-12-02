@@ -27,7 +27,7 @@ theorem ps_cert_hull_l (hM : M.Models KPi) {F T a C n c : M.Domain} (hf : Ps_cer
   intro c hc
   have child {d} (hd : Ps_read_d F h d) : M.mem d C := hd.elim fun m hm => (hφ m).mp (ih m hm.1) d hm.2
   have tag {k t} (ht : M.mem t T) (hn : Internal.Num_d k t) : M.mem t C :=
-    inc t (ha t ht (KPi.n0_ordinal_l hM (po_num_natural_l hKP.1 hn)))
+    inc t (ha t ht (KPi.n0_ordinal_l hM (Internal.num_natural_l hKP.1 hn)))
   rcases (hf.at_l hc).2.2.2 with ⟨b, hb, ⟨t, ht, hn, hp⟩, ho⟩ |
     ⟨k, x, _, y, _, z, _, ⟨t, ht, p, _, hn, hp, he⟩, hx, hy, hz⟩
   · exact closed .opair t b t (tag ht hn) (inc b (ha b hb ho)) (tag ht hn) c (rd_opair_value_l hKP.1 hp)

@@ -71,7 +71,8 @@ python scripts/lean_cache.py restore --kind full /path/to/YesMetaZFC-<target>.ta
 `.github/workflows/lean_action_ci.yml` 在推送、PR 和手动运行时构建 Linux x86-64 和 ARM64。
 
 1. 检查缓存脚本，按 Linux 架构、工具链和 Lake 配置恢复 Actions 增量缓存。
-2. 使用 `lake --wfail build` 检查全部独立模块，并构建原生静态库和共享库。
+2. 使用 `lake --wfail build` 构建全部独立模块的对象文件及原生静态库和共享库。
+   Lake 在构建对象时一并检查 Lean 源码，脚本按系统命令行长度合并目标，使它们共享依赖图。
 3. 立即保存成功构建的增量缓存；缓存服务故障不影响后续真实打包和恢复验证。
 4. 生成两类归档和 JSON 清单，分别实际恢复，并通过 `--no-build` 检查。
 5. 上传保留 30 天的 Actions 下载包。

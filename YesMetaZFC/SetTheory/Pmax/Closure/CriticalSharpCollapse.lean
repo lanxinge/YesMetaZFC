@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Pmax.Closure.CriticalSharpSource
 import YesMetaZFC.Model.SetTheory.EM.RelativePointLayer
 import YesMetaZFC.Model.SetTheory.EM.InternalOrdinalChart
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 原单实数蓝图在正则长度上的实际相对层 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -55,7 +56,7 @@ theorem cl_real_collapse_l {ω x B S κ δ : M.Domain} (hw : M.IsOmega ω) (acc 
   have cap := measure.ultra.1.1 H large
   have ωX := sub ω (δκ ω above)
   have top : ¬ M.mem κ X := fun h => KP.mem_irrefl_d kp κ ((cutX κ).mpr ⟨h,ord⟩)
-  have standard := cr_omega_standard_l Z hw acc
+  have standard := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp acc
   have cover := ja_rt_singleton_ob_l Z hw real single tc tr z ωX weak.point s sS all
   obtain ⟨K,C₀,T₀,L,V,P₀,D₀,f₀,O,E,F,g,j,E₀,q,Q,v,R₀,init,res,seeds,flat,quo,os,_,_,gb,gm,js,jb,normal,club,short,budget⟩ :=
     ep_height_l Z hw ord above reg δκ above small src tr sub top seed weak.point measure large ready en inc

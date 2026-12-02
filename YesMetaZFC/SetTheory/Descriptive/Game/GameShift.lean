@@ -229,7 +229,7 @@ theorem gm_shift_follows_l {b : Bool} {ω A F z a σ τ f g : M.Domain}
     (fg : M.IsSetFunctionFromTo I g ω A) (cons : Cons_d I z a f g)
     (follow : Gm_follows_d I (!b) ω τ f) : Gm_follows_d I b ω σ g := by
   intro j hj turn s cut v jv
-  rcases omega_zero_or_succ_l hZF hw hz hj with eq | ⟨i, hi, sj⟩
+  rcases Internal.omega_cases_eq_l (ZF.modelsKP hZF) hw hz hj with eq | ⟨i, hi, sj⟩
   · subst j
     have eq : s = z := hZF.1.eq_of_same_members s z fun q => iff_of_false (fun hq => by
       obtain ⟨i, x, c⟩ := cut.1 q hq

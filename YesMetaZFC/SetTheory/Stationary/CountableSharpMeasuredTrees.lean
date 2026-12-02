@@ -3,6 +3,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableSharpAbsorption
 import YesMetaZFC.SetTheory.Stationary.CountableLimitBlueprint
 import YesMetaZFC.SetTheory.Descriptive.Coding.RootedMap
 import YesMetaZFC.Model.SetTheory.Internal.FormulaFiniteRank
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 实数 sharp 的两棵实际测度表示树 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -63,7 +64,7 @@ theorem cr_sharp_measured_trees_l {ω η o κ δ ζ m β : M.Domain}
   have aV := ZF.v_function_space_mem_l I Z rκ regκ.isLimitOrdinal wV (fun _ h => h) ba.2
   obtain ⟨μ,μκ,f,size⟩ := ft_domain_small_l CM hw wκ regκ strκ rκ aV
   have μα := regα.isCardinal.1.transitive κ κα μ μκ
-  have std := cr_omega_standard_l Z hw (acc.inv (meas.1.1.transitive α αm ω wα))
+  have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv (meas.1.1.transitive α αm ω wα))
   have real x (_ : La_d K x) : Fn0_d ω ω x ↔ M.mem x A :=
     ⟨fun h => (ba.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((ba.2 x).mp h)⟩

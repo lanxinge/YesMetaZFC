@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Forcing.Applications.Cohen.RowDefinition
 import YesMetaZFC.SetTheory.InnerModel.HOD.Parameters
-import YesMetaZFC.Model.SetTheory.Internal.Quotient
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 标准自然数域上的有限 HOD 参数
 把内部有限参数列展开成逐项公式。序数码仍留在对象域，由原 OD 求值公式读取。
@@ -9,22 +9,6 @@ namespace YesMetaZFC.Model.Forcing.Internal
 open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel SetTheory.Internal
 universe u
 variable {M : Structure.{u}}
-
-private theorem num_members_l (hE : Extensional M) {k : Nat} {d x : M.Domain}
-    (hd : Num_d k d) : M.mem x d ↔ ∃ i : Fin k, Num_d i.val x := by
-  induction k generalizing d with
-  | zero => exact ⟨fun hx => (hd x hx).elim, fun ⟨i, _⟩ => Fin.elim0 i⟩
-  | succ k ih =>
-    obtain ⟨a, ha, hs⟩ := hd
-    rw [hs x, ih ha]
-    constructor
-    · rintro (⟨i, hi⟩ | he)
-      · exact ⟨i.castSucc, hi⟩
-      · exact ⟨Fin.last k, (hE.eq_of_same_members x a he).symm ▸ ha⟩
-    · rintro ⟨i, hi⟩
-      by_cases e : i.val = k
-      · exact Or.inr (fun v => (congrArg (M.mem v) (num_unique_l hE (e ▸ hi) ha)).to_iff)
-      · exact Or.inl ⟨⟨i.val, by omega⟩, hi⟩
 
 private theorem cr_conj_closed_l {d} (L : List (Formula 1 d))
     (h : ∀ f ∈ L, f.FreeClosed) : (Formula.conjunction L).FreeClosed := by
@@ -104,7 +88,7 @@ private theorem cr_read_sat_l (Z : M.Models ZF) {k}
 
 /-- 标准自然数域中，从圆括号相对 OD 函数读出的唯一值只使用两项序数与有限个集合参数。 -/
 theorem cr_op_read_l (Z : M.Models ZF) {ω A f : M.Domain}
-    (hω : M.IsOmega ω) (standard : ∀ a, M.mem a ω → ∃ k, Num_d k a)
+    (hω : M.IsOmega ω) (standard : Omega_std_d ω)
     (hf : Op_d A f) (fn : M.IsSetFunction (kp_pair_l (ZF.modelsKP Z)) f) :
     ∃ k, ∃ v : Fin k → M.Domain, ∃ q, M.IsOrdinal q ∧ (∀ i, M.mem (v i) A) ∧
       ∀ ξ x, Entry_d M ξ x f → ∀ y, (cr_read_s k).denote ((⟨v, fun _ => A⟩ : Env M k).push q |>.push ξ) A y ↔ y = x := by

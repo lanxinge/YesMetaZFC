@@ -47,9 +47,7 @@ def co_ad_step_s : S1_binary 5 :=
       ja_order_least0_m_freeClosed, Fin.forall_fin_succ]
   { matrix := {
     code := closedₛ[c] p
-    delta0 := by
-      rw [Definitional.ClosedFormula.erase_of_open]
-      exact co_ad_step0_delta_l .. } }
+    delta0 := deltaₛ co_ad_step0_delta_l .. } }
 
 def co_ad_step_env_l (S s ω κ B : M.Domain) : Env M 5 := ⟨fun i => [S,s,ω,κ,B].get i,fun _ => ω⟩
 

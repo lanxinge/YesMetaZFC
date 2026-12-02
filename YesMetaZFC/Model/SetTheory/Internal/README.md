@@ -44,7 +44,7 @@
 
 | 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [Extensionality.lean](Extensionality.lean) & [Quotient.lean](Quotient.lean) | 内部集合结构码的外延性保持、语法标签的有限序数码及集合等价关系的规范商结构。 |
+| [Extensionality.lean](Extensionality.lean) & [Quotient.lean](Quotient.lean) | 内部集合结构码的外延性保持及集合等价关系的规范商结构。语法标签使用标准段模块的[数码公式](../Nonstandard/StandardCut/Numeral.lean)。 |
 | [Isomorphism.lean](Isomorphism.lean) | `smap_of_iso_l`：在 $\mathrm{ZF}$ 中通过内部强归纳证明，集合结构码之间的内部同构保持**全体内部公式码**（含非标准长度公式码）的真值。 |
 | [Collapse.lean](Collapse.lean) & [CollapseCountable.lean](CollapseCountable.lean) | `mc_smaps_l`：将外延良基子结构的 Mostowski 传递坍塌接入内部同构接口，自动生成坍塌正逆映射的完整内部初等证书，并保持可数初等图的定义域。 |
 | [TarskiVaught.lean](TarskiVaught.lean) & [TarskiVaughtSyntax.lean](TarskiVaughtSyntax.lean) | **`selem_iff_tv_l`**：在 $\mathrm{ZF}$ 中结合有限支撑性质（`Support.lean`），证明子结构码 $d$ 对大结构码 $c$ 满足全内部初等性 `Selem_d ω c d`（量化全部内部公式码与完整赋值 $X^\omega$）当且仅当满足有限参数下的内部 Tarski–Vaught 见证封闭条件。 |

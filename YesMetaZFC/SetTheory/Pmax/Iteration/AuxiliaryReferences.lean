@@ -2,6 +2,7 @@ import YesMetaZFC.SetTheory.Pmax.Iteration.AuxiliaryCollapse
 import YesMetaZFC.SetTheory.Collapse.NumericReference
 import YesMetaZFC.Model.Forcing.Extension.WeakOperations
 import YesMetaZFC.Model.Forcing.External.ZFCBase
+import YesMetaZFC.Model.SetTheory.Nonstandard.StandardCut
 
 /-! # 一次弱坍缩产生固定秩域和固定参数的共同数字副本 -/
 namespace YesMetaZFC.SetTheory.Pmax
@@ -34,7 +35,7 @@ theorem il_aux_omega_image_l {E : Structure.{v}} (kp : M.Models KP)
       induction n using wf.induction with
       | h n ih =>
         intro nw
-        rcases wfc_omega_cases_l kp hw n nw with hz | ⟨j,jw,ns⟩
+        rcases SetTheory.Internal.omega_cases_l kp hw nw with hz | ⟨j,jw,ns⟩
         · obtain ⟨z,ez,zT⟩ := hT.1
           have eq := ext.eq_of_same_members (e n) z (fun x => iff_of_false (empty hz x) (ez x))
           exact eq.symm ▸ zT
