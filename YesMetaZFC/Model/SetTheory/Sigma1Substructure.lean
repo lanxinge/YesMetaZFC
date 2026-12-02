@@ -37,10 +37,8 @@ theorem S1_sub_d.extensional_l (hE : Extensional M) {X U : M.Domain} (h : S1_sub
   let φ : Delta0UnarySchema 2 := { code := closedₛ Formula.extensionalEq (.bound 1) (.bound 2), delta0 := deltaₛ .atom _ _ _ }
   let ρ : Env N 2 := ⟨Fin.cases ⟨a, ha⟩ (fun _ => ⟨b, hb⟩), fun _ => ⟨a, ha⟩⟩
   let η : Env V 2 := ⟨Fin.cases ⟨a, h.subset a ha⟩ (fun _ => ⟨b, h.subset b hb⟩), fun _ => ⟨a, h.subset a ha⟩⟩
-  have left : ∃ x, φ.toUnarySchema.denote ρ x := by
-    refine ⟨⟨a, ha⟩, ?_⟩
-    simp only [schema_read, φ, Formula.satisfies_extensionalEq_iff]
-    exact fun z => same z.val z.property
+  have left : ∃ x, φ.toUnarySchema.denote ρ x :=
+    ⟨⟨a, ha⟩, fun z => same z.val z.property⟩
   obtain ⟨x, hx⟩ := (h.witness _ _ φ ρ η (fun i => by cases i using Fin.cases <;> rfl)).mp left
   have eq : η.bound 0 = η.bound 1 := by
     simp only [schema_read, φ, Formula.satisfies_extensionalEq_iff_eq (rt_model_ext_l hE hu h.target_nonempty_l)] at hx

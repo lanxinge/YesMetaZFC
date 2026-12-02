@@ -611,18 +611,18 @@ theorem jp_family_l (φ : Formula 1 4) (hc : φ.FreeClosed) (S B a c : M.Domain)
   obtain ⟨e,empty⟩ := KP.exists_empty (ZF.modelsKP hZF)
   obtain ⟨P,power⟩ := ZF.exists_powerSet hZF B
   let ρ : Env M 4 := ⟨fun i => [S,B,a,e].get i,fun _ => e⟩
-  let ψ : BinarySchema 4 := {
-    code := closedₛ[by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,hc]] set[6] ⟪
-      ⌜(jp_m φ)⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,
-        ⌜(.bound 1 : Term 6)⌝ₛ,⌜(.newest : Term 6)⌝ₛ) ∨
-      ((¬ (∃ A, ⌜(jp_m φ)⌝ₚ(⌜(.bound 2 : Term 6)⌝ₛ,⌜(.bound 3 : Term 6)⌝ₛ,⌜(.bound 4 : Term 6)⌝ₛ,
-        ⌜(.bound 1 : Term 6)⌝ₛ,A))) ∧ ⌜(.newest : Term 6)⌝ₛ = ⌜(.bound 5 : Term 6)⌝ₛ)⟫ }
+  let j {n} (s b x k y : Fin n) : Definitional.ClosedFormula coreSignature 1 n :=
+    closedₛ[jp_closed_l φ hc _ _ _ _ _ rfl rfl rfl rfl rfl]
+      jp_m φ (.bound s) (.bound b) (.bound x) (.bound k) (.bound y)
+  let ψ : BinarySchema 4 := ⟨.disj (j 2 3 4 1 0)
+    (.conj (.neg (.existsE (j 3 4 5 2 0))) (closedₛ Formula.extensionalEq .newest (.bound 5)))⟩
   have sat d A : ψ.denote ρ d A ↔ Jp_d I φ S B a d A ∨
       (¬ (∃ D, Jp_d I φ S B a d D)) ∧ A = e := by
-    apply (BinarySchema.read_open _ _ ρ d A).trans
-    simp only [Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
+    apply (BinarySchema.denote_iff ψ ρ d A).trans
+    simp only [ψ, j, Definitional.ClosedFormula.erase_of_open, Definitional.ClosedFormula.erase,
+      Formula.satisfies_disj_iff,Formula.satisfies_conj_iff,
       jp_sat_l I (ZF.modelsKP hZF) φ hc,Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,
-      Formula.satisfies_extensionalEq_iff_eq hZF.1,Definitional.Term.eval_weaken]
+      Formula.satisfies_extensionalEq_iff_eq hZF.1]
     rfl
   have total d : ∃ A, ψ.denote ρ d A := by
     classical
