@@ -96,6 +96,11 @@ def pack_l (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n+1 => pair_l (f 0) (pack_l (fun j => f (j+1)) n)
 
+theorem pack_congr_m {f g : Nat → Nat} {n : Nat} (h : ∀ i < n, f i = g i) : pack_l f n = pack_l g n := by
+  induction n generalizing f g with
+  | zero => rfl
+  | succ n ih => rw [pack_l,pack_l,h 0 (Nat.zero_lt_succ _),ih (fun i hi => h _ (Nat.succ_lt_succ hi))]
+
 private def drop_l (a : Nat) : Nat → Nat
   | 0 => a
   | n+1 => snd_l (drop_l a n)
@@ -125,6 +130,65 @@ theorem primitive_l.entry_m {f g : Nat → Nat} (hf : primitive_l f) (hg : primi
     | succ n ih => simp [run_l, drop_l, ih]
   exact primitive_l.fst_m (by
     simpa only [e] using primitive_l.fold_m primitive_l.id_m (primitive_l.snd_m (primitive_l.snd_m .right)) hf hg)
+
+/-- 从尾部装入有限表，迭代索引倒数，输出仍是从首项开始的嵌套配对。 -/
+theorem pack_run_m (f : Nat → Nat) (a b : Nat) :
+    run_l (fun _ => 0) (fun z => pair_l (f (pair_l (fst_l (fst_l z))
+      (snd_l (fst_l z) - (fst_l (snd_l z)+1)))) (snd_l (snd_l z))) (pair_l a b) b =
+      pack_l (fun j => f (pair_l a j)) b := by
+  let g (z : Nat) := pair_l (f (pair_l (fst_l (fst_l z))
+    (snd_l (fst_l z) - (fst_l (snd_l z)+1)))) (snd_l (snd_l z))
+  have e (j : Nat) (hj : j ≤ b) : run_l (fun _ => 0) g (pair_l a b) j =
+      pack_l (fun i => f (pair_l a (b-j+i))) j := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [run_l,ih (by omega),pack_l]
+      simp only [g,fst_pair_l,snd_pair_l,Nat.add_zero]
+      congr 1
+      apply congrArg (fun q => pack_l q j)
+      funext i
+      rw [show b-j+i = b-(j+1)+(i+1) by omega]
+  simpa using e b (Nat.le_refl b)
+
+theorem primitive_l.pack_m {f a b : Nat → Nat} (hf : primitive_l f) (ha : primitive_l a) (hb : primitive_l b) :
+    primitive_l (fun x => pack_l (fun j => f (pair_l (a x) j)) (b x)) := by
+  have l : primitive_l fst_l := .left
+  have r : primitive_l snd_l := .right
+  have h := primitive_l.pair
+    (.comp hf (.pair l.fst_m (l.snd_m.sub_m r.fst_m.next_m))) r.snd_m
+  simpa only [pack_run_m] using primitive_l.fold_m .zero h (.pair ha hb) hb
+
+/-- 商与余数一起迭代，投影得到二除和奇偶性。 -/
+theorem primitive_l.half_m : primitive_l (fun n => pair_l (n/2) (n%2)) := by
+  let g (z : Nat) := pair_l (fst_l (snd_l (snd_l z)) + snd_l (snd_l (snd_l z))) (1-snd_l (snd_l (snd_l z)))
+  have r : primitive_l (fun z => snd_l (snd_l z)) := primitive_l.snd_m .right
+  have hg : primitive_l g := .pair (r.fst_m.add_m r.snd_m) ((const_m 1).sub_m r.snd_m)
+  have e (n : Nat) : run_l (fun _ => 0) g 0 n = pair_l (n/2) (n%2) := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      rw [run_l,ih]
+      simp only [g,fst_pair_l,snd_pair_l]
+      congr 1 <;> omega
+  simpa only [e] using fold_m .zero hg .zero id_m
+
+theorem primitive_l.div_two_m : primitive_l (fun n => n/2) := by
+  simpa only [fst_pair_l] using half_m.fst_m
+
+theorem primitive_l.mod_two_m : primitive_l (fun n => n%2) := by
+  simpa only [snd_pair_l] using half_m.snd_m
+
+theorem primitive_l.bit_m {a i : Nat → Nat} (ha : primitive_l a) (hi : primitive_l i) :
+    primitive_l (fun x => ((a x).testBit (i x)).toNat) := by
+  let g (z : Nat) := snd_l (snd_l z)/2
+  have hg : primitive_l g := .comp div_two_m (primitive_l.snd_m .right)
+  have e (a j : Nat) : run_l id g a j = a/2^j := by
+    induction j with
+    | zero => simp [run_l]
+    | succ j ih => simp [run_l,g,ih,Nat.div_div_eq_div_mul,Nat.pow_succ]
+  simpa only [e,Nat.toNat_testBit] using (.comp mod_two_m (fold_m id_m hg ha hi) :
+    primitive_l (fun x => (run_l id g (a x) (i x))%2))
 
 /-- 有界全称验证。乘积等于 1 当且仅当每一项都接受。 -/
 def all_l (F : Nat → Nat) (a : Nat) : Nat → Nat

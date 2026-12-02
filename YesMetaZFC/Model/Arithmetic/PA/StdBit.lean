@@ -57,7 +57,7 @@ theorem numeral_bit_m (a i : Nat) : bit_d (N a) i ↔ a.testBit i = true := by
   · intro b
     exact ⟨_,num_rem_m h a i,Nat.ge_two_pow_of_testBit b⟩
 
-private def bit_m (c : code_m) {Γ Δ : SortContext signature_m}
+def bit_m (c : code_m) {Γ Δ : SortContext signature_m}
     (i a : Term signature_m Γ Δ .num) : Formula signature_m Γ Δ :=
   .existsE .num (.conj
     (Logic.Arithmetic.PrimitiveRecursive.graph_m c (i.weakenBound sort_m.num) (.bvar .here))
@@ -67,7 +67,17 @@ private def bit_m (c : code_m) {Γ Δ : SortContext signature_m}
         (((a.weakenBound sort_m.num).weakenBound sort_m.num).weakenBound sort_m.num)
         (add_m p p) (.bvar (.there .here)) (.bvar .here)) (le_m p (.bvar .here))))))
 
-private theorem bit_sat_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i)
+def read_l (c : code_m) (x a : num_l A) : Prop :=
+  StdTrace.read_d (bit_m c (.fvar .here) (.fvar (.there .here))) x a
+
+omit h in
+theorem read_sat_m (c : code_m) {Γ Δ : SortContext signature_m} (ρ : Env A Γ Δ)
+    (x a : Term signature_m Γ Δ .num) : (bit_m c x a).satisfies ρ ↔ read_l c (x.eval ρ) (a.eval ρ) := by
+  simp only [bit_m,read_l,StdTrace.read_d,Formula.satisfies,PrimitiveRecursive.graph_sat_m,
+    Division.graph_sat_m,le_sat_m,Term.eval_weakenBound]
+  rfl
+
+theorem bit_sat_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i)
     {Γ Δ : SortContext signature_m} (ρ : Env A Γ Δ) (x a : Term signature_m Γ Δ .num)
     (i : Nat) (e : x.eval ρ = N i) : (bit_m c x a).satisfies ρ ↔ bit_d (a.eval ρ) i := by
   have s : (bit_m c x a).satisfies ρ ↔ ∃ p, PrimitiveRecursive.relation_l c (x.eval ρ) p ∧
@@ -90,9 +100,13 @@ private theorem bit_sat_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i)
   · rintro ⟨r,⟨q,hr⟩,hl⟩
     exact ⟨_,rfl,q,N r,d.symm ▸ hr,(le r).mpr hl⟩
 
+theorem read_numeral_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i) (a : num_l A) (i : Nat) :
+    read_l c (N i) a ↔ bit_d a i :=
+  bit_sat_m h c hc ((Env.empty.pushFree a).pushFree (N i)) (.fvar .here) (.fvar (.there .here)) i rfl
+
 omit h in
 /-- 宿主自然数实现每个有限位串。归纳时只改变最高位。 -/
-private theorem pack_bits_m (P : Nat → Prop) (n : Nat) :
+theorem pack_bits_m (P : Nat → Prop) (n : Nat) :
     ∃ a, a < 2^n ∧ ∀ i < n, a.testBit i = true ↔ P i := by
   classical
   induction n with
