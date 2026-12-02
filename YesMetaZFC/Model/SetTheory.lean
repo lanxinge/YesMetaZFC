@@ -15,6 +15,7 @@ import YesMetaZFC.Model.SetTheory.ProjectReflection
 import YesMetaZFC.Model.SetTheory.Internal
 import YesMetaZFC.Model.SetTheory.LevyReflection
 import YesMetaZFC.Model.SetTheory.ClassChoice
+import YesMetaZFC.Model.SetTheory.OmegaLogic
 
 /-! # 集合论结构及现有语义接口
 
