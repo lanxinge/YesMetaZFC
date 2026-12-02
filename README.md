@@ -2,113 +2,134 @@
 
 [中文](README.md) | [English](README.en.md)
 
-**面向集合论与元数学的形式化研究平台（Lean 4）。**
+**面向现代公理集合论与元数学的形式化研究平台（Lean 4）。**
 
-YesMetaZFC 在 Lean 4 中系统发展一阶逻辑、公理集合论与元数学的形式化理论，围绕**对象语言语法、形式推导系统、模型论语义与证明自动化**构建可复用的基础设施。项目仅依赖工具链自带的 `Lean` 与 `Std` 标准库，无任何外部第三方包依赖。
+YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学的形式化理论体系，围绕**对象语言语法、形式推导核、通用模型论语义、内模型与力迫法、大基数与决定性、平稳塔与 $\mathbb{P}_{\max}$** 提供完整、自包含的可复用基础设施。全库包含 **3,700+ 个 Lean 4 模块（约 66 万行源码）**，仅依赖工具链自带的 `Lean` 与 `Std` 标准库，**无任何第三方包依赖、零 `sorryAx`、零自定义数学公理**。
 
-> **通用语义约定**：除特别注明外，仓库中的模型语义定理均对**任意**满足相应公理的一阶隶属结构成立——不要求模型的隶属关系在 Lean 元层（外部）良基，也不假定模型内部的自然数集 $\omega$ 在外部是标准的。序数、有限性、可数性、良序与幂集等概念均在所选模型内部解释。
+> **通用语义与公理边界约定**：
+> - **任意模型语义**：除显式标注外部良基前提（如 $\mathbb{P}_{\max}$ 外部可迭代性终端定理中的 `WellFounded M.mem`）外，仓库中的模型语义定理均对**任意**满足相应公理的一阶隶属结构成立——不要求模型的隶属关系在 Lean 元层良基，也不假定模型内部的自然数集 $\omega$ 在外部标准。序数、有限性、可数性、良序与幂集始终在所选模型内部解释。
+> - **可信依赖边界**：一般定理仅依赖 Lean 标准内核公理（`propext`、`Quot.sound`、`Classical.choice`），且宿主 `Prop` 经典推理与对象理论是否假定选择公理严格分离；构造性 Zermelo 模型（`Model.Zermelo.z_consistent`）进一步不依赖排中律、选择或外延性。详见 [UNIFIED_VERIFICATION.md](markdown/UNIFIED_VERIFICATION.md)。
 
 ---
 
 ## 核心成果总览
 
-完整的定理入口、形式化假设边界与底层引理索引见 [形式化成果总表（TROPHIES.md）](markdown/TROPHIES.md)。
+完整的定理入口、形式化假设边界与底层引理索引见 **[形式化成果总表（TROPHIES.md）](markdown/TROPHIES.md)**。
 
-### 1. ZFC 元数学与一致性
+### 1. 公理集合论一致性与纯隶属语言元数学
 
-以下结论均在**纯隶属语言**（仅含隶属关系 $\in$、等号 $=$ 与一阶逻辑联结词/量词）的 ZFC 理论 `PureModel.theory` 上完成形式化，形式可证性使用项目标准的一阶 Hilbert 推导核 `Derives`：
+除构造性 Zermelo 模型外，以下元数学定理均在**纯隶属语言**（仅含 $\in$、$=$ 与一阶逻辑符号）的 ZFC 理论 `PureModel.theory` 及标准一阶 Hilbert 推导核 `Derives` 上完成形式化：
 
 | 成果 | 核心入口 | 前提与范围说明 |
 | --- | --- | --- |
-| **原生小图模型与 ZFC 一致性** | [SmallGraph/ZFC](YesMetaZFC/Model/SmallGraph/ZFC.lean)：`sg_models_zfc`、`zfc_consistent` | 在 Lean 元层通过良基有根小图模双模拟（bisimulation）取商，显式构造出满足完整 ZFC 公理与公理模式的模型，并无条件证明 `PureModel.theory` 一致。 |
+| **构造性 Zermelo（$\mathrm{Z}$）树模型与零公理一致性** | [Zermelo/Model](YesMetaZFC/Model/Zermelo/Model.lean)：`models_z`、`z_consistent` | 以小分支树与双重否定稳定语义验证完整一阶 Zermelo 集合论，无需排中律、选择公理、函数/命题外延性或模型存在假设即可证明 `Z` 一致。 |
+| **原生小图模型与 ZFC 无条件一致性** | [SmallGraph/ZFC](YesMetaZFC/Model/SmallGraph/ZFC.lean)：`sg_models_zfc`、`zfc_consistent` | 在 Lean 元层通过良基有根小图模双模拟取商，显式构造满足完整 ZFC 公理与公理模式的模型，无条件证明 `PureModel.theory` 一致。 |
 | **完备布尔代数上的布尔值 ZFC 模型** | [Boolean/ZFC](YesMetaZFC/Model/Boolean/ZFC.lean)：`bv_models_zfc`、`zfc_consistent` | 对任意完备布尔代数构造小图名称宇宙，核验全部 ZFC 公理与带有限参数的分离/收集模式，并由布尔值可靠性给出另一条 ZFC 一致性证明。 |
-| **Rosser 不完备定理（独立句）** | [PureRosserComplete](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureRosserComplete.lean)：`PureRosser.independent` | 在纯隶属语言 ZFC 一致的前提下，显式构造一个具体闭句 $R$，证明 $\mathrm{ZFC} \nvdash R$ 且 $\mathrm{ZFC} \nvdash \neg R$。 |
-| **可证明性条件 D1–D3** | [PureProvability](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureProvability.lean)：`necessitation_m`、`distribution_m`、`introspection_m` | 对任意纯隶属语言闭句成立；无需假设理论一致或模型外部标准。 |
-| **Löb 定理** | [PureLoeb](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureLoeb.lean)：`PureProvability.loeb_axiom_m`、`loeb_m` | 包含对象理论内部的 Löb 公理模式 $\mathrm{ZFC} \vdash \Box(\Box\varphi \to \varphi) \to \Box\varphi$ 以及元层 Löb 推导规则。 |
-| **哥德尔第二不完备定理** | [PureSecondIncompleteness](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureSecondIncompleteness.lean)：`PureProvability.second_incompleteness_m` | 若纯隶属语言 ZFC 一致，则它不能证明由可证明性谓词所表达的自身一致性句子 $\mathrm{Con}_{\mathrm{ZFC}}$。 |
-| **带参数对角化（不动点引理）** | [PureFixedPoint](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureFixedPoint.lean)：`fixed_point_m` | 支持任意有限自由参数，使用最终纯隶属语言公式自身的完整 AST 编码构造不动点。 |
-| **Tarski 真不可定义性定理** | [PureTarski](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarski.lean)：`undefinable_syntax_m`、`undefinable_parameters_m` | 句法版以 ZFC 一致为前提；语义版覆盖任意 ZFC 模型与任意有限参数赋值，排除对同一参数上下文中所有纯开放公式都正确的真谓词。 |
+| **Rosser 不完备定理（双侧独立句）** | [PureRosserComplete](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureRosserComplete.lean)：`PureRosser.independent` | 在纯隶属语言 ZFC 一致的前提下，显式构造具体纯闭句 $R$，证明 $\mathrm{ZFC} \nvdash R$ 且 $\mathrm{ZFC} \nvdash \neg R$（并证 $R$ 无闭 $\Delta_0$ 等价式）。 |
+| **可证明性条件 D1–D3 与 Löb 定理** | [PureProvability](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureProvability.lean)：`necessitation_m`、`distribution_m`、`introspection_m`；[PureLoeb](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureLoeb.lean)：`loeb_axiom_m`、`loeb_m` | 通过模型内部（含非标准自然数）证明检查器轨迹的正反射，无需一致性或标准模型假设证明 D1–D3、对象内部 Löb 公理及元层 Löb 规则。 |
+| **哥德尔第二不完备定理** | [PureSecondIncompleteness](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureSecondIncompleteness.lean)：`PureProvability.second_incompleteness_m` | 若纯隶属语言 ZFC 一致，则它不能证明由可证明性谓词表达的自身一致性句子 $\mathrm{Con}_{\mathrm{ZFC}}$。 |
+| **带参数自指不动点与 Tarski 真不可定义性** | [PureFixedPoint](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureFixedPoint.lean)：`fixed_point_m`；[PureTarski](YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarski.lean)：`undefinable_syntax_m`、`undefinable_parameters_m` | 直接对最终纯公式自身的完整 AST 编码构造带任意有限参数的不动点；证明句法版（假定一致）与语义版（覆盖任意 ZFC 模型与任意参数赋值）真不可定义性。 |
 
 ---
 
-### 2. 力迫法、CH 独立性与支撑迭代
+### 2. 力迫法、CH / AC 独立性、超限 Proper 迭代与 $\mathrm{MA}_{\omega_1}$
 
-详见 [力迫模块导览](YesMetaZFC/Model/Forcing/README.md)、[功能目录与阅读顺序](YesMetaZFC/Model/Forcing/INDEX.md) 以及 [支撑迭代专题说明](YesMetaZFC/Model/Forcing/ITERATION.md)。
+详见 [力迫模块导览](YesMetaZFC/Model/Forcing/README.md)、[功能目录与阅读顺序](YesMetaZFC/Model/Forcing/INDEX.md)、[支撑迭代专题](YesMetaZFC/Model/Forcing/ITERATION.md) 以及 [理想与陡峭理想导览](YesMetaZFC/SetTheory/Ideal/README.md)。
 
-- **地模型内部名称与泛型扩张**：在任意满足 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 的地模型（允许外部非良基）中定义内部名称与带条件双模拟，构造同 universe 层级的名称泛型商模型，证明完整的一阶力迫真值定理（`forcing_truth_l`）以及 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 公理与公理模式保持定理（`preserves_zf_l`、`preserves_zfc_l`）。
-- **连续统假设（CH）的双侧独立性**：
-  - **$\mathrm{ZFC} + \neg\mathrm{CH}$ 模型**：实现参数化 Cohen 力迫 $\mathrm{Add}(\omega, \kappa)$，在保持地模型所有无限基数的同时添加 $\kappa$ 个互异新实数；取 $\kappa = \omega_2$ 给出满足 $\mathrm{ZFC} + \neg\mathrm{CH}$ 的泛型扩张（`not_ch_extension_l`、`not_ch_model_l`）。
-  - **$\mathrm{ZFC} + \mathrm{CH}$ 模型**：通过可数部分函数构成的内部可数闭坍缩力迫，在不添加新实数的前提下将实数集坍缩至 $\omega_1$，构造满足 $\mathrm{ZFC} + \mathrm{CH}$ 的模型（`ch_extension_l`、`ch_model_l`）。
-  - **一阶推导核中的双侧不可证**：结合原生小图模型的可数初等子模型与上述两种力迫扩张，在一阶推导核 `Derives` 中无额外假设地证明 **$\mathrm{CH}$ 与 $\neg\mathrm{CH}$ 在 ZFC 中均不可证**（[Forcing/CHIndependence](YesMetaZFC/Model/Forcing/Applications/Continuum/Independence.lean)：`ch_independent_l`、`ch_consistency_l`）。
-- **两步力迫与超限支撑迭代**：
-  - 实现两步迭代的泛型滤子双向分解、名称转换与双重求值摊平同构（`two_step_iso_l`）。
+- **任意地模型的内部名称泛型商**：在任意满足 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 的地模型（允许外部非良基与非标准 $\omega$）中构造同 universe 层级的带条件双模拟名称商，证明完整的一阶力迫真值定理（`forcing_truth_l`）、最大值原理（`maximum_l`）及 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 全公理模式保持（`preserves_zf_l`、`preserves_zfc_l`）。
+- **连续统假设（CH）与选择公理（AC）在一阶推导核中的无条件独立性**：
+  - **CH 独立于 ZFC**：结合小图模型的可数初等子模型、参数化 Cohen 力迫 $\mathrm{Add}(\omega, \omega_2)$（得 $\mathrm{ZFC} + \neg\mathrm{CH}$）与可数部分函数闭坍缩（得 $\mathrm{ZFC} + \mathrm{CH}$），在 `Derives` 核中无额外假设证明 **$\mathrm{ZFC} \nvdash \mathrm{CH}$ 且 $\mathrm{ZFC} \nvdash \neg\mathrm{CH}$**（[Continuum/Independence](YesMetaZFC/Model/Forcing/Applications/Continuum/Independence.lean)：`ch_independent_l`）。
+  - **AC 独立于 ZF**：证明 Cohen 实数行族 $A$ 的相对内模型 $\mathrm{HOD}(A) \models \mathrm{ZF} + \neg\mathrm{AC}$，结合小图 $\mathrm{ZFC}$ 模型在推导核中无额外假设证明 **$\mathrm{ZF} \nvdash \mathrm{AC}$ 且 $\mathrm{ZF} \nvdash \neg\mathrm{AC}$**（[Cohen/NoChoice](YesMetaZFC/Model/Forcing/Applications/Cohen/NoChoice.lean)：`ac_independent_l`）。
+- **两步同构与任意内部长度超限支撑迭代**：
+  - 完成两步泛型分解与单次/分步双重扩张摊平同构 $\mathcal{M}[G * H] \cong \mathcal{M}[G][H]$（`two_step_iso_l`）。
   - 在 $\mathrm{ZF}$ 内按任意内部序数长度超限递归构造**有限支撑**与**可数支撑**力迫迭代系统（`row_iteration_l`）。
-  - **保持性定理**：证明有限支撑迭代保持可数链条件（CCC，`row_iteration_ccc_exists_l`）；建立完整的内部初等子模型提升 $N[G] \prec H(\chi)[G]$、二步主条件分解与极限主前缀融合，证明**可数支撑迭代保持 Properness**（`row_iteration_proper_l`）与**可数闭性质**（`row_iteration_closed_l`），并自动导出扩张对 $\omega_1$、可数性反射、旧集合可数覆盖及 $\omega$-共尾性的保持。
+  - 证明**有限支撑迭代保持 CCC**（`row_iteration_ccc_exists_l`）；建立全内部初等提升 $N[G] \prec H(\chi)[G]$ 与极限主前缀融合，证明**可数支撑迭代全阶段保持 Properness**（`row_iteration_proper_l`）与**可数闭性质**（`row_iteration_closed_l`），导出旧集合可数覆盖、$\omega_1$ 保持与 $\omega$-共尾性保持。
+- **非平稳理想、陡峭理想（Precipitous Ideals）与 Martin 公理 $\mathrm{MA}_{\omega_1}$**：
+  - 在 $\mathrm{ZF}$ 中形式化闭无界集对角交、非平稳理想 $\mathrm{NS}_\kappa$ 与 Fodor 引理（`ns_normal_l`），证明 Proper / 可数闭力迫保持平稳集、陡峭性与泛型超幂良基等价（`id_precipitous_iff_ultrapower_wf_l`）及 $\omega$-c.c. 保持陡峭性（`ccc_ns_precipitous_l`）。
+  - 构造二步偏序 $\operatorname{Coll}(\omega_1, <\eta) * \dot{R}$（有限支撑 $\omega$-c.c. 簿记迭代），证明扩张满足 **$\mathrm{MA}_{\omega_1}$** 且 $2^\omega = \omega_2 = \eta$（[LevyMAExtension](YesMetaZFC/SetTheory/Pmax/Condition/LevyMAExtension.lean)：`co_levy_ma_extension_l`）；当 $\eta$ 为 Woodin 基数时，由半适当反射证明扩张的**真实 $\mathrm{NS}_{\omega_1}$ 为陡峭理想**（[PreparationPrecipitous](YesMetaZFC/SetTheory/Pmax/Condition/PreparationPrecipitous.lean)：`co_lcoll_precipitous_l`）。
 
 ---
 
-### 3. 内模型、可容许递归与 HOD
+### 3. 内模型 $J/L$、可容许计算 DSL、$\mathrm{OD}/\mathrm{HOD}$ 与 EM 蓝图
 
-详见 [内模型进度与接口导览](YesMetaZFC/SetTheory/InnerModel/README.md)。
+详见 [内模型进度与接口导览](YesMetaZFC/SetTheory/InnerModel/README.md) 与 [EM 项模型与不可分辨集导览](YesMetaZFC/Model/SetTheory/EM/README.md)。
 
-| 研究方向 | 已实现的核心结论 |
+| 研究方向 | 已形式化的核心结论 |
 | --- | --- |
-| **Jensen $J$ 层级与可构造宇宙 $L$** | 在 $\mathrm{KPi}$（$\mathrm{KP}$ + 完整公式成员归纳）下构造 rudimentary 闭包、$J_\alpha$ 层级与并类模型 $L \models \mathrm{KP} + V=L$；在 $\mathrm{ZF}$ 背景下证明同一内模型 $L$ 满足 **$\mathrm{ZFC} + \mathrm{GCH}$**（`l_model_gch_l`）。 |
-| **局部 $\Sigma_1$ 良序与 $\Sigma_1$ 凝聚** | 构造统一的局部 $\Sigma_1$ / $\Delta_1$ Jensen 良序公式，在每个非空 $J_\alpha$ 层内无需可容许性假设即可定义全局良序的初段（`jh_order_model_l`）；证明任意 $\Sigma_1$ 初等子结构坍缩为唯一 $J_\beta$ 层并给出高度界（`jc_bounded_condensation_l`）。 |
-| **集合计算与 C 风格 DSL** | 提供 `setfn!` 宏编写集合程序，支持 $\Delta_0$ 公式判定与 $\Sigma_1$ 见证验证的双向编译；在 $\mathrm{KPi} + V=L$ 下证明 $\Delta_1$ 可定义关系与总 $J$-搜索布尔程序等价（`cd_equiv_l`）。 |
-| **相对构造与规范 $L(\mathbb{R})$** | 在 $\mathrm{ZF}$ 下以 $\mathrm{TC}(\{\mathbb{R}\})$ 为起层构造相对 Jensen 层级，证明所得规范内模型 $L(\mathbb{R})$ 满足完整 $\mathrm{ZF}$ 并保留全部序数与实数（`lr_model_zf_l`）。 |
-| **$\mathrm{OD}$ 与 $\mathrm{HOD}$ 及其参数化** | 在 $\mathrm{ZF}$ 下建立内部累积层满足关系、规范序数编码与 $\mathrm{OD}$ / $\mathrm{HOD}$ 的 $\Sigma_2$ 定义，构造 $\mathrm{OD}$ 全局良序；证明 $\mathrm{HOD}[A] \models \mathrm{ZFC}$（以整集 $A$ 为固定参数）且 $\mathrm{HOD}(A) \models \mathrm{ZF}$（允许 $A$ 的内部有限序列为参数）。 |
-| **弱齐性力迫下的 $\mathrm{HOD}$ 比较** | 在 $\mathrm{ZF}$ 下证明：若力迫偏序呈现属于 $\mathrm{OD}$（或 $\mathrm{OD}[A]$）且满足弱齐性，则泛型扩张的 $\mathrm{HOD}$ 包含于地模型 $\mathrm{HOD}$ 的嵌入像（$\mathrm{HOD}^{M[G]} \subseteq e[\mathrm{HOD}^M]$，`whom_hod_comparison_l`），并给出 Cohen 力迫的直接实例。 |
+| **Jensen $J$ 层级与 $L \models \mathrm{ZFC}+\mathrm{GCH}$** | 在 $\mathrm{KPi}$（$\mathrm{KP}$ + 完整公式隶属归纳）下构造 rudimentary 闭包、$J_\alpha$ 层级与并类 $L \models \mathrm{KP} + V=L$；仅需背景满足纯 $\mathrm{ZF}$，证明同一内模型 $L$ 满足完整的 **$\mathrm{ZFC} + \mathrm{GCH}$**（[GCH/Model](YesMetaZFC/SetTheory/InnerModel/GCH/Model.lean)：`l_model_gch_l`）。 |
+| **统一局部 $\Sigma_1$ 良序与 $\Sigma_1$ 凝聚** | 构造单一无参数 $\Sigma_1/\Delta_1$ 公式，无需假设单层可容许即在每个非空 $J_\alpha$ 层内定义全局良序初段（`jh_order_model_l`）；证明任意 $\Sigma_1$ 初等子结构坍缩为唯一 $J_\beta$ 层并给出高度单射界（`jc_bounded_condensation_l`）。 |
+| **可容许集合计算与 `setfn!` DSL** | 提供 C 风格 `setfn!` 宏编写集合程序，支持 $\Delta_0$ 判定与 $\Sigma_1$ 见证验证的双向编译；在 $\mathrm{KPi} + V=L$ 下证明 $\Delta_1$ 可定义关系与总 $J$-搜索布尔程序等价（`cd_equiv_l`）。 |
+| **相对 Jensen 构造与规范 $L(\mathbb{R})$** | 在 $\mathrm{ZF}$ 下以 $\mathrm{TC}(\{\mathbb{R}\})$ 起步构造相对 Jensen 并类，证明规范内模型 $L(\mathbb{R}) \models \mathrm{ZF}$ 并保留全部序数与实数（`lr_model_zf_l`），以及良序起层下的选择公理（`la_wellordered_seed_choice_l`）。 |
+| **$\mathrm{OD}/\mathrm{HOD}$、参数化变体与力迫比较** | 在 $\mathrm{ZF}$ 下建立 $\mathrm{OD}/\mathrm{HOD}$ 的 $\Sigma_2$ 定义与最小序数码良序，证明 $\mathrm{HOD}[A] \models \mathrm{ZFC}$ 且 $\mathrm{HOD}(A) \models \mathrm{ZF}$；证明弱齐性 $\mathrm{OD}$（或 $\mathrm{OD}[A]$）力迫满足 $\mathrm{HOD}^{\mathcal{M}[U]} \subseteq e[\mathrm{HOD}^{\mathcal{M}}]$（`whom_hod_comparison_l`）。 |
+| **无选择弱 Skolem EM 项模型与不可分辨集** | 在 $\mathrm{ZF}+\mathrm{DC}$ 下正规化可测基数超滤；在 $\mathrm{ZF}$ 下完成全体内部有限元数 Ramsey 齐化（[FiniteRamsey](YesMetaZFC/SetTheory/LargeCardinal/Cardinals/FiniteRamsey.lean)）、全公式同时齐化的不可分辨序数集、任意序数初段上的 EM 蓝图商（`bp_ordinal_family_l`）及双 club 交集蓝图唯一性（[EM.lean](YesMetaZFC/Model/SetTheory/EM.lean)）。 |
 
 ---
 
-### 4. 大基数与 $L(\mathbb{R})$ 中的决定性公理（AD）
+### 4. 大基数、迭代树与 $L(\mathbb{R})$ 中的决定性公理（AD）
 
-主定理入口：[`wd_lr_ad_l`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean)
+主定理入口：[`wd_lr_ad_l`](YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) · 详见 [大基数模块导览](YesMetaZFC/SetTheory/LargeCardinal/README.md) 与 [数学证明大纲（LR_AD.md）](markdown/LR_AD.md)
 
-> **定理**：任意满足 $\mathrm{ZFC}$ 且内部存在真类个 Woodin 基数的模型，其规范内模型 $L(\mathbb{R})$ 满足决定性公理（$\mathrm{AD}$）。
+> **定理**：任意满足 $\mathrm{ZFC}$ 且内部存在真类个 Woodin 基数的模型（允许外部非良基），其规范内模型 $L(\mathbb{R})$ 满足决定性公理（$\mathrm{AD}$）。
 
-证明沿 Neeman 的迭代树与辅助博弈路线展开，全部对象（扩展器、超幂、迭代树、公式编码、博弈与策略）均在背景模型内部构造：
-1. **扩展器与内部超幂**：从 Woodin 基数导出可测基数无界性、有限支撑短扩展器系统、内部约化幂的 Łoś 定理及直接极限的良基性。
-2. **迭代树与复制返回**：建立迭代树的跨模型两步复制、完整 $P_n$ 前驱历史及 nice $\omega$-树向原秩层的初等返回定理（Neeman Theorem 2.3）与 $\omega_1$-弱可迭代性（Corollary 2.4）。
-3. **弹性类型、辅助闭博弈与双树决定性**：在后继秩层 $V_{\nu+1}$ 内编码 $V_\nu$ 的满足关系与弹性类型（elastic types）的一步伸展；构造三阶段辅助闭博弈并应用 Gale–Stewart 闭博弈决定性，导出坍缩力迫 $\mathrm{Col}(\omega,\delta)$ 下的双树决定性与胜策秩。
-4. **实数吸收与高度提升反证**：通过迭代树同时吸收实数与稠密任务，利用备用 Woodin 基数吸收良序编码以提升实现高度，最终将最小反例收益与规范策略实数下传至同一较低 Jensen 层导出矛盾。
-
-详见 [大基数模块导览](YesMetaZFC/SetTheory/LargeCardinal/README.md) 与 [$L(\mathbb{R}) \models \mathrm{AD}$ 数学说明](markdown/LR_AD.md)。
+证明沿 Neeman 的迭代树与辅助闭博弈路线在模型内部完整展开：
+1. **短扩展器与内部超幂**：从 Woodin 基数导出下方可测基数无界性、有限支撑短扩展器系统、内部约化幂 Łoś 定理及 $\mathrm{ZF}+\mathrm{DC}$ 下直接极限的良基性（`ep_limit_wf_l`、`woodin_extender_l`）。
+2. **迭代树复制与返回定理**：建立跨模型两步复制、完整 $P_n$ 前驱历史，证明可数 nice $\omega$-树向原秩层的初等返回定理（**Neeman Theorem 2.3**，`it_nice_return_l`）与 $\omega_1$-弱可迭代性（**Corollary 2.4**，`it_nice_weakly_iterable_l`）。
+3. **弹性类型、三阶段辅助闭博弈与双树决定性**：在 $V_{\nu+1}$ 内编码 $V_\nu$ 满足关系并证明弹性类型一步伸展（Neeman 3.22–3.23）；将集合字母表闭博弈决定性实例化至七规则类型博弈，导出 $\mathrm{Col}(\omega,\delta)$ 下的双树决定性与胜策秩（`td_determinacy_l`）。
+4. **实数吸收与备用 Woodin 高度提升反证**：沿迭代分支联合吸收实数与稠密任务使 $\mathbb{R}^*[H] = \mathbb{R} \cap P$，以备用 Woodin 基数吸收良序码提升模型高度，将派生获胜策略实数下传回原模型导出矛盾。
 
 ---
 
-### 5. 描述集合论与算术子库
+### 5. 双平稳塔、实数 Sharp（$\mathbb{R}^\#$）与 $L(\mathbb{R})$ 测度树表示
 
-#### 描述集合论基础（[YesMetaZFC/SetTheory/Descriptive.lean](YesMetaZFC/SetTheory/Descriptive.lean)）
-除闭博弈决定性使用 $\mathrm{ZFC}$ 外，以下描述集合论核心理论均在**纯 $\mathrm{ZF}$**（不假设选择公理或可数选择 $\mathrm{AC}_\omega$，不假定 $\omega_1$ 正则）下于任意模型内部完成形式化：
-- **Baire 与 Cantor 空间拓扑**：构造内部 Baire 空间 $\omega^\omega$ 与 Cantor 空间 $2^\omega$、可数开闭基、前缀超度量与空间内部完备性；证明 Hausdorff 分离性、无孤立点、Cantor 空间的紧致性及与 $\mathcal{P}(\omega)$ 的等势双射；建立闭集与规范无死节点前缀树树体的双向等价（仅需 $\mathrm{KP}$）。
-- **Borel 编码与 Borel 秩**（[Borel/Universe](YesMetaZFC/SetTheory/Descriptive/Borel/Universe.lean)、[Topology/BorelRank](YesMetaZFC/SetTheory/Descriptive/Topology/BorelRank.lean)）：以内部良基带标签前缀树定义 Borel 码，构造唯一求值、基本柱集、补集、给定内部码族的可数并及子空间限制；区分码树根秩与有码 Borel 集的标准可数秩（$\Sigma^0_1/\Pi^0_1$ 对应开/闭集，$\Sigma^0_2$ 对应 $F_\sigma$，补集保秩，子空间限制不增秩）。
-- **解析集、Suslin 定理与完美集定理**（[Topology/Analytic](YesMetaZFC/SetTheory/Descriptive/Topology/Analytic.lean)）：按 Borel 关系的 Baire 投影定义解析集（$\Sigma^1_1$），证明闭集/闭树投影正规形；在 $\mathrm{ZF}$ 中构造不交解析集的 Borel 分离码，证明 **Suslin 定理**（$\Delta^1_1 = \mathrm{Borel}$，含解析子空间上的相对版本）以及**完美集定理**（每个内部解析集或有码 Borel 集要么内部可数，要么包含非空、闭且无孤立点的完美子集）。
-- **射影层级与严格分层**（[Topology/Projective](YesMetaZFC/SetTheory/Descriptive/Topology/Projective.lean)）：沿模型自身的 $\omega$（含非标准层号）构造 $\Sigma^1_n, \Pi^1_n, \Delta^1_n$ 编码与层次图，支持补、量词合并、升层、连续逆像与布尔运算；构造各正射影层的通用集，并用对角法在 $\mathrm{ZF}$ 中证明每层严格增长（$\Sigma^1_n \setminus \Pi^1_n \neq \emptyset$，$\Delta^1_n \subsetneq \Delta^1_{n+1}$）。
-- **无限博弈**（[Game/ClosedDeterminacy](YesMetaZFC/SetTheory/Descriptive/Game/ClosedDeterminacy.lean)）：在 $\mathrm{ZFC}$ 中证明任意集合字母表上的 Gale–Stewart 闭博弈决定性定理。
+详见 [平稳塔模块导览](YesMetaZFC/SetTheory/Stationary/README.md) 与 [最大性证明 DAG（区域 R）](markdown/PMAX_DAG.md)。
 
-#### 算术理论与轻量策略
-- **独立算术子库**：提供 Robinson 算术 $\mathrm{Q}$、Peano 算术 $\mathrm{PA}$ 与二阶算术 $\mathrm{Z}_2$ 的公理模式、形式推导、内部有限序列编码，以及原始递归程序的可证总性与表示定理。入口为 `YesMetaZFC.Logic.Arithmetic` 与 `YesMetaZFC.Model.Arithmetic`，详见 [算术子库状态与接口](markdown/ARITHMETIC_STATUS.md)。
-- **轻量推导策略**：入口为 `YesMetaZFC.Tactic`，提供一阶命题演算推导（`derive_prop`）、自由变量闭合性核验、理论包含与有限公理基装配等轻量自动化工具（原通用搜索证明器已独立归档，见 [策略拆分说明](markdown/PROVER_SPLIT.md)）。
+- **完整 $\mathcal{P}(X)$ 全平稳塔与共同传递模型 $P$**：建立全平稳上投影、原始地面函数商的完整 Łoś 定理与 $N \models \mathrm{ZFC}$；由可测基数 $m$ 的完全 Jónsson 长链反射（[FullyJonsson](YesMetaZFC/SetTheory/LargeCardinal/Cardinals/FullyJonsson.lean)）证明 $J(m)=m$，在扩张内构造高度为 $m$、覆盖地面 $V_m$ 与有界泛型初段的传递 $\mathrm{ZFC}$ 模型 $P$ 及低秩名字求值图（[FullP](YesMetaZFC/SetTheory/Stationary/FullP.lean)：`fe_extension_p_l`、`fe_extension_bounded_l`）。
+- **单 Woodin 可数平稳塔与双层公平调度捕获**：无需外加预饱和性假设，直接证明单 Woodin 下方可数塔 $\mathbb{Q}_{<\delta}$ 的有界代表商整体良基（[SingleTowerWellFounded](YesMetaZFC/SetTheory/Stationary/SingleTowerWellFounded.lean)：`ct_quotient_wf_l`）、覆盖扩张全部实数且塔高等于 $\omega_1$（`ct_height_l`）；由坏壳反射与 SH14 双层公平调度（[CaptureCondition](YesMetaZFC/SetTheory/Stationary/CaptureCondition.lean)：`sh14_condition_l`）在同一个 $P$ 内同时捕获各低塔泛型限制，构造初等因子直极限与全秩传递坍塌。
+- **对称坍缩 Sharp 比较与 $L(\mathbb{R})$ 全套测度池互补树**：在共同外坍缩 $P[L]$ 内识别低塔实数并等于对称实数族 $A_H$，通过 EM 项模型坍缩与不可分辨元 club 交集证得 $B_N = A_H^\#$（`cr_sharp_finish_l`）；进而结合下降序数测度生产，构造**共用可数完备测度池的正负互补表示树**，经带根 1-Lipschitz 规约同时覆盖 $\mathbb{R}^\#$、任意 $A \in \mathcal{P}(\mathbb{R}) \cap L(\mathbb{R})$ 与全部相对 HC 公式模板，并在指定界以下小力迫扩张中保持互补覆盖（[CountableSharpMeasuredTrees](YesMetaZFC/SetTheory/Stationary/CountableSharpMeasuredTrees.lean)：`cr_sharp_measured_trees_l`，补齐 Woodin 专著定理 2.13 的完整构造）。
+
+---
+
+### 6. Woodin $\mathbb{P}_{\max}$ 力迫、$L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC}$ 与 $\Pi_2$-最大性
+
+主定理入口：[`co_pmax_max_l` / `co_pmax_max_local_l`](YesMetaZFC/SetTheory/Pmax/Closure/WitnessForced.lean)、[`co_pmax_max_forced_l`](YesMetaZFC/SetTheory/Pmax/Closure/WitnessMaximality.lean)、[`co_pmax_zfc_lr_l`](YesMetaZFC/SetTheory/Pmax/Closure/ExtensionChoice.lean) · 详见 [PMAX_MAXIMALITY.md](markdown/PMAX_MAXIMALITY.md) 与 [PMAX_DAG.md](markdown/PMAX_DAG.md)
+
+> **定理（局部大基数下的 $\mathbb{P}_{\max}$ 结构与 $\Pi_2$-最大性）**：设 $\mathcal{M}$ 是外部良基（`WellFounded M.mem`）的 $\mathrm{ZFC}$ 模型，$\Lambda < m$ 为 $\mathcal{M}$ 内部序数，其中 $\Lambda$ 是 Woodin 基数的极限，$m$ 是可测基数。则规范内模型 $L(\mathbb{R})$ 上的 $\mathbb{P}_{\max}$ 偏序满足：
+> 1. **闭性、无新实数与完整 $\mathrm{ZFC}$**：$\mathbb{P}_{\max}$ 在 $L(\mathbb{R})$ 内 $\omega$-闭且 $\omega$-分配；任意泛型扩张 $E = L(\mathbb{R})[G]$ 保持 $\omega$、正则 $\omega_1$、完整 Baire 空间与整个遗传可数层 $HC$，成立规范函数公理 $\psi_{\mathrm{AC}}$（给出单射 $\mathcal{P}(\omega_1) \hookrightarrow \omega_2$），满足 $E = L(\mathcal{P}(\omega_1))$ 且 **$E \models \mathrm{ZFC}$**。
+> 2. **$H(\omega_2)$ 综合与真实 $\mathrm{NS}_{\omega_1}$ 识别**：$E$ 中每个 $\omega_1$ 子集与每个 $H(\omega_2)$ 对象均由 $G$ 中条件的泛型末腿实现，且条件末理想之并精确等于 $E$ 自身的真实非平稳理想 $\mathrm{NS}_{\omega_1}$。
+> 3. **含任意 $A \in L(\mathbb{R})$ 与 $\mathrm{NS}_{\omega_1}$ 谓词的 $\Pi_2$-最大性**：对任意实数集参数 $A_0 \in \mathcal{P}(\mathbb{R}) \cap L(\mathbb{R})$ 及秩低于 $\Lambda$ 的力迫偏序，若某非零条件在互补树解释下迫使扩展语言 $\{ \in, \mathrm{NS}_{\omega_1}, A^H \}$ 中的有界见证矩阵，则每个 $L(\mathbb{R})[G]$ 均相对于自身真实 $\mathrm{NS}_{\omega_1}$ 与 $j(A_0)$ 满足对应的 $\Pi_2$ 句子 $\forall x \in H(\omega_2)\,\exists y \in H(\omega_2)\,\psi(x,y)$。
+
+核心形式化模块包括：跨背景条件与加强序绝对性（`ConditionAbsolute`、`OrderAbsolute`）、测度引导的大小壳同步坍塌与非解析对角高度检验（`Pmax/Hull`）、泛型迭代全长提升与最小坏迭代字典序反证（`Pmax/Iteration`）、迭代行 $HC(A)$ 初等性（`HCElementarity`）、全长 Ulam 名称吸收与理想迹识别（[GenericIdealTrace](YesMetaZFC/SetTheory/Pmax/Closure/GenericIdealTrace.lean)）、实数 sharp 临界点俱乐部与配对调度（[CriticalPairedAxiom](YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedAxiom.lean)），以及小力迫可数反射与地面二次准备（`WitnessForceReflection`、`WitnessDenseLR`）。
+
+---
+
+### 7. 纯 $\mathrm{ZF}$ 描述集合论、算术子库与轻量推导策略
+
+- **纯 $\mathrm{ZF}$ 描述集合论与无限博弈**（[YesMetaZFC/SetTheory/Descriptive.lean](YesMetaZFC/SetTheory/Descriptive.lean)）：除闭博弈决定性使用对象 $\mathrm{ZFC}$ 外，其余核心理论全部在**无选择纯 $\mathrm{ZF}$**（不假定 $\mathrm{AC}_\omega$ 或 $\omega_1$ 正则）下于任意模型内部形式化：
+  - **Baire 与 Cantor 空间**：可数开闭柱集基、前缀超度量完备性、Hausdorff 分离、无孤立点、Cantor 空间紧致性及闭集与无死节点前缀树树体的等价（`baire_cantor_complete_compact_l`）。
+  - **Borel 码与标准可数秩**：良基带标签树码、唯一求值、超限层级 $\Sigma^0_\alpha / \Pi^0_\alpha$ 与有码集合的唯一内部可数标准秩（`bsr_exists_l`）。
+  - **Suslin 定理与完美集定理**：不交解析集的显式 Borel 分离码、**Suslin 定理 $\Delta^1_1 = \mathrm{Borel}$**（含相对子空间版本，`suslin_l`），以及解析集与有码 Borel 集的**无选择完美集定理**（`an_perfect_l`、`borel_perfect_l`）。
+  - **射影层级与闭博弈决定性**：沿内部 $\omega$（含非标准层号）的 $\Sigma^1_n, \Pi^1_n, \Delta^1_n$ 编码、通用集与对角严格增长定理（`projective_strict_l`）；$\mathrm{ZFC}$ 下任意集合字母表的 Gale–Stewart 闭博弈决定性（`cg_closed_det_l`）。
+- **独立算术子库**：提供 Robinson 算术 $\mathrm{Q}$、Peano 算术 $\mathrm{PA}$ 与二阶算术 $\mathrm{Z}_2$ 的公理模式、形式推导、Gödel $\beta$ 序列编码及原始递归程序的可证总性与表示定理（入口：`YesMetaZFC.Logic.Arithmetic`、`YesMetaZFC.Model.Arithmetic`，见 [ARITHMETIC_STATUS.md](markdown/ARITHMETIC_STATUS.md)）。
+- **轻量推导策略**：入口为 `YesMetaZFC.Tactic`，提供一阶命题演算 Hilbert 推导（`derive_prop`）、自由变量闭合核验、理论包含与有限公理基装配（原独立搜索证明器拆分说明见 [PROVER_SPLIT.md](markdown/PROVER_SPLIT.md)）。
 
 ---
 
 ## 文档与架构导航
 
-除各代码目录内的 `README.md` 外，全局架构、工程规范与专题设计文档集中存放在 [`markdown/`](markdown/) 目录下：
+除各源码目录内的 `README.md` 外，全局架构、数学大纲与工程规范集中存放在 [`markdown/`](markdown/) 目录下：
 
 | 你想了解或进行的工作 | 推荐阅读入口 |
 | --- | --- |
-| 查阅已形式化的核心定理、代码声明位置与数学前提 | [TROPHIES.md](markdown/TROPHIES.md) |
-| 了解通用模型论底座、小图模型、布尔值模型与内部满足关系 | [YesMetaZFC/Model/README.md](YesMetaZFC/Model/README.md) |
-| 了解力迫法、CH 独立性、Proper 力迫与超限支撑迭代 | [Forcing/README.md](YesMetaZFC/Model/Forcing/README.md) · [INDEX.md](YesMetaZFC/Model/Forcing/INDEX.md) · [ITERATION.md](YesMetaZFC/Model/Forcing/ITERATION.md) |
-| 了解 Jensen $J/L$、集合计算 DSL、$\mathrm{OD}/\mathrm{HOD}$ 与力迫比较 | [InnerModel/README.md](YesMetaZFC/SetTheory/InnerModel/README.md) |
-| 了解 Woodin 基数、迭代树、辅助博弈与 $L(\mathbb{R}) \models \mathrm{AD}$ | [LargeCardinal/README.md](YesMetaZFC/SetTheory/LargeCardinal/README.md) · [LR_AD.md](markdown/LR_AD.md) |
-| 了解自然数证明证书、AST 自身编码（Quotation）与证明检查器 | [NAT_DECODING.md](markdown/NAT_DECODING.md) |
-| 查阅 ZFL 证明下降的纸面推演、临界切与计算提取边界 | [ZFL_DESCENT.md](markdown/ZFL_DESCENT.md) |
-| 了解定义消元、内部递归、阶段扩张与 119 条有限基公理核验 | [ELIMINATION.md](markdown/ELIMINATION.md) · [UNIFIED_VERIFICATION.md](markdown/UNIFIED_VERIFICATION.md) |
-| 了解公共证明接口复用、性能诊断与代码组织规范 | [ENGINEERING.md](markdown/ENGINEERING.md) · [AGENTS.md](markdown/AGENTS.md) · [ProofNaming.md](markdown/ProofNaming.md) |
+| 查阅全部已形式化核心定理、源码位置与精确数学前提 | [TROPHIES.md](markdown/TROPHIES.md) |
+| 了解通用模型论底座、Zermelo 树模型、小图模型、布尔值模型与内部满足关系 | [Model/README.md](YesMetaZFC/Model/README.md) · [Internal/README.md](YesMetaZFC/Model/SetTheory/Internal/README.md) |
+| 了解力迫法、CH/AC 独立性、Proper 力迫、超限支撑迭代与非平稳/陡峭理想 | [Forcing/README.md](YesMetaZFC/Model/Forcing/README.md) · [ITERATION.md](YesMetaZFC/Model/Forcing/ITERATION.md) · [Ideal/README.md](YesMetaZFC/SetTheory/Ideal/README.md) |
+| 了解 Jensen $J/L$、`setfn!` DSL、$\mathrm{OD}/\mathrm{HOD}$、力迫比较与 EM 不可分辨集 | [InnerModel/README.md](YesMetaZFC/SetTheory/InnerModel/README.md) · [EM/README.md](YesMetaZFC/Model/SetTheory/EM/README.md) |
+| 了解 Woodin 基数、短扩展器、迭代树、辅助闭博弈与 $L(\mathbb{R}) \models \mathrm{AD}$ | [LargeCardinal/README.md](YesMetaZFC/SetTheory/LargeCardinal/README.md) · [LR_AD.md](markdown/LR_AD.md) |
+| 了解全平稳塔、可数平稳塔、实数 Sharp（$\mathbb{R}^\#$）与 $L(\mathbb{R})$ 测度树生产 | [Stationary/README.md](YesMetaZFC/SetTheory/Stationary/README.md) · [PMAX_REPRESENTATION.md](markdown/PMAX_REPRESENTATION.md) |
+| 了解 Woodin $\mathbb{P}_{\max}$、$\mathrm{MA}_{\omega_1}$ 准备、$L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC}$ 与 $\Pi_2$-最大性 | [PMAX_MAXIMALITY.md](markdown/PMAX_MAXIMALITY.md) · [PMAX_DAG.md](markdown/PMAX_DAG.md) · [PMAX_CLOSURE.md](markdown/PMAX_CLOSURE.md) |
+| 了解自然数证明证书、AST 自指编码（Quotation）、定义消元与可信公理审计 | [NAT_DECODING.md](markdown/NAT_DECODING.md) · [ELIMINATION.md](markdown/ELIMINATION.md) · [UNIFIED_VERIFICATION.md](markdown/UNIFIED_VERIFICATION.md) |
+| 查阅进行中的前沿纸面设计稿（ZFL 切消下降、长扩张子微内核 TeleKernel） | [ZFL_DESCENT.md](markdown/ZFL_DESCENT.md) · [TELE_EXTENDER_KERNEL.md](markdown/TELE_EXTENDER_KERNEL.md) |
+| 了解公共证明接口复用、性能诊断与命名/工程规范 | [ENGINEERING.md](markdown/ENGINEERING.md) · [AGENTS.md](markdown/AGENTS.md) · [ProofNaming.md](markdown/ProofNaming.md) |
 
 ---
 
@@ -136,7 +157,7 @@ python scripts/lean_cache.py get --kind full
 # 构建默认入口（任何 warning 均会报错失败）
 lake --wfail build
 
-# 全源检查：覆盖所有独立模块（需要 Python 3.11+）
+# 全源检查：动态扫描并编译仓库中全部独立 Lean 模块（需要 Python 3.11+）
 python scripts/lean_cache.py build
 # 或使用 shell 包装脚本：
 bash scripts/check-all.sh
