@@ -29,4 +29,27 @@ theorem pair_unpair_l (n : Nat) : pair_l (unpair_l n).1 (unpair_l n).2 = n := by
     rw [if_neg h₃]
     omega
 
+/-- 两个相邻平方之间的区间唯一确定配对所在的层。 -/
+theorem unpair_pair_l (a b : Nat) : unpair_l (pair_l a b) = (a, b) := by
+  have layer {k n : Nat} (lo : k*k ≤ n) (hi : n < (k+1)*(k+1)) : n.sqrt = k := by
+    apply Nat.le_antisymm
+    · apply Nat.le_of_not_gt
+      intro h
+      have e := Nat.succ_le_of_lt h
+      exact (Nat.not_lt_of_ge (Nat.le_trans (Nat.mul_le_mul e e) (Nat.sqrt_le n))) hi
+    · apply Nat.le_of_not_gt
+      intro h
+      have e := Nat.succ_le_of_lt h
+      exact (Nat.not_lt_of_ge (Nat.le_trans (Nat.mul_le_mul e e) lo)) (Nat.lt_succ_sqrt n)
+  by_cases h : a < b
+  · have hi : b*b+a < (b+1)*(b+1) := by
+      simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]; omega
+    rw [pair_l, if_pos h, unpair_l, layer (by omega) hi]
+    simp [h]
+  · have hi : a*a+a+b < (a+1)*(a+1) := by
+      simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]; omega
+    rw [pair_l, if_neg h, unpair_l, layer (by omega) hi]
+    have e : a*a+a+b-a*a = a+b := by omega
+    simp [e, show ¬a+b<a by omega]
+
 end YesMetaZFC.Logic.Arithmetic.NatPairing

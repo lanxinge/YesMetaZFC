@@ -5,6 +5,8 @@ import YesMetaZFC.Model.Arithmetic.PA.Order
 import YesMetaZFC.Model.Arithmetic.PA.LinearOrder
 import YesMetaZFC.Model.Arithmetic.PA.Minimum
 import YesMetaZFC.Model.Arithmetic.PA.Overspill
+import YesMetaZFC.Model.Arithmetic.PA.TennenbaumMul
+import YesMetaZFC.Model.Arithmetic.PA.Friedman
 import YesMetaZFC.Model.Arithmetic.PA.Division
 import YesMetaZFC.Model.Arithmetic.PA.Divisibility
 import YesMetaZFC.Model.Arithmetic.PA.Beta

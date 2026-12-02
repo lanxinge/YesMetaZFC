@@ -1,0 +1,161 @@
+import YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive.Closure
+
+/-! # 有界验证使用的原始递归运算 -/
+namespace YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive
+open NatPairing
+set_option autoImplicit false
+
+abbrev fst_l (x : Nat) := (unpair_l x).1
+abbrev snd_l (x : Nat) := (unpair_l x).2
+
+@[simp] theorem fst_pair_l (a b : Nat) : fst_l (pair_l a b) = a :=
+  congrArg Prod.fst (unpair_pair_l a b)
+
+@[simp] theorem snd_pair_l (a b : Nat) : snd_l (pair_l a b) = b :=
+  congrArg Prod.snd (unpair_pair_l a b)
+
+namespace primitive_l
+variable {f g p q : Nat → Nat}
+
+theorem id_m : primitive_l (fun x => x) := by
+  simpa only [pair_unpair_l] using (primitive_l.pair .left .right)
+
+theorem const_m (a : Nat) : primitive_l (fun _ => a) := by
+  induction a with
+  | zero => exact .zero
+  | succ n h => exact primitive_l.comp (f := Nat.succ) (g := fun _ => n) .succ h
+
+theorem fst_m (h : primitive_l f) : primitive_l (fun x => fst_l (f x)) := .comp .left h
+theorem snd_m (h : primitive_l f) : primitive_l (fun x => snd_l (f x)) := .comp .right h
+theorem next_m (h : primitive_l f) : primitive_l (fun x => f x + 1) := .comp .succ h
+
+theorem fold_m (hf : primitive_l f) (hg : primitive_l g) (hp : primitive_l p) (hq : primitive_l q) :
+    primitive_l (fun x => run_l f g (p x) (q x)) := by
+  simpa only [fst_pair_l, snd_pair_l] using (primitive_l.comp (.prec hf hg) (.pair hp hq))
+
+theorem pred_m (h : primitive_l f) : primitive_l (fun x => f x - 1) := by
+  have step : primitive_l (fun x => fst_l (snd_l x)) := fst_m (.right)
+  have e (n : Nat) : run_l (fun _ => 0) (fun x => fst_l (snd_l x)) 0 n = n-1 := by
+    cases n <;> simp [run_l]
+  simpa only [e] using fold_m .zero step .zero h
+
+theorem add_m (hf : primitive_l f) (hg : primitive_l g) : primitive_l (fun x => f x + g x) := by
+  have step : primitive_l (fun x => snd_l (snd_l x) + 1) := next_m (snd_m .right)
+  have e (a n : Nat) : run_l (fun x => x) (fun x => snd_l (snd_l x) + 1) a n = a+n := by
+    induction n with
+    | zero => rfl
+    | succ n ih => simp only [run_l, snd_pair_l, ih]; rfl
+  simpa only [e] using fold_m id_m step hf hg
+
+theorem sub_m (hf : primitive_l f) (hg : primitive_l g) : primitive_l (fun x => f x - g x) := by
+  have step : primitive_l (fun x => snd_l (snd_l x) - 1) := pred_m (snd_m .right)
+  have e (a n : Nat) : run_l (fun x => x) (fun x => snd_l (snd_l x) - 1) a n = a-n := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      simp only [run_l, snd_pair_l, ih]
+      exact (Nat.sub_succ' a n).symm
+  simpa only [e] using fold_m id_m step hf hg
+
+theorem mul_m (hf : primitive_l f) (hg : primitive_l g) : primitive_l (fun x => f x * g x) := by
+  have step : primitive_l (fun x => snd_l (snd_l x) + fst_l x) := add_m (snd_m .right) .left
+  have e (a n : Nat) : run_l (fun _ => 0) (fun x => snd_l (snd_l x) + fst_l x) a n = a*n := by
+    induction n with
+    | zero => simp [run_l]
+    | succ n ih => simp [run_l, ih, Nat.mul_succ]
+  simpa only [e] using fold_m .zero step hf hg
+
+theorem zero_test_m (h : primitive_l f) : primitive_l (fun x => if f x = 0 then 1 else 0) := by
+  have e (n : Nat) : run_l (fun _ => 1) (fun _ => 0) 0 n = (if n=0 then 1 else 0) := by
+    cases n <;> simp [run_l]
+  simpa only [e] using fold_m (const_m 1) .zero .zero h
+
+theorem lt_test_m (hf : primitive_l f) (hg : primitive_l g) :
+    primitive_l (fun x => if f x < g x then 1 else 0) := by
+  have e (x : Nat) : (f x + 1) - g x = 0 ↔ f x < g x := by omega
+  simpa only [e] using zero_test_m (sub_m (next_m hf) hg)
+
+theorem eq_test_m (hf : primitive_l f) (hg : primitive_l g) :
+    primitive_l (fun x => if f x = g x then 1 else 0) := by
+  have e (x : Nat) : (f x - g x) + (g x - f x) = 0 ↔ f x = g x := by omega
+  simpa only [e] using zero_test_m (add_m (sub_m hf hg) (sub_m hg hf))
+
+theorem pow_two_m (hf : primitive_l f) : primitive_l (fun x => 2 ^ f x) := by
+  have step : primitive_l (fun x => snd_l (snd_l x) + snd_l (snd_l x)) :=
+    add_m (snd_m .right) (snd_m .right)
+  have e (n : Nat) : run_l (fun _ => 1) (fun x => snd_l (snd_l x) + snd_l (snd_l x)) 0 n = 2^n := by
+    induction n with
+    | zero => rfl
+    | succ n ih => simp [run_l, ih, Nat.pow_succ, Nat.mul_two]
+  simpa only [e] using fold_m (const_m 1) step .zero hf
+
+end primitive_l
+
+/-- 从第一个元素起嵌套配对。读取时只由验证器检查用到的前缀。 -/
+def pack_l (f : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | n+1 => pair_l (f 0) (pack_l (fun j => f (j+1)) n)
+
+private def drop_l (a : Nat) : Nat → Nat
+  | 0 => a
+  | n+1 => snd_l (drop_l a n)
+
+def entry_l (a n : Nat) : Nat := fst_l (drop_l a n)
+
+private theorem drop_pair_l (a t n : Nat) : drop_l (pair_l a t) (n+1) = drop_l t n := by
+  induction n with
+  | zero => simp [drop_l]
+  | succ n ih => exact congrArg snd_l ih
+
+theorem entry_pack_l (f : Nat → Nat) {i n : Nat} (h : i < n) : entry_l (pack_l f n) i = f i := by
+  induction n generalizing f i with
+  | zero => omega
+  | succ n ih =>
+    cases i with
+    | zero => simp [entry_l, pack_l, drop_l]
+    | succ i =>
+      simp only [pack_l, entry_l, drop_pair_l]
+      exact ih (fun j => f (j+1)) (by omega)
+
+theorem primitive_l.entry_m {f g : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g) :
+    primitive_l (fun x => entry_l (f x) (g x)) := by
+  have e (a n : Nat) : run_l (fun x => x) (fun x => snd_l (snd_l (snd_l x))) a n = drop_l a n := by
+    induction n with
+    | zero => rfl
+    | succ n ih => simp [run_l, drop_l, ih]
+  exact primitive_l.fst_m (by
+    simpa only [e] using primitive_l.fold_m primitive_l.id_m (primitive_l.snd_m (primitive_l.snd_m .right)) hf hg)
+
+/-- 有界全称验证。乘积等于 1 当且仅当每一项都接受。 -/
+def all_l (F : Nat → Nat) (a : Nat) : Nat → Nat
+  | 0 => 1
+  | n+1 => all_l F a n * F (pair_l a n)
+
+theorem mul_eq_one_l {a b : Nat} : a*b = 1 ↔ a=1 ∧ b=1 := by
+  exact ⟨fun h => ⟨Nat.eq_one_of_mul_eq_one_right h, Nat.eq_one_of_mul_eq_one_left h⟩,
+    fun ⟨ha,hb⟩ => by simp [ha,hb]⟩
+
+theorem all_iff_l (F : Nat → Nat) (a n : Nat) :
+    all_l F a n = 1 ↔ ∀ j < n, F (pair_l a j) = 1 := by
+  induction n with
+  | zero => simp [all_l]
+  | succ n ih =>
+    rw [all_l, mul_eq_one_l, ih]
+    exact ⟨fun ⟨h,hn⟩ j hj => by
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj | rfl
+      · exact h j hj
+      · exact hn,
+      fun h => ⟨fun j hj => h j (Nat.lt_trans hj (Nat.lt_succ_self _)), h n (Nat.lt_succ_self n)⟩⟩
+
+theorem primitive_l.all_m {F f g : Nat → Nat} (hF : primitive_l F)
+    (hf : primitive_l f) (hg : primitive_l g) : primitive_l (fun x => all_l F (f x) (g x)) := by
+  have step : primitive_l (fun x => snd_l (snd_l x) * F (pair_l (fst_l x) (fst_l (snd_l x)))) :=
+    primitive_l.mul_m (primitive_l.snd_m .right) (.comp hF (.pair .left (primitive_l.fst_m .right)))
+  have e (a n : Nat) : run_l (fun _ => 1)
+      (fun x => snd_l (snd_l x) * F (pair_l (fst_l x) (fst_l (snd_l x)))) a n = all_l F a n := by
+    induction n with
+    | zero => rfl
+    | succ n ih => simp [run_l, all_l, ih]
+  simpa only [e] using primitive_l.fold_m (primitive_l.const_m 1) step hf hg
+
+end YesMetaZFC.Logic.Arithmetic.PrimitiveRecursive
