@@ -49,14 +49,15 @@ local notation "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l 
 include hω rank carrier order generic
 
 /-- 地面传递 T 的真实坍塌在 J(Vm) 内完成，保留原种子与完整同构图。 -/
-theorem ft_ground_transitive_collapse_l (measurable : Measurable_d I m)
+theorem ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m)
     {k W : (N).Domain} (hk : Ft_image_d Z order generic m k) (hW : Ft_image_d Z order generic V W)
     {T : M.Domain} (hT : M.mem T V) (transT : M.TransitiveSet T) :
     ∃ (s : Ft_rep_m I G) (B F : (N).Domain), Ft_seed_d I T s ∧
       (N).mem (ft_class_l Z order generic s) W ∧ (N).mem B W ∧ (N).mem F W ∧
       (N).TransitiveSet B ∧ Mc_iso_d (ft_class_l Z order generic s) B F := by
-  have limit := (measurable.regular_l I Z).isLimitOrdinal
-  obtain ⟨rankW, transW, nw, modelW⟩ := ft_rank_model_l hZFC hω rank carrier order generic measurable hk hW
+  have limit := regular.isLimitOrdinal
+  obtain ⟨rankW, transW, nw, modelW⟩ := ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW
   obtain ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω limit rank carrier order generic hT
   obtain ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
   obtain ⟨t, imageT⟩ := ft_image_total_l Z order generic T
@@ -81,7 +82,8 @@ theorem ft_ground_transitive_collapse_l (measurable : Measurable_d I m)
   exact ⟨s,B.val,F.val,seed,hsW,B.property,F.property,transB',iso'⟩
 
 /-- 同一实际图给出全体地面副本，并穷尽每个副本的全部前驱。 -/
-theorem ft_ground_transitive_cover_l (measurable : Measurable_d I m)
+theorem ft_ground_transitive_cover_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m)
     {k W : (N).Domain} (hk : Ft_image_d Z order generic m k) (hW : Ft_image_d Z order generic V W)
     {T : M.Domain} (hT : M.mem T V) (transT : M.TransitiveSet T) : ∃ B F : (N).Domain,
     (N).mem B W ∧ (N).mem F W ∧ (N).TransitiveSet B ∧
@@ -90,26 +92,27 @@ theorem ft_ground_transitive_cover_l (measurable : Measurable_d I m)
     (∀ x q, Ft_copy_d hZFC order generic F x q → ∀ v,
       (N).mem v q ↔ ∃ y, M.mem y x ∧ Ft_copy_d hZFC order generic F y v) := by
   obtain ⟨s,B,F,seed,_,hB,hF,trans,iso⟩ :=
-    ft_ground_transitive_collapse_l hZFC hω rank carrier order generic measurable hk hW hT transT
+    ft_ground_transitive_collapse_l hZFC hω rank carrier order generic above regular strong hk hW hT transT
   exact ⟨B,F,hB,hF,trans,ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed trans iso⟩
 
 /-- 每个地面 x∈Vm 都有目标秩模型内的真实副本及穷尽全部前驱的同一图。 -/
-theorem ft_ground_cover_l (measurable : Measurable_d I m)
+theorem ft_ground_cover_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m)
     {k W : (N).Domain} (hk : Ft_image_d Z order generic m k) (hW : Ft_image_d Z order generic V W)
     {x : M.Domain} (hx : M.mem x V) : ∃ F q : (N).Domain,
     (N).mem F W ∧ (N).mem q W ∧ Ft_copy_d hZFC order generic F x q ∧
     ∀ y r, Ft_copy_d hZFC order generic F y r → ∀ v,
       (N).mem v r ↔ ∃ z, M.mem z y ∧ Ft_copy_d hZFC order generic F z v := by
-  have limit := (measurable.regular_l I Z).isLimitOrdinal
+  have limit := regular.isLimitOrdinal
   obtain ⟨α, A, hα, rankA, sub⟩ := (ZF.v_unfold_l I Z rank x).mp hx
   obtain ⟨β, hβ, hαβ⟩ := limit.2.2 α hα
   obtain ⟨T, rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
   have hxT := (ZF.v_unfold_l I Z rankT x).mpr ⟨α, A, hαβ, rankA, sub⟩
   obtain ⟨B, F, hBW, hFW, _, total, _, predecessors⟩ :=
-    ft_ground_transitive_cover_l hZFC hω rank carrier order generic measurable hk hW
+    ft_ground_transitive_cover_l hZFC hω rank carrier order generic above regular strong hk hW
       (ZF.v_mem_l I Z rankT rank hβ) (v_transitive_l I rankT)
   obtain ⟨q, hqB, copy⟩ := total x hxT
-  have transW := (ft_rank_model_l hZFC hω rank carrier order generic measurable hk hW).2.1
+  have transW := (ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW).2.1
   exact ⟨F, q, hFW, transW B hBW q hqB, copy, predecessors⟩
 
 end YesMetaZFC.SetTheory.Stationary

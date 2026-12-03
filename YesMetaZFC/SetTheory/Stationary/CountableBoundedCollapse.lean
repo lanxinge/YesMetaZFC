@@ -77,7 +77,7 @@ theorem cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
   have bounded (r : Ft_rep_m I (fun p => M.mem p Q ∧ G p)) (fn : Fn0_d r.condition B r.graph) :
       Fe_bounded_d Z W (lift r) := by
     have hW := ((h.carrier r.condition).mp (h.generic.proper r.condition r.generic.2).1).1
-    obtain ⟨μ,hμ,small⟩ := ft_domain_small_l hZFC h.omega above reg strong h.rank hW
+    obtain ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above reg strong h.rank hW
     have fw := fn.mono_target_l sub
     obtain ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z reg hμ small hW h.rank (fn0_function_l (ZF.modelsKP Z) fw)
     exact ⟨graph,fw⟩

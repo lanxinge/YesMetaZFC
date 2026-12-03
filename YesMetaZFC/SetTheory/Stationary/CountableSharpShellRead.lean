@@ -15,10 +15,10 @@ local notation "Ext" => YesMetaZFC.Model.Forcing.Internal.extension_l
 /-- 壳商与秩商使用同一个滤子。任一侧的值具有任务资格时，以固定低秩名字
     比较两个实际值。因此任意查询名的任务资格和 sharp 真值都双向保持。 -/
 theorem cr_small_shell_read_l {c X R d W S ω m α χ V : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X) (xacc : Acc M.mem X)
+    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (dst : Smem_d I d W S) (hw : M.IsOmega ω) (wm : M.mem ω m)
     (reg : M.IsRegularCardinal I m) (str : M.IsStrongLimitCardinal I m)
-    (rank : V_d I m W) (acc : Acc M.mem m) (αm : M.mem α m)
+    (rank : V_d I m W) (αm : M.mem α m)
     (wχ : M.mem ω χ) (regχ : M.IsRegularCardinal I χ) (strχ : M.IsStrongLimitCardinal I χ)
     (rV : V_d I χ V) (sub : M.MemberSubset V X) :
     let N := smdl_structure_l I (R := R) src.1.2.1
@@ -72,7 +72,7 @@ theorem cr_small_shell_read_l {c X R d W S ω m α χ V : M.Domain}
   let OM := image_cond_order_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf O
   let ZE := preserves_zf_l OM Z g
   have kg a := (gval_check_map_l OM Z g gb k kc a (k a)).mpr rfl
-  obtain ⟨_,_,i,_,ii,_,_,iv,_⟩ := local_ground_extension_l Z src tr ZN O g k ki kf kg xacc
+  obtain ⟨_,_,i,_,ii,_,_,iv,_⟩ := local_ground_extension_l Z src tr ZN O g k ki kf kg
   have ix : i r = x := qval_unique_l (iv τ r tr₀) tx
   have same p (hp : (G ∘ Subtype.val) p) : (G ∘ Subtype.val) (e p) := by
     change G (e p).val
@@ -82,7 +82,7 @@ theorem cr_small_shell_read_l {c X R d W S ω m α χ V : M.Domain}
   obtain ⟨f,fi,fe,fv,_⟩ := em_lift_same_l ZN ZK e el qeq teq qeq O gn gk same
   -- 用实际秩商的取值图和原小偏序的值识别两侧参数。
   obtain ⟨Z',j,w',a',h',ji,jw,ja,jh,jfull,jv,jg,bb,read⟩ :=
-    cr_rank_extension_sharp_l CM dst hw wm reg str rank acc ZK U g gb k ki kf kc αm regα ba cert
+    cr_rank_extension_sharp_l CM dst hw wm reg str rank ZK U g gb k ki kf kc αm regα ba cert
   have fg {u : N.Domain} {y : L.Domain} (h : Gval_d N Q T Q (G ∘ Subtype.val) u y) :
       Gval_d K q t q (G ∘ Subtype.val) (e u) (f y) := by
     obtain ⟨p,v,hp,c,vy⟩ := h
@@ -107,7 +107,7 @@ theorem cr_small_shell_read_l {c X R d W S ω m α χ V : M.Domain}
     simpa only [jw,ja] using tasks
   have task : L.mem r J₀ ↔ E.mem (j (f r)) J :=
     (em_member_l f fe r J₀).trans (move.image_mem_iff_l Z' ZE j ji jfull bb ba' tasks' (f r)).symm
-  obtain ⟨μ,μχ,size⟩ := ft_domain_small_l CM hw wχ regχ strχ rV qV
+  obtain ⟨μ,μχ,size⟩ := ZFC.inaccessible_member_small_l CM hw wχ regχ strχ rV qV
   obtain ⟨regE,_⟩ := small_inaccessible_l CM hw wχ size μχ regχ strχ OM g gb k ki kf kc
   let K₀ := kp_pair_l (ZF.modelsKP ZE)
   obtain ⟨V',rV'⟩ := ZF.v_exists_l K₀ ZE regE.isCardinal.1
@@ -120,7 +120,7 @@ theorem cr_small_shell_read_l {c X R d W S ω m α χ V : M.Domain}
     exact ZF.v_product_mem_l K₀ ZE rV' regE.isLimitOrdinal
       (ZF.v_product_mem_l K₀ ZE rV' regE.isLimitOrdinal hc hwV labels) hq full
   have low {z : E.Domain} (zJ : E.mem z J) : ∃ y, i y = z ∧ j (f y) = z := by
-    obtain ⟨u,uV,uval⟩ := cr_rank_name_cover_l CM hw wχ regχ strχ rV qV OM g gb k ki kf kc rV'
+    obtain ⟨u,uV,uval⟩ := rank_name_cover_l CM hw wχ regχ strχ rV qV OM g gb k ki kf kc rV'
       z (v_transitive_l K₀ rV' J jV _ zJ)
     obtain ⟨S₀,sV,us,supp⟩ := np_small_support_l Z rV regχ.isLimitOrdinal uV (qval_name_l uval)
     let v : N.Domain := ⟨u,sub _ uV⟩

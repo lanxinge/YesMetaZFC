@@ -62,7 +62,7 @@ theorem cr_sharp_measured_trees_l {ω η o κ δ ζ m β : M.Domain}
   have wα := regα.isCardinal.1.transitive κ κα ω wκ
   have wV := ZF.v_ordinal_mem_l I Z rκ wκ
   have aV := ZF.v_function_space_mem_l I Z rκ regκ.isLimitOrdinal wV (fun _ h => h) ba.2
-  obtain ⟨μ,μκ,f,size⟩ := ft_domain_small_l CM hw wκ regκ strκ rκ aV
+  obtain ⟨μ,μκ,f,size⟩ := ZFC.inaccessible_member_small_l CM hw wκ regκ strκ rκ aV
   have μα := regα.isCardinal.1.transitive κ κα μ μκ
   have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv (meas.1.1.transitive α αm ω wα))
   have real x (_ : La_d K x) : Fn0_d ω ω x ↔ M.mem x A :=

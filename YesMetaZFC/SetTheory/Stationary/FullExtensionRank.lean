@@ -95,12 +95,14 @@ theorem fe_rank_value_unique_l {B x y : E.Domain}
   have ab := ft_ordinal_injective_l hZFC hω rank carrier order generic cp (pt.symm ▸ ct)
   exact ex.symm.trans ((congrArg e ab).trans ey)
 
-theorem fe_rank_value_total_l (measurable : Measurable_d I m) {B : E.Domain} (hB : E.mem B C) :
+theorem fe_rank_value_total_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m)
+    {B : E.Domain} (hB : E.mem B C) :
     ∃ y, E.mem y (e m) ∧ Fe_rank_value_d (e F) (e T) q B y := by
   obtain ⟨x,xb⟩ := (quot.range B).mp hB
   obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp (quot.function.bound_l xb).1
   obtain ⟨s,_,β,_,_,hs,rs,fs,_,_,_,hβ,copy⟩ :=
-    ft_rank_table_height_l hZFC hω rank carrier order generic measurable rankFn rankRead r hr.1 hr.2
+    ft_rank_table_height_l hZFC hω rank carrier order generic above regular strong cofinal rankFn rankRead r hr.1 hr.2
   obtain ⟨t,_,bt⟩ := ordFn.2.2 β hβ
   have code := ((ordRead β t).mp bt).2
   obtain ⟨o,ho,bo,copyo⟩ := fe_ordinal_bounded_l hZFC hω limit rank carrier order generic hβ code
@@ -126,7 +128,8 @@ theorem fe_rank_value_decrease_l {B D x y : E.Domain} (bd : Rd_entry_d B D L)
   exact ex ▸ ey ▸ (image_member_l e inj full).mpr ab
 
 /-- 实际图上的唯一式替换给出商载体上的真实秩函数。 -/
-theorem fe_rank_function_l (measurable : Measurable_d I m) : ∃ K,
+theorem fe_rank_function_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) : ∃ K,
     Fn0_d C (e m) K ∧
     (∀ B y, Rd_entry_d B y K ↔ E.mem B C ∧ Fe_rank_value_d (e F) (e T) q B y) ∧
     ∀ B D x y, Rd_entry_d B D L → Rd_entry_d B x K → Rd_entry_d D y K → E.mem x y := by
@@ -137,7 +140,7 @@ theorem fe_rank_function_l (measurable : Measurable_d I m) : ∃ K,
     (source := C) (target := e m)
     (fun B hB => by
       obtain ⟨y,_,val⟩ := fe_rank_value_total_l hZFC hω limit rank carrier order generic hE e inj full
-        quot rankFn rankRead ordFn ordRead measurable hB
+        quot rankFn rankRead ordFn ordRead above regular strong cofinal hB
       exact ⟨y,(sat B y).mpr val⟩)
     (fun B _ x y hx hy => fe_rank_value_unique_l hZFC hω limit rank carrier order generic hE e inj full
       quot rankFn rankRead ordFn ordRead ((sat B x).mp hx) ((sat B y).mp hy))
@@ -152,9 +155,10 @@ theorem fe_rank_function_l (measurable : Measurable_d I m) : ∃ K,
       ordFn ordRead bd ((graph B x).mp bx).2 ((graph D y).mp dy).2⟩
 
 /-- 良基性沿真实秩函数回拉；使用的是扩张内基础公理，未假设地模型外部良基。 -/
-theorem fe_quotient_wf_l (measurable : Measurable_d I m) : Wf_rel_d C L := by
+theorem fe_quotient_wf_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) : Wf_rel_d C L := by
   obtain ⟨K,fn,_,decrease⟩ := fe_rank_function_l hZFC hω limit rank carrier order generic hE e inj full
-    quot rankFn rankRead ordFn ordRead measurable
+    quot rankFn rankRead ordFn ordRead above regular strong cofinal
   obtain ⟨S,wf,read⟩ := wf_membership_l hE (e m)
   exact wf_of_map_l hE wf fn (fun B D x y bd bx dy =>
     (read x y).mpr ⟨(fn.bound_l bx).2,(fn.bound_l dy).2,decrease B D x y bd bx dy⟩)

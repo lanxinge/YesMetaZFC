@@ -22,23 +22,24 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
   (generic : Generic_d M P R P G)
 include hω rank carrier order generic
 
-/-- 原可测性实际供应两张地面表，故不把秩编译或良基性作为调用参数。 -/
-theorem fe_rank_collapse_l (measurable : Measurable_d I m) (hE : E.Models ZF)
+/-- 实际秩表把关系拉回扩张内的地面序数序，从而在扩张中坍塌。 -/
+theorem fe_rank_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) (hE : E.Models ZF)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
     (full : ∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {A q C L : E.Domain} (quot : Fe_quotient_d Z (G := G) e V A q C L) :
     Wf_rel_d C L ∧ ∃ U f, Fn0_d C U f ∧ Wc_graph_d C L f ∧
       (∀ x, E.mem x U ↔ ∃ a, Rd_entry_d a x f) ∧ E.TransitiveSet U := by
-  have fullm := measurable_fully_jonsson_l hZFC hω measurable
-  have regular := fullm.2.2.1
   have limit := regular.isLimitOrdinal
-  obtain ⟨F,fn,read⟩ := ft_rank_table_exists_l hZFC hω fullm.2.1 regular fullm.2.2.2.1 rank carrier
+  obtain ⟨F,fn,read⟩ := ft_rank_table_exists_l hZFC hω above regular strong rank carrier
   obtain ⟨T,fnT,readT⟩ := fo_table_exists_l Z limit rank
-  have wf := fe_quotient_wf_l hZFC hω limit rank carrier order generic hE e inj full quot fn read fnT readT measurable
+  have wf := fe_quotient_wf_l hZFC hω limit rank carrier order generic hE e inj full quot fn read fnT readT
+    above regular strong cofinal
   exact ⟨wf,wc_collapse_l (ZF.modelsKP hE) (ZF.separates_l hE) wf⟩
 
 /-- 全部构造在真实名字商扩张中实现，输出真正的传递坍塌集合与坍塌图。 -/
-theorem fe_extension_collapse_l (measurable : Measurable_d I m) (O : Cond_order_d M P R P) :
+theorem fe_extension_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) (O : Cond_order_d M P R P) :
     let E := extension_l M Z P R P G
     ∃ e : M.Domain → E.Domain, Function.Injective e ∧
       (∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) ∧
@@ -49,7 +50,7 @@ theorem fe_extension_collapse_l (measurable : Measurable_d I m) (O : Cond_order_
   obtain ⟨e,inj,full,ground,A,q,C,L,quot⟩ := fe_extension_quotient_l Z order generic O V
   have hE := ZFC.models_zf_l (preserves_zfc_l O hZFC generic)
   obtain ⟨wf,U,f,fn,graph,range,transitive⟩ := fe_rank_collapse_l hZFC hω rank carrier order generic
-    measurable hE e inj full quot
+    above regular strong cofinal hE e inj full quot
   exact ⟨e,inj,full,ground,A,q,C,L,U,f,quot,wf,fn,graph,range,transitive⟩
 
 end YesMetaZFC.SetTheory.Stationary

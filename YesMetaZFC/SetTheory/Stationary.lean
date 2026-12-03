@@ -5,11 +5,15 @@ import YesMetaZFC.SetTheory.Stationary.FullTowerSeed
 import YesMetaZFC.SetTheory.Stationary.FullTowerSetlike
 import YesMetaZFC.SetTheory.Stationary.FullSeedCollapse
 import YesMetaZFC.SetTheory.Stationary.FullPNames
+import YesMetaZFC.SetTheory.Stationary.FullSmallForcing
+import YesMetaZFC.SetTheory.Stationary.FullWoodin
+import YesMetaZFC.SetTheory.Stationary.FullInaccessibleCut
+import YesMetaZFC.SetTheory.Stationary.FullAntichains
 import YesMetaZFC.SetTheory.Stationary.CountableTowerSeed
 import YesMetaZFC.SetTheory.Stationary.CountableRestriction
 import YesMetaZFC.SetTheory.Stationary.CountableCompatibleInitial
 import YesMetaZFC.SetTheory.Stationary.CountableTargetEnd
-import YesMetaZFC.SetTheory.Stationary.CountableEndExtension
+import YesMetaZFC.SetTheory.Stationary.EndExtension
 import YesMetaZFC.SetTheory.Stationary.BadShellReflection
 import YesMetaZFC.SetTheory.Stationary.BadShellClubTable
 import YesMetaZFC.SetTheory.Stationary.CaptureCondition
@@ -40,6 +44,9 @@ import YesMetaZFC.SetTheory.Stationary.SingleTowerSharp
 实际条件、支撑提升、泛型性质、原始地面函数商及全部低秩像种子的统一入口。
 原始可测性进一步给真实扩张中的传递 ZFC 模型 P、精确高度与地面低秩覆盖。
 同一个 P 包含全部地面低秩泛型迹及名字池的实际统一求值图。
+全塔在可数点条件下吸收任意有界集合力迫，给出原泛型、商泛型及保留规范值的二步同构。
+Woodin 高度的全塔目标秩片段坍塌为原扩张中同一高度的累积秩层。
+同一个 Woodin 临界点反射整列全塔预稠密任务，实际闭包见证产生保持低秩迹的捕获端延伸。
 下方可数塔已有实际条件、投影、共同加强及 P 内的真实限制迹；Woodin 强目标
 已有同一目标的可数闭性、目标内初等捕获壳及实际端延伸评价壳。
 内部可数任务共用真实 Woodin 预算、反射点及避免 club 表。

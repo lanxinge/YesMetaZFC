@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.CapturePackage
-import YesMetaZFC.SetTheory.Stationary.CountableEndExtension
+import YesMetaZFC.SetTheory.Stationary.EndExtension
 
 /-! # 当前初等壳上的真实捕获后继
 
@@ -81,9 +81,10 @@ theorem cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀ : M.Domain}
   obtain ⟨W,⟨eU,RU,eW,RW,modelU,sw,ew⟩,smallW,zw,cap,β,P,hβ,rankP,ending⟩ := extension
   have contain : ∀ x, M.mem x X → M.mem x U → M.mem x W :=
     fun x hx hu => zw x ((trace x).mpr ⟨hx,hu⟩)
+  obtain ⟨id,identity⟩ := ZF.exists_identityBijection Z₀ I ω
   obtain ⟨Y,e,T,sy,ey,xy,smallY,lowTrace,capture,keep⟩ :=
     ce_captured_extension_l hZFC hω regular above hH model sub elem limit rank power modelU sw ew
-      hKX contain ⟨j,ji⟩ smallW
+      hKX contain ⟨ZF.omega_cardinal_l I Z₀ hω,id,identity.1⟩ ⟨j,ji⟩ smallW
   refine ⟨Y,e,T,sy,ey,xy,smallY,capture E subE cap,?_⟩
   intro a haK haX
   have ak := v_transitive_l I rank a haK

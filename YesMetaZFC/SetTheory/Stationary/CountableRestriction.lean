@@ -72,8 +72,9 @@ theorem fe_countable_trace_l {η W : M.Domain} (hη : M.mem η m) (limit : M.IsL
   have WV := ZF.v_mono_l I Z rankW rank (measurable.1.1.transitive η hη)
   obtain ⟨H,hH,trace⟩ := fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hQ
   have entries := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1
+  have fj := measurable_fully_jonsson_l hZFC hω measurable
   refine ⟨Q,S,small,read,valid,
-    fe_ground_cover_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hQ,
+    fe_ground_cover_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1 hE e inj full quot iso hQ,
     H,hH,trace,?_,?_,?_⟩
   · intro y hy
     obtain ⟨a,ha,_,rfl⟩ := (trace y).mp hy

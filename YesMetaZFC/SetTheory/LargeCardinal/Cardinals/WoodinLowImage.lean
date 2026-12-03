@@ -1,9 +1,10 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinCountableRecovery
+import YesMetaZFC.Model.SetTheory.Embedding.OrdinalIndexImage
 
-/-! # 同一强目标的低秩固定与可数集合像
+/-! # 同一强目标的低秩固定与小集合像
 
-源与目标的两份实际低秩历史给出临界点以下的逐点固定。可数集合的计数图
-先留在源内，再沿同一初等图运输；固定 ω 使其像没有额外成员。
+源与目标的两份实际低秩历史给出临界点以下的逐点固定。小集合的单射图
+沿同一初等图运输，固定索引上的逐点回读穷尽整个像。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal
@@ -41,56 +42,60 @@ theorem Wd_closed_strength_d.low_fixed_l (rankV : V_d I L V) (limitL : M.IsLimit
     strong.critical.fixed hWX ⟨P,F,hPX,hFX,fun t _ => histX t⟩ hWN
     ⟨Q,G,strong.cover Q hQV,strong.cover G hGV,fun t _ => histN t⟩
 
-/-- 对每个实际源内可数集合，整个像精确等于其逐点像，而非只给一个包含。 -/
-theorem Wd_closed_strength_d.countable_image_l {Z T : M.Domain} (hZ : M.mem Z X)
-    (count : M.CardinalLessOrEqual I Z ω) (image : Rd_entry_d Z T i) :
-    M.CardinalLessOrEqual I T ω ∧ ∀ y, M.mem y T ↔ ∃ x, M.mem x Z ∧ Rd_entry_d x y i := by
-  obtain ⟨c,d,mx,mn,map,_,_⟩ := strong.models
-  have trans := v_transitive_l I rank
-  have hωX := trans κ strong.critical.source ω
-    (ed_critical_omega_l I hZF hω strong.embedding trans strong.transitive strong.critical)
-  obtain ⟨f,inj⟩ := count
-  have ff := fn0_of_function_l (ZF.modelsKP hZF) inj.1
-  obtain ⟨Q,hQ,zQ,ωQ⟩ := v_joint_bound_l I rank hZ hωX
-  have hfX := v_relation_mem_l I rank limit hQ (fun p hp => by
-    obtain ⟨x,hx,n,hn,pair⟩ := ff.1 p hp
-    exact ⟨x,zQ x hx,n,ωQ n hn,pair⟩)
-  obtain ⟨g,hgN,fg⟩ := map.1.1.2.2 f hfX
-  have natural := map.omega_l I hZF hω trans strong.transitive mx mn hωX
-  have gf := (map.function_l hZF hω trans strong.transitive mx mn image natural fg).mp ff
-  let φ : Formula 1 3 := sc_index_m (.bound 2) (.bound 1) .newest
-  have moved := smap_delta_l I hZF hω trans strong.transitive mx mn map φ
-    (sc_index_m_freeClosed _ _ _ rfl rfl rfl) (sc_index_delta_l ..)
-    ⟨Fin.cases f (Fin.cases Z (fun _ => ω)),fun _ => f⟩
-    ⟨Fin.cases g (Fin.cases T (fun _ => ω)),fun _ => g⟩ (Fin.cases fg (Fin.cases image (fun _ => natural)))
-  simp only [φ,sc_index_sat_l (ZF.modelsKP hZF)] at moved
-  have gi : Sc_index_d ω T g := moved.mp
-    (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) inj)
-  have injection : M.IsSetInjectionFromTo I g T ω := ⟨fn0_function_l (ZF.modelsKP hZF) gf,
-    fun x y n xn yn => gi.injective x (gf.bound_l xn).1 y (gf.bound_l yn).1 n (gf.bound_l xn).2 xn yn⟩
-  obtain ⟨_,_,_,cover⟩ := map.countable_preimage_l hZF hω trans strong.transitive mx mn hωX image hgN injection
-  refine ⟨⟨g,injection⟩,fun y => ⟨cover y,?_⟩⟩
-  rintro ⟨x,hx,xy⟩
-  exact (map.member_l I hZF hω mx mn xy image).mp hx
+/-- 小于临界点的索引逐点固定，像单射实际属于同一目标。 -/
+theorem Wd_closed_strength_d.small_image_l {A B μ : M.Domain} (hμ : M.mem μ κ)
+    (hA : M.mem A X) (small : M.CardinalLessOrEqual I A μ) (image : Rd_entry_d A B i) :
+    ∃ g, M.mem g N ∧ M.IsSetInjectionFromTo I g B μ ∧
+      ∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i := by
+  obtain ⟨_,_,mx,mn,map,_,_⟩ := strong.models
+  have tx := v_transitive_l I rank
+  obtain ⟨f,fi⟩ := small
+  have hμX := tx κ strong.critical.source μ hμ
+  obtain ⟨Q,hQ,aQ,mQ⟩ := v_joint_bound_l I rank hA hμX
+  have hf : M.mem f X := v_relation_mem_l I rank limit hQ (fun p hp => by
+    obtain ⟨x,n,pair⟩ := fi.1.1.1 p hp
+    have edge : Rd_entry_d x n f := ⟨p,pair,hp⟩
+    exact ⟨x,aQ x (fi.1.input_mem_of_pairMember edge),n,mQ n (fi.1.output_mem_of_pairMember edge),pair⟩)
+  obtain ⟨g,hg,_,gi,read⟩ := map.index_image_l hZF hω tx strong.transitive mx mn image (strong.critical.fixed μ hμ)
+    (fun n hn => strong.critical.fixed n (strong.critical.ordinal.transitive μ hμ n hn)) hf
+    (strong.critical.ordinal.mem hμ) fi
+  exact ⟨g,hg,gi,read⟩
 
-/-- ST8 中的像没有新的低秩成员：j(Z)∩j(Vκ) = Z∩Vκ。 -/
+theorem Wd_closed_strength_d.countable_image_l {A B : M.Domain} (hA : M.mem A X)
+    (small : M.CardinalLessOrEqual I A ω) (image : Rd_entry_d A B i) :
+    M.CardinalLessOrEqual I B ω ∧ ∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i := by
+  have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
+  obtain ⟨g,_,gi,read⟩ := strong.small_image_l hZF hω rank limit hωκ hA small image
+  exact ⟨⟨g,gi⟩,read⟩
+
+/-- 小集合的像在目标临界层中的迹，恰为原集合在原临界层中的迹。 -/
+theorem Wd_closed_strength_d.small_low_trace_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)
+    (hκL : M.mem κ L) {K K' A B μ : M.Domain} (rankK : V_d I κ K)
+    (imageK : Rd_entry_d K K' i) (hμ : M.mem μ κ) (hA : M.mem A X) (small : M.CardinalLessOrEqual I A μ)
+    (image : Rd_entry_d A B i) :
+    ∃ g, M.mem g N ∧ M.IsSetInjectionFromTo I g B μ ∧
+      (∀ y, M.mem y B ↔ ∃ x, M.mem x A ∧ Rd_entry_d x y i) ∧
+      ∀ y, M.mem y B ∧ M.mem y K' ↔ M.mem y A ∧ M.mem y K := by
+  obtain ⟨_,_,mx,mn,map,_,_⟩ := strong.models
+  obtain ⟨g,hg,gi,read⟩ := strong.small_image_l hZF hω rank limit hμ hA small image
+  have fixed := strong.low_fixed_l hZF hω rank limit rankV limitL hκL rankK
+  refine ⟨g,hg,gi,read,fun y => ⟨?_,?_⟩⟩
+  · rintro ⟨hy,hk⟩
+    obtain ⟨x,hx,xy⟩ := (read y).mp hy
+    have hK := (map.member_l I hZF hω mx mn xy imageK).mpr hk
+    have eq := map.1.1.1.2 x y x xy (fixed x hK)
+    exact eq.symm ▸ ⟨hx,hK⟩
+  · rintro ⟨hy,hk⟩
+    exact ⟨(read y).mpr ⟨y,hy,fixed y hk⟩,(map.member_l I hZF hω mx mn (fixed y hk) imageK).mp hk⟩
+
 theorem Wd_closed_strength_d.low_trace_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)
     (hκL : M.mem κ L) {K K' Z T : M.Domain} (rankK : V_d I κ K)
     (imageK : Rd_entry_d K K' i) (hZ : M.mem Z X) (count : M.CardinalLessOrEqual I Z ω)
-    (imageZ : Rd_entry_d Z T i) :
-    M.CardinalLessOrEqual I T ω ∧ ∀ y, M.mem y T ∧ M.mem y K' ↔ M.mem y Z ∧ M.mem y K := by
-  obtain ⟨c,d,mx,mn,map,_,_⟩ := strong.models
-  obtain ⟨small,points⟩ := strong.countable_image_l hZF hω rank limit hZ count imageZ
-  have fixed := strong.low_fixed_l hZF hω rank limit rankV limitL hκL rankK
-  refine ⟨small,fun y => ⟨?_,?_⟩⟩
-  · rintro ⟨hyT,hyK⟩
-    obtain ⟨x,hxZ,xy⟩ := (points y).mp hyT
-    have hxK := (map.member_l I hZF hω mx mn xy imageK).mpr hyK
-    have eq := map.1.1.1.2 x y x xy (fixed x hxK)
-    exact eq.symm ▸ ⟨hxZ,hxK⟩
-  · rintro ⟨hyZ,hyK⟩
-    exact ⟨(map.member_l I hZF hω mx mn (fixed y hyK) imageZ).mp hyZ,
-      (map.member_l I hZF hω mx mn (fixed y hyK) imageK).mp hyK⟩
+    (imageZ : Rd_entry_d Z T i) : M.CardinalLessOrEqual I T ω ∧
+      ∀ y, M.mem y T ∧ M.mem y K' ↔ M.mem y Z ∧ M.mem y K := by
+  have hωκ := ed_critical_omega_l I hZF hω strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
+  obtain ⟨g,_,gi,_,read⟩ := strong.small_low_trace_l hZF hω rank limit rankV limitL hκL rankK imageK hωκ hZ count imageZ
+  exact ⟨⟨g,gi⟩,read⟩
 
 /-- 可数像的旧低秩迹有实际保护层 Vβ；正则性来自同一嵌入的测度。 -/
 theorem Wd_closed_strength_d.bounded_low_trace_l (rankV : V_d I L V) (limitL : M.IsLimitOrdinal L)

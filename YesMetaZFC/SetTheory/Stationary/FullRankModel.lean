@@ -45,7 +45,36 @@ local notation "NZ" => ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrie
 local notation "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
 include hω rank carrier order generic
 
+theorem ft_inacc_data_l {ν X : M.Domain} (above : M.mem ω ν) (regular : M.IsRegularCardinal I ν)
+    (strong : M.IsStrongLimitCardinal I ν) (low : V_d I ν X)
+    {w k B : (N).Domain} (hw : Ft_image_d Z order generic ω w)
+    (hk : Ft_image_d Z order generic ν k) (hB : Ft_image_d Z order generic X B) :
+    (N).IsOmega w ∧ (N).mem w k ∧ (N).IsRegularCardinal NI k ∧
+      (N).IsStrongLimitCardinal NI k ∧ V_d NI k B := by
+  let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases ν (fun _ => ω)), fun _ => ω⟩
+  let η : Env (N) 3 := ⟨Fin.cases B (Fin.cases k (fun _ => w)), fun _ => w⟩
+  let φ : Formula 1 3 := ft_rank_data_m (.bound 2) (.bound 1) (.bound 0)
+  have ground : Formula.satisfies ρ φ :=
+    (ft_rank_data_sat_l I Z.1 ρ (.bound 2) (.bound 1) (.bound 0)).mpr ⟨hω, above, regular, strong, low⟩
+  have moved := (ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic φ
+    (ft_rank_data_m_freeClosed _ _ _ rfl rfl rfl) ρ η (Fin.cases hB (Fin.cases hk (fun _ => hw)))).mpr ground
+  exact (ft_rank_data_sat_l NI NZ.1 η (.bound 2) (.bound 1) (.bound 0)).mp moved
+
 /-- J(Vm) 是原始商中真正的 V_{J(m)}，且其实际诱导模型满足 ZFC。 -/
+theorem ft_inacc_rank_model_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m)
+    {k B : (N).Domain} (hk : Ft_image_d Z order generic m k)
+    (hB : Ft_image_d Z order generic V B) :
+    V_d NI k B ∧ (N).TransitiveSet B ∧
+      ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
+  obtain ⟨w, hw⟩ := ft_image_total_l Z order generic ω
+  obtain ⟨targetOmega, targetAbove, targetRegular, targetStrong, targetRank⟩ :=
+    ft_inacc_data_l hZFC hω rank carrier order generic above regular strong rank hw hk hB
+  have hWB := ZF.v_ordinal_mem_l NI NZ targetRank targetAbove
+  let nb : Nonempty {x // (N).mem x B} := ⟨⟨w, hWB⟩⟩
+  obtain ⟨c, S, model, theory⟩ := zc_inaccessible_l NZFC targetOmega targetAbove targetRegular targetStrong targetRank
+  exact ⟨targetRank, v_transitive_l NI targetRank, nb, theory.membership_l NI NZ targetOmega model nb⟩
+
 theorem ft_rank_model_l (measurable : Measurable_d I m)
     {k B : (N).Domain} (hk : Ft_image_d Z order generic m k)
     (hB : Ft_image_d Z order generic V B) :
@@ -53,34 +82,18 @@ theorem ft_rank_model_l (measurable : Measurable_d I m)
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
   have regular := measurable.regular_l I Z
   have strong := measurable.strong_limit_l I hZFC
-  obtain ⟨_, ω', _, hω', above', _, _, _⟩ := measurable
-  have omegaEq : ω' = ω := Z.1.eq_of_same_members ω' ω
-    (fun x => ⟨hω'.2 ω hω.1 x, hω.2 ω' hω'.1 x⟩)
-  have above : M.mem ω m := omegaEq ▸ above'
-  obtain ⟨w, hw⟩ := ft_image_total_l Z order generic ω
-  let ρ : Env M 3 := ⟨Fin.cases V (Fin.cases m (fun _ => ω)), fun _ => ω⟩
-  let η : Env (N) 3 := ⟨Fin.cases B (Fin.cases k (fun _ => w)), fun _ => w⟩
-  let φ : Formula 1 3 := ft_rank_data_m (.bound 2) (.bound 1) (.bound 0)
-  have ground : Formula.satisfies ρ φ :=
-    (ft_rank_data_sat_l I Z.1 ρ (.bound 2) (.bound 1) (.bound 0)).mpr ⟨hω, above, regular, strong, rank⟩
-  have moved := (ft_project_elementary_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic φ
-    (ft_rank_data_m_freeClosed _ _ _ rfl rfl rfl) ρ η (Fin.cases hB (Fin.cases hk (fun _ => hw)))).mpr ground
-  have target : (N).IsOmega w ∧ (N).mem w k ∧ (N).IsRegularCardinal NI k ∧
-      (N).IsStrongLimitCardinal NI k ∧ V_d NI k B :=
-    (ft_rank_data_sat_l NI NZ.1 η (.bound 2) (.bound 1) (.bound 0)).mp moved
-  obtain ⟨targetOmega, targetAbove, targetRegular, targetStrong, targetRank⟩ := target
-  have hWB := ZF.v_ordinal_mem_l NI NZ targetRank targetAbove
-  let nb : Nonempty {x // (N).mem x B} := ⟨⟨w, hWB⟩⟩
-  obtain ⟨c, S, model, theory⟩ := zc_inaccessible_l NZFC targetOmega targetAbove targetRegular targetStrong targetRank
-  exact ⟨targetRank, v_transitive_l NI targetRank, nb, theory.membership_l NI NZ targetOmega model nb⟩
+  obtain ⟨_,w,_,hw,above,_,_,_⟩ := measurable
+  have eq : w = ω := Z.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω hω.1 x,hω.2 w hw.1 x⟩)
+  exact ft_inacc_rank_model_l hZFC hω rank carrier order generic (eq ▸ above) regular strong hk hB
 
 /-- 高度像与层值像同时实际取得，完整入口不要求调用者另造目标秩模型。 -/
-theorem ft_rank_model_exists_l (measurable : Measurable_d I m) :
+theorem ft_rank_model_exists_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) :
     ∃ k B : (N).Domain, Ft_image_d Z order generic m k ∧ Ft_image_d Z order generic V B ∧
       V_d NI k B ∧ (N).TransitiveSet B ∧
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
   obtain ⟨k, hk⟩ := ft_image_total_l Z order generic m
   obtain ⟨B, hB⟩ := ft_image_total_l Z order generic V
-  exact ⟨k, B, hk, hB, ft_rank_model_l hZFC hω rank carrier order generic measurable hk hB⟩
+  exact ⟨k, B, hk, hB, ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hB⟩
 
 end YesMetaZFC.SetTheory.Stationary

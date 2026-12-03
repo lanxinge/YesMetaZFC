@@ -154,8 +154,9 @@ theorem fe_collapse_models_l {jV} (image : Ft_image_d Z order generic V jV)
     exact Subtype.ext ((ax.equality_l Z order generic quot iso ay).mp rfl)
 
 omit above regular strong quot iso in
-/-- 从真实全塔条件与原始可测性直接构造扩张中的传递 P 及其 ZFC 模型性。 -/
-theorem fe_extension_model_l (measurable : Measurable_d I m) (O : Cond_order_d M P R P) :
+/-- 将原始商的秩片段实际坍塌到塔扩张中，得到传递 ZFC 模型。 -/
+theorem fe_extension_model_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) (O : Cond_order_d M P R P) :
     let E := extension_l M Z P R P G
     ∃ e : M.Domain → E.Domain, Function.Injective e ∧
       (∀ a y, E.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y) ∧
@@ -163,15 +164,16 @@ theorem fe_extension_model_l (measurable : Measurable_d I m) (O : Cond_order_d M
       ∃ A q C L U f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wc_iso_d C L U f ∧
         ∃ nU : Nonempty {x // E.mem x U}, (rt_model_l (M := E) U nU).Models ZFC := by
   obtain ⟨e,inj,full,ground,A,q,C,L,U,f,quot,_wf,fn,graph,range,trans⟩ :=
-    fe_extension_collapse_l hZFC hω rank carrier order generic measurable O
-  obtain ⟨k,B,hk,hB,_,transB,nB,modelB⟩ := ft_rank_model_exists_l hZFC hω rank carrier order generic measurable
-  have fj := measurable_fully_jonsson_l hZFC hω measurable
-  have ext := fe_quotient_extensional_l hZFC hω fj.2.1 fj.2.2.1 fj.2.2.2.1 rank carrier order generic quot hB transB
+    fe_extension_collapse_l hZFC hω rank carrier order generic above regular strong cofinal O
+  obtain ⟨k,hk⟩ := ft_image_total_l Z order generic m
+  obtain ⟨B,hB⟩ := ft_image_total_l Z order generic V
+  obtain ⟨_,transB,nB,modelB⟩ := ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hB
+  have ext := fe_quotient_extensional_l hZFC hω above regular strong rank carrier order generic quot hB transB
   have hE := ZFC.models_zf_l (preserves_zfc_l O hZFC generic)
   have map : Wc_map_d C L U f := ⟨trans,fn,fun x hx => ((range x).mp hx).imp fun a ha =>
     ⟨(fn.bound_l ha).1,ha⟩,fun a _ x _ ax y _ => (graph.2 a x ax).2.2 y⟩
   have iso := map.iso_l hE ext
   exact ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,
-    fe_collapse_models_l hZFC hω fj.2.1 fj.2.2.1 fj.2.2.2.1 rank carrier order generic quot iso hB nB modelB⟩
+    fe_collapse_models_l hZFC hω above regular strong rank carrier order generic quot iso hB nB modelB⟩
 
 end YesMetaZFC.SetTheory.Stationary

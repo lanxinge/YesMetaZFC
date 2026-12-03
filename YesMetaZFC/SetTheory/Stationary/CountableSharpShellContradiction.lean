@@ -145,8 +145,8 @@ theorem cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : M.D
     obtain ⟨w₁,a₁,A₁,J₁,gw,ga,b0,tasks,_,sgn⟩ :=
       cr_query_accepted_l ZH OH GH (b := b₁) (p := p₁) hitB hitP s check rv
     have wm := meas.1.1.transitive α αm ω wa
-    have read := cr_small_shell_read_l CM src tr xacc dst hw wm (meas.regular_l I Z)
-      (meas.strong_limit_l I CM) rankm acc αm wχ regχ strχ rV sub ZH ZF₀ e el OH qV tV fix
+    have read := cr_small_shell_read_l CM src tr dst hw wm (meas.regular_l I Z)
+      (meas.strong_limit_l I CM) rankm αm wχ regχ strχ rV sub ZH ZF₀ e el OH qV tV fix
       smallG hc k ki kf kc reg ba₀ sharp₀ dom (preserves_zf_l OH ZH GH) w a τ₀ w₁ A₁ a₁ r J₁
       ew ea gw ga b0 tasks rv x tx₀
     have cmp := (agree x).2.trans (sharp.read_l ZE reg₁ (l x))

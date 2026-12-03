@@ -35,7 +35,7 @@ theorem cr_small_woodin_l {ω δ X Q T z b : M.Domain}
       · exact qX
       · exact tX
       · exact zX)
-  obtain ⟨μ,μδ,size⟩ := ft_domain_small_l CM hw wδ reg strong rank qX
+  obtain ⟨μ,μδ,size⟩ := ZFC.inaccessible_member_small_l CM hw wδ reg strong rank qX
   obtain ⟨regE,strongE⟩ := small_inaccessible_l CM hw wδ size μδ reg strong O g gb e ei ef ec
   have ωE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
     (fun x => KP.difference_exists_d (ZF.modelsKP ZE) x (e ω))
@@ -48,7 +48,7 @@ theorem cr_small_woodin_l {ω δ X Q T z b : M.Domain}
   obtain ⟨X',rX⟩ := ZF.v_exists_l J ZE regE.isCardinal.1
   refine ⟨e ω,X',ωE,em.mpr wδ,regE,strongE,rX,fun A sa => ?_⟩
   obtain ⟨D,κ,_,_,κδ,windows⟩ :=
-    cr_woodin_target_l CM hw wd rank ad θδ r₀ (h₀ Q (by simp)) (h₀ T (by simp))
+    cr_woodin_target_l CM hw wd rank θδ r₀ (h₀ Q (by simp)) (h₀ T (by simp))
       (h₀ z (by simp)) O g gb e ei ef ec (A := A)
   refine ⟨e κ,em.mpr κδ,fun ν hν => ?_⟩
   obtain ⟨ν,νδ,rfl⟩ := (ef δ ν).mp hν

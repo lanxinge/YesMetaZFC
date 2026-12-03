@@ -33,14 +33,16 @@ theorem fe_extension_p_l (measurable : Measurable_d I m) :
         ∃ nU : Nonempty {x // E.mem x U}, (rt_model_l U nU).Models ZFC ∧
           ∃ A q C L f, Fe_quotient_d Z (G := G) e V A q C L ∧ Wc_iso_d C L U f := by
   have O := ft_order_l Z carrier order
+  have fj := measurable_fully_jonsson_l hZFC hω measurable
   obtain ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ :=
-    fe_extension_model_l hZFC hω rank carrier order generic measurable O
+    fe_extension_model_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1
+      (ft_jonsson_measurable_l hZFC hω measurable) O
   have hE := preserves_zf_l O Z generic
   refine ⟨e,inj,full,ground,U,iso.transitive,?_,
     fe_p_height_l hZFC hω rank carrier order generic hE e inj full quot iso measurable,
     nU,model,A,q,C,L,f,quot,iso⟩
   intro y hy
   obtain ⟨x,hx,rfl⟩ := (full V y).mp hy
-  exact fe_ground_cover_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hx
+  exact fe_ground_cover_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1 hE e inj full quot iso hx
 
 end YesMetaZFC.SetTheory.Stationary

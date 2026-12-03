@@ -63,7 +63,7 @@ theorem ct_sharp_compare_l {ω δ V P R θ W α ν m : M.Domain} (hw : M.IsOmega
   obtain ⟨B,bs⟩ := baire_exists_l I Z hw
   have bW := ZF.v_function_space_mem_l I Z rW regθ.isLimitOrdinal
     (ZF.v_ordinal_mem_l I Z rW wθ) (fun _ h => h) bs.2
-  obtain ⟨μ,μθ,small⟩ := ft_domain_small_l zC hw wθ regθ strongθ rW bW
+  obtain ⟨μ,μθ,small⟩ := ZFC.inaccessible_member_small_l zC hw wθ regθ strongθ rW bW
   have wα := regα.isCardinal.1.transitive θ θα ω wθ
   have μα := regα.isCardinal.1.transitive θ θα μ μθ
   obtain ⟨t,tc⟩ := ZF.tc_exists_l I Z B

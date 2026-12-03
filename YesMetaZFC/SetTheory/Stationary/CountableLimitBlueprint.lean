@@ -81,7 +81,7 @@ theorem cr_blueprint_source_l {ω m W B : M.Domain}
   obtain ⟨_,above,regular,strong,_⟩ := measurable_fully_jonsson_l hZFC hw meas
   have hwW := ZF.v_ordinal_mem_l I Z rank above
   have hBW := ZF.v_function_space_mem_l I Z rank regular.isLimitOrdinal hwW (fun _ hx => hx) hb.2
-  obtain ⟨β,hβ,card⟩ := ft_domain_small_l hZFC hw above regular strong rank hBW
+  obtain ⟨β,hβ,card⟩ := ZFC.inaccessible_member_small_l hZFC hw above regular strong rank hBW
   obtain ⟨μ,hμ,infinite,small,_⟩ := ZF.common_cardinal_l I Z (v_ordinal_l I rank) above hβ hβ
   obtain ⟨f,hf⟩ := card
   obtain ⟨g,hg⟩ := small

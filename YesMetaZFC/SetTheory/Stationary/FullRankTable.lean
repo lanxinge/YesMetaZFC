@@ -113,7 +113,7 @@ theorem ft_rank_graph_mem_l {ω m V P A f : M.Domain} (hω : M.IsOmega ω) (abov
     ∃ g, M.mem g V ∧ Fn0_d A m g ∧ Ft_rank_graph_d I A f g := by
   obtain ⟨g, hg, graph⟩ := ft_rank_graph_exists_l Z rank fn
   have hAV := ((carrier A).mp hAP).1
-  obtain ⟨μ, hμ, small⟩ := ft_domain_small_l hZFC hω above regular strong rank hAV
+  obtain ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hAV
   have fnV := hg.mono_target_l (ZF.v_ordinal_subset_l I Z rank)
   obtain ⟨_, _, _, hgv⟩ := ZF.v_small_function_l Z regular hμ small hAV rank (fn0_function_l (ZF.modelsKP Z) fnV)
   exact ⟨g, hgv, hg, graph⟩

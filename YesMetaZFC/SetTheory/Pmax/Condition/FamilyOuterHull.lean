@@ -26,8 +26,8 @@ theorem Co_family_budget_d.forcing_names_l {ω Ω Λ A V B : M.Domain}
   obtain ⟨W',pow'⟩ := ZF.exists_powerSet Z Y
   have lim := reg.isLimitOrdinal
   have YV := ZF.v_product_mem_l I Z hV lim wV bV prod
-  obtain ⟨τ,τη,size⟩ := ft_domain_small_l CM hw wη reg strong hV (v_power_mem_l I hV lim wV pow)
-  obtain ⟨μ,μη,size'⟩ := ft_domain_small_l CM hw wη reg strong hV (v_power_mem_l I hV lim YV pow')
+  obtain ⟨τ,τη,size⟩ := ZFC.inaccessible_member_small_l CM hw wη reg strong hV (v_power_mem_l I hV lim wV pow)
+  obtain ⟨μ,μη,size'⟩ := ZFC.inaccessible_member_small_l CM hw wη reg strong hV (v_power_mem_l I hV lim YV pow')
   have oβ := hΛ.mem d.bound
   have ηβ := oβ.transitive d.χ d.measure_lt d.η d.prepare_lt
   exact ⟨W,τ,Y,W',μ,oβ,pow,size,oβ.transitive d.η ηβ τ τη,prod,pow',size',oβ.transitive d.η ηβ μ μη⟩
@@ -81,7 +81,7 @@ theorem co_family_outer_hull_l {ω Ω Λ A V : M.Domain}
   obtain ⟨w,V₀,hw₀,wη,reg,strong,_,_⟩ := d.woodin
   have eq := Z.1.eq_of_same_members _ _ fun x => ⟨hw₀.2 ω hw.1 x,hw.2 w hw₀.1 x⟩
   subst w
-  obtain ⟨μ,μη,small⟩ := ft_domain_small_l CM hw wη reg strong rank bV
+  obtain ⟨μ,μη,small⟩ := ZFC.inaccessible_member_small_l CM hw wη reg strong rank bV
   have μχ := d.regular.isCardinal.1.transitive d.η d.prepare_lt μ μη
   have wd := cr_small_woodin_l CM hw d.woodin rank acc bV rV bV O gen gb e ei ef ec
   obtain ⟨reg',strong'⟩ := small_inaccessible_l CM hw d.omega_lt small μχ d.regular d.strong O gen gb e ei ef ec

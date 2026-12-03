@@ -9,7 +9,20 @@ ZFC 的内部可数并定理给可数性。
 namespace YesMetaZFC.SetTheory.Stationary
 open Definitional.Project InnerModel Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
+variable {M : Structure.{u}}
+
+set_predicate Ch_keep_d / ch_keep_m (K X Y) in M :=
+  ⟪Formula.satisfies_subset_iff(X,Y) ∧ (∀ a ∈ K, a ∈ X → ∀ x ∈ a, x ∈ Y ↔ x ∈ X)⟫
+
+theorem Ch_keep_d.refl_l (K X : M.Domain) : Ch_keep_d K X X :=
+  ⟨fun _ h => h,fun _ _ _ _ _ => Iff.rfl⟩
+
+theorem Ch_keep_d.trans_l {K X Y W : M.Domain}
+    (xy : Ch_keep_d K X Y) (yw : Ch_keep_d K Y W) : Ch_keep_d K X W :=
+  ⟨fun x hx => yw.1 x (xy.1 x hx),fun a hK hX x hx =>
+    (yw.2 a hK (xy.1 a hX) x hx).trans (xy.2 a hK hX x hx)⟩
+
+variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 theorem bh_chain_union_l (hZFC : M.Models ZFC) {ω H E P : M.Domain} (hω : M.IsOmega ω)
     (fn : M.IsSetFunctionFromTo I E ω P)

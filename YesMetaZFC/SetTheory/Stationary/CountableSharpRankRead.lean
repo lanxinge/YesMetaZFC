@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.CountableSharp
-import YesMetaZFC.SetTheory.Stationary.CountableSharpRankExtension
+import YesMetaZFC.Model.Forcing.Ground.RankExtension
 import YesMetaZFC.SetTheory.Descriptive.Topology.Space
 import YesMetaZFC.Model.Forcing.Ground.Regularity
 import YesMetaZFC.Model.Forcing.Ground.Inaccessible
@@ -68,7 +68,7 @@ theorem cr_rank_extension_sharp_l (CM : M.Models ZFC)
     (hw : M.IsOmega ω) (wm : M.mem ω m)
     (reg : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) m)
     (strong : M.IsStrongLimitCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) m)
-    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) m X) (acc : Acc M.mem m) :
+    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))) m X) :
     let K := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
     let N := smdl_structure_l K (R := R) s.1.2.1
     ∀ (ZN : N.Models ZF) {Q T z : N.Domain} (O : Cond_order_d N Q T z)
@@ -104,8 +104,8 @@ theorem cr_rank_extension_sharp_l (CM : M.Models ZFC)
   let ZE := preserves_zf_l OM ZM g
   let J := kp_pair_l (ZF.modelsKP ZE)
   let ZL := preserves_zf_l O ZN (g.ground_pull_l (ZF.modelsKP ZN) ZM.1 Subtype.val vi full)
-  obtain ⟨Y,_,rY,j,ji,jY,jf,jv,_,_⟩ := cr_rank_extension_l CM s hw wm reg strong rank acc ZN O g gb e ei ef ec
-  obtain ⟨μ,μm,size⟩ := ft_domain_small_l CM hw wm reg strong rank Q.property
+  obtain ⟨Y,_,rY,j,ji,jY,jf,jv,_,_⟩ := rank_extension_l CM s hw wm reg strong rank ZN O g gb e ei ef ec
+  obtain ⟨μ,μm,size⟩ := ZFC.inaccessible_member_small_l CM hw wm reg strong rank Q.property
   obtain ⟨re,st⟩ := small_inaccessible_l CM hw wm size μm reg strong OM g gb e ei ef ec
   have em {x y : M.Domain} : E.mem (e x) (e y) ↔ M.mem x y := @image_member_l M E e ei ef x y
   have we := em.mpr wm

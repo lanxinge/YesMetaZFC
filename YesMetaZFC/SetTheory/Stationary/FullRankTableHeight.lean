@@ -22,7 +22,8 @@ local notation "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
 local notation "NI" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)))
 
 /-- 从实际表读值得到原始商中的秩，并由实际高度计算识别其地面序数。 -/
-theorem ft_rank_table_height_l (measurable : Measurable_d I m)
+theorem ft_rank_table_height_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m)
     {T : M.Domain} (table : Fn0_d V V T)
     (read : ∀ f g, Rd_entry_d f g T ↔ M.mem f V ∧ Ft_rank_next_d I V P f g)
     (r : Ft_rep_m I G) (hrV : M.mem r.graph V) (fn : Fn0_d r.condition V r.graph) :
@@ -36,7 +37,7 @@ theorem ft_rank_table_height_l (measurable : Measurable_d I m)
     ft_rank_table_rep_l hZFC hω rank carrier order generic table read r hrV fn
   obtain ⟨jm, image, member⟩ := ft_representative_member_l Z order generic s
     (fn0_function_l (ZF.modelsKP Z) fs)
-  obtain ⟨β, hβ, copy⟩ := ((ft_height_exact_l hZFC hω rank carrier order generic measurable image).2.1
+  obtain ⟨β, hβ, copy⟩ := ((ft_height_exact_l hZFC hω rank carrier order generic above regular strong cofinal image).2.1
     (ft_class_l Z order generic s)).mp member
   exact ⟨s, jm, β, same, support, hV, edge, fs, rk, image, member, hβ, copy⟩
 

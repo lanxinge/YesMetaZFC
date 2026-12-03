@@ -75,8 +75,8 @@ theorem cr_shell_sharp_l {ω η B S L o κ P R Q T b : M.Domain}
   have lowK := ZF.v_mono_l I Z rankχ rankκ (reg.isCardinal.1.transitive.memberSubset χκ)
   have qK := lowK _ qV
   have tK := lowK _ tV
-  obtain ⟨μ,hμ,qsize⟩ := ft_domain_small_l CM hw wκ reg strong rankκ qK
-  obtain ⟨β,βκ,_,size⟩ := ft_domain_small_l CM hw wκ reg strong rankκ pK
+  obtain ⟨μ,hμ,qsize⟩ := ZFC.inaccessible_member_small_l CM hw wκ reg strong rankκ qK
+  obtain ⟨β,βκ,_,size⟩ := ZFC.inaccessible_member_small_l CM hw wκ reg strong rankκ pK
   obtain ⟨a,incl⟩ := ZF.exists_inclusionInjection Z I (reg.isCardinal.1.transitive.memberSubset βκ)
   have psize := ZF.exists_compositionInjection Z I size incl
   obtain ⟨c,hc,k,ki,kf,kc,l,li,lf,base,n,s,hn,hs,top⟩ :=

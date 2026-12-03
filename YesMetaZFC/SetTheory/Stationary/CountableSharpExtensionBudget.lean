@@ -56,7 +56,7 @@ theorem sh12_rank_budget_l {ω η L ρ m W α U P R σ A : M.Domain}
   have aU := ZF.v_function_space_mem_l I Z rU reg.isLimitOrdinal wU (fun _ h => h) ba.2
   have σU := name.rank_mem_l Z src rU reg.isLimitOrdinal (ZFC.models_zf_l (th.native_l I Z hw)) wU pU prod
   obtain ⟨S,sU,sσ,supp⟩ := np_small_support_l Z rU reg.isLimitOrdinal σU name.name
-  have size {x : M.Domain} (hx : M.mem x U) := ft_domain_small_l zC hw wα reg strong rU hx
+  have size {x : M.Domain} (hx : M.mem x U) := ZFC.inaccessible_member_small_l zC hw wα reg strong rU hx
   obtain ⟨a,aa,ai⟩ := size aU
   obtain ⟨p,pp,pi⟩ := size pU
   obtain ⟨s,ss,si⟩ := size sU

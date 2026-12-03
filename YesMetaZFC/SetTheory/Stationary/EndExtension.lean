@@ -10,7 +10,7 @@ import YesMetaZFC.SetTheory.Stationary.CountableCaptureHull
 
 给定 X ≺ Hχ 与 W ≺ P(Vκ)，且 X∩P(Vκ) ⊆ W，构造
 X′ = ⋃{X[a] : a∈W∩Vκ}。配对坐标使这个实际集合族定向，因而其并完整初等。
-函数截值后的图属于 P(Vκ)，于是 X′∩Vκ = W∩Vκ；可数性由实际可数族的并得到。
+函数截值后的图属于 P(Vκ)，于是 X′∩Vκ = W∩Vκ；并壳保持两份种子的共同无限基数界。
 κ 只需是极限序数。这里只完成给定小壳的实际抬升；产生所需 W 的半适当反射另行证明。
 -/
 namespace YesMetaZFC.SetTheory.Stationary
@@ -77,12 +77,13 @@ theorem ce_eval_low_l (hDX : M.mem D X)
     exact kpair_unique_l M Z.1 qp pair ▸ hq)
   exact mh_function_value_mem_l Z hω ut low sw ew (contain g hgX hgU) haW cut.1 (cut.2.1 a ha y hyD edge)
 
-/-- ST9 的实际评价扩壳。并、初等性、可数性及精确低秩迹同时由构造给出。 -/
-theorem ce_end_extension_l (hDX : M.mem D X)
+/-- 实际评价扩壳同时保留无限基数界、完整初等性和精确低秩迹。 -/
+theorem ce_end_extension_l {μ : M.Domain} (hDX : M.mem D X)
     (contain : ∀ x, M.mem x X → M.mem x U → M.mem x W)
-    (smallX : M.CardinalLessOrEqual I X ω) (smallW : M.CardinalLessOrEqual I W ω) :
+    (inf : M.IsInfiniteCardinal I ω μ)
+    (smallX : M.CardinalLessOrEqual I X μ) (smallW : M.CardinalLessOrEqual I W μ) :
     ∃ Y a B, Ssub_d I c a H R Y B ∧ Selem_d I ω c a ∧
-      M.MemberSubset X Y ∧ M.CardinalLessOrEqual I Y ω ∧
+      M.MemberSubset X Y ∧ M.CardinalLessOrEqual I Y μ ∧
       (∀ y, M.mem y Y ∧ M.mem y D ↔ M.mem y W ∧ M.mem y D) := by
   have ht := ZF.h_transitive_l I Z hH
   have dt := v_transitive_l I rank
@@ -143,9 +144,9 @@ theorem ce_end_extension_l (hDX : M.mem D X)
   obtain ⟨j,jf⟩ := smallJ
   have smallE := ZF.exists_compositionInjection Z I kf jf
   obtain ⟨j,jf⟩ := smallX
-  have smallY := ZFC.countable_union_l I hZFC hω smallE union (fun A ha => by
+  have smallY := ZFC.infinite_union_l I hZFC hω inf smallE union (fun A ha => by
     obtain ⟨α,edge⟩ := (range A).mp ha
-    exact ((member edge).2.2).small_l Z (member edge).2.1 (hω.isOrdinal (ZF.modelsKP Z)) jf)
+    exact ((member edge).2.2).small_l Z (member edge).2.1 inf.1.1 jf)
   refine ⟨Y,a,B,sy,ey,xy,smallY,fun y => ⟨?_,?_⟩⟩
   · rintro ⟨hy,hyD⟩
     obtain ⟨A,hAE,hyA⟩ := (union y).mp hy
@@ -158,17 +159,18 @@ theorem ce_end_extension_l (hDX : M.mem D X)
       ((member edge).2.2).point_l hZFC hω regular above hH model sub elem hDX hyD⟩,hyD⟩
 
 /-- 抬升小壳的实际捕获见证，并同时保留它与旧壳一致的任意指定低片段。 -/
-theorem ce_captured_extension_l (hDX : M.mem D X)
+theorem ce_captured_extension_l {μ : M.Domain} (hDX : M.mem D X)
     (contain : ∀ x, M.mem x X → M.mem x U → M.mem x W)
-    (smallX : M.CardinalLessOrEqual I X ω) (smallW : M.CardinalLessOrEqual I W ω) :
+    (inf : M.IsInfiniteCardinal I ω μ)
+    (smallX : M.CardinalLessOrEqual I X μ) (smallW : M.CardinalLessOrEqual I W μ) :
     ∃ Y a B, Ssub_d I c a H R Y B ∧ Selem_d I ω c a ∧
-      M.MemberSubset X Y ∧ M.CardinalLessOrEqual I Y ω ∧
+      M.MemberSubset X Y ∧ M.CardinalLessOrEqual I Y μ ∧
       (∀ y, M.mem y Y ∧ M.mem y D ↔ M.mem y W ∧ M.mem y D) ∧
       (∀ E, M.MemberSubset E D → Ch_capture_d E W → Ch_capture_d E Y) ∧
       (∀ K, M.MemberSubset K D → (∀ y, M.mem y K → (M.mem y W ↔ M.mem y X)) →
         ∀ y, M.mem y K → (M.mem y Y ↔ M.mem y X)) := by
   obtain ⟨Y,a,B,sy,ey,xy,small,trace⟩ := ce_end_extension_l hZFC hω regular above hH model sub elem
-    limit rank power low sw ew hDX contain smallX smallW
+    limit rank power low sw ew hDX contain inf smallX smallW
   have dt := v_transitive_l I rank
   refine ⟨Y,a,B,sy,ey,xy,small,trace,?_,?_⟩
   · rintro E ed ⟨p,hpE,hpW,t,htp,hit⟩

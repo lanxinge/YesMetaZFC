@@ -124,7 +124,7 @@ theorem cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
       Formula.cardinalLess,Definitional.Formula.FreeClosed]) σ₁ σ₂ (fun _ => it)).mp
       ((Formula.satisfies_isStrongLimitCardinal_iff I Z.1 σ₁ .newest).mpr strong))
   have wt := ZF.v_ordinal_height_l NZ rank (space.1.isOrdinal (ZF.modelsKP NZ)) ((rel.left w).mpr ⟨e ω,wc⟩)
-  obtain ⟨ν,νt,νsize⟩ := ft_domain_small_l nz space.1 wt regt strongt rank ((rel.left r).mpr ⟨A,rc⟩)
+  obtain ⟨ν,νt,νsize⟩ := ZFC.inaccessible_member_small_l nz space.1 wt regt strongt rank ((rel.left r).mpr ⟨A,rc⟩)
   obtain ⟨ν',νc⟩ := (rel.left ν).mp (ZF.v_ordinal_mem_l J NZ rank νt)
   have νE := (rel.ordinal_l hZFC h (ZF.modelsKP z) tb lo.transitive νc).mp (regt.1.1.mem νt)
   have νF := image_ordinal_l j ji jf z.1 (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP zF)) νE

@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Stationary.CountableSharpRankNames
+import YesMetaZFC.Model.Forcing.Ground.RankNames
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinBudget
 
 /-! # 扩张谓词的地面编码与同一临界点 -/
@@ -105,7 +105,7 @@ theorem cr_woodin_predicate_l {ω δ X θ V₀ Q T z b : M.Domain}
   have vsub := ZF.v_mono_l I Z rV rank (rδ.isCardinal.1.transitive.memberSubset Lδ)
   have qV := ZF.v_mono_l I Z r₀ rV (rL.isCardinal.1.transitive.memberSubset θL) Q q₀
   refine ⟨L,R,V,N,S,B,j,k,Lδ,κL,νL,rL,sL,rV,strong,
-    fun Y rY => cr_rank_name_cover_l CM hw ωL rL sL rV qV O g gb e ei ef ec rY,?_⟩
+    fun Y rY => rank_name_cover_l CM hw ωL rL sL rV qV O g gb e ei ef ec rY,?_⟩
   intro t tV x tx
   have nt := qval_name_l tx
   have hit p (gp : G p) : Wd_budget_d B ω t p ↔ Mem_force_d M Q T z p t σ := by

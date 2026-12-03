@@ -1,10 +1,10 @@
 import YesMetaZFC.Model.Forcing.Ground.Inaccessible
-import YesMetaZFC.SetTheory.Stationary.FullHeightBound
+import YesMetaZFC.SetTheory.InaccessibleHierarchy
+import YesMetaZFC.SetTheory.Card.Cofinality.RangeBound
 
 /-! # 小力迫后的整个不可达秩层使用地面低秩名字 -/
-namespace YesMetaZFC.SetTheory.Stationary
-open Definitional.Project InnerModel Internal
-open YesMetaZFC.Model.Forcing.Internal
+namespace YesMetaZFC.Model.Forcing.Internal
+open SetTheory SetTheory.Definitional.Project SetTheory.InnerModel
 universe u
 variable {M : Structure.{u}} (CM : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l CM
@@ -13,7 +13,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l CM))
 /-- 不可达秩内的全部扩张集合由地面同秩名字给出。
     在扩张内部选取每个成员的最小代表秩，正则性使这些秩有界。
     规范化使用这个实际有界名字池，因而也得到低秩地面代表。 -/
-theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
+theorem rank_name_cover_l {ω δ X B R z b : M.Domain}
     (hw : M.IsOmega ω) (above : M.mem ω δ)
     (reg : M.IsRegularCardinal I δ) (strong : M.IsStrongLimitCardinal I δ)
     (ground : V_d I δ X) (low : M.mem B X) (O : Cond_order_d M B R z)
@@ -31,7 +31,7 @@ theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
   let ZE := ZFC.models_zf_l CE
   let J := kp_pair_l (ZF.modelsKP ZE)
   have bp := (g.proper b gb).1
-  obtain ⟨μ,μδ,small⟩ := ft_domain_small_l CM hw above reg strong ground low
+  obtain ⟨μ,μδ,small⟩ := ZFC.inaccessible_member_small_l CM hw above reg strong ground low
   obtain ⟨rL,sL⟩ := small_inaccessible_l CM hw above small μδ reg strong O g gb e ei ef ec
   have wL := (image_member_l e ei ef).mpr above
   have hwE := image_omega_l (hEN := ZE.1) e ei ef Z (internal_foundation_l O Z g) hw
@@ -106,7 +106,8 @@ theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
         obtain ⟨pc,lc⟩ := (least y c).mp hc
         exact ZE.1.eq_of_same_members a c (fun d => ⟨la c pc d,lc a pa d⟩))
       (fun y a _ ha => dom ((least y a).mp ha).1)
-    obtain ⟨β,βL,bound⟩ := ft_range_bound_l CE hwE wL rL sL rank xY hf
+    obtain ⟨μ,μL,small⟩ := ZFC.inaccessible_member_small_l CE hwE wL rL sL rank xY
+    obtain ⟨β,βL,bound⟩ := ZF.ord_range_bound_l J ZE rL μL small hf
     obtain ⟨ν,νL,rfl⟩ := (ef δ β).mp βL
     obtain ⟨V,rV⟩ := ZF.v_exists_l I Z (reg.isCardinal.1.mem νL)
     obtain ⟨L,ls⟩ := KP.intersection_exists_d (ZF.modelsKP Z) K V
@@ -166,49 +167,4 @@ theorem cr_rank_name_cover_l {ω δ X B R z b : M.Domain}
   obtain ⟨t,tk,ty⟩ := step y yY children
   exact ny ⟨e t,(df _ _).mpr ⟨t,tk,rfl,ty⟩⟩
 
-/-- 实际名字的取值仍在同一低秩段中。递归走的是已有外部可达性的地面序数。 -/
-theorem cr_rank_name_value_l {δ X B R z : M.Domain} (acc : Acc M.mem δ)
-    (rank : V_d I δ X) (O : Cond_order_d M B R z)
-    {G : M.Domain → Prop} (g : Generic_d M B R z G)
-    (e : M.Domain → (extension_l M Z B R z G).Domain) (ei : Function.Injective e)
-    (ef : ∀ a y, (extension_l M Z B R z G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {Y : (extension_l M Z B R z G).Domain}
-    (rY : V_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (e δ) Y)
-    {t : M.Domain} (tX : M.mem t X) {x : (extension_l M Z B R z G).Domain}
-    (tx : Qval_d M B R z G t x) : (extension_l M Z B R z G).mem x Y := by
-  let E := extension_l M Z B R z G
-  let ZE := preserves_zf_l O Z g
-  let J := kp_pair_l (ZF.modelsKP ZE)
-  have ord {α : M.Domain} (o : M.IsOrdinal α) : E.IsOrdinal (e α) :=
-    image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z g) o
-  have bound (α : M.Domain) (h : Acc M.mem α) :
-      ∀ (τ : M.Domain) (v : E.Domain) (β : E.Domain),
-        Rk_d I τ α → Qval_d M B R z G τ v → Rk_d J v β → E.MemberSubset β (e α) := by
-    induction h with
-    | intro α _ ih =>
-      intro τ v β rτ tv rv
-      obtain ⟨V,rV⟩ := ZF.v_exists_l J ZE (ord rτ.ordinal)
-      obtain ⟨W,rW,vW,min⟩ := rv
-      apply min (e α) V rV
-      intro y hy
-      obtain ⟨s,p,sp,_,sy⟩ := (qval_mem_l O Z g tv).mp hy
-      obtain ⟨γ,rγ⟩ := ZF.rk_exists_l I Z s
-      obtain ⟨η,rη⟩ := ZF.rk_exists_l J ZE y
-      have γα := name_rank_drop_l Z rγ rτ sp
-      have small := ih γ γα s y η rγ sy rη
-      have ea := (image_member_l e ei ef).mpr γα
-      apply (ZF.rk_mem_l J ZE rη rV).mpr
-      rcases ordinal_subset_cases_l (ZF.modelsKP ZE) rη.ordinal (ord rγ.ordinal) small with eq | lt
-      · exact eq.symm ▸ ea
-      · exact (ord rτ.ordinal).transitive (e γ) ea η lt
-  obtain ⟨α,rα⟩ := ZF.rk_exists_l I Z t
-  obtain ⟨β,rβ⟩ := ZF.rk_exists_l J ZE x
-  have αδ := (ZF.rk_mem_l I Z rα rank).mp tX
-  have a := (image_member_l e ei ef).mpr αδ
-  have small := bound α (acc.inv αδ) t x β rα tx rβ
-  apply (ZF.rk_mem_l J ZE rβ rY).mpr
-  rcases ordinal_subset_cases_l (ZF.modelsKP ZE) rβ.ordinal (ord rα.ordinal) small with eq | lt
-  · exact eq.symm ▸ a
-  · exact (v_ordinal_l J rY).transitive (e α) a β lt
-
-end YesMetaZFC.SetTheory.Stationary
+end YesMetaZFC.Model.Forcing.Internal

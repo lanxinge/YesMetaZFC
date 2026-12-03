@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.Stationary.CountableSharpRankExtension
+import YesMetaZFC.Model.Forcing.Ground.RankExtension
 import YesMetaZFC.SetTheory.Stationary.CountableSharpPredicate
 import YesMetaZFC.Model.Forcing.Ground.AtomicImage
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinLowImage
@@ -57,7 +57,7 @@ private theorem cr_pred_congr_sat_l (ZF₀ : M.Models ZF) {X A c R : M.Domain} (
     像上的谓词真值及整个窗口中的谓词一致性。 -/
 theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
     (hw : M.IsOmega ω) (wd : Woodin_d I δ) (rank : V_d I δ X)
-    (ad : Acc M.mem δ) (θδ : M.mem θ δ) (r₀ : V_d I θ V₀)
+    (θδ : M.mem θ δ) (r₀ : V_d I θ V₀)
     (q₀ : M.mem Q V₀) (t₀ : M.mem T V₀) (z₀ : M.mem z V₀) (O : Cond_order_d M Q T z)
     {G : M.Domain → Prop} (g : Generic_d M Q T z G) (gb : G b)
     (e : M.Domain → (extension_l M Z Q T z G).Domain) (ei : Function.Injective e)
@@ -93,7 +93,6 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
   let J := kp_pair_l (ZF.modelsKP ZE)
   have w := wd
   obtain ⟨_,_,_,_,rδ,sδ,_,_⟩ := w
-  have acc := image_rank_acc_l Z id (fun a y => ⟨fun h => ⟨y,h,rfl⟩,fun ⟨_,h,rfl⟩ => h⟩) ad rank
   have eg a := (gval_check_map_l O Z g gb e ec a (e a)).mpr rfl
   obtain ⟨H,hits,_⟩ := g.value_set_l Z O e eg
   obtain ⟨D,κ,sub,θκ,κδ,⟨σ,σA,ground⟩,family⟩ := cr_woodin_predicate_l CM hw wd rank θδ r₀ q₀ O g gb e ei ef ec A
@@ -110,8 +109,7 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
   have ni : Function.Injective (Subtype.val : N₀.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I mN strong.transitive
   have ON : Cond_order_d N₀ Q' T' z' := image_cond_order_reflect_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf O
-  have an : Acc M.mem N := .intro _ (fun t tN => acc.inv (strong.bounded t tN))
-  obtain ⟨Y,F,j,Yt,ji,jY,jf,vals,table⟩ := local_ground_extension_l Z mN strong.transitive ZN ON g e ei ef eg an
+  obtain ⟨Y,F,j,Yt,ji,jY,jf,vals,table⟩ := local_ground_extension_l Z mN strong.transitive ZN ON g e ei ef eg
   have nName {t : M.Domain} (tV : M.mem t V) (nt : Name_d M Q t) :
       Name_d N₀ Q' ⟨t,strong.cover t tV⟩ := by
     obtain ⟨P,pV,tP,pS⟩ := np_small_support_l Z rV rL.isLimitOrdinal tV nt
@@ -140,7 +138,7 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
       exact (jY x).mpr ⟨y,yx⟩
   have high U (rU : V_d J (e δ) U) x (hx : E.mem x Y) : E.mem x U := by
     obtain ⟨t,tN,tx,_⟩ := (reads x).mp hx
-    exact cr_rank_name_value_l CM ad rank O g e ei ef rU (strong.bounded t tN) tx
+    exact name_value_rank_l Z rank O g gb e ei ef ec rU (strong.bounded t tN) tx
   have allord x (hx : E.mem x (e δ)) : E.mem x Y := by
     obtain ⟨a,aδ,rfl⟩ := (ef δ x).mp hx
     have ao := rδ.isCardinal.1.mem aδ
@@ -270,7 +268,7 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
   have GM : Generic_d M₀ Q₀ T₀ z₀' (G ∘ Subtype.val) := g.ground_pull_l (ZF.modelsKP ZM) Z.1 Subtype.val mi mf
   have ωδ := rδ.isCardinal.1.transitive κ κδ ω ωκ
   obtain ⟨X',F',rank',j₀,j₀i,j₀X,j₀f,vals₀,eval₀,table₀⟩ :=
-    cr_rank_extension_l CM mX hw ωδ rδ sδ rank ad ZM OM g gb e ei ef ec
+    rank_extension_l CM mX hw ωδ rδ sδ rank ZM OM g gb e ei ef ec
   obtain ⟨h,he,hmap⟩ := map.project_l I Z hw mX.1 mN.1
   have fixedH (t : M₀.Domain) (tV : M.mem t.val Vκ) : (h t).val = t.val :=
     map.1.1.1.2 t.val (h t).val t.val (hmap t) (fixed t.val tV)

@@ -220,7 +220,6 @@ theorem cr_collapse_trees_l {ω η o κ δ ζ m : M.Domain}
   obtain ⟨cκ,Rκ,srcκ,certκ⟩ := zc_inaccessible_l CM hw wκ regκ strκ rκ
   have δW := ZF.v_mem_l I Z rδ rκ δκ
   have own := v_transitive_l I rκ Vδ δW
-  have aW := image_rank_acc_l Z id (fun a y => ⟨fun h => ⟨y,h,rfl⟩,fun ⟨_,h,rfl⟩ => h⟩) (acc.inv κm) rκ
   let N := smdl_structure_l I (R := Rκ) srcκ.1.2.1
   let w : N.Domain := ⟨ω,ZF.v_ordinal_mem_l I Z rκ wκ⟩
   let p : N.Domain := ⟨P,own P (low _ pV)⟩
@@ -230,7 +229,7 @@ theorem cr_collapse_trees_l {ω η o κ δ ζ m : M.Domain}
   let f₀ : N.Domain := ⟨F,own F fδ⟩
   let t : N.Domain := ⟨U,own U uδ⟩
   let s : N.Domain := ⟨V',own V' vδ⟩
-  have localCover := Cr_force_cover_d.pull_l CM srcκ (v_transitive_l I rκ) aW
+  have localCover := Cr_force_cover_d.pull_l CM srcκ (v_transitive_l I rκ)
     w p q h y f₀ t s hw certκ pair space' tp tn O force
   have ranked : Cr_rank_cover_d CM κ Wκ cκ Rκ ω P Q H Y F U V' :=
     ⟨rκ,srcκ,certκ,w.property,p.property,q.property,h.property,y.property,f₀.property,t.property,s.property,localCover⟩

@@ -187,7 +187,7 @@ theorem cs_low_name_bound_l {ω m W B R b τ : M.Domain} (hw : M.IsOmega ω) (ab
     let J := kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))
     ∃ μ, M.mem μ m ∧ N.CardinalLessOrEqual J A (k μ) := by
   obtain ⟨S,sW,tS,supp⟩ := np_small_support_l Z rank reg.isLimitOrdinal tW (qval_name_l value)
-  obtain ⟨μ,μm,small⟩ := ft_domain_small_l hZFC hw above reg strong rank sW
+  obtain ⟨μ,μm,small⟩ := ZFC.inaccessible_member_small_l hZFC hw above reg strong rank sW
   exact ⟨μ,μm,cs_support_value_bound_l hZFC supp tS (acc.inv sW) small O g k ki kf kg value⟩
 
 /-- 原小强迫的两个序数坐标有旧平方为界，故右侧正则性可由 T 反射。 -/

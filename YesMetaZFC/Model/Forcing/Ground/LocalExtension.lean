@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.Forcing.Ground.SourceExtension
 import YesMetaZFC.Model.Forcing.Ground.BackgroundExtension
 import YesMetaZFC.Model.Forcing.Ground.NameComparison
+import YesMetaZFC.Model.Forcing.Ground.Ordinals
 import YesMetaZFC.Model.Forcing.Embedding.Rank
 
 /-! # 地面传递集合模型的泛型扩张在全扩张中的实际呈示 -/
@@ -44,6 +45,9 @@ variable {M : Structure.{u}} (Z : M.Models ZF) {c X R : M.Domain}
 local notation "I" => kp_pair_l (ZF.modelsKP Z)
 local notation "N" => smdl_structure_l I (R := R) (And.left (And.right (And.left s)))
 
+private set_predicate Lg_bad_d / lg_bad_m (V W t) in M :=
+  ⟪∃ x y, rd_entry0_sat_l(t,x,V) ∧ rd_entry0_sat_l(t,y,W) ∧ ¬ Formula.satisfies_extensionalEq_iff_eq(x,y)⟫
+
 /-- 同一个实际泛型将地面传递集合模型的原名字商呈示为全扩张中的传递集合。
     扩张内还存在从旧名字到取值的整张函数图。所有局部名字在全扩张中的取值相同。 -/
 theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
@@ -51,7 +55,7 @@ theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
     {G : M.Domain → Prop} (_g : Generic_d M Q.val T.val z.val G)
     (e : M.Domain → (extension_l M Z Q.val T.val z.val G).Domain) (_ei : Function.Injective e)
     (_ef : ∀ a y, (extension_l M Z Q.val T.val z.val G).mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    (_eg : ∀ a, Gval_d M Q.val T.val z.val G a (e a)) (_acc : Acc M.mem X) :
+    (_eg : ∀ a, Gval_d M Q.val T.val z.val G a (e a)) :
     let E := extension_l M Z Q.val T.val z.val G
     let L := extension_l N ZN Q T z (G ∘ Subtype.val)
     ∃ Y V : E.Domain, ∃ j : L.Domain → E.Domain,
@@ -70,7 +74,6 @@ theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
   have ei := _ei
   have ef := _ef
   have eg := _eg
-  have acc := _acc
   have f := smem_full_l I s tr
   have fi : Function.Injective (Subtype.val : (N).Domain → M.Domain) := fun _ _ h => Subtype.ext h
   have OM := image_cond_order_l (ZF.modelsKP ZN) Z.1 Subtype.val fi f O
@@ -113,17 +116,83 @@ theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
   have nameM {a : (N).Domain} (na : Name_d N Q a) : Name_d M Q.val a.val := by
     obtain ⟨S,ha,hS⟩ := na
     exact ⟨S.val,(image_member_l Subtype.val fi f).mpr ha,(image_supp_l (ZF.modelsKP ZN) Z.1 Subtype.val fi f).mp hS⟩
-  have low (x : M.Domain) (hx : Acc M.mem x) : ∀ a : (N).Domain, a.val = x → Acc (N).mem a := by
-    induction hx with
-    | intro x _ ih =>
-      intro a ax
-      exact .intro a (fun b ba => ih b.val (ax ▸ (image_member_l Subtype.val fi f).mpr ba) b rfl)
-  have agree {a : (N).Domain} {v : L.Domain} {x : E.Domain}
-      (av : Qval_d N Q T z (G ∘ Subtype.val) a v) (ax : Qval_d M Q.val T.val z.val G a.val x) : k (l v) = x :=
-    image_qval_agree_l ZE.1 ZN Z Subtype.val fi f O OM gN g (fun _ => Iff.rfl)
-      (k ∘ l) id js (fun _ _ => ⟨fun h => ⟨_,h,rfl⟩,fun ⟨_,h,rfl⟩ => h⟩)
-      (low a.val (acc.inv a.property) a rfl) v x av ax
-  refine ⟨Y,V,k ∘ l,Yt,ki.comp li,?_,js,?_,?_⟩
+  have readV t x : Entry_d E (e t) x V ↔ ∃ a : (N).Domain, ∃ y : L.Domain,
+      a.val = t ∧ Qval_d N Q T z (G ∘ Subtype.val) a y ∧ k (l y) = x := by
+    constructor
+    · intro tx
+      obtain ⟨tA,d,td,dx⟩ := (edges (e t) x).mp tx
+      let a' : N'.Domain := ⟨e t,cert.inside _ tA⟩
+      obtain ⟨a,pa⟩ := onto a'
+      have at₀ : a.val = t := ei ((read a).symm.trans (congrArg Subtype.val pa))
+      have na := (em_name_l ZN.1 ZN'.1 p ep).mpr (pa.symm ▸ (cert.names a').mp tA)
+      obtain ⟨y,ay⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) na
+      have out := bij.1.1.1.2 d (k (l y)) x (keep (p a) _ d (values ay) (pa.symm ▸ td)) dx
+      exact ⟨a,y,at₀,ay,out⟩
+    · rintro ⟨a,y,rfl,ay,yx⟩
+      have nt := (cert.names (p a)).mpr (qval_name_l (values ay))
+      obtain ⟨d,_,td⟩ := cert.function.2.1 (p a).val nt
+      exact (edges _ _).mpr ⟨read a ▸ nt,d,read a ▸ td,yx ▸ keep (p a) _ d (values ay) td⟩
+  -- 两张实际求值表的反例名字可以在背景扩张中取极小元。
+  let φ : UnarySchema 1 := {code := closedₛ name_m (.bound 1) .newest}
+  let ρ : Env M 1 := ⟨fun _ => Q.val,fun _ => Q.val⟩
+  obtain ⟨S,sep⟩ := ZF.separation_exists_d Z φ ρ X
+  have readS a : M.mem a S ↔ M.mem a X ∧ Name_d M Q.val a :=
+    (sep a).trans (and_congr_right fun _ => readₛ name_sat_l M Z.1 ..)
+  have supp : Supp_d M Q.val S := by
+    intro a ha v hv
+    obtain ⟨aX,W,aW,ws⟩ := (readS a).mp ha
+    obtain ⟨t,b,pair,tW,bQ⟩ := ws a aW v hv
+    exact ⟨t,b,pair,(readS t).mpr ⟨(rd_entry_transitive_l tr aX ⟨v,pair,hv⟩).1,W,tW,ws⟩,bQ⟩
+  obtain ⟨b,gb⟩ := g.inhabited
+  obtain ⟨d,checks,_,_⟩ := check_map_l OM Z g gb
+  have eq : d = e := funext fun a => (gval_check_map_l OM Z g gb d checks a (e a)).mp (eg a)
+  subst d
+  obtain ⟨W,_,wv⟩ := support_values_l Z OM g (g.proper b gb).1 supp e checks
+  let ψ : UnarySchema 2 := {code := closedₛ lg_bad_m (.bound 2) (.bound 1) .newest}
+  let η : Env E 2 := ⟨Fin.cases W (fun _ => V),fun _ => V⟩
+  obtain ⟨K,ksep⟩ := ZF.separation_exists_d ZE ψ η (e X)
+  have bad t : E.mem t K ↔ E.mem t (e X) ∧ Lg_bad_d V W t :=
+    (ksep t).trans (and_congr_right fun _ => readₛ lg_bad_sat_l ZE.1 ..)
+  have next {a : (N).Domain} {y : L.Domain} {x : E.Domain}
+      (ay : Qval_d N Q T z (G ∘ Subtype.val) a y) (ax : Qval_d M Q.val T.val z.val G a.val x)
+      (outside : ¬ E.mem (e a.val) K) : k (l y) = x := by
+    apply Classical.byContradiction
+    intro ne
+    exact outside ((bad _).mpr ⟨(image_member_l e ei ef).mpr a.property,k (l y),x,
+      (readV _ _).mpr ⟨a,y,rfl,ay,rfl⟩,(wv _ _).mpr ⟨a.val,(readS _).mpr ⟨a.property,qval_name_l ax⟩,rfl,ax⟩,ne⟩)
+  have empty t : ¬ E.mem t K := by
+    intro ht
+    obtain ⟨u,hu,least⟩ := entry_min_l ZE ⟨t,ht⟩
+    obtain ⟨ux,y,x,uy,uv,ne⟩ := (bad u).mp hu
+    obtain ⟨a,_,rfl⟩ := (ef X u).mp ux
+    obtain ⟨a',v,aa,ay,rfl⟩ := (readV a y).mp uy
+    obtain ⟨w,_,wa,ax⟩ := (wv _ _).mp uv
+    have eq := ei (wa.trans (congrArg e aa).symm)
+    subst w
+    have old := image_entry_iff_l Subtype.val fi f (KP.exists_pair (ZF.modelsKP ZN)) Z.1
+    have img := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP Z)) ZE.1
+    have outside {s p : (N).Domain} (sp : Entry_d N s p a') : ¬ E.mem (e s.val) K :=
+      least _ _ (aa ▸ (img s.val p.val a'.val).mp ((old s p a').mp sp))
+    apply ne (ZE.1.eq_of_same_members _ _ (fun w => ?_))
+    constructor
+    · intro hw
+      obtain ⟨r,rv,rw⟩ := (js v w).mp hw
+      obtain ⟨s,p,sp,gp,sr⟩ := (qval_mem_l O ZN gN ay).mp rv
+      obtain ⟨q,sq⟩ := name_value_l (R := T.val) (z := z.val) (U := G) (nameM (qval_name_l sr))
+      have eq := (next sr sq (outside sp)).symm.trans rw
+      exact eq ▸ (qval_mem_l OM Z g ax).mpr ⟨s.val,p.val,(old s p a').mp sp,gp,sq⟩
+    · intro hw
+      obtain ⟨s,p,sp,gp,sw⟩ := (qval_mem_l OM Z g ax).mp hw
+      obtain ⟨sX,pX⟩ := rd_entry_transitive_l tr a'.property sp
+      let s' : (N).Domain := ⟨s,sX⟩
+      let p' : (N).Domain := ⟨p,pX⟩
+      have sp' := (old s' p' a').mpr sp
+      obtain ⟨r,sr⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) (name_entry_l N (qval_name_l ay) sp').1
+      exact (js v w).mpr ⟨r,(qval_mem_l O ZN gN ay).mpr ⟨s',p',sp',gp,sr⟩,next sr sw (outside sp')⟩
+  have eval a y (ay : Qval_d N Q T z (G ∘ Subtype.val) a y) : Qval_d M Q.val T.val z.val G a.val (k (l y)) := by
+    obtain ⟨x,ax⟩ := name_value_l (R := T.val) (z := z.val) (U := G) (nameM (qval_name_l ay))
+    exact (next ay ax (empty (e a.val))).symm ▸ ax
+  refine ⟨Y,V,k ∘ l,Yt,ki.comp li,?_,js,eval,fun t x => (readV t x).trans ⟨?_,?_⟩⟩
   · intro x
     constructor
     · intro hx
@@ -136,26 +205,9 @@ theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
       exact ⟨a,bij.1.1.1.2 d (k (l a)) x (keep t' _ d ty tq) dx⟩
     · rintro ⟨a,rfl⟩
       exact kY (l a)
-  · intro a y ay
-    obtain ⟨x,ax⟩ := name_value_l (R := T.val) (z := z.val) (U := G) (nameM (qval_name_l ay))
-    change Qval_d M Q.val T.val z.val G a.val (k (l y))
-    rw [agree ay ax]
-    exact ax
-  · intro t x
-    constructor
-    · intro tx
-      obtain ⟨tA,d,td,dx⟩ := (edges (e t) x).mp tx
-      let a' : N'.Domain := ⟨e t,cert.inside _ tA⟩
-      obtain ⟨a,pa⟩ := onto a'
-      have at₀ : a.val = t := ei ((read a).symm.trans (congrArg Subtype.val pa))
-      have na := (em_name_l ZN.1 ZN'.1 p ep).mpr (pa.symm ▸ (cert.names a').mp tA)
-      obtain ⟨y,ay⟩ := name_value_l (R := T) (z := z) (U := G ∘ Subtype.val) na
-      have out := bij.1.1.1.2 d (k (l y)) x (keep (p a) _ d (values ay) (pa.symm ▸ td)) dx
-      obtain ⟨w,aw⟩ := name_value_l (R := T.val) (z := z.val) (U := G) (nameM na)
-      exact ⟨a,y,at₀,ay,(at₀ ▸ ((agree ay aw).symm.trans out) ▸ aw),out⟩
-    · rintro ⟨a,y,rfl,ay,_,yx⟩
-      have nt := (cert.names (p a)).mpr (qval_name_l (values ay))
-      obtain ⟨d,_,td⟩ := cert.function.2.1 (p a).val nt
-      exact (edges _ _).mpr ⟨read a ▸ nt,d,read a ▸ td,yx ▸ keep (p a) _ d (values ay) td⟩
+  · rintro ⟨a,y,at',ay,yx⟩
+    exact ⟨a,y,at',ay,at' ▸ (yx ▸ eval a y ay),yx⟩
+  · rintro ⟨a,y,at',ay,_,yx⟩
+    exact ⟨a,y,at',ay,yx⟩
 
 end YesMetaZFC.Model.Forcing.Internal

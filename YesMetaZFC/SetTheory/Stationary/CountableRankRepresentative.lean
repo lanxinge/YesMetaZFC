@@ -51,7 +51,7 @@ theorem cr_rank_rep_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
   let t := ct_factor_rep_l Z r
   have ht : M.mem t.condition W :=
     ((h.carrier t.condition).mp (h.generic.proper _ t.generic).1).1
-  obtain ⟨μ,hμ,small⟩ := ft_domain_small_l hZFC h.omega above regular strong h.rank ht
+  obtain ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above regular strong h.rank ht
   obtain ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small ht h.rank (fn.mono_target_l I sub)
   refine ⟨s,t,r.generic.1,graph,fn0_of_function_l (ZF.modelsKP Z) fn,?_⟩
   exact (congrArg (ct_factor_l Z s.order g h.order h.generic) er).trans

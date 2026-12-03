@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.CountableTower
 import YesMetaZFC.SetTheory.Stationary.FullSeedGeneric
 import YesMetaZFC.SetTheory.Stationary.FullSeedCollapse
+import YesMetaZFC.SetTheory.Stationary.FullOmegaFine
 import YesMetaZFC.SetTheory.Notation
 
 /-! # 独立可数塔的支撑、像种子与传递副本 -/
@@ -9,79 +10,6 @@ open Definitional.Project InnerModel Internal
 open YesMetaZFC.Model.Forcing.Internal
 universe u
 variable {M : Structure.{u}}
-
-private set_predicate Ct_nat_step_d / ct_nat_step_m (ω o s y) in M :=
-  ⟪(∃ n ∈ ω, rd_entry0_sat_l(o, n, s) ∧ KP.succ0_sat_l(y, n)) ∨
-    (¬ (∃ n ∈ ω, rd_entry0_sat_l(o, n, s))) ∧ Formula.satisfies_extensionalEq_iff_eq(y, o)⟫
-
-/-- 在含 ω 的支撑上要求点包含整个内部 ω，仍是原点集的平稳部分。 -/
-theorem ct_omega_fine_l (z : M.Models ZF) {ω X S A : M.Domain} (hw : M.IsOmega ω)
-    (stat : Fs_stationary_d (kp_pair_l (ZF.modelsKP z)) ω X S A) (wX : M.MemberSubset ω X) :
-    ∃ T, Fs_stationary_d (kp_pair_l (ZF.modelsKP z)) ω X S T ∧
-      ∀ a, M.mem a T ↔ M.mem a A ∧ M.MemberSubset ω a := by
-  classical
-  let K := ZF.modelsKP z
-  let I := kp_pair_l K
-  obtain ⟨o,empty,ow⟩ := hw.1.1
-  obtain ⟨i,oi,iw⟩ := hw.1.2 o ow
-  let ρ : Env M 2 := ⟨fun i => [ω,o].get i,fun _ => ω⟩
-  let φ : BinarySchema 2 := { code := closedₛ ct_nat_step_m (.bound 2) (.bound 3) (.bound 1) .newest }
-  have read s y : φ.denote ρ s y ↔
-      (∃ n, M.mem n ω ∧ Rd_entry_d o n s ∧ M.SuccessorOf y n) ∨
-      (¬ ∃ n, M.mem n ω ∧ Rd_entry_d o n s) ∧ y = o := by
-    simp only [φ,ct_nat_step_m,schema_eval,Formula.satisfies_existsMem_iff,
-      Formula.satisfies_disj_iff,Formula.satisfies_neg_iff,Formula.satisfies_extensionalEq_iff_eq z.1,
-      Formula.satisfies_conj_iff,KP.succ0_sat_l z.1,rd_entry0_sat_l z.1,Definitional.Term.eval_weaken]
-    rfl
-  obtain ⟨D,fn,step⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := S) (target := X) (by
-    intro s _
-    by_cases h : ∃ n, M.mem n ω ∧ Rd_entry_d o n s
-    · obtain ⟨n,hn,edge⟩ := h
-      obtain ⟨y,ny,_⟩ := hw.1.2 n hn
-      exact ⟨y,(read s y).mpr (Or.inl ⟨n,hn,edge,ny⟩)⟩
-    · exact ⟨o,(read s o).mpr (Or.inr ⟨h,rfl⟩)⟩) (by
-      intro s hs y y' h h'
-      rcases (read s y).mp h with ⟨n,hn,edge,ny⟩ | ⟨no,rfl⟩ <;>
-        rcases (read s y').mp h' with ⟨n',hn',edge',ny'⟩ | ⟨no',rfl⟩
-      · obtain ⟨m,_,fs⟩ := (stat.1 s).mp hs
-        obtain rfl := fs.1.2 o n n' edge edge'
-        exact z.1.eq_of_same_members y y' (fun x => (ny x).trans (ny' x).symm)
-      · exact (no' ⟨n,hn,edge⟩).elim
-      · exact (no ⟨n',hn',edge'⟩).elim
-      · rfl) (by
-        intro s y _ hy
-        rcases (read s y).mp hy with ⟨n,hn,_,ny⟩ | ⟨_,eq⟩
-        · obtain ⟨v,nv,hw⟩ := hw.1.2 n hn
-          have eq := z.1.eq_of_same_members y v (fun x => (ny x).trans (nv x).symm)
-          exact eq.symm ▸ wX v hw
-        · exact eq.symm ▸ wX o ow)
-  have all {a} (sub : M.MemberSubset a X) (closed : Fs_closed_d I ω D a) : M.MemberSubset ω a := by
-    have f0 (Y : M.Domain) : M.IsSetFunctionFromTo I o o Y :=
-      ⟨(Structure.IsSequenceOfLength.empty I empty).2.1,
-        (Structure.IsSequenceOfLength.empty I empty).2.2,fun n hn => (empty n hn).elim⟩
-    have has0 := closed o o o ow (f0 a) ((step o o).mpr ⟨(stat.1 o).mpr ⟨o,ow,f0 X⟩,
-      (read o o).mpr (Or.inr ⟨fun ⟨_,_,_,_,h⟩ => empty _ h,rfl⟩)⟩)
-    obtain ⟨W,cut⟩ := KP.intersection_exists_d K ω a
-    refine fun n hn => ((cut n).mp (hw.2 W ⟨⟨o,empty,(cut o).mpr ⟨ow,has0⟩⟩,?_⟩ n hn)).2
-    intro n hn
-    have nw := ((cut n).mp hn).1
-    have na := ((cut n).mp hn).2
-    obtain ⟨p,np,pw⟩ := hw.1.2 n nw
-    obtain ⟨s,fs,edge⟩ := ZF.exists_constantFunction z I (source := i) na
-    have fx : M.IsSetFunctionFromTo I s i X := ⟨fs.1,fs.2.1,
-      fun k hk => (fs.2.2 k hk).imp fun v hv => ⟨sub v hv.1,hv.2⟩⟩
-    have os : Rd_entry_d o n s := (edge o n).mpr ⟨(oi o).mpr (Or.inr fun _ => Iff.rfl),rfl⟩
-    have ps := (step s p).mpr ⟨(stat.1 s).mpr ⟨i,iw,fx⟩,(read s p).mpr (Or.inl ⟨n,nw,os,np⟩)⟩
-    exact ⟨p,np,(cut p).mpr ⟨pw,closed i s p iw fs ps⟩⟩
-  let ψ : UnarySchema 1 := { code := closedₛ Formula.subset (.bound 1) .newest }
-  obtain ⟨T,sep⟩ := ZF.separation_exists_d z ψ ⟨fun _ => ω,fun _ => X⟩ A
-  have law a : M.mem a T ↔ M.mem a A ∧ M.MemberSubset ω a :=
-    (sep a).trans (and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..)
-  have joint F (hF : M.IsSetFunctionFromTo I F S X) : ∃ a, M.mem a T ∧ Fs_closed_d I ω F a := by
-    obtain ⟨a,ha,cF,cD⟩ := fs_joint_closed_l I z hw stat hF fn
-    exact ⟨a,(law a).mpr ⟨ha,all (stat.2.1 a ha) cD⟩,cF⟩
-  exact ⟨T,⟨stat.1,fun a ha => stat.2.1 a ((law a).mp ha).1,
-    (joint D fn).imp (fun _ h => h.1),joint⟩,law⟩
 
 variable (hZFC : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l hZFC
@@ -211,7 +139,7 @@ theorem ct_generic_omega_l {ω δ V Q S : M.Domain} {G : M.Domain → Prop}
     have ac := ((order a s.condition).mp ha.2.2).2.2
     obtain ⟨⟨av,X,B,ux,stat⟩,count⟩ := (carrier a).mp ha.1
     have wX : M.MemberSubset ω X := fun x hx => (ft_le_read_l Z.1 ux s.union ac).1 x (seed.1 x hx)
-    obtain ⟨T,stationary,fine⟩ := ct_omega_fine_l Z hw stat wX
+    obtain ⟨T,stationary,fine⟩ := fs_omega_fine_l Z hw stat wX
     have sub : M.MemberSubset T a := fun z hz => ((fine z).mp hz).1
     obtain ⟨valid,below⟩ := ft_stationary_refine_l I Z hw rank ⟨av,X,B,ux,stat⟩ ux sub stationary
     have hT := (carrier T).mpr ⟨valid,fun z hz => count z (sub z hz)⟩

@@ -68,6 +68,17 @@ theorem inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V : M.Domain}
   obtain ⟨μ, hμ, hu⟩ := (sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU
   exact ZF.strong_power_bound_l I hZF hs hμ hu hP
 
+/-- 不可达秩层的每个元素都有严格较小的基数界。 -/
+theorem inaccessible_member_small_l {J : 𝒞.Interpretation M} (hZFC : M.Models ZFC) {ω δ V A : M.Domain}
+    (hw : M.IsOmega ω) (wδ : M.mem ω δ) (hr : M.IsRegularCardinal J δ)
+    (hs : M.IsStrongLimitCardinal J δ) (rank : V_d J δ V) (hA : M.mem A V) :
+    ∃ μ, M.mem μ δ ∧ M.CardinalLessOrEqual J A μ := by
+  let z := models_zf_l hZFC
+  obtain ⟨α,W,hα,rW,sub⟩ := (ZF.v_unfold_l J z rank A).mp hA
+  obtain ⟨μ,hμ,f,hf⟩ := inaccessible_level_small_l J hZFC hw wδ hr hs hα rW
+  obtain ⟨e,he⟩ := ZF.exists_inclusionInjection z J sub
+  exact ⟨μ,hμ,ZF.exists_compositionInjection z J he hf⟩
+
 theorem inaccessible_hereditary_l (hZFC : M.Models ZFC) {ω δ V : M.Domain}
     (hω : M.IsOmega ω) (hωδ : M.mem ω δ) (hr : M.IsRegularCardinal I δ)
     (hs : M.IsStrongLimitCardinal I δ) (hV : V_d I δ V) : H_d I δ V := by

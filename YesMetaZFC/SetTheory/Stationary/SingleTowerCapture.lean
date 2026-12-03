@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.SingleTowerSchedule
+import YesMetaZFC.SetTheory.Stationary.CaptureCompatibility
 import YesMetaZFC.SetTheory.Stationary.BadShellClubTable
 import YesMetaZFC.SetTheory.Stationary.CountableCompatibleInitial
 import YesMetaZFC.Model.Forcing.Stage.Embedding
@@ -130,45 +131,9 @@ private theorem ct_capture_compatible_l {ω δ κ V K U c e b : M.Domain} (hw : 
     (legal : ∀ s, M.mem s e → Ct_cond_d I ω V s) :
     ∃ s, M.mem s e ∧ Ct_compatible_d I ω V b s := by
   obtain ⟨r,hr,rc,rb⟩ := compat
-  obtain ⟨X,U',ux,uu,sub,trace⟩ := rc
-  have eq := uu.eq Z.1 uc
-  subst U'
-  obtain ⟨_,Y,T,uy,stat⟩ := hr.1
-  have eq := ux.eq Z.1 uy
-  subst Y
-  let ρ : Env M 3 := ⟨fun i => [U,c,e].get i,fun _ => e⟩
-  let φ : BinarySchema 3 := {
-    code := closedₛ .conj (.mem .newest (.bound 4)) (Formula.existsMem (.bound 3)
-      (.conj (sp_inter_m (.bound 3) (.bound 2) .newest) (.conj (.mem (.bound 1) .newest)
-        (Formula.existsMem (.bound 1) (ch_hit_m (.bound 2) (.bound 1) .newest))))) }
-  have read z s : φ.denote ρ z s ↔ M.mem s e ∧ ∃ q, M.mem q c ∧ Sp_inter_d U z q ∧
-      M.mem s q ∧ ∃ t, M.mem t s ∧ Ch_hit_d s q t := by
-    simp only [φ,schema_eval,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
-      Formula.satisfies_existsMem_iff,sp_inter_sat_l,ch_hit_sat_l]
-    rfl
-  obtain ⟨f,hf,law⟩ := ZFC.uniformize_formula_l I zC φ ρ (X := r) (Y := X) (by
-    intro z hz
-    obtain ⟨q,hq,cap⟩ := trace z hz
-    obtain ⟨s,hs,sq,t,ht,hit⟩ := points q hq
-    exact ⟨s,(ux s).mpr ⟨z,hz,((cap s).mp sq).1⟩,(read z s).mpr ⟨hs,q,hq,cap,sq,t,ht,hit⟩⟩)
-  have reg z s (zs : Rd_entry_d z s f) : M.mem s z := by
-    obtain ⟨_,q,_,cap,sq,_,_,_⟩ := (read z s).mp (law z s zs)
-    exact ((cap s).mp sq).1
-  obtain ⟨s,B,_,statB,fiber⟩ := fs_normal_l I zC hw stat hf reg
-  have br : M.MemberSubset B r := fun z hz => ((fiber z).mp hz).1
-  obtain ⟨Bcond,Br⟩ := ft_stationary_refine_l I Z hw rank hr.1 ux br statB
-  obtain ⟨z,hz⟩ := statB.2.2.1
-  have se := ((read z s).mp (law z s ((fiber z).mp hz).2)).1
-  obtain ⟨_,Xs,_,us,_⟩ := (legal s se).1
-  have xsK := ft_support_rank_l I Z rankK (inside s se) us
-  have xsU : M.MemberSubset Xs U := fun x hx => cover x (v_transitive_l I rankK Xs xsK x hx)
-  refine ⟨s,se,B,⟨Bcond,fun z hz => hr.2 z (br z hz)⟩,ft_le_trans_l Z.1 Br rb,?_⟩
-  refine ⟨X,Xs,statB.union_l I Z hw,us,fun x hx => sub x (xsU x hx),fun z hz => ?_⟩
-  obtain ⟨_,q,_,cap,_,t,ht,hit⟩ := (read z s).mp (law z s ((fiber z).mp hz).2)
-  exact ⟨t,ht,fun x => ⟨fun hx => ⟨((cap x).mp (hit.1 x hx)).1,(us x).mpr (hit.2.1 x hx)⟩,
-    fun ⟨xz,xs⟩ => by
-      obtain ⟨v,hv,hx⟩ := (us x).mp xs
-      exact hit.2.2 v hv x hx ((cap x).mpr ⟨xz,xsU x xs⟩)⟩⟩
+  obtain ⟨s,B,se,hB,sub,Br,Bs⟩ := ft_capture_lower_l zC hw rank rankK inside uc cover hr.1 rc
+    (fun _ _ q hq _ => points q hq) (fun s hs => (legal s hs).1)
+  exact ⟨s,se,B,⟨hB,fun z hz => hr.2 z (sub z hz)⟩,ft_le_trans_l Z.1 Br rb,Bs⟩
 
 /-- ST10：同一加强、同一秩界控制整列极大反链的所有相容成员。 -/
 theorem ct_woodin_antichains_l {ω δ V P R F A a : M.Domain} (hw : M.IsOmega ω)

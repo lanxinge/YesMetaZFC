@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinBudget
+import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinRows
 import YesMetaZFC.SetTheory.Stationary.BadShellCommonBudget
 import YesMetaZFC.SetTheory.Stationary.BadShellWindow
 import YesMetaZFC.SetTheory.Notation.Predicate
@@ -9,70 +9,17 @@ open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
--- 标签 t 的第 n 截面编码任务图在 n 处的值，即使该值本身不在 Vδ 中。
-private theorem bh_tag_exists_l (hZF : M.Models ZF) {δ X t F : M.Domain}
-    (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) (limit : M.IsLimitOrdinal δ)
-    (ht : M.mem t X) :
-    let I := kp_pair_l (ZF.modelsKP hZF)
-    ∃ G, M.MemberSubset G X ∧ ∀ n b, M.mem n X →
-      (Wd_budget_d G t n b ↔ M.mem b X ∧ ∃ D, M.PairMember I n D F ∧ M.mem b D) := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  let φ : UnarySchema 2 := {
-    code := closedₛ .existsE (.existsE (.existsE (.existsE
-      (.conj (kpair0_m (.bound 4) (.bound 6) (.bound 3))
-        (.conj (kpair0_m (.bound 3) (.bound 2) (.bound 1))
-          (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 5))
-            (.mem (.bound 1) .newest))))))) }
-  let ρ : Env M 2 := ⟨Fin.cases F (fun _ => t),fun _ => t⟩
-  obtain ⟨G,sep⟩ := ZF.separation_exists_d hZF φ ρ X
-  have read p : M.mem p G ↔ M.mem p X ∧ ∃ q n b D,
-      KPair_d M p t q ∧ KPair_d M q n b ∧ M.PairMember I n D F ∧ M.mem b D := by
-    simp only [schema_read, φ, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-      Formula.satisfies_mem_iff, kpair0_sat_l hZF.1, Formula.satisfies_orderedPairMem_iff I] at sep
-    exact sep p
-  refine ⟨G,fun p hp => ((read p).mp hp).1,fun n b hn => ?_⟩
-  constructor
-  · rintro ⟨p,q,hp,hpq,hqb⟩
-    obtain ⟨hpX,r,i,c,D,hpr,hic,edge,hc⟩ := (read p).mp hp
-    have hr := (kpair_injective_l M hpq hpr).2
-    subst r
-    obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M hqb hic
-    subst i
-    subst c
-    exact ⟨(KPair_d.mem_l M hqb (v_transitive_l I rank)
-      (KPair_d.mem_l M hpq (v_transitive_l I rank) hpX).2).2,D,edge,hc⟩
-  · rintro ⟨hb,D,edge,hD⟩
-    obtain ⟨q,hq⟩ := I.total n b
-    obtain ⟨p,hp⟩ := I.total t q
-    exact ⟨p,q,(read p).mpr ⟨wd_pair_mem_l hZF rank limit ht (wd_pair_mem_l hZF rank limit hn hb hq) hp,
-      q,n,b,D,hp,hq,edge,hD⟩,hp,hq⟩
-
-private def bh_pure_m {n} (φ : Formula 1 n) : Formula 1 n :=
-  spred_core_l (source_core_l φ)
-
-private theorem bh_pure_closed_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) :
-    (bh_pure_m φ).FreeClosed := spred_core_closed_l _ (source_core_closed_l _ hφ)
-
-private theorem bh_pure_sat_l (hZF : M.Models ZF) {X A c R : M.Domain}
-    (h : Spred_d (kp_pair_l (ZF.modelsKP hZF)) c X A R)
-    (nn : Nonempty {x // M.mem x X}) {n} (φ : Formula 1 n)
-    (ρ : Env (smdl_structure_l (kp_pair_l (ZF.modelsKP hZF)) (R := R) h.1.2.1) n) :
-    Formula.satisfies ρ (bh_pure_m φ) ↔ Formula.satisfies
-      (⟨ρ.bound, ρ.free⟩ : Env (rt_model_l X nn) n) φ :=
-  let η : Env (rt_model_l X nn) n := ⟨ρ.bound, ρ.free⟩
-  (spred_core_sat_l _ (ZF.modelsKP hZF) h nn _ η).trans (source_core_sat_l φ η)
-
 section
 private theorem bh_power_closed_l : (Formula.isPowerSet (.bound 0 : Term 2) (.bound 1)).FreeClosed := by
   simp -implicitDefEqProofs [Formula.isPowerSet, Definitional.Formula.FreeClosed]
 
-attribute [local simp] bh_pure_closed_l bh_power_closed_l wd_budget_m_freeClosed
+attribute [local simp] wd_pure_closed_l bh_power_closed_l wd_budget_m_freeClosed
 
 private theorem bh_pure_bind_sat_l {n k} (φ : {body : Formula 1 n // body.FreeClosed})
     (ρ : Env M k) (o : Term k) (v : Fin n → Term k) :
-    Formula.satisfies ρ ((bh_pure_m φ.val).bind v) ↔
-      Formula.satisfies (⟨fun i => (v i).eval ρ, fun _ => o.eval ρ⟩ : Env M n) (bh_pure_m φ.val) :=
-  Formula.satisfies_bind_closed_l ⟨bh_pure_m φ.val, bh_pure_closed_l _ φ.property⟩ ρ o v
+    Formula.satisfies ρ ((wd_pure_m φ.val).bind v) ↔
+      Formula.satisfies (⟨fun i => (v i).eval ρ, fun _ => o.eval ρ⟩ : Env M n) (wd_pure_m φ.val) :=
+  Formula.satisfies_bind_closed_l ⟨wd_pure_m φ.val, wd_pure_closed_l _ φ.property⟩ ρ o v
 
 private def bh_budget_body_l : {φ : Formula 1 3 // φ.FreeClosed} :=
   ⟨wd_budget_m (.bound 0) (.bound 1) (.bound 2), wd_budget_m_freeClosed _ _ _ rfl rfl rfl⟩
@@ -138,7 +85,7 @@ private theorem bh_budget_source_sat_l (hZF : M.Models ZF) {X A d R : M.Domain}
       Bh_budget_native_d hZF nn native A z t ω := by
   let J := kp_pair_l (ZF.modelsKP native)
   rw [bh_budget_source_read_l, Bh_budget_fields_d, Bh_budget_native_d]
-  simp only [bh_budget_body_l, bh_pure_sat_l hZF h nn, wd_budget_sat_l hZF hX h,
+  simp only [bh_budget_body_l, wd_pure_sat_l hZF h nn, wd_budget_sat_l hZF hX h,
     Formula.satisfies_mem_iff, Formula.satisfies_isPowerSet_iff,
     bh_badset_sat_l J native.1, cs_stationary_sat_l J native.1, ct_cond_sat_l J native.1, ft_le_sat_l]
   constructor
@@ -147,42 +94,6 @@ private theorem bh_budget_source_sat_l (hZF : M.Models ZF) {X A d R : M.Domain}
   · intro h n hn β γ K W U E B S a
     exact h n hn β γ K W U E B S a.1 a.2.1 a.2.2.1 a.2.2.2.1 a.2.2.2.2.1 a.2.2.2.2.2.1 a.2.2.2.2.2.2
 
-/-- 第二标签定义的交迹沿谓词嵌入运输到所有目标坐标。 -/
-private theorem bh_tag_trace_l (hZF : M.Models ZF) {ω X A N B i t n K K' E E' : M.Domain}
-    (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hN : M.TransitiveSet N)
-    (emb : Spred_emb_d (kp_pair_l (ZF.modelsKP hZF)) ω X A N B i)
-    (it : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) t t i)
-    (in₀ : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) n n i)
-    (ik : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) K K' i)
-    (ie : M.PairMember (kp_pair_l (ZF.modelsKP hZF)) E E' i)
-    (trace : ∀ x, M.mem x E ↔ M.mem x K ∧ Wd_budget_d A t n x) :
-    ∀ y, M.mem y E' ↔ M.mem y K' ∧ Wd_budget_d B t n y := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨_,_,_,_,hx,hy,j⟩ := emb
-  let nx : Nonempty {x // M.mem x X} := ⟨⟨t,j.1.1.input_mem_of_pairMember it⟩⟩
-  let ny : Nonempty {x // M.mem x N} := ⟨⟨t,j.1.1.output_mem_of_pairMember it⟩⟩
-  let φ : Formula 1 4 := .forallE (.iff (bh_pure_m (.mem .newest (.bound 1)))
-    (.conj (bh_pure_m (.mem .newest (.bound 2))) (wd_budget_m (.bound 4) (.bound 3) .newest)))
-  have closed : φ.FreeClosed := ⟨bh_pure_closed_l _ ⟨rfl,rfl⟩,bh_pure_closed_l _ ⟨rfl,rfl⟩,
-    wd_budget_m_freeClosed _ _ _ rfl rfl rfl⟩
-  let ρ : Env (rt_model_l X nx) 4 := ⟨Fin.cases ⟨E,j.1.1.input_mem_of_pairMember ie⟩
-    (Fin.cases ⟨K,j.1.1.input_mem_of_pairMember ik⟩ (Fin.cases ⟨n,j.1.1.input_mem_of_pairMember in₀⟩ (fun _ => ⟨t,j.1.1.input_mem_of_pairMember it⟩))),
-      fun _ => ⟨t,j.1.1.input_mem_of_pairMember it⟩⟩
-  let η : Env (rt_model_l N ny) 4 := ⟨Fin.cases ⟨E',j.1.1.output_mem_of_pairMember ie⟩
-    (Fin.cases ⟨K',j.1.1.output_mem_of_pairMember ik⟩ (Fin.cases ⟨n,j.1.1.output_mem_of_pairMember in₀⟩ (fun _ => ⟨t,j.1.1.output_mem_of_pairMember it⟩))),
-      fun _ => ⟨t,j.1.1.output_mem_of_pairMember it⟩⟩
-  have tr := smap_source_l I hZF hω hx.1 hy.1 j φ closed
-    ⟨ρ.bound,ρ.free⟩ ⟨η.bound,η.free⟩ (Fin.cases ie (Fin.cases ik (Fin.cases in₀ (fun _ => it))))
-  simp only [schema_read, φ, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_conj_iff,
-    wd_budget_sat_l hZF hX hx, wd_budget_sat_l hZF hN hy, bh_pure_sat_l hZF hx nx, bh_pure_sat_l hZF hy ny,
-    Formula.satisfies_mem_iff] at tr
-  have target := tr.mp (fun x => trace x.val)
-  intro y
-  constructor
-  · intro hy
-    exact (target ⟨y,hN E' (j.1.1.output_mem_of_pairMember ie) y hy⟩).mp hy
-  · rintro ⟨hK,hB⟩
-    exact (target ⟨y,hN K' (j.1.1.output_mem_of_pairMember ik) y hK⟩).mpr ⟨hK,hB⟩
 set_option maxHeartbeats 500000 in
 private theorem bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z t ω a : M.Domain}
     (hω : M.IsOmega ω) (hωX : M.mem ω X) (hz : M.mem z X) (ht : M.mem t X)
@@ -257,20 +168,8 @@ private theorem bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z 
       ⟨⟨hb,cb.1.2⟩,cb.2⟩,
     (ct_cond_native_l hZF tr nn native limit rank cover w W c' hω hωX cc.1.1).mpr
       ⟨⟨hc,cc.1.2⟩,cc.2⟩,
-    (ct_le_native_l hZF tr nn native c' B).mpr ca,
-    (ct_le_native_l hZF tr nn native c' b').mpr cle⟩
-
-private theorem bh_tag_read_l (hZF : M.Models ZF) {A F X z t n b : M.Domain}
-    (other : ∀ p, (¬ ∃ q, KPair_d M p z q) → (M.mem p A ↔ M.mem p X ∧ M.mem p F))
-    (hF : M.MemberSubset F X) (hne : t ≠ z) :
-    Wd_budget_d A t n b ↔ Wd_budget_d F t n b := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨q,hq⟩ := I.total n b
-  obtain ⟨p,hp⟩ := I.total t q
-  have ne : ¬ ∃ q, KPair_d M p z q := fun ⟨_,h⟩ => hne (kpair_injective_l M hp h).1
-  have read := wd_budget_code_l hZF.1 hp hq
-  exact (read A).trans ((other p ne).trans
-    ((and_iff_right_of_imp (hF p)).trans (read F).symm))
+    (ft_le_native_l hZF tr nn native c' B).mpr ca,
+    (ft_le_native_l hZF tr nn native c' b').mpr cle⟩
 
 set_option maxHeartbeats 700000 in
 /-- 同一实际强嵌入产生有界共同加强；结论保留该嵌入供捕获壳的反证使用。 -/
@@ -306,7 +205,7 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
   obtain ⟨f,hf,spec⟩ := bh_common_budget_l I hZFC hω hωδ rδ hX ha fn tasks
   obtain ⟨t,ht,htω⟩ := hω.exists_ordinalOne_mem
   have htX := (v_transitive_l I hX) ω hωX t htω
-  obtain ⟨G,hG,tag⟩ := bh_tag_exists_l hZF (F := F) hX hδ htX
+  obtain ⟨G,hG,tag⟩ := wd_rows_exists_l hZF (F := F) hX hδ htX
   obtain ⟨w,Y,z,A,κ,γ,hw,hY,hz,_,graph,other,hκ,eγ,closed,strong⟩ := woodin_budget_l hZFC hd' hf G
   have ew := hZF.1.eq_of_same_members w ω (fun x => ⟨hw.2 ω hω.1 x,hω.2 w hw.1 x⟩)
   have eY := ZF.v_unique_l I hZF hY hX
@@ -356,7 +255,7 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
   let tx' : (rt_model_l X nx).Domain := ⟨t,htX⟩
   let ty : (rt_model_l N ny).Domain := ⟨t,h.cover t htV⟩
   have source := bh_budget_native_source_l hZFC hω hωX hzX htX hX hδ graph
-    fn (fun n b hn => (bh_tag_read_l hZF other hG hzt).trans (tag n b (tx ω hωX n hn)))
+    fn (fun n b hn => (wd_row_read_l hZF other hG hzt).trans (tag n b (tx ω hωX n hn)))
     hf spec nx sourceZF
   have transfer := smap_source_l I hZF hω hx.1 hy.1 ji bh_budget_source_m bh_budget_source_closed_l
     ⟨Fin.cases wx (Fin.cases tx' (fun _ => zx)),fun _ => wx⟩
@@ -426,12 +325,12 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
     intro x
     refine (hE x).trans (and_congr_right fun hx => ?_)
     have hxX := tx K (ZF.v_mem_l I hZF hK hX hκ) x hx
-    exact ((bh_tag_read_l hZF other hG hzt).trans
+    exact ((wd_row_read_l hZF other hG hzt).trans
       ((row x).trans ⟨And.right,fun hD => ⟨hxX,hD⟩⟩)).symm
-  have trace' := bh_tag_trace_l hZF hω tx tn h.embedding jt jn ik ie trace
+  have trace' := wd_row_image_l hZF hω tx tn h.embedding jt jn ik ie trace
   exact ⟨b.val,c.val,(read hbV).mp hb,(trace' b.val).mpr ⟨coverK b.val hbV,hb⟩,
     (ct_cond_native_l hZF tn ny targetZF lim rank h.cover wy W' b hω hωV hbV).mp hb',
     (ct_cond_native_l hZF tn ny targetZF lim rank h.cover wy W' c hω hωV hcV).mp hc,
-    (ct_le_native_l hZF tn ny targetZF c C').mp ca,(ct_le_native_l hZF tn ny targetZF c b).mp cb⟩
+    (ft_le_native_l hZF tn ny targetZF c C').mp ca,(ft_le_native_l hZF tn ny targetZF c b).mp cb⟩
 
 end YesMetaZFC.SetTheory.Stationary

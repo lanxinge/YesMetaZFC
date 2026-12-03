@@ -18,6 +18,12 @@ theorem ch_hit_delta_l {d} (b X t : Term d) : (ch_hit_m b X t).IsDelta0 :=
   .conj (.atom ..) (.conj (.forallMem _ (.existsMem _ (.mem _ _)))
     (.forallMem _ (.forallMem _ (.imp (.mem _ _) (.mem _ _)))))
 
+theorem ch_hit_of_trace_l {a U X t : M.Domain} (union : M.IsUnionOf U a)
+    (trace : Sp_inter_d U X t) : Ch_hit_d a X t :=
+  ⟨fun x hx => ((trace x).mp hx).1,
+    fun x hx => (union x).mp ((trace x).mp hx).2,
+    fun z hz x hx hX => (trace x).mpr ⟨hX,(union x).mpr ⟨z,hz,hx⟩⟩⟩
+
 set_predicate Ch_capture_d / ch_capture_m (D X) in M :=
   ⟪∃ b ∈ D, b ∈ X ∧ ∃ t ∈ b, Ch_hit_d(b, X, t)⟫
 

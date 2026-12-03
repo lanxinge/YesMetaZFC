@@ -60,7 +60,7 @@ theorem cr_rank_trace_l (hE : E.Models ZF)
       ((cr_to_high_member_l Z h.order h.generic ω η p t).mpr pt)
     have hr : M.mem r.condition W := ((h.carrier r.condition).mp (h.generic.proper _ r.generic).1).1
     have fnW := Structure.IsSetFunctionFromTo.mono_target_l I fn sub
-    obtain ⟨μ,hμ,small⟩ := ft_domain_small_l hZFC h.omega above regular strong h.rank hr
+    obtain ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above regular strong h.rank hr
     obtain ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small hr h.rank fnW
     have hr' : Fe_bounded_d Z W r := ⟨graph,fn0_of_function_l (ZF.modelsKP Z) fnW⟩
     have allowed := (quot.representatives _).mpr ⟨r,hr',rfl⟩

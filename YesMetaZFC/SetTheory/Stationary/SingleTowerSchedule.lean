@@ -9,10 +9,6 @@ open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}}
 
-private set_predicate Ct_keep_d / ct_keep_m (K X Y) in M :=
-  ⟪Formula.satisfies_subset_iff(X, Y) ∧
-    (∀ a ∈ K, a ∈ X → (∀ x ∈ a, x ∈ Y ↔ x ∈ X))⟫
-
 variable (zC : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l zC
 local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zC))
@@ -30,7 +26,7 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
     (regular : M.IsRegularCardinal I χ) (above : M.mem ω χ) (hH : H_d I χ H)
     (elementary : Bh_elem_d I ω H X) (count : M.CardinalLessOrEqual I X ω)
     (inside : ∀ i : Fin 7, M.mem ([ω,κ,K,D,F,L,G].get i) X) :
-    ∃ Y, Bh_elem_d I ω H Y ∧ M.CardinalLessOrEqual I Y ω ∧ Ct_keep_d K X Y ∧
+    ∃ Y, Bh_elem_d I ω H Y ∧ M.CardinalLessOrEqual I Y ω ∧ Ch_keep_d K X Y ∧
       ∀ n e, Rd_entry_d n e D → Ch_capture_d e Y := by
   let p : Fin 7 → M.Domain := fun i => [ω,κ,K,D,F,L,G].get i
   obtain ⟨B,_,memB⟩ := ZF.finite_params_l I Z hw p
@@ -50,7 +46,7 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
   have state y : M.mem y A ↔ Bh_elem_d I ω H y ∧ M.CardinalLessOrEqual I y ω ∧ M.MemberSubset B y :=
     (sep y).trans ((and_congr_right fun _ => sat y).trans ⟨And.right,fun h => ⟨(hP y).mpr (h.1.subset_l I),h⟩⟩)
   have advance n x (hn : M.mem n ω) (hx : M.mem x A) : ∃ y e, M.mem y A ∧ Rd_entry_d n e D ∧
-      Ct_keep_d K x y ∧ Ch_capture_d e y := by
+      Ch_keep_d K x y ∧ Ch_capture_d e y := by
     obtain ⟨⟨c,R,d,S',model,sub,elem⟩,small,params⟩ := (state x).mp hx
     have inX i := params (p i) ((memB (p i)).mpr ⟨i,rfl⟩)
     have hnX := mh_natural_mem_l zC hw regular above hH model sub elem hn
@@ -66,13 +62,13 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
   obtain ⟨J,prod⟩ := ZF.exists_cartesianProduct Z I ω A
   let step : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ n j x y e,
     ⌜kpair0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,n,x) ∧ ⌜kpair0_m⌝ₚ(⌜(.newest : Term 4)⌝ₛ,j,y) ∧
-    ⌜KP.succ0_m⌝ₚ(j,n) ∧ ⌜ct_keep_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,x,y) ∧
+    ⌜KP.succ0_m⌝ₚ(j,n) ∧ ⌜ch_keep_m⌝ₚ(⌜(.bound 2 : Term 4)⌝ₛ,x,y) ∧
     ⌜rd_entry0_m⌝ₚ(n,e,⌜(.bound 3 : Term 4)⌝ₛ) ∧ ⌜ch_capture_m⌝ₚ(e,y)⟫ }
   let τ : Env M 2 := ⟨Fin.cases K (fun _ => D),fun _ => H⟩
   have read r s : step.denote τ r s ↔ ∃ n j x y e, KPair_d M r n x ∧ KPair_d M s j y ∧
-      M.SuccessorOf j n ∧ Ct_keep_d K x y ∧ Rd_entry_d n e D ∧ Ch_capture_d e y := by
+      M.SuccessorOf j n ∧ Ch_keep_d K x y ∧ Rd_entry_d n e D ∧ Ch_capture_d e y := by
     simp only [step,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      kpair0_sat_l Z.1,KP.succ0_sat_l Z.1,ct_keep_sat_l,rd_entry0_sat_l Z.1,ch_capture_sat_l,
+      kpair0_sat_l Z.1,KP.succ0_sat_l Z.1,ch_keep_sat_l,rd_entry0_sat_l Z.1,ch_capture_sat_l,
       Definitional.Term.eval_weaken]
     rfl
   obtain ⟨N,hN,move⟩ := ZFC.uniformize_formula_l I zC step τ (X := J) (Y := J) (by
@@ -117,7 +113,7 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
     have eq := hf.1.2 i y x ((rec.2 i y).mpr ⟨r,ir,rx⟩) edge
     exact ⟨r,ir,eq ▸ pr⟩
   have adj i j x y (succ : M.SuccessorOf j i) (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y f) :
-      Ct_keep_d K x y ∧ ∀ e, Rd_entry_d i e D → Ch_capture_d e y := by
+      Ch_keep_d K x y ∧ ∀ e, Rd_entry_d i e D → Ch_capture_d e y := by
     obtain ⟨r,ir,pr⟩ := row i x ix
     obtain ⟨s,js,ps⟩ := row j y jy
     obtain ⟨n,k,x',y',e,rp,sp,_,keep,de,cap⟩ := (read r s).mp (move r s (next i j r s succ ir js))
@@ -125,10 +121,10 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
     obtain ⟨ek,ey⟩ := kpair_injective_l M sp ps
     subst n x' k y'
     exact ⟨keep,fun e' de' => ed.1.2 i e e' de de' ▸ cap⟩
-  let φ : BinarySchema 1 := { code := closedₛ ct_keep_m (.bound 2) (.bound 1) .newest }
+  let φ : BinarySchema 1 := { code := closedₛ ch_keep_m (.bound 2) (.bound 1) .newest }
   let ξ : Env M 1 := ⟨fun _ => K,fun _ => K⟩
-  have keepSat x y : φ.denote ξ x y ↔ Ct_keep_d K x y := readₛ ct_keep_sat_l _ ..
-  have keep i j x y (ij : M.mem i j) (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y f) : Ct_keep_d K x y :=
+  have keepSat x y : φ.denote ξ x y ↔ Ch_keep_d K x y := readₛ ch_keep_sat_l _ ..
+  have keep i j x y (ij : M.mem i j) (ix : Rd_entry_d i x f) (jy : Rd_entry_d j y f) : Ch_keep_d K x y :=
     (keepSat x y).mp (ZF.rel_chain_l I Z φ ξ hw hf (fun x y u _ _ _ xy yu => by
       obtain ⟨a,b⟩ := (keepSat x y).mp xy
       obtain ⟨c,d⟩ := (keepSat y u).mp yu
@@ -138,7 +134,7 @@ theorem ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G : M.D
   obtain ⟨W,Y,range,union,elem,countY⟩ := bh_chain_union_l I zC hw hf
     (fun _ x hx => let h := (state x).mp (hf.output_mem_of_pairMember hx); ⟨h.1,h.2.1⟩)
     (fun i j x y ij ix jy => (keep i j x y ij ix jy).1)
-  have preserve i x (ix : Rd_entry_d i x f) : Ct_keep_d K x Y := by
+  have preserve i x (ix : Rd_entry_d i x f) : Ch_keep_d K x Y := by
     have into : M.MemberSubset x Y := fun p hp => (union p).mpr ⟨x,(range x).mpr ⟨i,ix⟩,hp⟩
     refine ⟨into,fun a ha haX p hp => ⟨fun h => ?_,into p⟩⟩
     obtain ⟨y,hy,py⟩ := (union p).mp h

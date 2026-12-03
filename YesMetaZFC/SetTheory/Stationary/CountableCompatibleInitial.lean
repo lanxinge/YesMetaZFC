@@ -10,12 +10,6 @@ open Definitional.Project InnerModel Internal LargeCardinal
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-theorem ch_hit_of_trace_l {a U X t : M.Domain} (union : M.IsUnionOf U a)
-    (trace : Sp_inter_d U X t) : Ch_hit_d a X t :=
-  ⟨fun x hx => ((trace x).mp hx).1,
-    fun x hx => (union x).mp ((trace x).mp hx).2,
-    fun z hz x hx hX => (trace x).mpr ⟨hX,(union x).mpr ⟨z,hz,hx⟩⟩⟩
-
 /-- 真正相容的两条件同时成为初始可数壳的捕获点；固定参数也实际入壳。 -/
 theorem ch_compatible_initial_l (hZFC : M.Models ZFC) {ω δ V W a b t H c R B : M.Domain}
     (hω : M.IsOmega ω) (limit : M.IsLimitOrdinal δ) (rank : V_d I δ V)

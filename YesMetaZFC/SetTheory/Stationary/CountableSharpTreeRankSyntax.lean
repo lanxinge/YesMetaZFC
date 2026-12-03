@@ -77,7 +77,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP Z)
 /-- 两棵低秩树的覆盖由实际外部 ZFC 背景下传到含它们的传递 ZFC 源。
     外部可达性只涉及该源，反射后仍沿子结构成员关系保持。 -/
 theorem Cr_force_cover_d.pull_l {X c R : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X) (acc : Acc M.mem X)
+    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (w P Q H Y F T S : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (hw : M.IsOmega w.val) (cert : Zc_model_d I w.val c X R)
     (pair : M.IsCartesianProduct I Y.val w.val H.val) (space : Fseq_space_d I w.val Y.val F.val)
@@ -100,14 +100,6 @@ theorem Cr_force_cover_d.pull_l {X c R : M.Domain}
       (Formula.closed_env_l φ hc rfl)
   obtain ⟨src',tr',hw',cert',hwX,pX,qX,hX,yX,fX,tX,sX,pair',space',pos',neg',O',cover'⟩ :=
     (cr_rank_cover_input_sat_l ZB η).mp ((move _ cr_rank_cover_input_m_freeClosed).mpr sat)
-  have access {x : M.Domain} (hx : Acc M.mem x) :
-      ∀ y : B.Domain, y.val = x → Acc B.mem y := by
-    induction hx with
-    | intro x _ ih =>
-      intro y eq
-      refine .intro y (fun z hz => ih z.val ?_ z rfl)
-      change M.mem z.val y.val at hz
-      exact eq ▸ hz
   let N := smdl_structure_l J (R := η.bound 2) src'.1.2.1
   let w' : N.Domain := ⟨η.bound 3,hwX⟩
   let P' : N.Domain := ⟨η.bound 4,pX⟩
@@ -118,7 +110,7 @@ theorem Cr_force_cover_d.pull_l {X c R : M.Domain}
   let T' : N.Domain := ⟨η.bound 9,tX⟩
   let S' : N.Domain := ⟨η.bound 10,sX⟩
   have CN := cert'.native_l J ZB hw'
-  have obtained := cr_force_cover_countable_pull_l CB src' tr' (access acc (η.bound 0) rfl)
+  have obtained := cr_force_cover_countable_pull_l CB src' tr'
     CN w' P' Q' H' Y' F' T' S' hw' pair' space' pos' neg' O' cover' e onto
   have arg : ∀ i : Fin 7, ([P',Q',w',Y',F',T',S'].get i).val = η.bound (cr_rank_cover_args_l i) :=
     Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl

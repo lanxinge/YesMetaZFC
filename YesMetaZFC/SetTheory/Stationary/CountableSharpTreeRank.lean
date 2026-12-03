@@ -33,7 +33,6 @@ local notation "I" => kp_pair_l (ZF.modelsKP Z)
 /-- 同一个大泛型强迫覆盖时，其在较小传递源里的限制也覆盖。
     只要求实际源的外部可达性。局部扩张由原泛型限制的名字商给出。 -/
 theorem cr_tree_local_extension_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (acc : Acc M.mem X)
     (CN : (smdl_structure_l I (R := R) src.1.2.1).Models ZFC)
     (w P Q H Y F T S : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (hw : M.IsOmega w.val)
@@ -82,7 +81,7 @@ theorem cr_tree_local_extension_l {c X R : M.Domain} (src : Smem_d I c X R) (tr 
     let m {a b : N.Domain} := image_member_l (M := N) (N := M) Subtype.val ni nf (a := a) (b := b)
     exact ⟨fun a ha => m.mp (t.1 _ (m.mpr ha)),fun a ha b hb below =>
       m.mp (t.2 _ (m.mpr ha) _ (m.mpr hb) ((image_subset_iff_l (M := N) (N := M) Subtype.val ni nf (a := b) (b := a)).mpr below))⟩
-  obtain ⟨_,_,j,_,ji,_,jf,values,_⟩ := local_ground_extension_l Z src tr ZN O₀ g e ei ef eg acc
+  obtain ⟨_,_,j,_,ji,_,jf,values,_⟩ := local_ground_extension_l Z src tr ZN O₀ g e ei ef eg
   obtain ⟨b,hb⟩ := h.inhabited
   obtain ⟨k,kc,kf,ki⟩ := check_map_l O₀ ZN h hb
   have kg t := (gval_check_map_l O₀ ZN h hb k kc t (k t)).mpr rfl
@@ -130,7 +129,7 @@ theorem Cr_force_cover_d.truth_l {P Q w Y F T S : M.Domain}
 /-- 可数背景中，传递源的任何正条件都强迫原树覆盖。
     若某条件失败，先在源中加强至否定，再让背景泛型实际接受该加强。 -/
 theorem cr_force_cover_countable_pull_l {c X R : M.Domain}
-    (src : Smem_d I c X R) (tr : M.TransitiveSet X) (acc : Acc M.mem X)
+    (src : Smem_d I c X R) (tr : M.TransitiveSet X)
     (CN : (smdl_structure_l I (R := R) src.1.2.1).Models ZFC)
     (w P Q H Y F T S : (smdl_structure_l I (R := R) src.1.2.1).Domain)
     (hw : M.IsOmega w.val)
@@ -158,7 +157,7 @@ theorem cr_force_cover_countable_pull_l {c X R : M.Domain}
   let h := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf
   obtain ⟨j,jc,jf,ji⟩ := check_map_l O Z g gq
   have ground t := (gval_check_map_l O Z g gq j jc t (j t)).mpr rfl
-  obtain ⟨k,kg,covered⟩ := cr_tree_local_extension_l CM src tr acc CN w P Q H Y F T S
+  obtain ⟨k,kg,covered⟩ := cr_tree_local_extension_l CM src tr CN w P Q H Y F T S
     hw pair space pos neg O O₀ g j ji jf ground (cover.truth_l CM O g j ground)
   have gb : (G ∘ Subtype.val) b := h.upward q b gq hb hq.2.2
   let L := extension_l N ZN P Q P (G ∘ Subtype.val)

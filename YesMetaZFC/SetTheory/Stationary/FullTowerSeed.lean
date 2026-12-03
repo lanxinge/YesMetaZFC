@@ -175,6 +175,19 @@ theorem ft_seed_exists_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
   obtain ⟨s, _, _, seed⟩ := ft_seed_rep_l I Z hA hY sub
   exact ⟨ft_class_l Z order generic s, ft_seed_exact_l hZFC hω hV carrier order generic seed⟩
 
+/-- 所有点包含 X 时，交迹代表就是 X 的常值代表，因而其成员全为地面常值像。 -/
+theorem ft_full_seed_l {A X Y : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
+    (all : ∀ z, M.mem z A → M.MemberSubset X z) {p : Ft_raw_m Z order generic}
+    (image : Ft_image_d Z order generic X p) (q : Ft_raw_m Z order generic) :
+    ft_member_d Z order generic q p ↔ ∃ x, M.mem x X ∧ Ft_image_d Z order generic x q := by
+  have point := fun a ha => ft_generic_point_l Z carrier generic (a := a) ha
+  obtain ⟨z,hz⟩ := point A hA
+  obtain ⟨s,eq,_,seed⟩ := ft_seed_rep_l I Z hA hY (fun x hx => (hY x).mpr ⟨z,hz,all z hz x hx⟩)
+  have constant : Ft_image_d Z order generic X (ft_class_l Z order generic s) :=
+    ⟨s,fun z hz => (seed.2 z hz X).mpr (fun x => ⟨fun h => ⟨all z (eq ▸ hz) x h,h⟩,And.right⟩),rfl⟩
+  exact (ft_image_eq_l Z order generic point constant image).mpr rfl ▸
+    ft_seed_exact_l hZFC hω hV carrier order generic seed q
+
 /-- 每个低秩地面集合都有实际像种子；支撑由泛型命中已证明的稠密集取得。 -/
 theorem ft_rank_seed_l (hδ : M.IsLimitOrdinal δ) {X : M.Domain} (hX : M.mem X V) :
     ∃ s : Ft_raw_m Z order generic, ∀ q,

@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.Stationary.FullBoundedGeneric
-import YesMetaZFC.Model.Forcing.Ground.Ordinals
+import YesMetaZFC.Model.Forcing.Ground.NameValueRank
 
 /-! # 内部名称池的实际求值
 接受条目组成内部良基关系。递归图在扩张中与名称商的逐坐标求值图比较。
@@ -173,31 +173,6 @@ theorem np_labels_l {M : Structure.{u}} (hZF : M.Models ZF) {m V S : M.Domain}
   obtain ⟨v,hvq,hpv⟩ := (kpair_union_l M hq p).mpr (Or.inr rfl)
   exact trans v (trans q (trans t (sub t ht) q hqt) v hvq) p hpv
 
-/-- 单个低秩名称的原有支撑可截到包含该名称的传递秩层。 -/
-theorem np_small_support_l (hZF : M.Models ZF) {m V B t : M.Domain}
-    (rank : V_d (kp_pair_l (ZF.modelsKP hZF)) m V) (limit : M.IsLimitOrdinal m)
-    (ht : M.mem t V) (name : Name_d M B t) :
-    ∃ S, M.mem S V ∧ M.mem t S ∧ Supp_d M B S := by
-  let I := kp_pair_l (ZF.modelsKP hZF)
-  obtain ⟨α,A,hα,rankA,sub⟩ := (ZF.v_unfold_l I hZF rank t).mp ht
-  obtain ⟨β,hβ,ab⟩ := limit.2.2 α hα
-  obtain ⟨X,rankX⟩ := ZF.v_exists_l I hZF (limit.1.mem hβ)
-  have htX := (ZF.v_unfold_l I hZF rankX t).mpr ⟨α,A,ab,rankA,sub⟩
-  have hX := ZF.v_mem_l I hZF rankX rank hβ
-  have tr := v_transitive_l I rankX
-  obtain ⟨S,htS,supp⟩ := name
-  let φ : UnarySchema 1 := { code := .mem 0 1 }
-  let ρ : Env M 1 := ⟨fun _ => S, fun _ => S⟩
-  obtain ⟨W,sep⟩ := ZF.separation_exists_d hZF φ ρ X
-  have read a : M.mem a W ↔ M.mem a X ∧ M.mem a S := sep a
-  refine ⟨W,v_subset_mem_l I rank hX (fun a ha => ((read a).mp ha).1),
-    (read t).mpr ⟨htX,htS⟩,?_⟩
-  intro a ha p hp
-  obtain ⟨haX,haS⟩ := (read a).mp ha
-  obtain ⟨s,b,pair,sS,bB⟩ := supp a haS p hp
-  obtain ⟨v,vp,sv⟩ := (kpair_union_l M pair s).mpr (Or.inl rfl)
-  exact ⟨s,b,pair,(read s).mpr ⟨tr v (tr p (tr a haX p hp) v vp) s sv,sS⟩,bB⟩
-
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "Z" => ZFC.models_zf_l hZFC
 local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
@@ -225,9 +200,10 @@ theorem fe_name_pool_l (measurable : Measurable_d I m)
   have hE := preserves_zf_l O Z generic
   obtain ⟨D,hD,labels⟩ := np_labels_l Z rank hS
   obtain ⟨H,hH,trace⟩ := fe_bounded_generic_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hD
+  have fj := measurable_fully_jonsson_l hZFC hω measurable
   exact np_value_l Z O generic e inj full ground iso.transitive nU native supp
     (fun s p t ht sp => (labels p).mpr ⟨t,ht,s,sp⟩)
-    (fe_ground_cover_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hS) hH trace
+    (fe_ground_cover_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1 hE e inj full quot iso hS) hH trace
 
 /-- 每个地面低秩名称的真实商值都属于 O10 构造的 P。 -/
 theorem fe_small_name_value_l (measurable : Measurable_d I m)

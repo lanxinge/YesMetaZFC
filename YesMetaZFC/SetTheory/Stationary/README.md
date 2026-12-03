@@ -47,7 +47,7 @@
 | `CountableHullSandwich`、`CountableCompatibleInitial` | 可数 Skolem 壳实际留在原大壳内；相容条件的共同加强给同时捕获两条件的真实初始壳 |
 | `Cardinals/WoodinCountableRecovery`、`Cardinals/WoodinLowImage` | 同一目标内回收可数集合和计数图；j(Z)=j″Z；低秩固定及精确像迹；由同一临界点测度给实际保护秩界 |
 | `CountableTargetHull`、`CountableCaptureHull`、`CountableTargetEnd` | ST8：实际目标壳、全部内部公式的初等性、捕获迹、旧低秩保护层；初等性、捕获与端延伸等式在同一目标内成立 |
-| `CountableEndExtensionOps`、`CountableEndExtension` | ST9：实际坐标图与复合使评价壳族定向；其并可数、完整初等，精确满足 X′∩Vκ=W∩Vκ，并转移捕获及保持指定低片段 |
+| `CountableEndExtensionOps`、`EndExtension` | 实际坐标图与复合使评价壳族定向。其并保持共同无限基数界与完整初等性，精确满足 X′∩Vκ=W∩Vκ，并保留捕获交迹 |
 | `CountableWindow`、`BadShell`、`BadShellAbsolute` | 真实坏壳集合及秩界；完整 club 检验、计数图、保护层和“不存在捕获端延伸”的双向绝对性 |
 | `CountableCompatibility`、`CountableCompatibilityAbsolute`、`BadShellWindow` | 原低塔预稠密判据及实际实例；共同加强的绝对性；同一强目标内字面相同的坏壳集合和平稳检验 |
 | `Cardinals/WoodinBudget`、`BadShellBudget`、`BadShellBudgetTransfer` | 从单个真实预稠密族实际选择 f；双标签谓词及 f″κ⊆κ；同一强目标读回 f(κ)、相容条件 b∈D∩i(E) 和共同加强 |

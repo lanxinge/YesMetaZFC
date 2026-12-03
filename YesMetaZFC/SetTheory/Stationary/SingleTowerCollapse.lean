@@ -29,7 +29,7 @@ theorem ct_rank_rep_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.IsReg
   obtain ⟨w,_,hw',aboveω,reg,lim,_,_⟩ := woodin
   have eq := Z.1.eq_of_same_members w ω (fun x => ⟨hw'.2 ω hw.1 x,hw.2 w hw'.1 x⟩)
   subst w
-  obtain ⟨μ,μδ,small⟩ := ft_domain_small_l zC hw aboveω reg lim rank hA
+  obtain ⟨μ,μδ,small⟩ := ZFC.inaccessible_member_small_l zC hw aboveω reg lim rank hA
   have μθ := regular.isCardinal.1.transitive δ above μ μδ
   have hAW := ZF.v_mono_l I Z rank rW (regular.isCardinal.1.transitive.memberSubset above) _ hA
   obtain ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular μθ small hAW rW fn

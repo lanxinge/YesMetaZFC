@@ -27,10 +27,10 @@ variable {ω m V P R : M.Domain} {G : M.Domain → Prop}
 local notation "N" => ft_structure_l (ZFC.models_zf_l hZFC) order generic
 include hω rank carrier order generic hE inj full quot iso
 
-theorem fe_p_height_l (measurable : Measurable_d I m) :
+theorem fe_p_height_cofinal_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
+    (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m) :
     ∀ x, E.mem x U ∧ E.IsOrdinal x ↔ E.mem x (e m) := by
-  have fj := measurable_fully_jonsson_l hZFC hω measurable
-  have limit := fj.2.2.1.isLimitOrdinal
+  have limit := regular.isLimitOrdinal
   have ordinals := (fe_collapse_ordinals_l hZFC hω limit rank carrier order generic hE e inj full quot
     iso.function iso.graph_l).1
   have hEm : E.IsOrdinal (e m) := by
@@ -38,13 +38,15 @@ theorem fe_p_height_l (measurable : Measurable_d I m) :
     exact (KP.ord0_sat_l (ZF.modelsKP hE) (image_env_l e ρ) .newest).mp
       ((delta0_image_l e inj full (KP.ord0_delta_l .newest) ρ).mp
         ((KP.ord0_sat_l (ZF.modelsKP Z) ρ .newest).mpr limit.1))
-  obtain ⟨k,W,hk,hW,target,trans,_,_⟩ := ft_rank_model_exists_l hZFC hω rank carrier order generic measurable
-  have height := (ft_height_exact_l hZFC hω rank carrier order generic measurable hk).2.1
+  obtain ⟨k,hk⟩ := ft_image_total_l Z order generic m
+  obtain ⟨W,hW⟩ := ft_image_total_l Z order generic V
+  obtain ⟨target,trans,_,_⟩ := ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW
+  have height := (ft_height_exact_l hZFC hω rank carrier order generic above regular strong cofinal hk).2.1
   intro x
   constructor
   · rintro ⟨hx,ordx⟩
     obtain ⟨p,hp,px⟩ := fe_collapse_backward_l Z order generic quot iso carrier hW hx
-    have ordp : (N).IsOrdinal p := (px.ordinal_l hZFC hω fj.2.1 fj.2.2.1 fj.2.2.2.1
+    have ordp : (N).IsOrdinal p := (px.ordinal_l hZFC hω above regular strong
       rank carrier order generic quot iso hW trans (ZF.modelsKP hE)).mpr ordx
     have pk := ZF.v_ordinal_height_l (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)) target ordp hp
     obtain ⟨β,hβ,copy⟩ := (height p).mp pk
@@ -52,5 +54,11 @@ theorem fe_p_height_l (measurable : Measurable_d I m) :
     exact eq.symm ▸ (image_member_l e inj full).mpr hβ
   · intro hx
     exact ⟨ordinals x hx,hEm.mem hx⟩
+
+theorem fe_p_height_l (measurable : Measurable_d I m) :
+    ∀ x, E.mem x U ∧ E.IsOrdinal x ↔ E.mem x (e m) := by
+  have fj := measurable_fully_jonsson_l hZFC hω measurable
+  exact fe_p_height_cofinal_l hZFC hω rank carrier order generic hE e inj full quot iso
+    fj.2.1 fj.2.2.1 fj.2.2.2.1 (ft_jonsson_measurable_l hZFC hω measurable)
 
 end YesMetaZFC.SetTheory.Stationary

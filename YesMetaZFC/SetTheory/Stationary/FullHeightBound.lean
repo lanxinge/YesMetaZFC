@@ -1,6 +1,7 @@
 import YesMetaZFC.SetTheory.Stationary.FullTowerSetlike
 import YesMetaZFC.SetTheory.InaccessibleHierarchy
 import YesMetaZFC.SetTheory.CumulativeFunction
+import YesMetaZFC.SetTheory.Card.Cofinality.RangeBound
 
 /-! # 塔高以下的真实代表界
 
@@ -8,45 +9,6 @@ import YesMetaZFC.SetTheory.CumulativeFunction
 塔高以下，也把 V_m 值函数的实际图收回 V_m。这两种界分别服务 J(m) 的前驱
 识别与扩张内部的集合商构造；没有限制整个原始超幂的代表。
 -/
-namespace YesMetaZFC.SetTheory.Stationary
-open Definitional.Project InnerModel
-open YesMetaZFC.Model.Forcing.Internal
-universe u
-variable {M : Structure.{u}} (hZFC : M.Models ZFC)
-local notation "Z" => ZFC.models_zf_l hZFC
-local notation "I" => kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))
-
-/-- 每个实际秩内集合都获得一个严格小序数上的真实单射。 -/
-theorem ft_domain_small_l {ω m V A : M.Domain} (hω : M.IsOmega ω) (above : M.mem ω m)
-    (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    (rank : V_d I m V) (hA : M.mem A V) : ∃ μ, M.mem μ m ∧ M.CardinalLessOrEqual I A μ := by
-  obtain ⟨ρ, W, hρ, hW, sub⟩ := (ZF.v_unfold_l I Z rank A).mp hA
-  obtain ⟨μ, hμ, j, small⟩ := ZFC.inaccessible_level_small_l I hZFC hω above regular strong hρ hW
-  obtain ⟨e, he⟩ := ZF.exists_inclusionInjection Z I sub
-  exact ⟨μ, hμ, ZF.exists_compositionInjection Z I he small⟩
-
-/-- 小定义域上的 m 值函数具有严格小于 m 的实际序数值域界。 -/
-theorem ft_range_bound_l {ω m V A f : M.Domain} (hω : M.IsOmega ω) (above : M.mem ω m)
-    (regular : M.IsRegularCardinal I m) (strong : M.IsStrongLimitCardinal I m)
-    (rank : V_d I m V) (hA : M.mem A V) (fn : M.IsSetFunctionFromTo I f A m) :
-    ∃ β, M.mem β m ∧ M.IsSetFunctionFromTo I f A β := by
-  obtain ⟨μ, hμ, small⟩ := ft_domain_small_l hZFC hω above regular strong rank hA
-  obtain ⟨B, range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
-  have onto : M.IsSetFunctionFromTo I f A B := ⟨fn.1, fn.2.1,
-    fun a ha => (fn.2.2 a ha).imp fun x hx => ⟨(range x).mpr ⟨a, hx.2⟩, hx.2⟩⟩
-  have size := ZF.ordinal_image_bound_l I Z (regular.isCardinal.1.mem hμ) small onto
-    (fun x hx => ((range x).mp hx).imp fun a ha => ⟨fn.input_mem_of_pairMember ha, ha⟩)
-  obtain ⟨α, hα, bound⟩ := (ZF.small_subset_bounded_l I Z regular
-    (fun x hx => ((range x).mp hx).elim fun _ edge => fn.output_mem_of_pairMember edge) hμ size).exists_bound
-  obtain ⟨β, hβ, hαβ⟩ := regular.isLimitOrdinal.2.2 α hα
-  refine ⟨β, hβ, fn.1, fn.2.1, fun a ha => ?_⟩
-  obtain ⟨x, _, edge⟩ := fn.2.2 a ha
-  have hx := bound x ((range x).mpr ⟨a, edge⟩)
-  exact ⟨x, hx.elim (fun eq => eq.symm ▸ hαβ)
-    (fun lt => (regular.isCardinal.1.mem hβ).transitive α hαβ x lt), edge⟩
-
-end YesMetaZFC.SetTheory.Stationary
-
 namespace YesMetaZFC.SetTheory.Stationary
 open Definitional.Project InnerModel
 open YesMetaZFC.Model.Forcing.Internal
@@ -106,7 +68,8 @@ theorem ft_height_bound_l {p jm : Ft_raw_m Z order generic}
     ∃ β q, M.mem β m ∧ Ft_image_d Z order generic β q ∧ ft_member_d Z order generic p q := by
   obtain ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1
-  obtain ⟨β, hβ, bounded⟩ := ft_range_bound_l hZFC hω above regular strong rank hA fn
+  obtain ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
+  obtain ⟨β,hβ,bounded⟩ := ZF.ord_range_bound_l I Z regular hμ small fn
   obtain ⟨q, jq, below⟩ := ft_representative_member_l Z order generic r bounded
   exact ⟨β, q, hβ, jq, eq ▸ below⟩
 
@@ -117,7 +80,7 @@ theorem ft_rank_representative_l {p jV : Ft_raw_m Z order generic}
       M.mem r.condition V ∧ M.mem r.graph V ∧ M.IsSetFunctionFromTo I r.graph r.condition V := by
   obtain ⟨r, eq, fn⟩ := ft_image_representative_l Z order generic image member
   have hA := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1
-  obtain ⟨μ, hμ, small⟩ := ft_domain_small_l hZFC hω above regular strong rank hA
+  obtain ⟨μ, hμ, small⟩ := ZFC.inaccessible_member_small_l hZFC hω above regular strong rank hA
   obtain ⟨_, _, _, graph⟩ := ZF.v_small_function_l Z regular hμ small hA rank fn
   exact ⟨r, eq, hA, graph, fn⟩
 
