@@ -5,4 +5,5 @@ import YesMetaZFC.Model.SmallGraph
 import YesMetaZFC.Model.ZFC.ConsistencyModels
 import YesMetaZFC.Model.SetTheory.Nonstandard
 import YesMetaZFC.Model.SetTheory.OmegaLogic
+import YesMetaZFC.Model.SetTheory.Multiverse
 import YesMetaZFC.Model.Boolean

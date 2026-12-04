@@ -33,21 +33,28 @@ def env_enum_l (e : Nat → M.Carrier .set) (b f : SortContext ℒ) (n : Nat) : 
   boundVal := valuesAssignment (values_enum_l M e b (NatPairing.first n))
   freeVal := valuesAssignment (values_enum_l M e f (NatPairing.second n))
 
-def query_holds_l (q : Query_code_l) (e : Nat → M.Carrier .set) (a : M.Carrier .set) : Prop :=
+/-- 带有限参数的可数族见证要求。零个绑定槽的查询登记额外要求。 -/
+abbrev Hull_requests_d := Nat → (d : SortContext ℒ) → Logic.FirstOrder.Env M [] d → M.Carrier .set → Prop
+
+def query_holds_l (q : Query_code_l) (e : Nat → M.Carrier .set) (a : M.Carrier .set)
+    (R : Hull_requests_d M := fun _ _ _ _ => True) : Prop :=
   match q with
-  | ⟨[], _, _, _⟩ => True
+  | ⟨[], d, _, n⟩ => R (NatPairing.first n) d (env_enum_l M e [] d (NatPairing.second n)) a
   | ⟨.set :: b, f, φ, n⟩ => Formula.satisfies ((env_enum_l M e b f n).pushBound a) φ
 
-/-- 任意纯隶属结构都有包含指定可数参数族的可枚举初等子结构。 -/
-theorem countable_elementary_l (f : Nat → M.Carrier .set) : ∃ A : Substructure_m M, A.Elementary_m ∧
+/-- 同一可数初等壳也可为指定的可数族外部关系选取见证。 -/
+theorem countable_elementary_with_l (f : Nat → M.Carrier .set) (R : Hull_requests_d M) :
+    ∃ A : Substructure_m M, A.Elementary_m ∧
     (∀ n, A.carrier .set (f n)) ∧
-    ∃ e : Nat → A.structure_m.Carrier .set, Function.Surjective e := by
+    (∃ e : Nat → A.structure_m.Carrier .set, Function.Surjective e) ∧
+    ∀ k d (η : Logic.FirstOrder.Env A.structure_m [] d),
+      (∃ a, R k d (η.map A.incl_m.map) a) → ∃ a : A.structure_m.Carrier .set, R k d (η.map A.incl_m.map) a.val := by
   classical
   let a₀ := f 0
   obtain ⟨q, hq⟩ := enum_exists_l query_coding_l ⟨[], [], .truth, 0⟩
   have hw (q : Query_code_l) (g : Nat → M.Carrier .set) :
-      ∃ a, (∃ x, query_holds_l M q g x) → query_holds_l M q g a := by
-    by_cases h : ∃ x, query_holds_l M q g x
+      ∃ a, (∃ x, query_holds_l M q g x R) → query_holds_l M q g a R := by
+    by_cases h : ∃ x, query_holds_l M q g x R
     · obtain ⟨a, ha⟩ := h
       exact ⟨a, fun _ => ha⟩
     · exact ⟨a₀, fun h' => False.elim (h h')⟩
@@ -98,13 +105,34 @@ theorem countable_elementary_l (f : Nat → M.Carrier .set) : ∃ A : Substructu
     let c : Query_code_l := ⟨.set :: b, f, φ, n⟩
     obtain ⟨j, hj⟩ := hq c
     refine ⟨w c (T m), ⟨m+1, NatPairing.pair 1 j, (fresh m j).trans (congrArg (fun q => w q (T m)) hj)⟩, ?_⟩
-    have h : ∃ x, query_holds_l M c (T m) x := by simpa only [query_holds_l, c, henv] using hex
+    have h : ∃ x, query_holds_l M c (T m) x R := by simpa only [query_holds_l, c, henv] using hex
     simpa only [query_holds_l, c, henv] using hw c (T m) h
   let e (n : Nat) : A.structure_m.Carrier .set :=
     ⟨T (NatPairing.first n) (NatPairing.second n), NatPairing.first n, NatPairing.second n, rfl⟩
-  refine ⟨A, A.tarski_vaught_m.mpr hA, fun n => ⟨0, n, rfl⟩, e, fun a => ?_⟩
-  obtain ⟨k, n, hn⟩ := a.2
-  exact ⟨NatPairing.pair k n, Subtype.ext (by simpa only [e, NatPairing.first_pair, NatPairing.second_pair] using hn)⟩
+  refine ⟨A, A.tarski_vaught_m.mpr hA, fun n => ⟨0, n, rfl⟩, ⟨e, fun a => ?_⟩, ?_⟩
+  · obtain ⟨k, n, hn⟩ := a.2
+    exact ⟨NatPairing.pair k n, Subtype.ext (by simpa only [e, NatPairing.first_pair, NatPairing.second_pair] using hn)⟩
+  · intro k d η hex
+    let ρ := η.map A.incl_m.map
+    obtain ⟨m, hm⟩ := stage ρ.freeVal (A.params_map_m η).2
+    obtain ⟨nf, hf⟩ := values_hits_l M (T m) ρ.freeVal hm
+    let n := NatPairing.pair 0 nf
+    have env : env_enum_l M (T m) [] d n = ρ := by
+      apply Logic.FirstOrder.Env.ext
+      · intro s i; nomatch i
+      · intro s i
+        simp only [env_enum_l, n, NatPairing.second_pair, hf, assignment_values]
+    let c : Query_code_l := ⟨[], d, .truth, NatPairing.pair k n⟩
+    obtain ⟨j, hj⟩ := hq c
+    have read (a) : query_holds_l M c (T m) a R ↔ R k d ρ a := by
+      simp only [c, query_holds_l, NatPairing.first_pair, NatPairing.second_pair, env]
+    refine ⟨⟨w c (T m), m+1, NatPairing.pair 1 j, (fresh m j).trans (congrArg (fun t => w t (T m)) hj)⟩, ?_⟩
+    exact (read _).mp (hw c (T m) (hex.imp fun a => (read a).mpr))
 
+/-- 任意纯隶属结构都有包含指定可数参数族的可枚举初等子结构。 -/
+theorem countable_elementary_l (f : Nat → M.Carrier .set) : ∃ A : Substructure_m M, A.Elementary_m ∧
+    (∀ n, A.carrier .set (f n)) ∧ ∃ e : Nat → A.structure_m.Carrier .set, Function.Surjective e := by
+  obtain ⟨A, a, incl, enum, _⟩ := countable_elementary_with_l M f (fun _ _ _ _ => True)
+  exact ⟨A, a, incl, enum⟩
 
 end YesMetaZFC.SetTheory
