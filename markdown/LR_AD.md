@@ -8,11 +8,11 @@
 
 对任意一阶隶属结构 $\mathcal{M}$，已形式化证明：
 
-\[
+$$
 \mathcal{M} \models \mathrm{ZFC},\qquad
 \forall \alpha \in \operatorname{Ord}^{\mathcal{M}}\ \exists \delta > \alpha\;\mathcal{M} \models \text{“}\delta\text{ 是 Woodin 基数”}
 \quad\Longrightarrow\quad \mathcal{M} \models \mathrm{AD}^{L(\mathbb{R})}.
-\]
+$$
 
 - **代码入口**：[Determinacy/LReal.lean](../YesMetaZFC/SetTheory/LargeCardinal/Determinacy/LReal.lean) 中的 `wd_lr_ad_l`。
   - 输入假设：`M.Models ZFC` 与 `Wd_proper_d`（Woodin 基数在 $\mathcal{M}$ 的序数中无界）；
@@ -59,9 +59,9 @@
 ### 3.4 对称坍缩实数 $\mathbb{R}^*$ 与“无新实数”定理
 固定模型内部 $\omega$ 个 Woodin 基数列的有限支撑坍缩乘积 $\mathbb{Q}$ 及其泛型滤子 $H$，定义对称派生实数集：
 
-\[
+$$
 \mathbb{R}^*[H] = \bigcup_{n < \omega} \mathbb{R}^{N[H \restriction n]}.
-\]
+$$
 
 - 在 [Model/Forcing/Collapse](../YesMetaZFC/Model/Forcing/Collapse/README.md) 中，利用有限支撑乘积的**尾部自同构齐性**（固定有限前缀参数），证明带有限实数参数的断言可稳定下传至对应的前缀力迫扩张。
 - 由于相对 Jensen 层 $L(\mathbb{R}^*)$ 中的每个对象均由 $\mathbb{R}^*$、一条内部有限实数参数序列（必落在某个共同有限前缀扩张 $N[H \restriction n]$ 中）以及地模型序数码唯一定义，尾部齐性保证了 **$L(\mathbb{R}^*[H])$ 中不会产生任何落在 $\mathbb{R}^*[H]$ 之外的新实数**——即派生模型 $L(\mathbb{R}^*[H])$ 内部的完整 Baire 空间恰好就是 $\mathbb{R}^*[H]$。
@@ -69,9 +69,10 @@
 ### 3.5 带返回嵌入的吸收列与 $\Sigma_1(\mathbb{R})$ 单向正确性
 1. 固定原反例的实数参数 $a$，先取包含 $a$、Woodin 基数列及备用 Woodin 基数的可数秩层初等子模型 $N_0$，再取包含反例定义资料、$N_0$、返回嵌入及计数见证的测试壳 $P$（反坍塌逐点固定自然数与 $a$）。
 2. 吸收列在每步状态中同步维护当前模型、坍缩乘积、已固定的有限前缀泛型、待吸收实数与稠密任务、返回因子嵌入及复制历史。在公平调度下，测试壳 $P$ 中的每个实数均被吸收为某个前缀名称的求值，同时前缀名称的回读又落入 $P$ 中，从而得到精确集合相等：
-   \[
+
+   $$
    \mathbb{R}^*[H] = \mathbb{R} \cap P.
-   \]
+   $$
 3. 同一构造给出 $\Sigma_1(\mathbb{R})$ 单向正确性引理 `ab_lemma85_l`（[QueryHull.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/QueryHull.lean)）：在派生模型中成立的带有限实数参数的 $\Sigma_1$ 存在见证，可通过共同的较低 Jensen 层提升回背景模型的真实 $L(\mathbb{R})$ 中。
 
 ### 3.6 最小坏收益、双树决定性与高度提升反证

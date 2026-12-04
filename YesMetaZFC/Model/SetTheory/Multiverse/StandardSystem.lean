@@ -100,7 +100,7 @@ private theorem list_preimage_l {A B : Type} (f : A → B) (l : List B)
     obtain ⟨k, rfl⟩ := ih (fun c hc => h c (List.mem_cons_of_mem _ hc))
     exact ⟨a :: k, rfl⟩
 
-private theorem trace_finite_l (K : M.Models KP) (l : List Nat) :
+theorem gh_trace_finite_l (K : M.Models KP) (l : List Nat) :
     ∃ a : M.Domain, ∀ n, Mv_trace_d a n ↔ n ∈ l := by
   induction l with
   | nil =>
@@ -168,7 +168,7 @@ theorem gh_type_ssy_l (K : M.Models KP) {w : M.Domain} (hw : M.IsOmega w)
   have finite (l : List (OpenFormula ℒ (s :: s :: Δ))) (h : ∀ φ ∈ l, p φ) :
       ∃ a, ∀ φ ∈ l, φ.satisfies (ξ.pushFree a) := by
     obtain ⟨L, rfl⟩ := list_preimage_l f l h
-    obtain ⟨a, tr⟩ := trace_finite_l K (L.filter (fun n => decide (Mv_type_d η n)))
+    obtain ⟨a, tr⟩ := gh_trace_finite_l K (L.filter (fun n => decide (Mv_type_d η n)))
     refine ⟨a, fun φ hφ => ?_⟩
     obtain ⟨n, hn, rfl⟩ := List.mem_map.mp hφ
     exact (read n a).mpr ((tr n).trans ⟨fun h => of_decide_eq_true (List.mem_filter.mp h).2,

@@ -1,6 +1,7 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.WorldModel
 import YesMetaZFC.Model.SetTheory.Multiverse.CountableObservation
 import YesMetaZFC.Model.SetTheory.Multiverse.Hamkins
+import YesMetaZFC.Model.SetTheory.Multiverse.CodedStandardSystem
 
 /-! # 可定义类在非标准观察者中成为集合结构 -/
 
@@ -204,7 +205,7 @@ theorem gh_sg_def_rel_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
 theorem gh_sg_realizes_closed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     {M N : (gh_sg_m hw).world_m} (z : M.zfc_d w) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (hA : M.defines_d w N.carrier) (hR : M.defines_rel_d w N.rel) (hZ : N.zfc_d w) :
-    Gh_family_d (gh_sg_m hw) N.code := by
+    Gh_family_d (gh_sg_m hw) N.code ∧ ∀ P, Mv_ssy_d M.native_l P ↔ Mv_ssy_d N.native_l P := by
   let B := gh_sg_m hw
   obtain ⟨_,sat,count⟩ := gh_family_code_l M hM
   have Z := B.models_l z
@@ -244,13 +245,16 @@ theorem gh_sg_realizes_closed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have nN := gh_enum_of_inj_l N.native_l.nonempty (fun x : N.native_l.Domain =>
     (⟨x.val,cover x⟩ : M.native_l.Domain))
     (fun _ _ h => Subtype.ext (congrArg (fun a : M.native_l.Domain => a.val) h)) count
-  exact ⟨N,rfl,hZ,sN,nN⟩
+  have qe x y := edge (i x) (i y) x.property y.property
+  have qZ := gh_mem_models_inv_l j ji jo qe (B.models_l hZ)
+  exact ⟨⟨N,rfl,hZ,sN,nN⟩,fun P =>
+    (gh_coded_ssy_l V ns Q (ZF.modelsKP (ZFC.models_zf_l qZ)) P).symm.trans (gh_mem_ssy_l j jo qe P)⟩
 
 theorem gh_sg_realizability_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M N : (gh_sg_m hw).world_m) (z : M.zfc_d w) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (hN : (gh_sg_m hw).realizes_d M N z) :
     (gh_sg_m hw).member_d (Gh_family_d (gh_sg_m hw)) N := by
-  have h := gh_sg_realizes_closed_l hw z hM hN.1 hN.2.1 hN.2.2.1
+  have h := (gh_sg_realizes_closed_l hw z hM hN.1 hN.2.1 hN.2.2.1).1
   obtain ⟨f,bij,edges⟩ := gh_sg_bij_l hw (X := N.carrier) (Y := N.carrier) id
     (fun _ _ h => h) (fun x => ⟨x,rfl⟩)
   refine ⟨N,h,f,bij,fun x y a b hx hy => ?_⟩

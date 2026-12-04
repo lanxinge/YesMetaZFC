@@ -33,11 +33,11 @@
 设首阶段为 `(B,R,z)`，`A,T` 是首阶段名称，条件 `b` 迫使 `T` 在 `A` 上自反、传递。
 从 `A` 的内部闭支撑 `W` 构造地模型集合
 
-\[
+$$
 C=\{(p,s)\in B\times W:p\le b,\ p\ne z,\ p\Vdash s\in A\},
 \qquad
 (p,s)\le_C(q,t)\iff p\le q\ \land\ p\Vdash(s,t)\in T.
-\]
+$$
 
 `W` 只限制名称代表的取值范围。`two_step_fiber_l` 证明它仍覆盖解释后 `A` 的所有成员。
 不要求 `A,T` 是规范名称，也不要求第二阶段偏序已存在于地模型。
@@ -413,11 +413,11 @@ properness 保持由末节的实际交集 club 与完整区间归纳给出。
 归纳，证明 σ 中的有限坐标集包含于某个 α∈δ。有限支撑极限条件 p 因而满足
 p↾α=p，故 p 已属于该阶段。`row_limit_union_l` 同时返回
 
-\[
+$$
 p\in P_\infty\iff\exists\alpha\in\delta\;p\in P_\alpha,\qquad
 p\le_\infty q\iff\exists\alpha\in\delta\;
 p,q\in P_\alpha\ \land\ p\le_\alpha q.
-\]
+$$
 
 这里的序关系只取各阶段条件域内的条目。δ=0 时极限含空条件，因此直接并定理
 要求索引非空；完整迭代的零阶段仍由空函数单独核验。直接并和尾部合并仅用 ZF。
@@ -518,9 +518,9 @@ obtain ⟨q, hq, hUnion, hPrefixes, hUnique⟩ :=
 
 `ng_set_l` 在泛型扩张内部构造实际集合，成员方程为
 
-\[
+$$
 x\in N[G]\iff\exists\tau\in N\;(\tau\text{ 是名称}\land\tau_G=x).
-\]
+$$
 
 `ng_name_exists_l` 先分离 N 中的名称，再把每个名称与全部条件配对，因此不要求
 偏序有顶。`ng_surjection_l` 收集名称对 `(check(s),s)`，构造扩张内从地名称集合的

@@ -113,9 +113,8 @@ RCA₀ 使用有界矩阵上的 Σ⁰₁ 归纳和条件 Δ⁰₁ 理解，WKL�
 | `Model.Arithmetic.PA.Beta`、`Z2.Beta` | `sequence_m`、`extend_m` / `singleton_m` | 任意内部有限长度下可定义有限序列的 $\beta$-编码存在性（$\mathrm{Z}_2$ 版本支持携带集合参数），以及保留全部旧前缀读值的单步序列延长。 |
 
 > **配对约定注意**：算术子库固定使用上述**平方分层配对（Square-Shell Pairing）**：
-> \[
-> \operatorname{pair}(m, n) = \begin{cases} n^2 + m & \text{若 } m < n, \\ m^2 + m + n & \text{若 } m \ge n. \end{cases}
-> \]
+>
+> $$\operatorname{pair}(m, n) = \begin{cases} n^2 + m & \text{若 } m < n, \\ m^2 + m + n & \text{若 } m \ge n. \end{cases}$$
 > `Logic.Arithmetic.NatPairing` 提供该约定在宿主 `Nat` 上的可执行编解码函数 `pair_l` / `unpair_l`，`Model.Arithmetic.PrimitiveRecursive.NatPairing` 证明其与标准模型语义及双向复合完全一致。（注：这与一阶公平枚举调度中使用的二进制配对是不同函数，切勿混用。）
 
 ### 3.1 经典推理与无选择数据构造（Choice-Free Type Data）的边界

@@ -12,11 +12,10 @@ open Definitional.Project InnerModel Internal LargeCardinal Model.Forcing.Intern
 universe u
 
 theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
-    (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code) :
-    ∃ (N : (gh_sg_m hw).world_m) (z : N.zfc_d w), Gh_family_d (gh_sg_m hw) N.code ∧
-      (gh_sg_m hw).observes_d N M z (fun V K => K.ill_omega_d V.omega) := by
+    (M : (gh_sg_m hw).world_m) (cM : M.zfc_d w) (hM : Gh_family_d (gh_sg_m hw) M.code) :
+    (gh_sg_m hw).observes_d M M cM (fun V K => K.ill_omega_d V.omega) := by
   let B := gh_sg_m hw
-  obtain ⟨cM,Ms,Mc⟩ := gh_family_code_l M hM
+  obtain ⟨_,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
   obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l MZ)
   let V := B.inside_l M cM ω hω
@@ -157,7 +156,7 @@ theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     obtain ⟨y,hy,ya⟩ := pred ⟨a,sub a ha⟩ ((above ⟨a,sub a ha⟩).mp ha)
     have yX := (above y).mpr hy
     exact ⟨y.val,yX,(rel a y.val).mpr ⟨ha,yX,ya⟩⟩)
-  refine ⟨M,cM,hM,ω,hω,Q,gh_sg_reads_l hw M M Q (e ∘ g) (ei.comp gi) (eo.comp go)
+  refine ⟨ω,hω,Q,gh_sg_reads_l hw M M Q (e ∘ g) (ei.comp gi) (eo.comp go)
     (fun x y => (gm x y).trans (em _ _)),f d,wQ,l,chain.1.mono_target_l J sub,?_,?_⟩
   · intro i y iy
     have hy := chain.1.output_mem_of_pairMember iy

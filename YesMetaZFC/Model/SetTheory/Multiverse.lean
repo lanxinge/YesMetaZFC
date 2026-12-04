@@ -1,4 +1,5 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.Existence
-import YesMetaZFC.Model.SetTheory.Multiverse.Yang
+import YesMetaZFC.Model.SetTheory.Multiverse.IteratedExistence
+import YesMetaZFC.Model.SetTheory.Multiverse.ClassForcingObstruction
 
-/-! # 脱殊复宇宙、Hamkins 复宇宙与杨睿之的复复宇宙 -/
+/-! # Gitman–Hamkins 复宇宙与复复宇宙 -/

@@ -153,6 +153,7 @@ $$
 当且仅当 $\iota$ 保持每一对**源测度区间相交**坐标的相对次序。若存在，$k$ 唯一。
 
 **证明。** 对任一源有限支撑，把代表函数 $f$ 搬为
+
 $$
  (y_{\iota(s)}:s\in F)\longmapsto f((r_s(y_{\iota(s)})):s\in F).
 $$
@@ -209,6 +210,7 @@ Woodin 2026 的猜想 10.5 要求从可扩张基数 $\delta$ 得到一个满足�
 **取条件。** 在 $D$ 中令 $X_{\gamma,\nu}$ 由上述性质的全部 $\omega$-列组成，定义中只问它在 $D$ 中正确型、共尾于 $\gamma$ 且其相对 HOD 保持 $\mathcal P^K(\nu)$。地模型中的那条 $s$ 已见证非空。$X_{\gamma,\nu}$ 由 $\gamma,\nu$ 序数可定义。给每个非空 OD 子集取最小序数定义码，以这些码为偏序 $P_{\gamma,\nu}$ 的载体，按所编码集合的包含关系排序。定义码可用秩段、公式、有限序数参数及其固定良序给出。因为所有子集来自一个集合，最小码由替代收成一个集合。载体及排序都是 OD 的序数关系，所以整张偏序属于 $K$。条件所编码的点集可以含 $K$ 外的列。[Vopěnka 的 OD 集合强迫及其点泛型](https://math.unt.edu/~ntrang/AD_forcings.pdf#page=5)
 
 **点给出泛型。** 对每个 $s\in X_{\gamma,\nu}$，令 $G_s$ 由编码点集中含 $s$ 的条件组成。如果 $\mathcal A\in K$ 是极大反链，其各条件所编码集合的并在 $D$ 中仍是 OD。若余集非空，余集的最小码就是和整条反链不相容的新条件。因此 $G_s$ 相交于每个 $K$ 中的极大反链，且由有限交可知它是滤子。在 $K$ 中有按第 $n$ 项的取值 $\eta<\gamma$ 划分的反链，用非空纤维的最小码表示。由这些反链统一给出的名字在 $G_s$ 下恰取值 $s$。又因 $G_s$ 是在 $D$ 中从 $s$ 与序数定义的序数码集合，$G_s\in\mathrm{HOD}_s^D$。该模型含 $K$ 并对名字求值封闭，故
+
 $$
  K[s]\subseteq K[G_s]\subseteq\mathrm{HOD}_s^D,\qquad
  \operatorname{cf}^{K[G_s]}(\gamma)=\omega,\qquad
@@ -224,6 +226,7 @@ $$
 令 $D=D_\delta^*$，$K=\mathrm{HOD}^D$，$\Theta=\Theta^D$。在可拓 $\delta$ 的背景中，Woodin 的弱封闭定理把这个完整派生模型初等嵌入一次充分坍塌后的 $L(\Gamma^\infty)$。由目标满足 $\mathrm{AD}_{\mathbb R}+\mathrm{DC}$，源也满足它们，且 $D\models V=L(\mathcal P(\mathbb R))$。因此 $D$ 的 Solovay 序列在 $\Theta$ 中共尾且没有末个低于 $\Theta$ 的成员，$K$ 的 Woodin 基数在 $\Theta$ 中共尾。每个 Woodin 基数以下均有无界多个可测基数。以下只用这两种共尾性。[Woodin 2026，定理 6.3、6.19、10.8](https://doi.org/10.1007/s11537-026-2541-4) · [Sargsyan，推论 2.4、定理 2.5](https://sites.math.rutgers.edu/~gs481/bsl.pdf#page=29)
 
 **定理。** 对每个 $\beta<\Theta$，有 $\tau_\beta<\Theta$，使每个在 $K$ 可测的 $\mu\in(\tau_\beta,\Theta)$ 及其每个 $K$-正规测度 $U$ 满足
+
 $$
            U\notin L[X]\qquad(X\in\mathcal P(\beta)^D).
 $$
@@ -234,12 +237,14 @@ $$
 固定 $\mu,U,X$。在 $K$ 中，按 $\mu$ 上的 $U$ 取超幂 $j:K\to M$。代数以 $\zeta<\mu$ 及其上的有限元运算表示，所以 $j(\mathbb B_\beta)=\mathbb B_\beta$，可用同一个 $G_X$ 提升到 $j^*:K[G_X]\to M[G_X]$。其派生正规测度恰是 $U$ 生成的向上闭包。为见此，给 $A\in\mathcal P(\mu)^{K[G_X]}$ 取名字 $\dot A$。在 $K$ 考虑函数 $\alpha\mapsto\|\check\alpha\in\dot A\|_{\mathbb B_\beta}$；因值域大小小于 $\mu$，它在某个 $B\in U$ 上为常值 $b$。由 $b$ 是否属于 $G_X$，得 $B\subseteq A$ 或 $B\subseteq\mu\setminus A$。所以 $U$ 的向上闭包是超滤，又包含于由提升导出的正规超滤，二者相同。
 
 倘若 $U\in L[X]$，因 $L[X]\subseteq K[G_X]$，便可在 $L[X]$ 中形成
+
 $$
         \{A\in\mathcal P^{L[X]}(\mu):(\exists B\in U)\ B\subseteq A\}.
 $$
 它正是上述正规测度对 $L[X]$ 的限制，因而在 $L[X]$ 中非主、$\mu$-完备且正规。如果 $L[X]$ 有 $\beta$ 以上的可测基数，取其中最小者 $\rho$，在 $L[X]$ 内用其正规测度作超幂。嵌入固定 $\beta$ 和 $X\subseteq\beta$，目标按初等性满足 $V=L[X]$；由相对可构造层级的绝对性，目标与 $L[X]$ 相同。由参数 $\beta$ 定义的最小可测 $\rho$ 须被固定，这与临界点为 $\rho$ 矛盾。∎
 
 **原宇宙中的统一见证。** 在同一定理中取 $\beta=\delta$，固定一次 $\mu$ 和 $U$。任取超紧 $\kappa<\delta$，由 Woodin 的 HOD 表示选 $Z_\kappa\subseteq\Theta_\kappa$ 使 $K_\kappa=L[Z_\kappa]$。在 $\kappa$ 的坍塌扩张中实数基数为 $\kappa$，所以 $\Theta_\kappa\leq(\kappa^+)^V<\delta$。而 $Z_\kappa\in K_\kappa\subseteq V$，它在 $\delta$ 的坍塌扩张中遗传可数，由该扩张的一个实数编码。完整派生模型 $D$ 含全部这些实数，故 $Z_\kappa\in D$。于是
+
 $$
        U\in V_{\mu+2}^{K_\delta}
        \quad\text{且}\quad
@@ -251,17 +256,20 @@ $$
 还能确定 $Z$ 的地面大小。由 Woodin 定理 6.19(3)、10.8，$D$ 可对实数索引的任意非空集合族同时选择。若某 $\gamma<\Theta$ 共尾于 $\Theta$，用实数满射到 $\gamma$，再逐实选择到相应非空初段的实数满射，即得 $\mathbb R^2$ 到 $\Theta$ 的满射。因此 $\Theta$ 在 $D$ 正则，$\operatorname{otp}(Z)=\Theta$。结合 $\delta<\Theta<(\delta^+)^V$，可知每个上述 $Z$ 在 $V$ 中的势都恰为 $\delta$。[Woodin 2026，定理 6.19、10.8](https://doi.org/10.1007/s11537-026-2541-4) · [Levinson–Trang，定理 4.12](https://arxiv.org/pdf/2501.05954#page=10)
 
 **正规迭代的整个轨道。** 上述固定的 $U$ 也不属于以下任何实际迭代像。任取超紧 $\kappa<\delta$ 及 $V$ 中 $\kappa$ 上的正规测度 $F$。在 $V$ 中沿 $F$ 及其逐次像作正规迭代，记 $j_\eta:V\to M_\eta$ 为第 $\eta$ 步，$\kappa_i=j_i(\kappa)$。存在一个 $\xi<\delta$ 及 $Y\in\mathcal P(\xi)^V$，使对所有序数 $\eta$ 同时有
+
 $$
            K_{j_\eta(\kappa)}^{M_\eta}
               =L[j_\eta(Z_\kappa)]\ \subseteq\ L[Y],
            \qquad U\notin L[Y].
 $$
 而且在 $\eta=\delta$ 时，$j_\delta(\kappa)=\delta$ 且
+
 $$
                 \delta<(\delta^+)^{M_\delta}<(\omega_2)^D .
 $$
 
 为证，在地面把下列资料用一个带有指定元素的良基关系编码：$Z_\kappa$、$\sigma=(\kappa^+)^V$、各个有限幂 $F^{\otimes n}$、所有地面函数 $f:\kappa^n\to\sigma$。这些资料及它们的传递闭包都在某个 $\rho<\delta$ 的 $V_\rho$ 内，由 $\delta$ 强不可达，可将该关系编为上述有界序数集 $Y$。在 $L[Y]$ 内解码得原对象。第 $\eta$ 步的 $j_\eta(\sigma)$ 以下，每个序数都有表示
+
 $$
         j_\eta(f)(\kappa_{i_0},\ldots,\kappa_{i_{n-1}})
                   \qquad(i_0<\cdots<i_{n-1}<\eta).
@@ -275,6 +283,7 @@ $$
 ## 8. 在原宇宙同时保留整个派生 HOD 并补入低处的正规测度
 
 仍令 $K=K_\delta=L[Z]$。对每个在 $V$ 可测的 $\kappa<\delta$，固定 $V$ 中 $\kappa$ 上一个正规测度 $F$，令 $\tau=((2^\kappa)^+)^V$。在 $V$ 中存在 $X\subseteq\tau<\delta$ 及传递 ZFC 内模型 $W=K[X]$，使得
+
 $$
             K\subseteq W\subseteq V,\qquad
             F\cap\mathcal P^W(\kappa)\in W .
@@ -282,6 +291,7 @@ $$
 右侧的集合在 $W$ 中是 $\kappa$ 上的正规测度。这个构造将是否增加实数归结为一套在 $K$ 的单个固定秩段中已存在的全部名字。
 
 **构造与终止。** 设 $a_\alpha$ 编码此前按序数索引的历史，$a_0=\varnothing$，$M_\alpha=L[Z,a_\alpha]$。在 $M_\alpha$ 中用相对可构造良序选择双射 $\pi_\alpha:\lambda_\alpha\longrightarrow\mathcal P^{M_\alpha}(\kappa)$，其中 $\lambda_\alpha=(2^\kappa)^{M_\alpha}$。在 $V$ 记录
+
 $$
         b_\alpha=\{\xi<\lambda_\alpha:\pi_\alpha(\xi)\in F\}.
 $$
@@ -294,10 +304,12 @@ $$
 每一单步对短序列的作用可以直接计算。若 $\langle A_i:i<\xi\rangle\in M_\alpha$ 且 $\xi<\kappa$，$A_i\subseteq\kappa$，则 $\{i<\xi:A_i\in F\}\in M_\alpha$。按实际决定对每个 $i$ 取 $A_i$ 或其补，所有所取的集合在 $F$ 中，故有共同元素 $\gamma<\kappa$。所求集合恰为 $\{i<\xi:\gamma\in A_i\}$。这条性质控制直接向测度查询的短列。即使在第一步，允许全部名字时也有区别：若把初始模型换为 $L$，$F\cap L$ 便能在添加其码的模型中定义 $L$ 的非平凡良基超幂。其目标为 $L$，由 Kunen 对 $0^\#$ 的刻画，出现了 $L$ 外的实数。[Kunen，迭代超幂与 $L$ 的自嵌入](https://doi.org/10.1016/0003-4843(70)90013-6)
 
 **实际候选的所有实数名字。** 第 7 节的 $\mathbb B_\delta\in K$ 可同时用于全部上述 $X$。因为 $X\in V$ 且有界于 $\delta$，它在大坍塌后遗传可数并属于 $D$。在 $D$ 内，Chan–Jackson–Trang 推论 1.6 和 Vopěnka 引理给
+
 $$
             W=K[X]=\mathrm{HOD}_X^D=K[G_X].
 $$
 取一个 $K$-可测基数 $\mu<\Theta$，高于 $\delta$ 及 $\mathbb B_\delta$ 的序数载体。在 $K$ 中 $\mu$ 强不可达，因而 $\mathcal N=({}^{\omega}\mathbb B_\delta)^K$ 属于 $V_\mu^K$。写 $Q=\mathbb R^K$，对每个实际候选都有完整的等价式
+
 $$
  \mathbb R^W=Q\quad\Longleftrightarrow\quad
   (\forall b\in\mathcal N)\ \{n<\omega:b(n)\in G_X\}\in Q .
@@ -307,6 +319,7 @@ $$
 ## 9. 在原宇宙保住预定幂集，补入 $\delta$ 以下的 Woodin 基数
 
 **定理。** 固定 $V$ 中的可拓基数 $\delta$ 及其完整派生 HOD $K=K_\delta$。每给 $\nu,\eta<\delta$，原 $V$ 中都有 $\beta<\delta$、$X\subseteq\beta$、$\max(\nu,\eta)<\rho<\zeta<\delta$，使 $P=K[X]$ 满足
+
 $$
     K\subseteq P\subseteq V,\qquad
     \mathcal P^P(\nu)=\mathcal P^K(\nu),\qquad
@@ -315,6 +328,7 @@ $$
 可以将 $\nu$ 增大到 $\omega$，故 $\mathbb R^P=\mathbb R^K=Q$。这里的 $\rho,\zeta$ 是 $P$ 的大基数。此构造对测度在 $V$ 中能否延拓为正规测度没有要求。
 
 **锥上的幂集。** 在 $D=D_\delta^*$ 中工作。由第 7 节，$D\models\mathrm{AD}_{\mathbb R}+\mathrm{DC}$。取 $Z\in K$、$K=L[Z]$。对实数 $y$ 令
+
 $$
           M_y=L[Z,y],\qquad H_y=\mathrm{HOD}^{M_y}_{Z}.
 $$
@@ -329,6 +343,7 @@ $$
 在 $D$ 中，$M_y$ 的实数可良序，因而可数，故 $\rho_y<\delta$。又因 $\rho_y$ 在 $D$ 可数，$\mathcal P^{M_y}(\rho_y)$ 可在 $D$ 注入实数；该族有 $M_y$ 中的良序，故也在 $D$ 可数。由 $M_y$ 中的选择公理，$\zeta_y=(\omega_2)^{M_y}$ 注入此族，所以 $\zeta_y<\delta$。
 
 **降回原宇宙。** 固定上面各锥的一个共同基 $c$。在给出 $D$ 的大坍塌 $V[G]$ 中，由 $\delta$ 正则，$c=\dot c^g$ 已落在某个初段 $g=G\restriction\xi$ 中，$\xi<\delta$。取其地面的 nice 名字，用 $A\subseteq\alpha<\delta$ 对名字及解码所需的有限个指定元素作良基编码。令 $N_0=K[A]\subseteq V$。预指定 $\nu,\eta$ 后，选 $\max(\xi,\alpha,\nu,\eta)<\gamma<\delta$ 并取 $G$ 在坐标 $\gamma$ 的泛型 $f$，它满射 $\omega\to\gamma$。$h=(g,f)$ 对 $V$ 是初段坍塌和 $\operatorname{Col}(\omega,\gamma)$ 的乘积泛型；按有限序数条件表示，该乘积在 $N_0$ 中计算相同，且可由序数定义、弱齐性。在 $N_0[h]$ 中，$A,g,f$ 都已有实数码，且 $c=\dot c^g\in N_0[h]$。取一实数 $y$ 编码该三元组并和 $c$ 联结。它属于 $D$ 的全体实数，计算 $c$，且
+
 $$
                          M_y=K[y]=N_0[h].
 $$
@@ -361,6 +376,7 @@ $$
 若第二方能在收益 $A$ 的博弈中赢，则第一方能在收益 $A^c$ 的博弈中赢；否则第二方也能在后一个博弈中赢，同时实现这两份策略给出矛盾。又若第一方能分别赢每个 $A_n$，第二方却能在收益 $\bigcap_n A_n$ 的博弈中赢，同时实现这些策略也给出矛盾。结合确定性、空集不能赢及向上封闭性，即得所述超滤。
 
 **一次保护整条尾列。** 设 $p$ 为一个 $D$-可数长的度前缀，$\xi<\delta$，$\alpha$ 是剩下的非零尾长。对每个 $v\in\mathcal D_S^\alpha$，取在 $\mathrm{HOD}^D_{S,p,v}$ 中而不在 $\mathrm{HOD}^D_{S,p}$ 中的第一个 $\xi$ 子集，若无则取空集。沿 $\mathcal U_\alpha$ 逐位取多数，所得集合由 $S,p$ 及序数定义，属于 $\mathrm{HOD}^D_{S,p}$。因 $\xi$ 在 $D$ 可数，可数完备性给出第一方的一份胜策，使每一盘遵守它的尾列都满足
+
 $$
         \mathcal P(\xi)^{\mathrm{HOD}^D_{S,p,v}}
                    =\mathcal P(\xi)^{\mathrm{HOD}^D_{S,p}} .
@@ -368,6 +384,7 @@ $$
 空尾直接满足同一结论。初始时取 $\xi=\nu$。产生一个新的 Woodin 基数 $\zeta_i$ 后，用此时的前缀另取一份保护 $\mathcal P(\zeta_i)$ 的尾策略。
 
 **在原 $V$ 安排全部 $\tau$ 步。** 取 $\operatorname{Col}(\omega,{<}\delta)$ 的名字作地面递归。第 $i<\tau$ 步的前缀 $p$ 在 $D$ 遗传可数，故 Koellner–Woodin 定理 5.43 给一整个 $S$-锥的 $y$，使
+
 $$
        \zeta_i=(\omega_2)^{\mathrm{HOD}^D_{S,p,y}}
            \quad\hbox{在 }\mathrm{HOD}^D_{S,p,d(y)}\hbox{ 中是 Woodin。}
@@ -375,12 +392,14 @@ $$
 该定理只要求 $p\in H(\omega_1)^D$。相同 $S$-度的实数相互从 $S$ 及序数可定义，故加上同一 $p$ 后，所计算的 $\zeta_i$ 也相同。选锥基时还可要求 $L[S,y]$ 含有 $\max(\eta,\sup_{j<i}\zeta_j)$ 的可数良序码，以保证严格增长。$\zeta_i<\delta$ 同样来自 AD 背景的 $\omega_1$ 在每个 ZFC 内模型中强不可达。[Koellner–Woodin，定理 5.43、引理 6.16 及后文](https://bpb-us-e1.wpmucdn.com/websites.harvard.edu/dist/f/94/files/2022/07/LCFD.pdf#page=146)
 
 另把所有仍在进行中的尾策略各自**当前实际历史**的下一块截面码联结为一个实数。对外层 $V[G]$，指标 $i<\delta$ 也是可数的，故即使整族高秩策略并未作为同一集合落在 $D$，这些截面实码仍可在 $V[G]$ 编成单个实数，而 $D$ 含有它。将此实数与所需锥基、良序码合并。由强迫最大原理，在 $V$ 取它的 nice 名字，链条件使其支撑有界于 $\delta$。把该名字及解码所需的地面偏序编为 $A_i\subseteq\gamma_i<\delta$。同可数叠加的下降步骤，选包含其支撑的初段泛型 $g_i$ 与更大的独立坍塌 $f_i$，取 $y_i$ 使
+
 $$
                L[S,y_i]=L[S,A_i][g_i,f_i]
 $$
 且 $y_i$ 计算所合并的实数。在各份仍进行的策略游戏中让对手抄写 $y_i$，逐个计算该盘的实际新块，所有块度都等于 $d_i=d(y_i)$。每份策略仅在自己的起始时刻加入。在极限阶段保留各盘到此时的实走历史即可；这些实走名字可以随泛型变化。所有已完成的固定可数长棋局均可由实数编码，确实是 $D$ 中的棋局。对下一步仍用同一办法选择名字。地面中 $|\tau|<\delta$ 且 $\delta$ 正则，递归中的各个低支撑以及最终所需的秩始终有共同的 $\delta$ 以下上界。[可数叠加的地面名字构造](ULTIMATE_L_WOODINS.md)
 
 对每一步，$A_i$、初段切点及独立因子均由 $V$ 中的名字递归选定。重排全部坍塌因子自然数输入的同一个有限置换属于 $L$，故在每个 $L[S,A_i]$ 中都把这两个泛型送到产生同一扩张的泛型。可直接用右侧模型定义 $d_i$ 为生成它的实数的全集，所以整条 $\vec d=\langle d_i:i<\tau\rangle$ 的名字在该弱齐群下保持。由齐性，
+
 $$
           H=\mathrm{HOD}^D_{S,\vec d}\ \subseteq V
 $$

@@ -22,19 +22,19 @@ theorem gh_trace_at_l {M : Structure.{u}} (E : Extensional M) {n : Nat} {k a : M
     (nk : Num_d n k) : Mv_trace_d a n ↔ M.mem k a :=
   ⟨fun ⟨_,nt,ta⟩ => num_unique_l E nt nk ▸ ta,fun h => ⟨k,nk,h⟩⟩
 
-theorem gh_sg_reverse_embedding_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+theorem gh_sg_embedding_target_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (K : (gh_sg_m hw).world_m) (φ a j : SG_set.{u}) (h : (gh_sg_m hw).embedding_d M K φ a j) :
-    (gh_sg_m hw).predecessor_d (Gh_family_d (gh_sg_m hw)) M φ a := by
+    ∃ i y, K.iso_map_d M i ∧ (gh_sg_m hw).model.PairMember (gh_sg_m hw).pair_l a y j ∧
+      (gh_sg_m hw).model.PairMember (gh_sg_m hw).pair_l y a i := by
   let B := gh_sg_m hw
   let I := B.pair_l
-  have h₀ := h
   obtain ⟨hA,hR,hφ,ha,map,row⟩ := h
   obtain ⟨cM,Ms,Mc⟩ := gh_family_code_l M hM
   have MZ := B.models_l cM
   have KZ := map.native_models_l B.zf hw M.spec K.spec MZ
   have cK := gh_zfc_wf_l SG_set.mem_wf K KZ
-  have ⟨_,Ks,Kc⟩ := gh_family_code_l K (gh_sg_realizes_closed_l hw cM hM hA hR cK)
+  have ⟨_,Ks,Kc⟩ := gh_family_code_l K (gh_sg_realizes_closed_l hw cM hM hA hR cK).1
   let MP := ZF.modelsKP (ZFC.models_zf_l MZ)
   let KP₁ := ZF.modelsKP (ZFC.models_zf_l KZ)
   obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l MZ)
@@ -114,11 +114,18 @@ theorem gh_sg_reverse_embedding_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain ⟨g,⟨gi,go⟩,gm,ga⟩ := gh_pointed_iso_l KP₁ MP hκ hω Ks Ms
     (fun P => (system P).symm) k m hk hm [(f a₀,a₀)] agree.symm_l
   obtain ⟨i,bi,read⟩ := gh_sg_bij_l hw (X := K.carrier) (Y := M.carrier) g gi go
-  refine ⟨M,K,a,j,i,(f a₀).val,hM,h₀,⟨bi,?_⟩,hf a₀,(read _ _).mpr ?_⟩
+  refine ⟨i,(f a₀).val,⟨bi,?_⟩,hf a₀,(read _ _).mpr ?_⟩
   · intro x y p q hx hy
     obtain ⟨s,rfl,rfl⟩ := (read x p).mp hx
     obtain ⟨t,rfl,rfl⟩ := (read y q).mp hy
     exact gm s t
   · exact ⟨f a₀,rfl,congrArg (fun x : M.native_l.Domain => x.val) (ga _ List.mem_cons_self)⟩
+
+theorem gh_sg_reverse_embedding_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
+    (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
+    (K : (gh_sg_m hw).world_m) (φ a j : SG_set.{u}) (h : (gh_sg_m hw).embedding_d M K φ a j) :
+    (gh_sg_m hw).predecessor_d (Gh_family_d (gh_sg_m hw)) M φ a := by
+  obtain ⟨i,y,k,hj,hi⟩ := gh_sg_embedding_target_l hw M hM K φ a j h
+  exact ⟨M,K,a,j,i,y,hM,h,k,hj,hi⟩
 
 end YesMetaZFC.SetTheory.Multiverse

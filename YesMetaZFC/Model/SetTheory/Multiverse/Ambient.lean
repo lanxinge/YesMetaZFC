@@ -81,7 +81,8 @@ theorem gh_sg_bij_l {X Y : (B).model.Domain}
 theorem gh_sg_encode_l (M : SetTheory.Structure.{v})
     (count : ∃ f : Nat → M.Domain, Function.Surjective f) :
     ∃ N : (B).world_m, ∃ e : M.Domain → N.native_l.Domain,
-      Function.Injective e ∧ Function.Surjective e ∧ ∀ x y, M.mem x y ↔ N.native_l.mem (e x) (e y) := by
+      Function.Injective e ∧ Function.Surjective e ∧
+      (∀ x y, M.mem x y ↔ N.native_l.mem (e x) (e y)) ∧ (B).model.MemberSubset N.carrier w := by
   obtain ⟨f, hf⟩ := count
   obtain ⟨n, hn⟩ := Classical.axiomOfChoice hf
   let K := ZF.modelsKP (B).zf
@@ -101,7 +102,8 @@ theorem gh_sg_encode_l (M : SetTheory.Structure.{v})
   let N : (B).world_m := ⟨c,X,R,hc,⟨e x,(read _).mpr ⟨x,rfl⟩⟩,rel,fun a b h =>
     ⟨((hr a b).mp h).1,((hr a b).mp h).2.1⟩⟩
   let j (x : M.Domain) : N.native_l.Domain := ⟨e x,(read _).mpr ⟨x,rfl⟩⟩
-  refine ⟨N,j,fun _ _ h => ei (congrArg Subtype.val h),fun a => ?_,fun x y => ?_⟩
+  refine ⟨N,j,fun _ _ h => ei (congrArg Subtype.val h),fun a => ?_,fun x y => ?_,
+    fun a ha => ((hX a).mp ha).1⟩
   · obtain ⟨x,h⟩ := (read a.val).mp a.property
     exact ⟨x,Subtype.ext h⟩
   · exact ⟨fun h => (hr (e x) (e y)).mpr ⟨(j x).property,(j y).property,x,y,rfl,rfl,h⟩,

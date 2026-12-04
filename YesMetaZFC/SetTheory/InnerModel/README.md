@@ -23,7 +23,7 @@
 | **6. 构造推导码与全局良序** | [ProofCode](ProofCode/README.md) | 模型内部编码的 $J$-构造推导树、覆盖性定理（$x \in L \iff \text{有推导码}$）及按最小推导码名 $(\alpha,n,c)$ 排序的 $L$ 全局 $\Delta_1$ 良序 `lo_*` | $\mathrm{KPi}$ |
 | **7. 统一局部 $\Sigma_1$ 良序** | [Order](Order/README.md) | 有序微层级 $S(U) = s(U \cup \{U\})$ 的端延拓递归、宏观层 $J_\alpha$ 截口识别，以及无需单层可容许性的 $J_\alpha$ 层内统一局部 $\Sigma_1/\Delta_1$ 良序与同层初段定理 `jh_*` | $\mathrm{KPi}$ |
 | **8. $\Sigma_1$ 凝聚引理** | [Condensation](Condensation/README.md) | 外延 $\Sigma_1$ 初等子结构 $X \prec_{\Sigma_1} J_\alpha$ 向唯一宏观层 $J_\beta$ 的 Mostowski 传递坍塌凝聚引理与高度单射界 $\beta \hookrightarrow X$ | $\mathrm{KPi}$ / $\mathrm{ZF}$ |
-| **9. $L$ 中的 $\mathrm{GCH}$** | [GCH](GCH/README.md) | 结合 $\kappa$-小初等壳、$\Sigma_1$ 凝聚、$|J_{\kappa^+}| \le \kappa^+$ 与 Hartogs 上界，在纯 $\mathrm{ZF}$ 背景下证明 $L \models \mathrm{ZFC} + \mathrm{GCH}$ | $\mathrm{ZF}$ |
+| **9. $L$ 中的 $\mathrm{GCH}$** | [GCH](GCH/README.md) | 结合 $\kappa$-小初等壳、$\Sigma_1$ 凝聚、$\lvert J_{\kappa^+}\rvert \le \kappa^+$ 与 Hartogs 上界，在纯 $\mathrm{ZF}$ 背景下证明 $L \models \mathrm{ZFC} + \mathrm{GCH}$ | $\mathrm{ZF}$ |
 | **10. 相对构造与 $L(\mathbb{R})$** | [Relative](Relative/README.md) | 以传递集 $\mathrm{TC}(\{A\})$ 为起层的相对 Jensen 层级、规范内模型 $L(\mathbb{R}) \models \mathrm{ZF}$、博弈收益集呈示与最小坏码提取 | $\mathrm{KPi}$ / $\mathrm{ZF}$ |
 | **11. 序数可定义类 $\mathrm{OD}$** | [OD](OD/README.md) | 基于内部 $V_\theta$ 满足关系的 $\mathrm{OD}$ 定义、单序数定义码、$\Sigma_2$ 复杂度、最小码良序及带参数版本 $\mathrm{OD}[A]$ 与 $\mathrm{OD}(A)$ | $\mathrm{ZF}$ |
 | **12. 遗传序数可定义类 $\mathrm{HOD}$** | [HOD](HOD/README.md) | $\mathrm{HOD}$ 的 $\Sigma_2$ 定义与选择公理、$\mathrm{HOD}[A] \models \mathrm{ZFC}$、$\mathrm{HOD}(A) \models \mathrm{ZF}$ 及用于弱齐性力迫比较的序数良基关系呈现 | $\mathrm{ZF}$ |

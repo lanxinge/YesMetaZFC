@@ -334,6 +334,7 @@ $$
 令 $S(x,y,\vec p)$ 是纯 $\Delta_0$ 正文，并保留第四节的收集外框。[仓库收集核心](../YesMetaZFC/SetTheory/Axioms/Common.lean#L61)
 
 记
+
 $$
 U_x=\exists y\,S(x,y,\vec p),\quad
 A=\forall x\in a\,U_x,\quad
@@ -341,6 +342,7 @@ T(b)=\forall x\in a\,\exists y\in b\,S(x,y,\vec p),\quad
 Q=\exists b\,T(b),\quad K=A^\perp\lor Q.
 $$
 固定 $n\ge2$ 和 $H=\mathcal H_{\gamma,n}[\Theta]$，设 $a,\vec p$ 及正文常元均在 $H(\varnothing)$ 中。在 Arai 的元理论中有
+
 $$
 (H,I,n)\vdash_0^{<I}K.
 $$
@@ -349,6 +351,7 @@ $$
 ### 在原算子内给输出命名
 
 记 $b_*$ 为 $Q$ 的规范选择。用同一个 Skolem 项命名满足下式的某个 $c$。
+
 $$
 \begin{aligned}
 &\exists b\,\big[c=\langle0,b\rangle\land T(b)\land

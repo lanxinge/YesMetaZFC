@@ -23,9 +23,15 @@ theorem gh_model_exists_l (h : Consistent ZFC) :
     realizability := fun M z hM N hN => gh_sg_realizability_l hw M N z hM hN
     countability := fun M hM => ?_
     reverse_embedding := gh_sg_reverse_embedding_l hw
-    forcing := gh_sg_forcing_l hw
-    class_forcing := gh_sg_class_forcing_l hw
-    mirage := gh_sg_mirage_l hw
+    forcing := fun M hM D R z O p => by
+      obtain ⟨G,N,hN,h,_⟩ := gh_sg_forcing_l hw M hM D R z O p
+      exact ⟨G,N,hN,h⟩
+    class_forcing := fun M hM P pres => by
+      obtain ⟨G,N,hN,g,h,_⟩ := gh_sg_class_forcing_l hw M hM P pres
+      exact ⟨G,N,hN,g,h⟩
+    mirage := fun M hM =>
+      let z := (gh_family_code_l M hM).1
+      ⟨M,z,hM,gh_sg_mirage_l hw M z hM⟩
     reverse_ultrapower := gh_sg_reverse_ultrapower_l hw
     strong_reverse_ultrapower := fun M hM D U hU => ?_
   }⟩

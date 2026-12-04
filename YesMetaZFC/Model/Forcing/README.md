@@ -82,15 +82,15 @@
 
 固定任意预序 `R : PO_pre P`，可直接调用分离商 `R.sep_order_l` 与正则开完备布尔代数 `R.ro_algebra_l : Boolean.CB_alg R.RO_l`。伪补与正则化算子定义为：
 
-\[
+$$
 \neg_R D(p) \iff \forall q \le p\;\neg D(q), \qquad j(D) = \neg_R \neg_R D.
-\]
+$$
 
 对于外部名称，求值沿名称图递归删除未被滤子 $U$ 接受的边并取双模拟商：
 
-\[
+$$
 \tau^U = \{\sigma^U \mid (\sigma, b) \in \tau,\ b \in U\}.
-\]
+$$
 
 例如，在宿主可数相对名称域 `cohen_names_l r`（由空名称、Cohen 实数名称、$\omega$ 及给定的可数旧实数族 $r$ 生成）上构造新实数：
 
@@ -109,18 +109,18 @@ have hbase := cohen_zfc_base_l r U -- 核验外延性、空集、基础与无穷
 
 在任意满足 $\mathrm{ZF}$ 的地模型 $\mathcal{M}$ 中，给定内部条件集 $B$，对象 $\tau$ 是内部 $B$-名称（`Internal.Name_d M B τ`）定义为存在传递支撑集 $S \in \mathcal{M}$ 满足：
 
-\[
+$$
 \operatorname{Name}_{\mathcal{M}}(B, \tau) \iff
 \exists S \in \mathcal{M}\;\bigl[\tau \in^{\mathcal{M}} S \ \land\
 \forall \sigma \in^{\mathcal{M}} S\;\forall p \in^{\mathcal{M}} \sigma\;
 \exists \rho, b \in \mathcal{M}\;(p = \langle \rho, b \rangle \land \rho \in^{\mathcal{M}} S \land b \in^{\mathcal{M}} B)\bigr].
-\]
+$$
 
 `name_unfold_l` 证明该定义等价于标准递归刻画（$\tau$ 的每个元素均为子名称与 $B$ 中条件的 Kuratowski 有序对）。地模型对象 $x$ 在顶条件 $b \in B$ 下的规范名称 $\check{x}_b$（`Internal.Check_d M b x τ`）满足：
 
-\[
+$$
 \check{x}_b = \{\langle \check{y}_b, b \rangle : y \in^{\mathcal{M}} x\}.
-\]
+$$
 
 通过沿模型自身 $\omega$ 构造传递包络并应用内部公式成员归纳，规范名称的存在唯一性（`Internal.zf_check_l`）仅需地模型满足 $\mathrm{ZF}$，无需外部良基性：
 
@@ -134,16 +134,17 @@ obtain ⟨τ, hτ, hname, hunique⟩ := Internal.zf_check_l M hZF hb x
 
 在内部名称域上，等号力迫 `Eq_force_d` 由闭支撑上的最大带条件双模拟定义，隶属力迫 `Mem_force_d` 为匹配隶属见证的稠密闭包。给定地模型泛型滤子 $U$（`Internal.Generic_d M B R z U`，即命中 $\mathcal{M}$ 内所有稠密集的滤子），对全部内部名称按
 
-\[
+$$
 s \sim_U t \iff \exists p \in U,\ p \Vdash s = t
-\]
+$$
 
 取商，即得与地模型同处于 `Type u` 的泛型商结构 `extension_l M hZF B R z U`。
 
 - **力迫真值定理（`forcing_truth_l`）**：对任意一阶集合论公式 $\varphi$ 及名称赋值 $\rho$（解释为商模型赋值 $\eta$），有
-  \[
+
+  $$
   \mathcal{M}[U] \models \varphi[\eta] \iff \exists p \in U,\ p \Vdash_{\mathcal{M}} \varphi[\rho].
-  \]
+  $$
 - **完整公理保持（`preserves_zf_l` / `preserves_zfc_l`）**：若 $\mathcal{M} \models \mathrm{ZF}$（或 $\mathrm{ZFC}$），则泛型商 $\mathcal{M}[U]$ 同样满足完整的 $\mathrm{ZF}$（或 $\mathrm{ZFC}$，含任意有限参数的分离与收集模式、幂集、基础公理与选择公理）：
 
 ```lean

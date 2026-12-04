@@ -1,5 +1,6 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.ClassGeneric
 import YesMetaZFC.Model.SetTheory.Multiverse.ClassNames
+import YesMetaZFC.Model.SetTheory.Multiverse.CodedStandardSystem
 
 /-! # 可计算饱和家族的类力迫闭包 -/
 
@@ -11,7 +12,7 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (M : (gh_sg_m hw).world_m) (hM : Gh_family_d (gh_sg_m hw) M.code)
     (P : Mv_poset_m M w) (pres : P.preserves_d) :
     ∃ (G : SG_set.{u}) (N : (gh_sg_m hw).world_m), Gh_family_d (gh_sg_m hw) N.code ∧
-      P.generic_d G ∧ P.extension_d G N := by
+      P.generic_d G ∧ P.extension_d G N ∧ ∀ S, Mv_ssy_d M.native_l S ↔ Mv_ssy_d N.native_l S := by
   let B := gh_sg_m hw
   let I := B.pair_l
   obtain ⟨cM,sat,count⟩ := gh_family_code_l M hM
@@ -38,7 +39,7 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain ⟨L,F,ev⟩ := cv_model_l V K Z tr sm qK hQ Hne ψ ρ cond
   have Lc := gh_enum_of_inj_l L.native_l.nonempty
     (Subtype.val : L.native_l.Domain → V.model.Domain) (fun _ _ h => Subtype.ext h) count
-  obtain ⟨N,k,ki,ko,km⟩ := gh_sg_encode_l hw L.native_l Lc
+  obtain ⟨N,k,ki,ko,km,_⟩ := gh_sg_encode_l hw L.native_l Lc
   have Le := smem_ext_l J ev.smem.1 ev.smem.2 ev.transitive V.zf.1
   have Ne : Extensional N.native_l := ⟨fun x y h => by
     obtain ⟨a,rfl⟩ := ko x
@@ -186,6 +187,8 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω sat
   have Ns := gh_mem_sat_l k ki ko km (GhTruth.observer_saturated_l V MZ ns L)
   obtain ⟨c,hc⟩ := Lc
-  exact ⟨G,N,⟨N,rfl,NZ,Ns,k ∘ c,ko.comp hc⟩,gen,val⟩
+  have LZ := gh_mem_models_inv_l k ki ko km (B.models_l NZ)
+  exact ⟨G,N,⟨N,rfl,NZ,Ns,k ∘ c,ko.comp hc⟩,gen,val,fun S =>
+    (gh_coded_ssy_l V ns L (ZF.modelsKP (ZFC.models_zf_l LZ)) S).symm.trans (gh_mem_ssy_l k ko km S)⟩
 
 end YesMetaZFC.SetTheory.Multiverse

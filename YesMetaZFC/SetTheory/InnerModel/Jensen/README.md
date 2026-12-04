@@ -10,9 +10,9 @@
 
 宏观层级采用方程：
 
-\[
+$$
 J_0 = \emptyset, \qquad J_{\alpha+1} = \operatorname{rud}(J_\alpha \cup \{J_\alpha\}), \qquad J_\lambda = \bigcup_{\alpha < \lambda} J_\alpha \quad (\lambda \text{ 为极限序数}).
-\]
+$$
 
 | 模块 | 核心数学内容与接口 |
 | --- | --- |

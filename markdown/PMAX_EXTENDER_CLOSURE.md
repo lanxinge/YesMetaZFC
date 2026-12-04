@@ -16,16 +16,16 @@
 在应用中它们从 V 开始由有限递归产生，τ＝𝔠；不以任意缺少实例的模型结构代替这项递归。
 E∈Q，κ＝crit(E)>τ，并且
 
-\[
+$$
 \mathcal P(\kappa)^N=\mathcal P(\kappa)^Q.\tag{1}
-\]
+$$
 
 Q 认为 E 是短 extender，λ＝spt(E) 在 Q 中不可达，并且 E 为 λ-strong。
 这里 λ-strong 的准确含义是：对每个 β<λ，
 
-\[
+$$
 \mathcal P(\beta)^Q\subseteq\operatorname{Ult}(Q,E).\tag{2}
-\]
+$$
 
 这正是 Neeman nice 树中“支撑等于不可达强度”的局部实例，不是新增的大基数。
 我们实际上只使用 λ 在 Q 中正则、支撑可作有限序数编码，以及 (2) 对后文支撑代码的适用性。
@@ -33,11 +33,11 @@ Q 认为 E 是短 extender，λ＝spt(E) 在 Q 中不可达，并且 E 为 λ-st
 
 先定义两个原始商
 
-\[
+$$
 P=\operatorname{Ult}(N,E),\qquad R=\operatorname{Ult}(Q,E),
 \quad i:N\longrightarrow P,\quad j:Q\longrightarrow R.
 \tag{3}
-\]
+$$
 
 式 (1) 保证 E 也是 N 上的 pre-extender；普通代表计算给出两个商的 Łoś 定理。
 此时尚未使用它们良基或闭合。
@@ -51,11 +51,11 @@ Q 的外部 ω 闭合性使两条序列都属于 Q。Q 内的可数完备性于�
 
 若 P 中有下降链 [f₀,a₀]∋[f₁,a₁]∋⋯，令
 
-\[
+$$
 C_n=\{\langle u_0,\ldots,u_{n-1}\rangle:
       f_0(u_0)\ni f_1(u_1)\ni\cdots\ni f_{n-1}(u_{n-1})\}.
 \tag{4}
-\]
+$$
 
 Cₙ 在 N 中，是 κ 的有限积的子集；由 (1) 及配对，它也属于 Q。
 Łoś 给出 ⟨a₀,…,aₙ₋₁⟩∈E(Cₙ)。外部可数完备性产生 u，使 u↾n∈Cₙ，
@@ -68,11 +68,11 @@ R 的证明相同。因此两个商均良基，可以从此把它们与传递坍
 
 先证明
 
-\[
+$$
 i(\kappa)=j(\kappa)=\zeta,\qquad
 \mathcal P(\zeta)^P=\mathcal P(\zeta)^R.
 \tag{5}
-\]
+$$
 
 两个商中小于临界点像的序数，都可用值在 κ 中的函数作代表。
 这些函数的图由 κ 的子集编码，故两个源包含完全相同的函数。
@@ -83,10 +83,10 @@ i(\kappa)=j(\kappa)=\zeta,\qquad
 在不属于原代表真值集的输入上取空集，不改变商值。
 f 由关系
 
-\[
+$$
 C_f=\{(\alpha,\beta):\beta\in f(\alpha)\}\subseteq\kappa\times\kappa
 \tag{6}
-\]
+$$
 
 编码，所以 f 也在 Q。它在 R 中的对应商值同样是 ζ 的子集。
 对每个 ξ<ζ，ξ 的共同代表与 f 的成员关系由同一个 E 计算；因此两个子集逐点相同。
@@ -99,10 +99,10 @@ C_f=\{(\alpha,\beta):\beta\in f(\alpha)\}\subseteq\kappa\times\kappa
 给定 V 中的序列 ⟨zξ:ξ<τ⟩，其中 zξ∈P。
 选取代表 zξ＝[fξ,aξ]，使 aξ<λ。源 N 的 τ 闭合性给出
 
-\[
+$$
 F=\langle f_\xi:\xi<\tau\rangle\in N.
 \tag{7}
-\]
+$$
 
 各 aξ 是 Q 中的序数，故 Q 的 τ 闭合性给出 a＝⟨aξ:ξ<τ⟩∈Q。
 Q 认为 τ<κ<λ 且 λ 正则，所以 a 的值域在 λ 中有界。
@@ -114,13 +114,13 @@ Q 认为 τ<κ<λ 且 λ 正则，所以 a 的值域在 λ 中有界。
 
 i 固定 τ。P 中由 i(F) 和 a 定义
 
-\[
+$$
 \xi\longmapsto i(F)(\xi)(a_\xi)
               =i(f_\xi)(a_\xi)=z_\xi.
 \tag{8}
-\]
+$$
 
-P 的替换给出整个序列，故 \({}^\tau P\subseteq P\)。证毕。
+P 的替换给出整个序列，故 ${}^\tau P\subseteq P$。证毕。
 
 真正传递到 P 的只是支撑序列的代码 C；fξ 的整列留在 N，再通过 i(F) 使用。
 因此不需要把 Q 的全部函数族送入 P，也不需要假定 P 是 Q 的内模型。
@@ -139,12 +139,12 @@ P 的替换给出整个序列，故 \({}^\tau P\subseteq P\)。证毕。
 由 λ≤ζ 及 (5)，P 与 Q 也恰在 λ 首次出现幂集差异。
 因此在去掉 padding 的有限 nice 树中，若 ρₙ 是 Eₙ 的强度，则
 
-\[
+$$
 \mathcal P(\beta)^{M_{n+1}}=\mathcal P(\beta)^{M_n}\quad(\beta<\rho_n),
 \qquad
 \mathcal P(\rho_n)^{M_{n+1}}\ne\mathcal P(\rho_n)^{M_n}.
 \tag{9}
-\]
+$$
 
 强度严格增加，所以后续各步保留第 n 步在 ρₙ 上的这项差异。
 对 k<n，Mₖ 与 Mₙ 首次出现幂集差异的位置就是 ρₖ。

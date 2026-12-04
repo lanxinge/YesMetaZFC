@@ -69,9 +69,11 @@ python scripts/lean_cache.py build --native
 | **ZFC 元数学、一致性与独立性定理** | [TROPHIES.md](TROPHIES.md) | Rosser、Löb、哥德尔第二不完备、带参数不动点、Tarski 真不可定义性及 CH 独立性的精确前提。 |
 | **模型内部满足关系、超幂与反射** | [Model/SetTheory/Internal/README.md](../YesMetaZFC/Model/SetTheory/Internal/README.md) | 内部公式码允许非标准长度；源模型内部关系与背景隶属关系严格区分。 |
 | **内模型 $J/L$、$L(\mathbb{R})$ 与 $\mathrm{OD}/\mathrm{HOD}$** | [InnerModel/README.md](../YesMetaZFC/SetTheory/InnerModel/README.md) | 明确区分基础 $\mathrm{KP}$、带完整公式隶属归纳的 $\mathrm{KPi}$、$\mathrm{ZF}$ 与 $\mathrm{ZFC}$ 前提。 |
-| **Woodin 基数与 $L(\mathbb{R}) \models \mathrm{AD}$** | [LargeCardinal/README.md](../YesMetaZFC/SetTheory/LargeCardinal/README.md)、[LR_AD.md](LR_AD.md) | 当前主定理前提为 $\mathrm{ZFC}$ + 真类个 Woodin 基数；“$\omega$ 个 Woodin + 上方可测”版本仍待单独扩展。 |
+| **Woodin 基数与 $L(\mathbb{R}) \models \mathrm{AD}$** | [LargeCardinal/README.md](../YesMetaZFC/SetTheory/LargeCardinal/README.md)、[LR_AD.md](LR_AD.md) | 主定理前提为任意 $\mathrm{ZFC}$ 模型（允许外部非良基）+ 内部真类个 Woodin 基数。 |
+| **双平稳塔、$\mathbb{R}^\#$ 与 Woodin $\mathbb{P}_{\max}$** | [Stationary/README.md](../YesMetaZFC/SetTheory/Stationary/README.md)、[PMAX_MAXIMALITY.md](PMAX_MAXIMALITY.md) | $\mathbb{P}_{\max}$ 外部可迭代性与局部 $\Pi_2$-最大性终端定理显式列出 `WellFounded M.mem` 及 Woodin 极限 $\Lambda < \text{可测 } m$。 |
+| **Woodin $\Omega$-逻辑与集合论复宇宙** | [OmegaLogic/README.md](../YesMetaZFC/Model/SetTheory/OmegaLogic/README.md)、[Multiverse/README.md](../YesMetaZFC/Model/SetTheory/Multiverse/README.md) | $\Omega$-非紧致性与向上力迫保持仅需任意 $\mathrm{ZF}$ 地模型；$\Omega$-力迫不变性使用 $\mathrm{ZFC}$ + 内部真类个 Woodin 基数；Gitman–Hamkins 复宇宙模型 `gh_model_exists_l` 在 `Consistent ZFC` 下呈现于良基小图背景，复复宇宙模型 `mm_model_exists_l` 要求内外类力迫均带保 $\mathrm{ZFC}$ 限制。 |
 | **力迫法、Proper 力迫与超限支撑迭代** | [Forcing/README.md](../YesMetaZFC/Model/Forcing/README.md)、[INDEX.md](../YesMetaZFC/Model/Forcing/INDEX.md) | 泛型商与地模型同处一个 Type universe；支持任意外部非良基地模型。 |
-| **算术理论 $\mathrm{Q}$ / $\mathrm{PA}$ / $\mathrm{Z}_2$ 与原始递归** | [ARITHMETIC_STATUS.md](ARITHMETIC_STATUS.md) | 严格区分宿主可执行求值、标准模型表示、任意模型内部总性与对象理论可推导性四层结论。 |
+| **算术理论 $\mathrm{Q}$ / $\mathrm{PA}$ / $\mathrm{Z}_2$ 与反推数学** | [ARITHMETIC_STATUS.md](ARITHMETIC_STATUS.md) | 严格区分宿主可执行求值、$\omega$ 模型分类（图灵理想 / Scott 集 / 跳跃理想）、任意非标准模型内部总性与对象理论 `Derives` 推导四层结论。 |
 
 ---
 

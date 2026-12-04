@@ -1,6 +1,6 @@
 # 形式化成果总表（Trophies & Theorem Index）
 
-本表完整登记仓库（共 3,730 个 `.lean` 模块，约 66 万行代码）中已形式化证明的核心定理、关键基础设施接口及其精确数学前提边界。
+本表完整登记仓库（共 4,001 个 `.lean` 模块，约 69 万行代码）中已形式化证明的核心定理、关键基础设施接口及其精确数学前提边界。
 
 - **语言与推导约定**：
   - **纯隶属语言 ZFC** 指 `PureModel.theory`（语言仅含隶属关系 $\in$、等号 $=$ 与一阶逻辑联结词/量词），形式推导使用项目标准的一阶 Hilbert 推导核 `Derives`。
@@ -20,11 +20,12 @@
 4. [大基数、迭代树、类型博弈与 L(ℝ) ⊨ AD](#4-大基数迭代树类型博弈与-lℝ--ad)
 5. [全平稳塔、可数平稳塔、实数 Sharp 与 L(ℝ) 测度树表示](#5-全平稳塔可数平稳塔实数-sharp-与-lℝ-测度树表示)
 6. [Woodin Pmax 力迫、L(𝒫(ω₁)) ⊨ ZFC 与含 NS_ω₁ 谓词的 Π₂ 最大性](#6-woodin-pmax-力迫l𝒫ω₁--zfc-与含-ns_ω₁-谓词的-π₂-最大性)
-7. [纯 ZF 描述集合论与无限博弈](#7-纯-zf-描述集合论与无限博弈)
-8. [纯隶属语言 ZFC 的 Rosser 独立句专题](#8-纯隶属语言-zfc-的-rosser-独立句专题)
-9. [可证明性条件 D1–D3、Löb 定理与第二不完备定理](#9-可证明性条件-d1d3löb-定理与第二不完备定理)
-10. [Tarski 真不可定义性定理专题](#10-tarski-真不可定义性定理专题)
-11. [内部数码、证明轨迹反射、算术子库与底层基础核验](#11-内部数码证明轨迹反射算术子库与底层基础核验)
+7. [Woodin Ω 逻辑、集合论复宇宙与复复宇宙](#7-woodin-ω-逻辑集合论复宇宙与复复宇宙)
+8. [纯 ZF 描述集合论与无限博弈](#8-纯-zf-描述集合论与无限博弈)
+9. [纯隶属语言 ZFC 的 Rosser 独立句专题](#9-纯隶属语言-zfc-的-rosser-独立句专题)
+10. [可证明性条件 D1–D3、Löb 定理与第二不完备定理](#10-可证明性条件-d1d3löb-定理与第二不完备定理)
+11. [Tarski 真不可定义性定理专题](#11-tarski-真不可定义性定理专题)
+12. [内部数码、证明轨迹反射、算术子库与底层基础核验](#12-内部数码证明轨迹反射算术子库与底层基础核验)
 
 ---
 
@@ -46,6 +47,8 @@
 | **双平稳塔、实数 Sharp（$\mathbb{R}^\#$）与 $L(\mathbb{R})$ 测度树表示** | [Stationary/FullP](../YesMetaZFC/SetTheory/Stationary/FullP.lean)：`fe_extension_p_l`；[SingleTowerWellFounded](../YesMetaZFC/SetTheory/Stationary/SingleTowerWellFounded.lean)：`ct_quotient_wf_l`；[CountableSharpMeasuredTrees](../YesMetaZFC/SetTheory/Stationary/CountableSharpMeasuredTrees.lean)：`cr_sharp_measured_trees_l` | 形式化完整 $\mathcal{P}(X)$ 全平稳塔与可数平稳塔、Jónsson 反射、SH14 双层公平调度捕获与对称坍缩 club 比较 $B_N = A_H^\#$，构造 $\mathbb{R}^\#$ 及任意 $A \in \mathcal{P}(\mathbb{R}) \cap L(\mathbb{R})$ 的共用完备测度池互补树表示。 |
 | **Woodin $\mathbb{P}_{\max}$ 扩张：$L(\mathbb{R})[G] = L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC} + \psi_{\mathrm{AC}}$** | [Closure/CriticalPairedAxiom](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedAxiom.lean)：`co_pmax_canonical_lr_l`；[PowersetExtension](../YesMetaZFC/SetTheory/Pmax/Closure/PowersetExtension.lean)：`co_pmax_powerset_lr_l`；[ExtensionChoice](../YesMetaZFC/SetTheory/Pmax/Closure/ExtensionChoice.lean)：`co_pmax_zfc_lr_l` | 在外部良基 $\mathrm{ZFC}$ 背景及 Woodin 极限 $\Lambda < \text{可测 } m$ 下，$L(\mathbb{R})$ 的 $\mathbb{P}_{\max}$ 偏序可数闭、无新实数、保持 $\omega_1$ 与 $HC$，泛型理想精确等于真实 $\mathrm{NS}_{\omega_1}$，成立 $\psi_{\mathrm{AC}}$，且 $L(\mathbb{R})[G] = L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC}$。 |
 | **含任意 $A \in L(\mathbb{R})$ 与 $\mathrm{NS}_{\omega_1}$ 谓词的 $\mathbb{P}_{\max}$ $\Pi_2$-最大性** | [Closure/WitnessForced](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessForced.lean)：`co_pmax_max_l`、`co_pmax_max_local_l`；[WitnessMaximality](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessMaximality.lean)：`co_pmax_max_forced_l` | 同上前提下，对任意 $A_0 \in \mathcal{P}(\mathbb{R}) \cap L(\mathbb{R})$ 及秩低于 $\Lambda$ 的力迫偏序，若某非零条件在互补树解释下迫使 $\langle H(\omega_2), \in, \mathrm{NS}_{\omega_1}, A^H \rangle$ 的 $\Pi_2$ 见证矩阵，则每个 $L(\mathbb{R})[G]$ 均相对于自身 $\mathrm{NS}_{\omega_1}$ 与 $j(A_0)$ 实现该 $\Pi_2$ 真值。 |
+| **Woodin $\Omega$-逻辑：非紧致性、力迫保持与真类 Woodin 基数下的力迫不变性** | [OmegaLogic/Noncompactness](../YesMetaZFC/Model/SetTheory/OmegaLogic/Noncompactness.lean)：`ol_noncompact_l`；[Preservation](../YesMetaZFC/Model/SetTheory/OmegaLogic/Preservation.lean)：`ol_valid_forces_l`、`ol_valid_extension_l`；[ForcingTheorem](../YesMetaZFC/Model/SetTheory/OmegaLogic/ForcingTheorem.lean)：`ol_from_forces_l`、`ol_forcing_l` | 在任意 $\mathrm{ZF}$ 地模型中证明 $\Omega$-后承的内部非紧致性与任意集合力迫下的向上保持；在满足 $\mathrm{ZFC}$ + 内部真类个 Woodin 基数的任意模型中，由 Woodin 高度全平稳塔吸收与坍塌证明 $\Omega$-后承的**集合力迫不变性定理**。 |
+| **Gitman–Hamkins 复宇宙存在定理、类塌缩反证与复复宇宙自观察模型** | [Multiverse/Existence](../YesMetaZFC/Model/SetTheory/Multiverse/Existence.lean)：`gh_model_exists_l`；[ClassForcingObstruction](../YesMetaZFC/Model/SetTheory/Multiverse/ClassForcingObstruction.lean)：`yc_bad_poset_l`；[IteratedExistence](../YesMetaZFC/Model/SetTheory/Multiverse/IteratedExistence.lean)：`mm_model_exists_l` | 在 $\mathrm{ZFC}$ 一致性下证明外部可数可计算饱和 $\mathrm{ZFC}$ 世界族满足全部八条 Gitman–Hamkins 复宇宙公理；证明无保 $\mathrm{ZFC}$ 限制的可定义类塌缩破坏 $\mathcal{P}(\omega)$（故字面版复宇宙/复复宇宙无模型），并在补齐保 $\mathrm{ZFC}$ 限制后构造固定标准系统的**自观察复复宇宙模型**。 |
 | **纯隶属语言 ZFC 的 Rosser、D1–D3、Löb、哥二与 Tarski 定理** | [PureRosserComplete](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureRosserComplete.lean)：`PureRosser.independent`；[PureProvability](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureProvability.lean)；[PureLoeb](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureLoeb.lean)；[PureSecondIncompleteness](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureSecondIncompleteness.lean)；[PureTarski](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarski.lean) | 在纯隶属语言 `PureModel.theory` 上无假设证明 D1–D3 与 Löb 定理；在 ZFC 一致性下证明 Rosser 双侧独立句与哥德尔第二不完备定理；用纯公式自身完整 AST 编码证明带参数不动点引理及句法/语义版 Tarski 真不可定义性。 |
 
 ---
@@ -166,6 +169,7 @@
 | **坏壳反射、SH14 双层公平调度捕获与下方塔直极限** | [Stationary/BadShellReflection](../YesMetaZFC/SetTheory/Stationary/BadShellReflection.lean)；[CaptureCondition](../YesMetaZFC/SetTheory/Stationary/CaptureCondition.lean)：`sh14_condition_l`；[CountableExtension](../YesMetaZFC/SetTheory/Stationary/CountableExtension.lean)：`fe_countable_generic_l`；[CountableRankCollapse](../YesMetaZFC/SetTheory/Stationary/CountableRankCollapse.lean)；[CountableRealUnion](../YesMetaZFC/SetTheory/Stationary/CountableRealUnion.lean)：`cr_rank_real_union_l` | 结合 Woodin 强目标坏壳反证与双层内部 $\omega$ 公平调度构造平稳捕获条件，在同一个 $P$ 内同时取得各低可数塔的真实地面泛型限制、初等因子系统、全秩传递 $\mathrm{ZFC}$ 坍塌与低塔扩张实数并等式。 |
 | **共同传递模型中的对称实数并、EM 坍缩与 $B_N = A_H^\#$ 识别** | [Stationary/CountableLimitEM](../YesMetaZFC/SetTheory/Stationary/CountableLimitEM.lean)；[CountableSharpFinish](../YesMetaZFC/SetTheory/Stationary/CountableSharpFinish.lean)：`cr_sharp_finish_l`；[CountableSharpSH12](../YesMetaZFC/SetTheory/Stationary/CountableSharpSH12.lean)；[CountableSharpGoodClub](../YesMetaZFC/SetTheory/Stationary/CountableSharpGoodClub.lean)：`cr_good_club_exists_l` | 在共同外坍缩 $P[L]$ 内识别低塔实数并等于对称实数族 $A_H$，将两侧 $\lambda$ 长 EM 项模型坍缩为同一相对构造层 $L_\lambda(A_H)$，由不可分辨元 club 交集证明 $B_N = A_H^\#$ 并导出地面好壳 club。 |
 | **$\mathbb{R}^\#$、任意 $A \in L(\mathbb{R})$ 及全套 HC 模板的共用测度池互补树** | [Stationary/CountableSharpInitialTrees](../YesMetaZFC/SetTheory/Stationary/CountableSharpInitialTrees.lean)：`cr_initial_signed_l`；[CountableSharpMeasuredTrees](../YesMetaZFC/SetTheory/Stationary/CountableSharpMeasuredTrees.lean)：`cr_sharp_measured_trees_l`；[CountableSharpTemplateTrees](../YesMetaZFC/SetTheory/Stationary/CountableSharpTemplateTrees.lean)：`cr_lr_template_trees_l`；[Demand/MeasureProjectionForcing](../YesMetaZFC/SetTheory/LargeCardinal/Demand/MeasureProjectionForcing.lean) | 在外部可达可测基数 $m$ 与下方 Woodin 序列下，结合吸收运行与下降序数测度生产，构造同时在 $\mathfrak{c}^+$ 与指定 $\beta$ 上完备的可数测度池及正负互补表示树；经带根 1-Lipschitz 规约同时覆盖任意 $A \in \mathcal{P}(\mathbb{R}) \cap L(\mathbb{R})$、非解析对角检验集与全部相对 HC 公式模板，并在小力迫扩张中保持互补覆盖（完成 Woodin 专著定理 2.13 的完整构造）。 |
+| **Woodin 高度全平稳塔坍塌、小力迫吸收与不可达初段保持** | [Stationary/FullWoodin](../YesMetaZFC/SetTheory/Stationary/FullWoodin.lean)：`fe_woodin_p_l`；[FullSmallForcing](../YesMetaZFC/SetTheory/Stationary/FullSmallForcing.lean)：`ft_absorb_l`；[FullInaccessibleCut](../YesMetaZFC/SetTheory/Stationary/FullInaccessibleCut.lean)：`fe_inaccessible_cut_l`；[FullCapture](../YesMetaZFC/SetTheory/Stationary/FullCapture.lean) | 在 $\mathrm{ZFC}$ 与单个 Woodin 基数 $\delta$ 下（无需外加更高可测基数），由下方完全 Jónsson 基数无界导出全平稳塔 $\mathbb{P}_{<\delta}$ 扩张中高度为 $\check{\delta}$ 的传递 $\mathrm{ZFC}$ 模型 $U$（含全部低序数扩张子集与低秩泛型迹），并证明全塔吸收任意低秩集合偏序泛型及保持不可达秩初段。 |
 
 ---
 
@@ -200,7 +204,41 @@
 
 ---
 
-## 7. 纯 ZF 描述集合论与无限博弈
+## 7. Woodin Ω 逻辑、集合论复宇宙与复复宇宙
+
+详见 [Woodin $\Omega$-逻辑导览](../YesMetaZFC/Model/SetTheory/OmegaLogic/README.md) 与 [集合论复宇宙导览](../YesMetaZFC/Model/SetTheory/Multiverse/README.md)。
+
+### 7.1 Woodin $\Omega$-逻辑的秩层语义、非紧致性与集合力迫不变性
+
+总入口为 [YesMetaZFC/Model/SetTheory/OmegaLogic.lean](../YesMetaZFC/Model/SetTheory/OmegaLogic.lean)（命名空间 `YesMetaZFC.SetTheory.OmegaLogic`）：
+
+| 成果 | 核心声明与源码入口 | 前提与范围说明 |
+| --- | --- | --- |
+| **累积秩层满足与布尔力迫 $\Omega$-后承** | [OmegaLogic/Rank](../YesMetaZFC/Model/SetTheory/OmegaLogic/Rank.lean)：`Ol_rank_d`、`Ol_sentence_d`、`ol_rank_codes_l`；[Forcing](../YesMetaZFC/Model/SetTheory/OmegaLogic/Forcing.lean)：`Ol_valid_d`、`ol_force_truth_l` | 在任意 $\mathrm{ZF}$ 模型内部定义非空秩层 $V_\alpha$ 对内部公式码理论/句码的全称满足，并以内部完备布尔代数顶元对规范地参数名称的力迫定义 $T \models_\Omega a$。 |
+| **正则开区间完备化与可数地模型实际泛型判据** | [OmegaLogic/Generic](../YesMetaZFC/Model/SetTheory/OmegaLogic/Generic.lean)：`Ol_generic_d`、`ol_valid_generic_l`、`ol_generic_valid_l` | 在外部可数的 $\mathrm{ZF}$ 地模型上，将任意集合偏序的条件力迫化归为其正则开完备布尔代数主区间顶元的力迫，证明 `Ol_valid_d` 与实际泛型扩张保持秩层蕴涵双向等价。 |
+| **$\Omega$-后承的内部非紧致性定理** | [OmegaLogic/Eventual](../YesMetaZFC/Model/SetTheory/OmegaLogic/Eventual.lean)：`ol_event_theory_l`；[LimitSentence](../YesMetaZFC/Model/SetTheory/OmegaLogic/LimitSentence.lean)：`ol_limit_code_l`；[Noncompactness](../YesMetaZFC/Model/SetTheory/OmegaLogic/Noncompactness.lean)：`Ol_noncompact_d`、`ol_noncompact_l` | 仅需地模型满足纯 **$\mathrm{ZF}$**（无需选择公理或外部可数性/良基性），构造在 $V_{\omega+\omega}$ 中成立的内部理论 $T$ 与极限层五指令闭句 $a$，证明 $T \models_\Omega a$，而 $T$ 的每个内部有限子集 $S$ 均在平凡二元布尔力迫中由后继层反驳（$S \not\models_\Omega a$）。 |
+| **$\Omega$-有效性的向上集合力迫保持** | [OmegaLogic/Preservation](../YesMetaZFC/Model/SetTheory/OmegaLogic/Preservation.lean)：`ol_valid_forces_l`、`ol_valid_extension_l` | 在任意 **$\mathrm{ZF}$** 地模型中，结合无新序数定理、两步扩张合成同构与可数初等反射，证明地模型的 $\Omega$-后承由任意集合偏序的每个正条件迫使，并在每个实际泛型扩张中保持成立。 |
+| **不可达秩初段中的小力迫反例读取** | [OmegaLogic/Counterexample](../YesMetaZFC/Model/SetTheory/OmegaLogic/Counterexample.lean)：`Ol_counterexample_d`；[SmallExtension](../YesMetaZFC/Model/SetTheory/OmegaLogic/SmallExtension.lean)：`ol_small_extension_l`；[RankCounterexample](../YesMetaZFC/Model/SetTheory/OmegaLogic/RankCounterexample.lean)：`ol_local_counterexample_l`、`ol_local_counterexample_up_l` | 在 $\mathrm{ZFC}$ 下将小偏序上的泛型反例编码为强不可达初段 $V_\kappa$ 内的有界 $\Delta_0$ 相对化公式 `ol_cut_body_m`，支持跨全平稳塔初等嵌入与传递坍塌双向搬运。 |
+| **真类 Woodin 基数下的 $\Omega$-集合力迫不变性定理** | [OmegaLogic/ForcingTheorem](../YesMetaZFC/Model/SetTheory/OmegaLogic/ForcingTheorem.lean)：`ol_from_forces_l`、`ol_forcing_l` | 在任意满足 **$\mathrm{ZFC}$ + 内部存在真类个 Woodin 基数**（`Wd_proper_d`）的模型中，结合全平稳塔吸收小偏序泛型（`ft_absorb_l`）与 Woodin 高度全塔传递坍塌（`fe_woodin_p_l`），证明正条件迫使的 $\Omega$-后承已在地模型成立，从而任意集合泛型扩张与地模型对同一 $\Omega$-后承给出同一判定。 |
+
+### 7.2 脱殊复宇宙、Gitman–Hamkins 复宇宙八公理、类塌缩反证与复复宇宙
+
+总入口为 [YesMetaZFC/Model/SetTheory/Multiverse.lean](../YesMetaZFC/Model/SetTheory/Multiverse.lean)（命名空间 `YesMetaZFC.SetTheory.Multiverse`）：
+
+| 成果 | 核心声明与源码入口 | 前提与范围说明 |
+| --- | --- | --- |
+| **Woodin 脱殊复宇宙最小性与 $\mathrm{CH}$ 双侧一步分裂** | [Multiverse/Generic](../YesMetaZFC/Model/SetTheory/Multiverse/Generic.lean)：`Gm_reach_d`、`gm_least_l`、`Gm_truth_d`、`gm_ch_split_l`、`gm_countable_ground_l`、`gm_uncountable_ground_l` | 定义由地模型经一步集合力迫（`Gm_step_d`）与地面回退生成的最小同构闭族；证明任意可数 $\mathrm{ZFC}$ 地模型一步分裂出 $\mathrm{CH}$ 与 $\neg\mathrm{CH}$ 世界，并分别给出可数地模型与不可数小图地模型实例。 |
+| **Gitman–Hamkins 复宇宙八公理、反射原则、$L$-吸收与复复宇宙公理** | [Multiverse/Code](../YesMetaZFC/Model/SetTheory/Multiverse/Code.lean)；[Observation](../YesMetaZFC/Model/SetTheory/Multiverse/Observation.lean)；[Forcing](../YesMetaZFC/Model/SetTheory/Multiverse/Forcing.lean)；[Embedding](../YesMetaZFC/Model/SetTheory/Multiverse/Embedding.lean)；[Hamkins](../YesMetaZFC/Model/SetTheory/Multiverse/Hamkins.lean)：`Mv_axioms_d`、`Mv_reflection_d`、`Mv_absorption_d`；[Iterated](../YesMetaZFC/Model/SetTheory/Multiverse/Iterated.lean)：`Mm_axioms_d` | 在一般 $\mathrm{ZF}$ 观察背景 `Mv_bg_m` 上统一形式化集合世界码、完整内部 $\mathrm{ZFC}$ 证书、可实现性、集合力迫、保 $\mathrm{ZFC}$ 的参数可定义类力迫、可数化、$\omega$ 下降链良基幻觉、弱/强反向超幂、反向初等嵌入以及单世界整族观察的复复宇宙公理。 |
+| **一致理论的可数可计算饱和模型（CCSM）与非标准 $\omega$** | [Multiverse/SaturatedModels](../YesMetaZFC/Model/SetTheory/Multiverse/SaturatedModels.lean)：`gh_power_saturated_l`、`gh_countable_hull_l`、`gh_ccsm_exists_l`；[NonstandardOmega](../YesMetaZFC/Model/SetTheory/Multiverse/NonstandardOmega.lean)：`gh_nonstandard_l` | 对任意一致纯隶属理论 $T$，由自然数尾超滤超幂加万能递归程序见证初等壳构造可数可计算饱和模型；证明任意可计算饱和 $\mathrm{KP}$ 模型的内部 $\omega$ 必在外部非标准（Gitman–Hamkins 引理 3）。 |
+| **非标准观察者内部饱和性、标准系统保持与带锚点往返同构** | [Multiverse/ObserverSaturation](../YesMetaZFC/Model/SetTheory/Multiverse/ObserverSaturation.lean)：`observer_saturated_l`；[CodedStandardSystem](../YesMetaZFC/Model/SetTheory/Multiverse/CodedStandardSystem.lean)：`gh_coded_ssy_l`；[BackAndForth](../YesMetaZFC/Model/SetTheory/Multiverse/BackAndForth.lean)：`gh_pointed_iso_l`、`gh_iso_l` | 通过观察者内部真值表与递归型前缀的非标准溢出，证明非标准 $\mathrm{ZFC}$ 观察者内的任意集合结构自动在外部可计算饱和（引理 4），且任意内部 $\mathrm{KP}$ 集合结构与观察者共享同一标准系统；建立同标准系统可数饱和模型间保持指定有限初等锚点的往返同构定理（引理 6）。 |
+| **可数传递秩副本与 Gitman–Hamkins 八公理逐条闭包** | [Multiverse/RankTheory](../YesMetaZFC/Model/SetTheory/Multiverse/RankTheory.lean)：`gh_countable_copy_l`；[DefinedClasses](../YesMetaZFC/Model/SetTheory/Multiverse/DefinedClasses.lean)：`gh_sg_realizability_l`；[SetForcingClosure](../YesMetaZFC/Model/SetTheory/Multiverse/SetForcingClosure.lean)：`gh_sg_forcing_l`；[ClassForcingClosure](../YesMetaZFC/Model/SetTheory/Multiverse/ClassForcingClosure.lean)：`gh_sg_class_forcing_l`；[ReverseEmbedding](../YesMetaZFC/Model/SetTheory/Multiverse/ReverseEmbedding.lean)：`gh_sg_reverse_embedding_l`；[ReverseUltrapower](../YesMetaZFC/Model/SetTheory/Multiverse/ReverseUltrapower.lean)：`gh_sg_strong_reverse_ultrapower_l`；[Mirage](../YesMetaZFC/Model/SetTheory/Multiverse/Mirage.lean)：`gh_sg_mirage_l` | 在每个成员世界内部由非标准 $\omega$ 溢出取得同构可数传递集合副本 $K$，在 $M$ 内对 $K$ 完成可定义内模型分离、集合/可定义类泛型商、可定义初等嵌入自然数迹回拉、超滤超幂常值像锚定同构及 $\omega$-超幂非标准上段依赖选择下降链，逐条证完八条公理并保持标准系统不变。 |
+| **Gitman–Hamkins 复宇宙模型存在定理** | [Multiverse/Existence](../YesMetaZFC/Model/SetTheory/Multiverse/Existence.lean)：`gh_model_exists_l`；[WorldModel](../YesMetaZFC/Model/SetTheory/Multiverse/WorldModel.lean)：`Gh_family_d`、`gh_zfc_wf_l` | 在纯隶属 $\mathrm{ZFC}$ 一致（`Consistent ZFC`）的前提下，小图背景 `gh_sg_m hw` 中全体外部可数且可计算饱和的 $\mathrm{ZFC}$ 世界族 `Gh_family_d` 满足全部八条 Gitman–Hamkins 复宇宙公理 `Mv_axioms_d`。 |
+| **无限制可定义类力迫破坏幂集的反证** | [Multiverse/ClassCollapse](../YesMetaZFC/Model/SetTheory/Multiverse/ClassCollapse.lean)：`yc_poset_l`；[CollapseName](../YesMetaZFC/Model/SetTheory/Multiverse/CollapseName.lean)：`yc_name_l`；[ClassForcingObstruction](../YesMetaZFC/Model/SetTheory/Multiverse/ClassForcingObstruction.lean)：`yc_bad_poset_l` | 对任意 $\mathrm{ZF}$ 世界 $M$ 构造可定义类塌缩 $\operatorname{Col}(\omega, V^M)$ 及地集合限制名称；证明其任意满足有界分离的泛型扩张中地面 $\omega$ 的像必无幂集，严格证伪杨睿之定义 1.1(4) 漏掉保 $\mathrm{ZFC}$ 限制时的字面版第一层复宇宙与复复宇宙。 |
+| **保 $\mathrm{ZFC}$ 复复宇宙的自观察模型存在定理** | [Multiverse/ObserverAxioms](../YesMetaZFC/Model/SetTheory/Multiverse/ObserverAxioms.lean)：`mv_observer_read_l`；[IteratedFamily](../YesMetaZFC/Model/SetTheory/Multiverse/IteratedFamily.lean)：`gh_sg_fixed_l`；[ObserverTheory](../YesMetaZFC/Model/SetTheory/Multiverse/ObserverTheory.lean)：`gh_observer_theory_l`；[IteratedExistence](../YesMetaZFC/Model/SetTheory/Multiverse/IteratedExistence.lean)：`mm_sg_observed_l`、`mm_model_exists_l` | 将八条复宇宙公理编译为一阶观察证书 `Mv_observer_formula_d`，取包含全族参数对角像的点化饱和观察者 $N$；证明固定标准系统子族 `C = Gh_fixed_d B N` 满足 `Mv_axioms_d` 且由 $N \in C$ 经有限理论片段非标准溢出整族观察，从而单元素族 $\{C\}$ 满足复复宇宙公理 `Mm_axioms_d`。 |
+
+---
+
+## 8. 纯 ZF 描述集合论与无限博弈
 
 总入口为 [YesMetaZFC/SetTheory/Descriptive.lean](../YesMetaZFC/SetTheory/Descriptive.lean)。除闭博弈决定性显式使用对象理论 $\mathrm{ZFC}$ 外，以下描述集合论核心结论均在**纯 $\mathrm{ZF}$**（不假设选择公理或 $\mathrm{AC}_\omega$，不假定 $\omega_1$ 正则或外部良基）下于任意模型内部完成形式化：
 
@@ -215,7 +253,7 @@
 
 ---
 
-## 8. 纯隶属语言 ZFC 的 Rosser 独立句专题
+## 9. 纯隶属语言 ZFC 的 Rosser 独立句专题
 
 纯隶属语言 ZFC 理论记为 $\mathrm{ZFC} = \texttt{PureModel.theory}$，具体构造的纯闭句为 $R = \texttt{PureRosser.sentence}$：
 
@@ -235,9 +273,9 @@ $R$ 仅包含隶属关系 $\in$、等号 $=$ 与一阶逻辑符号，是带支�
 
 ---
 
-## 9. 可证明性条件 D1–D3、Löb 定理与第二不完备定理
+## 10. 可证明性条件 D1–D3、Löb 定理与第二不完备定理
 
-### 9.1 带支撑定义的工作理论 $T = \texttt{intrinsic\_zfc\_theory}$
+### 10.1 带支撑定义的工作理论 $T = \texttt{intrinsic\_zfc\_theory}$
 
 记可证明性谓词 $\Box\varphi$ 为 `ReducedProvability.provable φ`（基于 `ReducedNaturalProofPresentation.presentation.graph` 与完整 AST 编码 `IntrinsicQuotation`）：
 
@@ -251,7 +289,7 @@ $R$ 仅包含隶属关系 $\in$、等号 $=$ 与一阶逻辑符号，是带支�
 | **对象一致性句子与 $\Pi_1$ 分类**：$\mathrm{Con}(T) := \neg\Box\bot$ | [ReducedProvability](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedProvability.lean)：`consistency`、`consistency_pi1` |
 | **内部第二不完备公式与第二不完备定理**：$T \vdash \mathrm{Con}(T) \to \neg\Box\mathrm{Con}(T)$；若 $T$ 一致，则 $T \nvdash \mathrm{Con}(T)$ | [ReducedSecondIncompleteness](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedSecondIncompleteness.lean)：`second_incompleteness_internal_m`、`second_incompleteness_m` |
 
-### 9.2 纯隶属语言 $Z = \texttt{PureModel.theory}$
+### 10.2 纯隶属语言 $Z = \texttt{PureModel.theory}$
 
 设 $e$ 为纯隶属语言句子向支撑语言的嵌入，$\tau$ 为定义消元翻译。定义纯隶属语言中的可证明性算子为 $\Box_Z\varphi := \tau(\Box_T e(\varphi))$：
 
@@ -265,25 +303,25 @@ $R$ 仅包含隶属关系 $\in$、等号 $=$ 与一阶逻辑符号，是带支�
 
 ---
 
-## 10. Tarski 真不可定义性定理专题
+## 11. Tarski 真不可定义性定理专题
 
 本库在四个递进层次上形式化了 Tarski 真不可定义性定理（通用对角逻辑核心见 [Tarski.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/Tarski.lean)）：
 
-### 10.1 支撑理论中的无参数版本（[ReducedTarski.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedTarski.lean)）
+### 11.1 支撑理论中的无参数版本（[ReducedTarski.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedTarski.lean)）
 令 $T = \texttt{intrinsic\_zfc\_theory}$，对任意无额外自由参数的一元候选真谓词 $P(x)$：
 - **说谎者不动点与直接反驳**（无需一致性前提）：显式构造反例闭句 $L_P$，证明 $T \vdash L_P \leftrightarrow \neg P(\ulcorner L_P \urcorner)$（`liarSentence_m`、`liar_fixed_point_m`）以及 $T \vdash \neg(P(\ulcorner L_P \urcorner) \leftrightarrow L_P)$（`liar_refutes_m`）。
 - **句法与语义不可定义性**：若 $T$ 一致，则不存在使所有真值等价式均可证的一元公式 $P$（`biconditional_unprovable_m`、`undefinable_syntax_m`）；在任意模型 $\mathcal{M} \models T$ 中，不存在对全部宿主闭句均正确的无参数真谓词（`undefinable_semantics_m`）。
 
-### 10.2 支撑理论中带任意有限参数的逐赋值版本（[ReducedTarskiParameters.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedTarskiParameters.lean)）
+### 11.2 支撑理论中带任意有限参数的逐赋值版本（[ReducedTarskiParameters.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedTarskiParameters.lean)）
 命名空间为 `ReducedTarski.Parameters`。允许候选真谓词 $P(x, \bar{z})$ 携带任意有限个自由参数 $\bar{z}$：
 - 构造开放反例公式 $L_P(\bar{z})$（其 AST 编码 $\ulcorner L_P \urcorner$ 独立于参数取值），无条件证明 $T \vdash L_P(\bar{z}) \leftrightarrow \neg P(\ulcorner L_P \urcorner, \bar{z})$（`liar_fixed_point_m`）及全称反驳式 $T \vdash \forall \bar{z}\,\neg(P(\ulcorner L_P \urcorner, \bar{z}) \leftrightarrow L_P(\bar{z}))$（`liar_refutes_closed_m`）。
 - **逐赋值语义排除**（`liar_fails_at_m`、`undefinable_at_m`、`undefinable_parameters_m`）：在任意模型 $\mathcal{M} \models T$ 及**任意给定的一组模型参数赋值 $\bar{a}$** 下，不存在候选公式 $P(x, \bar{z})$ 能对同一自由变量上下文中的所有开放公式 $\varphi(\bar{z})$ 满足 $P(\ulcorner \varphi \urcorner, \bar{a}) \leftrightarrow \varphi(\bar{a})$（参数 $\bar{a}$ 可以是任意模型元素，无需由闭项或标准数码命名）。
 
-### 10.3 纯隶属语言 ZFC 中保留源编码的版本（[PureTarskiSource.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarskiSource.lean)）
+### 11.3 纯隶属语言 ZFC 中保留源编码的版本（[PureTarskiSource.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarskiSource.lean)）
 对纯隶属语言中的任意候选谓词 $P(x, \bar{z})$，将其嵌入支撑语言生成反例 $S_P$，再翻译回纯反例 $L_P = \tau(S_P)$：
 - 在 `PureModel.theory` 中证明 `liar_fixed_point_m`、`liar_refutes_closed_m`、句法不可定义性 `undefinable_syntax_m` 以及任意纯 ZFC 模型和任意参数赋值下的语义不可定义性 `undefinable_parameters_m`、`undefinable_source_at_m`。
 
-### 10.4 纯隶属语言 ZFC 中使用纯公式自身 AST 编码的版本（[PureFixedPoint.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureFixedPoint.lean)、[PureTarski.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarski.lean)）
+### 11.4 纯隶属语言 ZFC 中使用纯公式自身 AST 编码的版本（[PureFixedPoint.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureFixedPoint.lean)、[PureTarski.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureTarski.lean)）
 [PureQuotation.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureQuotation.lean) 与 [PureQuotationFaithful.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureQuotationFaithful.lean) 直接对**纯隶属语言公式自身的完整 AST** 建立单射自然数编码。在此编码下：
 
 | 成果 | 声明（位于 `PureFixedPoint` / `PureTarski`） |
@@ -295,9 +333,9 @@ $R$ 仅包含隶属关系 $\in$、等号 $=$ 与一阶逻辑符号，是带支�
 
 ---
 
-## 11. 内部数码、证明轨迹反射、算术子库与底层基础核验
+## 12. 内部数码、证明轨迹反射、算术子库与底层基础核验
 
-### 11.1 模型内部数码与证明检查器轨迹反射（用于无假设证明 D3 正内省律）
+### 12.1 模型内部数码与证明检查器轨迹反射（用于无假设证明 D3 正内省律）
 
 以下模块对模型内部的任意自然数（含外部非标准自然数）建立数码项命名、算术求值与证明树验证轨迹的内部正反射，从而在无需任何外部反射假设的前提下证明 $T \vdash \Box\varphi \to \Box\Box\varphi$：
 
@@ -312,11 +350,12 @@ $R$ 仅包含隶属关系 $\in$、等号 $=$ 与一阶逻辑符号，是带支�
 | 数码递归轨迹、投影图、一般语法图、4 种语法变换、公理模式查询与证明行查询的内部正反射 | [InternalVerificationTrace](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalVerificationTrace.lean)；[InternalNumeralTraceReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalNumeralTraceReflection.lean)；[InternalNumeralTraceDecision](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalNumeralTraceDecision.lean)；[InternalProjectionReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalProjectionReflection.lean)；[InternalSyntaxReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalSyntaxReflection.lean)；[InternalTransformReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalTransformReflection.lean)；[InternalSchemaGraphs](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalSchemaGraphs.lean)；[InternalPacketReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalPacketReflection.lean)；[InternalSchemaQueries](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalSchemaQueries.lean)；[InternalProofRowReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalProofRowReflection.lean)；[InternalCheckedStepReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalCheckedStepReflection.lean) |
 | 任意内部已检查证明树轨迹、验证矩阵与完整证明矩阵的数码正反射 | [InternalProofTraceReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalProofTraceReflection.lean)：`proof_trace_positive_derives`；[InternalVerificationReflection](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/InternalVerificationReflection.lean)：`verification_reflection`、`proof_matrix_reflection` |
 
-### 11.2 算术子库、定义消元与底层基础核验索引
+### 12.2 算术子库、定义消元与底层基础核验索引
 
 | 基础成果 | 核心源码入口 | 配套技术文档 |
 | --- | --- | --- |
 | 算术理论 $\mathrm{Q}$ / $\mathrm{PA}$ / $\mathrm{Z}_2$、Gödel $\beta$ 编码与原始递归表示总性 | [Logic/Arithmetic](../YesMetaZFC/Logic/Arithmetic.lean)、[Model/Arithmetic](../YesMetaZFC/Model/Arithmetic.lean) | [ARITHMETIC_STATUS.md](ARITHMETIC_STATUS.md) |
+| 非标准 $\mathrm{PA}$ 强溢流/欠留、Tennenbaum 加乘不可计算定理、Friedman 真初段自嵌入定理与 Scott 集完备化实现定理 | [PA/Overspill](../YesMetaZFC/Model/Arithmetic/PA/Overspill.lean) · [Tennenbaum](../YesMetaZFC/Model/Arithmetic/PA/Tennenbaum.lean) · [TennenbaumMul](../YesMetaZFC/Model/Arithmetic/PA/TennenbaumMul.lean) · [Friedman](../YesMetaZFC/Model/Arithmetic/PA/Friedman.lean) · [Scott](../YesMetaZFC/Model/Arithmetic/PA/Scott.lean) | [算术接口](ARITHMETIC_STATUS.md) |
 | 最小同数域 RCA₀ 扩张与 RCA₀ 对 IΣ₁ 的一阶保守性（含任意附加纯数理论） | [DeltaMinimality](../YesMetaZFC/Model/Arithmetic/RCA0/DeltaMinimality.lean) · [Conservativity](../YesMetaZFC/Model/Arithmetic/RCA0/Conservativity.lean) | [算术接口](ARITHMETIC_STATUS.md) |
 | ACA₀ 的最小可定义集扩张与对 PA 的一阶保守性（含任意附加算术理论） | [Minimality](../YesMetaZFC/Model/Arithmetic/ACA0/Minimality.lean) · [Conservativity](../YesMetaZFC/Model/Arithmetic/ACA0/Conservativity.lean) | [算术接口](ARITHMETIC_STATUS.md) |
 | ACA₀ 推出弱 König 引理，路径覆盖模型内的每个长度 | [WeakKoenig](../YesMetaZFC/Model/Arithmetic/ACA0/WeakKoenig.lean) | [算术接口](ARITHMETIC_STATUS.md) |

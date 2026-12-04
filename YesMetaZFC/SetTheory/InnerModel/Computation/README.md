@@ -21,7 +21,7 @@
 | [Filter.lean](Filter.lean) | 基于布尔判断程序在有界集合上进行条件筛选（对应 $\Delta_0$ 分离的程序化实现）。 |
 | [Decision.lean](Decision.lean) & [Delta0.lean](Delta0.lean) | `cp_delta_l` 与 `cp_delta_roundtrip_l`：实现任意无自由变量 $\Delta_0$ 公式与 `Cp_code` 布尔判定程序之间的**双向编译与真值/语法往返等价**。 |
 | [Sigma1.lean](Sigma1.lean) | `cp_verifier_l` 与 `cp_verifier_roundtrip_l`：将单存在量词 $\Sigma_1$ 公式（`S1_binary` 正规形 $\exists w\,\varphi_0(w, \bar{x})$）的 $\Delta_0$ 矩阵编译为见证验证程序，并将程序的接受运行反向编译回 $\Sigma_1$ 公式。 |
-| [DSL.lean](DSL.lean) & [Library.lean](Library.lean) | 提供 **`setfn!`** 宏（支持 `set` 局部绑定、`-`/`&`/`|` 集合运算符、13 项原语及 `union_for` 循环），并在 `Library.lean` 中给出二元交集 `cp_intersection_sat_l`、笛卡尔积 `cp_product_sat_l` 等验证实例。 |
+| [DSL.lean](DSL.lean) & [Library.lean](Library.lean) | 提供 **`setfn!`** 宏（支持 `set` 局部绑定、`-`/`&`/`\|` 集合运算符、13 项原语及 `union_for` 循环），并在 `Library.lean` 中给出二元交集 `cp_intersection_sat_l`、笛卡尔积 `cp_product_sat_l` 等验证实例。 |
 
 ### 2. $J$-层级搜索程序与 $\Delta_1$ 可计算性等价（$\mathrm{KPi} + V=L$）
 

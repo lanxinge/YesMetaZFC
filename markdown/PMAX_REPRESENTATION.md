@@ -14,14 +14,14 @@
 所需的原始表示结论是，对每个 A∈𝒫(ℝ)∩L(ℝ) 和每个 κ<δ，实际构造集合 Z、
 树 T⊆(ω×Z)^{<ω} 和一个可数测度池 Σ，使
 
-\[
+$$
 A=p[T],\qquad
 x\in p[T]\ \Longleftrightarrow\
 \exists\langle\mu_n:n<\omega\rangle\subseteq\Sigma\
 \bigl[\mu_n\text{ 在 }Z^n\text{ 上且集中于 }T_{x\restriction n},
 \ (\mu_n)_n\text{ 是可数完备塔}\bigr].
 \tag{R1}
-\]
+$$
 
 池中每个测度都须 κ-完备，维数及坐标投影必须明确。
 这里的“可数完备塔”要求：对任意 A_n∈μ_n，存在 z∈Z^ω，使 z↾n∈A_n 对所有 n 成立。
@@ -63,10 +63,10 @@ x\in p[T]\ \Longleftrightarrow\
 所需迭代只有长度 ω 的背景树及其良基分支，不要求任意可数壳的 ω₁＋1 可迭代性。
 具体测度由同一有限背景历史的种子产生，形式为
 
-\[
+$$
 B\in\mu_s\quad\Longleftrightarrow\quad a_s\in e_s(B),
 \tag{R2}
-\]
+$$
 
 其中 e_s 和 a_s 必须由同一条有限复制历史实际给出。
 有限种子式能直接证明超滤性、完备性和投影方程；它本身不证明一个可数池已经覆盖所有实数。
@@ -112,12 +112,12 @@ nice 指 extender 的支撑等于其最大强度，该强度在 owner 中不可�
 若当前节点 n 选择 E、树前驱为 k，则背景用当前复制像 F 形成
 Ult(Mk,F)。两个源的复制在代表上的公式为
 
-\[
+$$
 [a,f]^{P_k}_E\longmapsto
 [\pi_n(a),\pi_k(f)]^{M_k}_F,
 \qquad F=\pi_n(E).
 \tag{1A.1}
-\]
+$$
 
 这与同源公式有两个不同的映射：支撑使用当前节点映射，函数使用前驱映射。
 相等及公式真值集都是临界点上的子集，两个复制映射在该共同部分一致时，
@@ -132,11 +132,11 @@ Ult(Mk,F)。两个源的复制在代表上的公式为
 [跨源超幂稿，第 3 节](PMAX_EXTENDER_CLOSURE.md) 已逐代表证明两个商在
 ζ＝i_E(κ) 的幂集上一致。E 的 ρ-强性因而给出
 
-\[
+$$
 \mathcal P(\beta)^Q=\mathcal P(\beta)^{\operatorname{Ult}(N,E)}
 \quad(\beta<\rho),
 \tag{1A.1a}
-\]
+$$
 
 其中逆包含由自身超幂是 Q 的内部构造、以及两商低秩一致得到。
 但在 ρ 上两者确有分歧。这里 nice 条件中的 ρ＝Strength(E) 是实际最大强度，
@@ -157,11 +157,11 @@ Ult(Mk,F)。两个源的复制在代表上的公式为
 最后，Vρ 中每个集合均可用小于 ρ 的序数上的良基关系编码；
 刚得到的子集一致与 Mostowski 塌缩的唯一性给出
 
-\[
+$$
 \tau\restriction(V_\rho^Q\cup\{\rho\})
   =\sigma\restriction(V_\rho^Q\cup\{\rho\}).
 \tag{1A.1b}
-\]
+$$
 
 现在对全部有限节点作归纳，而不只沿主分支归纳。
 保存的不变量是：一个活动阶段 i 的后继与该 owner 在 ρi 以下相同、在 ρi 的幂集上分歧；
@@ -222,19 +222,19 @@ e_{st}∶Ms→Mt 为 s⊆t 时的实际主分支过渡；M∅＝V、e∅＝id。
 便与该阶段 β_i 的最小性矛盾。
 令 r_i 是从 i 起到下一次严格下降的有限距离，置
 
-\[
+$$
 \alpha_i^x=\omega\cdot\beta_i+r_i.
 \tag{1A.2}
-\]
+$$
 
 若 β 的本步下降严格，序数乘法保证 α 的本步严格；否则 r 减一，仍严格。
 因此对每个 x∈B，确有
 
-\[
+$$
 e_{x\restriction(i+1),\,x\restriction(i+2)}
        (\alpha_i^x)>\alpha_{i+1}^x.
 \tag{1A.3}
-\]
+$$
 
 这些构造对每个所选见证作集合递归，故全部 α_i^x 构成集合。
 取一个序数 Θ 严格大于它们；B 为空时任取正序数。
@@ -246,11 +246,11 @@ e_{x\restriction(i+1),\,x\restriction(i+2)}
 
 对合法 s≠∅，置 B_s＝{x∈B:s⊂x}；若 |s|＝i＋1，定义
 
-\[
+$$
 \varphi_s:B_s\longrightarrow\Theta,
 \qquad \varphi_s(x)=\alpha_i^x.
 \tag{1A.4}
-\]
+$$
 
 每个 Ms 包含所有真实实数，且对外部 𝔠 序列闭合。
 φs 的图大小至多 𝔠，每一有序对的两项都在 Ms 中；把图枚举成一个长度至多 𝔠
@@ -265,31 +265,31 @@ Lean 中，坏标记枝由同一个实际单射编为自然数子集。`Td_bad_d
 取共用支撑 Z 为所有集合 γ^{B_s} 的并。`Td_seed_table_d.support_l` 将整个支撑、各个纤维函数空间及全部有限支撑词放进共同根秩层。构造实际树 T⊆(ω×Z)^{<ω}：
 第一坐标 s 必须合法，第二坐标 ⟨σ₀,…,σn₋₁⟩ 满足
 
-\[
+$$
 \begin{gathered}
 \sigma_i:B_{s\restriction(i+1)}\longrightarrow\gamma,\\
 \sigma_i(y)>\sigma_{i+1}(y)
 \quad(y\in B_{s\restriction(i+2)},\ i+1<n).
 \end{gathered}
 \tag{1A.5}
-\]
+$$
 
 对合法 |s|＝n，令
 
-\[
+$$
 a_s=\langle e_{s\restriction(i+1),s}
                     (\varphi_{s\restriction(i+1)}):i<n\rangle.
 \tag{1A.6}
-\]
+$$
 
 这是 Ms 中的实际有限序列。每个坐标的定义域仍为相应 B_r，
 前驱函数的值域有界于 e_r(γ)，经 e_{rs} 运输后有界于 e_s(γ)；(1A.3) 经 e_{rs} 运输，给出 (1A.5) 的全部下降式。
 故 a_s∈e_s(T_s)。而且对 s⊆t，交换律给出
 
-\[
+$$
 a_t\restriction|s|=e_{st}(a_s).
 \tag{1A.7}
-\]
+$$
 
 `Td_seed_table_d.sequence_l` 把完整内部有限种子列收进末标记模型，`Td_seed_sequence_d.prefix_l`
 给出 (1A.7)，也允许两个相容有限词来自不同的完整标记枝。`Td_seed_table_d.section_l` 在根秩层中
@@ -298,10 +298,10 @@ a_t\restriction|s|=e_{st}(a_s).
 
 对每个 B′⊆Z^{|s|}，定义
 
-\[
+$$
 B'\in\mu_s\iff a_s\in e_s(B').
 \tag{1A.8}
-\]
+$$
 
 每个 e_s 来自一个有限集合 extender 代码；因此其在 𝒫(Z^{|s|}) 上的取值
 是可定义的集合函数，μs 由分离成为真实集合。
@@ -309,12 +309,12 @@ B'\in\mu_s\iff a_s\in e_s(B').
 小于 λ 的交集被 e_s 保持，证明 μs λ-完备。
 由 (1A.7)，对 p∶Z^{|t|}→Z^{|s|} 的前缀投影，
 
-\[
+$$
 p^{-1}(B')\in\mu_t
 \iff e_{st}(a_s)\in e_{st}(e_s(B'))
 \iff B'\in\mu_s.
 \tag{1A.9}
-\]
+$$
 
 在 Lean 中，`Td_seed_table_d.measure_pool_l` 为每个合法非空有限词读取末标记的固定复制行。
 这一步只延长原对局输入，有限标记词可以没有无限标记延长。
@@ -322,8 +322,8 @@ p^{-1}(B')\in\mu_t
 池中也包含空词的零维主超滤。相容非空词的投影律在同一次末词复制中验证，使用实际逆像及 (1A.9)。
 
 连续统闭性使每个大小至多为连续统的序数都属于施加源，并排除临界点的大小至多为连续统。
-沿原复制的每条边和内部有限复合边都得到同样的逐点固定性，故非空词的实际超滤具有 \(\mathfrak c^+\) 完备性。
-非法代码的树层为空。当前形式化取得的完备界为 \(\mathfrak c^+\)，更高的指定 \(\lambda\) 仍需保留原策略的临界点预算。
+沿原复制的每条边和内部有限复合边都得到同样的逐点固定性，故非空词的实际超滤具有 $\mathfrak c^+$ 完备性。
+非法代码的树层为空。当前形式化取得的完备界为 $\mathfrak c^+$，更高的指定 $\lambda$ 仍需保留原策略的临界点预算。
 
 ### 背景良基直接给出整塔可数完备
 
@@ -334,24 +334,24 @@ p^{-1}(B')\in\mu_t
 
 任取 An∈μn，A₀＝{∅}，在 V 中定义线程尝试树
 
-\[
+$$
 D=\{t\in Z^{<\omega}:\forall k\le|t|\ (t\restriction k\in A_k)\}.
 \tag{1A.10}
-\]
+$$
 
 在 Lean 中，`Td_seed_table_d.thread_tests_l` 从原检验序列表实际分离出这棵树，并证明其分支恰是共同线程。
-用值界 \(\gamma\) 的代码补齐各局部函数的定义域，可将支撑的大小控制在 \(2^\kappa\)。
-有限词域仍有同样的界，故无枝时最小秩的值域与图都进入原根 \(V_{(2^\kappa)^+}\)。
+用值界 $\gamma$ 的代码补齐各局部函数的定义域，可将支撑的大小控制在 $2^\kappa$。
+有限词域仍有同样的界，故无枝时最小秩的值域与图都进入原根 $V_{(2^\kappa)^+}$。
 若没有共同线程，D 的严格延长关系良基；否则依赖选择给出无限线程。
 故存在实际集合秩 r∶D→Ord，沿严格延长下降。
 令 bn＝k_{n∞}(an)。由有限种子相容性，bm↾n＝bn；由 An∈μn，
 bn∈e∞(An)。所以 bn∈e∞(D)，且 bn 严格延长为 bn₊₁。
 于是
 
-\[
+$$
 e_\infty(r)(b_0)>e_\infty(r)(b_1)>e_\infty(r)(b_2)>\cdots
 \tag{1A.11}
-\]
+$$
 
 是实际序数的外部下降链，矛盾。故共同线程存在，整塔可数完备。
 在 Lean 中，`Td_seed_table_d.thread_complete_l` 用原标记前缀和极限锥腿的实际函数图
@@ -365,11 +365,11 @@ e_\infty(r)(b_0)>e_\infty(r)(b_1)>e_\infty(r)(b_2)>\cdots
 若 x∈W，以上完备塔集中于各 T_{x↾n}，直接取这些大集得到 T_x 分支，故 W⊆p[T]。
 所以在同一实际构造上
 
-\[
+$$
 x\in W\iff x\in p[T]
 \iff\exists\text{集中于 }T_x\text{ 的 }\Sigma\text{ 中可数完备塔}.
 \tag{1A.12}
-\]
+$$
 
 最后一个逆向不要求候选塔恰好是 μ_{x↾n}：任何集中 T_x 的完备塔都会产生真实分支。
 因此 (1A.12) 正是后文需要的 (R1) 形式，并处理了整个可数池可能出现的其他合法塔。
@@ -389,12 +389,12 @@ x\in W\iff x\in p[T]
 这一 UB 转换不使用 δ 上方的可测基数；上方测度仍用于统一真值集及其上游树生产。
 记 S̄ 为裁剪后正树的原像。其覆盖结论可写成
 
-\[
+$$
 x\in A\iff\exists U,b\ 
  [\pi U\text{ 沿 }b\text{ 的背景极限良基}
   \ \wedge\ x\in p[i_b(\bar S)]^V].
 \tag{1B.1}
-\]
+$$
 
 正向由该稿构造的泛型扩张中的树分支得到一个 V 中的外部分支；
 反向仅把这个分支逐有限节点送到背景树，再用 (G9) 判别。
@@ -416,13 +416,13 @@ x\in A\iff\exists U,b\
 
 P_b 中 qᵢ 是 qᵢ₊₁ 的初段；把二者都从 P_{nᵢ₊₁} 映入 P_b 后反映这个有限关系，得
 
-\[
+$$
 v_i\in i_{0,n_i}(\bar S),\quad
 \operatorname{lh}(v_i)=i+1,\quad
 \operatorname{real}(v_i)=x\restriction(i+1),\quad
 i_{n_i,n_{i+1}}(v_i)\unlhd v_{i+1}.
 \tag{1B.2}
-\]
+$$
 
 因此每个表示时钟只需当前有限历史和一个当前模型元素编号。
 不用为一个预先固定的标记序列增加等待测度或填充层；原迭代若有 padding，
@@ -479,10 +479,10 @@ E(h↾(i＋1),h↾(i＋2),aᵢ,aᵢ₊₁)。
 反过来，上面的共尾同步构造把 (1B.1) 中任意见证转成 D 中的分支。
 因此
 
-\[
+$$
 x\in A\iff\exists h,a\ [h\in W\ \wedge\ (x,h,a)\in[D]].
 \tag{1B.3}
-\]
+$$
 
 Lean 中，`Td_sync_tree_d.path_of_run_l` 从指定原运行的有限代表图构造同步整枝，
 `Td_sync_tree_d.tests_l` 从同步整枝读回节点和过渡检验。`Td_sync_tree_d.restore_l`
@@ -496,10 +496,10 @@ Lean 中，`Td_sync_tree_d.path_of_run_l` 从指定原运行的有限代表图�
 把第 1A 节的树记为 T^W，测度池记为 Σ_W，支撑仍为 Z。
 构造树 T*，其首坐标是 ω³ 的有限列 w＝(x,h,a)，第二坐标是 u∈Z^{|w|}：
 
-\[
+$$
 (w,u)\in T^*\iff w\in D\ \wedge\ (h,u)\in T^W.
 \tag{1B.4}
-\]
+$$
 
 只要 w∈D，其纤维恰为 T^W_h。所以把实际 μ_h 赋给该纤维即可，
 没有产生新的测度；前缀投影直接是 (1A.9)。
@@ -512,19 +512,19 @@ Lean 中，`Td_sync_tree_d.path_of_run_l` 从指定原运行的有限代表图�
 把 (hᵢ,aᵢ) 固定配对成一个自然数 tᵢ，令 Z′＝ω×Z。
 最终树 T^A⊆(ω×Z′)^{<ω} 直接定义为
 
-\[
+$$
 (s,\langle(t_i,u_i):i<m\rangle)\in T^A
 \iff ((s,h,a),\langle u_i:i<m\rangle)\in T^*.
 \tag{1B.5}
-\]
+$$
 
 对每个 t∈ω^m 和 Σ_W 中每个 m 维测度 ν，定义
 
-\[
+$$
 X\in\nu^t\iff
 \{u\in Z^m:\langle(t_i,u_i):i<m\rangle\in X\}\in\nu.
 \tag{1B.6}
-\]
+$$
 
 这是固定映射 u↦(t,u) 的真实推前，保持 λ-完备性。
 若 t 是 t′ 的前缀、ν′ 投影到 ν，则相同逆像计算证明 (ν′)^{t′} 投影到 ν^t。
@@ -543,17 +543,17 @@ Lean 中，`Td_sync_tree_d.fiber_product_l` 以同一张下降纤维表形成 (1
 `td_tag_measure_pool_l` 一次性收集同维推前，`Td_tag_measure_pool_d.tower_l` 构造整个测度序列，
 同时给出前缀投影律和整塔可数完备性。`Td_fiber_product_d.represent_l` 证明任一侧的实际树投影
 与存在集中完备塔等价。`cr_sharp_measured_trees_l` 接入 R1a 的实际初始树，
-直接从原大基数输入构造实数 sharp 的地面正负表示。给定坍缩 Woodin \(\zeta\) 及 \(\omega<\beta<\zeta\)，
-同一实际可数池在 \(\mathfrak c^+\) 与 \(\beta\) 上均完备。
-原博弈字母含小坍缩的整个条件域。一项常值条件读出坍缩参数 \(\bar\beta\) 严格低于原根切片的端点。
-对每个活动步，原根腿把 \(\bar\beta\) 送到原所属模型的临界点以下。复制方块及内部有限阶段的强归纳
-表明根腿在工作侧固定 \(\beta+1\) 的每个点。派生超滤因此对长度小于 \(\beta\) 的实际索引交封闭，
+直接从原大基数输入构造实数 sharp 的地面正负表示。给定坍缩 Woodin $\zeta$ 及 $\omega<\beta<\zeta$，
+同一实际可数池在 $\mathfrak c^+$ 与 $\beta$ 上均完备。
+原博弈字母含小坍缩的整个条件域。一项常值条件读出坍缩参数 $\bar\beta$ 严格低于原根切片的端点。
+对每个活动步，原根腿把 $\bar\beta$ 送到原所属模型的临界点以下。复制方块及内部有限阶段的强归纳
+表明根腿在工作侧固定 $\beta+1$ 的每个点。派生超滤因此对长度小于 $\beta$ 的实际索引交封闭，
 标签推前保留此完备性。构造沿用原有限词、种子及投影图。
 `cr_lr_measured_trees_l` 沿实际有限前缀图拉回正负两树，逐层保存原截面、完整测度塔和线程。
 `cr_lr_bounded_trees_l` 在同一名字预算内将其正树及序数互补树的地面拉回输送到实际扩张。
 `cr_lr_template_trees_l` 用实际相对构造真值集统一收集固定 A 的有限实数量词模板。
 从该真值集的同一对正负树继续拉回各模板的实际载荷树，所有拉回均沿用原测度池和完备塔判据。
-`cr_task_family_l` 从同一个实际 \(V_\omega\) 编号域一次选择各标签的正负树对，再对两个坐标取像并合。
+`cr_task_family_l` 从同一个实际 $V_\omega$ 编号域一次选择各标签的正负树对，再对两个坐标取像并合。
 由此得到实际可数树族，每棵树都继承原测度表示判据，并在全部背景实数上获得对应模板的正负互补等式。
 
 这就是给定 (G1) 的实际 UB 到测度表示转换。若仅对统一真值集 B_U 执行一次，
@@ -569,21 +569,21 @@ Lean 中，`Td_sync_tree_d.fiber_product_l` 以同一张下降纤维表形成 (1
 Σ 是给定枚举的可数族，每个 μ∈Σ 都附有维数 d(μ)，并且是 Z^{d(μ)} 上的 κ-完备超滤子。
 对维数 m≤n 的两个池中测度，投影方程是
 
-\[
+$$
 B\in\mu\quad\Longleftrightarrow\quad
 \{u\in Z^n:u\restriction m\in B\}\in\nu.
 \tag{2.1}
-\]
+$$
 
 加入 Z⁰ 上唯一的主测度作为第零维。这是明确的真实测度。
 设 θ 为正则基数，满足 |Z|＋ℵ₀<θ。
 在处理大小至多 ρ 的力迫时，取
 
-\[
+$$
 \theta=\bigl(\max\{|Z|,\rho,\aleph_0\}\bigr)^+,
 \qquad 2^{\rho+\aleph_0}<\kappa.
 \tag{2.2}
-\]
+$$
 
 第 3—4 节的地面构造只需 2^{ℵ₀}<κ；(2.2) 保证相同构造在扩张中仍可进行。
 这与 H 区域的较弱片段选择直接相容。令 χ 为普通的不可数正则基数，τ＝|Hχ|，取 κ＝τ⁺。
@@ -596,12 +596,12 @@ B\in\mu\quad\Longleftrightarrow\quad
 
 对 μ∈Σ，定义实际集合商
 
-\[
+$$
 Q_\mu(\theta)=\{f:Z^{d(\mu)}\to\theta\}/=_\mu,
 \qquad
 [f]<_\mu[g]\iff\{u:f(u)<g(u)\}\in\mu.
 \tag{3.1}
-\]
+$$
 
 这是线序；因 μ 可数完备，它也是良序。
 若有严格下降 ω 链，选择其代表，并把每一条相邻不等式的 μ-大真值集取交，
@@ -611,10 +611,10 @@ Q_\mu(\theta)=\{f:Z^{d(\mu)}\to\theta\}/=_\mu,
 
 若 ν 投影到 μ，则坐标拉回
 
-\[
+$$
 [f]_\mu\longmapsto[u\mapsto f(u\restriction d(\mu))]_\nu
 \tag{3.2}
-\]
+$$
 
 给出一个实际序嵌入 π_{μν}∶λ_μ→λ_ν。
 由 (2.1)，它保留并反映相等与严格次序；拉回函数的复合直接给出交换律。
@@ -650,10 +650,10 @@ Lean 的 `rq_bad_tower_ordinals_l` 已证明双向判据。有限前缀检验树
 对实数 x，令 K_x 是所有有限合法候选塔组成的树。
 长度 n 的节点 t 指定 μ^t_1,…,μ^t_n∈Σ；维数逐一增加、彼此投影，且
 
-\[
+$$
 T_{x\restriction k}\in\mu^t_k\quad(1\leq k\leq n).
 \tag{4.1}
-\]
+$$
 
 根使用第零维主测度。合法性只读取 x↾n。
 K_x 是自然数有限序列上的树；其分支正是 (R1) 中的候选塔。
@@ -663,12 +663,12 @@ K_x 是自然数有限序列上的树；其分支正是 (R1) 中的候选塔。
 构造互补树 C。它在第一坐标写 x 的有限前缀，第二坐标为这些有限候选节点依次写序数标签。
 若 t∈K_x，记 μ_t 为其末测度。标签 α_t 必须满足
 
-\[
+$$
 \alpha_t<\lambda_{\mu_t},\qquad
 \alpha_t<\pi_{\mu_r\mu_t}(\alpha_r)
 \quad(r\text{ 是 }t\text{ 的直接前驱}).
 \tag{4.2}
-\]
+$$
 
 根标签小于 θ；不合法的节点没有约束，可填零。
 所有标签都来自一个固定序数
@@ -684,11 +684,11 @@ K_x 是自然数有限序列上的树；其分支正是 (R1) 中的候选塔。
 选择的是实际非空证据集中的元素，背景 ZFC 提供这些集合选择；并不要求这组选择可计算。
 对每个有限节点 t∈K_x，令
 
-\[
+$$
 B_t=T_{x\restriction|t|}\cap
 \bigcap\{A^b_{|t|}:b\in[K_x],\ t\subset b\}.
 \tag{4.3}
-\]
+$$
 
 没有扩展分支时，空交解释为整个支撑。
 分支数至多 2^{ℵ₀}<κ，故 B_t∈μ_t。
@@ -719,7 +719,7 @@ Lean 的 `rq_bad_candidate_data_l` 已为全部非空候选构造 (4.3) 的 B_t�
 `rq_complement_tree_l` 由该局部检查构造实际地面树，识别分支与完整标签图。
 `Rq_checks_d.not_measured_l` 沿集中完备塔回收完整的下降代表列。
 `rq_measured_complement_l` 把两边接成地面投影等价。
-`cr_sharp_complement_l` 从 R1b 的原可数测度池读取 \(\max\{\mathfrak c^+,\beta\}\) 的完备性，得到原正树和地面序数互补树。
+`cr_sharp_complement_l` 从 R1b 的原可数测度池读取 $\max\{\mathfrak c^+,\beta\}$ 的完备性，得到原正树和地面序数互补树。
 
 若 T 为空树，直接取满树为 C；这不需要任何测度。
 上述实质步骤是 (4.3)：必须同时合并所有坏候选塔的证据。
@@ -729,10 +729,10 @@ Lean 的 `rq_bad_candidate_data_l` 已为全部非空候选构造 (4.3) 的 B_t�
 
 设 G⊆𝔓 泛型，|𝔓|≤ρ<κ。对地面的 κ-完备测度 μ，定义
 
-\[
+$$
 \mu^*=\{B\subseteq Z^{d(\mu)}:\exists A\in\mu\ (A\subseteq B)\}.
 \tag{5.1}
-\]
+$$
 
 **命题 5.1。** μ* 是 κ-完备超滤子，且是扩张中唯一延长 μ 的超滤子。
 对地面集合 E，扩张中的每个 f∶Z^{d(μ)}→E 都模 μ* 等于一个地面函数。
@@ -752,9 +752,9 @@ Lean 的 `rq_bad_candidate_data_l` 已为全部非空候选构造 (4.3) 的 B_t�
 对每个 α<η、q≤p，若有地面 A∈μ 满足 q⊩A⊆B_α，取一个这样的 A_{αq}；
 否则取整个支撑。索引数 |η|·|𝔓|<κ，因此
 
-\[
+$$
 A=\bigcap_{\alpha<\eta,\ q\leq p}A_{\alpha q}\in\mu.
-\]
+$$
 
 对每个 α，给出地面大集见证的条件在 p 以下稠密；G 会遇到它，故 A⊆B_α。
 所以 A⊆⋂_αB_α，证明 κ-完备性。□
@@ -791,9 +791,9 @@ Lean 的 `sm_complete_l` 已在实际小强迫扩张中构造任意旧载体上�
 
 `sm_power_bound_l` 构造子集的实际求值满射及基数界。
 `rq_forcing_complement_l` 以这份地面名字预算接通命题 5.2，对实际扩张的全部实数给出正投影的提升测度判据和同一互补树的否定判据。
-`cr_sharp_bounded_trees_l` 在原实数 sharp 的同一池上使用 \(\max\{\mathfrak c^+,\beta\}\) 作为界。
-`cr_lr_bounded_trees_l` 给定 \(\nu<\zeta\) 后，从 \(\zeta\) 的 Woodin 性选取 \(\nu<\beta<\zeta\) 的不可达界。
-其强极限性把任意大小至多 \(\nu\) 的偏序所需的名字预算压到 \(\beta\) 以下。
+`cr_sharp_bounded_trees_l` 在原实数 sharp 的同一池上使用 $\max\{\mathfrak c^+,\beta\}$ 作为界。
+`cr_lr_bounded_trees_l` 给定 $\nu<\zeta$ 后，从 $\zeta$ 的 Woodin 性选取 $\nu<\beta<\zeta$ 的不可达界。
+其强极限性把任意大小至多 $\nu$ 的偏序所需的名字预算压到 $\beta$ 以下。
 由此同一对地面拉回树在这些偏序的实际扩张中保持互补。
 
 ## 6 公式运算不需另造抽象正确性假设
@@ -804,11 +804,11 @@ Lean 的 `sm_complete_l` 已在实际小强迫扩张中构造任意旧载体上�
 把第二个自然数坐标并入支撑，得到树 T'⊆(ω×(ω×Z))^{<ω}。
 对 t∈ω^n 和维数 n 的 μ，定义实际推前测度
 
-\[
+$$
 X\in\nu_{t,\mu}\quad\Longleftrightarrow\quad
 \{u\in Z^n:(t,u)\in X\}\in\mu.
 \tag{6.1}
-\]
+$$
 
 所有 ν_{t,μ} 组成可数 κ-完备池。
 若 (x,y)∈B，沿 y↾n 推前其完备塔，就得到集中 T'_x 的完备塔。
@@ -823,11 +823,11 @@ Lean 对全部有限见证词构造同一张推前测度图。用完整实数的
 
 对两个池中的同维测度 μ、ν，使用 Fubini 乘积
 
-\[
+$$
 X\in\mu\otimes\nu\quad\Longleftrightarrow\quad
 \{u:\{v:(u,v)\in X\}\in\nu\}\in\mu.
 \tag{6.2}
-\]
+$$
 
 它 κ-完备，并保持坐标投影。
 两条完备塔的乘积仍完备：先用第一条塔选出使所有纤维为 ν-大的 u 线程，

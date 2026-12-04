@@ -15,18 +15,18 @@
 设 A∈𝒫(ℝ)∩L(ℝ)，𝔓∈Vδ，φ 是语言 {∈,NS,A} 中的 Π₂ 句子。
 若 𝔓 强迫
 
-\[
+$$
 \langle H_{\omega_2},\in,\mathrm{NS}_{\omega_1},A^H\rangle\models\varphi,
-\]
+$$
 
 其中 A^H 由互补树在扩张中重新解释，则目标结论为
 
-\[
+$$
 L(\mathbb R)^V[G]\models
 \text{“}\langle H_{\omega_2},\in,\mathrm{NS}_{\omega_1},A\rangle\models\varphi\text{”},
 \qquad G\subseteq\mathbb P_{\max}\text{ 泛型}.
 \tag{1.1}
-\]
+$$
 
 这是 [Larson 手册稿，推论 7.7](https://paulblarson.github.io/pmhand.pdf#page=39) 的目标。
 真类 Woodin 的版本对每个给定集合力迫选择足够高的基数界，作为外层推论处理；
@@ -41,13 +41,13 @@ L(\mathbb R)^V[G]\models
 对任意 A∈𝒫(ℝ)∩L(ℝ) 和给定条件 p，必须实际构造足够多的加强
 q＝(N,J,b)≤p，使每个相关泛型迭代 k∶(N,J)→(N*,J*) 同时满足
 
-\[
+$$
 N^*\text{ 良基},\qquad
 k(A\cap N)=A\cap N^*,\qquad
 \langle HC^{N^*},\in,A\cap N^*\rangle
 \prec\langle HC,\in,A\rangle.
 \tag{2.1}
-\]
+$$
 
 这里量化任意 A；特别包括实数编码的力迫名称判定关系。
 不能只处理原始参数 A 的成员关系，或只处理包含指定实数的模型。
@@ -55,11 +55,11 @@ k(A\cap N)=A\cap N^*,\qquad
 最大性还需要一个带见证的加强构造。写 φ＝∀x∃y ψ(x,y)，ψ 在扩展语言中有界。
 对 p＝(M,I,a) 和 x∈H(ω₂)^M，构造 q≤p、见证该加强的实际历史 j 及 y，使
 
-\[
+$$
 \langle H_{\omega_2}^{N},\in,J,A\cap N\rangle
 \models\psi(j(x),y),
 \tag{2.2}
-\]
+$$
 
 并使 q 满足 (2.1)。这一构造与普通条件存在使用同一底层方法，而多携带
 𝔓、x、历史和 y。其文献原型是
@@ -138,9 +138,9 @@ c.c.c. 阶段保持所需的 precipitousness。该证明不先建立完整预饱
 **一个可复用的高度检验。** 在上述参数包中固定加入一个具体余解析非解析集 D。
 可从通用解析集 U 构造
 
-\[
+$$
 D=\{x:(x,x)\notin U\}.
-\]
+$$
 
 若 D＝U_a，则代入 x＝a 得到 a∈D 当且仅当 a∉D，故 D 非解析。
 仓库已有对应的
@@ -150,12 +150,12 @@ D=\{x:(x,x)\notin U\}.
 只需 T_D 的标号集能由 N 内的一个序数枚举。
 若 N 遗漏某个背景可数序数，传递性迫使上述序数界也可数，于是 T_D 的投影是解析集，矛盾。因此
 
-\[
+$$
 \omega_1^V\subseteq N.
 \tag{4.1}
-\]
+$$
 
-\(\omega_1^V\subseteq N\) 提供提升迭代所需的高度，小秩片段仍可保持可数。
+$\omega_1^V\subseteq N$ 提供提升迭代所需的高度，小秩片段仍可保持可数。
 `lr_nonanalytic_diagonal_l` 在相对构造类内部取实际前缀编号及自然数配对，用全部共享实数识别负对角，
 并在真实背景验证非解析性。`cr_lr_template_trees_l` 把它的精确正树、A 的原始正负树和所有公式模板
 放进同一个可数树族，由同一完备测度池担保。`mh_family_collapse_l` 直接从坍塌中的序数枚举计算高度，
@@ -172,9 +172,9 @@ D=\{x:(x,x)\notin U\}.
 
 对提升后的实际良基嵌入 j，正负树的分支逐坐标映射给出
 
-\[
+$$
 p[S]\subseteq p[j(S)],\qquad p[T]\subseteq p[j(T)].
-\]
+$$
 
 若原来两投影覆盖全部背景实数，且目标中的排斥秩证明两新投影不交，
 两个包含即迫使两侧分别相等。再通过同一小秩片段的实数迹，得到 A-可迭代性。
@@ -240,12 +240,12 @@ Q 保持 ω₁ 及其旧平稳子集，因此新旧 NS 在地面集合上相同�
 任意 ω₁ 子集的 nice 名字只用少于 η 个条件和有界于 η 的支撑。
 η^{<η}＝η 给全部此类名字至多 η 个，于是
 
-\[
+$$
 C_\eta\Vdash\eta=\omega_2,
 \quad 2^{\omega_1}=\eta,
 \quad 2^\omega=\omega_1.
 \tag{NS1}
-\]
+$$
 
 最后的 CH 来自“不增加实数且把旧实数集的大小塌到 ω₁”，不是地面假设。
 
@@ -288,7 +288,7 @@ C_\eta\Vdash\eta=\omega_2,
 若 p 在完整 C_η 中强迫 σ 平稳，对每个 n 选择 q≤p 及一个指标 β，
 使 q 强迫 σ∩τ_{n,β} 平稳，将 q、β 及相关名字的支撑界入 F(ξ)。
 每个 ξ 的候选集合大小小于 η，所以这些界存在。
-当 κ 不可达且 F``κ⊆κ 时，每个 C_κ 中的新平稳集有 V_κ 中的 nice 名字；
+当 κ 不可达且 $F[\kappa]\subseteq\kappa$ 时，每个 C_κ 中的新平稳集有 V_κ 中的 nice 名字；
 尾部可数闭强迫保持其平稳性。对任意 C_κ 条件重复上述见证选择，所得 q、β 仍落在 κ 以下。
 这些 q 稠密，故 𝒜_n^κ 在 C_κ 扩张中预稠密。
 
@@ -302,11 +302,11 @@ H_{θ_λ}^V[H_λ]＝H_{θ_λ}^{V[H_λ]}。
 在 θ_λ 以上的后续塌缩中，用一个连续递增的 ω₁ 长可数集列 ⟨Z_α:α<ω₁⟩
 覆盖 H_{θ_λ}[H_λ]。尾部保持旧平稳性，所以
 
-\[
+$$
 T_{\lambda,n}=\{\alpha<\omega_1:Z_\alpha\in a_{\lambda,n}\}
 \text{ 平稳。}
 \tag{NS2}
-\]
+$$
 
 任意两个这样的连续覆盖在一个 club 上相同，故这个投影不依赖枚举的特殊选择。
 完整的第 n 族预稠密，因而可选进一步条件 q≤p 及 β，使 T_{λ,n}∩τ_{n,β} 平稳。
@@ -334,13 +334,13 @@ V_γ 中的 nice 名字 σ。由真值引理在 C_γ 中取 r≤p，使 r 力迫
 [平稳塔稿 §3](PMAX_STATIONARY_TOWER.md#3-从-woodin-性产生半适当反射)
 已从该谓词的强性构造短 extender；对当前实际谓词重复其构造，得到
 
-\[
-\operatorname{crit}(j)=\kappa,\quad F``\kappa\subseteq\kappa,
+$$
+\operatorname{crit}(j)=\kappa,\quad F[\kappa]\subseteq\kappa,
 \quad j(\kappa)>F(\kappa)+\omega,
 \quad V_{F(\kappa)+\omega}\subseteq M,
 \quad{}^\omega M\subseteq M,
 \tag{NS3}
-\]
+$$
 
 并使 τ 数组在 F(κ) 以下与其 j 像一致。这里仍只用同一个 Woodin η。
 `co_lcoll_woodin_budget_l` 选择高于指定起点的同一不可达临界点和共同强窗。
@@ -386,24 +386,24 @@ X、其迹 b 和地面主条件 p₂。证明在扩张内部使用原名到值�
 由 j 的初等性，在 M 中 p₂↾κ 强迫 j(X₀)[H_{j(κ)}] 是 j(𝒜_n^κ) 的坏壳。
 p₂↾κ∈V_κ 被 j 固定。另一方面，在 M 内令
 
-\[
+$$
 Y=\operatorname{Hull}^{j(H_\theta)}
-       \bigl(j``X_0\cup\{\tau_{n,\beta}\}\bigr).
+       \bigl(j[X_0]\cup\{\tau_{n,\beta}\}\bigr).
 \tag{NS4}
-\]
+$$
 
-X₀ 可数，所以 j(X₀)＝j``X₀；谓词一致保证 τ_{n,β} 属于被搬运的族。
+X₀ 可数，所以 $j(X_0)=j[X_0]$；谓词一致保证 τ_{n,β} 属于被搬运的族。
 由 X 包含限制映射和 Skolem 函数，j(X₀)⊆Y⊆X；Y∈M 且在 M 中可数。
 目标的 ω 闭性保证 M 与 V 计算同一个 C_{j(κ)}，特别地 p₂∈M。
 取包含 p₂ 的 V-泛型 H，它也对 M 泛型。
 集合名字的最大原则给 Y[H]≺j(H_θ)[H]：存在公式可在源内选一个在其存在布尔值下作见证的名字。
 完全 X-泛型性又给
 
-\[
+$$
 Y[H]\cap\omega_1=X\cap\omega_1
        =j(X_0)[H]\cap\omega_1=b.
 \tag{NS5}
-\]
+$$
 
 τ_{n,β} 的解释属于 Y[H] 并含 b，故 Y[H] 是坏壳被禁止的保持 ω₁ 迹的捕获扩张，矛盾。
 因此所有初段族同时半适当，反射证明完成。
@@ -533,8 +533,8 @@ c.c.c. 后的每个新 club 都包含旧 club：逐 α 取决定该 club 在 α 
 给定 p 的可迭代性保证整条历史良基。其临界点组成 club；
 末端零集避开 club 尾段，末端正集包含某 S_{α,n} 与 club 尾段的交。
 
-`co_ulam_schedule_l` 已在背景中构造索引集 \(\omega_1\times\omega\) 上的实际平稳集函数。
-先对每一行用回归函数 \(\beta\mapsto u_\beta(\alpha)\) 取得平稳纤维，再对列号用一次 Fodor 引理，
+`co_ulam_schedule_l` 已在背景中构造索引集 $\omega_1\times\omega$ 上的实际平稳集函数。
+先对每一行用回归函数 $\beta\mapsto u_\beta(\alpha)$ 取得平稳纤维，再对列号用一次 Fodor 引理，
 得到同列的平稳多行。正则性和基数自乘给出从任务域到这些行的实际单射。
 
 `co_seed_generic_l` 从可数传递 KP 模型的实际枚举构造包含指定正集的泛型，
@@ -543,22 +543,22 @@ c.c.c. 后的每个新 club 都包含旧 club：逐 α 取决定该 club 在 α 
 `co_history_root_l` 构造长度一的实际根史，保留根模型、理想及临界点，滤子表为空。
 `co_history_seed_successor_l` 把原商写入实际历史才调用普通可迭代性，
 再用原滤子和坍塌后的箭头替换新行。坍塌将恒等类送到旧临界点，并给出
-\(\kappa\in j(B)\leftrightarrow B\in U\)。
+$\kappa\in j(B)\leftrightarrow B\in U$。
 `co_history_limit_l` 对原序数枝形成实际直极限。把原商行和全部腿写进原史后应用普通可迭代性，
-再把同一商的腿经传递坍塌送入新史。可数极限保持可数，构造也允许背景 \(\omega_1\) 末行。
+再把同一商的腿经传递坍塌送入新史。可数极限保持可数，构造也允许背景 $\omega_1$ 末行。
 
 `co_history_omega_height_l` 从一份给定的全长实际历史提取根临界点像的函数图。
 相邻后继的严格增长经其余初等箭头保持。用内部序数归纳把后继的逐点固定性推广到所有箭头，
 极限时用原图满覆盖把末临界点以下的每个元素拉回较早行，因此极限值恰为此前临界点的并。
-每个真前缀行的可数性给出其临界点小于 \(\omega_1\)，严格递增列再由 Hartogs 判据得到共尾性。
-因此该接口给出 \(j(\omega_1^{M_0})=\omega_1^V\) 与实际临界点 club。
+每个真前缀行的可数性给出其临界点小于 $\omega_1$，严格递增列再由 Hartogs 判据得到共尾性。
+因此该接口给出 $j(\omega_1^{M_0})=\omega_1^V$ 与实际临界点 club。
 
 `co_history_scheduled_successor_l` 从实际模型枚举及原过渡图读取到期任务。
 每个临界点至多命中一个平稳片，候选为已出现的枚举项沿原箭头的正集像。
 没有合格任务时以当前整个临界序数为正集。新滤子包含实际候选，且新行的全枚举与种子判据一并写入前缀。
 根模型的正规性、相对幂集、KP 及内部统一化沿实际根箭头运输。
 `co_sequence_union_l` 在非零极限处收集模型、箭头、滤子和枚举四表，旧目标的条目逐项保持。
-`co_scheduled_history_l` 在背景内用一阶递归规则取出从根到 \(\omega_1\) 末行的实际函数图。
+`co_scheduled_history_l` 在背景内用一阶递归规则取出从根到 $\omega_1$ 末行的实际函数图。
 
 `co_history_terminal_ns_l` 先用末行满覆盖为任意末模型集合找出较早行的代表。
 在较晚阶段，种子判据和后续映射的逐点固定性给出该临界点是否属于末像的精确读法。
@@ -568,17 +568,17 @@ c.c.c. 后的每个新 club 都包含旧 club：逐 α 取决定该 club 在 α 
 
 因此实际末映射 j 满足
 
-\[
+$$
 j:(M_0,I_0)\longrightarrow(M_\infty,I_\infty),\qquad
 j(\omega_1^{M_0})=\omega_1^V,
 \qquad I_\infty=\mathrm{NS}_{\omega_1}^V\cap M_\infty.
 \tag{C1}
-\]
+$$
 
 `co_condition_align_ns_l` 已把实际调度、全长历史和上述末端识别接成 (C1)，使用 p 的普通可迭代性。
-`co_terminal_size_l` 用 \(\omega_1\times\omega\) 对末载体的实际满射得到大小界。
+`co_terminal_size_l` 用 $\omega_1\times\omega$ 对末载体的实际满射得到大小界。
 `co_condition_hchi_archive_l` 将全长递归图、四表、调度表、末行、末映射、末理想和临界点 club 打包成一份实际元组。
-对任意正则 \(\chi>\omega_1\)，该元组属于同一个 \(H_\chi\)。
+对任意正则 $\chi>\omega_1$，该元组属于同一个 $H_\chi$。
 
 ### 8.2 把实际准备反射到大小模型
 
@@ -593,10 +593,10 @@ Q 已证明保持 ω₁，因此使用迭代提升稿 (8.2) 的保持 ω₁ 子�
 于是坍塌给实际可数小模型 K＝H_{barχ}^N∈N，以及足够高的大模型 N。
 记 barQ＝π(Q)∈K；后面在可数模型上使用的是这个实际坍塌偏序。
 
-`co_hchi_ns_l` 已把同一个背景 NS 及末理想的迹读入原 \(H_\chi\)。
-只需 \(\mathcal P(\omega_1)\in H_\chi\) 来收进 NS 本身。每个 club 见证都是 \(\omega_1\) 的子集，
+`co_hchi_ns_l` 已把同一个背景 NS 及末理想的迹读入原 $H_\chi$。
+只需 $\mathcal P(\omega_1)\in H_\chi$ 来收进 NS 本身。每个 club 见证都是 $\omega_1$ 的子集，
 由遗传小闭性进入切片，且闭无界性沿成员满单射绝对。
-`co_history_hchi_certificate_l` 在同一个 \(H_\chi\) 中取得原历史的后继档案、箭头真值表和共同传递支撑。
+`co_history_hchi_certificate_l` 在同一个 $H_\chi$ 中取得原历史的后继档案、箭头真值表和共同传递支撑。
 只有真正后继的源行使用可数性，末行箭头的真值表无需该前提。
 `co_condition_collapse_seed_l` 将这份实际档案、末理想和固定根装入一个扩壳种子。
 `co_condition_history_collapse_l` 沿实际回嵌恢复原根、全部泛型后继、极限腿、末箭头和参数像，
@@ -628,7 +628,7 @@ Q 已证明保持 ω₁，因此使用迭代提升稿 (8.2) 的保持 ω₁ 子�
 barQ 的全部稠密子集在 K、N 中相同，故在 V 中枚举 K 的稠密集取得的 g⊆barQ 也对 N 泛型。
 `co_preparation_generic_l` 已由实际大壳回嵌证明此事。
 `co_preparation_archive_l` 在这个同一滤子下解释检查名，在大小扩张中恢复同一份历史元组及其全部有界检验。
-对任意旧集合 \(X\in K\)，把大扩张中 \(X\) 的子集的力迫关系限制到旧乘积 \(X\times\bar Q\)。
+对任意旧集合 $X\in K$，把大扩张中 $X$ 的子集的力迫关系限制到旧乘积 $X\times\bar Q$。
 这张表属于 K，在 K 中重建的名字用同一滤子求值，得到原来的子集。
 因此两侧对旧序数上的平稳性和实际 NS 理想给出相同结果。这个比较使用地面的 KP、分离和幂集。
 
@@ -636,34 +636,34 @@ barQ 的全部稠密子集在 K、N 中相同，故在 V 中枚举 K 的稠密�
 `co_slice_force_l` 把背景对该值域的相对化力迫反射成原片段自身的力迫句。
 `co_preparation_cut_force_l` 在原片段中得到旧平稳性和第一不可数序数的保持句。
 它支持背景偏序为 proper 的情形，也支持首项 proper、尾项被迫 c.c.c. 的实际二步呈示。
-`co_preparation_history_l` 沿实际小壳回嵌运输该句，在上面构造的同一个 \(g\) 下识别 \(\omega_1^{K[g]}\)，
-同时得到原末理想在 \(K[g]\) 和 \(N[g]\) 中的精确 NS 迹。
+`co_preparation_history_l` 沿实际小壳回嵌运输该句，在上面构造的同一个 $g$ 下识别 $\omega_1^{K[g]}$，
+同时得到原末理想在 $K[g]$ 和 $N[g]$ 中的精确 NS 迹。
 `co_preparation_ma_force_l` 将具体准备的 MA 写成原 H_χ 的力迫句。
 `co_preparation_ma_collapse_l` 沿同一回嵌运输该句，因此 `co_preparation_history_l` 在恢复原档案的同一个 K[g] 中也得到 MAω₁。
 任务族直接用到所识别的 ω₁ 的单射作大小见证，小壳无需额外识别 ω₂。
-原 \(\mathcal P(\omega_1)\) 的坍塌像由幂集公式的存在与唯一性确定，准备时所用幂集与旧档案使用同一回嵌。
+原 $\mathcal P(\omega_1)$ 的坍塌像由幂集公式的存在与唯一性确定，准备时所用幂集与旧档案使用同一回嵌。
 小壳地面和准备扩张在原档案的同一个序数坐标上分别验证第一不可数性。
 
 对二步呈示，`two_step_factors_over_l` 将任一实际二步泛型分成两阶段，所得扩张同构逐点保留原地面的检查值。
-`oc_two_step_preservation_l` 据此从首项 proper 和尾项被迫 c.c.c. 推出整个二步扩张保持旧平稳性及 \(\omega_1\)。
+`oc_two_step_preservation_l` 据此从首项 proper 和尾项被迫 c.c.c. 推出整个二步扩张保持旧平稳性及 $\omega_1$。
 `co_levy_ma_preparation_l` 已为 §7 的具体二步呈示验证 `Co_cut_order_d`，可直接供原片段保持句使用。
-对真实 NS 的 precipitous 性，`co_precip_power_budget_l` 只使用地面 \(|\mathcal P(\eta)|<\chi\) 的大小界。
-因 \(\omega_1<\eta\) 且 \(|Q|=\eta\)，将 \(\omega_1\times Q\) 单射进 \(\eta\)，再取幂集的直接像。
-扩张中 \(\omega_1\) 的每个子集都由这个积的地面子集给出，故整个实际幂集进入迫后的正则切片。
-`co_woodin_ma_hchi_data_l` 从同一大小界给出属于 \(H_\chi\) 的具体二步偏序、地面 \(\mathcal P(\omega_1)\) 和真实 NS。
+对真实 NS 的 precipitous 性，`co_precip_power_budget_l` 只使用地面 $|\mathcal P(\eta)|<\chi$ 的大小界。
+因 $\omega_1<\eta$ 且 $|Q|=\eta$，将 $\omega_1\times Q$ 单射进 $\eta$，再取幂集的直接像。
+扩张中 $\omega_1$ 的每个子集都由这个积的地面子集给出，故整个实际幂集进入迫后的正则切片。
+`co_woodin_ma_hchi_data_l` 从同一大小界给出属于 $H_\chi$ 的具体二步偏序、地面 $\mathcal P(\omega_1)$ 和真实 NS。
 本节为后续共同双幂集保留上面的较大预算。
 
-`co_preparation_precip_force_l` 把具体准备的结论下传为原 \(H_\chi\) 自身的力迫句。
-`co_preparation_precip_collapse_l` 沿准备档案的原回嵌运输这条句，并在同一个 \(K[g]\) 中读取两项旧序数的检查值。
+`co_preparation_precip_force_l` 把具体准备的结论下传为原 $H_\chi$ 自身的力迫句。
+`co_preparation_precip_collapse_l` 沿准备档案的原回嵌运输这条句，并在同一个 $K[g]$ 中读取两项旧序数的检查值。
 `co_preparation_history_l` 用两份理想对每个集合的 NS 判据逐项相同，将该句的见证识别为恢复档案时已经取得的实际末理想。
 因此这个结果同时交付 MA、精确理想迹和小壳末理想的 precipitous 性。
 
-在大壳一侧，`co_large_slice_generic_l` 通过实际正则子片段得到全部名称值恰为迫后的 \(H_\theta\)，
-并证明强极限性和原共尾度保持。`co_slice_force_l` 的遗传片段力迫反射已降到极限高度，适用于这里可能奇异的 \(\theta\)。
+在大壳一侧，`co_large_slice_generic_l` 通过实际正则子片段得到全部名称值恰为迫后的 $H_\theta$，
+并证明强极限性和原共尾度保持。`co_slice_force_l` 的遗传片段力迫反射已降到极限高度，适用于这里可能奇异的 $\theta$。
 `co_large_slice_formula_force_l` 把带有限旧序数参数的结论写成原大壳中的力迫。检查参数只需低于原共尾度。
-`co_large_slice_theory_collapse_l` 在档案所用的同一份泛型下得到 \(N[g]\) 的 KP、全分离、幂集和 \(\Sigma_1\)-替换。
+`co_large_slice_theory_collapse_l` 在档案所用的同一份泛型下得到 $N[g]$ 的 KP、全分离、幂集和 $\Sigma_1$-替换。
 替换覆盖部分单值关系，输出实际精确像集。`co_large_slice_branch_collapse_l` 把类树高度的检查值固定，树的定义参数遍历全部迫后元素。
-对保持原偏序、序关系和临界序数三个坐标的大壳回嵌，`co_preparation_history_l` 已将这些结论装入同一个 \(N[g]\)。
+对保持原偏序、序关系和临界序数三个坐标的大壳回嵌，`co_preparation_history_l` 已将这些结论装入同一个 $N[g]$。
 `co_prepared_hartogs_image_l` 用旧双幂集界住大扩张中的可数枚举图，将任何关于旧临界序数的反例拉回小扩张。
 因此两个实际扩张共用同一个第一不可数序数，大壳的类树模式也使用该值。
 `il_weak_named_subset_down_l` 将子集比较推广到小壳任意实际名称值。它用原闭支撑和偏序的积作地面界，
@@ -690,20 +690,20 @@ barQ 的全部稠密子集在 K、N 中相同，故在 V 中枚举 K 的稠密�
 并在其中每个序数上满足有界定义域的统一化。良基母背景中的实际公式码先还原为同一个有限原语言公式，
 外部完全赋值只需读取它的有限坐标，选择函数仍由同一个迫后模型实际给出。
 
-现有弱求值接口仍消费地面幂集模式。纸面上为普通正则 \(\chi\) 预留的低秩名字预算，
+现有弱求值接口仍消费地面幂集模式。纸面上为普通正则 $\chi$ 预留的低秩名字预算，
 还需替换这一通用接口中的全幂集输入。
 
-最小坏史反证、可数反射和 \(\Omega\) 末端已直接使用上述迫后局部理论。可数反射逐句搬运原生理论，
+最小坏史反证、可数反射和 $\Omega$ 末端已直接使用上述迫后局部理论。可数反射逐句搬运原生理论，
 再从同一截面的实际代码恢复全内部分离与统一化。小根的正则遗传理论则对其规范名称逐句力迫并读回。
 真实末理想的有限并、向下封闭、真性与非主性沿共同的临界点子集比较保持。
-同一个准备档案在原大壳包含母背景全部可数序数时给出 `Co_iterable_d`，并交付每条输入史的实际大行、比较图及其良基性，包括 \(\Omega\) 末行。
+同一个准备档案在原大壳包含母背景全部可数序数时给出 `Co_iterable_d`，并交付每条输入史的实际大行、比较图及其良基性，包括 $\Omega$ 末行。
 原大壳的高度可由精确非解析投影给出，这些旧序数在迫后大壳中逐点不动。
 大小壳在同一准备滤子下拥有同一批实数。用共同幂集和大壳分离实际造出整批实数的集合，它属于小壳。
 对大壳中的树再次分离可得实际内部投影，所得集合也属于小壳。
-规范截面的名称满足一条可运输的闭性句：大壳中到 \(\omega\) 可单射的传递覆盖和它的计数图都属于小截面。
+规范截面的名称满足一条可运输的闭性句：大壳中到 $\omega$ 可单射的传递覆盖和它的计数图都属于小截面。
 `co_preparation_history_l` 沿原力迫和原大壳回嵌运输整树二择句。
-在同一个 \(N[g]\) 内分离固定实数的截面后，母背景已有的分支可在该模型中回收，包括准备中新出现的实数。
-因此正树的内部投影在小壳中就是精确的 \(A\) 迹。给定两棵互补树及同步排斥秩，
+在同一个 $N[g]$ 内分离固定实数的截面后，母背景已有的分支可在该模型中回收，包括准备中新出现的实数。
+因此正树的内部投影在小壳中就是精确的 $A$ 迹。给定两棵互补树及同步排斥秩，
 `ka_iteration_trace_l` 在实际迭代中同时计算这个迹的像，并运输覆盖闭性，给出目标大小行的共同 HC。
 
 令 T＝K[g]、J＝NS^T。由真实反射及 L 稿的名字同步，T 满足条件理论、MAω₁，
@@ -720,12 +720,12 @@ Hθ 的共尾性按既定预算取大于 ν，保证 N[g] 的 T₁，未增加�
 历史的泛型性、后继商与直接极限都通过各阶段实际集合上的有界检查读回；
 故 barj 是原 p 的真实迭代，且
 
-\[
+$$
 \bar j(\omega_1^{M_0})=\kappa,\qquad
 \bar I=\mathrm{NS}_\kappa^K\cap\bar M
        =J\cap\bar M.
 \tag{C2}
-\]
+$$
 
 第一个理想迹等号已形式化。`co_preparation_history_l` 从上述两种准备呈示分别给出第二个等号，
 并在实际传递呈示中把末理想识别成 T 的 NS 与同一个 barM 的交。
@@ -745,12 +745,12 @@ Lean 中用二值实数 x⊆ω 和传递种子 S＝κ∪{κ,b,x} 呈示这一参
 H 稿给全部模板的真实投影，L 稿提升任意输入迭代并证明良基，
 K 稿用正负树及实际排斥秩回收分支。对这个具体 q，得到
 
-\[
+$$
 A\cap T\in T,\qquad k(A\cap T)=A\cap T^*,\qquad
 \langle HC^{T^*},\in,A\cap T^*\rangle
 \prec\langle HC^V,\in,A\rangle
 \tag{C3}
-\]
+$$
 
 对每条相关实际泛型迭代 k 都成立。Lean 的 `kc_prepared_iteration_stage_l` 已在任一给定的实际良基提升行上
 同时交付这三项结论。A 的原始正负树与全部模板由同一个原树族坍塌。
@@ -783,10 +783,10 @@ T 满足保留全分离的基本 ZF 公理、序数双射形式的选择、内�
 设 p＝(M,I,a)，κ＝ω₁^M。取条款中的实数 x，使 M⊨κ＝ω₁^{L[a,x]}。
 我们证明两条已良基迭代若满足
 
-\[
+$$
 j_0(a)=j_1(a)=A,\qquad j_0(\kappa)=j_1(\kappa)=\lambda,
 \tag{U1}
-\]
+$$
 
 则它们的完整历史、模型和映射相同。这里使用两个终值，
 不先增加“只由 A 恢复 λ”或整个 L[A,x] 的正确性结论。
@@ -823,10 +823,10 @@ s⊆ω 有限、F⊆κ∖B 有限；加强时扩大二者，新加入的自然�
 要求每个 α∉B 最终进入 F，以及每个 α∈B 和 n<ω 都有一个大于 n 的点进入交，构成不超过 κ 个稠密任务。
 MA 给出真实 y_B⊆ω，使
 
-\[
+$$
 \alpha\in B\iff |y_B\cap z_\alpha|=\aleph_0.
 \tag{U2}
-\]
+$$
 
 Lean 的 `Co_pmax_condition_d.ad_code_l` 已在原条件中给出 (U2)。
 有限干按最大不同位排序，原坍塌图把它们编号到 ω。同干的两个条件合并有限禁止集即可相容。
@@ -836,12 +836,12 @@ Lean 的 `Co_pmax_condition_d.ad_code_l` 已在原条件中给出 (U2)。
 若两条历史首次在阶段 β 的超滤子处分歧，之前的模型和规范族已经相同。
 记该阶段临界点为 κ_β。后续嵌入固定实数及 κ_β，故共同末端族 Z* 满足
 
-\[
+$$
 B\in U_\beta
 \iff\kappa_\beta\in j_{\beta,\beta+1}(B)
 \iff |y_B\cap Z^*_{\kappa_\beta}|=\aleph_0.
 \tag{U3}
-\]
+$$
 
 同一判据适用于另一条历史，所以两个超滤子对全部源集合相同，矛盾。
 Lean 的 `il_succ_critical_read_l` 已用正规性将实际后继商的恒等类识别为原临界序数，并读出滤子成员关系。
@@ -871,11 +871,11 @@ Lean 的 `il_succ_critical_read_l` 已用正规性将实际后继商的恒等类
 现在设 r≤q≤p，ℓ 为 q 到 r 的见证，H 为 p 到 q 的完整历史。
 p∈HC^{M_q}，故 ℓ 固定 p。使用 ℓ(H)，其末模型为 ℓ(M_p^q)，末参数为 a_r，且
 
-\[
+$$
 \ell(I_p^q)=\ell(I_q)\cap\ell(M_p^q)
            =I_r\cap\ell(M_p^q).
 \tag{U4}
-\]
+$$
 
 ℓ(H) 在传递目标中仍是实际泛型历史：源模型、稠密集、商和极限都由其完整集合记录检查。
 所以它见证 r≤p，得到顺序传递性。
@@ -884,15 +884,15 @@ p∈HC^{M_q}，故 ℓ 固定 p。使用 ℓ(H)，其末模型为 ℓ(M_p^q)，�
 对一般下方加强，`co_strength_row_collapse_l` 从原末行回拉各行的内部良基性，逐行坍塌并保留到同一末模型的箭头。
 `co_succ_seed_l` 在允许任意满坐标图和任意目标换码的实际后继上识别临界点种子。
 在传递呈示中，`co_history_terminal_filter_l` 证明
-\(A\in U_i\iff\kappa_i\in j_{i,\mathrm{end}}(A)\)，因为从下一行出发的末腿固定 \(\kappa_i\)。
+$A\in U_i\iff\kappa_i\in j_{i,\mathrm{end}}(A)$，因为从下一行出发的末腿固定 $\kappa_i$。
 `co_history_filter_inside_l` 把这个等价实现为加强模型中的有界分离。
-同样在 \(\kappa_i\) 被后续箭头固定时，`co_succ_terminal_range_l` 证明下一行的末腿像恰由
-所有 \(j_{i,\mathrm{end}}(f)(\kappa_i)\) 组成，其中 \(f\) 遍历源行中定义域为 \(\kappa_i\) 的函数。
+同样在 $\kappa_i$ 被后续箭头固定时，`co_succ_terminal_range_l` 证明下一行的末腿像恰由
+所有 $j_{i,\mathrm{end}}(f)(\kappa_i)$ 组成，其中 $f$ 遍历源行中定义域为 $\kappa_i$ 的函数。
 `co_strength_range_inside_l` 在加强模型中分离出这一整个像集。
-把第 \(i\) 个末腿像记为 \(C_i\)，把末临界点记为 \(\Theta\)。
-`co_strength_image_next_l` 给出 \(\kappa_i=C_i\cap\Theta\)，并把 \(C_{i+1}\) 写成 \(C_i\) 中定义域为 \(\Theta\) 的函数在 \(\kappa_i\) 处的全部取值。
-极限处 \(\,C_\lambda=\bigcup_{i<\lambda}C_i\) 来自原图的极限满覆盖。
-`co_strength_range_history_l` 从根末箭头和末载体回收整个关系图 \(\{(i,y):y\in C_i\}\)。
+把第 $i$ 个末腿像记为 $C_i$，把末临界点记为 $\Theta$。
+`co_strength_image_next_l` 给出 $\kappa_i=C_i\cap\Theta$，并把 $C_{i+1}$ 写成 $C_i$ 中定义域为 $\Theta$ 的函数在 $\kappa_i$ 处的全部取值。
+极限处 $\,C_\lambda=\bigcup_{i<\lambda}C_i$ 来自原图的极限满覆盖。
+`co_strength_range_history_l` 从根末箭头和末载体回收整个关系图 $\{(i,y):y\in C_i\}$。
 它由递增的临界点序列推出阶段长度属于加强模型，再使用 KP 的有界收集与分离装配整张表。
 `co_strength_history_data_inside_l` 对表中任一阶段在加强模型内重做坍塌，恢复原传递载体与原末腿，
 并用该末腿回收真实原滤子。该定理目前以传递呈示为输入。
@@ -900,8 +900,8 @@ p∈HC^{M_q}，故 ℓ 固定 p。使用 ℓ(H)，其末模型为 ℓ(M_p^q)，�
 原泛型后继及极限满覆盖经各行的双射转到同一张新图。`co_strength_normalized_inside_l` 将此结果直接用于任意严格加强。
 `co_strength_joint_rows_l` 用 KP 有界收集把传递模型码和各自的末腿装成一张实际内部表，
 并从这张表分离出完整模型表。原边域由阶段序直接给出。
-记末阶段为 \(\tau\)。任意旧边 \(j_{i,k}\) 的图由
-\(j_{i,k}(x)=y\iff j_{i,\tau}(x)=j_{k,\tau}(y)\) 精确读取，故每条过渡箭头属于加强模型。
+记末阶段为 $\tau$。任意旧边 $j_{i,k}$ 的图由
+$j_{i,k}(x)=y\iff j_{i,\tau}(x)=j_{k,\tau}(y)$ 精确读取，故每条过渡箭头属于加强模型。
 `co_strength_arrow_table_inside_l` 和 `co_strength_filter_table_inside_l` 已在加强模型内收集整张过渡图与泛型表。
 后继滤子表的定义域精确为后继阶段，滤子由该阶段前一行的末腿和临界点截面确定。
 `co_succ_graph_of_step_l` 与 `co_succ_graph_read_l` 双向连接真实后继和有界求值检验。
@@ -918,11 +918,11 @@ H 的每个 α<κ_q 前缀在 M_q 中遗传可数，被 ℓ 固定；
 故 ℓ(H) 在 κ_q 处的直接极限就是原来的 M_p^q。
 若 z＝j^H_{α,κ_q}(u) 属于该模型，u 被 ℓ 固定，因而
 
-\[
+$$
 \ell(z)=j^{\ell(H)}_{\alpha,\ell(\kappa_q)}(u)
         =j^{\ell(H)}_{\kappa_q,\ell(\kappa_q)}(z).
 \tag{U5}
-\]
+$$
 
 所以限制映射是运输历史的一段真实尾迭代。
 它不被无条件识别为一次超幂；这里也没有假定大小模型拥有相同的全部代表函数。
@@ -950,11 +950,11 @@ V 与 L₀ 拥有同一实数及同一 HC，故它们计算同一个 Pmax 及顺
 两个这样的 q 有共同加强 r∈G；(U4)—(U5) 及唯一性使两历史成为同一历史的初段。
 其长度由高度稠密性共尾于 Ω，取并得到
 
-\[
+$$
 j_{p,G}:(M_p,I_p)\longrightarrow(M_{p,G},I_{p,G}),
 \qquad j_{p,G}(\kappa_p)=\Omega.
 \tag{U6}
-\]
+$$
 
 每个可数初段由旧实数编码，属于 V，故由原条件的可迭代性良基。
 Ω 末端的下降链会回到一个可数早期阶段，故末端也良基。
@@ -967,10 +967,10 @@ Lean 的 [GenericHistory](../YesMetaZFC/SetTheory/Pmax/Closure/GenericHistory.le
 令 A_G＝⋃{a_q:q∈G}；加强参数在旧 κ 上保持原迹，因此 j_{p,G}(a_p)＝A_G。
 对 q≤p 且 p,q∈G，历史运输给出交换式
 
-\[
+$$
 j_{p,G}(z)=j_{q,G}(j_{p,q}(z))\quad(z\in M_p),
 \tag{U7}
-\]
+$$
 
 右侧的中间对象属于 q 内的 p 末模型。此式同时给各个条件像之间的实际包含。
 
@@ -994,22 +994,22 @@ Lean 在实际名称商中按条件三元组收集第三坐标并取并。每个
 令 H⊆𝔓 为 V-泛型，W＝V[H]，A_W 为相应树投影。
 参数运输稿 (K5) 给出
 
-\[
+$$
 \langle HC^V,\in,A\rangle\prec
 \langle HC^W,\in,A_W\rangle.
 \tag{W1}
-\]
+$$
 
 条件与可迭代性有参数运输稿 §7 的 HC 表达，所以旧 p 在 W 中仍是条件。
 在 W 中按 §8.1 将 p 迭代到真实 NS^W，记末映射为 j。
 j(x) 的传递闭包包含在这个大小 ω₁^W 的末模型中，故 j(x)∈Hω₂^W。
 由强迫假设取实际 z∈Hω₂^W，使
 
-\[
+$$
 \langle H_{\omega_2}^W,\in,\mathrm{NS}^W,A_W\rangle
 \models\psi(j(x),z).
 \tag{W2}
-\]
+$$
 
 在 W 中执行 §8.2 的构造，并将整条 j、j(x) 和 z 加入初始壳。
 它们的遗传大小至多 ω₁^W，处于受保护的 H_χ 中。
@@ -1019,15 +1019,15 @@ j(x) 的传递闭包包含在这个大小 ω₁^W 的末模型中，故 j(x)∈H
 随后的具体 NS、MA 准备保持旧 NS 及旧实数上的 A_W 迹，
 第 3 节的有界真值保持遂给 W 中一个 A_W-可迭代条件 q 和内部见证
 
-\[
+$$
 h\text{ 见证 }q\le p,
 \qquad M_q\models\psi(h(x),y).
 \tag{W3}
-\]
+$$
 
-Lean 已从同一 Ulam 调度的末行取输入值。实际见证与其传递覆盖、到 Ω 的单射、参数及原历史进入同一个 \(H_\chi\)。这些坐标、原末腿的指定值和有界矩阵沿同一壳回嵌反射。准备后的理想在整个旧壳上具有完整 NS 迹。实数参数沿壳映射保持，矩阵所访问的对象留在旧传递壳内，故准备后的严格加强保有同样的矩阵真值。见证的最小传递闭包及计数图可在该加强的原生模型中构造。这个入口消费给定背景中的实际准备族。[见证档案及共同回嵌](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessSeed.lean) [准备后的严格加强](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessPrepared.lean)
+Lean 已从同一 Ulam 调度的末行取输入值。实际见证与其传递覆盖、到 Ω 的单射、参数及原历史进入同一个 $H_\chi$。这些坐标、原末腿的指定值和有界矩阵沿同一壳回嵌反射。准备后的理想在整个旧壳上具有完整 NS 迹。实数参数沿壳映射保持，矩阵所访问的对象留在旧传递壳内，故准备后的严格加强保有同样的矩阵真值。见证的最小传递闭包及计数图可在该加强的原生模型中构造。这个入口消费给定背景中的实际准备族。[见证档案及共同回嵌](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessSeed.lean) [准备后的严格加强](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessPrepared.lean)
 
-Lean 的 [外部预算](../YesMetaZFC/SetTheory/Pmax/Condition/FamilyOuterHull.lean) 同时为 \(A\) 和高度检验集选取同池树族。高度检验集的解析性由一个有限 HC 句子表达，量化可数树及它在本背景的全部实数上的投影。由 (W1)，同一棵原树的扩张投影仍非解析，故可在同一个实际 \(H_\chi\) 中构造完整准备预算。
+Lean 的 [外部预算](../YesMetaZFC/SetTheory/Pmax/Condition/FamilyOuterHull.lean) 同时为 $A$ 和高度检验集选取同池树族。高度检验集的解析性由一个有限 HC 句子表达，量化可数树及它在本背景的全部实数上的投影。由 (W1)，同一棵原树的扩张投影仍非解析，故可在同一个实际 $H_\chi$ 中构造完整准备预算。
 
 [外部 W3](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessOuter.lean) 已接通。扩张的秩都有地面序数原像，因而保有外部良基性。旧条件的普通可迭代性由不存在可数坏档案表达，经 (W1) 运输到扩张自己的第一不可数序数。给定该扩张中的 (W2) 真值，原准备定理交付实际严格加强及同一档案上的末箭头、见证和遗传大小证书。
 
@@ -1054,7 +1054,7 @@ k(y₀) 仍属于 Hω₂^{M_{q₁}}：其旧 ω₁ 枚举被搬到共同的 κ_{
 因此对应稠密集属于 L₀。密性来自上述实际构造，不含作为参数的外部强迫 𝔓。
 Lean 在包含原条件、整份预算及规范名字的同一个外部可数初等子模型中构造小泛型。预算的每条实数模板逐公式保持。力迫真值引理在该小泛型中给出 (W2)，(W1) 将 (W3) 的有限句反射回可数源，随后由初等性将它送回母模型。母模型可以直接执行地面再次准备。[小力迫的可数反射](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessForceReflection.lean)
 
-逐锥构造沿复合档案读回原输入的同一个末像。原 \(L(\mathbb R)\) 的分离在同一公式中检验见证大小、矩阵、当前实数参数迹和每个后继档案的参数像。任意含原根的真实泛型都命中此集。[逐锥见证](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessDense.lean) [内模型分离](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessDenseLR.lean)
+逐锥构造沿复合档案读回原输入的同一个末像。原 $L(\mathbb R)$ 的分离在同一公式中检验见证大小、矩阵、当前实数参数迹和每个后继档案的参数像。任意含原根的真实泛型都命中此集。[逐锥见证](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessDense.lean) [内模型分离](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessDenseLR.lean)
 
 ## 11 真实名称覆盖与 NS 的精确识别
 
@@ -1076,12 +1076,12 @@ Lean 在包含原条件、整份预算及规范名字的同一个外部可数初
 
 从任意起始条件 p 出发，§8 的实际构造给出预条件 (M,I)，令 κ＝ω₁^M，满足
 
-\[
+$$
 p\in HC^M,\qquad
 \langle HC^M,\in,A_\tau\cap M\rangle
  \prec\langle HC^V,\in,A_\tau\rangle,
 \tag{V1}
-\]
+$$
 
 且 (M,I) 为 A_τ-可迭代，每个可数迭代也具有该 HC 正确性。
 这里可保留实际工厂模型的 Collection：迭代提升稿 §8 已对真实 Hχ 切片及其强迫扩张
@@ -1104,10 +1104,10 @@ p\in HC^M,\qquad
 设 β<κ 为极限。取 β 中递增共尾的 ω 子列，按闭性稿 §6 形成预极限模型序列
 及其保存的普通历史，其共同高度为
 
-\[
+$$
 \lambda_\beta=\sup_{\alpha<\beta}\kappa_{p_\alpha}.
 \tag{V2}
-\]
+$$
 
 若 λ_β∈S_{α,n} 且 α<β，先沿已有历史将 E_{α,n} 送到一个足够晚的预极限行。
 理想限制等式保证所得 E 仍正。用闭性稿 §7.1 取包含 E 的共同正规超滤子，
@@ -1115,10 +1115,10 @@ p\in HC^M,\qquad
 闭性稿 §5 证明新行真实良基；§4 的 (4.1) 把各行映射识别为搬运后普通历史的尾映射。
 正规种子判据因此给
 
-\[
+$$
 \lambda_\beta\in u(E).
 \tag{V3}
-\]
+$$
 
 这不是把“序列正规”直接当作“每行泛型”：旧完整历史的解码才证明该尾段普通泛型。
 特别地，其 λ_β 处第一步已把这个种子写入 E 的像。
@@ -1141,11 +1141,11 @@ Lean 的 [SeededLimitTable](../YesMetaZFC/SetTheory/Pmax/Closure/SeededLimitTabl
 
 令
 
-\[
+$$
 C=\{\beta<\kappa:\beta\text{ 为非零极限，且 }
                  \forall\alpha<\beta\ \kappa_{p_\alpha}<\beta\}.
 \tag{V4}
-\]
+$$
 
 Lean 已在原准备行内收集精确的高度图。每个旧条件的内部计数证书覆盖其高度，故高度图取值低于 κ。由准备行内的可数有界性构造该图的非零极限闭点集，得到 (V4) 的实际闭无界集。对 β∈C，(V2) 与 κ_{p_α}>α 给 λ_β＝β。沿同一运行的保存档案读回到期种子，每个旧枚举任务在任意指定界之后都有 C 上的兑现。[高度图与俱乐部](../YesMetaZFC/SetTheory/Pmax/Closure/NameRunClub.lean)
 
@@ -1155,12 +1155,12 @@ Lean 已在原准备行内收集精确的高度图。每个旧条件的内部计
 任何最终正集同样来自某一早期阶段，再搬到足够晚的 p_α 模型，便进入某个上述枚举。
 于是每个 p_α 的最终历史 h_α 均满足
 
-\[
+$$
 h_\alpha(\kappa_{p_\alpha})=\kappa,\qquad
 h_\alpha(J_\alpha)=I\cap N_\alpha^*,\qquad
 h_\alpha(a_\alpha)=D:=\bigcup_{\xi<\kappa}a_\xi.
 \tag{V5}
-\]
+$$
 
 这些历史及 D 都在 M 中。闭性稿 (8.4) 的同一论证用 p₀ 的见证实数说明
 M⊨κ＝ω₁^{L[D,x]}，故 q＝(M,I,D) 是真实条件，且 q≤p_α 对每个 α 成立。
@@ -1174,11 +1174,11 @@ Lean 已在同一准备行内对每个旧根收集较晚条件的规范普通档
 
 再由分离形成
 
-\[
+$$
 e=\{\alpha<\kappa:A_\tau\cap M
                  \text{ 判定 }p_{\alpha+1}\Vdash\alpha\in\tau\}\in M.
 \tag{V6}
-\]
+$$
 
 这个定义只用准备行的实数谓词和原生运行图。对任意原 L(ℝ) 名称及任意起始条件，Lean 已取得实际准备加强、全长条件列及正集枚举列，并在该行内分离出 e。其成员逐位等价于原正决定图在对应后继条件处的取值。同一运行的条件值域也已构造，每个成员都有行内计数证书。[原名称运行与分离](../YesMetaZFC/SetTheory/Pmax/Closure/NameRunLR.lean)
 
@@ -1192,10 +1192,10 @@ P 由原条件组成。M 对 P 的每个成员保存内部可数证书及完整�
 这里全称量词在原行中遍历 P，容许 P 在该行中不可数。
 则
 
-\[
+$$
 j_{q,G}(P)\subseteq G.
 \tag{V7}
-\]
+$$
 
 证明：取 r∈j_{q,G}(P)。直接极限生成给 α<Ω 和 u∈M_α，使 r＝j_{αΩ}(u)。
 末模型内部认为 r∈HC，由初等性，M_α 内部认为 u∈HC。
@@ -1210,11 +1210,11 @@ j_{q,G}(P)\subseteq G.
 令 ℓ 为该历史从 α 到 κ_s 的映射，Q_s 为末模型，故 ℓ(I_α)＝J_s∩Q_s。
 运输整个 H_r 得 ℓ(H_r)∈Q_s⊆M_s：源 r 因 HC 性被固定，末参数为 a_s，末理想为
 
-\[
+$$
 \ell(I_\alpha\cap R_\alpha^*)
  =(J_s\cap Q_s)\cap\ell(R_\alpha^*)
  =J_s\cap\ell(R_\alpha^*).
-\]
+$$
 
 Q_s 传递，历史的各阶段集合资料给出真实泛型性、超幂及极限；
 r 的可数枚举也属于 Q_s⊆M_s。因此 ℓ(H_r) 见证 s≤r，故 r∈G。
@@ -1226,10 +1226,10 @@ A_τ-可迭代性则保持每个决定三元组的真实代码。
 对 γ<Ω，在某个可数早期阶段即可读取像链的第 γ+1 项及其决定；
 由 (V6)，该决定恰为 γ∈j_{q,G}(e)。所以
 
-\[
+$$
 \boxed{j_{q,G}(e)=\tau_G.}
 \tag{V8}
-\]
+$$
 
 Lean 在原准备行中同时分离正、负决定集并证明两者在该行高度上互补。对每个 γ，取同一泛型中高度超过 γ 的实际加强档案，将运行图、值域和两侧决定集一起送到其传递末行。档案末行到泛型末行的腿固定 γ，也固定行内已有计数证书的决定条件。由 (V7) 该条件属于 G，名字决定表给出逐位等价。[标记行的决定读取](../YesMetaZFC/SetTheory/Pmax/Closure/NameArchiveRead.lean)
 
@@ -1247,10 +1247,10 @@ Lean 用原生条件谓词同时检查保存档案、末像族的条件资格、
 
 令
 
-\[
+$$
 I_G=\bigcup_{p\in G}j_{p,G}(I_p).
 \tag{V9}
-\]
+$$
 
 这里 j_{p,G}(I_p) 是末模型中的整个理想集合，并非只含旧理想元素的逐点像。
 若 E 属于该集合，直接极限生成把它与理想成员关系同时回拉到某个早期阶段。
@@ -1264,17 +1264,17 @@ I_G=\bigcup_{p\in G}j_{p,G}(I_p).
 其正规有界理想包含内部 club 的补集，故 E 属于该行的末理想。
 用 (U7) 的理想迹拉回原末行，即得
 
-\[
+$$
 \boxed{j_{p,G}(I_p)=\mathrm{NS}_\Omega^K\cap M_{p,G}.}
 \tag{V11}
-\]
+$$
 
 对任意非平稳 E，(V8) 给出含 E 的末模型，应用 (V11) 即得
 
-\[
+$$
 I_G=\mathrm{NS}_\Omega^K.
 \tag{V10}
-\]
+$$
 
 Lean 已接通 (V9)–(V11)。临界点表在实际扩张内收集，正则 Ω 上的非零极限闭点给出临界点俱乐部。反向只需把 C 送入第二个根并比较共同加强的实际末行。整个论证使用根的正规有界理想、(U7) 和 (V8)。[实际俱乐部见证](../YesMetaZFC/SetTheory/Pmax/Closure/GenericIdealNull.lean) [泛型理想及逐根迹](../YesMetaZFC/SetTheory/Pmax/Closure/GenericIdealTrace.lean)
 
@@ -1292,12 +1292,12 @@ Lean 已接通 (V9)–(V11)。临界点表在实际扩张内收集，正则 Ω �
 把「存在指定根的坍塌值及其遗传大小见证」写成同一个原生公式，沿末腿反射到源行。
 再前推源见证，使用同一代码的实际坍塌值唯一性，得到
 
-\[
+$$
 \forall x\in H_{\Omega^+}^K\quad
 \exists q\in G\ \exists a\in H_{\omega_2}^{M_q}
 \quad j_{q,G}(a)=x.
 \tag{V12}
-\]
+$$
 
 Lean 已接通 (V12)。构造只使用给定 x 的一个实际单射，末模型的坍塌只使用 KP 与全分离。[带根关系编码](../YesMetaZFC/SetTheory/Pmax/Closure/HereditaryCode.lean) [实际末模型的解码](../YesMetaZFC/SetTheory/Pmax/Closure/GenericHereditaryDecode.lean) [沿同一末腿反射](../YesMetaZFC/SetTheory/Pmax/Closure/GenericHereditaryValue.lean) [V8–V12 的共同入口](../YesMetaZFC/SetTheory/Pmax/Closure/GenericIdealTrace.lean)
 
@@ -1320,10 +1320,10 @@ Lean 已接通 (V12)。构造只使用给定 x 的一个实际单射，末模型
 若 γ 在 V 中可数且 L_γ[x]⊨ZFC，则每条实际迭代的临界序列满足 κ_γ＝γ。
 证明这个控制结论，不能只引用“可数极限自动良基”。
 
-给定 η<γ，在 \(L_γ[x]\) 中先取包含根、语法参数和 η+1 的传递锚 A。
+给定 η<γ，在 $L_γ[x]$ 中先取包含根、语法参数和 η+1 的传递锚 A。
 有限层有序对扩张使 A 包含检查所需的自然数对、赋值及查读地址。
-在 A 上方选定三层极限秩，记最高指标为 θ。在 V 中枚举可数模型 \(L_γ[x]\) 的稠密集，取得将 \(θ∪A\) 可数化的一次泛型。
-实际传递扩张 \(N=L_γ[x][g]\) 同时具有 θ 和 A 的数字副本，且序数高度仍为 γ。
+在 A 上方选定三层极限秩，记最高指标为 θ。在 V 中枚举可数模型 $L_γ[x]$ 的稠密集，取得将 $θ∪A$ 可数化的一次泛型。
+实际传递扩张 $N=L_γ[x][g]$ 同时具有 θ 和 A 的数字副本，且序数高度仍为 γ。
 
 固定根与长度 η+1。除原根外，把原历史的每行换成自然数子集上的关系。
 所有行、箭头和后继滤子共用由原根、阶段序数和 ω 决定的秩界。
@@ -1350,9 +1350,9 @@ N 中任意通过检查的候选也有这一结论。两列的有限词空间在
 
 Lean 已构造实际原根的二值实码及可数传递种子。给定真实相对 ZFC 层及其精确序数高度，模型内部解码原根。背景选择实际小泛型并坍塌名字商，得到同一背景中的传递 ZFC 扩张。一次满射生成两份数字副本，扩张的序数高度等于地模型高度。[可数层及原根的读法](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalRelativeLevel.lean) [实际小坍缩](../YesMetaZFC/SetTheory/Pmax/Iteration/RelationHistoryHeightCollapse.lean)
 
-对原根的实码 \(x\)，固定参数 \(\{x\}\) 和最小序数定义码给出相对层的选择公理及 EM 项的全公式存在见证。沿同一正规测度的不可达点齐化，得到一份实际决定集和任意序数长度的下降秩。用原全内部项商的传递坍塌固定实数种子，得到高度恰为 \(\Omega\) 的相对 ZFC 层及同一蓝图的连续俱乐部枚举。逐句沿实际初等图反映源不可达点上的层，得到每个枚举点 \(\gamma\) 上高度恰为 \(\gamma\) 的可数相对 ZFC 层。[单实数测度蓝图](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalSharpSource.lean) [实际坍塌及逐点相对层](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalSharpCollapse.lean)
+对原根的实码 $x$，固定参数 $\{x\}$ 和最小序数定义码给出相对层的选择公理及 EM 项的全公式存在见证。沿同一正规测度的不可达点齐化，得到一份实际决定集和任意序数长度的下降秩。用原全内部项商的传递坍塌固定实数种子，得到高度恰为 $\Omega$ 的相对 ZFC 层及同一蓝图的连续俱乐部枚举。逐句沿实际初等图反映源不可达点上的层，得到每个枚举点 $\gamma$ 上高度恰为 $\gamma$ 的可数相对 ZFC 层。[单实数测度蓝图](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalSharpSource.lean) [实际坍塌及逐点相对层](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalSharpCollapse.lean)
 
-对同一原根和阶段长，内模型的一个可数下降秩严格界定外层所有实际历史的末行序数初段。沿俱乐部每个点逐阶段限制原行、箭头和真实滤子，得到 \(\kappa_\gamma=\gamma\)。取更高枚举点即可界定任意指定较早行的完整序数截口，特别是用后一不可分辨点严格界定当前行。§12.1 的这两条结论已接到同一个实际原根入口。[统一阶段界](../YesMetaZFC/SetTheory/Pmax/Iteration/RelationHistoryHeightStage.lean) [临界点俱乐部](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalSharpClub.lean)
+对同一原根和阶段长，内模型的一个可数下降秩严格界定外层所有实际历史的末行序数初段。沿俱乐部每个点逐阶段限制原行、箭头和真实滤子，得到 $\kappa_\gamma=\gamma$。取更高枚举点即可界定任意指定较早行的完整序数截口，特别是用后一不可分辨点严格界定当前行。§12.1 的这两条结论已接到同一个实际原根入口。[统一阶段界](../YesMetaZFC/SetTheory/Pmax/Iteration/RelationHistoryHeightStage.lean) [临界点俱乐部](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalSharpClub.lean)
 
 ### 12.2 后继不可分辨元函数的规范函数表示
 
@@ -1363,11 +1363,11 @@ Lean 已构造实际原根的二值实码及可数传递种子。给定真实相
 其实际传递坍塌的大小至多 Ω，故 Ω<γ<ω₂^V。
 取一个实际双射 π:Ω→γ。我们证明
 
-\[
+$$
 \{\alpha<\Omega:\operatorname{ot}(\pi[\alpha])=f(\alpha)\}
 \text{ 包含 club。}
 \tag{E1}
-\]
+$$
 
 为此只使用 NS 强迫的原始泛型超幂，不假设 NS 已 precipitous。
 正规性给 [id]＝Ω，其以下序数均真实良基；地面 E⊆Ω 在原始目标中由 j(E)∩Ω 恢复。
@@ -1411,20 +1411,20 @@ Lean 已构造后一不可分辨元的实际函数图，并用它的非零极限
 该要求与 Ulam 调度没有冲突。
 §8.1 的理想对齐证明保持有效，并由种子判据得到末映射 j 满足
 
-\[
+$$
 j(I)=\mathrm{NS}_\Omega^V\cap M^*,\qquad
 \alpha\in j(A_0)\iff\alpha^*\in j(B_0)\quad(\alpha\in C).
 \tag{E2}
-\]
+$$
 
 取 §12.2 的 π，与 (E1) 的 club 相交，得到实际 club C'，使
 
-\[
+$$
 \alpha\in j(A_0)
  \iff\operatorname{ot}(\pi[\alpha])\in j(B_0)
 \quad(\alpha\in C').
 \tag{E3}
-\]
+$$
 
 将这个具体 j、π、γ、C' 加入 §8 条件工厂的初始壳，取代默认的 (C1) 历史。
 它们均遗传大小至多 Ω，属于受保护的 Hχ。
@@ -1440,15 +1440,15 @@ j(I)=\mathrm{NS}_\Omega^V\cap M^*,\qquad
 同一个 p∈G 中 A₀、B₀ 的像。(V11) 保证源集合及补均 I_p-正。
 G 命中刚才的稠密集；(U7) 运输所得见证，给 K 中的双射 π:Ω→γ 及 club C'，使
 
-\[
+$$
 \forall\alpha\in C'\quad
 \alpha\in A'\iff\operatorname{ot}(\pi[\alpha])\in B'.
 \tag{E4}
-\]
+$$
 
 这就是本稿采用的 ψ_AC。γ 自动小于 K 的 Ω⁺，因为 π 已提供双射。
 
-Lean 已接通 (E2)–(E4)。同一条迭代同时兑现 Ulam 任务与配对滤子的决定。实际序型图收进同一个受保护的 \(H_\chi\)，并沿原条件工厂的壳回嵌与准备强迫进入严格加强。任意较强根的原末腿运输两个集合，复合档案给出一致的末像，因而可以在 \(L(\mathbb R)\) 中分离比较稠密集。泛型命中后，V8 把给定集合送到同一个根，V11 拉回正性，实际末腿把双射、俱乐部及逐点的序型比较送进同一个扩张。左侧只要求是 Ω 的子集，右侧只需有一个与之不交的正集。[配对末历史](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedTerminal.lean) [实际严格加强](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedExtension.lean) [地面稠密集](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedDenseLR.lean) [泛型中的 E4](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedAxiom.lean)
+Lean 已接通 (E2)–(E4)。同一条迭代同时兑现 Ulam 任务与配对滤子的决定。实际序型图收进同一个受保护的 $H_\chi$，并沿原条件工厂的壳回嵌与准备强迫进入严格加强。任意较强根的原末腿运输两个集合，复合档案给出一致的末像，因而可以在 $L(\mathbb R)$ 中分离比较稠密集。泛型命中后，V8 把给定集合送到同一个根，V11 拉回正性，实际末腿把双射、俱乐部及逐点的序型比较送进同一个扩张。左侧只要求是 Ω 的子集，右侧只需有一个与之不交的正集。[配对末历史](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedTerminal.lean) [实际严格加强](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedExtension.lean) [地面稠密集](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedDenseLR.lean) [泛型中的 E4](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedAxiom.lean)
 
 ### 12.4 不预设选择地恢复泛型滤子
 
@@ -1459,11 +1459,11 @@ Lean 已接通 (E2)–(E4)。同一条迭代同时兑现 Ulam 任务与配对滤
 固定根模型的一个实码，以 ω 枚举其对象和有限元函数。
 每个阶段 α 的元素都具有有限支撑表示
 
-\[
+$$
 j_{0\alpha}(f_n)(\kappa_{\beta_0},\ldots,\kappa_{\beta_{k-1}}),
 \qquad \beta_0<\cdots<\beta_{k-1}<\alpha.
 \tag{E5}
-\]
+$$
 
 后继阶段的元素形如 j(g)(κ_α)：把 g 的既有表示再作一次函数求值，
 在根内合成为多一个变量的函数即可；所需函数图由条件理论的 ω₁ 收集／函数见证模式形成。
@@ -1474,24 +1474,24 @@ j_{0\alpha}(f_n)(\kappa_{\beta_0},\ldots,\kappa_{\beta_{k-1}}),
 Ω 多个对象及 Ω² 多个图仍可用 Ω 枚举；所用良序基数的有限积和有限序列算术在 ZF 成立。
 故
 
-\[
+$$
 H\in H_{\Omega^+}^K.
 \tag{E6}
-\]
+$$
 
-形式化中，每个严格早期阶段从更高的泛型标记行取得一个可数传递覆盖。用 §12.5 的第一不可数幂集编号给 \(H_{\Omega^+}\) 编号，再在每个阶段取最小的有效覆盖码。每个元素使用第一次出现的阶段和该行的计数值，得到整个传递并向 Ω 的实际单射。全部末入腿都是同一个小乘积的子集，腿的值域由 Ω 编号。因此早期表、末载体、完整末入腿表与原历史核验所需的共同传递容器均进入同一个 \(H_{\Omega^+}\)。[遗传小集的最小带根码](../YesMetaZFC/SetTheory/Pmax/Closure/HereditaryWellOrder.lean) [完整历史档案的大小界](../YesMetaZFC/SetTheory/Pmax/Closure/GenericHistorySize.lean)
+形式化中，每个严格早期阶段从更高的泛型标记行取得一个可数传递覆盖。用 §12.5 的第一不可数幂集编号给 $H_{\Omega^+}$ 编号，再在每个阶段取最小的有效覆盖码。每个元素使用第一次出现的阶段和该行的计数值，得到整个传递并向 Ω 的实际单射。全部末入腿都是同一个小乘积的子集，腿的值域由 Ω 编号。因此早期表、末载体、完整末入腿表与原历史核验所需的共同传递容器均进入同一个 $H_{\Omega^+}$。[遗传小集的最小带根码](../YesMetaZFC/SetTheory/Pmax/Closure/HereditaryWellOrder.lean) [完整历史档案的大小界](../YesMetaZFC/SetTheory/Pmax/Closure/GenericHistorySize.lean)
 
 由此可以直接从 K 的全部 Ω 子集恢复 G，而不先要求仅从 A_G 恢复整个扩张。
 对地面 p，有
 
-\[
+$$
 p\in G\quad\Longleftrightarrow\quad
 \begin{gathered}
 \text{存在 p 的长度 Ω 的真实迭代历史 H，}\
 H(a_p)=A_G,\qquad I_H=\mathrm{NS}_\Omega^K\cap M_H.
 \end{gathered}
 \tag{E7}
-\]
+$$
 
 正向由泛型历史及 (V11) 得到。
 反向，给这样的 H，并附上 p 的明确可数性见证：传递集合 T_p、满射 e_p:ω→T_p
@@ -1514,12 +1514,12 @@ Lean 将原条件的各个坐标放进同一个可数传递覆盖，再把该覆
 又 A_G∈W，故 W 内用 (E7) 对地面 Pmax 作分离即可形成 G。
 W 包含 L₀ 及 G，反向包含由 W 的定义立即成立，于是
 
-\[
+$$
 K=L_0[G]=L(\mathcal P(\Omega)^K).
 \tag{E8}
-\]
+$$
 
-Lean 在该相对内模型中从全部带根关系码构造实际 \(H_{\Omega^+}\)，并用幂集中同一批 club 构造实际 NS。HC 保持识别地面实数种子，逐层运输得到整个地面 \(L(\mathbb R)\)。得到同一实际滤子后，对每个地面名字的支撑执行良基递归，逐个识别其原商值。[内部遗传小层与 NS](../YesMetaZFC/SetTheory/Pmax/Closure/PowersetInner.lean) [实际商与相对构造层相等](../YesMetaZFC/SetTheory/Pmax/Closure/PowersetExtension.lean)
+Lean 在该相对内模型中从全部带根关系码构造实际 $H_{\Omega^+}$，并用幂集中同一批 club 构造实际 NS。HC 保持识别地面实数种子，逐层运输得到整个地面 $L(\mathbb R)$。得到同一实际滤子后，对每个地面名字的支撑执行良基递归，逐个识别其原商值。[内部遗传小层与 NS](../YesMetaZFC/SetTheory/Pmax/Closure/PowersetInner.lean) [实际商与相对构造层相等](../YesMetaZFC/SetTheory/Pmax/Closure/PowersetExtension.lean)
 
 ### 12.5 ψ_AC 给幂集良序，再给 AC
 
@@ -1527,9 +1527,9 @@ Lean 在该相对内模型中从全部带根关系码构造实际 \(H_{\Omega^+}
 预留两块 S_*、S_◇，其余以 ξ<Ω 编号为 S_ξ；将余集并入一块可使它们覆盖 Ω。
 对 X⊆Ω，置
 
-\[
+$$
 A_X=S_*\cup\bigcup_{\xi\in X}S_\xi,\qquad B_*=S_*.
-\]
+$$
 
 每个 A_X 都平稳且补平稳，包括 X＝∅、Ω；预留的两块排除了这两个边界问题。
 由 (E4)，定义 γ_X 为 (A_X,B_*) 有双射与 club 见证时最小的目标序数。
@@ -1542,20 +1542,20 @@ A_X=S_*\cup\bigcup_{\xi\in X}S_\xi,\qquad B_*=S_*.
 交点处 (E4) 会给 α∈A_X 当且仅当 α∈A_Y，与 S_ξ 的定义矛盾。
 因此 X↦γ_X 单射，𝒫(Ω)^K 可良序。
 
-Lean 已在同一个实际扩张中构造这张单射。两张双射的正反复合各给一个闭点俱乐部，公共闭点处的初段序型相同。ZF 的序数最小值统一化收集整张函数图。由于 (E4) 的左侧条件可减弱为任意 Ω 子集，编码 \(A_X\) 只取 \(X\) 指定的平稳块的并。同一 Ulam 列的前两块分别作为固定的右侧和不交正集。[平稳块的实际运输](../YesMetaZFC/SetTheory/Pmax/Closure/CanonicalPartition.lean) [纯 ZF 的序数单射](../YesMetaZFC/SetTheory/Pmax/Closure/CanonicalWellOrder.lean)
+Lean 已在同一个实际扩张中构造这张单射。两张双射的正反复合各给一个闭点俱乐部，公共闭点处的初段序型相同。ZF 的序数最小值统一化收集整张函数图。由于 (E4) 的左侧条件可减弱为任意 Ω 子集，编码 $A_X$ 只取 $X$ 指定的平稳块的并。同一 Ulam 列的前两块分别作为固定的右侧和不交正集。[平稳块的实际运输](../YesMetaZFC/SetTheory/Pmax/Closure/CanonicalPartition.lean) [纯 ZF 的序数单射](../YesMetaZFC/SetTheory/Pmax/Closure/CanonicalWellOrder.lean)
 
 最后，由 (E8)，K 的每个集合出现在以 𝒫(Ω)^K 为底层的某个构造层。
 使用刚取得的底层良序，逐层按最小定义公式及有限参数元组排列新增对象，
 极限层按首次出现阶段排列，即得到每个构造层的良序。
 因而 K 中每个集合可良序，K⊨AC。结合原有 ZF 得
 
-\[
+$$
 \boxed{L(\mathbb R)^V[G]\models\mathrm{ZFC},\qquad
        \omega_1^K=\Omega,\quad\mathbb R^K=\mathbb R^V.}
 \tag{E9}
-\]
+$$
 
-Lean 使用实际传递起层 \(S=\mathcal P(\Omega)\cup\{\mathcal P(\Omega)\}\)。将原幂集编号的末位留给 \(\mathcal P(\Omega)\) 本身，得到 \(S\) 的单射。以 \(S\) 和这张单射组成固定参数，每个起层成员由其序数编号唯一确定。固定参数的 HOD 包含 \(S\) 及每个相对 Jensen 层，因此可在实际名字商中应用该 HOD 的选择定理。[可良序起层的选择公理](../YesMetaZFC/SetTheory/InnerModel/Relative/WellOrderedSeed.lean) [实际扩张满足 ZFC](../YesMetaZFC/SetTheory/Pmax/Closure/ExtensionChoice.lean)
+Lean 使用实际传递起层 $S=\mathcal P(\Omega)\cup\{\mathcal P(\Omega)\}$。将原幂集编号的末位留给 $\mathcal P(\Omega)$ 本身，得到 $S$ 的单射。以 $S$ 和这张单射组成固定参数，每个起层成员由其序数编号唯一确定。固定参数的 HOD 包含 $S$ 及每个相对 Jensen 层，因此可在实际名字商中应用该 HOD 的选择定理。[可良序起层的选择公理](../YesMetaZFC/SetTheory/InnerModel/Relative/WellOrderedSeed.lean) [实际扩张满足 ZFC](../YesMetaZFC/SetTheory/Pmax/Closure/ExtensionChoice.lean)
 
 ## 13 带参数与 NS 谓词的 Π₂ 最大性
 
@@ -1565,22 +1565,22 @@ Lean 使用实际传递起层 \(S=\mathcal P(\Omega)\cup\{\mathcal P(\Omega)\}\)
 若 𝔓 强迫带互补树解释 A^H 的 Hω₂ 满足 φ，
 则对每个 L(ℝ)^V-泛型 G⊆Pmax，K＝L(ℝ)^V[G] 满足 ZFC，且
 
-\[
+$$
 \boxed{\langle H_{\omega_2}^K,\in,\mathrm{NS}_{\omega_1}^K,A\rangle
        \models\forall u\,\exists v\,\psi(u,v).}
 \tag{MAX}
-\]
+$$
 
 **证明。** K⊨ZFC、其 ω₁ 及实数计算由 (E9) 给出。
 任取 x∈Hω₂^K。由 (V12)，存在 p∈G、a∈Hω₂^{M_p}，使 j_{p,G}(a)＝x。
 第 10 节对实际参数 p、a、A 给出 L₀ 中的稠密集：
 其成员 q≤p 是 A-可迭代条件，并在 M_q 中保存历史 h 及 y∈Hω₂^{M_q}，满足
 
-\[
+$$
 h\text{ 见证 }q\le p,\qquad
 \langle M_q,\in,I_q,A\cap M_q\rangle\models\psi(h(a),y).
 \tag{M1}
-\]
+$$
 
 在 p 以下稠密足以由 G 命中：将其与所有不相容于 p 的条件合并，
 得到 L₀ 中的全局稠密集；含 p 的滤子不能选择不相容的一侧。
@@ -1595,25 +1595,25 @@ k(A∩M_q)＝A∩M_{q,G}。
 每个末端实数已经在某个早期阶段出现，后续迭代固定它。
 元素性将 (M1) 送入 M_{q,G}，而 (V11) 给
 
-\[
+$$
 k(I_q)=\mathrm{NS}_{\Omega}^K\cap M_{q,G}.
 \tag{M2}
-\]
+$$
 
 末模型传递；x、z 的传递闭包中的成员、实数判定及 Ω 子集判定都是真实的。
 (M2) 保持 NS 原子式的正反两侧，A 的精确迹保持 A 原子式的正反两侧。
 第 3 节的有界公式归纳因此给
 
-\[
+$$
 \langle H_{\omega_2}^K,\in,\mathrm{NS}_{\Omega}^K,A\rangle
 \models\psi(x,z).
-\]
+$$
 
 x 任意，故 (MAX) 成立。□
 
 Lean 已从泛型根的共尾档案读取终点的实数参数迹。给定末行对象，先沿实际极限锥找到一个拥有它的早期阶段，再移到更晚的已核验档案。尾腿保持并反射自然数函数，且固定每个这类函数。于是实数参数的末像与整个末载体上的精确迹相同。交换式 (U7) 恢复指定输入，(V11) 保持 NS 矩阵，见证的传递覆盖和到 Ω 的单射给出其遗传大小。[泛型末端见证](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessGeneric.lean)
 
-总入口 `co_pmax_max_local_l` 从力迫的实际秩界选出本节使用的共同预算和 W1 互补树解释。该解释下某个非零条件力迫 (W2) 即可。结论量化原偏序的每个 \(L(\mathbb R)\) 泛型，其实际名字商同时满足 ZFC，保有原 \(\omega_1\) 与整套旧实数，并在自身的 \(H_{\omega_2}\) 和 NS 上实现目标句。[局部最大性定理](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessForced.lean)
+总入口 `co_pmax_max_local_l` 从力迫的实际秩界选出本节使用的共同预算和 W1 互补树解释。该解释下某个非零条件力迫 (W2) 即可。结论量化原偏序的每个 $L(\mathbb R)$ 泛型，其实际名字商同时满足 ZFC，保有原 $\omega_1$ 与整套旧实数，并在自身的 $H_{\omega_2}$ 和 NS 上实现目标句。[局部最大性定理](../YesMetaZFC/SetTheory/Pmax/Closure/WitnessForced.lean)
 
 ### 13.1 实际依赖与削减后的边界
 

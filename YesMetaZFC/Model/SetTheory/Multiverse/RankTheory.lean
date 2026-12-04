@@ -26,7 +26,7 @@ private def proj_term_m {Γ Δ : SortContext ℒ} : FirstOrder.Term ℒ Γ Δ s 
   | .bvar i => .bound i.position
   | .fvar i => .free i.index
 
-private def proj_m {Γ Δ : SortContext ℒ} : FirstOrder.Formula ℒ Γ Δ → Formula 1 Γ.length
+def proj_m {Γ Δ : SortContext ℒ} : FirstOrder.Formula ℒ Γ Δ → Formula 1 Γ.length
   | .falsum => .falsum
   | .truth => .truth
   | .equal (sort := .set) t u => .extensionalEq (proj_term_m t) (proj_term_m u)
@@ -46,7 +46,7 @@ private theorem proj_term_closed_l {Γ Δ : SortContext ℒ} (t : FirstOrder.Ter
   match t with
   | .bvar _ => rfl
 
-private theorem proj_closed_l {Γ Δ : SortContext ℒ} (φ : FirstOrder.Formula ℒ Γ Δ) (h : Δ = []) :
+theorem proj_closed_l {Γ Δ : SortContext ℒ} (φ : FirstOrder.Formula ℒ Γ Δ) (h : Δ = []) :
     (proj_m φ).FreeClosed := by
   induction φ with
   | falsum | truth => trivial
@@ -103,7 +103,7 @@ private theorem proj_sat_l {M : SetTheory.Structure.{u}} (h : Extensional M)
       ih (e.pushBound x) (ρ.push x) (fun i => match i with | .here => rfl | .there i => he i) hf
     first | exact forall_congr' push | exact exists_congr push
 
-private theorem proj_sentence_l {M : SetTheory.Structure.{u}} (h : Extensional M)
+theorem proj_sentence_l {M : SetTheory.Structure.{u}} (h : Extensional M)
     (φ : FirstOrder.Sentence ℒ) (ρ : SetTheory.Env M 0) :
     Formula.satisfies ρ (proj_m φ) ↔ φ.TrueIn (model_l M) :=
   proj_sat_l h φ FirstOrder.Env.empty ρ (fun i => nomatch i) (fun i => nomatch i)

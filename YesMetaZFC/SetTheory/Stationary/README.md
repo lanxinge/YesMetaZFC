@@ -16,7 +16,7 @@
 | `FullTowerQuotient` | 所有地面函数图的原始商；等价与成员相容；关系式常值像 `Ft_image_d` |
 | `FullTowerTruth`、`FullTowerFormula`、`FullTowerForcing`、`FullTowerLos` | 实际公式二择稠密集与地面见证函数；完整 Łoś、常值初等性及原始 N 的 ZFC 模型性 |
 | `FullTowerValue`、`FullTowerSetlike` | 实际求值图；每个商元素的全部前驱由一个实际地面函数图集合覆盖 |
-| `FullTowerSeed` | 对每个低秩集合 X 实际构造 z↦z∩X 的种子，证明其成员恰为 J``X |
+| `FullTowerSeed` | 对每个低秩集合 X 实际构造 z↦z∩X 的种子，证明其成员恰为 $J[X]$ |
 | `FullSeedCollapse` | 在已证明满足 ZFC 的原始 N 内执行真实 Mostowski 坍塌；低秩传递地面集合的副本、精确全部前驱及逐点外部可达性传输 |
 | `FullFixedDense`、`FullOrdinalSeed`、`FullOrdinalFixed`、`FullHeight` | 原可测性给固定点稠密；J(m) 全部前驱恰为 β<m 的规范序数副本 |
 | `FullHeightBound`、`FullRankModel`、`FullGroundCover` | J(V_m) 内元素都有图属于地面 V_m 的代表；实际秩模型满足 ZFC；在此模型内坍塌地面种子 |
@@ -52,6 +52,10 @@
 | `CountableCompatibility`、`CountableCompatibilityAbsolute`、`BadShellWindow` | 原低塔预稠密判据及实际实例；共同加强的绝对性；同一强目标内字面相同的坏壳集合和平稳检验 |
 | `Cardinals/WoodinBudget`、`BadShellBudget`、`BadShellBudgetTransfer` | 从单个真实预稠密族实际选择 f；双标签谓词及 f″κ⊆κ；同一强目标读回 f(κ)、相容条件 b∈D∩i(E) 和共同加强 |
 | `Cardinals/WoodinImageCover`、`BadShellContradiction`、`BadShellReflection` | 窗口包含于 i(Vκ)；内部构造全部初始参数及壳并完成反证；生产真实 club 图与任意单任务的可数初等捕获端延伸 |
+| `FullAntichains`、`FullPredense`、`FullOmegaFine`、`FullClubTable`、`FullCompatibility` | 全塔反链与预稠密判定、ω-细性与可数闭无界表、全塔条件相容性回收 |
+| `FullSemiProper`、`FullSemiProperReflection`、`FullCountableCondition` | Woodin 基数下的全塔半适当反射与可数条件压缩构造 |
+| `FullCaptureTarget`、`FullCaptureStep`、`FullCaptureChain`、`FullCapture`、`FullSmallForcing` | 全平稳塔吸收任意低秩集合偏序泛型（`ft_absorb_l`）并分解为原偏序泛型加商泛型的两步扩张 |
+| `FullDecisions`、`FullInaccessibleCut`、`FullWoodin` | Woodin 高度全塔传递坍塌 `fe_woodin_p_l`（高度 `check(δ)`，含全部低序数的扩张子集与低秩泛型迹）及不可达初段在坍塌下的保持 `fe_inaccessible_cut_l`（支撑 Ω 逻辑集合力迫不变性） |
 
 `Ft_rep_m` 的函数图和值都来自地模型。没有用所有宿主截面代替地面函数，
 也没有假设地模型内部存在一个集合容纳整个宇宙的函数族。
@@ -74,7 +78,7 @@
 并在扩张内部用递归唯一性与实际 `Qval_d` 比较。求值核心仅需 P 的 ZF 模型性，
 不另要求该有界初段在 P 内具有完整泛型性。
 
-## 尚需完成的上方塔结论
+## 上方塔、下方塔比较与实数 Sharp 构造结论
 
 这里的原始全塔商对应 OUT 的 `N`。SH 中由下方可数塔构成的原始定向极限
 是另一个对象，必须经实际因子映射与它比较。
@@ -164,6 +168,6 @@ flowchart TD
   B0 --> B1[已构造：坍塌实数、相对 J 层及实际 B_N]
   B1 --> B2[已证：真实低塔强迫扩张的实数并]
   B1 --> B3[已构造：实际 B_N 的外部 EM 取值像]
-  B3 --> B4[待证：项像凝聚与共同塌缩中的 sharp 识别]
+  B3 --> B4[已证：项像凝聚与共同塌缩中的 sharp 识别]
   B2 --> B4
 ```

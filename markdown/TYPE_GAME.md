@@ -25,10 +25,10 @@ Remark 3.10 明确说明这一点。然而 Claim 5.10（第 40 页）从
 
 保持上述两个定义，加入无参数的角色公式
 
-\[
+$$
 G_k(v_0,\ldots,v_{k+1})
   :=\bigwedge_{i<k}\exists z\;(v_{i+1}=\langle i,z\rangle).
-\]
+$$
 
 这里的有序对是节点值的 Kuratowski 对，与公式程序使用的配对编码无关。
 当 k=0 时条件为空；每个具体 k 的 G_k 是类型语言中的单个公式。
@@ -51,10 +51,10 @@ G_k(v_0,\ldots,v_{k+1})
 取 k=2，记 a₀=〈0,0〉、a₁=〈1,0〉。选极限序数
 ω+ω<τ<κ<δ，再取 β>max{δ,rank(S)}+ω 及 α>β+ω。令
 
-\[
+$$
 u=\operatorname{tp}_{\kappa}^{V_{\alpha+1}}(S,a_0,a_1,\alpha),\qquad
 w=\operatorname{tp}_{\tau}^{V_{\beta+3}}(S,a_1,a_0,\beta).
-\]
+$$
 
 这些类型均相对于同一个 δ。u 是 nice，w<dcp(u)，而 w 满足原 Claim 5.10
 的末坐标不等式，甚至包含“末坐标加二是最大序数”和原规则 (3) 的节点公式。
@@ -65,11 +65,11 @@ w=\operatorname{tp}_{\tau}^{V_{\beta+3}}(S,a_1,a_0,\beta).
 
 设 u 是 〈s,t〉-nice，lh(s)=lh(t)=k；w 是 k+2 型，满足
 
-\[
+$$
 w<\operatorname{dcp}(u),\quad
 G_k\in w,\quad
 \text{“}v_{k+1}>\max\{\widetilde\delta,\operatorname{rank}(v_0)\}\text{”}\in w.
-\]
+$$
 
 则 w 是 〈s,t〉-nice，且 w≺u。
 
@@ -90,9 +90,9 @@ Kuratowski 对第一坐标的唯一性又迫使 v_{i+1}=a_i。
 
 故每个 f∈Z_{s,t}(u) 都属于 Z_{s,t}(w)，并且
 
-\[
+$$
 \rho_{s,t}(w)(f)\leq\nu<\rho_{s,t}(u)(f).
-\]
+$$
 
 对原来的测度一集合直接应用这两个逐点结论即可。此步不增加任何完备性要求。
 角色公式的有界见证位于相应对的传递闭包内，跨传递秩层读取不需要假设 V_ν 满足 ZF。
@@ -114,9 +114,9 @@ dcp(u_n) 是 elastic，尤其其 minus 已定义。Definition 3.4 的定义域�
 这 k+1 个坐标全部属于最大序数所对应的 V_β。因此旧对象 β 不能位于它们之中，
 只能占 u_n 的最后一位。由这个实现可知
 
-\[
+$$
 \text{“}v_{k+1}\text{ 是最大序数”}\in u_n.\tag{L}
-\]
+$$
 
 这里仅使用 minus 的定义域条件；尚未使用扩展器，也未从节点公式推断高度。
 
@@ -151,9 +151,9 @@ Lemma 6.1 第 52–53 页也从 subtype 恢复有序元组。新增 G_i 后，�
 Claim 5.10 的同一角色论证（无需同质测度），得到 w_{n_i} 的有序实现。
 设末坐标为 β；旧规则 (7) 固定其高度为 β+3。Subtype 又给出
 
-\[
+$$
 \beta+3<\alpha_i+1,\qquad\text{故 }\beta+3\leq\alpha_i\text{ 且 }\beta<\alpha_i.
-\]
+$$
 
 令 α_{i+1}=β，原严格下降论证恢复。Claims 6.4、6.6 不需要改动。
 Claim 6.5 仍利用排列把新增标签对插在旧末序数之前，因此不能删去 Definition 3.9 的排列。

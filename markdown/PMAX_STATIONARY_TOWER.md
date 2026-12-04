@@ -2,7 +2,7 @@
 
 本稿补上 [LR 表示稿第 5.4 节](PMAX_LR_REPRESENTATION.md) 使用的单一 Woodin 塔入口。
 在 ZFC 中，设 ζ 为 Woodin，G⊆Q_{<ζ} 为 V-泛型。下文从实际平稳集合及短 extender 出发证明：
-原始泛型超幂良基，其传递塌缩 M 含 V[G] 的全部实数；对每个 X∈Vζ，J``X 是 M 的元素。
+原始泛型超幂良基，其传递塌缩 M 含 V[G] 的全部实数；对每个 X∈Vζ，$J[X]$ 是 M 的元素。
 不把预饱和、半适当反射或目标闭合性列为额外假设。
 
 **当前形式化边界。** `Stationary/CountableProjection.lean` 已构造全部内部可数子集族
@@ -21,7 +21,7 @@ ST8 的目标内初等壳、实际保护层与捕获见证；`CountableEndExtens
 `BadShellCommonBudget.bh_common_budget_l`、`bh_woodin_common_reflect_l` 已把内部可数任务
 统一到一张预算图及同一个可测 κ；`BadShellClubTable` 给出实际 ω 索引避免 club 表。
 `SingleTowerCapture.ct_woodin_antichains_l` 完成 ST10。一个共同加强使整列极大反链中
-与它相容的成员同时落入同一个 \(V_\kappa\)。实际泛型命中这种加强后，
+与它相容的成员同时落入同一个 $V_\kappa$。实际泛型命中这种加强后，
 `SingleTowerRead`、`SingleTowerNames` 给出同时读取及检查值序列的可数界。
 `SingleTowerWellFounded` 把任意地面图界上的实际下降列经一个像种子重建到原始商，
 由 Foundation 排除。正规秩片段包含完整前驱，实际坍塌在重叠处相等。
@@ -93,11 +93,11 @@ club 是对一个可数族有限元运算闭合的点集；这与通常的一个
 条件 a 是某个 I_X 的平稳子集，且 a∈Vζ；记 X_a＝⋃a。
 平稳性保证 X_a＝X。序为
 
-\[
+$$
 a\le b\iff X_b\subseteq X_a\ \wedge\
              \forall u\in a\ (u\cap X_b\in b).
 \tag{ST1}
-\]
+$$
 
 可把支撑增大到包含 ω，并与要求 ω⊆u 的 club 取交；这给出稠密的规范条件族。
 因此这里使用至多可数点与通常使用可数无限点的 Q_{<ζ} 等价。
@@ -121,10 +121,10 @@ S↑Y＝{u∈I_Y:u∩X∈S} 平稳；平稳 T⊆I_Y 的迹 {u∩X:u∈T} 也平�
 
 泛型 G 给每个地面支撑 X∈Vζ 一个实际 V-超滤子
 
-\[
+$$
 U_X=\{S\in\mathcal P(I_X)^V:S\in G\}.
 \tag{ST2}
-\]
+$$
 
 非平稳 S 不算条件，因而不在 U_X 中。
 对任意地面 S⊆I_X，把一个条件提升到含 X 的支撑后按 S 分成两半，
@@ -132,10 +132,10 @@ U_X=\{S\in\mathcal P(I_X)^V:S\in G\}.
 所有 club 都属于 U_X；特别地它精细。
 若 X⊆Y，提升的定义及同一稠密判定给出
 
-\[
+$$
 S\in U_X\iff\{u\in I_Y:u\cap X\in S\}\in U_Y.
 \tag{ST3}
-\]
+$$
 
 正规性同样是实际泛型性质：对于任一地面回归函数，在任何相关条件以下，
 前述平稳纤维论证给出把它判为一个常值的加强。这些加强构成稠密集，G 会命中它。
@@ -147,11 +147,11 @@ S\in U_X\iff\{u\in I_Y:u\cap X\in S\}\in U_Y.
 凡先在一个条件上定义的函数，都在该支撑的其他点补一个默认值，成为这种全域函数。
 对两个代表升到 Y＝X∪X′，以 U_Y 判定逐点相等或成员关系；例如
 
-\[
+$$
 [f]_X\ E_G\ [g]_{X'}\iff
 \{u\in I_Y:f(u\cap X)\in g(u\cap X')\}\in U_Y.
 \tag{ST4}
-\]
+$$
 
 (ST3) 保证定义与继续增大支撑无关。按等号取商，必要时以最小秩代表作 Scott 编码。
 Łoś 定理对公式归纳证明：布尔步骤用超滤性；存在步骤在地面为每个输入选择
@@ -189,7 +189,7 @@ J∶V→Ult(V,G)，且原始商满足 ZFC。
 
 把 f 的图及关系 {(n,d):d∈D_n} 用有限标签并为一个谓词 A⊆Vζ。
 使用 Woodin 的 A-strong 定义，取一个固定临界点 κ<ζ，具有任意 ζ 以下的 A-强见证。
-先说明 f``κ⊆κ。若 α<κ 而 f(α)≥κ，取强度超过 f(α)+ω 的同临界点见证 i。
+先说明 $f[\kappa]\subseteq\kappa$。若 α<κ 而 f(α)≥κ，取强度超过 f(α)+ω 的同临界点见证 i。
 谓词一致与 α 被固定给 i(f)(α)＝f(α)，而 i(f)(α)＝i(f(α))≥i(κ)>f(α)，矛盾。
 此处 i(f) 指 f 的图在扩充语言中的谓词解释；f 的整图不必属于局部源 Vζ。
 故 κ>rank(a)。这些真实强见证限制到 κ 的幂集，给出 κ 上的非主 κ-完备正规测度，
@@ -226,7 +226,7 @@ N 对外部 ω 序列闭合也有直接构造。
 
 我们已实际得到
 
-\[
+$$
 \begin{gathered}
 \operatorname{crit}(j)=\kappa,\quad j(\kappa)>f(\kappa)+\omega,
 \quad V_{f(\kappa)+\omega}\subseteq N,\quad{}^\omega N\subseteq N,\\
@@ -234,7 +234,7 @@ j(f)(\kappa)=f(\kappa),\quad
 j(D_n)\cap V_{f(\kappa)}=D_n\cap V_{f(\kappa)}\quad(n<\omega).
 \end{gathered}
 \tag{ST5}
-\]
+$$
 
 这使用 Woodin 定义中的局部 A-强性及实际短 extender；不是超紧致性假设。
 下文的大环境取足够大的 Hχ，因此连辅助嵌入的 j(ζ)＝ζ 也不作为所需条件。
@@ -245,12 +245,12 @@ j(D_n)\cap V_{f(\kappa)}=D_n\cap V_{f(\kappa)}\quad(n<\omega).
 对 D⊆Q_{<κ}，令 spκ(D) 为如下可数 Z≺Vκ+1 的集合：κ、D∈Z，
 且存在可数 Y≺Vκ+1，使 Z⊆Y、Y 捕获 D，并满足
 
-\[
+$$
 Y\cap V_{\beta_Z}=Z\cap V_\kappa,
 \qquad
 \beta_Z=\sup\{\operatorname{rank}(z)+1:z\in Z\cap V_\kappa\}<\kappa.
 \tag{ST6}
-\]
+$$
 
 这是对 Z∩Vκ 的端延伸，允许在 β_Z 以上增加对象。
 称 D 半适当，如果 spκ(D) 包含 I_{Vκ+1} 的一个 club。
@@ -266,31 +266,31 @@ sp、坏壳及其平稳性都在 V 与 N 中相同：其全部候选壳、端延
 
 取足够大的 Hχ，并由这个相容性及投影定理选可数 X≺Hχ，满足
 
-\[
+$$
 Z=X\cap V_{\kappa+1}\in A_0,
 \qquad X\cap X_b\in b.
 \tag{ST7}
-\]
+$$
 
 同时使 X 含 A₀、b、j↾Vκ+1、j(Vκ+1) 及一个 N 中对 j(Vκ+1) 的 Skolem 函数族。
 这些全是实际集合；完整 D_n 通常不属于 Vζ，所以这里使用足够大的 Hχ，
 不未经核对写成 X≺Vζ。
 
-因 |Z|＝ω<κ，j(Z)＝j``Z；因 j↾Vκ+1∈X，j``Z⊆X。
+因 |Z|＝ω<κ，$j(Z)=j[Z]$；因 j↾Vκ+1∈X，$j[Z]\subseteq X$。
 在 N 中取上述 Skolem 函数族下的壳
 
-\[
+$$
 Y=\operatorname{Hull}^{j(V_{\kappa+1})}
-       \bigl(j``Z\cup(X\cap X_b)\cup\{A_0,b\}\bigr).
+       \bigl(j[Z]\cup(X\cap X_b)\cup\{A_0,b\}\bigr).
 \tag{ST8}
-\]
+$$
 
 生成点都是 N 的元素；其外部可数列由 N 的 ω 闭性成为 N 的元素，
 所以 Y∈N 且在 N 中可数。所有生成点都在 X，Skolem 函数族也在 X，故 Y⊆X。
-此外 j``Z⊆Y，Y≺j(Vκ+1)，且 b∈Y。
+此外 $j[Z]\subseteq Y$，Y≺j(Vκ+1)，且 b∈Y。
 
 由于 κ 是临界点，j(Z)∩V_{j(κ)}^N＝Z∩Vκ。
-其秩界仍是 β_Z<κ。由 Y⊆X 及 j``Z⊆Y 得
+其秩界仍是 β_Z<κ。由 Y⊆X 及 $j[Z]\subseteq Y$ 得
 Y∩V_{β_Z}＝Z∩Vκ，所以 Y 是 N 中要求的端延伸。
 而 (ST8) 保留 X∩X_b 的全部点，加上 Y⊆X，给
 Y∩X_b＝X∩X_b∈b。
@@ -309,11 +309,11 @@ b∈j(D_n)∩V_{j(κ)}^N＝j(D_n∩Vκ)。
 设 X≺Hχ 可数，包含 κ 及所有相关参数；Z＝X∩Vκ+1 属于相应 spκ(D)。
 取其见证 W≺Vκ+1，显式定义
 
-\[
+$$
 X'=\{f(w):f\in X,\ \operatorname{dom}(f)=V_\kappa,
                          \ w\in W\cap V_\kappa\}.
 \tag{ST9}
-\]
+$$
 
 常值函数给 X⊆X′，恒等函数给 W∩Vκ⊆X′；X′ 仍可数。
 为证 X′≺Hχ，把有限多个参数写成 fᵢ(wᵢ)，并用 Vκ 内固定的有限配对把各 wᵢ 编成 w∈W∩Vκ。
@@ -351,10 +351,10 @@ c 的秩小于 κ+ω<ζ，所以它是实际塔条件。至此 **(捕获)** 已�
 
 若 D_n 是极大反链 A_n，所得 c 还满足
 
-\[
+$$
 \{b\in A_n:b\parallel c\}\subseteq A_n\cap V_\kappa.
 \tag{ST10}
-\]
+$$
 
 事实上在一个 c 与 b 的共同加强上，给每个点选择其捕获的 A_n∩Vκ 成员。
 这是回归函数；正规性把它压成常值 d，于是 d 与 b 相容。反链性给 d＝b。
@@ -374,18 +374,18 @@ f_n^b∶I_{X_b}→Ord 代表 τ_n。名字的秩界及替换使全部所选代�
 用 **(捕获)** 取 c≤a，其每个 Z 都捕获每个 D_n∩Vκ。
 在 V 中固定一个选择函数 h_n，使
 
-\[
+$$
 h_n(Z)\in D_n\cap V_\kappa\cap Z,
 \qquad Z\cap X_{h_n(Z)}\in h_n(Z).
 \tag{ST11}
-\]
+$$
 
 定义真实地面函数
 
-\[
+$$
 g(Z)=\langle f_n^{h_n(Z)}(Z\cap X_{h_n(Z)}):n<\omega\rangle.
 \tag{ST12}
-\]
+$$
 
 c 强迫 [g] 的第 n 项就是 τ_n。验证只需任取 d≤c，把 h_n(Z∩X_c)
 作为 d 上的回归函数；正规性给一个平稳加强，使它恒等于 b。
@@ -396,10 +396,10 @@ c 强迫 [g] 的第 n 项就是 τ_n。验证只需任取 d≤c，把 h_n(Z∩X_
 矛盾。任意成员下降链通过模型的秩函数给序数下降链，因此原始成员关系良基。
 结合第 2 节的集合式性质，得到实际传递塌缩
 
-\[
+$$
 J:V\longrightarrow M\subseteq V[G].
 \tag{ST13}
-\]
+$$
 
 M 包含全部真实序数：J(α)≥α，且 M 传递。
 证明中没有先假定 M 良基，再从 M 的闭合性倒推良基性。
@@ -413,11 +413,11 @@ M 包含全部真实序数：J(α)≥α，且 M 传递。
 c⊩[g]＝\dot r。这样的 c 在塔中稠密，故每个 G 都命中它们。
 塌缩固定自然数，所以
 
-\[
+$$
 \mathbb R^{V[G]}\subseteq M,
 \qquad \mathbb R^M=\mathbb R^{V[G]}.
 \tag{ST14}
-\]
+$$
 
 这一段只表示实数名；不用先建立对任意目标元素列的闭合定理。
 
@@ -426,28 +426,28 @@ c⊩[g]＝\dot r。这样的 c 在塔中稠密，故每个 G 都命中它们。
 它在大集上取值于 u∩X，正规性把它压成某个常值 x∈X。
 故
 
-\[
-[\operatorname{id}_X]=J``X\in M.
+$$
+[\operatorname{id}_X]=J[X]\in M.
 \tag{ST15}
-\]
+$$
 
 若 a⊆I_X 是任意地面平稳条件，Łoś 与 (ST15) 给
 
-\[
-a\in G\iff J``X\in J(a).
+$$
+a\in G\iff J[X]\in J(a).
 \tag{ST16}
-\]
+$$
 
-M 还认为 J``X 可数，因为原函数的每个值 u∩X 都可数。
+M 还认为 $J[X]$ 可数，因为原函数的每个值 u∩X 都可数。
 若需要 X 本身及 J↾X，先对包含 X 的传递地面集合 Y∈Vζ 用 (ST15)；
-J``Y 的真实成员结构与 Y 同构，在 M 中塌缩它，得到 Y 及逆塌缩 J↾Y。
-限制后即得 X、J↾X∈M。因此这一种子足以处理树生产中的 J``M₀∈J(a)，
+$J[Y]$ 的真实成员结构与 Y 同构，在 M 中塌缩它，得到 Y 及逆塌缩 J↾Y。
+限制后即得 X、J↾X∈M。因此这一种子足以处理树生产中的 $J[M_0]\in J(a)$，
 其中 M₀∈Vζ 是实际的小传递模型。
 
 ### 塔高成为扩张的 ω₁，名字有界读取
 
-对任意 α<ζ，(ST15) 给 J``α∈M，且 M 认为它可数；
-上述限制嵌入 J↾α∈M 是 α 到 J``α 的双射。
+对任意 α<ζ，(ST15) 给 $J[\alpha]$∈M，且 M 认为它可数；
+上述限制嵌入 J↾α∈M 是 α 到 $J[\alpha]$ 的双射。
 因此 M 及 V[G] 都认为每个 α<ζ 可数。
 
 反设 a 强迫某个 ω 序列 \dot f 共尾于 ζ。
@@ -456,20 +456,20 @@ J``Y 的真实成员结构与 Y 同构，在 M 中塌缩它，得到 Y 及逆塌
 使所有与 c 相容的 A_n 成员都在 Vκ 中。
 记 b∈A_n 所决定的值为 β_{n,b}<ζ。集合
 
-\[
+$$
 B=\{\beta_{n,b}:n<\omega,\ b\in A_n\cap V_\kappa\}
 \tag{ST17}
-\]
+$$
 
 在地面大小至多 κ<ζ，故由 ζ 的地面正则性，sup{β＋1:β∈B}<ζ。
 任何含 c 的泛型都命中每个 A_n，其所命中的条件与 c 相容，因而属于 Vκ；
 所以 c 强迫整列 \dot f 的值域包含于 B，与共尾性矛盾。
 ζ 因此在 V[G] 中不可数，而它以下的每个序数都可数，得到
 
-\[
+$$
 \zeta=\omega_1^{V[G]}=\omega_1^M=J(\omega_1^V).
 \tag{ST18}
-\]
+$$
 
 其中 M 的等式也直接来自“所有 α<ζ 在 M 中可数”及外部 ζ 不可数，
 不需要另外假设 M 对外部 ω 序列闭合。
@@ -479,9 +479,9 @@ B=\{\beta_{n,b}:n<\omega,\ b\in A_n\cap V_\kappa\}
 得到 ω 到 ζ 的满射。用 `ct_named_bounded_l` 将这张图的全部值压进同一个地面 Vβ，
 其中 β<ζ。满射必须取到 β，违反 Vβ 的序数高度。`ct_height_l` 由此识别出两边的
 Hartogs(ω)，再用原塔的初等性识别地面 Hartogs(ω) 的像。
-实数 sharp 的运输另用 `ct_rank_height_bound_l`。若 \(\delta<\theta<\alpha\) 且 \(|V_\theta|<\alpha\)，
-塔像 \(J(\mu)\) 对每个 \(\mu<\theta\) 都落在正则检查高度 \(\check{\alpha}\) 以下。
-这让地面 sharp 关于正则高度的短层证书在同一 \(\check{\alpha}\) 处读取。
+实数 sharp 的运输另用 `ct_rank_height_bound_l`。若 $\delta<\theta<\alpha$ 且 $|V_\theta|<\alpha$，
+塔像 $J(\mu)$ 对每个 $\mu<\theta$ 都落在正则检查高度 $\check{\alpha}$ 以下。
+这让地面 sharp 关于正则高度的短层证书在同一 $\check{\alpha}$ 处读取。
 
 同一论证给实数名的有界反链读取。固定 \dot r，逐位取决定其值的极大反链 A_n。
 满足 (ST10) 的条件 c 在塔中稠密，所以给定 G 可取 c∈G 及对应 κ<ζ。

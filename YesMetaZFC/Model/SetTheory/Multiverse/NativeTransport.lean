@@ -76,6 +76,22 @@ theorem gh_mem_models_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{
     exact (Formula.closed_env_l φ.formula φ.freeClosed (funext (fun i => Fin.elim0 i))).mp
       ((formula_image_l e o m φ.formula ρ).mp ((SetTheory.Structure.satisfiesSentence_iff M φ).mp (Z.2 φ hp) ρ.free))
 
+theorem gh_mem_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+    (e : M.Domain → N.Domain) (i : Function.Injective e) (o : Function.Surjective e)
+    (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) :
+    ∃ r : N.Domain → M.Domain, Function.Injective r ∧ Function.Surjective r ∧
+      ∀ x y, N.mem x y ↔ M.mem (r x) (r y) := by
+  obtain ⟨r,hr⟩ := Classical.axiomOfChoice o
+  exact ⟨r,fun x y h => (hr x).symm.trans ((congrArg e h).trans (hr y)),
+    fun x => ⟨e x,i (hr (e x))⟩,fun x y => by rw [m (r x) (r y),hr x,hr y]⟩
+
+theorem gh_mem_models_inv_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+    (e : M.Domain → N.Domain) (i : Function.Injective e) (o : Function.Surjective e)
+    (m : ∀ x y, M.mem x y ↔ N.mem (e x) (e y)) {T : SetTheory.Theory} (Z : N.Models T) :
+    M.Models T := by
+  obtain ⟨r,_,o,m⟩ := gh_mem_inv_l e i o m
+  exact gh_mem_models_l r o m Z
+
 theorem gh_reduct_zfc_l (M : FirstOrder.Structure.{0,0,0,u} ℒ) (Z : Theory.Models M (fo_theory ZFC)) :
     (reduct M).Models ZFC := by
   have ax := Z (fo_sentence Axioms.extensionality) ⟨_, .zf .extensionality, rfl⟩

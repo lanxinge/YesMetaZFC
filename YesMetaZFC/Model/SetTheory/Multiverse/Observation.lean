@@ -42,6 +42,21 @@ def realizes_d (M N : B.world_m) (z : M.zfc_d B.omega) : Prop :=
 def member_d (C : B.model.Domain → Prop) (M : B.world_m) : Prop :=
   ∃ N : B.world_m, C N.code ∧ M.iso_d N
 
+theorem iso_refl_l (M : B.world_m) : M.iso_d M := by
+  obtain ⟨a⟩ := B.model.nonempty
+  let ρ : Env B.model 0 := ⟨Fin.elim0,fun _ => a⟩
+  let φ := BinarySchema.identityValue
+  have read x y := Formula.denote_identityValue_iff B.zf.1 ρ x y
+  obtain ⟨f,hf,r⟩ := ZF.exists_setFunctionFromTo_of_denote B.zf B.pair_l φ ρ
+    (source := M.carrier) (target := M.carrier)
+    (fun x _ => ⟨x,(read x x).mpr rfl⟩)
+    (fun x _ y z hy hz => ((read x y).mp hy).symm.trans ((read x z).mp hz))
+    (fun x y hx h => ((read x y).mp h) ▸ hx)
+  have eq x y (p : B.model.PairMember B.pair_l x y f) := (read x y).mp ((r x y).mp p).2
+  exact ⟨f,⟨⟨hf,fun x y z p q => (eq x z p).trans (eq y z q).symm⟩,
+    fun x hx => ⟨x,hx,(r x x).mpr ⟨hx,(read x x).mpr rfl⟩⟩⟩,
+    fun x y a b hx hy => by rw [← eq x a hx,← eq y b hy]⟩
+
 /-- N 以自己的 ω 和世界码看 M。可数化与良基幻觉只索取结构码及相应的观察。 -/
 def observes_d (N M : B.world_m) (z : N.zfc_d B.omega)
     (test : (V : Mv_bg_m.{u}) → V.world_m → Prop) : Prop :=

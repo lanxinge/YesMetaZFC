@@ -43,22 +43,22 @@ O11 与低秩名字池的实际内部求值也已接通；统一入口为
 设 X≺HΘ，|X|<m，U、m、Vρ∈X，其中 0<ρ<m。
 我们实际构造 Y≺HΘ，满足
 
-\[
+$$
 X\subseteq Y,\quad |Y|<m,\quad
 Y\cap V_\rho=X\cap V_\rho,\quad
 \sup(Y\cap m)>\sup(X\cap m).
 \tag{O1}
-\]
+$$
 
 对每个 f∈X，若 f:m→Vρ，则 m-完备性和 |Vρ|<m 给唯一 c_f∈Vρ，满足
 f⁻¹({c_f})∈U。这个唯一性断言在 HΘ 中正确，因此 c_f∈X。
 把这些大纤维以及大尾集 m∖(sup(X∩m)＋1) 相交；所交集合少于 m 个，交仍在 U。
 选 α 属于此交，并令
 
-\[
+$$
 X[\alpha]=\{f(\alpha):f\in X,\ f\text{ 是定义域为 }m\text{ 的函数}\}.
 \tag{O2}
-\]
+$$
 
 常值函数给 X⊆X[α]，恒等函数给 α∈X[α]，且 |X[α]|≤|X|。
 证明初等性：若参数 f₁(α),…,fₙ(α) 有某个公式的见证，先在 HΘ 对每个 ξ<m 选择相应见证，
@@ -74,11 +74,11 @@ g∈X 且 g:m→Vρ，所以 f(α)＝g(α)＝c_g∈X。这证明低片段相等�
 
 称不可达 κ 为完全 Jónsson，若对每个 a∈Vκ、a 平稳于 𝒫(⋃a)，集合
 
-\[
+$$
 \{Z\subseteq V_\kappa:
 Z\cap\bigcup a\in a\ \land\ |Z\cap\kappa|=\kappa\}
 \tag{O3}
-\]
+$$
 
 平稳于 𝒫(Vκ)。这里平稳使用所有有限元闭包函数定义的俱乐部。
 
@@ -94,9 +94,9 @@ Z\cap\bigcup a\in a\ \land\ |Z\cap\kappa|=\kappa\}
 极限取并；m 正则保证每个 ξ<m 阶段的大小仍小于 m。
 每个后继都加入一个超过旧 Xξ∩m 上确界的序数，因此最终 X＝⋃ξ<m Xξ 满足
 
-\[
+$$
 |X\cap m|=m,\qquad X\cap V_\rho=X_0\cap V_\rho.
-\]
+$$
 
 令 Z＝X∩V_m。因为 F∈X 且 X 初等，Z 对 F 封闭；其在 ⋃a 上的迹属于 a，
 并且 |Z∩m|＝m。故每个俱乐部均与 (O3) 相交，m 完全 Jónsson。
@@ -109,9 +109,9 @@ P 包含 V_m 的全部元素以及 m 的全部地面子集：对 A⊆m，A＝j(A
 取一个地面双射 b:m→V_m；j(b)↾m＝b，因此 b∈P。
 用 b 对子集编码，得到
 
-\[
+$$
 (V_{m+1})^P=V_{m+1}^V.\tag{O4}
-\]
+$$
 
 完全 Jónsson 性在这一共同部分中绝对。它量化 a∈V_m、V_m 上的有限元函数、
 Z⊆V_m 及大小为 m 的实际枚举；这些函数、子集和枚举均可编码为 V_m 的子集。
@@ -128,9 +128,9 @@ z∩⋃a∈a。令 G 为其 V-泛型，先形成原始商 N＝Ult(V,G)。代表�
 
 对 X∈V_m，函数 z↦z∩X 表示一个 N 元素 s_X，其原始成员恰为
 
-\[
+$$
 \{J(x):x\in X\}.\tag{O5}
-\]
+$$
 
 正向由包含一个固定 x 的俱乐部给出。反向若 [f]∈s_X，则在一个泛型大条件上
 f(z)∈z∩X；平稳集的正规性和泛型性把 f 在进一步条件上定为某个 x∈X。
@@ -141,9 +141,9 @@ f(z)∈z∩X；平稳集的正规性和泛型性把 f 在进一步条件上定�
 N 内计算的 Mostowski 像具有完全相同的成员；沿真实 X 的秩归纳，
 该像的全部前驱都良基，并且其真实坍塌就是 X。因此
 
-\[
+$$
 V_m\subseteq\operatorname{WF}(N).\tag{O6}
-\]
+$$
 
 这里只识别良基部分。原始商的集合状性可由有界值域代表直接证明：固定 [f]，
 其成员的代表可在共同支撑上修改为取值于 ⋃ran(f) 的函数。
@@ -153,12 +153,12 @@ V_m\subseteq\operatorname{WF}(N).\tag{O6}
 特别地，对 β<m，z↦ot(z∩β) 表示真实序数 β。
 与常值函数比较得到
 
-\[
+$$
 J(\gamma)=\beta\ \Longleftrightarrow\
 \{z\subseteq\beta:\operatorname{ot}(z\cap\beta)=\gamma\}\in G
 \quad(\gamma\leq\beta<m),
 \tag{O7}
-\]
+$$
 
 其中条件按共同支撑提升解释；下面只用 γ＝β 的情形。
 
@@ -167,11 +167,11 @@ J(\gamma)=\beta\ \Longleftrightarrow\
 给定 a∈𝔓_{<m} 及任意 β<m，由第 3 节选完全 Jónsson κ<m，满足 β<κ 且 a∈Vκ。
 第 2 节的定义给出真实平稳条件
 
-\[
+$$
 b=\{z\subseteq V_\kappa:z\cap\bigcup a\in a,
                     |z\cap\kappa|=\kappa\}\leq a.
 \tag{O8}
-\]
+$$
 
 κ 是基数，故 b 中每个 z 都满足 ot(z∩κ)＝κ。由 (O7)，b 强迫 J(κ)＝κ。
 所以 G 使 m 以下有无界多个真实固定点。
@@ -181,9 +181,9 @@ a∈V_m，所以 |a|<m；地面 m 正则，故 f 的值域有一个小于 m 的�
 再选超过该界的泛型固定点 κ<m，则 ξ<J(κ)＝κ，因此 ξ 是真实的良基序数。
 反过来，无界多个固定点保证每个真实 β<m 都小于 J(m)。于是 J(m) 的全部成员恰是 m，
 
-\[
+$$
 J(m)=m\in\operatorname{WF}(N).\tag{O9}
-\]
+$$
 
 这个证明不要求扩张 V[G] 认为 m 正则；使用的是地面代表函数的有界值域。
 
@@ -205,11 +205,11 @@ k(J∞(m))＝J(m)＝m。
 第 5 节的 J(m)＝m 保证该结构的全部成员良基，序数高度恰为 m。
 地面 V_m 满足 ZFC；逐公理的初等运输及集合满足关系的绝对性给出
 
-\[
+$$
 P\models\mathrm{ZFC},\qquad P\text{ 传递},\qquad
 \mathrm{Ord}\cap P=m,\qquad V_m^V\subseteq P.
 \tag{O10}
-\]
+$$
 
 形式化在真实扩张 E 中直接完成集合化与坍塌。首先，每个 p∈J(V_m) 都有一个
 代表 f:a→V_m，其整张函数图属于地面 V_m：a∈V_m 给 |a|<m，而 m 的正则性
@@ -237,19 +237,19 @@ check(m) 上的实际成员递归图；将它与恒等图比较，递归唯一�
 N 对 (s,∈) 作 Mostowski 坍塌，得到真实 V_θ，其逆映射就是 h＝J↾V_θ。
 选择较大的极限 θ，使所考察条件的支撑都包含于 V_θ。用内部集合分离形成
 
-\[
+$$
 g_\theta=\{a\in (\mathbb P_{<m}\cap V_\theta)^V:
-                 h``\bigcup a\in h(a)\}.
+                 h[\bigcup a]\in h(a)\}.
 \tag{O11}
-\]
+$$
 
 形式化给出更一般的 D∈V_m 情形。令 D₀=D∩ℙ，并取传递 T∈V_m 满足 D₀∈T。
 在 J(V_m) 内坍塌 J″T，得到图 F 与传递副本 B；对 a∈D₀，记其副本为 ā。
 塔内部由以下实际公式唯一确定集合 s：
 
-\[
+$$
 v\in s\iff \exists y,z\;(F(v)=y\land y\in z\land z\in\bar a).
-\]
+$$
 
 种子全部成员与 F 的完整前驱识别给 s=J″⋃a。于是
 “存在 r,s，使 F(r)=ā、s 满足上式且 s∈r”是内部纯公式，且恰好等价于 a∈G。
@@ -257,9 +257,9 @@ v\in s\iff \exists y,z\;(F(v)=y\land y\in z\land z\in\bar a).
 在 D₀ 的副本上按此公式分离 g。因为 g 是低秩副本的子集，g∈J(V_m)；
 最终坍塌逐点把 ā 识别为 check(a)，故所得实际 H∈P 满足
 
-\[
+$$
 y\in H\iff\exists a\in D\;(a\in G\land y=\check a).
-\]
+$$
 
 取 D=Vθ 即得 O11，无须 θ 本身为极限，也无须扩张认为 m 正则。
 
@@ -269,10 +269,10 @@ y\in H\iff\exists a\in D\;(a\in G\land y=\check a).
 从 S 实际收集全部条件标签，得到 D∈V_m；O11 给 H={check(p):p∈G∩D}∈P，
 O10 给 check(S)∈P。在 P 内构造接受条目关系
 
-\[
+$$
 u\prec t\iff u,t\in\check S\ \land\
 \exists p\in H\;(\langle u,p\rangle\in t).
-\]
+$$
 
 Kuratowski 条目的坐标沿有限条成员链下降，基础公理给此关系内部良基。
 在 P 内执行关系递归，实际产生同一个集合图 K，满足
@@ -280,10 +280,10 @@ K(t)={K(u):u≺t}。P 的传递性将完整递归图读回扩张 E。
 另一方面，既有实际名字序列构造给 E 内的统一名字值图；精确泛型迹保证它
 满足同一递归方程。E 内的递归唯一性遂给
 
-\[
+$$
 \langle\check t,y\rangle\in K
 \iff t\in S\ \land\ y=t^G,\qquad K\in P.
-\]
+$$
 
 这同时证明存在性与跨模型正确性；求值核心仅需 P 的 ZF 模型性，
 不必先证明 H 在 P 中是某个完整偏序的泛型。

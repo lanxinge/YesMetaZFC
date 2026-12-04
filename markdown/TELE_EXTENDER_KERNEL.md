@@ -15,6 +15,7 @@
 取 $R=S\setminus\bigcup_{\xi<\lambda}T_\xi$，置 $S_0=T_0\cup R$，对 $0<\xi<\lambda$ 置 $S_\xi=T_\xi$。这样每块仍平稳，各块不交，且 $\bigcup_{\xi<\lambda}S_\xi=S$。反向识别时，每个源中可数共尾点都有唯一的分块指标。
 
 **由平稳反射解码。** 对 $\eta<\lambda$ 且 $\omega<\operatorname{cf}(\eta)<\kappa$，令
+
 $$
 z_\eta=\{\xi<\eta:S_\xi\cap\eta\text{ 在 }\eta\text{ 中平稳}\},\qquad
 B=\{z_\eta:\eta<\lambda,\ \omega<\operatorname{cf}(\eta)<\kappa,\ \sup z_\eta=\eta\}.
@@ -28,6 +29,7 @@ $$
 ### 1.2 两个商上的显式逆映射
 
 令 $W=p_*U$，即 $A\in W\iff p^{-1}[A]\in U$。由 $b\circ p=\mathrm{id}$ 在 $B$ 上成立，得到 $b_*W=U$ 和 $j(b)(\delta)=j''\lambda$。规定两张商映射
+
 $$
 [h]_W\longmapsto[h\circ p]_U,\qquad
 [f]_U\longmapsto[f\circ b]_W .
@@ -35,6 +37,7 @@ $$
 第一个复合用 $b(p(x))=x$ 在 $U$ 下几乎处处成立，另一个复合用 $p(b(\eta))=\eta$ 在 $W$ 下几乎处处成立。两图保持等号、隶属和常值，因此给出结构码同构及全部内部公式码的真值保持。[内部同构保持定理](../YesMetaZFC/Model/SetTheory/Internal/Isomorphism.lean)
 
 **`tk_sup_iso_l` 的交付结论。** 取 $\lambda=\kappa^+$、标签初段 $L=\delta+1$。第 2 节的派生族在单元组与其值的典范识别下满足 $E_{\{\delta\}}=W$。第 3 节的求值因子 $k$ 忠实反映原子关系，每个原超幂元素 $[f]_U$ 又被单点项 $f\circ b$ 命中。于是
+
 $$
 k:\operatorname{Ult}_{\mathrm{flat}}(X,E)\ \cong\ \operatorname{Ult}(X,U),
 \qquad k\circ j_E=j_U,\qquad k(\mathbf e_\delta)=\delta .
@@ -59,12 +62,14 @@ $$
 ### 2.1 外部标签的典范编号
 
 设 $j:X\to Y$ 在 $\mathcal M$ 中有实际图，临界点为 $\kappa>\omega$，$\lambda\in X$ 是用作尺度上界的极限序数，且 $\delta=\sup j''\lambda<j(\lambda)$。对 $\alpha\le\delta$ 定义
+
 $$
 \mu_\alpha=\min\{\xi\le\lambda:\alpha<j(\xi)\}.
 $$
 集合有上界候选 $\lambda$。$\mu_\kappa=\kappa$ 来自 $j$ 对 $\kappa$ 以下的固定性，$\mu_\delta=\lambda$ 来自 $\lambda$ 为极限且 $\delta$ 是这些像的上确界。全族由背景模型内的唯一值收集取得。这个最小尺度也是可以从测度读出的量，见第 3 节。[一般滤子系统的最小尺度，引理 2.26](https://arxiv.org/pdf/1511.05326#page=15)
 
 支撑为 $d\in[L]^{<\omega}$，其递增枚举为 $e_d:n_d\simeq d$。对 $b\subseteq d$ 令
+
 $$
 D_d=\prod_{i<n_d}\mu_{e_d(i)},\qquad
 q_{db}=e_d^{-1}\circ e_b,\qquad p_{db}(u)=u\circ q_{db}.
@@ -76,6 +81,7 @@ $e_d$ 在背景模型中形成，$D_d$ 由源内的有限尺度列形成。$q_{d
 ### 2.2 依赖条件怎样随投影保持
 
 `tk_ctx_d` 记录内部支撑族、非空局部载体 $C_d$ 和上述可复合的投影，空支撑载体取 $\{\varnothing\}$。分块积取 $C_d=D_d$。更一般地，对各子支撑 $a$ 给出源内局部约束 $R_a\subseteq D_a$，并形成
+
 $$
 C_d=\{u\in D_d:\ \forall a\subseteq d,\ p_{da}(u)\in R_a\}.
 $$
@@ -88,10 +94,12 @@ $$
 ### 3.1 相干性与正规性
 
 在传递源上写 $\mathcal A_d=\{A\in X:A\subseteq C_d\}$。`tk_pre_d` 要求 $E_d$ 是 $\mathcal A_d$ 上的真超滤，并对源中编码的长度 $\gamma<\kappa$ 的测度一集合列封闭于交。超滤的子集二择与短交封闭是两个条款。仓库的 `Em_source_d` 已区分源内子集，`Ed_complete_d` 在背景模型中描述短交。用于一般源时，把其中的函数列量词相对化到源。`tk_coherent_d` 要求对每个 $A\in\mathcal A_b$ 有
+
 $$
 p_{db}^{-1}[A]\in E_d\iff A\in E_b .
 $$
 当 $j$ 如第 2 节且 $e_d\in j(C_d)$ 时，由
+
 $$
 E_d=\{A\in\mathcal A_d:e_d\in j(A)\},\qquad j(p_{db})(e_d)=e_b
 $$
@@ -104,12 +112,14 @@ $$
 `tk_pool_d` 在 $\mathcal M$ 中收集项 $(d,f)$。传递源上的 $f$ 是源内、定义域为 $C_d$ 的函数。一般结构码 $c=(X,R)$ 上，函数对象及求值均按 $R$ 解释，用 `Rf_fun_d`、`Rf_val_d` 读出实际图，并把局部载体同其源内对象的成员对应起来。只有在此对应建立后，才可把下面的 $f(u)$ 写成普通函数值。这样给模型元素重新贴标签仍保持同一求值语义。[关系码函数与求值](../YesMetaZFC/Model/SetTheory/Relations/CollectCode.lean)
 
 令 $a=d\cup b$，$\diamond$ 分别为等号和结构关系 $R$。定义
+
 $$
 (d,f)\mathrel{\diamond_E}(b,g)
 \iff
 \{u\in C_a:f(p_{ad}u)\mathrel{\diamond}g(p_{ab}u)\}\in E_a .
 $$
 先证明真值集属于所用的源内子集代数。传递性在三个支撑的并上取滤子交，关系同余在所有涉项的共同并上作同一运算，再由相干性降回。`qt_map_exists_l` 构造规范等价类商，空支撑上的常值项给出 $j_E$。在派生实例中，
+
 $$
 k([d,f])=j(f)(e_d)
 $$
@@ -120,6 +130,7 @@ $$
 ### 3.3 临界点的充要判据
 
 对传递源及其已良基坍塌的初等超幂，设 $\kappa$ 是源内不可数基数，各 $E_d$ 源内 $\kappa$-完备。`tk_crit_d` 取下式右端为内在判断，`tk_crit_l` 证明
+
 $$
 \operatorname{crit}(j_E)=\kappa\quad\Longleftrightarrow\quad
 \exists d\ \exists f\in X\
@@ -149,12 +160,14 @@ $\lambda^+<\Theta$ 是上述实例保证秩图可用的充分界。对别的源�
 **跨源施加。** $Q$ 为扩张子所属模型，$N$ 为施加源。`tk_agree_d` 在每个局部载体 $C_d$ 上比较两侧读出的子集。在共同传递表示中，$\mathcal P^N(C_d)=\mathcal P^Q(C_d)$ 是可用的充分条件。只用到单向搬运的结论取对应的子集包含。对固定短尺度，通过源内有限乘积编码回收旧的一致性条件。对混合尺度和一般依赖约束，需要验证真实 $C_d$ 上的子集和投影图。原关系码中的这一步使用成员对应来识别两侧对象。[施加源的相对条件](../YesMetaZFC/SetTheory/LargeCardinal/Extender/TreeBranch.lean) · [关系码上的复制图](../YesMetaZFC/SetTheory/LargeCardinal/Extender/RawCopyMaps.lean)
 
 **复制嵌入的逐点一致性。** 给定实际复制图 $\pi:N\to\bar N$ 和 $\sigma:Q\to\bar Q$，标签的像从所属模型的支撑表读取。`tk_copy_square_l` 除 `tk_agree_d` 外，显式要求在共同表示下，对每个 $d$ 均有
+
 $$
 \pi(C_d)=\sigma(C_d)=\bar C_{\sigma(d)},\qquad
 \forall A\in\mathcal A_d,\quad \pi(A)=\sigma(A),
 \qquad \mathcal A_d=\mathcal P^N(C_d)=\mathcal P^Q(C_d).
 $$
 对关系码，上式指局部载体与子集对象分别由两条图映到对应的目标对象，并与投影交换。设 $A$ 是并支撑 $d$ 上的一个源真值集。由 $\pi$ 的初等性及真值集的源内定义，复制参数的目标真值集是 $\pi(A)$。由所属侧的初等性及 $\bar E=\sigma(E)$，有
+
 $$
 A\in E_d\iff\sigma(A)\in\bar E_{\sigma(d)}
           \iff\pi(A)\in\bar E_{\sigma(d)}.
@@ -164,6 +177,7 @@ $$
 两步复制要覆盖每个用到的局部载体及其子集对象。若把这些对象及其投影编码在 $H(\mu_d^+)$ 中，其中 $\mu_d$ 是已证明的局部遗传大小界，则覆盖各层的统一高度按 $\sup_d\mu_d^+$ 估算。长尺度可以超过 $\kappa^+$。定理自身只读取上述对象上的逐点等式，下一步的共同秩段、有界代表覆盖和强度保持仍要在同一方块上证明。[有界代表复制](../YesMetaZFC/SetTheory/LargeCardinal/Extender/CopyBounded.lean)
 
 **后继与极限。** `tk_hist_d` 编码树序 $T$、节点模型 $M$、区间映射 $G$、动作历史 $A$，并由 $A$ 分离出截断入边的终点集 $D_{\rm drop}$。全定义域初等图 $i_{\eta\zeta}:M_\eta\to M_\zeta$ 的索引精确取为
+
 $$
 \eta\le_T\zeta,\qquad (\eta,\zeta]_T\cap D_{\rm drop}=\varnothing.
 $$

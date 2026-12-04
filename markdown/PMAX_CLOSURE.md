@@ -30,18 +30,18 @@ ZFC 去掉幂集与替换、加上“𝒫(𝒫(ω₁)) 存在”和文献规定�
 
 使用集合内理想版本的条件
 
-\[
+$$
 p=(M,I,a),\qquad \kappa_M=\omega_1^M.
-\]
+$$
 
 其中 M 是可数传递的 ZFC°＋MAω₁ 模型；I∈M，且 M 认为 I 是 κ_M 上的正规、
 包含所有有界集的真理想；(M,I) 泛型可迭代；a∈𝒫(κ_M)^M。
 历史参数条款按模型内部解释：某个 x∈ℝ^M 满足
 
-\[
+$$
 M\models\omega_1=\omega_1^{L[a,x]}.
 \tag{1.1}
-\]
+$$
 
 若把条件写成外部的 κ_M＝ω₁^{L[a,x]}，另使用
 [L，引理 7](https://www.math.cmu.edu/~eschimme/Appalachian/LarsonNotes.pdf#page=5)
@@ -51,17 +51,17 @@ M\models\omega_1=\omega_1^{L[a,x]}.
 
 加强方向规定为
 
-\[
+$$
 (N,J,b)<(M,I,a)
-\]
+$$
 
 当且仅当 p∈HC^N，且 N 中有一条实际泛型迭代历史 ℋ，其末映射
 e∶(M,I)→(M',I') 满足
 
-\[
+$$
 e(a)=b,\qquad I'=J\cap M',\qquad e(\kappa_M)=\kappa_N.
 \tag{1.2}
-\]
+$$
 
 最后一个等式不增加加强关系的要求。若 e(κ_M)<κ_N，则前者作为 κ_N 的有界集，
 由理想限制等式属于 I'，与 I' 为真理想矛盾；若 κ_N<e(κ_M)，交换两侧得到同样矛盾。
@@ -79,10 +79,10 @@ e(a)=b,\qquad I'=J\cap M',\qquad e(\kappa_M)=\kappa_N.
 下面将一个常用的较强结论削弱到实际所需的形式。设 P 是良基阶段，
 δ＝ω₁^P，U 是 P-泛型，且相应超幂良基。则
 
-\[
+$$
 \omega_1^{\operatorname{Ult}(P,U)}<\operatorname{Ord}\cap P.
 \tag{1.3}
-\]
+$$
 
 确实，δ^δ 中的源内函数是 P 内的一个集合：函数图可以编码为 δ 的子集。
 在 P[U] 中，以源内 δ 值函数为载体，取“在 U 的一个大集上严格小于”的关系。
@@ -114,18 +114,18 @@ e(a)=b,\qquad I'=J\cap M',\qquad e(\kappa_M)=\kappa_N.
 设 N₀⊂N₁⊂⋯ 是可数传递模型，均有同一个 ω₁＝κ，且 N_i∈N_{i+1}。
 设 J_i 是 N_i 的正规理想，并且
 
-\[
+$$
 J_i=J_{i+1}\cap N_i.
 \tag{2.1}
-\]
+$$
 
 令
 
-\[
+$$
 X=\bigcup_iN_i,\qquad
 \mathcal A=\bigcup_i\mathcal P(\kappa)^{N_i},\qquad
 \mathcal J=\bigcup_iJ_i.
-\]
+$$
 
 所有有限组参数都属于某个共同的 N_m，故 𝒜 是布尔代数，𝒥 是其上的真理想。
 取 𝒜 上避开 𝒥 的超滤子 U，并要求它对 X 中的每个递减函数正规：若 B∈U，
@@ -134,19 +134,19 @@ r∈X，r∶B→κ 且 r(ξ)<ξ，则某个纤维 r⁻¹{η} 属于 U。
 
 第 i 行的代表族必须取为
 
-\[
+$$
 F_i=\{f\in X:f\colon\kappa\longrightarrow N_i\}.
 \tag{2.2}
-\]
+$$
 
 允许 f 属于比 N_i 更高的某一行。令 F＝⋃_i F_i，在同一个 F 上定义
 
-\[
+$$
 f\sim_U g\iff\{\xi:f(\xi)=g(\xi)\}\in U,
 \qquad
 [f]_U\ E_U\ [g]_U\iff\{\xi:f(\xi)\in g(\xi)\}\in U.
 \tag{2.3}
-\]
+$$
 
 原始第 i 行 N_i^U 是 F_i 在这个共同商中的像。所有代表的相等、隶属真值集都在
 某个共同的 N_m 中，故 (2.3) 有意义。
@@ -161,10 +161,10 @@ f\sim_U g\iff\{\xi:f(\xi)=g(\xi)\}\in U,
 把其余点的值改成 ∅，就得到 F_i 中的等价代表，证明第一项。
 同一截断证明
 
-\[
+$$
 [f]\ E_U\ [c_{N_i}]\iff [f]\in N_i^U,
 \tag{2.4}
-\]
+$$
 
 从而得到第二项。
 
@@ -183,31 +183,31 @@ f\sim_U g\iff\{\xi:f(\xi)=g(\xi)\}\in U,
 **引理 2.2（规范函数的局部序同构）。** 设 κ、γ 及满射 π∶κ→γ 属于某个 N_m。
 定义
 
-\[
-g_\pi(\xi)=\operatorname{otp}(\pi``\xi),\qquad
-f_\eta(\xi)=\operatorname{otp}(\pi``\xi\cap\eta)\quad(\eta<\gamma).
+$$
+g_\pi(\xi)=\operatorname{otp}(\pi[\xi]),\qquad
+f_\eta(\xi)=\operatorname{otp}(\pi[\xi]\cap\eta)\quad(\eta<\gamma).
 \tag{2.5}
-\]
+$$
 
 在 X 中的实际序数值代表所形成的商中，映射
 
-\[
+$$
 \eta\longmapsto[f_\eta]_U
 \tag{2.6}
-\]
+$$
 
 是 γ 到 [g_π]_U 以下整个初段的序同构。
 
-**证明。** 对 η<γ，尾段上有 η∈π``ξ，故 f_η(ξ)<g_π(ξ)。
+**证明。** 对 η<γ，尾段上有 $\eta\in\pi[\xi]$，故 f_η(ξ)<g_π(ξ)。
 对 η<ζ<γ，包含 η、ζ 的尾段上有 f_η(ξ)<f_ζ(ξ)，所以 (2.6) 严格保序。
 
 设 [h]_U<[g_π]_U。截断一个 U-小集后，可以把 h 当作源中的序数值函数。
-在 B＝{ξ:h(ξ)<g_π(ξ)}∈U 上，令 y_ξ 为 π``ξ 中序位 h(ξ) 的唯一元素，并定义
+在 B＝{ξ:h(ξ)<g_π(ξ)}∈U 上，令 y_ξ 为 $\pi[\xi]$ 中序位 h(ξ) 的唯一元素，并定义
 
-\[
+$$
 r(\xi)=\min\{\nu<\xi:\pi(\nu)=y_\xi\}.
 \tag{2.7}
-\]
+$$
 
 π、h 属于某个共同的 N_k，故 B、r 及上述唯一取值函数也在 N_k 中。
 正规性给出 ν，使 r(ξ)＝ν 在某个 U-大集上成立。
@@ -228,9 +228,9 @@ B 在该初段中的最小元也是 B 在 C 中的最小元。各初段的序型
 先在一个满足上述条件理论的传递工作模型 W 内论证。令 κ＝ω₁^W。
 假设 W 中有普通泛型迭代历史
 
-\[
+$$
 \mathcal H=\langle P_\xi,U_\xi,e_{\xi\eta}:\xi\leq\eta\leq\kappa\rangle,
-\]
+$$
 
 其初始模型在 W 中可数，末模型为 N，末临界序数为 κ。
 所有 ξ<κ 处的 P_ξ 在 W 中可数。置 δ_ξ＝ω₁^{P_ξ}、θ_ξ＝Ord∩P_ξ、θ＝Ord∩N。
@@ -242,46 +242,46 @@ B 在该初段中的最小元也是 B 在 C 中的最小元。各初段的序型
 **证明。** 临界序列 δ_ξ 严格递增并在极限连续。
 对 ξ<κ，置
 
-\[
-A_\xi=e_{\xi\kappa}``\theta_\xi\subseteq\theta.
-\]
+$$
+A_\xi=e_{\xi\kappa}[\theta_\xi]\subseteq\theta.
+$$
 
-(A_ξ) 是连续递增的可数集族，且并为 θ；(π``ξ) 也是这样的族。
+(A_ξ) 是连续递增的可数集族，且并为 θ；($\pi[\xi]$) 也是这样的族。
 在弱工作模型中使用可数有界性时，可直接从 Hartogs 判据推出这一点。对序数列的每个
 取值收集一个可数注入，用所得候选集的序数枚举统一选取。再把列指标与注入值配成自然数。
 若列共尾于 κ，每个 κ 以下的序数都出现在这份部分自然数枚举中。取最小原像就把 κ
 注入 ω，矛盾。
-对每个 ξ，取足以同时容纳 A_ξ 与 π``ξ 的较晚阶段。
+对每个 ξ，取足以同时容纳 A_ξ 与 $\pi[\xi]$ 的较晚阶段。
 在这个索引函数的闭包点上，两族相等。再与 δ_ξ＝ξ 的 club 相交，得到 club C₀，满足
 
-\[
-\delta_\xi=\xi,\qquad \pi``\xi=A_\xi,\qquad
+$$
+\delta_\xi=\xi,\qquad \pi[\xi]=A_\xi,\qquad
 g_\pi(\xi)=\theta_\xi\quad(\xi\in C_0).
 \tag{3.1}
-\]
+$$
 
 给定 h，取 β<κ 及 h_β∈P_β，使 h＝e_{βκ}(h_β)。直接极限的原子反映保证
 P_β 认为 h_β∶δ_β→δ_β。
 对 ξ∈C₀ 且 ξ>β，尾映射 e_{ξ+1,κ} 固定 δ_ξ 和 δ_{ξ+1} 以下的序数，故
 
-\[
+$$
 h(\xi)
 =e_{\beta,\xi+1}(h_\beta)(\delta_\xi)
 <\delta_{\xi+1}
 <\theta_\xi
 =g_\pi(\xi).
 \tag{3.2}
-\]
+$$
 
 倒数第二个不等式正是 (1.3)，应用于历史中的那一次实际泛型超幂。□
 
 现在回到第 2 节的模型序列，并假设对每个 i，N_{i+1} 中保存了如下实际历史：
 
-\[
+$$
 \mathcal H_i:(M_i,I_i)\longrightarrow(N_i,J_i),
 \qquad\operatorname{lh}(\mathcal H_i)=\kappa,
 \tag{3.3}
-\]
+$$
 
 其中 M_i∈HC^{N_{i+1}}，且原始 (M_i,I_i) 可迭代。
 还要求 N_i∈H(κ⁺)^{N_{i+1}}。
@@ -289,23 +289,23 @@ h(\xi)
 
 令 θ_i＝Ord∩N_i。由于 N_i 在 N_{i+1} 中大小至多 κ，可以在 N_{i+1} 中取
 π_i∶κ→θ_i 满射，并令 g_i＝g_{π_i}。它是 κ→κ 的函数：每个 ξ<κ 在 N_{i+1}
-中可数，所以 π_i``ξ 的序型小于 κ。
+中可数，所以 $\pi_i[\xi]$ 的序型小于 κ。
 
 引理 3.1 给出
 
-\[
+$$
 \forall h\in N_i\cap{}^\kappa\kappa\quad h<_{\mathrm{club}}g_i.
 \tag{3.4}
-\]
+$$
 
 相应的 club 属于 N_{i+1}，因此属于 U。任何 X 中的 κ→κ 代表都属于某个 N_i，
 故 ([g_i]_U) 在共同的新临界序数段 j(κ) 下共尾。
 由引理 2.2 和推论 2.3 得到实际序型恒等式
 
-\[
+$$
 \boxed{\operatorname{otp}(j(\kappa))=\sup_{i<\omega}\theta_i.}
 \tag{3.5}
-\]
+$$
 
 这里左侧表示原始商中由 j(κ) 指定的成员初段。
 得到 (3.5) 时，尚未假设任何整行 N_i^U 良基。
@@ -373,11 +373,11 @@ S 中的函数图和严格下降方程在实际关系结构中仍成立；目标
 κ 处的直接极限就是原来的 N_i。若 z∈N_i，写 z＝j^{ℋ_i}_{ξκ}(y)，ξ<κ，
 则 y 属于旧 HC，因而
 
-\[
+$$
 j^{u(\mathcal H_i)}_{\kappa\kappa'}(z)
  =j^{u(\mathcal H_i)}_{\xi\kappa'}(y)=u_i(z).
 \tag{4.1}
-\]
+$$
 
 这把同时商的行映射识别为一条真实普通历史的尾映射；尾段可能有多步。
 若 E∈𝒫(κ)^{N_i} 且 E∈U，正规种子判据给 κ∈u_i(E)。
@@ -402,10 +402,10 @@ j^{u(\mathcal H_i)}_{\kappa\kappa'}(z)
 若 α＝β+1，则归纳假设允许在第 β 阶段的传递模型中应用第 3 节。
 引理 2.1 搬运所有历史和理想相容性，且 (3.5) 给出
 
-\[
+$$
 \kappa_{\beta+1}=\sup_i(\operatorname{Ord}\cap N_i^\beta).
 \tag{5.1}
-\]
+$$
 
 因此新临界初段良基。若 β<ω₁，前面的全部行仍可数，故右侧为可数序数。
 引理 4.2 现在证明全部新行良基。坍塌后，搬运后的 ℋ_i 正是新的实际历史。
@@ -416,10 +416,10 @@ H(κ⁺) 中的大小断言、共同 ω₁ 以及理想的限制等式都从上�
 从 β 起的所有映射固定 ξ；反过来，每个 κ_β 都在下一阶段作为种子出现，并被后续映射固定。
 因此该初段直接识别为
 
-\[
+$$
 \kappa_\lambda=\sup_{\beta<\lambda}\kappa_\beta.
 \tag{5.2}
-\]
+$$
 
 这是具体的良序识别，无需先证明整行的直接极限良基。
 对 λ<ω₁，右侧可数；对 λ＝ω₁，由各早期阶段可数及临界序列严格递增，右侧恰为 ω₁。
@@ -439,21 +439,21 @@ Lean 实现使用既有的同末参数历史唯一性，按原条件码收集模
 
 对 i<j，递归定义
 
-\[
+$$
 \mathcal H_{i,j+1}=e_{j,j+1}(\mathcal H_{i,j}),
 \tag{6.1}
-\]
+$$
 
 并用 e_{i,j} 表示它的末映射。每条 ℋ_{i,j} 的长度为 κ_j：在 M_j 内，所有较早
 阶段可数；末模型的 ω₁ 却是 κ_j，因此长度不可能小于 κ_j，严格增长的临界序列又排除更长长度。
 
 M_i∈HC^{M_j}，故后面的映射固定 M_i。由函数求值的初等保持，从 (6.1) 归纳得到
 
-\[
+$$
 e_{i,k}=e_{j,k}\circ e_{i,j},\qquad
 \mathcal H_{i,k}=e_{j,k}(\mathcal H_{i,j})\quad(i<j<k).
 \tag{6.2}
-\]
+$$
 
 这里 e_{i,j} 的值域是 M_j 中的一个传递子模型；没有把这个值域误当作整个 M_j，
 也没有断言包含映射对 M_j 初等。
@@ -464,16 +464,16 @@ e_{j,j+1} 固定。在 κ_j 处，两条历史都取先前同一系统的直接�
 
 置
 
-\[
+$$
 \kappa=\sup_n\kappa_n,\qquad a=\bigcup_n a_n.
-\]
+$$
 
 对每个固定 i，把不断延长的 ℋ_{i,j} 在 κ 处补上直接极限，得到实际普通泛型迭代
 
-\[
+$$
 \mathcal H_i:(M_i,I_i)\longrightarrow(N_i,J_i).
 \tag{6.3}
-\]
+$$
 
 因为 κ 可数且 (M_i,I_i) 可迭代，N_i 是可数传递模型。
 由于每次临界点以下保持，a_{n+1}∩κ_n＝a_n，故 ℋ_i 的末映射把 a_i 送到 a。
@@ -482,21 +482,21 @@ e_{j,j+1} 固定。在 κ_j 处，两条历史都取先前同一系统的直接�
 按同末高度、同末参数的原历史唯一性识别四张图及末箭头，得到 (6.3) 的完整历史。
 于是
 
-\[
+$$
 \mathcal H_i\in N_{i+1},\qquad
 M_i\in HC^{N_{i+1}},\qquad
 N_i\in H(\kappa^+)^{N_{i+1}}.
 \tag{6.4}
-\]
+$$
 
 最后一项来自上方工作模型中的实际计数图：在 M_{i+1} 内有界收集旧行的计数图，把阶段编号与行内编号配对，
 按原直极限的满覆盖把末载体注入 κ_{i+1}。将这个注入沿同一根腿搬运到 N_{i+1}，得到 N_i 到 κ 的内部单射。
 初始加强见证的理想限制等式沿 ℋ_{i+1} 搬运，给出
 
-\[
+$$
 J_i=J_{i+1}\cap N_i,\qquad \omega_1^{N_i}=\kappa.
 \tag{6.5}
-\]
+$$
 
 因此第 5 节所要求的历史、大小和相容性全由原下降链产生。
 定理 5.1 证明这一实际序列可迭代。
@@ -526,18 +526,18 @@ A∈𝒜∖𝒥，存在一个 X-正规超滤子 U，避开 𝒥 且包含 A。
 **引理 7.2（可数序列对齐目标理想）。** 若 K 认为第 2 节意义下的一个可数模型序列可迭代，
 则 K 中存在长度 Ω 的同时迭代 j，末行满足
 
-\[
+$$
 j(\kappa)=\Omega,\qquad J_i^*=J\cap N_i^*\quad(i<\omega).
 \tag{7.1}
-\]
+$$
 
 **证明。** 先在 K 内构造两两不交的 J-正集
 (S_{\alpha,n}:α<Ω,n<ω)。以下是所需的 Ulam 分割论证。
 对每个 β<Ω 取单射 u_β∶β→ω，令
 
-\[
+$$
 A_n^\xi=\{\beta>\xi:u_\beta(\xi)=n\}.
-\]
+$$
 
 对每个 ξ，(A_n^ξ)_n 的并包含一个尾段，故由 J 的可数完备性，某个 A_n^ξ 为正。
 取最小这样的 n。由于 Ω 正则，某个固定 n 对 Ω 多个 ξ 适用；这些 A_n^ξ 两两不交。
@@ -553,9 +553,9 @@ j_{αβ}(B_{α,n})；没有此任务时任取允许的正规超滤子。
 
 临界点组成 Ω 中的 club
 
-\[
+$$
 C=\{\kappa_\beta:\beta<\Omega\}.
-\]
+$$
 
 严格递增、极限连续及每个早期阶段可数，给出 j(κ)＝Ω。
 
@@ -567,9 +567,9 @@ C=\{\kappa_\beta:\beta<\Omega\}.
 得到 E＝j_{αΩ}(B_{α,n})。对所有足够晚的 β，若 κ_β∈S_{α,n}，调度就把
 j_{αβ}(B_{α,n}) 放入 U_β。由种子判据
 
-\[
+$$
 \kappa_\beta\in j_{\beta,\beta+1}(j_{\alpha\beta}(B_{\alpha,n})),
-\]
+$$
 
 且后续映射固定 κ_β，所以 κ_β∈E。于是 E 包含 S_{α,n} 与 C 的某个尾段的交。
 这个交仍为 J-正集，故 E∉J，证明 (7.1)。□
@@ -582,10 +582,10 @@ j_{αβ}(B_{α,n}) 放入 U_β。由种子判据
 
 把第 6 节得到的全部对象组成数据包
 
-\[
+$$
 d=\langle(p_i)_i,(\mathcal H_i)_i,(N_i,J_i)_i,\kappa,a\rangle.
 \tag{8.1}
-\]
+$$
 
 d 遗传可数。取包含 d 的统一可数码 r。
 设 (K,J) 是一个实际 Pmax 预条件，且 r∈K。
@@ -597,21 +597,21 @@ K 正确地认为这一个模型序列可迭代。这里仅需向下的判断：
 
 在 K 内应用引理 7.2，得到同时迭代 j，置
 
-\[
+$$
 b=j(a),\qquad q=(K,J,b).
 \tag{8.2}
-\]
+$$
 
 对每个 i，搬运历史得到
 
-\[
+$$
 j(\mathcal H_i):(M_i,I_i)\longrightarrow(N_i^*,J_i^*),
 \qquad
 a_i\longmapsto b,
 \qquad
 J_i^*=J\cap N_i^*.
 \tag{8.3}
-\]
+$$
 
 这里的历史属于 K，且它的源仍是 M_i，因为旧 HC 被固定。
 其真实性也可直接由 K 的传递性读取，或应用引理 4.2。
@@ -621,11 +621,11 @@ J_i^*=J\cap N_i^*.
 取 p₀ 在 (1.1) 中的见证实数 x。
 历史 (8.3) 的初等性给出
 
-\[
+$$
 N_0^*\models\omega_1=\omega_1^{L[b,x]},\qquad
 \omega_1^{N_0^*}=\Omega=\omega_1^K.
 \tag{8.4}
-\]
+$$
 
 对每个 ξ<Ω，N₀* 中存在 L[b,x] 的一个 ω→ξ 满射。
 N₀* 与 K 传递且有同一参数 b、x，相对可构造层在共有序数上相同，
@@ -706,9 +706,9 @@ MAω₁ 仍是所选标准 Pmax 条件定义中的要求，并由预条件提供
 | 规范函数与回归函数 | [CanonicalInside](../YesMetaZFC/SetTheory/Pmax/Closure/CanonicalInside.lean)、[CanonicalCut](../YesMetaZFC/SetTheory/Pmax/Closure/CanonicalCut.lean) | 在同一个 KP 加分离传递工作行中构造 (2.5)、(2.7)。若该行以 κ 为 ω 的 Hartogs 数，规范函数取值全都小于 κ。 |
 | 单个规范类以下的整个初段 | [CanonicalInitial](../YesMetaZFC/SetTheory/Pmax/Closure/CanonicalInitial.lean) | 引理 2.2 已实现。正规性将所有前驱识别为旧分界点的规范类，实际塌缩图的像为原满射值域。 |
 | 共尾初段及精确序型 | [CriticalInitial](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalInitial.lean)、[ChainCritical](../YesMetaZFC/SetTheory/Pmax/Closure/ChainCritical.lean) | 从实际行表收集全部序数高度。给定逐行的历史结论和任一行内正集，构造含该种子的共同正规超滤子，再取得 (3.5) 的精确传递塌缩。原商的整体良基性无须作为输入。 |
-| 原行内的临界长序数代表及末函数值 | [OrdinalRepresentatives](../YesMetaZFC/SetTheory/Pmax/Closure/OrdinalRepresentatives.lean)、[HistoryValues](../YesMetaZFC/SetTheory/Pmax/Closure/HistoryValues.lean) | 源内序数值函数池已构造。完整原迭代给出 \(h(\delta_\xi)<\delta_{\xi+1}\) 的逐点读法。 |
-| 单步泛型后继的高度界 | [SuccessorBounded](../YesMetaZFC/SetTheory/Pmax/Closure/SuccessorBounded.lean)、[SuccessorHeight](../YesMetaZFC/SetTheory/Pmax/Closure/SuccessorHeight.lean)、[WeakCollection](../YesMetaZFC/Model/Forcing/Extension/WeakCollection.lean)、[WeakOrdinals](../YesMetaZFC/Model/Forcing/Ground/WeakOrdinals.lean) | 实际源泛型扩张保持 KP 和全分离。比较关系在其中具有实际坍塌，坍塌序数是原后继的 \(j(\kappa)\)。弱扩张不增序数，故 \(j(\kappa)\) 属于原行，得到 (1.3)。临界长函数池随实际根腿运输，因此原历史上的每一个后继可直接调用这个结论。 |
-| 工作模型内可数序数列的有界性 | [CountableBound](../YesMetaZFC/SetTheory/Pmax/Closure/CountableBound.lean) | 在 KP 与候选注入集的序数选择下，结合原生自然数配对，对任意内部可数定义域上的 \(\kappa\) 值函数取得严格序数界。 |
+| 原行内的临界长序数代表及末函数值 | [OrdinalRepresentatives](../YesMetaZFC/SetTheory/Pmax/Closure/OrdinalRepresentatives.lean)、[HistoryValues](../YesMetaZFC/SetTheory/Pmax/Closure/HistoryValues.lean) | 源内序数值函数池已构造。完整原迭代给出 $h(\delta_\xi)<\delta_{\xi+1}$ 的逐点读法。 |
+| 单步泛型后继的高度界 | [SuccessorBounded](../YesMetaZFC/SetTheory/Pmax/Closure/SuccessorBounded.lean)、[SuccessorHeight](../YesMetaZFC/SetTheory/Pmax/Closure/SuccessorHeight.lean)、[WeakCollection](../YesMetaZFC/Model/Forcing/Extension/WeakCollection.lean)、[WeakOrdinals](../YesMetaZFC/Model/Forcing/Ground/WeakOrdinals.lean) | 实际源泛型扩张保持 KP 和全分离。比较关系在其中具有实际坍塌，坍塌序数是原后继的 $j(\kappa)$。弱扩张不增序数，故 $j(\kappa)$ 属于原行，得到 (1.3)。临界长函数池随实际根腿运输，因此原历史上的每一个后继可直接调用这个结论。 |
+| 工作模型内可数序数列的有界性 | [CountableBound](../YesMetaZFC/SetTheory/Pmax/Closure/CountableBound.lean) | 在 KP 与候选注入集的序数选择下，结合原生自然数配对，对任意内部可数定义域上的 $\kappa$ 值函数取得严格序数界。 |
 | 两套滤过与共同 club | [HistoryFiltration](../YesMetaZFC/SetTheory/Pmax/Closure/HistoryFiltration.lean)、[FiltrationClub](../YesMetaZFC/SetTheory/Pmax/Closure/FiltrationClub.lean) | 从原末腿读取递增连续的可数序数像表，从给定满射取得初段像表。在同一个工作模型内取互相捕获的索引，得到两套滤过逐行相等的实际 club。 |
 | 共同 club 的临界索引、序型及严格支配 | [HistoryClub](../YesMetaZFC/SetTheory/Pmax/Closure/HistoryClub.lean)、[HistoryDominance](../YesMetaZFC/SetTheory/Pmax/Closure/HistoryDominance.lean) | 原临界点图在共同 club 上固定索引，并由原末腿的逆图识别规范序型，得到 (3.1)。结合实际后继高度界，工作模型内的 club 尾段给出 (3.4)。 |
 | 实际加强的满射及支配 club 的成员性 | [CountableUnion](../YesMetaZFC/SetTheory/Pmax/Closure/CountableUnion.lean)、[StrengthDominance](../YesMetaZFC/SetTheory/Pmax/Closure/StrengthDominance.lean)、[ClubMeasure](../YesMetaZFC/SetTheory/Pmax/Closure/ClubMeasure.lean) | 在原工作模型收集逐行计数图，用其既有的序数配对构造末行序数高度的实际满射。正规有界理想包含该行内 club 的补集。因此任何避开原行理想的共同超滤子都包含支配 club。 |

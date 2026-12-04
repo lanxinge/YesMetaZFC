@@ -4,7 +4,7 @@
 
 **面向现代公理集合论与元数学的形式化研究平台（Lean 4）。**
 
-YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学的形式化理论体系，围绕**对象语言语法、形式推导核、通用模型论语义、内模型与力迫法、大基数与决定性、平稳塔与 $\mathbb{P}_{\max}$** 提供完整、自包含的可复用基础设施。全库包含 **3,700+ 个 Lean 4 模块（约 66 万行源码）**，仅依赖工具链自带的 `Lean` 与 `Std` 标准库，**无任何第三方包依赖、零 `sorryAx`、零自定义数学公理**。
+YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学的形式化理论体系，围绕**对象语言语法、形式推导核、通用模型论语义、内模型与力迫法、大基数与决定性、平稳塔与 $\mathbb{P}_{\max}$、$\Omega$-逻辑与集合论复宇宙**提供完整、自包含的可复用基础设施。全库包含 **4,000+ 个 Lean 4 模块（约 69 万行源码）**，仅依赖工具链自带的 `Lean` 与 `Std` 标准库，**无任何第三方包依赖、零 `sorryAx`、零自定义数学公理**。
 
 > **通用语义与公理边界约定**：
 > - **任意模型语义**：除显式标注外部良基前提（如 $\mathbb{P}_{\max}$ 外部可迭代性终端定理中的 `WellFounded M.mem`）外，仓库中的模型语义定理均对**任意**满足相应公理的一阶隶属结构成立——不要求模型的隶属关系在 Lean 元层良基，也不假定模型内部的自然数集 $\omega$ 在外部标准。序数、有限性、可数性、良序与幂集始终在所选模型内部解释。
@@ -102,14 +102,28 @@ YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学�
 
 ---
 
-### 7. 纯 $\mathrm{ZF}$ 描述集合论、算术子库与轻量推导策略
+### 7. Woodin $\Omega$-逻辑、Gitman–Hamkins 复宇宙与复复宇宙
+
+详见 [Woodin $\Omega$-逻辑导览](YesMetaZFC/Model/SetTheory/OmegaLogic/README.md) 与 [集合论复宇宙导览](YesMetaZFC/Model/SetTheory/Multiverse/README.md)。
+
+- **Woodin $\Omega$-逻辑：布尔力迫后承、内部非紧致性与集合力迫不变性**（[YesMetaZFC/Model/SetTheory/OmegaLogic.lean](YesMetaZFC/Model/SetTheory/OmegaLogic.lean)）：
+  - **秩层满足与泛型判据**：在任意 $\mathrm{ZF}$ 模型内部定义累积层 $V_\alpha$ 对公式码理论的全称满足 `Ol_rank_d` 与布尔力迫 $\Omega$-后承 `Ol_valid_d`，并通过主正则开区间完备化证明可数地模型上与实际泛型扩张判据的双向等价（`ol_valid_generic_l`、`ol_generic_valid_l`）。
+  - **内部非紧致性与向上力迫保持**：仅需地模型满足纯 **$\mathrm{ZF}$**（无需选择公理或外部可数性/良基性），构造在 $V_{\omega+\omega}$ 成立的最终后继理论与五指令极限层闭句，证明 **$\Omega$-后承的内部非紧致性定理**（[Noncompactness](YesMetaZFC/Model/SetTheory/OmegaLogic/Noncompactness.lean)：`ol_noncompact_l`），并由二步合成扩张同构证明 $\Omega$-有效性在任意集合力迫下向上保持（[Preservation](YesMetaZFC/Model/SetTheory/OmegaLogic/Preservation.lean)：`ol_valid_forces_l`、`ol_valid_extension_l`）。
+  - **真类 Woodin 基数下的 $\Omega$-力迫不变性定理**：在满足 $\mathrm{ZFC}$ 且内部存在真类个 Woodin 基数的任意模型中，结合全平稳塔吸收低秩偏序泛型（`ft_absorb_l`）、Woodin 高度全塔传递坍塌（[FullWoodin](YesMetaZFC/SetTheory/Stationary/FullWoodin.lean)：`fe_woodin_p_l`）与不可达初段反例反射，证明**任意集合泛型扩张与地模型对同一 $\Omega$-后承给出完全一致的判定**（[ForcingTheorem](YesMetaZFC/Model/SetTheory/OmegaLogic/ForcingTheorem.lean)：`ol_from_forces_l`、`ol_forcing_l`）。
+- **脱殊复宇宙、Gitman–Hamkins 复宇宙八公理、类塌缩反证与复复宇宙**（[YesMetaZFC/Model/SetTheory/Multiverse.lean](YesMetaZFC/Model/SetTheory/Multiverse.lean)）：
+  - **脱殊复宇宙与 Gitman–Hamkins 模型存在定理**：形式化地模型生成的脱殊复宇宙与 $\mathrm{CH}$ 双侧一步分裂（`gm_ch_split_l`），以及一般 $\mathrm{ZF}$ 观察背景上的 **Gitman–Hamkins 八条复宇宙公理** `Mv_axioms_d`（含可实现性、集合力迫、保 $\mathrm{ZFC}$ 可定义类力迫、可数化、$\omega$ 下降链良基幻觉、弱/强反向超幂与反向初等嵌入）。在 `Consistent ZFC` 前提下，通过尾超滤超幂可数初等壳、非标准 $\omega$ 下降链型、观察者内部真值表饱和性、可数传递副本与固定标准系统带参往返同构，严格证明小图背景中的外部可数可计算饱和 $\mathrm{ZFC}$ 世界族满足全部八条公理（[Multiverse/Existence](YesMetaZFC/Model/SetTheory/Multiverse/Existence.lean)：`gh_model_exists_l`）。
+  - **无限制类力迫反证与复复宇宙自观察模型**：对任意 $\mathrm{ZF}$ 世界 $M$ 显式构造可定义类塌缩 $\operatorname{Col}(\omega, V^M)$，证明漏掉“保 $\mathrm{ZFC}$”限制的字面版类力迫公理（杨睿之定义 1.1(4)）在任意满足有界分离的扩张中破坏 $\mathcal{P}(\omega)$（[ClassForcingObstruction](YesMetaZFC/Model/SetTheory/Multiverse/ClassForcingObstruction.lean)：`yc_bad_poset_l`），因而字面版复宇宙与复复宇宙均无模型；补齐保 $\mathrm{ZFC}$ 限制后，将八条公理编译为一阶观察证书，通过点化饱和观察者 $N$ 与有限理论片段的非标准溢出证明固定标准系统子族 `Gh_fixed_d B N` 由 $N$ 自身整族观察，构造出**复复宇宙模型**（[IteratedExistence](YesMetaZFC/Model/SetTheory/Multiverse/IteratedExistence.lean)：`mm_model_exists_l`）。
+
+---
+
+### 8. 纯 $\mathrm{ZF}$ 描述集合论、算术与反推数学子库及轻量推导策略
 
 - **纯 $\mathrm{ZF}$ 描述集合论与无限博弈**（[YesMetaZFC/SetTheory/Descriptive.lean](YesMetaZFC/SetTheory/Descriptive.lean)）：除闭博弈决定性使用对象 $\mathrm{ZFC}$ 外，其余核心理论全部在**无选择纯 $\mathrm{ZF}$**（不假定 $\mathrm{AC}_\omega$ 或 $\omega_1$ 正则）下于任意模型内部形式化：
   - **Baire 与 Cantor 空间**：可数开闭柱集基、前缀超度量完备性、Hausdorff 分离、无孤立点、Cantor 空间紧致性及闭集与无死节点前缀树树体的等价（`baire_cantor_complete_compact_l`）。
   - **Borel 码与标准可数秩**：良基带标签树码、唯一求值、超限层级 $\Sigma^0_\alpha / \Pi^0_\alpha$ 与有码集合的唯一内部可数标准秩（`bsr_exists_l`）。
   - **Suslin 定理与完美集定理**：不交解析集的显式 Borel 分离码、**Suslin 定理 $\Delta^1_1 = \mathrm{Borel}$**（含相对子空间版本，`suslin_l`），以及解析集与有码 Borel 集的**无选择完美集定理**（`an_perfect_l`、`borel_perfect_l`）。
   - **射影层级与闭博弈决定性**：沿内部 $\omega$（含非标准层号）的 $\Sigma^1_n, \Pi^1_n, \Delta^1_n$ 编码、通用集与对角严格增长定理（`projective_strict_l`）；$\mathrm{ZFC}$ 下任意集合字母表的 Gale–Stewart 闭博弈决定性（`cg_closed_det_l`）。
-- **独立算术子库**：提供 Robinson 算术 $\mathrm{Q}$、Peano 算术 $\mathrm{PA}$ 与二阶算术 $\mathrm{Z}_2$ 的公理模式、形式推导、Gödel $\beta$ 序列编码及原始递归程序的可证总性与表示定理（入口：`YesMetaZFC.Logic.Arithmetic`、`YesMetaZFC.Model.Arithmetic`，见 [ARITHMETIC_STATUS.md](markdown/ARITHMETIC_STATUS.md)）。
+- **算术、非标准模型与二阶反推数学子库**：提供 $\mathrm{Q}$、$\mathrm{I}\Sigma_1$、$\mathrm{PA}$、$\mathrm{RCA}_0$、$\mathrm{WKL}_0$、$\mathrm{ACA}_0$ 与 $\mathrm{Z}_2$ 的公理体系、Gödel $\beta$ 编码与原始递归表示总性；证明 $\mathrm{RCA}_0 / \mathrm{I}\Sigma_1$ 与 $\mathrm{ACA}_0 / \mathrm{PA}$ 相对一阶保守性、$\mathrm{WKL}_0$ 与单射值域公理独立性、$\omega$ 模型的图灵理想 / Scott 集 / 图灵跳跃理想刻画，以及可数非标准 $\mathrm{PA}$ 模型的 **Tennenbaum 加乘不可计算定理**、**Friedman 真初段自嵌入定理**与 **Scott 集标准系统实现定理**（入口：`YesMetaZFC.Logic.Arithmetic`、`YesMetaZFC.Model.Arithmetic`，见 [ARITHMETIC_STATUS.md](markdown/ARITHMETIC_STATUS.md)）。
 - **轻量推导策略**：入口为 `YesMetaZFC.Tactic`，提供一阶命题演算 Hilbert 推导（`derive_prop`）、自由变量闭合核验、理论包含与有限公理基装配（原独立搜索证明器拆分说明见 [PROVER_SPLIT.md](markdown/PROVER_SPLIT.md)）。
 
 ---
@@ -127,8 +141,9 @@ YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学�
 | 了解 Woodin 基数、短扩展器、迭代树、辅助闭博弈与 $L(\mathbb{R}) \models \mathrm{AD}$ | [LargeCardinal/README.md](YesMetaZFC/SetTheory/LargeCardinal/README.md) · [LR_AD.md](markdown/LR_AD.md) |
 | 了解全平稳塔、可数平稳塔、实数 Sharp（$\mathbb{R}^\#$）与 $L(\mathbb{R})$ 测度树生产 | [Stationary/README.md](YesMetaZFC/SetTheory/Stationary/README.md) · [PMAX_REPRESENTATION.md](markdown/PMAX_REPRESENTATION.md) |
 | 了解 Woodin $\mathbb{P}_{\max}$、$\mathrm{MA}_{\omega_1}$ 准备、$L(\mathcal{P}(\omega_1)) \models \mathrm{ZFC}$ 与 $\Pi_2$-最大性 | [PMAX_MAXIMALITY.md](markdown/PMAX_MAXIMALITY.md) · [PMAX_DAG.md](markdown/PMAX_DAG.md) · [PMAX_CLOSURE.md](markdown/PMAX_CLOSURE.md) |
+| 了解 Woodin $\Omega$-逻辑、脱殊复宇宙、Gitman–Hamkins 复宇宙与复复宇宙 | [OmegaLogic/README.md](YesMetaZFC/Model/SetTheory/OmegaLogic/README.md) · [Multiverse/README.md](YesMetaZFC/Model/SetTheory/Multiverse/README.md) |
 | 了解自然数证明证书、AST 自指编码（Quotation）、定义消元与可信公理审计 | [NAT_DECODING.md](markdown/NAT_DECODING.md) · [ELIMINATION.md](markdown/ELIMINATION.md) · [UNIFIED_VERIFICATION.md](markdown/UNIFIED_VERIFICATION.md) |
-| 查阅进行中的前沿纸面设计稿（ZFL 切消下降、长扩张子微内核 TeleKernel） | [ZFL_DESCENT.md](markdown/ZFL_DESCENT.md) · [TELE_EXTENDER_KERNEL.md](markdown/TELE_EXTENDER_KERNEL.md) |
+| 查阅前沿集合论纸面研究记录（终极 $L$ 控制条件、ZFL 切消下降、长扩张子 TeleKernel） | [ULTIMATE_L.md](markdown/ULTIMATE_L.md) · [ZFL_DESCENT.md](markdown/ZFL_DESCENT.md) · [TELE_EXTENDER_KERNEL.md](markdown/TELE_EXTENDER_KERNEL.md) |
 | 了解公共证明接口复用、性能诊断与命名/工程规范 | [ENGINEERING.md](markdown/ENGINEERING.md) · [AGENTS.md](markdown/AGENTS.md) · [ProofNaming.md](markdown/ProofNaming.md) |
 
 ---

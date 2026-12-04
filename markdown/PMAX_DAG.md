@@ -38,13 +38,13 @@
 | [NS 原始商的短 EM 层和两个函数](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalSharpNSShort.lean) | 同一原始商通过全公式 Łoś 计算两张函数图，并回收短 EM 层及实际枚举。两份项值截口以共享标准 Skolem 项比较成员原子，给出 [f]=[g] | 已用于地面俱乐部 |
 | [规范函数与地面俱乐部](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalSharpCanonicalClub.lean) | (E1) 完成。对任意正差集可取的实际泛型给出反证，可数壳反射取得原背景的实际俱乐部 | 已用于 (E3) |
 | [配对调度及同一末历史](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedTerminal.lean) | (E2)–(E3) 完成。同一条真实迭代兑现原 Ulam 请求及配对阶段的滤子决定，取得两个集合的比较和实际 NS 迹 | 已用于带比较证书的严格加强 |
-| [原偏序中的比较稠密集](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedDenseLR.lean) | 同一 \(H_\chi\) 中收齐逐点序型图。证书随壳坍塌与准备强迫进入实际严格加强，任意旧锥内均能继续加强，稠密集由原 \(L(\mathbb R)\) 内分离得到 | 已用于实际泛型中的 E4 |
-| [规范函数公理与第一不可数幂集的良序](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedAxiom.lean) | (E4) 完成。在同一个真实泛型扩张中，V8 把两边及右侧不交正集送到同一原根，V11 拉回正性。运输 Ulam 矩阵后，最小目标序数给出从 \(\mathcal P(\Omega)\) 到 \(\Omega^+\) 的实际单射 | §12.4 的历史大小与泛型恢复；全模型 AC 和最终 Π₂ 转移 |
-| [泛型历史的统一遗传大小](../YesMetaZFC/SetTheory/Pmax/Closure/GenericHistorySize.lean) | (E6) 完成。以最小有效码选择各行的可数传递覆盖。同一个小乘积容纳全部末入腿，整份原有界核验档案属于 \(H_{\Omega^+}\) | 已接到 (E7) |
+| [原偏序中的比较稠密集](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedDenseLR.lean) | 同一 $H_\chi$ 中收齐逐点序型图。证书随壳坍塌与准备强迫进入实际严格加强，任意旧锥内均能继续加强，稠密集由原 $L(\mathbb R)$ 内分离得到 | 已用于实际泛型中的 E4 |
+| [规范函数公理与第一不可数幂集的良序](../YesMetaZFC/SetTheory/Pmax/Closure/CriticalPairedAxiom.lean) | (E4) 完成。在同一个真实泛型扩张中，V8 把两边及右侧不交正集送到同一原根，V11 拉回正性。运输 Ulam 矩阵后，最小目标序数给出从 $\mathcal P(\Omega)$ 到 $\Omega^+$ 的实际单射 | §12.4 的历史大小与泛型恢复；全模型 AC 和最终 Π₂ 转移 |
+| [泛型历史的统一遗传大小](../YesMetaZFC/SetTheory/Pmax/Closure/GenericHistorySize.lean) | (E6) 完成。以最小有效码选择各行的可数传递覆盖。同一个小乘积容纳全部末入腿，整份原有界核验档案属于 $H_{\Omega^+}$ | 已接到 (E7) |
 | [从历史判据恢复实际泛型](../YesMetaZFC/SetTheory/Pmax/Closure/GenericHistoryRecovery.lean) | (E7) 完成。把历史和原条件各坐标的共同可数覆盖经 V12 反射，再以 V11 的理想迹和原有界核验读出实际严格加强 | 已接到 (E8) |
-| [实际扩张等于幂集相对构造层](../YesMetaZFC/SetTheory/Pmax/Closure/PowersetExtension.lean) | (E8) 完成。在 \(L(\mathcal P(\Omega))\) 中构造实际遗传小层、NS 与泛型滤子。HC 保持识别地面实数种子，实际递归求值让原名字商的每个值进入该内模型 | 已接到 (E9) |
-| [实际扩张的 ZFC 与精确实数](../YesMetaZFC/SetTheory/Pmax/Closure/ExtensionChoice.lean) | (E9) 完成。第一不可数幂集的实际良序给传递起层一个序数编号，相对构造层进入固定参数的 HOD。原名字商满足 ZFC，保有 \(\omega_1\) 与完整旧 Baire 空间 | 已用于 §13 的 ZFC、第一不可数序数及实数结论 |
-| [实际见证与历史的共同壳](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessSeed.lean) | §10 中，从实现矩阵的背景实际构造到 NS 正确末行的原历史。由末行大小得到矩阵输入，见证连同传递覆盖、\(\Omega\) 长大小证书与原档案一起进入 \(H_\chi\)。共同回嵌反射这些对象及有界矩阵 | 已接到准备后的严格加强 |
+| [实际扩张等于幂集相对构造层](../YesMetaZFC/SetTheory/Pmax/Closure/PowersetExtension.lean) | (E8) 完成。在 $L(\mathcal P(\Omega))$ 中构造实际遗传小层、NS 与泛型滤子。HC 保持识别地面实数种子，实际递归求值让原名字商的每个值进入该内模型 | 已接到 (E9) |
+| [实际扩张的 ZFC 与精确实数](../YesMetaZFC/SetTheory/Pmax/Closure/ExtensionChoice.lean) | (E9) 完成。第一不可数幂集的实际良序给传递起层一个序数编号，相对构造层进入固定参数的 HOD。原名字商满足 ZFC，保有 $\omega_1$ 与完整旧 Baire 空间 | 已用于 §13 的 ZFC、第一不可数序数及实数结论 |
+| [实际见证与历史的共同壳](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessSeed.lean) | §10 中，从实现矩阵的背景实际构造到 NS 正确末行的原历史。由末行大小得到矩阵输入，见证连同传递覆盖、$\Omega$ 长大小证书与原档案一起进入 $H_\chi$。共同回嵌反射这些对象及有界矩阵 | 已接到准备后的严格加强 |
 | [准备后的带参数见证](../YesMetaZFC/SetTheory/Pmax/Condition/WitnessPrepared.lean) | (W2) 给出准备后的严格加强。完整旧 NS 迹及实际实数参数迹保持有界矩阵。新条件内部有最小传递闭包及到自身第一不可数序数的单射。实际取值、见证大小与有界矩阵已有同一有限 HC 公式 | 已接到外部 W3 |
 | [外部小强迫中的同池模板树](../YesMetaZFC/SetTheory/Pmax/Condition/FamilyProjectionImage.lean) | 在同一个实际名字商中提升原测度池，保留原互补树，构造实际参数和高度检验集，并识别二者的旧实数迹 | 已接到全部公式归纳及外部准备预算 |
 | [有界公式的实际外部真值树](../YesMetaZFC/SetTheory/Pmax/Parameter/TemplateBoundedTree.lean) | 固定数字载体包含遗传有限集和各自由槽的编号。每条变量边读取一个输入字母。原数字程序的实际证书和两组禁止词给出任意有界公式及其否定的精确投影。沿地面嵌入，新输入实数以同一张表核验 | 已接入等号及一般有界公式 |
@@ -314,7 +314,7 @@ Neeman §7.19 的实际下降序数树：对每个坏背景分支选下降见证
 把同一有限代码下面的所有坏分支合成一个函数种子。
 跨源有限闭包保证函数图真的属于背景节点；相容有限种子产生同一个可数测度池。
 Lean 已完成跨源定长闭性、容纳枝函数、沿边保持同一批枝指标及根序数的共同像界。
-用 \(\operatorname{Hartogs}(|\mathcal P(\kappa)|)\) 同时容纳实际逐点下降关系及其秩图。
+用 $\operatorname{Hartogs}(|\mathcal P(\kappa)|)$ 同时容纳实际逐点下降关系及其秩图。
 若所有共尾枝都坏，逐边运输秩函数给出全树序数下降图。把下降图和树同时反射进可数壳，
 再由返回锥取得矛盾，因此每个实际背景复制都有共尾良基枝。
 若背景极限良基，则无共同线程会产生线程树的秩，种子像使其在极限中严格下降，矛盾。

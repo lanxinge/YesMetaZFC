@@ -43,7 +43,7 @@ theorem gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (D R z : M.native_l.Domain) (O : Cond_order_d M.native_l D R z)
     (pos : ∃ p, M.native_l.mem p D ∧ p ≠ z) :
     ∃ (G : SG_set.{u}) (N : (gh_sg_m hw).world_m), Gh_family_d (gh_sg_m hw) N.code ∧
-      Mv_set_extension_d M N D R z G := by
+      Mv_set_extension_d M N D R z G ∧ ∀ S, Mv_ssy_d M.native_l S ↔ Mv_ssy_d N.native_l S := by
   let B := gh_sg_m hw
   obtain ⟨cM,sat,count⟩ := gh_family_code_l M hM
   have Z := B.models_l cM
@@ -73,7 +73,7 @@ theorem gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have QZ := gh_mem_models_l j jo jm (preserves_zfc_l ord KZ hQ.1)
   have Qc := gh_enum_of_inj_l Q.native_l.nonempty
     (Subtype.val : Q.native_l.Domain → V.model.Domain) (fun _ _ h => Subtype.ext h) count
-  obtain ⟨N,k,ki,ko,km⟩ := gh_sg_encode_l hw Q.native_l Qc
+  obtain ⟨N,k,ki,ko,km,_⟩ := gh_sg_encode_l hw Q.native_l Qc
   have NZ := gh_zfc_wf_l SG_set.mem_wf N (gh_mem_models_l k ko km QZ)
   have ns := gh_nonstandard_l (ZF.modelsKP V.zf) hω sat
   have Ns := gh_mem_sat_l k ki ko km (GhTruth.observer_saturated_l V Z ns Q)
@@ -152,7 +152,8 @@ theorem gh_sg_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have push (s : A) (a : Q.native_l.Domain) (h : V.model.PairMember V.pair_l s.val.val a.val q) :
       B.model.PairMember B.pair_l (v s).val.val (k a).val F :=
     (hF _ _).mpr ⟨(v s).val.property,(k a).property,s,a,rfl,rfl,h⟩
-  refine ⟨G,N,⟨N,rfl,NZ,Ns,Nc⟩,gen,fun x hx => ((hG x).mp hx).1,F,?_,?_,?_⟩
+  refine ⟨G,N,⟨N,rfl,NZ,Ns,Nc⟩,⟨gen,fun x hx => ((hG x).mp hx).1,F,?_,?_,?_⟩,fun S =>
+    (gh_coded_ssy_l V ns Q (ZF.modelsKP (ZFC.models_zf_l QZ)) S).symm.trans (gh_mem_ssy_l k ko km S)⟩
   · intro t
     obtain ⟨s,rfl⟩ := vo t
     obtain ⟨a,ha⟩ := hq.total s

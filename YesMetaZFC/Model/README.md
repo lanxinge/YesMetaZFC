@@ -3,7 +3,8 @@
 本目录（`YesMetaZFC/Model/`）集中了项目的模型论基础设施与具体集合论模型构造，涵盖：
 1. **通用多排序模型论底座**：相对化语义代数、结构同态与初等嵌入、Tarski–Vaught 判据、归纳闭包与 Skolem 壳、约化积/同层超幂与 Łoś 定理，以及可选的二阶谓词域接口；
 2. **ZF 内部的模型论（Internal Model Theory）**：有限公式 Lévy 反射、模型内部编码的集合结构与递归满足关系、典范序数/自然数公式编码、内部 Skolem 壳与内部可数/$\kappa$-小初等子模型；
-3. **ZFC 具体模型与一致性证明**：良基有根小图双模拟商模型（`Model.SmallGraph`）、完备布尔代数上的布尔值名称模型（`Model.Boolean`），以及地模型内部名称的力迫泛型扩张（`Model.Forcing`）。
+3. **ZFC 具体模型与一致性证明**：良基有根小图双模拟商模型（`Model.SmallGraph`）、完备布尔代数上的布尔值名称模型（`Model.Boolean`），以及地模型内部名称的力迫泛型扩张（`Model.Forcing`）；
+4. **Woodin $\Omega$-逻辑与集合论复宇宙**：任意 $\mathrm{ZF}$ 地模型内部的 $\Omega$-后承布尔力迫语义、非紧致性与真类 Woodin 基数下的集合力迫不变性（`Model.SetTheory.OmegaLogic`），以及脱殊复宇宙、Gitman–Hamkins 复宇宙八公理模型、类塌缩反证与保 $\mathrm{ZFC}$ 复复宇宙自观察模型（`Model.SetTheory.Multiverse`）。
 
 ---
 
@@ -20,6 +21,8 @@
 | **关系解释、阶段扩张、模型闭包与跨阶段传输** | `YesMetaZFC.Model.Interpretation` | [Interpretation.lean](Interpretation.lean) |
 | **集合论隶属结构、Lévy 反射与内部模型编码** | `YesMetaZFC.Model.SetTheory` | [SetTheory.lean](SetTheory.lean) |
 | **非标准集合论模型、标准初段与内部后继轨迹** | `YesMetaZFC.Model.SetTheory.Nonstandard` | [Nonstandard.lean](SetTheory/Nonstandard.lean) · [StandardCut.lean](SetTheory/Nonstandard/StandardCut.lean) |
+| **Woodin $\Omega$-逻辑语义、非紧致性与力迫不变性** | `YesMetaZFC.Model.SetTheory.OmegaLogic` | [OmegaLogic.lean](SetTheory/OmegaLogic.lean) · [OmegaLogic/README.md](SetTheory/OmegaLogic/README.md) |
+| **脱殊复宇宙、Gitman–Hamkins 复宇宙与复复宇宙** | `YesMetaZFC.Model.SetTheory.Multiverse` | [Multiverse.lean](SetTheory/Multiverse.lean) · [Multiverse/README.md](SetTheory/Multiverse/README.md) |
 | **原生小图 ZFC 模型与一致性证明** | `YesMetaZFC.Model.SmallGraph` | [SmallGraph.lean](SmallGraph.lean) |
 | **通用布尔值一阶语义及二值原生对应** | `YesMetaZFC.Model.Boolean.Native` | [Boolean/Native.lean](Boolean/Native.lean) |
 | **任意完备布尔代数上的标准布尔值 ZFC 模型** | `YesMetaZFC.Model.Boolean` | [Boolean/ZFC.lean](Boolean/ZFC.lean) |
@@ -118,6 +121,19 @@ obtain ⟨N, d, S, hSubstructure, hSeed, hCountable, hElementary⟩ :=
 ```
 
 在此基础上，`selem_hull_collapse_l` 自动接合 Mostowski 传递坍塌与返回原结构的完整内部初等嵌入；[UniformizationHull.lean](SetTheory/Internal/UniformizationHull.lean) 的 `h_uniform_hull_l` 从可数种子自动选取正则 $H(\chi)$ 并构造同时满足全体内部代码分离、收集与统一化的可数传递壳。
+
+### 3.5 Woodin $\Omega$-逻辑与集合论复宇宙（[OmegaLogic/README.md](SetTheory/OmegaLogic/README.md)、[Multiverse/README.md](SetTheory/Multiverse/README.md)）
+
+基于上述内部公式编码、递归满足关系与力迫泛型商，本目录进一步构建了现代集合论基础中的两套高阶语义框架：
+
+- **Woodin $\Omega$-逻辑**（`import YesMetaZFC.Model.SetTheory.OmegaLogic`）：
+  - 以内部完备布尔代数顶元对规范地参数名称的力迫定义秩层后承 `Ol_valid_d`，并通过正则开区间完备化建立可数地模型上的实际泛型判据（`ol_valid_generic_l`、`ol_generic_valid_l`）。
+  - 在纯 $\mathrm{ZF}$ 中无选择构造 $V_{\omega+\omega}$ 最终后继理论与极限层闭句，证明 **$\Omega$-后承的内部非紧致性**（`ol_noncompact_l`）及**任意集合力迫下的向上保持**（`ol_valid_forces_l`、`ol_valid_extension_l`）。
+  - 在 $\mathrm{ZFC}$ + 真类个 Woodin 基数（`Wd_proper_d`）下，结合全平稳塔吸收小偏序泛型与 Woodin 高度传递坍塌，证明 **$\Omega$-逻辑集合力迫不变性定理**（`ol_from_forces_l`、`ol_forcing_l`）。
+- **集合论复宇宙与复复宇宙**（`import YesMetaZFC.Model.SetTheory.Multiverse`）：
+  - 定义地模型生成的脱殊复宇宙 `Gm_reach_d` 并给出可数地模型上 $\mathrm{CH}$ 与 $\neg\mathrm{CH}$ 的一步分裂（`gm_ch_split_l`）。
+  - 完整形式化 Gitman–Hamkins 复宇宙八条公理 `Mv_axioms_d`；在 `Consistent ZFC` 前提下，通过尾超滤超幂可数初等壳、非标准 $\omega$ 下降链型、观察者内部真值表饱和性、可数传递副本与固定标准系统带参往返同构，证明小图背景中的外部可数可计算饱和 $\mathrm{ZFC}$ 世界族满足全部八条公理（**`gh_model_exists_l`**）。
+  - 用可定义类塌缩 $\operatorname{Col}(\omega, V^M)$ 证明漏掉“保 $\mathrm{ZFC}$”限制的字面版类力迫公理破坏 $\mathcal{P}(\omega)$（**`yc_bad_poset_l`**，因此字面版第一层复宇宙与复复宇宙均无模型）；补齐保 $\mathrm{ZFC}$ 限制后，通过一阶观察证书与有限理论片段的非标准溢出构造出**自观察的单元素复复宇宙模型**（**`mm_model_exists_l`**）。
 
 ---
 

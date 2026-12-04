@@ -144,7 +144,7 @@ theorem gh_family_code_l (M : B.world_m) (h : Gh_family_d B M.code) :
 theorem gh_family_inhabited_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     (h : Consistent ZFC) : ∃ c, Gh_family_d (gh_sg_m hw) c := by
   obtain ⟨M,Z,S,N⟩ := gh_ccsm_exists_l (fo_theory ZFC) h
-  obtain ⟨K,e,i,o,m⟩ := gh_sg_encode_l hw (reduct M) N
+  obtain ⟨K,e,i,o,m,_⟩ := gh_sg_encode_l hw (reduct M) N
   have ZK := gh_mem_models_l e o m (gh_reduct_zfc_l M Z)
   have SK := gh_mem_sat_l e i o m (gh_reduct_sat_l M S)
   obtain ⟨f,hf⟩ := N

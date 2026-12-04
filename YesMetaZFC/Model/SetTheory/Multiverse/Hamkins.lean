@@ -12,8 +12,8 @@ namespace YesMetaZFC.SetTheory.Multiverse
 open Definitional.Project Internal Model.Forcing.Internal
 universe u
 
-/-- 两种表述共有的公理。家族可取同构代表，背景内的同构识别世界。 -/
-structure Mv_core_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop where
+/-- Gitman–Hamkins 定义 1 的八条公理。家族可取同构代表。 -/
+structure Mv_axioms_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop where
   inhabited : ∃ c, C c
   worlds : ∀ c, C c → ∃ M : B.world_m, M.code = c ∧ M.zfc_d B.omega
   realizability : ∀ (M : B.world_m) (z : M.zfc_d B.omega), C M.code →
@@ -22,9 +22,6 @@ structure Mv_core_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop where
     C N.code ∧ B.observes_d N M z (fun V K => K.countable_d V.omega)
   reverse_embedding : ∀ (M : B.world_m), C M.code → ∀ K φ a j,
     B.embedding_d M K φ a j → B.predecessor_d C M φ a
-
-/-- Gitman–Hamkins 定义 1 的八条公理。 -/
-structure Mv_axioms_d (B : Mv_bg_m.{u}) (C : B.model.Domain → Prop) : Prop extends Mv_core_d B C where
   forcing : ∀ (M : B.world_m), C M.code → ∀ D R z, Cond_order_d M.native_l D R z →
     (∃ p, M.native_l.mem p D ∧ p ≠ z) →
     ∃ (G : B.model.Domain) (N : B.world_m), C N.code ∧ Mv_set_extension_d M N D R z G
