@@ -34,6 +34,21 @@ theorem models_background {σ : Signature.{u, v, w}}
   simpa [Formula.TrueIn, canonical_env] using
     (truth_lemma result sentence).mpr hCandidate
 
+/-- x=t 的存在见证表明，每个闭项商类都是某个按自然数编号的见证常量。 -/
+theorem witness_surjective_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol]
+    {T : Theory (HSignature σ)} {background : Background T} (result : Result background) (s : σ.SortSymbol) :
+    Function.Surjective (fun i => classOf result (witnessTerm (σ := σ) s i)) := by
+  intro a
+  obtain ⟨t, ht⟩ := Quotient.exists_rep a
+  let φ : Formula (HSignature σ) [s] [] := .equal (.bvar .here) (t.weakenBound (σ := HSignature σ) s)
+  have inst (z : OpenTerm (HSignature σ) [] s) : φ.instantiateTop z = .equal z t := by
+    simp only [φ, Formula.instantiateTop_equal, Term.instantiateTop_bvar_here, Term.instantiateTop_weakenBound]
+  have ex := result.exists_mem_iff.mpr (show ∃ z, result.candidate (φ.instantiateTop z) from
+    ⟨t, (inst t) ▸ result.equal_mem_refl t⟩)
+  obtain ⟨i, hi⟩ := result.witnessed s φ ex
+  rw [inst] at hi
+  exact ⟨i, (Quotient.sound (show Equivalent result _ _ from hi)).trans ht⟩
+
 end CanonicalModel
 
 namespace Construction
@@ -77,6 +92,15 @@ end
 
 end Construction
 
+/-- 同一个 Henkin 完成结果同时给出模型与各排序的见证常量枚举。 -/
+theorem enumerated_background_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol]
+    {T : Theory (HSignature σ)} (background : Background T) (schedule : Schedule σ) :
+    ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ), Theory.Models M T ∧
+      ∃ E : ∀ s, Nat → M.Carrier s, ∀ s, Function.Surjective (E s) := by
+  let result := Construction.background_result background schedule
+  exact ⟨CanonicalModel.model result, CanonicalModel.models_background result,
+    fun s i => CanonicalModel.classOf result (witnessTerm (σ := σ) s i), CanonicalModel.witness_surjective_m result⟩
+
 /-- 一致的无见证背景理论在公平调度下具有典范模型。 -/
 theorem exists_model_of_background {σ : Signature.{u, v, w}}
     [DecidableEq σ.SortSymbol]
@@ -84,10 +108,8 @@ theorem exists_model_of_background {σ : Signature.{u, v, w}}
     (background : Background T) (schedule : Schedule σ) :
     ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ),
       Theory.Models M T := by
-  let result := Construction.background_result background schedule
-  exact
-    ⟨CanonicalModel.model result,
-      CanonicalModel.models_background result⟩
+  obtain ⟨M, hm, _⟩ := enumerated_background_m background schedule
+  exact ⟨M, hm⟩
 
 /-- 不可推导闭句由 seeded 典范模型给出真实反模型。 -/
 theorem exists_countermodel_of_not_derives
@@ -211,6 +233,15 @@ theorem semantically_entails_iff_derives
   · exact strong_completeness schedule
   · exact Henkin.semantically_entails_of_derives
 
+/-- 原签名上一致的理论在每个排序上都有由自然数满射枚举的模型。 -/
+theorem enumerated_model_m {σ : Signature.{u,v,w}} [DecidableEq σ.SortSymbol] {T : Theory σ}
+    (schedule : Henkin.Schedule σ) (hc : Derives.Consistent T (free := []) []) :
+    ∃ M : Structure.{u,v,w,max v w} σ, Theory.Models M T ∧
+      ∃ E : ∀ s, Nat → M.Carrier s, ∀ s, Function.Surjective (E s) := by
+  have cons : Derives.Consistent (liftTheory T) (free := []) [] := fun d => hc (Derives.lowerHenkin d)
+  obtain ⟨M, hm, E, enum⟩ := Henkin.enumerated_background_m ⟨cons, fun h => liftTheory_avoids h⟩ schedule
+  exact ⟨henkinReduct M, models_henkinReduct hm, E, enum⟩
+
 /-- 公平 Henkin 调度下，原签名理论一致当且仅当它具有典范 universe 中的模型。 -/
 theorem consistent_iff_exists_model
     {σ : Signature.{u, v, w}} [DecidableEq σ.SortSymbol]
@@ -219,14 +250,8 @@ theorem consistent_iff_exists_model
       ∃ M : Structure.{u, v, w, max v w} σ, Theory.Models M T := by
   constructor
   · intro hConsistent
-    have hLiftConsistent :
-        Derives.Consistent (liftTheory T) (free := []) [] := by
-      intro hFalse
-      exact hConsistent (Derives.lowerHenkin hFalse)
-    rcases (Henkin.consistent_iff_exists_model schedule
-        (fun hSentence => liftTheory_avoids hSentence)).mp
-        hLiftConsistent with ⟨M, hModels⟩
-    exact ⟨henkinReduct M, models_henkinReduct hModels⟩
+    obtain ⟨M, hM, _⟩ := enumerated_model_m schedule hConsistent
+    exact ⟨M, hM⟩
   · rintro ⟨M, hModels⟩ hFalse
     have hSatisfiesFalse :=
       hFalse.sound hModels Env.empty (by

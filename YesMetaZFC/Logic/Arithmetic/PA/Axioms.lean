@@ -36,7 +36,14 @@ theorem induction_derives_m {Δ : SortContext signature_m}
   Metatheory.Derives.forall_close_open (induction_m φ)
     (Derives.theory_axiom (axiom_m.induction φ))
 
-/-- 局部假设一起弱化，故归纳步的新变量不会捕获原上下文中的参数。 -/
+/-- 使用当前公式的归纳实例就能在任意局部上下文中归纳。 -/
+theorem induction_from_m {T : Theory signature_m} {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
+    {φ : OpenFormula signature_m (.num :: Δ)} (instance_m : Provable T (induction_m φ))
+    (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))
+    (h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ) (.imp φ (φ.substituteFree next_m))) :
+    Derives T Γ (φ.forallFreeTop sort_m.num) :=
+  Derives.imp_elim (Derives.of_provable instance_m) (Derives.conj_intro h₀ (Derives.forall_intro h₁))
+
 theorem induction_rule_m {T : Theory signature_m} (hPA : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     {φ : Formula signature_m [] (.num :: Δ)}
@@ -44,8 +51,6 @@ theorem induction_rule_m {T : Theory signature_m} (hPA : Theory.Extends T theory
     (h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ)
       (.imp φ (φ.substituteFree next_m))) :
     Derives T Γ (φ.forallFreeTop sort_m.num) :=
-  Derives.imp_elim
-    (Derives.of_provable (Derives.theory_weaken hPA (induction_derives_m φ)))
-    (Derives.conj_intro h₀ (Derives.forall_intro h₁))
+  induction_from_m (Derives.theory_weaken hPA (induction_derives_m φ)) h₀ h₁
 
 end YesMetaZFC.Logic.Arithmetic.PA

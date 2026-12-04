@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
+import YesMetaZFC.Logic.Arithmetic.Recursive.Ideal
 import YesMetaZFC.Model.Arithmetic.PA.StdBit
 
 /-! # PA 模型中的相对递归证书 -/
@@ -17,6 +17,16 @@ local notation "B" => Logic.Arithmetic.History.binary_m
 /-- 标准系统采用模型数的二进制标准位。 -/
 def ssy_d (A : Structure.{0,0,0,u} signature_m) (X : Nat → Bool) : Prop :=
   ∃ a : num_l A, ∀ i, StdBit.bit_d a i ↔ X i = true
+
+/-- 奇数位全部取一的模型数无法等于任何标准数码。 -/
+theorem marked_nonstd_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) {a : num_l A} {X : Nat → Bool}
+    (bits : ∀ i, StdBit.bit_d a i ↔ Oracle.join_l X (fun _ => true) i=true) : ¬Numeral.Std_d a := by
+  rintro ⟨n, rfl⟩
+  let j := 2*n+1
+  have one := (StdBit.numeral_bit_m h n j).mp ((bits j).mpr (by simp [Oracle.join_l, j]))
+  have hi : n < 2^j := Nat.lt_of_le_of_lt (by dsimp [j]; omega) Nat.lt_two_pow_self
+  rw [Nat.testBit_lt_two_pow hi] at one
+  cases one
 
 private def prm_m {Γ Δ : SortContext signature_m} : Term signature_m Γ Δ s :=
   match Δ with
@@ -104,7 +114,7 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
         lt_sat_m, Term.eval_weakenBound, zero_m, succ_m, Term.eval, Arguments.eval, History.graph_l]
       rfl
     · rintro a x y z ⟨v,k,hv,hy⟩ ⟨w,j,hw,hz⟩
-      obtain ⟨rfl,rfl⟩ := Pairing.injective_m h v k w j hv hw
+      obtain ⟨rfl,rfl⟩ := Pairing.injective_m (PA.delta_models_m h) v k w j hv hw
       apply History.unique_m h (uF a) _ hy hz
       rintro p i b d e ⟨q,r,hq,hr,hd⟩ ⟨q',r',hq',hr',he⟩
       obtain rfl := Pairing.unique_m hq hq'
@@ -153,7 +163,7 @@ theorem ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y : Nat → Bo
     rintro ⟨p',q',hp',hq',hq''⟩
     have ep : p' = N p := Pairing.unique_m hp' hp
     have eq : q' = N q := Pairing.unique_m (ep ▸ hq') hq
-    exact Numeral.injective_m h (uG a (N q) _ _ z (eq ▸ hq''))
+    exact Numeral.injective_m (PA.q_models_m h) (uG a (N q) _ _ z (eq ▸ hq''))
   have test (i j : Nat) : (∃ t, cert_d R a (N i) (N t) j) ↔ Oracle.bit_l Y i = j := by
     simpa only [ok,Logic.Arithmetic.PrimitiveRecursive.fst_pair_l,Logic.Arithmetic.PrimitiveRecursive.snd_pair_l]
       using (ev (pair_l i j)).symm
@@ -173,7 +183,7 @@ theorem ssy_down_m (non : ∃ a : num_l A, ¬ Numeral.Std_d a) {X Y : Nat → Bo
     | true => rfl
     | false =>
       obtain ⟨j,hj⟩ := (test i 0).mpr (by simp [Oracle.bit_l,e])
-      rcases le_total_m h (N j) t with ht' | ht'
+      rcases le_total_m (PA.delta_models_m h) (N j) t with ht' | ht'
       · exact (hs _ ht' hj).elim
       · obtain ⟨k,ek⟩ := (Numeral.le_value_m h j).mp ht'
         have bad := (test i 1).mp ⟨k.val,ek ▸ ht⟩

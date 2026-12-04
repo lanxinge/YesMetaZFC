@@ -41,10 +41,10 @@ theorem unique_m {R : num_l ℳ → num_l ℳ → Prop}
       intro i hi hin p q hp hq
       obtain ⟨r, s, hr, hs, hS₁⟩ := h₁ i hin
       obtain ⟨t, w, ht, hw, hS₂⟩ := h₂ i hin
-      have hrt := hi (lt_le_m hPA hin) r t hr ht
+      have hrt := hi (lt_le_m (PA.qf_models_m hPA) hin) r t hr ht
       subst t
       exact (Beta.unique_m hPA hp hs).trans
         ((hS x i r s w hS₁ hS₂).trans (Beta.unique_m hPA hw hq)))
-  exact h n (le_refl_m hPA n) y z hy hz
+  exact h n (le_refl_m (PA.q_models_m hPA) n) y z hy hz
 
 end YesMetaZFC.Model.Arithmetic.PA.History

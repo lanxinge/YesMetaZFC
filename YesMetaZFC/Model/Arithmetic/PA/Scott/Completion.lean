@@ -1,6 +1,6 @@
 import YesMetaZFC.Logic.Arithmetic.Effective.PA
 import YesMetaZFC.Logic.Arithmetic.Effective.NumericProof
-import YesMetaZFC.Logic.Arithmetic.Recursive.Oracle
+import YesMetaZFC.Model.Arithmetic.PA.Scott.Tree
 import YesMetaZFC.Model.Arithmetic.Standard
 import YesMetaZFC.Model.Henkin.StrongCompleteness
 import YesMetaZFC.Model.Henkin.SyntaxNatCoding
@@ -94,32 +94,7 @@ theorem oracle_bound_m {X Y : Nat → Bool} (l : List Bool) (h : ∀ i < l.lengt
     tree_test_m C (oracle_l (d := d) C X) l = tree_test_m C (oracle_l (d := d) C Y) l :=
   tree_agree_m C l (fun i hi => by simp only [oracle_l,h i hi])
 
-def path_l (r : Nat → Bool) (n : Nat) : List Bool := List.ofFn (fun i : Fin n => r i)
 
-@[simp] theorem path_length (r : Nat → Bool) (n : Nat) : (path_l r n).length = n := by simp [path_l]
-
-@[simp] theorem path_bit (r : Nat → Bool) {n i : Nat} (hi : i < (path_l r n).length) :
-    (path_l r n)[i] = r i := by simp [path_l]
-
-theorem path_take (r : Nat → Bool) {k n : Nat} (h : k ≤ n) : (path_l r n).take k = path_l r k := by
-  apply List.ext_getElem
-  · simp [Nat.min_eq_left h]
-  · intro i _ _; simp [List.getElem_take]
-
-/-- 首字段记录长度，后字段记录从左到右的位序列。 -/
-def bits_code_l (l : List Bool) : Nat :=
-  pair_l l.length (pack_l (fun i => if l[i]?.getD false then 1 else 0) l.length)
-
-def bits_read_l (n : Nat) : List Bool :=
-  path_l (fun i => decide (entry_l (snd_l n) i = 1)) (fst_l n)
-
-@[simp] theorem bits_roundtrip_m (l : List Bool) : bits_read_l (bits_code_l l) = l := by
-  simp only [bits_read_l,bits_code_l,fst_pair_l,snd_pair_l]
-  apply List.ext_getElem
-  · exact path_length _ _
-  · intro i h₁ h₂
-    rw [path_bit _ h₁,entry_pack_l _ h₂]
-    cases e : l[i] <;> simp [List.getElem?_eq_getElem h₂,e]
 
 /-- 自然数上的树谓词。重编码检验保证节点码唯一。 -/
 def tree_nat_m (f : Stream d) (n : Nat) : Bool :=
@@ -159,13 +134,20 @@ private theorem tree_of_model (f : Stream d)
   · exact False.elim ((refute_sound C _ e).sound model Env.empty (fun _ h => (List.not_mem_nil h).elim))
 
 include C in
-theorem model_m {T : Theory σ} (hT : Derives.Consistent T (free := []) []) :
-    ∃ M : Structure.{0,0,0,0} σ, Theory.Models M T := by
+theorem enumerated_model_m {T : Theory σ} (hT : Derives.Consistent T (free := []) []) :
+    ∃ M : Structure.{0,0,0,0} σ, Theory.Models M T ∧ ∃ E : Nat → M.Carrier .num, Function.Surjective E := by
   let coding : Automation.SyntaxNatCoding.SymbolCoding σ := {
     sort := ⟨fun _ => 0,by intro a b _; cases a; cases b; rfl⟩
     function := ⟨C.code,fun a b h => Option.some.inj (by simpa only [C.roundtrip] using congrArg C.read h)⟩
     relation := ⟨(fun a => nomatch a),(fun a => nomatch a)⟩ }
-  exact (Completeness.consistent_iff_exists_model (Automation.SyntaxNatCoding.schedule coding)).mp hT
+  obtain ⟨M, hm, E, hE⟩ := Completeness.enumerated_model_m (Automation.SyntaxNatCoding.schedule coding) hT
+  exact ⟨M, hm, E .num, hE .num⟩
+
+include C in
+theorem model_m {T : Theory σ} (hT : Derives.Consistent T (free := []) []) :
+    ∃ M : Structure.{0,0,0,0} σ, Theory.Models M T := by
+  obtain ⟨M, hm, _⟩ := enumerated_model_m C hT
+  exact ⟨M, hm⟩
 
 /-- 一致性保证二叉树的每一层有节点。只在这个存在性证明中选取模型。 -/
 theorem tree_infinite_m (f : Stream d) (hT : Derives.Consistent (stream_d f) (free := []) []) :
@@ -468,15 +450,7 @@ theorem tree_oracle_rec_m (h : SymbolRec C d) (X : Nat → Bool) :
 
 end Numeric
 
-/-- Scott 集的图灵理想与二叉树路径条件。树节点统一使用上面的自然数码。 -/
-structure Scott_d (S : (Nat → Bool) → Prop) : Prop where
-  inhabited_m : ∃ X, S X
-  join_m : ∀ X Y, S X → S Y → S (fun i => if i % 2 = 0 then X (i/2) else Y (i/2))
-  down_m : ∀ X Y, S X → Logic.Arithmetic.Recursive.Oracle.Rec_d X
-    (Logic.Arithmetic.Recursive.Oracle.bit_l Y) → S Y
-  path_m : ∀ T, S T → (∀ l, T (bits_code_l l) = true → ∀ k, T (bits_code_l (l.take k)) = true) →
-    (∀ n, ∃ l : List Bool, l.length = n ∧ T (bits_code_l l) = true) →
-    ∃ r, S r ∧ ∀ n, T (bits_code_l (path_l r n)) = true
+
 
 private theorem scott_tree_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (f : Stream d)
     (ht : S (tree_nat_m C f)) (hc : Derives.Consistent (stream_d f) (free := []) []) :

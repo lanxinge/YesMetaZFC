@@ -51,7 +51,7 @@ private def num_code_l (e : presentation_m A) (r : Nat) : Nat := sum_l e (e.idx_
 
 private theorem num_val_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e : presentation_m A) (r : Nat) :
     e.val_l (num_code_l e r) = N r := by
-  rw [num_code_l, sum_val_m h, e.val_idx_l, Numeral.mul_m h, Nat.one_mul]
+  rw [num_code_l, sum_val_m h, e.val_idx_l, Numeral.mul_m (PA.q_models_m h), Nat.one_mul]
 
 private theorem rem_eq_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (e : presentation_m A)
     (i q r : Nat) :

@@ -44,6 +44,13 @@ theorem environment_bound_m {Γ Δ : SortContext σ₀} (s : Logic.Arithmetic.so
   · intro t v; cases v <;> rfl
   · intro t v; rfl
 
+theorem environment_free_m {Γ Δ : SortContext σ₀} (s : Logic.Arithmetic.sort_m)
+    (η : Env ℳ (context_m Γ) (context_m Δ)) (n : num_l ℳ) :
+    environment_m (Γ := Γ) (Δ := s :: Δ) (η.pushFree n) = (environment_m η).pushFree n := by
+  apply Env.ext
+  · intro t v; rfl
+  · intro t v; cases v <;> rfl
+
 theorem environment_empty_m : environment_m (ℳ := ℳ) (Γ := []) (Δ := []) Env.empty = Env.empty := by
   apply Env.ext <;> intro s v <;> cases v
 
@@ -92,13 +99,17 @@ theorem formula_sat_m {Γ Δ : SortContext σ₀} (η : Env ℳ (context_m Γ) (
       (Iff.of_eq (congrArg (fun υ => Formula.satisfies υ φ)
         (environment_bound_m (Γ := Γ) (Δ := Δ) s η n)))
 
+theorem sentence_sat_m (φ : Sentence σ₀) :
+    (formula_m φ).TrueIn ℳ ↔ φ.TrueIn (reduct_m ℳ) := by
+  exact (formula_sat_m (ℳ := ℳ) Env.empty φ).trans
+    (Iff.of_eq (congrArg (fun η => φ.satisfies η) (environment_empty_m (ℳ := ℳ))))
+
 /-- Z₂ 的任意模型在原内部数域上满足 PA 的全部公理与归纳模式。 -/
 theorem reduct_models_m (hZ₂ : Theory.Models ℳ Logic.Arithmetic.Z2.theory_m) :
     Theory.Models (reduct_m ℳ) Logic.Arithmetic.PA.theory_m := by
   intro φ h
   have h₁ := (show Derives Logic.Arithmetic.Z2.theory_m [] (formula_m φ) from
     axiom_derives_m h).sound hZ₂ Env.empty (by intro ψ hψ; cases hψ)
-  have h₂ := (formula_sat_m Env.empty φ).mp h₁
-  rwa [environment_empty_m] at h₂
+  exact (sentence_sat_m φ).mp h₁
 
 end YesMetaZFC.Model.Arithmetic.Z2

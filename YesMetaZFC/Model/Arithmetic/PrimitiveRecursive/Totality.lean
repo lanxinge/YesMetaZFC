@@ -19,15 +19,15 @@ theorem exists_unique_m (c : code_m) (x : num_l ℳ) :
   | zero => exact ⟨zero_l ℳ, rfl, fun _ h => h.symm⟩
   | succ => exact ⟨succ_l x, rfl, fun _ h => h.symm⟩
   | left =>
-      obtain ⟨a, b, h⟩ := PA.Pairing.surjective_m hPA x
+      obtain ⟨a, b, h⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
       refine ⟨a, ⟨b, h⟩, ?_⟩
       rintro z ⟨w, hw⟩
-      exact (PA.Pairing.injective_m hPA z w a b hw h).1
+      exact (PA.Pairing.injective_m (PA.delta_models_m hPA) z w a b hw h).1
   | right =>
-      obtain ⟨a, b, h⟩ := PA.Pairing.surjective_m hPA x
+      obtain ⟨a, b, h⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
       refine ⟨b, ⟨a, h⟩, ?_⟩
       rintro z ⟨w, hw⟩
-      exact (PA.Pairing.injective_m hPA w z a b hw h).2
+      exact (PA.Pairing.injective_m (PA.delta_models_m hPA) w z a b hw h).2
   | pair c d hc hd =>
       obtain ⟨a, ha, hca⟩ := hc x
       obtain ⟨b, hb, hdb⟩ := hd x
@@ -62,12 +62,12 @@ theorem exists_unique_m (c : code_m) (x : num_l ℳ) :
         obtain rfl := Pairing.unique_m hq hs
         obtain ⟨t, _, ht⟩ := hd q
         exact (ht w hw).trans (ht z hz).symm
-      obtain ⟨a, n, hx⟩ := PA.Pairing.surjective_m hPA x
+      obtain ⟨a, n, hx⟩ := PA.Pairing.surjective_m (PA.delta_models_m hPA) x
       obtain ⟨y, hy⟩ := PA.History.total_m (graph_m c) (iteration_m (graph_m d)) R S
         (graph_sat_m c) (iteration_sat_m (graph_m d) (relation_l d) (graph_sat_m d)) hPA hR hS a n
       refine ⟨y, ⟨a, n, hx, hy⟩, ?_⟩
       rintro z ⟨v, j, hpair, hz⟩
-      obtain ⟨rfl, rfl⟩ := PA.Pairing.injective_m hPA v j a n hpair hx
+      obtain ⟨rfl, rfl⟩ := PA.Pairing.injective_m (PA.delta_models_m hPA) v j a n hpair hx
       exact PA.History.unique_m hPA hRu hSu hz hy
 
 theorem total_m (c : code_m) (x : num_l ℳ) : ∃ y, relation_l c x y := by

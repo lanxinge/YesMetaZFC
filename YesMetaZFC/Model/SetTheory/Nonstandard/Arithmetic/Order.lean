@@ -61,11 +61,11 @@ theorem pure_lt_m (h : Theory.Models M PureModel.theory)
         ((PureFinalArithmetic.mem_final h a.val (w (E h).model)).mp a.property)) t
   constructor
   · intro t
-    rcases (pure_le_m h a b).mp (Arithmetic.PA.lt_le_m P t) with rfl | m
-    · exact (Arithmetic.PA.lt_irrefl_m P a t).elim
+    rcases (pure_le_m h a b).mp (Arithmetic.PA.lt_le_m (Arithmetic.PA.qf_models_m P) t) with rfl | m
+    · exact (Arithmetic.PA.lt_irrefl_m (Arithmetic.PA.qf_models_m P) a t).elim
     · exact m
   · intro t
-    exact (Arithmetic.PA.le_cases_m P ((pure_le_m h a b).mpr (.inr t))).resolve_left (ne t)
+    exact (Arithmetic.PA.le_cases_m (Arithmetic.PA.qf_models_m P) ((pure_le_m h a b).mpr (.inr t))).resolve_left (ne t)
 
 /-- 算术闭数码的底点就是原模型使用的同一个数码。 -/
 theorem numeral_val_m {N : Structure.{0,0,0,u} Nonlogical.BasicSetTheory.signature}

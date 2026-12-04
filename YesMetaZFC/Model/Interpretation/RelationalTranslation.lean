@@ -1,3 +1,4 @@
+import YesMetaZFC.Logic.FirstOrder.Template
 import YesMetaZFC.Model.FirstOrder.SubstitutionSemantics
 
 /-! # 类型安全的函数图消去
@@ -19,16 +20,6 @@ structure Interpretation (σ τ : Signature.{0, 0, 0}) where
     (sort (σ.funcCodomain symbol) :: (σ.funcDomain symbol).map sort)
   relation : (symbol : σ.RelSymbol) → Formula τ [] ((σ.relDomain symbol).map sort)
 
-/-- 将排序异质参数列视作类型安全的同时自由代入。 -/
-def argumentsSubstitution {bound free sorts : SortContext τ}
-    (arguments : Arguments τ bound free sorts) : VariableSubstitution τ sorts bound free :=
-  fun entry => match arguments, entry with
-    | .cons head _, .here => head
-    | .cons _ tail, .there previous => argumentsSubstitution tail previous
-
-def applyTemplate {bound free sorts : SortContext τ}
-    (body : Formula τ [] sorts) (arguments : Arguments τ bound free sorts) : Formula τ bound free :=
-  body.substituteMapped VariableSubstitution.empty (argumentsSubstitution arguments)
 
 /-- 旧变量跨过整个新 bound 块。 -/
 def skip (introduced : SortContext τ) {bound : SortContext τ} {sort : τ.SortSymbol}

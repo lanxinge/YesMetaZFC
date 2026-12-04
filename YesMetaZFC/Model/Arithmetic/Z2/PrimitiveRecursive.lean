@@ -34,7 +34,7 @@ theorem graph_m (c : code_m) : ∃ X : set_l ℳ, ∀ x y p : num_l ℳ,
   rw [hX, hφ]
   constructor
   · rintro ⟨a, b, h, hc⟩
-    obtain ⟨rfl, rfl⟩ := Arithmetic.PA.Pairing.injective_m (reduct_models_m hZ₂) a b x y h hp
+    obtain ⟨rfl, rfl⟩ := Arithmetic.PA.Pairing.injective_m (Arithmetic.PA.delta_models_m (reduct_models_m hZ₂)) a b x y h hp
     exact hc
   · intro h; exact ⟨x, y, hp, h⟩
 
@@ -58,7 +58,7 @@ theorem unique_m (c : code_m) {X Y : set_l ℳ}
       (mem_l p Y ↔ Arithmetic.PrimitiveRecursive.relation_l (ℳ := reduct_m ℳ) c x y)) : X = Y := by
   apply (ext_m hZ₂ X Y).mpr
   intro p
-  obtain ⟨x, y, hp⟩ := Arithmetic.PA.Pairing.surjective_m (reduct_models_m hZ₂) p
+  obtain ⟨x, y, hp⟩ := Arithmetic.PA.Pairing.surjective_m (Arithmetic.PA.delta_models_m (reduct_models_m hZ₂)) p
   exact (hX x y p hp).trans (hY x y p hp).symm
 
 end YesMetaZFC.Model.Arithmetic.Z2.PrimitiveRecursive

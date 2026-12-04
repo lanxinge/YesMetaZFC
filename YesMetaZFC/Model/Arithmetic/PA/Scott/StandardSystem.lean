@@ -37,7 +37,7 @@ theorem ssy_join_m {X Y : Nat → Bool} (hx : ssy_d A X) (hy : ssy_d A Y) :
     rfl
   rw [t]
   simp only [PrimitiveRecursive.numeral_iff_m h,hq,hr]
-  have eq (i j : Nat) : N i = N j ↔ i = j := ⟨Numeral.injective_m h,congrArg N⟩
+  have eq (i j : Nat) : N i = N j ↔ i = j := ⟨Numeral.injective_m (PA.q_models_m h),congrArg N⟩
   simp only [exists_eq_left',eq,
     StdBit.read_numeral_m h p (congrFun hp),ha,hb]
   by_cases e : i%2=0 <;> simp [e]
@@ -139,7 +139,7 @@ theorem ssy_path_m {T : Nat → Bool} (ht : ssy_d A T)
   obtain ⟨w,hw⟩ := (sat b).mp hb
   let r := fun i => decide (StdBit.bit_d w i)
   refine ⟨r,⟨w,fun i => by simp [r]⟩,fun n => ?_⟩
-  obtain ⟨k,_,hk,htk⟩ := (std n w).mp (hw (N n) (lt_le_m h (Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => nb j e) n)))
+  obtain ⟨k,_,hk,htk⟩ := (std n w).mp (hw (N n) (lt_le_m (PA.qf_models_m h) (Numeral.lt_nonstd_m h (fun ⟨j,e⟩ => nb j e) n)))
   have e : path_l r n = path_l k.testBit n := by
     apply List.ext_getElem
     · simp
@@ -152,7 +152,7 @@ include h non in
 /-- 标准系统的四个条件由模型内位编码给出。 -/
 theorem ssy_scott_m : Scott_d (ssy_d A) := by
   classical
-  refine ⟨⟨(fun i => decide (StdBit.bit_d (zero_l A) i)),zero_l A,fun i => by simp⟩,
-    fun _ _ => ssy_join_m h non,fun _ _ => ssy_down_m h non,fun _ => ssy_path_m h non⟩
+  exact ⟨⟨⟨(fun i => decide (StdBit.bit_d (zero_l A) i)), zero_l A, fun i => by simp⟩,
+    fun _ _ => ssy_join_m h non, fun _ _ => ssy_down_m h non⟩, fun _ => ssy_path_m h non⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Scott

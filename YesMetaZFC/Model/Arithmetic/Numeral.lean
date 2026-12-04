@@ -25,42 +25,48 @@ theorem eval_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ) (n : Nat) 
   | zero => rfl
   | succ n h => exact congrArg succ_l h
 
-variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
-include hPA
+section
+variable (hQ : Theory.Models ℳ Logic.Arithmetic.Q.theory_m)
+include hQ
 
 theorem injective_m {m n : Nat} (h : value_l (ℳ := ℳ) m = value_l n) : m = n := by
   induction m generalizing n with
   | zero =>
       cases n with
       | zero => rfl
-      | succ n => exact False.elim (Q.nonzero_m (PA.q_models_m hPA) _ h.symm)
+      | succ n => exact False.elim (Q.nonzero_m hQ _ h.symm)
   | succ m ih =>
       cases n with
-      | zero => exact False.elim (Q.nonzero_m (PA.q_models_m hPA) _ h)
-      | succ n => exact congrArg Nat.succ (ih (Q.injective_m (PA.q_models_m hPA) h))
+      | zero => exact False.elim (Q.nonzero_m hQ _ h)
+      | succ n => exact congrArg Nat.succ (ih (Q.injective_m hQ h))
 
 theorem add_m (m n : Nat) : add_l (value_l (ℳ := ℳ) m) (value_l n) = value_l (m + n) := by
   induction n with
-  | zero => exact Q.add_zero_m (PA.q_models_m hPA) _
-  | succ n ih => exact (Q.add_succ_m (PA.q_models_m hPA) _ _).trans (congrArg succ_l ih)
+  | zero => exact Q.add_zero_m hQ _
+  | succ n ih => exact (Q.add_succ_m hQ _ _).trans (congrArg succ_l ih)
 
 theorem mul_m (m n : Nat) : mul_l (value_l (ℳ := ℳ) m) (value_l n) = value_l (m * n) := by
   induction n with
-  | zero => exact Q.mul_zero_m (PA.q_models_m hPA) _
+  | zero => exact Q.mul_zero_m hQ _
   | succ n ih =>
-    exact (Q.mul_succ_m (PA.q_models_m hPA) _ _).trans
-      ((congrArg (fun x => add_l x (value_l m)) ih).trans (add_m hPA _ _))
+    exact (Q.mul_succ_m hQ _ _).trans
+      ((congrArg (fun x => add_l x (value_l m)) ih).trans (add_m hQ _ _))
+
+end
+
+variable (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+include hPA
 
 theorem le_of_le_m {m n : Nat} (h : m ≤ n) : le_l (value_l (ℳ := ℳ) m) (value_l n) := by
   refine ⟨value_l (n - m), ?_⟩
-  rw [add_m hPA, Nat.add_sub_of_le h]
+  rw [add_m (PA.q_models_m hPA), Nat.add_sub_of_le h]
 
 theorem lt_m (m n : Nat) : lt_l (value_l (ℳ := ℳ) m) (value_l n) ↔ m < n := by
   constructor
   · intro h
     by_cases hmn : m < n
     · exact hmn
-    · exact False.elim (PA.not_lt_of_le_m hPA (le_of_le_m hPA (Nat.le_of_not_gt hmn)) h)
+    · exact False.elim (PA.not_lt_of_le_m (PA.qf_models_m hPA) (le_of_le_m hPA (Nat.le_of_not_gt hmn)) h)
   · intro h
     exact le_of_le_m hPA h
 
@@ -69,10 +75,10 @@ theorem lt_value_m {a : num_l ℳ} (k : Nat) :
     lt_l a (value_l k) ↔ ∃ j : Fin k, a = value_l j.val := by
   refine ⟨?_, fun ⟨j, e⟩ => e.symm ▸ (lt_m hPA j.val k).mpr j.isLt⟩
   induction k with
-  | zero => exact fun h => (PA.not_lt_of_le_m hPA (PA.zero_le_m hPA a) h).elim
+  | zero => exact fun h => (PA.not_lt_of_le_m (PA.qf_models_m hPA) (PA.zero_le_m (PA.qf_models_m hPA) a) h).elim
   | succ k ih =>
     intro h
-    rcases PA.le_cases_m hPA ((PA.lt_succ_m hPA).mp h) with e | h
+    rcases PA.le_cases_m (PA.qf_models_m hPA) ((PA.lt_succ_m (PA.qf_models_m hPA)).mp h) with e | h
     · exact ⟨Fin.last k, e⟩
     · obtain ⟨j, e⟩ := ih h
       exact ⟨j.castSucc, e⟩
@@ -80,21 +86,21 @@ theorem lt_value_m {a : num_l ℳ} (k : Nat) :
 /-- 标准闭初段的元素仍由有限数码穷尽。 -/
 theorem le_value_m {a : num_l ℳ} (k : Nat) :
     le_l a (value_l k) ↔ ∃ j : Fin (k+1), a = value_l j.val :=
-  (PA.lt_succ_m hPA).symm.trans (lt_value_m hPA (k+1))
+  (PA.lt_succ_m (PA.qf_models_m hPA)).symm.trans (lt_value_m hPA (k+1))
 
 /-- 任一非标准点严格高于每个标准数码。 -/
 theorem lt_nonstd_m {a : num_l ℳ} (h : ¬ Std_d a) (k : Nat) : lt_l (value_l k) a := by
   have n : ¬ lt_l a (value_l k) := fun e => by
     obtain ⟨j, e⟩ := (lt_value_m hPA k).mp e
     exact h ⟨j.val, e⟩
-  exact (PA.le_cases_m hPA (PA.le_of_not_lt_m hPA n)).resolve_left (fun e => h ⟨k, e.symm⟩)
+  exact (PA.le_cases_m (PA.qf_models_m hPA) (PA.le_of_not_lt_m (PA.delta_models_m hPA) n)).resolve_left (fun e => h ⟨k, e.symm⟩)
 
 theorem pair_m (m n : Nat) : Pairing.graph_l (value_l (ℳ := ℳ) m) (value_l n)
     (value_l (NatPairing.pair_l m n)) := by
   by_cases h : m < n
   · apply (Pairing.of_lt_m ((lt_m hPA m n).mpr h)).mpr
-    simp only [NatPairing.pair_l, if_pos h, mul_m hPA, add_m hPA]
+    simp only [NatPairing.pair_l, if_pos h, mul_m (PA.q_models_m hPA), add_m (PA.q_models_m hPA)]
   · apply (Pairing.of_not_lt_m (fun h₁ => h ((lt_m hPA m n).mp h₁))).mpr
-    simp only [NatPairing.pair_l, if_neg h, mul_m hPA, add_m hPA]
+    simp only [NatPairing.pair_l, if_neg h, mul_m (PA.q_models_m hPA), add_m (PA.q_models_m hPA)]
 
 end YesMetaZFC.Model.Arithmetic.Numeral

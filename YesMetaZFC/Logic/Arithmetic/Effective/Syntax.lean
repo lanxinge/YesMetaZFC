@@ -48,11 +48,6 @@ def data_l (n : Nat) : Nat := snd_l (n-1)
 @[simp] theorem tag_node (i p : Nat) : tag_l (node_l i p) = i := by simp [tag_l,node_l]
 @[simp] theorem data_node (i p : Nat) : data_l (node_l i p) = p := by simp [data_l,node_l]
 
-theorem pair_le (a b : Nat) : a ≤ pair_l a b ∧ b ≤ pair_l a b := by
-  have h := Nat.le_mul_self (n := a)
-  have k := Nat.le_mul_self (n := b)
-  unfold pair_l
-  split <;> omega
 
 theorem left_lt (a b : Nat) : a < node_l a b := Nat.lt_succ_of_le (pair_le a b).1
 theorem right_lt (a b : Nat) : b < node_l a b := Nat.lt_succ_of_le (pair_le a b).2

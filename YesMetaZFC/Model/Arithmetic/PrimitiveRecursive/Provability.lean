@@ -54,6 +54,6 @@ theorem rejects_m (c : code_m) (n k : Nat) (h : eval_l c n ≠ k) :
   intro ℳ hℳ η
   simp only [Formula.satisfies, graph_sat_m, Numeral.eval_m]
   intro hc
-  exact h (Numeral.injective_m hℳ ((numeral_iff_m hℳ c n _).mp hc))
+  exact h (Numeral.injective_m (PA.q_models_m hℳ) ((numeral_iff_m hℳ c n _).mp hc))
 
 end YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.Provability

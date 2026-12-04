@@ -55,12 +55,12 @@ theorem cut_spill_iff_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     Cof_d lt_l I (fun a => φ.satisfies (ρ.pushFree a)) ↔
       Coi_d lt_l I (fun a => φ.satisfies (ρ.pushFree a)) := by
   have cross ⦃a b⦄ (ha : I a) (hb : ¬ I b) : lt_l a b :=
-    (le_cases_m h (le_of_not_lt_m h (fun gt => hb (down gt ha)))).resolve_left
+    (le_cases_m (PA.qf_models_m h) (le_of_not_lt_m (PA.delta_models_m h) (fun gt => hb (down gt ha)))).resolve_left
       (fun e => hb (e ▸ ha))
   have prev (b : num_l A) (hb : ¬ I b) : ∃ a, ¬ I a ∧ lt_l a b := by
     rcases Q.predecessor_m (q_models_m h) b with e | ⟨a, rfl⟩
     · exact (hb (e.symm ▸ zero)).elim
-    · exact ⟨a, fun ha => hb (succ a ha), (lt_succ_m h).mpr (le_refl_m h a)⟩
+    · exact ⟨a, fun ha => hb (succ a ha), (lt_succ_m (PA.qf_models_m h)).mpr (le_refl_m (PA.q_models_m h) a)⟩
   exact ⟨Cut.overspill_l cross down prev (fun b _ => min_stop_m h φ ρ b),
     Cut.underspill_l cross proper (fun a _ => min_above_m h φ ρ a)⟩
 

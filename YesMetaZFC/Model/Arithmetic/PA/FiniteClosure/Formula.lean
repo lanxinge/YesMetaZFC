@@ -124,7 +124,7 @@ theorem support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R : F [s,s])
     rintro ⟨t,v⟩
     obtain ⟨b,hb⟩ := hp _ t
     obtain ⟨c,hc⟩ := hq _ v
-    rcases le_total_m h b c with e | e
+    rcases le_total_m (PA.delta_models_m h) b c with e | e
     · exact ⟨c,p.mono (up e) _ hb,hc⟩
     · exact ⟨b,hb,q.mono (up e) _ hc⟩
   | disj p q hp hq =>
@@ -148,7 +148,7 @@ theorem support (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (R : F [s,s])
     obtain ⟨c,e,hc⟩ := hb x hx (by
       obtain ⟨c,hc⟩ := hp _ (t x hx)
       exact ⟨c,(hs x c).mpr hc⟩)
-    exact p.mono (up (lt_le_m h e)) _ ((hs x c).mp hc)
+    exact p.mono (up (lt_le_m (PA.qf_models_m h) e)) _ ((hs x c).mp hc)
 
 end Rule
 end YesMetaZFC.Model.Arithmetic.PA.FiniteClosure

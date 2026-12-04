@@ -76,7 +76,7 @@ theorem sequence_m (hZ₂ : Theory.Models ℳ theory_m)
   obtain ⟨c, hBc, hc⟩ := Arithmetic.PA.Divisibility.bounded_m hPA n B
   obtain ⟨b, hb⟩ := Arithmetic.PA.Beta.sequence_rule_m hPA
     (fun i a => φ.satisfies ((η.pushFree i).pushFree a)) n c hc hφ
-    (fun i a hi ha => Arithmetic.PA.lt_trans_m hPA (hB i a hi ha) hBc) (by
+    (fun i a hi ha => Arithmetic.PA.lt_trans_m (PA.qf_models_m hPA) (hB i a hi ha) hBc) (by
       intro h₀ h₁
       exact induct_m hZ₂ (Logic.Arithmetic.Z2.Beta.invariant_m φ) ((η.pushFree c).pushFree n)
         (fun j => le_l j n → Arithmetic.PA.Beta.prefix_l (ℳ := 𝒩)

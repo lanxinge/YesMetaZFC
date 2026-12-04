@@ -34,7 +34,7 @@ private theorem check_num_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (
   constructor
   · rintro ⟨p, hq, hc⟩
     have e := Pairing.unique_m hq hp
-    exact Numeral.injective_m h ((PrimitiveRecursive.numeral_iff_m h c k (N 1)).mp (e ▸ hc))
+    exact Numeral.injective_m (PA.q_models_m h) ((PrimitiveRecursive.numeral_iff_m h c k (N 1)).mp (e ▸ hc))
   · intro e
     exact ⟨N k, hp, (PrimitiveRecursive.numeral_iff_m h c k (N 1)).mpr (congrArg N e)⟩
 
@@ -131,7 +131,7 @@ theorem std_compare_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
   · intro qi np v
     obtain ⟨s,hs⟩ := (hd i).mp qi
     obtain ⟨t,ht,stop⟩ := (compare_sat_m c d (N i)).mp v
-    rcases le_total_m h t (N s) with e | e
+    rcases le_total_m (PA.delta_models_m h) t (N s) with e | e
     · obtain ⟨j,e⟩ := (Numeral.le_value_m h s).mp e
       exact np ((hc i).mpr ⟨j.val,e ▸ ht⟩)
     · exact stop (N s) e hs

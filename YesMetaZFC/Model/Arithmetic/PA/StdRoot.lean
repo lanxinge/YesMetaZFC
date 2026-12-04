@@ -71,16 +71,16 @@ private theorem root_sat_m (c : code_m) (hc : ∀ n, eval_l c n = degree_l n)
 private theorem power_num_m (x k : Nat) : power_l (N x) k = N (x^k) := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [power_l, ih, Numeral.mul_m h, Nat.pow_succ]
+  | succ k ih => rw [power_l, ih, Numeral.mul_m (PA.q_models_m h), Nat.pow_succ]
 
 private theorem le_power_m (x : num_l A) {k : Nat} (p : 0 < k) (nz : power_l x k ≠ zero_l A) :
     le_l x (power_l x k) := by
   cases k with
   | zero => exact (Nat.lt_irrefl _ p).elim
   | succ k =>
-    have n : power_l x k ≠ zero_l A := fun e => nz (by rw [power_l,e,zero_mul_m h])
-    have t := mul_le_mul_right_m h x (zero_lt_m h n)
-    rw [one_mul_m h] at t
+    have n : power_l x k ≠ zero_l A := fun e => nz (by rw [power_l,e,zero_mul_m (PA.qf_models_m h)])
+    have t := mul_le_mul_right_m (PA.qf_models_m h) x (zero_lt_m (PA.qf_models_m h) n)
+    rw [one_mul_m (PA.qf_models_m h)] at t
     exact t
 
 /-- 正的标准数的任一正次数幂根都在标准闭初段内。 -/
@@ -89,9 +89,9 @@ private theorem numeral_root_m (a i : Nat) (ha : 0 < a) : root_d (N a) i ↔ ∃
   · rintro ⟨x,hx⟩
     have p := Nat.lt_trans Nat.zero_lt_one (degree_gt_l i)
     have nz : power_l x (degree_l i) ≠ zero_l A := fun e =>
-      Nat.ne_of_gt ha (Numeral.injective_m h (n := 0) (hx.symm.trans e))
+      Nat.ne_of_gt ha (Numeral.injective_m (PA.q_models_m h) (n := 0) (hx.symm.trans e))
     obtain ⟨j,e⟩ := (Numeral.le_value_m h a).mp (hx ▸ le_power_m h x p nz)
-    exact ⟨j.val, Numeral.injective_m h ((power_num_m h j.val _).symm.trans (e ▸ hx))⟩
+    exact ⟨j.val, Numeral.injective_m (PA.q_models_m h) ((power_num_m h j.val _).symm.trans (e ▸ hx))⟩
   · rintro ⟨x,e⟩
     exact ⟨N x,(power_num_m h x _).trans (congrArg N e)⟩
 

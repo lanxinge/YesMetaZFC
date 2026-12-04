@@ -34,7 +34,7 @@ theorem unpair_pair_l (m n : Nat) : NatPairing.unpair_l (NatPairing.pair_l m n) 
   have h := pair_standard_m (NatPairing.unpair_l (NatPairing.pair_l m n)).1
     (NatPairing.unpair_l (NatPairing.pair_l m n)).2
   rw [NatPairing.pair_unpair_l] at h
-  have h' := PA.Pairing.injective_m pa_models_m _ _ m n h (pair_standard_m m n)
+  have h' := PA.Pairing.injective_m (PA.delta_models_m pa_models_m) _ _ m n h (pair_standard_m m n)
   exact Prod.ext h'.1 h'.2
 
 end YesMetaZFC.Model.Arithmetic.PrimitiveRecursive

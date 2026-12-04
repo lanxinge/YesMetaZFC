@@ -25,18 +25,18 @@ private theorem remainder_add_m {d M b a : num_l ℳ} (hD : dvd_l d M)
   obtain ⟨r, hr⟩ := hD
   obtain ⟨q, hq⟩ := hR
   refine ⟨add_l q (mul_l r t), ?_⟩
-  rw [add_mul_m hPA, add_assoc_m hPA, add_comm_m hPA (mul_l (mul_l r t) d) a,
-    ← add_assoc_m hPA, hq]
+  rw [add_mul_m (PA.qf_models_m hPA), add_assoc_m (PA.qf_models_m hPA), add_comm_m (PA.qf_models_m hPA) (mul_l (mul_l r t) d) a,
+    ← add_assoc_m (PA.qf_models_m hPA), hq]
   apply congrArg (add_l b)
-  rw [mul_assoc_m hPA, mul_comm_m hPA t d, ← mul_assoc_m hPA,
-    mul_comm_m hPA r d, hr]
+  rw [mul_assoc_m (PA.qf_models_m hPA), mul_comm_m (PA.qf_models_m hPA) t d, ← mul_assoc_m (PA.qf_models_m hPA),
+    mul_comm_m (PA.qf_models_m hPA) r d, hr]
 
 theorem prefix_zero_m (H : num_l ℳ → num_l ℳ → Prop) (n c : num_l ℳ) :
     prefix_l H n c (zero_l ℳ) := by
   refine ⟨zero_l ℳ, succ_l (zero_l ℳ), ?_, ?_, ?_⟩
-  · exact fun i hi => False.elim (not_lt_of_le_m hPA (zero_le_m hPA i) hi)
+  · exact fun i hi => False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)
   · exact fun l _ _ => Modular.one_m hPA (modulus_l c l)
-  · exact fun i hi => False.elim (not_lt_of_le_m hPA (zero_le_m hPA i) hi)
+  · exact fun i hi => False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)
 
 theorem prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l ℳ}
     (hc : common_l n c) (hj : lt_l j n)
@@ -44,19 +44,19 @@ theorem prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l ℳ}
     prefix_l H n c (succ_l j) := by
   obtain ⟨b, M, hA, hB, hC⟩ := hp
   obtain ⟨a, _, ha⟩ := hH
-  obtain ⟨t, q, hq⟩ := Modular.adjust_m hPA (hB j hj (le_refl_m hPA j))
-    ((lt_succ_m hPA).mpr (zero_le_m hPA _)) b a
+  obtain ⟨t, q, hq⟩ := Modular.adjust_m hPA (hB j hj (le_refl_m (PA.q_models_m hPA) j))
+    ((lt_succ_m (PA.qf_models_m hPA)).mpr (zero_le_m (PA.qf_models_m hPA) _)) b a
   refine ⟨add_l b (mul_l M t), mul_l M (modulus_l c j), ?_, ?_, ?_⟩
   · intro i hi
-    rcases le_cases_m hPA ((lt_succ_m hPA).mp hi) with hi | hi
+    rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hi | hi
     · subst i
-      exact ⟨M, mul_comm_m hPA _ _⟩
+      exact ⟨M, mul_comm_m (PA.qf_models_m hPA) _ _⟩
     · exact Divisibility.dvd_mul_m hPA (hA i hi) _
   · intro l hln hjl
-    exact Modular.mul_m hPA (hB l hln (lt_le_m hPA hjl))
-      (inverse_m hPA hc hjl (lt_le_m hPA hln))
+    exact Modular.mul_m hPA (hB l hln (lt_le_m (PA.qf_models_m hPA) hjl))
+      (inverse_m hPA hc hjl (lt_le_m (PA.qf_models_m hPA) hln))
   · intro i hi d hd
-    rcases le_cases_m hPA ((lt_succ_m hPA).mp hi) with hi | hi
+    rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hi | hi
     · subst i
       exact ⟨q, (congrArg (add_l (mul_l q (modulus_l c j))) (ha d hd)).trans hq⟩
     · exact remainder_add_m hPA (hA i hi) (hC i hi d hd) t
@@ -72,11 +72,11 @@ theorem sequence_rule_m (H : num_l ℳ → num_l ℳ → Prop) (n c : num_l ℳ)
     ∃ b, ∀ i, lt_l i n → ∀ a, graph_l b c i a ↔ H i a := by
   have hp := hI (fun _ => prefix_zero_m hPA H n c)
     (fun j h hj => prefix_succ_m hPA hc hj (hH j hj)
-      (h (le_trans_m hPA (le_succ_m hPA j) hj))) n (le_refl_m hPA n)
+      (h (le_trans_m (PA.qf_models_m hPA) (le_succ_m (PA.q_models_m hPA) j) hj))) n (le_refl_m (PA.q_models_m hPA) n)
   obtain ⟨b, _, _, _, hC⟩ := hp
   have hforward (i a : num_l ℳ) (hi : lt_l i n) (ha : H i a) : graph_l b c i a := by
     obtain ⟨q, hq⟩ := hC i hi a ha
-    exact ⟨q, hq, lt_trans_m hPA (hB i a hi ha) (parameter_lt_m hPA c i)⟩
+    exact ⟨q, hq, lt_trans_m (PA.qf_models_m hPA) (hB i a hi ha) (parameter_lt_m hPA c i)⟩
   refine ⟨b, fun i hi a => ⟨?_, hforward i a hi⟩⟩
   intro ha
   obtain ⟨d, hd, _⟩ := hH i hi

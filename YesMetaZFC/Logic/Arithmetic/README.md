@@ -36,7 +36,13 @@
   - 任意 $\mathrm{Z}_2$ 模型的数域部分可直接约化为 $\mathrm{PA}$ 模型（`reduct_models_m`）。
   - *边界说明*：$\mathrm{Z}_2$ 采用多排序一阶语义（Henkin 语义），模型的集合域不默认等同于宿主外部全幂集；$\mathrm{PA} \to \mathrm{Z}_2$ 翻译仅断言正向可解释性，不宣称 $\mathrm{Z}_2$ 对 $\mathrm{PA}$ 保守。
 
-### 2.3 模型内部算术、平方分层配对与 Gödel $\beta$-序列编码
+**算术理解子系统 ACA₀** 沿用同一双排序语言，允许理解公式带有限个数与集参数，并将量词限制于数域。任意 PA 模型都可扩张为 ACA₀ 模型，集域取其带数参数的一阶可定义子集。在两侧加入任意相同的算术理论后，一阶公式在任意有限局部假设下的推导仍然等价。[保守性定理](../../../YesMetaZFC/Model/Arithmetic/ACA0/Conservativity.lean)
+
+**RCA₀ 与 WKL₀** 以 Σ⁰₁ 归纳和条件 Δ⁰₁ 理解为基础。弱 König 引理在 ACA₀ 中有对象推导，在 RCA₀ 上双侧独立。反例模型以递归集为其集域，能表示对角树的每个有限阶段。[公理与公式复杂度](RCA0/Axioms.lean) · [独立性证明](../../Model/Arithmetic/RCA0/WKLSeparation.lean)
+
+在标准自然数域上，图灵理想恰好给出 RCA₀ 的全部 ω 模型，Scott 集恰好给出 WKL₀ 的全部 ω 模型。两条分类都允许任意大小的非空实数族。[ω 模型分类](../../Model/Arithmetic/RCA0/OmegaClassification.lean)
+
+### 2.3 模型内部算术、平方分层配对与 Gödel $\beta$-编码
 在任意（含非标准）$\mathrm{PA}$ 或 $\mathrm{Z}_2$ 模型内部，仅对**实际由算术/混合公式定义的性质**应用内部归纳：
 1. **线性序与可定义最小元**（`PA.LinearOrder`、`PA.Minimum`、`Z2.Minimum`）：证明模型全数域上的线性全序性，以及任意由算术公式（或带数/集混合参数的 $\mathrm{Z}_2$ 公式）定义的非空数类必有最小元。
 2. **内部带余除法与整除**（`PA.Division`、`PA.Divisibility`）：对任意非零内部除数 $d$，证明商 $q$ 与余数 $r$（满足 $q \cdot d + r = n \land r < d$）的存在唯一性；对任意内部有限截段证明存在超过指定下界的正公共倍数（无需在宿主层构造阶乘函数）。

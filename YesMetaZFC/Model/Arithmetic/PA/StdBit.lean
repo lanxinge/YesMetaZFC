@@ -24,7 +24,7 @@ include h
 
 theorem rem_exists_m (a : num_l A) (i : Nat) : ∃ r, rem_d a i r := by
   have hd : N (2^(i+1)) ≠ zero_l A := fun e =>
-    Nat.ne_of_gt (Nat.pow_pos (by decide : 0 < 2)) (Numeral.injective_m h (n := 0) e)
+    Nat.ne_of_gt (Nat.pow_pos (by decide : 0 < 2)) (Numeral.injective_m (PA.q_models_m h) (n := 0) e)
   obtain ⟨q,r,hr⟩ := Division.exists_m h a (N (2^(i+1))) hd
   obtain ⟨j,e⟩ := (Numeral.lt_value_m h _).mp hr.2
   exact ⟨j.val,q,e ▸ hr⟩
@@ -32,7 +32,7 @@ theorem rem_exists_m (a : num_l A) (i : Nat) : ∃ r, rem_d a i r := by
 theorem rem_unique_m {a : num_l A} {i r s : Nat} (hr : rem_d a i r) (hs : rem_d a i s) : r = s := by
   obtain ⟨_, hr⟩ := hr
   obtain ⟨_, hs⟩ := hs
-  exact Numeral.injective_m h (Division.unique_m h hr hs).2
+  exact Numeral.injective_m (PA.q_models_m h) (Division.unique_m h hr hs).2
 
 theorem not_bit_m (a : num_l A) (i : Nat) : ¬ bit_d a i ↔ ∃ r, rem_d a i r ∧ r < 2^i := by
   constructor
@@ -45,7 +45,7 @@ theorem not_bit_m (a : num_l A) (i : Nat) : ¬ bit_d a i ↔ ∃ r, rem_d a i r 
 private theorem num_rem_m (a i : Nat) : rem_d (N a) i (a % 2^(i+1)) := by
   let d := 2^(i+1)
   refine ⟨N (a/d), ?_, (Numeral.lt_m h _ _).mpr (Nat.mod_lt _ (Nat.pow_pos (by decide)))⟩
-  rw [Numeral.mul_m h, Numeral.add_m h, Nat.div_add_mod']
+  rw [Numeral.mul_m (PA.q_models_m h), Numeral.add_m (PA.q_models_m h), Nat.div_add_mod']
 
 theorem numeral_bit_m (a i : Nat) : bit_d (N a) i ↔ a.testBit i = true := by
   have ht : (a % 2^(i+1)).testBit i = a.testBit i := by simp
@@ -86,10 +86,10 @@ theorem bit_sat_m (c : code_m) (hc : ∀ i, eval_l c i = 2^i)
       le_sat_m, Term.eval_weakenBound, add_m, Term.eval, Arguments.eval]
     rfl
   have d : add_l (N (2^i)) (N (2^i)) = N (2^(i+1)) := by
-    rw [Numeral.add_m h, Nat.pow_succ, Nat.mul_two]
+    rw [Numeral.add_m (PA.q_models_m h), Nat.pow_succ, Nat.mul_two]
   have le (r : Nat) : le_l (N (2^i)) (N r) ↔ 2^i ≤ r := by
     refine ⟨fun h₀ => Nat.le_of_not_gt (fun t =>
-      not_lt_of_le_m h h₀ ((Numeral.lt_m h r (2^i)).mpr t)), Numeral.le_of_le_m h⟩
+      not_lt_of_le_m (PA.qf_models_m h) h₀ ((Numeral.lt_m h r (2^i)).mpr t)), Numeral.le_of_le_m h⟩
   rw [s, e]
   simp only [PrimitiveRecursive.numeral_iff_m h, hc]
   constructor

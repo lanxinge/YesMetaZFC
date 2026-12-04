@@ -42,22 +42,22 @@ theorem zero_m {x a : num_l ℳ} (ha : R x a) : graph_l R S x (zero_l ℳ) a := 
   obtain ⟨b, c, hb⟩ := Beta.singleton_m hPA a
   refine ⟨b, c, ⟨a, ha, hb⟩, hb, ?_⟩
   intro i hi
-  exact False.elim (not_lt_of_le_m hPA (zero_le_m hPA i) hi)
+  exact False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)
 
 theorem step_m {x n y z : num_l ℳ} (h : graph_l R S x n y) (hz : S x n y z) :
     graph_l R S x (succ_l n) z := by
   obtain ⟨b, c, ⟨a, hFa, h₀⟩, hn, hS⟩ := h
   obtain ⟨d, e, hz', h⟩ := Beta.extend_m hPA b c (succ_l n) z
-  have hns := (lt_succ_m hPA).mpr (le_refl_m hPA n)
-  have h₀s := (lt_succ_m hPA).mpr (zero_le_m hPA n)
+  have hns := (lt_succ_m (PA.qf_models_m hPA)).mpr (le_refl_m (PA.q_models_m hPA) n)
+  have h₀s := (lt_succ_m (PA.qf_models_m hPA)).mpr (zero_le_m (PA.qf_models_m hPA) n)
   refine ⟨d, e, ⟨a, hFa, (h _ h₀s a).mpr h₀⟩, hz', ?_⟩
   intro i hi
-  rcases le_cases_m hPA ((lt_succ_m hPA).mp hi) with hEq | hin
+  rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hEq | hin
   · subst i
     exact ⟨y, z, (h n hns y).mpr hn, hz', hz⟩
   · obtain ⟨a, v, ha, hv, hG⟩ := hS i hin
     exact ⟨a, v, (h i hi a).mpr ha,
-      (h (succ_l i) ((lt_succ_m hPA).mpr hin) v).mpr hv, hG⟩
+      (h (succ_l i) ((lt_succ_m (PA.qf_models_m hPA)).mpr hin) v).mpr hv, hG⟩
 
 include hF hG in
 theorem total_m (hR : ∀ x, ∃ a, R x a) (hS : ∀ x i a, ∃ d, S x i a d) (x n : num_l ℳ) :

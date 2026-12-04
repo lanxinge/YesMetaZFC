@@ -28,27 +28,27 @@ theorem extend_m (b c n v : num_l ℳ) :
     rfl
   obtain ⟨d, e, h⟩ := sequence_m hPA φ η (succ_l n) (by
     intro i hi
-    rcases le_cases_m hPA ((lt_succ_m hPA).mp hi) with hEq | hi
+    rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hEq | hi
     · subst i
       refine ⟨v, (hφ n v).mpr (Or.inr ⟨rfl, rfl⟩), ?_⟩
       intro a ha
       rcases (hφ n a).mp ha with ha | ha
-      · exact False.elim (lt_irrefl_m hPA n ha.1)
+      · exact False.elim (lt_irrefl_m (PA.qf_models_m hPA) n ha.1)
       · exact ha.2
     · obtain ⟨a, ha⟩ := total_m hPA b c i
       refine ⟨a, (hφ i a).mpr (Or.inl ⟨hi, ha⟩), ?_⟩
       intro z hz
       rcases (hφ i z).mp hz with hz | hz
       · exact unique_m hPA hz.2 ha
-      · exact False.elim (lt_irrefl_m hPA n (hz.1 ▸ hi)))
-  refine ⟨d, e, (h n ((lt_succ_m hPA).mpr (le_refl_m hPA n)) v).mpr
+      · exact False.elim (lt_irrefl_m (PA.qf_models_m hPA) n (hz.1 ▸ hi)))
+  refine ⟨d, e, (h n ((lt_succ_m (PA.qf_models_m hPA)).mpr (le_refl_m (PA.q_models_m hPA) n)) v).mpr
     ((hφ n v).mpr (Or.inr ⟨rfl, rfl⟩)), ?_⟩
   intro i hi a
-  rw [h i ((lt_succ_m hPA).mpr (lt_le_m hPA hi)) a, hφ]
+  rw [h i ((lt_succ_m (PA.qf_models_m hPA)).mpr (lt_le_m (PA.qf_models_m hPA) hi)) a, hφ]
   constructor
   · rintro (ha | ha)
     · exact ha.2
-    · exact False.elim (lt_irrefl_m hPA n (ha.1 ▸ hi))
+    · exact False.elim (lt_irrefl_m (PA.qf_models_m hPA) n (ha.1 ▸ hi))
   · exact fun ha => Or.inl ⟨hi, ha⟩
 
 theorem singleton_m (a : num_l ℳ) : ∃ b c, graph_l b c (zero_l ℳ) a := by

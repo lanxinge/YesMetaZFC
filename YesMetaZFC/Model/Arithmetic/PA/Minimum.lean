@@ -29,35 +29,35 @@ theorem minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
   have h₂ : ∀ n m, le_l m n → ¬P m := by
     apply hI
     · intro m hm hP
-      have hm₀ := le_antisymm_m hPA hm (zero_le_m hPA m)
+      have hm₀ := le_antisymm_m (PA.qf_models_m hPA) hm (zero_le_m (PA.qf_models_m hPA) m)
       obtain ⟨k, hk, _⟩ := h₁ m hP
-      apply not_lt_of_le_m hPA (m := k) (n := m) ?_ hk
+      apply not_lt_of_le_m (PA.qf_models_m hPA) (m := k) (n := m) ?_ hk
       rw [hm₀]
-      exact zero_le_m hPA k
+      exact zero_le_m (PA.qf_models_m hPA) k
     · intro n hn m hm hP
-      rcases le_cases_m hPA hm with hm | hm
+      rcases le_cases_m (PA.qf_models_m hPA) hm with hm | hm
       · obtain ⟨k, hk, hP⟩ := h₁ m hP
         have hk₁ : lt_l k (succ_l n) := hm ▸ hk
-        exact hn k ((lt_succ_m hPA).mp hk₁) hP
-      · exact hn m ((lt_succ_m hPA).mp hm) hP
+        exact hn k ((lt_succ_m (PA.qf_models_m hPA)).mp hk₁) hP
+      · exact hn m ((lt_succ_m (PA.qf_models_m hPA)).mp hm) hP
   obtain ⟨n, hn⟩ := hP
-  exact h₂ n n (le_refl_m hPA n) hn
+  exact h₂ n n (le_refl_m (PA.q_models_m hPA) n) hn
 
 /-- 候选以下没有 P 点，则该候选不大于任意 P 点；不要求 P 可定义。 -/
 theorem minimum_le_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {P : num_l ℳ → Prop} {n : num_l ℳ} (h : ∀ m, lt_l m n → ¬P m)
     (m : num_l ℳ) (hm : P m) : le_l n m := by
-  rcases le_total_m hPA n m with h₁ | h₁
+  rcases le_total_m (PA.delta_models_m hPA) n m with h₁ | h₁
   · exact h₁
-  · rcases le_cases_m hPA h₁ with h₁ | h₁
+  · rcases le_cases_m (PA.qf_models_m hPA) h₁ with h₁ | h₁
     · rw [h₁]
-      exact le_refl_m hPA n
+      exact le_refl_m (PA.q_models_m hPA) n
     · exact False.elim (h m h₁ hm)
 
 theorem minimum_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {P : num_l ℳ → Prop} {m n : num_l ℳ} (hm : P m) (hn : P n)
     (h₁ : ∀ k, lt_l k m → ¬P k) (h₂ : ∀ k, lt_l k n → ¬P k) : m = n :=
-  le_antisymm_m hPA (minimum_le_m hPA h₁ n hn) (minimum_le_m hPA h₂ m hm)
+  le_antisymm_m (PA.qf_models_m hPA) (minimum_le_m hPA h₁ n hn) (minimum_le_m hPA h₂ m hm)
 
 theorem minimum_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {Δ : SortContext signature_m} (φ : Formula signature_m [] (.num :: Δ)) (η : Env ℳ [] Δ)

@@ -21,20 +21,20 @@ theorem bound_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
       ∀ n, le_l n N → ∃ b, ∀ i a, lt_l i n → H i a → lt_l a b)
     (hH : ∀ i, lt_l i N → ∃ a, H i a ∧ ∀ c, H i c → c = a) :
     ∃ b, ∀ i a, lt_l i N → H i a → lt_l a b := by
-  apply hI ?_ ?_ N (le_refl_m hPA N)
+  apply hI ?_ ?_ N (le_refl_m (PA.q_models_m hPA) N)
   · exact fun _ => ⟨zero_l ℳ, fun i _ hi _ =>
-      False.elim (not_lt_of_le_m hPA (zero_le_m hPA i) hi)⟩
+      False.elim (not_lt_of_le_m (PA.qf_models_m hPA) (zero_le_m (PA.qf_models_m hPA) i) hi)⟩
   · intro n hn hN
     obtain ⟨a, _, ha⟩ := hH n hN
-    obtain ⟨b, hb⟩ := hn (le_trans_m hPA (le_succ_m hPA n) hN)
+    obtain ⟨b, hb⟩ := hn (le_trans_m (PA.qf_models_m hPA) (le_succ_m (PA.q_models_m hPA) n) hN)
     refine ⟨succ_l (add_l b a), ?_⟩
     intro i c hi hc
-    rcases le_cases_m hPA ((lt_succ_m hPA).mp hi) with hi | hi
+    rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hi | hi
     · subst i
       rw [ha c hc]
-      exact (lt_succ_m hPA).mpr ⟨b, add_comm_m hPA a b⟩
-    · exact lt_le_trans_m hPA (hb i c hi hc)
-        (le_trans_m hPA (show le_l b (add_l b a) from ⟨a, rfl⟩) (le_succ_m hPA _))
+      exact (lt_succ_m (PA.qf_models_m hPA)).mpr ⟨b, add_comm_m (PA.qf_models_m hPA) a b⟩
+    · exact lt_le_trans_m (PA.qf_models_m hPA) (hb i c hi hc)
+        (le_trans_m (PA.qf_models_m hPA) (show le_l b (add_l b a) from ⟨a, rfl⟩) (le_succ_m (PA.q_models_m hPA) _))
 
 theorem bound_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {Δ : SortContext signature_m} (φ : OpenFormula signature_m (.num :: .num :: Δ))

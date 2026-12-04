@@ -118,7 +118,7 @@ private theorem stack_split (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (
 
 private def pn (a b : Nat) := (a+b)*(a+b)+a
 private theorem pn_num (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (a b : Nat) :
-    N (pn a b) = pair (N a) (N b) := by simp only [pn,pair,Numeral.add_m h,Numeral.mul_m h]
+    N (pn a b) = pair (N a) (N b) := by simp only [pn,pair,Numeral.add_m (PA.q_models_m h),Numeral.mul_m (PA.q_models_m h)]
 
 private def Op.tag : Op → Nat
   | .add => 4 | .mul => 5 | .eq => 6 | .lt => 7 | .and => 8 | .or => 9
@@ -221,7 +221,7 @@ private theorem selected_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     obtain ⟨j,r⟩ := t
     simp only [select,Rule.sat,Formula.satisfies,Numeral.eval_m,ih,List.mem_cons,Prod.mk.injEq]
     change (N i = N j ∧ _ ∨ _) ↔ _
-    have e : N i = N j ↔ i=j := ⟨Numeral.injective_m h,congrArg N⟩
+    have e : N i = N j ↔ i=j := ⟨Numeral.injective_m (PA.q_models_m h),congrArg N⟩
     rw [e]
     constructor
     · rintro (⟨eq,hr⟩|⟨u,hu,ht⟩)
@@ -344,7 +344,7 @@ private theorem unpack_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (n :
   obtain ⟨i,hi⟩ := (Numeral.le_value_m h n).mp (e.symm ▸ pair_left h x y)
   obtain ⟨j,hj⟩ := (Numeral.le_value_m h n).mp (e.symm ▸ pair_right h x y)
   rw [hi,hj,← pn_num h] at e
-  exact ⟨i,j,hi,hj,Numeral.injective_m h e⟩
+  exact ⟨i,j,hi,hj,Numeral.injective_m (PA.q_models_m h) e⟩
 
 private theorem pn_le (i j : Nat) : i ≤ pn i j ∧ j ≤ pn i j := by
   have t := Nat.le_mul_self (n := i+j)
@@ -381,9 +381,9 @@ theorem code_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (n : Nat) (a y
     simp only [table,List.mem_cons,Prod.mk.injEq,List.not_mem_nil,or_false] at hr
     rcases hr with ⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩|⟨rfl,rfl⟩
     · have e : N j = N 0 := hv.1
-      exact ⟨.zero,congrArg (pn 0) (Numeral.injective_m h e).symm⟩
+      exact ⟨.zero,congrArg (pn 0) (Numeral.injective_m (PA.q_models_m h) e).symm⟩
     · have e : N j = N 0 := hv.1
-      exact ⟨.head,congrArg (pn 1) (Numeral.injective_m h e).symm⟩
+      exact ⟨.head,congrArg (pn 1) (Numeral.injective_m (PA.q_models_m h) e).symm⟩
     · obtain ⟨x,b,_,he⟩ := hv
       obtain ⟨p,rfl⟩ := sub (by decide) b y he
       exact ⟨.shift p,rfl⟩

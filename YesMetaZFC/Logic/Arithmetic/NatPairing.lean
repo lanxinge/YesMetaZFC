@@ -10,6 +10,12 @@ set_option autoImplicit false
 
 def pair_l (m n : Nat) : Nat := if m < n then n * n + m else m * m + m + n
 
+theorem pair_le (a b : Nat) : a ≤ pair_l a b ∧ b ≤ pair_l a b := by
+  have h := Nat.le_mul_self (n := a)
+  have k := Nat.le_mul_self (n := b)
+  unfold pair_l
+  split <;> omega
+
 def unpair_l (n : Nat) : Nat × Nat :=
   let s := n.sqrt
   if n - s * s < s then (n - s * s, s) else (s, n - s * s - s)

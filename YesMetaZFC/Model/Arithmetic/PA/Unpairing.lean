@@ -1,6 +1,6 @@
 import YesMetaZFC.Model.Arithmetic.PA.PairingBounds
 
-/-! # PA 全数域反配对的关系接口
+/-! # IΔ₀ 全数域反配对的关系接口
 
 反配对保留存在唯一性，不从 Prop 存在证明选择 Type 层的坐标函数。
 -/
@@ -27,21 +27,21 @@ theorem right_sat_m {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ)
     Term.eval_weakenBound, Term.eval]
   rfl
 
-theorem total_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) (z : num_l ℳ) :
+theorem total_m (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m) (z : num_l ℳ) :
     ∃ m n, Arithmetic.Pairing.graph_l m n z ∧ left_l z m ∧ right_l z n := by
-  obtain ⟨m, n, h⟩ := Pairing.surjective_m hPA z
+  obtain ⟨m, n, h⟩ := Pairing.surjective_m hD z
   exact ⟨m, n, h, ⟨n, h⟩, ⟨m, h⟩⟩
 
-theorem left_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theorem left_unique_m (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m)
     {z m n : num_l ℳ} (hm : left_l z m) (hn : left_l z n) : m = n := by
   obtain ⟨a, ha⟩ := hm
   obtain ⟨b, hb⟩ := hn
-  exact (Pairing.injective_m hPA m a n b ha hb).1
+  exact (Pairing.injective_m hD m a n b ha hb).1
 
-theorem right_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
+theorem right_unique_m (hD : Theory.Models ℳ Logic.Arithmetic.ISigma1.delta_theory_m)
     {z m n : num_l ℳ} (hm : right_l z m) (hn : right_l z n) : m = n := by
   obtain ⟨a, ha⟩ := hm
   obtain ⟨b, hb⟩ := hn
-  exact (Pairing.injective_m hPA a m b n ha hb).2
+  exact (Pairing.injective_m hD a m b n ha hb).2
 
 end YesMetaZFC.Model.Arithmetic.PA.Unpairing

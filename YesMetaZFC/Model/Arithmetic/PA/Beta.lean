@@ -58,7 +58,7 @@ theorem zero_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m) (b i : num
   refine ⟨b, ?_⟩
   change Division.graph_l b (succ_l (mul_l (succ_l i) (zero_l ℳ))) b (zero_l ℳ)
   rw [Q.mul_zero_m (q_models_m hPA)]
-  exact ⟨(Q.add_zero_m (q_models_m hPA) _).trans (mul_one_m hPA b),
-    (lt_succ_m hPA).mpr (le_refl_m hPA _)⟩
+  exact ⟨(Q.add_zero_m (q_models_m hPA) _).trans (mul_one_m (PA.qf_models_m hPA) b),
+    (lt_succ_m (PA.qf_models_m hPA)).mpr (le_refl_m (PA.q_models_m hPA) _)⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Beta

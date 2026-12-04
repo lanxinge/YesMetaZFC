@@ -80,6 +80,11 @@ def names_l (h : witnesses_d M) : Substructure_m M where
     rw [← e]
     exact (test _).mp hi
 
+theorem names_surjective_m (h : witnesses_d M) : Function.Surjective (const_val (names_l h).structure_m) := by
+  rintro ⟨a, ha⟩
+  obtain ⟨i, e⟩ := ha
+  exact ⟨i, Subtype.ext e⟩
+
 theorem names_elem_m (h : witnesses_d M) : (names_l h).Elementary_m := by
   apply (names_l h).tarski_vaught_m.mpr
   intro b f t φ ρ hρ hw

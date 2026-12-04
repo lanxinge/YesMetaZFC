@@ -143,25 +143,25 @@ theorem forth_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v) (x : num_l
     let w := succ_l (add_l x d)
     let pack (p : Expr) := Expr.ex (.var 1) (p.rename skip)
     let ψ := Expr.ex (.var 0) (Expr.ands (l.map pack))
-    have hx : lt_l x w := (lt_succ_m h).mpr ⟨d,rfl⟩
+    have hx : lt_l x w := (lt_succ_m (PA.qf_models_m h)).mpr ⟨d,rfl⟩
     have hψ : ψ.Sat (read (w::u)) := by
       refine (ex_idx h 0 (Expr.ands (l.map pack)) (w::u)).mpr ⟨x,hx,(Expr.ands_sat h _ _).mpr ?_⟩
       intro q hq
       obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
       obtain ⟨e,hp⟩ := hl p hp
       obtain ⟨a,ha,hv⟩ := hd (N p.code) ((Numeral.lt_m h _ _).mpr e) hp
-      have dw : lt_l d w := (lt_succ_m h).mpr ⟨x,add_comm_m h d x⟩
-      exact (ex_idx h 1 (p.rename skip) (x::w::u)).mpr ⟨a,lt_trans_m h ha dw,
+      have dw : lt_l d w := (lt_succ_m (PA.qf_models_m h)).mpr ⟨x,add_comm_m (PA.qf_models_m h) d x⟩
+      exact (ex_idx h 1 (p.rename skip) (x::w::u)).mpr ⟨a,lt_trans_m (PA.qf_models_m h) ha dw,
         (skip_sat p u a x w).mpr ((correct_m h p (a::x::u) O).mp hv)⟩
     obtain ⟨b,hb,ht⟩ := H ψ ⟨w,hψ⟩
     obtain ⟨y,hy,ht⟩ := (ex_idx h 0 (Expr.ands (l.map pack)) (b::v)).mp ht
-    refine ⟨y,lt_trans_m h hy hb,fun i hi hp => ?_⟩
+    refine ⟨y,lt_trans_m (PA.qf_models_m h) hy hb,fun i hi hp => ?_⟩
     obtain ⟨j,rfl⟩ := (Numeral.lt_value_m h k).mp hi
     obtain ⟨a,ha⟩ := hp
     obtain ⟨p,hp,ep⟩ := cover j.val j.isLt ⟨a,ha⟩ (code_m h j.val _ _ ha)
     have hv := (Expr.ands_sat h (l.map pack) (read (y::b::v))).mp ht (pack p) (List.mem_map.mpr ⟨p,hp,rfl⟩)
     obtain ⟨t,htp,ht⟩ := (ex_idx h 1 (p.rename skip) (y::b::v)).mp hv
-    refine ⟨t,lt_trans_m h htp hb,?_⟩
+    refine ⟨t,lt_trans_m (PA.qf_models_m h) htp hb,?_⟩
     rw [← ep]
     exact (correct_m h p (t::y::v) O).mpr ((skip_sat p v t y b).mp ht)
   obtain ⟨y,hy,hs⟩ := spill_m h non false B B (stack u) (stack v) x finite
@@ -208,7 +208,7 @@ theorem back_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v)
     have hq := (all_idx h (j+1) (.ex (.var 1) (q.rename skip)) (d::v)).mp ht y hy
     obtain ⟨w,hw,ht⟩ := (ex_idx h 1 (q.rename skip) (y::d::v)).mp hq
     obtain ⟨p,hp,ht⟩ := (Expr.ors_sat h l (read (w::y::v))).mp ((skip_sat q v w y d).mp ht)
-    exact (hl p hp).2 ⟨w,lt_trans_m h hw hd,(correct_m h p (w::y::v) O).mpr ht⟩
+    exact (hl p hp).2 ⟨w,lt_trans_m (PA.qf_models_m h) hw hd,(correct_m h p (w::y::v) O).mpr ht⟩
   obtain ⟨x,hx,hs⟩ := spill_m h non true (read u j) B (stack u) (stack v) y finite
   refine ⟨x,hx,fun p ⟨w,hw⟩ => ?_⟩
   obtain ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩

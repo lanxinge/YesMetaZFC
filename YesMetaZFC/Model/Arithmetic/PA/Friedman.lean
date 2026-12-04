@@ -57,7 +57,7 @@ private theorem step_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     have hp' : p ∈ k := List.mem_cons_of_mem _ hp
     obtain ⟨i,_,ev⟩ := slot_m k p hp'
     obtain ⟨a,_,ha⟩ := back_m h non hk.1 i y (ev ▸ hy)
-    have hb := lt_trans_m h hy (H.2 p hp)
+    have hb := lt_trans_m (PA.qf_models_m h) hy (H.2 p hp)
     refine ⟨(a,y)::k,⟨ha,fun p hp => (List.mem_cons.mp hp).elim (fun e => e.symm ▸ hb) (hk.2 p)⟩,?_,?_,?_⟩
     · exact fun p hp => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hp)
     · exact ⟨t,List.mem_cons_of_mem _ List.mem_cons_self⟩

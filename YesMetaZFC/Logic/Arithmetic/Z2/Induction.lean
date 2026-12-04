@@ -108,22 +108,27 @@ theorem induction_congr_m {Δ : SortContext signature_m} {T : Theory signature_m
   exact Derives.iff_elim_left (Derives.forall_elim_newest h₀) (Derives.forall_elim_newest h₅)
 
 private theorem mem_induction {Δ : SortContext signature_m} {T : Theory signature_m}
-    (hZ₂ : Theory.Extends T theory_m) {Γ : Context signature_m (.set :: Δ)} :
+    (hi : Provable T set_induction_m) {Γ : Context signature_m (.set :: Δ)} :
     Derives T Γ (induction_m (mem_m (.fvar .here) (.fvar (.there .here)))) := by
   have h : Derives T Γ (Formula.fromSentence set_induction_m) :=
-    Derives.theory_axiom (hZ₂ axiom_m.set_induction)
+    Derives.of_provable (Derives.free_renaming (Γ := []) VariableRenaming.empty hi)
   exact Derives.forall_elim (.fvar .here) h
+
+/-- 对单个公式的归纳只消费它自身的理解实例和集合归纳。 -/
+theorem induction_of_comprehension_m {T : Theory signature_m}
+    {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
+    (φ : OpenFormula signature_m (.num :: Δ)) (hc : Derives T Γ (comprehension_m φ))
+    (hi : Provable T set_induction_m) : Derives T Γ (induction_m φ) := by
+  apply Derives.exists_elim hc
+  rw [← insert_induction]
+  exact induction_congr_m (Derives.assumption List.mem_cons_self) (mem_induction hi)
 
 /-- 完整公式归纳是实际对象推导，对任意扩张及局部上下文均成立。 -/
 theorem induction_derives_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
-    (φ : Formula signature_m [] (.num :: Δ)) : Derives T Γ (induction_m φ) := by
-  have h₀ := comprehension_derives_m hZ₂ (Γ := []) φ
-  have h₁ : Derives T [] (induction_m φ) := by
-    apply Derives.exists_elim h₀
-    rw [← insert_induction]
-    exact induction_congr_m (Derives.assumption List.mem_cons_self) (mem_induction hZ₂)
-  exact Derives.of_provable h₁
+    (φ : Formula signature_m [] (.num :: Δ)) : Derives T Γ (induction_m φ) :=
+  induction_of_comprehension_m φ (comprehension_derives_m hZ₂ φ)
+    (Provable.theory_axiom (hZ₂ axiom_m.set_induction))
 
 theorem induction_rule_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}

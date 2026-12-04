@@ -87,11 +87,11 @@ theorem eval_iff (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (r : Rule [s
   · intro hx
     have emb (y : num_l A) (hy : Eval r y) : ∃ b, Rule.read (union_m r) b y := by
       obtain ⟨t,ht,hm⟩ := (eval_sat r y).mp hy
-      exact ⟨succ_l t,(union_sat r _ _).mpr ⟨t,(lt_succ_m h).mpr (le_refl_m h _),ht,hm⟩⟩
+      exact ⟨succ_l t,(union_sat r _ _).mpr ⟨t,(lt_succ_m (PA.qf_models_m h)).mpr (le_refl_m (PA.q_models_m h) _),ht,hm⟩⟩
     have up ⦃b c : num_l A⦄ (e : le_l b c) (y : num_l A) (hy : Rule.read (union_m r) b y) :
         Rule.read (union_m r) c y := by
       obtain ⟨t,ht,hv,hm⟩ := (union_sat r b y).mp hy
-      exact (union_sat r c y).mpr ⟨t,lt_le_trans_m h ht e,hv,hm⟩
+      exact (union_sat r c y).mpr ⟨t,lt_le_trans_m (PA.qf_models_m h) ht e,hv,hm⟩
     obtain ⟨b,hb⟩ := r.support h (union_m r) (@up) (point x) (r.mono (fun y hy => emb y hy) _ hx)
     let d := succ_l (add_l b x)
     let ϕ : F [s,s,s] := .disj (.equal v₀ v₁) (app₂ (union_m r) v₀ v₂)
@@ -103,11 +103,11 @@ theorem eval_iff (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (r : Rule [s
     have bound (y : num_l A) (hy : y = x ∨ Rule.read (union_m r) b y) : lt_l y d := by
       rcases hy with e | hy
       · rw [e]
-        exact (lt_succ_m h).mpr ⟨b,add_comm_m h x b⟩
+        exact (lt_succ_m (PA.qf_models_m h)).mpr ⟨b,add_comm_m (PA.qf_models_m h) x b⟩
       · obtain ⟨v,hv,_,a,c,k,eq,hy,_⟩ := (union_sat r b y).mp hy
-        have kk := le_trans_m h (pair_right h c k) (pair_right h a (pair c k))
-        exact lt_trans_m h (lt_le_trans_m h hy (eq.symm ▸ kk))
-          (lt_trans_m h hv ((lt_succ_m h).mpr ⟨x,rfl⟩))
+        have kk := le_trans_m (PA.qf_models_m h) (pair_right h c k) (pair_right h a (pair c k))
+        exact lt_trans_m (PA.qf_models_m h) (lt_le_trans_m (PA.qf_models_m h) hy (eq.symm ▸ kk))
+          (lt_trans_m (PA.qf_models_m h) hv ((lt_succ_m (PA.qf_models_m h)).mpr ⟨x,rfl⟩))
     have mem_t (y : num_l A) : mem t y ↔ y = x ∨ Rule.read (union_m r) b y := by
       rw [show t = pair a (pair c d) from rfl, mem_pack h]
       exact ⟨fun ⟨e,hy⟩ => (sat y).mp ((hac y e).mp hy), fun hy =>

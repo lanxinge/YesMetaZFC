@@ -1,3 +1,4 @@
+import YesMetaZFC.Logic.FirstOrder.QuantifierFragment
 import YesMetaZFC.Model.FirstOrder.SubstitutionSemantics
 
 /-! # 原生结构映射与公式保持
@@ -24,6 +25,13 @@ theorem map_pushBound (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f s}
   apply Env.ext
   · intro s i; cases i <;> rfl
   · intro s i; rfl
+
+theorem map_pushFree (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) {b f s}
+    (ρ : Env ℳ b f) (a : ℳ.Carrier s) :
+    (ρ.pushFree a).map e = (ρ.map e).pushFree (e s a) := by
+  apply Env.ext
+  · intro s i; rfl
+  · intro s i; cases i <;> rfl
 
 theorem map_empty (e : ∀ s, ℳ.Carrier s → 𝒩.Carrier s) :
     (Env.empty : Env ℳ [] []).map e = Env.empty := by
@@ -94,9 +102,10 @@ def comp {𝒱 : Structure.{u, v, w, z} σ} (g : Str_emb 𝒩 𝒱) (e : Str_emb
   relation_iff r ts := by
     simpa only [Fn_map.comp, Values.map_comp] using (e.relation_iff r ts).trans (g.relation_iff r _)
 
-/-- 满嵌入保持全部一阶公式；量词步骤只在需要回拉见证时消费满射。 -/
-theorem formula_iff (e : Str_emb ℳ 𝒩) (h : ∀ s, Function.Surjective (e.map s))
-    {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
+/-- 嵌入保持指定片段时，只对允许量化的排序要求满射。 -/
+theorem formula_iff_on_m (e : Str_emb ℳ 𝒩) {allow : σ.SortSymbol → Bool}
+    (h : ∀ s, allow s = true → Function.Surjective (e.map s))
+    {b f} (φ : Formula σ b f) (ok : φ.quantifier_sorts_m allow) (ρ : Env ℳ b f) :
     Formula.satisfies ρ φ ↔ Formula.satisfies (ρ.map e.map) φ := by
   induction φ with
   | falsum | truth => rfl
@@ -108,26 +117,32 @@ theorem formula_iff (e : Str_emb ℳ 𝒩) (h : ∀ s, Function.Surjective (e.ma
       change t.eval ρ = t'.eval ρ ↔ t.eval (ρ.map e.map) = t'.eval (ρ.map e.map)
       rw [← e.toFn_map.term_eval_eq, ← e.toFn_map.term_eval_eq]
       exact ⟨congrArg (e.map _), fun h => e.map_injective _ h⟩
-  | neg φ ih => exact not_congr (ih _)
-  | conj φ ψ ih jh => exact and_congr (ih _) (jh _)
-  | disj φ ψ ih jh => exact or_congr (ih _) (jh _)
-  | imp φ ψ ih jh => exact imp_congr (ih _) (jh _)
-  | iff φ ψ ih jh => exact iff_congr (ih _) (jh _)
+  | neg φ ih => exact not_congr (ih ok _)
+  | conj φ ψ ih jh => exact and_congr (ih (Bool.and_eq_true_iff.mp ok).1 _) (jh (Bool.and_eq_true_iff.mp ok).2 _)
+  | disj φ ψ ih jh => exact or_congr (ih (Bool.and_eq_true_iff.mp ok).1 _) (jh (Bool.and_eq_true_iff.mp ok).2 _)
+  | imp φ ψ ih jh => exact imp_congr (ih (Bool.and_eq_true_iff.mp ok).1 _) (jh (Bool.and_eq_true_iff.mp ok).2 _)
+  | iff φ ψ ih jh => exact iff_congr (ih (Bool.and_eq_true_iff.mp ok).1 _) (jh (Bool.and_eq_true_iff.mp ok).2 _)
   | forallE s φ ih =>
       constructor
       · intro hp a
-        obtain ⟨a, rfl⟩ := h s a
-        simpa only [Env.map_pushBound] using (ih (ρ.pushBound a)).mp (hp a)
+        obtain ⟨a, rfl⟩ := h s (Bool.and_eq_true_iff.mp ok).1 a
+        simpa only [Env.map_pushBound] using (ih (Bool.and_eq_true_iff.mp ok).2 (ρ.pushBound a)).mp (hp a)
       · intro hp a
-        apply (ih (ρ.pushBound a)).mpr
+        apply (ih (Bool.and_eq_true_iff.mp ok).2 (ρ.pushBound a)).mpr
         simpa only [Env.map_pushBound] using hp (e.map s a)
   | existsE s φ ih =>
       constructor
       · rintro ⟨a, hp⟩
-        exact ⟨e.map s a, by simpa only [Env.map_pushBound] using (ih (ρ.pushBound a)).mp hp⟩
+        exact ⟨e.map s a, by simpa only [Env.map_pushBound] using (ih (Bool.and_eq_true_iff.mp ok).2 (ρ.pushBound a)).mp hp⟩
       · rintro ⟨a, hp⟩
-        obtain ⟨a, rfl⟩ := h s a
-        exact ⟨a, (ih (ρ.pushBound a)).mpr (by simpa only [Env.map_pushBound] using hp)⟩
+        obtain ⟨a, rfl⟩ := h s (Bool.and_eq_true_iff.mp ok).1 a
+        exact ⟨a, (ih (Bool.and_eq_true_iff.mp ok).2 (ρ.pushBound a)).mpr (by simpa only [Env.map_pushBound] using hp)⟩
+
+/-- 满嵌入保持全部一阶公式。 -/
+theorem formula_iff (e : Str_emb ℳ 𝒩) (h : ∀ s, Function.Surjective (e.map s))
+    {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
+    Formula.satisfies ρ φ ↔ Formula.satisfies (ρ.map e.map) φ :=
+  e.formula_iff_on_m (fun s _ => h s) φ φ.all_sorts_m ρ
 
 /-- 理论模型性在满嵌入两侧一致。 -/
 theorem models_iff (e : Str_emb ℳ 𝒩) (h : ∀ s, Function.Surjective (e.map s))

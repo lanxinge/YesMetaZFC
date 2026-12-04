@@ -18,9 +18,10 @@ variable {T : Theory signature_m} (hPA : Theory.Extends T Logic.Arithmetic.PA.th
 variable {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
 include hPA
 
-theorem le_total_m (s t : Term signature_m [] Δ .num) :
+omit hPA in
+theorem le_total_m (hD : Theory.Extends T Logic.Arithmetic.ISigma1.delta_theory_m) (s t : Term signature_m [] Δ .num) :
     Derives T Γ (.disj (le_m s t) (le_m t s)) := by
-  apply Derives.theory_weaken hPA
+  apply Derives.theory_weaken hD
   apply Completeness.derives_m
   intro ℳ hℳ η
   simpa only [Formula.satisfies, le_sat_m] using PA.le_total_m hℳ (s.eval η) (t.eval η)

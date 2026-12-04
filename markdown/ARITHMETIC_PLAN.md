@@ -12,6 +12,8 @@
 | --- | --- | --- |
 | **$\mathrm{Q}$ 与 $\mathrm{PA}$ 基础** | 单排序四函数算术语言 $\{0, S, +, \times\}$、7 条 $\mathrm{Q}$ 公理、全公式 $\mathrm{PA}$ 归纳模式、基本算术代数与序关系的 `Derives` 推导、标准模型 `Nat` | 模型内部的归纳仅作用于实际一阶算术公式；标准模型导出的一致性是 Lean 元层结论，而非对象理论内部的自证一致性。 |
 | **二阶算术 $\mathrm{Z}_2$ 与 $\mathrm{PA}$ 翻译** | “数 + 集”双排序签名、完整二阶理解模式、集合归纳、全公式归纳推导、标准模型、$\mathrm{PA} \to \mathrm{Z}_2$ 推导翻译与 $\mathrm{Z}_2 \to \mathrm{PA}$ 数域模型约化 | 支持带任意有限数/集混合参数；$\mathrm{Z}_2$ 采用多排序一阶（Henkin）语义，不宣称 Full 二阶完备性或 $\mathrm{Z}_2$ 对 $\mathrm{PA}$ 的保守性。 |
+| **RCA₀ 的最小扩张与一阶保守性** | 任意 IΣ₁ 数域都能扩张为 RCA₀。给定非空旧集族时，带参数 Σ⁰₁ 归纳刻画扩张存在性，正反可定义集构成最小扩张。 | 保守性允许自由数变量、有限局部假设和任意共同的附加纯数公理。[最小性](../YesMetaZFC/Model/Arithmetic/RCA0/DeltaMinimality.lean) · [推导](../YesMetaZFC/Model/Arithmetic/RCA0/Conservativity.lean) |
+| **ACA₀ 与单射值域** | RCA₀ 加单射值域公理推出 Σ⁰₁ 理解，从而与 ACA₀ 具有相同的 Hilbert 推导。 | 模型等价覆盖非标准数域，推导等价保留自由数、集变量与有限局部假设。[单射值域](../YesMetaZFC/Model/Arithmetic/ACA0/RangeComprehension.lean) |
 | **内部算术与有限序列编码** | 线性全序、可定义非空类最小元、带余除法、平方分层配对、有限截段统一上界、正公共倍数、Gödel $\beta$-函数读取与任意内部有限长度可定义序列的编码 | 所有序列长度、模数、上界与见证均为模型内部元素（不偷换为宿主 `Nat` 或 `List`）；$\mathrm{PA}$ 算术公式与 $\mathrm{Z}_2$ 混合公式分别提供对应实例。 |
 | **原始递归程序与可证总性** | 七构造子原始递归程序 `code_m`、图公式编译、$\beta$-有限计算历史、任意 $\mathrm{PA}$ 模型内部总性与唯一性、标准数码表示、$\mathrm{PA}$ 可推导总性及 $\mathrm{Z}_2$ 内部全函数集合图 | 针对每个外部给定的原始递归程序证明其在对象理论内部对全体输入总且唯一（并非在 $\mathrm{PA}$ 内部构造针对非标准程序码的万能求值器）。 |
 
@@ -43,6 +45,6 @@
 
 ## 4. 后续可选扩展方向
 
-- **二阶算术子系统（如 $\mathrm{RCA}_0$ / $\mathrm{ACA}_0$）**：在双排序语法上建立算术公式量词复杂度分层（$\Sigma^0_n / \Pi^0_n / \Delta^0_n$），进而分别限制理解模式与归纳模式。
+- **WKL₀ 的逆向等价**已有标准数域上与 Σ⁰₁ 分离、Cantor 柱覆盖紧致性的模型等价。后续可将这两条反向推导推广到允许非标准数域的对象理论，并明确所需的归纳片段。[Σ⁰₁ 分离](../YesMetaZFC/Model/Arithmetic/RCA0/SeparationScheme.lean) · [Cantor 紧致性](../YesMetaZFC/Model/Arithmetic/RCA0/CantorSentence.lean)
 - **算术层面的语法编码与不完备性**：在 $\mathrm{Q}$ / $\mathrm{PA}$ 内部直接接入公式编码、代入与可证明性谓词，建立算术理论自身的不动点引理与哥德尔不完备定理（与当前集合论层面的 `PureRosser` / `PureSecondIncompleteness` 形成对照）。
 - **外部 Mathlib 互操作桥**：在独立的外部适配工程中建立本库七构造子原始递归程序 `code_m` 与 Mathlib `Nat.Primrec` 的等价桥接，同时保持本核心仓库的零外部依赖特性。

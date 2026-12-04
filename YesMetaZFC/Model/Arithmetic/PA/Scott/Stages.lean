@@ -81,16 +81,17 @@ theorem bit_sent_m {K : Type} (M : Structure.{0,0,0,0} (lang K))
   rw [Formula.satisfies_substituteFree,e,base_l.sat_m]
   exact StdBit.bit_sat_m h p hp ρ (.fvar .here) (.fvar (.there .here)) i rfl
 
-theorem bit_code_m {k : Nat} (p : code_m) (j : Fin k) :
-    Rec_d (fun i => fm_code (const_m k) (bit_sent p j i)) := by
-  let θ : OpenFormula (fin_l k) [s,s] := base_l.fm (StdBit.bit_m p (.fvar .here) (.fvar (.there .here)))
-  have e (i : Nat) : fm_code (const_m k) (bit_sent p j i) = trans_at 4
+theorem bit_code_m {K : Type} (C : Symbols (func_m ⊕ K)) (base : ∀ i, C.code (.inl i) = arith_m.code i)
+    (p : code_m) (j : K) :
+    Rec_d (fun i => fm_code C (bit_sent p j i)) := by
+  let θ : OpenFormula (lang K) [s,s] := base_l.fm (StdBit.bit_m p (.fvar .here) (.fvar (.there .here)))
+  have e (i : Nat) : fm_code C (bit_sent p j i) = trans_at 4
       (node_l (tm_code arith_m (numeral_m (Γ := []) (Δ := []) i))
-        (node_l (tm_code (const_m k) (const_tm (Γ := []) (Δ := []) j)) 0))
-      (fm_code (const_m k) θ) := by
+        (node_l (tm_code C (const_tm (Γ := []) (Δ := []) j)) 0))
+      (fm_code C θ) := by
     unfold bit_sent
     rw [← trans_subst_m]
-    simp only [args_code,(base_l (K := Fin k)).tm_code_m arith_m (const_m k) (fun _ => rfl)]
+    simp only [args_code,(base_l (K := K)).tm_code_m arith_m C base]
     rfl
   simp only [e]
   exact trans_rec (.const_m 4) (Rec_d_node_m numeral_code_rec (.const_m _)) (.const_m _)
@@ -144,7 +145,7 @@ private theorem next_rec {k : Nat} (a : Stage S k) (p : code_m) (w : Formula (fi
   have l : Rec_d fst_l := .prim_m .left
   have r : Rec_d snd_l := .prim_m .right
   have hj : Rec_d j := (Rec_d.prim_m primitive_l.div_two_m).comp_m r
-  have hc : Rec_d c := (bit_code_m p (real_l k)).comp_m hj
+  have hc : Rec_d c := (bit_code_m (const_m (k+2)) (fun _ => rfl) p (real_l k)).comp_m hj
   have hp := (sentence_rec_m (const_symbol_m k)).comp_m hj
   refine ⟨g,r.if_eq_m (.const_m 0) (.const_m _)
     (((Rec_d.prim_m primitive_l.mod_two_m).comp_m r).if_eq_m (.const_m 0)

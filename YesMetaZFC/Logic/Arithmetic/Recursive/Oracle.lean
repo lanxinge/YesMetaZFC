@@ -23,13 +23,13 @@ def Rec_d (X : Nat → Bool) (f : Nat → Nat) : Prop := Ce_d X (fun x => f (fst
 namespace Prim
 variable {X : Nat → Bool} {f g F : Nat → Nat}
 
-private theorem mul_m (hf : Prim X f) (hg : Prim X g) : Prim X (fun x => f x * g x) := by
+theorem mul_m (hf : Prim X f) (hg : Prim X g) : Prim X (fun x => f x * g x) := by
   simpa only [fst_pair_l,snd_pair_l] using (Prim.pure (primitive_l.mul_m .left .right)).comp (hf.pair hg)
 
-private theorem eq_m (hf : Prim X f) (hg : Prim X g) : Prim X (fun x => if f x=g x then 1 else 0) := by
+theorem eq_m (hf : Prim X f) (hg : Prim X g) : Prim X (fun x => if f x=g x then 1 else 0) := by
   simpa only [fst_pair_l,snd_pair_l] using (Prim.pure (primitive_l.eq_test_m .left .right)).comp (hf.pair hg)
 
-private theorem all_m (h : Prim X F) (hf : Prim X f) (hg : Prim X g) :
+theorem all_m (h : Prim X F) (hf : Prim X f) (hg : Prim X g) :
     Prim X (fun x => all_l F (f x) (g x)) := by
   let step (x : Nat) := snd_l (snd_l x) * F (pair_l (fst_l x) (fst_l (snd_l x)))
   have hs : Prim X step := (Prim.pure (primitive_l.snd_m .right)).mul_m

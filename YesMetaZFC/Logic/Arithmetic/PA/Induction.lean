@@ -1,4 +1,4 @@
-import YesMetaZFC.Logic.Arithmetic.PA.Axioms
+import YesMetaZFC.Logic.Arithmetic.InductionFragment
 import YesMetaZFC.Logic.Arithmetic.Q.Derivation
 import YesMetaZFC.Logic.Arithmetic.Equality
 import YesMetaZFC.Logic.FirstOrder.Derivation.Substitution.Algebra
@@ -30,14 +30,14 @@ theorem induction_term_m {T : Theory signature_m} (hPA : Theory.Extends T theory
   simpa only [Formula.forallFreeTop, Formula.instantiateTop_abstractFreeTop] using
     Derives.forall_elim t (induction_rule_m hPA h₀ h₁)
 
-theorem zero_add_m {T : Theory signature_m} (hPA : Theory.Extends T theory_m)
+theorem zero_add_m {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
     (t : Term signature_m [] Δ .num) : Derives T Γ (.equal (add_m zero_m t) t) := by
-  have hQ : Theory.Extends T Q.theory_m := fun h => hPA (extends_q_m h)
+  have hQ : Theory.Extends T Q.theory_m := fun h => hO (Fragment.extends_q_m _ h)
   let φ : Formula signature_m [] (.num :: Δ) :=
     .equal (add_m zero_m (.fvar .here)) (.fvar .here)
   have h : Derives T Γ (φ.forallFreeTop sort_m.num) := by
-    apply induction_rule_m hPA (φ := φ)
+    apply Fragment.rule_m hO (φ := φ) rfl
     · exact Q.add_zero_m hQ zero_m
     · apply Derives.imp_intro
       exact Derives.eq_trans (Q.add_succ_m hQ zero_m (.fvar .here))

@@ -317,6 +317,13 @@ $R$ 仅包含隶属关系 $\in$、等号 $=$ 与一阶逻辑符号，是带支�
 | 基础成果 | 核心源码入口 | 配套技术文档 |
 | --- | --- | --- |
 | 算术理论 $\mathrm{Q}$ / $\mathrm{PA}$ / $\mathrm{Z}_2$、Gödel $\beta$ 编码与原始递归表示总性 | [Logic/Arithmetic](../YesMetaZFC/Logic/Arithmetic.lean)、[Model/Arithmetic](../YesMetaZFC/Model/Arithmetic.lean) | [ARITHMETIC_STATUS.md](ARITHMETIC_STATUS.md) |
+| 最小同数域 RCA₀ 扩张与 RCA₀ 对 IΣ₁ 的一阶保守性（含任意附加纯数理论） | [DeltaMinimality](../YesMetaZFC/Model/Arithmetic/RCA0/DeltaMinimality.lean) · [Conservativity](../YesMetaZFC/Model/Arithmetic/RCA0/Conservativity.lean) | [算术接口](ARITHMETIC_STATUS.md) |
+| ACA₀ 的最小可定义集扩张与对 PA 的一阶保守性（含任意附加算术理论） | [Minimality](../YesMetaZFC/Model/Arithmetic/ACA0/Minimality.lean) · [Conservativity](../YesMetaZFC/Model/Arithmetic/ACA0/Conservativity.lean) | [算术接口](ARITHMETIC_STATUS.md) |
+| ACA₀ 推出弱 König 引理，路径覆盖模型内的每个长度 | [WeakKoenig](../YesMetaZFC/Model/Arithmetic/ACA0/WeakKoenig.lean) | [算术接口](ARITHMETIC_STATUS.md) |
+| 弱 König 引理独立于 RCA₀，递归 ω 模型含无限递归树且无相应路径 | [WKLSeparation](../YesMetaZFC/Model/Arithmetic/RCA0/WKLSeparation.lean) · [KleeneTree](../YesMetaZFC/Logic/Arithmetic/Recursive/KleeneTree.lean) | [算术接口](ARITHMETIC_STATUS.md) |
+| RCA₀ 的 ω 模型恰为图灵理想，WKL₀ 的 ω 模型恰为 Scott 集；可数情形刻画可数非标准 PA 模型的标准系统 | [OmegaClassification](../YesMetaZFC/Model/Arithmetic/RCA0/OmegaClassification.lean) · [StandardSystem](../YesMetaZFC/Model/Arithmetic/RCA0/StandardSystem.lean) | [算术接口](ARITHMETIC_STATUS.md) |
+| ACA₀ 的 ω 模型恰为对图灵跳跃封闭的图灵理想，跳跃相对可枚举完备且严格提高图灵度 | [ACA₀ 模型分类](../YesMetaZFC/Model/Arithmetic/ACA0/OmegaClassification.lean) · [相对跳跃](../YesMetaZFC/Logic/Arithmetic/Recursive/Jump.lean) | [算术接口](ARITHMETIC_STATUS.md) |
+| RCA₀ 加单射值域与 ACA₀ 在任意数域上模型等价，且 Hilbert 推导等价。单射值域闭句在 WKL₀ 上两侧独立，可数反模型遗漏空集的跳跃。 | [模型与推导等价](../YesMetaZFC/Model/Arithmetic/ACA0/RangeComprehension.lean) · [独立性与反模型](../YesMetaZFC/Model/Arithmetic/RCA0/ACASeparation.lean) | [算术接口](ARITHMETIC_STATUS.md) |
 | 自然数证明证书的编解码往返与一阶可推导性表示 | [ZFC/NatEncode](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/NatEncode.lean)、[ZFC/NatDecode](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/NatDecode.lean) | [NAT_DECODING.md](NAT_DECODING.md) |
 | 完整 AST Quotation 的证明表示与支撑理论 Rosser 实例 | [ReducedProofPresentation](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedProofPresentation.lean)、[ReducedNaturalProofPresentation](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedNaturalProofPresentation.lean)、[ReducedRosser](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/ReducedRosser.lean) | [NAT_DECODING.md](NAT_DECODING.md) |
 | 有限公理基中 64 个函数与 46 个关系的纯隶属语言阶段定义消元 | [PureCompletedStage](../YesMetaZFC/Model/ZFC/Pure/PureCompletedStage.lean) | [ELIMINATION.md](ELIMINATION.md) |

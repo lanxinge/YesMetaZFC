@@ -51,20 +51,6 @@ theorem ex_m (h : Ce_d P) : Ce_d (fun x => ∃ a, P (pair_l x a)) := by
   simp only [s, fst_pair_l, snd_pair_l]
   exact ⟨fun ⟨a, b, h⟩ => ⟨pair_l a b, by simpa using h⟩, fun ⟨c, h⟩ => ⟨fst_l c, snd_l c, h⟩⟩
 
-private theorem pack_witness_m {P : Nat → Nat → Prop} (n : Nat)
-    (h : ∀ j < n, ∃ a, P j a) : ∃ t, ∀ j < n, P j (entry_l t j) := by
-  have e (k : Nat) (hk : ∀ j < k, ∃ a, P j a) : ∃ f : Nat → Nat, ∀ j < k, P j (f j) := by
-    induction k with
-    | zero => exact ⟨fun _ => 0, fun _ hj => (Nat.not_lt_zero _ hj).elim⟩
-    | succ k ih =>
-      obtain ⟨f, hf⟩ := ih (fun j hj => hk j (Nat.lt_trans hj (Nat.lt_succ_self _)))
-      obtain ⟨a, ha⟩ := hk k (Nat.lt_succ_self _)
-      refine ⟨fun j => if j=k then a else f j, fun j hj => ?_⟩
-      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj | rfl
-      · simpa only [if_neg (Nat.ne_of_lt hj)] using hf j hj
-      · simpa using ha
-  obtain ⟨f, hf⟩ := e n h
-  exact ⟨pack_l f n, fun j hj => by rw [entry_pack_l f hj]; exact hf j hj⟩
 
 /-- 各个实例的证书按索引打包，原始递归地逐项检查。 -/
 theorem all_m (h : Ce_d P) {b : Nat → Nat} (hb : primitive_l b) :

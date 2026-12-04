@@ -122,6 +122,22 @@ theorem entry_pack_l (f : Nat → Nat) {i n : Nat} (h : i < n) : entry_l (pack_l
       simp only [pack_l, entry_l, drop_pair_l]
       exact ih (fun j => f (j+1)) (by omega)
 
+/-- 逐项存在的有限多个见证可汇成一个自然数码。 -/
+theorem pack_witness_m {P : Nat → Nat → Prop} (n : Nat)
+    (h : ∀ j < n, ∃ a, P j a) : ∃ t, ∀ j < n, P j (entry_l t j) := by
+  have e (k : Nat) (hk : ∀ j < k, ∃ a, P j a) : ∃ f : Nat → Nat, ∀ j < k, P j (f j) := by
+    induction k with
+    | zero => exact ⟨fun _ => 0, fun _ hj => (Nat.not_lt_zero _ hj).elim⟩
+    | succ k ih =>
+      obtain ⟨f, hf⟩ := ih (fun j hj => hk j (Nat.lt_trans hj (Nat.lt_succ_self _)))
+      obtain ⟨a, ha⟩ := hk k (Nat.lt_succ_self _)
+      refine ⟨fun j => if j=k then a else f j, fun j hj => ?_⟩
+      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj | rfl
+      · simpa only [if_neg (Nat.ne_of_lt hj)] using hf j hj
+      · simpa using ha
+  obtain ⟨f, hf⟩ := e n h
+  exact ⟨pack_l f n, fun j hj => by rw [entry_pack_l f hj]; exact hf j hj⟩
+
 theorem primitive_l.entry_m {f g : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g) :
     primitive_l (fun x => entry_l (f x) (g x)) := by
   have e (a n : Nat) : run_l (fun x => x) (fun x => snd_l (snd_l (snd_l x))) a n = drop_l a n := by

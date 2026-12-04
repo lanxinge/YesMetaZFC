@@ -5,7 +5,7 @@ import YesMetaZFC.Model.Arithmetic.PA.Scott.StandardSystem
 /-! # Scott 定理与可数标准系统 -/
 namespace YesMetaZFC.Model.Arithmetic.PA.Scott
 open Logic FirstOrder Logic.Arithmetic Logic.Arithmetic.Effective Logic.Arithmetic.Recursive
-open Logic.Arithmetic.NatPairing (pair_l pair_unpair_l)
+open Logic.Arithmetic.NatPairing (pair_l pair_unpair_l pair_le)
 open Logic.Arithmetic.PrimitiveRecursive (fst_l snd_l fst_pair_l snd_pair_l primitive_l)
 set_option autoImplicit false
 local notation "s" => sort_m.num
@@ -114,18 +114,13 @@ theorem scott_realize_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (hc : cou
     intro q hq
     apply (base_l.true_m V q).mp
     exact H _ ⟨0,base_l.fm q,(base_l.true_m _ q).mpr ((a 0).pa q hq),all_base_m 0 q⟩
-  let C (i : Nat) : num_l A := ⟨const_val M i,⟨i,rfl⟩⟩
-  have cv (i : Nat) : const_val V i = C i := Subtype.ext rfl
-  have surj : Function.Surjective C := by
-    rintro ⟨x,hx⟩
-    obtain ⟨i,e⟩ := hx
-    exact ⟨i,Subtype.ext e⟩
+  let C (i : Nat) : num_l A := const_val V i
+  have surj : Function.Surjective C := names_surjective_m W
   have bit {n : Nat} (j : Fin (2*n)) (i : Nat) :
       (bit_sent p j i).TrueIn ((all_l (2*n)).red V) ↔ StdBit.bit_d (C j.val) i := by
     have hm : Theory.Models (base_l.red ((all_l (2*n)).red V)) Logic.Arithmetic.PA.theory_m := ha
     have e := bit_sent_m ((all_l (2*n)).red V) hm p (congrFun hp) j i
     change _ ↔ StdBit.bit_d (A := A) (const_val V j.val) i at e
-    rw [cv] at e
     exact e
   have ssy (X : Nat → Bool) : ssy_d A X ↔ S X := by
     -- 读回一个常量的标准位始终只查询包含它的某个完全理论。
@@ -138,7 +133,7 @@ theorem scott_realize_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (hc : cou
         funext i
         exact Bool.eq_iff_iff.mpr (((a n).truth _).symm.trans ((stage n _).symm.trans ((bit k i).trans (hx i))))
       apply hS.down_m (a n).code X (a n).mem
-      exact e ▸ Oracle.query_m (a n).code (bit_code_m p k)
+      exact e ▸ Oracle.query_m (a n).code (bit_code_m (const_m (2*n)) (fun _ => rfl) p k)
     · intro hX
       obtain ⟨n,hn⟩ := hE ⟨X,hX⟩
       refine ⟨C (2*n+1),fun i => ?_⟩
