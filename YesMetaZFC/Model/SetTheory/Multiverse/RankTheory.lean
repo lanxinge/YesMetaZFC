@@ -1,7 +1,10 @@
 import YesMetaZFC.Model.SetTheory.Multiverse.BackAndForth
 import YesMetaZFC.Model.SetTheory.Multiverse.ObserverSaturation
+import YesMetaZFC.Model.SetTheory.Multiverse.NativeTransport
 import YesMetaZFC.Model.SetTheory.LevyReflection
 import YesMetaZFC.Model.SetTheory.Embedding.ElementaryTrace
+import YesMetaZFC.Model.SetTheory.Internal.Collapse
+import YesMetaZFC.Model.FirstOrder.SubstitutionSemantics
 import YesMetaZFC.SetTheory.CumulativeOmega
 
 /-! # 在观察者内部反射其完整理论
@@ -13,7 +16,7 @@ import YesMetaZFC.SetTheory.CumulativeOmega
 namespace YesMetaZFC.SetTheory.Multiverse.GhTruth
 open Definitional.Project Internal FirstOrderSemantics
 open Logic FirstOrder Automation.SyntaxNatCoding
-universe u
+universe u v
 local notation "s" => SetSort.set
 local notation "enc" => formula_encode pure_symbols_l
 attribute [local implicit_reducible] SetTheory.signature
@@ -105,6 +108,25 @@ private theorem proj_sentence_l {M : SetTheory.Structure.{u}} (h : Extensional M
     Formula.satisfies ρ (proj_m φ) ↔ φ.TrueIn (model_l M) :=
   proj_sat_l h φ FirstOrder.Env.empty ρ (fun i => nomatch i) (fun i => nomatch i)
 
+private theorem proj_one_l {M : SetTheory.Structure.{u}} (E : Extensional M) (a : M.Domain)
+    (φ : OpenFormula ℒ [s]) :
+    Formula.satisfies (⟨fun _ => a,fun _ => a⟩ : SetTheory.Env M 1) (proj_m φ.abstractFreeTop) ↔
+      φ.satisfies ((FirstOrder.Env.empty (M := model_l M)).pushFree a) := by
+  let η : FirstOrder.Env (model_l M) [] [] := FirstOrder.Env.empty
+  exact (proj_sat_l E φ.abstractFreeTop (η.pushBound a) ⟨fun _ => a,fun _ => a⟩
+    (fun | .here => rfl | .there i => nomatch i) (fun i => nomatch i)).trans
+    (FirstOrder.Formula.satisfies_abstractFreeTop (sort := s) η a φ)
+
+/-- 初等映射给出反向嵌入所需的单参数完整型匹配。 -/
+theorem gh_pe_point_l {M : SetTheory.Structure.{u}} {N : SetTheory.Structure.{v}}
+    (hM : Extensional M) (hN : Extensional N) {e : M.Domain → N.Domain} (he : Pe_d e) (a : M.Domain) :
+    Gh_agree_d (gh_env_m Prod.fst [(a,e a)]) (gh_env_m Prod.snd [(a,e a)]) := by
+  intro φ
+  let ψ := φ.abstractFreeTop
+  let ρ : SetTheory.Env M 1 := ⟨fun _ => a,fun _ => a⟩
+  exact (proj_one_l hM a φ).symm.trans
+    ((he (proj_m ψ) (proj_closed_l ψ rfl) ρ).trans (proj_one_l hN (e a) φ))
+
 private theorem gh_rank_finite_l (B : Mv_bg_m.{u}) (a : B.model.Domain) (L : List (FirstOrder.Sentence ℒ)) :
     ∃ (α : B.model.Domain) (N : B.world_m), V_d B.pair_l α N.carrier ∧ B.model.mem a N.carrier ∧
       Smem_d B.pair_l N.code N.carrier N.rel ∧
@@ -194,10 +216,11 @@ theorem gh_rank_theory_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
     (fun φ hp => (same φ).mpr (model_models_l Z φ hp))
   exact ⟨α,N,V,cover,mem,Z',same⟩
 
-/-- 以非标准有限幂集为种子取内部可数初等壳，并由标准系统识别为原模型的副本。 -/
+/-- 以非标准有限幂集为种子取内部可数初等壳，经坍塌得到原模型的传递副本。 -/
 theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_saturated_d (model_l B.model))
     (C : ∃ e : Nat → B.model.Domain, Function.Surjective e) :
-    ∃ N : B.world_m, N.native_l.Models ZFC ∧ N.countable_d B.omega ∧
+    ∃ N : B.world_m, N.native_l.Models ZFC ∧ N.countable_d B.omega ∧ B.model.TransitiveSet N.carrier ∧
+      Smem_d B.pair_l N.code N.carrier N.rel ∧
       ∃ e : N.native_l.Domain → B.model.Domain, Function.Injective e ∧ Function.Surjective e ∧
         ∀ x y, N.native_l.mem x y ↔ B.model.mem (e x) (e y) := by
   classical
@@ -208,7 +231,7 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
   obtain ⟨A,pow⟩ := ZF.exists_powerSet B.zf b
   have finite : Finite_d I B.omega b := ⟨b,bw,ZF.exists_inclusionInjection B.zf I (fun _ h => h)⟩
   have small := ZF.finite_countable_l I B.zf B.natural (ZF.finite_power_l B.zf I B.natural finite pow)
-  obtain ⟨α,U,rank,cover,mem,UZ,Uth⟩ := gh_rank_theory_l B Z S A
+  obtain ⟨_,U,rank,cover,mem,UZ,Uth⟩ := gh_rank_theory_l B Z S A
   have trans := v_transitive_l I rank
   obtain ⟨Y,c,R,sub,seed,count,elem⟩ :=
     selem_hull_l I Z B.natural U.spec (trans A cover) small
@@ -287,6 +310,29 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
   obtain ⟨w,hw⟩ := ZF.exists_omega (ZFC.models_zf_l NZ)
   obtain ⟨j,hj,hm⟩ := gh_iso_l NK K hw B.natural (observer_saturated_l B Z ns N) S
     sys ⟨r,onto⟩ ⟨e,he⟩ th
-  exact ⟨N,NZ,count,j,hj.1,hj.2,hm⟩
+  obtain ⟨X,_,g,d,T,tr,hF,hg,inv,sm',_⟩ := selem_collapse_l B.zf B.natural trans mem sub elem
+  let Q : B.world_m := ⟨d,X,T,sm'.1⟩
+  have value (x : Q.native_l.Domain) :
+      ∃ a : N.native_l.Domain, B.model.PairMember I x.val a.val g := by
+    obtain ⟨a,ha,p⟩ := hg.1.1.2.2 x.val x.property
+    exact ⟨⟨a,ha⟩,p⟩
+  obtain ⟨q,hq⟩ := Classical.axiomOfChoice value
+  have qi : Function.Injective q := by
+    intro x y h
+    have p : B.model.PairMember I x.val (q y).val g := h ▸ hq x
+    exact Subtype.ext (hg.1.2 _ _ _ p (hq y))
+  have qo : Function.Surjective q := by
+    intro a
+    obtain ⟨x,hx,p⟩ := hg.2 a.val a.property
+    exact ⟨⟨x,hx⟩,Subtype.ext (hg.1.1.1.2 _ _ _ (hq ⟨x,hx⟩) p)⟩
+  have qm (x y : Q.native_l.Domain) : Q.native_l.mem x y ↔ N.native_l.mem (q x) (q y) :=
+    (smem_member_l I sm'.1 sm'.2 x y).trans
+      ((hF.member _ _ _ _ ((inv _ _).mp (hq x)) ((inv _ _).mp (hq y))).symm.trans (edge _ _).symm)
+  obtain ⟨p,hp⟩ := Classical.axiomOfChoice qo
+  have QZ := gh_mem_models_l (M := N.native_l) (N := Q.native_l) p
+    (fun x => ⟨q x,qi (hp (q x))⟩) (fun x y => by rw [qm,hp,hp]) NZ
+  obtain ⟨i,hi⟩ := count
+  exact ⟨Q,QZ,ZF.exists_compositionInjection B.zf I hg.1 hi,tr,sm',
+    j ∘ q,hj.1.comp qi,hj.2.comp qo,fun x y => (qm x y).trans (hm _ _)⟩
 
 end YesMetaZFC.SetTheory.Multiverse.GhTruth
