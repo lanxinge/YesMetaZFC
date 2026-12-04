@@ -52,8 +52,8 @@ $$
 ω+ω<τ<κ<δ，再取 β>max{δ,rank(S)}+ω 及 α>β+ω。令
 
 $$
-u=\operatorname{tp}_{\kappa}^{V_{\alpha+1}}(S,a_0,a_1,\alpha),\qquad
-w=\operatorname{tp}_{\tau}^{V_{\beta+3}}(S,a_1,a_0,\beta).
+u=\mathop{\mathrm{tp}}\nolimits_{\kappa}^{V_{\alpha+1}}(S,a_0,a_1,\alpha),\qquad
+w=\mathop{\mathrm{tp}}\nolimits_{\tau}^{V_{\beta+3}}(S,a_1,a_0,\beta).
 $$
 
 这些类型均相对于同一个 δ。u 是 nice，w<dcp(u)，而 w 满足原 Claim 5.10
@@ -66,9 +66,9 @@ $$
 设 u 是 〈s,t〉-nice，lh(s)=lh(t)=k；w 是 k+2 型，满足
 
 $$
-w<\operatorname{dcp}(u),\quad
+w<\mathop{\mathrm{dcp}}\nolimits(u),\quad
 G_k\in w,\quad
-\text{“}v_{k+1}>\max\{\widetilde\delta,\operatorname{rank}(v_0)\}\text{”}\in w.
+\text{“}v_{k+1}>\max\{\widetilde\delta,\mathop{\mathrm{rank}}\nolimits(v_0)\}\text{”}\in w.
 $$
 
 则 w 是 〈s,t〉-nice，且 w≺u。

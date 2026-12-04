@@ -64,7 +64,7 @@ $$
 先选强极限基数 θ，使
 
 $$
-\operatorname{cf}(\theta)>\omega_1,
+\mathop{\mathrm{cf}}\nolimits(\theta)>\omega_1,
 \qquad \mathcal D,C,e,\rho,\lambda\in H_\theta.
 \tag{2.1}
 $$
@@ -260,7 +260,7 @@ Lean 中，`mh_collapsed_projection_l` 先证明坍塌后的树对内部有限�
 两个方向均覆盖背景内部的全部有限长度。
 
 同时，Hθ 正确计算原来的 p[T_i]。分支图的每一条边都出现在某个后继长度的树节点中，
-所以整张图是 $\operatorname{TC}(\{T_i\})$ 的子集。树属于 $H_\theta$，而 $\theta$ 是极限序数，故分支也属于 $H_\theta$。
+所以整张图是 $\mathop{\mathrm{TC}}\nolimits(\{T_i\})$ 的子集。树属于 $H_\theta$，而 $\theta$ 是极限序数，故分支也属于 $H_\theta$。
 分支公式只在首个存在量词中选择整张图。其余检查沿已有的自然数、树节点和图条目作有界量化。
 由 (5.1)，N 内部满足
 
@@ -456,7 +456,7 @@ $$
 $$
 \tau=|Q|^V,\qquad
 \nu=(\max(\omega_1,\tau))^+,\qquad
-\operatorname{cf}(\theta)>\nu,
+\mathop{\mathrm{cf}}\nolimits(\theta)>\nu,
 \tag{11.1}
 $$
 
@@ -466,7 +466,7 @@ $$
 也保持 ν 不可数；于是
 
 $$
-\omega_1^{V[G]}\leq\nu<\operatorname{cf}(\theta).
+\omega_1^{V[G]}\leq\nu<\mathop{\mathrm{cf}}\nolimits(\theta).
 $$
 
 θ 的强极限性也保持：对每个 α<θ，α 的新子集有 Q 上的 nice name，

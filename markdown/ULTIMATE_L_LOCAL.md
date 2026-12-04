@@ -10,9 +10,9 @@
 
 $$
 D_\delta=D\cap V_\delta\prec D,\qquad
-\operatorname{HOD}^{D_\delta}
- =\operatorname{HOD}^{D}\cap V_\delta
- \prec\operatorname{HOD}^{D}.
+\mathop{\mathrm{HOD}}\nolimits^{D_\delta}
+ =\mathop{\mathrm{HOD}}\nolimits^{D}\cap V_\delta
+ \prec\mathop{\mathrm{HOD}}\nolimits^{D}.
 $$
 
 **证明**　给定任意高度 $\xi$，超紧性给出良基超幂 $j:V\to Q$，临界点为 $\delta$ 且 $j(\delta)>\xi$。$Q$ 传递、含全部序数，$j$ 固定 $A,r$。相对构造层的递归和集合结构的满足关系绝对，所以对每个序数 $\alpha$，$L_\alpha(A,r)^Q=L_\alpha(A,r)^V$。逐公式相对化说明 $j$ 在 $D$ 上给出从 $D$ 到 $D$ 的初等嵌入。
@@ -29,10 +29,10 @@ $$
 其中 $\varphi_n$ 遍历纯集合论句子。定义用集合结构的满足关系，同时处理全部句子，无需真类真值谓词。对参数 $A,r$ 定义实数
 
 $$
- W_\delta(A,r)=S\bigl(\operatorname{HOD}^{\,L_\delta(A,r)}\bigr).
+ W_\delta(A,r)=S\bigl(\mathop{\mathrm{HOD}}\nolimits^{\,L_\delta(A,r)}\bigr).
 $$
 
-引理 1 给出 $W_\delta(A,r)=S(\operatorname{HOD}^{L(A,r)})$。若 $r=\mathbb R^N$、$A\in N$，则 $L(A,r)^N=L(A,r)^V$。此等式容许 $r$ 严格小于 $\mathbb R^V$。决定 $A$ 是否 universally Baire 的宇宙仍是 $N$。
+引理 1 给出 $W_\delta(A,r)=S(\mathop{\mathrm{HOD}}\nolimits^{L(A,r)})$。若 $r=\mathbb R^N$、$A\in N$，则 $L(A,r)^N=L(A,r)^V$。此等式容许 $r$ 严格小于 $\mathbb R^V$。决定 $A$ 是否 universally Baire 的宇宙仍是 $N$。
 
 ## 二　一个高度上可以检查什么
 
@@ -140,7 +140,7 @@ $M,V_\delta$ 均属于定义域，且 $j(\delta)$ 在背景中强不可达。关
 
 $$
  i:V_{\bar\lambda+1}\longrightarrow V_{\lambda+1},\qquad
- \operatorname{crit}(i)=\bar\delta,\quad i(\bar\delta)=\delta,\quad
+ \mathop{\mathrm{crit}}\nolimits(i)=\bar\delta,\quad i(\bar\delta)=\delta,\quad
  \bar\delta<\bar\lambda<\delta .
 $$
 
@@ -160,7 +160,7 @@ $$
 
 ## 七　可由一条共尾序列发现的局部障碍
 
-设 $\lambda>\delta^+$ 为极限基数，$\operatorname{cf}^V(\lambda)<\delta$，但 $\lambda$ 在 $\mathrm{HOD}_{V_\lambda}$ 中正则。取任意不可达 $\theta>\lambda$。高度 $\theta$ 的同高传递 ZFC 模型 $M$ 无法同时有 $\delta$-逼近、覆盖及内部 $V=\mathrm{HOD}$。
+设 $\lambda>\delta^+$ 为极限基数，$\mathop{\mathrm{cf}}\nolimits^V(\lambda)<\delta$，但 $\lambda$ 在 $\mathrm{HOD}_{V_\lambda}$ 中正则。取任意不可达 $\theta>\lambda$。高度 $\theta$ 的同高传递 ZFC 模型 $M$ 无法同时有 $\delta$-逼近、覆盖及内部 $V=\mathrm{HOD}$。
 
 若有，由第三节的唯一性，$M$ 从 $\theta,\delta,s=M\cap H^V(\delta^+)$ 在 $V$ 中可定义。这里 $s\in V_\lambda$。把 $M$ 中的序数定义相对化到这个集合模型，得到 $M\subseteq\mathrm{HOD}_{V_\lambda}$。取 $V$ 中一条长度小于 $\delta$ 的 $\lambda$-共尾序列。覆盖给 $b\in M$，在与 $\lambda$ 相交后仍共尾，且大小小于 $\delta$。其递增序型小于 $\delta$，在 $\mathrm{HOD}_{V_\lambda}$ 仍是同一个序型，违反所给正则性。相同论证也适用于全高见证，因为它从种子可定义且由 Woodin 定理 9.3 在内部满足 $V=\mathrm{HOD}$。
 

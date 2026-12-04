@@ -16,7 +16,7 @@ $$
  \tag{1}
 $$
 
-可使 $\gamma_\alpha=\sup_{i<\alpha}c(i)$ 在每个充分大的非零极限 $\alpha<\delta$ 处都是 $K$ 中的强不可达基数，且 $\operatorname{cf}^V(\gamma_\alpha)=\operatorname{cf}^V(\alpha)$。这些 $\gamma_\alpha$ 形成 $\lambda$ 中的一个地模型 club。特别在共尾多个 $K$-正则且 $V$-可数共尾的 $\gamma\in(\delta,\lambda)$，可以在 $V$ 选择 $\omega$ 长共尾序列 $b$，并有 $\mathbb R^{K[b]}=Q$。这里 $K[b]$ 取包含 $K$ 与序数代码 $b$ 的相对构造内模型，等价地由 $K$ 中各序数集参数连同 $b$ 的相对 $L$ 取并。
+可使 $\gamma_\alpha=\sup_{i<\alpha}c(i)$ 在每个充分大的非零极限 $\alpha<\delta$ 处都是 $K$ 中的强不可达基数，且 $\mathop{\mathrm{cf}}\nolimits^V(\gamma_\alpha)=\mathop{\mathrm{cf}}\nolimits^V(\alpha)$。这些 $\gamma_\alpha$ 形成 $\lambda$ 中的一个地模型 club。特别在共尾多个 $K$-正则且 $V$-可数共尾的 $\gamma\in(\delta,\lambda)$，可以在 $V$ 选择 $\omega$ 长共尾序列 $b$，并有 $\mathbb R^{K[b]}=Q$。这里 $K[b]$ 取包含 $K$ 与序数代码 $b$ 的相对构造内模型，等价地由 $K$ 中各序数集参数连同 $b$ 的相对 $L$ 取并。
 
 ## 一套分划同时控制所有短初段
 
@@ -67,11 +67,11 @@ $$
 
 在 $V[G]$ 中，每个 $\lambda$ 上的可数序列都在 $D$ 中。固定 $D$ 中实数到 $\lambda$ 的满射，在 $V[G]$ 给每一项选实数原像，将这列实数编码成一个实数。该实数在 $D$ 中，解码并施以同一满射即可。对于定义域是任意可数序数的序列，再把定义域的良序码一同编码。一个可数双指标数组也同样处理。
 
-在 $V[G]$ 中 $\delta=\omega_1$，且 $|\lambda|=\delta$。若 $\operatorname{cf}^{V[G]}(\lambda)<\delta$，上段会把一条可数共尾列放入 $D$，与 $\lambda$ 在 $D$ 中正则矛盾。于是
+在 $V[G]$ 中 $\delta=\omega_1$，且 $|\lambda|=\delta$。若 $\mathop{\mathrm{cf}}\nolimits^{V[G]}(\lambda)<\delta$，上段会把一条可数共尾列放入 $D$，与 $\lambda$ 在 $D$ 中正则矛盾。于是
 
 $$
-                   \operatorname{cf}^{V[G]}(\lambda)
-                   =\operatorname{cf}^{V}(\lambda)=\delta .
+                   \mathop{\mathrm{cf}}\nolimits^{V[G]}(\lambda)
+                   =\mathop{\mathrm{cf}}\nolimits^{V}(\lambda)=\delta .
 $$
 
 第二个等号还用到 $|\lambda|^V=\delta$，以及地模型的共尾列在扩张中仍共尾。在 $V$ 中固定严格递增、连续且共尾的 $t:\delta\to\lambda$。$C$ 的序数闭性和无界性在 $V[G]$ 中仍成立，故 $t^{-1}[C]$ 是 $\delta$ 的一个 club。无界性可由在 $C$ 与 $t[\delta]$ 间交替上升 $\omega$ 次并取上确界验证。
@@ -86,7 +86,7 @@ $$
 
 对于固定的 $\alpha<\delta$，在 $V$ 为前 $\alpha$ 项取一份 $\omega$-共尾性数组。到 $V[G]$ 后，$\alpha$ 可数，故 $c\restriction\alpha$ 和该数组都按前面的满射论证属于 $D$。它在 $D$ 中属于 $[C]^\alpha_*$，因此式 (1) 成立。只要 $b$ 同时在 $V,D$ 中，使用相同 $K$ 的序数集参数和 $b$ 计算的相对构造层在两处一致。
 
-对非零极限 $\alpha<\delta$，$\gamma_\alpha\in C$ 且在 $D$ 可数共尾，由 $C_1$ 的选择得 $\gamma_\alpha\in S$。在 $V$ 中由严格递增性有 $\operatorname{cf}(\gamma_\alpha)=\operatorname{cf}(\alpha)$。极限指标处的上确界形成闭且无界的序数集，丢去 $\delta$ 以下的部分便得到定理中的 club。取共尾多个 $\alpha=\beta+\omega<\delta$，列 $b(n)=c(\beta+n)$ 在 $V$ 中共尾于 $\gamma_\alpha$。它从 $c\restriction\alpha$ 与序数 $\beta$ 可定义，故同样满足 $\mathbb R^{K[b]}=Q$。∎
+对非零极限 $\alpha<\delta$，$\gamma_\alpha\in C$ 且在 $D$ 可数共尾，由 $C_1$ 的选择得 $\gamma_\alpha\in S$。在 $V$ 中由严格递增性有 $\mathop{\mathrm{cf}}\nolimits(\gamma_\alpha)=\mathop{\mathrm{cf}}\nolimits(\alpha)$。极限指标处的上确界形成闭且无界的序数集，丢去 $\delta$ 以下的部分便得到定理中的 club。取共尾多个 $\alpha=\beta+\omega<\delta$，列 $b(n)=c(\beta+n)$ 在 $V$ 中共尾于 $\gamma_\alpha$。它从 $c\restriction\alpha$ 与序数 $\beta$ 可定义，故同样满足 $\mathbb R^{K[b]}=Q$。∎
 
 ## 为什么还需要完整双射
 
@@ -108,7 +108,7 @@ $$
 
 把 $\alpha<\delta$ 各级沿完全嵌入取并，得到 $K$ 中的布尔代数 $P$，以其非零元强迫。每个 $B_\alpha$ 仍完全嵌入 $\mathrm{RO}^K(P)$，因为更高一级和 $B_\alpha$ 的每个极大反链相容。对固定 $\xi<\lambda$，要求函数已经在某位置取值 $\xi$ 的条件稠密。给一个非空点集条件，在更高一级添加坐标值 $\xi$ 即可，给旧点添一个序数参数保持其属于 $Y_\beta$。故 $P$ 强迫出现一个从 $\delta$ 到 $\lambda$ 的满射。
 
-**在 $V$ 找到一个真泛型已经足够。** 更一般地，若 $H$ 是 $P$ 的 $K$-泛型且 $\operatorname{cf}^{K[H]}(\delta)>\omega$，则 $\mathbb R^{K[H]}=Q$。给一个实数的名字 $\dot x$，在 $K[H]$ 为每一位选一个 $H$ 内决定该位的条件。可数多个条件所在的层数有共同上界 $\beta<\delta$。在 $K[H\cap B_\beta]$ 分离出所有 $n$，使得 $H\cap B_\beta$ 含有一个按 $P$ 的地模型强迫关系决定 $n\in\dot x$ 的条件。所得集合恰为 $\dot x_H$，而 $B_\beta$ 保实数。若 $H\in V$，则 $K[H]\subseteq V$，环境正则性自动给出所需共尾性。此时满射与序数间的平凡单射给 $K[H]$ 内的双射 $e:\delta\to\lambda$，继而 $\mathbb R^{K[e]}=Q$。
+**在 $V$ 找到一个真泛型已经足够。** 更一般地，若 $H$ 是 $P$ 的 $K$-泛型且 $\mathop{\mathrm{cf}}\nolimits^{K[H]}(\delta)>\omega$，则 $\mathbb R^{K[H]}=Q$。给一个实数的名字 $\dot x$，在 $K[H]$ 为每一位选一个 $H$ 内决定该位的条件。可数多个条件所在的层数有共同上界 $\beta<\delta$。在 $K[H\cap B_\beta]$ 分离出所有 $n$，使得 $H\cap B_\beta$ 含有一个按 $P$ 的地模型强迫关系决定 $n\in\dot x$ 的条件。所得集合恰为 $\dot x_H$，而 $B_\beta$ 保实数。若 $H\in V$，则 $K[H]\subseteq V$，环境正则性自动给出所需共尾性。此时满射与序数间的平凡单射给 $K[H]$ 内的双射 $e:\delta\to\lambda$，继而 $\mathbb R^{K[e]}=Q$。
 
 $B_\delta$ 收录的每个实际点在 $D$ 中都只覆盖 $\lambda$ 的一个有界子集，因为 $D$ 认为 $\lambda$ 正则且 $\delta<\lambda$。限制这个点的 $B_\delta$-泛型到 $P$ 会遗漏某个指定 $\xi$ 的稠密要求。这具体显示 $P$ 到 $B_\delta$ 的自然映射在极限处丢失正则嵌入性质。
 
@@ -228,11 +228,11 @@ $$
 $$
 右侧的每个值由真值引理进入左侧。反过来，取左侧的 $t,p,\beta$。由 (6) 有 $k$ 使 $\tau_k(p)\in G$，它强迫 $\tau_k(t)(\check i)=\check\beta$。由名字集的平移封闭性，$(\tau_k(t))_G\in\sigma_G$，证明 (7)。
 
-右侧在 $D$ 由 $\sigma_G$ 及序数确定。每行是可数的序数集，故 $\operatorname{otp}(a(i))<\delta$。行的并为整个 $\rho$，因为 $\sigma_G$ 的任一成员本身就是满射。以 $(i,\alpha)\in\nu\times\delta$ 读出 $a(i)$ 中第 $\alpha$ 项，越界时取 $0$。在 $L$ 内取典范双射 $\nu\leftrightarrow\nu\times\delta$，即可得到 $\nu$ 到 $\rho$ 的满射。取首次出现，再与自然包含 $\nu\hookrightarrow\rho$ 联用 Cantor–Bernstein，规范得到双射 $e$。这些运算仅用 $a,\nu,\delta,\rho$，因此结果同在 $V$ 及 $\mathrm{HOD}_{\sigma_G}^{D}$。后者含 $K$ 且保持所指定的 $\mathcal P^K(\xi)$，故 $K[e]$ 亦然。∎
+右侧在 $D$ 由 $\sigma_G$ 及序数确定。每行是可数的序数集，故 $\mathop{\mathrm{otp}}\nolimits(a(i))<\delta$。行的并为整个 $\rho$，因为 $\sigma_G$ 的任一成员本身就是满射。以 $(i,\alpha)\in\nu\times\delta$ 读出 $a(i)$ 中第 $\alpha$ 项，越界时取 $0$。在 $L$ 内取典范双射 $\nu\leftrightarrow\nu\times\delta$，即可得到 $\nu$ 到 $\rho$ 的满射。取首次出现，再与自然包含 $\nu\hookrightarrow\rho$ 联用 Cantor–Bernstein，规范得到双射 $e$。这些运算仅用 $a,\nu,\delta,\rho$，因此结果同在 $V$ 及 $\mathrm{HOD}_{\sigma_G}^{D}$。后者含 $K$ 且保持所指定的 $\mathcal P^K(\xi)$，故 $K[e]$ 亦然。∎
 
-在 $\nu=\delta,\rho=\lambda$ 时，第一步的 $X$ 在 $D$ 中为空。若改用所有有界值域的函数，每个名字的值域上界由大小 $<\delta$ 的反链决定。因为 $\operatorname{cf}^{V}(\lambda)=\delta$，可数个名字的全部可能上界仍有共同的界。式 (7) 在这种替换下只能交出一个有界值表。这是 (5) 到端点尚待跨越的地方。
+在 $\nu=\delta,\rho=\lambda$ 时，第一步的 $X$ 在 $D$ 中为空。若改用所有有界值域的函数，每个名字的值域上界由大小 $<\delta$ 的反链决定。因为 $\mathop{\mathrm{cf}}\nolimits^{V}(\lambda)=\delta$，可数个名字的全部可能上界仍有共同的界。式 (7) 在这种替换下只能交出一个有界值表。这是 (5) 到端点尚待跨越的地方。
 
-**可以带上已选的安全参数。** 若序数集 $p\in V\cap D$ 已满足 $\mathrm{OD}^D(p)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$，第一步在 $(p,\sigma)$ 下寻找首个坏子集；测度多数值现在由 $p$ 及序数定义，仍在 $K$。名字群固定 $\check p$，余下证明逐项成立，得到同在 $V,D$ 的双射 $e$，且 $\mathrm{OD}^D(p,e)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$。特别地，给 $Y_\alpha\cap V$ 中的一个初段及任意 $V$ 中大小小于 $\delta$ 的 $a\subseteq\lambda$，由 $\operatorname{cf}^V(\lambda)=\delta$ 取 $\delta\le\rho<\lambda$ 包住 $a$。以上述初段作 $p$、取 $\xi=\omega$，以所得 $\delta\to\rho$ 双射的一个有界初段覆盖 $a$，再接至 $p$ 末尾。所得 $V$ 中的延长仍属于相应的 $Y_\beta$，其中 $\beta<\delta$。这给每个小覆盖要求一个实际的延长。
+**可以带上已选的安全参数。** 若序数集 $p\in V\cap D$ 已满足 $\mathrm{OD}^D(p)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$，第一步在 $(p,\sigma)$ 下寻找首个坏子集；测度多数值现在由 $p$ 及序数定义，仍在 $K$。名字群固定 $\check p$，余下证明逐项成立，得到同在 $V,D$ 的双射 $e$，且 $\mathrm{OD}^D(p,e)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$。特别地，给 $Y_\alpha\cap V$ 中的一个初段及任意 $V$ 中大小小于 $\delta$ 的 $a\subseteq\lambda$，由 $\mathop{\mathrm{cf}}\nolimits^V(\lambda)=\delta$ 取 $\delta\le\rho<\lambda$ 包住 $a$。以上述初段作 $p$、取 $\xi=\omega$，以所得 $\delta\to\rho$ 双射的一个有界初段覆盖 $a$，再接至 $p$ 末尾。所得 $V$ 中的延长仍属于相应的 $Y_\beta$，其中 $\beta<\delta$。这给每个小覆盖要求一个实际的延长。
 
 **超紧测度的典型小集合恰好落在其自身的端点。** 在 $V$ 中令 $F(\kappa)$ 为 $\mathrm{Col}(\omega,{<}\kappa)$ 后的粗体第二射影序数 $\boldsymbol\delta^1_2$。它是实数上带实参数的 $\Delta^1_2$ 预良序之长度的上确界；可取坍塌给出的统一强迫定义，齐性决定其唯一值。凡不可达 $\kappa$ 是 Woodin 基数的极限，其派生模型含坍塌后的所有实数且满足 AD。相同实数给出相同射影预良序及其序型，而 Martin 的定理给 $\boldsymbol\delta^1_2=\omega_2$。因而 $F(\kappa)$ 就是该派生模型的 $\omega_2$，特别 $F(\delta)=\lambda$。[Chan–Jackson–Trang，射影序数与 $\omega_2$ 的计算](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/55241881F18383BAD1E30856BBE86E71/S0022481225101515a.pdf#page=4) · [Woodin 2026，派生模型定理 5.7–5.8](https://doi.org/10.1007/s11537-026-2541-4)
 
@@ -246,15 +246,15 @@ $$
 $$
 有实数的锐时，第二射影序数等于第二统一不可辨识元 $u_2$，也等于对所有实数 $x$ 的 $(\omega_1^+)^{L[x]}$ 取上确界。在 $V[G]$ 中 $\omega_1=\delta$；存在足够大的可测基数保证每个实数有锐。任意地面有界 $A$ 在 $V[G]$ 有实码 $x$，故 $L[A]\subseteq L[x]$。反向取任意 $x\in\mathbb R^{V[G]}$。它的 nice 名字已有界于坍塌的某个因子段；在 $V$ 用一个有界 $A\subset\delta$ 编码这份名字、该小偏序及一个长度小于 $\delta$ 的枚举。相应泛型 $g$ 在 $L[A]$ 上也泛型，$x\in L[A][g]$，而该小强迫在 $L[A]$ 中保持 $\delta$ 和它的后继。这证明了上确界等式。Friedman 已明确讨论了有界基数参数的第二统一不可辨识元及其低处直极限描述。[De Bondt–Veličković，§2.2](https://arxiv.org/pdf/2212.13797#page=4) · [Friedman，定理 2 后的注](https://www.ams.org/proc/1996-124-07/S0002-9939-96-03297-2/S0002-9939-96-03297-2.pdf#page=3)
 
-为见严格性，在 $D$ 内有 $A$ 的实码且有 $\lambda$ 上的均匀 $\lambda$-完备超滤。若 $L[A]$ 的 $\delta$ 后继达到 $\lambda$，其选择公理使 $\lambda$ 单射到 $\mathcal P(\delta)$；对该单射的函数值逐位取多数，以 $\lambda$-完备性取 $\delta$ 个测度一集合的交，函数却在测度一集上常值。因此对于 $\delta\le\rho$，$\rho<\lambda$ 恰好等价于存在一个有界地面 $A$，使 $L[A]$ 有 $\delta$ 到 $\rho$ 的满射。式 (8) 内层上确界作为 $\alpha$ 的函数给出从 $\delta$ 到 $\lambda$ 的规范非降共尾函数；因 $|\mathcal P(\alpha)|^V<\delta=\operatorname{cf}^V(\lambda)$，其每个值严格小于 $\lambda$。完整函数不在 $D$，其中 $\lambda$ 正则。新添有界参数的小强迫也保持 (8) 的上确界：对每个新有界参数，将名字及大小小于 $\delta$ 的偏序编码入一个旧的有界参数，重复上述保后继论证，旧参数则继续贡献其原值。这里只对端点取值给出不变性。
+为见严格性，在 $D$ 内有 $A$ 的实码且有 $\lambda$ 上的均匀 $\lambda$-完备超滤。若 $L[A]$ 的 $\delta$ 后继达到 $\lambda$，其选择公理使 $\lambda$ 单射到 $\mathcal P(\delta)$；对该单射的函数值逐位取多数，以 $\lambda$-完备性取 $\delta$ 个测度一集合的交，函数却在测度一集上常值。因此对于 $\delta\le\rho$，$\rho<\lambda$ 恰好等价于存在一个有界地面 $A$，使 $L[A]$ 有 $\delta$ 到 $\rho$ 的满射。式 (8) 内层上确界作为 $\alpha$ 的函数给出从 $\delta$ 到 $\lambda$ 的规范非降共尾函数；因 $|\mathcal P(\alpha)|^V<\delta=\mathop{\mathrm{cf}}\nolimits^V(\lambda)$，其每个值严格小于 $\lambda$。完整函数不在 $D$，其中 $\lambda$ 正则。新添有界参数的小强迫也保持 (8) 的上确界：对每个新有界参数，将名字及大小小于 $\delta$ 的偏序编码入一个旧的有界参数，重复上述保后继论证，旧参数则继续贡献其原值。这里只对端点取值给出不变性。
 
 给定 $V$ 中 $\mathcal P_\delta(\lambda)$ 上任一正规细超紧测度 $U$，有
 
 $$
-           \operatorname{otp}(s)=F(s\cap\delta)
+           \mathop{\mathrm{otp}}\nolimits(s)=F(s\cap\delta)
            \quad\text{对 }U\text{-几乎每个 }s\text{ 成立。}
 $$
-设 $j:V\to M=\mathrm{Ult}(V,U)$。外部 $\lambda$-列封闭性确保 $M$ 和 $V$ 对 $\mathrm{Col}(\omega,{<}\delta)$ 使用同一偏序，且每个实数的 nice 名字都在 $M$。因此同一个 $G$ 给出具有完全相同实数的 $M[G],V[G]$，有 $F^M(\delta)=F^V(\delta)=\lambda$。在超幂中，$[s\mapsto s\cap\delta]_U=\delta$，而 $[s\mapsto\operatorname{otp}(s)]_U=\operatorname{otp}(j[\lambda])=\lambda$。Łoś 定理给出等式。又因两边含相同的 $V_{\delta+1}$，临界点 $\delta$ 在 $M$ 仍不可达且是 Woodin 基数的极限，故 $U$-几乎每个 $s\cap\delta$ 都满足上述派生模型的适用条件。在这些指标上，只知道对每个严格小于局部端点的目标分别有双射，仍未提供对 $s$ 全部序型的枚举。
+设 $j:V\to M=\mathrm{Ult}(V,U)$。外部 $\lambda$-列封闭性确保 $M$ 和 $V$ 对 $\mathrm{Col}(\omega,{<}\delta)$ 使用同一偏序，且每个实数的 nice 名字都在 $M$。因此同一个 $G$ 给出具有完全相同实数的 $M[G],V[G]$，有 $F^M(\delta)=F^V(\delta)=\lambda$。在超幂中，$[s\mapsto s\cap\delta]_U=\delta$，而 $[s\mapsto\mathop{\mathrm{otp}}\nolimits(s)]_U=\mathop{\mathrm{otp}}\nolimits(j[\lambda])=\lambda$。Łoś 定理给出等式。又因两边含相同的 $V_{\delta+1}$，临界点 $\delta$ 在 $M$ 仍不可达且是 Woodin 基数的极限，故 $U$-几乎每个 $s\cap\delta$ 都满足上述派生模型的适用条件。在这些指标上，只知道对每个严格小于局部端点的目标分别有双射，仍未提供对 $s$ 全部序型的枚举。
 
 ## 将安全双射压成低于临界点的地面参数
 

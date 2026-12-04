@@ -47,12 +47,12 @@ $$
 $$
             s\in V,\qquad K[s]=K[Z^\#],\qquad s\notin D^* .
 $$
-对任一 $\eta<\Theta$，只保留参数小于 $\eta$ 的行，则这部分行可在 $K$ 中用同一个 $\zeta<\Theta$ 编号，因为 $\Theta$ 是 $K$ 中的强极限。$D^*$ 含一个从全部坍塌实数到 $\zeta$ 的满射。在外层为可数多个编号取实数原像，将它们编码为一实数并在 $D^*$ 解码。故 $Z^\#$ 的每个这种有界参数截面都在 $D^*$，完整表才逸出。相同论证表明，$\operatorname{ran}(s)$ 在原 $V$ 中可数，却不包含在任何 $K$ 内部势小于 $\Theta$ 的 $K$ 集合中：否则在 $D^*$ 中该覆盖集已是实数的满射像，重新解码便会错误地得到 $s\in D^*$。每个 10.5 见证都包含这条指定的 $s$，因此这是各见证共同取得的高处覆盖资料。
+对任一 $\eta<\Theta$，只保留参数小于 $\eta$ 的行，则这部分行可在 $K$ 中用同一个 $\zeta<\Theta$ 编号，因为 $\Theta$ 是 $K$ 中的强极限。$D^*$ 含一个从全部坍塌实数到 $\zeta$ 的满射。在外层为可数多个编号取实数原像，将它们编码为一实数并在 $D^*$ 解码。故 $Z^\#$ 的每个这种有界参数截面都在 $D^*$，完整表才逸出。相同论证表明，$\mathop{\mathrm{ran}}\nolimits(s)$ 在原 $V$ 中可数，却不包含在任何 $K$ 内部势小于 $\Theta$ 的 $K$ 集合中：否则在 $D^*$ 中该覆盖集已是实数的满射像，重新解码便会错误地得到 $s\in D^*$。每个 10.5 见证都包含这条指定的 $s$，因此这是各见证共同取得的高处覆盖资料。
 
-还可确定 $s$ 的上确界。因 $Z\subseteq\Theta$，相对 $L[Z]$ 的凝聚给 $(2^\Theta)^K=(\Theta^+)^K=\chi$。若 $s$ 有界于某个 $\tau<\chi$，在 $K$ 取 $\Theta$ 到 $\tau+1$ 的满射，将 $s$ 各项取最小原像。所得 $\Theta$ 上可数列因 $\operatorname{cf}^V(\Theta)=\delta$ 而有界于 $\Theta$，故如上属于 $D^*$。用同一满射会解出 $s$，矛盾。因此在实际构出的 $K[Z^\#]$ 中有
+还可确定 $s$ 的上确界。因 $Z\subseteq\Theta$，相对 $L[Z]$ 的凝聚给 $(2^\Theta)^K=(\Theta^+)^K=\chi$。若 $s$ 有界于某个 $\tau<\chi$，在 $K$ 取 $\Theta$ 到 $\tau+1$ 的满射，将 $s$ 各项取最小原像。所得 $\Theta$ 上可数列因 $\mathop{\mathrm{cf}}\nolimits^V(\Theta)=\delta$ 而有界于 $\Theta$，故如上属于 $D^*$。用同一满射会解出 $s$，矛盾。因此在实际构出的 $K[Z^\#]$ 中有
 
 $$
-                 \operatorname{cf}\big((\Theta^+)^K\big)=\omega,
+                 \mathop{\mathrm{cf}}\nolimits\big((\Theta^+)^K\big)=\omega,
                  \qquad |(\Theta^+)^K|=|\Theta|.
 $$
 后一等式用 $s$ 的可数共尾值以及各值在 $K$ 中至多有 $\Theta$ 大小。另一方面每个 $a\subseteq\eta<\Theta$、$a\in K$ 的真正 $a^\#$ 已在 $K$：在 $\eta$ 上方、$\Theta$ 下方取 $K$ 的一只可测基数即可。$\Theta$ 于是也是首次必须越出 $K$ 才能对所有支撑参数取 sharp 的高度。[派生 $\Theta$ 的地面共尾性](ULTIMATE_L_REALS.md) · [Martin，3.4 节的相对构造与不可辨识序数](https://www.math.ucla.edu/~dam/220c.1.15s/thebook.pdf#page=175)
@@ -72,11 +72,11 @@ $$
 对第一步 $M=L[Z,Z^\#]$ 还有一个只检查原参数 $Z$ 的准则。对可数 $a\subseteq\Theta$ 定义
 
 $$
-        b_a=\{\operatorname{otp}(a\cap\xi):\xi\in a\cap Z\}.
+        b_a=\{\mathop{\mathrm{otp}}\nolimits(a\cap\xi):\xi\in a\cap Z\}.
 $$
 则 $\mathbb R^M=Q$ 当且仅当 $M$ 内每个可数 $a\subseteq\Theta$ 都有 $b_a\in K$。还有一个完全在原 $V$ 中表述的充分条件：使 $b_a\in K$ 的 $a\in[\Theta]^\omega$ 在 $[\Theta]^\omega$ 中平稳。正向必要性来自 $M,K$ 有相同的遗传可数集合。以下说明逆向及平稳性判据。
 
-用真正的 $Z^\#$ 为 $L[Z]$ 的各个 Skolem 项取如下闭包函数。对来自 $\Theta$ 的有限个参数及 $k$ 个不可辨识序数，若项的值小于 $\Theta$，就取该值，否则取零。这个值与具体使用哪 $k$ 个递增不可辨识序数无关，因为所有 $\Theta$ 以下的序数都可作底常量。全套函数在 $M$。若 $a\subseteq\Theta$ 对它们封闭，在背景选足够高的可测 $\upsilon$，使 $L_\upsilon[Z]\prec L[Z]$ 且真正 Silver 不可辨识序数在 $\upsilon$ 的交 $I$ 为 club。可取在 $Z$ 之上的足够大背景基数，使用相对不可辨识序数定理。以 $a,I$ 的各元素及 $Z,\Theta$ 为参数在 $L_\upsilon[Z]$ 取 Skolem 包。它与 $\Theta$ 的交正是 $a$。其坍塌模型以 $b_a$ 代替 $Z$，以 $\bar\theta=\operatorname{otp}(a)$ 代替 $\Theta$，高度仍为 $\upsilon$，因为包中 $I$ 已有 $\upsilon$ 多个序数。由相对构造层的绝对性，坍塌模型是 $L_\upsilon[b_a]$。$I$ 的坍塌像在那里仍是 $\upsilon$ 上的 club，并对 $b_a,\bar\theta$ 及所有 $\bar\theta$ 以下的底常量不可辨识。与真正带标记 $(\bar\theta,b_a)$ 的 Silver 类在 $\upsilon$ 以下的 club 取交，逐个有限元数比较满足关系，就知 $Z^\#$ 在 $a$ 上的拉回等于真正的带标记局部 sharp。[Martin，第 3.4 节定理 3.4.18、推论 3.4.20](https://www.math.ucla.edu/~dam/220c.1.15s/thebook.pdf#page=175)
+用真正的 $Z^\#$ 为 $L[Z]$ 的各个 Skolem 项取如下闭包函数。对来自 $\Theta$ 的有限个参数及 $k$ 个不可辨识序数，若项的值小于 $\Theta$，就取该值，否则取零。这个值与具体使用哪 $k$ 个递增不可辨识序数无关，因为所有 $\Theta$ 以下的序数都可作底常量。全套函数在 $M$。若 $a\subseteq\Theta$ 对它们封闭，在背景选足够高的可测 $\upsilon$，使 $L_\upsilon[Z]\prec L[Z]$ 且真正 Silver 不可辨识序数在 $\upsilon$ 的交 $I$ 为 club。可取在 $Z$ 之上的足够大背景基数，使用相对不可辨识序数定理。以 $a,I$ 的各元素及 $Z,\Theta$ 为参数在 $L_\upsilon[Z]$ 取 Skolem 包。它与 $\Theta$ 的交正是 $a$。其坍塌模型以 $b_a$ 代替 $Z$，以 $\bar\theta=\mathop{\mathrm{otp}}\nolimits(a)$ 代替 $\Theta$，高度仍为 $\upsilon$，因为包中 $I$ 已有 $\upsilon$ 多个序数。由相对构造层的绝对性，坍塌模型是 $L_\upsilon[b_a]$。$I$ 的坍塌像在那里仍是 $\upsilon$ 上的 club，并对 $b_a,\bar\theta$ 及所有 $\bar\theta$ 以下的底常量不可辨识。与真正带标记 $(\bar\theta,b_a)$ 的 Silver 类在 $\upsilon$ 以下的 club 取交，逐个有限元数比较满足关系，就知 $Z^\#$ 在 $a$ 上的拉回等于真正的带标记局部 sharp。[Martin，第 3.4 节定理 3.4.18、推论 3.4.20](https://www.math.ucla.edu/~dam/220c.1.15s/thebook.pdf#page=175)
 
 给 $x\in\mathbb R^M$，在 $M$ 内对足够高的 $L_\chi[Z,Z^\#]$ 取含 $x$、上述函数及所用谓词的可数初等子结构 $Y$。令 $a=Y\cap\Theta$。坍塌固定 $x$，并把两个谓词送到 $b_a$ 与刚识别的局部 sharp。故 $x\in L[b_a,(\bar\theta,b_a)^\#]$。若 $b_a\in K$，则 $\bar\theta<\delta$，在 $K$ 中更高的可测基数已给出正确的这个 sharp，因而 $x\in K$。若改用背景平稳性条件，则在 $V$ 取同样的 Skolem 包；可实现的可数交 $Y\cap\Theta$ 包含一个地面 club，故可选其中满足 $b_a\in K$ 者。这个充分条件尚未由可拓性证明。
 

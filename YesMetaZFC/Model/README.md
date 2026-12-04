@@ -133,7 +133,7 @@ obtain ⟨N, d, S, hSubstructure, hSeed, hCountable, hElementary⟩ :=
 - **集合论复宇宙与复复宇宙**（`import YesMetaZFC.Model.SetTheory.Multiverse`）：
   - 定义地模型生成的脱殊复宇宙 `Gm_reach_d` 并给出可数地模型上 $\mathrm{CH}$ 与 $\neg\mathrm{CH}$ 的一步分裂（`gm_ch_split_l`）。
   - 完整形式化 Gitman–Hamkins 复宇宙八条公理 `Mv_axioms_d`；在 `Consistent ZFC` 前提下，通过尾超滤超幂可数初等壳、非标准 $\omega$ 下降链型、观察者内部真值表饱和性、可数传递副本与固定标准系统带参往返同构，证明小图背景中的外部可数可计算饱和 $\mathrm{ZFC}$ 世界族满足全部八条公理（**`gh_model_exists_l`**）。
-  - 用可定义类塌缩 $\operatorname{Col}(\omega, V^M)$ 证明漏掉“保 $\mathrm{ZFC}$”限制的字面版类力迫公理破坏 $\mathcal{P}(\omega)$（**`yc_bad_poset_l`**，因此字面版第一层复宇宙与复复宇宙均无模型）；补齐保 $\mathrm{ZFC}$ 限制后，通过一阶观察证书与有限理论片段的非标准溢出构造出**自观察的单元素复复宇宙模型**（**`mm_model_exists_l`**）。
+  - 用可定义类塌缩 $\mathop{\mathrm{Col}}\nolimits(\omega, V^M)$ 证明漏掉“保 $\mathrm{ZFC}$”限制的字面版类力迫公理破坏 $\mathcal{P}(\omega)$（**`yc_bad_poset_l`**，因此字面版第一层复宇宙与复复宇宙均无模型）；补齐保 $\mathrm{ZFC}$ 限制后，通过一阶观察证书与有限理论片段的非标准溢出构造出**自观察的单元素复复宇宙模型**（**`mm_model_exists_l`**）。
 
 ---
 

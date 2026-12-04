@@ -133,7 +133,7 @@ $$
 ζ＝i_E(κ) 的幂集上一致。E 的 ρ-强性因而给出
 
 $$
-\mathcal P(\beta)^Q=\mathcal P(\beta)^{\operatorname{Ult}(N,E)}
+\mathcal P(\beta)^Q=\mathcal P(\beta)^{\mathop{\mathrm{Ult}}\nolimits(N,E)}
 \quad(\beta<\rho),
 \tag{1A.1a}
 $$
@@ -418,8 +418,8 @@ P_b 中 qᵢ 是 qᵢ₊₁ 的初段；把二者都从 P_{nᵢ₊₁} 映入 P_
 
 $$
 v_i\in i_{0,n_i}(\bar S),\quad
-\operatorname{lh}(v_i)=i+1,\quad
-\operatorname{real}(v_i)=x\restriction(i+1),\quad
+\mathop{\mathrm{lh}}\nolimits(v_i)=i+1,\quad
+\mathop{\mathrm{real}}\nolimits(v_i)=x\restriction(i+1),\quad
 i_{n_i,n_{i+1}}(v_i)\unlhd v_{i+1}.
 \tag{1B.2}
 $$

@@ -11,12 +11,12 @@
 宏观层级采用方程：
 
 $$
-J_0 = \emptyset, \qquad J_{\alpha+1} = \operatorname{rud}(J_\alpha \cup \{J_\alpha\}), \qquad J_\lambda = \bigcup_{\alpha < \lambda} J_\alpha \quad (\lambda \text{ 为极限序数}).
+J_0 = \emptyset, \qquad J_{\alpha+1} = \mathop{\mathrm{rud}}\nolimits(J_\alpha \cup \{J_\alpha\}), \qquad J_\lambda = \bigcup_{\alpha < \lambda} J_\alpha \quad (\lambda \text{ 为极限序数}).
 $$
 
 | 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [Operator.lean](Operator.lean) | 定义 $J$-层级的单步后继算子 $\operatorname{rud}(U \cup \{U\})$ 及其 $\Sigma_1$ 关系图、传递性保持与单调性。 |
+| [Operator.lean](Operator.lean) | 定义 $J$-层级的单步后继算子 $\mathop{\mathrm{rud}}\nolimits(U \cup \{U\})$ 及其 $\Sigma_1$ 关系图、传递性保持与单调性。 |
 | [Hierarchy.lean](Hierarchy.lean) | 调用 `Recursion` 引擎构造内部层级关系 `J_d α Y`，证明 `jh_value_exists_l`、`jh_value_unique_l` 以及零（`jh_zero_l`）、后继（`jh_successor_l`）、极限（`jh_limit_l`）三条层级方程与累积传递性。 |
 | [Definable.lean](Definable.lean) | `jh_definable_l`：任意一阶公式（带 $J_\alpha$ 内参数）在非空 $J_\alpha$ 上定义的子集属于下一层 $J_{\alpha+1}$（通过将量词限制到 $J_\alpha$ 化为 $\Delta_0$ 公式并调用 `rd_separation_l`，无需假设 $J_\alpha$ 可容许）。 |
 | [Class.lean](Class.lean) | 定义可构造类谓词 `L_d x`（$\exists \alpha \in \mathrm{Ord},\ x \in J_\alpha$），证明其包含全体内部序数，且 $L$ 中的任意集合子集均有统一的 $J_\alpha$ 层界。 |

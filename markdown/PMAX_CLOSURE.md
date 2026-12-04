@@ -80,7 +80,7 @@ $$
 δ＝ω₁^P，U 是 P-泛型，且相应超幂良基。则
 
 $$
-\omega_1^{\operatorname{Ult}(P,U)}<\operatorname{Ord}\cap P.
+\omega_1^{\mathop{\mathrm{Ult}}\nolimits(P,U)}<\mathop{\mathrm{Ord}}\nolimits\cap P.
 \tag{1.3}
 $$
 
@@ -184,8 +184,8 @@ $$
 定义
 
 $$
-g_\pi(\xi)=\operatorname{otp}(\pi[\xi]),\qquad
-f_\eta(\xi)=\operatorname{otp}(\pi[\xi]\cap\eta)\quad(\eta<\gamma).
+g_\pi(\xi)=\mathop{\mathrm{otp}}\nolimits(\pi[\xi]),\qquad
+f_\eta(\xi)=\mathop{\mathrm{otp}}\nolimits(\pi[\xi]\cap\eta)\quad(\eta<\gamma).
 \tag{2.5}
 $$
 
@@ -279,7 +279,7 @@ $$
 
 $$
 \mathcal H_i:(M_i,I_i)\longrightarrow(N_i,J_i),
-\qquad\operatorname{lh}(\mathcal H_i)=\kappa,
+\qquad\mathop{\mathrm{lh}}\nolimits(\mathcal H_i)=\kappa,
 \tag{3.3}
 $$
 
@@ -303,7 +303,7 @@ $$
 由引理 2.2 和推论 2.3 得到实际序型恒等式
 
 $$
-\boxed{\operatorname{otp}(j(\kappa))=\sup_{i<\omega}\theta_i.}
+\boxed{\mathop{\mathrm{otp}}\nolimits(j(\kappa))=\sup_{i<\omega}\theta_i.}
 \tag{3.5}
 $$
 
@@ -403,7 +403,7 @@ $$
 引理 2.1 搬运所有历史和理想相容性，且 (3.5) 给出
 
 $$
-\kappa_{\beta+1}=\sup_i(\operatorname{Ord}\cap N_i^\beta).
+\kappa_{\beta+1}=\sup_i(\mathop{\mathrm{Ord}}\nolimits\cap N_i^\beta).
 \tag{5.1}
 $$
 

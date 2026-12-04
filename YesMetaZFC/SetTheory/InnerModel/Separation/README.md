@@ -19,4 +19,4 @@
 | [Enclosure.lean](Enclosure.lean) | 为 $\Delta_0$ 公式中的所有束缚变量与参数计算统一的传递包络容器。 |
 | [Formula.lean](Formula.lean) | 对完整 $\Delta_0$ 公式结构归纳，在 rudimentary 闭包内构造其多变量真值表集合。 |
 | [Family.lean](Family.lean) | 利用纤维运算（`fibers` / `fiber`）从多变量真值表中切出固定具体参数后的单变量纤维集合。 |
-| [Bounded.lean](Bounded.lean) & [Definable.lean](Definable.lean) | **主接口 `rd_separation_l`**：证明 rudimentary 闭包对任意带参数的 $\Delta_0$ 分离封闭，从而导出 $J_{\alpha+1} = \operatorname{rud}(J_\alpha \cup \{J_\alpha\})$ 包含 $J_\alpha$ 的全部一阶可定义子集 $\operatorname{Def}(J_\alpha)$。 |
+| [Bounded.lean](Bounded.lean) & [Definable.lean](Definable.lean) | **主接口 `rd_separation_l`**：证明 rudimentary 闭包对任意带参数的 $\Delta_0$ 分离封闭，从而导出 $J_{\alpha+1} = \mathop{\mathrm{rud}}\nolimits(J_\alpha \cup \{J_\alpha\})$ 包含 $J_\alpha$ 的全部一阶可定义子集 $\mathop{\mathrm{Def}}\nolimits(J_\alpha)$。 |

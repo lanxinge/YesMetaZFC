@@ -8,21 +8,21 @@
 
 ### 1.1 后继基数上的满分割与源内解码
 
-首个实例在 ZFC 中固定不可数正则基数 $\kappa$ 及 $\lambda=\operatorname{Hartogs}(\kappa)=\kappa^+$。设 $U$ 是 $P=\mathcal P_\kappa(\lambda)$ 上的正规细 $\kappa$-完备超滤。令 $j=j_U$，$p(x)=\sup x$。细性给出 $j''\lambda\subseteq[\mathrm{id}_P]_U$，正规性把种子的每个成员代表压为常值，故 $[\mathrm{id}_P]_U=j''\lambda$。于是 $[p]_U=\delta=\sup j''\lambda$。$\lambda$ 的正则性给出 $p(x)<\lambda$，结合 $\kappa+1<\lambda$ 得 $j(\kappa)<\delta<j(\lambda)$。
+首个实例在 ZFC 中固定不可数正则基数 $\kappa$ 及 $\lambda=\mathop{\mathrm{Hartogs}}\nolimits(\kappa)=\kappa^+$。设 $U$ 是 $P=\mathcal P_\kappa(\lambda)$ 上的正规细 $\kappa$-完备超滤。令 $j=j_U$，$p(x)=\sup x$。细性给出 $j''\lambda\subseteq[\mathrm{id}_P]_U$，正规性把种子的每个成员代表压为常值，故 $[\mathrm{id}_P]_U=j''\lambda$。于是 $[p]_U=\delta=\sup j''\lambda$。$\lambda$ 的正则性给出 $p(x)<\lambda$，结合 $\kappa+1<\lambda$ 得 $j(\kappa)<\delta<j(\lambda)$。
 
-**先在 $S=S^\lambda_\omega=\{\nu<\lambda:\operatorname{cf}(\nu)=\omega\}$ 上构造满分割。** 在源中取理想 $J_S=\{A\subseteq\lambda:A\cap S\in\mathrm{NS}_\lambda\}$。$S$ 平稳，故 $J_S$ 是真正规有界理想。现有 `co_ulam_rows_l` 对名为 `ω` 的底集形参只要求它属于 `Ω` 且 `Ω` 是它的 Hartogs 数，可直接实例化为 `(ω := κ) (Ω := λ)`。在 $J_S$ 上调用行引理，用正行指标集的递增枚举重编号到 $\lambda$，再把每块与 $S$ 相交，得到两两不交的平稳集 $(T_\xi)_{\xi<\lambda}$，各块都包含于 $S$。正行指标集无界且 $\lambda$ 正则，故该枚举确有 $\lambda$ 项。[Ulam 矩阵的行引理与重编号](../YesMetaZFC/SetTheory/Pmax/Condition/UlamMatrix.lean)
+**先在 $S=S^\lambda_\omega=\{\nu<\lambda:\mathop{\mathrm{cf}}\nolimits(\nu)=\omega\}$ 上构造满分割。** 在源中取理想 $J_S=\{A\subseteq\lambda:A\cap S\in\mathrm{NS}_\lambda\}$。$S$ 平稳，故 $J_S$ 是真正规有界理想。现有 `co_ulam_rows_l` 对名为 `ω` 的底集形参只要求它属于 `Ω` 且 `Ω` 是它的 Hartogs 数，可直接实例化为 `(ω := κ) (Ω := λ)`。在 $J_S$ 上调用行引理，用正行指标集的递增枚举重编号到 $\lambda$，再把每块与 $S$ 相交，得到两两不交的平稳集 $(T_\xi)_{\xi<\lambda}$，各块都包含于 $S$。正行指标集无界且 $\lambda$ 正则，故该枚举确有 $\lambda$ 项。[Ulam 矩阵的行引理与重编号](../YesMetaZFC/SetTheory/Pmax/Condition/UlamMatrix.lean)
 
 取 $R=S\setminus\bigcup_{\xi<\lambda}T_\xi$，置 $S_0=T_0\cup R$，对 $0<\xi<\lambda$ 置 $S_\xi=T_\xi$。这样每块仍平稳，各块不交，且 $\bigcup_{\xi<\lambda}S_\xi=S$。反向识别时，每个源中可数共尾点都有唯一的分块指标。
 
-**由平稳反射解码。** 对 $\eta<\lambda$ 且 $\omega<\operatorname{cf}(\eta)<\kappa$，令
+**由平稳反射解码。** 对 $\eta<\lambda$ 且 $\omega<\mathop{\mathrm{cf}}\nolimits(\eta)<\kappa$，令
 
 $$
 z_\eta=\{\xi<\eta:S_\xi\cap\eta\text{ 在 }\eta\text{ 中平稳}\},\qquad
-B=\{z_\eta:\eta<\lambda,\ \omega<\operatorname{cf}(\eta)<\kappa,\ \sup z_\eta=\eta\}.
+B=\{z_\eta:\eta<\lambda,\ \omega<\mathop{\mathrm{cf}}\nolimits(\eta)<\kappa,\ \sup z_\eta=\eta\}.
 $$
-反射的每一块都命中 $\eta$ 中同一条序型为 $\operatorname{cf}(\eta)$ 的闭无界集，故 $\lvert z_\eta\rvert<\kappa$。由 $\sup z_\eta=\eta$，$p\restriction B$ 单射。
+反射的每一块都命中 $\eta$ 中同一条序型为 $\mathop{\mathrm{cf}}\nolimits(\eta)$ 的闭无界集，故 $\lvert z_\eta\rvert<\kappa$。由 $\sup z_\eta=\eta$，$p\restriction B$ 单射。
 
-要证 $B\in U$，在目标计算 $z^{\,j(\vec S)}_\delta=j''\lambda$。种子 $s=j''\lambda\in j(P)$ 有序型 $\lambda$，故 $\operatorname{cf}^Y(\delta)=\lambda<j(\kappa)$。对目标中 $\delta$ 的任一闭无界集 $C$，在 $\nu\mapsto\sup j''\nu$ 下拉回其聚点，得到 $\lambda$ 上的闭无界集。每个 $S_\xi$ 都命中它，且 $j$ 在这些可数共尾点连续，故 $j(S_\xi)$ 在 $\delta$ 反射。反向，反射的像分割块命中 $s$ 的聚点集于一个可数共尾点 $j(\nu)$。由满覆盖取唯一的 $\xi$ 使 $\nu\in S_\xi$，再由像分割的不交性知该块的指标是 $j(\xi)$。因此 $s\in j(B)$。[Solovay 上确界引理，定理 1.8](https://paulblarson.github.io/tor_Woo_L_cor.pdf#page=2)
+要证 $B\in U$，在目标计算 $z^{\,j(\vec S)}_\delta=j''\lambda$。种子 $s=j''\lambda\in j(P)$ 有序型 $\lambda$，故 $\mathop{\mathrm{cf}}\nolimits^Y(\delta)=\lambda<j(\kappa)$。对目标中 $\delta$ 的任一闭无界集 $C$，在 $\nu\mapsto\sup j''\nu$ 下拉回其聚点，得到 $\lambda$ 上的闭无界集。每个 $S_\xi$ 都命中它，且 $j$ 在这些可数共尾点连续，故 $j(S_\xi)$ 在 $\delta$ 反射。反向，反射的像分割块命中 $s$ 的聚点集于一个可数共尾点 $j(\nu)$。由满覆盖取唯一的 $\xi$ 使 $\nu\in S_\xi$，再由像分割的不交性知该块的指标是 $j(\xi)$。因此 $s\in j(B)$。[Solovay 上确界引理，定理 1.8](https://paulblarson.github.io/tor_Woo_L_cor.pdf#page=2)
 
 在 $p[B]$ 上取 $p\restriction B$ 的唯一逆图，在其余位置取 $\varnothing$，得到源内集合函数 $b:\lambda\to P$。给定分割后，每个函数值由唯一性确定。不同可用分割给出的逆图在 $p_*U$ 下几乎处处相等。
 
@@ -39,23 +39,23 @@ $$
 **`tk_sup_iso_l` 的交付结论。** 取 $\lambda=\kappa^+$、标签初段 $L=\delta+1$。第 2 节的派生族在单元组与其值的典范识别下满足 $E_{\{\delta\}}=W$。第 3 节的求值因子 $k$ 忠实反映原子关系，每个原超幂元素 $[f]_U$ 又被单点项 $f\circ b$ 命中。于是
 
 $$
-k:\operatorname{Ult}_{\mathrm{flat}}(X,E)\ \cong\ \operatorname{Ult}(X,U),
+k:\mathop{\mathrm{Ult}}\nolimits_{\mathrm{flat}}(X,E)\ \cong\ \mathop{\mathrm{Ult}}\nolimits(X,U),
 \qquad k\circ j_E=j_U,\qquad k(\mathbf e_\delta)=\delta .
 $$
-两个目标取传递坍塌后，$\operatorname{crit}(j_E)=\kappa$ 且 $j_E(\kappa)<\delta<j_E(\lambda)$。满性使用原目标由 $U$ 生成这一事实。对任意背景嵌入，求值因子的像由实际支撑种子和源内函数生成。超紧实例的测度互译只对上述派生系统及所构造的解码图作断言。
+两个目标取传递坍塌后，$\mathop{\mathrm{crit}}\nolimits(j_E)=\kappa$ 且 $j_E(\kappa)<\delta<j_E(\lambda)$。满性使用原目标由 $U$ 生成这一事实。对任意背景嵌入，求值因子的像由实际支撑种子和源内函数生成。超紧实例的测度互译只对上述派生系统及所构造的解码图作断言。
 
 ### 1.3 相对源中 Solovay 解码的适用边界
 
 记 $P^X=(\mathcal P_\kappa(\lambda))^X$，$B^X$ 为用源内满分割构造的 Solovay 集。以下两种情形分别给出 $B^X\in U$ 的证明。
 
 1. **源内超滤。** $X\models\mathrm{ZFC}$，$U\in X$，且 $X$ 判定 $U$ 是 $P^X$ 上的正规细 $\kappa$-完备超滤。用 $X$ 内由 $U$ 定义的 $j_U^X$ 进行第 1.1 节的拉回和分离，得到 $X\models B^X\in U$。第 1.2 节的互逆图在同一源中构造。
-2. **覆盖背景幂集的源。** 在背景 $\mathcal M$ 中，$\lambda=(\kappa^+)^X$ 是不可数正则基数，$\mathcal P^{\mathcal M}(\lambda)\subseteq X$。取传递的 $X,Y$ 及临界点为 $\kappa$ 的初等嵌入 $j:X\to Y$，其中 $X$ 有上述满分割、$P^X$ 和 $B^X$，$Y$ 能计算有关序型与共尾性，且 $s=j''\lambda\in j(P^X)$。令 $U=\{A\in\mathcal P^X(P^X):s\in j(A)\}$。由 $s$ 的序型及背景正则性，$\operatorname{cf}^Y(\delta)=\lambda<j(\kappa)$。目标闭无界集的拉回属于 $\mathcal P^{\mathcal M}(\lambda)$，故在 $X$ 中命中每个源平稳块。反向识别所需的背景可数共尾子集也由同一覆盖进入 $X$。因此 $s\in j(B^X)$。例如 $X=V_\Theta^{\mathcal M}$，取 $\Theta>\lambda+1$ 且足以容纳这些源内数据与运算。
+2. **覆盖背景幂集的源。** 在背景 $\mathcal M$ 中，$\lambda=(\kappa^+)^X$ 是不可数正则基数，$\mathcal P^{\mathcal M}(\lambda)\subseteq X$。取传递的 $X,Y$ 及临界点为 $\kappa$ 的初等嵌入 $j:X\to Y$，其中 $X$ 有上述满分割、$P^X$ 和 $B^X$，$Y$ 能计算有关序型与共尾性，且 $s=j''\lambda\in j(P^X)$。令 $U=\{A\in\mathcal P^X(P^X):s\in j(A)\}$。由 $s$ 的序型及背景正则性，$\mathop{\mathrm{cf}}\nolimits^Y(\delta)=\lambda<j(\kappa)$。目标闭无界集的拉回属于 $\mathcal P^{\mathcal M}(\lambda)$，故在 $X$ 中命中每个源平稳块。反向识别所需的背景可数共尾子集也由同一覆盖进入 $X$。因此 $s\in j(B^X)$。例如 $X=V_\Theta^{\mathcal M}$，取 $\Theta>\lambda+1$ 且足以容纳这些源内数据与运算。
 
-在第二种情形，`tk_sup_iso_l` 的单点比较恢复 $U$ 的源相对超幂，其在 $Y$ 中的像是 $H_s=\{j(f)(s):f\in X,\ \operatorname{dom}(f)=P^X\}$。要识别外给 $j$ 的全部所选支撑，还须证明各有限种子属于 $H_s$，并在源内复合其代表。满到整个 $Y$ 的结论相应要求 $Y=H_s$。首个主定理取 $j=j_U$，这些代表直接来自原超幂。
+在第二种情形，`tk_sup_iso_l` 的单点比较恢复 $U$ 的源相对超幂，其在 $Y$ 中的像是 $H_s=\{j(f)(s):f\in X,\ \mathop{\mathrm{dom}}\nolimits(f)=P^X\}$。要识别外给 $j$ 的全部所选支撑，还须证明各有限种子属于 $H_s$，并在源内复合其代表。满到整个 $Y$ 的结论相应要求 $Y=H_s$。首个主定理取 $j=j_U$，这些代表直接来自原超幂。
 
-**可数共尾的壳链反例。** 在 ZFC 中假设 $\kappa$ 是 $\Lambda=(\kappa^+)^V$-超紧的，取 $j_V:V\to M$，其中 $j_V(\kappa)>\Lambda$ 且 $M^\Lambda\subseteq M$。取足够高的极限秩段 $V_\theta$，在其中取大小为 $\kappa$ 的递增初等子模型链 $(N^{(n)})_{n<\omega}$，使 $\kappa+1\subseteq N^{(0)}$、$\Lambda\in N^{(0)}$，并在每次扩壳时放入一个超过 $\sup(N^{(n)}\cap\Lambda)$ 的 $\Lambda$ 中序数。令 $N_0=\bigcup_n N^{(n)}$，$\pi:X\cong N_0$ 为逆坍塌。$N_0\cap\Lambda$ 是初段，因为每个非零 $\alpha\in N_0\cap\Lambda$ 都在 $N_0$ 中有一张从 $\kappa$ 到 $\alpha$ 的满射。于是 $\lambda=(\kappa^+)^X=N_0\cap\Lambda$，$\pi\restriction\lambda=\mathrm{id}$、$\pi(\lambda)=\Lambda$，而严格递增的迹上界给出 $\operatorname{cf}^V(\lambda)=\omega$。
+**可数共尾的壳链反例。** 在 ZFC 中假设 $\kappa$ 是 $\Lambda=(\kappa^+)^V$-超紧的，取 $j_V:V\to M$，其中 $j_V(\kappa)>\Lambda$ 且 $M^\Lambda\subseteq M$。取足够高的极限秩段 $V_\theta$，在其中取大小为 $\kappa$ 的递增初等子模型链 $(N^{(n)})_{n<\omega}$，使 $\kappa+1\subseteq N^{(0)}$、$\Lambda\in N^{(0)}$，并在每次扩壳时放入一个超过 $\sup(N^{(n)}\cap\Lambda)$ 的 $\Lambda$ 中序数。令 $N_0=\bigcup_n N^{(n)}$，$\pi:X\cong N_0$ 为逆坍塌。$N_0\cap\Lambda$ 是初段，因为每个非零 $\alpha\in N_0\cap\Lambda$ 都在 $N_0$ 中有一张从 $\kappa$ 到 $\alpha$ 的满射。于是 $\lambda=(\kappa^+)^X=N_0\cap\Lambda$，$\pi\restriction\lambda=\mathrm{id}$、$\pi(\lambda)=\Lambda$，而严格递增的迹上界给出 $\mathop{\mathrm{cf}}\nolimits^V(\lambda)=\omega$。
 
-取 $Y=j_V(V_\theta)=V_{j_V(\theta)}^M$，则 $j=j_V\circ\pi:X\to Y$ 初等且临界点为 $\kappa$。由 $M$ 的序列封闭性及秩界，$s=j''\lambda\subseteq j(\lambda)$ 在 $Y$ 中，序型为 $\lambda<j(\kappa)$，故 $s\in j(P^X)$。上述派生 $U$ 具有源相对的正规性、细性和 $\kappa$-完备性。但沿 $\lambda$ 的背景 $\omega$-共尾列取得的像列也在 $Y$ 中，因而 $\operatorname{cf}^Y(\sup s)=\omega$。若 $s\in j(B^X)$，定义将强制 $\omega<\operatorname{cf}^Y(\sup s)$。故 **$B^X\notin U$**。这给出了单凭源相对测度条款无法推出该解码判据的实例。
+取 $Y=j_V(V_\theta)=V_{j_V(\theta)}^M$，则 $j=j_V\circ\pi:X\to Y$ 初等且临界点为 $\kappa$。由 $M$ 的序列封闭性及秩界，$s=j''\lambda\subseteq j(\lambda)$ 在 $Y$ 中，序型为 $\lambda<j(\kappa)$，故 $s\in j(P^X)$。上述派生 $U$ 具有源相对的正规性、细性和 $\kappa$-完备性。但沿 $\lambda$ 的背景 $\omega$-共尾列取得的像列也在 $Y$ 中，因而 $\mathop{\mathrm{cf}}\nolimits^Y(\sup s)=\omega$。若 $s\in j(B^X)$，定义将强制 $\omega<\mathop{\mathrm{cf}}\nolimits^Y(\sup s)$。故 **$B^X\notin U$**。这给出了单凭源相对测度条款无法推出该解码判据的实例。
 
 ## 2. 有限支撑和源内依赖载体
 
@@ -132,7 +132,7 @@ $$
 对传递源及其已良基坍塌的初等超幂，设 $\kappa$ 是源内不可数基数，各 $E_d$ 源内 $\kappa$-完备。`tk_crit_d` 取下式右端为内在判断，`tk_crit_l` 证明
 
 $$
-\operatorname{crit}(j_E)=\kappa\quad\Longleftrightarrow\quad
+\mathop{\mathrm{crit}}\nolimits(j_E)=\kappa\quad\Longleftrightarrow\quad
 \exists d\ \exists f\in X\
 \bigl(f:C_d\to\kappa\ \land\
 \forall\gamma<\kappa,\ f^{-1}[\gamma]\notin E_d\bigr).

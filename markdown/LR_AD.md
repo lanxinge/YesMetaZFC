@@ -10,7 +10,7 @@
 
 $$
 \mathcal{M} \models \mathrm{ZFC},\qquad
-\forall \alpha \in \operatorname{Ord}^{\mathcal{M}}\ \exists \delta > \alpha\;\mathcal{M} \models \text{“}\delta\text{ 是 Woodin 基数”}
+\forall \alpha \in \mathop{\mathrm{Ord}}\nolimits^{\mathcal{M}}\ \exists \delta > \alpha\;\mathcal{M} \models \text{“}\delta\text{ 是 Woodin 基数”}
 \quad\Longrightarrow\quad \mathcal{M} \models \mathrm{AD}^{L(\mathbb{R})}.
 $$
 
@@ -53,7 +53,7 @@ $$
 - **辅助闭博弈（Type Game）**：在开局前固定重置高度、查询代码表与七条合法性规则；任意首次违规者判负，无限合法对局由玩家 I 获胜（因此对玩家 I 为闭博弈）。由 $\mathrm{ZFC}$ 下的 Gale–Stewart 定理得到获胜策略后，通过前缀因果性将服从辅助策略的对局投影回原博弈并恢复分支见证。关于坐标角色恢复与排列规则的详细技术处理见 [TYPE_GAME.md](TYPE_GAME.md)。
 
 ### 3.3 Demanding 调度与实数吸收
-- **奇祖先深度调度**：奇枝上的吸收任务按奇祖先节点的深度进行对角调度。设某奇节点的奇深度为 $d+1$，令 $(i, e) = \operatorname{unpair}(d)$（满足 $i \le d$），则从深度为 $i$ 的奇祖先枚举中取出第 $e$ 个任务对象，并沿分支嵌入搬运至当前节点处理。由于每条非偶数共尾枝在每个深度恰经过一个奇节点，深度为 $\langle i, e \rangle + 1$ 的节点必定服务深度 $i$ 处的第 $e$ 号任务，无需假设分支命中特定的全局轮号。
+- **奇祖先深度调度**：奇枝上的吸收任务按奇祖先节点的深度进行对角调度。设某奇节点的奇深度为 $d+1$，令 $(i, e) = \mathop{\mathrm{unpair}}\nolimits(d)$（满足 $i \le d$），则从深度为 $i$ 的奇祖先枚举中取出第 $e$ 个任务对象，并沿分支嵌入搬运至当前节点处理。由于每条非偶数共尾枝在每个深度恰经过一个奇节点，深度为 $\langle i, e \rangle + 1$ 的节点必定服务深度 $i$ 处的第 $e$ 号任务，无需假设分支命中特定的全局轮号。
 - **可数枚举与收缩拉回**：待吸收对象的可数枚举来自源模型内部的单射 $U_1 \hookrightarrow \mathcal{P}(\delta)$ 与有界函数码计数（覆盖新生成模型的全部相关字母）。通过收缩映射将树拉回并补全首层最小辅助域，使 demanding 分支输出直接对齐坍缩泛型与指定实数名称的求值。`ag_absorb_l` 接收可数源、Woodin 基数与秩层返回嵌入，输出带真实返回枝的吸收步。
 
 ### 3.4 对称坍缩实数 $\mathbb{R}^*$ 与“无新实数”定理

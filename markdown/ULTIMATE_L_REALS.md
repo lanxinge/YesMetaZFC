@@ -7,7 +7,7 @@ $$
                    L(A,\mathbb R^V)\models x\in\mathrm{OD}\}.
 $$
 
-这里 $\Gamma^\infty_V$ 是 $V$ 中的 universally Baire 实集。对实数而言，OD 等价于 HOD。另一个可以预先指定的实数集用一次 Lévy 坍塌求得。取 $G\subseteq\operatorname{Col}(\omega,{<}\delta)$ 为 $V$-泛型，$r^*=\mathbb R^{V[G]}$，令 $D^*$ 是 $V(r^*)$ 给出的派生模型，令
+这里 $\Gamma^\infty_V$ 是 $V$ 中的 universally Baire 实集。对实数而言，OD 等价于 HOD。另一个可以预先指定的实数集用一次 Lévy 坍塌求得。取 $G\subseteq\mathop{\mathrm{Col}}\nolimits(\omega,{<}\delta)$ 为 $V$-泛型，$r^*=\mathbb R^{V[G]}$，令 $D^*$ 是 $V(r^*)$ 给出的派生模型，令
 
 $$
                          Q_\delta=\mathbb R^{\,\mathrm{HOD}^{D^*}}.
@@ -46,7 +46,7 @@ $$
 以下三个步骤中，$D^*$ 均为同一个派生模型。
 
 1. **背景捕获的实数进入 $Q_\delta$。** 若 $x\in T^V$，取见证 $A$。Woodin 的泛型嵌入将其序数定义传到 $L(A_G,r^*)$，且固定 $x$。取 $V$ 中对这次坍塌绝对互补的树来计算 $A_G$。$V(r^*)$ 含树及全部 $r^*$，并满足 DC。对任一实数参数，若其中一棵截面树在此模型中无分支，它就在其中有秩函数，因此在 $V[G]$ 仍无分支。由此 $A_G\in V(r^*)$。$L(A_G,r^*)\models\mathrm{AD}^+$ 在两处计算相同，故 $A_G$ 属于定义 $D^*$ 的派生点类。$D^*$ 本身满足 $\mathrm{AD}^+$。在它内部，同一 Wadge 秩上的实集相互连续等价，或与对方的补连续等价，连续归约均由实数编码。因此同一 Wadge 秩给出同一个 $L(B,r^*)$，可用这个序数在 $D^*$ 中定义 $L(A_G,r^*)$。相对化 $x$ 的定义，得 $x\in Q_\delta$。这一步对 $N$ 的存在没有要求。[Woodin 2026，定理 5.7–5.8、6.15](https://doi.org/10.1007/s11537-026-2541-4) · [Goldberg–Hathaway，定理 2.18 及定理 4.4 的投影论证](https://arxiv.org/html/2505.01393v3)
-2. **相同的 $D^*$ 可从 $N$ 上的坍塌计算。** 10.5 给 $N$ 的三项接近性。定理 8.48 给出 $\delta$ 在 $N$ 中强紧。定理 9.17 给出 $N\models\mathrm{UA}$。由 UA 下强紧基数的分类，$\delta$ 在 $N$ 中超紧或是超紧基数的极限，两种情形均保证 $\delta$ 是 $N$ 的 Woodin 基数的极限。这也是 Woodin 在定理 10.10 证明末段使用的论证。故定理 10.9 的所有假设满足，$N(r^*)$ 和 $V(r^*)$ 在 $\delta$ 的派生模型相同。使用对称坍塌的实现刻画，可在需要时到共同外层取 $N$-泛型 $h\subseteq\operatorname{Col}(\omega,{<}\delta)^N$。$\delta$ 在 $N$ 内不可达，故 $\mathbb R^{N[h]}=r^*$。固定基 $N,r^*$ 的对称模型及其已算出的派生点类沿外层不变。这里用的是共同派生模型定理给出的相等关系。[Woodin 2026，定理 8.48、9.17、10.9–10.10](https://doi.org/10.1007/s11537-026-2541-4) · [Goldberg–Hathaway，第 4 节的刻画、观察 4.2](https://arxiv.org/html/2505.01393v3)
+2. **相同的 $D^*$ 可从 $N$ 上的坍塌计算。** 10.5 给 $N$ 的三项接近性。定理 8.48 给出 $\delta$ 在 $N$ 中强紧。定理 9.17 给出 $N\models\mathrm{UA}$。由 UA 下强紧基数的分类，$\delta$ 在 $N$ 中超紧或是超紧基数的极限，两种情形均保证 $\delta$ 是 $N$ 的 Woodin 基数的极限。这也是 Woodin 在定理 10.10 证明末段使用的论证。故定理 10.9 的所有假设满足，$N(r^*)$ 和 $V(r^*)$ 在 $\delta$ 的派生模型相同。使用对称坍塌的实现刻画，可在需要时到共同外层取 $N$-泛型 $h\subseteq\mathop{\mathrm{Col}}\nolimits(\omega,{<}\delta)^N$。$\delta$ 在 $N$ 内不可达，故 $\mathbb R^{N[h]}=r^*$。固定基 $N,r^*$ 的对称模型及其已算出的派生点类沿外层不变。这里用的是共同派生模型定理给出的相等关系。[Woodin 2026，定理 8.48、9.17、10.9–10.10](https://doi.org/10.1007/s11537-026-2541-4) · [Goldberg–Hathaway，第 4 节的刻画、观察 4.2](https://arxiv.org/html/2505.01393v3)
 3. **同质性把 $Q_\delta$ 中的每个实数送回 $N$。** 在 $N[h]$ 中，$r^*$ 是全部实数。对称模型 $N(r^*)$ 和其派生模型从地模型谓词、$\delta$ 及该实数全集统一定义。例如 $N(r^*)$ 可按带集合基的相对构造理解，对 $N$ 中的序数编码取并。地模型谓词在强迫语言中可以使用固定的地模型参数，由地模型定义定理统一恢复。于是 $x\in Q_\delta$ 的序数定义，在 $N[h]$ 中只需地模型参数与序数。坍塌弱齐性使这一定义（含唯一性）及所定义实数的每一位都由顶条件决定，在 $N$ 中按强迫关系分离即得 $x\in N$。同一论证用于原地模型 $V$，还表明 $Q_\delta\subseteq\mathbb R^V$。其成员条件有统一定义，用分离得到整个集合，并由齐性得出它与最初 $G$ 的选择无关。[Fuchs–Hamkins–Reitz，地模型的统一参数定义，定理 6](https://doi.org/10.1016/j.apal.2014.11.004)
 
 第 1、3 步给 $T^V\subseteq Q_\delta\subseteq\mathbb R^N$，与 (2) 合得 (1)。相对化到 $D^*$ 的论证只用实集及其 Wadge 秩。尚未给出一般高秩 $x\in N$ 的这种捕获。
@@ -72,20 +72,20 @@ $$
  \delta<\lambda<(\delta^+)^V,\qquad
  \sup\{\gamma\in(\delta,\lambda):
        K_\delta\models\text{“}\gamma\text{ 正则”},\
-       \operatorname{cf}^V(\gamma)<\delta\}=\lambda .                \tag{3}
+       \mathop{\mathrm{cf}}\nolimits^V(\gamma)<\delta\}=\lambda .                \tag{3}
 $$
 
 **证明。** $D^*$ 与 $V[G]$ 有相同实数，所以 $(\omega_1)^{D^*}=\delta$。在 $D^*$ 中用实数编码可数良序，得到 $r^*$ 到 $\delta$ 的满射。Moschovakis 编码引理再给出到 $\mathcal P(\delta\times\delta)$ 的满射。取其中带有指定底集的良序之序型，可满射到 $\lambda$。于是 $\lambda<\Theta^{D^*}$。坍塌在 $V$ 中大小为 $\delta$ 且满足 $\delta$-链条件， nice 实数名字至多有 $\delta$ 个，故 $|r^*|^{V[G]}=\delta$。$\delta^+$ 保存，从而 $\lambda<(\delta^+)^V$。[Moschovakis 编码引理及幂集推论](https://www.cambridge.org/core/journals/journal-of-symbolic-logic/article/size-of-pieces-in-decompositions-into-the-first-uncountable-cardinal-many-pieces/55241881F18383BAD1E30856BBE86E71)
 
 仍在 $D^*$ 中，记 $K=\mathrm{HOD}^{D^*}$。在 $K$ 内取一个双射，从序数 $\zeta$ 枚举 $\mathcal P^K(\lambda\times\lambda)$。对 $\lambda$ 再次用编码引理，得到从 $r^*$ 到 $\mathcal P^{D^*}(\lambda\times\lambda)$ 的满射。把不在子族中的项改为默认值，可见 $r^*$ 也满射到 $\zeta$。将上述枚举的成员表记作序数集 $Z\in K$（用序数配对编码），故 $L[Z]\subseteq K$，且每个 $K$ 中的 $\lambda\times\lambda$ 子集均属于 $L[Z]$。
 
-在 $D^*$ 中选 $C\subseteq r^*$ 编码这份表和到 $\lambda,\zeta$ 的满射。可用两个实数预良序编码相应商序数，再按这两个满射拉回成员表，三项用自然数作标记。因此 $L(C,r^*)$ 能恢复 $Z$，还看到 $\lambda<\Theta^{L(C,r^*)}$。$\lambda$ 在该内模型仍是基数，$\mathrm{AD}^+$ 向含相同实数的这一内模型传递。现在把 Woodin 2017 注 7.23 用于 $L[Z]\subseteq L(C,r^*)$。在 $\lambda$ 以下共尾多个 $\gamma$ 在 $L[Z]$ 强不可达，在 $L(C,r^*)$ 可数共尾。任何 $K$ 中从更小序数到 $\gamma$ 的共尾函数或见证其非基数的函数，都可由 $\lambda\times\lambda$ 的子集编码，故也会落入 $L[Z]$。所以这些 $\gamma$ 在 $K$ 仍正则。在 $V[G]$ 中已有可数共尾列。地模型中若共尾性至少是 $\delta$，则 $\delta$-链条件不可能加入这样的列，故 $\operatorname{cf}^V(\gamma)<\delta$。这就证明了 (3)。[Woodin，注 7.23](https://doi.org/10.1017/bsl.2016.34) · [Woodin 的 $\mathrm{AD}^+$ 向下传递，定理 3.11](https://paulblarson.github.io/Tutorial_AD_plus.pdf#page=8)
+在 $D^*$ 中选 $C\subseteq r^*$ 编码这份表和到 $\lambda,\zeta$ 的满射。可用两个实数预良序编码相应商序数，再按这两个满射拉回成员表，三项用自然数作标记。因此 $L(C,r^*)$ 能恢复 $Z$，还看到 $\lambda<\Theta^{L(C,r^*)}$。$\lambda$ 在该内模型仍是基数，$\mathrm{AD}^+$ 向含相同实数的这一内模型传递。现在把 Woodin 2017 注 7.23 用于 $L[Z]\subseteq L(C,r^*)$。在 $\lambda$ 以下共尾多个 $\gamma$ 在 $L[Z]$ 强不可达，在 $L(C,r^*)$ 可数共尾。任何 $K$ 中从更小序数到 $\gamma$ 的共尾函数或见证其非基数的函数，都可由 $\lambda\times\lambda$ 的子集编码，故也会落入 $L[Z]$。所以这些 $\gamma$ 在 $K$ 仍正则。在 $V[G]$ 中已有可数共尾列。地模型中若共尾性至少是 $\delta$，则 $\delta$-链条件不可能加入这样的列，故 $\mathop{\mathrm{cf}}\nolimits^V(\gamma)<\delta$。这就证明了 (3)。[Woodin，注 7.23](https://doi.org/10.1017/bsl.2016.34) · [Woodin 的 $\mathrm{AD}^+$ 向下传递，定理 3.11](https://paulblarson.github.io/Tutorial_AD_plus.pdf#page=8)
 
-**给种子的具体要求。** 对 (3) 中的任意 $\gamma$，取其在 $V$ 中一条长度小于 $\delta$ 的共尾列。$K_\delta$ 的小集合无法覆盖它，否则将覆盖与 $\gamma$ 相交，其递增序型小于 $\delta$，违反 $K_\delta$ 的正则性。因此 $K_\delta$ 本身在 $\lambda$ 以内已经失去 $\delta$-覆盖。任何 10.5 见证 $N$ 都必须含一个 $b\subseteq\gamma$，满足 $\sup b=\gamma$、$\operatorname{otp}(b)<\delta$。这样的 $b$ 属于 $H^V(\delta^+)\cap N$，且不属于 $K_\delta$。于是 $K_\delta\subsetneq N$，并且指定高度测试的种子中必须增加的集合已经定位到了 $(\delta,\lambda)$ 内共尾多个序数。取这些集合的任意普通集合强迫扩张作为最后的 $N$，还会与 $N$ 内的地模型公理冲突。[Woodin 2026，定理 9.3](https://doi.org/10.1007/s11537-026-2541-4)
+**给种子的具体要求。** 对 (3) 中的任意 $\gamma$，取其在 $V$ 中一条长度小于 $\delta$ 的共尾列。$K_\delta$ 的小集合无法覆盖它，否则将覆盖与 $\gamma$ 相交，其递增序型小于 $\delta$，违反 $K_\delta$ 的正则性。因此 $K_\delta$ 本身在 $\lambda$ 以内已经失去 $\delta$-覆盖。任何 10.5 见证 $N$ 都必须含一个 $b\subseteq\gamma$，满足 $\sup b=\gamma$、$\mathop{\mathrm{otp}}\nolimits(b)<\delta$。这样的 $b$ 属于 $H^V(\delta^+)\cap N$，且不属于 $K_\delta$。于是 $K_\delta\subsetneq N$，并且指定高度测试的种子中必须增加的集合已经定位到了 $(\delta,\lambda)$ 内共尾多个序数。取这些集合的任意普通集合强迫扩张作为最后的 $N$，还会与 $N$ 内的地模型公理冲突。[Woodin 2026，定理 9.3](https://doi.org/10.1007/s11537-026-2541-4)
 
 ## 首个不能统一选择的高度
 
-设 $J$ 是 $\lambda$ 以下满足 $\operatorname{cf}^V(\gamma)<\delta$ 的非零极限序数。它在 $D^*$ 内恰为可数共尾的那些序数。一个方向用坍塌的 $\delta$-链条件。另一个方向，地模型中长度小于 $\delta$ 的共尾列在 $V[G]$ 可数，且 $V[G]$ 的每条 $\lambda$ 上的可数列都属于 $D^*$。后一事实可固定 $D^*$ 中一个从 $r^*$ 到 $\lambda$ 的满射，在外层为每项选择实数原像，将该可数列编码为一个实数，再在 $D^*$ 中解码。因此 $J\in K_\delta$。
+设 $J$ 是 $\lambda$ 以下满足 $\mathop{\mathrm{cf}}\nolimits^V(\gamma)<\delta$ 的非零极限序数。它在 $D^*$ 内恰为可数共尾的那些序数。一个方向用坍塌的 $\delta$-链条件。另一个方向，地模型中长度小于 $\delta$ 的共尾列在 $V[G]$ 可数，且 $V[G]$ 的每条 $\lambda$ 上的可数列都属于 $D^*$。后一事实可固定 $D^*$ 中一个从 $r^*$ 到 $\lambda$ 的满射，在外层为每项选择实数原像，将该可数列编码为一个实数，再在 $D^*$ 中解码。因此 $J\in K_\delta$。
 
 对 $\delta\le\nu\le\lambda$，称一张表在 $\nu$ 处满足要求，若其对每个 $\gamma\in J\cap\nu$ 给出一条长小于 $\delta$ 的严格递增共尾序列。整表用序数配对编码。由此得到精确界限
 
@@ -96,7 +96,7 @@ $$
       (Z_\lambda\text{ 在 }\lambda\text{ 处满足要求}).               \tag{4}
 $$
 
-低处，取 $D^*$ 中的双射 $e:\delta\to\nu$。在 $L[e]$ 中，$\nu$ 以下每个序数都有大小至多 $\delta$，而 $\delta$ 在 $D^*$ 中正则。若 $\gamma$ 在 $D^*$ 可数共尾，则 $\operatorname{cf}^{L[e]}(\gamma)$ 不可能等于 $\delta$，否则 $L[e]$ 的递增共尾映射会将 $D^*$ 的可数共尾列回拉到 $\delta$。反向由 $\delta=\omega_1^{D^*}$ 成立。于是 $L[e]$ 从 $\delta,\nu$ 算出 $J\cap\nu$，用其选择公理同时选取全部序列。$e$ 及这些局部表只需属于 $D^*$，不同 $\nu$ 的选择可以不同。
+低处，取 $D^*$ 中的双射 $e:\delta\to\nu$。在 $L[e]$ 中，$\nu$ 以下每个序数都有大小至多 $\delta$，而 $\delta$ 在 $D^*$ 中正则。若 $\gamma$ 在 $D^*$ 可数共尾，则 $\mathop{\mathrm{cf}}\nolimits^{L[e]}(\gamma)$ 不可能等于 $\delta$，否则 $L[e]$ 的递增共尾映射会将 $D^*$ 的可数共尾列回拉到 $\delta$。反向由 $\delta=\omega_1^{D^*}$ 成立。于是 $L[e]$ 从 $\delta,\nu$ 算出 $J\cap\nu$，用其选择公理同时选取全部序列。$e$ 及这些局部表只需属于 $D^*$，不同 $\nu$ 的选择可以不同。
 
 在 $\lambda$ 假设存在 $Z_\lambda\in D^*$。用同样的实数预良序把 $Z_\lambda$ 及到 $\lambda$ 的满射编码为某个 $C\in D^*$ 的实集，故 $L[Z_\lambda]\subseteq L(C,r^*)$ 且 $\lambda<\Theta^{L(C,r^*)}$。由注 7.23 有 $\gamma\in(\delta,\lambda)$ 在 $L[Z_\lambda]$ 正则而在 $L(C,r^*)$ 可数共尾。它属于 $J$，可是 $L[Z_\lambda]$ 能解出它的那一行，矛盾。若 $N$ 为完整见证，则它自己识别 $J$ 为内部共尾性小于 $\delta$ 的极限序数集合，因其 $\delta$-覆盖性给出需要的方向。$N$ 的选择公理遂给出 $Z_\lambda\in N\setminus D^*$。表的单独每一行在坍塌后均为 $\lambda$ 上的可数列，故属于 $D^*$。整表作为一个序数代码位于 $H^V(\delta^+)$。
 
@@ -130,7 +130,7 @@ $$
 
 因此 $N$ 实际必须含一条 $b:\delta\leftrightarrow\Theta$。在 $V$ 取一条普通双射也容易，限制仍在加入它后的实数。[Levinson–Trang，定义 2.1、注 2.2、2.4 及定理 4.12](https://arxiv.org/pdf/2501.05954#page=10) · [Woodin 2026，定理 10.8–10.9](https://doi.org/10.1007/s11537-026-2541-4)
 
-**背景中 $\operatorname{cf}(\Theta)=\delta$。** 在 $V[G]$ 对每个 $\alpha<\delta$，取 $\Gamma_\alpha$ 为 $V[G\restriction\alpha]$ 中 $<\delta$ 绝对互补树的实集在 $r^*$ 上的规范解释。它们随 $\alpha$ 递增，所有 $\Gamma_\alpha$ 的并是 $D^*$ 的全体实集。对给定的 $\alpha$，在有界扩张中按其不同实集选取各一对代表树；代表对的数目小于 $\delta$，因为该阶段的实数幂集仍有大小小于 $\delta$。同一实集的两种树表示在后续小扩张中相同，故一组代表足够。过一个更大的有界坍塌阶段可将这一族枚举成可数序列。用自然数给各对树作不交标记，得到单个 $<\delta$ 绝对互补的树对，其在 $D^*$ 中的实集连续地算出 $\Gamma_\alpha$ 的每个成员。绝对互补性在中间的小强迫后保留，因为两步大小小于 $\delta$ 的强迫仍可用大小小于 $\delta$ 的强迫表示。
+**背景中 $\mathop{\mathrm{cf}}\nolimits(\Theta)=\delta$。** 在 $V[G]$ 对每个 $\alpha<\delta$，取 $\Gamma_\alpha$ 为 $V[G\restriction\alpha]$ 中 $<\delta$ 绝对互补树的实集在 $r^*$ 上的规范解释。它们随 $\alpha$ 递增，所有 $\Gamma_\alpha$ 的并是 $D^*$ 的全体实集。对给定的 $\alpha$，在有界扩张中按其不同实集选取各一对代表树；代表对的数目小于 $\delta$，因为该阶段的实数幂集仍有大小小于 $\delta$。同一实集的两种树表示在后续小扩张中相同，故一组代表足够。过一个更大的有界坍塌阶段可将这一族枚举成可数序列。用自然数给各对树作不交标记，得到单个 $<\delta$ 绝对互补的树对，其在 $D^*$ 中的实集连续地算出 $\Gamma_\alpha$ 的每个成员。绝对互补性在中间的小强迫后保留，因为两步大小小于 $\delta$ 的强迫仍可用大小小于 $\delta$ 的强迫表示。
 
 于是 $\gamma_\alpha=\sup\{\mathrm w(A)+1:A\in\Gamma_\alpha\}<\Theta$，其中 $\mathrm w$ 为 Wadge 秩。此非降序列在 $\Theta$ 中共尾。它还属于 $V$：计算各 $\gamma_\alpha$ 所需的地模型、初段扩张 $V[G\restriction\alpha]$、全部坍塌实数和规范解释，均在保持每个坍塌因子的自同构下不变。这群自同构弱齐，逐个序数值由顶条件决定。在 $V$ 中，若有长度小于 $\delta$ 的 $\Theta$-共尾序列，则其各项首次被 $\gamma_\alpha$ 超过的指标会有共同上界，矛盾。由此得所称共尾性。结合 (6)，每条 $V$ 内长度小于 $\delta$ 的 $\Theta$-值序列均有界于某个 $\beta<\Theta$。在 $V[G]$ 它变为可数，用 $D^*$ 中实数到 $\beta$ 的满射即可证明它属于 $D^*$。[Levinson–Trang，定义 2.1 与注 2.2–2.4](https://arxiv.org/pdf/2501.05954#page=3)
 
@@ -139,7 +139,7 @@ $$
 1. $V$ 中有 $b:\delta\twoheadrightarrow\Theta$ 满足 $\mathbb R^{K_\delta[b]}=Q_\delta$。
 2. $T$ 在 $V$ 中有一条值域取遍 $\Theta$ 的长 $\delta$ 分支。
 
-前向直接。反向取 $K_\delta=L[Z]$、$Z\subseteq\Theta$，以及背景临界点为 $\delta$ 的正规测度超幂 $j:V\to M$。在 $M$ 中把全部真初段的条件用于 $p=j(b)\restriction\delta$，得到 $\mathbb R^{L[j(Z),p]}=j(Q_\delta)=Q_\delta$。这里 $Q_\delta$ 秩小于 $\delta$。$p$ 的值域恰为 $j[\Theta]$，故在 $L[j(Z),p]$ 有它的递增枚举 $h$。由 $h^{-1}\circ p=b$ 及 $h^{-1}[j(Z)\cap\operatorname{ran}(h)]=Z$，该模型含 $L[Z,b]$。相对 $L$ 的计算在超幂和背景完全一致，所需实数包含随之成立。这一步解释了覆盖完整生成码的支撑为什么足以免去单独的极限实数假设。此树可以有很宽的层，现有论证没有构造所需满射分支。[Chan–Jackson–Trang，推论 1.6](https://sites.math.unt.edu/~ntrang/BorelCodes_10.pdf#page=3) · [超幂回拉的逐步论证](ULTIMATE_L_ROWS.md)
+前向直接。反向取 $K_\delta=L[Z]$、$Z\subseteq\Theta$，以及背景临界点为 $\delta$ 的正规测度超幂 $j:V\to M$。在 $M$ 中把全部真初段的条件用于 $p=j(b)\restriction\delta$，得到 $\mathbb R^{L[j(Z),p]}=j(Q_\delta)=Q_\delta$。这里 $Q_\delta$ 秩小于 $\delta$。$p$ 的值域恰为 $j[\Theta]$，故在 $L[j(Z),p]$ 有它的递增枚举 $h$。由 $h^{-1}\circ p=b$ 及 $h^{-1}[j(Z)\cap\mathop{\mathrm{ran}}\nolimits(h)]=Z$，该模型含 $L[Z,b]$。相对 $L$ 的计算在超幂和背景完全一致，所需实数包含随之成立。这一步解释了覆盖完整生成码的支撑为什么足以免去单独的极限实数假设。此树可以有很宽的层，现有论证没有构造所需满射分支。[Chan–Jackson–Trang，推论 1.6](https://sites.math.unt.edu/~ntrang/BorelCodes_10.pdf#page=3) · [超幂回拉的逐步论证](ULTIMATE_L_ROWS.md)
 
 还能改用每层宽度严格小于 $\delta$ 的树。第 $\alpha<\delta$ 层只放底集为 $\alpha$ 的带标记良序 $(\alpha,R,C)$，其中 $C\subseteq\alpha$，要求 $\mathbb R^{L[R,C]}\subseteq Q_\delta$。按底集限制取初段；限制所得代码由原代码与序数确定，仍在树上。由 $\delta$ 强不可达，每层的个数小于 $\delta$。上面的全支撑满射存在，当且仅当这棵树有一条分支，其并作为带标记良序恰同构于 $(\Theta,\in,Z)$。满射在其模型内可改为双射，再把次序和标记拉回即可。反向若得到 $(\delta,R,C)$，取其唯一序同构 $b:\delta\to\Theta$，则 $Z=b[C]$，所以 $L[R,C]=L[Z,b]$。
 

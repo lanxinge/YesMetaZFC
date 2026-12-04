@@ -79,7 +79,7 @@ $$
        P_\gamma\models\text{“}\gamma\text{ 是首个可测基数”}.
 $$
 
-特别地，$\mathbb R^{P_\gamma}=\mathbb R^K$。$K$ 的首个可测基数是 $\delta$，所以每个 $P_\gamma$ 都严格扩张 $K$。可取 $\operatorname{cf}^V(\gamma)=\omega$，也可取在 $V$ 可测的 $\gamma$。各模型取决于所指定的 $\gamma$。[派生 HOD 的首个可测基数](ULTIMATE_L_SEALING.md#两个能排除该类作为终极模型的检验) · [Woodin，定理 6.19、10.8](https://doi.org/10.1007/s11537-026-2541-4)
+特别地，$\mathbb R^{P_\gamma}=\mathbb R^K$。$K$ 的首个可测基数是 $\delta$，所以每个 $P_\gamma$ 都严格扩张 $K$。可取 $\mathop{\mathrm{cf}}\nolimits^V(\gamma)=\omega$，也可取在 $V$ 可测的 $\gamma$。各模型取决于所指定的 $\gamma$。[派生 HOD 的首个可测基数](ULTIMATE_L_SEALING.md#两个能排除该类作为终极模型的检验) · [Woodin，定理 6.19、10.8](https://doi.org/10.1007/s11537-026-2541-4)
 
 **一条有地面序数读数的度链。** 本节在式 (1) 中取 $S=Z$、空前缀。令 $W=V[G]$，其中 $G\subseteq\mathrm{Coll}(\omega,{<}\delta)$。在 $V$ 对 $\xi<\delta$ 递归选有界于 $\delta$ 的序数集 $A_\xi$，用带标记的良基关系编码 $V_{\xi+\omega}^V$ 及此前的 $\langle A_\zeta,\eta_\zeta:\zeta<\xi\rangle$。再取无穷地面基数 $\eta_\xi<\delta$，严格超过该码的载体、$\xi$ 及此前的 $\eta_\zeta,f(\zeta)$，置
 

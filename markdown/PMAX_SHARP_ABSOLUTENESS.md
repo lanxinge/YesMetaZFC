@@ -98,7 +98,7 @@ LR 稿 §2、§5.1—5.3 的正规测度证明可按原构造把实数基集替�
 
 $$
 C_\rho=\{r\in\mathbb R^V:
-1_{\mathbb C_\rho}\Vdash\operatorname{Sharp}(\dot A,\check r)\}.
+1_{\mathbb C_\rho}\Vdash\mathop{\mathrm{Sharp}}\nolimits(\dot A,\check r)\}.
 \tag{SH5}
 $$
 
@@ -544,7 +544,7 @@ Lean 中，`ja_op_l` 对实际相对 Jensen 递归证明全部元素的 OD(B) �
 
 `CountableLimitBlueprint.cr_rank_blueprint_l` 已在真实扩张中构造实际源蓝图 $B_N$、实数基 $A$、
 不可分辨元集合及原枚举的完整像，递增双射的定义域恰为 `check(m)`。
-它还识别 $\operatorname{TC}(\{A\})$ 和相对 Jensen 顶层 $J_{\check m}(\operatorname{TC}(\{A\}))$，
+它还识别 $\mathop{\mathrm{TC}}\nolimits(\{A\})$ 和相对 Jensen 顶层 $J_{\check m}(\mathop{\mathrm{TC}}\nolimits(\{A\}))$，
 该层与原始极限的相对 $J$ 层逐元素对应。
 `CountableLimitEM.cr_limit_em_image_l` 给出外部标准项商到这一层的唯一取值，
 双向保持等号、成员，并将原始蓝图的成员识别为实际 $B_N$ 的成员。
@@ -593,7 +593,7 @@ N 内这个集合结构的满足关系也是真实满足关系：按公式复杂
 由地面齐化断言的初等运输，对任意公式 φ、有限 r̄∈A 和递增 ξ̄∈m，有
 
 $$
-\operatorname{code}(\varphi,\bar r)\in B_N
+\mathop{\mathrm{code}}\nolimits(\varphi,\bar r)\in B_N
 \quad\Longleftrightarrow\quad
 L_m(A)\models\varphi(\bar r,e(\bar\xi)).
 \tag{SH21}
@@ -694,7 +694,7 @@ $$
 
 $$
 \tau=\{(\sigma,p):\sigma\in\mathcal R_C,\ p\in\mathcal C_\rho,
-                 \ p\Vdash\operatorname{Sharp}(\dot A,\sigma)\}.
+                 \ p\Vdash\mathop{\mathrm{Sharp}}\nolimits(\dot A,\sigma)\}.
 \tag{SH28}
 $$
 

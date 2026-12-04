@@ -22,11 +22,11 @@
 
 ### 2. 规范码名 $(\alpha, n, c)$ 的字典良序與前驱初段
 
-规范码名取三元组 $p = (\alpha, n, c)$，其中 $\alpha \in \mathrm{Ord}$，$n \in \omega$，$c \in \operatorname{rud}(\alpha)$ 且在 $\operatorname{rud}(\alpha)$ 内的语法树高度 $\le n$：
+规范码名取三元组 $p = (\alpha, n, c)$，其中 $\alpha \in \mathrm{Ord}$，$n \in \omega$，$c \in \mathop{\mathrm{rud}}\nolimits(\alpha)$ 且在 $\mathop{\mathrm{rud}}\nolimits(\alpha)$ 内的语法树高度 $\le n$：
 
 | 子目录 / 模块 | 核心数学内容与接口 |
 | --- | --- |
-| `Order/`（[Names](Order/Names.lean)、[Decode](Order/Decode.lean)、[Rule](Order/Rule.lean)、[Linear](Order/Linear.lean)、[Height](Order/Height.lean)、[ShapeMinimum](Order/ShapeMinimum.lean)、[Minimum](Order/Minimum.lean)、[WellOrder](Order/WellOrder.lean)、[Bound](Order/Bound.lean)、[Certificate](Order/Certificate.lean)、[Equations](Order/Equations.lean)、[Definability](Order/Definability.lean)、[Construction](Order/Construction.lean)、[Table](Order/Table.lean)、[Global](Order/Global.lean)） | 按“先比较层序数 $\alpha$ $\to$ 再比较高度界 $n$ $\to$ 最后按语法树结构字典序比较 $c$”定义码名序 `pn_lt_s` 及其互补反序 `pn_not_lt_s`（`pn_delta1_l`）。由于序数界 $\alpha$ 排在最前，任意码名 $(\alpha, n, c)$ 的全部前驱均落在有界集合 $(\alpha+1) \times \omega \times \operatorname{rud}(\alpha)$ 内（`pn_initial_bound_l`）；通过内部高度归纳证明任意非空合法码名集必有最小元（`pn_min_l`）。 |
+| `Order/`（[Names](Order/Names.lean)、[Decode](Order/Decode.lean)、[Rule](Order/Rule.lean)、[Linear](Order/Linear.lean)、[Height](Order/Height.lean)、[ShapeMinimum](Order/ShapeMinimum.lean)、[Minimum](Order/Minimum.lean)、[WellOrder](Order/WellOrder.lean)、[Bound](Order/Bound.lean)、[Certificate](Order/Certificate.lean)、[Equations](Order/Equations.lean)、[Definability](Order/Definability.lean)、[Construction](Order/Construction.lean)、[Table](Order/Table.lean)、[Global](Order/Global.lean)） | 按“先比较层序数 $\alpha$ $\to$ 再比较高度界 $n$ $\to$ 最后按语法树结构字典序比较 $c$”定义码名序 `pn_lt_s` 及其互补反序 `pn_not_lt_s`（`pn_delta1_l`）。由于序数界 $\alpha$ 排在最前，任意码名 $(\alpha, n, c)$ 的全部前驱均落在有界集合 $(\alpha+1) \times \omega \times \mathop{\mathrm{rud}}\nolimits(\alpha)$ 内（`pn_initial_bound_l`）；通过内部高度归纳证明任意非空合法码名集必有最小元（`pn_min_l`）。 |
 | `Initial/`（[Bounding](Initial/Bounding.lean)、[Formula](Initial/Formula.lean)、[EvaluationTable](Initial/EvaluationTable.lean)、[Correctness](Initial/Correctness.lean)） | `pi_initial_s` 与 `pi_initial_sat_l`：精确构造给定码名的全体合法严格前驱集合，并在该有界前驱集上生成完整的求值表。 |
 | `Minimum/`（[Representative](Minimum/Representative.lean)、[Formula](Minimum/Formula.lean)） | `pm_min_exists_l`、`pm_min_unique_l` 与 `pm_min_s`：在目标码名的前驱加端点完整求值表中分离出所有求值为同一对象 $x$ 的同值纤维，并取码名序最小元，从而为每个 $x \in L$ 赋予**全局唯一的最小码名**（且该最小码名关系为 $\Sigma_1$，无需否定无界求值）。 |
 

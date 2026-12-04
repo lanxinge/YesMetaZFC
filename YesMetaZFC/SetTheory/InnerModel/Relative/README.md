@@ -13,7 +13,7 @@
 
 | 模块 | 核心数学内容与接口 |
 | --- | --- |
-| [Hierarchy.lean](Hierarchy.lean) | 以传递集 $S$ 为零层 $J_0(S) = S$、后继层 $J_{\alpha+1}(S) = \operatorname{rud}(J_\alpha(S) \cup \{J_\alpha(S)\})$、极限层取并的相对 Jensen 层级 `Ja_d S α Y`；在 $\mathrm{KPi}$ 下证明存在唯一性、三条层级方程与累积传递性。 |
+| [Hierarchy.lean](Hierarchy.lean) | 以传递集 $S$ 为零层 $J_0(S) = S$、后继层 $J_{\alpha+1}(S) = \mathop{\mathrm{rud}}\nolimits(J_\alpha(S) \cup \{J_\alpha(S)\})$、极限层取并的相对 Jensen 层级 `Ja_d S α Y`；在 $\mathrm{KPi}$ 下证明存在唯一性、三条层级方程与累积传递性。 |
 | [TruthSyntax.lean](TruthSyntax.lean) | 定义相对并类 `La_d S`、统一层界与有界 $\Delta_0$ 分离；在 $\mathrm{ZF}$ 下结合有限公式 Lévy 反射证明相对并类满足完整 $\mathrm{ZF}$（`la_model_zf_l`），并实例化到 $S = \mathrm{TC}(\{\mathbb{R}\})$ 得到 **`lr_model_l`** 与 **`lr_model_zf_l`**。 |
 | [TransitiveRecognition.lean](TransitiveRecognition.lean) | 相对 Jensen 层级在传递坍塌与包含相同实数基集的模型之间的绝对识别引理（若两个模型拥有相同的传递种子 $S$，则它们在共同序数高度上计算出字面相同的相对 Jensen 层 $J_\alpha(S)$）。 |
 | [OrdinalSupport.lean](OrdinalSupport.lean) | 相对 Jensen 层中对象由基底传递集 $S$ 的有限参数序列与序数参数生成的支撑刻画。 |

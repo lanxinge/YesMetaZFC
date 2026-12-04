@@ -47,7 +47,7 @@ $$
 在以下计算中，$\alpha\in S$ 时 $H_\alpha$ 表示由这个高度唯一确定的 $H_A$。此下标仅在本节后文使用。$U$ 传递，含所有序数。$S$ 没有最大元，且
 
 $$
-\omega<\operatorname{cf}^V(\lambda),\qquad \lambda\le(2^{\aleph_0})^+ .
+\omega<\mathop{\mathrm{cf}}\nolimits^V(\lambda),\qquad \lambda\le(2^{\aleph_0})^+ .
 $$
 
 第一式来自可数个参数的共同上界。第二式来自每个 $\theta_A$ 的定义，其中出现的每个满射也是 $V$ 的满射。对 $x\in U$ 定义
@@ -94,7 +94,7 @@ G=\bigl\{\langle e,s(e),M_{s(e)}\rangle: s(e)\text{ 有定义}\bigr\}.
 \tag{3}
 $$
 
-证明。$s(e)$ 的值只有可数多个，且 $\operatorname{cf}^V(\lambda)>\omega$。取 $\eta=\theta_B$ 严格大于所有这些值的上确界。在 $D_B$ 中遍历其全部实集 $Z$，保留 $\xi=\Theta^{L(Z,\mathbb R)}<\eta$ 的级，并计算 $V_\xi^{\mathrm{HOD}^{L(Z,\mathbb R)}}$。每个被遍历的实集在 $V$ 中普遍 Baire。反向，对原有的任一 $\xi<\eta$，其参数属于 $D_B$，因为 $D_A\subseteq D_B$。所以遍历所得的集合恰是实际的 $M_\xi$，各自的计算在两个宇宙中一致。集合结构的一阶满足关系绝对。据此在 $D_B$ 内取最早的 $\xi$，所得图就是 $G$。
+证明。$s(e)$ 的值只有可数多个，且 $\mathop{\mathrm{cf}}\nolimits^V(\lambda)>\omega$。取 $\eta=\theta_B$ 严格大于所有这些值的上确界。在 $D_B$ 中遍历其全部实集 $Z$，保留 $\xi=\Theta^{L(Z,\mathbb R)}<\eta$ 的级，并计算 $V_\xi^{\mathrm{HOD}^{L(Z,\mathbb R)}}$。每个被遍历的实集在 $V$ 中普遍 Baire。反向，对原有的任一 $\xi<\eta$，其参数属于 $D_B$，因为 $D_A\subseteq D_B$。所以遍历所得的集合恰是实际的 $M_\xi$，各自的计算在两个宇宙中一致。集合结构的一阶满足关系绝对。据此在 $D_B$ 内取最早的 $\xi$，所得图就是 $G$。
 
 这张图在 $D_B$ 中由 $\eta$ 和固定的语法编码定义。每个 $M_\xi$ 在 $D_B$ 中由 $\xi$ 定义，其成员均属于 $H_\xi\subseteq H_\eta$，故 $M_\xi\in H_\eta$。于是整张图也遗传序数可定义，$G\in H_\eta$。其成员的秩由 $\sup_e s(e)$ 加有限常数所界，严格小于在 $H_\eta$ 内强不可达的 $\eta$。所以 $G\in M_\eta$。在 $M_\eta$ 内按表取出一个指定的传递见证，可以在那里重新核算它满足哪个句子。
 
@@ -108,19 +108,19 @@ $\{\langle e,s^*(e),\gamma_e,V_{\gamma_e}^{H_{s^*(e)}}\rangle:e\in\mathrm{dom}(s
 
 记 $T=\mathbb R\cap U$。每个 $\mathbb R\cap H_A$ 在 $D_A$ 中有良序。由 AD 的完美集性质，$D_A$ 中可良序的实数集至多可数，所以该迹在 $V$ 中同样至多可数。把 $\mathcal P(\omega)$ 与二进制特征函数作规范编码后，以下实数计算也适用于 $\mathcal P(\omega)$。[Woodin 2026，定理 3.6 及其推论](https://link.springer.com/content/pdf/10.1007/s11537-026-2541-4.pdf#page=10)
 
-若 $T$ 可数，所有 $r\in T$ 共处一级。由 (1)，$P_U(\omega)\in U$。若 $T$ 不可数，在背景 ZFC 中从 $T$ 取 $\omega_1$ 个不同的实数。它们的首次出现高度必共尾于 $\lambda$，因为任一级中的实数只有可数多个。于是 $\operatorname{cf}^V(\lambda)=\omega_1$，且 $T$ 是 $\omega_1$ 个可数迹之并。因此 $|T|^V=\aleph_1$，$P_U(\omega)\notin U$，$\nu=\omega$。
+若 $T$ 可数，所有 $r\in T$ 共处一级。由 (1)，$P_U(\omega)\in U$。若 $T$ 不可数，在背景 ZFC 中从 $T$ 取 $\omega_1$ 个不同的实数。它们的首次出现高度必共尾于 $\lambda$，因为任一级中的实数只有可数多个。于是 $\mathop{\mathrm{cf}}\nolimits^V(\lambda)=\omega_1$，且 $T$ 是 $\omega_1$ 个可数迹之并。因此 $|T|^V=\aleph_1$，$P_U(\omega)\notin U$，$\nu=\omega$。
 
 **若所有实数都逐个出现。** 仅用 $T=\mathbb R$ 即可推出
 
 $$
 2^{\aleph_0}=\aleph_1,\qquad
-\operatorname{cf}(\lambda)=\omega_1,\qquad
+\mathop{\mathrm{cf}}\nolimits(\lambda)=\omega_1,\qquad
 \lambda<\omega_2,\qquad
 |\Gamma^\infty|=\aleph_1 .
 \tag{4}
 $$
 
-前三式由上段及 $\omega_2$ 的正则性得出。第四式用到每个 $\Gamma_A$ 在 $V$ 中恰有 $2^{\aleph_0}$ 个元素。下界由全体单点集给出。上界由一个真包含 $D_A$ 的 $D_B$ 给出，前面已证明每个 $Y\in\Gamma_A$ 都是 $B$ 对某个实码连续函数的原像。全体 $\Gamma_A$ 沿一个长为 $\omega_1$ 的共尾子链的并恰为 $\Gamma^\infty$，得第四式。更一般地，在仅有真类 Woodin 基数时，同样的证明给出 $|\Gamma^\infty|=\max(2^{\aleph_0},\operatorname{cf}(\lambda))$。下界中的共尾数来自满射 $A\mapsto\theta_A$ 到 $S$。
+前三式由上段及 $\omega_2$ 的正则性得出。第四式用到每个 $\Gamma_A$ 在 $V$ 中恰有 $2^{\aleph_0}$ 个元素。下界由全体单点集给出。上界由一个真包含 $D_A$ 的 $D_B$ 给出，前面已证明每个 $Y\in\Gamma_A$ 都是 $B$ 对某个实码连续函数的原像。全体 $\Gamma_A$ 沿一个长为 $\omega_1$ 的共尾子链的并恰为 $\Gamma^\infty$，得第四式。更一般地，在仅有真类 Woodin 基数时，同样的证明给出 $|\Gamma^\infty|=\max(2^{\aleph_0},\mathop{\mathrm{cf}}\nolimits(\lambda))$。下界中的共尾数来自满射 $A\mapsto\theta_A$ 到 $S$。
 
 Woodin 的实数捕获定理从 $V=\mathrm{Ultimate}\text{-}L$ 推出 $T=\mathbb R$。因此 (4) 及 $\nu=\omega$ 都可在一个满足此公理的候选 $N$ 内部应用。每个 $a\in H_{\omega_1}^N$ 有标记根的实数码，表示其传递闭包上的良基外延关系。捕获该实数的 $H_A$ 可按 Mostowski 坍缩解码同一个 $a$。于是整个 $H_{\omega_1}^N$ 被逐个捕获，其全体实数的集合却不属于并集。若把 (3) 的句子扩充成带附名实数的查询，并要求每个参数由某个同表内的真实模型持有，那么一张属于某级的表至多服务可数多个互异实数，因为该级实迹可数。[Woodin 2019，IMS 讲义定理 2.7(1)](https://imsarchives.nus.edu.sg/oldwww2/events/2019/logicss/files/woodin.pdf#page=29)
 
@@ -178,9 +178,9 @@ $$
 
 工作于 $D$。把 Woodin 定理 3.6 的二元轻体关系写成 $z\in\mathrm{OD}_y\iff\exists Y\subseteq\mathbb R\,\psi(Y,y,z)$。对每个满足条件的 $(y,z)$，用定理 6.19(3) 选一个见证 $Y_{y,z}$，把各截面的成员关系编码为单个实集 $B$。这样 $B$ 在 $W$ 中普遍 Baire。在 $D_B=L(B,\mathbb R)$ 中，用同一公式 $\exists Y\,\psi(Y,y,z)$ 定义关系 $C$。由 $B$ 取得每个正例的见证，由共同的 $H(\omega_1)$ 保持 $\psi$ 的真值，所以 $C$ 原样恢复上述二元关系。各截面 $C_y$ 在 $D$ 中可良序，又都是实集，故可数；每份枚举的实码也在 $D_B$ 中。取 $D_B$ 中表示轻体 $C$ 的 OD 尺度树，固定实数 $y$ 后使用前节的树剥离证明，得到 $C_y\subseteq\mathrm{OD}_y^{D_B}$。反向包含来自 $D_B$ 在 $D$ 中可由 Wadge 秩定义。Woodin 的实数参数定理在 $D,D_B$ 中均给出 $\mathrm{HOD}_y=\mathrm{HOD}[y]$，故 (5) 的实数等式同时对全部 $y$ 成立。[Sargsyan，定理 3.6](https://arxiv.org/pdf/1206.2712#page=37) · [Woodin 2026，定理 6.19](https://link.springer.com/content/pdf/10.1007/s11537-026-2541-4.pdf#page=28) · [Chan–Jackson–Trang，推论 1.4(1)](https://sites.math.unt.edu/~ntrang/BorelCodes_10.pdf#page=2)
 
-固定 $0<\beta<\kappa$ 和 $a\in H\cap\mathcal P(\beta)$。在 $D$ 令 $P=\operatorname{Col}(\omega,\beta)$，取有限偏函数表示。$P\times P$ 在 $D$ 可数。它的全部 $H_B$-稠密子集构成一族，族上的一个良序属于 $H_B$。固定 $D$ 中 $P\times P$ 的枚举，可将此族注入 $\mathbb R$，故由 AD 它在 $D$ 可数。在 $D$ 枚举这族稠密集并逐个满足，取得在 $H_B$ 上相互泛型的两条满射 $f_i:\omega\to\beta$。令实数 $y_i$ 编码 $m\preceq_i n\iff f_i(m)\le f_i(n)$，在 $L[y_i]$ 内取商序型即可恢复 $f_i$。于是 $z_i=f_i^{-1}[a]\in\mathrm{OD}_{y_i}^D$，由 (5) 已证的实数等式，$z_i\in H_B[y_i]\subseteq H_B[f_i]$，从而 $a=f_i[z_i]\in H_B[f_i]$ 对两个 $i$ 都成立。乘积泛型扩张对序数集的交恰为地模型。具体地，若两个坐标名字同值，取迫使二者相等的乘积条件；任一坐标若仍能对某一位作相反决定，在另一坐标决定同一位即产生矛盾。因此有 $a\in H_B$。反向由 $H_B\subseteq H$。最后，$\kappa$ 在 $H$ 内可测，因而 $H$ 中秩低于 $\kappa$ 的集合，其带根的传递闭包关系可编码为某个 $\beta<\kappa$ 的子集。用上述等式转移编码并坍缩即得 (5) 的秩段等式。[Solovay 定理，Sargsyan 定理 3.1(2)](https://arxiv.org/pdf/1206.2712#page=36)
+固定 $0<\beta<\kappa$ 和 $a\in H\cap\mathcal P(\beta)$。在 $D$ 令 $P=\mathop{\mathrm{Col}}\nolimits(\omega,\beta)$，取有限偏函数表示。$P\times P$ 在 $D$ 可数。它的全部 $H_B$-稠密子集构成一族，族上的一个良序属于 $H_B$。固定 $D$ 中 $P\times P$ 的枚举，可将此族注入 $\mathbb R$，故由 AD 它在 $D$ 可数。在 $D$ 枚举这族稠密集并逐个满足，取得在 $H_B$ 上相互泛型的两条满射 $f_i:\omega\to\beta$。令实数 $y_i$ 编码 $m\preceq_i n\iff f_i(m)\le f_i(n)$，在 $L[y_i]$ 内取商序型即可恢复 $f_i$。于是 $z_i=f_i^{-1}[a]\in\mathrm{OD}_{y_i}^D$，由 (5) 已证的实数等式，$z_i\in H_B[y_i]\subseteq H_B[f_i]$，从而 $a=f_i[z_i]\in H_B[f_i]$ 对两个 $i$ 都成立。乘积泛型扩张对序数集的交恰为地模型。具体地，若两个坐标名字同值，取迫使二者相等的乘积条件；任一坐标若仍能对某一位作相反决定，在另一坐标决定同一位即产生矛盾。因此有 $a\in H_B$。反向由 $H_B\subseteq H$。最后，$\kappa$ 在 $H$ 内可测，因而 $H$ 中秩低于 $\kappa$ 的集合，其带根的传递闭包关系可编码为某个 $\beta<\kappa$ 的子集。用上述等式转移编码并坍缩即得 (5) 的秩段等式。[Solovay 定理，Sargsyan 定理 3.1(2)](https://arxiv.org/pdf/1206.2712#page=36)
 
-**原背景的边界。** 在 $V$ 对 $y\in\mathbb R^V$ 记 $T^V(y)=\bigcup_A(\mathbb R\cap\mathrm{OD}^{D_A}_y)$。前节关于 $Q_\delta$ 的证明适用于固定旧实数 $y$，采用二元轻体尺度树并在最后固定 $y$，齐性证明也可带这个地面实数。于是 $T^V(y)=\mathbb R^{K_\delta[y]}$，其中 $K_\delta=\mathrm{HOD}^{D^*}$。对 $z\in T^V(y)$ 令 $h(y,z)$ 为使 $z\in\mathrm{OD}^{D_A}_y$ 的最小 $\theta_A$。同级相等与带 $y$ 的单调性表明，在 $V$ 存在一个 $B$ 对所有 $y$ 实现 $T^V(y)$，当且仅当全部 $h(y,z)$ 在 $\lambda=\sup_A\theta_A$ 中有界。若 $\operatorname{cf}(\lambda)>2^{\aleph_0}$，则地面参数对的数目已给出所需界。若某个 $T^V(y)$ 在地面不可数，则任何 $B$ 都失败，因为单个 $D_B$ 的 $\mathrm{OD}_y$ 实数只有可数多个。特别地，$V=\mathrm{Ultimate}\text{-}L$ 给出这一失败的条件情形。无参数或实参数 $(\Sigma^2_1)^{\mathrm{uB}}$ 绝对性只转移给定参数对的见证；检验统一 $B$ 覆盖整个 $T^V(y)$ 还须和每个 UB 参数 $A$ 比较。
+**原背景的边界。** 在 $V$ 对 $y\in\mathbb R^V$ 记 $T^V(y)=\bigcup_A(\mathbb R\cap\mathrm{OD}^{D_A}_y)$。前节关于 $Q_\delta$ 的证明适用于固定旧实数 $y$，采用二元轻体尺度树并在最后固定 $y$，齐性证明也可带这个地面实数。于是 $T^V(y)=\mathbb R^{K_\delta[y]}$，其中 $K_\delta=\mathrm{HOD}^{D^*}$。对 $z\in T^V(y)$ 令 $h(y,z)$ 为使 $z\in\mathrm{OD}^{D_A}_y$ 的最小 $\theta_A$。同级相等与带 $y$ 的单调性表明，在 $V$ 存在一个 $B$ 对所有 $y$ 实现 $T^V(y)$，当且仅当全部 $h(y,z)$ 在 $\lambda=\sup_A\theta_A$ 中有界。若 $\mathop{\mathrm{cf}}\nolimits(\lambda)>2^{\aleph_0}$，则地面参数对的数目已给出所需界。若某个 $T^V(y)$ 在地面不可数，则任何 $B$ 都失败，因为单个 $D_B$ 的 $\mathrm{OD}_y$ 实数只有可数多个。特别地，$V=\mathrm{Ultimate}\text{-}L$ 给出这一失败的条件情形。无参数或实参数 $(\Sigma^2_1)^{\mathrm{uB}}$ 绝对性只转移给定参数对的见证；检验统一 $B$ 覆盖整个 $T^V(y)$ 还须和每个 UB 参数 $A$ 比较。
 
 若地面高度有界，所得 $H_B$ 与 $K_\delta$ 同样在 $V_{\omega_1^V}$ 上相同。对于可数的 $\beta>0$，在 $H_B$ 一侧可直接于 $D_B$ 枚举全部稠密子集。在 $K_\delta$ 一侧用一个地面实数 $y$ 编码 $\beta$ 及 $P\times P$ 的枚举，这些稠密子集在枚举下的实码均属于 $K_\delta[y]$，而其全部实数已在 $V$ 中可数。由实参数等式，任一模型中 $a\subseteq\beta$ 的拉回可以在另一模型的两次泛型扩张中恢复；取交就得到全部有界序数子集相等。$K_\delta$ 中每个 $\alpha<\omega_1^V$ 的全部子集也可这样编入某个 $K_\delta[y]$ 的实数，故其内部幂集基数小于 $\omega_1^V$。这个序数又在 $V$ 正则，因而在 $K_\delta$ 内强不可达，可同样用传递闭包编码完成秩段比较。地面等式不能推广到 $V_{\omega_1^V+2}$。$H_B$ 的首个可测基数是 $\omega_1^V$，$K_\delta$ 的首个可测基数是 $\delta>\omega_1^V$。令 $\kappa=\omega_1^V$，若两边相同至 $V_{\kappa+2}$，则 $H_B$ 的 $\kappa$ 上的测度和全部 $\kappa$ 的子集在两边相同。用 $\kappa$ 的子集编码长度小于 $\kappa$ 的子集列，测度的完备性也会传到 $K_\delta$，矛盾。[Woodin 2017，定理 7.20](https://doi.org/10.1017/bsl.2016.34) · [Becker 定理，Sargsyan 定理 3.1(3)](https://arxiv.org/pdf/1206.2712#page=36)
 
@@ -191,17 +191,17 @@ $$
 $$
 这里 $r^*$ 是对称坍塌的实数，$B^*$ 是该派生模型内部的实集。[Woodin 2026，定理 10.8](https://link.springer.com/content/pdf/10.1007/s11537-026-2541-4.pdf#page=86)
 
-**一个地面小名字读出所有有界秩段。** 若 $\delta$ 可拓，取超紧 $\rho<\delta$，在地面使用 $P=\operatorname{Col}(\omega,|V_{\rho+1}|)$。因为 $\delta$ 强不可达，$P$ 及全部 nice 实数名字的集合大小都小于 $\delta$。由强迫最大值原理，可以在 $V_\delta$ 中取一个 $P$-名字 $\dot B$，迫使其值是封闭模型中满足 (5) 的一个参数。给定 $P$-泛型 $h$ 及 $\alpha<\delta$，在 $V[h]$ 上再将 $\alpha$ 坍成可数，记所得扩张为 $W_\alpha$。定理 6.18 的初等嵌入把 $B_h$ 送到它作为 UB 集的规范重解释 $B_\alpha$，故它在 $W_\alpha$ 的封闭模型中仍满足 (5)。该地面名字的每个这样的解释都给出
+**一个地面小名字读出所有有界秩段。** 若 $\delta$ 可拓，取超紧 $\rho<\delta$，在地面使用 $P=\mathop{\mathrm{Col}}\nolimits(\omega,|V_{\rho+1}|)$。因为 $\delta$ 强不可达，$P$ 及全部 nice 实数名字的集合大小都小于 $\delta$。由强迫最大值原理，可以在 $V_\delta$ 中取一个 $P$-名字 $\dot B$，迫使其值是封闭模型中满足 (5) 的一个参数。给定 $P$-泛型 $h$ 及 $\alpha<\delta$，在 $V[h]$ 上再将 $\alpha$ 坍成可数，记所得扩张为 $W_\alpha$。定理 6.18 的初等嵌入把 $B_h$ 送到它作为 UB 集的规范重解释 $B_\alpha$，故它在 $W_\alpha$ 的封闭模型中仍满足 (5)。该地面名字的每个这样的解释都给出
 
 $$
  V_\alpha^{\mathrm{HOD}^{L(B_\alpha,\mathbb R^{W_\alpha})}}=V_\alpha^{K_\delta^V}.
 $$
 
-所用的不变性是 $K_\delta^{V[q]}=K_\delta^V$，其中 $q$ 由大小小于 $\delta$ 的地面偏序添加。具体地，把偏序重编码到一个序数 $\mu<\delta$。先作这次小强迫，再作 $\operatorname{Col}(\omega,{<}\delta)$，等价于单作后一个 Lévy 坍塌，因为它吸收所有大小小于 $\delta$ 的集合强迫。令 $r^*$ 为共同外层中的全体实数，因 $\delta$ 正则，它恰是两种表示中的对称实数集。此时 $\mu$ 可数，$q\subseteq\mu$ 可由一个实数编码的带序结构解出，所以 $q\in V(r^*)$。故 $V(r^*)=V[q](r^*)$。对同一对称模型计算派生点类、派生模型及其 HOD 就给出整个 $K_\delta$ 的相等。在 $W_\alpha$ 中，小强迫还保留 $\delta$ 的超紧性，故可用上段对统一参数的地面比较，以 $\alpha<\omega_1^{W_\alpha}$ 得目标秩段。这个办法在地面指定一个名字，其各有界读取发生在小泛型扩张内。[Woodin 2026，引理 7.13、定理 5.8、6.18](https://doi.org/10.1007/s11537-026-2541-4)
+所用的不变性是 $K_\delta^{V[q]}=K_\delta^V$，其中 $q$ 由大小小于 $\delta$ 的地面偏序添加。具体地，把偏序重编码到一个序数 $\mu<\delta$。先作这次小强迫，再作 $\mathop{\mathrm{Col}}\nolimits(\omega,{<}\delta)$，等价于单作后一个 Lévy 坍塌，因为它吸收所有大小小于 $\delta$ 的集合强迫。令 $r^*$ 为共同外层中的全体实数，因 $\delta$ 正则，它恰是两种表示中的对称实数集。此时 $\mu$ 可数，$q\subseteq\mu$ 可由一个实数编码的带序结构解出，所以 $q\in V(r^*)$。故 $V(r^*)=V[q](r^*)$。对同一对称模型计算派生点类、派生模型及其 HOD 就给出整个 $K_\delta$ 的相等。在 $W_\alpha$ 中，小强迫还保留 $\delta$ 的超紧性，故可用上段对统一参数的地面比较，以 $\alpha<\omega_1^{W_\alpha}$ 得目标秩段。这个办法在地面指定一个名字，其各有界读取发生在小泛型扩张内。[Woodin 2026，引理 7.13、定理 5.8、6.18](https://doi.org/10.1007/s11537-026-2541-4)
 
 **强迫大小的严格边界。** 对每个大小小于 $\delta$ 的强迫，刚证的 $K_\delta$ 不变性给出
 
 $$
  T^{V[q]}(y)=\mathbb R^{K_\delta^V[y]}\qquad(y\in\mathbb R^{V[q]}).
 $$
-等式包括扩张新添的实参数。在 $W=V[g]$、$g\subseteq\operatorname{Col}(\omega,\delta)$ 时，已经存在一个新实数 $y$ 使这个等式失败。此强迫在 $V$ 的大小恰为 $\delta$，且较小超紧 $\rho$ 的 $V_{\rho+1}^V$ 已可数，所以 $W$ 已封闭。记 $H=\mathrm{HOD}^{D^W}$、$\kappa=\omega_1^W$。封闭模型中同时处理全部 $y$ 的证明给 $T^W(y)=\mathbb R^{H[y]}$，各自都在 $W$ 可数。假如对所有 $y$ 它们也都等于 $\mathbb R^{K_\delta^V[y]}$，就可逐个对 $\beta<\kappa$ 应用上述两次相互泛型的求交论证。在旧 $K_\delta^V$ 一侧，其稠密子集族可用枚举 $\beta$ 的实数 $y$ 编入 $\mathbb R^{K_\delta^V[y]}$，所以在 $W$ 可数。同一计数使 $\kappa$ 在旧 $K_\delta^V$ 内强不可达，因而推出 $V_\kappa^{K_\delta^V}=V_\kappa^H$。可是 $\delta<\kappa$ 在 $K_\delta^V$ 可测，而 $H$ 的首个可测基数是 $\kappa$。这个分歧及其测度均在该秩段可检验，矛盾。旧实数参数的相对实数集在强迫下保持，所以反例参数必是新增实数。[Woodin，定理 6.18–6.19](https://doi.org/10.1007/s11537-026-2541-4) · [Becker 定理，Sargsyan 定理 3.1(3)](https://arxiv.org/pdf/1206.2712#page=36)
+等式包括扩张新添的实参数。在 $W=V[g]$、$g\subseteq\mathop{\mathrm{Col}}\nolimits(\omega,\delta)$ 时，已经存在一个新实数 $y$ 使这个等式失败。此强迫在 $V$ 的大小恰为 $\delta$，且较小超紧 $\rho$ 的 $V_{\rho+1}^V$ 已可数，所以 $W$ 已封闭。记 $H=\mathrm{HOD}^{D^W}$、$\kappa=\omega_1^W$。封闭模型中同时处理全部 $y$ 的证明给 $T^W(y)=\mathbb R^{H[y]}$，各自都在 $W$ 可数。假如对所有 $y$ 它们也都等于 $\mathbb R^{K_\delta^V[y]}$，就可逐个对 $\beta<\kappa$ 应用上述两次相互泛型的求交论证。在旧 $K_\delta^V$ 一侧，其稠密子集族可用枚举 $\beta$ 的实数 $y$ 编入 $\mathbb R^{K_\delta^V[y]}$，所以在 $W$ 可数。同一计数使 $\kappa$ 在旧 $K_\delta^V$ 内强不可达，因而推出 $V_\kappa^{K_\delta^V}=V_\kappa^H$。可是 $\delta<\kappa$ 在 $K_\delta^V$ 可测，而 $H$ 的首个可测基数是 $\kappa$。这个分歧及其测度均在该秩段可检验，矛盾。旧实数参数的相对实数集在强迫下保持，所以反例参数必是新增实数。[Woodin，定理 6.18–6.19](https://doi.org/10.1007/s11537-026-2541-4) · [Becker 定理，Sargsyan 定理 3.1(3)](https://arxiv.org/pdf/1206.2712#page=36)

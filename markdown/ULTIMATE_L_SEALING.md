@@ -1,6 +1,6 @@
 # 封闭扩张的 HOD 能稳定到哪一层
 
-设 $V\models\mathrm{ZFC}$，有一个超紧基数 $\kappa$ 和真类多个 Woodin 基数。以下构造不使用 Ultimate $L$ 见证。对任意足够大的无限基数 $\theta\ge |V_{\kappa+1}|$，用 $\operatorname{Coll}(\omega,\theta)$ 把 $\theta$ 坍为可数。在所得扩张 $W$ 中置
+设 $V\models\mathrm{ZFC}$，有一个超紧基数 $\kappa$ 和真类多个 Woodin 基数。以下构造不使用 Ultimate $L$ 见证。对任意足够大的无限基数 $\theta\ge |V_{\kappa+1}|$，用 $\mathop{\mathrm{Coll}}\nolimits(\omega,\theta)$ 把 $\theta$ 坍为可数。在所得扩张 $W$ 中置
 
 $$
 D_W=L(\Gamma^\infty_W,\mathbb R^W),\qquad
@@ -111,7 +111,7 @@ $$
                   \qquad\text{且每条这样的双射都在 }L[X]^W\text{ 之外。}
 $$
 
-**证明。** 在 $W$ 取可测基数 $\mu>\operatorname{rank}(X)$，可取高于原强迫的大小，因为小强迫保持更高的可测基数。在 $W$ 中沿其一个正规测度迭代，记良基迭代体为 $M_i$，临界序列为 $\mu_i$。每个 $W$-基数 $\nu>2^\mu$ 都满足 $\mu_\nu=\nu$。为见此，$\mu_i$ 以下每个序数由有限个 $i$ 以下的临界点及一个 $W$ 中的函数 $\mu^n\to\mu$ 表示。这个表示在后继步把新超幂坐标附到原来的有限支撑，在极限步取某个先前的代表；当值小于 $\mu_i$ 时由 Łoś 定理把代表的取值截入 $\mu$。因此对每个 $i<\nu$，$|\mu_i|^W\le\max(2^\mu,|i|^W)<\nu$。在极限 $\nu$ 取严格递增临界序列的上确界即得等式。[Kunen，正规测度迭代与有限支撑表示](https://doi.org/10.1016/0003-4843(70)90013-6)
+**证明。** 在 $W$ 取可测基数 $\mu>\mathop{\mathrm{rank}}\nolimits(X)$，可取高于原强迫的大小，因为小强迫保持更高的可测基数。在 $W$ 中沿其一个正规测度迭代，记良基迭代体为 $M_i$，临界序列为 $\mu_i$。每个 $W$-基数 $\nu>2^\mu$ 都满足 $\mu_\nu=\nu$。为见此，$\mu_i$ 以下每个序数由有限个 $i$ 以下的临界点及一个 $W$ 中的函数 $\mu^n\to\mu$ 表示。这个表示在后继步把新超幂坐标附到原来的有限支撑，在极限步取某个先前的代表；当值小于 $\mu_i$ 时由 Łoś 定理把代表的取值截入 $\mu$。因此对每个 $i<\nu$，$|\mu_i|^W\le\max(2^\mu,|i|^W)<\nu$。在极限 $\nu$ 取严格递增临界序列的上确界即得等式。[Kunen，正规测度迭代与有限支撑表示](https://doi.org/10.1016/0003-4843(70)90013-6)
 
 在 $M_\nu$ 中 $\nu$ 可测，且 $X$ 被原嵌入固定，故 $L[X]^W\subseteq M_\nu$。因而 $\nu$ 在 $L[X]^W$ 中强不可达。对充分大的 $V$-奇异基数 $\gamma$，$W$ 保持其后继且 $(\gamma^+)^V>2^\mu$。取 $\nu=(\gamma^+)^V$，可知 $\gamma<(\gamma^+)^{L[X]^W}<\nu$。而 $N$ 有 $(\gamma^+)^N=\nu$，所以在 $N$ 中可以选择所述双射。在 $L[X]^W$ 中它会坍塌后继基数。∎ [Woodin 2026，定理 8.10](https://link.springer.com/content/pdf/10.1007/s11537-026-2541-4.pdf#page=44)
 

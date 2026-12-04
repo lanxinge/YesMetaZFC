@@ -2,7 +2,7 @@
 
 [返回内模型总览](../README.md)
 
-本目录（导出入口 [GCH.lean](../GCH.lean)）在**仅假设背景模型满足 $\mathrm{ZF}$**（不假设背景满足选择公理或外部良基性）的前提下，证明其内部可构造宇宙 $L$ 满足完整的 **$\mathrm{ZFC} + \mathrm{GCH}$**（对 $L$ 内部的任意无限基数 $\kappa$，其内部幂集 $\mathcal{P}(\kappa)^L$ 与内部后继基数 $\kappa^+ = \operatorname{Hartogs}(\kappa)^L$ 等势）。
+本目录（导出入口 [GCH.lean](../GCH.lean)）在**仅假设背景模型满足 $\mathrm{ZF}$**（不假设背景满足选择公理或外部良基性）的前提下，证明其内部可构造宇宙 $L$ 满足完整的 **$\mathrm{ZFC} + \mathrm{GCH}$**（对 $L$ 内部的任意无限基数 $\kappa$，其内部幂集 $\mathcal{P}(\kappa)^L$ 与内部后继基数 $\kappa^+ = \mathop{\mathrm{Hartogs}}\nolimits(\kappa)^L$ 等势）。
 
 ---
 

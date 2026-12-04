@@ -228,7 +228,7 @@ N 对外部 ω 序列闭合也有直接构造。
 
 $$
 \begin{gathered}
-\operatorname{crit}(j)=\kappa,\quad j(\kappa)>f(\kappa)+\omega,
+\mathop{\mathrm{crit}}\nolimits(j)=\kappa,\quad j(\kappa)>f(\kappa)+\omega,
 \quad V_{f(\kappa)+\omega}\subseteq N,\quad{}^\omega N\subseteq N,\\
 j(f)(\kappa)=f(\kappa),\quad
 j(D_n)\cap V_{f(\kappa)}=D_n\cap V_{f(\kappa)}\quad(n<\omega).
@@ -248,7 +248,7 @@ $$
 $$
 Y\cap V_{\beta_Z}=Z\cap V_\kappa,
 \qquad
-\beta_Z=\sup\{\operatorname{rank}(z)+1:z\in Z\cap V_\kappa\}<\kappa.
+\beta_Z=\sup\{\mathop{\mathrm{rank}}\nolimits(z)+1:z\in Z\cap V_\kappa\}<\kappa.
 \tag{ST6}
 $$
 
@@ -280,7 +280,7 @@ $$
 在 N 中取上述 Skolem 函数族下的壳
 
 $$
-Y=\operatorname{Hull}^{j(V_{\kappa+1})}
+Y=\mathop{\mathrm{Hull}}\nolimits^{j(V_{\kappa+1})}
        \bigl(j[Z]\cup(X\cap X_b)\cup\{A_0,b\}\bigr).
 \tag{ST8}
 $$
@@ -310,7 +310,7 @@ b∈j(D_n)∩V_{j(κ)}^N＝j(D_n∩Vκ)。
 取其见证 W≺Vκ+1，显式定义
 
 $$
-X'=\{f(w):f\in X,\ \operatorname{dom}(f)=V_\kappa,
+X'=\{f(w):f\in X,\ \mathop{\mathrm{dom}}\nolimits(f)=V_\kappa,
                          \ w\in W\cap V_\kappa\}.
 \tag{ST9}
 $$
@@ -427,7 +427,7 @@ $$
 故
 
 $$
-[\operatorname{id}_X]=J[X]\in M.
+[\mathop{\mathrm{id}}\nolimits_X]=J[X]\in M.
 \tag{ST15}
 $$
 

@@ -109,12 +109,12 @@ RCA₀ 使用有界矩阵上的 Σ⁰₁ 归纳和条件 Δ⁰₁ 理解，WKL�
 | `Model.Arithmetic.Pairing`、`PA.Pairing`、`PA.Unpairing` | `graph_l`、`total_m` / `unique_m`、`surjective_m` / `injective_m`、`left_l` / `right_l` | 平方分层配对（$m < n$ 时为 $n^2 + m$，否则为 $m^2 + m + n$）在整个模型内部数域上的存在唯一性、双射性与左右投影恢复。 |
 | `Model.Arithmetic.PA`、`Z2` | `bound_m` | 若可定义关系在内部有限截段 $i < N$ 上的每个输入都有唯一输出，则存在统一的内部值域上界（不要求截段外总定义）。 |
 | `Model.Arithmetic.PA.Divisibility` | `exists_m` / `bounded_m` | 任意内部有限截段存在超过指定下界的正公共倍数（通过内部公式归纳构造，不依赖宿主阶乘）。 |
-| `Model.Arithmetic.PA.Beta` | `total_m` / `unique_m` | 采用模数 $\operatorname{succ}((\operatorname{succ} i) \cdot c)$（含 $c = 0$ 时模 $1$ 的情形）的 Gödel $\beta$-函数读取总性与唯一性。 |
+| `Model.Arithmetic.PA.Beta` | `total_m` / `unique_m` | 采用模数 $\mathop{\mathrm{succ}}\nolimits((\mathop{\mathrm{succ}}\nolimits i) \cdot c)$（含 $c = 0$ 时模 $1$ 的情形）的 Gödel $\beta$-函数读取总性与唯一性。 |
 | `Model.Arithmetic.PA.Beta`、`Z2.Beta` | `sequence_m`、`extend_m` / `singleton_m` | 任意内部有限长度下可定义有限序列的 $\beta$-编码存在性（$\mathrm{Z}_2$ 版本支持携带集合参数），以及保留全部旧前缀读值的单步序列延长。 |
 
 > **配对约定注意**：算术子库固定使用上述**平方分层配对（Square-Shell Pairing）**：
 >
-> $$\operatorname{pair}(m, n) = \begin{cases} n^2 + m & \text{若 } m < n, \\ m^2 + m + n & \text{若 } m \ge n. \end{cases}$$
+> $$\mathop{\mathrm{pair}}\nolimits(m, n) = \begin{cases} n^2 + m & \text{若 } m < n, \\ m^2 + m + n & \text{若 } m \ge n. \end{cases}$$
 > `Logic.Arithmetic.NatPairing` 提供该约定在宿主 `Nat` 上的可执行编解码函数 `pair_l` / `unpair_l`，`Model.Arithmetic.PrimitiveRecursive.NatPairing` 证明其与标准模型语义及双向复合完全一致。（注：这与一阶公平枚举调度中使用的二进制配对是不同函数，切勿混用。）
 
 ### 3.1 经典推理与无选择数据构造（Choice-Free Type Data）的边界

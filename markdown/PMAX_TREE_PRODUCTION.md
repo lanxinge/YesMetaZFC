@@ -23,7 +23,7 @@ T⁺、T⁻，使其地面投影分别为 ℝ# 及其补集，并在 Col(ω,η) 
 
 地面用同一原乘积的规范对称实数名再应用 SH12。`sh12_rank_budget_l` 在地面和两侧实际扩张共用，由比较高度的秩层界住完整实数集、原乘积及名称支撑。地面两份短层证书使用同一完整实数集和同一正则高度，故给出同一个集合 $D$。好壳俱乐部与初始树的构造均交付这个 $D$ 的完整任务域和 $D=C_\rho$ 的顶条件证书。
 
-原序列每项小于上方可测基数 $m$ 即可。令 $\rho=\bigcup\operatorname{ran}(\eta)$。
+原序列每项小于上方可测基数 $m$ 即可。令 $\rho=\bigcup\mathop{\mathrm{ran}}\nolimits(\eta)$。
 每项严格小于下一项，故 $\rho$ 是严格界住全列的非零极限序数。
 $m$ 的正则性界住这个内部 $\omega$ 序列的值域，故 $\rho<m$。
 好壳及正负树的入口直接从原序列生成该界。
@@ -105,7 +105,7 @@ $$
 坍塌得 σ∶M≅X₀≺V_m。因为 Hκ 传递且逐元素在 X₀ 中，σ 在其上恒等；
 κ 本身在 X₀ 中，且所有 β<κ 已在 Hκ 中，因此 κ 也被固定。
 M 是传递 ZFC 模型，Hκ⊆M，且 M∈V_ζ。
-令 $\lambda=\{\operatorname{rank}(x):x\in M\}$。由传递性，此秩像没有缺口，因而是序数。
+令 $\lambda=\{\mathop{\mathrm{rank}}\nolimits(x):x\in M\}$。由传递性，此秩像没有缺口，因而是序数。
 秩映射 $M\twoheadrightarrow\lambda$ 给出 $|\lambda|\leq |M|<\zeta$，故 $\lambda<\zeta$。
 于是 $M\subseteq V_\lambda$，从而 $M\in V_\zeta$。此处只用到 $\zeta$ 是基数。
 Lean 中 `rk_transitive_mem_l` 将同一推导直接用于单塔高度 $\delta$。

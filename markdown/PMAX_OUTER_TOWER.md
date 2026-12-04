@@ -142,7 +142,7 @@ N 内计算的 Mostowski 像具有完全相同的成员；沿真实 X 的秩归�
 该像的全部前驱都良基，并且其真实坍塌就是 X。因此
 
 $$
-V_m\subseteq\operatorname{WF}(N).\tag{O6}
+V_m\subseteq\mathop{\mathrm{WF}}\nolimits(N).\tag{O6}
 $$
 
 这里只识别良基部分。原始商的集合状性可由有界值域代表直接证明：固定 [f]，
@@ -155,7 +155,7 @@ $$
 
 $$
 J(\gamma)=\beta\ \Longleftrightarrow\
-\{z\subseteq\beta:\operatorname{ot}(z\cap\beta)=\gamma\}\in G
+\{z\subseteq\beta:\mathop{\mathrm{ot}}\nolimits(z\cap\beta)=\gamma\}\in G
 \quad(\gamma\leq\beta<m),
 \tag{O7}
 $$
@@ -182,7 +182,7 @@ a∈V_m，所以 |a|<m；地面 m 正则，故 f 的值域有一个小于 m 的�
 反过来，无界多个固定点保证每个真实 β<m 都小于 J(m)。于是 J(m) 的全部成员恰是 m，
 
 $$
-J(m)=m\in\operatorname{WF}(N).\tag{O9}
+J(m)=m\in\mathop{\mathrm{WF}}\nolimits(N).\tag{O9}
 $$
 
 这个证明不要求扩张 V[G] 认为 m 正则；使用的是地面代表函数的有界值域。

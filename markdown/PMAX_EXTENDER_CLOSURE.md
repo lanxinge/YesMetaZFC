@@ -24,7 +24,7 @@ Q 认为 E 是短 extender，λ＝spt(E) 在 Q 中不可达，并且 E 为 λ-st
 这里 λ-strong 的准确含义是：对每个 β<λ，
 
 $$
-\mathcal P(\beta)^Q\subseteq\operatorname{Ult}(Q,E).\tag{2}
+\mathcal P(\beta)^Q\subseteq\mathop{\mathrm{Ult}}\nolimits(Q,E).\tag{2}
 $$
 
 这正是 Neeman nice 树中“支撑等于不可达强度”的局部实例，不是新增的大基数。
@@ -34,7 +34,7 @@ $$
 先定义两个原始商
 
 $$
-P=\operatorname{Ult}(N,E),\qquad R=\operatorname{Ult}(Q,E),
+P=\mathop{\mathrm{Ult}}\nolimits(N,E),\qquad R=\mathop{\mathrm{Ult}}\nolimits(Q,E),
 \quad i:N\longrightarrow P,\quad j:Q\longrightarrow R.
 \tag{3}
 $$

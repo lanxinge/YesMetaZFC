@@ -70,7 +70,7 @@ $$
 这些条件有实际实例。取 N 中的基数 χ，满足
 
 $$
-\operatorname{cf}^N(\chi)>\kappa,\qquad
+\mathop{\mathrm{cf}}\nolimits^N(\chi)>\kappa,\qquad
 \bigl|\mathcal P(\mathcal P(\kappa))\bigr|^N<\chi,
 \qquad M=H_\chi^N.
 \tag{1.2}
@@ -90,7 +90,7 @@ $$
 先在未坍塌的关系商中定义
 
 $$
-P=\operatorname{Ult}(M,U),\qquad Q=\operatorname{Ult}(N,U).
+P=\mathop{\mathrm{Ult}}\nolimits(M,U),\qquad Q=\mathop{\mathrm{Ult}}\nolimits(N,U).
 $$
 
 这里各自只取该源模型自己拥有的函数。对小模型代表定义
@@ -641,7 +641,7 @@ $$
 于是长度 Ω 的末端也良基。
 
 `il_limit_descent_pull_l` 用内部选择收集代表阶段，实际阶段函数的值域由共尾度界住。
-该步只需 $\operatorname{cf}(\delta)>\omega$。`il_history_omega1_wf_l` 从背景的 Hartogs 序数取得正则性，
+该步只需 $\mathop{\mathrm{cf}}\nolimits(\delta)>\omega$。`il_history_omega1_wf_l` 从背景的 Hartogs 序数取得正则性，
 用 (7.1) 为每个较早大行调用 `il_history_wf_l`。`mh_family_collapse_l` 由同一份同步坍塌的精确非解析投影交付 (7.1)。
 
 对 M 的任意迭代，先用第 3 节提升到 N；N 的相应迭代良基后，其内部模型成员结构也良基。
@@ -788,7 +788,7 @@ Q 的大小为 ρ，故 ν 保持正则，ω₁^{V[H]}≤ν。
 原来的 σ 长共尾列仍然共尾，故
 
 $$
-\operatorname{cf}^{V[H]}(\theta)=\sigma>\nu\geq\omega_1^{V[H]}.
+\mathop{\mathrm{cf}}\nolimits^{V[H]}(\theta)=\sigma>\nu\geq\omega_1^{V[H]}.
 \tag{8.3}
 $$
 

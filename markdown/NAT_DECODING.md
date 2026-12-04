@@ -107,12 +107,12 @@ intrinsic_zfc_nat_check  : Nat → SetSentence → Bool
    - **纯数码公式与绑定槽特化**：由于纯隶属语言没有常数或函数符号（无闭数码项），[PureNumeralFormula.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureNumeralFormula.lean) 用纯公式 $N_n(x)$ 唯一定义第 $n$ 个有限 von Neumann 序数。对带一个绑定编码槽的纯正文 $B(x, \bar{z})$，定义特化算子：
 
      $$
-     \operatorname{specialize}(B, n) := \exists x\,\bigl(N_n(x) \land B(x, \bar{z})\bigr).
+     \mathop{\mathrm{specialize}}\nolimits(B, n) := \exists x\,\bigl(N_n(x) \land B(x, \bar{z})\bigr).
      $$
-   - **自身编码闭环**：当 $n = \ulcorner B \urcorner$ 时，$\operatorname{specialize}(B, \ulcorner B \urcorner)$ 的**最终纯公式自身 AST 码**恰好由固定语法外壳给出：
+   - **自身编码闭环**：当 $n = \ulcorner B \urcorner$ 时，$\mathop{\mathrm{specialize}}\nolimits(B, \ulcorner B \urcorner)$ 的**最终纯公式自身 AST 码**恰好由固定语法外壳给出：
 
      $$
-     d(n) = \operatorname{node}_{10}\bigl[\operatorname{node}_5[\ulcorner N_n \urcorner, n]\bigr].
+     d(n) = \mathop{\mathrm{node}}\nolimits_{10}\bigl[\mathop{\mathrm{node}}\nolimits_5[\ulcorner N_n \urcorner, n]\bigr].
      $$
      [ObjectExpressionIteration.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Arithmetic/ObjectExpressionIteration.lean) 用两条固定 Horn 规则表示 $n \mapsto \ulcorner N_n \urcorner$ 的递推图，[PureDiagonalGraph.lean](../YesMetaZFC/Logic/FirstOrder/FormalSystem/Metatheory/ProofT/ZFC/PureDiagonalGraph.lean) 将该图消元为纯公式，从而在 `PureFixedPoint.fixed_point_m` 和 `PureTarski` 中直接获得**编码等于最终纯公式自身 AST 码**的带参数不动点与 Tarski 真不可定义性定理。
 

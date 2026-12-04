@@ -32,7 +32,7 @@ Lean 中，`la_real_set_capture_l` 给出短层捕获，`bp_packed_member_query_
 极限步是同一族集合的并；后继步使用
 
 $$
-\operatorname{Def}(D)=
+\mathop{\mathrm{Def}}\nolimits(D)=
 \{\{x\in D:(D,\in)\models\varphi(x,\vec a)\}:
 \varphi\text{ 是公式},\ \vec a\in D^{<\omega}\}.
 \tag{1.1}
@@ -166,7 +166,7 @@ $$
 把公式代码 e 及其有限实数参数连续编码为一个实数，定义
 
 $$
-B_U=\{\operatorname{code}(e,\vec r):
+B_U=\{\mathop{\mathrm{code}}\nolimits(e,\vec r):
 L_m(\mathbb R)\models\varphi_e(\vec r,i_0,\ldots,i_{k_e-1})\}.
 \tag{2.4}
 $$
@@ -465,7 +465,7 @@ j_α(I) 是真实 L_{m_α}(ℝ) 对全部实参数的不可分辨元集。
 把 (2.4) 通过 j_ω 运输，使用 (5.10) 替换其有限不可分辨元，再用 (5.9)，得到
 
 $$
-\operatorname{code}(e,\vec r)\in B_U
+\mathop{\mathrm{code}}\nolimits(e,\vec r)\in B_U
 \quad\Longleftrightarrow\quad
 L(\mathbb R)\models\varphi_e(\vec r,m_0,\ldots,m_{k_e-1}).
 \tag{5.11}

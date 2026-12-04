@@ -184,7 +184,7 @@ $$
 每个 $\beta$ 只要小于某个塔长度，就定义一个落在 $j(\kappa)$ 中的类
 
 $$
- d_\beta=[\lambda,\ x\mapsto\operatorname{otp}(x\cap\beta)]\qquad(\beta<\lambda\in D).
+ d_\beta=[\lambda,\ x\mapsto\mathop{\mathrm{otp}}\nolimits(x\cap\beta)]\qquad(\beta<\lambda\in D).
 $$
 
 每个 $x$ 的大小小于 $\kappa$，故该序型小于初始序数 $\kappa$。投影复合保证 $d_\beta$ 与所取长度无关。对 $\beta<\gamma$，在某个共同高层上，几乎处处有 $\beta\in x$，所以 $x\cap\beta$ 是 $x\cap\gamma$ 的真初段，即 $d_\beta\in d_\gamma$。因此若 $D$ 是无界的可定义真类，则 $j(\kappa)$ 的前驱含有以全体序数为序型的子序，无法是集合。同一推导给出集合长度的结论。对任意序数 $\alpha$，只要 $D$ 有某个长度大于 $\alpha$，前驱就含有长为 $\alpha+1$ 的严格递增列。
@@ -205,7 +205,7 @@ Woodin 2026 的猜想 10.5 要求从可扩张基数 $\delta$ 得到一个满足�
 
 ## 6. 局部共尾列的 Vopěnka 强迫在原宇宙中有泛型
 
-沿用 $D=D^*$、$K=\mathrm{HOD}^D\subseteq V$、$\delta=\omega_1^D$ 和 $\lambda=\omega_2^D$。预先固定一个无穷序数 $\nu<\lambda$，可取 $\nu=\delta$。短列定理给出 $\lambda$ 中平稳多个在 $K$ 强不可达的 $\gamma>\nu$，在原 $V$ 中各有一条正确型、上确界为 $\gamma$ 的 $\omega$-列 $s$，满足 $s\in D$ 且 $\mathcal P^{\mathrm{HOD}_s^D}(\nu)=\mathcal P^K(\nu)$。这里采用短列定理证明中关于 $\mathrm{OD}^D(s)$ 的结论。每个这样的 $\gamma$ 都有一张 **$K$ 中的集合强迫**，它迫使 $\operatorname{cf}(\gamma)=\omega$ 并保持 $\mathcal P^K(\nu)$，而且它的一个 $K$-泛型滤子确实位于 $V$。[短列定理及其地模型构造](ULTIMATE_L_ROWS.md)
+沿用 $D=D^*$、$K=\mathrm{HOD}^D\subseteq V$、$\delta=\omega_1^D$ 和 $\lambda=\omega_2^D$。预先固定一个无穷序数 $\nu<\lambda$，可取 $\nu=\delta$。短列定理给出 $\lambda$ 中平稳多个在 $K$ 强不可达的 $\gamma>\nu$，在原 $V$ 中各有一条正确型、上确界为 $\gamma$ 的 $\omega$-列 $s$，满足 $s\in D$ 且 $\mathcal P^{\mathrm{HOD}_s^D}(\nu)=\mathcal P^K(\nu)$。这里采用短列定理证明中关于 $\mathrm{OD}^D(s)$ 的结论。每个这样的 $\gamma$ 都有一张 **$K$ 中的集合强迫**，它迫使 $\mathop{\mathrm{cf}}\nolimits(\gamma)=\omega$ 并保持 $\mathcal P^K(\nu)$，而且它的一个 $K$-泛型滤子确实位于 $V$。[短列定理及其地模型构造](ULTIMATE_L_ROWS.md)
 
 **取条件。** 在 $D$ 中令 $X_{\gamma,\nu}$ 由上述性质的全部 $\omega$-列组成，定义中只问它在 $D$ 中正确型、共尾于 $\gamma$ 且其相对 HOD 保持 $\mathcal P^K(\nu)$。地模型中的那条 $s$ 已见证非空。$X_{\gamma,\nu}$ 由 $\gamma,\nu$ 序数可定义。给每个非空 OD 子集取最小序数定义码，以这些码为偏序 $P_{\gamma,\nu}$ 的载体，按所编码集合的包含关系排序。定义码可用秩段、公式、有限序数参数及其固定良序给出。因为所有子集来自一个集合，最小码由替代收成一个集合。载体及排序都是 OD 的序数关系，所以整张偏序属于 $K$。条件所编码的点集可以含 $K$ 外的列。[Vopěnka 的 OD 集合强迫及其点泛型](https://math.unt.edu/~ntrang/AD_forcings.pdf#page=5)
 
@@ -213,13 +213,13 @@ Woodin 2026 的猜想 10.5 要求从可扩张基数 $\delta$ 得到一个满足�
 
 $$
  K[s]\subseteq K[G_s]\subseteq\mathrm{HOD}_s^D,\qquad
- \operatorname{cf}^{K[G_s]}(\gamma)=\omega,\qquad
+ \mathop{\mathrm{cf}}\nolimits^{K[G_s]}(\gamma)=\omega,\qquad
  \mathcal P^{K[G_s]}(\nu)=\mathcal P^K(\nu).
 $$
 
 **顶条件已作决定。** 任一非零条件都包含一个 $D$ 中的点 $t$，并属于对应的 $G_t$。若某条件强迫上述共尾性或幂集等式失败，$K[G_t]$ 就会违背刚证的等式。由强迫定理，$K$ 判定顶条件强迫两项同时成立，幂集等式中的旧幂集使用地模型名字 $\check{\mathcal P^K(\nu)}$。对短列定理已在 $V$ 中选出的 $s$，定义 $G_s$ 的序数公式只有地模型参数 $s,\gamma,\nu$。在齐性坍塌的强迫语言里逐个判定该序数码是否属于 $G_s$，用同一齐性论证得 $G_s\in V$。因此 $K[G_s]$ 本身就是 $V$ 内实现的泛型扩张。[派生 HOD 的地模型判定](ULTIMATE_L_REALS.md)
 
-这样的 $\gamma$ 在 $D$ 中可数共尾。若 $K$ 在 $\gamma$ 上有均匀可数完备超滤，第 2.1 节的滤子扩张将使一列有空交的尾段具有共同点。这里的条件取自 $\lambda$ 上分划所筛出的短列。到达 $\lambda$ 本身时 $D$ 判 $\operatorname{cf}(\lambda)=\lambda>\delta$，所以把点改成共尾于 $\lambda$ 的 $\delta$-列会得到空载体。终点的保实数共尾映射或满射仍待构造。
+这样的 $\gamma$ 在 $D$ 中可数共尾。若 $K$ 在 $\gamma$ 上有均匀可数完备超滤，第 2.1 节的滤子扩张将使一列有空交的尾段具有共同点。这里的条件取自 $\lambda$ 上分划所筛出的短列。到达 $\lambda$ 本身时 $D$ 判 $\mathop{\mathrm{cf}}\nolimits(\lambda)=\lambda>\delta$，所以把点改成共尾于 $\lambda$ 的 $\delta$-列会得到空载体。终点的保实数共尾映射或满射仍待构造。
 
 ## 7. 一个正规测度同时分开所有较小超紧基数的派生 HOD
 
@@ -253,7 +253,7 @@ $$
 $$
 特别对每个这样的 $\kappa$，$K_\delta\nsubseteq K_\kappa$。同一个论证还说明，若 $Z\subseteq\Theta$ 生成 $K=L[Z]$，则 $\sup Z=\Theta$。此外，对同一 $D$ 中任何 $\beta<\Theta$ 与 $X\subseteq\beta$，都有 $Z\notin L[X]$。这给保实数并加入低处可测的新模型留下了一项具体检验：它必须同时容纳上式中的 $U$；直接取任一较小超紧基数的派生 HOD 都会丢掉它。[Ikegami–Trang 述 Woodin 定理 2.1](https://math.unt.edu/~ntrang/AD_forcings.pdf#page=4) · [较小超紧基数处的共同低段](ULTIMATE_L_SEALING.md)
 
-还能确定 $Z$ 的地面大小。由 Woodin 定理 6.19(3)、10.8，$D$ 可对实数索引的任意非空集合族同时选择。若某 $\gamma<\Theta$ 共尾于 $\Theta$，用实数满射到 $\gamma$，再逐实选择到相应非空初段的实数满射，即得 $\mathbb R^2$ 到 $\Theta$ 的满射。因此 $\Theta$ 在 $D$ 正则，$\operatorname{otp}(Z)=\Theta$。结合 $\delta<\Theta<(\delta^+)^V$，可知每个上述 $Z$ 在 $V$ 中的势都恰为 $\delta$。[Woodin 2026，定理 6.19、10.8](https://doi.org/10.1007/s11537-026-2541-4) · [Levinson–Trang，定理 4.12](https://arxiv.org/pdf/2501.05954#page=10)
+还能确定 $Z$ 的地面大小。由 Woodin 定理 6.19(3)、10.8，$D$ 可对实数索引的任意非空集合族同时选择。若某 $\gamma<\Theta$ 共尾于 $\Theta$，用实数满射到 $\gamma$，再逐实选择到相应非空初段的实数满射，即得 $\mathbb R^2$ 到 $\Theta$ 的满射。因此 $\Theta$ 在 $D$ 正则，$\mathop{\mathrm{otp}}\nolimits(Z)=\Theta$。结合 $\delta<\Theta<(\delta^+)^V$，可知每个上述 $Z$ 在 $V$ 中的势都恰为 $\delta$。[Woodin 2026，定理 6.19、10.8](https://doi.org/10.1007/s11537-026-2541-4) · [Levinson–Trang，定理 4.12](https://arxiv.org/pdf/2501.05954#page=10)
 
 **正规迭代的整个轨道。** 上述固定的 $U$ 也不属于以下任何实际迭代像。任取超紧 $\kappa<\delta$ 及 $V$ 中 $\kappa$ 上的正规测度 $F$。在 $V$ 中沿 $F$ 及其逐次像作正规迭代，记 $j_\eta:V\to M_\eta$ 为第 $\eta$ 步，$\kappa_i=j_i(\kappa)$。存在一个 $\xi<\delta$ 及 $Y\in\mathcal P(\xi)^V$，使对所有序数 $\eta$ 同时有
 
@@ -278,7 +278,7 @@ $$
 
 最后，针对 $j_i(\kappa)$ 把这些函数的值域缩到 $\kappa$，可得 $|\kappa_i|^V\leq\max(2^\kappa,|i|,\aleph_0)<\delta$ 对所有 $i<\delta$ 成立。临界序列在极限处连续且严格递增，故 $\kappa_\delta=\delta$。在 $D$ 中整套地面资料都有一个实数码，而支撑为 $\delta$ 的有限子集。故 $D$ 有从 $\omega\times[\delta]^{<\omega}$ 到 $j_\delta(\sigma)$ 的满射。$\delta$ 可良序且为无限基数，这个积在 $D$ 的基数是 $\delta$。初等性给 $j_\delta(\sigma)=(\delta^+)^{M_\delta}>\delta$，于是得到所述严格上界。这些迭代像保留 $K_\kappa$ 的全部实数，因为 $j_\eta$ 固定 $\mathcal P(\mathbb R)$ 中的每个地面元素。它们共有的实数与把临界点送到 $\delta$ 的事实，均不能恢复上述固定的正规测度。
 
-**包含整个 $K$ 时新参数必须有多长。** 若 $X\in\mathcal P(\beta)^D$，$\beta<\Theta$，且 $W=K[X]$ 判某个 $\rho<\delta$ 可测，则 $|X|^W\geq\rho$。设相反，令 $\alpha=\operatorname{otp}(X)$。在 $W$ 中 $\operatorname{Col}(\omega,\alpha)$ 大小小于 $\rho$，在 $D$ 中 $\alpha$ 已可数。取 $D$ 中一个给此偏序的枚举。$W$ 的全部稠密子集在 $W$ 内可良序，借该枚举可在 $D$ 注入实数。因此这族稠密集在 $D$ 可数，由 $\mathrm{DC}$ 可在 $D$ 中取一条 $W$-泛型枚举 $f:\omega\to\alpha$。有限或空的 $X$ 已属于 $K$，可先排除。该小强迫保留 $\rho$ 的可测性。将 $f(n)$ 和 $X$ 的第 $f(n)$ 项交替排列，得到取值有界于 $\Theta$ 的单个 $\omega$-序数列 $s$。由它可恢复 $X,f$，所以 $W[f]=K[s]$。Chan–Jackson–Trang 的推论 1.4(2) 在 $D\models\mathrm{AD}_{\mathbb R}$ 给 $K[s]=\mathrm{HOD}_s^D$。Goldberg–Sargsyan 定理 2.9 因而把该模型在 $\rho$ 上的正规测度延拓成 $D$ 中可数完备的真滤子。$D$ 中可枚举的 $\rho$ 上所有余单点都在该滤子，产生矛盾。这一长度下界适用于原地给 $K$ 添加序数集的尝试，其假设甚至允许该次添加产生新实数。[Chan、Jackson、Trang，推论 1.4(2)](https://sites.math.unt.edu/~ntrang/BorelCodes_10.pdf#page=2) · [Goldberg–Sargsyan，定理 2.9](https://arxiv.org/html/2610.19088v1#S2)
+**包含整个 $K$ 时新参数必须有多长。** 若 $X\in\mathcal P(\beta)^D$，$\beta<\Theta$，且 $W=K[X]$ 判某个 $\rho<\delta$ 可测，则 $|X|^W\geq\rho$。设相反，令 $\alpha=\mathop{\mathrm{otp}}\nolimits(X)$。在 $W$ 中 $\mathop{\mathrm{Col}}\nolimits(\omega,\alpha)$ 大小小于 $\rho$，在 $D$ 中 $\alpha$ 已可数。取 $D$ 中一个给此偏序的枚举。$W$ 的全部稠密子集在 $W$ 内可良序，借该枚举可在 $D$ 注入实数。因此这族稠密集在 $D$ 可数，由 $\mathrm{DC}$ 可在 $D$ 中取一条 $W$-泛型枚举 $f:\omega\to\alpha$。有限或空的 $X$ 已属于 $K$，可先排除。该小强迫保留 $\rho$ 的可测性。将 $f(n)$ 和 $X$ 的第 $f(n)$ 项交替排列，得到取值有界于 $\Theta$ 的单个 $\omega$-序数列 $s$。由它可恢复 $X,f$，所以 $W[f]=K[s]$。Chan–Jackson–Trang 的推论 1.4(2) 在 $D\models\mathrm{AD}_{\mathbb R}$ 给 $K[s]=\mathrm{HOD}_s^D$。Goldberg–Sargsyan 定理 2.9 因而把该模型在 $\rho$ 上的正规测度延拓成 $D$ 中可数完备的真滤子。$D$ 中可枚举的 $\rho$ 上所有余单点都在该滤子，产生矛盾。这一长度下界适用于原地给 $K$ 添加序数集的尝试，其假设甚至允许该次添加产生新实数。[Chan、Jackson、Trang，推论 1.4(2)](https://sites.math.unt.edu/~ntrang/BorelCodes_10.pdf#page=2) · [Goldberg–Sargsyan，定理 2.9](https://arxiv.org/html/2610.19088v1#S2)
 
 ## 8. 在原宇宙同时保留整个派生 HOD 并补入低处的正规测度
 
@@ -342,7 +342,7 @@ $$
 
 在 $D$ 中，$M_y$ 的实数可良序，因而可数，故 $\rho_y<\delta$。又因 $\rho_y$ 在 $D$ 可数，$\mathcal P^{M_y}(\rho_y)$ 可在 $D$ 注入实数；该族有 $M_y$ 中的良序，故也在 $D$ 可数。由 $M_y$ 中的选择公理，$\zeta_y=(\omega_2)^{M_y}$ 注入此族，所以 $\zeta_y<\delta$。
 
-**降回原宇宙。** 固定上面各锥的一个共同基 $c$。在给出 $D$ 的大坍塌 $V[G]$ 中，由 $\delta$ 正则，$c=\dot c^g$ 已落在某个初段 $g=G\restriction\xi$ 中，$\xi<\delta$。取其地面的 nice 名字，用 $A\subseteq\alpha<\delta$ 对名字及解码所需的有限个指定元素作良基编码。令 $N_0=K[A]\subseteq V$。预指定 $\nu,\eta$ 后，选 $\max(\xi,\alpha,\nu,\eta)<\gamma<\delta$ 并取 $G$ 在坐标 $\gamma$ 的泛型 $f$，它满射 $\omega\to\gamma$。$h=(g,f)$ 对 $V$ 是初段坍塌和 $\operatorname{Col}(\omega,\gamma)$ 的乘积泛型；按有限序数条件表示，该乘积在 $N_0$ 中计算相同，且可由序数定义、弱齐性。在 $N_0[h]$ 中，$A,g,f$ 都已有实数码，且 $c=\dot c^g\in N_0[h]$。取一实数 $y$ 编码该三元组并和 $c$ 联结。它属于 $D$ 的全体实数，计算 $c$，且
+**降回原宇宙。** 固定上面各锥的一个共同基 $c$。在给出 $D$ 的大坍塌 $V[G]$ 中，由 $\delta$ 正则，$c=\dot c^g$ 已落在某个初段 $g=G\restriction\xi$ 中，$\xi<\delta$。取其地面的 nice 名字，用 $A\subseteq\alpha<\delta$ 对名字及解码所需的有限个指定元素作良基编码。令 $N_0=K[A]\subseteq V$。预指定 $\nu,\eta$ 后，选 $\max(\xi,\alpha,\nu,\eta)<\gamma<\delta$ 并取 $G$ 在坐标 $\gamma$ 的泛型 $f$，它满射 $\omega\to\gamma$。$h=(g,f)$ 对 $V$ 是初段坍塌和 $\mathop{\mathrm{Col}}\nolimits(\omega,\gamma)$ 的乘积泛型；按有限序数条件表示，该乘积在 $N_0$ 中计算相同，且可由序数定义、弱齐性。在 $N_0[h]$ 中，$A,g,f$ 都已有实数码，且 $c=\dot c^g\in N_0[h]$。取一实数 $y$ 编码该三元组并和 $c$ 联结。它属于 $D$ 的全体实数，计算 $c$，且
 
 $$
                          M_y=K[y]=N_0[h].
@@ -383,7 +383,7 @@ $$
 $$
 空尾直接满足同一结论。初始时取 $\xi=\nu$。产生一个新的 Woodin 基数 $\zeta_i$ 后，用此时的前缀另取一份保护 $\mathcal P(\zeta_i)$ 的尾策略。
 
-**在原 $V$ 安排全部 $\tau$ 步。** 取 $\operatorname{Col}(\omega,{<}\delta)$ 的名字作地面递归。第 $i<\tau$ 步的前缀 $p$ 在 $D$ 遗传可数，故 Koellner–Woodin 定理 5.43 给一整个 $S$-锥的 $y$，使
+**在原 $V$ 安排全部 $\tau$ 步。** 取 $\mathop{\mathrm{Col}}\nolimits(\omega,{<}\delta)$ 的名字作地面递归。第 $i<\tau$ 步的前缀 $p$ 在 $D$ 遗传可数，故 Koellner–Woodin 定理 5.43 给一整个 $S$-锥的 $y$，使
 
 $$
        \zeta_i=(\omega_2)^{\mathrm{HOD}^D_{S,p,y}}

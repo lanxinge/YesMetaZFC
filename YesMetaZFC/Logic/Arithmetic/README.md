@@ -51,7 +51,7 @@
    - 证明该配对在任意 $\mathrm{PA}$ 模型的全数域上构成双射，并给出左右投影的关系图与存在唯一性。
 4. **统一值域界与 Gödel $\beta$-函数**（`FiniteRange`、`PA.Beta`、`Z2.Beta`）：
    - 对在内部截段 $i < N$ 上具有唯一输出的可定义关系证明统一值域上界（`bound_m`）；
-   - 固定模数 $\operatorname{succ}((\operatorname{succ} i) \cdot c)$（兼容 $c = 0$ 时的模 $1$ 退化情形），证明 $\beta$-读取的总性、唯一性以及任意内部有限长度可定义序列的编码与延长定理（`sequence_m`、`extend_m`）。
+   - 固定模数 $\mathop{\mathrm{succ}}\nolimits((\mathop{\mathrm{succ}}\nolimits i) \cdot c)$（兼容 $c = 0$ 时的模 $1$ 退化情形），证明 $\beta$-读取的总性、唯一性以及任意内部有限长度可定义序列的编码与延长定理（`sequence_m`、`extend_m`）。
 
 ### 2.4 原始递归程序表示与可证总性
 - 在 `Logic.Arithmetic.PrimitiveRecursive` 中定义由**零、后继、左/右投影、配对、复合、原始递归**七种构造子生成的原始递归程序 `code_m`，并将其编译为 $\mathrm{PA}$ 语言中的关系图公式 `graph_m`。

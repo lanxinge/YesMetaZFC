@@ -110,7 +110,7 @@ have hbase := cohen_zfc_base_l r U -- 核验外延性、空集、基础与无穷
 在任意满足 $\mathrm{ZF}$ 的地模型 $\mathcal{M}$ 中，给定内部条件集 $B$，对象 $\tau$ 是内部 $B$-名称（`Internal.Name_d M B τ`）定义为存在传递支撑集 $S \in \mathcal{M}$ 满足：
 
 $$
-\operatorname{Name}_{\mathcal{M}}(B, \tau) \iff
+\mathop{\mathrm{Name}}\nolimits_{\mathcal{M}}(B, \tau) \iff
 \exists S \in \mathcal{M}\;\bigl[\tau \in^{\mathcal{M}} S \ \land\
 \forall \sigma \in^{\mathcal{M}} S\;\forall p \in^{\mathcal{M}} \sigma\;
 \exists \rho, b \in \mathcal{M}\;(p = \langle \rho, b \rangle \land \rho \in^{\mathcal{M}} S \land b \in^{\mathcal{M}} B)\bigr].

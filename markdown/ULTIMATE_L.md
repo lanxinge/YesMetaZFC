@@ -20,7 +20,7 @@
 
 ## 可以先构造的部分
 
-在 $\operatorname{Col}(\omega,{<}\delta)$ 扩张中，取对称坍塌给出的完整派生模型 $D^*$。其 $\mathrm{HOD}$ 由弱齐性返回 $V$，给出实际的、含全部序数的 ZFC 内模型 $K_\delta$。对每个满足目标的 $N$，本记录给出
+在 $\mathop{\mathrm{Col}}\nolimits(\omega,{<}\delta)$ 扩张中，取对称坍塌给出的完整派生模型 $D^*$。其 $\mathrm{HOD}$ 由弱齐性返回 $V$，给出实际的、含全部序数的 ZFC 内模型 $K_\delta$。对每个满足目标的 $N$，本记录给出
 
 $$
  K_\delta\subsetneq N,\qquad

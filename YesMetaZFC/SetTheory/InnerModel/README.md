@@ -15,7 +15,7 @@
 
 | 阶段 | 子目录 | 核心数学职责 | 理论基底 |
 | --- | --- | --- | --- |
-| **1. 基础运算与闭包** | [Rudimentary](Rudimentary/README.md) | 9 个 Jensen 基础运算 + 4 个传递性辅助运算、$\Delta_0$ 关系图、一步扩张 $s(U)$ 与 rudimentary 闭包 $\operatorname{rud}(U)$ | $\mathrm{KP}$ |
+| **1. 基础运算与闭包** | [Rudimentary](Rudimentary/README.md) | 9 个 Jensen 基础运算 + 4 个传递性辅助运算、$\Delta_0$ 关系图、一步扩张 $s(U)$ 与 rudimentary 闭包 $\mathop{\mathrm{rud}}\nolimits(U)$ | $\mathrm{KP}$ |
 | **2. 内部超限递归** | [Recursion](Recursion/README.md) | 传递域上的 $\Delta_0$ 递归历史证书与任意 $\Sigma_1$ 全函数的内部隶属递归存在唯一性 | $\mathrm{KPi}$ |
 | **3. 有界分离封闭性** | [Separation](Separation/README.md) | 基于有限基真值表与参数纤维的 $\Delta_0$ 有界分离，证明 rudimentary 闭包对 $\Delta_0$ 分离封闭 | $\mathrm{KP}$ |
 | **4. $J_\alpha$ 层级与 $L$ 模型** | [Jensen](Jensen/README.md) | $J_\alpha$ 层级方程、并类 $L \models \mathrm{KP} + V=L$（$\mathrm{KPi}$ 背景），以及结合 Lévy 反射证明 $L \models \mathrm{ZFC} + V=L$（$\mathrm{ZF}$ 背景） | $\mathrm{KPi}$ / $\mathrm{ZF}$ |
@@ -149,7 +149,7 @@ def cp_product_l : Cp_code 2 := setfn! (x, y) {
 `l_model_gch_l hZF` 在**仅假设背景满足 $\mathrm{ZF}$** 的条件下，证明内模型 $L$ 满足完整的 $\mathrm{ZFC} + \mathrm{GCH}$：
 1. **选择公理（`l_model_zfc_l`）**：由 $L$ 的全局良序在每个非空集合中分离最小元，导出 $L$ 内部的选择集公理。
 2. **基数界与子集高度界（`jh_cardinal_bound_l`、`jh_subset_bound_l`）**：在 $L \models \mathrm{ZFC} + V=L$ 内部，对任意无限基数 $\kappa$ 及子集 $x \subseteq \kappa$，构造包含 $\kappa \cup \{x\}$ 的 $\kappa$-小内部初等子模型（`selem_hull_bound_l`）。由 $\Sigma_1$ 凝聚引理知其坍塌为某个高度 $\beta < \kappa^+$ 的 $J_\beta$ 且固定 $x$，故 $\mathcal{P}(\kappa)^L \subseteq J_{\kappa^+}$。
-3. **幂集等势（`js_gch_l`）**：结合 $|J_{\kappa^+}| \le \kappa^+$、Hartogs 数上界 `ZF.hartogs_power_eq_l` 与 Cantor 定理，在 $L$ 内部构造出 $\mathcal{P}(\kappa)$ 与 $\kappa^+ = \operatorname{Hartogs}(\kappa)$ 之间的双射，证得 $2^\kappa = \kappa^+$。
+3. **幂集等势（`js_gch_l`）**：结合 $|J_{\kappa^+}| \le \kappa^+$、Hartogs 数上界 `ZF.hartogs_power_eq_l` 与 Cantor 定理，在 $L$ 内部构造出 $\mathcal{P}(\kappa)$ 与 $\kappa^+ = \mathop{\mathrm{Hartogs}}\nolimits(\kappa)$ 之间的双射，证得 $2^\kappa = \kappa^+$。
 
 ---
 
@@ -187,7 +187,7 @@ def cp_product_l : Cp_code 2 := setfn! (x, y) {
 | **较弱大基数前提下的 $L(\mathbb{R}) \models \mathrm{AD}$** | “$\mathrm{ZFC}$ + 真类个 Woodin 基数”版本已完成；Neeman 原文中“$\omega$ 个 Woodin 基数 + 上方一个可测基数”的较弱前提仍需补充测度尾部的复制返回构造（见 [LargeCardinal](../LargeCardinal/README.md)）。 |
 | **一般可容许递归语法归一化** | 已完成单存在量词 `S1_binary` 正规形及互补 $\Delta_1$ 关系与 $J$-搜索程序的等价；一般 Lévy $\Sigma_1$ 公式向该正规形的自动语法归约，以及模型内部非标准 DSL 程序码的统一解释器尚未展开。 |
 | **归纳强度的进一步下探** | 当前总 $J$-搜索、$J_\alpha$ 层递归与全局良序构建在 $\mathrm{KPi}$ 上；将相关端点进一步下探至基础 $\mathrm{KP} + V=L$ 仍需独立证明。 |
-| **不同 $L$/$J$ 层级定义的等价性** | 本库固定使用 13 项 rudimentary 有限基与宏观层方程 $J_0 = \emptyset$、$J_{\alpha+1} = \operatorname{Rud}(J_\alpha \cup \{J_\alpha\})$、$J_\lambda = \bigcup_{\alpha < \lambda} J_\alpha$；它与一般 rudimentary 项定义或基于 $\operatorname{Def}(L_\alpha)$ 的传统 Gödel $L_\alpha$ 层级之间的逐层对应尚未单独形式化。 |
+| **不同 $L$/$J$ 层级定义的等价性** | 本库固定使用 13 项 rudimentary 有限基与宏观层方程 $J_0 = \emptyset$、$J_{\alpha+1} = \mathop{\mathrm{Rud}}\nolimits(J_\alpha \cup \{J_\alpha\})$、$J_\lambda = \bigcup_{\alpha < \lambda} J_\alpha$；它与一般 rudimentary 项定义或基于 $\mathop{\mathrm{Def}}\nolimits(L_\alpha)$ 的传统 Gödel $L_\alpha$ 层级之间的逐层对应尚未单独形式化。 |
 | **$\mathrm{OD}$ 解码与良序图的 $\Delta_2$ 复杂度** | $\mathrm{OD}$ 与 $\mathrm{HOD}$ 成员谓词的 $\Sigma_2$ 定义已完成；解码图、最小代表图与良序图的 $\Delta_2$ 证书，以及背景 $\mathrm{OD}$ 良序在 $\mathrm{HOD}$ 内部重算的绝对性尚未认证。 |
 | **无参数 `hod_model_l` 接口归并** | 已证得 $\mathrm{HOD}[A] \models \mathrm{ZFC}$（`hb_model_zfc_l`）且在序数参数 $A$ 下 $\mathrm{HOD}[A] = \mathrm{HOD}$（`hb_ordinal_parameter_l`）；将完整 $\mathrm{ZFC}$ 模型证书直接归并回无参数 `hod_model_l` 入口尚待收尾。 |
 | **更广范围的力迫 $\mathrm{HOD}$ 比较** | 已完成 $\mathrm{HOD}$ 与 $\mathrm{HOD}[A]$ 的单步弱齐性比较；圆括号 $\mathrm{HOD}(A)$ 的比较及超限支撑迭代后的 $\mathrm{HOD}$ 比较尚未提供。 |

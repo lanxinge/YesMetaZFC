@@ -5,7 +5,7 @@
 本目录（公开汇总入口 [Multiverse.lean](../Multiverse.lean)，命名空间 `YesMetaZFC.SetTheory.Multiverse`）完整形式化现代集合论复宇宙（Multiverse）的三大层次：
 1. **Woodin 脱殊复宇宙（Generic Multiverse）**：由给定地模型经集合力迫扩张与地面回退生成的最小同构封闭世界族，以及同一复宇宙中连续统假设 $\mathrm{CH}$ 的双侧一步分裂；
 2. **Gitman–Hamkins 复宇宙公理与可计算饱和模型存在定理**：完整形式化 Gitman–Hamkins 定义 1 的八条公理（及 Hamkins 第 9 节的反射原则与 $L$-吸收原则），并在 $\mathrm{ZFC}$ 一致前提下严格构造由外部可数、可计算饱和 $\mathrm{ZFC}$ 模型组成的复宇宙模型；
-3. **类塌缩反证与复复宇宙（Multi-multiverse）模型存在定理**：形式化杨睿之《多宇宙观幻觉》中的第一层复宇宙与复复宇宙公理，用可定义类塌缩 $\operatorname{Col}(\omega, V^M)$ 严格反证原文漏掉“保 $\mathrm{ZFC}$”条件时的字面版公理无模型，进而证明补齐保 $\mathrm{ZFC}$ 条件后，固定标准系统的可数可计算饱和世界族构成**自观察的复复宇宙模型**。
+3. **类塌缩反证与复复宇宙（Multi-multiverse）模型存在定理**：形式化杨睿之《多宇宙观幻觉》中的第一层复宇宙与复复宇宙公理，用可定义类塌缩 $\mathop{\mathrm{Col}}\nolimits(\omega, V^M)$ 严格反证原文漏掉“保 $\mathrm{ZFC}$”条件时的字面版公理无模型，进而证明补齐保 $\mathrm{ZFC}$ 条件后，固定标准系统的可数可计算饱和世界族构成**自观察的复复宇宙模型**。
 
 ---
 
@@ -16,7 +16,7 @@
 | **脱殊复宇宙最小性与 $\mathrm{CH}$ 双侧分裂** | [Generic.lean](Generic.lean)：`Gm_reach_d`、`gm_least_l`、`gm_ch_split_l`、`gm_countable_ground_l`、`gm_uncountable_ground_l` | 定义地模型生成的脱殊复宇宙及复宇宙真值 `Gm_truth_d`；证明任意可数 $\mathrm{ZFC}$ 地模型一步分裂出满足 $\mathrm{CH}$ 与 $\neg\mathrm{CH}$ 的两个成员世界，并分别给出可数地模型与不可数小图地模型实例。 |
 | **一致纯隶属理论的可数可计算饱和模型存在性** | [SaturatedModels.lean](SaturatedModels.lean)：`gh_ccsm_exists_l`、`gh_countable_hull_l`、`gh_power_saturated_l` | 对任意一致的纯隶属一阶理论 $T$，先由自然数尾超滤超幂实现全部可数一元型，再对万能部分递归程序登记见证取可数初等壳，得到可数可计算饱和模型（CCSM）。 |
 | **Gitman–Hamkins 复宇宙模型存在定理** | [Existence.lean](Existence.lean)：`gh_model_exists_l`；公理定义见 [Hamkins.lean](Hamkins.lean)：`Mv_axioms_d` | 若纯隶属 $\mathrm{ZFC}$ 一致（`Consistent ZFC`），则良基小图背景 `gh_sg_m hw` 中全体外部可数且可计算饱和的 $\mathrm{ZFC}$ 世界族 `Gh_family_d` 满足 Gitman–Hamkins 的全部八条复宇宙公理。 |
-| **无限制可定义类力迫的幂集破坏反证** | [ClassForcingObstruction.lean](ClassForcingObstruction.lean)：`yc_bad_poset_l` | 对任意 $\mathrm{ZF}$ 世界 $M$，显式构造可定义类塌缩偏序 $\operatorname{Col}(\omega, V^M)$；证明其任意泛型扩张若满足有界分离（`Sep0_schema_d`），则地面 $\omega$ 的像必无幂集，故不加 `preserves_d` 限制的字面版类力迫复宇宙（及复复宇宙）不存在模型。 |
+| **无限制可定义类力迫的幂集破坏反证** | [ClassForcingObstruction.lean](ClassForcingObstruction.lean)：`yc_bad_poset_l` | 对任意 $\mathrm{ZF}$ 世界 $M$，显式构造可定义类塌缩偏序 $\mathop{\mathrm{Col}}\nolimits(\omega, V^M)$；证明其任意泛型扩张若满足有界分离（`Sep0_schema_d`），则地面 $\omega$ 的像必无幂集，故不加 `preserves_d` 限制的字面版类力迫复宇宙（及复复宇宙）不存在模型。 |
 | **保 $\mathrm{ZFC}$ 复复宇宙的自观察模型存在定理** | [IteratedExistence.lean](IteratedExistence.lean)：`mm_model_exists_l`、`mm_sg_observed_l`；公理定义见 [Iterated.lean](Iterated.lean)：`Mm_axioms_d` | 在内外两层均采用完整 Gitman–Hamkins 八条公理（类力迫限定保 $\mathrm{ZFC}$）的前提下，构造含全族参数对角像的点化饱和观察者 $N$，证明与 $N$ 共享同一标准系统的子族 `C = Gh_fixed_d B N` 由 $N \in C$ 自身整族观察，单元素族 $\{C\}$ 满足复复宇宙公理。 |
 
 ---

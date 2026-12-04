@@ -335,7 +335,7 @@ V_γ 中的 nice 名字 σ。由真值引理在 C_γ 中取 r≤p，使 r 力迫
 已从该谓词的强性构造短 extender；对当前实际谓词重复其构造，得到
 
 $$
-\operatorname{crit}(j)=\kappa,\quad F[\kappa]\subseteq\kappa,
+\mathop{\mathrm{crit}}\nolimits(j)=\kappa,\quad F[\kappa]\subseteq\kappa,
 \quad j(\kappa)>F(\kappa)+\omega,
 \quad V_{F(\kappa)+\omega}\subseteq M,
 \quad{}^\omega M\subseteq M,
@@ -387,7 +387,7 @@ X、其迹 b 和地面主条件 p₂。证明在扩张内部使用原名到值�
 p₂↾κ∈V_κ 被 j 固定。另一方面，在 M 内令
 
 $$
-Y=\operatorname{Hull}^{j(H_\theta)}
+Y=\mathop{\mathrm{Hull}}\nolimits^{j(H_\theta)}
        \bigl(j[X_0]\cup\{\tau_{n,\beta}\}\bigr).
 \tag{NS4}
 $$
@@ -1364,7 +1364,7 @@ Lean 已构造实际原根的二值实码及可数传递种子。给定真实相
 取一个实际双射 π:Ω→γ。我们证明
 
 $$
-\{\alpha<\Omega:\operatorname{ot}(\pi[\alpha])=f(\alpha)\}
+\{\alpha<\Omega:\mathop{\mathrm{ot}}\nolimits(\pi[\alpha])=f(\alpha)\}
 \text{ 包含 club。}
 \tag{E1}
 $$
@@ -1421,7 +1421,7 @@ $$
 
 $$
 \alpha\in j(A_0)
- \iff\operatorname{ot}(\pi[\alpha])\in j(B_0)
+ \iff\mathop{\mathrm{ot}}\nolimits(\pi[\alpha])\in j(B_0)
 \quad(\alpha\in C').
 \tag{E3}
 $$
@@ -1442,7 +1442,7 @@ G 命中刚才的稠密集；(U7) 运输所得见证，给 K 中的双射 π:Ω�
 
 $$
 \forall\alpha\in C'\quad
-\alpha\in A'\iff\operatorname{ot}(\pi[\alpha])\in B'.
+\alpha\in A'\iff\mathop{\mathrm{ot}}\nolimits(\pi[\alpha])\in B'.
 \tag{E4}
 $$
 
