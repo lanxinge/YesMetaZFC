@@ -151,7 +151,7 @@ In addition to module-level `README.md` files, global architecture guides, mathe
 
 ## Build & Prebuilt Caches
 
-The project is pinned to **Lean 4.33.1** (see [lean-toolchain](lean-toolchain)).
+The project is pinned to **Lean 4.36.0** (see [lean-toolchain](lean-toolchain)).
 
 ### 1. Download Prebuilt Caches (Recommended)
 
@@ -173,11 +173,13 @@ See [CACHE.md](markdown/CACHE.md) for platform details and offline restoration, 
 # Build default targets (warnings are treated as errors)
 lake --wfail build
 
-# Dynamically scan and verify all independent Lean modules across the repository (requires Python 3.11+)
+# Build every module in the main package (requires Python 3.11+)
 python scripts/lean_cache.py build
 # Or via the shell wrapper:
 bash scripts/check-all.sh
 ```
+
+The full-source build covers `YesMetaZFC.lean` and every Lean source file under `YesMetaZFC/`, including modules outside the root import graph such as Pmax. For the separate `HerbrandCollection` Lake package under `temp/`, see the [standalone build instructions](markdown/RESTORE.md#独立工程).
 
 To also compile and verify native targets and libraries, append `--native` (`python scripts/lean_cache.py build --native` or `bash scripts/check-all.sh --native`).
 

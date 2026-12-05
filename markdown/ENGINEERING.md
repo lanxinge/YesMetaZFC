@@ -105,7 +105,7 @@
 # 1. 构建默认入口（警告视为错误）
 lake --wfail build
 
-# 2. 检查仓库全部独立模块（含默认入口未导入的模块）
+# 2. 检查主包全部模块（含默认入口未导入的模块）
 python scripts/lean_cache.py build
 # 或：
 bash scripts/check-all.sh
@@ -125,5 +125,5 @@ python scripts/lean_cache.py build --native
   ```
 - **常见热点优化技巧**：
   1. **分离抽象逻辑形状与庞大具体公式**：对大公式先在抽象公式参数上证明联结词/量词保持引理（如 `FormulaBinderSemantics`），最后再代入具体句子；
-  2. **避免大型隐式定义相等展开**：在大模型等式替换中先显式固定参数和目标类型（如使用 `congrArg (membership ℳ input)`）；必要时使用 `simp -implicitDefEqProofs` 避免 Lean 4.33.1 在低透明度下尝试化简庞大证明项；
+  2. **避免大型隐式定义相等展开**：在大模型等式替换中先显式固定参数和目标类型（如使用 `congrArg (membership ℳ input)`）；必要时使用 `simp -implicitDefEqProofs` 避免 Lean 在低透明度下尝试化简庞大证明项；
   3. **跨阶段传输优先组合覆盖链**：使用 `CoveredExtension.trans`、`RelationalCongruence.openFormula_congr` 与 `specification_regraph`，不要逐层展开选择模型或最小不动点定义。

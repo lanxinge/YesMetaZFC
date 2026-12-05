@@ -150,7 +150,7 @@ YesMetaZFC 在 Lean 4 中从零构建一阶逻辑、公理集合论与元数学�
 
 ## 环境配置、构建与缓存
 
-本项目固定使用 **Lean 4.33.1** 工具链（见 [lean-toolchain](lean-toolchain)）。
+本项目固定使用 **Lean 4.36.0** 工具链（见 [lean-toolchain](lean-toolchain)）。
 
 ### 1. 获取预编译缓存（推荐）
 
@@ -172,11 +172,13 @@ python scripts/lean_cache.py get --kind full
 # 构建默认入口（任何 warning 均会报错失败）
 lake --wfail build
 
-# 全源检查：动态扫描并编译仓库中全部独立 Lean 模块（需要 Python 3.11+）
+# 构建主包的所有模块（需要 Python 3.11+）
 python scripts/lean_cache.py build
 # 或使用 shell 包装脚本：
 bash scripts/check-all.sh
 ```
+
+全源构建覆盖 `YesMetaZFC.lean` 和 `YesMetaZFC/` 下的所有 Lean 源码，包括 Pmax 等未由根入口导入的模块。`temp/` 下的 `HerbrandCollection` 是独立 Lake 工程，构建命令见[环境恢复指南](markdown/RESTORE.md#独立工程)。
 
 如需同时编译并验证原生目标与库，可运行 `bash scripts/check-all.sh --native`（或 `python scripts/lean_cache.py build --native`）。
 

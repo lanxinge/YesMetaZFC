@@ -10,7 +10,7 @@
   - `YesMetaZFC.Logic.Arithmetic`：算术最小签名、$\mathrm{Q}/\mathrm{PA}/\mathrm{Z}_2$ 公理模式、一阶形式推导、$\mathrm{PA} \to \mathrm{Z}_2$ 翻译与原始递归关系图编译（纯句法层，不依赖 `Model`）。
   - `YesMetaZFC.Model.Arithmetic`：任意一阶模型语义、标准模型与元层一致性、模型内部配对与 $\beta$-序列编码、原始递归程序在任意模型中的总性及 $\mathrm{Z}_2$ 内部全函数图。
 - **可选完备性导出模块**：`Model.Arithmetic.PA.Provability`、`Z2.Provability`、`PA.PairingProvability`、`PA.BetaProvability`、`Z2.BetaProvability`、`PrimitiveRecursive.Provability` 按需独立导入，不进入默认轻量入口。
-- **零外部依赖**：所有模块均属于同一 `YesMetaZFC` Lake 库（固定使用 Lean 4.33.1 工具链），不依赖 Mathlib 或具体集合论模型（宿主层自然数平方根引理直接复用工具链自带的 `Init.Data.Nat.Sqrt.Lemmas`）。
+- **零外部依赖**：所有模块均属于同一 `YesMetaZFC` Lake 库（使用根目录 `lean-toolchain` 固定的工具链），不依赖 Mathlib 或具体集合论模型（宿主层自然数平方根引理直接复用工具链自带的 `Init.Data.Nat.Sqrt.Lemmas`）。
 - **显式参数传递**：以下表格省略公共命名空间前缀 `YesMetaZFC.`；所有结构与模型满足性假设均作为显式参数传入，不注册全局模型 typeclass。
 
 ---

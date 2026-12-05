@@ -6,7 +6,7 @@
 
 ## 工具链
 
-工具链由根目录 [lean-toolchain](../lean-toolchain) 固定为 `leanprover/lean4:v4.33.1`。
+工具链由根目录 [lean-toolchain](../lean-toolchain) 固定为 `leanprover/lean4:v4.36.0`。
 项目无外部 Lake 包依赖；全源检查和缓存脚本需要 Python 3.11 或以上，无额外 Python 包依赖。
 
 使用 elan 时，在项目根目录运行命令，由它选择项目工具链。手动安装时，将相同版本、
@@ -25,7 +25,7 @@ lake --wfail build
 python scripts/lean_cache.py build
 ```
 
-第一条构建默认入口；第二条枚举全部独立 Lean 模块，覆盖默认导入图之外的源码。
+第一条构建默认入口 `YesMetaZFC.lean`。第二条枚举根入口和 `YesMetaZFC/` 下的全部 Lean 源文件，覆盖 Pmax 等根入口未导入的模块。
 需要原生对象、静态库和共享库时，运行 `python scripts/lean_cache.py build --native`。
 Bash 环境也可使用 `bash scripts/check-all.sh`，它调用同一全源构建实现。
 `lake env` 只准备运行环境，不会自动构建依赖。
@@ -39,6 +39,18 @@ $env:LEAN_NUM_THREADS = '24'
 
 第一行持久化设置，第二行使当前 PowerShell 立即使用该值；其他已打开的终端或编辑器需重启。
 Bash 中可用 `LEAN_NUM_THREADS=24 lake --wfail build` 指定本次构建的并行度。
+
+### 独立工程
+
+`temp/` 下的 `HerbrandCollection` 有自己的 Lake 配置。从仓库根目录运行以下命令，构建 `GapDiagram` 及其导入的 `GapBatch`、`LastConflict` 和 `HerbrandCollection`。
+
+```text
+lake --dir=temp --wfail build +HerbrandCollection.GapDiagram
+```
+
+### Lean 4.36.0 迁移验证
+
+在 Windows x86-64 上，主包的 4001 个模块全部通过 `lake --wfail build`，其中 1303 个位于根入口导入图之外，包括 679 个 Pmax 模块。`HerbrandCollection` 的 4 个模块也用同一工具链构建通过。原 ZF 证明检查器的可靠性和完备性仍通过既有公理依赖断言。[公理依赖断言](../YesMetaZFC/Model/Zermelo/CheckedLift.lean#L143)
 
 ## 缓存与接口导航
 
