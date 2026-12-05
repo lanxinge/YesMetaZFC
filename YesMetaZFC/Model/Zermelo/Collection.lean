@@ -17,24 +17,6 @@ private theorem sc_tf {b f s} (t : FirstOrder.Term ℒ b f s) (ρ : Env.{u} b f)
     (t.weakenFree SetSort.set).eval (ρ.pushFree d) = t.eval ρ :=
   tm_rename t _ _ _ _ (fun _ => rfl) (fun _ => rfl)
 
-private theorem sc_ptm {n m} (t : Project.Term n) (hc : t.freeSupport = [])
-    (θ : Fin n → Project.Term m) (ht : ∀ i, (θ i).freeSupport = [])
-    (ρ : Env.{u} (Project.fo_bound_context m) []) (τ : Env.{u} (Project.fo_bound_context n) [])
-    (h : ∀ i, (Project.fo_term (θ i) (ht i)).eval ρ = τ.boundVal (Project.fo_bound_variable i)) :
-    (Project.fo_term (t.bind θ) ((Term.freeSupport_bind_of_closed θ ht t).trans hc)).eval ρ =
-      (Project.fo_term t hc).eval τ := by
-  cases t with
-  | bound i => exact h i
-  | free _ => cases hc
-
-private theorem sc_pw {n} (t : Project.Term n) (hc : t.freeSupport = [])
-    (ρ : Env.{u} (Project.fo_bound_context n) []) (x : V.{u}) :
-    (Project.fo_term t.weaken ((Term.freeSupport_weaken t).trans hc)).eval (ρ.pushBound x) =
-      (Project.fo_term t hc).eval ρ := by
-  cases t with
-  | bound _ => rfl
-  | free _ => cases hc
-
 /-- 原模式的代入律：固定范围，仅改变公式原有的变量。 -/
 theorem sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
     (θ : Fin n → Project.Term m) (ht : ∀ i, (θ i).freeSupport = []) (d : V.{u})
@@ -49,14 +31,14 @@ theorem sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
     exact (sat_weaken (s := SetSort.set) (.rel .membership (.cons (Project.fo_term (t.bind θ)
         ((Term.freeSupport_bind_of_closed θ ht t).trans hc.1)) (.cons (Project.fo_term (t'.bind θ)
         ((Term.freeSupport_bind_of_closed θ ht t').trans hc.2)) .nil))) ρ d).trans
-      ((sat_mem _ _ _).trans ((sc_ptm t hc.1 θ ht ρ τ h) ▸
-        (sc_ptm t' hc.2 θ ht ρ τ h) ▸ (sat_mem _ _ _).symm.trans
+      ((sat_mem _ _ _).trans ((ptm_substitute t hc.1 θ ht ρ τ h) ▸
+        (ptm_substitute t' hc.2 θ ht ρ τ h) ▸ (sat_mem _ _ _).symm.trans
           (sat_weaken (s := SetSort.set) (Project.fo_formula (.mem t t') hc) τ d).symm))
   | atom r _ ts =>
     have kc := (TermVector.freeClosed_bind_iff_of_closed θ ht ts).mpr hc
     have e i : (Project.fo_term ((ts.bind θ) i) (kc i)).eval ρ =
         (Project.fo_term (ts i) (hc i)).eval τ := by
-      simpa only [TermVector.get_bind] using sc_ptm (ts i) (hc i) θ ht ρ τ h
+      simpa only [TermVector.get_bind] using ptm_substitute (ts i) (hc i) θ ht ρ τ h
     cases r with
     | extensionalEq =>
       exact (sat_weaken (s := SetSort.set) (.equal (Project.fo_term ((ts.bind θ) 0) (kc 0))
@@ -83,7 +65,7 @@ theorem sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
   | forallE φ ih | existsE φ ih =>
     have e x := ih hc (Term.liftSubstitution θ) (Term.liftSubstitution_closed θ ht)
       (ρ.pushBound x) (τ.pushBound x) (fun i =>
-        fin_cases rfl (fun i => (sc_pw (θ i) (ht i) ρ x).trans (h i)) i)
+        fin_cases rfl (fun i => (ptm_weaken (θ i) (ht i) ρ x).trans (h i)) i)
     first
     | exact ⟨fun p x hx => (e x).mp (p x hx), fun p x hx => (e x).mpr (p x hx)⟩
     | exact nn_congr ⟨fun ⟨x, hx, p⟩ => ⟨x, hx, (e x).mp p⟩,

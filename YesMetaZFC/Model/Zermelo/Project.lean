@@ -148,6 +148,24 @@ theorem ptm_correct {n} (t : Project.Term n) (hc : t.freeSupport = [])
   | bound i => exact h i
   | free _ => cases hc
 
+theorem ptm_substitute {n m} (t : Project.Term n) (hc : t.freeSupport = [])
+    (θ : Fin n → Project.Term m) (ht : ∀ i, (θ i).freeSupport = [])
+    (ρ : Env.{u} (Project.fo_bound_context m) []) (τ : Env.{u} (Project.fo_bound_context n) [])
+    (h : ∀ i, (Project.fo_term (θ i) (ht i)).eval ρ = τ.boundVal (Project.fo_bound_variable i)) :
+    (Project.fo_term (t.bind θ) ((Term.freeSupport_bind_of_closed θ ht t).trans hc)).eval ρ =
+      (Project.fo_term t hc).eval τ := by
+  cases t with
+  | bound i => exact h i
+  | free _ => cases hc
+
+theorem ptm_weaken {n} (t : Project.Term n) (hc : t.freeSupport = [])
+    (ρ : Env.{u} (Project.fo_bound_context n) []) (x : V.{u}) :
+    (Project.fo_term t.weaken ((Term.freeSupport_weaken t).trans hc)).eval (ρ.pushBound x) =
+      (Project.fo_term t hc).eval ρ := by
+  cases t with
+  | bound _ => rfl
+  | free _ => cases hc
+
 /-- 正确性针对仓库原翻译，不重写对象逻辑或理论公理。 -/
 theorem formula_correct {s n} (φ : Project.Formula s n) (hc : φ.FreeClosed)
     (ρ : Env.{u} (Project.fo_bound_context n) []) (τ : PEnv.{u} n)
