@@ -54,7 +54,7 @@ theorem bounded_transport_derives (universal positive : Bool)
   change (limit.weakenFree SetSort.set).eval env = (.fvar .here : SetOpenTerm (.set :: free)).eval env → _
   intro he
   have ht : (boundedBody universal body).satisfies env ↔ (boundedResult universal body limit).satisfies env := by
-    cases universal <;> simp only [boundedBody, boundedResult, boundedAt, Bool.false_eq_true, if_false, if_true,
+    cases universal <;> simp only [boundedBody, boundedResult, boundedAt, Bool.false_eq_true, ite_false, ite_true,
       ObjectBoundedReflection.allAt, ObjectBoundedReflection.existsAt, Formula.satisfies, Arguments.eval, Term.eval_weakenBound]
     all_goals rw [he]
   cases positive with
@@ -88,7 +88,7 @@ theorem bounded_term_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
   apply reflects_of_signed positive ?_ hProof
   have hs : (boundedBody universal body).satisfies (env.pushFree (limit.eval env)) ↔
       (boundedAt universal body.abstractFreeTop limit).satisfies env := by
-    cases universal <;> simp only [boundedBody, boundedAt, Bool.false_eq_true, if_false, if_true,
+    cases universal <;> simp only [boundedBody, boundedAt, Bool.false_eq_true, ite_false, ite_true,
       ObjectBoundedReflection.allAt, ObjectBoundedReflection.existsAt, Formula.satisfies, Arguments.eval, Term.eval_weakenBound]
     all_goals
       first | apply forall_congr' | apply exists_congr

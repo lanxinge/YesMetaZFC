@@ -109,8 +109,9 @@ theorem Tg_raw_request_d.continue_checked_l
     request.first_l hZFC root cut tree hm qn mn qr lf levels ne
   -- 先固定原环境，再分别消去树、模型与反射环境，避免生成巨大的依赖消去式。
   refine source.elim fun nc h => h.elim fun ι h => h.elim fun ν h => ?_
-  obtain ⟨eq,issued,seed,result,arity,boundEq,newEq,s,t,a,oldPlay,oldGraph,oldSize,oldLabels,b,is,it,
-    γ,Vγ,tγ,slice,omegaSlice,lower,L,U,rankU,small,cofinal,highχ,highτ,rest⟩ := h
+  refine match h with
+  | ⟨eq,issued,seed,result,arity,boundEq,newEq,s,t,a,oldPlay,oldGraph,oldSize,oldLabels,b,is,it,
+      γ,Vγ,tγ,slice,omegaSlice,lower,L,U,rankU,small,cofinal,highχ,highτ,rest⟩ => ?_
   obtain ⟨θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j₁,q₁,p₁,tree₁,extension₁,node₁,edge₁,move₁,root₁,
     lf₁,levels₁,entries₁,owner⟩ := rest
   refine owner.elim fun mp h => ?_
@@ -140,9 +141,10 @@ theorem Tg_raw_request_d.continue_checked_l
       finiteTarget nodeQuery maxQuery scopeQuery emptyQuery points₅ programPoints highτ bound₁
       sliceP omegaP targetLower oldTree
   let ρ₂ := tg_round_env_d (tg_restart_env_d ρ ε εr πp v₂) a₂
-  obtain ⟨seed₂,round₂,hw₂,request₂,point,shortPoint,lower₂,L₂,W₂,r₂,saved₂,code₂,above₂,base₂,
-    cofinal₂,name₂,X,K,R',F,c',d',Y,RY,j,κ',A',D',u',image,α,β,hα,hβ,hκ,limitα,rankβ,
-    B,kback,carrierBack,injectionBack,imageBack,predBack,inverse,returned⟩ := renewal
+  refine match renewal with
+  | ⟨seed₂,round₂,hw₂,request₂,point,shortPoint,lower₂,L₂,W₂,r₂,saved₂,code₂,above₂,base₂,
+      cofinal₂,name₂,X,K,R',F,c',d',Y,RY,j,κ',A',D',u',image,α,β,hα,hβ,hκ,limitα,rankβ,
+      B,kback,carrierBack,injectionBack,imageBack,predBack,inverse,returned⟩ => ?_
   -- 恢复几何也取同一次 εr；旧图与新保存轮没有另选一个代表。
   have rankγ := (rr_rank_native_l I mn.2.1 hN ⟨γ,slice.rank.1⟩ ⟨Vγ,slice.rank.2.1⟩).mp slice.rank
   have oldPlay' : Tg_play_d I N R C (ι.bound 4).val.val (ι.bound 3).val.val
@@ -248,15 +250,18 @@ theorem Tg_raw_request_d.continue_l
       Tg_prefix_d I k' A Z R₂ C₂ (b 4) (b 3) (b 20) z₂ q₂ f' ∧ Fseq_end_d I ω f' f y := by
   obtain ⟨m₀,r₀,row,hm₀,index₀,stored,tuple₀,link₀,vs₀,code₀,rest⟩ :=
     request.continue_checked_l hZFC root cut tree hm qn mn qr lf levels ne prior
-  obtain ⟨L₁,θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j₁,q₁,p₁,high₁,mid,first,node₁,edge₁,move₁,root₁,
-    function₁,levels₁,entries₁,_,certificate₁,embed₁,rootMap₁,composition₁,rest⟩ := rest
+  refine match rest with
+  | ⟨L₁,θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j₁,q₁,p₁,high₁,mid,first,node₁,edge₁,move₁,root₁,
+      function₁,levels₁,entries₁,_,certificate₁,embed₁,rootMap₁,composition₁,rest⟩ => ?_
   obtain ⟨wp,ηp,Cp,L₂,W₂,r₂,saved,vs,us,code,oldPoints,restart,base,cofinal,name,rest⟩ := rest
-  obtain ⟨θ₂,T₂,Q₂,G₂,E₂,Λ₂,d₂,Z,R₂,j₂,q₂,p₂,next,second,node₂,edge₂,move₂,root₂,
-    function₂,levels₂,entries₂,rowLink,_,target,certificate₂,embed₂,rootMap₂,composition₂,critical,
-    l,Vc,Γc,gc,_,_,rest⟩ := rest
+  refine match rest with
+  | ⟨θ₂,T₂,Q₂,G₂,E₂,Λ₂,d₂,Z,R₂,j₂,q₂,p₂,next,second,node₂,edge₂,move₂,root₂,
+      function₂,levels₂,entries₂,rowLink,_,target,certificate₂,embed₂,rootMap₂,composition₂,critical,
+      l,Vc,Γc,gc,_,_,rest⟩ => ?_
   obtain ⟨w₂,η₂,C₂,z₂,_,_,_,_,current,nd,ι₂,points,_,hw,index,_,_,_,_,play,_,rest⟩ := rest
-  obtain ⟨γ₂,Vγ₂,tγ₂,_,_,_,B,fA,carrier,letters,restriction,τ,u,Aq,Uq,Dq,rq,mq,bq,hq,qq,
-    _,_,_,_,_,_,_,_,answered⟩ := rest
+  refine match rest with
+  | ⟨γ₂,Vγ₂,tγ₂,_,_,_,B,fA,carrier,letters,restriction,τ,u,Aq,Uq,Dq,rq,mq,bq,hq,qq,
+      _,_,_,_,_,_,_,_,answered⟩ => ?_
   have native := ZFC.models_zf_l (certificate₂.native_l I hZF tree.omega)
   obtain ⟨k',H',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
     answered.input_l hZF current target.2.1 native nd ι₂ τ u

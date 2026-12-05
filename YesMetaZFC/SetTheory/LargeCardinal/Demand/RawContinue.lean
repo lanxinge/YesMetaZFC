@@ -129,9 +129,13 @@ theorem td_raw_continue_l
       (coords 2 ▸ below) mp commonP ε round (points 2) (points 5) ι issued points basePoints realTrace realPoint
       sliceP omegaP lettersP rootsP lower' historyBound numbersρ archive archiveBound powerCount oddCount
       supportBelow alphabetCode oddCode depth chosen rootLow roundLetters roundTree ha sequence index treeLinks
-  obtain ⟨L₂,W₂,X₂,K₂,R₂,F₂,c₂,d₂,Y₂,S₂,j₂,κ₂,U₂,E₂,u₂,image₂,_,_,second⟩ := second
+  refine second.elim fun L₂ h => h.elim fun W₂ h => h.elim fun X₂ h => h.elim fun K₂ h =>
+    h.elim fun R₂ h => h.elim fun F₂ h => h.elim fun c₂ h => h.elim fun d₂ h => ?_
+  obtain ⟨Y₂,S₂,j₂,κ₂,U₂,E₂,u₂,image₂,_,_,second⟩ := h
   obtain ⟨α₂,β₂,B₂,v₂,zp,_,_,_,_,_,_,_,numsP,second⟩ := second
-  obtain ⟨Ls₂,Js₂,Os₂,Zs₂,Ds₂,ps₂,Vs₂,Ws₂,qs₂,cH,H,RH,J,qH,pH,_,target,embed,rootH,rootGraph,payload₂,_,second⟩ := second
+  refine second.elim fun Ls₂ h => h.elim fun Js₂ h => h.elim fun Os₂ h => h.elim fun Zs₂ h =>
+    h.elim fun Ds₂ h => h.elim fun ps₂ h => h.elim fun Vs₂ h => h.elim fun Ws₂ h => h.elim fun qs₂ h => ?_
+  obtain ⟨cH,H,RH,J,qH,pH,_,target,embed,rootH,rootGraph,payload₂,_,second⟩ := h
   obtain ⟨mh,lH,VH,ΔH,gH,D,tH,_,_,_,_,_,_,_,second⟩ := second
   obtain ⟨ζ₂,_,_,_,_,_,_,_,_,_,_,ι',images,issued',_,second⟩ := second
   obtain ⟨CH,γH,VH₀,tH₀,sliceH,_,_,_,boundH,_,_,_,wLow,aLow,second⟩ := second

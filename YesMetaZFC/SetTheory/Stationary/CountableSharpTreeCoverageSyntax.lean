@@ -169,7 +169,7 @@ theorem cr_tree_cover_forces_l (CM : M.Models ZFC) (ρ : Env M 62) (data : Formu
     have he : i.val + 63 ≠ 62 := by omega
     change (if h : i.val + 63 < 62 then ρ.bound ⟨_,h⟩ else
       if i.val + 63 = 62 then b else τ ⟨_,_⟩) = τ i
-    simp only [dif_neg hi,if_neg he,Nat.add_sub_cancel]
+    simp only [dite_eq_right hi,ite_eq_right he,Nat.add_sub_cancel]
   have raw : Formula.satisfies ρ' cr_cover_force_input_m := by
     apply (cr_cover_force_input_sat_l Z (cr_tree_root_closed_l true) ρ').mpr
     have h : Cr_tree_input_d Z (fun i : Fin 62 => ρ'.bound (i.castLE (by decide))) :=

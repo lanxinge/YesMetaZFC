@@ -31,14 +31,14 @@ theorem max_square_le_godel_pair_value (left right : Nat) :
       godel_pair_value left right := by
   by_cases hOrder : left < right
   · rw [Nat.max_eq_right (Nat.le_of_lt hOrder),
-      godel_pair_value, if_pos hOrder]
+      godel_pair_value, ite_eq_left hOrder]
     exact Nat.le_add_right _ left
   · have hMax : max left right = left := by
       by_cases hLe : left ≤ right
       · exact (Nat.max_eq_right hLe).trans
           (Nat.le_antisymm (Nat.le_of_not_lt hOrder) hLe)
-      · exact if_neg hLe
-    rw [hMax, godel_pair_value, if_neg hOrder]
+      · exact ite_eq_right hLe
+    rw [hMax, godel_pair_value, ite_eq_right hOrder]
     exact Nat.le_trans (Nat.le_add_right _ left)
       (Nat.le_add_right _ right)
 /-- 配对值严格落在下一平方数之前。 -/
@@ -50,15 +50,15 @@ theorem godel_pair_value_lt_max_succ_square (left right : Nat) :
     rw [hPow, hPow, Nat.mul_succ, Nat.succ_mul]
   by_cases hOrder : left < right
   · rw [Nat.max_eq_right (Nat.le_of_lt hOrder),
-      godel_pair_value, if_pos hOrder, hSquare]
+      godel_pair_value, ite_eq_left hOrder, hSquare]
     exact Nat.lt_of_lt_of_le (Nat.add_lt_add_left hOrder _)
       (Nat.le_add_right _ (right + 1))
   · have hReverse : right ≤ left := Nat.le_of_not_lt hOrder
     have hMax : max left right = left := by
       by_cases hLe : left ≤ right
       · exact (Nat.max_eq_right hLe).trans (Nat.le_antisymm hReverse hLe)
-      · exact if_neg hLe
-    rw [hMax, godel_pair_value, if_neg hOrder, hSquare]
+      · exact ite_eq_right hLe
+    rw [hMax, godel_pair_value, ite_eq_right hOrder, hSquare]
     exact Nat.add_lt_add_left (Nat.lt_succ_of_le hReverse) _
 /-- 相等的配对值必定位于同一个平方壳层。 -/
 theorem max_eq_of_godel_pair_value_eq
@@ -107,7 +107,7 @@ theorem godel_pair_value_eq_iff
     by_cases hLe : a ≤ b
     · exact (Nat.max_eq_right hLe).trans
         (Nat.le_antisymm (Nat.le_of_not_lt h) hLe)
-    · exact if_neg hLe
+    · exact ite_eq_right hLe
   have hCancel {a b c : Nat} (h : a + b = a + c) : b = c := by
     by_cases hEq : b = c
     · exact hEq
@@ -122,13 +122,13 @@ theorem godel_pair_value_eq_iff
       by_cases hOrder₂ : left₂ < right₂
       · rw [Nat.max_eq_right (Nat.le_of_lt hOrder₂)] at hMax
         subst right₂
-        rw [godel_pair_value, if_pos hOrder₁,
-          godel_pair_value, if_pos hOrder₂] at hCode
+        rw [godel_pair_value, ite_eq_left hOrder₁,
+          godel_pair_value, ite_eq_left hOrder₂] at hCode
         exact ⟨hCancel hCode, rfl⟩
       · rw [hMaxLeft hOrder₂] at hMax
         subst left₂
-        rw [godel_pair_value, if_pos hOrder₁,
-          godel_pair_value, if_neg hOrder₂] at hCode
+        rw [godel_pair_value, ite_eq_left hOrder₁,
+          godel_pair_value, ite_eq_right hOrder₂] at hCode
         have hStrict : right₁ ^ 2 + left₁ < right₁ ^ 2 + right₁ + right₂ :=
           Nat.lt_of_lt_of_le (Nat.add_lt_add_left hOrder₁ _)
             (Nat.le_add_right _ right₂)
@@ -137,16 +137,16 @@ theorem godel_pair_value_eq_iff
       by_cases hOrder₂ : left₂ < right₂
       · rw [Nat.max_eq_right (Nat.le_of_lt hOrder₂)] at hMax
         subst right₂
-        rw [godel_pair_value, if_neg hOrder₁,
-          godel_pair_value, if_pos hOrder₂] at hCode
+        rw [godel_pair_value, ite_eq_right hOrder₁,
+          godel_pair_value, ite_eq_left hOrder₂] at hCode
         have hStrict : left₁ ^ 2 + left₂ < left₁ ^ 2 + left₁ + right₁ :=
           Nat.lt_of_lt_of_le (Nat.add_lt_add_left hOrder₂ _)
             (Nat.le_add_right _ right₁)
         exact False.elim ((Nat.ne_of_lt hStrict) hCode.symm)
       · rw [hMaxLeft hOrder₂] at hMax
         subst left₂
-        rw [godel_pair_value, if_neg hOrder₁,
-          godel_pair_value, if_neg hOrder₂] at hCode
+        rw [godel_pair_value, ite_eq_right hOrder₁,
+          godel_pair_value, ite_eq_right hOrder₂] at hCode
         exact ⟨rfl, hCancel hCode⟩
   · intro hCoordinates
     rcases hCoordinates with ⟨rfl, rfl⟩
@@ -197,29 +197,29 @@ theorem godel_unpair_value_spec (code : Nat) :
         exact ih
       rw [godel_unpair_value, hPair, godel_unpair_next]
       by_cases hOrder : left < right
-      · rw [if_pos hOrder]
-        rw [godel_pair_value, if_pos hOrder] at hCode
+      · rw [ite_eq_left hOrder]
+        rw [godel_pair_value, ite_eq_left hOrder] at hCode
         by_cases hGap : left + 1 < right
-        · rw [if_pos hGap, godel_pair_value, if_pos hGap]
+        · rw [ite_eq_left hGap, godel_pair_value, ite_eq_left hGap]
           exact congrArg Nat.succ hCode
         · have hAdjacent : left + 1 = right :=
             Nat.le_antisymm hOrder (Nat.le_of_not_lt hGap)
-          rw [if_neg hGap, godel_pair_value,
-            if_neg (Nat.not_lt_zero right), Nat.add_zero]
+          rw [ite_eq_right hGap, godel_pair_value,
+            ite_eq_right (Nat.not_lt_zero right), Nat.add_zero]
           calc
             right ^ 2 + right = right ^ 2 + (left + 1) :=
               congrArg (fun n => right ^ 2 + n) hAdjacent.symm
             _ = code + 1 := congrArg Nat.succ hCode
-      · rw [if_neg hOrder]
-        rw [godel_pair_value, if_neg hOrder] at hCode
+      · rw [ite_eq_right hOrder]
+        rw [godel_pair_value, ite_eq_right hOrder] at hCode
         by_cases hGap : right < left
         · have hNextOrder : ¬left < right + 1 :=
             Nat.not_lt_of_ge hGap
-          rw [if_pos hGap, godel_pair_value, if_neg hNextOrder]
+          rw [ite_eq_left hGap, godel_pair_value, ite_eq_right hNextOrder]
           exact congrArg Nat.succ hCode
         · have hEqual : right = left :=
             Nat.le_antisymm (Nat.le_of_not_lt hOrder) (Nat.le_of_not_lt hGap)
-          rw [if_neg hGap, godel_pair_value, if_pos (Nat.zero_lt_succ left),
+          rw [ite_eq_right hGap, godel_pair_value, ite_eq_left (Nat.zero_lt_succ left),
             Nat.add_zero]
           rw [hEqual] at hCode
           have hPow (n : Nat) : n ^ 2 = n * n := by
@@ -248,9 +248,9 @@ theorem godel_unpair_value_pair (left right : Nat) :
 theorem left_le_godel_pair_value (left right : Nat) :
     left ≤ godel_pair_value left right := by
   by_cases hOrder : left < right
-  · rw [godel_pair_value, if_pos hOrder]
+  · rw [godel_pair_value, ite_eq_left hOrder]
     exact Nat.le_add_left left (right ^ 2)
-  · rw [godel_pair_value, if_neg hOrder]
+  · rw [godel_pair_value, ite_eq_right hOrder]
     exact Nat.le_trans (Nat.le_add_left left (left ^ 2))
       (Nat.le_add_right _ right)
 /-- Gödel 配对值不小于右坐标。 -/
@@ -265,9 +265,9 @@ theorem right_le_godel_pair_value (left right : Nat) :
           Nat.mul_le_mul_left right hRightPositive
         _ = right ^ 2 := by
           rw [Nat.pow_succ, Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
-    rw [godel_pair_value, if_pos hOrder]
+    rw [godel_pair_value, ite_eq_left hOrder]
     exact Nat.le_trans hSquare (Nat.le_add_right _ left)
-  · rw [godel_pair_value, if_neg hOrder]
+  · rw [godel_pair_value, ite_eq_right hOrder]
     exact Nat.le_add_left right _
 /-- 规范反配对的左分量不超过原代码。 -/
 theorem godel_unpair_value_left_le (code : Nat) : (godel_unpair_value code).1 ≤ code := by

@@ -35,13 +35,13 @@ theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
     · subst i; simp [f, ne.symm]
     · by_cases hj : i = n
       · subst i; simp [f, ne.symm]
-      · simp only [f, if_neg hi, if_neg hj]
+      · simp only [f, ite_eq_right hi, ite_eq_right hj]
   have fm i (hi : M.mem i m) : M.mem (f i) m := by
     by_cases hl : i = l
-    · simp only [f, if_pos hl]; exact hm.predecessor_mem
+    · simp only [f, ite_eq_left hl]; exact hm.predecessor_mem
     · by_cases hn : i = n
-      · simp only [f, if_neg hl, if_pos hn]; exact lm
-      · simpa only [f, if_neg hl, if_neg hn] using hi
+      · simp only [f, ite_eq_right hl, ite_eq_left hn]; exact lm
+      · simpa only [f, ite_eq_right hl, ite_eq_right hn] using hi
   let ρ : Env M 2 := ⟨Fin.cases l (fun _ => n), fun _ => n⟩
   let φ : BinarySchema 2 := { code := closedₛ set[4] ⟪
     (⌜(.bound 1 : Term 4)⌝ₛ = ⌜(.bound 2 : Term 4)⌝ₛ ∧ ⌜(.bound 0 : Term 4)⌝ₛ = ⌜(.bound 3 : Term 4)⌝ₛ) ∨
@@ -84,7 +84,7 @@ theorem ts_at_insert_l {ω ν A c R l n m r s δ U D w β x : M.Domain}
     · have il : i ≠ l := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) l (eq ▸ hi)
       have inn : i ≠ n := fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) n
         (eq ▸ on.transitive l hn.predecessor_mem i hi)
-      simpa only [f, if_neg il, if_neg inn] using
+      simpa only [f, ite_eq_right il, ite_eq_right inn] using
         (orig i y (on.transitive l hn.predecessor_mem i hi)).mp ((kept i y hi).mpr hy)
     · subst i
       have eq := (fn0_function_l (ZF.modelsKP hZF) type.tuple).1.2 l y x hy inserted

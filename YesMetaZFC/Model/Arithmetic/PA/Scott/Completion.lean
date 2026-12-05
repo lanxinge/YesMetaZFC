@@ -125,9 +125,9 @@ private theorem tree_of_model (f : Stream d)
     · have e : sign_l C j (r j) = p := by simpa [signs] using ej
       rw [← e]
       by_cases b : (sentence_l C j).TrueIn M
-      · rw [show r j = true from if_pos b]
+      · rw [show r j = true from ite_eq_left b]
         exact b
-      · rw [show r j = false from if_neg b]
+      · rw [show r j = false from ite_eq_right b]
         exact b
   cases e : checked_l C a (path_l r k) i
   · rfl
@@ -349,7 +349,7 @@ private theorem fin_ax_code {k : Nat} (a : Fin k → Option (Sentence σ)) (i : 
     opt_l (fun p : {p : Sentence σ // fin_d a p} => fm_code C p.val) (fin_ax a i) =
       if h : i < k then opt_l (fm_code C) (a ⟨i,h⟩) else 0 := by
   by_cases h : i < k
-  · simp only [fin_ax,dif_pos h,opt_map_m,Function.comp_def,opt_attach_m]
+  · simp only [fin_ax,dite_eq_left h,opt_map_m,Function.comp_def,opt_attach_m]
   · simp [fin_ax,h,opt_l]
 
 private theorem ax_union_code {T U : Theory σ} (a : Axioms T) (b : Axioms U) (n : Nat) :
@@ -361,7 +361,7 @@ private theorem ax_union_code {T U : Theory σ} (a : Axioms T) (b : Axioms U) (n
   by_cases e : n = 0
   · simp [ax_union,e,opt_l]
   · match h : tag_l n with
-    | 0 | 1 => simp only [ax_union,if_neg e,h,opt_map_m,Function.comp_def]
+    | 0 | 1 => simp only [ax_union,ite_eq_right e,h,opt_map_m,Function.comp_def]
     | _+2 => simp [ax_union,e,h,opt_l]
 
 private theorem ax_num_eq (X : Nat → Bool) (f : Stream d)
@@ -381,20 +381,20 @@ private theorem ax_num_eq (X : Nat → Bool) (f : Stream d)
   · simp [ax_p,ez]
   · match et : tag_l z with
     | 0 =>
-      simp only [if_neg ez,fin_ax_code]
+      simp only [ite_eq_right ez,fin_ax_code]
       by_cases h : data_l z < k
-      · rw [dif_pos h]
+      · rw [dite_eq_left h]
         simp [ax_p,ez,et,h,ha _ (Nat.lt_of_lt_of_le h hk),hf]
       · simp [ax_p,ez,h]
     | 1 =>
-      simp only [if_neg ez,fin_ax_code]
+      simp only [ite_eq_right ez,fin_ax_code]
       by_cases h : data_l z < k
       · have hj : data_l z < ((bits_read_l n).take k).length := len.symm ▸ h
-        rw [dif_pos hj]
+        rw [dite_eq_left hj]
         by_cases e : entry_l (snd_l n) (data_l z)=1 <;>
           simp [ax_p,Prog.value,ez,et,h,signs,sign_l,bit _ hj,e,opt_l,fm_code]
       · have hj : ¬ data_l z < ((bits_read_l n).take k).length := len.symm ▸ h
-        rw [dif_neg hj]
+        rw [dite_eq_right hj]
         simp [ax_p,ez,h]
     | j+2 =>
       by_cases h : data_l z < k <;> simp [ax_p,ez,et,h]

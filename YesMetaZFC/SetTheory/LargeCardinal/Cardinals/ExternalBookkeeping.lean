@@ -45,7 +45,7 @@ noncomputable def Bk_countable.subtype {D : Type u} (count : Bk_countable D)
   dsimp [e]
   have hc : count.enum (count.pick c.1) = c.1 := count.pick_spec c.1
   rw [hc]
-  simp only [dif_pos c.2]
+  simp only [dite_eq_left c.2]
 
 /-! 显式可数空间对有限乘积封闭；代码元组因此不需要额外的外部选择。 -/
 def Bk_countable.prod {A : Type u} {B : Type v}
@@ -99,7 +99,7 @@ theorem Bk_countable.replete_l {C : Type u} (count : Bk_countable C) :
       Nat.le_mul_of_pos_right (k + 1) (Nat.zero_lt_succ k)
     constructor
     · dsimp [YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l]
-      rw [if_pos h]
+      rw [ite_eq_left h]
       omega
     · simp only [YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.unpair_pair_l,
         count.pick_spec]
@@ -114,7 +114,7 @@ theorem Bk_countable.replete_l {C : Type u} (count : Bk_countable C) :
         (Nat.le_add_right (count.pick c * count.pick c + count.pick c) (k + 1))
     constructor
     · dsimp [YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l]
-      rw [if_neg h]
+      rw [ite_eq_right h]
       exact Nat.lt_of_lt_of_le h₁ (Nat.le_trans hn h₂)
     · simp only [YesMetaZFC.Model.Arithmetic.PrimitiveRecursive.unpair_pair_l,
         count.pick_spec]
@@ -303,7 +303,7 @@ theorem Bk_tail_system.schedule_l
   have henum : enum n = c := hcode
   have hcond : sys.stage (enum n) ≤ n := by simpa only [henum] using hnstage
   refine ⟨n, hbranch, henum, hcond, ?_⟩
-  simp only [z, dif_pos hcond]
+  simp only [z, dite_eq_left hcond]
 
 theorem Bk_tail_cover.condensation_l
     {C : Type u} {S : Nat → Type v} {Y : Type w} {B : Type q}

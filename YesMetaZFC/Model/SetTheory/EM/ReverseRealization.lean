@@ -72,20 +72,20 @@ private theorem st_wsk_template_l {ω c X R B a i n l F k : M.Domain} {m r : Nat
     intro j hj
     by_cases e : j = i
     · have ev : (v j).eval ρ = y := by
-        simp only [v,if_pos e]
+        simp only [v,ite_eq_left e]
         exact Fin.lastCases_last (motive := fun _ => N.Domain) (last := y) (cast := w)
       exact (hg.2 j _).mpr (Or.inl ⟨e,congrArg Subtype.val ev⟩)
     · refine (hg.2 j _).mpr (Or.inr ⟨e,(hf.2 j _).mpr ⟨hj,?_⟩⟩)
       by_cases hn : M.mem j n
       · let q := Classical.choose ((wt_num_members_l z.1 nm j).mp hn)
         have ev : ((v j).eval ρ).val = (p q).val := by
-          simp only [v,if_neg e,dif_pos hn]
+          simp only [v,ite_eq_right e,dite_eq_left hn]
           change (Fin.lastCases (motive := fun _ => N.Domain) y w q.castSucc.castSucc).val = (p q).val
           rw [Fin.lastCases_castSucc]
           exact congrArg Subtype.val (Fin.lastCases_castSucc (motive := fun _ => N.Domain) (last := u) (cast := p) q)
         exact Or.inl ⟨hn,(seq.entries j _).mpr ⟨q,Classical.choose_spec ((wt_num_members_l z.1 nm j).mp hn),ev.symm⟩⟩
       · have ev : ((v j).eval ρ).val = B := by
-          simp only [v,if_neg e,dif_neg hn]
+          simp only [v,ite_eq_right e,dite_eq_right hn]
           change (Fin.lastCases (motive := fun _ => N.Domain) y w (Fin.last m).castSucc).val = B
           rw [Fin.lastCases_castSucc]
           exact congrArg Subtype.val (Fin.lastCases_last (motive := fun _ => N.Domain) (last := u) (cast := p))

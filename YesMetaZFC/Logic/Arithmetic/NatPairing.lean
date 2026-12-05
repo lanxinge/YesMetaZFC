@@ -28,11 +28,11 @@ theorem pair_unpair_l (n : Nat) : pair_l (unpair_l n).1 (unpair_l n).2 = n := by
   change n < (n.sqrt + 1) * (n.sqrt + 1) at h₁
   rw [h₂] at h₁
   by_cases h : n - n.sqrt * n.sqrt < n.sqrt
-  · simp only [unpair_l, if_pos h, pair_l]
+  · simp only [unpair_l, ite_eq_left h, pair_l]
     omega
-  · simp only [unpair_l, if_neg h, pair_l]
+  · simp only [unpair_l, ite_eq_right h, pair_l]
     have h₃ : ¬n.sqrt < n - n.sqrt * n.sqrt - n.sqrt := by omega
-    rw [if_neg h₃]
+    rw [ite_eq_right h₃]
     omega
 
 /-- 两个相邻平方之间的区间唯一确定配对所在的层。 -/
@@ -50,11 +50,11 @@ theorem unpair_pair_l (a b : Nat) : unpair_l (pair_l a b) = (a, b) := by
   by_cases h : a < b
   · have hi : b*b+a < (b+1)*(b+1) := by
       simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]; omega
-    rw [pair_l, if_pos h, unpair_l, layer (by omega) hi]
+    rw [pair_l, ite_eq_left h, unpair_l, layer (by omega) hi]
     simp [h]
   · have hi : a*a+a+b < (a+1)*(a+1) := by
       simp only [Nat.mul_add, Nat.add_mul, Nat.mul_one, Nat.one_mul]; omega
-    rw [pair_l, if_neg h, unpair_l, layer (by omega) hi]
+    rw [pair_l, ite_eq_right h, unpair_l, layer (by omega) hi]
     have e : a*a+a+b-a*a = a+b := by omega
     simp [e, show ¬a+b<a by omega]
 

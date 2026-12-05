@@ -78,7 +78,7 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))
     have atom (p : (N).Domain) : Formula.satisfies (⟨fun i => [B,T,z,p,s,t].get i,fun _ => t⟩ : Env N 6) (bg_atom_m k) ↔
         (if k then Eq_force_d N B T z p s t else Mem_force_d N B T z p s t) := by
-      cases k <;> simp only [bg_atom_m,Bool.false_eq_true,if_false,if_true,eq_force_sat_l N native.1,mem_force_sat_l N native.1] <;> rfl
+      cases k <;> simp only [bg_atom_m,Bool.false_eq_true,ite_false,ite_true,eq_force_sat_l N native.1,mem_force_sat_l N native.1] <;> rfl
     apply (BinarySchema.read_open _ _ ρ s.val t.val).trans
     simp only [Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
     exact ⟨fun ⟨p,hp,hH,h⟩ => ⟨⟨p,hp⟩,hH,(atom ⟨p,hp⟩).mp ((decode ⟨p,hp⟩).mp h)⟩,

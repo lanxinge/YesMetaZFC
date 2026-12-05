@@ -133,7 +133,7 @@ private theorem table_rec (p : Prog) {b k : Nat → Nat} (hb : Rec_d b) (hk : Re
 
 private theorem table_next (p : Prog) (b k x : Nat) (h : x < b) :
     lookup b (table p b (k+1)) x = p.eval (lookup b (table p b k)) (pair_l x 0) := by
-  rw [lookup,if_pos h]
+  rw [lookup,ite_eq_left h]
   simp [table,rounds_entry_m _ _ _ _ _ _ h,step]
 
 private theorem table_sound (p : Prog) (b k x : Nat) (h : lookup b (table p b k) x ≠ 0) :

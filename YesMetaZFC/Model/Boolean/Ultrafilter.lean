@@ -86,10 +86,10 @@ theorem tarski_extension_l {B : Type u} {𝔹 : BA_alg B}
   have hf : ∀ G, R.le G (f G) := by
     intro G
     by_cases hMax : Maximal_l G.val
-    · simp only [f, dif_pos hMax]
+    · simp only [f, dite_eq_left hMax]
       intro s hs
       exact hs
-    · simp only [f, dif_neg hMax]
+    · simp only [f, dite_eq_right hMax]
       change Extends_l G.val (Classical.choose
         (exists_strict_extension_of_not_maximal_l G.val G.property.1 hMax))
       exact (Classical.choose_spec

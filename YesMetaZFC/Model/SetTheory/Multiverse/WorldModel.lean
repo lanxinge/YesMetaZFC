@@ -55,9 +55,9 @@ theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native
       (Definitional.Formula.freeClosed_bind_iff_of_closed t
         (fun j => by
           by_cases h : v j = i
-          · rw [show t j = .newest from if_pos h]
+          · rw [show t j = .newest from ite_eq_left h]
             rfl
-          · rw [show t j = .bound j.succ from if_neg h]
+          · rw [show t j = .bound j.succ from ite_eq_right h]
             rfl) φ).mpr hφ
     let D' : UnarySchema k := {code := closedₛ[closed] ψ}
     have read (x : M.native_l.Domain) (g : B.model.Domain) (up : Senv_update_d I f i x.val g) :
@@ -66,9 +66,9 @@ theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native
       have hg := (hD g).mpr (up.function_l I ((hD f).mp hf) hi x.property)
       have at_j j : B.model.PairMember I (v j) ((t j).eval τ).val g := by
         by_cases eq : v j = i
-        · rw [show t j = .newest from if_pos eq]
+        · rw [show t j = .newest from ite_eq_left eq]
           exact (up.2 (v j) x.val).mpr (.inl ⟨eq,rfl⟩)
-        · rw [show t j = .bound j.succ from if_neg eq]
+        · rw [show t j = .bound j.succ from ite_eq_right eq]
           exact (up.2 (v j) (a j).val).mpr (.inr ⟨eq,ha j⟩)
       have v' := sem M.carrier M.rel D M.code g M.spec ext hD hg
         (Definitional.Env.substitute τ t) at_j
@@ -89,12 +89,12 @@ theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native
       (Definitional.Formula.freeClosed_bind_iff_of_closed t
         (fun l => by
           by_cases h : v l = i
-          · rw [show t l = .bound 1 from if_pos h]
+          · rw [show t l = .bound 1 from ite_eq_left h]
             rfl
           · by_cases h' : v l = j
-            · rw [show t l = .newest by simp only [t,if_neg h,if_pos h']]
+            · rw [show t l = .newest by simp only [t,ite_eq_right h,ite_eq_left h']]
               rfl
-            · rw [show t l = .bound l.succ.succ by simp only [t,if_neg h,if_neg h']]
+            · rw [show t l = .bound l.succ.succ by simp only [t,ite_eq_right h,ite_eq_right h']]
               rfl) φ).mpr hφ
     let D' : BinarySchema k := {code := closedₛ[closed] ψ}
     have read (x y : M.native_l.Domain) :
@@ -106,12 +106,12 @@ theorem gh_zfc_wf_l (wf : WellFounded B.model.mem) (M : B.world_m) (Z : M.native
         by_cases eq : v l = i
         · have dif : v l ≠ j := eq ▸ ne
           have hx := (ug.2 (v l) x.val).mpr (.inl ⟨eq,rfl⟩)
-          rw [show t l = .bound 1 from if_pos eq]
+          rw [show t l = .bound 1 from ite_eq_left eq]
           exact (uh.2 (v l) x.val).mpr (.inr ⟨dif,hx⟩)
         · by_cases eq' : v l = j
-          · rw [show t l = .newest by simp only [t,if_neg eq,if_pos eq']]
+          · rw [show t l = .newest by simp only [t,ite_eq_right eq,ite_eq_left eq']]
             exact (uh.2 (v l) y.val).mpr (.inl ⟨eq',rfl⟩)
-          · rw [show t l = .bound l.succ.succ by simp only [t,if_neg eq,if_neg eq']]
+          · rw [show t l = .bound l.succ.succ by simp only [t,ite_eq_right eq,ite_eq_right eq']]
             exact (uh.2 (v l) (a l).val).mpr (.inr ⟨eq',(ug.2 _ _).mpr (.inr ⟨eq,ha l⟩)⟩)
       have v' := sem M.carrier M.rel D M.code h M.spec ext hD ((hD h).mpr fh)
         (Definitional.Env.substitute τ t) at_l

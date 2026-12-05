@@ -29,7 +29,7 @@ theorem cr_query_sat_l (Z : M.Models ZF) (s : Bool) (ρ : Env M 3) :
       Cr_task_domain_d (kp_pair_l (ZF.modelsKP Z)) (ρ.bound 0) A J ∧ M.mem (ρ.bound 2) J ∧
       (if s then Cr_sharp_d Z (ρ.bound 0) A (ρ.bound 1) (ρ.bound 2)
        else ¬ Cr_sharp_d Z (ρ.bound 0) A (ρ.bound 1) (ρ.bound 2)) := by
-  cases s <;> simp only [cr_query_m,Bool.false_eq_true,if_false,if_true,Formula.satisfies_exists_iff,
+  cases s <;> simp only [cr_query_m,Bool.false_eq_true,ite_false,ite_true,Formula.satisfies_exists_iff,
     Formula.satisfies_conj_iff,baire_sat_l (kp_pair_l (ZF.modelsKP Z)) Z.1,cr_tasks_sat_l Z,
     Formula.satisfies_mem_iff,Formula.satisfies_neg_iff,cr_sharp_sat_l Z] <;> rfl
 

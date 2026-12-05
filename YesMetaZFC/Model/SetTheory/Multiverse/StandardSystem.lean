@@ -138,7 +138,7 @@ theorem gh_type_ssy_l (K : M.Models KP) {w : M.Domain} (hw : M.IsOmega w)
     have eq : (fun n => enc (d n)) =
         (fun n => if enc (raw n) = n then enc (GhSyntax.read_m [] Δ _ ρ (n+1) n) else bp 0 0) := by
       funext n
-      by_cases e : enc (raw n) = n <;> simp only [d, e, if_true, if_false, formula_encode]
+      by_cases e : enc (raw n) = n <;> simp only [d, e, ite_true, ite_false, formula_encode]
     rw [eq]
     exact Rec_d.if_eq_m t Rec_d.id_m r (.const_m _)
   have r : RecSet_d (fun k => ∃ φ, p φ ∧ enc φ = k) :=
@@ -154,14 +154,14 @@ theorem gh_type_ssy_l (K : M.Models KP) {w : M.Domain} (hw : M.IsOmega w)
           have step := GhSyntax.read_encode_l ρ (raw n) lt
           rw [e] at step
           exact ⟨raw n, e, (sat _).mp (step ▸ (show (GhSyntax.read_m [] Δ _ ρ (n+1) n).satisfies
-            (ξ.pushFree a) by simpa only [d, e, if_true] using h))⟩
-        · simp only [d, e, if_false, FirstOrder.Formula.satisfies] at h
+            (ξ.pushFree a) by simpa only [d, e, ite_true] using h))⟩
+        · simp only [d, e, ite_false, FirstOrder.Formula.satisfies] at h
       · rintro ⟨φ, rfl, h⟩
         have e : enc (raw (enc φ)) = enc φ := by
           change enc (GhSyntax.read_m [] Δ Δ VariableRenaming.id (enc φ+1) (enc φ)) = _
           rw [GhSyntax.read_encode_l VariableRenaming.id φ (k := enc φ+1) (Nat.lt_succ_self _),
             GhSyntax.rename_id_l]
-        simpa only [d, e, if_true, GhSyntax.read_encode_l ρ φ (k := enc φ+1) (Nat.lt_succ_self _)] using (sat φ).mpr h
+        simpa only [d, e, ite_true, GhSyntax.read_encode_l ρ φ (k := enc φ+1) (Nat.lt_succ_self _)] using (sat φ).mpr h
     change ((bit_m .here (.there .here) n).satisfies (ξ.pushFree a) ↔ (d n).satisfies (ξ.pushFree a)) ↔ _
     rw [bit_sat_l K (ξ.pushFree a) .here (.there .here) hw n, exact_d]
     rfl

@@ -105,14 +105,14 @@ theorem characteristic_m {X : Nat → Bool} {P : Nat → Prop} (pos : Ce_d X P) 
   intro z
   simp only [a, y, fst_pair_l, snd_pair_l]
   by_cases h₁ : snd_l z = 1
-  · simp only [if_pos h₁, ← ep, e]
+  · simp only [ite_eq_left h₁, ← ep, e]
     rw [h₁]
     cases b : f (fst_l z) <;> simp [bit_l, b]
   · by_cases h₀ : snd_l z = 0
-    · simp only [if_neg h₁, if_pos h₀, ← eq, e]
+    · simp only [ite_eq_right h₁, ite_eq_left h₀, ← eq, e]
       rw [h₀]
       cases b : f (fst_l z) <;> simp [bit_l, b]
-    · simp only [if_neg h₁, if_neg h₀, Nat.zero_ne_one, exists_false, iff_false]
+    · simp only [ite_eq_right h₁, ite_eq_right h₀, Nat.zero_ne_one, exists_false, iff_false]
       unfold bit_l
       split <;> omega
 

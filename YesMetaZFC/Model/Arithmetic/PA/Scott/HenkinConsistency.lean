@@ -26,7 +26,7 @@ theorem signed_true_m (B : Structure.{0,0,0,0} σ) (hb : Theory.Models (base_l.r
     (signed_l (bit_sent c (0 : Nat) i) (Y i)).TrueIn B ↔ (StdBit.bit_d (A := base_l.red B) (const_val B 0) i ↔ Y i=true) := by
   have bit := bit_sent_m B hb c hc 0 i
   cases e : Y i with
-  | true => simpa only [signed_l, e, if_true, iff_true] using bit
+  | true => simpa only [signed_l, e, ite_true, iff_true] using bit
   | false =>
     change (¬(bit_sent c (0 : Nat) i).TrueIn B) ↔ (_ ↔ false=true)
     simpa using not_congr bit
@@ -78,7 +78,7 @@ private theorem finite_witness_m (r k : Nat) : ∃ v : Nat → Nat, v 0 = r ∧
         · obtain ⟨a, ea⟩ := ex; exact ⟨a, fun _ => ea⟩
         · exact ⟨0, fun h => (ex h).elim⟩
       let w (j : Nat) := if j=k+1 then a else v j
-      have agree (j : Nat) (hj : j < k+1) : v j = w j := (if_neg (Nat.ne_of_lt hj)).symm
+      have agree (j : Nat) (hj : j < k+1) : v j = w j := (ite_eq_right (Nat.ne_of_lt hj)).symm
       refine ⟨w, (agree 0 (Nat.zero_lt_succ _)).symm.trans h0, ?_⟩
       intro p hp
       have tr := agree_m agree p hp
@@ -88,7 +88,7 @@ private theorem finite_witness_m (r k : Nat) : ∃ v : Nat → Nat, v 0 = r ∧
       change holds_d w p (w (fm_code nat_sym p+1))
       by_cases ec : fm_code nat_sym p=k
       · cases fm_inj nat_sym (ec.trans hq.symm)
-        rw [ec, show w (k+1) = a from if_pos rfl]
+        rw [ec, show w (k+1) = a from ite_eq_left rfl]
         exact (tr a).mp (ha old)
       · have lt : fm_code nat_sym p < k := by omega
         rw [←agree _ (Nat.succ_lt_succ lt)]

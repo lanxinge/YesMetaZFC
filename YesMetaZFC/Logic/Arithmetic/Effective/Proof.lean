@@ -131,7 +131,7 @@ private theorem proof_complete {T : Theory (sig_m d)} {ax : Axioms T} (ha : ax.C
       have lt := Nat.lt_of_le_of_lt (pair_le b a).2 (field_lt 5 Θ.length (pair_l b a)).2
       obtain ⟨h,hx⟩ := ha₁ k (Nat.lt_of_lt_of_le lt (Nat.le_of_lt_succ hk))
       refine ⟨.free_substitution ρ h,?_⟩
-      simp only [proof_read,node_pos,if_false,tag_node,data_node,fst_pair_l,snd_pair_l]
+      simp only [proof_read,node_pos,ite_false,tag_node,data_node,fst_pair_l,snd_pair_l]
       -- 先恢复源上下文，再恢复代入。两次运输都保留搭载的推导。
       let f (Γ : List sort_m) : Option (Checked T Δ) := do
         let ts ← args_at C [] Δ Γ b

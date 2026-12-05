@@ -51,8 +51,8 @@ theorem Cl_native_terminal_d.lower_bound_l {ω Ω z q : M.Domain} {P : Co_pmax_c
   let v' : Fin 19 → M.Domain := fun j => if j = 18 then P.J.val else v j
   have owns j : M.mem (v' j) P.D := by
     by_cases eq : j = 18
-    · simpa only [v',if_pos eq] using P.J.property
-    · simpa only [v',if_neg eq] using own j
+    · simpa only [v',ite_eq_left eq] using P.J.property
+    · simpa only [v',ite_eq_right eq] using own j
   have trace' : Co_ns_trace0_d (v 15) (v 12) P.J.val := vL.symm ▸ vY.symm ▸ target
   obtain ⟨⟨eval,len,init,tip,model,map,ideal,param,_⟩,hz,hd,ha,crit,X,R,code,src,k⟩ := record
   have checked : Cl_limit_record_d ω z P.k.val b.val p v' := by

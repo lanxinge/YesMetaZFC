@@ -107,12 +107,12 @@ theorem Tg_raw_request_d.reset_checked_l
   have empty' : ι.bound 23 = ι.bound 1 := Subtype.ext (Subtype.ext
     ((eq 23).trans (empty.trans (eq 1).symm)))
   -- 一次解包同时固定共同图、完整池、目标上下文和两份实际原记录。
-  obtain ⟨l,Vc,Dc,t,common,Pκ,rankP,high,square,_,Bp,t₀,_,_,pool,restrict,_,_,predPool,
-    mp,target,embed,rootMap,rootGraph,w₂,η₂,C₂,z₂,iw,iη,iC,numbers,pointω,current,nd,ι₂,ε₂,
-    points,issued₂,eqω,ordinal,boundκ,_,member,_,_,reply,sameReply,label,domain,type,
-    finiteL,finiteNp,pointBase,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language,queries⟩ :=
-    data.raw_reset_reply_l hZF tree.omega root mn native request.context nc ι ρ issued round hw links
-      empty' growth L W X K R₁ F c₁ d₁ Y S j₁ κ₁ U₁ D₁ u₁ V rankV carrier idGraph cert
+  refine match data.raw_reset_reply_l hZF tree.omega root mn native request.context nc ι ρ issued round hw links
+      empty' growth L W X K R₁ F c₁ d₁ Y S j₁ κ₁ U₁ D₁ u₁ V rankV carrier idGraph cert with
+  | ⟨l,Vc,Dc,t,common,Pκ,rankP,high,square,_,Bp,t₀,_,_,pool,restrict,_,_,predPool,
+      mp,target,embed,rootMap,rootGraph,w₂,η₂,C₂,z₂,iw,iη,iC,numbers,pointω,current,nd,ι₂,ε₂,
+      points,issued₂,eqω,ordinal,boundκ,_,member,_,_,reply,sameReply,label,domain,type,
+      finiteL,finiteNp,pointBase,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language,queries⟩ => ?_
   let Pn := smdl_structure_l I (R := R₂) mp.2.1
   let Cp : Pn.Domain := ⟨C₂,current.member⟩
   have targetZF := ZFC.models_zf_l (target.native_l I hZF tree.omega)

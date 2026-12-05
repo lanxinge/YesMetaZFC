@@ -21,7 +21,7 @@ theorem cs_classify_sat_l (hKP : M.Models KP) {n} (b : Bool) (p : Cs_code (n + 2
   have htest {k} (η : Env M k) (t : Term k) :
       Formula.satisfies η (if b then Formula.existsMem t .truth else Formula.forallMem t .falsum) ↔
         (if b then ∃ z, M.mem z (t.eval η) else ∀ z, ¬ M.mem z (t.eval η)) := by
-    cases b <;> simp only [Bool.false_eq_true, if_false, if_true, Formula.satisfies_existsMem_iff,
+    cases b <;> simp only [Bool.false_eq_true, ite_false, ite_true, Formula.satisfies_existsMem_iff,
       Formula.satisfies_forallMem_iff, Formula.satisfies_truth_iff, Formula.satisfies_falsum_iff, and_true]
   rw [S1_binary.sat_l]
   simp only [schema_read, cs_classify_s, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, S1_binary.matrix_sat_l, htest]
@@ -43,7 +43,7 @@ theorem cs_pair_compl_l (hM : M.Models KPi) {n} (p : Cs_code (n + 2))
   let hKP := (KPi.models_iff_l.mp hM).1
   intro ρ x y
   change (cs_classify_s true p).schema.denote ρ x y ↔ ¬ (cs_classify_s false p).schema.denote ρ x y
-  simp only [cs_classify_sat_l hKP, if_true, Bool.false_eq_true, if_false]
+  simp only [cs_classify_sat_l hKP, ite_true, Bool.false_eq_true, ite_false]
   constructor
   · rintro ⟨v, hv, z, hz⟩ ⟨w, hw, he⟩
     exact he z (cs_eval_unique_l hM hv hw ▸ hz)

@@ -20,7 +20,7 @@ theorem countable_parameters_l (M : SetTheory.Structure.{u}) (hE : Extensional M
   obtain ⟨A, hA, ha, e, he⟩ := SetTheory.countable_elementary_l (model_l M) f
   refine ⟨A, hA, ?_, ?_, e, he⟩
   · intro i
-    simpa only [f, dif_pos i.isLt] using ha i.val
+    simpa only [f, dite_eq_left i.isLt] using ha i.val
   · exact submodel_extensional_l A hA hE
 
 /-- 有限原赋值的全部自由闭合公式及任意原理论，在同一个实际可数模型中反射。 -/

@@ -113,7 +113,7 @@ theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
             have hEq : fields = head := by
               funext i
               have h := congrArg (fun xs => xs[i.val]?) hList
-              simpa only [List.getElem?_ofFn, i.isLt, dif_pos, Option.some.injEq] using h
+              simpa only [List.getElem?_ofFn, i.isLt, dite_eq_left, Option.some.injEq] using h
             rw [← hEq]; exact hInput
           rw [hHead]
           apply checked_rule_bounded_values h𝒩 rules localCondition hPositive rule hRule values hv hBounds hGuards hLocal

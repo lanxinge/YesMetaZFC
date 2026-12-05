@@ -120,27 +120,37 @@ set_predicate Mv_check_at_d / mv_check_at_m (X R p a t) in H using I :=
   ⟪rr_rel_anchor_sat_l[⟨check_m (.bound 2) (.bound 1) .newest,
     check_m_freeClosed _ _ _ rfl rfl rfl⟩] (X, R, rowₛ[t,a,p])⟫
 
+/-- 三个赋值坐标逐一取环境元素的底层值。 -/
+private theorem mv_val_row_l (M : Mv_code_m I) (a b c : M.native_l.Domain) :
+    (fun i => (sp_cons a (sp_cons b (sp_cons c Fin.elim0)) i).val) =
+      sp_cons a.val (sp_cons b.val (sp_cons c.val Fin.elim0)) :=
+  funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
+
 theorem mv_pair_at_read_l (M : Mv_code_m I) (E' : Extensional M.native_l) (e a b : M.native_l.Domain) :
     Mv_pair_at_d I M.carrier M.rel e.val a.val b.val ↔ KPair_d M.native_l e a b := by
   let ρ : Env M.native_l 3 := ⟨sp_cons b (sp_cons a (sp_cons e Fin.elim0)),fun _ => e⟩
-  exact (mv_rel_read_l I M (kpair_m (.bound 2) (.bound 1) .newest) (kpair_m_freeClosed _ _ _ rfl rfl rfl) ρ).trans
-    (kpair_sat_l M.native_l E' ρ (.bound 2) (.bound 1) .newest)
+  refine Iff.trans ?_ (kpair_sat_l M.native_l E' ρ (.bound 2) (.bound 1) .newest)
+  change Rr_denote_d I M.carrier M.rel (kpair_m (.bound 2) (.bound 1) .newest)
+    (sp_cons b.val (sp_cons a.val (sp_cons e.val Fin.elim0))) ↔ _
+  rw [← mv_val_row_l I M b a e]
+  exact mv_rel_read_l I M _ (kpair_m_freeClosed _ _ _ rfl rfl rfl) ρ
 
 theorem mv_entry_at_read_l (M : Mv_code_m I) (E' : Extensional M.native_l) (a b f : M.native_l.Domain) :
     Mv_entry_at_d I M.carrier M.rel a.val b.val f.val ↔ Entry_d M.native_l a b f := by
   let ρ : Env M.native_l 3 := ⟨sp_cons f (sp_cons b (sp_cons a Fin.elim0)),fun _ => f⟩
-  exact (mv_rel_read_l I M (entry_m (.bound 2) (.bound 1) .newest) (entry_m_freeClosed _ _ _ rfl rfl rfl) ρ).trans
-    (entry_sat_l M.native_l E' ρ (.bound 2) (.bound 1) .newest)
+  refine Iff.trans ?_ (entry_sat_l M.native_l E' ρ (.bound 2) (.bound 1) .newest)
+  change Rr_denote_d I M.carrier M.rel (entry_m (.bound 2) (.bound 1) .newest)
+    (sp_cons f.val (sp_cons b.val (sp_cons a.val Fin.elim0))) ↔ _
+  rw [← mv_val_row_l I M f b a]
+  exact mv_rel_read_l I M _ (entry_m_freeClosed _ _ _ rfl rfl rfl) ρ
 
 theorem mv_check_at_read_l (M : Mv_code_m I) (E' : Extensional M.native_l) (p a t : M.native_l.Domain) :
     Mv_check_at_d I M.carrier M.rel p.val a.val t.val ↔ Check_d M.native_l p a t := by
   let ρ : Env M.native_l 3 := ⟨sp_cons t (sp_cons a (sp_cons p Fin.elim0)),fun _ => t⟩
-  have h : (fun i => (ρ.bound i).val) = sp_cons t.val (sp_cons a.val (sp_cons p.val Fin.elim0)) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))
   refine Iff.trans ?_ (check_sat_l M.native_l E' ρ (.bound 2) (.bound 1) .newest)
   change Rr_denote_d I M.carrier M.rel (check_m (.bound 2) (.bound 1) .newest)
     (sp_cons t.val (sp_cons a.val (sp_cons p.val Fin.elim0))) ↔ _
-  rw [← h]
+  rw [← mv_val_row_l I M t a p]
   exact mv_rel_read_l I M _ (check_m_freeClosed _ _ _ rfl rfl rfl) ρ
 
 end YesMetaZFC.SetTheory.Multiverse

@@ -24,7 +24,7 @@ theorem readBytes_pack (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256) (a
       have hdiv : (byte + 256 * packBytes tail) / 256 = packBytes tail := by omega
       have hmod : (byte + 256 * packBytes tail) % 256 = byte := by omega
       rw [readBytes.eq_def, he]
-      rw [dif_neg (by omega)]
+      rw [dite_eq_right (by omega)]
       rw [hdiv, hmod]
       rw [ih (fun b h => hBytes b (by simp [h]))]
       simp
@@ -52,8 +52,12 @@ theorem readTokens_varint (n : Nat) (rest : List Nat) (value scale : Nat) (acc :
       split
       · rename_i h
         simp only [List.singleton_append, readTokens, h, ↓reduceIte]
-        have hzero : ¬(scale != 1 && n == 0) = true := by simp; exact hCanonical
-        simp [hzero]
+        have hzero : ¬(scale != 1 && n == 0) = true := by
+          intro h
+          obtain ⟨hs, hn⟩ := Bool.and_eq_true_iff.mp h
+          have hs' : scale ≠ 1 := fun e => by subst scale; cases hs
+          exact hCanonical hs' (Nat.eq_of_beq_eq_true hn)
+        rw [ite_eq_right hzero]
       · rename_i h
         have hmod := Nat.mod_lt n (by decide : 0 < 128)
         have hpos : n / 128 ≠ 0 := by omega

@@ -71,7 +71,7 @@ theorem atomic_transport_derives {free : SetContext} (membership positive : Bool
       (secondBody.instantiateTop (.fvar .here)) := by
     cases membership <;> cases positive <;>
       simpa only [firstBody, secondBody, polarity, atomicBody, membership_formula,
-        Bool.false_eq_true, if_false, if_true, Formula.instantiateTop_neg,
+        Bool.false_eq_true, ite_false, ite_true, Formula.instantiateTop_neg,
         Formula.instantiateTop_equal, Formula.instantiateTop_rel,
         Arguments.instantiateTop_cons, Arguments.instantiateTop_nil,
         Term.instantiateTop_bvar_here, Term.instantiateTop_fvar,
@@ -79,7 +79,7 @@ theorem atomic_transport_derives {free : SetContext} (membership positive : Bool
   have hResult := Derives.eq_subst (body := secondBody) (Derives.eq_symm hRight) hMiddle'
   cases membership <;> cases positive <;>
     simpa only [Γ, secondBody, atomicResult, polarity, atomicBody, membership_formula,
-      Bool.false_eq_true, if_false, if_true, Formula.instantiateTop_neg,
+      Bool.false_eq_true, ite_false, ite_true, Formula.instantiateTop_neg,
       Formula.instantiateTop_equal, Formula.instantiateTop_rel,
       Arguments.instantiateTop_cons, Arguments.instantiateTop_nil,
       Term.instantiateTop_bvar_here, Term.instantiateTop_fvar,

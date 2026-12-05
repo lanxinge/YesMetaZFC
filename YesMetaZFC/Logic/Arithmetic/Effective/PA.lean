@@ -34,7 +34,7 @@ theorem pa_covers_m : pa_ax_m.Covers := by
     let b := fm_code arith_m φ
     let i := node_l 1 (pair_l Δ.length b)
     refine ⟨i,.induction φ,?_⟩
-    simp only [i,pa_ax_m,node_pos,if_false,tag_node,data_node,snd_pair_l]
+    simp only [i,pa_ax_m,node_pos,ite_false,tag_node,data_node,snd_pair_l]
     let run (Θ : List sort_m) : Option {p : Sentence signature_m // PA.theory_m p} :=
       (fm_at arith_m [] (s::Θ) b).map
       (fun ψ => ⟨_,PA.axiom_m.induction ψ⟩)
@@ -190,7 +190,7 @@ theorem pa_ax_rec_m : Rec_d (fun i => opt_l (fun p : {p : Sentence signature_m /
         cases h : fm_read arith_m [] (s::ctx (fst_l (data_l i))) (snd_l (data_l i)+1) (snd_l (data_l i)) with
         | none => simp [opt_l]
         | some φ =>
-          simp only [opt_l,Option.map_some,Nat.add_sub_cancel,Nat.succ_ne_zero,if_false]
+          simp only [opt_l,Option.map_some,Nat.add_sub_cancel,Nat.succ_ne_zero,ite_false]
           have eq := ind_eq φ
           simp only [List.length_replicate] at eq
           rw [eq]

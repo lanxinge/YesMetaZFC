@@ -35,9 +35,9 @@ theorem sc_separation_of_schema_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
     apply read X R E c g src.1 ext space ((space g).mpr (u.function_l I fn hi x.property))
     intro k
     by_cases eq : v k = i
-    · simp only [Definitional.Env.substitute,s,if_pos eq]
+    · simp only [Definitional.Env.substitute,s,ite_eq_left eq]
       exact (u.2 _ _).mpr (Or.inl ⟨eq,rfl⟩)
-    · simp only [Definitional.Env.substitute,s,if_neg eq]
+    · simp only [Definitional.Env.substitute,s,ite_eq_right eq]
       exact (u.2 _ _).mpr (Or.inr ⟨eq,(values k).2⟩)
   obtain ⟨A,spec⟩ := sep ψ ρ D₀
   refine ⟨A.val,A.property,(ssep_relation_l I tr src hD A.property).mpr ?_⟩

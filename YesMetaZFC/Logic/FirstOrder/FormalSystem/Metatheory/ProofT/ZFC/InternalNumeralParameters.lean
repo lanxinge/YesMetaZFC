@@ -67,7 +67,7 @@ theorem numeral_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         (SyntaxTransform.boundLift_empty
           (fun {sort} (entry : Variable [] sort) =>
             VariableSubstitution.abstractBound (σ := signature) (free := free) SetSort.set entry) depth entry)
-      simpa only [PureSourceInstantiation.term, hCode, Bool.false_eq_true, if_false, Nat.zero_add] using!
+      simpa only [PureSourceInstantiation.term, hCode, Bool.false_eq_true, ite_false, Nat.zero_add] using!
         bound_identity h𝒩 2 true (by simp [ObjectSyntaxTransform.rules])
           (numeral_natural h𝒩 depth) hNamed (numeral_natural h𝒩 entry.index) (fun _ => numeral_lt h𝒩 hIndex)) (by
       intro depth sort entry
@@ -75,13 +75,13 @@ theorem numeral_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       | here =>
         have hCode := ObjectCodeInstantiation.variable_of_encode (node 𝒩) values false depth _
           (SyntaxTransform.freeLift_abstract (free := free) depth Variable.here)
-        simpa only [PureSourceInstantiation.term, hCode, Bool.false_eq_true, if_false, Nat.zero_add] using!
+        simpa only [PureSourceInstantiation.term, hCode, Bool.false_eq_true, ite_false, Nat.zero_add] using!
           bound_point h𝒩 (numeral_natural h𝒩 depth) hNamed
       | there previous =>
         have hCode := ObjectCodeInstantiation.variable_of_encode (node 𝒩) values true previous.index _
           (SyntaxTransform.freeLift_abstract (free := free) depth (.there previous))
         obtain ⟨input, hi, hg⟩ := (hValues previous.index).2
-        simpa only [PureSourceInstantiation.term, hCode, if_true, Nat.zero_add] using!
+        simpa only [PureSourceInstantiation.term, hCode, ite_true, Nat.zero_add] using!
           PureSourceNumeralSyntax.graph_transform h𝒩 (numeral_natural h𝒩 2) (numeral_natural h𝒩 depth)
             hNamed (numeral_lt h𝒩 (by decide)) hi (hValues previous.index).1 hg) 0 body
 

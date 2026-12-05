@@ -23,48 +23,48 @@ theorem structural_syntax (hℳ : Theory.Models ℳ theory) :
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · apply close_of_curried
     intro b a
-    exact PureRelatedStage.term_definition hℳ a b
+    apply PureRelatedStage.term_definition hℳ a b
   · apply close_of_curried
     intro c b a
-    exact PureRelatedStage.term_list_definition hℳ a b c
+    apply PureRelatedStage.term_list_definition hℳ a b c
   · apply close_of_curried
     intro b a
-    exact PureRelatedStage.formula_definition hℳ a b
+    apply PureRelatedStage.formula_definition hℳ a b
 
 theorem related_term (hℳ : Theory.Models ℳ theory) :
     related_term_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRelatedSentence hℳ related_term_code_at_definition_axiom (by decide +kernel)).mp
   apply close_of_curried
   intro c b a
-  exact PureRelatedStage.related_term_definition hℳ a b c
+  apply PureRelatedStage.related_term_definition hℳ a b c
 
 theorem related_term_list (hℳ : Theory.Models ℳ theory) :
     related_term_list_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRelatedSentence hℳ related_term_list_code_at_definition_axiom (by decide +kernel)).mp
   apply close_of_curried
   intro d c b a
-  exact PureRelatedStage.related_term_list_definition hℳ a b c d
+  apply PureRelatedStage.related_term_list_definition hℳ a b c d
 
 theorem related_formula (hℳ : Theory.Models ℳ theory) :
     related_formula_code_at_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRelatedSentence hℳ related_formula_code_at_definition_axiom (by decide +kernel)).mp
   apply close_of_curried
   intro c b a
-  exact PureRelatedStage.related_formula_definition hℳ a b c
+  apply PureRelatedStage.related_formula_definition hℳ a b c
 
 theorem related_term_set (hℳ : Theory.Models ℳ theory) :
     related_term_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRelatedSentence hℳ related_term_set_definition_axiom (by decide +kernel)).mp
   apply close_of_curried
   intro b a
-  exact PureRelatedStage.term_set_definition hℳ a b
+  apply PureRelatedStage.term_set_definition hℳ a b
 
 theorem related_formula_set (hℳ : Theory.Models ℳ theory) :
     related_formula_set_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRelatedSentence hℳ related_formula_set_definition_axiom (by decide +kernel)).mp
   apply close_of_curried
   intro b a
-  exact PureRelatedStage.formula_set_definition hℳ a b
+  apply PureRelatedStage.formula_set_definition hℳ a b
 
 theorem syntax_transform_parameter_order (𝒩 : Structure.{0,0,0,x} S) (a b c d e f g : 𝒩.Carrier s) :
     (syntax_transform_definition_instance (.fvar (.there (.there (.there (.there (.there (.there .here))))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
@@ -96,7 +96,7 @@ theorem syntax_transform (hℳ : Theory.Models ℳ theory) :
   cases tail6 with | cons a tail7 =>
   cases tail7
   apply (syntax_transform_parameter_order (PureTransformStage.expansion hℳ).model a b c d e f g).mpr
-  exact PureTransformStage.syntaxTransform_definition hℳ a b c d e f g
+  apply PureTransformStage.syntaxTransform_definition hℳ a b c d e f g
 
 theorem free_variable_occurs_parameter_order (𝒩 : Structure.{0,0,0,x} S) (a b c : 𝒩.Carrier s) :
     (free_variable_occurs_definition_instance (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies
@@ -124,33 +124,33 @@ theorem free_variable_occurs (hℳ : Theory.Models ℳ theory) :
   cases tail2 with | cons a tail3 =>
   cases tail3
   apply (free_variable_occurs_parameter_order (PureTransformStage.expansion hℳ).model a b c).mpr
-  exact PureTransformStage.freeVariableOccurs_definition hℳ a b c
+  apply PureTransformStage.freeVariableOccurs_definition hℳ a b c
 
 theorem structure_axiom (hℳ : Theory.Models ℳ theory) :
     structure_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRelatedSentence hℳ structure_definition_axiom (by decide +kernel)).mp
   apply close_of_curried
   intro c b a
-  exact PureRelatedStage.structure_definition hℳ a b c
+  apply PureRelatedStage.structure_definition hℳ a b c
 
 theorem modus_ponens (hℳ : Theory.Models ℳ theory) :
     modus_ponens_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply (fromRelatedSentence hℳ modus_ponens_definition_axiom (by decide +kernel)).mp
   apply close_of_curried
   intro c b a
-  exact PureRelatedStage.modus_ponens_definition hℳ a b c
+  apply PureRelatedStage.modus_ponens_definition hℳ a b c
 
 theorem term_value (hℳ : Theory.Models ℳ theory) :
     term_value_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro f e d c b a
-  exact PureCompletedStage.termValue_definition hℳ a b c d e f
+  apply PureCompletedStage.termValue_definition hℳ a b c d e f
 
 theorem term_list_value (hℳ : Theory.Models ℳ theory) :
     term_list_value_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro g f e d c b a
-  exact PureCompletedStage.termListValue_definition hℳ a b c d e f g
+  apply PureCompletedStage.termListValue_definition hℳ a b c d e f g
 
 theorem related_syntax (hℳ : Theory.Models ℳ theory) :
     related_syntax_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) :=

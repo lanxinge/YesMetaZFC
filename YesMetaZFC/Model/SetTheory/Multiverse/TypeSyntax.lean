@@ -196,10 +196,10 @@ private theorem tm_num_eq_l {Γ Δ Θ : SortContext ℒ} (ρ : VariableRenaming 
   by_cases t : tag j = 0
   · by_cases e : rest j < Γ.length <;> simp [tm_num_l, tm_m, t, e, term_encode, pure_symbols_l]
   · by_cases e : rest j < Δ.length
-    · simp only [tm_num_l, tm_m, if_neg t, if_pos e, dif_pos e]
+    · simp only [tm_num_l, tm_m, ite_eq_right t, ite_eq_left e, dite_eq_left e]
       change bp 0 (bp 1 (ν (rest j))) = bp 0 (bp 1 (ρ (slot_m Δ (rest j) e)).index)
       rw [h, slot_index_l]
-    · simp only [tm_num_l, tm_m, if_neg t, if_neg e, dif_neg e]
+    · simp only [tm_num_l, tm_m, ite_eq_right t, ite_eq_right e, dite_eq_right e]
       rfl
 
 private def bp_p (a b : Prog) : Prog :=

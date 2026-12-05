@@ -59,7 +59,7 @@ theorem pf_ssat_standard_l (Z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I
         by_cases e : v t = i
         · exact (hg.2 _ _).mpr (.inl ⟨e,by simp [u,e,Definitional.Term.eval_newest]⟩)
         · exact (hg.2 _ _).mpr (.inr ⟨e,by
-            simp only [u,if_neg e]
+            simp only [u,ite_eq_right e]
             change M.PairMember I (v t) (ρ.bound t).val f
             exact read t⟩)
       have env (y : (smdl_structure_l I (R := R) s.2.1).Domain) g (hg : Senv_update_d I f i y.val g)

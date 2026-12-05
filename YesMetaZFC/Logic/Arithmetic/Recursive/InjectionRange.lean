@@ -49,21 +49,21 @@ theorem Ce_d.injective_range_m {X : Nat → Bool} {P : Nat → Prop} (h : Ce_d X
   refine ⟨f, hf, ?_, fun n => ?_⟩
   · intro s t e
     change (if c s=1 then fst_l s+fst_l s else s+s+1) = (if c t=1 then fst_l t+fst_l t else t+t+1) at e
-    by_cases a : c s=1 <;> by_cases b : c t=1 <;> simp only [a, b, if_true, if_false] at e
+    by_cases a : c s=1 <;> by_cases b : c t=1 <;> simp only [a, b, ite_true, ite_false] at e
     · exact first_unique_m ((ec s).mpr a) ((ec t).mpr b) (by omega)
     all_goals omega
   · constructor
     · intro hp
       obtain ⟨t, ht⟩ := (ev n).mp hp
       obtain ⟨u, hu⟩ := first_exists_m v ht
-      exact ⟨pair_l n u, by simp only [f, if_pos ((ec _).mp hu), fst_pair_l]⟩
+      exact ⟨pair_l n u, by simp only [f, ite_eq_left ((ec _).mp hu), fst_pair_l]⟩
     · rintro ⟨s, hs⟩
       by_cases a : c s=1
-      · simp only [f, if_pos a] at hs
+      · simp only [f, ite_eq_left a] at hs
         have en : fst_l s = n := by omega
         apply (ev n).mpr
         exact ⟨snd_l s, by rw [←en, pair_unpair_l]; exact ((ec _).mpr a).1⟩
-      · simp only [f, if_neg a] at hs
+      · simp only [f, ite_eq_right a] at hs
         omega
 
 end YesMetaZFC.Logic.Arithmetic.Recursive.Oracle

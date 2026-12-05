@@ -99,8 +99,8 @@ theorem pair_m (m n : Nat) : Pairing.graph_l (value_l (ℳ := ℳ) m) (value_l n
     (value_l (NatPairing.pair_l m n)) := by
   by_cases h : m < n
   · apply (Pairing.of_lt_m ((lt_m hPA m n).mpr h)).mpr
-    simp only [NatPairing.pair_l, if_pos h, mul_m (PA.q_models_m hPA), add_m (PA.q_models_m hPA)]
+    simp only [NatPairing.pair_l, ite_eq_left h, mul_m (PA.q_models_m hPA), add_m (PA.q_models_m hPA)]
   · apply (Pairing.of_not_lt_m (fun h₁ => h ((lt_m hPA m n).mp h₁))).mpr
-    simp only [NatPairing.pair_l, if_neg h, mul_m (PA.q_models_m hPA), add_m (PA.q_models_m hPA)]
+    simp only [NatPairing.pair_l, ite_eq_right h, mul_m (PA.q_models_m hPA), add_m (PA.q_models_m hPA)]
 
 end YesMetaZFC.Model.Arithmetic.Numeral

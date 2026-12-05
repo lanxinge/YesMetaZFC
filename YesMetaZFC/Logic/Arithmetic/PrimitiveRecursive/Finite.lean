@@ -133,7 +133,7 @@ theorem pack_witness_m {P : Nat → Nat → Prop} (n : Nat)
       obtain ⟨a, ha⟩ := hk k (Nat.lt_succ_self _)
       refine ⟨fun j => if j=k then a else f j, fun j hj => ?_⟩
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj | rfl
-      · simpa only [if_neg (Nat.ne_of_lt hj)] using hf j hj
+      · simpa only [ite_eq_right (Nat.ne_of_lt hj)] using hf j hj
       · simpa using ha
   obtain ⟨f, hf⟩ := e n h
   exact ⟨pack_l f n, fun j hj => by rw [entry_pack_l f hj]; exact hf j hj⟩

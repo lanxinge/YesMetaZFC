@@ -81,7 +81,7 @@ theorem sfm_decompile_l (wf : WellFounded M.mem) {ω F n r : M.Domain} (hw : M.I
           · subst k
             simp only [Definitional.Env.substitute,s]
             exact (upd.2 (v i) x.val).mpr (Or.inl ⟨rfl,rfl⟩)
-          · simp only [Definitional.Env.substitute,s,if_neg eq]
+          · simp only [Definitional.Env.substitute,s,ite_eq_right eq]
             exact (upd.2 (v k) (ρ.bound k).val).mpr (Or.inr ⟨fun h => eq (inj h),p k⟩)
         rw [ssat_exists_l I Z program eval ra op hf,Formula.satisfies_exists_iff]
         refine ⟨fun ⟨x,g,hx,upd,truth⟩ => ⟨⟨x,hx⟩,(pull ⟨x,hx⟩ g upd).mp truth⟩,?_⟩

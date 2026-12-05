@@ -47,13 +47,13 @@ theorem checked_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   constructor
   · intro hp named hn hg
     have h := predicate_transport h𝒩 env values hv true (ObjectCheckedReflection.template rules localCondition) true root root hr hr hn hn hg hg
-      (by simpa only [polarity, if_true, ObjectCheckedReflection.template_apply] using! hp)
-    simpa only [polarity, if_true, hc] using! h
+      (by simpa only [polarity, ite_true, ObjectCheckedReflection.template_apply] using! hp)
+    simpa only [polarity, ite_true, hc] using! h
   · intro hp
     obtain ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
     have h := predicate_transport h𝒩 env values hv false (ObjectCheckedReflection.template rules localCondition) true root root hr hr hn hn hg hg
-      (by simpa only [polarity, if_true, hc] using! hp named hn hg)
-    simpa only [polarity, if_true, ObjectCheckedReflection.template_apply] using! h
+      (by simpa only [polarity, ite_true, hc] using! hp named hn hg)
+    simpa only [polarity, ite_true, ObjectCheckedReflection.template_apply] using! h
 
 theorem checked_rule_bounded_derives (rules : List ObjectHorn.Rule) (localCondition : FormulaTemplate.Unary)
     (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
@@ -155,7 +155,7 @@ theorem checked_rule_bounded_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_th
   have he i : (inputs i).eval env = values i := by
     change actual (QuineEncoding.project_bound_variable i).index = values i
     rw [KernelQuotation.bound_index]
-    exact dif_pos i.isLt
+    exact dite_eq_left i.isLt
   have hInputs i : TermEvaluates env names (inputs i) :=
     variable_evaluation h𝒩 env names hNames (QuineEncoding.project_bound_variable i)
       (ha _) (hn _).2

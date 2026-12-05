@@ -65,8 +65,8 @@ private theorem forced_m {e s v : Nat} (h : event_l e s = v) (ok : ∀ i, event_
     | zero => exact .inl rfl
     | succ n ih =>
       by_cases z : verdict_l e n = 0
-      · simpa only [verdict_l, if_pos z] using ok n
-      · simpa only [verdict_l, if_neg z] using ih
+      · simpa only [verdict_l, ite_eq_left z] using ok n
+      · simpa only [verdict_l, ite_eq_right z] using ih
   rcases all s with z | z <;> simp [verdict_l, z, h]
 
 /-- 每个递归集合都有一个坐标，树在这个坐标强制与该集合相反的方向。 -/

@@ -24,10 +24,10 @@ theorem lt_standard_m (m n : Nat) : lt_l (ℳ := standard_m) m n ↔ m < n := by
 theorem pair_standard_m (m n : Nat) : Pairing.graph_l (ℳ := standard_m) m n (NatPairing.pair_l m n) := by
   by_cases h : m < n
   · apply (Pairing.of_lt_m ((lt_standard_m m n).mpr h)).mpr
-    simp only [NatPairing.pair_l, if_pos h]
+    simp only [NatPairing.pair_l, ite_eq_left h]
     rfl
   · apply (Pairing.of_not_lt_m (fun h₁ => h ((lt_standard_m m n).mp h₁))).mpr
-    simp only [NatPairing.pair_l, if_neg h]
+    simp only [NatPairing.pair_l, ite_eq_right h]
     rfl
 
 theorem unpair_pair_l (m n : Nat) : NatPairing.unpair_l (NatPairing.pair_l m n) = (m, n) := by

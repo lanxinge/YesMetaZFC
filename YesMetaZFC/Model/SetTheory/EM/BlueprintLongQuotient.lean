@@ -73,7 +73,7 @@ private theorem bl_finite_l {e : M.Domain} (above : M.mem ω κ)
   let d (a : {x // M.mem x α}) := if h : a ∈ b then v (Classical.choose (List.get_of_mem h)) else B
   have di i : d (b.get i) = v i := by
     have hi := List.get_mem b i
-    simp only [d,dif_pos hi]
+    simp only [d,dite_eq_left hi]
     exact congrArg v (unique (Classical.choose_spec (List.get_of_mem hi)))
   have vb s (hs : s ∈ L) a (ha : a ∈ s.ord_support) : a ∈ b :=
     (cover a).mpr (List.mem_flatten.mpr ⟨s.ord_support,List.mem_map.mpr ⟨s,hs,rfl⟩,ha⟩)
@@ -86,7 +86,7 @@ private theorem bl_finite_l {e : M.Domain} (above : M.mem ω κ)
       · obtain ⟨i,rfl⟩ := List.get_of_mem hx
         change M.mem (d (b.get i)) X
         exact (di i).symm ▸ HX _ (vv i).1
-      · simpa only [q,Sum.elim_inr,d,dif_neg hx] using weak.point
+      · simpa only [q,Sum.elim_inr,d,dite_eq_right hx] using weak.point
   have vals (s : Γ) := wt_eval_total_l I kp hw weak q qX (St_realize_m I s)
   let f s := Classical.choose (vals s)
   refine ⟨f,fun s t hs ht m => bl_assigned_l z hw ord oa src tr weak BX HX cap family bp ind m s t q (fun _ => rfl)

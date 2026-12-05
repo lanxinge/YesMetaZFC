@@ -55,8 +55,8 @@ theorem omega_inf_m (T : Z2.set_l 𝒩) : Inf_d T (root_l 𝒩) ↔
           · exact ⟨true, e.symm⟩
         let g (i : Nat) := if i=n then b else f i
         have same (k : Nat) (hk : k ≤ n) : word_l g k = word_l f k :=
-          word_congr_m k (fun i hi => if_neg (show i ≠ n by omega))
-        have last : word_l g (n+1) = y := by simpa only [word_l, same n (Nat.le_refl _), g, if_pos rfl, hf] using hb
+          word_congr_m k (fun i hi => ite_eq_right (show i ≠ n by omega))
+        have last : word_l g (n+1) = y := by simpa only [word_l, same n (Nat.le_refl _), g, ite_eq_left rfl, hf] using hb
         refine ⟨g, last, fun k hk => ?_⟩
         rcases Nat.lt_or_eq_of_le hk with lt | rfl
         · rw [same k (by omega)]; exact hT _ (by omega)

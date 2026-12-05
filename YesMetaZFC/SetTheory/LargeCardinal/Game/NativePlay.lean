@@ -625,6 +625,16 @@ theorem Tg_play_d.member_l {X R C c b h s : M.Domain} (p : Tg_play_d I X R C c b
 theorem Tg_play_d.mem_l {a X R C c b h s : M.Domain} (p : Tg_play_d I X R C c b h s)
     (model : Smem_d I a X R) : M.mem s C := ((model.2 s C).mp (p.member_l I)).2.2
 
+/-- 在反射层内，正文逐点读取前缀的事件。 -/
+private theorem tg_play_body_read_l {C : M.Domain} (nc : Nonempty {x // M.mem x C})
+    (hE : Extensional (rt_model_l C nc)) (J : kpair_convention_l.Interpretation (rt_model_l C nc))
+    (c b h s : (rt_model_l C nc).Domain) :
+    Formula.satisfies (⟨fun i => [c,b,h,s].get i, fun _ => c⟩ : Env (rt_model_l C nc) 4) tg_play_body0_m ↔
+      ∀ i x, Rd_entry_d i x s → Tg_event_d J c i b h x := by
+  simp only [tg_play_body0_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
+    rd_entry0_sat_l hE, tg_event_sat_l J hE]
+  rfl
+
 /-- 原关系中的反射层直接读取全部前缀事件，不要求所属模型是背景隶属模型。 -/
 theorem tg_play_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
     (ext : Extensional (smdl_structure_l I (R := R) nx))
@@ -650,10 +660,7 @@ theorem tg_play_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
     (.bound 0) (fun i => .bound i.succ) rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
   change (N.mem s.val C ∧ Formula.satisfies η (lr_rel_m tg_play_body0_m (.bound 0) (fun i => .bound i.succ))) ↔ _
-  rw [and_iff_right s.property,rel]
-  simp only [tg_play_body0_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
-    rd_entry0_sat_l (rt_model_ext_l ext ct nc),tg_event_sat_l J (rt_model_ext_l ext ct nc)]
-  rfl
+  exact (and_iff_right s.property).trans (rel.trans (tg_play_body_read_l nc (rt_model_ext_l ext ct nc) J c b h s))
 
 /-- 原关系内的历史包含保留全部短前缀事件。 -/
 theorem Tg_play_d.native_mono_l {X R s : M.Domain} (nx : ∃ x, M.mem x X)
@@ -686,10 +693,7 @@ theorem tg_play_read_l (hE : Extensional M) {a X R C : M.Domain} (model : Smem_d
   have rel := sc_relative_sat_l ct nc tg_play_body0_m tg_play_body0_closed_l ρ η
     (.bound 0) (fun i => .bound i.succ) rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
   change (M.mem s.val C ∧ Formula.satisfies η (lr_rel_m tg_play_body0_m (.bound 0) (fun i => .bound i.succ))) ↔ _
-  rw [and_iff_right s.property, rel]
-  simp only [tg_play_body0_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    rd_entry0_sat_l (rt_model_ext_l hE ct nc), tg_event_sat_l J (rt_model_ext_l hE ct nc)]
-  rfl
+  exact (and_iff_right s.property).trans (rel.trans (tg_play_body_read_l nc (rt_model_ext_l hE ct nc) J c b h s))
 
 theorem Tg_play_d.mono_l (hE : Extensional M) {a X R C s : M.Domain} (model : Smem_d I a X R)
     (xt : M.TransitiveSet X) (hC : M.mem C X) (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})

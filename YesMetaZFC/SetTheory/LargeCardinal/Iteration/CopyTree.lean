@@ -631,11 +631,12 @@ theorem Ic_fixed_factor_d.support_l
   obtain ⟨Rp₀,Sc,Rn,a₂,Kc,Kn,mp,mc,mn,cutC,outerN,hC,rc,hγ,copyN⟩ := data
   have eq := (smdl_unique_l I mp original).2
   subst Rp₀
-  obtain ⟨X₀,R₀,P₀,Rp₀,Z₀,Rz₀,N₀,Rn₀,a₂',Sc₀,a₀',Ra₀,
-    mx₀,mp₀,mz₀,mn₀,mc₀,ma₀,copy₀,embed,rawk,
-    J₀,O₀,D₀,H₀,p₀,T₀,V₁,q₀,system₀,limit₀,constants₀,
-    J₁,O₁,D₁,H₁,p₁,T₁,V₂,q₁,b₁,P₁,R₁,i₁,g₁,system₁,limit₁,model₁,wc₁,bij₁,hg₁,hj,constants₁,comp₁,
-    J₂,O₂,D₂,H₂,p₂,T₂,V₃,q₂,b₂,P₂,R₂,τ,ν,system₂,limit₂,model₂,hτ,hν,nodes,values,factor,copied⟩ := packet
+  refine match packet with
+  | ⟨X₀,R₀,P₀,Rp₀,Z₀,Rz₀,N₀,Rn₀,a₂',Sc₀,a₀',Ra₀,
+      mx₀,mp₀,mz₀,mn₀,mc₀,ma₀,_,embed,rawk,
+      J₀,O₀,D₀,H₀,p₀,T₀,V₁,q₀,system₀,limit₀,constants₀,
+      J₁,O₁,D₁,H₁,p₁,T₁,V₂,q₁,b₁,P₁,R₁,i₁,g₁,system₁,limit₁,model₁,wc₁,bij₁,hg₁,hj,constants₁,comp₁,
+      J₂,O₂,D₂,H₂,p₂,T₂,V₃,q₂,b₂,P₂,R₂,τ,ν,system₂,limit₂,model₂,hτ,hν,nodes,values,factor,copied⟩ => ?_
   obtain ⟨eqX,eqR⟩ := smdl_unique_l I mx₀.1 mx.1
   subst X₀ R₀
   obtain ⟨eqP,eqR⟩ := smdl_unique_l I mp₀ original

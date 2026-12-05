@@ -70,7 +70,7 @@ theorem check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
         (∀ guard, guard ∈ rule.guards → guard.1.eval values < guard.2.eval values) ∧
         (∀ premise, premise ∈ rule.premises → check rules rank (premise.eval values) = true) := by
   rw [check]
-  simp only [List.any_eq_true, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
+  simp only [List.any_eq_true, Bool.and_eq_true, Nat.beq_eq_true_eq, List.all_eq_true,
     decide_eq_true_eq, mem_environments]
   constructor
   · rintro ⟨rule, hRule, values, hBound, ⟨hHead, hGuards⟩, hPremises⟩
@@ -86,7 +86,7 @@ theorem check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
     have hRank : rank (premise.eval values) < rank root := by
       rw [hHead]
       exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-    simp only [dif_pos hRank]
+    simp only [dite_eq_left hRank]
     exact hPremises premise hPremise
 
 theorem check_acceptance (rules : List Rule) (rank : Nat → Nat)

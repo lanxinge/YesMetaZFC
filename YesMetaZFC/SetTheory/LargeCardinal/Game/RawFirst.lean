@@ -59,15 +59,18 @@ theorem Tg_raw_request_d.reset_l
       Rt_tuple_d (⟨m,d,N,R,w,η,C,L,W,r₁,q₁⟩ : Tg_raw_archive_row_d M.Domain).values_d rr ∧
       (∀ i a, M.PairMember I i a D' ↔ M.PairMember I i a D ∨ i = k ∧ a = rr) ∧
       Tg_prefix_d I k' A P R₂ C₂ (b 4) (b 3) (b 20) z₂ q₂ f' ∧ Fseq_end_d I ω f' f y := by
-  obtain ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
-    θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,mid,first,node,pad,identity,root₁,same,name,rest⟩ :=
-    request.reset_checked_l hZFC root cut tree hm qn mn qr lf levels empty prior
-  obtain ⟨θ₂,T₂,Q₂,G₂,E₂,d₂,P,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,move₂,root₂,
-    function,levels₂,entries,rowLink,_,target,certificate,embed,rootMap,composition,critical,
-    l,Vc,Dc,t,_,_,rest⟩ := rest
-  obtain ⟨w₂,η₂,C₂,z₂,_,_,_,_,current,nd,ι₂,points,_,hw,index,_,_,_,_,play,_,
-    γ₂,Vγ₂,tγ₂,_,_,_,B,fA,carrier,letters,restriction,τ,u,Aq,Uq,Dq,rq,mq,bq,hq,qq,
-    _,_,_,_,_,_,_,_,answered⟩ := rest
+  have reset := request.reset_checked_l hZFC root cut tree hm qn mn qr lf levels empty prior
+  refine match reset with
+  | ⟨L,W,r₁,saved,vs,code,emptyCoord,treeCoord,lengthZero,shortZero,labelZero,graphZero,above,
+      θ,T₁,Q₁,G₁,E₁,jp,q₁,succ,mid,first,node,pad,identity,root₁,same,name,rest⟩ => ?_
+  refine match rest with
+  | ⟨θ₂,T₂,Q₂,G₂,E₂,d₂,P,R₂,j₂,q₂,p₂,Λ₂,next,second,node₂,edge₂,move₂,root₂,
+      function,levels₂,entries,rowLink,_,target,certificate,embed,rootMap,composition,critical,
+      l,Vc,Dc,t,_,_,rest⟩ => ?_
+  refine match rest with
+  | ⟨w₂,η₂,C₂,z₂,_,_,_,_,current,nd,ι₂,points,_,hw,index,_,_,_,_,play,_,
+      γ₂,Vγ₂,tγ₂,_,_,_,B,fA,carrier,letters,restriction,τ,u,Aq,Uq,Dq,rq,mq,bq,hq,qq,
+      _,_,_,_,_,_,_,_,answered⟩ => ?_
   have native := ZFC.models_zf_l (certificate.native_l I hZF tree.omega)
   obtain ⟨k',D',r',rr,y,f',ε,successor,hy,even,head,request',tuple,append,play',endt,keep,proper⟩ :=
     answered.input_l hZF current target.2.1 native nd ι₂ τ u

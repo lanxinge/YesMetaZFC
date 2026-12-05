@@ -27,10 +27,10 @@ theorem sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f : M.Domai
   have cs k : (s k).freeSupport = [] := by
     change (if v k = j then (Term.newest : Term (m+2)) else if v k = i then .bound 1 else .bound k.succ.succ).freeSupport = []
     by_cases ej : v k = j
-    · rw [if_pos ej]; rfl
+    · rw [ite_eq_left ej]; rfl
     · by_cases ei : v k = i
-      · rw [if_neg ej,if_pos ei]; rfl
-      · rw [if_neg ej,if_neg ei]; rfl
+      · rw [ite_eq_right ej,ite_eq_left ei]; rfl
+      · rw [ite_eq_right ej,ite_eq_right ei]; rfl
   let ψ : BinarySchema m := {
     code := closedₛ[(Definitional.Formula.freeClosed_bind_iff_of_closed s cs φ).mpr closed] φ.bind s }
   refine ⟨m,ψ,ρ,fun x y => ?_⟩
@@ -42,12 +42,12 @@ theorem sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f : M.Domai
   apply read X R E c h src ext space ((space h).mpr fh)
   intro k
   by_cases ej : v k = j
-  · simp only [Definitional.Env.substitute,s,if_pos ej]
+  · simp only [Definitional.Env.substitute,s,ite_eq_left ej]
     exact (w.2 _ _).mpr (Or.inl ⟨ej,rfl⟩)
   · by_cases ei : v k = i
-    · simp only [Definitional.Env.substitute,s,if_neg ej,if_pos ei]
+    · simp only [Definitional.Env.substitute,s,ite_eq_right ej,ite_eq_left ei]
       exact (w.2 _ _).mpr (Or.inr ⟨ej,(u.2 _ _).mpr (Or.inl ⟨ei,rfl⟩)⟩)
-    · simp only [Definitional.Env.substitute,s,if_neg ej,if_neg ei]
+    · simp only [Definitional.Env.substitute,s,ite_eq_right ej,ite_eq_right ei]
       exact (w.2 _ _).mpr (Or.inr ⟨ej,(u.2 _ _).mpr (Or.inr ⟨ei,(values k).2⟩)⟩)
 
 /-- 编译一个原二元模式，保留参数赋值且指定两个实际可更新的位置。 -/

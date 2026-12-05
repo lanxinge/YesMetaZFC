@@ -51,7 +51,7 @@ theorem gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
         intro h
         have eq := num_injective_l K hi h
         exact hm (eq ▸ (show b.val < n by simpa [l] using b.isLt))
-      simpa only [gh_arg_m,dif_neg hm] using ha i (num_mem_l B.zf.1 hw hi) no
+      simpa only [gh_arg_m,dite_eq_right hm] using ha i (num_mem_l B.zf.1 hw hi) no
   · intro h
     let s (x : {x // B.model.mem x w}) := gh_arg_m a v (j x)
     obtain ⟨f,hf,hfR⟩ := gh_sg_fun_l hw (X := w) (Y := M.carrier) s
@@ -67,7 +67,7 @@ theorem gh_sg_holds_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     · intro i hi no
       let x : {x // B.model.mem x w} := ⟨i,hi⟩
       have ge : ¬ j x < n := fun hlt => no ⟨j x,by simpa [l] using hlt⟩ (hj x)
-      simpa only [gh_arg_m,dif_neg ge] using values (j x) i (hj x)
+      simpa only [gh_arg_m,dite_eq_right ge] using values (j x) i (hj x)
 
 private def gh_one_m {A : Type u} (a b : A) : Fin 2 → A := Fin.cases a (fun _ => b)
 private def gh_two_m {A : Type u} (a b c : A) : Fin 3 → A := Fin.cases a (gh_one_m b c)
@@ -97,9 +97,9 @@ theorem gh_sg_def_source_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let s (i : Fin d) : Term 2 := if k i = 0 then .newest else .bound 1
   refine ⟨a,φ.bind s,(Definitional.Formula.freeClosed_bind_iff_of_closed s (fun i => by
     by_cases h : k i = 0
-    · rw [show s i = .newest from if_pos h]
+    · rw [show s i = .newest from ite_eq_left h]
       rfl
-    · rw [show s i = .bound 1 from if_neg h]
+    · rw [show s i = .bound 1 from ite_eq_right h]
       rfl) φ).mpr closed,?_⟩
   intro x
   let τ := (⟨fun _ => a,fun _ => a⟩ : Env K.native_l 1).push x
@@ -159,12 +159,12 @@ theorem gh_sg_def_rel_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   let ψ := rr_rel_m kpair_convention_l φ (.bound 2) (.bound 3) s
   have hψ : ψ.FreeClosed := rr_rel_closed_l _ φ closed _ _ _ rfl rfl (fun i => by
     by_cases h : k i = 0
-    · rw [show s i = .bound 1 from if_pos h]
+    · rw [show s i = .bound 1 from ite_eq_left h]
       rfl
     · by_cases h' : k i = 1
-      · rw [show s i = .newest by simp only [s,if_neg h,if_pos h']]
+      · rw [show s i = .newest by simp only [s,ite_eq_right h,ite_eq_left h']]
         rfl
-      · rw [show s i = .bound 4 by simp only [s,if_neg h,if_neg h']]
+      · rw [show s i = .bound 4 by simp only [s,ite_eq_right h,ite_eq_right h']]
         rfl)
   let P : BinarySchema 3 := {code := closedₛ[hψ] ψ}
   have read (x y : K.native_l.Domain) : P.denote ρ x.val y.val ↔
@@ -187,10 +187,10 @@ theorem gh_sg_def_rel_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
         change _ = e (if k i = 0 then x else if k i = 1 then y else a)
         rw [gh_two_arg_l]
         by_cases h : k i = 0
-        · simp only [if_pos h]
+        · simp only [ite_eq_left h]
         · by_cases h' : k i = 1
-          · simp only [if_neg h,if_pos h']
-          · simp only [if_neg h,if_neg h']
+          · simp only [ite_eq_right h,ite_eq_left h']
+          · simp only [ite_eq_right h,ite_eq_right h']
       rw [show (⟨fun i => gh_arg_m (e a) (gh_two_m (e x) (e y) (e a)) (k i),fun _ => e a⟩ :
           Env M.native_l d) = image_env_l e η from
           congrArg (fun f => (⟨f,fun _ => e a⟩ : Env M.native_l d)) (funext eq_bound)] at r

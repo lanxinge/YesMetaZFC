@@ -27,7 +27,7 @@ theorem bl_code_edge_l {ω α B H κ c X R C S T D K J Δ o p a b l w k v Cf Q S
   let d (a : {x // M.mem x α}) : M.Domain :=
     if h : ∃ x, Rd_entry_d a.val x f then Classical.choose h else B
   have graph a (h : ∃ x, Rd_entry_d a.val x f) : Rd_entry_d a.val (d a) f := by
-    simpa only [d,dif_pos h] using Classical.choose_spec h
+    simpa only [d,dite_eq_left h] using Classical.choose_spec h
   let e : ({x // M.mem x B} ⊕ {x // M.mem x α}) → M.Domain := Sum.elim Subtype.val d
   have domS := (cs.covers_l z ne).mp sw
   have domT := (ct.covers_l z ne).mp tv

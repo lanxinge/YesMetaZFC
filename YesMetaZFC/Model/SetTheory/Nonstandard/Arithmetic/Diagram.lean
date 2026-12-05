@@ -710,7 +710,7 @@ private def named_slots (n k j : Nat) (l : Nat ⊕ Nat) :
 private theorem named_slot_index {n k j : Nat} {l : Nat ⊕ Nat}
     (h : named_idx k j l < n+1+k) :
     (named_slots n k j l).index = named_idx k j l := by
-  simp only [named_slots, dif_pos h, ps_v_index]
+  simp only [named_slots, dite_eq_left h, ps_v_index]
 
 private theorem name_bounds (L : List (Nat ⊕ Nat)) :
     ∃ n k : Nat, ∀ q ∈ L, Sum.elim (fun i => i < n) (fun i => i < k) q := by
@@ -885,8 +885,8 @@ private theorem ar_projection_sat_m {n m i : Nat} (k : Nat) (hm : m ≤ n+k)
         have h₁ : k+1+a.index-k = a.index+1 := by omega
         simp [arg_idx, diag_seq_m, hn, seq_join, h₀, h₁, consSeq]
       · by_cases he : a.index = i
-        · simp only [arg_idx, diag_seq_m, if_neg hn, if_pos he, seq_join, Nat.lt_irrefl,
-            if_false, Nat.sub_self, consSeq]
+        · simp only [arg_idx, diag_seq_m, ite_eq_right hn, ite_eq_left he, seq_join, Nat.lt_irrefl,
+            ite_false, Nat.sub_self, consSeq]
         · have hk : a.index - n < k := by omega
           simp [arg_idx, diag_seq_m, hn, he, seq_join, hk]
   rw [e]
@@ -974,8 +974,8 @@ private theorem dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection_sa
           fun i => NamedForm.value_l C (.inr i) := by
         funext i
         by_cases hi : i=j
-        · subst i; exact (if_pos rfl).trans rfl
-        · exact if_neg hi
+        · subst i; exact (ite_eq_left rfl).trans rfl
+        · exact ite_eq_right hi
       have H := (congrArg (witness_exp_m N) ht).trans (witness_rebuild_m C)
       exact fun φ hφ => (congrArg (fun K => φ.TrueIn K) H).mpr (hγ φ (List.mem_cons_of_mem W hφ))
     -- 当前新数满足每项必要条件，任意有限前缀的存在性由初等图反射到 A。
@@ -1017,7 +1017,7 @@ private theorem dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection_sa
         by_cases hl : l < n
         · simp [diag_seq_m, hl]
         · by_cases hi : l=i
-          · rw [diag_seq_m, if_neg hl, if_pos hi, hi, pi]
+          · rw [diag_seq_m, ite_eq_right hl, ite_eq_left hi, hi, pi]
           · have e : n+(l-n)=l := by omega
             simp [diag_seq_m, hl, hi, e]
       rw [e]
@@ -1187,7 +1187,7 @@ theorem exists_omega_iso_m {A : Structure.{0,0,0,u} σ₀}
     let k := n + i a + 1
     refine ⟨Logic.Arithmetic.NatPairing.pair_l (i a) k, ?_, name a k⟩
     have t : i a < k := by dsimp [k]; omega
-    rw [Logic.Arithmetic.NatPairing.pair_l, if_pos t]
+    rw [Logic.Arithmetic.NatPairing.pair_l, ite_eq_left t]
     have h₀ : n ≤ k := by dsimp [k]; omega
     exact Nat.le_trans h₀ (Nat.le_trans (Nat.le_mul_self k) (Nat.le_add_right _ _))
   let B : Background (liftTheory (diagram_m q)) :=

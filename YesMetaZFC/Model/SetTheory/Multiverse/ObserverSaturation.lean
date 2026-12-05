@@ -70,7 +70,7 @@ theorem observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
     by_cases h : check j = 1
     · obtain ⟨φ, hp, eq⟩ := (accept (fst_l j)).mpr ⟨snd_l j,
         (Arithmetic.NatPairing.pair_unpair_l j).symm ▸ h⟩
-      exact ⟨φ, .inl hp, by simpa only [pick, h, if_true] using eq.symm⟩
+      exact ⟨φ, .inl hp, by simpa only [pick, h, ite_true] using eq.symm⟩
     · exact ⟨.truth, .inr rfl, by simp [pick, h]⟩
   obtain ⟨s, read⟩ := Classical.axiomOfChoice select
   have standard d (std : Std_d d) : Prefix_d I g M.carrier M.rel E (v 0) a b G d := by
@@ -101,7 +101,7 @@ theorem observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   refine ⟨y, fun φ hφ => ?_⟩
   obtain ⟨t, ht⟩ := (accept (enc φ)).mp ⟨φ, hφ, rfl⟩
   let j := Arithmetic.NatPairing.pair_l (enc φ) t
-  have eq : pick j = enc φ := by simp only [pick, j, ht, if_true, Arithmetic.PrimitiveRecursive.fst_pair_l]
+  have eq : pick j = enc φ := by simp only [pick, j, ht, ite_true, Arithmetic.PrimitiveRecursive.fst_pair_l]
   have good := all (v j) (ns_above_l K B.natural hd nd ⟨j, num j⟩) (v (pick j))
     (edge j _ _ (num _) (num _))
   rw [eq] at good

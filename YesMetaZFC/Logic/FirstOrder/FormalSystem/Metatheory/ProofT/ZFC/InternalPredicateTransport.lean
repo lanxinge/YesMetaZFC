@@ -38,7 +38,7 @@ theorem predicate_transport_derives (toNames : Bool) (template : FormulaTemplate
   intro 𝒩 _ env
   cases toNames <;> cases positive <;>
     simp only [atomicLeft, atomicRight, transportFrom, transportTo, predicateTerms, predicateNames,
-      polarity, Bool.not_false, Bool.not_true, Bool.false_eq_true, if_false, if_true, Formula.satisfies,
+      polarity, Bool.not_false, Bool.not_true, Bool.false_eq_true, ite_false, ite_true, Formula.satisfies,
       NaturalRosserSemantics.binary_satisfies]
   all_goals intro hl hr hp; simpa only [hl, hr] using hp
 
@@ -49,7 +49,7 @@ theorem predicate_terms_code (values : Nat → 𝒩.Carrier .set) (first second 
   have ht (input : SetOpenTerm free) : ObjectCodeInstantiation.term (node 𝒩)
       (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values)) (liftTwo input) =
         ObjectCodeInstantiation.term (node 𝒩) values input := liftTwo_code values first second input
-  cases positive <;> simp only [predicateTerms, polarity, Bool.false_eq_true, if_false, if_true,
+  cases positive <;> simp only [predicateTerms, polarity, Bool.false_eq_true, ite_false, ite_true,
     formula, ObjectCodeInstantiation.formula, ObjectCodeInstantiation.binary_template,
     ht]
 
@@ -58,7 +58,7 @@ theorem predicate_names_code (values : Nat → 𝒩.Carrier .set) (first second 
     formula 𝒩 (ObjectCodeInstantiation.prepend second (ObjectCodeInstantiation.prepend first values))
       (predicateNames (free := free) template positive) =
     formula 𝒩 (ObjectCodeInstantiation.prepend first (fun _ => second)) (polarity positive template.body) := by
-  cases positive <;> simp only [predicateNames, polarity, Bool.false_eq_true, if_false, if_true,
+  cases positive <;> simp only [predicateNames, polarity, Bool.false_eq_true, ite_false, ite_true,
     formula, ObjectCodeInstantiation.formula, ObjectCodeInstantiation.binary_template]
   all_goals rfl
 
@@ -84,13 +84,13 @@ theorem predicate_transport (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     change node 𝒩 3 [term 𝒩 extended (liftTwo right), second] = _
     rw [liftTwo_code]; rfl
   have hPremise : ProvableCode 𝒩 (formula 𝒩 extended (transportFrom toNames template positive left right)) := by
-    cases toNames <;> simpa only [transportFrom, Bool.false_eq_true, if_false, if_true, extended,
+    cases toNames <;> simpa only [transportFrom, Bool.false_eq_true, ite_false, ite_true, extended,
       predicate_terms_code, predicate_names_code] using! hp
   have h := values_modus_ponens (values := extended) h𝒩 (transportFrom toNames template positive left right) _ he hPremise
     (values_modus_ponens (values := extended) h𝒩 (atomicRight right) _ he (hR.symm ▸ hr.2 second hs hSecond)
       (values_modus_ponens (values := extended) h𝒩 (atomicLeft left) _ he (hL.symm ▸ hl.2 first hf hFirst)
         (specialize_values h𝒩 _ (predicate_transport_derives toNames template positive left right) he)))
   cases toNames <;> simpa only [transportTo, transportFrom, Bool.not_false, Bool.not_true, Bool.false_eq_true,
-    if_false, if_true, extended, predicate_terms_code, predicate_names_code] using! h
+    ite_false, ite_true, extended, predicate_terms_code, predicate_names_code] using! h
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

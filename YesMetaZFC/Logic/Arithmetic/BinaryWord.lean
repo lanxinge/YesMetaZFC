@@ -56,7 +56,7 @@ theorem exists_word_m (a : Nat) (ha : 0 < a) : ∃ (f : Nat → Bool) (n : Nat),
     · exact ⟨fun _ => false, 0, e.symm⟩
     obtain ⟨f, k, hk⟩ := ih (a/2) (by omega) (by omega)
     let g (i : Nat) := if i=k then decide (a%2=1) else f i
-    have same : word_l g k = word_l f k := word_congr_m k (fun i hi => if_neg (Nat.ne_of_lt hi))
+    have same : word_l g k = word_l f k := word_congr_m k (fun i hi => ite_eq_right (Nat.ne_of_lt hi))
     refine ⟨g, k+1, ?_⟩
     rw [word_l, same, hk]
     by_cases b : a%2=1 <;> simp [g, b] <;> omega

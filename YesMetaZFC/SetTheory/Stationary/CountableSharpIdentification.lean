@@ -72,7 +72,7 @@ theorem sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S : M.Domain}
     refine ⟨i,?_⟩
     subst τ
     dsimp only [v]
-    rw [dif_pos τn]
+    rw [dite_eq_left τn]
     obtain ⟨_,rfl⟩ := τv
     rfl
   obtain ⟨G',g',_⟩ := internal_generic_l poset.order v ev hp pn

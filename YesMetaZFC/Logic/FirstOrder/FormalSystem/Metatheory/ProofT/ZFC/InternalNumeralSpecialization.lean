@@ -77,13 +77,13 @@ theorem specialize_finite (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hExtended : NumeralValues 𝒩 extended := by
     intro i
     by_cases hi : i < free.length
-    · simpa only [extended, if_pos hi] using! hValues i hi
-    · simpa only [extended, if_neg hi] using!
+    · simpa only [extended, ite_eq_left hi] using! hValues i hi
+    · simpa only [extended, ite_eq_right hi] using!
         And.intro (numeral_natural h𝒩 ObjectNumeralSyntax.zeroCode)
           ⟨z 𝒩, (omega_closed h𝒩).1, PureSourceNumeralSyntax.zero h𝒩⟩
   have h := specialize_values h𝒩 body hDerives hExtended
   have hCode := ObjectCodeInstantiation.formula_values_congr (node 𝒩) extended values body
-    (by intro i hi; simp only [extended, if_pos hi])
+    (by intro i hi; simp only [extended, ite_eq_left hi])
   simpa only [PureSourceInstantiation.formula, hCode] using! h
 
 /-- 单参数入口是统一有限参数特化的特例。 -/

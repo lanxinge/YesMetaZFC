@@ -34,15 +34,15 @@ theorem join_set_m (hR : Theory.Models 𝒩 theory_m) {X Y : Nat → Bool} (A B 
     change (∃ k : Nat, k < n+1 ∧ ((k+k=n ∧ A.val k) ∨ (k+k+1=n ∧ B.val k))) ↔ _
     constructor
     · rintro ⟨k, _, ⟨hk, h⟩ | ⟨hk, h⟩⟩
-      · rw [join_l, if_pos (show n%2=0 by omega), show n/2=k by omega]
+      · rw [join_l, ite_eq_left (show n%2=0 by omega), show n/2=k by omega]
         exact (hA _).mp h
-      · rw [join_l, if_neg (show n%2≠0 by omega), show n/2=k by omega]
+      · rw [join_l, ite_eq_right (show n%2≠0 by omega), show n/2=k by omega]
         exact (hB _).mp h
     · intro h
       refine ⟨n/2, by omega, ?_⟩
       by_cases hz : n%2=0
-      · exact Or.inl ⟨by omega, (hA _).mpr (by simpa only [join_l, if_pos hz] using h)⟩
-      · exact Or.inr ⟨by omega, (hB _).mpr (by simpa only [join_l, if_neg hz] using h)⟩
+      · exact Or.inl ⟨by omega, (hA _).mpr (by simpa only [join_l, ite_eq_left hz] using h)⟩
+      · exact Or.inr ⟨by omega, (hB _).mpr (by simpa only [join_l, ite_eq_right hz] using h)⟩
   exact delta_set_m hR η (.bounded join_bound_m) (.bounded join_bound_m) e e
 
 variable {F : (Nat → Bool) → Prop}

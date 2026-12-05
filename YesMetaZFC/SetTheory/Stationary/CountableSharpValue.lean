@@ -33,7 +33,7 @@ private theorem cs_atom_table_l (z : M.Models ZF) (k : Bool) (B R b S : M.Domain
   obtain ⟨D,pow⟩ := ZF.exists_powerSet z B
   have read {n} (ρ : Env M n) (B R b p s t : Term n) : Formula.satisfies ρ (cs_atom_m k B R b p s t) ↔
       cs_atom_d k (B.eval ρ) (R.eval ρ) (b.eval ρ) (p.eval ρ) (s.eval ρ) (t.eval ρ) := by
-    cases k <;> simp only [cs_atom_m,cs_atom_d,Bool.false_eq_true,if_false,if_true,eq_force_sat_l M z.1,mem_force_sat_l M z.1]
+    cases k <;> simp only [cs_atom_m,cs_atom_d,Bool.false_eq_true,ite_false,ite_true,eq_force_sat_l M z.1,mem_force_sat_l M z.1]
   let φ : BinarySchema 3 := { code := closedₛ .existsE (.existsE (.conj
     (kpair0_m (.bound 3) (.bound 1) .newest)
     (cs_row_m k (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest (.bound 2)))) }

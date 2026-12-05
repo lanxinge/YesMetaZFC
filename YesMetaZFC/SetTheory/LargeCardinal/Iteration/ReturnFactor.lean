@@ -239,7 +239,7 @@ theorem it_pruned_wf_branch_choice_l {ω α T Q G F Y V P : M.Domain} (hω : M.I
   refine ⟨choose, ?_⟩
   intro a ha
   dsimp [choose]
-  rw [dif_pos ha]
+  rw [dite_eq_left ha]
   exact Classical.choose_spec (total a ha)
 
 end YesMetaZFC.SetTheory.LargeCardinal

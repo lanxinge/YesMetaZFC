@@ -66,17 +66,17 @@ theorem co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c
           have miss q : skip q ≠ i := by
             change (if s q = i then z₀ else s q) ≠ i
             by_cases h : s q = i
-            · rw [if_pos h]
+            · rw [ite_eq_left h]
               exact fun e => nz q (h.trans e.symm)
-            · rw [if_neg h]
+            · rw [ite_eq_right h]
               exact h
           have sel : Function.Injective skip := by
             intro p q e
             by_cases hp : s p = i <;> by_cases hq : s q = i
             · exact injective (hp.trans hq.symm)
-            · exact (nz q (by simpa only [skip,hp,hq,if_true,if_false] using e.symm)).elim
-            · exact (nz p (by simpa only [skip,hp,hq,if_true,if_false] using e)).elim
-            · exact injective (by simpa only [skip,hp,hq,if_false] using e)
+            · exact (nz q (by simpa only [skip,hp,hq,ite_true,ite_false] using e.symm)).elim
+            · exact (nz p (by simpa only [skip,hp,hq,ite_true,ite_false] using e)).elim
+            · exact injective (by simpa only [skip,hp,hq,ite_false] using e)
           exact lower (f ∘ skip) (fi.comp sel) (fun q => fb (skip q))
             (fun q e => miss q (fi (e.trans ia.symm)))
         · exact lower f fi fb (fun q e => hit ⟨q,e⟩)

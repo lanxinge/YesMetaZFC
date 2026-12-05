@@ -125,7 +125,7 @@ private theorem stable_m (c : code_m) (x : Nat) :
         simpa [layer_l, run_l] using hp a
       | succ n ih =>
         apply delay_m
-        simp only [layer_l, fst_pair_l, snd_pair_l, Nat.succ_ne_zero, if_false, Nat.add_one_sub_one, run_l]
+        simp only [layer_l, fst_pair_l, snd_pair_l, Nat.succ_ne_zero, ite_false, Nat.add_one_sub_one, run_l]
         exact bind_m ih (hq _)
     simpa only [a, pair_unpair_l, eval_l] using step (snd_l x)
 

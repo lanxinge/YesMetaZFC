@@ -136,6 +136,6 @@ theorem prefix_m {q : Bool} {φ : Formula τ Γ Δ} (hφ : Prefix_m q φ) (b : P
   | all _ ih =>
     apply congr_m (ex_m (ih (lift_m b) (wk_m f)))
     intro η
-    simp only [Bool.false_eq_true, if_false, Formula.satisfies, Classical.not_forall] <;> rfl
+    simp only [Bool.false_eq_true, ite_false, Formula.satisfies, Classical.not_forall] <;> rfl
 
 end YesMetaZFC.Model.Arithmetic.RCA0.Delta

@@ -111,10 +111,10 @@ theorem stream_rec_m (c : code_m) : ∃ g : Nat → Nat, Rec_d g ∧ ∀ (Y : Na
   intro Y i
   simp only [tag, idx, b, fst_pair_l, snd_pair_l, stream_l]
   by_cases z : fst_l i=0
-  · simp only [if_pos z]; exact (base _).symm
-  · simp only [if_neg z]
+  · simp only [ite_eq_left z]; exact (base _).symm
+  · simp only [ite_eq_right z]
     by_cases o : fst_l i=1
     · cases e : Y (snd_l i) <;> simp [o, signed_l, Oracle.bit_l, e, opt_l, fm_code]
-    · simp only [if_neg o]
+    · simp only [ite_eq_right o]
 
 end YesMetaZFC.Model.Arithmetic.PA.Scott.HenkinStream

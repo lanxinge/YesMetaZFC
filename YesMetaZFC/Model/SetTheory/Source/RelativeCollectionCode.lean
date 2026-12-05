@@ -38,12 +38,12 @@ private theorem sc_rel_updates_l {ω W R E F n r i j f x y : M.Domain}
   obtain ⟨h,w,fh⟩ := senv_update_exists_l I Z fg hj yW
   refine ⟨h,(space h).mpr fh,sbin_value_l I Z.1 u w,fun k => ?_⟩
   by_cases ej : v k = j
-  · rw [if_pos ej]
+  · rw [ite_eq_left ej]
     exact (w.2 _ _).mpr (.inl ⟨ej,rfl⟩)
   · by_cases ei : v k = i
-    · rw [if_neg ej,if_pos ei]
+    · rw [ite_eq_right ej,ite_eq_left ei]
       exact (w.2 _ _).mpr (.inr ⟨ej,(u.2 _ _).mpr (.inl ⟨ei,rfl⟩)⟩)
-    · rw [if_neg ej,if_neg ei]
+    · rw [ite_eq_right ej,ite_eq_right ei]
       exact (w.2 _ _).mpr (.inr ⟨ej,(u.2 _ _).mpr (.inr ⟨ei,edge k⟩)⟩)
 
 theorem sc_trans_cover_of_kp_l (wf : WellFounded M.mem) {c X R : M.Domain}
@@ -77,10 +77,10 @@ theorem sc_rel_collect_of_kp_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
     if v k = j then .newest else if v k = i then .bound 2 else .bound k.castSucc.succ.succ.succ
   have ec k : (e k).freeSupport = [] := by
     by_cases ej : v k = j
-    · simp only [e,if_pos ej]; rfl
+    · simp only [e,ite_eq_left ej]; rfl
     · by_cases ei : v k = i
-      · simp only [e,if_neg ej,if_pos ei]; rfl
-      · simp only [e,if_neg ej,if_neg ei]; rfl
+      · simp only [e,ite_eq_right ej,ite_eq_left ei]; rfl
+      · simp only [e,ite_eq_right ej,ite_eq_right ei]; rfl
   let ψ : Delta0BinarySchema (d+1) := {
     code := closedₛ[⟨Formula.isTransitive_freeClosed _ rfl,⟨rfl,rfl⟩,(fun k => Fin.cases rfl (fun l => Fin.cases rfl (fun m => m.elim0) l) k),
       (Formula.existsMem_freeClosed _ _).mpr ⟨rfl,lr_rel_closed_l φ closed _ _ rfl ec⟩⟩] .conj (Formula.isTransitive .newest) (.conj (.mem (.bound 1) .newest)
@@ -116,10 +116,10 @@ theorem sc_rel_collect_of_kp_l (wf : WellFounded M.mem) {ω c X R : M.Domain}
       have coords k : (e k).eval (η.push y) = (b k).val := by
         rw [vals k]
         by_cases ej : v k = j
-        · simp only [e,if_pos ej]; rfl
+        · simp only [e,ite_eq_left ej]; rfl
         · by_cases ei : v k = i
-          · simp only [e,if_neg ej,if_pos ei]; rfl
-          · simp only [e,if_neg ej,if_neg ei]
+          · simp only [e,ite_eq_right ej,ite_eq_left ei]; rfl
+          · simp only [e,ite_eq_right ej,ite_eq_right ei]
             change (ρ.bound k.castSucc).val = a k
             exact congrArg (fun s : L.Domain => s.val)
               (Fin.lastCases_castSucc (motive := fun _ => L.Domain) (last := p₀) (cast := a₀) k)
@@ -200,16 +200,16 @@ theorem sc_rel_collect_schema_l {ω c X R : M.Domain}
     have coords k : Rd_entry_d (v k) (η.bound k).val g := by
       refine Fin.cases ?_ (fun l => Fin.cases ?_ (fun t => ?_) l) k
       · have q := entry 0
-        rw [if_pos (show v 0 = j from rfl)] at q
+        rw [ite_eq_left (show v 0 = j from rfl)] at q
         exact q
       · have ne : v 1 ≠ v 0 := fun e => Fin.succ_ne_zero (0 : Fin (m+1)) (inj e)
         have eq : (if v 1 = v 0 then y.val else if v 1 = v 1 then x.val else a 1) = x.val :=
-          (if_neg ne).trans (if_pos rfl)
+          (ite_eq_right ne).trans (ite_eq_left rfl)
         exact eq ▸ entry 1
       · have n₀ : v t.succ.succ ≠ v 0 := fun e => Fin.succ_ne_zero _ (inj e)
         have n₁ : v t.succ.succ ≠ v 1 := fun e => Fin.succ_ne_zero _ (Fin.succ_inj.mp (inj e))
         have eq : (if v t.succ.succ = v 0 then y.val else if v t.succ.succ = v 1 then x.val else a t.succ.succ) =
-            a t.succ.succ := (if_neg n₀).trans (if_neg n₁)
+            a t.succ.succ := (ite_eq_right n₀).trans (ite_eq_right n₁)
         change Rd_entry_d (v t.succ.succ) (a t.succ.succ) g
         exact eq ▸ entry t.succ.succ
     have same : (image_env_l (M := N) (N := M) Subtype.val η).bound = (image_env_l (M := L) (N := M) Subtype.val ζ).bound :=

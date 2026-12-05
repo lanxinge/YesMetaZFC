@@ -228,12 +228,12 @@ theorem kc_index_native_l {X c R ω L J : M.Domain}
       code := closedₛ[by
         cases right <;> simp -implicitDefEqProofs [kc_column_m,Definitional.Formula.FreeClosed,kq_pair_m]] kc_column_m right (.bound 1) (.bound 2) (.bound 3) .newest }
     have δ : YesMetaZFC.SetTheory.Definitional.Project.Formula.IsDelta0 φ.code.erase := by
-      cases right <;> simp only [schema_read, φ, kc_column_m, Bool.false_eq_true, if_false, if_true] <;>
+      cases right <;> simp only [schema_read, φ, kc_column_m, Bool.false_eq_true, ite_false, ite_true] <;>
         exact .existsMem _ (.existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (kq_pair_delta_l ..))))
     obtain ⟨D,dX,spec⟩ := kq_separate_delta_l Z src tr sep φ δ ρ ⟨L,lX⟩
     have read p : φ.denote η p ↔ ∃ k, M.mem k ω ∧ ∃ a, M.mem a ω ∧ ∃ b, M.mem b ω ∧
         KPair_d M p k a ∧ (if right then Kq_pair_d L J b a k else Kq_pair_d L J a b k) := by
-      cases right <;> simp only [φ,schema_eval,kc_column_m,if_false,if_true,Bool.false_eq_true,
+      cases right <;> simp only [φ,schema_eval,kc_column_m,ite_false,ite_true,Bool.false_eq_true,
         Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,kpair0_sat_l Z.1,kq_pair_sat_l Z.1] <;> rfl
     have eq : D = F := Z.1.eq_of_same_members _ _ fun p => by
       constructor

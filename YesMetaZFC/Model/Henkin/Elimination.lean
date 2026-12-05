@@ -452,7 +452,7 @@ theorem Term.eliminateWitness_eq_substituteMapped_of_not_uses
       have hParts : ¬ (termSort = witnessSort ∧ termIndex = witnessIndex) ∧
           ¬ Arguments.usesWitness witnessSort witnessIndex arguments := by
         simpa only [Term.usesWitness, not_or] using hNoWitness
-      simp only [Term.eliminateWitness, Term.substituteMapped, dif_neg hParts.1]
+      simp only [Term.eliminateWitness, Term.substituteMapped, dite_eq_right hParts.1]
       rw [Arguments.eliminateWitness_eq_substituteMapped_of_not_uses
         witnessSort witnessIndex _ _ _ arguments hParts.2]
 
@@ -639,7 +639,7 @@ theorem Term.eliminateWitness_instantiateTop
       by_cases hMatch : termSort = witnessSort ∧ termIndex = witnessIndex
       · rcases hMatch with ⟨rfl, rfl⟩
         simp [Term.eliminateWitness, Term.instantiateTop_app]
-      · simp only [Term.eliminateWitness, Term.instantiateTop_app, dif_neg hMatch,
+      · simp only [Term.eliminateWitness, Term.instantiateTop_app, dite_eq_right hMatch,
           Arguments.eliminateWitness_instantiateTop]
 
 theorem Arguments.eliminateWitness_instantiateTop
@@ -701,7 +701,7 @@ theorem Term.eliminateWitness_substituteMapped
       by_cases hMatch : termSort = witnessSort ∧ termIndex = witnessIndex
       · rcases hMatch with ⟨rfl, rfl⟩
         simp [Term.eliminateWitness]
-      · simp only [Term.eliminateWitness, Term.substituteMapped, dif_neg hMatch,
+      · simp only [Term.eliminateWitness, Term.substituteMapped, dite_eq_right hMatch,
           Arguments.eliminateWitness_substituteMapped]
 
 /-- 参数列上的见证消去同样与后续普通替换融合。 -/
@@ -769,7 +769,7 @@ theorem Term.eliminateWitness_substituteMapped_source
       by_cases hMatch : termSort = witnessSort ∧ termIndex = witnessIndex
       · rcases hMatch with ⟨rfl, rfl⟩
         simp [Term.eliminateWitness, Term.substituteMapped]
-      · simp only [Term.eliminateWitness, Term.substituteMapped, dif_neg hMatch,
+      · simp only [Term.eliminateWitness, Term.substituteMapped, dite_eq_right hMatch,
           Arguments.eliminateWitness_substituteMapped_source]
 
 /-- 参数列上先替换后消去的源端融合律。 -/

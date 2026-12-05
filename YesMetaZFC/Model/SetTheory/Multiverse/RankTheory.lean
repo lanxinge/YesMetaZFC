@@ -305,7 +305,7 @@ theorem gh_countable_copy_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC) (S : Mv_s
     have hy : B.model.mem (e i) Y := hi.symm ▸ y.property
     refine ⟨i, ?_⟩
     change (if h : B.model.mem (e i) Y then (⟨e i,h⟩ : N.native_l.Domain) else ⟨q,hq⟩) = y
-    rw [dif_pos hy]
+    rw [dite_eq_left hy]
     exact Subtype.ext hi
   obtain ⟨w,hw⟩ := ZF.exists_omega (ZFC.models_zf_l NZ)
   obtain ⟨j,hj,hm⟩ := gh_iso_l NK K hw B.natural (observer_saturated_l B Z ns N) S

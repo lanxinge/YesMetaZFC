@@ -97,7 +97,7 @@ theorem ranked_frame_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         rfl
   · unfold rankExpr
     rw [← he]
-    simp only [List.getElem?_ofFn, Fin.isLt, dif_pos, Option.getD_some]
+    simp only [List.getElem?_ofFn, Fin.isLt, dite_eq_left, Option.getD_some]
 
 def RankedDecrease (𝒩 : Structure.{0,0,0,x} signature) (rules : List ObjectHorn.Rule) (plan : Plan) : Prop :=
   ∀ rule ∈ rules, ∀ values : Fin rule.arity → 𝒩.Carrier .set,
@@ -149,7 +149,7 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
             have hEq : fields = head := by
               funext i
               have h := congrArg (fun xs => xs[i.val]?) hList
-              simpa only [List.getElem?_ofFn, i.isLt, dif_pos, Option.some.injEq] using h
+              simpa only [List.getElem?_ofFn, i.isLt, dite_eq_left, Option.some.injEq] using h
             rw [← hEq]; exact hInput
           rw [hHead]
           apply horn_rule_bounded_values h𝒩 rules rule hRule values hv hBounds hGuards

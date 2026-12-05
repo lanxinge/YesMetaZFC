@@ -359,7 +359,7 @@ theorem object_sequence_code_trace_from_getElem?
     (object_sequence_code_trace_from seed elements)[index]? =
       some (object_sequence_code_from seed (elements.take index)) := by
   simp only [object_sequence_code_trace_from_eq_scanl, List.getElem?_scanl,
-    hIndex, if_true, object_sequence_code_from_eq_foldl]
+    hIndex, ite_true, object_sequence_code_from_eq_foldl]
 
 theorem object_sequence_code_trace_from_last
     {free : SetContext} (seed : SetOpenTerm free)

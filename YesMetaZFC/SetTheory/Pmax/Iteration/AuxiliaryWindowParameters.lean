@@ -108,7 +108,7 @@ theorem il_window_seed_shrink_l {γ χ η J δ ζ : M.Domain} {s : Fin 10 → M.
   have lh : M.mem ζ (s 7) := low.elim (fun eq => eq.symm ▸ eh) (tr η eh ζ)
   obtain ⟨α,_,succ⟩ := KP.ordinal_successor_l kp od
   let t (i : Fin 10) : M.Domain := if i = 3 then α else s i
-  refine ⟨t,?_,fun i hi => if_neg hi⟩
+  refine ⟨t,?_,fun i hi => ite_eq_right hi⟩
   simpa [Il_window_seed_d,t] using
     (show M.IsOrdinal δ ∧ M.IsRegularCardinal I χ ∧ M.mem (s 0) χ ∧ M.mem (s 5) χ ∧ M.mem ζ χ ∧
       M.IsOmega (s 0) ∧ (∀ x, ¬ M.mem x (s 4)) ∧ M.SuccessorOf α δ ∧ M.IsOrdinal (s 5) ∧

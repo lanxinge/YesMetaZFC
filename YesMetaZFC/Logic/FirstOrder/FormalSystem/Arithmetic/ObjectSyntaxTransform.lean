@@ -112,7 +112,6 @@ def rank (code : Nat) : Nat := if tag code = 0 then field code 0 else field code
 @[simp] theorem rank_formula (mode depth parameter input output : Nat) :
     rank (nodeValue 3 [mode, depth, parameter, input, output]) = parameter + input := by simp [rank]
 
-set_option maxHeartbeats 1000000 in
 theorem descending : Descending rules rank := by
   intro rule hRule values _ _ premise hPremise
   simp only [rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
@@ -127,18 +126,16 @@ theorem descending : Descending rules rank := by
   all_goals try exact False.elim (List.not_mem_nil hTail)
   all_goals try obtain rfl := List.mem_singleton.mp hTail
   all_goals simp [Expr.eval]
-  all_goals first
-    | exact tail_lt_cons _ _
-    | have h : 0 < nodeValue 1 [nodeValue (values 2) []] := Nat.zero_lt_succ _
-      omega
-    | first
-      | exact Nat.lt_trans (tail_lt_cons _ _)
-          (Nat.lt_succ_of_le (ProofCode.right_le_godel_pair_value _ _))
-      | exact head_lt_cons _ _
-      | exact tail_lt_cons _ _
-      | exact node_field_lt _ [values 3] _ List.mem_cons_self
-      | exact node_field_lt _ [values 3, values 4] _ List.mem_cons_self
-      | exact node_field_lt _ [values 3, values 4] _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  -- 查表、代入与应用使用原始配对码的界，其余语法规则按节点字段下降。
+  · exact tail_lt_cons _ _
+  · exact Nat.zero_lt_succ _
+  · exact Nat.lt_trans (tail_lt_cons _ _)
+      (Nat.lt_succ_of_le (ProofCode.right_le_godel_pair_value _ _))
+  · exact head_lt_cons _ _
+  · exact tail_lt_cons _ _
+  · exact Nat.lt_trans (tail_lt_cons _ _)
+      (Nat.lt_succ_of_le (ProofCode.right_le_godel_pair_value _ _))
+  all_goals exact node_field_lt _ _ _ (by simp)
 
 def checked (mode depth parameter input output : Nat) : Bool :=
   check rules rank (nodeValue 3 [mode, depth, parameter, input, output])

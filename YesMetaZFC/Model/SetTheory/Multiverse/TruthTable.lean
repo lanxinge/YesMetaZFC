@@ -32,7 +32,7 @@ private theorem line_weaken_l {k Q Q' n S} (h : H.MemberSubset Q Q')
   refine ⟨o, a, b, A, B, ho, tag, ha, hb, ?_, read⟩
   by_cases e : k < 4
   · simp [e]
-  · simp only [e, decide_false, Bool.false_eq_true, if_false] at sub ⊢
+  · simp only [e, decide_false, Bool.false_eq_true, ite_false] at sub ⊢
     exact ⟨sub.1.imp fun p h' => ⟨h'.1, h p h'.2⟩, sub.2.imp fun p h' => ⟨h'.1, h p h'.2⟩⟩
 
 /-- 归并两个子表后添入父行。叶行可从空表开始。 -/
@@ -74,7 +74,7 @@ private theorem row_insert_l (Z : H.Models ZF) {k l r S A B n : H.Domain} {i : N
     by_cases small : i < 4
     · simp [small]
     · have ⟨a, b⟩ := children.resolve_left small
-      simp only [small, decide_false, Bool.false_eq_true, if_false]
+      simp only [small, decide_false, Bool.false_eq_true, ite_false]
       exact ⟨a.imp fun q h => ⟨h.1, QU q h.2⟩, b.imp fun q h => ⟨h.1, QU q h.2⟩⟩
 
 theorem row_step_l (Z : H.Models ZF) {v} (D : Decode_d I g v) {n k : Nat} {S : H.Domain}
@@ -99,7 +99,7 @@ theorem row_step_l (Z : H.Models ZF) {v} (D : Decode_d I g v) {n k : Nat} {S : H
     refine ⟨A, B, ?_, read⟩
     by_cases small : k < 4
     · exact Or.inl small
-    · simp only [small, decide_false, Bool.false_eq_true, if_false] at child
+    · simp only [small, decide_false, Bool.false_eq_true, ite_false] at child
       exact Or.inr ⟨⟨Q, table, child.1⟩, ⟨Q, table, child.2⟩⟩
   · rintro ⟨A, B, child, read⟩
     have ot := D.entry 0 n

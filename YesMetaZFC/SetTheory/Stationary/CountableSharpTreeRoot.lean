@@ -20,7 +20,7 @@ theorem cr_tree_root_sat_l {M : Structure.{u}} (Z : M.Models ZF) (s : Bool) (ρ 
     Formula.satisfies ρ (cr_tree_root_m s) ↔
       if s then Cr_real_query_d Z (ρ.bound 1) (ρ.bound 2) (ρ.bound 3)
       else ¬ Cr_real_query_d Z (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) := by
-  cases s <;> simp only [cr_tree_root_m,Bool.false_eq_true,if_false,if_true,
+  cases s <;> simp only [cr_tree_root_m,Bool.false_eq_true,ite_false,ite_true,
     Formula.satisfies_neg_iff,cr_real_query_sat_l Z] <;> rfl
 
 variable {M : Structure.{u}} (CM : M.Models ZFC)

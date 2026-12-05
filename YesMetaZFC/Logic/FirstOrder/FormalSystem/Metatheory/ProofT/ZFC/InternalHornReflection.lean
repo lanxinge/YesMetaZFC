@@ -43,13 +43,13 @@ theorem horn_term_transfer (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   constructor
   · intro hp named hn hg
     have h := predicate_transport h𝒩 env values hv true (ObjectHornReflection.template rules) true root root hr hr hn hn hg hg
-      (by simpa only [polarity, if_true, ObjectHornReflection.template_apply] using! hp)
-    simpa only [polarity, if_true, hc] using! h
+      (by simpa only [polarity, ite_true, ObjectHornReflection.template_apply] using! hp)
+    simpa only [polarity, ite_true, hc] using! h
   · intro hp
     obtain ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hr.1
     have h := predicate_transport h𝒩 env values hv false (ObjectHornReflection.template rules) true root root hr hr hn hn hg hg
-      (by simpa only [polarity, if_true, hc] using! hp named hn hg)
-    simpa only [polarity, if_true, ObjectHornReflection.template_apply] using! h
+      (by simpa only [polarity, ite_true, hc] using! hp named hn hg)
+    simpa only [polarity, ite_true, ObjectHornReflection.template_apply] using! h
 
 theorem horn_rule_derives (rules : List ObjectHorn.Rule) (rule : ObjectHorn.Rule) (hRule : rule ∈ rules)
     (hVariables : ∀ i, i ∈ rule.head.variables) (inputs : Fin rule.arity → SetOpenTerm free) :
@@ -170,7 +170,7 @@ theorem horn_rule_bounded_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
   have he i : (inputs i).eval env = values i := by
     change actual (QuineEncoding.project_bound_variable i).index = values i
     rw [KernelQuotation.bound_index]
-    exact dif_pos i.isLt
+    exact dite_eq_left i.isLt
   have hInputs i : TermEvaluates env names (inputs i) :=
     variable_evaluation h𝒩 env names hNames (QuineEncoding.project_bound_variable i)
       (ha _) (hn _).2

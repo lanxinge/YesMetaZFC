@@ -47,12 +47,12 @@ theorem ssat_fill_elementary_l {ω c C R d X S a n F r k p q f g u v : M.Domain}
     by_cases hib : M.mem i k
     · let l := Classical.choose ((wt_num_members_l z.1 nk i).mp hib)
       have e : (w i).eval ρ = A l := by
-        simp only [w,dif_pos hib]
+        simp only [w,dite_eq_left hib]
         exact Fin.lastCases_castSucc (motive := fun _ => N.Domain) (last := b) (cast := A) l
       exact (hs.2 i _).mpr ⟨hi,Or.inl ⟨hib,(seq.entries i _).mpr
         ⟨l,Classical.choose_spec ((wt_num_members_l z.1 nk i).mp hib),(congrArg Subtype.val e).symm⟩⟩⟩
     · have e : (w i).eval ρ = b := by
-        simp only [w,dif_neg hib]
+        simp only [w,dite_eq_right hib]
         exact Fin.lastCases_last (motive := fun _ => N.Domain) (last := b) (cast := A)
       exact (hs.2 i _).mpr ⟨hi,Or.inr ⟨hib,congrArg Subtype.val e⟩⟩
   let σ : Env (rt_model_l C nc) (j+1) := St_env_m (fun _ => ⟨u,hu⟩) (fun i => ⟨xs i,xC i⟩) ⟨u,hu⟩

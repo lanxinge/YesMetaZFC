@@ -60,7 +60,7 @@ theorem approx_m {X : Nat → Bool} {f : Nat → Nat} (hf : Prim X f) :
         read z := by by_cases h : snd_l z < fst_l (fst_l z) <;> simp [read, h]
     refine ⟨read, (by simpa only [e] using hp), fun x => ?_⟩
     have hit (w : Nat) (h : x < fst_l w) (hw : Match_d X w) : read (pair_l w x) = bit_l X x+1 := by
-      simp only [read, fst_pair_l, snd_pair_l, if_pos h, hw x h]
+      simp only [read, fst_pair_l, snd_pair_l, ite_eq_left h, hw x h]
     refine ⟨fun w hw => ?_, x+1, fun w hk hw => hit w hk hw⟩
     by_cases h : x < fst_l w
     · exact Or.inr (hit w h hw)

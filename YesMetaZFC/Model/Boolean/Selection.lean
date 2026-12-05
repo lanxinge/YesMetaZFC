@@ -52,19 +52,19 @@ theorem selection (F : ι → BV_graph.{u, u} B) (w : ι → B) :
           · exact hv.1 j
         · intro j k hjk
           by_cases hj : j = i
-          · subst j; simpa only [r, if_pos rfl, if_neg (Ne.symm hjk)] using hn k hjk
+          · subst j; simpa only [r, ite_eq_left rfl, ite_eq_right (Ne.symm hjk)] using hn k hjk
           · by_cases hk : k = i
             · subst k
-              rw [show r j = q j from if_neg hj, show r i = 𝔹.join (q i) d from if_pos rfl,
+              rw [show r j = q j from ite_eq_right hj, show r i = 𝔹.join (q i) d from ite_eq_left rfl,
                 𝔹.meet_comm, eq_symm 𝔹 (F j) (F i)]
               exact hn j (Ne.symm hjk)
-            · simpa only [r, if_neg hj, if_neg hk] using hv.2 j k hjk
+            · simpa only [r, ite_eq_right hj, ite_eq_right hk] using hv.2 j k hjk
       · intro he
         apply False.elim
         apply hi
         apply (𝔹.le_iff_meet_neg _ _).mpr
         have hdi : 𝔹.le d (q i) := by
-          have hr : 𝔹.le d (r i) := by simp only [r, if_pos rfl]; exact 𝔹.le_join_right _ _
+          have hr : 𝔹.le d (r i) := by simp only [r, ite_eq_left rfl]; exact 𝔹.le_join_right _ _
           rwa [he] at hr
         have hz := 𝔹.le_meet (𝔹.le_trans hdi (hqc q i)) (𝔹.meet_le_right (w i) (𝔹.neg (c q i)))
         simpa only [𝔹.meet_neg] using hz

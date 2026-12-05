@@ -31,7 +31,8 @@ theorem zero_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []])]) at h
   change ProvableCode 𝒩 (node 𝒩 3 [(node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []]), named])
   rw [(PureSourceNumeralSyntax.zero_iff h𝒩 hn).mp hg]
-  rwa [zero_term_code h𝒩] at h ⊢
+  rw [zero_term_code h𝒩] at h ⊢
+  exact h
 
 def successorOperation : BinaryTerm := Sₘ(.fvar .here)
 

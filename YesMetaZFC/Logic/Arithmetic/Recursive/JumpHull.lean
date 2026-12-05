@@ -20,8 +20,8 @@ theorem Rec_d.join_m {X Y Z : Nat → Bool} (hy : Rec_d X (bit_l Y)) (hz : Rec_d
   have b : primitive_l side := .comp primitive_l.mod_two_m l
   refine ⟨_, (Prim.pure b).if_eq_m (.pure .zero) (hp.comp (.pure a)) (hq.comp (.pure a)), fun i => ?_⟩
   by_cases h : fst_l i%2=0
-  · simpa only [bit_l, join_l, side, addr, fst_pair_l, snd_pair_l, if_pos h] using ep (pair_l (fst_l i/2) (snd_l i))
-  · simpa only [bit_l, join_l, side, addr, fst_pair_l, snd_pair_l, if_neg h] using eq (pair_l (fst_l i/2) (snd_l i))
+  · simpa only [bit_l, join_l, side, addr, fst_pair_l, snd_pair_l, ite_eq_left h] using ep (pair_l (fst_l i/2) (snd_l i))
+  · simpa only [bit_l, join_l, side, addr, fst_pair_l, snd_pair_l, ite_eq_right h] using eq (pair_l (fst_l i/2) (snd_l i))
 
 namespace Jump
 

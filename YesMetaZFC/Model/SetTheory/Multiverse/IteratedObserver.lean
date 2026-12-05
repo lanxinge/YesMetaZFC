@@ -55,7 +55,7 @@ theorem gh_sg_pointed_observer_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       obtain ⟨c,hc⟩ := cnt
       exact ⟨g ∘ c,go.comp hc⟩⟩
   let b (i : Fin n) : (reduct A₀).Domain := ⟨j.map .set (a i),by
-    simpa only [f,dif_pos i.isLt] using seed i.val⟩
+    simpa only [f,dite_eq_left i.isLt] using seed i.val⟩
   refine ⟨N,h,g ∘ b,fun φ cl x y => ?_⟩
   let ρ : SetTheory.Env H n := ⟨a,x⟩
   obtain ⟨v⟩ := (reduct A₀).nonempty
