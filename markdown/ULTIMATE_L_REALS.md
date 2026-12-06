@@ -150,6 +150,7 @@ $$
 $$
  \lambda=\sup\{(\delta^+)^{L[a]}:\exists\alpha<\delta\ (a\subseteq\alpha,\ a\in V)\}.
 $$
+
 每个单独项都严格小于 $\lambda$。任意 10.5 见证 $N$ 也有同一上确界。若 $a\subset\alpha<\delta$ 在 $V$，则 $\delta$-泛型性给 $a\in N[h]$，其中偏序在 $N$ 中的大小小于 $\delta$。把偏序及 $a$ 的好名字编码到 $N$ 内一个有界序数集 $a'\subset\beta<\delta$。于是 $L[a]\subseteq L[a'][h]$，小强迫保持 $L[a']$ 的 $\delta$ 后继，给出 $(\delta^+)^{L[a]}\le(\delta^+)^{L[a']}$。逆向直接。[De Bondt–Veličković，§2.2](https://arxiv.org/pdf/2212.13797#page=4) · [从实码到有界地面参数的计算](ULTIMATE_L_ROWS.md)
 
 无须 $N$，只对保持 $Q_\delta$ 的有界地面参数取上确界，已经精确得到 $\lambda$。对每个 $\rho<\lambda$，有 $a\subset\alpha<\delta$ 既满足 $\mathbb R^{K_\delta[a]}=Q_\delta$ 又有 $\rho<(\delta^+)^{L[a]}$。证明把已构造的地面双射之序码，经 Solovay 的实数编码与 Vopěnka 代数压到有界支撑。若只取 $a\in K_\delta$，则该上确界严格小于 $(\delta^+)^{K_\delta}$，而后者又严格小于 $\lambda$。这些有界地面参数还可与保留任意预定长度 $\alpha<\delta$ 的低处 Woodin 序列的构造合并。[有界压缩及严格后继谱，式 (9)–(11)](ULTIMATE_L_ROWS.md#将安全双射压成低于临界点的地面参数) · [与低处 Woodin 基数同步](ULTIMATE_L_COMPARISON.md)
@@ -166,6 +167,7 @@ $$
  E(\delta)\ \Longleftrightarrow\
  \{\nu<\delta:\nu\text{ 正则不可达且为 Woodin 极限，并满足 }E(\nu)\}\in U .
 $$
+
 同一只测度也适用于把目标换为 $(\omega_2)^{D^*_\nu}$。
 
 为说明这里何以能比较**原宇宙中的**满射，先在 $\delta$ 的坍塌扩张中对每个 $A\in\mathcal P(r^*)\cap V(r^*)$，取地面序数集参数的最低秩，使 $A\in L(a,r^*)$ 对某个该秩的 $a\in V$ 成立。对称模型就是包含地模型和整套坍塌实数的最小 ZF 内模型，亦可由各地面集合秩段与 $r^*$ 的相对构造类取并。实集只有集合多个，所以这些秩有共同界。由取名字或弱齐性，可在 $V$ 选定一个序数 $\gamma$ 使顶条件强迫这项界，并让 $\gamma$ 高于原 $\Theta$ 及其有限秩余量。取 $\delta$-超紧超幂 $j:V\to M$，使 $M$ 对长度 $|V_{\gamma+\omega}|$ 的序列封闭。因此 $M$ 与 $V$ 具有相同的这个低段、坍塌偏序、实数名字以及到两个端点的全部地面满射。[对称坍塌刻画](https://arxiv.org/html/2505.01393v3#S4)
@@ -173,5 +175,5 @@ $$
 用同一泛型 $G$ 比较。$M(r^*)\subset V(r^*)$，所选界使后者的每个实集都能用 $M$ 中也有的地面参数构造，故两者的实集相同。固定 $A,r^*$ 后整个 $L(A,r^*)$ 绝对，完整派生模型定义遂给出同一个 $D^*_\delta$ 和 $K_\delta$。于是 $M$ 对 $E(\delta)$ 的判断与 $V$ 一致，$\delta$ 在 $M$ 仍是不可达的 Woodin 极限。取 $U=\{A\subseteq\delta:\delta\in j(A)\}$，以上等价由初等性即得。这个反射针对**恰等于局部端点**的满射；已有的严格低于端点的双射不能作为它的前提。
 
 - 两个 10.5 见证有相同的实数。每个遗传可数集合可用带根的可数良基外延关系编码，且解码在传递 ZFC 模型间绝对。因此 $H_{\omega_1}^N$ 和 $\omega_1^N$ 也已确定。后者是 $T^V$ 中实数可编码的良序的序型上确界。
-- $Q_\delta=T^V$ 还可由轻体 $(\Sigma^2_1)^{\rm uB}$ 公式刻画，恰为 Goldberg–Hathaway 意义下的 $\Omega$ 实数。这给出了独立于初始坍塌和见证的实数检验。[两方向的论证](ULTIMATE_L_REFLECTION.md#派生-hod-的实数恰好是背景可捕获的实数) · [Goldberg–Hathaway，第 9 节](https://arxiv.org/html/2505.01393v3#S9)
+- $Q_\delta=T^V$ 还可由轻体 $(\Sigma^2_1)^{\mathrm{uB}}$ 公式刻画，恰为 Goldberg–Hathaway 意义下的 $\Omega$ 实数。这给出了独立于初始坍塌和见证的实数检验。[两方向的论证](ULTIMATE_L_REFLECTION.md#派生-hod-的实数恰好是背景可捕获的实数) · [Goldberg–Hathaway，第 9 节](https://arxiv.org/html/2505.01393v3#S9)
 - 在固定高度测试中，可先要求 $\mathbb R^M=T^V$。这能排除所有实部选错的切片。候选的 $H(\delta^+)$ 迹还含更高的集合，其可延拓性由局部定理 4 检查。[单高度延拓定理](ULTIMATE_L_LOCAL.md) · [实数出现的高度与幂集](ULTIMATE_L_REFLECTION.md)

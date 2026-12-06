@@ -1,6 +1,6 @@
 # 纯隶属语言 ZFC 的定义消元与阶段扩张指南
 
-本文档说明如何将带辅助函数与关系符号的工作理论（`intrinsic_zfc_theory`）中的形式推导与模型语义，通过分阶段定义消元（staged definitional elimination）严格回传到**纯隶属语言 ZFC（`PureModel.theory`）**中。
+本文档说明如何将带辅助函数与关系符号的工作理论（`intrinsic_zfc_theory`）中的形式推导与模型语义，通过分阶段定义消元（staged definitional elimination）严格回传到 **纯隶属语言 ZFC（`PureModel.theory`）** 中。
 
 ---
 
@@ -8,7 +8,7 @@
 
 在形式化哥德尔不完备定理、Rosser 独立句、Löb 定理与 Tarski 真不可定义性时，对象理论内部需要表达自然数算术、有限序列、语法树编码与证明验证图。直接在仅含隶属关系 $\in$ 和等号 $=$ 的纯语言中手写这些公式会导致公式体积指数级膨胀。
 
-为此，YesMetaZFC 采用**“支撑语言工作 $\to$ 分阶段纯定义消元”**的两步架构：
+为此，YesMetaZFC 采用 **“支撑语言工作 $\to$ 分阶段纯定义消元”** 的两步架构：
 1. **有限支撑公理基**：在扩展签名中精选了 `SupportAxiomBasis.intrinsic_proof.compact.axioms` 的 119 条有限公理基实际用到的 **64 个函数符号与 46 个关系符号**（共 110 个非逻辑符号）。
 2. **分阶段纯隶属定义与模型扩张**：在任意纯隶属语言 ZFC 模型 $\mathcal{M} \models \texttt{PureModel.theory}$ 上，按依赖顺序分阶段为这 64 个函数构造纯隶属定义（证明在合法输入 guard 下的存在唯一性）并为 46 个关系给出等价的纯隶属正文。
 3. **语义与句法的双向传输**：

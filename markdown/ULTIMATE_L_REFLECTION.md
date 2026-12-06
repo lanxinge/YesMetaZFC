@@ -189,6 +189,7 @@ $$
 $$
  V_\delta^{K_\delta}=V_\delta^{\mathrm{HOD}^{L(B^*,r^*)}}.
 $$
+
 这里 $r^*$ 是对称坍塌的实数，$B^*$ 是该派生模型内部的实集。[Woodin 2026，定理 10.8](https://link.springer.com/content/pdf/10.1007/s11537-026-2541-4.pdf#page=86)
 
 **一个地面小名字读出所有有界秩段。** 若 $\delta$ 可拓，取超紧 $\rho<\delta$，在地面使用 $P=\mathop{\mathrm{Col}}\nolimits(\omega,|V_{\rho+1}|)$。因为 $\delta$ 强不可达，$P$ 及全部 nice 实数名字的集合大小都小于 $\delta$。由强迫最大值原理，可以在 $V_\delta$ 中取一个 $P$-名字 $\dot B$，迫使其值是封闭模型中满足 (5) 的一个参数。给定 $P$-泛型 $h$ 及 $\alpha<\delta$，在 $V[h]$ 上再将 $\alpha$ 坍成可数，记所得扩张为 $W_\alpha$。定理 6.18 的初等嵌入把 $B_h$ 送到它作为 UB 集的规范重解释 $B_\alpha$，故它在 $W_\alpha$ 的封闭模型中仍满足 (5)。该地面名字的每个这样的解释都给出
@@ -197,11 +198,12 @@ $$
  V_\alpha^{\mathrm{HOD}^{L(B_\alpha,\mathbb R^{W_\alpha})}}=V_\alpha^{K_\delta^V}.
 $$
 
-所用的不变性是 $K_\delta^{V[q]}=K_\delta^V$，其中 $q$ 由大小小于 $\delta$ 的地面偏序添加。具体地，把偏序重编码到一个序数 $\mu<\delta$。先作这次小强迫，再作 $\mathop{\mathrm{Col}}\nolimits(\omega,{<}\delta)$，等价于单作后一个 Lévy 坍塌，因为它吸收所有大小小于 $\delta$ 的集合强迫。令 $r^*$ 为共同外层中的全体实数，因 $\delta$ 正则，它恰是两种表示中的对称实数集。此时 $\mu$ 可数，$q\subseteq\mu$ 可由一个实数编码的带序结构解出，所以 $q\in V(r^*)$。故 $V(r^*)=V[q](r^*)$。对同一对称模型计算派生点类、派生模型及其 HOD 就给出整个 $K_\delta$ 的相等。在 $W_\alpha$ 中，小强迫还保留 $\delta$ 的超紧性，故可用上段对统一参数的地面比较，以 $\alpha<\omega_1^{W_\alpha}$ 得目标秩段。这个办法在地面指定一个名字，其各有界读取发生在小泛型扩张内。[Woodin 2026，引理 7.13、定理 5.8、6.18](https://doi.org/10.1007/s11537-026-2541-4)
+所用的不变性是 $K_\delta^{V[q]}=K_\delta^V$，其中 $q$ 由大小小于 $\delta$ 的地面偏序添加。具体地，把偏序重编码到一个序数 $\mu<\delta$。先作这次小强迫，再作 $\mathop{\mathrm{Col}}\nolimits(\omega,{<}\delta)$，等价于单作后一个 Lévy 坍塌，因为它吸收所有大小小于 $\delta$ 的集合强迫。令 $r^*$ 为共同外层中的全体实数，因 $\delta$ 正则，它恰是两种表示中的对称实数集。此时 $\mu$ 可数，$q\subseteq\mu$ 可由一个实数编码的带序结构解出，所以 $q\in V(r^*)$。故 $V(r^*)=V[q]{(r^*)}$。对同一对称模型计算派生点类、派生模型及其 HOD 就给出整个 $K_\delta$ 的相等。在 $W_\alpha$ 中，小强迫还保留 $\delta$ 的超紧性，故可用上段对统一参数的地面比较，以 $\alpha<\omega_1^{W_\alpha}$ 得目标秩段。这个办法在地面指定一个名字，其各有界读取发生在小泛型扩张内。[Woodin 2026，引理 7.13、定理 5.8、6.18](https://doi.org/10.1007/s11537-026-2541-4)
 
 **强迫大小的严格边界。** 对每个大小小于 $\delta$ 的强迫，刚证的 $K_\delta$ 不变性给出
 
 $$
  T^{V[q]}(y)=\mathbb R^{K_\delta^V[y]}\qquad(y\in\mathbb R^{V[q]}).
 $$
+
 等式包括扩张新添的实参数。在 $W=V[g]$、$g\subseteq\mathop{\mathrm{Col}}\nolimits(\omega,\delta)$ 时，已经存在一个新实数 $y$ 使这个等式失败。此强迫在 $V$ 的大小恰为 $\delta$，且较小超紧 $\rho$ 的 $V_{\rho+1}^V$ 已可数，所以 $W$ 已封闭。记 $H=\mathrm{HOD}^{D^W}$、$\kappa=\omega_1^W$。封闭模型中同时处理全部 $y$ 的证明给 $T^W(y)=\mathbb R^{H[y]}$，各自都在 $W$ 可数。假如对所有 $y$ 它们也都等于 $\mathbb R^{K_\delta^V[y]}$，就可逐个对 $\beta<\kappa$ 应用上述两次相互泛型的求交论证。在旧 $K_\delta^V$ 一侧，其稠密子集族可用枚举 $\beta$ 的实数 $y$ 编入 $\mathbb R^{K_\delta^V[y]}$，所以在 $W$ 可数。同一计数使 $\kappa$ 在旧 $K_\delta^V$ 内强不可达，因而推出 $V_\kappa^{K_\delta^V}=V_\kappa^H$。可是 $\delta<\kappa$ 在 $K_\delta^V$ 可测，而 $H$ 的首个可测基数是 $\kappa$。这个分歧及其测度均在该秩段可检验，矛盾。旧实数参数的相对实数集在强迫下保持，所以反例参数必是新增实数。[Woodin，定理 6.18–6.19](https://doi.org/10.1007/s11537-026-2541-4) · [Becker 定理，Sargsyan 定理 3.1(3)](https://arxiv.org/pdf/1206.2712#page=36)

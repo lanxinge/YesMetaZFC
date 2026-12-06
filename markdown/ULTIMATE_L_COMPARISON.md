@@ -8,7 +8,7 @@
 
 在通常的外部 ZFC 中工作。每个标签 $s$ 带非空集合 $X_s$ 和其整个幂集上的可数完备超滤 $U_s$。取能容纳下文所用序数的传递集合 $A=V_\theta$。局部超幂使用全部外部集合函数。对于共有尾段的定理，$\theta\ge\gamma$ 已经足够。结论关于模型的外部隶属关系。
 
-给一个集合大小的线序 $I$。有限支撑 $F=\{s_0<\cdots<s_{k-1}\}$ 上，在 $X_F=\prod_{s\in F}X_s$ 取 Fubini 超滤 $U_F$。按先 $s_0$、后 $s_1$ 的次序逐个量化，即
+给一个集合大小的线序 $I$。有限支撑 $F=\{s_0<\cdots< s_{k-1}\}$ 上，在 $X_F=\prod_{s\in F}X_s$ 取 Fubini 超滤 $U_F$。按先 $s_0$、后 $s_1$ 的次序逐个量化，即
 
 $$
  Y\in U_F \quad\Longleftrightarrow\quad
@@ -38,7 +38,7 @@ $$
 
 这与基础公理矛盾。在 ZFC 中集合上的非良基关系给出这样的可数下降链，故极限良基。
 
-**从坏序读出下降链。** 对 $s<t$，固定 $x_s$ 后，$U_t$ 几乎处处有 $h_s(x_s)<h_t(x_t)$。因此 $[\{s\},h_s]\in[\{t\},h_t]$，这里函数值都是序数。任取 $I$ 中的严格下降列，其像就是所求的隶属下降列。□
+**从坏序读出下降链。** 对 $s< t$，固定 $x_s$ 后，$U_t$ 几乎处处有 $h_s(x_s)< h_t(x_t)$。因此 $[\{s\},h_s]\in[\{t\},h_t]$，这里函数值都是序数。任取 $I$ 中的严格下降列，其像就是所求的隶属下降列。□
 
 **超紧测度实例。** 固定不可数正则基数 $\kappa$，允许每个 $s$ 使用不同的 $\lambda_s\ge\kappa$ 以及 $\mathcal P_\kappa(\lambda_s)$ 上不同的细、可数完备超滤。令 $h_s(x)=\sup(x\cap\kappa)$。正则性给出 $h_s(x)<\kappa$，细性给出每个尾段的逆像具有测度一。因此第 2 节覆盖一切已有的这类测度，特别是正规细超紧测度。此处用到的完备性只需支持可数交。
 
@@ -127,7 +127,7 @@ $$
 
 给定二元集合 $S$，针对每个第一坐标 $x$，取 $S_x$ 和其补集中属于 $W$ 的一个。所取集合少于 $\delta$ 个，它们的交 $B$ 仍在 $W$。在 $B$ 上，$S(x,y)$ 只依赖 $x$，两种次序显然相同。这也是 Kunen 交换超幂引理的截面论证。[Goldberg，《On products of ultrafilters》，定理 2.13](https://math.berkeley.edu/~goldberg/Papers/OnProductsOfUltrafilters.pdf#page=6)
 
-若 $\kappa\le\delta\le\lambda$，令 $p(x)=\sup(x\cap\delta)$、$q(y)=\sup(y\cap\delta)$。两者均取值于 $\delta$，且在各自的超滤下避开每个有界初段。对 $R(x,y)\iff p(x)<q(y)$，先量化 $x$ 后量化 $y$ 得真值，先 $y$ 后 $x$ 得假值。这个具体二元集合识别了区间交于端点 $\delta=\lambda$ 的情形。□
+若 $\kappa\le\delta\le\lambda$，令 $p(x)=\sup(x\cap\delta)$、$q(y)=\sup(y\cap\delta)$。两者均取值于 $\delta$，且在各自的超滤下避开每个有界初段。对 $R(x,y)\iff p(x)< q(y)$，先量化 $x$ 后量化 $y$ 得真值，先 $y$ 后 $x$ 得假值。这个具体二元集合识别了区间交于端点 $\delta=\lambda$ 的情形。□
 
 **分段推论。** 将一族上述测度分为若干组，每组有共同临界点。假设不同组的所有区间两两不交。任取带名坐标线序 $I$，$M(I)$ 良基当且仅当每组坐标在线序 $I$ 中诱导的次序都是良序。必要性用各组的 $h_s$ 将其下降列嵌入超幂。充分性把各组按临界点递增排列并保留组内次序，得到良序。任一有限支撑从原次序变到此次序只需相邻交换不同组的坐标，每次都保持所有真值。因此两种标号下得到相同的极限关系，第 2 节的同时赋值适用。更一般地，只要不同组之间的带名超滤可交换，证明仍然成立。
 
@@ -157,6 +157,7 @@ $$
 $$
  (y_{\iota(s)}:s\in F)\longmapsto f((r_s(y_{\iota(s)})):s\in F).
 $$
+
 在目标按目标次序量化这些坐标，利用每个 $r_s$ 的推前等式逐项去掉 $r_s$，所得是按目标诱导次序量化的源乘积。将它排序回源次序时，每个逆序对均由区间不交的源测度组成，有限次相邻交换保持任意真值集。于是上述搬运尊重等价类并保持全部公式。反向若颠倒了区间相交的一对，将上一节的区分集合 $R$ 作为根参数，用 $(e_s,e_t)\in j_S(R)$ 或其否定辨认两个方向。指定像在目标中给出相反真值，故这样的 $k$ 无法存在。最后，每个代表都等于 $j_S(f)$ 在对应种子元组的值，根和种子的像已唯一决定 $k$。□
 
 对两个有限表，枚举单射造成的逆序对并检查各区间是否相交，就能判定给定箭头。取所有 $r_s=\mathrm{id}$、$\iota$ 为双射时，判定的是保持全部种子的同构。上述判据只处理已给出的边缘推前等式，并不选取未知测度。
@@ -189,7 +190,7 @@ $$
 
 每个 $x$ 的大小小于 $\kappa$，故该序型小于初始序数 $\kappa$。投影复合保证 $d_\beta$ 与所取长度无关。对 $\beta<\gamma$，在某个共同高层上，几乎处处有 $\beta\in x$，所以 $x\cap\beta$ 是 $x\cap\gamma$ 的真初段，即 $d_\beta\in d_\gamma$。因此若 $D$ 是无界的可定义真类，则 $j(\kappa)$ 的前驱含有以全体序数为序型的子序，无法是集合。同一推导给出集合长度的结论。对任意序数 $\alpha$，只要 $D$ 有某个长度大于 $\alpha$，前驱就含有长为 $\alpha+1$ 的严格递增列。
 
-另一方面，若各 $U_\lambda$ 在背景中可数完备且每个可数长度集合在 $D$ 中均有上界，任何可数下降尝试均可搬到一个 $U_\eta$，在该层取可数个真值集的交，再逐点求值得到矛盾。全局相干即使保证这种良基性，仍可在集合样性上失败。具体地，任何传递目标中的单一超紧嵌入一旦满足 $j''\lambda\in j(\mathcal P_\kappa(\lambda))$，目标便计算 $j''\lambda$ 的序型为 $\lambda$ 且基数小于 $j(\kappa)$，所以 $\lambda<j(\kappa)$。逐长度选择测度的原始目标与这项上界相容。
+另一方面，若各 $U_\lambda$ 在背景中可数完备且每个可数长度集合在 $D$ 中均有上界，任何可数下降尝试均可搬到一个 $U_\eta$，在该层取可数个真值集的交，再逐点求值得到矛盾。全局相干即使保证这种良基性，仍可在集合样性上失败。具体地，任何传递目标中的单一超紧嵌入一旦满足 $j''\lambda\in j(\mathcal P_\kappa(\lambda))$，目标便计算 $j''\lambda$ 的序型为 $\lambda$ 且基数小于 $j(\kappa)$，所以 $\lambda< j(\kappa)$。逐长度选择测度的原始目标与这项上界相容。
 
 ## 5. 已有迭代模型如何选出比较箭头
 
@@ -230,6 +231,7 @@ $$
 $$
            U\notin L[X]\qquad(X\in\mathcal P(\beta)^D).
 $$
+
 特别地，同一只 $U$ 可同时见证全部这些 $L[X]$ 均未包含 $K$ 的 $V_{\mu+2}$。
 
 **证明。** 令 $\theta$ 为 $D$ 的 Solovay 序列中第一个超过 $\beta$ 的成员，有 $\theta<\Theta$。Woodin 的 Vopěnka 代数引理在 $K$ 给出完全布尔代数 $\mathbb B_\beta$，对每个 $X\in\mathcal P(\beta)^D$ 有 $K$-泛型 $G_X\in D$，使 $X\in K[G_X]$。同一引理将代数的载体取成序数 $\zeta$，并在 **$D$ 中** 证明 $|\zeta|\leq\theta$。因 $\Theta$ 是 $D$ 中的基数，$\zeta<\Theta$。转到 $K$ 即得 $|\mathbb B_\beta|^K<\Theta$。取 $\tau_\beta=\max(\beta,\zeta)$。[Caicedo、Larson、Sargsyan、Schindler、Steel、Zeman，引理 2.2](https://sites.math.rutgers.edu/~gs481/aim-pmax-square.pdf#page=6)
@@ -241,6 +243,7 @@ $$
 $$
         \{A\in\mathcal P^{L[X]}(\mu):(\exists B\in U)\ B\subseteq A\}.
 $$
+
 它正是上述正规测度对 $L[X]$ 的限制，因而在 $L[X]$ 中非主、$\mu$-完备且正规。如果 $L[X]$ 有 $\beta$ 以上的可测基数，取其中最小者 $\rho$，在 $L[X]$ 内用其正规测度作超幂。嵌入固定 $\beta$ 和 $X\subseteq\beta$，目标按初等性满足 $V=L[X]$；由相对可构造层级的绝对性，目标与 $L[X]$ 相同。由参数 $\beta$ 定义的最小可测 $\rho$ 须被固定，这与临界点为 $\rho$ 矛盾。∎
 
 **原宇宙中的统一见证。** 在同一定理中取 $\beta=\delta$，固定一次 $\mu$ 和 $U$。任取超紧 $\kappa<\delta$，由 Woodin 的 HOD 表示选 $Z_\kappa\subseteq\Theta_\kappa$ 使 $K_\kappa=L[Z_\kappa]$。在 $\kappa$ 的坍塌扩张中实数基数为 $\kappa$，所以 $\Theta_\kappa\leq(\kappa^+)^V<\delta$。而 $Z_\kappa\in K_\kappa\subseteq V$，它在 $\delta$ 的坍塌扩张中遗传可数，由该扩张的一个实数编码。完整派生模型 $D$ 含全部这些实数，故 $Z_\kappa\in D$。于是
@@ -249,8 +252,9 @@ $$
        U\in V_{\mu+2}^{K_\delta}
        \quad\text{且}\quad
        U\notin\bigcup_{\substack{\kappa<\delta\\
-                                  \kappa\ {\rm 在}\ V\ {\rm 超紧}}} K_\kappa .
+                                  \kappa \text{ 在 } V \text{ 超紧}}} K_\kappa .
 $$
+
 特别对每个这样的 $\kappa$，$K_\delta\nsubseteq K_\kappa$。同一个论证还说明，若 $Z\subseteq\Theta$ 生成 $K=L[Z]$，则 $\sup Z=\Theta$。此外，对同一 $D$ 中任何 $\beta<\Theta$ 与 $X\subseteq\beta$，都有 $Z\notin L[X]$。这给保实数并加入低处可测的新模型留下了一项具体检验：它必须同时容纳上式中的 $U$；直接取任一较小超紧基数的派生 HOD 都会丢掉它。[Ikegami–Trang 述 Woodin 定理 2.1](https://math.unt.edu/~ntrang/AD_forcings.pdf#page=4) · [较小超紧基数处的共同低段](ULTIMATE_L_SEALING.md)
 
 还能确定 $Z$ 的地面大小。由 Woodin 定理 6.19(3)、10.8，$D$ 可对实数索引的任意非空集合族同时选择。若某 $\gamma<\Theta$ 共尾于 $\Theta$，用实数满射到 $\gamma$，再逐实选择到相应非空初段的实数满射，即得 $\mathbb R^2$ 到 $\Theta$ 的满射。因此 $\Theta$ 在 $D$ 正则，$\mathop{\mathrm{otp}}\nolimits(Z)=\Theta$。结合 $\delta<\Theta<(\delta^+)^V$，可知每个上述 $Z$ 在 $V$ 中的势都恰为 $\delta$。[Woodin 2026，定理 6.19、10.8](https://doi.org/10.1007/s11537-026-2541-4) · [Levinson–Trang，定理 4.12](https://arxiv.org/pdf/2501.05954#page=10)
@@ -262,6 +266,7 @@ $$
               =L[j_\eta(Z_\kappa)]\ \subseteq\ L[Y],
            \qquad U\notin L[Y].
 $$
+
 而且在 $\eta=\delta$ 时，$j_\delta(\kappa)=\delta$ 且
 
 $$
@@ -274,6 +279,7 @@ $$
         j_\eta(f)(\kappa_{i_0},\ldots,\kappa_{i_{n-1}})
                   \qquad(i_0<\cdots<i_{n-1}<\eta).
 $$
+
 在后继步把新超幂坐标接到已有支撑末端。若旧代表在测度意义下取函数值 $\kappa\to\sigma$，可统一在其余点改为常零函数，再把最后的求值并入 $f$。极限步的每个元素均来自某个前步。两个代表提升到它们支撑的有序并后，按对应有限 Fubini 幂测试函数值的相等与大小；以同样方式测试函数值是否属于 $Z_\kappa$。这就给出带有 $j_\eta(Z_\kappa)$ 成员标记的良序商。全部测试均在 $L[Y]$ 对固定的地面资料进行，且真正良序的塌缩是绝对的。因此在 $L[Y]$ 中用同一公式和序数 $\eta$ 可算出 $j_\eta(Z_\kappa)$。对 $K_\kappa=L[Z_\kappa]$ 的地面定义用初等性，即得第一个等式。$Y\in D$ 且 $Y\subseteq\delta$，前一定理对同一个 $U$ 给出余下的排除。即使用整条 $\eta\mapsto j_\eta(Z_\kappa)$ 的图作相对可构造层级的谓词，各秩段仍可在同一 $L[Y]$ 中构造。[Kunen，正规迭代的有限支撑表示](https://doi.org/10.1016/0003-4843(70)90013-6)
 
 最后，针对 $j_i(\kappa)$ 把这些函数的值域缩到 $\kappa$，可得 $|\kappa_i|^V\leq\max(2^\kappa,|i|,\aleph_0)<\delta$ 对所有 $i<\delta$ 成立。临界序列在极限处连续且严格递增，故 $\kappa_\delta=\delta$。在 $D$ 中整套地面资料都有一个实数码，而支撑为 $\delta$ 的有限子集。故 $D$ 有从 $\omega\times[\delta]^{<\omega}$ 到 $j_\delta(\sigma)$ 的满射。$\delta$ 可良序且为无限基数，这个积在 $D$ 的基数是 $\delta$。初等性给 $j_\delta(\sigma)=(\delta^+)^{M_\delta}>\delta$，于是得到所述严格上界。这些迭代像保留 $K_\kappa$ 的全部实数，因为 $j_\eta$ 固定 $\mathcal P(\mathbb R)$ 中的每个地面元素。它们共有的实数与把临界点送到 $\delta$ 的事实，均不能恢复上述固定的正规测度。
@@ -288,6 +294,7 @@ $$
             K\subseteq W\subseteq V,\qquad
             F\cap\mathcal P^W(\kappa)\in W .
 $$
+
 右侧的集合在 $W$ 中是 $\kappa$ 上的正规测度。这个构造将是否增加实数归结为一套在 $K$ 的单个固定秩段中已存在的全部名字。
 
 **构造与终止。** 设 $a_\alpha$ 编码此前按序数索引的历史，$a_0=\varnothing$，$M_\alpha=L[Z,a_\alpha]$。在 $M_\alpha$ 中用相对可构造良序选择双射 $\pi_\alpha:\lambda_\alpha\longrightarrow\mathcal P^{M_\alpha}(\kappa)$，其中 $\lambda_\alpha=(2^\kappa)^{M_\alpha}$。在 $V$ 记录
@@ -295,6 +302,7 @@ $$
 $$
         b_\alpha=\{\xi<\lambda_\alpha:\pi_\alpha(\xi)\in F\}.
 $$
+
 到下一步把 $(\lambda_\alpha,b_\alpha)$ 添进历史，极限步把此前整个带索引序列编码起来。$|\lambda_\alpha|^V\leq 2^\kappa$，故 $\lambda_\alpha<\tau$。对 $\alpha<\tau$，用规范的序数有限元组配对，把所有座标及各列长度编为 $\tau$ 的一个子集 $a_\alpha$。该码在每个后续模型中均可恢复各前步，故 $M_\alpha$ 按包含递增。
 
 若对所有 $\alpha<\tau$ 都有 $\mathcal P^{M_\alpha}(\kappa)\subsetneq\mathcal P^{M_{\alpha+1}}(\kappa)$，则可在 $V$ 每步取一个刚出现的子集，从而把 $\tau$ 注入 $\mathcal P^V(\kappa)$。故在某个 $\alpha<\tau$ 两个相邻幂集相等。取 $X=a_{\alpha+1}$、$W=M_{\alpha+1}$。$W$ 可由 $Z,a_\alpha$ 重新计算 $\pi_\alpha$，所以 $u=\pi_\alpha[b_\alpha]\in W$。幂集相等给 $u=F\cap\mathcal P^W(\kappa)$。对 $W$ 中的任一小于 $\kappa$ 长序列、退缩函数或对角交，由 $F$ 在 $V$ 中的完备性与正规性立即得到 $u$ 在 $W$ 中的对应性质。∎
@@ -308,12 +316,14 @@ $$
 $$
             W=K[X]=\mathrm{HOD}_X^D=K[G_X].
 $$
+
 取一个 $K$-可测基数 $\mu<\Theta$，高于 $\delta$ 及 $\mathbb B_\delta$ 的序数载体。在 $K$ 中 $\mu$ 强不可达，因而 $\mathcal N=({}^{\omega}\mathbb B_\delta)^K$ 属于 $V_\mu^K$。写 $Q=\mathbb R^K$，对每个实际候选都有完整的等价式
 
 $$
  \mathbb R^W=Q\quad\Longleftrightarrow\quad
   (\forall b\in\mathcal N)\ \{n<\omega:b(n)\in G_X\}\in Q .
 $$
+
 因为每个实数名字的第 $n$ 位都可取布尔值，而每个这样的布尔值列也定义一个实数名字。$V_\mu^K$ 在 $K$ 中大小为 $\mu$，在 $V$ 中大小恰为 $\delta$：一方面 $\delta<\mu<\Theta\leq(\delta^+)^V$，另一方面 $K$ 中给出的双射在 $V$ 仍有效。具体到 $\mathcal N$，代数中询问“$\alpha\in X$”的不同条件已有 $\delta$ 个，因此在 $V$ 中所有这些名字的集合也恰有 $\delta$ 个元素。该定理提供了真测度与整个 $K$ 的相容扩张、短列读数以及固定的实数名字集合。尚缺的是为某个地面 $F$ 证明上式右侧。[Chan、Jackson、Trang，推论 1.6](https://sites.math.unt.edu/~ntrang/BorelCodes_10.pdf#page=3) · [Caicedo 等，引理 2.2](https://sites.math.rutgers.edu/~gs481/aim-pmax-square.pdf#page=6)
 
 ## 9. 在原宇宙保住预定幂集，补入 $\delta$ 以下的 Woodin 基数
@@ -325,6 +335,7 @@ $$
     \mathcal P^P(\nu)=\mathcal P^K(\nu),\qquad
     P\models\text{“$\rho$ 可测，$\zeta$ 是 Woodin 基数”}.
 $$
+
 可以将 $\nu$ 增大到 $\omega$，故 $\mathbb R^P=\mathbb R^K=Q$。这里的 $\rho,\zeta$ 是 $P$ 的大基数。此构造对测度在 $V$ 中能否延拓为正规测度没有要求。
 
 **锥上的幂集。** 在 $D=D_\delta^*$ 中工作。由第 7 节，$D\models\mathrm{AD}_{\mathbb R}+\mathrm{DC}$。取 $Z\in K$、$K=L[Z]$。对实数 $y$ 令
@@ -332,7 +343,8 @@ $$
 $$
           M_y=L[Z,y],\qquad H_y=\mathrm{HOD}^{M_y}_{Z}.
 $$
-每个 $H_y$ 含 $Z$ 及所有序数，从而含整个 $K$。$y$ 与 $t$ 若生成同一 $L[Z,y]$，就给出同一个 $H_y$。现证在一个 Turing 锥上 $\mathcal P^{H_y}(\nu)=\mathcal P^{K}(\nu)$。若失败的 $y$ 构成的度不变集合含有一锥，在该锥上由 $H_y$ 的规范定义良序选最小 $a_y\subseteq\nu$，满足 $a_y\in H_y\setminus K$。可把选择统一定义于全部失败的 $y$。对每个 $i<\nu$，陈述“$y$ 失败且 $i\in a_y$”由 Martin 锥测度决定。因 $\nu<\omega_1^D$，这些决定与失败锥有共同的子锥。子锥上的 $a_y$ 恒为 $\{i<\nu:\text{第 $i$ 项的肯定决定含锥}\}$。该集合在 $D$ 从 $\nu,Z$ 和序数可定义，$Z\in\mathrm{HOD}^D$，所以它属于 $K$，矛盾。对度不变的成败两侧再用锥定理即得所述锥。[Ketchersid，定理 3.1 及普通锥与 $Z$-锥的关系](https://ivv5hpp.uni-muenster.de/u/rds/MoreStructure.pdf#page=8)
+
+每个 $H_y$ 含 $Z$ 及所有序数，从而含整个 $K$。$y$ 与 $t$ 若生成同一 $L[Z,y]$，就给出同一个 $H_y$。现证在一个 Turing 锥上 $\mathcal P^{H_y}(\nu)=\mathcal P^{K}(\nu)$。若失败的 $y$ 构成的度不变集合含有一锥，在该锥上由 $H_y$ 的规范定义良序选最小 $a_y\subseteq\nu$，满足 $a_y\in H_y\setminus K$。可把选择统一定义于全部失败的 $y$。对每个 $i<\nu$，陈述“$y$ 失败且 $i\in a_y$”由 Martin 锥测度决定。因 $\nu<\omega_1^D$，这些决定与失败锥有共同的子锥。子锥上的 $a_y$ 恒为 $\{i<\nu:\text{第 }i\text{ 项的肯定决定含锥}\}$。该集合在 $D$ 从 $\nu,Z$ 和序数可定义，$Z\in\mathrm{HOD}^D$，所以它属于 $K$，矛盾。对度不变的成败两侧再用锥定理即得所述锥。[Ketchersid，定理 3.1 及普通锥与 $Z$-锥的关系](https://ivv5hpp.uni-muenster.de/u/rds/MoreStructure.pdf#page=8)
 
 **锥上的大基数。** Koellner–Woodin 定理 5.40 适用于任意序数类 $S$，断言在 $S$-锥上 $(\omega_2)^{L[S,y]}$ 是 $\mathrm{HOD}^{L[S,y]}_S$ 的 Woodin 基数。取 $S=Z$。$Z$-锥以 $c\in L[Z,y]$ 为条件，包含以同一 $c$ 为基的普通 Turing 锥。因此可与上段得到的锥相交。[Koellner–Woodin，《Large Cardinals from Determinacy》，定理 5.40](https://bpb-us-e1.wpmucdn.com/websites.harvard.edu/dist/f/94/files/2022/07/LCFD.pdf#page=139)
 
@@ -347,6 +359,7 @@ $$
 $$
                          M_y=K[y]=N_0[h].
 $$
+
 一个方向由解码得到 $A,h$ 后对 $N_0$ 的名字求值，另一个方向由 $Z,y\in N_0[h]$ 得到。因此上面的两个大基数及幂集结论在 $H_y$ 同时成立，而 $f\in M_y$ 还给出 $\gamma<\rho_y$。
 
 因为 $Z\in N_0$，弱齐性给 $H_y=\mathrm{HOD}^{N_0[h]}_Z\subseteq N_0\subseteq V$。具体地，若一个序数集可在扩张中从 $Z$ 和序数定义，逐位的强迫断言就由顶条件决定，地模型因而有这个集合；遗传序数可定义的任意对象可用上述序数集编码。对地面对象 $a\in N_0$ 是否属于 $H_y$ 也可用顶条件判定，所以此类在 $N_0$ 中以 $Z$ 和强迫偏序作参数可定义。此处新实数 $y$ 只用于证明其性质。
@@ -381,21 +394,24 @@ $$
         \mathcal P(\xi)^{\mathrm{HOD}^D_{S,p,v}}
                    =\mathcal P(\xi)^{\mathrm{HOD}^D_{S,p}} .
 $$
+
 空尾直接满足同一结论。初始时取 $\xi=\nu$。产生一个新的 Woodin 基数 $\zeta_i$ 后，用此时的前缀另取一份保护 $\mathcal P(\zeta_i)$ 的尾策略。
 
 **在原 $V$ 安排全部 $\tau$ 步。** 取 $\mathop{\mathrm{Col}}\nolimits(\omega,{<}\delta)$ 的名字作地面递归。第 $i<\tau$ 步的前缀 $p$ 在 $D$ 遗传可数，故 Koellner–Woodin 定理 5.43 给一整个 $S$-锥的 $y$，使
 
 $$
        \zeta_i=(\omega_2)^{\mathrm{HOD}^D_{S,p,y}}
-           \quad\hbox{在 }\mathrm{HOD}^D_{S,p,d(y)}\hbox{ 中是 Woodin。}
+           \quad\text{在 }\mathrm{HOD}^D_{S,p,d(y)}\text{ 中是 Woodin。}
 $$
-该定理只要求 $p\in H(\omega_1)^D$。相同 $S$-度的实数相互从 $S$ 及序数可定义，故加上同一 $p$ 后，所计算的 $\zeta_i$ 也相同。选锥基时还可要求 $L[S,y]$ 含有 $\max(\eta,\sup_{j<i}\zeta_j)$ 的可数良序码，以保证严格增长。$\zeta_i<\delta$ 同样来自 AD 背景的 $\omega_1$ 在每个 ZFC 内模型中强不可达。[Koellner–Woodin，定理 5.43、引理 6.16 及后文](https://bpb-us-e1.wpmucdn.com/websites.harvard.edu/dist/f/94/files/2022/07/LCFD.pdf#page=146)
+
+该定理只要求 $p\in H(\omega_1)^D$。相同 $S$-度的实数相互从 $S$ 及序数可定义，故加上同一 $p$ 后，所计算的 $\zeta_i$ 也相同。选锥基时还可要求 $L[S,y]$ 含有 $\max(\eta,\sup_{j< i}\zeta_j)$ 的可数良序码，以保证严格增长。$\zeta_i<\delta$ 同样来自 AD 背景的 $\omega_1$ 在每个 ZFC 内模型中强不可达。[Koellner–Woodin，定理 5.43、引理 6.16 及后文](https://bpb-us-e1.wpmucdn.com/websites.harvard.edu/dist/f/94/files/2022/07/LCFD.pdf#page=146)
 
 另把所有仍在进行中的尾策略各自**当前实际历史**的下一块截面码联结为一个实数。对外层 $V[G]$，指标 $i<\delta$ 也是可数的，故即使整族高秩策略并未作为同一集合落在 $D$，这些截面实码仍可在 $V[G]$ 编成单个实数，而 $D$ 含有它。将此实数与所需锥基、良序码合并。由强迫最大原理，在 $V$ 取它的 nice 名字，链条件使其支撑有界于 $\delta$。把该名字及解码所需的地面偏序编为 $A_i\subseteq\gamma_i<\delta$。同可数叠加的下降步骤，选包含其支撑的初段泛型 $g_i$ 与更大的独立坍塌 $f_i$，取 $y_i$ 使
 
 $$
                L[S,y_i]=L[S,A_i][g_i,f_i]
 $$
+
 且 $y_i$ 计算所合并的实数。在各份仍进行的策略游戏中让对手抄写 $y_i$，逐个计算该盘的实际新块，所有块度都等于 $d_i=d(y_i)$。每份策略仅在自己的起始时刻加入。在极限阶段保留各盘到此时的实走历史即可；这些实走名字可以随泛型变化。所有已完成的固定可数长棋局均可由实数编码，确实是 $D$ 中的棋局。对下一步仍用同一办法选择名字。地面中 $|\tau|<\delta$ 且 $\delta$ 正则，递归中的各个低支撑以及最终所需的秩始终有共同的 $\delta$ 以下上界。[可数叠加的地面名字构造](ULTIMATE_L_WOODINS.md)
 
 对每一步，$A_i$、初段切点及独立因子均由 $V$ 中的名字递归选定。重排全部坍塌因子自然数输入的同一个有限置换属于 $L$，故在每个 $L[S,A_i]$ 中都把这两个泛型送到产生同一扩张的泛型。可直接用右侧模型定义 $d_i$ 为生成它的实数的全集，所以整条 $\vec d=\langle d_i:i<\tau\rangle$ 的名字在该弱齐群下保持。由齐性，
@@ -403,6 +419,7 @@ $$
 $$
           H=\mathrm{HOD}^D_{S,\vec d}\ \subseteq V
 $$
+
 且 $H$ 可由地面名字在 $V$ 定义。各前缀由 $\vec d$ 定义，故相应的相对 HOD 均按包含进入 $H$。初始尾策略保留了 $\mathcal P^K(\nu)$，以后每份策略都保护了对应的 $\mathcal P(\zeta_i)$ 直到终局。旧模型中 $\zeta_i$ 强不可达；两模型在它的幂集相同，则它们计算同一 $V_{\zeta_i}$ 及其幂集，故原 Woodin 性在 $H$ 内保留。$\langle\zeta_i:i<\tau\rangle$ 由 $\vec d,S$ 及序数定义，整列属于 $H$。它在 $V$ 中的上确界小于 $\delta$。在 $H$ 中给一个容纳 $B$、整列及所有 $V_{\zeta_i+\omega}^H$ 的秩段取带根序数码，并标记 $B$ 与该列，其载体小于 $\delta$。所得 $X\in V$ 还原这些资料，所以 $K[X]$ 与 $L[X]$ 分别满足所述结论。∎
 
 此定理可为每个 $\tau<\delta$ 单独提供模型。这里对一个有界码存在刚性的上界。由第 7 节末的长度引理，对 $X\subseteq\beta<\delta$，$K[X]$ 中每个低于 $\delta$ 的可测基数均不超过 $|X|^{K[X]}\leq\beta$。每个 Woodin 基数是可测基数的极限，故该模型在 $\delta$ 以下的每个 Woodin 基数也不超过同一个界。特别地，上述各次构造必须有 $\sup_{i<\tau}\zeta_i\leq |X|^{K[X]}$。任何单一有界码都无法产生 $\delta$ 以下无界的 Woodin 基数。

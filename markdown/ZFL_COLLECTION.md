@@ -49,13 +49,13 @@ $$
 | 高度 | 生成的分支 |
 | --- | --- |
 | $r$ | 引理 5.14 给出 $S(j)^\perp,S(j)$，切秩界为 $0$。 |
-| $r+1$ | 只对 $S(j)^\perp$ 作 $F_v$，得 $R(j)^\perp,S(j)$。此时 $j\in H[\{j\}](\varnothing)\cap L_v$，第二节保证它满足坍缩规则的支撑条件。 |
+| $r+1$ | 只对 $S(j)^\perp$ 作 $F_v$，得 $R(j)^\perp,S(j)$。此时 $j\in H[\{j\}]{(\varnothing)}\cap L_v$，第二节保证它满足坍缩规则的支撑条件。 |
 | $r+2$ | 为 $N_j$ 选择右析取项，得 $N_j,S(j)$。 |
 | $r+3$ | 规范目标要求 $g\land S(j)$。用真文字 $g$ 的高度 $0$ 分支与上一行作合取，得 $N_j,g\land S(j)$。全域目标直接沿用 $N_j,S(j)$。 |
-| $r+4$ | 在 $V$ 的大析取上选 $j$，得 $N_j,V$。式 (23) 由 $\mathop{\mathrm{rk}}\nolimits_L(j)<v<I$ 保证。 |
+| $r+4$ | 在 $V$ 的大析取上选 $j$，得 $N_j,V$。式 (23) 由 $\mathop{\mathrm{rk}}\nolimits_L(j)< v< I$ 保证。 |
 | $r+5$ | 交回父算子，在 $\neg W$ 的大合取上得到 $\neg W,V$。 |
 
-将两棵推导弱化到共同旁列并在 $W$ 上切。表中 $r+5<I\cdot2$，两条前提的共同高度可取 $h+1$。$W$ 的所有量词都有集合界，有限次秩运算给出 $\mathop{\mathrm{rk}}\nolimits(W)<I$。因此原来的严格切秩界容纳这一次切，根高度可取 $h+2$。这里切的是**层内的存在式 $W$**。带无界量词的 $S(j)$ 只在恒等推导及其旁列中出现。[Arai 定义 5.9–5.12](https://arxiv.org/pdf/1101.5660v5#page=22) · [恒等推导与反射规则的用法](https://arxiv.org/pdf/1101.5660v5#page=25)
+将两棵推导弱化到共同旁列并在 $W$ 上切。表中 $r+5< I\cdot2$，两条前提的共同高度可取 $h+1$。$W$ 的所有量词都有集合界，有限次秩运算给出 $\mathop{\mathrm{rk}}\nolimits(W)< I$。因此原来的严格切秩界容纳这一次切，根高度可取 $h+2$。这里切的是**层内的存在式 $W$**。带无界量词的 $S(j)$ 只在恒等推导及其旁列中出现。[Arai 定义 5.9–5.12](https://arxiv.org/pdf/1101.5660v5#page=22) · [恒等推导与反射规则的用法](https://arxiv.org/pdf/1101.5660v5#page=25)
 
 ## 四、含无界量词的正文可接成整个收集蕴涵
 
@@ -70,10 +70,10 @@ $$
 令 $\ell$ 为 $S$ 的逻辑深度，$r=I+2\ell$。在阈值 $I$、严格切秩界 $I$ 下，按下列高度生成收集蕴涵 $A^\perp\lor Q$。
 
 1. 在 $T(b)$ 的大合取处接收任意 $x\in a$。此时 $x$ 已在分支算子中。因为 $\mathop{\mathrm{rk}}\nolimits(U_x)\le I+\ell+1$，引理 5.14 在 $r+2$ 给出 $U_x^\perp,U_x$。用同一 $x$ 引入 $A^\perp$，在 $r+3$ 得 $A^\perp,U_x$。
-2. 对 $U_x$ 施加 $F_v$，在 $r+4$ 得 $A^\perp,W_x$。第三节的无切推导在 $r+5$ 给出 $W_x^\perp,V_x$，其中 $V_x=\exists y\in b\,S_x(y)$。在 $W_x$ 上切，得 $r+6$ 的 $A^\perp,V_x$。每条分支只用到这一个秩 $<I$ 的切。
+2. 对 $U_x$ 施加 $F_v$，在 $r+4$ 得 $A^\perp,W_x$。第三节的无切推导在 $r+5$ 给出 $W_x^\perp,V_x$，其中 $V_x=\exists y\in b\,S_x(y)$。在 $W_x$ 上切，得 $r+6$ 的 $A^\perp,V_x$。每条分支只用到这一个秩 $< I$ 的切。
 3. 所有 $x$ 共用这个上界，因此在 $r+7$ 合起 $T(b)$。再以 $b=L_v$ 为全域存在式 $Q$ 的指标，在 $r+8$ 得 $A^\perp,Q$。两个大析取使用的指标 $x,b$ 的 $L$-秩均小于 $I$，满足式 (23)。从这一末序列保留主公式，作两次析取引入，得到高度 $r+10$ 的 $A^\perp\lor Q$。
 
-这一整棵推导的高度至多 $I+2\ell+10<I\cdot2$。所取 $v$ 只需覆盖当前 $a,\vec p$。在 $T(b)$ 上进入 $x$ 分支时，同一 $b$ 对所有 $x\in a$ 有效。
+这一整棵推导的高度至多 $I+2\ell+10< I\cdot2$。所取 $v$ 只需覆盖当前 $a,\vec p$。在 $T(b)$ 上进入 $x$ 分支时，同一 $b$ 对所有 $x\in a$ 有效。
 
 ## 五、见证随自然数输入变化的完整算例
 
@@ -100,9 +100,9 @@ $$
 \alpha=\max_{1\le i\le s}\mathop{\mathrm{rk}}\nolimits_L(u_i).
 $$
 
-空列取 $\alpha=0$。$L$-秩的图由 $u\in L_{\xi+1}$ 与所有较小阶段上的否定作 $\Delta_1$ 定义，有限最大值也在当前算子内。对非空列，$u_i\in L_v$ 对所有 $i$ 成立，恰好等价于 $\alpha<v$。这里为 $\alpha$ 生成的是一个名字。[Arai 定义 5.5](https://arxiv.org/pdf/1101.5660v5#page=20)
+空列取 $\alpha=0$。$L$-秩的图由 $u\in L_{\xi+1}$ 与所有较小阶段上的否定作 $\Delta_1$ 定义，有限最大值也在当前算子内。对非空列，$u_i\in L_v$ 对所有 $i$ 成立，恰好等价于 $\alpha< v$。这里为 $\alpha$ 生成的是一个名字。[Arai 定义 5.5](https://arxiv.org/pdf/1101.5660v5#page=20)
 
-**普通 Skolem 反射。** 在元理论 $\mathsf{ZFL}$ 中，令 $s_0=\alpha+1$，令 $s_{j+1}$ 为 $\{s_j+1\}\cup\{\xi+1:\xi\in\mathop{\mathrm{Hull}}\nolimits_{\Sigma_n}^I(s_j)\cap\mathrm{Ord}\}$ 的上确界，再取 $u=\sup_{j<\omega}s_j$。每一步的 Skolem 像是集合。因每个 Skolem 调用只读有限多个参数，$\mathop{\mathrm{Hull}}\nolimits_{\Sigma_n}^I(u)=\bigcup_j\mathop{\mathrm{Hull}}\nolimits_{\Sigma_n}^I(s_j)$，其序数部分正是 $u$。该截段对序数乘法封闭，由第二节的层枚举可知此闭包等于 $L_u$。于是 $L_u\prec_{\Sigma_n}L_I$ 且 $\alpha<u$。这个元理论论证解释了为什么每个参数都有普通反射层。要在定义 5.12 作 $F_v^{\Sigma_n}$，尚须 $v$ 是指定的 $\Psi_{I,n}$ 值并已进入该节点的算子。[引理 3.2 的 Skolem 迭代](https://arxiv.org/pdf/1101.5660v5#page=11) · [坍缩规则](https://arxiv.org/pdf/1101.5660v5#page=24)
+**普通 Skolem 反射。** 在元理论 $\mathsf{ZFL}$ 中，令 $s_0=\alpha+1$，令 $s_{j+1}$ 为 $\{s_j+1\}\cup\{\xi+1:\xi\in\mathop{\mathrm{Hull}}\nolimits_{\Sigma_n}^I(s_j)\cap\mathrm{Ord}\}$ 的上确界，再取 $u=\sup_{j<\omega}s_j$。每一步的 Skolem 像是集合。因每个 Skolem 调用只读有限多个参数，$\mathop{\mathrm{Hull}}\nolimits_{\Sigma_n}^I(u)=\bigcup_j\mathop{\mathrm{Hull}}\nolimits_{\Sigma_n}^I(s_j)$，其序数部分正是 $u$。该截段对序数乘法封闭，由第二节的层枚举可知此闭包等于 $L_u$。于是 $L_u\prec_{\Sigma_n}L_I$ 且 $\alpha< u$。这个元理论论证解释了为什么每个参数都有普通反射层。要在定义 5.12 作 $F_v^{\Sigma_n}$，尚须 $v$ 是指定的 $\Psi_{I,n}$ 值并已进入该节点的算子。[引理 3.2 的 Skolem 迭代](https://arxiv.org/pdf/1101.5660v5#page=11) · [坍缩规则](https://arxiv.org/pdf/1101.5660v5#page=24)
 
 **实际 $\Psi$ 点的覆盖范围。** 记 $\omega_0(x)=x$、$\omega_{j+1}(x)=\widetilde\omega^{\omega_j(x)}$，令 $T_n=\omega_{n+1}(I+1)$。在定义 4.4 允许的阶段内取
 
@@ -111,9 +111,9 @@ t_m=\omega_n\bigl(I\cdot(m+1)\bigr),\qquad v_m=\Psi_{I,n}(t_m),\qquad
 \delta_n=\sup_{m<\omega} v_m .
 $$
 
-1. $t_m$ 严格递增并在 $T_n$ 中共尾。底层计算是 $\widetilde\omega^I=I$，而 $I\cdot(m+1)$ 在 $\widetilde\omega^{I+1}$ 中共尾。再迭代 $n$ 次指数即可。直接在记号上，命题 4.3(2) 把 $z<\widetilde\omega^b$ 界在某个 $\widetilde\omega^c\cdot k$ 之下，其中 $c<b$、$k<\omega$。给 $c$ 选一个严格较大的共尾项，便得到下一层的界。
+1. $t_m$ 严格递增并在 $T_n$ 中共尾。底层计算是 $\widetilde\omega^I=I$，而 $I\cdot(m+1)$ 在 $\widetilde\omega^{I+1}$ 中共尾。再迭代 $n$ 次指数即可。直接在记号上，命题 4.3(2) 把 $z<\widetilde\omega^b$ 界在某个 $\widetilde\omega^c\cdot k$ 之下，其中 $c< b$、$k<\omega$。给 $c$ 选一个严格较大的共尾项，便得到下一层的界。
 2. 若 $\tau\le t$，逐个生成步骤有 $\mathcal H_{\tau,n}(X)\subseteq\mathcal H_{t,n}(X)$。$I$ 本来就是种子，故定义 4.4 中对 $t$ 合格的界也对 $\tau$ 合格，$\Psi_{I,n}(\tau)\le\Psi_{I,n}(t)$。此外，每个 $t_m$ 都仅由 $0,I$ 和有限次允许的加法、指数生成。因此 $t_m\in\mathcal H_{t_m,n}(v_m)$，由定义 5.9(5)，$P_{I,n}(v_m)$ 的负文字有合法索引 $0$。在阶段 $t_{m+1}$ 已能对 $t_m$ 作 $\Psi$，从而 $v_m\in\mathcal H_{t_{m+1},n}(v_{m+1})\cap I=v_{m+1}$。
-3. 对固定 $n$，命题 4.8 和引理 4.9 给出 $m\mapsto v_m$ 的可定义性与全域性。用替换收集这一列对象序数，故 $\delta_n$ 本身仍是对象序数。对每个 $\tau<T_n$，选 $m$ 使 $\tau<t_m$，就有 $\Psi_{I,n}(\tau)\le v_m<\delta_n$。反向由各 $v_m$ 本身就是可用的形式可知
+3. 对固定 $n$，命题 4.8 和引理 4.9 给出 $m\mapsto v_m$ 的可定义性与全域性。用替换收集这一列对象序数，故 $\delta_n$ 本身仍是对象序数。对每个 $\tau< T_n$，选 $m$ 使 $\tau< t_m$，就有 $\Psi_{I,n}(\tau)\le v_m<\delta_n$。反向由各 $v_m$ 本身就是可用的形式可知
 
 $$
 \bigcup_{\tau<T_n}L_{\Psi_{I,n}(\tau)}
@@ -130,11 +130,11 @@ $$
 E_\alpha=\exists v<I\,(\alpha<v\land P_{I,n}(v)).
 $$
 
-正前提 $K,E_\alpha$ 用 $(P_{I,n})$ 在高度 $0$ 得到。这条规则的输入是 $\alpha<I$，规则中没有供读取的存在见证。负前提 $K,E_\alpha^\perp$ 由普通大合取生成，因为 $E_\alpha$ 含扩张谓词。以下在收到 $v$ 的分支中工作，算子已经加入 $v$。写 $N_v=(\alpha<v)^\perp\lor P_{I,n}(v)^\perp$，先选它的右项，并保留 $N_v$ 作旁列。
+正前提 $K,E_\alpha$ 用 $(P_{I,n})$ 在高度 $0$ 得到。这条规则的输入是 $\alpha< I$，规则中没有供读取的存在见证。负前提 $K,E_\alpha^\perp$ 由普通大合取生成，因为 $E_\alpha$ 含扩张谓词。以下在收到 $v$ 的分支中工作，算子已经加入 $v$。写 $N_v=(\alpha< v)^\perp\lor P_{I,n}(v)^\perp$，先选它的右项，并保留 $N_v$ 作旁列。
 
 | 分支 | 生成的推理 |
 | --- | --- |
-| 展开 $P_{I,n}(v)^\perp$ | 定义 5.9(5) 总把这个文字指定为大合取。若指标集为空，节点就闭合。若收到合法的 $0$，则有 $\exists\tau<T_n\,[v=\Psi_{I,n}(\tau)\land\tau\in\mathcal H_{\tau,n}(v)]$。该子公式为 $v\in v$，可留在旁列。此时 $v$ 必为序数。 |
+| 展开 $P_{I,n}(v)^\perp$ | 定义 5.9(5) 总把这个文字指定为大合取。若指标集为空，节点就闭合。若收到合法的 $0$，则有 $\exists\tau< T_n\,[v=\Psi_{I,n}(\tau)\land\tau\in\mathcal H_{\tau,n}(v)]$。该子公式为 $v\in v$，可留在旁列。此时 $v$ 必为序数。 |
 | 合法 $0$ 且 $\alpha\notin v$ | 真文字 $\alpha\notin v$ 在高度 $0$ 闭合。用保留的 $N_v$ 选择左项即可。 |
 | 合法 $0$ 且 $\alpha\in v$ | 所有原参数均属于 $L_v$。索引合法性给出 $F_v$ 所需的 $\Psi$ 形状，$v$ 又已在分支算子内。第二节的闭包等式给出所搬运公式的支撑，故可原样放入第四节高度 $h$、严格切秩界 $I$ 的 $K$ 推导。 |
 
@@ -142,9 +142,9 @@ $$
 
 因此，对任意参数赋值已得到一棵允许反射公理切的受控推导。特别地，若新传入的唯一参数是第六节的 $\delta_n$，则 $\alpha=\delta_n$。每个合法的负 $P$ 分支都有 $v<\delta_n$，都以真文字 $\delta_n\notin v$ 结束。这说明同一个反例参数怎样进入推导。
 
-对仓库纯签名的模式，把包括 $a$ 在内的全部 $s$ 个自由参数闭合。在第四节保留的语法中，$K^\perp$ 是含内部无界量词的合取。恢复最外层的 $s$ 个全称时，均用 5.9(7) 接受任意集合。整个闭句可取统一高度 $d=h+5+s$。取根算子 $\mathcal H_{0,n}$，有 $\widetilde\omega^d<T_n$。按已发表的引理 5.24(3)，这棵**参数已闭合**的树还给出 $\mathcal H_{d,n}$ 下高度 $\widetilde\omega^d$、严格切秩界 $I$ 的推导。这一步引用原文的消切定理。[Arai 引理 5.24(3)](https://arxiv.org/pdf/1101.5660v5#page=29)
+对仓库纯签名的模式，把包括 $a$ 在内的全部 $s$ 个自由参数闭合。在第四节保留的语法中，$K^\perp$ 是含内部无界量词的合取。恢复最外层的 $s$ 个全称时，均用 5.9(7) 接受任意集合。整个闭句可取统一高度 $d=h+5+s$。取根算子 $\mathcal H_{0,n}$，有 $\widetilde\omega^d< T_n$。按已发表的引理 5.24(3)，这棵**参数已闭合**的树还给出 $\mathcal H_{d,n}$ 下高度 $\widetilde\omega^d$、严格切秩界 $I$ 的推导。这一步引用原文的消切定理。[Arai 引理 5.24(3)](https://arxiv.org/pdf/1101.5660v5#page=29)
 
-**计算时实际读取什么。** 反射节点只构造 $E_\alpha$ 的语法，负 $P$ 节点只接受合法索引。在规则 5.12 的表示中 $F$ 的标签用 $v$，索引合法性保证其存在性侧条件。若实现要求额外输出 $\tau$ 的数码，裸索引 $0$ 不含这个数码。对未知集合名字，上表在合法 $0$ 分支还用了一个序数比较 $\alpha\in v$。这个比较是原子真值，不能从任意内涵描述一律有效判定。例如固定 $u=\Psi_{I,n}(0)$，用标准停机谓词 $Q(e)$ 的有界表示给出名字 $a_e=\{\xi\in u:Q(e)\}$。当 $v=u$ 时，$\mathop{\mathrm{rk}}\nolimits_L(a_e)<u$ 恰在程序 $e$ 不停机时成立。这个例子针对允许此类分离描述的输入表示。已有层界或支撑的输入还有下一节的直接消去法。[有界描述中的停机谓词](ZFL_EMBEDDING.md)
+**计算时实际读取什么。** 反射节点只构造 $E_\alpha$ 的语法，负 $P$ 节点只接受合法索引。在规则 5.12 的表示中 $F$ 的标签用 $v$，索引合法性保证其存在性侧条件。若实现要求额外输出 $\tau$ 的数码，裸索引 $0$ 不含这个数码。对未知集合名字，上表在合法 $0$ 分支还用了一个序数比较 $\alpha\in v$。这个比较是原子真值，不能从任意内涵描述一律有效判定。例如固定 $u=\Psi_{I,n}(0)$，用标准停机谓词 $Q(e)$ 的有界表示给出名字 $a_e=\{\xi\in u:Q(e)\}$。当 $v=u$ 时，$\mathop{\mathrm{rk}}\nolimits_L(a_e)< u$ 恰在程序 $e$ 不停机时成立。这个例子针对允许此类分离描述的输入表示。已有层界或支撑的输入还有下一节的直接消去法。[有界描述中的停机谓词](ZFL_EMBEDDING.md)
 
 ## 八、下降时如何得到一个有名字的点
 
@@ -157,7 +157,7 @@ $$
 
 同时 $\beta\in\mathcal H_{\beta,n}(\iota)$，给出了负 $P_{I,n}(\iota)$ 的合法索引 $0$ 所需的**具体**阶段 $\tau=\beta$。转到 $\mathcal H_{\beta+1,n}[\Theta]$ 后，算子从 $\beta$ 生成 $\iota$。在第七节的负前提依次代入 $v=\iota$ 和索引 $0$，所走的必是 $\alpha\in\iota$ 分支。直接取其中的第四节推导即可。在新算子中 $\iota$ 已经可用，该子树可按原规则重放，去掉一次秩 $I$ 的切，恢复高度 $h$、严格切秩界 $I$。这里的比较由上式作证，阶段和分支索引都有显式名字。这也是引理 5.23(3) 在该棵特定反射切树上的消去步骤。[引理 5.23(3)](https://arxiv.org/pdf/1101.5660v5#page=28) · [引理 5.27 情形 3.3](https://arxiv.org/pdf/1101.5660v5#page=32)
 
-例如 $\beta=t_{m+1}$、新参数为 $v_m+k$ 时，$\beta$ 已在无参闭包内，$t_m<\beta$ 使 $v_m$ 也在其中。直接使用 $\iota=v_{m+1}$ 并取索引 $0$ 即可。对于同一下降节点内从已有集合域 $c\in L_\iota$ 传入的 $x\in c$，传递性给出 $x\in L_\iota\subseteq\mathcal H_{\beta,n}(\iota)$。规范单指标的支撑来自原公式常元的 $\Sigma_n$ 闭包，这正是原文证明式 (27) 时的两个分支。单从 $\alpha\in\mathcal H_{\beta,n}[\Theta](\varnothing)$ 无法作上述推论，例如新加 $\iota$ 自身就有 $\mathop{\mathrm{rk}}\nolimits_L(\iota)=\iota$。[引理 5.27，式 (26)–(27)](https://arxiv.org/pdf/1101.5660v5#page=31)
+例如 $\beta=t_{m+1}$、新参数为 $v_m+k$ 时，$\beta$ 已在无参闭包内，$t_m<\beta$ 使 $v_m$ 也在其中。直接使用 $\iota=v_{m+1}$ 并取索引 $0$ 即可。对于同一下降节点内从已有集合域 $c\in L_\iota$ 传入的 $x\in c$，传递性给出 $x\in L_\iota\subseteq\mathcal H_{\beta,n}(\iota)$。规范单指标的支撑来自原公式常元的 $\Sigma_n$ 闭包，这正是原文证明式 (27) 时的两个分支。单从 $\alpha\in\mathcal H_{\beta,n}[\Theta]{(\varnothing)}$ 无法作上述推论，例如新加 $\iota$ 自身就有 $\mathop{\mathrm{rk}}\nolimits_L(\iota)=\iota$。[引理 5.27，式 (26)–(27)](https://arxiv.org/pdf/1101.5660v5#page=31)
 
 ## 九、负侧怎样避开序数比较
 
@@ -165,7 +165,7 @@ $$
 
 ### 域的元素已有支撑
 
-第四节所需的域条件可以减弱为 $a\in H$ 且 $a\subseteq L_v$，单独出现在正文中的参数 $\vec p$ 仍须在 $H\cap L_v$。逐条看两个 $F_v$，被搬运的是 $U_x$ 和 $S_x(j)^\perp$。其中使用 $x,\vec p,j$，而 $a$ 仅在保留的旁列 $A^\perp$ 及外层集合量词中出现。收到 $x\in a$ 后，立即有 $x\in H[\{x\}](\varnothing)\cap L_v$。选择 $x$ 作 $A^\perp$ 的指标时由原输入保证 $x\in a$。其余支撑和高度与第四节相同。若另一个正文参数恰好也取值为 $a$，仍须按该参数出现的位置检查它。
+第四节所需的域条件可以减弱为 $a\in H$ 且 $a\subseteq L_v$，单独出现在正文中的参数 $\vec p$ 仍须在 $H\cap L_v$。逐条看两个 $F_v$，被搬运的是 $U_x$ 和 $S_x(j)^\perp$。其中使用 $x,\vec p,j$，而 $a$ 仅在保留的旁列 $A^\perp$ 及外层集合量词中出现。收到 $x\in a$ 后，立即有 $x\in H[\{x\}]{(\varnothing)}\cap L_v$。选择 $x$ 作 $A^\perp$ 的指标时由原输入保证 $x\in a$。其余支撑和高度与第四节相同。若另一个正文参数恰好也取值为 $a$，仍须按该参数出现的位置检查它。
 
 取 $u=\Psi_{I,n}(0)$ 和第七节原来的 $a_e=\{\xi\in u:Q(e)\}$。任意合法的负 $P(v)$ 索引都给出 $u\le v$，因为 $\Psi_{I,n}$ 对阶段单调。恒有 $a_e\subseteq u\subseteq L_v$。只要其余正文参数在 $L_u$ 内，负侧现在总是调用第四节的同一棵推导。即使 $v=u$、$a_e=u$，每个真正收到的 $x$ 也严格小于 $u$。生成这一层规则和访问 $x$ 分支都不读取停机位，保留高度 $h=I+2\ell+10$。这个论证适用于 $u$ 的任意子集作收集域。[原文定义 5.12 对被搬运公式组的要求](https://arxiv.org/pdf/1101.5660v5#page=24)
 
@@ -183,7 +183,7 @@ $$
 
 1. 在单侧末序列 $A^\perp,Q$ 上，从根向叶对保留的 $A^\perp=\exists x\in a\,U_x^\perp$ 依次选 $x_1,\ldots,x_m$。每选一个 $x_i$，就在 $U_{x_i}^\perp$ 的规范大合取上接收 $j_i$。这样同一条分支的算子中已有 $j_1,\ldots,j_m$。真见证与默认值都按原规则接收。
 2. 形成实际有限集合 $d=\{j_1,\ldots,j_m\}$，以此引入 $Q$。在 $T(d)$ 的大合取收到任意 $x\in a$ 后，**再**在保留的 $A^\perp$ 上选这个 $x$，从 $U_x^\perp$ 接收 $j$。对同一实际输入，定义 5.9(6) 给出唯一规范指标，空搜索也有唯一默认值。因此 $x\in\{x_i:i\le m\}$ 蕴涵 $j\in d$。成立理由只用规范指标的单值性。要写入目标大析取的名字就是刚收到的 $j$，即使传入的 $x$ 是不能和列表项作有效比较的内涵名字，也无须找出它的位置。
-3. 令 $M_j=(j\in j)\lor S_x(j)^\perp$，即 $U_x^\perp$ 的完整次公式。用引理 5.14 的 $S_x(j)^\perp,S_x(j)$ 在 $r+1$ 引入 $M_j$，在 $r+2$ 用 $j$ 引入 $\exists y\in d\,S_x(y)$。依次合起这最后一次 $U_x^\perp$、引入 $A^\perp$、合起 $T(d)$ 及引入 $Q$，得高度 $r+6$。前 $m$ 次访问各加两层。收拢 $A^\perp,Q$ 的两次析取后，$K$ 的高度至多 $r+8+2m$，整棵 $K$ 推导无切。$m=0$ 时取 $d=0$，$T(d)$ 的全称没有子节点。所有选入集合量词的名字之秩均 $<I$，满足式 (23)。[Arai 定义 5.9](https://arxiv.org/pdf/1101.5660v5#page=22) · [保留主公式的规则](https://arxiv.org/pdf/1101.5660v5#page=23)
+3. 令 $M_j=(j\in j)\lor S_x(j)^\perp$，即 $U_x^\perp$ 的完整次公式。用引理 5.14 的 $S_x(j)^\perp,S_x(j)$ 在 $r+1$ 引入 $M_j$，在 $r+2$ 用 $j$ 引入 $\exists y\in d\,S_x(y)$。依次合起这最后一次 $U_x^\perp$、引入 $A^\perp$、合起 $T(d)$ 及引入 $Q$，得高度 $r+6$。前 $m$ 次访问各加两层。收拢 $A^\perp,Q$ 的两次析取后，$K$ 的高度至多 $r+8+2m$，整棵 $K$ 推导无切。$m=0$ 时取 $d=0$，$T(d)$ 的全称没有子节点。所有选入集合量词的名字之秩均 $< I$，满足式 (23)。[Arai 定义 5.9](https://arxiv.org/pdf/1101.5660v5#page=22) · [保留主公式的规则](https://arxiv.org/pdf/1101.5660v5#page=23)
 
 对任意正文，这一步沿用已有的矩阵恒等推导。一个连恒等树的原子选择也能写明的例子是
 
@@ -195,7 +195,7 @@ $$
 
 ### 两种直接出口的界限
 
-把难判定的参数放在**正文**中，固定非空域 $a=\{0\}$，令 $p_e=\{\xi\in\delta_n:Q(e)\}$，并在负侧固定合法点 $v=u$。若 $Q(e)$ 为假，则 $\alpha=\max(\mathop{\mathrm{rk}}\nolimits_L(a),\mathop{\mathrm{rk}}\nolimits_L(p_e))=1<u$，真文字 $\alpha\notin u$ 无法闭合。若 $Q(e)$ 为真，则 $p_e=\delta_n$，第六节证明了所有允许阶段的 $L_{\Psi_{I,n}(\tau)}$ 都不含 $p_e$。所以即使容许另选点，只要程序最终必须输出“采用过高文字”或“给出包含正文参数的点”这两种可观察结果之一，就能由所选结果判定停机。前一小节的有限域推导给出了第三种实际结果。这个归约只排除上述二选一接口。
+把难判定的参数放在**正文**中，固定非空域 $a=\{0\}$，令 $p_e=\{\xi\in\delta_n:Q(e)\}$，并在负侧固定合法点 $v=u$。若 $Q(e)$ 为假，则 $\alpha=\max(\mathop{\mathrm{rk}}\nolimits_L(a),\mathop{\mathrm{rk}}\nolimits_L(p_e))=1< u$，真文字 $\alpha\notin u$ 无法闭合。若 $Q(e)$ 为真，则 $p_e=\delta_n$，第六节证明了所有允许阶段的 $L_{\Psi_{I,n}(\tau)}$ 都不含 $p_e$。所以即使容许另选点，只要程序最终必须输出“采用过高文字”或“给出包含正文参数的点”这两种可观察结果之一，就能由所选结果判定停机。前一小节的有限域推导给出了第三种实际结果。这个归约只排除上述二选一接口。
 
 对任意无限域，有限次接收的见证未必够用。例如 $a=\omega$、$S_k(y)$ 取第五节的外延相等式时，每个 $k$ 都需要不同见证。沿一条受控分支依次问遍 $\omega$ 会要求无限严格下降的高度。从各个大合取子树取得的名字也不能汇入父算子的单个存在见证。下面改用当前算子中可命名的一个集合，一次覆盖所有合法索引。
 
@@ -295,7 +295,7 @@ $$
 其中种子 $p$ 在左侧按对象编码。右向包含可按定义 4.4 的有限生成步骤证明。把每个混合记号也视为一个原始集合码。种子 $0,I=\langle1,0\rangle$ 及 $p$ 的对象码都在 $C_p$，记号运算是 $\Delta_1$ 的，阶段零没有更早的 $\Psi$ 调用。对象解码、施加单值 $\Sigma_n$ 定义再编码，均保持原始码属于 $C_p$。还需检查两个可以在阶段零生成值的坍缩运算。
 
 - 对低处的 $F^{\Sigma_1}_{x\cup\{\lambda\}}$，令 $Y=\mathop{\mathrm{Hull}}\nolimits_{\Sigma_1}^I(x\cup\{\lambda\})$。由命题 2.3，其成员关系有 $\exists w\,R_0(w,t,x,\lambda)$ 的写法，$R_0$ 为有界公式。$Y$ 的唯一集合规格可写成“存在 $V$，对每个 $t\in Y$ 有 $w\in V$ 验证 $R_0$，并且对全部 $t,w$，$R_0$ 成立就有 $t\in Y$”。这是 $\Sigma_2$ 规格。$Y$ 的存在用原文的元理论像集论证。在给定 $Y$ 后，可用一个集合函数及其传递值域见证 Mostowski 坍缩，保持成员和满射等检查均有界。对 $I$ 的输出取值域中全体序数组成的序数。因此在规则允许的输入上，每个输出可由原参数唯一 $\Sigma_2$ 定义，$n=2$ 已足够。
-- 对顶端的 $F_x^{\Sigma_n}$，规则只在 $Y=\mathop{\mathrm{Hull}}\nolimits_{\Sigma_n}^I(x)$ 满足 $Y\cap\mathrm{Ord}\subseteq x$ 时使用。所有 $\xi<x$ 都是种子，故 $Y\cap\mathrm{Ord}=x$。在非空的情形下，这一截段对序数乘法封闭。用第二节的 $G$ 及其最小逆编码便得 $Y=L_x$。于是对象输入逐点固定，对 $I$ 的输出为 $x$。若闭包为空，唯一可能的特殊输出也是 $0$。
+- 对顶端的 $F_x^{\Sigma_n}$，规则只在 $Y=\mathop{\mathrm{Hull}}\nolimits_{\Sigma_n}^I(x)$ 满足 $Y\cap\mathrm{Ord}\subseteq x$ 时使用。所有 $\xi< x$ 都是种子，故 $Y\cap\mathrm{Ord}=x$。在非空的情形下，这一截段对序数乘法封闭。用第二节的 $G$ 及其最小逆编码便得 $Y=L_x$。于是对象输入逐点固定，对 $I$ 的输出为 $x$。若闭包为空，唯一可能的特殊输出也是 $0$。
 
 这证明了左侧对象部分包含于 $C_p$。反向由每个自然数编号都已在算子内，且定义 4.4(5) 可取 $G_n(i,p,z)$ 的唯一值。这个计算保留了阶段零本来允许的全部生成规则。[Arai 定义 4.1–4.4](https://arxiv.org/pdf/1101.5660v5#page=12) · [坍缩条件](https://arxiv.org/pdf/1101.5660v5#page=15)
 
@@ -341,11 +341,13 @@ A=\forall x\in a\,U_x,\quad
 T(b)=\forall x\in a\,\exists y\in b\,S(x,y,\vec p),\quad
 Q=\exists b\,T(b),\quad K=A^\perp\lor Q.
 $$
+
 固定 $n\ge2$ 和 $H=\mathcal H_{\gamma,n}[\Theta]$，设 $a,\vec p$ 及正文常元均在 $H(\varnothing)$ 中。在 Arai 的元理论中有
 
 $$
 (H,I,n)\vdash_0^{<I}K.
 $$
+
 这对任意参数赋值成立。$T(b)$ 是有界式，$Q$ 是纯 $\Sigma_1$，故 $Q$ 只能用其规范指标引入。$A^\perp=\exists x\in a\,U_x^\perp$ 保留有界存在套无界全称的写法，按定义 5.9(7) 遍历 $a$。[Arai 定义 5.6、5.9](https://arxiv.org/pdf/1101.5660v5#page=21)
 
 ### 在原算子内给输出命名
@@ -360,6 +362,7 @@ $$
 \exists x\,\big[c=\langle1,x\rangle\land x\in a\land\forall y\,S(x,y,\vec p)^\perp\big].
 \end{aligned}
 $$
+
 用 $<_L$ 的 $\Sigma_1$ 写法置于蕴涵前件，第一支的最小性是 $\Pi_1$ 条件，第二支的失败条件也是 $\Pi_1$。整式有纯 $\Sigma_2$ 前束写法。若 $A$ 真，在元理论中对 $S$ 用有界收集，第一支有解且其中的 $b=b_*$。若 $A$ 假，第二支有解。由定义 2.1(5) 的 Skolem 见证选取和命题 4.5(1)，固定公式的 $\Sigma_n$-Skolem 值及其有界投影都在原算子内。有限名只需将该公式码和原参数名交给 Skolem 项。两支互斥，因为任何 $T(b)$ 都推出 $A$。在逐层的典范序中，$0$ 是首项，故 $a=\varnothing$ 时成功的 $b_*$ 也为 $0$。标签区分这种成功和空搜索返回的默认值。[典范序与 Skolem 函数](https://arxiv.org/pdf/1101.5660v5#page=4) · [算子闭包](https://arxiv.org/pdf/1101.5660v5#page=15)
 
 ### 两条无切子树

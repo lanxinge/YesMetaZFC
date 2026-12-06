@@ -2,7 +2,7 @@
 
 [返回模型论总览](../../README.md) · [返回内部模型总览](../Internal/README.md)
 
-本目录（公开汇总入口 [EM.lean](../EM.lean)）在 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 下形式化基于模型内部弱 Skolem 函数的 **Ehrenfeucht–Mostowski（EM）项模型**、由可测基数超滤导出的**不可分辨序数集（indiscernibles）**以及**蓝图（blueprint）商模型**。
+本目录（公开汇总入口 [EM.lean](../EM.lean)）在 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 下形式化基于模型内部弱 Skolem 函数的 **Ehrenfeucht–Mostowski（EM）项模型**、由可测基数超滤导出的 **不可分辨序数集（indiscernibles）** 以及**蓝图（blueprint）商模型**。
 
 这套设施同时维护**模型内部的集合项商**（用于在传递工作模型内部执行集合论构造）与**宿主的有限嵌套项商**（用于跨模型的有限项搬运与外部良基性传递），并在 [`SetTheory/Stationary/CountableLimitEM.lean`](../../../SetTheory/Stationary/CountableLimitEM.lean) 中与相对 Jensen 层对接。
 

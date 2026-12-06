@@ -79,7 +79,7 @@
 | [同一 Woodin 强目标](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinClosedStrength.lean) | 对每个实际谓词固定临界点，在同一个实际目标上同时证明秩覆盖、谓词一致与内部 ω 序列闭性 | 已接入单任务坏壳反证 |
 | [目标内捕获壳](../YesMetaZFC/SetTheory/Stationary/CountableTargetEnd.lean) | ST8：同一目标中回收可数壳、计数图及完整内部初等性；精确低像迹、实际保护层、捕获和端延伸等式 | 已接入真实初始壳与坏壳反证 |
 | [坏壳反射](../YesMetaZFC/SetTheory/Stationary/BadShellReflection.lean) | 内部可数任务的共同预算、双标签运输、秩界与绝对性；同一个可测 κ 及实际避免 club 表 | 已接入 SH14 的真实捕获后继 |
-| [评价端延伸](../YesMetaZFC/SetTheory/Stationary/CountableEndExtension.lean) | ST9：由实际 W 构造可数完整初等 X′，精确低迹、捕获转移和指定低片段保持；κ 仅需极限 | 已接入内层全任务闭包 |
+| [评价端延伸](../YesMetaZFC/SetTheory/Stationary/EndExtension.lean) | ST9：由实际 W 构造可数完整初等 X′，精确低迹、捕获转移和指定低片段保持；κ 仅需极限 | 已接入内层全任务闭包 |
 | [SH14 捕获条件](../YesMetaZFC/SetTheory/Stationary/CaptureCondition.lean) | 真实双层内部 ω 调度；新增任务公平服务；整段冻结；实际平稳条件入 V_m；与第一低塔每个条件有实际共同加强 | 已接入种子判据、真实限制及原始因子极限；该分支上方 m 只需极限 |
 | [测度评价壳](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/MeasureHullStep.lean) | 全部内部公式与 ω 赋值下的完整初等性；实际增长后继；旧低片段精确保留；同一大小界及新序数 | 用于其余指定参数背景的扩壳接合 |
 | [完全 Jónsson 长链与反射](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/FullyJonsson.lean) | 原始可测性给真实 κ 长连续初等链与完全 Jónsson 性；同一普通正规超幂的实际 Vκ+1 对应；正规测度一且严格无界的完全 Jónsson 点集 | 已接入上方全塔固定点与 P 构造 |
@@ -102,7 +102,7 @@ flowchart LR
   M --> U[实际普通正规超幂及共同 Vκ+1]
   J --> R[完全 Jónsson 点集属于同一正规测度且无界]
   U --> R
-  R --> F[已证：上方全塔固定点稠密与 J(m) 前驱识别]
+  R --> F["已证：上方全塔固定点稠密与 J(m) 前驱识别"]
   F --> P[已构造：传递 ZFC 模型 P、高度 m、地面 Vm 覆盖]
   P --> G[已构造：有界泛型初段 O11]
   G --> V[已构造：低秩名字池内部求值及扩张值识别]

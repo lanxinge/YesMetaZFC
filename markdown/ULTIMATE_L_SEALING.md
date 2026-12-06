@@ -46,6 +46,7 @@ $$
                  \mathcal P^{K_\delta}(\delta)\subseteq
                  \mathcal P^J(\delta).
 $$
+
 尚无反向包含。另有一个能在原宇宙中实现的低处对照。如果 $\delta$ 可拓，则它以下有无界多个超紧 $\kappa$。对每一个这样的 $\kappa$，实际的 $K_\kappa$ 与 $K_\delta$ 在 $V_\kappa$ 相同，有相同的全部实数，而 $K_\kappa$ 的首个可测基数是 $\kappa$，$K_\delta$ 的首个可测基数是 $\delta$。二者至迟在 $V_{\kappa+2}$ 就会分歧：若直到此处都相等，$\kappa$ 的幂集、测度及正规性与完备性测试也相等。于是低于 $\delta$ 的可测性可以逐个在保实数的相邻模型中实现；把这样一只测度放进含有**整个** $K_\delta$ 的模型，仍需处理新增子集与超滤之间的相容性。[Woodin 2026，引理 7.13](https://link.springer.com/content/pdf/10.1007/s11537-026-2541-4.pdf#page=36)
 
 ## 两个能排除该类作为终极模型的检验
@@ -88,6 +89,7 @@ $$
        H^J((\delta^+)^J)\subseteq N .
        \tag{5}
 $$
+
 给 $a\in V_{\delta+1}^J$，有 $a\subseteq V_\delta^J\subseteq N$。对 $N$ 中任一在 $V$ 大小小于 $\delta$ 的测试集 $b$，其落在 $V_\delta$ 中的元素有共同秩界 $\beta<\delta$。$a\cap V_\beta^J\in V_\delta^J\subseteq N$，与 $b$ 相交即得 $a\cap b\in N$。由 $\delta$-逼近得 $a\in N$。特别 $\mathcal P^J(\delta)\subseteq N$，故每个在 $J$ 内遗传大小至多 $\delta$ 的集合，均可由已在 $N$ 的序数关系码恢复。
 
 在一个有文献来源的更强假设下，包含能达到全部高度。若此 $N$ 也为 $\delta$ 超紧的**弱扩张子模型**，则
@@ -95,6 +97,7 @@ $$
 $$
                             J\subseteq N .                         \tag{6}
 $$
+
 这里需要每个长度都有一个集中在 $N$ 的正规细超紧测度，其迹属于 $N$。Woodin 2026 注 8.52 讨论了从逼近、覆盖与泛型性推出这一额外条件的困难。[Woodin 2026，定义 8.27、注 8.44、8.52](https://doi.org/10.1007/s11537-026-2541-4)
 
 给定任意所需高度 $\alpha$，固定一个小于 $\delta$ 的超紧基数 $\kappa$，取 $\theta$ 高于 $\alpha,|V_{\kappa+1}|$。再取高于该坍塌的 Woodin 基数的极限 $\gamma$，以及大于 $|V_{\gamma+\omega}|$ 的基数 $\zeta$。用弱扩张子性质在 $\zeta$ 取测度，记嵌入为 $j:V\to M$。则 $M^\zeta\subset M$，故两个宇宙在 $V_{\gamma+\omega}$ 一致；$M$ 也认为 $\kappa$ 超紧、有真类 Woodin 基数且 $\gamma$ 是它们的极限。作同一次 $\mathrm{Coll}(\omega,\theta)$ 坍塌。两边的 $V_\gamma[G]$ 与实数相同，由封闭定理 6.18(2)，两边的全体普遍 Baire 实集也相同。由这些相同的集合及全部序数形成的相对 $L$ 逐层绝对。因此 $M$ 算出的 $J$ 与原 $J$ 在 $V_\alpha$ 上一致。由 (2) 的包含经 $j$ 传递，以及 $j(\delta)>\zeta$，得到 $J\cap V_\alpha\subseteq j(N)$。[Woodin 2026，定理 6.18(2)](https://link.springer.com/content/pdf/10.1007/s11537-026-2541-4.pdf#page=28)

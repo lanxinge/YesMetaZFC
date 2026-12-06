@@ -245,6 +245,7 @@ $r\in D_{\mathrm{small}}\iff\ell(r)\in D_{\mathrm{tower}}$，适用于有效码�
 $$
 \ell(D_{\mathrm{small}})=D_{\mathrm{tower}}\cap\ell(J_{\mathrm{small}}).
 $$
+
 交的反向包含由 $\ell$ 在 $\ell(J_{\mathrm{small}})$ 上的成员满性给出。
 SH12 从可数初等子模型反射出的集合直接携带逐码顶条件律。
 固定空条件及两个规范检查名后，同一个集合就满足决定集定义。
@@ -729,14 +730,14 @@ $$
 其源为原始极限中的 $j_\infty(V_m)$。给定 $x\in D_{\mathrm{low}}$，取其原始源点 $p$。
 在一个代表 $p$ 的低塔中反射 $p\in j_\infty(V_m)$，把代表改写成以该低塔
 已接受条件 $a$ 为定义域、取值于 $V_m$ 的地面函数。因为 $a\in V_m$ 且
-$m$ 不可达，$|a|<m$。由 $m$ 正则，值域包含于某个 $V_\beta$，
-可取 $\rho<\beta<m$。于是 $p\in j_\infty(V_\beta)$。
+$m$ 不可达，$|a|< m$。由 $m$ 正则，值域包含于某个 $V_\beta$，
+可取 $\rho<\beta< m$。于是 $p\in j_\infty(V_\beta)$。
 
 令 $Q_* =\bigcup_i Q_{<\eta_i}$。它及逐支撑加强表都在 $V_m$ 中。
 在地面构造全部定义域在 $Q_*$、取值于 $V_\beta$ 的函数图集合 $F_\beta$。
 对 $f,g\in F_\beta$ 与 $q\in Q_*$，记录 $q$ 是否同时加强两函数的定义域，
 以及在 $q$ 上按交迹读取的两值是否逐点相等或逐点具有成员关系。
-$Q_*\subseteq V_\rho$ 且 $\beta<m$，故这些表及 $F_\beta$ 均属于 $V_m$。
+$Q_*\subseteq V_\rho$ 且 $\beta< m$，故这些表及 $F_\beta$ 均属于 $V_m$。
 在 P 中用 O11 取得真实的 $G\cap Q_*$，分离接受的函数图及接受的原子关系，
 形成相等商与其成员关系。
 

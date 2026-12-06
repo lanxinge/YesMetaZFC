@@ -1,6 +1,6 @@
 # 证明工程与可复用基础设施指南
 
-本文档按**“调用方需要解决的证明任务”**汇总仓库中的公共证明接口、自动化策略、元数学反射组件与编译性能维护方法。关于纯隶属定义消元与自然数证书/Quotation 的详细规格，请分别参阅 [ELIMINATION.md](ELIMINATION.md) 与 [NAT_DECODING.md](NAT_DECODING.md)。
+本文档按 **“调用方需要解决的证明任务”** 汇总仓库中的公共证明接口、自动化策略、元数学反射组件与编译性能维护方法。关于纯隶属定义消元与自然数证书/Quotation 的详细规格，请分别参阅 [ELIMINATION.md](ELIMINATION.md) 与 [NAT_DECODING.md](NAT_DECODING.md)。
 
 ---
 

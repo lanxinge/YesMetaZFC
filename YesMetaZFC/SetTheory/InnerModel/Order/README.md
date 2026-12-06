@@ -4,7 +4,7 @@
 
 本目录在 $\mathrm{KPi}$ 背景下解决精细结构理论（Fine Structure Theory）中的一个关键问题：**如何构造一条单一的无参数 $\Sigma_1$ 公式 `js_less_s`，使得在每一个非空宏观层 $J_\alpha$ 内部（无需假设 $J_\alpha$ 可容许或满足 $\mathrm{KP}$），该公式都直接定义全局 Jensen 良序 `Js_lt_d` 在 $J_\alpha$ 上的限制，且每个 $x \in J_\alpha$ 的完整全局前驱初段均留在同一个 $J_\alpha$ 中。**
 
-> **与 `ProofCode` 全局良序的区别**：[ProofCode](../ProofCode/README.md) 中的 `lo_*` 良序通过搜索对象的最小构造推导码定义，在并类 $L$ 上是 $\Delta_1$ 的，但不能直接在缺少收集公理的小 $J_\alpha$ 层内部局部求值。本目录通过**有序微层级端延拓（End-Extension along Micro-Stages）**构造出层内局部 $\Sigma_1 / \Delta_1$ 的 Jensen 良序 `Js_lt_d`，供 $\Sigma_1$ 凝聚引理与 $L \models \mathrm{GCH}$ 证明直接调用。
+> **与 `ProofCode` 全局良序的区别**：[ProofCode](../ProofCode/README.md) 中的 `lo_*` 良序通过搜索对象的最小构造推导码定义，在并类 $L$ 上是 $\Delta_1$ 的，但不能直接在缺少收集公理的小 $J_\alpha$ 层内部局部求值。本目录通过 **有序微层级端延拓（End-Extension along Micro-Stages）** 构造出层内局部 $\Sigma_1 / \Delta_1$ 的 Jensen 良序 `Js_lt_d`，供 $\Sigma_1$ 凝聚引理与 $L \models \mathrm{GCH}$ 证明直接调用。
 
 ---
 

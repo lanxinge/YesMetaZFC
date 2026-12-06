@@ -38,6 +38,7 @@ $$
 $$
                          \mathbb R^{S_\delta}\stackrel{?}=Q .
 $$
+
 若出现新实数，当前背景在 $\delta$ 处无 10.5 见证；若等式成立，就取得一个保实数、严格超出派生 HOD 且对 sharp 封闭的统一下界。现有论证未决定这个等式。尤其不能把不可数 $Z$ 的整个 $Z^\#$ 认作一个新实数。
 
 这个 sharp 缺口还可化成一条明确的地面可数序列。取 EM 码中恰使用 $k$ 个不可辨识序数的整行 $t_k$，包括全部有限的 $\Theta$ 以下序数参数。**每个单独的 $t_k$ 已在 $K$。** 在背景中固定这 $k$ 个不可辨识序数，再选位于它们和 $\Theta$ 以上的可测基数 $\upsilon$。迭代其正规测度得到临界点同为 $\upsilon$、临界像无界的嵌入，均固定 $Z$。取最小见证秩的论证给 $L_\upsilon[Z]\prec L[Z]$。在 $K=L[Z]$ 对集合结构 $L_\upsilon[Z]$ 连同选定的序数取满足关系，便一次收得整行。这个证明对每个固定 $k$ 只用有限个不可辨识序数。[秩段初等性的最小见证论证](ULTIMATE_L_LOCAL.md)
@@ -47,6 +48,7 @@ $$
 $$
             s\in V,\qquad K[s]=K[Z^\#],\qquad s\notin D^* .
 $$
+
 对任一 $\eta<\Theta$，只保留参数小于 $\eta$ 的行，则这部分行可在 $K$ 中用同一个 $\zeta<\Theta$ 编号，因为 $\Theta$ 是 $K$ 中的强极限。$D^*$ 含一个从全部坍塌实数到 $\zeta$ 的满射。在外层为可数多个编号取实数原像，将它们编码为一实数并在 $D^*$ 解码。故 $Z^\#$ 的每个这种有界参数截面都在 $D^*$，完整表才逸出。相同论证表明，$\mathop{\mathrm{ran}}\nolimits(s)$ 在原 $V$ 中可数，却不包含在任何 $K$ 内部势小于 $\Theta$ 的 $K$ 集合中：否则在 $D^*$ 中该覆盖集已是实数的满射像，重新解码便会错误地得到 $s\in D^*$。每个 10.5 见证都包含这条指定的 $s$，因此这是各见证共同取得的高处覆盖资料。
 
 还可确定 $s$ 的上确界。因 $Z\subseteq\Theta$，相对 $L[Z]$ 的凝聚给 $(2^\Theta)^K=(\Theta^+)^K=\chi$。若 $s$ 有界于某个 $\tau<\chi$，在 $K$ 取 $\Theta$ 到 $\tau+1$ 的满射，将 $s$ 各项取最小原像。所得 $\Theta$ 上可数列因 $\mathop{\mathrm{cf}}\nolimits^V(\Theta)=\delta$ 而有界于 $\Theta$，故如上属于 $D^*$。用同一满射会解出 $s$，矛盾。因此在实际构出的 $K[Z^\#]$ 中有
@@ -55,6 +57,7 @@ $$
                  \mathop{\mathrm{cf}}\nolimits\big((\Theta^+)^K\big)=\omega,
                  \qquad |(\Theta^+)^K|=|\Theta|.
 $$
+
 后一等式用 $s$ 的可数共尾值以及各值在 $K$ 中至多有 $\Theta$ 大小。另一方面每个 $a\subseteq\eta<\Theta$、$a\in K$ 的真正 $a^\#$ 已在 $K$：在 $\eta$ 上方、$\Theta$ 下方取 $K$ 的一只可测基数即可。$\Theta$ 于是也是首次必须越出 $K$ 才能对所有支撑参数取 sharp 的高度。[派生 $\Theta$ 的地面共尾性](ULTIMATE_L_REALS.md) · [Martin，3.4 节的相对构造与不可辨识序数](https://www.math.ucla.edu/~dam/220c.1.15s/thebook.pdf#page=175)
 
 **从已能稳定读取的底段起步。** 可在 $K$ 中取 $x\subseteq\delta$ 对 $V_\delta^K$ 作带根关系编码。因 $\delta$ 在 $K$ 可测，其初段的势为 $\delta$。封闭模型的秩段并 $J$ 含有每个这样的 $x$，且 $J$ 对真实 sharp 封闭。为证后一断言，给 $b\in J$ 的序数集，作足够大的封闭坍塌 $W$，使在 $H_W=\mathrm{HOD}^{D_W}$ 中 $b$ 落在其可测基数 $\rho=\omega_1^W$ 以下。$H_W$ 中由此可测基数构成的 $b^\#$ 正确；通常 EM 码的符号和参数只有有限序列，$b^\#$ 的秩也小于强不可达的 $\rho$。故它留在稳定秩段中。由闭包定理有
@@ -74,6 +77,7 @@ $$
 $$
         b_a=\{\mathop{\mathrm{otp}}\nolimits(a\cap\xi):\xi\in a\cap Z\}.
 $$
+
 则 $\mathbb R^M=Q$ 当且仅当 $M$ 内每个可数 $a\subseteq\Theta$ 都有 $b_a\in K$。还有一个完全在原 $V$ 中表述的充分条件：使 $b_a\in K$ 的 $a\in[\Theta]^\omega$ 在 $[\Theta]^\omega$ 中平稳。正向必要性来自 $M,K$ 有相同的遗传可数集合。以下说明逆向及平稳性判据。
 
 用真正的 $Z^\#$ 为 $L[Z]$ 的各个 Skolem 项取如下闭包函数。对来自 $\Theta$ 的有限个参数及 $k$ 个不可辨识序数，若项的值小于 $\Theta$，就取该值，否则取零。这个值与具体使用哪 $k$ 个递增不可辨识序数无关，因为所有 $\Theta$ 以下的序数都可作底常量。全套函数在 $M$。若 $a\subseteq\Theta$ 对它们封闭，在背景选足够高的可测 $\upsilon$，使 $L_\upsilon[Z]\prec L[Z]$ 且真正 Silver 不可辨识序数在 $\upsilon$ 的交 $I$ 为 club。可取在 $Z$ 之上的足够大背景基数，使用相对不可辨识序数定理。以 $a,I$ 的各元素及 $Z,\Theta$ 为参数在 $L_\upsilon[Z]$ 取 Skolem 包。它与 $\Theta$ 的交正是 $a$。其坍塌模型以 $b_a$ 代替 $Z$，以 $\bar\theta=\mathop{\mathrm{otp}}\nolimits(a)$ 代替 $\Theta$，高度仍为 $\upsilon$，因为包中 $I$ 已有 $\upsilon$ 多个序数。由相对构造层的绝对性，坍塌模型是 $L_\upsilon[b_a]$。$I$ 的坍塌像在那里仍是 $\upsilon$ 上的 club，并对 $b_a,\bar\theta$ 及所有 $\bar\theta$ 以下的底常量不可辨识。与真正带标记 $(\bar\theta,b_a)$ 的 Silver 类在 $\upsilon$ 以下的 club 取交，逐个有限元数比较满足关系，就知 $Z^\#$ 在 $a$ 上的拉回等于真正的带标记局部 sharp。[Martin，第 3.4 节定理 3.4.18、推论 3.4.20](https://www.math.ucla.edu/~dam/220c.1.15s/thebook.pdf#page=175)
@@ -91,6 +95,7 @@ $$
 $$
                   V_\delta\cap S(a)\subseteq K_\delta[a].
 $$
+
 首先，$a$ 被背景的各个临界点为 $\delta$ 的超紧嵌入固定，其传递目标对整个 $S(a)$ 的递归正确。给 $x\in V_\delta\cap S(a)$，首次使 $x\in L[a_i]$ 的阶段 $i$ 因而被这些嵌入固定，选临界像超过它可知 $i<\delta$。此前各 $a_j$ 的秩均小于 $\delta$，由 $\delta$ 强不可达以及有限元数 sharp 码的大小界逐阶归纳。另一方面 $K_\delta[a]$ 处于 $K_\delta$ 及其一个由大小小于 $\Theta$ 的 Vopěnka 代数产生的扩张之间。取 $K_\delta$ 内高于代数大小与 $\delta$、低于 $\Theta$ 的可测基数；原正规测度生成的滤子在中间模型中仍给真正规测度。因此 $K_\delta[a]$ 对这些秩小于 $\delta$ 的参数正确计算 sharp，同样递归到 $i$ 就含 $x$。[小强迫及中间模型内测度的证明](ULTIMATE_L_COMPARISON.md)
 
 取任意超紧 $\kappa<\delta$，其 $Z_\kappa$ 是有界于 $\delta$ 的地面参数。由以上两结论，若能对其中任一个 $\kappa$ 证明 $\mathbb R^{K_\delta[Z_\kappa]}=Q$，就会得到整个 $\mathbb R^{S_\delta}=Q$。已有结果给各 $K_\kappa$ 单独的实数。其与 $K_\delta$ 共同生成的模型能否保持同一实部，仍是实质条件。

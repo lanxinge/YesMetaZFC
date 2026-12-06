@@ -20,7 +20,7 @@ $$
 
 ## 一套分划同时控制所有短初段
 
-本节在 $D$ 内进行。设 $X=[\lambda]^\delta_*$，星号表示正确型序列。即 $u:\delta\to\lambda$ 处处满足 $\sup_{j<i}u(j)<u(i)$，并有一个数组给每个 $u(i)$ 指定严格递增的 $\omega$ 长共尾列。这里 $\delta=\omega_1^D<\lambda=\omega_2^D$。Martin–Paris 的弱分划性质适用于指数 $\delta$。其分划测度 $\nu$ 是 $X$ 上序数可定义的可数完备超滤子。一个集合入 $\nu$，即有一个 $\omega$-club $B\subseteq\lambda$ 使 $[B]^\delta_*$ 包含在该集合中。也可要求普通 club。取 $B$ 的闭包后，其中每个可数共尾的点仍在 $B$ 中，因为 $B$ 无界且对递增 $\omega$ 列的上确界封闭，正确型序列只取这些点。[Chan–Jackson–Trang，定义 2.1、事实 2.2](https://williamchan-math.github.io/papers/size_class_countable_sequence_ordinals.pdf#page=3) · [同作者，定义 3.13](https://williamchan-math.github.io/papers/more_combinatorics_around_uncountable.pdf#page=10)
+本节在 $D$ 内进行。设 $X=[\lambda]^\delta_*$，星号表示正确型序列。即 $u:\delta\to\lambda$ 处处满足 $\sup_{j< i}u(j)< u(i)$，并有一个数组给每个 $u(i)$ 指定严格递增的 $\omega$ 长共尾列。这里 $\delta=\omega_1^D<\lambda=\omega_2^D$。Martin–Paris 的弱分划性质适用于指数 $\delta$。其分划测度 $\nu$ 是 $X$ 上序数可定义的可数完备超滤子。一个集合入 $\nu$，即有一个 $\omega$-club $B\subseteq\lambda$ 使 $[B]^\delta_*$ 包含在该集合中。也可要求普通 club。取 $B$ 的闭包后，其中每个可数共尾的点仍在 $B$ 中，因为 $B$ 无界且对递增 $\omega$ 列的上确界封闭，正确型序列只取这些点。[Chan–Jackson–Trang，定义 2.1、事实 2.2](https://williamchan-math.github.io/papers/size_class_countable_sequence_ordinals.pdf#page=3) · [同作者，定义 3.13](https://williamchan-math.github.io/papers/more_combinatorics_around_uncountable.pdf#page=10)
 
 对 $u\in X$，在所有由 $u$ 和序数参数可定义的实数中，若有实数不在 $\mathrm{OD}^{D}$，令 $F(u)$ 为其中定义码最小者，否则令 $F(u)$ 为零实数。这里采用 OD 的标准良序编码，即记录定义所在秩段、公式和有限序数参数，按固定的集合状良序取最小码。此规则在 $D$ 中统一，因此 $F$ 自身是 OD 的集合函数。把实数视为 $\omega$ 的子集，定义
 
@@ -46,6 +46,7 @@ $$
        \mathcal P^{K[c\restriction\alpha]}(\nu_0)=\mathcal P^K(\nu_0).
  \tag{3}
 $$
+
 把 $F(u)$ 换成第一个由 $u$ 及序数定义、在 $K$ 之外的 $\nu_0$ 子集，缺省取空集。定义 3.13 的分划测度实际为 $\lambda$-完备。令 $z$ 为它逐位选出的 $\nu_0$ 子集，$z$ 是 OD 的序数集，故属于 $K$。将 $\nu_0<\lambda$ 个测度一条件取交，仍有一个普通 club 令 $F(u)=z$。后面提取地模型列的证明逐字适用。club 和 $c$ 的选择允许依赖 $\nu_0$。由同一条短列在 $V$ 中实现保这个幂集的实际 $K$-泛型扩张，详见另页。[分划测度的完备性](https://williamchan-math.github.io/papers/more_combinatorics_around_uncountable.pdf#page=10) · [短共尾列上的 Vopěnka 强迫](ULTIMATE_L_COMPARISON.md)
 
 ## 让短列的上确界落在 $K$ 的不可达基数
@@ -102,6 +103,7 @@ $$
  Y_\alpha=\{s\in{}^\alpha\lambda:
                \mathrm{OD}^D(s)\cap\mathbb R=Q\}.
 $$
+
 这里允许任意函数顺序，以便后来指定某个坐标取某个序数。令 $B_\alpha\in K$ 为 $Y_\alpha$ 的 OD 子集的布尔代数，元素按最小序数定义码表示。任一 $K$ 中的条件族，其所编码点集之并仍为 OD，故此代数在 $K$ 内完备。若 $\alpha\leq\beta$，限制 $Y_\beta\to Y_\alpha$ 是满射，补零即可延长给定函数。沿限制取原像给在 $K$ 内的完全嵌入。各级代数和嵌入由序数参数统一定义，整列代码属于 $K$。
 
 对任意 $s\in Y_\alpha$，点滤子 $g_s$ 与 $K$ 中的每个极大反链相遇。$g_s$ 是由 $s$ 及序数定义的序数集，$K[g_s]$ 中的实数都在 $Q$。每个非零条件都有一个这样的实际点，所以 $K$ 认为 $B_\alpha$ 的顶条件强迫 $\mathbb R=\check Q$。坐标的非空取值纤维给出极大反链，因而点函数从点滤子可读回。[点滤子的详细证明](ULTIMATE_L_COMPARISON.md)
@@ -127,6 +129,7 @@ $B_\delta$ 收录的每个实际点在 $D$ 中都只覆盖 $\lambda$ 的一个�
 $$
                   \sup d_n^0<\eta_n,\qquad \sup d_n^1=\eta_n .
 $$
+
 令 $v_n=d_n^{r(n)}$，将 $r$ 视为 $0,1$ 值函数。令 $f(n)=\eta_n$（$n<\omega$），其余位置用 $\omega+\omega\cdot\xi+n$ 编码 $v_n(\xi)$。从完整 $f$ 以第 $n$ 行是否共尾到 $\eta_n$ 判定 $r(n)$，故 $r\in K[f]$。
 
 然而对每个 $\alpha<\delta$，取 $\beta=\alpha+1<\delta$。在每一块前 $\beta$ 项抄 $v_n\restriction\beta$，此后总是取 $d_n^1$ 在相同位置的值，直到这一块的末端。所有块拼成一条 $u_\beta\in[C]^{\delta\cdot\omega}_*$。每块跳过上一步的上确界，且其上确界总为 $\eta_n$，不论开头选的是哪一行。利用序数 $\beta,\alpha$，从 $u_\beta$ 可同时读回所有端点和 $f\restriction\alpha$ 用到的每个位置。因此 $f\restriction\alpha\in Y_\alpha$。点滤子 $g_{f\restriction\alpha}$ 全部是 $K$-泛型，且严格按限制相容。其并读回 $f$ 以及新实数 $r$；这个并并非 $P$ 的真泛型，因为 $f$ 的值域有界于 $\lambda$。反例的构造在 $D$ 中，原地模型中存在真 $P$-泛型仍待证明。
@@ -140,6 +143,7 @@ Woodin 证明在 $\mathrm{ZF}+\mathrm{AD}^++V=L(\mathcal P(\mathbb R))$ 下，HO
 $$
                \mathbb R^{L[j(Z),p]}=j(Q)=Q.
 $$
+
 最后一步用 $Q$ 秩低于 $\delta$，相对 $L$ 在 $M,V$ 中一致。记 $W=L[j(Z),p]$。对 $\xi<\delta$ 有 $p(\xi)=j(b(\xi))$。由满射性，$\mathrm{ran}(p)=j[\rho]$，且其递增枚举 $\pi:\rho\to\mathrm{ran}(p)$ 属于 $W$。所以 $b=\pi^{-1}\circ p\in W$。对每个 $A\in K\cap\mathcal P(\rho)$，$j(A)\in L[j(Z)]$，于是 $A=\pi^{-1}[j(A)\cap\mathrm{ran}(p)]\in W$。综上，
 
 $$
@@ -147,6 +151,7 @@ $$
        \forall A\in K\cap\mathcal P(\rho)\ 
                    \mathbb R^{L[A,b]}\subseteq Q
 $$
+
 在上述全体短初段保实数条件下成立。尤其对 $\rho=\lambda$，这一包含控制了每一个单独的 $\lambda$ 上的 $K$-参数。对任意 $K$-基数不超过 $|\rho|^K$ 的序数集参数，只要其支撑序数也有该基数界，就可在 $K$ 中用从 $\rho$ 出发的满射以同一方法取得相应的 $j$-像点集，并拉回该参数。
 
 **链条件可以消去高处参数。** 另设 $b:\delta\twoheadrightarrow\lambda$ 属于某个 $K$ 的集合泛型扩张，且其强迫在 $K$ 内满足 $(\lambda^+)^K$-链条件。那么 $\mathbb R^{K[b]}$ 的每个成员都属于某个 $L[A,b]$，其中 $A\in K\cap\mathcal P(\lambda)$。因此若 $b$ 的每个真初段保实数，刚证的临界点拉回便给出 $\mathbb R^{K[b]}=Q$。强迫和泛型均可随 $b$ 改变。
@@ -162,14 +167,15 @@ $$
 把首个坏实数选择施于 $\sigma\in\mathcal P_{\omega_1}(X)$。$\mu_X$ 逐位选出的实数为 OD，经可数交可知
 
 $$
- {\cal S}_X=\{\sigma:\mathrm{OD}^D(\sigma)\cap\mathbb R=Q\}\in\mu_X .
+ \mathcal{S}_X=\{\sigma:\mathrm{OD}^D(\sigma)\cap\mathbb R=Q\}\in\mu_X .
  \tag{4}
 $$
+
 它在 $\mathcal P_{\omega_1}(\mathbb R^*)$ 上的原像含一个 club，取 $D$ 中的一个有限元闭包函数 $F$ 为见证，即每个闭于 $F$ 的可数实集均属原像。可数多个函数也可一道使用。
 
-下面将 (4) 变成 **$V[G]$ 中可用的闭包函数**。仅在含选择公理的 $V[G]$ 取右逆 $d:X\to\mathbb R^*$。对每个有限 $F$-项 $\tau$，定义 $f_\tau(\vec x)=\pi(\tau^F(d[\vec x]))$，其中 $d[\vec x]$ 表示逐项代入。若非空可数 $\sigma\subseteq X$ 闭于这可数套 $f_\tau$，则 $d[\sigma]$ 在 $F$ 下的壳 $y$ 是可数实集，且 $\pi[y]=\sigma$。$V[G]$ 中的可数实集可由一个实数编码，所以 $y\in D$。由 $F$ 的选择，$\sigma\in{\cal S}_X$。整个论证没有在 $D$ 中选取 $\pi$ 的右逆。
+下面将 (4) 变成 **$V[G]$ 中可用的闭包函数**。仅在含选择公理的 $V[G]$ 取右逆 $d:X\to\mathbb R^*$。对每个有限 $F$-项 $\tau$，定义 $f_\tau(\vec x)=\pi(\tau^F(d[\vec x]))$，其中 $d[\vec x]$ 表示逐项代入。若非空可数 $\sigma\subseteq X$ 闭于这可数套 $f_\tau$，则 $d[\sigma]$ 在 $F$ 下的壳 $y$ 是可数实集，且 $\pi[y]=\sigma$。$V[G]$ 中的可数实集可由一个实数编码，所以 $y\in D$。由 $F$ 的选择，$\sigma\in\mathcal{S}_X$。整个论证没有在 $D$ 中选取 $\pi$ 的右逆。
 
-**对所有小集合的地模型覆盖。** 令 $X=\zeta<\Theta$ 是非零序数。在 $V$ 中，对每个有限元组 $t$ 及每个函数 $f_\tau$ 的名字，取决定其在 $t$ 上取值的极大反链。链条件使所有可能值合成 $<\delta$ 大小的序数集。闭于全部这些多值运算的 $\delta$-小集合形成 $V$ 中 $\mathcal P_\delta(\zeta)$ 的一个 club。对其中非空的 $s$，坍塌后 $s$ 可数且闭于每个 $f_\tau$，所以 $s\in{\cal S}_\zeta$。给任意地模型小集 $a\subseteq\zeta$，对上述多值运算取 $\omega$ 步封闭，即得到含 $a$ 的这样的 $s$。尤其可同时有 $s\in V$ 与 $\mathbb R^{K[s]}=Q$。
+**对所有小集合的地模型覆盖。** 令 $X=\zeta<\Theta$ 是非零序数。在 $V$ 中，对每个有限元组 $t$ 及每个函数 $f_\tau$ 的名字，取决定其在 $t$ 上取值的极大反链。链条件使所有可能值合成 $<\delta$ 大小的序数集。闭于全部这些多值运算的 $\delta$-小集合形成 $V$ 中 $\mathcal P_\delta(\zeta)$ 的一个 club。对其中非空的 $s$，坍塌后 $s$ 可数且闭于每个 $f_\tau$，所以 $s\in\mathcal{S}_\zeta$。给任意地模型小集 $a\subseteq\zeta$，对上述多值运算取 $\omega$ 步封闭，即得到含 $a$ 的这样的 $s$。尤其可同时有 $s\in V$ 与 $\mathbb R^{K[s]}=Q$。
 
 **在端点缺失哪一种枚举。** 在 $D$ 内取 $X=\lambda$。$\mu_\lambda$-几乎处处 $s\cap\delta$ 是一个序数 $\eta$。说明这一步时，可在 $D$ 给每个 $\alpha<\delta$ 单独取 $\omega$ 到 $\alpha$ 的枚举。精细地说，对固定 $\alpha$ 与固定的枚举，可数完备和细性使 $\{s:\alpha\subseteq s\}$ 入测度。现在应用正规性取 $\alpha\in s\cap\delta$ 的对角交，不需要同时选择这些枚举。
 
@@ -189,6 +195,7 @@ $$
                   \mathbb R^{K[e]}=Q .
  \tag{5}
 $$
+
 特别可取 $\rho=(\delta^+)^K$，因为 $K$ 认为 $\lambda$ 强不可达。这时可预先指定任意 $\xi<\delta$ 并保护 $\mathcal P^K(\xi)$。若保护 $\mathcal P^K(\delta)$，则连 $\delta\times\delta$ 上的良序码都未增加，因而 $(\delta^+)^K$ 仍是后继基数，不能有上述双射。定理的选择依赖于 $\nu,\rho,\xi$。
 
 **第一步，对完整函数取 Solovay 测度。** 在 $D$ 内且假设第一项，令
@@ -196,6 +203,7 @@ $$
 $$
                 X=\{h:h:\nu\twoheadrightarrow\rho\}.
 $$
+
 $X$ 非空。图为 $\nu\times\rho$ 的子集；在 $L$ 内即可将该乘积与 $\rho$ 双射。因 $\rho<\Theta^D$，Moschovakis 编码引理给出实数到这个幂集的满射，进而给出到 $X$ 的满射。现在对 $\sigma\in\mathcal P_{\omega_1}(X)$ 取首个由 $\sigma$ 及序数定义而不在 $K$ 的 $\xi$ 子集，若不存在便取空集。$X,\mu_X$ 及此选择规则都是 OD，所以逐位的测度多数值在 $K$。$\xi<\omega_1^D$ 在 $D$ 中可数，故可数完备性同时决定全部成员位；首个坏子集的选择迫使 $\mu_X$-几乎处处没有坏子集。上节的 club 与闭包函数证明因而给出 $V[G]$ 中可数套函数 $f_n:X^{<\omega}\to X$，其非空可数闭集 $\sigma$ 全满足 $\mathrm{OD}^D(\sigma)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$。
 
 **第二步，将闭包放在名字上。** 用 $\mathbb P=\mathrm{Col}(\omega,{<}\delta)$ 的有限部分函数表示，每个坍塌因子都有自然数坐标。用一个固定双射把这些坐标识别为 $\mathbb Z$。取可数群 $\{\tau_k:k\in\mathbb Z\}$，在每个因子上同时将整数坐标平移 $k$，保持因子和赋值不变。对任意条件 $p$，
@@ -204,6 +212,7 @@ $$
                     \{q:\exists k\in\mathbb Z\ (q\le\tau_k(p))\}
                     \quad\text{稠密。}                              \tag{6}
 $$
+
 因为对任给有限条件，可将 $p$ 的有限整数坐标移至与它错开，然后取两者的并。于是每个实际泛型都包含每个地模型 $p$ 的某个平移。
 
 在 $V$ 中使用在所有泛型扩张里计算 $D,X$ 的统一名字，其定义只有固定地模型参数及序数。任一平移保持 $\dot X$ 的强迫等值。由最大原理选顶条件强迫属于 $\dot X$ 的名字 $t_0$，并选顶条件强迫满足第一步结论的整列名字 $\langle\dot f_n:n<\omega\rangle$。从 $t_0$ 出发形成一个非空可数地模型名字集 $S$，满足两种封闭性。
@@ -221,11 +230,13 @@ $$
  a(i)=\{\beta<\rho:\exists t\in S\ \exists p\in\mathbb P\
                            p\Vdash t(\check i)=\check\beta\}.
 $$
+
 定义在 $V$ 使用强迫关系，所以整张 $a$ 已属于 $V$。在 $V[G]$ 中有逐坐标的精确等式
 
 $$
                         a(i)=\{h(i):h\in\sigma_G\}.                 \tag{7}
 $$
+
 右侧的每个值由真值引理进入左侧。反过来，取左侧的 $t,p,\beta$。由 (6) 有 $k$ 使 $\tau_k(p)\in G$，它强迫 $\tau_k(t)(\check i)=\check\beta$。由名字集的平移封闭性，$(\tau_k(t))_G\in\sigma_G$，证明 (7)。
 
 右侧在 $D$ 由 $\sigma_G$ 及序数确定。每行是可数的序数集，故 $\mathop{\mathrm{otp}}\nolimits(a(i))<\delta$。行的并为整个 $\rho$，因为 $\sigma_G$ 的任一成员本身就是满射。以 $(i,\alpha)\in\nu\times\delta$ 读出 $a(i)$ 中第 $\alpha$ 项，越界时取 $0$。在 $L$ 内取典范双射 $\nu\leftrightarrow\nu\times\delta$，即可得到 $\nu$ 到 $\rho$ 的满射。取首次出现，再与自然包含 $\nu\hookrightarrow\rho$ 联用 Cantor–Bernstein，规范得到双射 $e$。这些运算仅用 $a,\nu,\delta,\rho$，因此结果同在 $V$ 及 $\mathrm{HOD}_{\sigma_G}^{D}$。后者含 $K$ 且保持所指定的 $\mathcal P^K(\xi)$，故 $K[e]$ 亦然。∎
@@ -244,6 +255,7 @@ $$
                    (\delta^+)^{L[A]}<\lambda\quad(A\subseteq\alpha<\delta).
  \tag{8}
 $$
+
 有实数的锐时，第二射影序数等于第二统一不可辨识元 $u_2$，也等于对所有实数 $x$ 的 $(\omega_1^+)^{L[x]}$ 取上确界。在 $V[G]$ 中 $\omega_1=\delta$；存在足够大的可测基数保证每个实数有锐。任意地面有界 $A$ 在 $V[G]$ 有实码 $x$，故 $L[A]\subseteq L[x]$。反向取任意 $x\in\mathbb R^{V[G]}$。它的 nice 名字已有界于坍塌的某个因子段；在 $V$ 用一个有界 $A\subset\delta$ 编码这份名字、该小偏序及一个长度小于 $\delta$ 的枚举。相应泛型 $g$ 在 $L[A]$ 上也泛型，$x\in L[A][g]$，而该小强迫在 $L[A]$ 中保持 $\delta$ 和它的后继。这证明了上确界等式。Friedman 已明确讨论了有界基数参数的第二统一不可辨识元及其低处直极限描述。[De Bondt–Veličković，§2.2](https://arxiv.org/pdf/2212.13797#page=4) · [Friedman，定理 2 后的注](https://www.ams.org/proc/1996-124-07/S0002-9939-96-03297-2/S0002-9939-96-03297-2.pdf#page=3)
 
 为见严格性，在 $D$ 内有 $A$ 的实码且有 $\lambda$ 上的均匀 $\lambda$-完备超滤。若 $L[A]$ 的 $\delta$ 后继达到 $\lambda$，其选择公理使 $\lambda$ 单射到 $\mathcal P(\delta)$；对该单射的函数值逐位取多数，以 $\lambda$-完备性取 $\delta$ 个测度一集合的交，函数却在测度一集上常值。因此对于 $\delta\le\rho$，$\rho<\lambda$ 恰好等价于存在一个有界地面 $A$，使 $L[A]$ 有 $\delta$ 到 $\rho$ 的满射。式 (8) 内层上确界作为 $\alpha$ 的函数给出从 $\delta$ 到 $\lambda$ 的规范非降共尾函数；因 $|\mathcal P(\alpha)|^V<\delta=\mathop{\mathrm{cf}}\nolimits^V(\lambda)$，其每个值严格小于 $\lambda$。完整函数不在 $D$，其中 $\lambda$ 正则。新添有界参数的小强迫也保持 (8) 的上确界：对每个新有界参数，将名字及大小小于 $\delta$ 的偏序编码入一个旧的有界参数，重复上述保后继论证，旧参数则继续贡献其原值。这里只对端点取值给出不变性。
@@ -254,6 +266,7 @@ $$
            \mathop{\mathrm{otp}}\nolimits(s)=F(s\cap\delta)
            \quad\text{对 }U\text{-几乎每个 }s\text{ 成立。}
 $$
+
 设 $j:V\to M=\mathrm{Ult}(V,U)$。外部 $\lambda$-列封闭性确保 $M$ 和 $V$ 对 $\mathrm{Col}(\omega,{<}\delta)$ 使用同一偏序，且每个实数的 nice 名字都在 $M$。因此同一个 $G$ 给出具有完全相同实数的 $M[G],V[G]$，有 $F^M(\delta)=F^V(\delta)=\lambda$。在超幂中，$[s\mapsto s\cap\delta]_U=\delta$，而 $[s\mapsto\mathop{\mathrm{otp}}\nolimits(s)]_U=\mathop{\mathrm{otp}}\nolimits(j[\lambda])=\lambda$。Łoś 定理给出等式。又因两边含相同的 $V_{\delta+1}$，临界点 $\delta$ 在 $M$ 仍不可达且是 Woodin 基数的极限，故 $U$-几乎每个 $s\cap\delta$ 都满足上述派生模型的适用条件。在这些指标上，只知道对每个严格小于局部端点的目标分别有双射，仍未提供对 $s$ 全部序型的枚举。
 
 ## 将安全双射压成低于临界点的地面参数
@@ -265,7 +278,8 @@ $$
  \mathrm{OD}^{D}(B)\cap\mathcal P(\xi)
       =\mathrm{OD}^{D}(A)\cap\mathcal P(\xi).                    \tag{9}
 $$
-有界地面序数集在坍塌后有实码，因而 $B$ 本身也属于 $D$。特别地，在式 (8) 中可只对满足 $\mathrm{OD}^D(B)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$ 的有界 $B$ 取上确界，所得仍为 $\lambda$。为此给任意 $\delta\le\rho<\lambda$ 使用 (5) 证明中的双射 $e:\delta\leftrightarrow\rho$，令 $A$ 编码 $i\mathrel{<_{e}} j\iff e(i)<e(j)$。这条序数关系与 $e$ 可以相互定义；二者都保持指定的 $\xi$ 子集。由 (9)，$L[B]$ 通过良序坍塌恢复 $e$，故 $\rho<(\delta^+)^{L[B]}$。
+
+有界地面序数集在坍塌后有实码，因而 $B$ 本身也属于 $D$。特别地，在式 (8) 中可只对满足 $\mathrm{OD}^D(B)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$ 的有界 $B$ 取上确界，所得仍为 $\lambda$。为此给任意 $\delta\le\rho<\lambda$ 使用 (5) 证明中的双射 $e:\delta\leftrightarrow\rho$，令 $A$ 编码 $i\mathrel{<_{e}} j\iff e(i)< e(j)$。这条序数关系与 $e$ 可以相互定义；二者都保持指定的 $\xi$ 子集。由 (9)，$L[B]$ 通过良序坍塌恢复 $e$，故 $\rho<(\delta^+)^{L[B]}$。
 
 **取同样给出 $A$ 的实数。** Solovay 的定理说，AD 下每个 $\omega_1$ 子集都属于某个 $L[x]$，其中 $x$ 是实数，且可用同一个公式从 $x$ 与序数识别其成员。在 $D$ 中应用，取从某个 $x$ 唯一定义 $A$ 的相对 $L[x]$ 公式，将 $\delta$ 及所需的有限序数参数固定。令 $T$ 为所有给出同一个 $A$ 的实数。它非空、可由 $A$ 及序数定义，且有实数到 $T$ 的满射。[Solovay 定理及证明，Chan 事实 4.16](https://williamchan-math.github.io/papers/intro_combinatorics_determinacy.pdf#page=13)
 
@@ -286,6 +300,7 @@ $$
   =\bigcup_{\gamma<\delta,\ B\in\mathcal P(\gamma)^V}
                                     \mathcal P(\rho)^{L[B]} .        \tag{10}
 $$
+
 给左边的 $a$，用 (5) 的地面双射 $e:\delta\leftrightarrow\rho$ 把 $e$ 的良序码和 $e^{-1}[a]$ 合为 $\delta$ 的一个子集，再用 (9)。右边的每个有界地面参数在 $D$ 有实码，故其相对构造类包含在 $D$。在端点，一条真正的 $\delta\leftrightarrow\lambda$ 双射的良序码必越出 (10) 右边的全部有界参数模型，见 (8)。
 
 式 (10) 可以在两边同时保留指定的幂集条件。左边只取满足 $\mathrm{OD}^D(a)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$ 的 $a$，右边只取满足相同条件的有界 $B$，等式仍成立。具体地，带 $a$ 作参数应用 (5) 的相对版本，先使 $(a,e)$ 共同保持指定的幂集，再作上述编码。反向由 $a\in L[B]$ 得 $a\in\mathrm{OD}^D(B)$。右边使用 $K[B]$ 也给出完全相同的族，因为其序数集都在 $\mathrm{OD}^D(B)$ 内。这个族在 $\rho=\delta$ 时不能整个作为一个元素落入某个这样的 $K[B]$。确实，测度的逐位论证使每个 $K[B]\subseteq D$ 的 $\delta$ 后继严格小于 $\lambda$，而全族含每个 $\delta\le\rho'<\lambda$ 的双射关系码。
@@ -296,6 +311,7 @@ $$
                V_\beta^{L[B]}=V_\beta^K,\qquad
                L[B]\models |\rho|=\delta .
 $$
+
 一个包含 $\mathbb R^K$ 的固定秩段就能使这些独立的 ZFC 内模型本身具有准确的实部。
 
 **固定幂集的量词有实际边界。** 取 $\rho=(\delta^+)^K$，则 (9) 的有界 $B\notin K$。因 $B\subset\gamma<\delta$，模型 $K[B]$ 的第一个与 $K$ 不同的幂集出现在 $(\xi,\delta)$ 中；预先指定的 $\xi$ 可以任意大。甚至有一个固定 $A\in K\cap\mathcal P(\delta)$，不能在 (9) 中让同一有界 $B$ 同时保护所有 $\xi<\delta$。为见此，在 $K$ 内按 $\mathrm{Col}(\omega,{<}\delta)$ 坍塌。由 $\mathrm{AD}_{\mathbb R}^D$，$\Theta$ 在 $K$ 中是 Woodin 基数的极限。其共尾性不可数，因为 $D$ 中的可数选择会把一列共尾高度上的实数满射合成到 $\Theta$ 的满射。故 $\delta$ 以上有 $\omega$ 个 Woodin 再有一个可测基数，这次小坍塌后 $L(\mathbb R)$ 满足 AD。记该 $L(\mathbb R)$ 中的 $\omega_2$ 为 $\lambda_K$。其全部实数可满射到 $\lambda_K$，故 $\lambda_K<(\delta^+)^K$。对每个有界 $b\in K$，相同的实码与测度论证给 $(\delta^+)^{L[b]}<\lambda_K$；式 (8) 的小名字证明在 $K$ 内还给出这些后继的上确界恰为 $\lambda_K$。[Woodin 2026，定理 5.2、6.3](https://doi.org/10.1007/s11537-026-2541-4)
@@ -309,7 +325,8 @@ $$
   \mathrm{OD}^D(B_i)\cap\mathcal P(\xi)=\mathcal P^K(\xi)
                   \quad(i=0,1).                                    \tag{11}
 $$
-在 $V$ 用一份 $a\subseteq\eta<\delta$ 编码 $u$ 的带根传递闭包。在开头定理中取保护 $\mathcal P^K(\delta)$ 的 club 和相应的地面长列 $c$。对 $j<\eta$，令 $t_0(j)=c(3\cdot j+1)$。若 $j\in a$，取 $t_1(j)=c(3\cdot j+2)$，其余取 $c(3\cdot j)$。两列各自严格递增、正确型，取值都在同一个 club 中。在 $V$ 所选的共尾性数组及这两列在坍塌后均可数，因而属于 $D$。式 (3) 逐列保证它们各自保护全部 $\mathcal P^K(\delta)$。但从两列可直接读回 $j\in a\iff t_0(j)<t_1(j)$。它们的值域同界于某个 $\rho<\lambda$，每列就是自己值域的递增枚举。对这两个值域分别用带幂集条件的 (10) 选 $B_0,B_1$，即得 (11)。固定 $\eta,\xi$ 时，$B_0$ 可以独立于 $a$ 选定。
+
+在 $V$ 用一份 $a\subseteq\eta<\delta$ 编码 $u$ 的带根传递闭包。在开头定理中取保护 $\mathcal P^K(\delta)$ 的 club 和相应的地面长列 $c$。对 $j<\eta$，令 $t_0(j)=c(3\cdot j+1)$。若 $j\in a$，取 $t_1(j)=c(3\cdot j+2)$，其余取 $c(3\cdot j)$。两列各自严格递增、正确型，取值都在同一个 club 中。在 $V$ 所选的共尾性数组及这两列在坍塌后均可数，因而属于 $D$。式 (3) 逐列保证它们各自保护全部 $\mathcal P^K(\delta)$。但从两列可直接读回 $j\in a\iff t_0(j)< t_1(j)$。它们的值域同界于某个 $\rho<\lambda$，每列就是自己值域的递增枚举。对这两个值域分别用带幂集条件的 (10) 选 $B_0,B_1$，即得 (11)。固定 $\eta,\xi$ 时，$B_0$ 可以独立于 $a$ 选定。
 
 例如可取 $u=\mathbb R^V$ 本身，两个模型各自保实数，而合在一起得到原宇宙的全部实数；若 $\mathbb R^V\ne Q$，这给出原地模型中的反例。也可对任意 $\beta<\delta$ 取 $u=V_\beta^V$。由此，单个参数均满足的幂集要求，在选择第二个参数时需要针对第一个参数重新检验。
 
@@ -321,6 +338,7 @@ $$
  H_\eta=\mathrm{HOD}^{L(\mathbb R_\eta)},\qquad
  \mathbb R_\eta=\mathbb R^{V[G\restriction\eta]}.
 $$
+
 特别地，$H_\eta$ 在 $\eta$ 上的 Solovay 正规测度 $U_\eta$ 也属于 $M_\eta$。它的每个成员都含一个原 $V$ 的 $\eta$-club。因此该测度在更大的 $M_\eta$ 内可生成一个真的正规 $\eta$-完备滤子，且外部每个 $V$ 的 $\eta$ 上正规测度均扩张 $U_\eta$。这提供了属于同一保幂集模型的实际测度对象及外部扩张；$U_\eta$ 本身的定义域是 $\mathcal P^{H_\eta}(\eta)$，更大模型内的超滤存在性还须另证。[测度的迹、滤子及超滤扩张](ULTIMATE_L_MEASURES.md)
 
 **证明。** 在 (4) 中取 $X=\mathbb R^*$，以同样的逐位证明保护固定的 $\mathcal P^K(\xi)$。对所得外层可数套闭包函数，固定坍塌名字，并在地面给每个 nice 实数名字的有限元组指定其像的一个等价 nice 名字。每个输入输出名字的秩都小于 $\delta$。$\delta$ 的强不可达性给一地面 club $E$，使这套名字运算把 $V_\eta$ 映进 $V_\eta$（$\eta\in E$）。给 $E$ 中不可达的 $\eta$，较小坍塌的 $\eta$-链条件说明 $\mathbb R_\eta$ 正是这些 $V_\eta$ 中实数名字的取值集。若名字原先只在初始因子上为 nice，也可直接用同一位的正反反链呈示，把它作为全坍塌名字。故 $\mathbb R_\eta$ 闭于全部选定的函数，在全坍塌后又是一个可数实集。由 (4) 的加强版，$\mathrm{OD}^D(\mathbb R_\eta)\cap\mathcal P(\xi)=\mathcal P^K(\xi)$。可取驻定多个在 $V$ 可测的这种 $\eta$：取 $\delta$ 的一个足够长的超紧嵌入，使其目标含 $\delta$ 的一个真实正规测度，再投影到 $\delta$；所获正规测度集中在原来的可测基数上。
@@ -334,6 +352,7 @@ $$
  (\delta^+)^{L[Z_\eta]}
       >\sup\{(\delta^+)^{L[b]}:b\in\mathcal P(\gamma)^V,\ \gamma<\eta\}.
 $$
+
 对 $x\in\mathbb R_\eta$，记 $v_x=(\delta^+)^{L[x]}$。在 $L[x^\#]$ 内，$\delta$ 的后继是 $L[x]$ 的 Silver 不可辨识元，故在 $L[x]$ 强不可达，严格大于 $v_x$。这里用的是有锐时的通常计算：在 $L[x^\#]$ 内用有限个早期不可辨识元和可数多个 Skolem 项表示序数，不可辨识元列的第 $\alpha$ 项之势至多 $\max(\aleph_0,|\alpha|)$；所以每个不可数基数均为该列的闭包值。由 $L[x^\#]$ 的典范良序取一个满射 $f_x:\delta\to v_x$。在 $L(\mathbb R_\eta)$ 中，数据 $a(i)=\{f_x(i):x\in\mathbb R_\eta\}$ 的序数表由 $\delta$ 定义，故在 $H_\eta$。每行在 $V[G\restriction\eta]$ 的势至多 $\eta$，其递增序型小于 $(\eta^+)^V<\delta$。逐行排序便得 $H_\eta$ 中的 $\delta$ 到 $\sup_x v_x$ 的满射。式 (8) 的小名字论证用 $\eta$ 作支撑界、保留 $\delta$ 作后继计算基数，恰给出 $\sup_x v_x$ 等于所示右端。因此支撑至多 $(\eta^+)^V$ 的一个共同安全参数，已使这个后继严格高于所有 $\eta$ 以下地面参数给出的上确界。[统一不可辨识元和相对后继的计算](https://arxiv.org/pdf/2212.13797#page=4)
 
 **一个共尾族的所有有限合并可以同时保实数。** 固定 $\xi<\delta$，保护 $\max(\xi,\omega)$ 的幂集。先在 $V$ 为每个可测 $\eta<\delta$ 选一个上述 $Z_\eta$。这份选择在取 $G$ 前就可完成：较小坍塌的齐性将 $H_\eta$ 中的每个序数集放回地面；对地面序数集 $z$，“$z\in H_\eta$ 且 $H_\eta=L[z]$”由较小坍塌的顶条件决定。各 $\eta$ 可从这些地面见证中用选择公理同时选取。

@@ -2,7 +2,7 @@
 
 [返回模型论总览](../../README.md) · [返回内模型总览](../../../SetTheory/InnerModel/README.md)
 
-本目录（总入口 `YesMetaZFC.Model.SetTheory.Internal`）在任意满足 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 的集合论模型内部，形式化**内部模型论（Internal Model Theory）**的核心设施：包括集合结构码 $(X, R)$、模型内部有限指令公式码（允许非标准程序长度）、递归真值表与满足关系、宿主对象语言公式的自动编译、内部 Tarski–Vaught 判据，以及具备全内部代码分离/收集/统一化的可数（或 $\kappa$-小）传递初等壳。
+本目录（总入口 `YesMetaZFC.Model.SetTheory.Internal`）在任意满足 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 的集合论模型内部，形式化 **内部模型论（Internal Model Theory）** 的核心设施：包括集合结构码 $(X, R)$、模型内部有限指令公式码（允许非标准程序长度）、递归真值表与满足关系、宿主对象语言公式的自动编译、内部 Tarski–Vaught 判据，以及具备全内部代码分离/收集/统一化的可数（或 $\kappa$-小）传递初等壳。
 
 这些设施是内模型（$\mathrm{OD}/\mathrm{HOD}$ 定义与 $\Sigma_1$ 凝聚）、Proper 力迫（$N[G] \prec H(\chi)[G]$ 提升）与大基数（内部超幂 Łoś 定理与迭代树复制）的共同基石。
 

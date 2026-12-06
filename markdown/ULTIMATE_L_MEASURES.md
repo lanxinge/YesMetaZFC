@@ -90,7 +90,7 @@ $$
  \tag{3}
 $$
 
-左向右，$e[U]\in Q$ 且其大小在 $Q$ 中至多 $\theta<e(\delta)$。$e(U)$ 在 $Q$ 中的完备性给出 $s\in\bigcap e[U]$。细性的各个锥保证 $e[\lambda]\subseteq s$。每个退缩 $f$ 在某个 $U$-大集合上取常值 $\alpha$，所以 $e(f)(s)=e(\alpha)$。右向左，用 $U_s=\{a\subseteq D:s\in e(a)\}$ 取派生测度。临界点给完备性，$K$ 的两个条件给细性和正规性。取 $X=I$ 即是 Goldberg 每高度的集中性问题。若指定内部测度 $W$，将 $e(I)\cap K$ 再交 $\bigcap_{a\in W}e(a)$，便要求取回同一迹。式 (3) 中的 $e$ 在这个高度对所有 $X,W$ 通用。
+左向右，$e[U]\in Q$ 且其大小在 $Q$ 中至多 $\theta< e(\delta)$。$e(U)$ 在 $Q$ 中的完备性给出 $s\in\bigcap e[U]$。细性的各个锥保证 $e[\lambda]\subseteq s$。每个退缩 $f$ 在某个 $U$-大集合上取常值 $\alpha$，所以 $e(f)(s)=e(\alpha)$。右向左，用 $U_s=\{a\subseteq D:s\in e(a)\}$ 取派生测度。临界点给完备性，$K$ 的两个条件给细性和正规性。取 $X=I$ 即是 Goldberg 每高度的集中性问题。若指定内部测度 $W$，将 $e(I)\cap K$ 再交 $\bigcap_{a\in W}e(a)$，便要求取回同一迹。式 (3) 中的 $e$ 在这个高度对所有 $X,W$ 通用。
 
 **哪一些种子成员可以被读出。** 在任意给定的目标 $Q$ 内，$s$ 可以含有那些形如 $e(f)(s)$ 的原域函数值以外的成员。比如先用正规细测度取 $j:V\to Q_0$，令 $a=j[\lambda]$。取 $\lambda\geq 2^\delta$，则 $Q_0^\lambda\subseteq Q_0$ 保证一个 $\delta$ 上的正规非主测度也在 $Q_0$ 内。令 $k:Q_0\to Q_1$ 为 $Q_0$ 中该测度的超幂。对 $e=k\circ j,\ s=k(a)$，原域的每一项测试 $s\in e(t)$ 都等价于 $a\in j(t)$，所以 $s$ 派生的正是原正规测度。但是 $s\cap e(\delta)=k(\delta)$ 而 $e[\lambda]\cap e(\delta)=\delta$。因此对预先给定的嵌入，正规性应由式 (3) 的函数测试读取。只有回到派生测度自己的典范超幂中，正规性才给出第一节的种子等式。
 

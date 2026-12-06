@@ -20,7 +20,7 @@ $$
   - 语义对应：[PayoffQuerySound.lean](../YesMetaZFC/SetTheory/InnerModel/Relative/PayoffQuerySound.lean) 中的 `lr_ad_axiom_sat_l` 将该一阶句子与相对 Jensen 内模型 `lr_model_l` 满足决定性公理 `Axioms.ad_axiom` 等价连接。
 - **内部对象解释**：
   - **实数**是模型内部的集合函数 $\omega \to \omega$，**策略**是模型内部全体有限局面上的 $\omega$-值函数。
-  - **决定性公理（AD）**量化 $L(\mathbb{R})$ 内部的所有收益集 $A \subseteq \omega^\omega$，断言必有一方存在获胜策略。
+  - **决定性公理（AD）** 量化 $L(\mathbb{R})$ 内部的所有收益集 $A \subseteq \omega^\omega$，断言必有一方存在获胜策略。
   - **规范内模型 $L(\mathbb{R})$** 以传递闭包 $\mathrm{TC}(\{\mathbb{R}\})$ 为起层按相对 Jensen $J$-层级构造；`lr_model_zf_l` 仅需背景满足 $\mathrm{ZF}$ 即保证 $L(\mathbb{R}) \models \mathrm{ZF}$ 且包含背景模型的全部序数与实数。模型内部的 $\omega$ 不假定在外部标准。
 - **Woodin 基数定义**：采用 $V_\delta$ 中的 $A$-strong 刻画（参考 [Welch，Definition 4.5 & Theorem 4.6](https://people.maths.bris.ac.uk/~mapdw/Birkbeck-NDJFL.pdf#page=15)）：$\delta$ 是强不可达基数，且对任意 $A \subseteq V_\delta$，存在 $\kappa < \delta$，使得对任意 $\nu < \delta$，都在 $V_\delta$ 内存在临界点为 $\kappa$、满足 $j(\kappa) > \nu$、目标包含 $V_\nu$ 且将谓词 $A \cap V_\kappa$ 保持至 $A \cap V_\nu$ 的带谓词初等嵌入。定义与对象公式对应见 [WoodinInitial.lean](../YesMetaZFC/SetTheory/LargeCardinal/Cardinals/WoodinInitial.lean)。
 
@@ -73,6 +73,7 @@ $$
    $$
    \mathbb{R}^*[H] = \mathbb{R} \cap P.
    $$
+
 3. 同一构造给出 $\Sigma_1(\mathbb{R})$ 单向正确性引理 `ab_lemma85_l`（[QueryHull.lean](../YesMetaZFC/SetTheory/LargeCardinal/Absorption/QueryHull.lean)）：在派生模型中成立的带有限实数参数的 $\Sigma_1$ 存在见证，可通过共同的较低 Jensen 层提升回背景模型的真实 $L(\mathbb{R})$ 中。
 
 ### 3.6 最小坏收益、双树决定性与高度提升反证

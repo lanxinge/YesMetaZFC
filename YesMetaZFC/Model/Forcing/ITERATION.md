@@ -500,7 +500,7 @@ obtain ⟨q, hq, hUnion, hPrefixes, hUnique⟩ :=
   Internal.row_fusion_l hZFC hSystem hω hSupport hLimit hFusion hJ
 ```
 
-**证明边界：**内部集合结构与满足关系编码已由
+**证明边界**：内部集合结构与满足关系编码已由
 [SetTheory/Internal](../SetTheory/Internal.lean) 实际构造，含模型内非标准有限公式码。
 原 Project AST 已编译到该满足关系；所有内部公式码的可数性已通过内部 ω 递归证明。
 内部司寇伦选择图、最小可数闭包和实际初等子模型均已构造。有限支撑把见证闭性

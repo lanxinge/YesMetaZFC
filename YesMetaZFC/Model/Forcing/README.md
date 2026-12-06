@@ -15,7 +15,7 @@
    - 复用 `Model.Boolean.BV_graph` 中的小图名称，通过滤子删除未接受边并取双模拟商，得到宿主集合结构 `SG_set` 上的解释；支持相对名称域的一阶真值对应与可数稠密族上的 Rasiowa–Sikorski 泛型滤子构造。
 2. **地模型内部名称与泛型商扩张层**（`YesMetaZFC.Model.Forcing.Internal`）：
    - 在**任意**满足 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 的一阶地模型 $\mathcal{M}$（不要求外部良基，不假定内部 $\omega$ 标准，无需外部小图呈现）内部，用集合编码条件偏序、内部名称（`Name_d`）、规范名称递归（`Check_d`）与带条件双模拟（`Eq_force_d`、`Mem_force_d`）。
-   - 对地模型全部内部名称按泛型等价关系取商，构造与 $\mathcal{M}$ 处于**同一类型宇宙（Type universe）**的泛型扩张模型 `extension_l`，证明完整的一阶力迫真值定理（`forcing_truth_l`）与 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 全公理模式保持定理（`preserves_zf_l`、`preserves_zfc_l`）。
+   - 对地模型全部内部名称按泛型等价关系取商，构造与 $\mathcal{M}$ 处于 **同一类型宇宙（Type universe）** 的泛型扩张模型 `extension_l`，证明完整的一阶力迫真值定理（`forcing_truth_l`）与 $\mathrm{ZF}$ / $\mathrm{ZFC}$ 全公理模式保持定理（`preserves_zf_l`、`preserves_zfc_l`）。
    - 在此基础上实现：
      - **CH 独立性**：通过可数部分函数坍缩构造 $\mathrm{ZFC} + \mathrm{CH}$ 模型（`ch_model_l`），通过参数化 Cohen 力迫 $\mathrm{Add}(\omega,\kappa)$ 构造 $\mathrm{ZFC} + \neg\mathrm{CH}$ 模型（`not_ch_model_l`），并在一阶推导核 `Derives` 中证明 **$\mathrm{CH}$ 在 ZFC 中双侧不可证**（`ch_independent_l`）。
      - **弱齐性力迫的 $\mathrm{OD}/\mathrm{HOD}$ 比较**：在 $\mathrm{ZF}$ 背景下证明，若力迫偏序呈现属于 $\mathrm{OD}$（或 $\mathrm{OD}[A]$）且满足弱齐性，则泛型扩张的 $\mathrm{HOD}$ 包含于地模型 $\mathrm{HOD}$ 的规范嵌入像（$\mathrm{HOD}^{M[U]} \subseteq e[\mathrm{HOD}^M]$，`whom_hod_comparison_l`），并提供 Cohen 力迫实例（[Cohen/HOD.lean](Applications/Cohen/HOD.lean)）。
@@ -145,6 +145,7 @@ $$
   $$
   \mathcal{M}[U] \models \varphi[\eta] \iff \exists p \in U,\ p \Vdash_{\mathcal{M}} \varphi[\rho].
   $$
+
 - **完整公理保持（`preserves_zf_l` / `preserves_zfc_l`）**：若 $\mathcal{M} \models \mathrm{ZF}$（或 $\mathrm{ZFC}$），则泛型商 $\mathcal{M}[U]$ 同样满足完整的 $\mathrm{ZF}$（或 $\mathrm{ZFC}$，含任意有限参数的分离与收集模式、幂集、基础公理与选择公理）：
 
 ```lean
