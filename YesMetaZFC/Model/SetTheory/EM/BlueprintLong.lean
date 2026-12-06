@@ -50,7 +50,7 @@ set_predicate Bl_edge_d / bl_edge_m (ω c X B o p H a b) in M using z.1, z, (kp_
 
 
 /-- 从同一测度大集的原递增枚举取一个实际序型副本，无须截断待实现的 α。 -/
-private theorem bl_place_exists_l {ω κ α H e S : M.Domain}
+theorem bl_place_exists_l {ω κ α H e S : M.Domain}
     (oκ : M.IsOrdinal κ) (wκ : M.mem ω κ) (card : M.IsCardinal I κ)
     (oa : M.IsOrdinal α) (sub : M.MemberSubset S α) (cnt : M.CardinalLessOrEqual I S ω)
     (eH : M.IsSetFunctionFromTo I e κ H) (inc : M.IsIncreasingOrdinalSequence I e κ) :

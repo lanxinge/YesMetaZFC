@@ -131,7 +131,8 @@ theorem Er_code_d.copy_l
       (∀ x B, Rd_entry_d x B j₁ ↔ M.mem x Y ∧ ∃ g, Fn0_d E Y g ∧ M.mem g B ∧ Rs_const_d E x g ∧ Rd_entry_d g B q) ∧
       (∀ x x' B A, Rd_entry_d x x' π → Rd_entry_d x B j₀ →
         (Rd_entry_d B A j ↔ Rd_entry_d x' A j₁)) ∧
-      (∀ B A, Rd_entry_d t B p → Rd_entry_d t' A q → Rd_entry_d B A j) := by
+      (∀ B A, Rd_entry_d t B p → Rd_entry_d t' A q → Rd_entry_d B A j) ∧
+      (M.IsSetBijectionFromTo I π X Y → ∀ A, M.mem A C' → ∃ B, M.mem B C ∧ Rd_entry_d B A j) := by
   obtain ⟨n₀, m, b, d, u, D, i, t, y, U, G, p, C, W,
     hn, fa₀, hnm, fn, graph, space, value, dc, fi, id, rt, hdy, measure, family, quotient⟩ := code
   obtain ⟨n₁, m', b', d', u', E, i', t', y', V, H, q, C', W',
@@ -261,10 +262,23 @@ theorem Er_code_d.copy_l
     have eq := (((spec t g).mp htg).2.2).coordinate_l hZF hω parent parent' copy px hyy ft₁
       (quotient'.map.functions g hg) onto dom'
     exact lift t t' B A (eq ▸ htg) htB htA
+  -- 父模型同构时，每个目标类沿同一代表图回到源商。
+  have ontoClasses (bj : M.IsSetBijectionFromTo I π X Y) A (hA : M.mem A C') :
+      ∃ B, M.mem B C ∧ Rd_entry_d B A j := by
+    have onto' x (hx : Rd_entry_d x y' S) : ∃ s, Rd_entry_d s x t' := by
+      obtain ⟨s,sd,sx⟩ := (agree'.predecessors d' y' hdy' x).mp hx
+      exact ⟨s,(rt'.2 s x).mpr ⟨(ec s).mpr
+        ⟨agree'.domain s (agree'.injection.1.input_mem_of_pairMember sx),sd⟩,sx⟩⟩
+    obtain ⟨P,bP,ps⟩ := rc_copy_family_iso_l hZF hω parent parent' copy bj px hyy
+      ft₀ ft₁ dom dom' onto onto' family family'
+    obtain ⟨g,hgA⟩ := (quotient'.map.range A).mp hA
+    obtain ⟨f,hf,fg⟩ := bP.2 g (quotient'.map.projection.input_mem_of_pairMember hgA)
+    obtain ⟨B,hB,hfB⟩ := quotient.map.projection.2.2 f hf
+    exact ⟨B,hB,lift f g B A ((spec f g).mpr ((ps f g).mp fg)) hfB hgA⟩
   refine ⟨D, E, t, t', y, y', U, V, G, H, p, q, C, C', W, W', K, j, j₀, j₁,
     fn0_of_function_l (ZF.modelsKP hZF) ft, fn0_of_function_l (ZF.modelsKP hZF) ft', hyy,
     ⟨n, m, b, d, u, i, frame⟩, ⟨n, m', b', d', u', i', frame'⟩,
-    fK, spec, embedding, lift, classes, raw_classes, representatives, embed₀, embed₁, points₀, points₁, ?_, coordinate⟩
+    fK, spec, embedding, lift, classes, raw_classes, representatives, embed₀, embed₁, points₀, points₁, ?_, coordinate, ontoClasses⟩
   -- 常值代表的实际复制给出两条原模型嵌入之间的交换方块。
   intro x x' B A hxx hxB
   obtain ⟨_, g, hg, constant, gp⟩ := (constants₀ x B).mp hxB

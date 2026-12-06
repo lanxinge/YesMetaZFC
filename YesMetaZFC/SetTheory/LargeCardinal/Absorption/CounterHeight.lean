@@ -176,9 +176,25 @@ theorem wd_counterexample_height_l (proper : Wd_proper_d I) (bad : ¬ M.Satisfie
   have cert : Zc_model_d I ω.val c₀ X₀ R' := eω.symm ▸ certificate
   have run' : Ab_counter_run_d hZF ω.val c₀ X₀ R' dY Y SY π A₀.val Q₀.val U₀.val G x := eω.symm ▸ run
   obtain ⟨T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,images,eyω,_,reals,tc₀,finite,data',number,present,no,
-    c₁,X₁,R₁,q,η,model₁,theory₁,trans₁,count₁,_,ret,_,e,_,_,ew,epa,_,binary',sequence',fa',small',wd',rank',
+    c₁,X₁,R₁,q,η,model₁,theory₁,trans₁,count₁,_,ret,_,e,elem,_,ew,epa,_,binary',sequence',fa',
     empty',first',image',product',σ₁,name',H₀,generic,same⟩ :=
-    run'.limit_l hZF source hw cert target woodin rankδ small fa binary empty first image ea
+    run'.limit_l hZF source hw cert target fa binary empty first image ea
+  let N := smdl_structure_l I (R := R') source.1.2.1
+  let hN := ZFC.models_zf_l (cert.native_l I hZF hw)
+  let hN' := ZFC.models_zf_l (theory₁.native_l I hZF hw)
+  let I' := kp_pair_l (ZF.modelsKP hN')
+  -- 只有原来的高度吸收需要备用 Woodin，故在使用处运输其秩与序数界。
+  have wd' : Woodin_d I' (e δ) := by
+    let ρ : Env N 1 := ⟨fun _ => δ,fun _ => δ⟩
+    exact (woodin_sat_l I' hN'.1 (image_env_l e ρ) .newest).mp
+      ((elem (woodin_m (𝒞 := kpair_convention_l) .newest) (by simp -implicitDefEqProofs) ρ).mp
+        ((woodin_sat_l (kp_pair_l (ZF.modelsKP hN)) hN.1 ρ .newest).mpr woodin))
+  have rank' : V_d I' (e δ) (e Z₀) := by
+    let ρ : Env N 2 := ⟨Fin.cases δ (fun _ => Z₀),fun _ => δ⟩
+    exact (v_sat_l I' hN'.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
+      ((elem (v_m kpair_convention_l (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) ρ).mp
+        ((v_sat_l (kp_pair_l (ZF.modelsKP hN)) hN.1 ρ (.bound 0) (.bound 1)).mpr rankδ))
+  have small' := (em_member_l e elem μ δ).mp small
   -- 二、壳的实际序数高度是可数集合；同一次高度吸收继续使用原极限 H₀。
   obtain ⟨β,height,countβ⟩ := oh_countable_l hZF test.transitive test.count
   have hw₁ : M.IsOmega (e ω).val := ew.symm ▸ hw

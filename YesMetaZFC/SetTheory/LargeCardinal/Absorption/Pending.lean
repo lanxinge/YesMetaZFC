@@ -328,7 +328,7 @@ theorem Ag_return_d.condition_l {Ω c X R z d Y π f H x : M.Domain} (hw : M.IsO
     {p : Ag_forcing_d native ω κ δ A} (s : Ag_system_d native p)
     (returned : Ag_return_d hZF Ω z c X d Y π (fun i => (s.aux_params_l native i).val) f H x) :
     ∃ ρ γ T Q G E b, Rk_d I (s.aux_params_l native 10).val ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧
-      It_tree_d hZF Ω c Ω T Q G E ∧ It_critical_bound_d I γ Q E ∧
+      It_tree_d hZF Ω c Ω T Q G E ∧ It_copyable_d hZF Ω c T Q G E ∧ It_critical_bound_d I γ Q E ∧
       It_return_at_d hZF Ω z T Q G d Y π b ∧ It_wf_branch_d hZF Ω Ω T Q G b ∧
       ∃ r : Ag_branch_d hZF Ω z c X Q G b (fun i => (s.aux_params_l native i).val) f, ∃ σ,
         Smap_d I Ω r.d d r.N Y σ ∧ It_comp_d r.j σ π ∧
@@ -336,8 +336,8 @@ theorem Ag_return_d.condition_l {Ω c X R z d Y π f H x : M.Domain} (hw : M.IsO
         Generic_d (smdl_structure_l I (R := r.W) r.target.1.2.1)
           (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H) ∧
         Ag_real_d hZF r H x ∧ Ag_condition_d hZF r H x := by
-  obtain ⟨ρ,γ,T,Q,G,E,b,rk,low,ordinal,tree,bound,branch,wf,r,σ,map,square,count,small,real⟩ := returned
-  exact ⟨ρ,γ,T,Q,G,E,b,rk,low,ordinal,tree,bound,branch,wf,r,σ,map,square,
+  obtain ⟨ρ,γ,T,Q,G,E,b,rk,low,ordinal,tree,copy,bound,branch,wf,r,σ,map,square,count,small,real⟩ := returned
+  exact ⟨ρ,γ,T,Q,G,E,b,rk,low,ordinal,tree,copy,bound,branch,wf,r,σ,map,square,
     count,small,real,real.condition_l hZF hw source native s small⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -865,7 +865,7 @@ theorem Ag_return_d.pending_l {Ω c X R z cY Y π f H x F : M.Domain} (hΩ : M.I
     (seq : M.IsSequenceOfLength I F n.val) (ready : Fp_ready_d I n.val F d.val)
     (returned : Ag_return_d hZF Ω z c X cY Y π (fun i => (s.aux_params_l native i).val) f H x) :
     ∃ ρ γ T₀ Q₀ G₀ E₀ b, Rk_d I (s.aux_params_l native 10).val ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧
-      It_tree_d hZF Ω c Ω T₀ Q₀ G₀ E₀ ∧ It_critical_bound_d I γ Q₀ E₀ ∧
+      It_tree_d hZF Ω c Ω T₀ Q₀ G₀ E₀ ∧ It_copyable_d hZF Ω c T₀ Q₀ G₀ E₀ ∧ It_critical_bound_d I γ Q₀ E₀ ∧
       It_return_at_d hZF Ω z T₀ Q₀ G₀ cY Y π b ∧ It_wf_branch_d hZF Ω Ω T₀ Q₀ G₀ b ∧
       ∃ r : Ag_branch_d hZF Ω z c X Q₀ G₀ b (fun i => (s.aux_params_l native i).val) f, ∃ σ,
         Smap_d I Ω r.d cY r.N Y σ ∧ It_comp_d r.j σ π ∧ M.CardinalLessOrEqual I r.N Ω ∧
@@ -893,7 +893,7 @@ theorem Ag_return_d.pending_l {Ω c X R z cY Y π f H x F : M.Domain} (hΩ : M.I
                 Fn0_d (j (r.w 0)) (j A') y ∧ Fn_read_d Subtype.val j y x ∧
                 ∀ g, M.IsSetRelation I g → (Fn_read_d Subtype.val j y g ↔ g = x) := by
   let N := smdl_structure_l I (R := R) source.1.2.1
-  obtain ⟨ρ,γ,T₀,Q₀,G₀,E₀,b,rk,low,ordinal,tree,critical,branch,wf,r,σ,returnMap,square,count,small,_,condition⟩ :=
+  obtain ⟨ρ,γ,T₀,Q₀,G₀,E₀,b,rk,low,ordinal,tree,copy,critical,branch,wf,r,σ,returnMap,square,count,small,_,condition⟩ :=
     returned.condition_l hZF hΩ source native s
   let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
   obtain ⟨e,elem,values,_,en,stage',generic',_,comparison⟩ :=
@@ -932,7 +932,7 @@ theorem Ag_return_d.pending_l {Ω c X R z cY Y π f H x F : M.Domain} (hΩ : M.I
   have done (eq : n' = e m) : M.mem (e d).val Z := by
     have hd := (next.conditions (e d)).mpr (eq.symm ▸ fd')
     exact (members (e d).val).mpr ⟨((r.target.2 (e d).val C'.val).mp hd).2.2,ready''⟩
-  exact ⟨ρ,γ,T₀,Q₀,G₀,E₀,b,rk,low,ordinal,tree,critical,branch,wf,r,σ,returnMap,square,count,
+  exact ⟨ρ,γ,T₀,Q₀,G₀,E₀,b,rk,low,ordinal,tree,copy,critical,branch,wf,r,σ,returnMap,square,count,
     certificate.map_l hZF hΩ r.target.1 r.map,e,elem,values,en,em,product',dense',hit',fd',
     n',C',S',F',K,Z,succ,hn'',em ▸ bound',seq',en ▸ keep,en ▸ last,ready'',filter,next,subZ,members,newGeneric,genericCode,done,real⟩
 

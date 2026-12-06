@@ -129,7 +129,7 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 /-- 原常值代表确实属于同一分量的源内函数族，无需另给测度族或幂集假设。 -/
-private theorem er_constants_mem_l {ω κ K L Y S F J O Z A p V W r N T j : M.Domain}
+theorem Er_constants_d.mem_l {ω κ K L Y S F J O Z A p V W r N T j : M.Domain}
     (source : Ep_source_d I ω κ K Y S) (system : Ep_system_d I ω κ L Y S F J O Z A p V W)
     (limit : Di_limit_d A p V W r N T) (constants : Er_constants_d Y r j) : Ep_constants_d Y r j := by
   intro x E hxE
@@ -186,7 +186,7 @@ theorem It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K' : M.Domain}
     (sc_ordinal_small_l hZF owner.omega parent.transitive my parent.theory hκY ordinal)
   have system := graph.mem_system_l hZF (owner.read_source_l hZF) mx my owner.theory source
     hκ hℓ hF numbers zs agreement identity loc diagram
-  have values := er_constants_mem_l hZF source system limit constants
+  have values := Er_constants_d.mem_l hZF source system limit constants
   exact ⟨loc,agree,K₀,J,O,Z₁,A,q,V,W,r,N,T₀,source,system,limit,model,embed,values⟩
 
 /-- 只读取已有的三个实际呈示；恒等坍塌保留原目标与同一条常值嵌入。 -/

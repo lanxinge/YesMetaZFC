@@ -52,13 +52,26 @@ import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.QueryTreeTruth
 import YesMetaZFC.SetTheory.LargeCardinal.Determinacy.TwinTreeSyntax
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.HeightPreserve
 import YesMetaZFC.SetTheory.LargeCardinal.Absorption.CounterHeight
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.BoundedLimit
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredProductStep
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredCopy
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredStart
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredLimit
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredRawEdge
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredActivity
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredBranch
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredQueue
+import YesMetaZFC.SetTheory.LargeCardinal.Absorption.MeasuredMachineLimit
+import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportGeneration
+import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalPowerIteration
+import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.NormalSupportPrefixMap
 import YesMetaZFC.SetTheory.LargeCardinal.Cardinals.WoodinInitial
 import YesMetaZFC.Model.Forcing.Order.QueryContext
 import YesMetaZFC.Model.Forcing.Collapse.NameCode
 
 /-! # 大基数与 L(ℝ) 的决定性
 
-`wd_lr_ad_l` 从背景 ZFC 与真类 Woodin 得到原句子 `Axioms.lr_ad`。
+`wd_lr_ad_l` 从背景 ZFC、一列递增的 ω 个 Woodin 及其上一个可测基数得到 `Axioms.lr_ad`。
 `lr_ad_axiom_sat_l` 把它解释为规范 L(ℝ) 满足内部 AD。
 
 本入口汇总 Cardinals、Extender、Iteration、Types、Game、Demand、Absorption、Determinacy。
@@ -66,5 +79,5 @@ import YesMetaZFC.Model.Forcing.Collapse.NameCode
 固定参数的双树决定性识别同一收益，规范策略实数和有界获胜条件完成最后下传。
 
 目录职责及可调用模块见 [大基数导航](LargeCardinal/README.md)，
-数学路线与较弱前提版本的边界见 [L(ℝ) 的 AD](../../markdown/LR_AD.md)。
+数学路线与所用前提见 [L(ℝ) 的 AD](../../markdown/LR_AD.md)。
 -/

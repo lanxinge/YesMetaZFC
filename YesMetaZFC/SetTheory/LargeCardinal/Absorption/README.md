@@ -14,6 +14,8 @@
 | [HeightPreserve](HeightPreserve.lean) | 原 7.23 吸收扩张的背景传递呈示与真实序数；被原 7.23 吸收的良序实数给出严格高度下界；一次原 7.23 运行超过任意指定背景可数序数；同一次高度吸收保留原全乘积和派生实数族 |
 | [Limit](Limit.lean) | 实际无限吸收运行的整列外层相容历史；吸收列的实际传递直接极限及原全乘积 |
 | [Links](Links.lean) | 吸收队列的实际模型与返回列；带完整模型历史的二十六项吸收状态；实际吸收机器的单一集合记录及转移公式；从原机器记录收集历史坐标 |
+| [MeasuredStart](MeasuredStart.lean)、[MeasuredRealLimit](MeasuredRealLimit.lean) | 从可测基数取得携带正规测度的高层壳；同步复制每轮返回图；识别吸收极限处的低秩限制与原实数迹 |
+| [MeasuredTail](MeasuredTail.lean)、[MeasuredCounterPayoff](MeasuredCounterPayoff.lean) | 良基正规尾迭代越过测试壳，逐点固定旧低秩段；把原秩层的坏收益排除句送入末模型并传回原收益的胜策 |
 | [NoCollapse](NoCollapse.lean) | 延迟一轮的应答保持内部不变量；枚举对局生成命中同一稠密族的实际小滤子；满足应答不变量的完整辅助轮；原小坍缩稠密集族在大扩张中的可数性 |
 | [OldProduct](OldProduct.lean) | 原吸收返回枝实际生产共同低秩层；升高后的原全乘积泛型与原 R* 完整保持 |
 | [Pending](Pending.lean) | 返回映射固定整个旧前缀条件域；返回枝上同一滤子列的前缀泛型性；8.5 吸收后继的有限条件兑现；吸收得到的实际滤子写入全乘积任务列 |

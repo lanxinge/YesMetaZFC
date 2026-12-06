@@ -779,6 +779,61 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
+/-- 由同一相对记录列恢复原机器所需的模型、历史和测试壳实数。 -/
+theorem ab_relative_finish_l {ω T α V d Q P c R π : M.Domain} {n m}
+    {ψ : Formula 1 n} {hc : ψ.FreeClosed} {v : Fin m → M.Domain}
+    (test : Rf_hull_d hZF ω T (ab_test_queries_l ψ hc) v α V d Q P c R π)
+    (hw : M.IsOmega ω) (hω : M.mem ω P)
+    {cY Y S : (smdl_structure_l I (R := R) test.model.1.2.1).Domain}
+    {C Z U θ B e F : M.Domain} (rank : V_d I θ Z) (target : Smem_d I C Z U)
+    (code : Rd_entry_d cY.val C π) (domain : Rd_entry_d Y.val Z π) (relation : Rd_entry_d S.val U π)
+    (space : Rb_reals_d P ω B) (enumeration : M.IsSetFunctionFromTo I e ω B)
+    (onto : M.IsSetSurjectiveOnto I e ω B) (fn : M.IsSetFunctionFromTo I F ω P)
+    (row : ∀ i r, Rd_entry_d i r F → ∃ x, Rd_entry_d i x e ∧ Ab_relative_d P ω cY.val Y.val S.val i x r)
+    (next : ∀ i j r s x, M.SuccessorOf j i → Rd_entry_d i r F → Rd_entry_d j s F → Rd_entry_d j x e →
+      Ab_relative_step_d P ω r s x) : Ab_run_d I P ω cY.val Y.val S.val F := by
+  have inside : M.MemberSubset B P := fun x hx => ((space x).mp hx).1
+  have data i r (v : Fin 26 → M.Domain) (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r) :
+      Ab_queue_d I ω cY.val Y.val (ab_head_v v) (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21) ∧
+      Wi_state_d I ω (v 7) (v 22) (v 23) (v 24) cY.val Y.val S.val (v 25) := by
+    obtain ⟨x,ix,old⟩ := row i r ir
+    obtain ⟨w,wr,data⟩ := ab_relative_queue_l hZF test hw hω cY Y S
+      ⟨i,test.transitive ω hω i (fn.input_mem_of_pairMember ir)⟩
+      ⟨x,inside x (enumeration.output_mem_of_pairMember ix)⟩
+      ⟨r,fn.output_mem_of_pairMember ir⟩ old
+    have eq : w = v := rt_tuple_inj_l wr vr
+    subst w
+    exact data
+  have original := test.map.smem_preimage_l hZF hw test.transitive (v_transitive_l I test.rank) test.model test.target
+    code domain relation target (v_transitive_l I rank)
+  obtain ⟨o,_,ho⟩ := hw.1.1
+  obtain ⟨r,hr,ir⟩ := fn.2.2 o ho
+  obtain ⟨x,ix,old⟩ := row o r ir
+  have xb := enumeration.output_mem_of_pairMember ix
+  obtain ⟨_,_,firstQueue,_⟩ := ab_relative_queue_l hZF test hw hω cY Y S
+    ⟨o,test.transitive ω hω o ho⟩ ⟨x,inside x xb⟩ ⟨r,hr⟩ old
+  obtain ⟨nativeY,hwY⟩ := firstQueue.frame.target_l hZF hw original.1 original.2
+  obtain ⟨B₁,Z₁,hB₁,_,seedReals,seed⟩ := test.real_seed_l hZF hw hω
+  have hBY := test.reals_in_rank_l hZF hw hω original.1 nativeY hwY target rank domain relation hB₁ seedReals
+  obtain ⟨Z₂,hZ₂,seed₂⟩ := smem_real_seed_l hZF original.1 original.2 nativeY hwY hBY
+    (hw.transitive (ZF.modelsKP hZF)) (fun x hx => ((seedReals x).mp hx).2)
+    ⟨x,(seedReals x).mpr ((space x).mp xb)⟩
+  have hZY : M.mem Z₁ Y.val := tc_unique_l hZF.1 seed₂ seed ▸ hZ₂
+  refine ⟨fn0_of_function_l (ZF.modelsKP hZF) fn,?_,?_,fun i r v ir vr => (data i r v ir vr).1,
+    fun i r v ir vr => (data i r v ir vr).2,original.1,original.2,test.filter_project_l hZF hw,test.graph_l hZF hw,
+    test.height_l hZF hw Y.property original.2,⟨B₁,Z₁,hBY,hZY,seedReals,seed⟩,?_⟩
+  · intro i r ir
+    obtain ⟨x,ix,old⟩ := row i r ir
+    exact ⟨x,inside x (enumeration.output_mem_of_pairMember ix),old⟩
+  · intro i j r s ij ir js
+    obtain ⟨x,jx,_⟩ := row j s js
+    exact ⟨x,inside x (enumeration.output_mem_of_pairMember jx),next i j r s x ij ir js jx⟩
+  · intro x hx fx
+    obtain ⟨i,hi,ix⟩ := onto x ((space x).mpr ⟨hx,fx⟩)
+    obtain ⟨r,_,ir⟩ := fn.2.2 i hi
+    obtain ⟨a,ia,old⟩ := row i r ir
+    exact ⟨i,r,hi,ir,enumeration.1.2 i a x ia ix ▸ old⟩
+
 theorem ab_relative_run_l {ω T α V d Q P c R π : M.Domain} {n m}
     {ψ : Formula 1 n} {hc : ψ.FreeClosed} {v : Fin m → M.Domain}
     (test : Rf_hull_d hZF ω T (ab_test_queries_l ψ hc) v α V d Q P c R π)
@@ -873,38 +928,8 @@ theorem ab_relative_run_l {ω T α V d Q P c R π : M.Domain} {n m}
     obtain ⟨r,_,ir⟩ := run.2.2 i hi
     obtain ⟨y,iy,old⟩ := row i r ir
     exact ⟨i,r,hi,ir,enumeration.1.2 i y x iy ix ▸ old⟩
-  have data i r (v : Fin 26 → M.Domain) (ir : Rd_entry_d i r F) (vr : Rt_tuple_d v r) :
-      Ab_queue_d I ω cY.val Y.val (ab_head_v v) (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21) ∧ Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω (v 7) (v 22) (v 23) (v 24) cY.val Y.val S.val (v 25) := by
-    obtain ⟨x,ix,old⟩ := row i r ir
-    obtain ⟨w,wr,data⟩ := ab_relative_queue_l hZF test hw hω cY Y S
-      ⟨i,test.transitive ω hω i (run.input_mem_of_pairMember ir)⟩
-      ⟨x,inside x (enumeration.output_mem_of_pairMember ix)⟩
-      ⟨r,run.output_mem_of_pairMember ir⟩ old
-    exact rt_tuple_inj_l wr vr ▸ data
-  have original := test.map.smem_preimage_l hZF hw test.transitive (v_transitive_l I test.rank) test.model test.target
-    code domain relation target (v_transitive_l I rank)
-  obtain ⟨_,_,firstQueue,_⟩ := ab_relative_queue_l hZF test hw hω cY Y S
-    ⟨o,test.transitive ω hω o (enumeration.input_mem_of_pairMember firstReal)⟩
-    ⟨x₀,inside x₀ (enumeration.output_mem_of_pairMember firstReal)⟩ ⟨r₀,initial₀.1⟩ initial₀
-  obtain ⟨nativeY,hwY⟩ := firstQueue.frame.target_l hZF hw original.1 original.2
-  obtain ⟨B₁,Z₁,hB₁,_,seedReals,seed⟩ := test.real_seed_l hZF hw hω
-  have hBY := test.reals_in_rank_l hZF hw hω original.1 nativeY hwY target rank domain relation hB₁ seedReals
-  obtain ⟨Z₂,hZ₂,seed₂⟩ := smem_real_seed_l hZF original.1 original.2 nativeY hwY hBY
-    (hw.transitive (ZF.modelsKP hZF)) (fun x hx => ((seedReals x).mp hx).2)
-    ⟨x₀,(seedReals x₀).mpr ⟨inside x₀ (enumeration.output_mem_of_pairMember firstReal),
-      real x₀ (enumeration.output_mem_of_pairMember firstReal)⟩⟩
-  have hZY : M.mem Z₁ Y.val := tc_unique_l hZF.1 seed₂ seed ▸ hZ₂
-  refine ⟨F,run,start,keep,row,next,cover,fn0_of_function_l (ZF.modelsKP hZF) run,?_,?_,
-    fun i r v ir vr => (data i r v ir vr).1,fun i r v ir vr => (data i r v ir vr).2,
-    original.1,original.2,test.filter_project_l hZF hw,test.graph_l hZF hw,
-    test.height_l hZF hw Y.property original.2,⟨B₁,Z₁,hBY,hZY,seedReals,seed⟩,
-    fun x hx fx => cover x ((space x).mpr ⟨hx,fx⟩)⟩
-  · intro i r ir
-    obtain ⟨x,ix,old⟩ := row i r ir
-    exact ⟨x,inside x (enumeration.output_mem_of_pairMember ix),old⟩
-  · intro i j r s succ ir js
-    obtain ⟨x,jx,_⟩ := row j s js
-    exact ⟨x,inside x (enumeration.output_mem_of_pairMember jx),next i j r s x succ ir js jx⟩
+  exact ⟨F,run,start,keep,row,next,cover,
+    ab_relative_finish_l hZFC test hw hω rank target code domain relation space enumeration onto run row next⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -1025,6 +1050,7 @@ theorem ab_test_run_l {Ω c X R cY Y S θ j G i : M.Domain} (hΩ : M.IsOmega Ω)
   obtain ⟨T,α,V,d,W,P,b,R₀,π,test,hωP,hXP,subX,hGP,_,fixedX,fixedG,points,params⟩ :=
     ab_test_l hZFC hΩ source xt hωX (ZF.modelsKP native) count subG φ hc x real
       (v := Fin.addCases (fun k : Fin 5 => [cY,Y,S,L,Z].get k) z)
+  simp only [List.append_nil] at test
   let N := smdl_structure_l I (R := R₀) test.model.1.2.1
   have head (k : Fin 5) : ∃ a, Rd_entry_d a ([cY,Y,S,L,Z].get k) π := by
     simpa only [Fin.addCases_left] using test.params (k.castAdd l)

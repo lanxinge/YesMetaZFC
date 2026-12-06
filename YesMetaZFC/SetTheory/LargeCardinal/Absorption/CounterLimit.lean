@@ -195,11 +195,8 @@ variable {M : Structure.{u}} (hZF : M.Models ZF)
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem_d I c X R)
-    {ω A Q U δ Z μ a o κ : (smdl_structure_l I (R := R) source.1.2.1).Domain}
+    {ω A Q U μ a o κ : (smdl_structure_l I (R := R) source.1.2.1).Domain}
     (hw : M.IsOmega ω.val) (certificate : Zc_model_d I ω.val c X R) (target : Smem_d I dY Y S)
-    (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) δ)
-    (rank : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) δ Z)
-    (small : (smdl_structure_l I (R := R) source.1.2.1).mem μ δ)
     (fa : (smdl_structure_l I (R := R) source.1.2.1).IsSetFunctionFromTo
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hw)))) A ω μ)
     (binary : Bc_binary_d ω a) (empty : ∀ t, ¬ (smdl_structure_l I (R := R) source.1.2.1).mem t o)
@@ -223,7 +220,6 @@ theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem
     ∃ e : N.Domain → N'.Domain, Pe_d e ∧ (∀ t, Rd_entry_d t.val (e t).val q) ∧
       (e ω).val = ω.val ∧ (e a).val = y 4 ∧ N'.IsOmega (e ω) ∧ Bc_binary_d (e ω) (e a) ∧
       Wd_sequence_d J (e ω) (e A) ∧ N'.IsSetFunctionFromTo J (e A) (e ω) (e μ) ∧
-      N'.mem (e μ) (e δ) ∧ Woodin_d J (e δ) ∧ V_d J (e δ) (e Z) ∧
       (∀ t, ¬ N'.mem t (e o)) ∧ Entry_d N' (e o) (e κ) (e A) ∧ Rd_entry_d (e κ).val K η ∧
       Fp_product_d native (e ω) (e A) (e Q) (e U) ∧
     ∃ σ, Rp_name_d native (e ω) (e A) (e Q) σ ∧ ∃ H,
@@ -257,22 +253,11 @@ theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem
   have sequence : Wd_sequence_d I' (e ω) (e A) := ew.symm ▸ ea.symm ▸ lim.alphabet
   have product : Fp_product_d hN' (e ω) (e A) (e Q) (e U) :=
     ew.symm ▸ ea.symm ▸ eq.symm ▸ eu.symm ▸ lim.product
-  -- 备用配置全部沿同一个原生初等映射运输，不增加极限模型的额外前提。
   have fa' : N'.IsSetFunctionFromTo I' (e A) (e ω) (e μ) := by
     let ρ : Env N 3 := ⟨fun k => [A,ω,μ].get k,fun _ => ω⟩
     exact fn0_function_l (ZF.modelsKP hN') ((fn0_sat_l hN'.1 (image_env_l e ρ) (.bound 1) (.bound 2) (.bound 0)).mp
       ((elem (fn0_m (.bound 1) (.bound 2) (.bound 0)) (by simp -implicitDefEqProofs) ρ).mp
         ((fn0_sat_l hN.1 ρ (.bound 1) (.bound 2) (.bound 0)).mpr (fn0_of_function_l (ZF.modelsKP hN) fa))))
-  have wd' : Woodin_d I' (e δ) := by
-    let ρ : Env N 1 := ⟨fun _ => δ,fun _ => δ⟩
-    exact (woodin_sat_l I' hN'.1 (image_env_l e ρ) .newest).mp
-      ((elem (woodin_m (𝒞 := kpair_convention_l) .newest) (by simp -implicitDefEqProofs) ρ).mp
-        ((woodin_sat_l (kp_pair_l (ZF.modelsKP hN)) hN.1 ρ .newest).mpr woodin))
-  have rank' : V_d I' (e δ) (e Z) := by
-    let ρ : Env N 2 := ⟨Fin.cases δ (fun _ => Z),fun _ => δ⟩
-    exact (v_sat_l I' hN'.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
-      ((elem (v_m kpair_convention_l (.bound 0) (.bound 1)) (by simp -implicitDefEqProofs) ρ).mp
-        ((v_sat_l (kp_pair_l (ZF.modelsKP hN)) hN.1 ρ (.bound 0) (.bound 1)).mpr rank))
   have binary' : Bc_binary_d (e ω) (e a) := by
     let ρ : Env N 2 := ⟨Fin.cases ω (fun _ => a),fun _ => ω⟩
     exact (bc_binary_sat_l hN'.1 (image_env_l e ρ) (.bound 0) (.bound 1)).mp
@@ -297,7 +282,7 @@ theorem Ab_counter_run_d.limit_l {c X R dY Y S π G K : M.Domain} (source : Smem
   refine ⟨T₀,α,V₀,d₀,W₀,P,b,R₀,π₀,_,test,hωP,y,images,eyω,eya,reals,seed,finite,data,number,present,no,
     d,X₁,R₁,q,η,lim.model,lim.theory,lim.transitive,count,root',ret,commute,
     e,elem,values,congrArg Subtype.val ew,epa,clock,binary',sequence,fa',
-    (em_member_l e elem μ δ).mp small,wd',rank',empty',first',image',product,σ,name,H,?_,?_⟩
+    empty',first',image',product,σ,name,H,?_,?_⟩
   · simpa only [eq,eu] using! generic
   · intro t
     rw [ew,ea,eu]

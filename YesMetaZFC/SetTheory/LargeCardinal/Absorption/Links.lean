@@ -147,8 +147,9 @@ theorem Ab_machine_d.step_l {Ω cY Y S θ x : M.Domain} {v : Fin 26 → M.Domain
     (h : Ab_machine_d hZF Ω cY Y S v) (hΩ : M.IsOmega Ω)
     (rank : V_d I θ Y) (target : Smem_d I cY Y S) (fx : Fn0_d Ω Ω x) :
     ∃ r : M.Domain, ∃ w : Fin 26 → M.Domain, ∃ j K,
-      Rt_tuple_d w r ∧ Ab_machine_d hZF Ω cY Y S w ∧ Ab_machine_step_d hZF Ω v w j K x := by
-  obtain ⟨_,v',E',e',B',k',D',m',d',j,K,queue,step,_⟩ := h.queue.step_l hZFC hΩ rank target fx
+      Rt_tuple_d w r ∧ Ab_machine_d hZF Ω cY Y S w ∧ Ab_machine_step_d hZF Ω v w j K x ∧
+      Ab_round_d hZF Ω (v 0) (w 0) (w 1) (w 2) j := by
+  obtain ⟨_,v',E',e',B',k',D',m',d',j,K,queue,step,_,round⟩ := h.queue.step_l hZFC hΩ rank target fx
   obtain ⟨T',Q',G',P',hist,extension,code,ret,edge⟩ :=
     step.history_l hZF hΩ h.queue.frame.model queue.frame h.history h.queue.stage h.code h.returns
   let w : Fin 26 → M.Domain := Fin.addCases (m := 14) (n := 12) v'
@@ -163,7 +164,7 @@ theorem Ab_machine_d.step_l {Ω cY Y S θ x : M.Domain} {v : Fin 26 → M.Domain
       (w 15) (w 17) (w 18) (w 19) (w 20) (w 21) j K x) head) step,
       rfl,extension.keep_l hZF h.history,edge⟩
   obtain ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) w
-  exact ⟨r,w,j,K,tuple,machine,move⟩
+  exact ⟨r,w,j,K,tuple,machine,move,round⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -263,7 +264,7 @@ theorem Ab_record_d.step_l {Ω cY Y S θ i j a x r : M.Domain}
     (rank : V_d I θ Y) (target : Smem_d I cY Y S) (succ : M.SuccessorOf j i) (fx : Fn0_d Ω Ω x) :
     ∃ s, Ab_record_d hZF Ω cY Y S j x s ∧ Ab_record_step_d hZF Ω r s x := by
   obtain ⟨v,tuple,machine,index,_⟩ := h
-  obtain ⟨s,w,e,K,tuple',machine',step⟩ := machine.step_l hZFC hΩ rank target fx
+  obtain ⟨s,w,e,K,tuple',machine',step,_⟩ := machine.step_l hZFC hΩ rank target fx
   have stage : M.SuccessorOf (v 7) i := index ▸ machine.queue.stage
   have nextIndex : w 14 = j := step.2.1.trans (stage.eq hZF.1 succ)
   exact ⟨s,⟨w,tuple',machine',nextIndex,step.1.real⟩,v,w,e,K,tuple,tuple',step⟩
@@ -714,9 +715,10 @@ theorem ab_test_l (hZFC : M.Models ZFC) {ω X G c R : M.Domain} (hw : M.IsOmega 
     (native : (smdl_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (R := R) source.1.2.1).Models KP)
     (count : M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) X ω)
     (subG : M.MemberSubset G X) {n} (φ : Formula 1 n) (hc : φ.FreeClosed)
-    (x : Fin n → M.Domain) (real : ∀ i, Fn0_d ω ω (x i)) {m} (v : Fin m → M.Domain) :
+    (x : Fin n → M.Domain) (real : ∀ i, Fn0_d ω ω (x i)) {m} (v : Fin m → M.Domain)
+    (extra : List Lr_formula := []) :
     ∃ T α V d S P b U π,
-      Rf_hull_d (ZFC.models_zf_l hZFC) ω T (ab_test_queries_l φ hc) v α V d S P b U π ∧
+      Rf_hull_d (ZFC.models_zf_l hZFC) ω T (ab_test_queries_l φ hc ++ extra) v α V d S P b U π ∧
       M.mem ω P ∧ M.mem X P ∧ M.MemberSubset X P ∧ M.mem G P ∧
       Rd_entry_d ω ω π ∧ Rd_entry_d X X π ∧ Rd_entry_d G G π ∧
       (∀ a, M.mem a X → Rd_entry_d a a π) ∧ ∀ i, M.mem (x i) P ∧ Rd_entry_d (x i) (x i) π := by
@@ -745,7 +747,7 @@ theorem ab_test_l (hZFC : M.Models ZFC) {ω X G c R : M.Domain} (hw : M.IsOmega 
     · exact xt b (trans a ha b hb)
     · obtain ⟨i,rfl⟩ := (points a).mp ha
       exact xt b (sub i b hb)
-  obtain ⟨α,V,d,S,P,b,U,π,hull⟩ := rf_hull_l hZFC hw tt small (ab_test_queries_l φ hc) v
+  obtain ⟨α,V,d,S,P,b,U,π,hull⟩ := rf_hull_l hZFC hw tt small (ab_test_queries_l φ hc ++ extra) v
   exact ⟨T,α,V,d,S,P,b,U,π,hull,hull.seed ω (xt ω hω),hull.seed X (wt 0),
     (fun a ha => hull.seed a (xt a ha)),hull.seed G (wt 1),hull.fixed ω (xt ω hω),
     hull.fixed X (wt 0),hull.fixed G (wt 1),(fun a ha => hull.fixed a (xt a ha)),

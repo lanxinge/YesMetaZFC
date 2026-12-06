@@ -133,7 +133,7 @@ theorem ag_absorb_first_l {Ω c X R cY Y S θ π x : M.Domain} (hΩ : M.IsOmega 
   obtain ⟨f,_,returned⟩ := absorb x fx
   have move := returned.pending_l hZF hΩ source xt certificate native s hw inh fa product stage ho hm succ.predecessor_mem fd dense hit first
       (fun i _ hi _ => (empty i hi).elim) generic accepted map (fun _ h => h) read seq ready
-  rcases move with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,σ,returnMap,square,count',cert,move⟩
+  rcases move with ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,σ,returnMap,square,count',cert,move⟩
   rcases move with ⟨e,elem,values,eo,_,product',_,_,_,move⟩
   rcases move with ⟨n,C',T',F',K,H',succ',hn,_,seq',_,_,_,_,stage',sub,members,generic',genericCode,_,move⟩
   rcases move with ⟨k,ki,ground,B',y,code,fn,read',unique⟩

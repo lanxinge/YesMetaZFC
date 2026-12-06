@@ -359,7 +359,7 @@ theorem Er_graph_d.copy_limit_l
     obtain ⟨o₀, n₀, m₀, b₀, d₀, u₀, D₀, i₀, t₀, y₀, U₀, G₀, p₀, C₀, W₀, B₀, v₀, frame, htB, pv, hvB⟩ := left
     obtain ⟨o₁, n₁, m₁, b₁, d₁, u₁, D₁, i₁, t₁, y₁, U₁, G₁, p₁, C₁, W₁, B₁, v₁, frame', htE, pv', hvE⟩ := right
     obtain ⟨D₂, D₃, t₂, t₃, y₂, y₃, U₂, U₃, G₂, G₃, p₂, p₃, C₂, C₃, W₂, W₃, _, j, _, _,
-      _, _, _, data, data', _, _, _, _, _, classes, _, _, _, _, _, _, coordinate⟩ :=
+    _, _, _, data, data', _, _, _, _, _, classes, _, _, _, _, _, _, coordinate, _⟩ :=
       component a a' n o₀ o₁ fa fa' assign
         ⟨n₀, m₀, b₀, d₀, u₀, D₀, i₀, t₀, y₀, U₀, G₀, p₀, C₀, W₀, frame⟩
         ⟨n₁, m₁, b₁, d₁, u₁, D₁, i₁, t₁, y₁, U₁, G₁, p₁, C₁, W₁, frame'⟩
@@ -375,10 +375,42 @@ theorem Er_graph_d.copy_limit_l
       frame'.unique_l hZF numbers' hN'.1 ξ' f' owned'.measures.function agree'.injection.1.1 made'
     exact law v₀ B E hvB ((spec v₀ E).mpr ⟨(limit.projection.bound_l hvB).1,
       a, B₀, a', B₁, v₁, pv, (classes B₀ B₁).mp (coordinate B₀ B₁ htB htE), pv', hvE⟩)
+  -- 双侧同构时，每个目标支撑先反拉，目标代表类再沿父模型同构反拉。
+  have onto (bs : M.IsSetBijectionFromTo I σ N N') (bp : M.IsSetBijectionFromTo I π X Y) :
+      M.IsSetBijectionFromTo I τ C C' := by
+    obtain ⟨s,bs',rev⟩ := ZF.exists_inverseBijectionWithPairs hZF I bs
+    have back := smap_of_iso_l I hZF hω my mx bs' (fun _ _ _ _ hx hy =>
+      (map.relation_l I hZF hω mx my ((rev _ _).mp hx) ((rev _ _).mp hy)).symm)
+    refine ⟨hτ.1,fun E hE => ?_⟩
+    obtain ⟨v,hvE⟩ := (limit'.range E).mp hE
+    obtain ⟨a',B',pv,o₁,D₁,S₁,ha'o₁,model₁,hB'⟩ :=
+      (target.nodes v).mp (limit'.projection.bound_l hvE).1
+    obtain ⟨_,table'⟩ := target.codes
+    obtain ⟨n,a,o',o,_,fa',fa,_,chart,_,ha'o',hao,code',code⟩ :=
+      target.copy_index_l hZF hω my mx back ((rev _ _).mpr hℓ) length' length source (table'.bound_l ha'o₁).1
+    have eq := (fn0_function_l (ZF.modelsKP hZF) table').1.2 a' o' o₁ ha'o' ha'o₁
+    subst o₁
+    have assign : Smap_assign_d I n σ a a' := by
+      intro i _ x y ix xy
+      obtain ⟨z,iz,zx⟩ := (chart i x).mp ix
+      exact (map.1.1.1.2 x z y ((rev z x).mp zx) xy) ▸ iz
+    obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,D,D',S₀,S₀',_,_,_,_,_,_,_,data,data',
+      _,_,_,_,_,classes,_,_,_,_,_,_,_,onto'⟩ := component a a' n o o' fa fa' assign code code'
+    obtain ⟨_,_,_,_,_,_,frame'⟩ := data'
+    obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,m'⟩ := frame'
+    obtain ⟨rfl,rfl⟩ := kpair_injective_l M m'.code.1 model₁
+    obtain ⟨B,hB,edge⟩ := onto' bp B' hB'
+    obtain ⟨_,_,_,_,_,_,frame⟩ := data
+    obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,m⟩ := frame
+    obtain ⟨u,pu⟩ := (I).total a B
+    have hu := (source.nodes u).mpr ⟨a,B,pu,o,D,S₀,hao,m.code.1,hB⟩
+    obtain ⟨A₀,hA₀,huA⟩ := limit.projection.2.1 u hu
+    exact ⟨A₀,hA₀,law u A₀ E huA ((spec u E).mpr
+      ⟨hu,a,B,a',B',v,pu,(classes B B').mp edge,pv,hvE⟩)⟩
   refine ⟨τ, i, i', hτ, hi, hi', const₀, const₁, fun B E => ⟨?_, ?_⟩, constants, allConstants,
     fun r fr hr => unique r fr (fun u B E hu hE => hr u B E hu ((spec u E).mp hE).2),
     fun wf => wf_of_map_l hZF wf (fn0_of_function_l (ZF.modelsKP hZF) hτ.1.1)
-      (fun x y x' y' hxy hx hy => (hτ.relation_l I hZF hω model model' hx hy).mp hxy), seeds⟩
+      (fun x y x' y' hxy hx hy => (hτ.relation_l I hZF hω model model' hx hy).mp hxy), seeds, onto⟩
   · intro hBE
     have hB := hτ.1.1.input_mem_of_pairMember hBE
     obtain ⟨u, huB⟩ := (limit.range B).mp hB
@@ -1058,7 +1090,7 @@ theorem Er_graph_d.into_set_l
   refine ⟨J₀, O₀, Z₀, D₀, p₀, T₀, V₀, q₀, c₁, C₀, W₀, system₀, raw₀, limit₀, model₀, copied, ?_⟩
   obtain ⟨v, hv, values⟩ := ep_set_inclusion_l hZFC source target small family coherent system limit model hm hn he hj
     constants comp h₀ h₁ hA cover system₀ limit₀ model₀
-  obtain ⟨τ, _, i₀, hτ, _, hi₀, _, ci₀, ts, _, square, _, _, seeds⟩ := copied
+  obtain ⟨τ, _, i₀, hτ, _, hi₀, _, ci₀, ts, _, square, _, _, seeds, _⟩ := copied
   obtain ⟨k, hk, ks⟩ := smap_comp_l I hZF hτ hv
   -- 小超幂的任意常值代表在指定大超幂中仍给出原活动边的同一个值。
   have constant x E y z (hxE : Rd_entry_d x E i₀) (hEy : Rd_entry_d E y v) (hxz : Rd_entry_d x z j) : y = z := by

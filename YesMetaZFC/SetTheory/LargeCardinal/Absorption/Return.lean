@@ -1033,7 +1033,7 @@ local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
 def Ag_return_d (Ω z c X d Y π : M.Domain) (v : Fin 19 → M.Domain) (f H x : M.Domain) : Prop :=
   ∃ ρ γ T Q G E b, Rk_d I (v 10) ρ ∧ M.mem ρ γ ∧ M.IsOrdinal γ ∧
-    It_tree_d hZF Ω c Ω T Q G E ∧ It_critical_bound_d I γ Q E ∧
+    It_tree_d hZF Ω c Ω T Q G E ∧ It_copyable_d hZF Ω c T Q G E ∧ It_critical_bound_d I γ Q E ∧
     It_return_at_d hZF Ω z T Q G d Y π b ∧ It_wf_branch_d hZF Ω Ω T Q G b ∧
     ∃ r : Ag_branch_d hZF Ω z c X Q G b v f, ∃ σ,
       Smap_d I Ω r.d d r.N Y σ ∧ It_comp_d r.j σ π ∧
@@ -1063,7 +1063,7 @@ theorem Ag_hgp_d.return_l {Ω z c X R d Y S θ π f H x C : M.Domain} {μ : Td_m
   obtain ⟨ec,enumerated⟩ := tree.ja_enum_l hZFC source.1 count
   have count' := r.cone.countable_enum_l hZF tree.omega tree.diagram wf.1.subset
     (ZF.exists_inclusionInjection hZF I wf.1.subset) enumerated
-  exact ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,bound,returned,wf,r,σ,embed,square,count',small,real⟩
+  exact ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,copy,bound,returned,wf,r,σ,embed,square,count',small,real⟩
 
 /-- 给定可数原根及其秩层嵌入，专用博弈自动产生吸收指定实数的返回枝。 -/
 theorem ag_absorb_l {Ω c X R d Y S θ π : M.Domain} (hΩ : M.IsOmega Ω)

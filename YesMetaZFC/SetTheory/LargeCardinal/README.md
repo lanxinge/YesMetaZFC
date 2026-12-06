@@ -1,9 +1,9 @@
 # 大基数、迭代树与 $L(\mathbb{R})$ 的决定性
 
-本目录在模型内部形式化 Woodin 基数、短扩展器（short extenders）、迭代树（iteration trees）、弹性类型（elastic types）、辅助闭博弈与实数吸收理论，并以 **“ZFC + 真类个 Woodin 基数 $\Longrightarrow L(\mathbb{R}) \models \mathrm{AD}$”** 为核心主定理。
+本目录在模型内部形式化 Woodin 基数、短扩展器（short extenders）、迭代树（iteration trees）、弹性类型（elastic types）、辅助闭博弈与实数吸收理论。主定理从 ZFC、一列递增的 $\omega$ 个 Woodin 基数及其上一个可测基数推出 $L(\mathbb{R}) \models \mathrm{AD}$。
 
 - **主定理入口**：[Determinacy/LReal.lean](Determinacy/LReal.lean) 中的 `wd_lr_ad_l`
-  - 输入：模型 $\mathcal{M}$ 满足 $\mathrm{ZFC}$，且内部存在真类个 Woodin 基数（`Wd_proper_d`）；
+  - 模型 $\mathcal{M}$ 满足 $\mathrm{ZFC}$，并给出内部 $\omega$ 上严格递增的 Woodin 序列（`Wd_sequence_d`），取值全部低于同一个可测基数（`Measurable_d`）。
   - 输出：$\mathcal{M}$ 满足对象语言句子 `Axioms.lr_ad`（经 [PayoffQuerySound.lean](../InnerModel/Relative/PayoffQuerySound.lean) 的 `lr_ad_axiom_sat_l`，等价于其规范相对可构造内模型 $L(\mathbb{R})$ 满足决定性公理 $\mathrm{AD}$）。
 - **证明大纲与数学说明**：详见 [markdown/LR_AD.md](../../../markdown/LR_AD.md)。
 - **命名空间约定**：所有数学声明均位于 `YesMetaZFC.SetTheory.LargeCardinal` 命名空间，源文件按数学职责划分为以下八个子目录。
@@ -20,7 +20,7 @@
 | [4. Types](Types/README.md) | 后继秩层中的内部类型、前驱算子、弹性类型（elastic types，Neeman 3.13）、一步伸展（3.22–3.23）与局部不可分辨对 |
 | [5. Game](Game/README.md) | 三阶段辅助闭博弈（Type Game）、历史恢复、Gale–Stewart 闭博弈决定性实例，以及地面策略与 $\mathrm{Col}(\omega,\delta)$ 泛型策略的二择一（Neeman 6.1–6.10） |
 | [6. Demand](Demand/README.md) | 奇祖先深度调度、内部幂集编码与可数枚举、demanding 运行与非偶数共尾枝上的任务全覆盖 |
-| [7. Absorption](Absorption/README.md) | 实数与稠密任务的联合吸收列、交换返回因子、派生模型实数迹相等 $\mathbb{R}^*[H] = \mathbb{R} \cap P$、$\Sigma_1(\mathbb{R})$ 单向正确性与备用 Woodin 高度提升 |
+| [7. Absorption](Absorption/README.md) | 实数与稠密任务的联合吸收列、交换返回因子、派生模型实数迹相等 $\mathbb{R}^*[H] = \mathbb{R} \cap P$、$\Sigma_1(\mathbb{R})$ 单向正确性与正规测度尾迭代 |
 | [8. Determinacy](Determinacy/README.md) | 正负查询树、坍缩覆盖、双树决定性与胜策秩、最小坏收益反证，以及规范策略实数的下传与最终 $L(\mathbb{R}) \models \mathrm{AD}$ 证明 |
 
 ---
@@ -36,7 +36,7 @@
    - 由闭博弈决定性导出“地面模型获胜策略 vs. $\mathrm{Col}(\omega,\delta)$ 泛型扩张获胜策略”的二择一，进而证明双树决定性（Twin-Tree Determinacy）：正负两棵查询树在坍缩扩张中互斥且联合覆盖全部实数，从而在地面模型中确定唯一赢家及反方反例树的序数秩。
 4. **实数吸收与高度提升反证**：
    - `Demand` 与 `Absorption` 层沿迭代分支按奇祖先深度调度，同时吸收测试壳 $P$ 中的实数与稠密任务，使极限派生模型满足 $\mathbb{R}^*[H] = \mathbb{R} \cap P$，并保持返回初等嵌入的交换方块。
-   - 利用备用 Woodin 基数吸收代表测试壳高度 $\beta$ 的良序实数码，在不改变已吸收的乘积泛型 $H$ 与实数族 $\mathbb{R}^*$ 的前提下将模型高度提升至 $\beta$ 以上。
+   - 同步复制携带正规测度的高层返回图，吸收极限处的低秩限制等于原返回图。正规尾迭代逐点固定旧低秩段，末模型的高度超过测试壳，保留同一乘积泛型 $H$ 和派生实数族 $\mathbb{R}^*$。
    - 原反例收益所在的较低 Jensen 层与派生模型中的最小坏收益在背景坍塌下精确识别为同一集合；将派生模型中得到的获胜策略编码为实数（属于 $\mathbb{R} \cap P$），连同 $\Delta_0$ 获胜条件一并传回原模型，即与反例的非决定性矛盾。
 
 ---
@@ -54,7 +54,7 @@
 
 ## 假设边界与未完成扩展
 
-- **大基数前提**：当前主定理采用 **$\mathrm{ZFC}$ + 真类个 Woodin 基数**。Neeman 原文（Theorem 8.24）中较弱的“$\omega$ 个 Woodin 基数 + 上方一个可测基数”前提仍需额外形式化测度尾部的复制返回构造，尚不能直接套用当前的备用 Woodin 高度提升步骤。
+- **大基数前提**。主定理使用一列递增的 $\omega$ 个 Woodin 和其上一个可测基数。序列首项用于双树反射，后继指标仍给出同一可测界内的 $\omega$ 序列。
 - **辅助域前提**：编码版 demanding 入口使用内部幂集单射 $U_1 \hookrightarrow \mathcal{P}(\delta)$ 及非空最小第一辅助域条件（详见 [LR_AD.md](../../../markdown/LR_AD.md)）。
 - **等价刻画**：当前 `Woodin_d` 采用 $V_\delta$ 内的 $A$-strong 刻画并给出了对象公式与语义对应；与其他常见 Woodin 基数定义之间的完整形式化等价尚未单独展开。
 

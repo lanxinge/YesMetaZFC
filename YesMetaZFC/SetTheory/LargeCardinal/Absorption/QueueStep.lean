@@ -212,6 +212,12 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local notation "hZF" => ZFC.models_zf_l hZFC
 local notation "I" => kp_pair_l (ZF.modelsKP hZF)
 
+/-- 这一轮实际使用的原树、所选枝和极限根腿。 -/
+def Ab_round_d (Z : M.Models ZF) (Ω c d N W j : M.Domain) : Prop :=
+  ∃ z T Q G E B P, (∀ x, ¬ M.mem x z) ∧
+    It_tree_d Z Ω c Ω T Q G E ∧ It_copyable_d Z Ω c T Q G E ∧ It_branch_d Ω T B ∧
+    It_cone_d (kp_pair_l (ZF.modelsKP Z)) Ω B Q G d N W P ∧ Rd_entry_d z j P
+
 theorem Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x : M.Domain} {v : Fin 14 → M.Domain}
     (h : Ab_frame_d I Ω cY Y v) (hΩ : M.IsOmega Ω)
     (targetRank : V_d I θ Y) (target : Smem_d I cY Y S)
@@ -224,7 +230,8 @@ theorem Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x : M.Domain} {v : Fin 1
       Rd_entry_d (v 4) (v' 4) j ∧ Rd_entry_d (v 5) (v' 5) j ∧ Rd_entry_d (v 6) (v' 6) j ∧
       Rd_entry_d (v 8) (v 8) j ∧ (∀ q, M.mem q (v 8) → Rd_entry_d q q j) ∧
       Rd_entry_d D D' j ∧ Rd_entry_d d d' j ∧ Ab_task_d I Ω v' D' m d' ∧
-      (v' 7 = m → M.mem d' (v' 11)) ∧ v' 13 = x := by
+      (v' 7 = m → M.mem d' (v' 11)) ∧ v' 13 = x ∧
+      Ab_round_d hZF Ω (v 0) (v' 0) (v' 1) (v' 2) j := by
   -- 一、恢复帧的原模型，并从相邻 Woodin 取得本轮小坍缩与吸收参数。
   let N := smdl_structure_l I (R := v 2) h.model.1.2.1
   have native := ZFC.models_zf_l (h.theory.native_l I hZF hΩ)
@@ -262,7 +269,7 @@ theorem Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x : M.Domain} {v : Fin 1
   rw [eq] at generic
   -- 二、原前缀比较产生实际小泛型；同一返回枝推进已选条件的下一坐标。
   have inhabited : ∃ y, N.mem y ω := hw.1.1.imp fun _ h => h.2
-  obtain ⟨p,s,a,Γ,H,z,ha,map,subH,read,_,_,_,absorb⟩ :=
+  obtain ⟨p,s,a,Γ,H,z,ha,map,subH,read,_,_,empty,absorb⟩ :=
     ag_absorb_prefix_l hZFC hΩ h.theory h.model h.transitive h.count targetRank target h.returns
       hw woodin rank letters inhabited below stage hi₀ hn₀ sn sequence.function smallAlphabet uncountable bound generic
   obtain ⟨f,_,returned⟩ := absorb x fx
@@ -270,7 +277,7 @@ theorem Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x : M.Domain} {v : Fin 1
   have dense := (h.model.dense_code_l I hZF.1 h.transitive (ZF.modelsKP native) P U P D₀).mp task.dense
   have seq : M.IsSequenceOfLength I (v 10) n.val :=
     ⟨hΩ.members_areOrdinals (ZF.modelsKP hZF) n.val h.index,h.function,h.domain⟩
-  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,r,σ,ret,square,count,cert,e,elem,values,en,em,
+  obtain ⟨_,_,T₀,Q₀,G₀,E₀,b,_,_,_,tree,copy,_,_,wf,r,σ,ret,square,count,cert,e,elem,values,en,em,
       product',dense',hit',fd',n',C',T',F',K,Z,sn',hn',bound',seq',keep,last,ready,_,stage',_,members,_,gset,done,
       _,_,_,B',_,name,_,_,_⟩ :=
     returned.pending_l hZF hΩ h.model h.transitive h.theory native s hw inhabited fa product stage hn₀
@@ -306,7 +313,7 @@ theorem Ab_frame_d.next_pending_l {Ω cY Y S θ i D m d x : M.Domain} {v : Fin 1
   obtain ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v'
   exact ⟨t,v',r.j,K,(e D₀).val,(e d₀).val,tuple,frame,r.map,square,successor,keep,last,
     values A,values P,values U,fixed.1,fixed.2,values D₀,values d₀,task',
-    fun eq => done (Subtype.ext (eq.trans em.symm)),rfl⟩
+    (fun eq => done (Subtype.ext (eq.trans em.symm))),rfl,⟨z,T₀,Q₀,G₀,E₀,b,r.P,empty,tree,copy,wf.1,r.cone,r.leg⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -374,9 +381,10 @@ theorem Ab_frame_d.next_scheduled_l {Ω cY Y S θ t E e B k D m d x : M.Domain} 
       (v' 7 = m → M.mem d' (v' 11)) ∧ v' 13 = x ∧
       Ab_birth_d I Ω (v' 1) (v' 2) (v' 5) (v' 6) (v 7) E' e' B' ∧
       Rd_entry_d E E' j ∧ (∀ p Z, Rd_entry_d p Z B' ↔ Td_depth_next_d Ω t B e j p Z) ∧
-      Ab_pick_d I Ω (v 7) B' e' k D' ∧ M.mem k (v 7) := by
+      Ab_pick_d I Ω (v 7) B' e' k D' ∧ M.mem k (v 7) ∧
+      Ab_round_d hZF Ω (v 0) (v' 0) (v' 1) (v' 2) j := by
   obtain ⟨r,v',j,K,D',d',tuple,next,map,square,succ',keep,last,alphabet,product,order,
-      fixed,points,denseImage,conditionImage,task',done,real⟩ :=
+      fixed,points,denseImage,conditionImage,task',done,real,round⟩ :=
     h.next_pending_l hZFC hΩ targetRank target birth.history.natural succ task active fx
   let N := smdl_structure_l I (R := v 2) h.model.1.2.1
   let N' := smdl_structure_l I (R := v' 2) next.model.1.2.1
@@ -395,7 +403,7 @@ theorem Ab_frame_d.next_scheduled_l {Ω cY Y S θ t E e B k D m d x : M.Domain} 
     (hΩ.members_areOrdinals (ZF.modelsKP hZF) (v 7) h.index) bound succ.predecessor_mem
   exact ⟨r,v',j,K,D',d',E',e',B',tuple,next,map,square,succ',keep,last,alphabet,product,order,
     fixed,points,denseImage,conditionImage,task',done,real,depthEq ▸ birth',family,table,
-    pick.step_l I succ table denseImage,available⟩
+    pick.step_l I succ table denseImage,available,round⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -588,10 +596,11 @@ theorem Ab_queue_d.step_l {Ω cY Y S θ t E e B k D m d x : M.Domain} {v : Fin 1
     ∃ r : M.Domain, ∃ v' : Fin 14 → M.Domain, ∃ E' e' B' k' D' m' d' j K,
       Ab_queue_d I Ω cY Y v' (v 7) E' e' B' k' D' m' d' ∧
       Ab_step_d I Ω v v' t E e B k D m d E' B' k' D' m' d' j K x ∧
-      Rt_tuple_d (Fin.addCases (m := 14) (n := 8) v' (fun i => [v 7,E',e',B',k',D',m',d'].get i)) r := by
+      Rt_tuple_d (Fin.addCases (m := 14) (n := 8) v' (fun i => [v 7,E',e',B',k',D',m',d'].get i)) r ∧
+      Ab_round_d hZF Ω (v 0) (v' 0) (v' 1) (v' 2) j := by
   obtain ⟨k',D₀,m',d₀,work⟩ := h.work_l hZF hΩ
   obtain ⟨_,v',j,K,D',d',E',e',B',_,frame,map,square,stage,keep,last,alphabet,product,order,
-      fixed,points,denseImage,conditionImage,task,done,real,birth,family,table,pick,available⟩ :=
+      fixed,points,denseImage,conditionImage,task,done,real,birth,family,table,pick,available,round⟩ :=
     h.frame.next_scheduled_l hZFC hΩ rank target h.birth h.stage work.cursor work.bound work.pick work.task work.active fx
   have bound := (hΩ.members_areOrdinals (ZF.modelsKP hZF) (v 7) h.frame.index).transitive k' available
   have queue : Ab_queue_d I Ω cY Y v' (v 7) E' e' B' k' D' m' d' :=
@@ -600,6 +609,6 @@ theorem Ab_queue_d.step_l {Ω cY Y S θ t E e B k D m d x : M.Domain} {v : Fin 1
     (Fin.addCases (m := 14) (n := 8) v' (fun i => [v 7,E',e',B',k',D',m',d'].get i))
   exact ⟨r,v',E',e',B',k',D',m',d',j,K,queue,
     ⟨⟨D₀,d₀,work,denseImage,conditionImage⟩,map,square,stage,keep,last,alphabet,product,order,
-      fixed,points,family,table,real⟩,tuple⟩
+      fixed,points,family,table,real⟩,tuple,round⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -181,7 +181,7 @@ theorem ag_height_l {Ω c X R d Y S θ π β : M.Domain} (hΩ : M.IsOmega Ω)
   obtain ⟨x,code⟩ := wo_code_exists_l hZF hΩ hβ countβ
   have fx : Fn0_d Ω ω.val x := by simpa only [eω] using code.1.1
   obtain ⟨f,trace,returned⟩ := absorb H x sub generic fx
-  obtain ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,bound,returned,wf,r,σ,factor,commute,countN,smallG,real⟩ := returned
+  obtain ⟨ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,_,bound,returned,wf,r,σ,factor,commute,countN,smallG,real⟩ := returned
   exact ⟨p,s,z,H,x,f,empty,sub,generic,code,trace,ρ,γ,T,Q,G,E,b,rk,lower,ordinal,tree,bound,returned,wf,
     r,σ,factor,commute,countN,smallG,real,real.code_height_l hZF hΩ source native s code⟩
 
@@ -264,8 +264,10 @@ theorem ag_height_preserve_l {Ω c X R d Y S θ π β H₀ : M.Domain} (hΩ : M.
   obtain ⟨p,s,z,H,x,f,empty,sub,g,code,trace,ρ,γ,T₁,Q,G,E,b,rk,lower,ordinal,tree,critical,
       returned,wf,r,η,factor,commute,countN,_,real,height⟩ :=
     ag_height_l hZFC hΩ certificate source trans count targetRank target embed hw woodin rank small hβ countβ
+  obtain ⟨rx,hV,ry,fix,_,point⟩ := r.common_rank_l hZF hΩ source trans native s hw low
   obtain ⟨e,elem,values,fixed,product',name',fa',generic',same⟩ :=
-    r.old_product_l hZF hΩ source trans native s hw low bound fa product name generic
+    r.map.old_product_l hZF hΩ source trans r.target r.transitive native r.native
+      rx hV ry fix point hw bound fa product name generic
   exact ⟨κ,V,small,low,bound,p,s,z,H,x,f,empty,sub,g,code,trace,ρ,γ,T₁,Q,G,E,b,rk,lower,ordinal,tree,
     critical,returned,wf,r,η,factor,commute,countN,certificate.map_l hZF hΩ r.target.1 r.map,
     real,height,e,elem,values,fixed,product',name',fa',generic',same⟩

@@ -4,7 +4,7 @@
 
 | 模块 | 数学内容 |
 | --- | --- |
-| [LReal](LReal.lean) | 真类 Woodin 推出 L(ℝ) 满足 AD |
+| [LReal](LReal.lean) | ω 个 Woodin 及其上一个可测基数推出 L(ℝ) 满足 AD |
 | [QueryTreeTruth](QueryTreeTruth.lean) | 任意正负树分支在真实 L(ℝ) 中给出同一查询点的见证 |
 | [TwinTreeOutward](TwinTreeOutward.lean) | 双树覆盖反射中原源模型的十二个实际参数；小坍缩双树覆盖的完整有限反射输入；原题设中的统一小坍缩力迫覆盖；原双树资料的实际有限输入工厂 |
 | [TwinTreeRank](TwinTreeRank.lean) | 双树胜策的反方反例树秩 |

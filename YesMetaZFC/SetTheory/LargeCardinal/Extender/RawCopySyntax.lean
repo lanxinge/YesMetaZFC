@@ -41,6 +41,8 @@ def Er_limit_d (hZF : M.Models ZF)
     (Wf_rel_d C' U' → Wf_rel_d C U) ∧
     (∀ a a' n B E, Fn0_d n L a → Fn0_d n L' a' → Smap_assign_d I n σ a a' →
       Er_seed_d I ω L N T ξ F z X R k q a B → Er_seed_d I ω L' N' T' ξ' F' z' Y S k' q' a' E →
-        Rd_entry_d B E τ)
+        Rd_entry_d B E τ) ∧
+    (M.IsSetBijectionFromTo I σ N N' → M.IsSetBijectionFromTo I π X Y →
+      M.IsSetBijectionFromTo I τ C C')
 
 end YesMetaZFC.SetTheory.LargeCardinal
